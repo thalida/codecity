@@ -34,7 +34,7 @@ The spec's eight stages (section 13) are split into six plans. Each ends with so
 - 1 block = 4 CodeCity units. One floor = 4 blocks. Round shapes by their **edges**, never their size.
 - The Java layout matches TypeScript to 0.0001 units, with and without the start area.
 - The mod always lays out with a start area 192 units wide and 224 deep (48 × 56 blocks).
-- Dimension: 1,024 blocks tall, `min_y` −128, ground surface at y = 0. Plots are 524,288 blocks across, handed out from the middle of the world outwards.
+- Dimension: 1,024 blocks tall, `min_y` −128, ground surface at y = 0. Every city is its own world, `codecity:city/<number>`, centred on the layout's origin.
 - No limit on files. Two cities load at once; one per player.
 - Only the repo URL and branch are ever sent, and only to the configured CodeCity server, by default `https://codecity.io`. The `User-Agent` is `codecity-minecraft`.
 - Comments say **why** only: 2 lines at most, 4 for a file header. Longer guidance goes in `minecraft/README.md`.
@@ -63,11 +63,11 @@ minecraft/
     client/    RepoAddress, SseReader, CodeCityClient
     city/      NaturalBreaks, BuildingColors, City, CityFactory, CityLoader
     render/    BlockGrid, BlockSink, CityRenderer
-    store/     CityStore, Plots, TravelStore
+    store/     CityStore, TravelStore
   core/src/main/resources/codecity/      settings-defaults.json (generated), colour-families.json (tuned by hand)
   core/src/test/resources/parity/        expected layouts (generated)
-  mod/src/main/java/io/codecity/mod/     CodeCityMod, CityChunkGenerator, CodeCityCommands, CityTravel
-  mod/src/main/resources/                fabric.mod.json, data/codecity/{dimension,dimension_type,worldgen/biome}/
+  mod/src/main/java/io/codecity/mod/     CodeCityMod, CityWorlds, CityChunkGenerator, CodeCityCommands, CityTravel
+  mod/src/main/resources/                fabric.mod.json, data/codecity/{dimension_type,worldgen/biome}/
   mod/src/gametest/                      in-game tests
 .github/workflows/minecraft.yml          its own CI job
 ```
@@ -533,7 +533,7 @@ public final class CityLoader implements AutoCloseable {
 
 @Test void statusWording()         // "Cloning… 42%", "Cloning…", "Scanning… 310 files", "Laying out streets…"
 @Test void hugeReposAreFine()      // 40,000 files in one folder
-@Test void tooWideForItsPlot()     // bounds past 250,000 blocks from the origin -> TOO_LARGE
+@Test void onlyTheEdgeOfTheWorldStopsIt() // bounds past 29,999,983 blocks from the origin -> TOO_LARGE
 @Test void oneLoadPerPlayer()      // a second repo from the same player is refused while the first runs
 @Test void sameRepoSharesOneFetch()// two players, one repo -> one request, both futures complete
 @Test void othersWaitInLine()      // parallel 2, third player gets "Waiting… 1 ahead of you"
@@ -606,8 +606,8 @@ Sort buildings and streets into chunks once, in the constructor, so a chunk look
 
 **Files:**
 
-- Create: `core/.../store/{CityStore,Plots,TravelStore}.java`
-- Test: `core/src/test/java/io/codecity/core/store/{CityStoreTest,PlotsTest,TravelStoreTest}.java`
+- Create: `core/.../store/{CityStore,TravelStore}.java`
+- Test: `core/src/test/java/io/codecity/core/store/{CityStoreTest,TravelStoreTest}.java`
 
 **Interfaces:**
 
@@ -615,14 +615,12 @@ Sort buildings and streets into chunks once, in the constructor, so a chunk look
 - Produces:
 
 ```java
-public final class Plots { public static final int SIZE = 524288; public static int originX(int plot); public static int originZ(int plot);
-  public static int at(int blockX, int blockZ); /* -1 when none */ }
 public final class CityStore {
   public CityStore(Path dir);                                    // <world>/codecity
-  public record Entry(String key, String name, int plot, String savedAt) {}
+  public record Entry(String key, String name, int number, String savedAt) {}
   public Entry save(CityLoader.Loaded loaded) throws IOException;
   public Optional<Entry> find(RepoAddress repo);
-  public Optional<City> cityAt(int plot);                        // read on first use, then kept
+  public Optional<City> city(int number);                        // read on first use, then kept
   public List<Entry> list();
 }
 public final class TravelStore {
@@ -635,13 +633,11 @@ public final class TravelStore {
 - [ ] **Step 1: Write the failing tests**
 
 ```java
-@Test void plotsNeverTouch()         // plots 0..5000: origins at least 524288 apart and within ±29,000,000; at(originX, originZ) round-trips
-@Test void plotsCoverNegatives()     // at() is right 1 block either side of each plot edge
-@Test void survivesARestart()        // save, new CityStore on the same folder: find, list and cityAt give an equal City
-@Test void sameRepoKeepsItsPlot()    // saving again reuses the plot
-@Test void newRepoNeverReusesAPlot()
+@Test void survivesARestart()        // save, new CityStore on the same folder: find, list and city give an equal City
+@Test void sameRepoKeepsItsNumber()  // saving again reuses the number
+@Test void newRepoNeverReusesANumber() // even when a deleted city's folder is all that is left
 @Test void interruptedSaveIsInvisible() // city files written but index not updated: the city is absent, others load, saving again works
-@Test void damagedCityIsSkipped()    // truncated layout file: cityAt is empty and logged, others still load
+@Test void damagedCityIsSkipped()    // truncated layout file: city is empty and logged, others still load
 @Test void damagedIndexIsKept()      // unreadable cities.json is renamed cities.json.broken, never overwritten
 @Test void homeSurvivesARestart()
 @Test void safeFromSeveralThreads()  // 8 threads saving and reading for 2 s
@@ -649,49 +645,54 @@ public final class TravelStore {
 
 - [ ] **Step 2: Implement**
 
-Plots spiral outwards from the middle of the world, so the first cities sit near 0, 0. A plot's centre is a multiple of the plot size, and that centre is the layout's origin. Files: `cities.json`, `players.json`, and `cities/<plot>/{scan.json.gz,city.json.gz}`. Every write goes to a temporary file that is then moved into place, and the index is written last. The finished city is saved, not worked out again, so updating the mod can't mismatch a half-explored city.
+Files: `cities.json`, `players.json`, and `cities/<number>/{scan.json.gz,city.json.gz}`. Every write goes to a temporary file that is then moved into place, and the index is written last. The finished city is saved, not worked out again, so updating the mod can't mismatch a half-explored city.
 
 - [ ] **Step 3: Run `just test-mc` (expect PASS) and commit** as `Save cities with the world`
 
 ---
 
-### Task 11: The CodeCity dimension
+### Task 11: A world for every city
 
 **Files:**
 
-- Create: `minecraft/mod/build.gradle`, `mod/src/main/resources/fabric.mod.json`, `mod/.../CodeCityMod.java`, `mod/.../CityChunkGenerator.java`
-- Create: `mod/src/main/resources/data/codecity/dimension_type/city.json`, `.../dimension/city.json`, `.../worldgen/biome/city.json`
-- Test: `mod/src/gametest/java/io/codecity/mod/DimensionGameTest.java`
+- Create: `minecraft/mod/build.gradle`, `mod/src/main/resources/{fabric.mod.json,codecity.mixins.json}`, `mod/.../{CodeCityMod,CityWorlds,CityChunkGenerator}.java`, `mod/.../mixin/MinecraftServerAccessor.java`
+- Create: `mod/src/main/resources/data/codecity/dimension_type/city.json`, `.../worldgen/biome/city.json`
+- Test: `mod/src/gametest/java/io/codecity/mod/CityWorldsGameTest.java`
 - Modify: `minecraft/settings.gradle`, `justfile` (`test-mc` also runs `:mod:runGameTest`; new recipes `mc-client` for `:mod:runClient` and `mc-server` for `:mod:runServer`)
 
 **Interfaces:**
 
-- Consumes: `CityStore`, `CityRenderer`, `Plots`.
-- Produces: `CodeCityMod.CITY_LEVEL` (`ResourceKey<Level>`, `codecity:city`), `CodeCityMod.services(MinecraftServer)` returning `record Services(CityStore cities, TravelStore travel, CityLoader loader)`, opened when the server starts and closed when it stops.
+- Consumes: `CityStore`, `CityRenderer`.
+- Produces: `CityWorlds.open(CityStore.Entry)` returning the city's `ServerLevel`, making it if needed; `CityWorlds.isCity(ResourceKey<Level>)`; `CodeCityMod.services(MinecraftServer)` returning `record Services(CityStore cities, TravelStore travel, CityLoader loader, CityWorlds worlds)`, opened when the server starts and closed when it stops.
 
 - [ ] **Step 1: Set up the module**
 
-Follow Fabric's 26.4.1 example mod, with `main` only and no `client` source set. Turn on Loom's Fabric API game tests with their own source set. Bundle `core`'s classes into the mod's jar; Gson and ICU4J come from Minecraft and are not bundled. `fabric.mod.json`: id `codecity`, licence `AGPL-3.0-only`, depends on `minecraft ~26.4.1`, `java >=25` and `fabric-api`. Then run `./gradlew :mod:genSources`; the exact method signatures for Steps 3 and 4 come from there, not from memory.
+`main` only, no `client` source set. Loom's Fabric API game tests get their own source set. Bundle `core`'s classes into the mod's jar; Gson and ICU4J come from Minecraft and are not bundled. `fabric.mod.json`: id `codecity`, licence `AGPL-3.0-only`, depends on `minecraft ~26.4.1`, `java >=25` and `fabric-api`. Take method signatures from Minecraft's own classes, not from memory.
 
 - [ ] **Step 2: Write the failing game tests**
 
 ```java
-void dimensionExists()              // codecity:city is loaded: min y -128, height 1024
-void emptyWithoutACity()            // a chunk on an unused plot is all air
-void cityAppearsInItsPlot()         // save the "edge-files" city, load its chunks: every block equals CityRenderer's answer
+void cityWorldOpensWhileRunning()   // open(entry): min y -128, height 1024, in the server's list of worlds
+void openingTwiceGivesTheSameWorld()
+void citiesAreSeparate()            // a block changed in one city is untouched in another
+void cityAppearsInItsWorld()        // save the "edge-files" city, load its chunks: every block equals CityRenderer's answer
+void changesSurviveReopening()      // change a block, close the world, open it again: still changed
+void savedCitiesOpenAtStartup()     // every saved city has a world once the server has started
 void everyPaletteBlockExists()      // each name in colour-families.json and CityRenderer.palette() is a registered block
 void otherDimensionsUntouched()     // the overworld's generator and height are vanilla's
 ```
 
-- [ ] **Step 3: Write the dimension files**
+- [ ] **Step 3: Write the data files**
 
 Start `dimension_type/city.json` from vanilla 26.4.1's `the_end.json` and change: `min_y` −128, `height` 1024, `logical_height` 1024, `has_ender_dragon_fight` false, `has_fixed_time` true, `ambient_light` 0.5, `monster_spawn_light_level` 0. Remove its End music, and set the sky colour to `SCENE.SKY_COLOR` and the fog colour to `SCENE.FOG_COLOR` from `settings-defaults.json`. The biome spawns nothing and generates no features.
 
-- [ ] **Step 4: Implement `CityChunkGenerator`**
+- [ ] **Step 4: Implement**
 
-It extends `ChunkGenerator` and registers its codec as `codecity:city`; that registry isn't sent to players. For a chunk it finds the plot, asks `CityStore.cityAt`, and writes `CityRenderer`'s blocks into the chunk, then updates the heightmaps. Renderers are kept per plot. A block name that doesn't resolve is logged once and drawn as `minecraft:stone`. Terrain steps such as caves, structures and mobs do nothing.
+`CityWorlds` builds a `ServerLevel` the way `MinecraftServer.createLevels` builds the extra dimensions, and adds it to the server's worlds. It does so only on the server's thread and between ticks, never while the worlds are being ticked. All saved cities open once the server has started, before anyone can join.
 
-- [ ] **Step 5: Run `just test-mc` (expect PASS) and commit** as `Add the CodeCity dimension`
+`CityChunkGenerator` extends `ChunkGenerator` and registers its codec as `codecity:city`; that registry isn't sent to players. It holds its city's number and writes `CityRenderer`'s blocks into the chunk, then updates the heightmaps. A block name that doesn't resolve is logged once and drawn as `minecraft:stone`. Terrain steps such as caves, structures and mobs do nothing.
+
+- [ ] **Step 5: Run `just test-mc` (expect PASS) and commit** as `Give every city its own world`
 
 ---
 
@@ -710,7 +711,7 @@ It extends `ChunkGenerator` and registers its codec as `codecity:city`; that reg
 - [ ] **Step 1: Write the failing game tests**, using a local fake CodeCity server
 
 ```java
-void visitBuildsAndEnters()       // player ends at plaza block (-52, 1, 0) from the plot origin, facing east down the main street
+void visitBuildsAndEnters()       // player ends at plaza block (-52, 1, 0) in the city's world, facing east down the main street
 void visitAgainIsInstant()        // a second visit makes no request
 void homeIsExact()                // same dimension, position to 0.01, same facing
 void homeSurvivesCityHops()       // overworld -> city A -> city B -> home lands in the overworld

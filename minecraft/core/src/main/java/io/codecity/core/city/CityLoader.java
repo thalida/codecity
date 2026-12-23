@@ -29,8 +29,8 @@ import java.util.function.Consumer;
  * asking for the same repo share the work.
  */
 public final class CityLoader implements AutoCloseable {
-  /** Half a plot, less room for the ground around the city. */
-  static final int MAX_REACH = 250_000;
+  /** The last block Minecraft lets anyone reach. Cities have no other size limit. */
+  static final int WORLD_EDGE = 29_999_983;
   // Layout goes one call deeper per folder, and some repos nest hundreds deep.
   private static final long STACK_BYTES = 64L * 1024 * 1024;
 
@@ -149,11 +149,11 @@ public final class CityLoader implements AutoCloseable {
   }
 
   static void checkFits(BlockRect bounds) throws LoadException {
-    if (bounds.minX() < -MAX_REACH
-        || bounds.minZ() < -MAX_REACH
-        || bounds.maxX() > MAX_REACH
-        || bounds.maxZ() > MAX_REACH) {
-      throw new LoadException(Reason.TOO_LARGE, "This repo is too large to build");
+    if (bounds.minX() < -WORLD_EDGE
+        || bounds.minZ() < -WORLD_EDGE
+        || bounds.maxX() > WORLD_EDGE
+        || bounds.maxZ() > WORLD_EDGE) {
+      throw new LoadException(Reason.TOO_LARGE, "This city reaches past the edge of a Minecraft world");
     }
   }
 

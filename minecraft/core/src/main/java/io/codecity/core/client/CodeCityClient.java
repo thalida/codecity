@@ -51,10 +51,13 @@ public final class CodeCityClient implements ScanSource {
             .build();
   }
 
-  /** With the limits the mod uses. The server pings every 15 seconds while it works. */
+  /**
+   * With the limits the mod uses. The server pings every 15 seconds while it works. A reply may take
+   * a quarter of the game's memory, so none can crash it.
+   */
   public static CodeCityClient connectingTo(URI server) {
     return new CodeCityClient(
-        server, Duration.ofSeconds(10), Duration.ofSeconds(60), 256L * 1024 * 1024);
+        server, Duration.ofSeconds(10), Duration.ofSeconds(60), Runtime.getRuntime().maxMemory() / 4);
   }
 
   @Override
@@ -80,7 +83,7 @@ public final class CodeCityClient implements ScanSource {
       }
       return read(new SseReader(body, EVENTS::contains), onProgress);
     } catch (ReplyStream.TooLargeException e) {
-      throw new LoadException(Reason.TOO_LARGE, "This repo is too large to build", e);
+      throw new LoadException(Reason.TOO_LARGE, "This server doesn't have enough memory for this repo", e);
     } catch (IOException e) {
       if (Thread.interrupted()) throw new InterruptedException();
       throw unreachable(e);

@@ -118,10 +118,10 @@ class CityLoaderTest {
   }
 
   @Test
-  void tooWideForItsPlot() throws Exception {
-    CityLoader.checkFits(new BlockRect(-56, -250_000, 250_000, 24));
+  void onlyTheEdgeOfTheWorldStopsIt() throws Exception {
+    CityLoader.checkFits(new BlockRect(-56, -29_999_983, 29_999_983, 24));
     for (BlockRect wide :
-        List.of(new BlockRect(-56, -24, 250_001, 24), new BlockRect(-56, -250_001, 0, 24))) {
+        List.of(new BlockRect(-56, -24, 29_999_984, 24), new BlockRect(-56, -29_999_984, 0, 24))) {
       LoadException e = assertThrows(LoadException.class, () -> CityLoader.checkFits(wide));
       assertEquals(Reason.TOO_LARGE, e.reason());
     }

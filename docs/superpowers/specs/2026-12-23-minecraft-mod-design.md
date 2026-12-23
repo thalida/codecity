@@ -705,7 +705,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 | Not a URL, or a repo that doesn't exist or is private | The form reopens with what they typed and a plain reason                                                  |
 | codecity.io is unreachable or too slow                | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button                       |
 | Repo has no files                                     | `This repo is empty, so there's no city to build`                                                         |
-| City is too big for its plot (section 11.3)           | `This repo is too large to build`, and you stay where you are                                             |
+| Not enough memory for a very large repo               | Told so, and you stay where you are                                                                       |
 | No empty slot for the book and map                    | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
 | A book link points to a file an update removed        | `That file is no longer in this city`, and the book is brought up to date                                 |
 | The Back city was deleted                             | Back goes to the city before it, or disappears if there is none; Home still works                         |
@@ -716,7 +716,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 ## 7. Playing nicely with other worlds and mods
 
 - Everything is named under `codecity:`.
-- Cities exist only in the mod's own dimension. The mod never changes how other worlds generate, and outside its dimension it never places or removes blocks.
+- Every city is its own world, separate from yours and from every other city. The mod never changes how other worlds generate, and outside its cities it never places or removes blocks.
 - It doesn't use Nether portal blocks or change Nether portals.
 - The gem is a standard item with a custom look, and the portal's glow, light and labels are sent to players rather than saved in the world. Removing the mod therefore leaves plain amethyst frames, ordinary items and blank city maps behind.
 - To remove it safely, players leave the cities first, then remove CodeCity **but keep Fabric API installed**. Fabric API is what lets a world open when one of its dimensions is missing; without it the world can fail to load. The README and Modrinth page will say so.
@@ -850,7 +850,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | Portal frame sizes                                    | They follow the Nether portal rules                                                 |
 | Refused address types, and the rule for local folders | Turning these off would put the host's files at risk                                |
 | No automatic updates                                  | Thalida's decision (section 5.1)                                                    |
-| Space between cities and the dimension's height       | Changing them would break cities that already exist                                 |
+| The height of a city's world                          | Changing them would break cities that already exist                                 |
 | The plaza                                             | It is one fixed build, sized so everything fits (section 3.3)                       |
 | Left-out CodeCity settings                            | They control things Minecraft doesn't have, such as bloom                           |
 
@@ -872,7 +872,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 - **Biomes are data**, so players without the mod receive the city's own grass, leaf, sky and fog colours. How well leaf colour can vary from tree to tree must be tried early; if it blends badly, trees use fixed leaf blocks instead.
 - **Close-up pictures** are map images in packet-only item frames. This is unproven here, so a small test comes before the feature. If it fails, buildings keep the block version of each picture.
 - **The dimension is taller than normal**, 1,024 blocks with the ground 128 above the bottom. Minecraft allows up to 4,064.
-- **The dimension** ships as data files inside the mod with a custom chunk generator, which players' games never need to know about. An existing world picks it up the next time it is opened.
+- **Each city's world is made while the game runs.** Minecraft has no public way to do this, so two small accessors reach the server's list of worlds, and the mod builds a city's world the way Minecraft builds its own extra dimensions. The look of the sky and the biome ship as data files inside the mod. The custom chunk generator is something players' games never need to know about.
 - **Tools:** Java 25, Fabric Loom, Mojang names. Exact versions are pinned when work starts.
 
 ### 11.2 Parts
@@ -887,7 +887,7 @@ Each part has one job and can be tested alone. The first three don't depend on M
 | **Architecture**       | The kit of parts, the assembler that joins them, and the condition layer applied on top                                |
 | **Block renderer**     | For any chunk of a city, says exactly which blocks belong there. Same input, same answer, every time                   |
 | **City store**         | Saves each city's scan, layout, version and location with the world                                                    |
-| **Dimension**          | Gives new chunks their blocks from the renderer; empty sky elsewhere                                                   |
+| **City worlds**        | Opens a world for each city and gives its new chunks their blocks from the renderer; empty sky elsewhere               |
 | **Refresher**          | Checks for changes, compares old and new blocks, applies differences gradually                                         |
 | **Portals**            | Frames, gem, labels, who can change what                                                                               |
 | **Menus and settings** | Every form and menu, built from one list of settings: CodeCity's exported ones plus the mod's own; permissions; saving |
@@ -899,15 +899,15 @@ The block renderer being a pure function is what makes the rest simple. New area
 
 ### 11.3 Where cities go
 
-Each city gets its own square plot in the CodeCity dimension, 524,288 blocks across, with the gem at a fixed point in the middle **(call)**. There is no limit on the number of files (Thalida's decision). A test repo with 40,000 files all in one folder, the worst shape there is, reaches about 120,000 blocks and fits with room to grow.
+**Each city is its own world (Thalida's decision),** named `codecity:city/<number>`, with the gem at its centre. Nothing is next door, so a city can grow as much as it needs.
 
-**Cities never overlap, even as they grow (Thalida's request).** A city always stays inside its own plot. An update that wouldn't fit is refused and leaves the city as it was. The world has room for about 12,000 plots, handed out from the middle outwards.
+**There is no size limit (Thalida's decision).** Only two things can stop a city: the edge of a Minecraft world, about 30 million blocks from the gem, and the computer's memory. A test repo with 40,000 files all in one folder, the worst shape there is, reaches about 120,000 blocks.
 
-A deleted city's plot is not reused.
+A city's world is made on its first visit and opened again whenever the server starts, so a player who logged out in a city comes back to it. A deleted city's number is not reused.
 
 ### 11.4 Saved data
 
-- Per world: the list of cities and their plots, and the settings.
+- Per save: the list of cities and their numbers, and the settings.
 - Per city: repo and branch, the trimmed scan, the finished layout, the era and edit-group dates, the block version of each picture, and a version number. The layout is saved rather than recalculated, so updating the mod can't leave a half-explored city mismatched.
 - Per chunk: the city version it was drawn from. A mod update that changes how blocks are drawn counts as a new version and redraws the same way.
 - Per portal: position, direction, opening size, destination repo and branch, owner.
@@ -935,7 +935,7 @@ A deleted city's plot is not reused.
 ## 13. Order of work
 
 1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
-2. The dimension and one plain city: streets, sized and coloured buildings.
+2. City worlds and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building, a binary building and a vacant lot, reviewed with Thalida and adjusted until it feels right.
 4. Portals, the form, the Home portal, and the guidebook with its jumps, visiting another repo and Back.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the History chapter and the city map. The map-image and leaf-colour tests come first.
