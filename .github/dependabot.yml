@@ -24,6 +24,11 @@ updates:
         dependency-type: production
       development:
         dependency-type: development
+    ignore:
+      # typescript-eslint refuses to load on anything newer, which takes lint
+      # and one test suite down with it. Drop this once its peer range moves.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
     commit-message:
       prefix: chore
 
