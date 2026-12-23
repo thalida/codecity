@@ -18,6 +18,8 @@ dependencies {
 test {
     useJUnitPlatform()
     maxHeapSize = '2g'
+    // They take seconds, and a skipped run would report no counts.
+    outputs.upToDateWhen { false }
     // The two big cities, exported on demand rather than committed.
     def large = rootProject.file('../.local/minecraft-parity')
     inputs.files(fileTree(large)).withPropertyName('largeCities')

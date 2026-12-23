@@ -1,0 +1,27 @@
+package io.codecity.core.settings;
+
+import java.util.List;
+
+/** CodeCity's sizing and spacing settings, in CodeCity units. */
+public record LayoutSettings(
+    int minFloors,
+    int maxFloors,
+    double fullHeightLines,
+    double floorHeight,
+    double emptySlabFloors,
+    double minWidth,
+    double maxWidth,
+    double fullWidthKb,
+    double distanceFromRoad,
+    double dataHeightRatio,
+    double buildingGap,
+    double streetGap,
+    double rootEndPad,
+    double parentJoinPad,
+    double gemRadiusFrac,
+    double gemMinRadius,
+    List<Tier> tiers) {
+
+  /** Folders holding at least this many items get a street this wide. */
+  public record Tier(int minDescendants, double width) {}
+}
