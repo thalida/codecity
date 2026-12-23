@@ -32,6 +32,7 @@ const load = (path) => vite.ssrLoadModule(resolve(repo, 'app', path));
 
 const { layoutCity } = await load('src/city/layout/algorithm.ts');
 const schema = await load('src/state/settings/schema.ts');
+const { getHue } = await load('src/city/components/buildings/color.ts');
 const T = await load('tests/_helpers/layoutTreeFixtures.ts');
 
 // Finite and defined, or the export would silently pin a hole.
@@ -180,6 +181,11 @@ if (large) {
     'nested-600': T.genNestedTree('root', 'root', 600, 0, T.makeRng(3)),
     'weighted-2000': T.genWeightedTree('root', 'root', 2000, 0, T.makeRng(0xc0ffee)),
   };
+  // Extensions with no colour of their own, which get one from a hash.
+  const unknown = ['.zzz', '', '.文', '.😀', '.verylongextension'];
+  const hues = Object.fromEntries(unknown.map((ext) => [ext, getHue(ext, {})]));
+  outputs.set(resolve(parityDir, 'hues.json'), `${JSON.stringify(hues, null, 2)}\n`);
+
   for (const [name, tree] of Object.entries(cases)) {
     outputs.set(resolve(parityDir, `${name}.json`), parityText(tree));
   }

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "red",
+    "vivid": "minecraft:red_concrete",
+    "muted": "minecraft:red_wool",
+    "faded": "minecraft:red_terracotta"
+  },
+  {
+    "name": "orange",
+    "vivid": "minecraft:orange_concrete",
+    "muted": "minecraft:orange_wool",
+    "faded": "minecraft:orange_terracotta"
+  },
+  {
+    "name": "yellow",
+    "vivid": "minecraft:yellow_concrete",
+    "muted": "minecraft:yellow_wool",
+    "faded": "minecraft:yellow_terracotta"
+  },
+  {
+    "name": "lime",
+    "vivid": "minecraft:lime_concrete",
+    "muted": "minecraft:lime_wool",
+    "faded": "minecraft:lime_terracotta"
+  },
+  {
+    "name": "green",
+    "vivid": "minecraft:green_concrete",
+    "muted": "minecraft:green_wool",
+    "faded": "minecraft:green_terracotta"
+  },
+  {
+    "name": "sea",
+    "vivid": "minecraft:waxed_oxidized_copper",
+    "muted": "minecraft:dark_prismarine",
+    "faded": "minecraft:warped_planks"
+  },
+  {
+    "name": "cyan",
+    "vivid": "minecraft:cyan_concrete",
+    "muted": "minecraft:cyan_wool",
+    "faded": "minecraft:cyan_terracotta"
+  },
+  {
+    "name": "sky",
+    "vivid": "minecraft:light_blue_concrete",
+    "muted": "minecraft:light_blue_wool",
+    "faded": "minecraft:light_blue_terracotta"
+  },
+  {
+    "name": "blue",
+    "vivid": "minecraft:blue_concrete",
+    "muted": "minecraft:blue_wool",
+    "faded": "minecraft:blue_terracotta"
+  },
+  {
+    "name": "purple",
+    "vivid": "minecraft:purple_concrete",
+    "muted": "minecraft:purple_wool",
+    "faded": "minecraft:purple_terracotta"
+  },
+  {
+    "name": "magenta",
+    "vivid": "minecraft:magenta_concrete",
+    "muted": "minecraft:magenta_wool",
+    "faded": "minecraft:magenta_terracotta"
+  },
+  {
+    "name": "pink",
+    "vivid": "minecraft:pink_concrete",
+    "muted": "minecraft:pink_wool",
+    "faded": "minecraft:pink_terracotta"
+  }
+]
