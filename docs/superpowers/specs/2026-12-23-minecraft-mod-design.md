@@ -133,7 +133,7 @@ Each player sees their own Home, Back and New destinations, even when standing s
 ### 3.4 Exploring
 
 - **Signs** name every street, building and commit tree, and right-clicking one opens its details. Section 4.8 lists what each says.
-- **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. The guidebook (section 3.7) reaches every folder and file, and `/codecity goto <path>` does the same **(call)**.
+- **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. The guidebook (section 3.7) reaches every folder and file, and `/codecity goto <path>` does the same (confirmed by Thalida).
 - **Go inside** any building, including binary files (section 4.10). Empty files are vacant lots you can walk onto.
 - Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players, unless an operator turns them on (confirmed by Thalida). Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
 
