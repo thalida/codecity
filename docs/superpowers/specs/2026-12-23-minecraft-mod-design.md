@@ -106,7 +106,7 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
 
 **The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
-This is one new CodeCity layout setting, **Start area width**, in the shared layout rules. It is off on the web by default, so existing cities there don't change, and 48 blocks in the mod, where it is shown as **Plaza width**.
+This is one new CodeCity layout setting, **Start area width**, in the shared layout rules. Thalida has agreed to changing CodeCity for this. It is off on the web by default, so existing cities there don't change, and 48 blocks in the mod, where it is shown as **Plaza width**.
 
 Tried in a throwaway copy of the layout on 72 test cities:
 
