@@ -1,0 +1,221 @@
+{
+  "roofs": ["tank", "plant", "plant"],
+  "keys": {
+    "w": "wall",
+    "v": "vivid",
+    "g": "pane",
+    "t": "trim",
+    "a": "accent",
+    "b": "base",
+    "_": "lintel",
+    "-": "sill",
+    "c": "cornice",
+    "p": "post",
+    "h": "shutter_left",
+    "j": "shutter_right",
+    "f": "fin",
+    "m": "metal",
+    "r": "rail"
+  },
+  "trims": [
+    {
+      "trim": [
+        "smooth_stone",
+        "smooth_stone",
+        "smooth_stone|smooth_stone|andesite",
+        "andesite|smooth_stone|mossy_cobblestone"
+      ],
+      "accent": [
+        "polished_andesite",
+        "polished_andesite",
+        "polished_andesite",
+        "polished_andesite"
+      ],
+      "base": ["tuff_bricks", "tuff_bricks", "tuff_bricks|tuff", "tuff|mossy_cobblestone"],
+      "lintel": [
+        "smooth_stone_slab[type=bottom]",
+        "smooth_stone_slab[type=bottom]",
+        "smooth_stone_slab[type=bottom]",
+        "smooth_stone_slab[type=bottom]"
+      ],
+      "sill": [
+        "smooth_stone_slab[type=top]",
+        "smooth_stone_slab[type=top]",
+        "smooth_stone_slab[type=top]",
+        "smooth_stone_slab[type=top]"
+      ],
+      "cornice": "smooth_stone_slab[type=top]",
+      "step": "smooth_stone_slab[type=top]",
+      "post": ["andesite_wall", "andesite_wall", "andesite_wall", "andesite_wall"]
+    },
+    {
+      "trim": [
+        "light_gray_concrete",
+        "light_gray_concrete",
+        "light_gray_concrete|light_gray_concrete|light_gray_terracotta",
+        "light_gray_terracotta|light_gray_concrete|andesite"
+      ],
+      "accent": ["smooth_stone", "smooth_stone", "smooth_stone", "smooth_stone"],
+      "base": [
+        "stone_bricks",
+        "stone_bricks",
+        "stone_bricks|cracked_stone_bricks",
+        "cracked_stone_bricks|mossy_stone_bricks"
+      ],
+      "lintel": [
+        "light_gray_concrete_slab[type=bottom]",
+        "light_gray_concrete_slab[type=bottom]",
+        "light_gray_concrete_slab[type=bottom]",
+        "light_gray_concrete_slab[type=bottom]"
+      ],
+      "sill": [
+        "light_gray_concrete_slab[type=top]",
+        "light_gray_concrete_slab[type=top]",
+        "light_gray_concrete_slab[type=top]",
+        "light_gray_concrete_slab[type=top]"
+      ],
+      "cornice": [
+        "light_gray_concrete_stairs[half=top,facing={in}]",
+        "light_gray_concrete_stairs[half=top,facing={in}]",
+        "light_gray_concrete_stairs[half=top,facing={in}]",
+        "light_gray_concrete_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "light_gray_concrete_stairs[half=bottom,facing={in}]",
+        "light_gray_concrete_stairs[half=bottom,facing={in}]",
+        "light_gray_concrete_stairs[half=bottom,facing={in}]",
+        "light_gray_concrete_stairs[half=bottom,facing={in}]"
+      ],
+      "post": ["andesite_wall", "andesite_wall", "andesite_wall", "andesite_wall"]
+    },
+    {
+      "trim": [
+        "polished_andesite",
+        "polished_andesite",
+        "polished_andesite|andesite",
+        "andesite|mossy_cobblestone|andesite"
+      ],
+      "accent": [
+        "light_gray_concrete",
+        "light_gray_concrete",
+        "light_gray_concrete",
+        "light_gray_concrete"
+      ],
+      "base": ["tuff_bricks", "tuff_bricks", "tuff_bricks|tuff", "tuff|mossy_cobblestone"],
+      "lintel": [
+        "polished_andesite_slab[type=bottom]",
+        "polished_andesite_slab[type=bottom]",
+        "polished_andesite_slab[type=bottom]",
+        "polished_andesite_slab[type=bottom]"
+      ],
+      "sill": [
+        "polished_andesite_slab[type=top]",
+        "polished_andesite_slab[type=top]",
+        "polished_andesite_slab[type=top]",
+        "polished_andesite_slab[type=top]"
+      ],
+      "cornice": [
+        "polished_andesite_stairs[half=top,facing={in}]",
+        "polished_andesite_stairs[half=top,facing={in}]",
+        "polished_andesite_stairs[half=top,facing={in}]",
+        "polished_andesite_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "polished_andesite_stairs[half=bottom,facing={in}]",
+        "polished_andesite_stairs[half=bottom,facing={in}]",
+        "polished_andesite_stairs[half=bottom,facing={in}]",
+        "polished_andesite_stairs[half=bottom,facing={in}]"
+      ],
+      "post": ["andesite_wall", "andesite_wall", "andesite_wall", "andesite_wall"]
+    }
+  ],
+  "blocks": {
+    "shutter_left": "iron_trapdoor[facing={out},open=true]",
+    "shutter_right": "iron_trapdoor[facing={out},open=true]",
+    "fin": "iron_bars",
+    "metal": "iron_bars",
+    "rail": "iron_bars",
+    "blank": [
+      "tuff_bricks",
+      "tuff_bricks",
+      "spruce_planks|tuff_bricks",
+      "spruce_planks|birch_planks"
+    ],
+    "boards": "birch_trapdoor[facing={out},open=true]",
+    "door": ["birch_door", "poplar_door", "poplar_door", "birch_door"],
+    "door_frame": "smooth_stone",
+    "canopy": [
+      "white_concrete_slab[type=top]",
+      "white_concrete_slab[type=top]",
+      "white_concrete_slab[type=top]",
+      "smooth_stone_slab[type=top]"
+    ],
+    "lamp": "iron_chain",
+    "light": "sea_lantern",
+    "light_amber": "ochre_froglight",
+    "floor": ["birch_planks", "birch_planks", "birch_planks", "birch_planks|gravel"],
+    "roof": ["gravel", "gravel", "gravel", "gravel|moss_block|gravel"],
+    "roof_stairs": "smooth_stone_slab[type=bottom]",
+    "roof_slab": "smooth_stone_slab[type=bottom]",
+    "finial": "iron_chain",
+    "tank": "barrel[facing=up]",
+    "tank_legs": "iron_bars",
+    "plant": "light_gray_concrete",
+    "vent": "iron_trapdoor"
+  },
+  "sections": [
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["____", "    ", "    ", "    "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "tggw", "tggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", "    "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "aggw", "aggw", "wwww"],
+      "outside": ["    ", "    ", "    ", " -- "]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["w", "w", "w", "w"]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["t", "t", "t", "t"]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["wwww", "bggb", "bggb", "bwwb"],
+      "outside": ["----", "    ", "    ", "    "]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["tttt", "wggw", "wggw", "wwww"],
+      "outside": ["----", "p   ", "p   ", "p   "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["----", "    ", "    ", "    "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wwww", "tggw", "tggw", "wwww"],
+      "outside": ["----", "    ", "    ", "    "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", "    "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wttw", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", "    "]
+    }
+  ]
+}

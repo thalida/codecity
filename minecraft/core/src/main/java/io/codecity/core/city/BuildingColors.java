@@ -91,6 +91,11 @@ public final class BuildingColors {
     return block(hue(f.extension(), palette), ColorStep.VIVID);
   }
 
+  /** The block for one of the 12 families, where 0 is red. */
+  public static String ofFamily(int family, ColorStep step) {
+    return BLOCKS[family][step.ordinal()];
+  }
+
   static String block(int hue, ColorStep step) {
     return BLOCKS[family(hue)][step.ordinal()];
   }

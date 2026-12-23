@@ -1,0 +1,204 @@
+{
+  "roofs": ["garden", "garden", "solar", "terrace"],
+  "keys": {
+    "w": "wall",
+    "v": "vivid",
+    "g": "pane",
+    "t": "trim",
+    "a": "accent",
+    "b": "base",
+    "_": "lintel",
+    "-": "sill",
+    "c": "cornice",
+    "p": "post",
+    "h": "shutter_left",
+    "j": "shutter_right",
+    "f": "fin",
+    "m": "metal",
+    "r": "rail"
+  },
+  "trims": [
+    {
+      "trim": [
+        "white_concrete",
+        "white_concrete",
+        "white_concrete|white_concrete|white_terracotta",
+        "white_terracotta|white_concrete|calcite"
+      ],
+      "accent": ["smooth_quartz", "smooth_quartz", "smooth_quartz", "smooth_quartz"],
+      "base": ["polished_tuff", "polished_tuff", "polished_tuff", "polished_tuff"],
+      "lintel": [
+        "white_concrete_slab[type=bottom]",
+        "white_concrete_slab[type=bottom]",
+        "white_concrete_slab[type=bottom]",
+        "white_concrete_slab[type=bottom]"
+      ],
+      "sill": [
+        "white_concrete_slab[type=top]",
+        "white_concrete_slab[type=top]",
+        "white_concrete_slab[type=top]",
+        "white_concrete_slab[type=top]"
+      ],
+      "cornice": [
+        "white_concrete_stairs[half=top,facing={in}]",
+        "white_concrete_stairs[half=top,facing={in}]",
+        "white_concrete_stairs[half=top,facing={in}]",
+        "white_concrete_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "white_concrete_stairs[half=bottom,facing={in}]",
+        "white_concrete_stairs[half=bottom,facing={in}]",
+        "white_concrete_stairs[half=bottom,facing={in}]",
+        "white_concrete_stairs[half=bottom,facing={in}]"
+      ],
+      "post": [
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall"
+      ]
+    },
+    {
+      "trim": [
+        "smooth_quartz",
+        "smooth_quartz",
+        "smooth_quartz|smooth_quartz|calcite",
+        "calcite|smooth_quartz|white_terracotta"
+      ],
+      "accent": ["iron_block", "iron_block", "iron_block", "iron_block"],
+      "base": ["polished_basalt", "polished_basalt", "polished_basalt", "basalt"],
+      "lintel": [
+        "smooth_quartz_slab[type=bottom]",
+        "smooth_quartz_slab[type=bottom]",
+        "smooth_quartz_slab[type=bottom]",
+        "smooth_quartz_slab[type=bottom]"
+      ],
+      "sill": [
+        "smooth_quartz_slab[type=top]",
+        "smooth_quartz_slab[type=top]",
+        "smooth_quartz_slab[type=top]",
+        "smooth_quartz_slab[type=top]"
+      ],
+      "cornice": [
+        "smooth_quartz_stairs[half=top,facing={in}]",
+        "smooth_quartz_stairs[half=top,facing={in}]",
+        "smooth_quartz_stairs[half=top,facing={in}]",
+        "smooth_quartz_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "smooth_quartz_stairs[half=bottom,facing={in}]",
+        "smooth_quartz_stairs[half=bottom,facing={in}]",
+        "smooth_quartz_stairs[half=bottom,facing={in}]",
+        "smooth_quartz_stairs[half=bottom,facing={in}]"
+      ],
+      "post": [
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall"
+      ]
+    }
+  ],
+  "blocks": {
+    "shutter_left": "pale_oak_trapdoor[facing={left},open=true]",
+    "shutter_right": "pale_oak_trapdoor[facing={right},open=true]",
+    "fin": "pale_oak_trapdoor[facing={left},open=true]",
+    "metal": [
+      "waxed_copper_grate",
+      "waxed_exposed_copper_grate",
+      "waxed_weathered_copper_grate",
+      "waxed_oxidized_copper_grate"
+    ],
+    "rail": "glass_pane",
+    "blank": [
+      "gray_concrete",
+      "gray_concrete",
+      "gray_concrete|gray_terracotta",
+      "gray_terracotta|spruce_planks"
+    ],
+    "boards": "spruce_trapdoor[facing={out},open=true]",
+    "door": ["pale_oak_door", "pale_oak_door", "pale_oak_door", "pale_oak_door"],
+    "door_frame": "smooth_quartz",
+    "canopy": "smooth_quartz_slab[type=top]",
+    "lamp": "end_rod[facing=down]",
+    "light": "sea_lantern",
+    "light_amber": "ochre_froglight",
+    "floor": [
+      "pale_oak_planks",
+      "pale_oak_planks",
+      "pale_oak_planks",
+      "pale_oak_planks|gray_concrete"
+    ],
+    "roof": "gray_concrete",
+    "roof_stairs": "gray_concrete_stairs[facing={in}]",
+    "roof_slab": "gray_concrete_slab[type=bottom]",
+    "finial": "end_rod[facing=up]",
+    "garden": ["moss_block", "moss_block", "moss_block|coarse_dirt", "coarse_dirt|moss_block"],
+    "plants": [
+      "azalea|flowering_azalea|azalea_leaves[persistent=true]",
+      "azalea|azalea_leaves[persistent=true]|flowering_azalea",
+      "azalea|moss_carpet",
+      "dead_bush|moss_carpet|azalea"
+    ],
+    "solar": "daylight_detector",
+    "deck": [
+      "pale_oak_planks",
+      "pale_oak_planks",
+      "pale_oak_planks",
+      "pale_oak_planks|spruce_planks"
+    ]
+  },
+  "sections": [
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["f   ", "f   ", "f   ", "f   "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "tggw", "tggw", "wwww"]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "waaw"],
+      "outside": [" __ ", "    ", "    ", "    "]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["w", "w", "w", "w"]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["t", "t", "t", "t"]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["wwww", "tggt", "tggt", "wwww"],
+      "outside": ["----", "    ", "    ", "    "]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["wwww", "wggw", "wggw", "bbbb"],
+      "outside": ["----", "f   ", "f   ", "f   "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["----", "    ", "    ", "    "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wwww", "tggw", "tggw", "wwww"],
+      "outside": ["____", "    ", "    ", "    "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": [" -- ", "    ", "    ", "    "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wwww", "wggw", "wggw", "waaw"]
+    }
+  ]
+}

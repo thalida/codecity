@@ -1,0 +1,262 @@
+{
+  "roofs": ["gable", "hip", "mansard", "mansard"],
+  "keys": {
+    "w": "wall",
+    "v": "vivid",
+    "g": "pane",
+    "t": "trim",
+    "a": "accent",
+    "b": "base",
+    "_": "lintel",
+    "-": "sill",
+    "c": "cornice",
+    "p": "post",
+    "h": "shutter_left",
+    "j": "shutter_right",
+    "f": "fin",
+    "m": "metal",
+    "r": "rail"
+  },
+  "trims": [
+    {
+      "trim": [
+        "stone_bricks",
+        "stone_bricks",
+        "stone_bricks|stone_bricks|cracked_stone_bricks",
+        "cracked_stone_bricks|mossy_stone_bricks"
+      ],
+      "accent": [
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks"
+      ],
+      "base": [
+        "cobblestone",
+        "cobblestone",
+        "cobblestone|mossy_cobblestone",
+        "mossy_cobblestone|cobblestone"
+      ],
+      "lintel": [
+        "stone_brick_slab[type=bottom]",
+        "stone_brick_slab[type=bottom]",
+        "stone_brick_slab[type=bottom]",
+        "mossy_stone_brick_slab[type=bottom]"
+      ],
+      "sill": [
+        "stone_brick_slab[type=top]",
+        "stone_brick_slab[type=top]",
+        "stone_brick_slab[type=top]",
+        "mossy_stone_brick_slab[type=top]"
+      ],
+      "cornice": [
+        "stone_brick_stairs[half=top,facing={in}]",
+        "stone_brick_stairs[half=top,facing={in}]",
+        "stone_brick_stairs[half=top,facing={in}]",
+        "mossy_stone_brick_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "stone_brick_stairs[half=bottom,facing={in}]",
+        "stone_brick_stairs[half=bottom,facing={in}]",
+        "stone_brick_stairs[half=bottom,facing={in}]",
+        "mossy_stone_brick_stairs[half=bottom,facing={in}]"
+      ],
+      "post": ["stone_brick_wall", "stone_brick_wall", "stone_brick_wall", "mossy_stone_brick_wall"]
+    },
+    {
+      "trim": [
+        "stone_bricks",
+        "stone_bricks",
+        "stone_bricks|stone_bricks|cracked_stone_bricks",
+        "cracked_stone_bricks|mossy_stone_bricks"
+      ],
+      "accent": [
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks"
+      ],
+      "base": "bricks",
+      "lintel": [
+        "stone_brick_slab[type=bottom]",
+        "stone_brick_slab[type=bottom]",
+        "stone_brick_slab[type=bottom]",
+        "mossy_stone_brick_slab[type=bottom]"
+      ],
+      "sill": [
+        "stone_brick_slab[type=top]",
+        "stone_brick_slab[type=top]",
+        "stone_brick_slab[type=top]",
+        "mossy_stone_brick_slab[type=top]"
+      ],
+      "cornice": [
+        "stone_brick_stairs[half=top,facing={in}]",
+        "stone_brick_stairs[half=top,facing={in}]",
+        "stone_brick_stairs[half=top,facing={in}]",
+        "mossy_stone_brick_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "stone_brick_stairs[half=bottom,facing={in}]",
+        "stone_brick_stairs[half=bottom,facing={in}]",
+        "stone_brick_stairs[half=bottom,facing={in}]",
+        "mossy_stone_brick_stairs[half=bottom,facing={in}]"
+      ],
+      "post": ["stone_brick_wall", "stone_brick_wall", "stone_brick_wall", "mossy_stone_brick_wall"]
+    },
+    {
+      "trim": [
+        "polished_granite",
+        "polished_granite",
+        "polished_granite|granite",
+        "granite|polished_granite"
+      ],
+      "accent": [
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks",
+        "chiseled_stone_bricks"
+      ],
+      "base": ["bricks", "bricks", "bricks|granite", "bricks|mossy_cobblestone"],
+      "lintel": [
+        "polished_granite_slab[type=bottom]",
+        "polished_granite_slab[type=bottom]",
+        "polished_granite_slab[type=bottom]",
+        "polished_granite_slab[type=bottom]"
+      ],
+      "sill": [
+        "polished_granite_slab[type=top]",
+        "polished_granite_slab[type=top]",
+        "polished_granite_slab[type=top]",
+        "polished_granite_slab[type=top]"
+      ],
+      "cornice": [
+        "polished_granite_stairs[half=top,facing={in}]",
+        "polished_granite_stairs[half=top,facing={in}]",
+        "polished_granite_stairs[half=top,facing={in}]",
+        "polished_granite_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "polished_granite_stairs[half=bottom,facing={in}]",
+        "polished_granite_stairs[half=bottom,facing={in}]",
+        "polished_granite_stairs[half=bottom,facing={in}]",
+        "polished_granite_stairs[half=bottom,facing={in}]"
+      ],
+      "post": ["granite_wall", "granite_wall", "granite_wall", "granite_wall"]
+    }
+  ],
+  "blocks": {
+    "shutter_left": [
+      "dark_oak_trapdoor[facing={out},open=true]",
+      "dark_oak_trapdoor[facing={out},open=true]",
+      "dark_oak_trapdoor[facing={out},open=true]",
+      "dark_oak_trapdoor[facing={out},open=true]"
+    ],
+    "shutter_right": [
+      "dark_oak_trapdoor[facing={out},open=true]",
+      "dark_oak_trapdoor[facing={out},open=true]",
+      "dark_oak_trapdoor[facing={out},open=true]",
+      "dark_oak_trapdoor[facing={out},open=true]"
+    ],
+    "metal": "iron_bars",
+    "rail": "iron_bars",
+    "fin": "iron_chain",
+    "blank": ["bricks", "bricks", "spruce_planks|bricks", "spruce_planks|dark_oak_planks"],
+    "boards": "spruce_trapdoor[facing={out},open=true]",
+    "door": "dark_oak_door",
+    "door_frame": "dark_oak_planks",
+    "canopy": "dark_oak_stairs[half=bottom,facing={in}]",
+    "lamp": ["lantern", "lantern", "lantern", "iron_chain"],
+    "light": "sea_lantern",
+    "light_amber": "ochre_froglight",
+    "floor": [
+      "dark_oak_planks",
+      "dark_oak_planks",
+      "dark_oak_planks|spruce_planks",
+      "spruce_planks|dark_oak_planks"
+    ],
+    "roof": [
+      "deepslate_tiles",
+      "deepslate_tiles",
+      "deepslate_tiles|deepslate_tiles|cracked_deepslate_tiles",
+      "cracked_deepslate_tiles|deepslate_tiles|cobbled_deepslate"
+    ],
+    "roof_stairs": [
+      "deepslate_tile_stairs[facing={in}]",
+      "deepslate_tile_stairs[facing={in}]",
+      "deepslate_tile_stairs[facing={in}]",
+      "cobbled_deepslate_stairs[facing={in}]|deepslate_tile_stairs[facing={in}]"
+    ],
+    "roof_slab": "deepslate_tile_slab[type=bottom]",
+    "finial": [
+      "waxed_lightning_rod",
+      "waxed_exposed_lightning_rod",
+      "waxed_weathered_lightning_rod",
+      "waxed_oxidized_lightning_rod"
+    ],
+    "chimney": ["bricks", "bricks", "bricks", "bricks|mossy_cobblestone"]
+  },
+  "sections": [
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "h  j", "h  j", " -- "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wttw", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", " -- "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": [" cc ", "p  p", "p  p", " -- "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "tggt", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", " -- "]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["t", "t", "w", "w"]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["w", "t", "t", "w"]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["t", "t", "t", "t"]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["wwww", "wggw", "wggw", "bbbb"],
+      "outside": ["____", "    ", "    ", " -- "]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["wttw", "wggw", "wggw", "bbbb"],
+      "outside": ["____", "p   ", "p   ", "b   "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["cccc", "    ", "    ", " -- "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["cccc", "p   ", "p   ", "----"]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", " -- "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wttw", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", " -- "]
+    }
+  ]
+}

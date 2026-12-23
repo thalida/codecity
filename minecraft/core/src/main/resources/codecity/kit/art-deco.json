@@ -1,0 +1,309 @@
+{
+  "roofs": ["stepped", "stepped", "crown"],
+  "keys": {
+    "w": "wall",
+    "v": "vivid",
+    "g": "pane",
+    "t": "trim",
+    "a": "accent",
+    "b": "base",
+    "_": "lintel",
+    "-": "sill",
+    "c": "cornice",
+    "p": "post",
+    "h": "shutter_left",
+    "j": "shutter_right",
+    "f": "fin",
+    "m": "metal",
+    "r": "rail"
+  },
+  "trims": [
+    {
+      "trim": [
+        "polished_calcite",
+        "polished_calcite",
+        "polished_calcite|calcite",
+        "calcite|polished_calcite"
+      ],
+      "accent": [
+        "waxed_chiseled_copper",
+        "waxed_exposed_chiseled_copper",
+        "waxed_weathered_chiseled_copper",
+        "waxed_oxidized_chiseled_copper"
+      ],
+      "base": [
+        "polished_blackstone",
+        "polished_blackstone",
+        "polished_blackstone_bricks|cracked_polished_blackstone_bricks",
+        "cracked_polished_blackstone_bricks"
+      ],
+      "lintel": [
+        "polished_calcite_slab[type=bottom]",
+        "polished_calcite_slab[type=bottom]",
+        "polished_calcite_slab[type=bottom]",
+        "polished_calcite_slab[type=bottom]"
+      ],
+      "sill": [
+        "polished_calcite_slab[type=top]",
+        "polished_calcite_slab[type=top]",
+        "polished_calcite_slab[type=top]",
+        "polished_calcite_slab[type=top]"
+      ],
+      "cornice": [
+        "polished_calcite_stairs[half=top,facing={in}]",
+        "polished_calcite_stairs[half=top,facing={in}]",
+        "polished_calcite_stairs[half=top,facing={in}]",
+        "polished_calcite_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "polished_calcite_stairs[half=bottom,facing={in}]",
+        "polished_calcite_stairs[half=bottom,facing={in}]",
+        "polished_calcite_stairs[half=bottom,facing={in}]",
+        "polished_calcite_stairs[half=bottom,facing={in}]"
+      ],
+      "post": [
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall"
+      ]
+    },
+    {
+      "trim": [
+        "quartz_block",
+        "quartz_block",
+        "quartz_block|quartz_bricks",
+        "quartz_bricks|calcite"
+      ],
+      "accent": [
+        "chiseled_quartz_block",
+        "chiseled_quartz_block",
+        "chiseled_quartz_block",
+        "chiseled_quartz_block"
+      ],
+      "base": [
+        "polished_deepslate",
+        "polished_deepslate",
+        "polished_deepslate|cobbled_deepslate",
+        "cobbled_deepslate"
+      ],
+      "lintel": [
+        "quartz_slab[type=bottom]",
+        "quartz_slab[type=bottom]",
+        "quartz_slab[type=bottom]",
+        "quartz_slab[type=bottom]"
+      ],
+      "sill": [
+        "quartz_slab[type=top]",
+        "quartz_slab[type=top]",
+        "quartz_slab[type=top]",
+        "quartz_slab[type=top]"
+      ],
+      "cornice": [
+        "quartz_stairs[half=top,facing={in}]",
+        "quartz_stairs[half=top,facing={in}]",
+        "quartz_stairs[half=top,facing={in}]",
+        "quartz_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "quartz_stairs[half=bottom,facing={in}]",
+        "quartz_stairs[half=bottom,facing={in}]",
+        "quartz_stairs[half=bottom,facing={in}]",
+        "quartz_stairs[half=bottom,facing={in}]"
+      ],
+      "post": [
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall",
+        "polished_calcite_wall"
+      ]
+    },
+    {
+      "trim": [
+        "polished_blackstone",
+        "polished_blackstone",
+        "polished_blackstone_bricks|cracked_polished_blackstone_bricks",
+        "cracked_polished_blackstone_bricks"
+      ],
+      "accent": ["gold_block", "gold_block", "gilded_blackstone|gold_block", "gilded_blackstone"],
+      "base": [
+        "polished_blackstone",
+        "polished_blackstone",
+        "polished_blackstone_bricks|cracked_polished_blackstone_bricks",
+        "cracked_polished_blackstone_bricks"
+      ],
+      "lintel": [
+        "polished_blackstone_slab[type=bottom]",
+        "polished_blackstone_slab[type=bottom]",
+        "polished_blackstone_slab[type=bottom]",
+        "polished_blackstone_slab[type=bottom]"
+      ],
+      "sill": [
+        "polished_blackstone_slab[type=top]",
+        "polished_blackstone_slab[type=top]",
+        "polished_blackstone_slab[type=top]",
+        "polished_blackstone_slab[type=top]"
+      ],
+      "cornice": [
+        "polished_blackstone_stairs[half=top,facing={in}]",
+        "polished_blackstone_stairs[half=top,facing={in}]",
+        "polished_blackstone_stairs[half=top,facing={in}]",
+        "polished_blackstone_stairs[half=top,facing={in}]"
+      ],
+      "step": [
+        "polished_blackstone_stairs[half=bottom,facing={in}]",
+        "polished_blackstone_stairs[half=bottom,facing={in}]",
+        "polished_blackstone_stairs[half=bottom,facing={in}]",
+        "polished_blackstone_stairs[half=bottom,facing={in}]"
+      ],
+      "post": [
+        "polished_blackstone_wall",
+        "polished_blackstone_wall",
+        "polished_blackstone_wall",
+        "polished_blackstone_wall"
+      ]
+    }
+  ],
+  "blocks": {
+    "shutter_left": [
+      "waxed_copper_bars",
+      "waxed_exposed_copper_bars",
+      "waxed_weathered_copper_bars",
+      "waxed_oxidized_copper_bars"
+    ],
+    "shutter_right": [
+      "waxed_copper_bars",
+      "waxed_exposed_copper_bars",
+      "waxed_weathered_copper_bars",
+      "waxed_oxidized_copper_bars"
+    ],
+    "fin": "quartz_pillar",
+    "metal": [
+      "waxed_copper_grate",
+      "waxed_exposed_copper_grate",
+      "waxed_weathered_copper_grate",
+      "waxed_oxidized_copper_grate"
+    ],
+    "rail": [
+      "waxed_copper_bars",
+      "waxed_exposed_copper_bars",
+      "waxed_weathered_copper_bars",
+      "waxed_oxidized_copper_bars"
+    ],
+    "blank": [
+      "polished_blackstone_bricks",
+      "polished_blackstone_bricks",
+      "dark_oak_planks|polished_blackstone_bricks",
+      "dark_oak_planks|spruce_planks"
+    ],
+    "boards": "dark_oak_trapdoor[facing={out},open=true]",
+    "door": [
+      "waxed_copper_door",
+      "waxed_exposed_copper_door",
+      "waxed_weathered_copper_door",
+      "waxed_oxidized_copper_door"
+    ],
+    "door_frame": "polished_blackstone",
+    "canopy": [
+      "waxed_cut_copper_slab[type=top]",
+      "waxed_exposed_cut_copper_slab[type=top]",
+      "waxed_weathered_cut_copper_slab[type=top]",
+      "waxed_oxidized_cut_copper_slab[type=top]"
+    ],
+    "lamp": [
+      "waxed_copper_lantern",
+      "waxed_exposed_copper_lantern",
+      "waxed_weathered_copper_lantern",
+      "waxed_oxidized_copper_lantern"
+    ],
+    "light": "sea_lantern",
+    "light_amber": "ochre_froglight",
+    "floor": [
+      "polished_blackstone",
+      "polished_blackstone",
+      "polished_blackstone",
+      "cracked_polished_blackstone_bricks|polished_blackstone"
+    ],
+    "roof": [
+      "waxed_cut_copper",
+      "waxed_exposed_cut_copper",
+      "waxed_weathered_cut_copper",
+      "waxed_oxidized_cut_copper"
+    ],
+    "roof_stairs": [
+      "waxed_cut_copper_stairs[facing={in}]",
+      "waxed_exposed_cut_copper_stairs[facing={in}]",
+      "waxed_weathered_cut_copper_stairs[facing={in}]",
+      "waxed_oxidized_cut_copper_stairs[facing={in}]"
+    ],
+    "roof_slab": [
+      "waxed_cut_copper_slab[type=bottom]",
+      "waxed_exposed_cut_copper_slab[type=bottom]",
+      "waxed_weathered_cut_copper_slab[type=bottom]",
+      "waxed_oxidized_cut_copper_slab[type=bottom]"
+    ],
+    "finial": [
+      "waxed_lightning_rod",
+      "waxed_exposed_lightning_rod",
+      "waxed_weathered_lightning_rod",
+      "waxed_oxidized_lightning_rod"
+    ],
+    "tank": "barrel[facing=up]",
+    "tank_legs": "dark_oak_fence"
+  },
+  "sections": [
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "wwww"],
+      "outside": ["w   ", "w   ", "w   ", "w   "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["waaw", "wggw", "wggw", "wwww"],
+      "outside": ["p   ", "p   ", "p   ", "p   "]
+    },
+    {
+      "kind": "WINDOW",
+      "wall": ["wwww", "wggw", "wggw", "wmmw"],
+      "outside": ["w   ", "w   ", "w   ", "w   "]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["w", "w", "w", "w"]
+    },
+    {
+      "kind": "CORNER",
+      "wall": ["t", "t", "t", "t"]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["waaw", "wggw", "wggw", "bbbb"],
+      "outside": ["cccc", "t   ", "t   ", "t   "]
+    },
+    {
+      "kind": "GROUND",
+      "wall": ["wttw", "wggw", "wggw", "bbbb"],
+      "outside": ["____", "t   ", "t   ", "b   "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["waaw", "wggw", "wggw", "wwww"],
+      "outside": ["cccc", "t   ", "t   ", "t   "]
+    },
+    {
+      "kind": "TOP",
+      "wall": ["wttw", "wggw", "wggw", "wwww"],
+      "outside": ["____", "p   ", "p   ", "p   "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["waaw", "wggw", "wggw", "wwww"],
+      "outside": [" __ ", "    ", "    ", "    "]
+    },
+    {
+      "kind": "NARROW",
+      "wall": ["wwww", "wggw", "wggw", "wttw"],
+      "outside": ["    ", "    ", "    ", " -- "]
+    }
+  ]
+}
