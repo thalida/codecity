@@ -170,7 +170,8 @@ Rounding is applied to each shape's *edges*, never to its size, so shapes that d
 | Image or video → building shaped by its aspect ratio, picture on all four sides | Same (section 4.9) |
 | Near-black ground slab reaching 24 units past every building and street | Dark paving 6 blocks out, with rounded outer corners. The ground between buildings is paving; grass starts beyond it |
 | Commit → tree; author → firefly | Section 4.7 |
-| Floating island, gem, repo name, sky, haze | Section 4.11 |
+| Floating island | Section 4.15 |
+| Gem, repo name, sky, haze | Section 4.11 |
 | Rainbow line and outline on what you selected | Left out: you walk up to things instead of selecting them |
 
 ### 4.4 Colours
@@ -365,13 +366,12 @@ CodeCity has no interiors, so all of this is the mod's **(call)**.
 - A media building's ground floor is a gallery with the picture hung inside.
 - Lit windows have lit rooms behind them.
 
-### 4.11 Gem, repo name, island and sky
+### 4.11 Gem, repo name and sky
 
 | Thing | From CodeCity | In Minecraft |
 |---|---|---|
 | **Gem** | Eight differently coloured faces, white edges, see-through, half as wide in radius as the main street; turns, bobs, and its glow cycles through the colours every 10 seconds | Same size, colours and motion, up to 32 blocks tall. Its lowest point is 2 to 8 blocks above the ground. It isn't solid |
 | **Repo name** | White text 48 blocks tall, 218 blocks up with default settings, turned to face you, on a lavender beam that widens from the gem | Same size and place. The shimmering scan lines are left out |
-| **Island** | Irregular 32-sided top, five-step rocky underside, soft patches of lighter and darker ground | Same outline, steps and patches; grass `#18341f`, blue-grey rock. The island grows slightly if the plaza needs it |
 | **Sky** | Near-black with twinkling stars and a very faint aurora | Permanent night with Minecraft's stars. No aurora |
 | **Haze** | Dark purple mist round the lower half of buildings | Purple fog in the distance; Minecraft can't fog each building separately |
 | **Light** | Everything stays readable despite the dark sky | The dimension's base light is raised so wall colours read clearly, and lit windows and lamps still stand out |
@@ -416,7 +416,7 @@ These are additions, not CodeCity rules. Each follows data CodeCity already has,
 | Cracked blocks, loose bricks, dead lamps | Worn or abandoned condition |
 | Moss and vines on walls, roofs and ledges | Abandoned condition, and heavier on older eras. An old file still being edited looks like a restored Victorian |
 | Lamps, benches, planters | Street width and era |
-| Flowers, tall grass, bushes on the island | Decoration only |
+| Island plants, boulders, crystals, waterfalls, lookout | Decoration only |
 | Furniture and lighting inside buildings | Era, line count and condition |
 | A few villagers strolling the main street | Decoration only **(call)**; they can't trade |
 
@@ -425,11 +425,45 @@ One switch in the settings menu turns off extras, and another turns off architec
 ### 4.14 Where Minecraft has to differ
 
 - **Colours** come in steps instead of a smooth range (section 4.4).
-- **Island depth.** CodeCity's island is deeper than its radius, which would be over 1,000 blocks for the codecity repo. The underside keeps its shape but is squashed to at most 96 blocks **(call)**.
+- **Island depth.** CodeCity's island is deeper than its radius, about 1,000 blocks for the codecity repo. The underside is squashed to at most 96 blocks **(call)**; section 4.15 explains.
 - **Trees.** Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
 - **Fireflies and floating text** are shown only near a player, to keep the game fast.
 - **Pictures** are less sharp, and SVG and video show a placeholder.
 - **Selecting** doesn't exist here, so there is no rainbow line, no outline, and no fading of the rest of the city. You walk up to a building and read its sign, or jump to it.
+
+### 4.15 The island
+
+The whole city stands on one floating island with open night sky all around and below it.
+
+**From CodeCity**
+
+- **Outline:** 32 uneven sides, stretched to match the city's own length and width, and always big enough to hold every building.
+- **Top:** flat, dark green (`#18341f`), with soft lighter and darker patches about 64 blocks across.
+- **Edge:** a band of slightly lighter green round the rim, then rock.
+- **Underside:** blue-grey rock narrowing in five uneven, angled steps to a single point.
+
+| Repo | City | Island top |
+|---|---|---|
+| 13 files | 150 × 155 blocks | About 230 × 235 |
+| codecity | 1,660 × 1,410 | About 2,500 × 2,100 |
+
+**Walking outward** from the city, you cross dark paving, a grassy clearing, thick forest that thins as you go, and then the open rim.
+
+**Added for Minecraft (call)**
+
+- Grass, flowers, bushes, ferns and mossy boulders between the trees. The forest floor changes a little with each era's kind of tree.
+- Hanging roots and vines under the rim, and glowing crystals in the rock in the gem's eight colours, so the underside looks good at night.
+- A few thin waterfalls off the edge.
+- A railed lookout on the rim at the far end of the main street, for seeing the edge and the sky. Jump to a folder lists it.
+- The top stays flat. Hills would put buildings and streets at the wrong heights.
+
+**Falling off** puts you back on the plaza, unhurt.
+
+**Depth.** An island keeps CodeCity's full depth if that is 96 blocks or less, which covers cities up to about 160 blocks across. Bigger ones are flattened underneath. You can't see most of a large island's underside in Minecraft anyway, because of how far the game draws.
+
+**When the city changes size,** the island grows or shrinks with it at the next update. Its outline is recalculated, so rim, trees and waterfalls can move. Anyone standing where the ground disappears is moved to safety first.
+
+**Natural gaps** don't change the island's shape. They show in the forest rings on top of it.
 
 ## 5. Refreshing
 
