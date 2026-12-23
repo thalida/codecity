@@ -16,6 +16,7 @@ from api.git import (
     HostUnreachableError,
     RepoNotFoundError,
     SourceKind,
+    UNRECOGNIZED_SOURCE_ERROR,
     classify,
     list_remote_branches,
 )
@@ -25,7 +26,10 @@ router = APIRouter(prefix="/api", tags=["branches"])
 
 @router.get("/branches", response_model=BranchListResponse)
 def get_branches(src: str = Query(...)) -> BranchListResponse:
-    if classify(src) is not SourceKind.REMOTE:
+    kind = classify(src)
+    if kind is SourceKind.INVALID:
+        raise HTTPException(400, UNRECOGNIZED_SOURCE_ERROR)
+    if kind is SourceKind.LOCAL:
         raise HTTPException(400, "branches are only available for remote git URLs")
     try:
         branches, default = list_remote_branches(src)

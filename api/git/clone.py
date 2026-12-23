@@ -228,9 +228,15 @@ def _maybe_raise_clean_clone_error(
         )
 
 
+# What a remote may be reached over. classify() turns the rest away up front;
+# git is told too, for whatever reaches it another way (see README).
+REMOTE_PROTOCOLS = ("https", "http", "ssh")
+
+
 def _git_env() -> dict[str, str]:
     return {
         **os.environ,
+        "GIT_ALLOW_PROTOCOL": ":".join(REMOTE_PROTOCOLS),
         "GIT_TERMINAL_PROMPT": "0",
         "GIT_ASKPASS": "/usr/bin/true",
         "SSH_ASKPASS": "/usr/bin/true",

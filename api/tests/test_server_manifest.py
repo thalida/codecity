@@ -293,7 +293,11 @@ class TestErrorCode:
 
 
 def test_a_cloned_repo_stays_readable_after_the_scan_process_is_gone(
-    client: TestClient, repo: Path, tmp_path: Path, redirect_cache_root: Path
+    client: TestClient,
+    repo: Path,
+    tmp_path: Path,
+    redirect_cache_root: Path,
+    allow_file_remotes,
 ) -> None:
     """The end-to-end shape of #200: scan a remote, then read one of its files
     from a server instance that never saw the scan. The manifest's own (src,

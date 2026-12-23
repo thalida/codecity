@@ -32,6 +32,27 @@ Talking to a **remote** is a different job with different needs (credential
 prompts disabled, no `-C`, streamed progress) and lives in `clone.py`, which has
 its own `_run_git`.
 
+## Only three protocols, checked twice
+
+A remote is `https://`, `http://`, `ssh://` or the `git@host:path` form of ssh.
+`REMOTE_PROTOCOLS` in `clone.py` is the one list, and two things read it:
+
+- `classify` in `source.py` calls any other address invalid, so every route
+  refuses it before git runs.
+- `_git_env` in `clone.py` passes it to git as `GIT_ALLOW_PROTOCOL`, for an
+  address that reaches git some other way, like the stored origin of an old
+  clone.
+
+`file://` is the one that matters. It names a repo on this machine, so treating
+it as a remote would step around `CODECITY_ALLOW_LOCAL_REPOS`. `git://` is out
+because it is unauthenticated and unencrypted, and hosts that offer it offer
+https too.
+
+git-lfs does its own networking and ignores `GIT_ALLOW_PROTOCOL`.
+
+Tests clone from throwaway repos on disk, so they widen the list with the
+`allow_file_remotes` fixture.
+
 ## Clones are blobless, and that has consequences
 
 `ensure_clone` uses `--filter=blob:none`. Every commit and tree is kept, so

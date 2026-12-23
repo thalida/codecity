@@ -15,7 +15,9 @@ from api.git.clone import (
 _SHA = "12b2db409bb1115d3c5328fc7966dc035e2305a4"
 
 
-def test_lists_heads_and_default(make_fake_remote, tmp_path: Path) -> None:
+def test_lists_heads_and_default(
+    make_fake_remote, tmp_path: Path, allow_file_remotes
+) -> None:
     bare, _ = make_fake_remote(tmp_path)  # bare repo, HEAD → main, has 'feature' too
     branches, resolved_default = list_remote_branches(f"file://{bare}")
     assert "main" in branches
@@ -25,7 +27,7 @@ def test_lists_heads_and_default(make_fake_remote, tmp_path: Path) -> None:
     assert all("/" not in b for b in branches)
 
 
-def test_bogus_url_raises(tmp_path: Path) -> None:
+def test_bogus_url_raises(tmp_path: Path, allow_file_remotes) -> None:
     with pytest.raises((RepoNotFoundError, Exception)):
         list_remote_branches(f"file://{tmp_path / 'nope.git'}")
 
