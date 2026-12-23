@@ -96,6 +96,7 @@ services:
       ]
     environment:
       - PYRIGHT_PYTHON_FORCE_VERSION=${PYRIGHT_VERSION:-1.1.409}
+      - PYRIGHT_PYTHON_NODE_VERSION=${PYRIGHT_NODE_VERSION:-24.24.0}
     volumes:
       - './api:/srv/api:ro'
       - './uv.lock:/srv/uv.lock:ro'
