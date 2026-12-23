@@ -210,15 +210,29 @@ Grime still uses CodeCity's own age value, unchanged.
 
 | Layer | Decided by | Examples |
 |---|---|---|
-| Size class: cottage, townhouse, mid-rise, tower | Lines and bytes | A tall Victorian gets a grand base, repeated bays and a clock tower; a small one is a narrow townhouse |
-| Style | Creation date | Victorian through contemporary |
-| Parts: base, middle floors, corners, windows, door, roof, crown | The file's path picks among the variants for that style and size | Bay or flat windows, gable or mansard roof |
+| Height: how many floor pieces are stacked | Line count | 3 floors or 50 floors |
+| Width: how many wall sections each floor has | File size in bytes | A narrow townhouse or a full block |
+| Style: which set of pieces is used | Creation date | Victorian through contemporary |
+| Variant: which piece from that style's set | Picked from the file's path, so it looks random but never changes | Two Victorians: one with bay windows and a gable roof, one with flat windows and a mansard roof |
 | Colour | File type and last edit | Yellow for Python, vivid or faded |
 | Condition: pristine, lived-in, worn, abandoned | Last edit, plus grime from creation date | Clean trim and lit windows, up to cracks, bricked-up windows, moss and vines |
 
+**Buildings are stacked from modular floors.** Every style has its own set of pieces:
+
+```
+   roof / crown       one of several per style
+   top floor          one of several per style
+   middle floor  ┐
+   middle floor  ├    repeated to reach the file's floor count,
+   middle floor  ┘    mixing a few variants, with a ledge or setback now and then
+   ground floor       door, sign, entrance
+```
+
+Each floor is 4 blocks tall and is itself made of corner, wall and window sections, so the same floor design fits any width. The ground floor, top floor and roof count towards the file's floors and height; nothing is added on top. One- and two-floor buildings use combined pieces.
+
 The layers are independent, so any style can appear at any size and in any condition: a tall, run-down Victorian next to a tall, freshly restored one. Condition is applied over the finished building, so no part has to be designed twice for "clean" and "ruined".
 
-- Parts share standard connection sizes, so every variant in a style fits every other. A test builds each combination of style, size class and condition and checks for gaps, floating blocks and blocked doors.
+- Parts share standard connection sizes, so every floor in a style stacks on every other. A test builds each combination of style, height, width and condition and checks for gaps, floating blocks and blocked doors.
 - The same file always gets the same parts. When it is edited, its size, colour and condition can change, but it stays recognisably the same building.
 - Parts are data files, separate from the code that assembles them. New parts and whole new styles can be added without touching that code.
 - Walls have depth: recessed windows, sills, pilasters and ledges instead of flat faces.
@@ -228,7 +242,7 @@ The layers are independent, so any style can appear at any size and in any condi
 
 Empty files, binary files and media keep their CodeCity shapes and get trim only. If every file was created at the same time, the whole city is contemporary.
 
-**How the quality gets there.** The buildings are designed in code from standard blocks, not downloaded models. Polish takes rounds of looking at them in the game, so a **sample street** comes early (section 13): every style at every size class, each in pristine and abandoned condition, plus a few neighbours of the same style and size to check they look different. Whole cities aren't dressed until Thalida likes that street.
+**How the quality gets there.** The buildings are designed in code from standard blocks, not downloaded models. Polish takes rounds of looking at them in the game, so a **sample street** comes early (section 13): every style as a small, medium and tall building, each in pristine and abandoned condition, plus a few neighbours of the same style and size to check they look different. Whole cities aren't dressed until Thalida likes that street.
 
 ### 4.6 Minecraft extras
 
