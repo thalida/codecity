@@ -7,7 +7,9 @@ import io.codecity.core.store.TravelStore;
 import java.net.URI;
 import java.nio.file.Path;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -44,6 +46,9 @@ public final class CodeCityMod implements ModInitializer {
     ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openAll());
     ServerLifecycleEvents.SERVER_STOPPING.register(server -> services(server).loader().close());
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
+    ServerTickEvents.END_SERVER_TICK.register(CityTravel::catchFallers);
+    CommandRegistrationCallback.EVENT.register(
+        (dispatcher, registries, environment) -> CodeCityCommands.register(dispatcher));
   }
 
   private static Services start(MinecraftServer server) {

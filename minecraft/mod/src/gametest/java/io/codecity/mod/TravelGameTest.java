@@ -1,0 +1,240 @@
+package io.codecity.mod;
+
+import com.mojang.brigadier.CommandDispatcher;
+import io.codecity.core.client.RepoAddress;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+public class TravelGameTest {
+  private static final Vec3 PLAZA = new Vec3(-51.5, 1, 0.5);
+
+  private static MinecraftServer server(GameTestHelper helper) {
+    return helper.getLevel().getServer();
+  }
+
+  /** Saved cities outlive a test run, so each needs a name of its own. */
+  private static String repo(String kind) {
+    return kind + Long.toString(System.nanoTime(), 36);
+  }
+
+  private static boolean inCity(TestPlayer player) {
+    return CityWorlds.isCity(player.level().dimension());
+  }
+
+  private static boolean saved(MinecraftServer server, String repo) {
+    RepoAddress address = new RepoAddress("https://github.com/test/" + repo, null);
+    return CodeCityMod.services(server).cities().find(address).isPresent();
+  }
+
+  private static void check(boolean ok, String otherwise) {
+    if (!ok) throw new IllegalStateException(otherwise);
+  }
+
+  @GameTest(maxTicks = 400)
+  public void visitBuildsAndEnters(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo("visit"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              check(player.position().distanceTo(PLAZA) < 0.01, "At " + player.position());
+              check(player.getYRot() == -90, "Facing " + player.getYRot());
+              check(!player.level().getBlockState(player.blockPosition().below()).isAir(), "Air");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void visitAgainIsInstant(GameTestHelper helper) {
+    String repo = repo("again");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              player.run("codecity home");
+              check(!inCity(player), "Still in the city");
+              player.run("codecity visit https://github.com/Test/" + repo + ".git");
+            })
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not back in the city"))
+        .thenExecute(
+            () -> {
+              check(FakeCodeCity.requests(repo) == 1, "Asked the server again");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void homeIsExact(GameTestHelper helper) {
+    ServerLevel nether = server(helper).getLevel(Level.NETHER);
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.teleportTo(nether, 12.34, 200.5, -56.78, Set.of(), 33.5f, -12.25f, true);
+    Vec3 before = player.position();
+    player.run("codecity visit test/" + repo("exact"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              player.run("codecity home");
+              check(player.level() == nether, "In " + player.level().dimension());
+              // They fall a little while the city loads, since nothing is under them.
+              check(Math.abs(player.getX() - before.x) < 0.01, "At " + player.position());
+              check(Math.abs(player.getZ() - before.z) < 0.01, "At " + player.position());
+              check(player.getYRot() == 33.5f && player.getXRot() == -12.25f, "Turned");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void homeSurvivesCityHops(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    Vec3 before = player.position();
+    player.run("codecity visit test/" + repo("hop-a"));
+    ServerLevel[] first = new ServerLevel[1];
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              first[0] = player.level();
+              player.run("codecity visit test/" + repo("hop-b"));
+            })
+        .thenWaitUntil(
+            () ->
+                helper.assertTrue(
+                    inCity(player) && player.level() != first[0], "Not in the next city"))
+        .thenExecute(
+            () -> {
+              player.run("codecity home");
+              check(player.level() == server(helper).overworld(), "Not in the overworld");
+              check(player.position().distanceTo(before) < 2, "At " + player.position());
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest
+  public void homeOutsideACity(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    Vec3 before = player.position();
+    player.run("codecity home");
+    helper.assertTrue(player.wasTold("You're not in a city"), "Told " + player.told);
+    helper.assertTrue(player.position().equals(before), "Moved");
+    player.leave();
+    helper.succeed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void fallingReturnsToThePlaza(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo("fall"));
+    float[] health = new float[1];
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              health[0] = player.getHealth();
+              player.fallDistance = 200;
+              player.teleportTo(500, -101, 500);
+            })
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              check(inCity(player), "Left the city");
+              check(player.position().distanceTo(PLAZA) < 0.5, "At " + player.position());
+              check(player.fallDistance < 5, "Still falling");
+              check(player.getHealth() == health[0], "Hurt");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void failedLoadMovesNobody(GameTestHelper helper) {
+    String repo = repo("down");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(player.wasTold("Can't reach CodeCity"), "" + player.told))
+        .thenExecute(
+            () -> {
+              check(!inCity(player), "Moved");
+              check(!saved(server(helper), repo), "Saved a city");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void leftWhileLoading(GameTestHelper helper) {
+    String repo = repo("slow");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(FakeCodeCity.requests(repo) == 1, "Hasn't asked yet"))
+        .thenExecute(
+            () -> {
+              player.leave();
+              FakeCodeCity.release(repo);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(saved(server(helper), repo), "Not saved"))
+        .thenIdle(5)
+        .thenExecute(() -> check(!inCity(player), "Moved a player who left"))
+        .thenSucceed();
+  }
+
+  @GameTest
+  public void onlyOperatorsVisitForNow(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    var dispatcher = new CommandDispatcher<CommandSourceStack>();
+    CodeCityCommands.register(dispatcher);
+    var command = dispatcher.getRoot().getChild("codecity");
+    var anyone = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
+    helper.assertFalse(command.getChild("visit").canUse(anyone), "Anyone can visit");
+    helper.assertTrue(command.getChild("visit").canUse(player.operator()), "Operators can't");
+    helper.assertTrue(command.canUse(anyone), "Nobody can use it");
+    helper.assertTrue(command.getChild("home").canUse(anyone), "Can't get home");
+    player.leave();
+    helper.succeed();
+  }
+
+  @GameTest
+  public void badAddressSaysSo(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit file:///etc/passwd");
+    helper.assertTrue(player.wasTold("doesn't look like a repo"), "Told " + player.told);
+    player.leave();
+    helper.succeed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void listNamesCities(GameTestHelper helper) {
+    String repo = repo("listed");
+    TestCities.save(server(helper), repo, "one-file");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity list");
+    helper.assertTrue(player.wasTold("test/" + repo), "Told " + player.told);
+    player.leave();
+    helper.succeed();
+  }
+}

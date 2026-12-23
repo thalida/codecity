@@ -5,7 +5,11 @@
   "name": "CodeCity tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["io.codecity.mod.CityWorldsGameTest"]
+    "main": ["io.codecity.mod.FakeCodeCity"],
+    "fabric-gametest": [
+      "io.codecity.mod.CityWorldsGameTest",
+      "io.codecity.mod.TravelGameTest"
+    ]
   },
   "depends": { "codecity": "*" }
 }
