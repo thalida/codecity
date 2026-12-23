@@ -92,19 +92,19 @@ An amethyst frame that was never lit with a gem is only decoration.
 
 ### 3.3 Arriving
 
-You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The portals, guidebook stand and history board line the two long sides:
+You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The three portals and the guidebook stand line the two long sides:
 
 ```
    ┌─ Home ──── Back ───┐
    │                    │
  you ►                  ◆  ═════ main street ═════►
    │                    │
-   └─ New ─── books ── history ┘
+   └─ New ──── books ───┘
 ```
 
 **Size (call).** The plaza has two parts:
 
-- **The core** holds the portals, guidebook stand and history board. It is as wide as the main street (8 to 32 blocks) and 28 blocks long. On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move.
+- **The core** holds the portals and guidebook stand. It is as wide as the main street (8 to 32 blocks) and 28 blocks long. On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move.
 - **The gardens** widen it to as much as 48 × 48 blocks, with seating, planting and a paved surround, wherever there is room. Both real repos tested have room for the full size. Some made-up layouts had buildings right beside the core, and there the gardens shrink to fit.
 
 If new files later need garden space, an update takes it back and the portals stay where they are.
@@ -167,7 +167,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 | **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend | Nothing, it's for reading |
 | **Folders** | The top-level folders, with how many files each holds | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
 | **Landmarks** | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there |
-| **History** | Each era with its dates and the quiet gaps between them | Takes you to that era's oldest building |
+| **History** | A timeline of the eras and the quiet gaps between them (section 4.11) | Shows an era's dates, then takes you to its oldest building |
 | **People** | The authors with the most commits, each in their firefly colour | Takes you to their latest commit's tree |
 
 - **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
@@ -466,20 +466,24 @@ An earlier draft said permanent dusk. CodeCity's sky is night, so the city follo
 
 **The plaza** wears the newest era's style, because it is where the project is now **(call)**. Its portals are amethyst frames too, always the smallest size so that all of them fit **(call)**.
 
-**The history board** on the plaza shows the natural gaps as one timeline **(call)**:
+**The guidebook's History chapter** shows the natural gaps as one timeline **(call)**:
 
 ```
-┌───────────────────────────────────────────────┐
-│  How thalida/codecity was built               │
-│  Victorian      ███████████   267 buildings   │
-│                 · 7 quiet days ·              │
-│  Mid-century    ███            68 buildings   │
-│                 · 14 quiet days ·             │
-│  Contemporary   ██████████████ 437 buildings  │
-└───────────────────────────────────────────────┘
+┌──────────────────────┐
+│  History             │
+│                      │
+│  › Victorian         │
+│    ██████ 267        │
+│   · 7 quiet days ·   │
+│  › Mid-century       │
+│    ██ 68             │
+│   · 14 quiet days ·  │
+│  › Contemporary      │
+│    ██████████ 437    │
+└──────────────────────┘
 ```
 
-Right-clicking it gives each era's dates, with a button to jump to that era's oldest building.
+Clicking an era shows its dates and a link to that era's oldest building. The number is how many buildings date from it.
 
 ### 4.12 Where natural gaps apply
 
@@ -490,7 +494,7 @@ There is one set of era dates per city, from file creation, and one set of edit 
 | Building style and interior | Colour step | Missing and lit windows | Positions and sizes of buildings and streets |
 | Media and binary building style | Condition: cracks, moss, vines, cobwebs | Amber light and grime | File-type colour family |
 | Street furniture, paving detail, signs | | | Tree order |
-| Plaza, era plaques, history board | | Tree height and growth | Leaf colour (commits that day) |
+| Plaza, era plaques, History chapter | | Tree height and growth | Leaf colour (commits that day) |
 | | | | Fireflies |
 
 ### 4.13 Minecraft extras
@@ -782,7 +786,7 @@ A deleted city's plot is not reused.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
-5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the history board and the city map. The map-image and leaf-colour tests come first.
+5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the History chapter and the city map. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
 7. Extras: moss, vines, street furniture, interiors, lifts, fireflies.
 8. Hardening, README, and a file ready for Modrinth.
