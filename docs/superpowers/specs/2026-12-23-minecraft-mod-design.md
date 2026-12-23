@@ -104,9 +104,20 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
 
 **Size.** The plaza is an open paved square behind the gem, 48 blocks wide and 32 deep, so arriving never feels confined (Thalida's decision). It has no gardens. There is one setting for it, **Plaza width**.
 
-It gets narrower only where the city's own buildings or streets are in the way, because CodeCity decides where those go. In 72 test cities it was at least as wide as the main street every time, and usually wider: 41 had room for the full 48 blocks, including both real repos, 23 had 32 to 47, and 8 very small ones had 12 to 24.
+**The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
-CodeCity has no setting for a start area. Its gem size, street width and halo width settings still change the space around the gem as they do on the web.
+This is one new CodeCity layout setting, **Start area width**, in the shared layout rules. It is off on the web by default, so existing cities there don't change, and 48 blocks in the mod, where it is shown as **Plaza width**.
+
+Tried in a throwaway copy of the layout on 72 test cities:
+
+| | Without it | With it |
+|---|---|---|
+| Cities with something in the plaza | 31 | 0 |
+| Buildings overlapping a building or street | 0 | 0 |
+
+33 cities, including both real repos, came out exactly the same. In the other 39 some buildings sit further along the main street, which typically grew by about 4%, and by 35% at most. Those cities differ a little from the web unless the setting is turned on there too.
+
+CodeCity's gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
 | Portal | Goes to | When it shows |
 |---|---|---|
@@ -603,7 +614,7 @@ Any player can do this. A city can be checked at most once a minute, because eac
 
 Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
 
-Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem never moves, because every layout is anchored to it, so the plaza stays where it is too. It can only get wider or narrower, with the portals staying along its edges.
+Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem never moves, because every layout is anchored to it, and the plaza's space is reserved, so both stay where they are.
 
 ### 5.3 With several players
 
@@ -833,7 +844,7 @@ A deleted city's plot is not reused.
 
 ## 12. How we'll know it works
 
-- **Same city as the web app.** The TypeScript layout produces test files for several repo shapes, including the existing 2,000, 10,000 and 30,000-file cases. The Java layout must match every position to 0.0001 units. If someone changes the TypeScript rules without updating the mod, CI fails.
+- **Same city as the web app.** The TypeScript layout produces test files for several repo shapes, including the existing 2,000, 10,000 and 30,000-file cases. The Java layout must match every position to 0.0001 units, with the start area both off and on. With it off, the web app's existing layout tests must not change. With it on, nothing may touch the reserved space. If someone changes the TypeScript rules without updating the mod, CI fails.
 - **Every setting accounted for.** CI fails if CodeCity gains or loses a setting that section 15's list, kept as a data file in the mod, doesn't cover.
 - **Pictures.** Damaged, huge, wrongly named and unsupported files show the placeholder, and never stall or crash the game.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
@@ -850,7 +861,7 @@ A deleted city's plot is not reused.
 
 ## 13. Order of work
 
-1. Scan client, layout and matching tests. No Minecraft yet.
+1. The start area setting in CodeCity's layout, then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
