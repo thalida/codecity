@@ -1,0 +1,207 @@
+package io.codecity.core.city;
+
+import io.codecity.core.client.CodeCityClient;
+import io.codecity.core.client.LoadException;
+import io.codecity.core.client.LoadException.Reason;
+import io.codecity.core.client.RepoAddress;
+import io.codecity.core.client.ScanProgress;
+import io.codecity.core.client.ScanSource;
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.LayoutSettings;
+import io.codecity.core.settings.PaletteSettings;
+import io.codecity.core.settings.SettingsLoader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+
+/**
+ * Loads cities on its own threads, a few at a time. Each player loads one at a time, and players
+ * asking for the same repo share the work.
+ */
+public final class CityLoader implements AutoCloseable {
+  /** Half a plot, less room for the ground around the city. */
+  static final int MAX_REACH = 250_000;
+  // Layout goes one call deeper per folder, and some repos nest hundreds deep.
+  private static final long STACK_BYTES = 64L * 1024 * 1024;
+
+  /** A finished city, and the server's reply it was built from. */
+  public record Loaded(City city, byte[] rawJson) {}
+
+  private static final class Job {
+    final RepoAddress repo;
+    final CompletableFuture<Loaded> result = new CompletableFuture<>();
+    final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
+    final Set<UUID> players = new HashSet<>();
+    volatile String status;
+
+    Job(RepoAddress repo) {
+      this.repo = repo;
+    }
+
+    void say(String text) {
+      status = text;
+      for (Consumer<String> listener : listeners) tell(listener, text);
+    }
+
+    static void tell(Consumer<String> listener, String text) {
+      try {
+        listener.accept(text);
+      } catch (RuntimeException e) {
+        // Progress is only for show; failing to show it mustn't lose the city.
+      }
+    }
+  }
+
+  private final ScanSource source;
+  private final int parallel;
+  private final LayoutSettings settings = SettingsLoader.layoutDefaults();
+  private final PaletteSettings palette = SettingsLoader.paletteDefaults();
+
+  // All guarded by `this`.
+  private final Map<String, Job> jobs = new HashMap<>();
+  private final Map<UUID, Job> byPlayer = new HashMap<>();
+  private final Queue<Job> waiting = new ArrayDeque<>();
+  private final Set<Thread> running = new HashSet<>();
+  private boolean closed;
+
+  public CityLoader(ScanSource source, int parallel) {
+    this.source = source;
+    this.parallel = parallel;
+  }
+
+  /**
+   * Starts loading, or joins a load of the same repo. The result and the status arrive on another
+   * thread; a failure is a {@link LoadException} written for the player.
+   */
+  public CompletableFuture<Loaded> load(RepoAddress repo, UUID player, Consumer<String> status) {
+    Job job;
+    synchronized (this) {
+      if (closed) return refused("The server is stopping");
+      Job mine = byPlayer.get(player);
+      if (mine != null && !mine.repo.key().equals(repo.key())) {
+        return refused("You're already loading " + mine.repo.displayName());
+      }
+      job = jobs.get(repo.key());
+      boolean isNew = job == null;
+      if (isNew) {
+        job = new Job(repo);
+        jobs.put(repo.key(), job);
+      }
+      job.players.add(player);
+      byPlayer.put(player, job);
+      job.listeners.add(status);
+      if (isNew) {
+        if (running.size() < parallel) {
+          start(job);
+        } else {
+          waiting.add(job);
+          job.status = place(waiting.size());
+        }
+      }
+      if (job.status != null) Job.tell(status, job.status);
+    }
+    return job.result.copy();
+  }
+
+  private void start(Job job) {
+    Thread thread =
+        new Thread(null, () -> run(job), "CodeCity loader " + job.repo.displayName(), STACK_BYTES);
+    thread.setDaemon(true);
+    running.add(thread);
+    thread.start();
+  }
+
+  private void run(Job job) {
+    Loaded loaded = null;
+    Throwable failure = null;
+    try {
+      loaded = build(job);
+    } catch (LoadException e) {
+      failure = e;
+    } catch (InterruptedException e) {
+      failure = new LoadException(Reason.REFUSED, "The server is stopping", e);
+    } catch (Throwable t) {
+      // Even a stack overflow must free the slot and tell the player.
+      failure = new LoadException(Reason.BAD_RESPONSE, "Something went wrong building it", t);
+    }
+    finish(job);
+    if (failure == null) job.result.complete(loaded);
+    else job.result.completeExceptionally(failure);
+  }
+
+  private Loaded build(Job job) throws LoadException, InterruptedException {
+    job.say("Asking CodeCity…");
+    CodeCityClient.Scan scan = source.fetch(job.repo, p -> job.say(describe(p)));
+    job.say("Laying out streets…");
+    City city = CityFactory.build(job.repo, scan.manifest(), settings, palette);
+    checkFits(city.bounds());
+    return new Loaded(city, scan.rawJson());
+  }
+
+  static void checkFits(BlockRect bounds) throws LoadException {
+    if (bounds.minX() < -MAX_REACH
+        || bounds.minZ() < -MAX_REACH
+        || bounds.maxX() > MAX_REACH
+        || bounds.maxZ() > MAX_REACH) {
+      throw new LoadException(Reason.TOO_LARGE, "This repo is too large to build");
+    }
+  }
+
+  private static String describe(ScanProgress p) {
+    return switch (p) {
+      case ScanProgress.Cloning c ->
+          c.percent() == null ? "Cloning…" : "Cloning… " + c.percent() + "%";
+      case ScanProgress.Scanning s ->
+          s.files() == null
+              ? "Scanning…"
+              : String.format(Locale.ROOT, "Scanning… %,d files", s.files());
+    };
+  }
+
+  private static String place(int ahead) {
+    return "Waiting… " + ahead + " ahead of you";
+  }
+
+  /** Frees the job's places first, so its players can load again straight away. */
+  private synchronized void finish(Job job) {
+    jobs.remove(job.repo.key());
+    job.players.forEach(byPlayer::remove);
+    running.remove(Thread.currentThread());
+    if (closed) return;
+    Job next = waiting.poll();
+    if (next != null) start(next);
+    int ahead = 1;
+    for (Job still : waiting) still.say(place(ahead++));
+  }
+
+  private static CompletableFuture<Loaded> refused(String why) {
+    return CompletableFuture.failedFuture(new LoadException(Reason.REFUSED, why));
+  }
+
+  /** Stops every load. Anyone still waiting is told the server is stopping. */
+  @Override
+  public void close() {
+    List<Job> abandoned;
+    synchronized (this) {
+      if (closed) return;
+      closed = true;
+      abandoned = new ArrayList<>(waiting);
+      waiting.clear();
+      running.forEach(Thread::interrupt);
+    }
+    for (Job job : abandoned) {
+      job.result.completeExceptionally(
+          new LoadException(Reason.REFUSED, "The server is stopping"));
+    }
+  }
+}

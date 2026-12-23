@@ -1,0 +1,123 @@
+package io.codecity.core.city;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.codecity.core.Fixtures;
+import io.codecity.core.client.RepoAddress;
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.scan.Manifest;
+import io.codecity.core.settings.SettingsLoader;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.FieldSource;
+
+public class CityFactoryTest {
+  @SuppressWarnings("unused") // read by @FieldSource
+  static final List<String> CASES = Fixtures.CASES;
+
+  public static City city(String parityCase) {
+    return city(Fixtures.manifest(parityCase));
+  }
+
+  static City city(Manifest m) {
+    return CityFactory.build(
+        new RepoAddress("https://github.com/a/b", null),
+        m,
+        SettingsLoader.layoutDefaults(),
+        SettingsLoader.paletteDefaults());
+  }
+
+  private static CityBuilding building(City c, String path) {
+    return c.buildings().stream().filter(b -> b.path().equals(path)).findFirst().orElseThrow();
+  }
+
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void neighboursNeverOverlap(String name) {
+    City c = city(name);
+    Map<Long, String> taken = new HashMap<>();
+    for (CityBuilding b : c.buildings()) {
+      for (int x = b.base().minX(); x < b.base().maxX(); x++) {
+        for (int z = b.base().minZ(); z < b.base().maxZ(); z++) {
+          String other = taken.put(((long) x << 32) ^ (z & 0xffffffffL), b.path());
+          assertEquals(null, other, b.path() + " overlaps");
+        }
+      }
+    }
+    for (CityStreet s : c.streets()) {
+      for (int x = s.base().minX(); x < s.base().maxX(); x++) {
+        for (int z = s.base().minZ(); z < s.base().maxZ(); z++) {
+          String other = taken.get(((long) x << 32) ^ (z & 0xffffffffL));
+          assertEquals(null, other, s.path() + " runs through a building");
+        }
+      }
+    }
+  }
+
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void everyBuildingIsAtLeastFourWide(String name) {
+    for (CityBuilding b : city(name).buildings()) {
+      assertTrue(b.base().maxX() - b.base().minX() >= 4, b.path());
+      assertTrue(b.base().maxZ() - b.base().minZ() >= 4, b.path());
+    }
+  }
+
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void plazaIsFixed(String name) {
+    City c = city(name);
+    assertEquals(new BlockRect(-56, -24, 0, 24), c.plaza());
+    c.buildings().forEach(b -> assertFalse(b.base().overlaps(c.plaza()), b.path()));
+    c.streets().forEach(s -> assertFalse(s.base().overlaps(c.plaza()), s.path()));
+  }
+
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void boundsHoldEverything(String name) {
+    City c = city(name);
+    assertEquals(c.bounds(), c.bounds().union(c.plaza()));
+    c.buildings().forEach(b -> assertEquals(c.bounds(), c.bounds().union(b.base())));
+    c.streets().forEach(s -> assertEquals(c.bounds(), c.bounds().union(s.base())));
+  }
+
+  @Test
+  void heightsInBlocks() {
+    // 1:1 pictures are one width tall: 28 blocks of width gives 7 floors of 4.
+    CityBuilding b = building(city("edge-files"), "root/unsized.webp");
+    int width = b.base().maxX() - b.base().minX();
+    assertEquals(0, b.height() % 4);
+    assertTrue(Math.abs(b.height() - width) <= 2, b.height() + " tall, " + width + " wide");
+  }
+
+  @Test
+  void emptyFilesAreLots() {
+    City c = city("edge-files");
+    CityBuilding empty = building(c, "root/empty.txt");
+    assertTrue(empty.lot());
+    assertEquals(0, empty.height());
+    CityBuilding unknown = building(c, "root/unmeasured.c");
+    assertFalse(unknown.lot());
+    assertTrue(unknown.height() >= 4);
+  }
+
+  @Test
+  void depthCountsFolders() {
+    City c = city("names");
+    for (CityStreet s : c.streets()) {
+      assertEquals(s.root() ? 0 : 1, s.depth(), s.path());
+    }
+    assertEquals("a/b", c.name());
+  }
+
+  @Test
+  void worksWithoutAScanDate() {
+    assertEquals(null, Fixtures.manifest("one-file").scannedAt());
+    assertEquals("minecraft:", building(city("one-file"), "root/f00000.c").wall().substring(0, 10));
+  }
+}

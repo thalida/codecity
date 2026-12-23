@@ -1,0 +1,229 @@
+package io.codecity.core.city;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.codecity.core.client.CodeCityClient;
+import io.codecity.core.client.LoadException;
+import io.codecity.core.client.LoadException.Reason;
+import io.codecity.core.client.RepoAddress;
+import io.codecity.core.client.ScanProgress;
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.scan.DirNode;
+import io.codecity.core.scan.FileNode;
+import io.codecity.core.scan.Manifest;
+import io.codecity.core.scan.RangeStat;
+import io.codecity.core.scan.TreeNode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+
+@Timeout(20)
+class CityLoaderTest {
+  private final UUID ada = new UUID(0, 1);
+  private final UUID bo = new UUID(0, 2);
+  private final UUID cy = new UUID(0, 3);
+  private final UUID di = new UUID(0, 4);
+  private final AtomicInteger fetches = new AtomicInteger();
+  private final CountDownLatch release = new CountDownLatch(1);
+  private final CountDownLatch bothBusy = new CountDownLatch(2);
+  private CityLoader loader;
+
+  private static RepoAddress repo(String name) {
+    return assertDoesNotThrow(() -> RepoAddress.parse("a/" + name, null));
+  }
+
+  private static CodeCityClient.Scan scan(int files) {
+    List<TreeNode> list = new ArrayList<>();
+    for (int i = 0; i < files; i++) {
+      list.add(
+          new FileNode("f" + i, "f" + i, ".c", 9L, 9, false, null, null, null, null, null));
+    }
+    DirNode root = new DirNode("r", ".", list, files, files);
+    RangeStat one = new RangeStat(9, 9);
+    return new CodeCityClient.Scan(new Manifest(root, one, one, null, "sig"), new byte[] {1});
+  }
+
+  private CompletableFuture<CityLoader.Loaded> load(String name, UUID player) {
+    return loader.load(repo(name), player, s -> {});
+  }
+
+  private static LoadException failure(CompletableFuture<?> f) {
+    CompletionException e = assertThrows(CompletionException.class, f::join);
+    return assertInstanceOf(LoadException.class, e.getCause());
+  }
+
+  /** Two loads at once, each held until {@code release}. */
+  private void slowLoader() {
+    loader =
+        new CityLoader(
+            (r, progress) -> {
+              fetches.incrementAndGet();
+              bothBusy.countDown();
+              release.await();
+              return scan(3);
+            },
+            2);
+  }
+
+  @AfterEach
+  void close() {
+    release.countDown();
+    if (loader != null) loader.close();
+  }
+
+  @Test
+  void statusWording() {
+    loader =
+        new CityLoader(
+            (r, progress) -> {
+              progress.accept(new ScanProgress.Cloning(null));
+              progress.accept(new ScanProgress.Cloning(42));
+              progress.accept(new ScanProgress.Scanning(null));
+              progress.accept(new ScanProgress.Scanning(1310));
+              return scan(3);
+            },
+            2);
+    List<String> seen = new CopyOnWriteArrayList<>();
+    City c = loader.load(repo("x"), ada, seen::add).join().city();
+    assertEquals(
+        List.of(
+            "Asking CodeCity…", "Cloning…", "Cloning… 42%", "Scanning…", "Scanning… 1,310 files",
+            "Laying out streets…"),
+        seen);
+    assertEquals(3, c.buildings().size());
+    assertEquals("sig", c.contentSignature());
+  }
+
+  @Test
+  void hugeReposAreFine() {
+    // All in one folder, which makes the longest street.
+    loader = new CityLoader((r, p) -> scan(40_000), 2);
+    assertEquals(40_000, load("huge", ada).join().city().buildings().size());
+  }
+
+  @Test
+  void tooWideForItsPlot() throws Exception {
+    CityLoader.checkFits(new BlockRect(-56, -250_000, 250_000, 24));
+    for (BlockRect wide :
+        List.of(new BlockRect(-56, -24, 250_001, 24), new BlockRect(-56, -250_001, 0, 24))) {
+      LoadException e = assertThrows(LoadException.class, () -> CityLoader.checkFits(wide));
+      assertEquals(Reason.TOO_LARGE, e.reason());
+    }
+  }
+
+  @Test
+  void oneLoadPerPlayer() {
+    slowLoader();
+    CompletableFuture<?> first = load("x", ada);
+    assertEquals(Reason.REFUSED, failure(load("y", ada)).reason());
+    CompletableFuture<?> again = load("x", ada);
+    release.countDown();
+    first.join();
+    again.join();
+    load("y", ada).join();
+    assertEquals(2, fetches.get());
+  }
+
+  @Test
+  void sameRepoSharesOneFetch() {
+    slowLoader();
+    CompletableFuture<CityLoader.Loaded> a = load("x", ada);
+    CompletableFuture<CityLoader.Loaded> b = load("x", bo);
+    assertNotSame(a, b);
+    a.cancel(true);
+    release.countDown();
+    assertEquals(3, b.join().city().buildings().size());
+    assertEquals(1, fetches.get());
+    assertFalse(b.isCancelled());
+  }
+
+  @Test
+  void othersWaitInLine() throws Exception {
+    slowLoader();
+    load("x", ada);
+    load("y", bo);
+    assertTrue(bothBusy.await(5, TimeUnit.SECONDS));
+    List<String> third = new CopyOnWriteArrayList<>();
+    List<String> fourth = new CopyOnWriteArrayList<>();
+    CompletableFuture<?> c = loader.load(repo("z"), cy, third::add);
+    CompletableFuture<?> d = loader.load(repo("w"), di, fourth::add);
+    assertEquals(List.of("Waiting… 1 ahead of you"), third);
+    assertEquals(List.of("Waiting… 2 ahead of you"), fourth);
+    assertEquals(2, fetches.get());
+    release.countDown();
+    c.join();
+    d.join();
+    assertEquals("Laying out streets…", fourth.getLast());
+  }
+
+  @Test
+  void failureFreesTheSlot() {
+    AtomicInteger calls = new AtomicInteger();
+    loader =
+        new CityLoader(
+            (r, p) -> {
+              return switch (calls.incrementAndGet()) {
+                case 1 -> throw new LoadException(Reason.UNREACHABLE, "Can't reach CodeCity");
+                case 2 -> throw new IllegalStateException("a bug");
+                case 3 -> throw new StackOverflowError();
+                default -> scan(1);
+              };
+            },
+            1);
+    assertEquals(Reason.UNREACHABLE, failure(load("x", ada)).reason());
+    assertEquals(Reason.BAD_RESPONSE, failure(load("x", ada)).reason());
+    assertEquals(Reason.BAD_RESPONSE, failure(load("x", ada)).reason());
+    load("x", ada).join();
+  }
+
+  @Test
+  void canLoadAgainAsSoonAsItFinishes() {
+    loader = new CityLoader((r, p) -> scan(1), 1);
+    CityLoader.Loaded second =
+        load("x", ada).thenCompose(done -> load("y", ada)).join();
+    assertEquals("a/y", second.city().name());
+  }
+
+  @Test
+  void aBrokenStatusDisplayDoesNotStopTheLoad() {
+    loader = new CityLoader((r, p) -> scan(1), 1);
+    loader
+        .load(
+            repo("x"),
+            ada,
+            s -> {
+              throw new IllegalStateException();
+            })
+        .join();
+  }
+
+  @Test
+  void closingEndsEveryLoad() throws Exception {
+    slowLoader();
+    CompletableFuture<?> running = load("x", ada);
+    load("y", bo);
+    CompletableFuture<?> waiting = load("z", cy);
+    assertTrue(bothBusy.await(5, TimeUnit.SECONDS));
+    loader.close();
+    failure(running);
+    failure(waiting);
+    failure(load("w", di));
+    assertSame(Reason.REFUSED, failure(load("w", di)).reason());
+  }
+}

@@ -700,18 +700,18 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 
 ## 6. When things go wrong
 
-| Situation                                                   | What the player sees                                                                                      |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Not a URL, or a repo that doesn't exist or is private       | The form reopens with what they typed and a plain reason                                                  |
-| codecity.io is unreachable or too slow                      | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button                       |
-| Repo has no files                                           | `This repo is empty, so there's no city to build`                                                         |
-| Repo is too large (over 20,000 files by default **(call)**) | Told the size and the limit; an operator can raise it                                                     |
-| No empty slot for the book and map                          | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
-| A book link points to a file an update removed              | `That file is no longer in this city`, and the book is brought up to date                                 |
-| The Back city was deleted                                   | Back goes to the city before it, or disappears if there is none; Home still works                         |
-| The home portal was destroyed                               | Home still works, because it goes to a place, not to a portal                                             |
-| The player disconnects while a portal loads                 | The city finishes; the portal is ready when they return                                                   |
-| Many players request cities at once                         | One load per player, two at a time per server; the rest see their place in line **(call)**                |
+| Situation                                             | What the player sees                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Not a URL, or a repo that doesn't exist or is private | The form reopens with what they typed and a plain reason                                                  |
+| codecity.io is unreachable or too slow                | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button                       |
+| Repo has no files                                     | `This repo is empty, so there's no city to build`                                                         |
+| City is too big for its plot (section 11.3)           | `This repo is too large to build`, and you stay where you are                                             |
+| No empty slot for the book and map                    | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
+| A book link points to a file an update removed        | `That file is no longer in this city`, and the book is brought up to date                                 |
+| The Back city was deleted                             | Back goes to the city before it, or disappears if there is none; Home still works                         |
+| The home portal was destroyed                         | Home still works, because it goes to a place, not to a portal                                             |
+| The player disconnects while a portal loads           | The city finishes; the portal is ready when they return                                                   |
+| Many players request cities at once                   | One load per player, two at a time per server; the rest see their place in line **(call)**                |
 
 ## 7. Playing nicely with other worlds and mods
 
@@ -835,7 +835,6 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | **Server**             | Guidebooks and maps allowed at all                                                      | On                      |
 |                        | CodeCity address                                                                        | `https://codecity.io`   |
 |                        | Approved hosts and owners                                                               | Any                     |
-|                        | Largest repo                                                                            | 20,000 files            |
 |                        | Cities loading at once                                                                  | 2                       |
 |                        | Largest picture file                                                                    | 10 MB                   |
 
@@ -900,7 +899,9 @@ The block renderer being a pure function is what makes the rest simple. New area
 
 ### 11.3 Where cities go
 
-Each city gets its own square plot in the CodeCity dimension, 32,768 blocks across, with the gem at a fixed point **(call)**. CodeCity's own 20,000-file test shape measures about 13,000 × 15,200 blocks, reaching 8,300 blocks from the gem. With the island around it, that still fits, so cities can grow without colliding. A layout that would still not fit is refused with the "too large" message.
+Each city gets its own square plot in the CodeCity dimension, 524,288 blocks across, with the gem at a fixed point in the middle **(call)**. There is no limit on the number of files (Thalida's decision). A test repo with 40,000 files all in one folder, the worst shape there is, reaches about 120,000 blocks and fits with room to grow.
+
+**Cities never overlap, even as they grow (Thalida's request).** A city always stays inside its own plot. An update that wouldn't fit is refused and leaves the city as it was. The world has room for about 12,000 plots, handed out from the middle outwards.
 
 A deleted city's plot is not reused.
 

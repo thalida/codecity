@@ -34,8 +34,8 @@ The spec's eight stages (section 13) are split into six plans. Each ends with so
 - 1 block = 4 CodeCity units. One floor = 4 blocks. Round shapes by their **edges**, never their size.
 - The Java layout matches TypeScript to 0.0001 units, with and without the start area.
 - The mod always lays out with a start area 192 units wide and 224 deep (48 × 56 blocks).
-- Dimension: 1,024 blocks tall, `min_y` −128, ground surface at y = 0. Plots are 32,768 blocks across.
-- Largest repo: 20,000 files. Two cities load at once; one per player.
+- Dimension: 1,024 blocks tall, `min_y` −128, ground surface at y = 0. Plots are 524,288 blocks across, handed out from the middle of the world outwards.
+- No limit on files. Two cities load at once; one per player.
 - Only the repo URL and branch are ever sent, and only to the configured CodeCity server, by default `https://codecity.io`. The `User-Agent` is `codecity-minecraft`.
 - Comments say **why** only: 2 lines at most, 4 for a file header. Longer guidance goes in `minecraft/README.md`.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
@@ -514,7 +514,7 @@ public record City(String name, RepoAddress repo, String contentSignature, List<
     List<CityStreet> streets, BlockRect plaza, BlockRect bounds) {}
 public final class CityFactory { public static City build(RepoAddress repo, Manifest m, LayoutSettings l, PaletteSettings p); }
 public final class CityLoader implements AutoCloseable {
-  public CityLoader(CodeCityClient client, int parallel, int maxFiles);
+  public CityLoader(CodeCityClient client, int parallel);
   public record Loaded(City city, byte[] rawJson) {}
   public CompletableFuture<Loaded> load(RepoAddress repo, UUID player, Consumer<String> status);
 }
@@ -532,8 +532,8 @@ public final class CityLoader implements AutoCloseable {
 @Test void boundsHoldEverything()
 
 @Test void statusWording()         // "Cloning… 42%", "Cloning…", "Scanning… 310 files", "Laying out streets…"
-@Test void tooManyFiles()          // 20,001 files -> TOO_LARGE, message has 20,001 and 20,000; 20,000 is fine
-@Test void tooWideForItsPlot()     // bounds past 16,000 blocks from the origin -> TOO_LARGE
+@Test void hugeReposAreFine()      // 40,000 files in one folder
+@Test void tooWideForItsPlot()     // bounds past 250,000 blocks from the origin -> TOO_LARGE
 @Test void oneLoadPerPlayer()      // a second repo from the same player is refused while the first runs
 @Test void sameRepoSharesOneFetch()// two players, one repo -> one request, both futures complete
 @Test void othersWaitInLine()      // parallel 2, third player gets "Waiting… 1 ahead of you"
@@ -615,7 +615,7 @@ Sort buildings and streets into chunks once, in the constructor, so a chunk look
 - Produces:
 
 ```java
-public final class Plots { public static final int SIZE = 32768; public static int originX(int plot); public static int originZ(int plot);
+public final class Plots { public static final int SIZE = 524288; public static int originX(int plot); public static int originZ(int plot);
   public static int at(int blockX, int blockZ); /* -1 when none */ }
 public final class CityStore {
   public CityStore(Path dir);                                    // <world>/codecity
@@ -635,7 +635,7 @@ public final class TravelStore {
 - [ ] **Step 1: Write the failing tests**
 
 ```java
-@Test void plotsNeverTouch()         // plots 0..5000: origins at least 32768 apart and within ±29,000,000; at(originX, originZ) round-trips
+@Test void plotsNeverTouch()         // plots 0..5000: origins at least 524288 apart and within ±29,000,000; at(originX, originZ) round-trips
 @Test void plotsCoverNegatives()     // at() is right 1 block either side of each plot edge
 @Test void survivesARestart()        // save, new CityStore on the same folder: find, list and cityAt give an equal City
 @Test void sameRepoKeepsItsPlot()    // saving again reuses the plot
@@ -649,7 +649,7 @@ public final class TravelStore {
 
 - [ ] **Step 2: Implement**
 
-Plot `i` has its centre at block `((i % 800) - 400) * 32768`, `((i / 800) - 400) * 32768`; that centre is the layout's origin. Files: `cities.json`, `players.json`, and `cities/<plot>/{scan.json.gz,city.json.gz}`. Every write goes to a temporary file that is then moved into place, and the index is written last. The finished city is saved, not worked out again, so updating the mod can't mismatch a half-explored city.
+Plots spiral outwards from the middle of the world, so the first cities sit near 0, 0. A plot's centre is a multiple of the plot size, and that centre is the layout's origin. Files: `cities.json`, `players.json`, and `cities/<plot>/{scan.json.gz,city.json.gz}`. Every write goes to a temporary file that is then moved into place, and the index is written last. The finished city is saved, not worked out again, so updating the mod can't mismatch a half-explored city.
 
 - [ ] **Step 3: Run `just test-mc` (expect PASS) and commit** as `Save cities with the world`
 

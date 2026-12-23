@@ -24,7 +24,7 @@ import java.util.concurrent.Flow;
 import java.util.function.Consumer;
 
 /** Asks a CodeCity server to scan a repo. Sends only the repo's address and branch. */
-public final class CodeCityClient {
+public final class CodeCityClient implements ScanSource {
   public static final URI DEFAULT_SERVER = URI.create("https://codecity.io");
   private static final String USER_AGENT = "codecity-minecraft";
   private static final int MAX_SERVER_TEXT = 200;
@@ -57,6 +57,7 @@ public final class CodeCityClient {
         server, Duration.ofSeconds(10), Duration.ofSeconds(60), 256L * 1024 * 1024);
   }
 
+  @Override
   public Scan fetch(RepoAddress repo, Consumer<ScanProgress> onProgress)
       throws LoadException, InterruptedException {
     String query = "?src=" + URLEncoder.encode(repo.url(), StandardCharsets.UTF_8);
