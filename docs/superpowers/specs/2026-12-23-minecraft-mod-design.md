@@ -102,7 +102,19 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └─ New ──── books ───┘
 ```
 
-**Size (call).** The plaza is a simple paved strip, as wide as the main street (8 to 32 blocks) and 28 blocks long, with no gardens around it (Thalida's decision). On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move or change size.
+**Size.** The plaza is a simple paved strip behind the gem, with no gardens (Thalida's decision). By default it is as wide as the main street (8 to 32 blocks) and 28 blocks long **(call)**. That strip was empty in all 23 test layouts, from 1 file to 4,000.
+
+**It can be customised, like the space around the gem on the web:**
+
+| To change | Setting | From |
+|---|---|---|
+| Open road between the gem and the first building | Gem size (`RADIUS_AS_STREET_FRAC`, `MIN_RADIUS`) and main street width (`TIERS`) | CodeCity |
+| Smallest gap at each end of the main street | `ROOT_END_PAD` | CodeCity |
+| Paved ground around everything | `HALO_WIDTH` | CodeCity |
+| How far back the trees stand | `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS` | CodeCity |
+| Plaza length and width | Section 10.1 | Mod |
+
+A longer or wider plaza stops where the city needs the space. The portals and guidebook stand always sit within the default strip, so they don't move when the city grows.
 
 | Portal | Goes to | When it shows |
 |---|---|---|
@@ -599,7 +611,7 @@ Any player can do this. A city can be checked at most once a minute, because eac
 
 Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
 
-Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem and the plaza never move, because every layout is anchored to the gem.
+Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem, portals and guidebook stand never move, because every layout is anchored to the gem.
 
 ### 5.3 With several players
 
@@ -734,6 +746,8 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
 | | Interiors, furniture and lifts | On |
 | | Tree shapes: natural or CodeCity's plain round | Natural |
+| | Plaza length, 28 to 64 blocks | 28 |
+| | Plaza width, from the main street's width up to 48 blocks | Main street's width |
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
