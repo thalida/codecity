@@ -4,7 +4,7 @@
 // renderer on it, and the variant is all a view says about what it is FOR.
 
 import './City.css';
-import { useRef, useEffect } from 'preact/hooks';
+import { useRef, useEffect, useLayoutEffect } from 'preact/hooks';
 import { effect } from '@preact/signals';
 import { createCity } from '@/city';
 import { CameraMode } from '@/city/render/cameraRig';
@@ -31,6 +31,7 @@ export interface CityProps {
 
 export function City({ variant = CityVariant.Scene }: CityProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const teardown = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -87,7 +88,7 @@ export function City({ variant = CityVariant.Scene }: CityProps = {}) {
         if (variant === CityVariant.Scene) markError(err);
       });
 
-    return () => {
+    teardown.current = () => {
       disposed = true;
       unsubApply?.();
       disposeReactions?.();
@@ -100,6 +101,10 @@ export function City({ variant = CityVariant.Scene }: CityProps = {}) {
       else BACKDROP_HANDLE.value = null;
     };
   }, []);
+
+  // Apart from the setup, which waits for first paint. An effect's own cleanup
+  // runs after unmount, when a remounted view could pick up the dead handle.
+  useLayoutEffect(() => () => teardown.current?.(), []);
 
   // Non-text content needs a text alternative (WCAG 1.1.1). Keyboard users
   // browse the same data through Explore and Search.

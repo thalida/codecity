@@ -8,7 +8,7 @@ import type { RefObject } from 'preact';
 
 export function useDismissable(
   open: boolean,
-  parts: RefObject<HTMLElement>[],
+  parts: RefObject<HTMLElement | null>[],
   onDismiss: (refocus: boolean) => void
 ): void {
   useEffect(() => {
