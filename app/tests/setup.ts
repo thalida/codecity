@@ -1,3 +1,5 @@
+import { afterAll } from 'vitest';
+
 // tests/setup.ts — Global test environment setup for vitest + jsdom.
 //
 // jsdom does not implement ResizeObserver (it's a browser layout API).
@@ -13,3 +15,9 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect() {}
   };
 }
+
+// Preact runs effects a frame after render, with a slower timer as backup. Left
+// pending, that timer fires once jsdom is gone and fails whichever run it hits.
+const nextFrame = globalThis.requestAnimationFrame;
+const nextTask = globalThis.setTimeout;
+afterAll(() => new Promise<void>((resolve) => nextFrame(() => nextTask(resolve, 0))));

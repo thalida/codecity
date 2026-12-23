@@ -26,7 +26,7 @@ long enough to ship. If you are tempted to add a fast path that redeclares one
 of these shapes, that is the outcome to expect.
 
 After a change here, run `just gen-types`. `just check-types-fresh` fails the
-build otherwise, and pre-push runs it as step 7.
+build otherwise, and pre-push checks it.
 
 The committed `manifest.generated.ts` is raw openapi-typescript output and is
 prettierignored. Formatting it makes that diff report the formatting instead of
