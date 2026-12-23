@@ -29,7 +29,7 @@ export function ProjectSwitcher({ rootLabel, branch, src, onSwitchSource }: Proj
       type="button"
       class="project-switcher"
       title="Switch project"
-      aria-label="Switch project"
+      aria-label={['Switch project:', rootLabel, branch].filter(Boolean).join(' ')}
       disabled={!onSwitchSource}
       onClick={() => {
         if (onSwitchSource) onSwitchSource();

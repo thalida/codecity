@@ -105,7 +105,7 @@ export function useFreshness(): Freshness {
     // and a count ticking every few hundred ms would talk over everything else.
     titleText = `${liveLabel} · ${DETAIL_TEXT.rebuilding}`;
   } else {
-    titleText = liveLabel;
+    titleText = `${liveLabel} · ${detailText}`;
   }
 
   return {
