@@ -67,6 +67,7 @@ jobs:
       # has been scanned clean and smoke-tested, further down.
       - name: Build + push the refreshed image
         id: build
+        timeout-minutes: 20
         uses: docker/build-push-action@v7
         with:
           context: .

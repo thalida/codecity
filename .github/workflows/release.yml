@@ -51,6 +51,8 @@ jobs:
 
       - name: Build + push multi-arch image
         id: build
+        # Normally about 4 minutes. A hung build otherwise sits for six hours.
+        timeout-minutes: 20
         uses: docker/build-push-action@v7
         with:
           context: .
