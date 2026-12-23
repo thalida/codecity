@@ -34,6 +34,15 @@ def test_tracked_entries_filters_and_orders(tmp_path):
     ]  # sorted, skip.py filtered (untracked)
 
 
+def test_a_symlinked_ignore_file_is_not_read(tmp_path):
+    outside = tmp_path / "outside"
+    outside.write_text("secret\n")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / ".codecityignore").symlink_to(outside)
+    assert SkipRules.load(repo) == SkipRules()
+
+
 class ExtraExcludePathsTests(CacheRedirectMixin, unittest.TestCase):
     def test_excludes_directory_and_subtree(self):
         with tempfile.TemporaryDirectory() as tmp:

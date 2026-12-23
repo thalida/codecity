@@ -91,7 +91,8 @@ class SkipRules:
         A line without '/' matches that name anywhere in the tree; a line with
         '/' is a path anchored to the root. A leading ``!`` un-ignores, which
         is the only way to override ALWAYS_SKIP. Comments (#), blank lines, and
-        surrounding whitespace/slashes are stripped. The file is optional.
+        surrounding whitespace/slashes are stripped. The file is optional, and
+        a symlink counts as absent.
 
         Excludes join ``ignore_paths`` so they can't resurrect a default skip.
         """
@@ -99,10 +100,15 @@ class SkipRules:
         paths: set[str] = set(extra_exclude_paths)
         unignore_names: set[str] = set()
         unignore_paths: set[str] = set()
-        try:
-            text = (root / ".codecityignore").read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            text = ""
+        ignore_file = root / ".codecityignore"
+        text = ""
+        # The repo wrote it, so a symlink could aim this read at any path here,
+        # an endless one like /dev/zero included.
+        if ignore_file.is_file() and not ignore_file.is_symlink():
+            try:
+                text = ignore_file.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                pass
         for raw in text.splitlines():
             line = raw.strip()
             if not line or line.startswith("#"):
