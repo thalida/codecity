@@ -13,7 +13,7 @@ It is for **wandering and exploring, with a basic understanding of the code**. Y
 
 ### Goals
 
-- The city is recognisably *the same city* as codecity.io shows for that repo.
+- The city is recognisably _the same city_ as codecity.io shows for that repo.
 - CodeCity's existing rules and settings decide how things look. The mod adds Minecraft richness on top; it does not replace those rules.
 - It has the feel of a real, polished city: older files in Victorian buildings, newer ones in modern buildings.
 - Portals take you from the normal world to a repo, from repo to repo, and reliably home.
@@ -37,11 +37,11 @@ It is for **wandering and exploring, with a basic understanding of the code**. Y
 
 ## 2. Approaches considered
 
-| | Approach | Trade-off |
-|---|---|---|
+|                | Approach                                                                      | Trade-off                                                                          |
+| -------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | **A (chosen)** | The mod asks a CodeCity server for the repo scan, then does the layout itself | Layout rules exist in TypeScript and Java, so shared tests must keep them matching |
-| B | The CodeCity server also does the layout | One set of rules, but the live service needs new code first |
-| C | The mod clones and scans repos itself | Doesn't need codecity.io, but duplicates the scanner too |
+| B              | The CodeCity server also does the layout                                      | One set of rules, but the live service needs new code first                        |
+| C              | The mod clones and scans repos itself                                         | Doesn't need codecity.io, but duplicates the scanner too                           |
 
 Thalida chose A. It needs no change to the live site.
 
@@ -109,24 +109,24 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
 
 **The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
-CodeCity's shared layout rules gain an optional **reserved start area**, which Thalida has agreed to. The mod always asks for it. The website doesn't, so cities there don't change. It isn't a setting anyone sees.
+CodeCity's layout code has an optional **reserved start area** for this: `layoutCity` takes a `startArea` with a width and depth. It is built and tested on this branch (`app/tests/city/layout/startArea.test.ts`). The mod always asks for it. The website doesn't, so cities there don't change. It isn't a setting anyone sees.
 
-Tried in a throwaway copy of the layout on 72 test cities:
+An early trial on 72 test cities, before it was built, showed what it does to them:
 
-| | Without it | With it |
-|---|---|---|
-| Cities with something in the plaza | 31 | 0 |
-| Buildings overlapping a building or street | 0 | 0 |
+|                                            | Without it | With it |
+| ------------------------------------------ | ---------- | ------- |
+| Cities with something in the plaza         | 31         | 0       |
+| Buildings overlapping a building or street | 0          | 0       |
 
 33 cities, including both real repos, came out exactly the same. In the other 39 some buildings sit further along the main street, which typically grew by about 4%, and by 35% at most. Those cities differ a little from the web.
 
 CodeCity's gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
-| Portal | Goes to | When it shows |
-|---|---|---|
-| **Home** | The exact spot where you left the normal world | Always |
-| **Back** | The city you came from | Only if you came from another city |
-| **New** | Any repo: right-click it to open the form | Always |
+| Portal   | Goes to                                        | When it shows                      |
+| -------- | ---------------------------------------------- | ---------------------------------- |
+| **Home** | The exact spot where you left the normal world | Always                             |
+| **Back** | The city you came from                         | Only if you came from another city |
+| **New**  | Any repo: right-click it to open the form      | Always                             |
 
 Each player sees their own Home, Back and New destinations, even when standing side by side. One player choosing a repo on New never redirects anyone else. New goes blank again after you use it or leave.
 
@@ -174,14 +174,14 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 └──────────────────────┘  └──────────────────────┘
 ```
 
-| Chapter | What it has | Clicking does |
-|---|---|---|
-| **Contents** | The repo, branch, size and last update | Opens any chapter; checks for updates (section 5.1); goes to the plaza or home |
-| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend | Nothing, it's for reading |
-| **Folders** | The top-level folders, with how many files each holds | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
-| **Landmarks** | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there |
-| **History** | A timeline of the eras and the quiet gaps between them (section 4.11) | Shows an era's dates, then takes you to its oldest building |
-| **People** | The authors with the most commits, each in their firefly colour | Takes you to their latest commit's tree |
+| Chapter                   | What it has                                                                                              | Clicking does                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Contents**              | The repo, branch, size and last update                                                                   | Opens any chapter; checks for updates (section 5.1); goes to the plaza or home |
+| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend  | Nothing, it's for reading                                                      |
+| **Folders**               | The top-level folders, with how many files each holds                                                    | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
+| **Landmarks**             | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there                                                                |
+| **History**               | A timeline of the eras and the quiet gaps between them (section 4.11)                                    | Shows an era's dates, then takes you to its oldest building                    |
+| **People**                | The authors with the most commits, each in their firefly colour                                          | Takes you to their latest commit's tree                                        |
 
 - **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
 - **Jumping** puts you on the street in front of the building's door, facing it, or beside a tree. The book then offers **Return to where I was (call)**.
@@ -221,42 +221,42 @@ Players change these settings **in the game**, through menus (section 10). A Cod
 
 **1 block = 4 CodeCity units.** With default settings:
 
-| Thing | CodeCity | Minecraft |
-|---|---|---|
-| One floor | 16 | 4 blocks |
-| Tallest building (64 floors) | 1024 | 256 blocks |
-| Building width | 16–128 | 4–32 blocks |
-| Street width | 32–128 | 8–32 blocks |
-| Gap between buildings | 8 | 2 blocks |
-| Commit tree height | 32–128 | 8–32 blocks |
+| Thing                        | CodeCity | Minecraft   |
+| ---------------------------- | -------- | ----------- |
+| One floor                    | 16       | 4 blocks    |
+| Tallest building (64 floors) | 1024     | 256 blocks  |
+| Building width               | 16–128   | 4–32 blocks |
+| Street width                 | 32–128   | 8–32 blocks |
+| Gap between buildings        | 8        | 2 blocks    |
+| Commit tree height           | 32–128   | 8–32 blocks |
 
 Measured on real repos: codecity is 772 buildings over about 1,660 × 1,410 blocks, and its tallest tower is 200 blocks. A 13-file repo is about 150 × 155 blocks.
 
-Rounding is applied to each shape's *edges*, never to its size, so shapes that don't overlap in CodeCity can't overlap in Minecraft.
+Rounding is applied to each shape's _edges_, never to its size, so shapes that don't overlap in CodeCity can't overlap in Minecraft.
 
 ### 4.3 What maps directly
 
-| CodeCity rule | In Minecraft |
-|---|---|
-| Folder → street, wider with more descendants | Same position and width (section 4.6) |
-| Lines → floors, bytes → width | Same |
-| Extension → hue | Hue family (section 4.4) |
-| Last edited → vivid to dim (90-day half-life) | Vivid, muted or faded blocks (section 4.4) |
-| Last edited → more missing windows | Same fractions (25%, up to 75%) |
-| Last edited → fewer lit windows (exponent 2) | Same fraction, using light-giving blocks behind glass |
-| Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files |
-| Creation date → vertical grime streaks from the roof (up to 55% of bands) | Same coverage, using darker blocks that thin out going down |
-| Floor lines, windows, door | Same rules (section 4.16) |
-| Roof border in the colour before ageing | A line of vivid trim at the roof edge |
-| File-type icon on the roof | The same icon on a hanging sign by the door, and on the roof where the roof is flat |
-| Empty file → flat slab | One thin slab, with a sign |
-| Binary file → sealed block wearing its own bytes | Same (section 4.9) |
-| Image or video → building shaped by its aspect ratio, picture on all four sides | Same (section 4.9) |
-| Near-black ground slab reaching 24 units past every building and street | Dark paving 6 blocks out, with rounded outer corners. The ground between buildings is paving; grass starts beyond it |
-| Commit → tree; author → firefly | Section 4.7 |
-| Floating island | Section 4.15 |
-| Gem, repo name, sky, haze | Section 4.11 |
-| Rainbow line and outline on what you selected | Left out: you walk up to things instead of selecting them |
+| CodeCity rule                                                                       | In Minecraft                                                                                                         |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Folder → street, wider with more descendants                                        | Same position and width (section 4.6)                                                                                |
+| Lines → floors, bytes → width                                                       | Same                                                                                                                 |
+| Extension → hue                                                                     | Hue family (section 4.4)                                                                                             |
+| Last edited → vivid to dim (90-day half-life)                                       | Vivid, muted or faded blocks (section 4.4)                                                                           |
+| Last edited → more missing windows                                                  | Same fractions (25%, up to 75%)                                                                                      |
+| Last edited → fewer lit windows (exponent 2)                                        | Same fraction, using light-giving blocks behind glass                                                                |
+| Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files                                         |
+| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | Same coverage, using darker blocks that thin out going down                                                          |
+| Floor lines, windows, door                                                          | Same rules (section 4.16)                                                                                            |
+| Roof border in the colour before ageing                                             | A line of vivid trim at the roof edge                                                                                |
+| File-type icon on the roof                                                          | The same icon on a hanging sign by the door, and on the roof where the roof is flat                                  |
+| Empty file → flat slab                                                              | One thin slab, with a sign                                                                                           |
+| Binary file → sealed block wearing its own bytes                                    | Same (section 4.9)                                                                                                   |
+| Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                   |
+| Near-black ground slab reaching 24 units past every building and street             | Dark paving 6 blocks out, with rounded outer corners. The ground between buildings is paving; grass starts beyond it |
+| Commit → tree; author → firefly                                                     | Section 4.7                                                                                                          |
+| Floating island                                                                     | Section 4.15                                                                                                         |
+| Gem, repo name, sky, haze                                                           | Section 4.11                                                                                                         |
+| Rainbow line and outline on what you selected                                       | Left out: you walk up to things instead of selecting them                                                            |
 
 ### 4.4 Colours
 
@@ -264,12 +264,12 @@ Matching each colour to the numerically nearest block was tested and **does not 
 
 Instead, each hue belongs to a colour family with three hand-picked steps that keep the hue recognisable. A building's step, and its condition, come from how recently it was edited:
 
-| CodeCity recency | Roughly | Colour step | Condition |
-|---|---|---|---|
-| 0.6 and up | edited within 60 days | Vivid, such as concrete | Pristine |
-| 0.4–0.6 | 60 to 135 days | Muted, a darker or softer block of the same hue | Lived-in |
-| 0.25–0.4 | 135 to 270 days | Muted | Worn |
-| below 0.25 | older | Faded, such as terracotta | Abandoned |
+| CodeCity recency | Roughly               | Colour step                                     | Condition |
+| ---------------- | --------------------- | ----------------------------------------------- | --------- |
+| 0.6 and up       | edited within 60 days | Vivid, such as concrete                         | Pristine  |
+| 0.4–0.6          | 60 to 135 days        | Muted, a darker or softer block of the same hue | Lived-in  |
+| 0.25–0.4         | 135 to 270 days       | Muted                                           | Worn      |
+| below 0.25       | older                 | Faded, such as terracotta                       | Abandoned |
 
 **These follow natural gaps too (call).** Testing showed that a fixed day limit can split files edited one day apart. So last-edit days are grouped by the same method as eras (section 4.5), and every file in a group gets the step for the group's average recency. Two files edited in the same burst always look equally fresh. In codecity today that gives 705 lived-in and 67 worn buildings. In a ten-year-old repo it gives 697 abandoned and 61 lived-in, divided by a 164-day silence.
 
@@ -283,22 +283,22 @@ There are twelve families, one per 30° of hue **(call)**. Languages with simila
 
 Thalida wants a real, polished city where older buildings look older. CodeCity already places every file on a straight timeline from the repo's oldest file (age 1) to its newest (age 0), and uses it for grime and amber windows. Style uses the same timeline, divided into **eras** at the repo's real quiet periods.
 
-| Era | Style | Signature details |
-|---|---|---|
-| Oldest | **Victorian** | Steep or mansard roofs, bay windows, cornices, corner stonework, ironwork, chimneys; a clock tower on the tallest |
-| In between, average age 0.5 or more | **Brick and art deco** | Stepped setbacks, strong vertical lines, decorated entrances, crowns and spires, rooftop water tanks |
-| In between, average age under 0.5 | **Mid-century** | Clean grids, horizontal bands, concrete frames, flat roofs, ground floors set back under canopies |
-| Newest | **Contemporary** | Large glass areas, thin frames, slim fins, roof gardens and terraces |
+| Era                                 | Style                  | Signature details                                                                                                 |
+| ----------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Oldest                              | **Victorian**          | Steep or mansard roofs, bay windows, cornices, corner stonework, ironwork, chimneys; a clock tower on the tallest |
+| In between, average age 0.5 or more | **Brick and art deco** | Stepped setbacks, strong vertical lines, decorated entrances, crowns and spires, rooftop water tanks              |
+| In between, average age under 0.5   | **Mid-century**        | Clean grids, horizontal bands, concrete frames, flat roofs, ground floors set back under canopies                 |
+| Newest                              | **Contemporary**       | Large glass areas, thin frames, slim fins, roof gardens and terraces                                              |
 
 **How eras are found (call).** File creation days are grouped so that files made close together stay together and the breaks fall between bursts of work. The mod uses as few groups as describe the history well, from one to four: natural-breaks grouping, each day weighted by the square root of its file count, stopping at 90% goodness of fit. With four eras, the two middle ones are always art deco then mid-century. With one era, everything is contemporary.
 
 Tested on real repos:
 
-| Repo | Result |
-|---|---|
-| codecity, 138 days | 267 Victorian (days 0–62), a 7-day gap, 68 mid-century (days 69–98), a 14-day gap, 437 contemporary (days 112–138) |
-| A ten-year-old repo | 6 Victorian, a five-year gap, 752 contemporary |
-| A repo with one long break | 135 Victorian, a 64-day gap, 21 contemporary |
+| Repo                       | Result                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| codecity, 138 days         | 267 Victorian (days 0–62), a 7-day gap, 68 mid-century (days 69–98), a 14-day gap, 437 contemporary (days 112–138) |
+| A ten-year-old repo        | 6 Victorian, a five-year gap, 752 contemporary                                                                     |
+| A repo with one long break | 135 Victorian, a 64-day gap, 21 contemporary                                                                       |
 
 Rejected: four equal slices of time leaves codecity with 5 Victorians and can cut through a burst of work. Four equal groups of files hides gaps completely; in codecity every cut fell between consecutive days.
 
@@ -306,20 +306,20 @@ A project with few eras shows few styles. That is honest: a repo written in two 
 
 **When eras change.** Era dates are saved with the city, and new files join the newest era. If new files arrive after a quiet period at least as long as the shortest gap between the current eras, the next update finds the eras again. That can restyle existing buildings, so the update form says so first: `A new era has begun. 437 buildings will change style.` Pressing Update is still the player's choice.
 
-**What style may not change.** Position, footprint, total height, floor count, colour family, door side, and the window and grime fractions all still come from CodeCity. Roofs and spires fit *inside* the building's height. Setbacks only cut into the footprint, and trim sticks out by at most 1 block, because buildings can be 2 blocks apart. A missing window becomes a bricked-up one in the right style.
+**What style may not change.** Position, footprint, total height, floor count, colour family, door side, and the window and grime fractions all still come from CodeCity. Roofs and spires fit _inside_ the building's height. Setbacks only cut into the footprint, and trim sticks out by at most 1 block, because buildings can be 2 blocks apart. A missing window becomes a bricked-up one in the right style.
 
 **Colour and style together.** The main wall uses the file type's colour, and one line of trim at the roof edge always keeps the vivid version, because CodeCity's roof border shows the colour before ageing. The rest of the roof, trim, frames and doors use the style's own small set of neutral materials, so a yellow Python Victorian and a yellow Python glass tower look related but clearly different.
 
 **A kit of parts.** Thalida wants buildings to be modular, so each one feels unique. No building is designed whole. Each is put together from separate layers, and each layer is driven by a different fact about the file:
 
-| Layer | Decided by | Examples |
-|---|---|---|
-| Height: how many floor pieces are stacked | Line count | 3 floors or 50 floors |
-| Width: how many wall sections each floor has | File size in bytes | A narrow townhouse or a full block |
-| Style: which set of pieces is used | Creation date | Victorian through contemporary |
-| Variant: which piece from that style's set | Picked from the file's path, so it looks random but never changes | Two Victorians: one with bay windows and a gable roof, one with flat windows and a mansard roof |
-| Colour | File type and last edit | Yellow for Python, vivid or faded |
-| Condition: pristine, lived-in, worn, abandoned | Last edit, grouped by quiet periods (section 4.4), plus grime from creation date | Clean trim and lit windows, up to cracks, bricked-up windows, moss and vines |
+| Layer                                          | Decided by                                                                       | Examples                                                                                        |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Height: how many floor pieces are stacked      | Line count                                                                       | 3 floors or 50 floors                                                                           |
+| Width: how many wall sections each floor has   | File size in bytes                                                               | A narrow townhouse or a full block                                                              |
+| Style: which set of pieces is used             | Creation date                                                                    | Victorian through contemporary                                                                  |
+| Variant: which piece from that style's set     | Picked from the file's path, so it looks random but never changes                | Two Victorians: one with bay windows and a gable roof, one with flat windows and a mansard roof |
+| Colour                                         | File type and last edit                                                          | Yellow for Python, vivid or faded                                                               |
+| Condition: pristine, lived-in, worn, abandoned | Last edit, grouped by quiet periods (section 4.4), plus grime from creation date | Clean trim and lit windows, up to cracks, bricked-up windows, moss and vines                    |
 
 **Buildings are stacked from modular floors.** Every style has its own set of pieces:
 
@@ -360,23 +360,23 @@ Empty files, binary files and media keep their CodeCity shapes; section 4.9 cove
 **How a street looks, from CodeCity:** a flat end where it joins its parent and a rounded open end (the main street is rounded at both), a road surface that takes 60% of the width, and two colours, dark blue-grey road and lighter sidewalk.
 
 | Street width | Sidewalk, road, sidewalk |
-|---|---|
-| 8 blocks | 2 + 4 + 2 |
-| 12 | 2 + 8 + 2 |
-| 20 | 4 + 12 + 4 |
-| 24 | 5 + 14 + 5 |
-| 32 | 6 + 20 + 6 |
+| ------------ | ------------------------ |
+| 8 blocks     | 2 + 4 + 2                |
+| 12           | 2 + 8 + 2                |
+| 20           | 4 + 12 + 4               |
+| 24           | 5 + 14 + 5               |
+| 32           | 6 + 20 + 6               |
 
 **Added for Minecraft (call):** raised kerbs, crossings at junctions, a path from the sidewalk to each door, and street furniture that grows with width. An 8-block lane gets a few lamps. A 32-block avenue gets lamps, benches, planters and a row of small street planting.
 
 **Natural gaps:** a street wears the style of the era most of its files came from, counting files in its subfolders. Ties go to the older era.
 
-| Era | Lamps and furniture | Sidewalk detail |
-|---|---|---|
-| Victorian | Iron gas-style lamps, iron benches | Cobble gutters, stone kerbs |
-| Art deco | Tall tiered lamps, stone planters | Geometric inlays |
-| Mid-century | Plain globe lamps, concrete benches | Plain slabs in a grid |
-| Contemporary | Slim light strips, timber benches | Smooth paving, flush kerbs |
+| Era          | Lamps and furniture                 | Sidewalk detail             |
+| ------------ | ----------------------------------- | --------------------------- |
+| Victorian    | Iron gas-style lamps, iron benches  | Cobble gutters, stone kerbs |
+| Art deco     | Tall tiered lamps, stone planters   | Geometric inlays            |
+| Mid-century  | Plain globe lamps, concrete benches | Plain slabs in a grid       |
+| Contemporary | Slim light strips, timber benches   | Smooth paving, flush kerbs  |
 
 The road and sidewalk keep CodeCity's colours in every era; only the detail changes. Street trees are knee-high planting, never full trees, because in CodeCity a tree always means a commit.
 
@@ -384,23 +384,23 @@ The road and sidewalk keep CodeCity's colours in every era; only the detail chan
 
 One tree is one commit.
 
-| What you see | What it means | Whose rule |
-|---|---|---|
-| Distance from the gem | Order in history; the first commits are nearest | CodeCity |
-| Height, 8–32 blocks | Age; it reaches half height at 30 days | CodeCity |
-| Canopy width, up to 20–40 blocks, narrower on young trees | How many files changed | CodeCity |
-| Leaf colour, brown to dark green | A quiet day to a busy day | CodeCity |
-| Growth stage, sapling to ancient | Age, following the tree's height | Mod |
-| Fireflies round the canopy | One per author, in that author's colour, bigger for authors with more commits | CodeCity |
+| What you see                                              | What it means                                                                 | Whose rule |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------- |
+| Distance from the gem                                     | Order in history; the first commits are nearest                               | CodeCity   |
+| Height, 8–32 blocks                                       | Age; it reaches half height at 30 days                                        | CodeCity   |
+| Canopy width, up to 20–40 blocks, narrower on young trees | How many files changed                                                        | CodeCity   |
+| Leaf colour, brown to dark green                          | A quiet day to a busy day                                                     | CodeCity   |
+| Growth stage, sapling to ancient                          | Age, following the tree's height                                              | Mod        |
+| Fireflies round the canopy                                | One per author, in that author's colour, bigger for authors with more commits | CodeCity   |
 
 **One species, at different ages (Thalida's decision).** Every tree in the city is the same kind, an oak-like tree with a dark trunk. What changes is how grown it is:
 
-| Stage | Commit age | Height | Looks like |
-|---|---|---|---|
-| **Sapling** | Up to about a week | 8–13 blocks | Thin trunk, a few light branches, small sparse crown |
-| **Young** | A week to a month | 14–19 | Slim trunk, fuller crown |
-| **Mature** | One to four months | 20–27 | Thick trunk, strong branches, full round crown |
-| **Ancient** | Older than four months | 28–32 | Massive gnarled trunk, roots above ground, heavy spreading branches, moss and hanging vines |
+| Stage       | Commit age             | Height      | Looks like                                                                                  |
+| ----------- | ---------------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| **Sapling** | Up to about a week     | 8–13 blocks | Thin trunk, a few light branches, small sparse crown                                        |
+| **Young**   | A week to a month      | 14–19       | Slim trunk, fuller crown                                                                    |
+| **Mature**  | One to four months     | 20–27       | Thick trunk, strong branches, full round crown                                              |
+| **Ancient** | Older than four months | 28–32       | Massive gnarled trunk, roots above ground, heavy spreading branches, moss and hanging vines |
 
 The heights are CodeCity's own, from its 30-day half-life. The stages are only a way to describe them: trunk, branches, crown and moss all build up gradually with height, so two commits made a day apart never look like different stages. That also means trees need no natural-gap grouping.
 
@@ -418,13 +418,13 @@ CodeCity draws every tree with the same smooth round crown. The mod keeps its po
 
 What signs say follows CodeCity's hover text, so the two always agree. Long paths lose their middle, never the file name.
 
-| Sign | Shows | Right-click for |
-|---|---|---|
-| **Road name**, large and flat on the road, repeated along it | Folder name, half as tall as the street is wide. Shrinks to fit, then ends in "…" | – |
-| **Street sign** at each junction | Folder name and file count | Path, files and folders inside, total size, main languages, era. Buttons: jump to the parent or largest subfolders |
-| **Building plaque** by the door, with the file-type icon | File name, language, line count (pixel size for pictures) | Full path, size, created, last changed, era, condition |
-| **Commit marker** at each trunk | Start of the commit message | Full message, short ID, authors, date, files changed |
-| **Era plaque** on the oldest building of each era | Era dates, such as `Begun March 2024` | How many buildings, and how long the quiet spell before it was |
+| Sign                                                         | Shows                                                                             | Right-click for                                                                                                    |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Road name**, large and flat on the road, repeated along it | Folder name, half as tall as the street is wide. Shrinks to fit, then ends in "…" | –                                                                                                                  |
+| **Street sign** at each junction                             | Folder name and file count                                                        | Path, files and folders inside, total size, main languages, era. Buttons: jump to the parent or largest subfolders |
+| **Building plaque** by the door, with the file-type icon     | File name, language, line count (pixel size for pictures)                         | Full path, size, created, last changed, era, condition                                                             |
+| **Commit marker** at each trunk                              | Start of the commit message                                                       | Full message, short ID, authors, date, files changed                                                               |
+| **Era plaque** on the oldest building of each era            | Era dates, such as `Begun March 2024`                                             | How many buildings, and how long the quiet spell before it was                                                     |
 
 Sign shapes match the building or street they belong to: painted boards, brass deco lettering, plain enamel, backlit panels. Text is drawn as floating text on the sign, because a normal Minecraft sign is too narrow for many file names. Road names turn to face whichever way you're walking, as they do on the web, and only streets near you show theirs.
 
@@ -432,12 +432,12 @@ Sign shapes match the building or street they belong to: painted boards, brass d
 
 **Images and videos.** CodeCity gives these buildings the picture's proportions and hangs the picture on all four sides, one floor up so it clears the door. The mod does the same, and the era decides the kind of building:
 
-| Era | Media building | Binary building |
-|---|---|---|
-| Victorian | Theatre or gallery with a gilded frame | Brick warehouse with blind arches |
-| Art deco | Cinema with a marquee | Bank vault with stepped stone |
-| Mid-century | Drive-in style billboard hall | Concrete substation |
-| Contemporary | Glass gallery with a big screen | Data centre with metal fins |
+| Era          | Media building                         | Binary building                   |
+| ------------ | -------------------------------------- | --------------------------------- |
+| Victorian    | Theatre or gallery with a gilded frame | Brick warehouse with blind arches |
+| Art deco     | Cinema with a marquee                  | Bank vault with stepped stone     |
+| Mid-century  | Drive-in style billboard hall          | Concrete substation               |
+| Contemporary | Glass gallery with a big screen        | Data centre with metal fins       |
 
 The picture has two versions **(call)**:
 
@@ -467,13 +467,13 @@ CodeCity has no interiors, so all of this is the mod's **(call)**.
 
 ### 4.11 Gem, repo name and sky
 
-| Thing | From CodeCity | In Minecraft |
-|---|---|---|
-| **Gem** | Eight differently coloured faces, white edges, see-through, half as wide in radius as the main street; turns, bobs, and its glow cycles through the colours every 10 seconds | Same size, colours and motion, up to 32 blocks tall. Its lowest point is 2 to 8 blocks above the ground. It isn't solid |
-| **Repo name** | The name of whichever repo this city shows, without its owner (`facebook/react` shows `react`), in white 48 blocks tall, 218 blocks up with default settings, turned to face you. Long names shrink to fit. A lavender beam widens up from the gem, with a pulse of light travelling up it every few seconds | Same size, place and pulse. The font is Minecraft's, and the shimmering scan lines and glitches are left out |
-| **Sky** | Near-black with twinkling stars and a very faint aurora | Permanent night with Minecraft's stars, which don't twinkle or show below the island. No aurora |
-| **Haze** | Dark purple mist round the lower half of buildings | Purple fog in the distance; Minecraft can't fog each building separately |
-| **Light** | Everything stays readable despite the dark sky, and a building's sides differ slightly in brightness | Minecraft already shades each side differently. The dimension's base light is raised so wall colours read clearly, and lit windows and lamps still stand out |
+| Thing         | From CodeCity                                                                                                                                                                                                                                                                                                | In Minecraft                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Gem**       | Eight differently coloured faces, white edges, see-through, half as wide in radius as the main street; turns, bobs, and its glow cycles through the colours every 10 seconds                                                                                                                                 | Same size, colours and motion, up to 32 blocks tall. Its lowest point is 2 to 8 blocks above the ground. It isn't solid                                      |
+| **Repo name** | The name of whichever repo this city shows, without its owner (`facebook/react` shows `react`), in white 48 blocks tall, 218 blocks up with default settings, turned to face you. Long names shrink to fit. A lavender beam widens up from the gem, with a pulse of light travelling up it every few seconds | Same size, place and pulse. The font is Minecraft's, and the shimmering scan lines and glitches are left out                                                 |
+| **Sky**       | Near-black with twinkling stars and a very faint aurora                                                                                                                                                                                                                                                      | Permanent night with Minecraft's stars, which don't twinkle or show below the island. No aurora                                                              |
+| **Haze**      | Dark purple mist round the lower half of buildings                                                                                                                                                                                                                                                           | Purple fog in the distance; Minecraft can't fog each building separately                                                                                     |
+| **Light**     | Everything stays readable despite the dark sky, and a building's sides differ slightly in brightness                                                                                                                                                                                                         | Minecraft already shades each side differently. The dimension's base light is raised so wall colours read clearly, and lit windows and lamps still stand out |
 
 An earlier draft said permanent dusk. CodeCity's sky is night, so the city follows that.
 
@@ -502,26 +502,26 @@ Clicking an era shows its dates and a link to that era's oldest building. The nu
 
 There is one set of era dates per city, from file creation, and one set of edit groups, from last edits.
 
-| Uses the eras | Uses the edit groups | Smooth, so no cut-off | No date involved |
-|---|---|---|---|
-| Building style and interior | Colour step | Missing and lit windows | Positions and sizes of buildings and streets |
-| Media and binary building style | Condition: cracks, moss, vines, cobwebs | Amber light and grime | File-type colour family |
-| Street furniture, paving detail, signs | | | Tree order |
-| Plaza, era plaques, History chapter | | Tree height and growth | Leaf colour (commits that day) |
-| | | | Fireflies |
+| Uses the eras                          | Uses the edit groups                    | Smooth, so no cut-off   | No date involved                             |
+| -------------------------------------- | --------------------------------------- | ----------------------- | -------------------------------------------- |
+| Building style and interior            | Colour step                             | Missing and lit windows | Positions and sizes of buildings and streets |
+| Media and binary building style        | Condition: cracks, moss, vines, cobwebs | Amber light and grime   | File-type colour family                      |
+| Street furniture, paving detail, signs |                                         |                         | Tree order                                   |
+| Plaza, era plaques, History chapter    |                                         | Tree height and growth  | Leaf colour (commits that day)               |
+|                                        |                                         |                         | Fireflies                                    |
 
 ### 4.13 Minecraft extras
 
 These are additions, not CodeCity rules. Each follows data CodeCity already has, so they still mean something:
 
-| Extra | Follows |
-|---|---|
-| Cracked blocks, loose bricks, dead lamps | Worn or abandoned condition |
-| Moss and vines on walls, roofs and ledges | Abandoned condition, and heavier on older eras. An old file still being edited looks like a restored Victorian |
-| Lamps, benches, planters | Street width and era |
-| Island plants, boulders, crystals, waterfalls, lookout | Decoration only |
-| Furniture and lighting inside buildings | Era, line count and condition |
-| A few villagers strolling the main street | Decoration only **(call)**; they can't trade |
+| Extra                                                  | Follows                                                                                                        |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Cracked blocks, loose bricks, dead lamps               | Worn or abandoned condition                                                                                    |
+| Moss and vines on walls, roofs and ledges              | Abandoned condition, and heavier on older eras. An old file still being edited looks like a restored Victorian |
+| Lamps, benches, planters                               | Street width and era                                                                                           |
+| Island plants, boulders, crystals, waterfalls, lookout | Decoration only                                                                                                |
+| Furniture and lighting inside buildings                | Era, line count and condition                                                                                  |
+| A few villagers strolling the main street              | Decoration only **(call)**; they can't trade                                                                   |
 
 Each extra has its own switch (section 10.1). Turning off extras, condition and architecture gives a pure CodeCity look.
 
@@ -545,10 +545,10 @@ The whole city stands on one floating island with open night sky all around and 
 - **Edge:** a band of slightly lighter green round the rim, then rock.
 - **Underside:** blue-grey rock narrowing in five uneven, angled steps to a single point.
 
-| Repo | City | Island top |
-|---|---|---|
-| 13 files | 150 × 155 blocks | About 230 × 235 |
-| codecity | 1,660 × 1,410 | About 2,500 × 2,100 |
+| Repo     | City             | Island top          |
+| -------- | ---------------- | ------------------- |
+| 13 files | 150 × 155 blocks | About 230 × 235     |
+| codecity | 1,660 × 1,410    | About 2,500 × 2,100 |
 
 **Walking outward** from the city, you cross dark paving, a grassy clearing, thick forest that thins as you go, and then the open rim.
 
@@ -572,19 +572,19 @@ The whole city stands on one floating island with open night sky all around and 
 
 These CodeCity rules apply to every ordinary and media building, whatever its style. The style decides the shape of each window and door, never how many there are.
 
-| Part | CodeCity's rule | In Minecraft |
-|---|---|---|
-| **Windows across** | One per 12 units of wall, from 1 to 8 a side, with a small margin at each corner | One per 3 blocks, from 1 to 8 a side |
-| **Windows up** | One row per floor; none on the ground floor of the door side | Same |
-| **Window size** | Half its bay wide, not quite half a floor tall | 1–2 blocks wide and 2 tall |
-| **Missing windows** | Scattered, 25% rising to 75% the longer a file goes unedited | Bricked or boarded up to suit the style |
-| **Lit windows** | Scattered; nearly all when just edited, falling away quickly | Light behind tinted glass |
-| **Unlit windows** | Slightly darker than the wall | Dark glass |
-| **Pattern** | Different on each side and for each file, but never changes by itself | Same, picked from the file's path |
-| **Grime** | Streaks from the top, darkest there, fading downward, over the wall but not the windows | Same |
-| **Floor line** | A thin, darker strip at the top of each floor | A ledge or band in the building's style |
-| **Door** | A fifth of the building's width and three-quarters of a floor tall, in a very dark version of the building's colour, on the street side only | 1–6 blocks wide and 3 tall. Wide ones are grand entrances with a door you can open in the middle |
-| **Roof** | Building colour, vivid border, and the file-type icon the right way up for someone at the door | Shaped by style. Flat roofs, binary files and empty slabs show the icon |
+| Part                | CodeCity's rule                                                                                                                              | In Minecraft                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Windows across**  | One per 12 units of wall, from 1 to 8 a side, with a small margin at each corner                                                             | One per 3 blocks, from 1 to 8 a side                                                             |
+| **Windows up**      | One row per floor; none on the ground floor of the door side                                                                                 | Same                                                                                             |
+| **Window size**     | Half its bay wide, not quite half a floor tall                                                                                               | 1–2 blocks wide and 2 tall                                                                       |
+| **Missing windows** | Scattered, 25% rising to 75% the longer a file goes unedited                                                                                 | Bricked or boarded up to suit the style                                                          |
+| **Lit windows**     | Scattered; nearly all when just edited, falling away quickly                                                                                 | Light behind tinted glass                                                                        |
+| **Unlit windows**   | Slightly darker than the wall                                                                                                                | Dark glass                                                                                       |
+| **Pattern**         | Different on each side and for each file, but never changes by itself                                                                        | Same, picked from the file's path                                                                |
+| **Grime**           | Streaks from the top, darkest there, fading downward, over the wall but not the windows                                                      | Same                                                                                             |
+| **Floor line**      | A thin, darker strip at the top of each floor                                                                                                | A ledge or band in the building's style                                                          |
+| **Door**            | A fifth of the building's width and three-quarters of a floor tall, in a very dark version of the building's colour, on the street side only | 1–6 blocks wide and 3 tall. Wide ones are grand entrances with a door you can open in the middle |
+| **Roof**            | Building colour, vivid border, and the file-type icon the right way up for someone at the door                                               | Shaped by style. Flat roofs, binary files and empty slabs show the icon                          |
 
 ## 5. Refreshing
 
@@ -634,18 +634,18 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 
 ## 6. When things go wrong
 
-| Situation | What the player sees |
-|---|---|
-| Not a URL, or a repo that doesn't exist or is private | The form reopens with what they typed and a plain reason |
-| codecity.io is unreachable or too slow | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button |
-| Repo has no files | `This repo is empty, so there's no city to build` |
-| Repo is too large (over 20,000 files by default **(call)**) | Told the size and the limit; an operator can raise it |
-| No empty slot for the book and map | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
-| A book link points to a file an update removed | `That file is no longer in this city`, and the book is brought up to date |
-| The Back city was deleted | Back disappears; Home still works |
-| The home portal was destroyed | Home still works, because it goes to a place, not to a portal |
-| The player disconnects while a portal loads | The city finishes; the portal is ready when they return |
-| Many players request cities at once | One load per player, two at a time per server; the rest see their place in line **(call)** |
+| Situation                                                   | What the player sees                                                                                      |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Not a URL, or a repo that doesn't exist or is private       | The form reopens with what they typed and a plain reason                                                  |
+| codecity.io is unreachable or too slow                      | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button                       |
+| Repo has no files                                           | `This repo is empty, so there's no city to build`                                                         |
+| Repo is too large (over 20,000 files by default **(call)**) | Told the size and the limit; an operator can raise it                                                     |
+| No empty slot for the book and map                          | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
+| A book link points to a file an update removed              | `That file is no longer in this city`, and the book is brought up to date                                 |
+| The Back city was deleted                                   | Back disappears; Home still works                                                                         |
+| The home portal was destroyed                               | Home still works, because it goes to a place, not to a portal                                             |
+| The player disconnects while a portal loads                 | The city finishes; the portal is ready when they return                                                   |
+| Many players request cities at once                         | One load per player, two at a time per server; the rest see their place in line **(call)**                |
 
 ## 7. Playing nicely with other worlds and mods
 
@@ -702,21 +702,21 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 - **My settings** affect only you, and anyone can change them.
 - **World settings** affect everyone, because all players share the same blocks. Operators change them.
 
-| Page | What's there | Kind |
-|---|---|---|
-| Main | Home, refresh, find a file or folder, get the book and map | – |
-| Cities | Every city with its size and last update; visit or delete (operators) | – |
-| **My settings** | Book, map, floating text, fireflies, pictures (section 10.1) | Mine |
-| Buildings | Heights, widths, ageing, windows, grime, pictures and binary patterns | World |
-| Colours | The colour family for each file type | World |
-| Streets | Widths, spacing, road names, ground slab | World |
-| Trees and fireflies | Sizes, growth, colours, density, motion | World |
-| Island | Shape, size, grass | World |
-| Gem, name and sky | Gem shape, colours and motion; repo name and beam; sky and haze | World |
-| City style | Architecture, eras, condition and every extra (section 10.1) | World |
-| Portals and travel | Section 10.1 | World |
-| City rules | Section 10.1 | World |
-| Server | Section 10.1 | World |
+| Page                | What's there                                                          | Kind  |
+| ------------------- | --------------------------------------------------------------------- | ----- |
+| Main                | Home, refresh, find a file or folder, get the book and map            | –     |
+| Cities              | Every city with its size and last update; visit or delete (operators) | –     |
+| **My settings**     | Book, map, floating text, fireflies, pictures (section 10.1)          | Mine  |
+| Buildings           | Heights, widths, ageing, windows, grime, pictures and binary patterns | World |
+| Colours             | The colour family for each file type                                  | World |
+| Streets             | Widths, spacing, road names, ground slab                              | World |
+| Trees and fireflies | Sizes, growth, colours, density, motion                               | World |
+| Island              | Shape, size, grass                                                    | World |
+| Gem, name and sky   | Gem shape, colours and motion; repo name and beam; sky and haze       | World |
+| City style          | Architecture, eras, condition and every extra (section 10.1)          | World |
+| Portals and travel  | Section 10.1                                                          | World |
+| City rules          | Section 10.1                                                          | World |
+| Server              | Section 10.1                                                          | World |
 
 The Buildings to Gem pages hold every CodeCity setting marked **Same** or **Adapted** in section 15 that still has something to change.
 
@@ -735,41 +735,41 @@ The Buildings to Gem pages hold every CodeCity setting marked **Same** or **Adap
 
 Defaults are the behaviour described in the rest of this document **(call)**.
 
-| Page | Setting | Default |
-|---|---|---|
-| **My settings** | Get the guidebook on arrival | On |
-| | Get a map on arrival | On |
-| | Map opens on: around me, or the whole city | Around me |
-| | Map distance: how far the around-me view reaches | 500 blocks |
-| | Map shows: me, other players, plaza, chosen place | All on |
-| | Show me on other players' maps | On |
-| | See fireflies, street and building names, the floating repo name, close-up pictures | All on |
-| | How near I must be to see names, fireflies and pictures | Tuned for speed |
-| **City style** | Architecture | On |
-| | Most eras to look for | 4 |
-| | Which style each era uses | Oldest to newest |
-| | Condition: cracks, moss, vines, cobwebs, dead lamps, each on or off | All on |
-| | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
-| | Interiors, furniture and lifts | On |
-| | Tree shapes: natural or CodeCity's plain round | Natural |
-| | Deepest island underside | 96 blocks |
-| | Most trees in a city | 5,000 |
-| **Portals and travel** | Who can light portals: everyone or operators | Everyone |
-| | Who can change a portal: its owner and operators, or everyone | Its owner and operators |
-| | Wait before travelling | Same as Nether portals |
-| | Animals, carts and items can go through | Off |
-| | Give the gem back when a portal closes | On |
-| | Jumping from the book, signs and menu | On |
-| **City rules** | Players can build and break | Off |
-| | Monsters, hunger, fall damage, fighting between players, each on or off | All off |
-| | Keep items if you die | On |
-| | Who can update a city: everyone or operators | Everyone |
-| **Server** | Guidebooks and maps allowed at all | On |
-| | CodeCity address | `https://codecity.io` |
-| | Approved hosts and owners | Any |
-| | Largest repo | 20,000 files |
-| | Cities loading at once | 2 |
-| | Largest picture file | 10 MB |
+| Page                   | Setting                                                                                            | Default                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
+| **My settings**        | Get the guidebook on arrival                                                                       | On                      |
+|                        | Get a map on arrival                                                                               | On                      |
+|                        | Map opens on: around me, or the whole city                                                         | Around me               |
+|                        | Map distance: how far the around-me view reaches                                                   | 500 blocks              |
+|                        | Map shows: me, other players, plaza, chosen place                                                  | All on                  |
+|                        | Show me on other players' maps                                                                     | On                      |
+|                        | See fireflies, street and building names, the floating repo name, close-up pictures                | All on                  |
+|                        | How near I must be to see names, fireflies and pictures                                            | Tuned for speed         |
+| **City style**         | Architecture                                                                                       | On                      |
+|                        | Most eras to look for                                                                              | 4                       |
+|                        | Which style each era uses                                                                          | Oldest to newest        |
+|                        | Condition: cracks, moss, vines, cobwebs, dead lamps, each on or off                                | All on                  |
+|                        | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on                  |
+|                        | Interiors, furniture and lifts                                                                     | On                      |
+|                        | Tree shapes: natural or CodeCity's plain round                                                     | Natural                 |
+|                        | Deepest island underside                                                                           | 96 blocks               |
+|                        | Most trees in a city                                                                               | 5,000                   |
+| **Portals and travel** | Who can light portals: everyone or operators                                                       | Everyone                |
+|                        | Who can change a portal: its owner and operators, or everyone                                      | Its owner and operators |
+|                        | Wait before travelling                                                                             | Same as Nether portals  |
+|                        | Animals, carts and items can go through                                                            | Off                     |
+|                        | Give the gem back when a portal closes                                                             | On                      |
+|                        | Jumping from the book, signs and menu                                                              | On                      |
+| **City rules**         | Players can build and break                                                                        | Off                     |
+|                        | Monsters, hunger, fall damage, fighting between players, each on or off                            | All off                 |
+|                        | Keep items if you die                                                                              | On                      |
+|                        | Who can update a city: everyone or operators                                                       | Everyone                |
+| **Server**             | Guidebooks and maps allowed at all                                                                 | On                      |
+|                        | CodeCity address                                                                                   | `https://codecity.io`   |
+|                        | Approved hosts and owners                                                                          | Any                     |
+|                        | Largest repo                                                                                       | 20,000 files            |
+|                        | Cities loading at once                                                                             | 2                       |
+|                        | Largest picture file                                                                               | 10 MB                   |
 
 - A world setting always wins: if an operator turns fireflies off, nobody sees them, whatever their own settings say.
 - Turning on **Players can build and break** shows a warning first: updating the city rewrites its buildings and destroys what players made there.
@@ -777,15 +777,15 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 
 **What stays fixed, and why:**
 
-| Fixed | Why |
-|---|---|
-| 1 block = 4 CodeCity units, and 4-block floors | Every building part is made for that size. Building sizes themselves are adjustable |
-| Portal frame sizes | They follow the Nether portal rules |
-| Refused address types, and the rule for local folders | Turning these off would put the host's files at risk |
-| No automatic updates | Thalida's decision (section 5.1) |
-| Space between cities and the dimension's height | Changing them would break cities that already exist |
-| The plaza | It is one fixed build, sized so everything fits (section 3.3) |
-| Left-out CodeCity settings | They control things Minecraft doesn't have, such as bloom |
+| Fixed                                                 | Why                                                                                 |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1 block = 4 CodeCity units, and 4-block floors        | Every building part is made for that size. Building sizes themselves are adjustable |
+| Portal frame sizes                                    | They follow the Nether portal rules                                                 |
+| Refused address types, and the rule for local folders | Turning these off would put the host's files at risk                                |
+| No automatic updates                                  | Thalida's decision (section 5.1)                                                    |
+| Space between cities and the dimension's height       | Changing them would break cities that already exist                                 |
+| The plaza                                             | It is one fixed build, sized so everything fits (section 3.3)                       |
+| Left-out CodeCity settings                            | They control things Minecraft doesn't have, such as bloom                           |
 
 ## 11. How it is built
 
@@ -812,21 +812,21 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 
 Each part has one job and can be tested alone. The first three don't depend on Minecraft.
 
-| Part | Job |
-|---|---|
-| **CodeCity client** | Turns a repo URL into a scan: progress, errors, timeouts, fingerprint checks |
-| **Layout** | Scan + settings → streets and buildings. A Java version of `app/src/city/layout/` |
-| **City model** | Layout + scan → everything drawn: ages, colour family, windows, grime, trees, signs |
-| **Architecture** | The kit of parts, the assembler that joins them, and the condition layer applied on top |
-| **Block renderer** | For any chunk of a city, says exactly which blocks belong there. Same input, same answer, every time |
-| **City store** | Saves each city's scan, layout, version and location with the world |
-| **Dimension** | Gives new chunks their blocks from the renderer; empty sky elsewhere |
-| **Refresher** | Checks for changes, compares old and new blocks, applies differences gradually |
-| **Portals** | Frames, gem, labels, who can change what |
+| Part                   | Job                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **CodeCity client**    | Turns a repo URL into a scan: progress, errors, timeouts, fingerprint checks                                           |
+| **Layout**             | Scan + settings → streets and buildings. A Java version of `app/src/city/layout/`                                      |
+| **City model**         | Layout + scan → everything drawn: ages, colour family, windows, grime, trees, signs                                    |
+| **Architecture**       | The kit of parts, the assembler that joins them, and the condition layer applied on top                                |
+| **Block renderer**     | For any chunk of a city, says exactly which blocks belong there. Same input, same answer, every time                   |
+| **City store**         | Saves each city's scan, layout, version and location with the world                                                    |
+| **Dimension**          | Gives new chunks their blocks from the renderer; empty sky elsewhere                                                   |
+| **Refresher**          | Checks for changes, compares old and new blocks, applies differences gradually                                         |
+| **Portals**            | Frames, gem, labels, who can change what                                                                               |
 | **Menus and settings** | Every form and menu, built from one list of settings: CodeCity's exported ones plus the mod's own; permissions; saving |
-| **Travel** | Home, Back trail, safe landing, per player |
-| **City life** | Signs' details, gem, fireflies, lifts, decorations, protection |
-| **Pictures** | Fetches images and binary patterns, makes the block and map versions, sends maps to nearby players |
+| **Travel**             | Home, Back trail, safe landing, per player                                                                             |
+| **City life**          | Signs' details, gem, fireflies, lifts, decorations, protection                                                         |
+| **Pictures**           | Fetches images and binary patterns, makes the block and map versions, sends maps to nearby players                     |
 
 The block renderer being a pure function is what makes the rest simple. New areas, refreshes and out-of-date areas all ask the same question, "what should be here?", so they can't disagree. It also means a city costs nothing until someone walks into it.
 
@@ -864,7 +864,7 @@ A deleted city's plot is not reused.
 
 ## 13. Order of work
 
-1. The reserved start area in CodeCity's layout, then the scan client, the Java layout and matching tests. No Minecraft yet.
+1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
@@ -883,25 +883,25 @@ Exact block choices within each colour family, interior layouts, form wording, s
 
 Checked against every file in `app/src/state/settings/fields/`. **Same** means the rule carries over at Minecraft's block size. **Adapted** means the idea is kept but shown differently. **Left out** means it has no effect in the mod.
 
-| Group | Same | Adapted | Left out |
-|---|---|---|---|
-| **Building size** | `MIN_FLOORS`, `MAX_FLOORS`, `FULL_HEIGHT_LINES`, `MIN_WIDTH`, `MAX_WIDTH`, `FULL_WIDTH_KB`, `DISTANCE_FROM_ROAD`, `DATA_HEIGHT_RATIO` | `FLOOR_HEIGHT` fixed at 4 blocks; `EMPTY_SLAB_FLOORS` one thin slab | – |
-| **Building colour** | `HALF_LIFE_DAYS`, `HUE_EXT_MAP` | `SATURATION_MIN`, `SATURATION_MAX`, `LIGHTNESS_MIN`, `LIGHTNESS_MAX` become the three colour steps | – |
-| **Walls and windows** | `GAP_BASE_THRESHOLD`, `GAP_AGE_BONUS`, `LIT_FRESHNESS_EXPONENT`, `GRIME_ENABLED`, `GRIME_INTENSITY`, `GRIME_COVERAGE`, `WINDOW_COLS_MAX`, `WIDTH_PER_WINDOW_COL` | Drawn by the kit of parts: `WINDOW_WIDTH_FRAC`, `WINDOW_HEIGHT_FRAC`, `WINDOW_MARGIN_FRAC`, `DOOR_HEIGHT_FRAC`, `DOOR_WIDTH_FRAC`, `SLAB_HEIGHT_FRAC`, `ROOF_BORDER_FRAC`, `SLAB_LIGHTNESS_DELTA`, `DOOR_LIGHTNESS_DELTA`, `UNLIT_LIGHTNESS_DELTA`, `DIM_GLOW_COLOR` | `WINDOW_EMISSION` |
-| **Pictures and patterns** | `MEDIA_ENABLED`, `MEDIA_SIDE_MARGIN_FRAC`, `MEDIA_BOTTOM_OFFSET_FLOORS`, `DATA_ENABLED` | `MEDIA_PLACEHOLDER_COLOR`, `DATA_COLOR` use the nearest block | `MEDIA_EMISSION`, `DATA_EMISSION` |
-| **Hover and selection** | – | `BUILDING_TRANSITION_MS`: buildings rise floor by floor | `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY`, and the fading of distant buildings: `DETAIL`, `OUTLINE`, `BODY_OPACITY` and `OUTLINE_OPACITY` for `DEFAULT` and `LEVEL1`–`LEVEL4` |
-| **Streets** | `TIERS`, `BUILDING_GAP`, `STREET_GAP`, `ROOT_END_PAD`, `PARENT_JOIN_PAD`, `LABEL_HEIGHT_FRAC`, `LABEL_FILL` | `ASPHALT_COLOR`, `SIDEWALK_DEFAULT` use the nearest block; `LABEL_STROKE` is a dark shadow | `SIDEWALK_HOVER`, `SIDEWALK_SELECTED`, `LABEL_STROKE_WIDTH_FRAC`, `PATH_LINEWIDTH_PCT`, `PATH_OPACITY`, `HOVER_PATH_COLOR`, `HOVER_PATH_OPACITY` |
-| **Trees** | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` follow the growth stage | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY` |
-| **Fireflies** | `ENABLED`, `ORBIT_SPEED`, `BOB_AMPLITUDE`, `BOB_SPEED`, `PULSE_AMPLITUDE`, `PULSE_SPEED`, `FLICKER_AMOUNT` | `SCALE_MIN`, `SCALE_MAX` are shrunk to about a quarter; `ORBIT_RING_ENABLED`, `ORBIT_RING_THICKNESS`: rings show when you right-click the tree | `EMISSION_STRENGTH` |
-| **Island** | `SIDES`, `IRREGULARITY`, `TIERS`, `ROUNDNESS`, `GRASS_THICKNESS`, `GROUND_BUFFER_PERCENT`, `GRASS_COLOR` | `ENABLED` stays on, because players need ground; `DEPTH` is squashed; `GRASS_SIDE_COLOR`, `ROCK_COLOR`, `GRASS_TEXTURE`, `GRASS_PATCH_SIZE`, `ROCK_TEXTURE`, `ROCK_PATCH_SIZE` choose and mix blocks | `HEMI_SKY_COLOR`, `HEMI_GROUND_COLOR` |
-| **Ground slab** | `ENABLED`, `HALO_WIDTH`, `CORNER_RADIUS` | `COLOR` uses the nearest block | – |
-| **Gem** | `SIDES`, `FACE_1`–`FACE_8`, `RADIUS_AS_STREET_FRAC`, `MIN_RADIUS`, `ROTATION_SPEED`, `BOB_FREQUENCY`, `BOB_AMPLITUDE_FRAC`, `GLOW_ENABLED`, `GLOW_ANIMATE_COLORS`, `GLOW_CYCLE_PERIOD_SECONDS` | `BODY_OPACITY`, `EDGE_COLOR` use glass and white edging; `GLOW_INNER_SCALE`, `GLOW_INNER_OPACITY`, `GLOW_OUTER_SCALE`, `GLOW_OUTER_OPACITY` become one soft glow | `GLOW_EMISSION`, `HOVER_SCALE`, `SCALE_LERP_SPEED` |
-| **Repo name** | `ENABLED`, `HEIGHT_PCT`, `FONT_SIZE`, `OPACITY`, `TEXT_COLOR`, `BEAM_COLOR` | – | `ANIMATION_SPEED` |
-| **Sky and haze** | `SKY_COLOR`, `FOG_ENABLED`, `FOG_COLOR` | `STARS_ENABLED`, `STARS_DENSITY` use Minecraft's own stars; `FOG_INTENSITY` sets how near the haze begins | `FOG_HEIGHT_FRAC`, `AURORA_ENABLED`, `AURORA_INTENSITY` |
-| **Effects** | – | – | Selection rainbow: `SPEED`, `SATURATION`, `LIGHTNESS`. Bloom: `ENABLED`, `STRENGTH`, `RADIUS`, `THRESHOLD` |
-| **Live updates** | – | `ENABLED` and `POLL_SECONDS` are replaced by **Update this city** in the guidebook | – |
-| **Timeline** | – | – | `INDEX_WEIGHT`, and deleted-file ruins: `ENABLED`, `BUILDING_OPACITY`, `STUB_HEIGHT`, `DESATURATION`, `X_ENABLED`, `X_COLOR`, `X_WIDTH`, `ROAD_COLOR`, `SIDEWALK_COLOR` |
-| **Camera and landing page** | – | – | `ELEVATION`, `AZIMUTH`, `DISTANCE`, `ROTATE_SPEED`; you are the camera |
+| Group                       | Same                                                                                                                                                                                                                  | Adapted                                                                                                                                                                                                                                                              | Left out                                                                                                                                                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Building size**           | `MIN_FLOORS`, `MAX_FLOORS`, `FULL_HEIGHT_LINES`, `MIN_WIDTH`, `MAX_WIDTH`, `FULL_WIDTH_KB`, `DISTANCE_FROM_ROAD`, `DATA_HEIGHT_RATIO`                                                                                 | `FLOOR_HEIGHT` fixed at 4 blocks; `EMPTY_SLAB_FLOORS` one thin slab                                                                                                                                                                                                  | –                                                                                                                                                                                                                               |
+| **Building colour**         | `HALF_LIFE_DAYS`, `HUE_EXT_MAP`                                                                                                                                                                                       | `SATURATION_MIN`, `SATURATION_MAX`, `LIGHTNESS_MIN`, `LIGHTNESS_MAX` become the three colour steps                                                                                                                                                                   | –                                                                                                                                                                                                                               |
+| **Walls and windows**       | `GAP_BASE_THRESHOLD`, `GAP_AGE_BONUS`, `LIT_FRESHNESS_EXPONENT`, `GRIME_ENABLED`, `GRIME_INTENSITY`, `GRIME_COVERAGE`, `WINDOW_COLS_MAX`, `WIDTH_PER_WINDOW_COL`                                                      | Drawn by the kit of parts: `WINDOW_WIDTH_FRAC`, `WINDOW_HEIGHT_FRAC`, `WINDOW_MARGIN_FRAC`, `DOOR_HEIGHT_FRAC`, `DOOR_WIDTH_FRAC`, `SLAB_HEIGHT_FRAC`, `ROOF_BORDER_FRAC`, `SLAB_LIGHTNESS_DELTA`, `DOOR_LIGHTNESS_DELTA`, `UNLIT_LIGHTNESS_DELTA`, `DIM_GLOW_COLOR` | `WINDOW_EMISSION`                                                                                                                                                                                                               |
+| **Pictures and patterns**   | `MEDIA_ENABLED`, `MEDIA_SIDE_MARGIN_FRAC`, `MEDIA_BOTTOM_OFFSET_FLOORS`, `DATA_ENABLED`                                                                                                                               | `MEDIA_PLACEHOLDER_COLOR`, `DATA_COLOR` use the nearest block                                                                                                                                                                                                        | `MEDIA_EMISSION`, `DATA_EMISSION`                                                                                                                                                                                               |
+| **Hover and selection**     | –                                                                                                                                                                                                                     | `BUILDING_TRANSITION_MS`: buildings rise floor by floor                                                                                                                                                                                                              | `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY`, and the fading of distant buildings: `DETAIL`, `OUTLINE`, `BODY_OPACITY` and `OUTLINE_OPACITY` for `DEFAULT` and `LEVEL1`–`LEVEL4` |
+| **Streets**                 | `TIERS`, `BUILDING_GAP`, `STREET_GAP`, `ROOT_END_PAD`, `PARENT_JOIN_PAD`, `LABEL_HEIGHT_FRAC`, `LABEL_FILL`                                                                                                           | `ASPHALT_COLOR`, `SIDEWALK_DEFAULT` use the nearest block; `LABEL_STROKE` is a dark shadow                                                                                                                                                                           | `SIDEWALK_HOVER`, `SIDEWALK_SELECTED`, `LABEL_STROKE_WIDTH_FRAC`, `PATH_LINEWIDTH_PCT`, `PATH_OPACITY`, `HOVER_PATH_COLOR`, `HOVER_PATH_OPACITY`                                                                                |
+| **Trees**                   | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` follow the growth stage                                                                                            | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY`                                                                                                                 |
+| **Fireflies**               | `ENABLED`, `ORBIT_SPEED`, `BOB_AMPLITUDE`, `BOB_SPEED`, `PULSE_AMPLITUDE`, `PULSE_SPEED`, `FLICKER_AMOUNT`                                                                                                            | `SCALE_MIN`, `SCALE_MAX` are shrunk to about a quarter; `ORBIT_RING_ENABLED`, `ORBIT_RING_THICKNESS`: rings show when you right-click the tree                                                                                                                       | `EMISSION_STRENGTH`                                                                                                                                                                                                             |
+| **Island**                  | `SIDES`, `IRREGULARITY`, `TIERS`, `ROUNDNESS`, `GRASS_THICKNESS`, `GROUND_BUFFER_PERCENT`, `GRASS_COLOR`                                                                                                              | `ENABLED` stays on, because players need ground; `DEPTH` is squashed; `GRASS_SIDE_COLOR`, `ROCK_COLOR`, `GRASS_TEXTURE`, `GRASS_PATCH_SIZE`, `ROCK_TEXTURE`, `ROCK_PATCH_SIZE` choose and mix blocks                                                                 | `HEMI_SKY_COLOR`, `HEMI_GROUND_COLOR`                                                                                                                                                                                           |
+| **Ground slab**             | `ENABLED`, `HALO_WIDTH`, `CORNER_RADIUS`                                                                                                                                                                              | `COLOR` uses the nearest block                                                                                                                                                                                                                                       | –                                                                                                                                                                                                                               |
+| **Gem**                     | `SIDES`, `FACE_1`–`FACE_8`, `RADIUS_AS_STREET_FRAC`, `MIN_RADIUS`, `ROTATION_SPEED`, `BOB_FREQUENCY`, `BOB_AMPLITUDE_FRAC`, `GLOW_ENABLED`, `GLOW_ANIMATE_COLORS`, `GLOW_CYCLE_PERIOD_SECONDS`                        | `BODY_OPACITY`, `EDGE_COLOR` use glass and white edging; `GLOW_INNER_SCALE`, `GLOW_INNER_OPACITY`, `GLOW_OUTER_SCALE`, `GLOW_OUTER_OPACITY` become one soft glow                                                                                                     | `GLOW_EMISSION`, `HOVER_SCALE`, `SCALE_LERP_SPEED`                                                                                                                                                                              |
+| **Repo name**               | `ENABLED`, `HEIGHT_PCT`, `FONT_SIZE`, `OPACITY`, `TEXT_COLOR`, `BEAM_COLOR`                                                                                                                                           | –                                                                                                                                                                                                                                                                    | `ANIMATION_SPEED`                                                                                                                                                                                                               |
+| **Sky and haze**            | `SKY_COLOR`, `FOG_ENABLED`, `FOG_COLOR`                                                                                                                                                                               | `STARS_ENABLED`, `STARS_DENSITY` use Minecraft's own stars; `FOG_INTENSITY` sets how near the haze begins                                                                                                                                                            | `FOG_HEIGHT_FRAC`, `AURORA_ENABLED`, `AURORA_INTENSITY`                                                                                                                                                                         |
+| **Effects**                 | –                                                                                                                                                                                                                     | –                                                                                                                                                                                                                                                                    | Selection rainbow: `SPEED`, `SATURATION`, `LIGHTNESS`. Bloom: `ENABLED`, `STRENGTH`, `RADIUS`, `THRESHOLD`                                                                                                                      |
+| **Live updates**            | –                                                                                                                                                                                                                     | `ENABLED` and `POLL_SECONDS` are replaced by **Update this city** in the guidebook                                                                                                                                                                                   | –                                                                                                                                                                                                                               |
+| **Timeline**                | –                                                                                                                                                                                                                     | –                                                                                                                                                                                                                                                                    | `INDEX_WEIGHT`, and deleted-file ruins: `ENABLED`, `BUILDING_OPACITY`, `STUB_HEIGHT`, `DESATURATION`, `X_ENABLED`, `X_COLOR`, `X_WIDTH`, `ROAD_COLOR`, `SIDEWALK_COLOR`                                                         |
+| **Camera and landing page** | –                                                                                                                                                                                                                     | –                                                                                                                                                                                                                                                                    | `ELEVATION`, `AZIMUTH`, `DISTANCE`, `ROTATE_SPEED`; you are the camera                                                                                                                                                          |
 
 The syntax and colour themes only affect the web app's panels, so they don't apply.
 
@@ -909,21 +909,21 @@ The syntax and colour themes only affect the web app's panels, so they don't app
 
 Checked against every folder in `app/src/city/`, including what no setting controls.
 
-| Folder | What it draws or does | Where it is here |
-|---|---|---|
-| `components/buildings` | Walls, windows, doors, roofs, icons, colours, ageing, pictures, binary patterns, growing in, hover ghost and outline | 4.3–4.5, 4.9, 4.16; growing in is 5.2; hover effects left out |
-| `components/streets` | Sidewalks, roads, rounded ends, road names, hover tints | 4.6, 4.8; hover tints left out |
-| `components/trees` | Trees and where they stand, hover outline | 4.7; outline left out |
-| `components/fireflies` | Orbs, orbits, rings, author colours | 4.7 |
-| `components/gem` | Gem, white edges, two halos, spin, bob, colour cycle | 4.11 |
-| `components/repoLabel` | Floating name, beam, pulse, scan lines | 4.11; scan lines left out |
-| `components/island` | Outline, grass, rim, rock, patches | 4.15 |
-| `components/footprint` | Dark ground round everything | 4.3 |
-| `components/sky` | Night, stars, aurora | 4.11; aurora left out |
-| `components/pathLine` | Rainbow line to a selection | Left out, 4.14 |
-| `layout` | Where everything goes and how big it is | 4.2, 4.6, 11.2 |
-| `interaction` | Hovering, clicking, hover text | Signs, 4.8 |
-| `render` | Camera, glow pass, frame timing | Your own eyes; glow left out |
-| `timeline` | Replaying history, ruins of deleted files, unmeasured files | Not in the first version, section 1 |
-| `utils`, `constants`, `state`, `types` | Haze, sunlight, ageing curve and shared plumbing | 4.4, 4.11, 11.2 |
-| `capture` | Screenshots for the README | Doesn't apply |
+| Folder                                 | What it draws or does                                                                                                | Where it is here                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `components/buildings`                 | Walls, windows, doors, roofs, icons, colours, ageing, pictures, binary patterns, growing in, hover ghost and outline | 4.3–4.5, 4.9, 4.16; growing in is 5.2; hover effects left out |
+| `components/streets`                   | Sidewalks, roads, rounded ends, road names, hover tints                                                              | 4.6, 4.8; hover tints left out                                |
+| `components/trees`                     | Trees and where they stand, hover outline                                                                            | 4.7; outline left out                                         |
+| `components/fireflies`                 | Orbs, orbits, rings, author colours                                                                                  | 4.7                                                           |
+| `components/gem`                       | Gem, white edges, two halos, spin, bob, colour cycle                                                                 | 4.11                                                          |
+| `components/repoLabel`                 | Floating name, beam, pulse, scan lines                                                                               | 4.11; scan lines left out                                     |
+| `components/island`                    | Outline, grass, rim, rock, patches                                                                                   | 4.15                                                          |
+| `components/footprint`                 | Dark ground round everything                                                                                         | 4.3                                                           |
+| `components/sky`                       | Night, stars, aurora                                                                                                 | 4.11; aurora left out                                         |
+| `components/pathLine`                  | Rainbow line to a selection                                                                                          | Left out, 4.14                                                |
+| `layout`                               | Where everything goes and how big it is                                                                              | 4.2, 4.6, 11.2                                                |
+| `interaction`                          | Hovering, clicking, hover text                                                                                       | Signs, 4.8                                                    |
+| `render`                               | Camera, glow pass, frame timing                                                                                      | Your own eyes; glow left out                                  |
+| `timeline`                             | Replaying history, ruins of deleted files, unmeasured files                                                          | Not in the first version, section 1                           |
+| `utils`, `constants`, `state`, `types` | Haze, sunlight, ageing curve and shared plumbing                                                                     | 4.4, 4.11, 11.2                                               |
+| `capture`                              | Screenshots for the README                                                                                           | Doesn't apply                                                 |

@@ -176,6 +176,37 @@ function _seedParentPhantom(
   });
 }
 
+/** Ground kept empty past the gem's end of the main street, centred on it, for
+ *  a caller that builds something there. World units. */
+export interface StartArea {
+  width: number;
+  depth: number;
+}
+
+// Seeded before anything is placed, so the packer clears it like any obstacle.
+// The main street starts at the origin along +x, so this sits behind it.
+function _seedStartArea(occupancy: WorldOccupancy, area: StartArea): void {
+  occupancy.insert({
+    minX: -area.depth,
+    minY: -area.width / 2,
+    maxX: 0,
+    maxY: area.width / 2,
+    kind: WorldRectKind.Street,
+    // Not a sibling, so it gets the building gap rather than the street gap.
+    parentBody: true,
+    // Phantom ref, as in _seedParentPhantom: never read, never in CityLayout.
+    ref: {
+      x: -area.depth / 2,
+      y: 0,
+      length: area.depth,
+      width: area.width,
+      orientation: StreetAxis.X,
+      label: '__phantom_start_area__',
+      dir: null as unknown as Street['dir'],
+    } as Street,
+  });
+}
+
 // _recordPlacement — append one diagnostic record for a placed child to the
 // stem-placement trace (debug button only; no effect on layout output).
 function _recordPlacement(
@@ -550,9 +581,14 @@ function _layoutDir(
 // Walks the tree into a street network in world coordinates. `color` starts
 // null: the renderer calls getBuildingColor before drawing.
 /** @param onPlaced Called once per node as the packer commits it, so a caller
- *  that knows the node count can turn the pack into a percent. */
-export function layoutCity(manifest: ManifestLike | DirLike, onPlaced?: () => void): CityLayout {
-  return _layoutCityInternal(manifest, undefined, onPlaced).layout;
+ *  that knows the node count can turn the pack into a percent.
+ *  @param startArea Kept clear when given. The web app never passes one. */
+export function layoutCity(
+  manifest: ManifestLike | DirLike,
+  onPlaced?: () => void,
+  startArea?: StartArea
+): CityLayout {
+  return _layoutCityInternal(manifest, undefined, onPlaced, startArea).layout;
 }
 
 // Same layout output, plus the per-placeChild trace behind the "Diagnose stem
@@ -567,7 +603,8 @@ export function layoutCityWithTrace(manifest: ManifestLike | DirLike): {
 function _layoutCityInternal(
   manifest: ManifestLike | DirLike,
   trace: StemPlacementTrace | undefined,
-  onPlaced?: () => void
+  onPlaced?: () => void,
+  startArea?: StartArea
 ): { layout: CityLayout; trace: StemPlacementTrace } {
   const tree = ((manifest as { tree?: DirLike }).tree ?? manifest) as DirLike;
   const result: CityLayout = {
@@ -585,6 +622,7 @@ function _layoutCityInternal(
   result.byteStats = stats.bytes;
 
   const occupancy = new WorldOccupancy();
+  if (startArea) _seedStartArea(occupancy, startArea);
   const subResult: SubtreeResult = {
     alongReach: 0,
     streets: result.streets,
