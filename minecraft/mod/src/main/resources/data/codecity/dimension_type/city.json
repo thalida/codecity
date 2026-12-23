@@ -10,7 +10,7 @@
       "can_set_spawn": "never",
       "can_sleep": "never"
     },
-    "minecraft:visual/ambient_light_color": "#0a0a0a",
+    "minecraft:visual/ambient_light_color": "#b0aca8",
     "minecraft:visual/fog_color": "#0f0821",
     "minecraft:visual/moon_angle": 0.0,
     "minecraft:visual/sky_color": "#010005",
