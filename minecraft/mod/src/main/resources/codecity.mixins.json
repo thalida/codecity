@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "io.codecity.mod.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["MinecraftServerAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}

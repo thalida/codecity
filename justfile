@@ -165,7 +165,13 @@ mc-export:
     @docker compose -f docker-compose.test.yml run --rm mcexport --write --large
 
 # Test the Minecraft mod. Needs JDK 25: `brew install openjdk@25`.
-test-mc: (_mc "test")
+test-mc: (_mc "test" ":mod:runGameTest")
+
+# Play the Minecraft mod in a development game.
+mc-client: (_mc ":mod:runClient")
+
+# Run the Minecraft mod on a development server.
+mc-server: (_mc ":mod:runServer")
 
 # Run Gradle in minecraft/ on JDK 25, finding Homebrew's when JAVA_HOME is unset.
 _mc +args:

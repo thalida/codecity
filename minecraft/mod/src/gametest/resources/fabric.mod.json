@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "codecity-test",
+  "version": "1.0.0",
+  "name": "CodeCity tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.codecity.mod.CityWorldsGameTest"]
+  },
+  "depends": { "codecity": "*" }
+}

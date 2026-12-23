@@ -667,7 +667,7 @@ Files: `cities.json`, `players.json`, and `cities/<number>/{scan.json.gz,city.js
 
 - [ ] **Step 1: Set up the module**
 
-`main` only, no `client` source set. Loom's Fabric API game tests get their own source set. Bundle `core`'s classes into the mod's jar; Gson and ICU4J come from Minecraft and are not bundled. `fabric.mod.json`: id `codecity`, licence `AGPL-3.0-only`, depends on `minecraft ~26.4.1`, `java >=25` and `fabric-api`. Take method signatures from Minecraft's own classes, not from memory.
+`main` only, no `client` source set. Loom's Fabric API game tests get their own source set. Bundle `core`'s classes into the mod's jar; Gson comes from Minecraft. ICU4J is bundled, because dedicated servers do not ship it. `fabric.mod.json`: id `codecity`, licence `AGPL-3.0-only`, depends on `minecraft ~26.4.1`, `java >=25` and `fabric-api`. Take method signatures from Minecraft's own classes, not from memory.
 
 - [ ] **Step 2: Write the failing game tests**
 

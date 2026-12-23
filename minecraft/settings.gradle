@@ -11,3 +11,4 @@ pluginManagement {
 
 rootProject.name = 'codecity-minecraft'
 include 'core'
+include 'mod'

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "codecity",
+  "version": "${version}",
+  "name": "CodeCity",
+  "description": "Walk through any repo as a city.",
+  "authors": ["Thalida Noel"],
+  "contact": {
+    "homepage": "https://codecity.io",
+    "sources": "https://github.com/thalida/codecity"
+  },
+  "license": "AGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.codecity.mod.CodeCityMod"]
+  },
+  "mixins": ["codecity.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
