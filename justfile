@@ -138,14 +138,11 @@ check-types-fresh:
     @docker compose -f docker-compose.test.yml run --rm gentypes \
         || (echo "[codecity] app/src/types/manifest.generated.ts is stale — run \`just gen-types\`" && exit 1)
 
-# Reads NPM_VERSION from the repo-root .env file (canonical source for
-# compose + just). Dockerfile ARG default and ci.yml `env:` block mirror it.
 # Prettier needs its own service: the app-scoped vitest one can't see the
 # root config.
 lint-app:
-    @NPM_VERSION=$(grep '^NPM_VERSION=' .env | cut -d= -f2) ; \
-     docker compose -f docker-compose.test.yml run --rm vitest \
-         sh -c "npm install -g npm@$NPM_VERSION && npm ci && npm run lint && npm run typecheck"
+    docker compose -f docker-compose.test.yml run --rm vitest \
+        sh -c "npm run lint && npm run typecheck"
     docker compose -f docker-compose.test.yml run --rm prettier
 
 # ── Codegen ──────────────────────────────────────────────────────

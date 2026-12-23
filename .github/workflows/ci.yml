@@ -6,12 +6,6 @@ on:
   push:
     branches: [main]
 
-# Mirror of the NPM_VERSION pin in .env / Dockerfile ARG. Keep in sync —
-# the .env file is the canonical source for compose + justfile, this env
-# block is the canonical source for CI shell steps. See Dockerfile header.
-env:
-  NPM_VERSION: '11.6.2'
-
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -64,19 +58,17 @@ jobs:
         run: python3 bin/check-comments.py api bin scripts
 
       # Reads PYRIGHT_VERSION from the repo-root .env, which compose loads
-      # automatically — no `env:` mirror needed here, unlike NPM_VERSION
-      # (which the shell steps below interpolate themselves).
+      # automatically.
       - name: Python typecheck (pyright)
         run: docker compose -f docker-compose.test.yml run --rm pyright
 
       - name: Run vitest with coverage
         # Override the default compose command (which runs `npm test`) to
-        # run `npm run coverage` instead. Same apt-get / npm bootstrap as
-        # the compose service. Output lands in app/coverage/ on the host
-        # via the ./app:/app bind mount.
+        # run `npm run coverage` instead. Output lands in app/coverage/ on
+        # the host via the ./app bind mount.
         run: |
           docker compose -f docker-compose.test.yml run --rm vitest \
-            sh -c "apt-get update && apt-get install -y --no-install-recommends libexpat1 fontconfig fonts-dejavu-core && npm install -g npm@$NPM_VERSION && npm ci && npm run coverage"
+            npm run coverage
 
       - name: Upload pytest coverage report
         if: always()
@@ -97,7 +89,7 @@ jobs:
       - name: Lint + typecheck
         run: |
           docker compose -f docker-compose.test.yml run --rm vitest \
-            sh -c "apt-get update && apt-get install -y --no-install-recommends libexpat1 fontconfig fonts-dejavu-core && npm install -g npm@$NPM_VERSION && npm ci && npm run lint && npm run typecheck"
+            sh -c "npm run lint && npm run typecheck"
 
       # Its own service: the app-scoped vitest service can't see the root config.
       - name: Format check (prettier)

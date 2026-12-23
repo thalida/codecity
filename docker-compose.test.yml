@@ -1,6 +1,20 @@
 # Contributor-only test compose: pytest + vitest in containers.
 #
 # Run via `just test` / `just test-api` / `just test-app`.
+
+# Everything node runs on one image with the packages already in it.
+# `pull_policy: build` rebuilds it on every run, which is a cache hit until a
+# lockfile changes, so it can't go stale the way a named volume could.
+x-node: &node
+  image: codecity:test-node
+  pull_policy: build
+  build:
+    context: .
+    dockerfile: Dockerfile.test
+    args:
+      NPM_VERSION: ${NPM_VERSION:-11.6.2}
+  init: true
+
 services:
   pytest:
     image: codecity:test
@@ -40,6 +54,7 @@ services:
       - './api:/srv/api'
       - './uv.lock:/srv/uv.lock:ro'
       - './pyproject.toml:/srv/pyproject.toml:ro'
+      - 'codecity-test-uv-cache:/root/.cache/uv'
 
   # Python's `npm run lint` + `prettier --check` in one service: `ruff check`
   # is the linter, `ruff format --check` the formatter. Lint first so a real
@@ -65,6 +80,7 @@ services:
       - './scripts:/srv/scripts:ro'
       - './uv.lock:/srv/uv.lock:ro'
       - './pyproject.toml:/srv/pyproject.toml:ro'
+      - 'codecity-test-uv-cache:/root/.cache/uv'
 
   # Python's `npm run typecheck`. pyproject.toml sets strict mode over api/.
   #
@@ -74,7 +90,9 @@ services:
   # is a launcher that otherwise downloads whatever pyright is newest at run
   # time — an unpinned typechecker means the gate can turn red on a day nobody
   # pushed. The launcher fetches its own node, so the cache is a named volume:
-  # downloaded once, not per run (same reason as the npm cache below).
+  # downloaded once, not per run. Asked for a version by name, the launcher
+  # fetches it again even when the cache holds it, so the entrypoint only asks
+  # when it doesn't.
   #
   # libatomic1: that fetched node links against it and python:3.13-slim doesn't
   # ship it, so node dies with "libatomic.so.1: cannot open shared object file".
@@ -91,7 +109,7 @@ services:
       [
         'sh',
         '-c',
-        'apt-get update >/dev/null && apt-get install -y --no-install-recommends libatomic1 >/dev/null && uv sync --frozen && exec /srv/.venv/bin/python -m pyright "$@"',
+        'apt-get update >/dev/null && apt-get install -y --no-install-recommends libatomic1 >/dev/null && uv sync --frozen && if [ "$$(/root/.cache/pyright-python/nodeenv/bin/node --version 2>/dev/null)" = "v$$PYRIGHT_PYTHON_NODE_VERSION" ]; then unset PYRIGHT_PYTHON_NODE_VERSION; fi && exec /srv/.venv/bin/python -m pyright "$@"',
         '--',
       ]
     environment:
@@ -101,6 +119,7 @@ services:
       - './api:/srv/api:ro'
       - './uv.lock:/srv/uv.lock:ro'
       - './pyproject.toml:/srv/pyproject.toml:ro'
+      - 'codecity-test-uv-cache:/root/.cache/uv'
       - 'codecity-test-pyright-cache:/root/.cache/pyright-python'
 
   # Separate from `vitest` because that service only mounts ./app, and
@@ -109,60 +128,39 @@ services:
   # .local/, and diffs. Its own service because it needs app's node_modules and
   # the repo root together, which neither vitest nor prettier mounts.
   gentypes:
-    image: node:24-bookworm-slim
+    <<: *node
     working_dir: /repo/app
-    init: true
-    command: sh -c "npm install -g npm@${NPM_VERSION:-11.6.2} && npm ci && npx openapi-typescript ../.local/openapi.generated.json -o /tmp/fresh.ts && diff -u src/types/manifest.generated.ts /tmp/fresh.ts"
+    command: sh -c "npx openapi-typescript ../.local/openapi.generated.json -o /tmp/fresh.ts && diff -u src/types/manifest.generated.ts /tmp/fresh.ts"
     volumes:
       - '.:/repo'
       - '/repo/node_modules'
       - '/repo/app/node_modules'
-      - 'codecity-test-npm-cache:/root/.npm'
 
   prettier:
-    image: node:24-bookworm-slim
+    <<: *node
     working_dir: /repo
-    init: true
-    command: sh -c "npm install -g npm@${NPM_VERSION:-11.6.2} && npm ci && npx prettier --check ."
+    command: npx prettier --check .
     volumes:
       # Not :ro — same fresh-clone mountpoint problem as vitest. Check never writes.
       - '.:/repo'
       - '/repo/node_modules'
       - '/repo/app/node_modules'
-      - 'codecity-test-npm-cache:/root/.npm'
 
+  # Also what eslint and typecheck run in: they need the same packages.
   vitest:
-    image: node:24-bookworm-slim
-    working_dir: /app
-    init: true
-    # Pin npm to host version to match the lockfile shape (see Dockerfile
-    # for the same workaround). NPM_VERSION is loaded from the repo-root
-    # .env file by compose; fallback keeps this working if .env is missing.
-    #
-    # The `canvas` package's prebuilt binary requires `libexpat1` from the
-    # system (jsdom delegates `getContext('2d')` to node-canvas, and several
-    # scene tests exercise that path). Fontconfig + DejaVu fonts are also
-    # required so labelAtlas text measurements match real-browser widths —
-    # without them, a pagination test that depends on text overflowing one
-    # 8192-tall page fails because measurements come back too narrow.
-    #
-    # Reliability: canvas's prebuilt .node download can flake and fall back to a
-    # node-gyp source build that fails in this slim image. Mitigations: cache the
-    # prebuilt in named volumes (fetched once, reused) and retry `npm ci`.
-    command: sh -c "apt-get update >/dev/null && apt-get install -y --no-install-recommends libexpat1 fontconfig fonts-dejavu-core >/dev/null && npm install -g npm@${NPM_VERSION:-11.6.2} && (npm ci || (sleep 3 && npm ci) || (sleep 6 && npm ci)) && npm test"
+    <<: *node
+    working_dir: /repo/app
+    command: npm test
     volumes:
-      # Not :ro — Docker can't mkdir the /app/node_modules mountpoint under a
+      # Not :ro — Docker can't mkdir the node_modules mountpoint under a
       # read-only parent mount on a fresh checkout (no existing node_modules
       # dir to overlay on). Vitest tests are pure-functional and don't write
       # to source.
-      - './app:/app'
-      - '/app/node_modules' # anonymous volume — npm-installed in container
-      - 'codecity-test-npm-cache:/root/.npm' # persist npm + prebuild-install cache
-      - 'codecity-test-node-cache:/root/.cache' # prebuild-install may cache here too
+      - './app:/repo/app'
+      - '/repo/app/node_modules'
 
-# Named caches so canvas's prebuilt binary and pyright's bundled node are
-# downloaded once, not per push.
+# Named caches so Python packages and pyright's bundled node are downloaded
+# once, not per push.
 volumes:
-  codecity-test-npm-cache:
-  codecity-test-node-cache:
+  codecity-test-uv-cache:
   codecity-test-pyright-cache:

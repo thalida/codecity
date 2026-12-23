@@ -7,8 +7,8 @@ FROM node:24-bookworm-slim AS web-builder
 # lockfile (missing @emnapi/core, @emnapi/runtime entries).
 #
 # Canonical version source: this ARG default. The repo-root `.env` file
-# mirrors it for docker-compose + justfile; .github/workflows/ci.yml mirrors
-# it as an `env:` block. Bump all three together.
+# mirrors it for docker-compose, and Dockerfile.test repeats the default.
+# Bump all three together.
 ARG NPM_VERSION=11.6.2
 RUN npm install -g npm@${NPM_VERSION}
 WORKDIR /build
