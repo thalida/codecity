@@ -1,6 +1,6 @@
 # CodeCity for Minecraft: design
 
-**Status:** waiting for Thalida's approval. The look of the city (section 4) was expanded after the outside review
+**Status:** approved by Thalida on 2026-12-23. The first build plan is `docs/superpowers/plans/2026-12-23-minecraft-mod-1-walkable-city.md`
 **Date:** 2026-12-23
 
 Items marked **(call)** are choices Claude made. Everything else came from Thalida or from how CodeCity already works.
