@@ -187,18 +187,30 @@ There are twelve families, one per 30° of hue **(call)**. Languages with simila
 
 ### 4.5 Architecture: a city built over time
 
-Thalida wants a real, polished city where older buildings look older. Each file's creation date sets its architectural style **(call on the split)**:
+Thalida wants a real, polished city where older buildings look older. CodeCity already places every file on a straight timeline from the repo's oldest file (age 1) to its newest (age 0), and uses it for grime and amber windows. Style uses the same timeline, divided into **eras** at the repo's real quiet periods.
 
-| Files in the repo, by age | Style | Signature details |
+| Era | Style | Signature details |
 |---|---|---|
-| Oldest quarter | **Victorian** | Steep or mansard roofs, bay windows, cornices, corner stonework, ironwork, chimneys; a clock tower on the tallest |
-| Next quarter | **Brick and art deco** | Stepped setbacks, strong vertical lines, decorated entrances, crowns and spires, rooftop water tanks |
-| Next quarter | **Mid-century** | Clean grids, horizontal bands, concrete frames, flat roofs, ground floors set back under canopies |
-| Newest quarter | **Contemporary** | Large glass areas, thin frames, slim fins, roof gardens and terraces |
+| Oldest | **Victorian** | Steep or mansard roofs, bay windows, cornices, corner stonework, ironwork, chimneys; a clock tower on the tallest |
+| In between, average age 0.5 or more | **Brick and art deco** | Stepped setbacks, strong vertical lines, decorated entrances, crowns and spires, rooftop water tanks |
+| In between, average age under 0.5 | **Mid-century** | Clean grids, horizontal bands, concrete frames, flat roofs, ground floors set back under canopies |
+| Newest | **Contemporary** | Large glass areas, thin frames, slim fins, roof gardens and terraces |
 
-**Why quarters of the files, not of the calendar.** Splitting codecity's date range into four equal periods gives only 5 Victorian buildings out of 772. Splitting by order of creation gives a real mix: 113 Victorian, 273 art deco, 74 mid-century and 312 contemporary. A file's place is the number of files newer than it, divided by that same count for the oldest file. Files created at the same moment always share a style, which is why the groups aren't equal. The oldest files are always Victorian and the newest always contemporary.
+**How eras are found (call).** File creation days are grouped so that files made close together stay together and the breaks fall between bursts of work. The mod uses as few groups as describe the history well, from one to four: natural-breaks grouping, each day weighted by the square root of its file count, stopping at 90% goodness of fit. With four eras, the two middle ones are always art deco then mid-century. With one era, everything is contemporary.
 
-**Styles don't shift underneath you.** The three cut-off dates are worked out when a city is first built, then saved. New files join as contemporary, and an existing building never changes style because of someone else's commit. Changing the split in the City style menu works out new dates.
+Tested on real repos:
+
+| Repo | Result |
+|---|---|
+| codecity, 138 days | 267 Victorian (days 0–62), a 7-day gap, 68 mid-century (days 69–98), a 14-day gap, 437 contemporary (days 112–138) |
+| A ten-year-old repo | 6 Victorian, a five-year gap, 752 contemporary |
+| A repo with one long break | 135 Victorian, a 64-day gap, 21 contemporary |
+
+Rejected: four equal slices of time leaves codecity with 5 Victorians and can cut through a burst of work. Four equal groups of files hides gaps completely; in codecity every cut fell between consecutive days.
+
+A project with few eras shows few styles. That is honest: a repo written in two bursts should look like two eras.
+
+**When eras change.** Era dates are saved with the city, and new files join the newest era. If new files arrive after a quiet period at least as long as the shortest gap between the current eras, the next update finds the eras again. That can restyle existing buildings, so the update form says so first: `A new era has begun. 437 buildings will change style.` Pressing Update is still the player's choice.
 
 Grime still uses CodeCity's own age value, unchanged.
 
@@ -382,7 +394,7 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 | Colours | The colour family for each file type | Operators |
 | Streets | Widths and spacing | Operators |
 | Trees and island | Trees on or off, heights, canopy, density, island shape | Operators |
-| City style | Architecture on or off, the age range for each style, extras, fireflies, sky | Operators |
+| City style | Architecture on or off, how many eras to look for (up to four), extras, fireflies, sky | Operators |
 | Server | CodeCity address, approved hosts, city limits | Operators |
 
 - In a single-player world you are the operator, so everything is available.
@@ -442,7 +454,7 @@ A deleted city's plot is not reused.
 ### 11.4 Saved data
 
 - Per world: the list of cities and their plots, and the settings.
-- Per city: repo and branch, the trimmed scan, the finished layout, the style cut-off dates, and a version number. The layout is saved rather than recalculated, so updating the mod can't leave a half-explored city mismatched.
+- Per city: repo and branch, the trimmed scan, the finished layout, the era dates, and a version number. The layout is saved rather than recalculated, so updating the mod can't leave a half-explored city mismatched.
 - Per chunk: the city version it was drawn from. A mod update that changes how blocks are drawn counts as a new version and redraws the same way.
 - Per portal: position, destination repo and branch, owner.
 - Per player: home place, Back trail.
@@ -450,6 +462,7 @@ A deleted city's plot is not reused.
 ## 12. How we'll know it works
 
 - **Same city as the web app.** The TypeScript layout produces test files for several repo shapes, including the existing 2,000, 10,000 and 30,000-file cases. The Java layout must match every position to 0.0001 units. If someone changes the TypeScript rules without updating the mod, CI fails.
+- **Eras.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
 - **In-game automated tests** for: lighting and breaking portals; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection.
