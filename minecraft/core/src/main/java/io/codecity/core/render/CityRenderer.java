@@ -14,7 +14,7 @@ import java.util.TreeSet;
 import java.util.function.LongConsumer;
 
 /** Decides which block goes where. Any chunk can be asked for, in any order, from any thread. */
-public final class CityRenderer {
+public final class CityRenderer implements ChunkRenderer {
   private static final String ROAD = "minecraft:gray_concrete";
   private static final String SIDEWALK = "minecraft:cyan_terracotta";
   private static final String PLAZA = "minecraft:smooth_stone";
@@ -83,6 +83,7 @@ public final class CityRenderer {
     return palette;
   }
 
+  @Override
   public void renderChunk(int chunkX, int chunkZ, BlockSink out) {
     int x0 = chunkX * CHUNK;
     int z0 = chunkZ * CHUNK;
