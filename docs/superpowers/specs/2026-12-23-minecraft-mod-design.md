@@ -110,7 +110,6 @@ Each player sees their own Home, Back and New destinations, even when standing s
 
 - **Signs** name every street, building and commit tree, and right-clicking one opens its details. Section 4.8 lists what each says.
 - **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. `/codecity goto <path>` jumps to any folder or file **(call)**.
-- **Show me the way.** Any folder or file's details can draw a glowing rainbow line along the roads from the gem to its door, just as CodeCity does when you select something. Only you see it.
 - **Go inside** any building except binary files and empty files (section 4.10).
 - Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players **(call)**. Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
 
@@ -172,7 +171,7 @@ Rounding is applied to each shape's *edges*, never to its size, so shapes that d
 | Near-black ground slab reaching 24 units past every building and street | Dark paving 6 blocks out, with rounded outer corners. The ground between buildings is paving; grass starts beyond it |
 | Commit → tree; author → firefly | Section 4.7 |
 | Floating island, gem, repo name, sky, haze | Section 4.11 |
-| Rainbow line from the gem to what you selected | Show me the way (section 3.4) |
+| Rainbow line and outline on what you selected | Left out: you walk up to things instead of selecting them |
 
 ### 4.4 Colours
 
@@ -322,8 +321,8 @@ What signs say follows CodeCity's hover text, so the two always agree. Long path
 | Sign | Shows | Right-click for |
 |---|---|---|
 | **Road name**, large and flat on the road, repeated along it | Folder name, half as tall as the street is wide. Shrinks to fit, then ends in "…" | – |
-| **Street sign** at each junction | Folder name and file count | Path, files and folders inside, total size, main languages, era. Buttons: parent, largest subfolders, Show me the way |
-| **Building plaque** by the door, with the file-type icon | File name, language, line count (pixel size for pictures) | Full path, size, created, last changed, era, condition. Button: Show me the way |
+| **Street sign** at each junction | Folder name and file count | Path, files and folders inside, total size, main languages, era. Buttons: jump to the parent or largest subfolders |
+| **Building plaque** by the door, with the file-type icon | File name, language, line count (pixel size for pictures) | Full path, size, created, last changed, era, condition |
 | **Commit marker** at each trunk | Start of the commit message | Full message, short ID, authors, date, files changed |
 | **Era plaque** on the oldest building of each era | Era dates, such as `Begun March 2024` | How many buildings, and how long the quiet spell before it was |
 
@@ -394,7 +393,7 @@ An earlier draft said permanent dusk. CodeCity's sky is night, so the city follo
 └───────────────────────────────────────────────┘
 ```
 
-Right-clicking it gives each era's dates, with Show me the way to that era's oldest building.
+Right-clicking it gives each era's dates, with a button to jump to that era's oldest building.
 
 ### 4.12 Where natural gaps apply
 
@@ -430,7 +429,7 @@ One switch in the settings menu turns off extras, and another turns off architec
 - **Trees.** Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
 - **Fireflies and floating text** are shown only near a player, to keep the game fast.
 - **Pictures** are less sharp, and SVG and video show a placeholder.
-- **Selecting something** doesn't fade the rest of the city, because everyone shares the same blocks. Instead, Show me the way outlines the destination in the same rainbow, for you alone.
+- **Selecting** doesn't exist here, so there is no rainbow line, no outline, and no fading of the rest of the city. You walk up to a building and read its sign, or jump to it.
 
 ## 5. Refreshing
 
@@ -574,7 +573,7 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 
 - **Nothing new in synced registries.** A new block, item, entity type, sound, command argument type or game rule would disconnect players without the mod. Settings are therefore stored by the mod itself rather than as game rules, commands use vanilla argument types, and the gem is a vanilla item with a custom name, an existing vanilla model and a hidden `custom_data` tag.
 - **The forms and menus are vanilla dialogs**, which offer text boxes, switches, choice buttons and sliders. The pause-screen button uses the vanilla tag for adding dialogs there. Input is returned through a `dynamic/custom` click. Fabric API has no event for this yet, so it needs one small mixin on `ServerCommonPacketListenerImpl.handleCustomClickAction`. The text box must raise its default 32-character limit; the mod allows 512. All input is untrusted and checked on the server. Vanilla shows a small warning icon on every server-sent form, which can't be removed.
-- **Per-player labels, portals, guide lines and close-up pictures** use packet-only entities. Polymer Virtual Entity is the established library for this and can be bundled if it supports the target version.
+- **Per-player labels, portals and close-up pictures** use packet-only entities. Polymer Virtual Entity is the established library for this and can be bundled if it supports the target version.
 - **Biomes are data**, so players without the mod receive the city's own grass, leaf, sky and fog colours. How well leaf colour can vary from tree to tree must be tried early; if it blends badly, trees use fixed leaf blocks instead.
 - **Close-up pictures** are map images in packet-only item frames. This is unproven here, so a small test comes before the feature. If it fails, buildings keep the block version of each picture.
 - **The dimension is taller than normal**, 1,024 blocks with the ground 128 above the bottom. Minecraft allows up to 4,064.
@@ -598,7 +597,7 @@ Each part has one job and can be tested alone. The first three don't depend on M
 | **Portals** | Frames, gem, labels, who can change what |
 | **Menus and settings** | Every form and menu, built from the exported CodeCity settings; permissions; saving |
 | **Travel** | Home, Back trail, safe landing, per player |
-| **City life** | Signs' details, guide line, gem, fireflies, lifts, decorations, protection |
+| **City life** | Signs' details, gem, fireflies, lifts, decorations, protection |
 | **Pictures** | Fetches images and binary patterns, makes the block and map versions, sends maps to nearby players |
 
 The block renderer being a pure function is what makes the rest simple. New areas, refreshes and out-of-date areas all ask the same question, "what should be here?", so they can't disagree. It also means a city costs nothing until someone walks into it.
@@ -641,7 +640,7 @@ A deleted city's plot is not reused.
 4. Portals, form, Home, Back, New.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures and the history board. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
-7. Extras: moss, vines, street furniture, interiors, lifts, fireflies, guide line.
+7. Extras: moss, vines, street furniture, interiors, lifts, fireflies.
 8. Hardening, README, and a file ready for Modrinth.
 
 After step 4 there is something playable to try. Publishing on Modrinth is Thalida's decision and happens separately.
@@ -660,8 +659,8 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Building colour** | `HALF_LIFE_DAYS`, `HUE_EXT_MAP` | `SATURATION_MIN`, `SATURATION_MAX`, `LIGHTNESS_MIN`, `LIGHTNESS_MAX` become the three colour steps | – |
 | **Walls and windows** | `GAP_BASE_THRESHOLD`, `GAP_AGE_BONUS`, `LIT_FRESHNESS_EXPONENT`, `GRIME_ENABLED`, `GRIME_INTENSITY`, `GRIME_COVERAGE`, `WINDOW_COLS_MAX`, `WIDTH_PER_WINDOW_COL` | Drawn by the kit of parts: `WINDOW_WIDTH_FRAC`, `WINDOW_HEIGHT_FRAC`, `WINDOW_MARGIN_FRAC`, `DOOR_HEIGHT_FRAC`, `DOOR_WIDTH_FRAC`, `SLAB_HEIGHT_FRAC`, `ROOF_BORDER_FRAC`, `SLAB_LIGHTNESS_DELTA`, `DOOR_LIGHTNESS_DELTA`, `UNLIT_LIGHTNESS_DELTA`, `DIM_GLOW_COLOR` | `WINDOW_EMISSION` |
 | **Pictures and patterns** | `MEDIA_ENABLED`, `MEDIA_SIDE_MARGIN_FRAC`, `MEDIA_BOTTOM_OFFSET_FLOORS`, `DATA_ENABLED` | `MEDIA_PLACEHOLDER_COLOR`, `DATA_COLOR` use the nearest block | `MEDIA_EMISSION`, `DATA_EMISSION` |
-| **Hover and selection** | – | `OUTLINE_SELECTED_OPACITY`: the rainbow outline on a destination; `BUILDING_TRANSITION_MS`: buildings rise floor by floor | `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, and the fading of distant buildings: `DETAIL`, `OUTLINE`, `BODY_OPACITY` and `OUTLINE_OPACITY` for `DEFAULT` and `LEVEL1`–`LEVEL4` |
-| **Streets** | `TIERS`, `BUILDING_GAP`, `STREET_GAP`, `ROOT_END_PAD`, `PARENT_JOIN_PAD`, `LABEL_HEIGHT_FRAC`, `LABEL_FILL` | `ASPHALT_COLOR`, `SIDEWALK_DEFAULT` use the nearest block; `LABEL_STROKE` is a dark shadow; `PATH_LINEWIDTH_PCT`, `PATH_OPACITY` shape the guide line | `SIDEWALK_HOVER`, `SIDEWALK_SELECTED`, `LABEL_STROKE_WIDTH_FRAC`, `HOVER_PATH_COLOR`, `HOVER_PATH_OPACITY` |
+| **Hover and selection** | – | `BUILDING_TRANSITION_MS`: buildings rise floor by floor | `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY`, and the fading of distant buildings: `DETAIL`, `OUTLINE`, `BODY_OPACITY` and `OUTLINE_OPACITY` for `DEFAULT` and `LEVEL1`–`LEVEL4` |
+| **Streets** | `TIERS`, `BUILDING_GAP`, `STREET_GAP`, `ROOT_END_PAD`, `PARENT_JOIN_PAD`, `LABEL_HEIGHT_FRAC`, `LABEL_FILL` | `ASPHALT_COLOR`, `SIDEWALK_DEFAULT` use the nearest block; `LABEL_STROKE` is a dark shadow | `SIDEWALK_HOVER`, `SIDEWALK_SELECTED`, `LABEL_STROKE_WIDTH_FRAC`, `PATH_LINEWIDTH_PCT`, `PATH_OPACITY`, `HOVER_PATH_COLOR`, `HOVER_PATH_OPACITY` |
 | **Trees** | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC` follow the kind of tree | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY` |
 | **Fireflies** | `ENABLED`, `SCALE_MIN`, `SCALE_MAX`, `ORBIT_SPEED`, `BOB_AMPLITUDE`, `BOB_SPEED`, `PULSE_AMPLITUDE`, `PULSE_SPEED`, `FLICKER_AMOUNT` | `ORBIT_RING_ENABLED`, `ORBIT_RING_THICKNESS`: rings show when you right-click the tree | `EMISSION_STRENGTH` |
 | **Island** | `SIDES`, `IRREGULARITY`, `TIERS`, `ROUNDNESS`, `GRASS_THICKNESS`, `GROUND_BUFFER_PERCENT`, `GRASS_COLOR` | `ENABLED` stays on, because players need ground; `DEPTH` is squashed; `GRASS_SIDE_COLOR`, `ROCK_COLOR`, `GRASS_TEXTURE`, `GRASS_PATCH_SIZE`, `ROCK_TEXTURE`, `ROCK_PATCH_SIZE` choose and mix blocks | `HEMI_SKY_COLOR`, `HEMI_GROUND_COLOR` |
@@ -669,7 +668,7 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Gem** | `SIDES`, `FACE_1`–`FACE_8`, `RADIUS_AS_STREET_FRAC`, `MIN_RADIUS`, `ROTATION_SPEED`, `BOB_FREQUENCY`, `BOB_AMPLITUDE_FRAC`, `GLOW_ENABLED`, `GLOW_ANIMATE_COLORS`, `GLOW_CYCLE_PERIOD_SECONDS` | `BODY_OPACITY`, `EDGE_COLOR` use glass and white edging; `GLOW_INNER_SCALE`, `GLOW_INNER_OPACITY`, `GLOW_OUTER_SCALE`, `GLOW_OUTER_OPACITY` become one soft glow | `GLOW_EMISSION`, `HOVER_SCALE`, `SCALE_LERP_SPEED` |
 | **Repo name** | `ENABLED`, `HEIGHT_PCT`, `FONT_SIZE`, `OPACITY`, `TEXT_COLOR`, `BEAM_COLOR` | – | `ANIMATION_SPEED` |
 | **Sky and haze** | `SKY_COLOR`, `FOG_ENABLED`, `FOG_COLOR` | `STARS_ENABLED`, `STARS_DENSITY` use Minecraft's own stars; `FOG_INTENSITY` sets how near the haze begins | `FOG_HEIGHT_FRAC`, `AURORA_ENABLED`, `AURORA_INTENSITY` |
-| **Effects** | `SPEED`, `SATURATION`, `LIGHTNESS`: the rainbow on the guide line | – | Bloom: `ENABLED`, `STRENGTH`, `RADIUS`, `THRESHOLD` |
+| **Effects** | – | – | Selection rainbow: `SPEED`, `SATURATION`, `LIGHTNESS`. Bloom: `ENABLED`, `STRENGTH`, `RADIUS`, `THRESHOLD` |
 | **Live updates** | – | `ENABLED` and `POLL_SECONDS` are replaced by the update board | – |
 | **Timeline** | – | – | `INDEX_WEIGHT`, and deleted-file ruins: `ENABLED`, `BUILDING_OPACITY`, `STUB_HEIGHT`, `DESATURATION`, `X_ENABLED`, `X_COLOR`, `X_WIDTH`, `ROAD_COLOR`, `SIDEWALK_COLOR` |
 | **Camera and landing page** | – | – | `ELEVATION`, `AZIMUTH`, `DISTANCE`, `ROTATE_SPEED`; you are the camera |
