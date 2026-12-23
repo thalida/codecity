@@ -320,7 +320,7 @@ One tree is one commit.
 
 The heights are CodeCity's own, from its 30-day half-life. The stages are only a way to describe them: trunk, branches, crown and moss all build up gradually with height, so two commits made a day apart never look like different stages. That also means trees need no natural-gap grouping.
 
-Because the oldest commits stand nearest the gem, ancient trees surround the city and saplings grow towards the island's rim. In a project that has been quiet for a long time, nearly every tree is ancient, which is accurate.
+Because the oldest commits stand nearest the gem, ancient trees surround the city and saplings grow towards the island's rim. **A sapling always means a recent commit (Thalida's decision).** Age is counted from the day of the scan, as CodeCity does, never compared with the repo's other commits. A city nobody has touched for a long time has no saplings, only mature and ancient trees. When work starts again, the next update adds saplings.
 
 **No two look identical (call).** Each commit's ID varies its branches, lean and crown a little. A tree keeps its own character as it grows.
 
