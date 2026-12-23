@@ -86,7 +86,7 @@ An amethyst frame that was never lit with a gem is only decoration.
 - When it is ready the opening fills with shimmering light and the label reads `→ thalida/codecity`.
 - If the city already exists in this world, the portal is ready straight away.
 
-**Changing it:** right-click the lit frame again. The form also shows the current repo, when it was last updated, and a **Refresh** button. Only the player who lit the portal, or a server operator, can change where it goes **(call)**. Anyone can walk through.
+**Changing it:** right-click the lit frame again. The form also shows the current repo, when it was last updated, and a **Refresh** button. Only the player who lit the portal, or a server operator, can change where it goes (confirmed by Thalida). Anyone can walk through.
 
 **Closing it:** break any frame block except a corner, or put a block in the opening. The portal closes and drops the gem.
 
@@ -743,7 +743,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
-| | Who can change a portal: its owner or everyone | Its owner |
+| | Who can change a portal: its owner and operators, or everyone | Its owner and operators |
 | | Wait before travelling | Same as Nether portals |
 | | Animals, carts and items can go through | Off |
 | | Give the gem back when a portal closes | On |
