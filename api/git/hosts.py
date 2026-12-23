@@ -10,7 +10,7 @@ import re
 import socket
 from urllib.parse import urlsplit
 
-_SCP_HOST = re.compile(r"[^@/]+@(\[[^\]]+\]|[^:/]+):")
+_SCP_HOST = re.compile(r"^[^@/]+@(\[[^\]]+\]|[^:/]+):")
 
 
 def _host_of(url: str) -> str | None:
