@@ -64,3 +64,8 @@ app/tests/visual/references-diff/
 
 # Claude Code session scratch (per-dev handoff notes, local settings)
 .claude/
+
+# Minecraft mod (Gradle)
+minecraft/.gradle/
+minecraft/**/build/
+minecraft/mod/run/

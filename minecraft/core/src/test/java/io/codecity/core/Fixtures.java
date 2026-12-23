@@ -1,0 +1,43 @@
+package io.codecity.core;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.codecity.core.scan.Manifest;
+import io.codecity.core.scan.ManifestParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+/** The expected results `just mc-export` writes from the TypeScript source. */
+public final class Fixtures {
+  public static final List<String> CASES =
+      List.of("one-file", "edge-files", "names", "weighted-200", "nested-600", "weighted-2000");
+
+  private Fixtures() {}
+
+  public static JsonObject json(String name) {
+    try (Reader in =
+        new InputStreamReader(
+            Fixtures.class.getResourceAsStream("/parity/" + name + ".json"),
+            StandardCharsets.UTF_8)) {
+      return JsonParser.parseReader(in).getAsJsonObject();
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  public static Manifest manifest(JsonObject parityCase) {
+    try {
+      return ManifestParser.parse(new StringReader(parityCase.get("manifest").toString()));
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  public static Manifest manifest(String name) {
+    return manifest(json(name));
+  }
+}

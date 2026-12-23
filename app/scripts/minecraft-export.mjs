@@ -128,7 +128,17 @@ function edgeFiles() {
     size: null,
     lines: null,
   };
-  return T.mkDir('root', [...T.edgeCaseFiles('root'), unmeasured], 'root');
+  // The shared fixtures predate mediaKind, so none of them takes the media path.
+  const media = [
+    ['photo.png', 'image', 1920, 1080],
+    ['tall.mp4', 'video', 1, 9999],
+    ['flat.gif', 'image', 9999, 1],
+    ['unsized.webp', 'image', 0, 0],
+  ].map(([name, mediaKind, media_width, media_height]) => ({
+    ...{ name, type: 'file', path: `root/${name}`, extension: name.slice(name.indexOf('.')) },
+    ...{ size: 51200, lines: 0, binary: true, mediaKind, media_width, media_height },
+  }));
+  return T.mkDir('root', [...T.edgeCaseFiles('root'), ...media, unmeasured], 'root');
 }
 
 // Every way a name can sort differently between JavaScript and Java.

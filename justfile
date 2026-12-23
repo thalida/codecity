@@ -164,6 +164,13 @@ gen-types:
 mc-export:
     @docker compose -f docker-compose.test.yml run --rm mcexport --write --large
 
+# Test the Minecraft mod. Needs JDK 25: `brew install openjdk@25`.
+test-mc: (_mc "test")
+
+# Run Gradle in minecraft/ on JDK 25, finding Homebrew's when JAVA_HOME is unset.
+_mc +args:
+    @cd minecraft && JAVA_HOME="${JAVA_HOME:-$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home}" ./gradlew {{args}}
+
 # Fail if `just mc-export` would change anything, or a setting isn't accounted
 # for in minecraft/settings-coverage.json.
 mc-export-check:

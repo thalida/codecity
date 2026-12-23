@@ -1,23 +1,31 @@
-{"manifest": {"tree":{"name":"root","type":"directory","path":"root","children_count":6,"descendants_count":6,"children":[{"name":"empty.txt","type":"file","path":"root/empty.txt","extension":".txt","size":0,"lines":0},{"name":"blob.bin","type":"file","path":"root/blob.bin","extension":".bin","size":4096,"lines":0,"binary":true},{"name":"wide.png","type":"file","path":"root/wide.png","extension":".png","size":51200,"lines":0,"media_width":1920,"media_height":1080},{"name":"zero.svg","type":"file","path":"root/zero.svg","extension":".svg","size":120,"lines":1,"media_width":0,"media_height":0},{"name":"one.c","type":"file","path":"root/one.c","extension":".c","size":1,"lines":1},{"name":"unmeasured.c","type":"file","path":"root/unmeasured.c","extension":".c","size":null,"lines":null}]},"stats":{"lineCountRange":{"min":1,"max":1},"byteSizeRange":{"min":1,"max":51200}}},
+{"manifest": {"tree":{"name":"root","type":"directory","path":"root","children_count":10,"descendants_count":10,"children":[{"name":"empty.txt","type":"file","path":"root/empty.txt","extension":".txt","size":0,"lines":0},{"name":"blob.bin","type":"file","path":"root/blob.bin","extension":".bin","size":4096,"lines":0,"binary":true},{"name":"wide.png","type":"file","path":"root/wide.png","extension":".png","size":51200,"lines":0,"media_width":1920,"media_height":1080},{"name":"zero.svg","type":"file","path":"root/zero.svg","extension":".svg","size":120,"lines":1,"media_width":0,"media_height":0},{"name":"one.c","type":"file","path":"root/one.c","extension":".c","size":1,"lines":1},{"name":"photo.png","type":"file","path":"root/photo.png","extension":".png","size":51200,"lines":0,"binary":true,"mediaKind":"image","media_width":1920,"media_height":1080},{"name":"tall.mp4","type":"file","path":"root/tall.mp4","extension":".mp4","size":51200,"lines":0,"binary":true,"mediaKind":"video","media_width":1,"media_height":9999},{"name":"flat.gif","type":"file","path":"root/flat.gif","extension":".gif","size":51200,"lines":0,"binary":true,"mediaKind":"image","media_width":9999,"media_height":1},{"name":"unsized.webp","type":"file","path":"root/unsized.webp","extension":".webp","size":51200,"lines":0,"binary":true,"mediaKind":"image","media_width":0,"media_height":0},{"name":"unmeasured.c","type":"file","path":"root/unmeasured.c","extension":".c","size":null,"lines":null}]},"stats":{"lineCountRange":{"min":1,"max":1},"byteSizeRange":{"min":1,"max":51200}}},
 "plain": {"buildings": [
-["root/blob.bin",96,-82,100,100,64,4,"s"],
-["root/empty.txt",96,40,16,16,0.8,0,"n"],
-["root/one.c",120,40,16,16,16,1,"n"],
-["root/unmeasured.c",144,40,16,16,16,1,"n"],
-["root/wide.png",216.75,-94.75,125.5,125.5,0.8,0,"s"],
-["root/zero.svg",192.15,64.15,64.3,64.3,16,1,"n"]
+["root/blob.bin",160,-98,100,100,64,4,"s"],
+["root/empty.txt",160,56,16,16,0.8,0,"n"],
+["root/flat.gif",238.75,110.75,125.5,125.5,48,3,"n"],
+["root/one.c",226,-56,16,16,16,1,"s"],
+["root/photo.png",304.75,-110.75,125.5,125.5,64,4,"s"],
+["root/tall.mp4",372.25,110.75,125.5,125.5,320,20,"n"],
+["root/unmeasured.c",383.5,-56,16,16,16,1,"s"],
+["root/unsized.webp",462.25,-110.75,125.5,125.5,128,8,"s"],
+["root/wide.png",505.75,110.75,125.5,125.5,0.8,0,"n"],
+["root/zero.svg",565.15,-80.15,64.3,64.3,16,1,"s"]
 ],
 "streets": [
-["root",155.75,0,311.5,48,"x",true,null]
+["root",322.65,0,645.3,80,"x",true,null]
 ]},
 "reserved": {"buildings": [
-["root/blob.bin",96,-82,100,100,64,4,"s"],
-["root/empty.txt",96,40,16,16,0.8,0,"n"],
-["root/one.c",120,40,16,16,16,1,"n"],
-["root/unmeasured.c",144,40,16,16,16,1,"n"],
-["root/wide.png",216.75,-94.75,125.5,125.5,0.8,0,"s"],
-["root/zero.svg",192.15,64.15,64.3,64.3,16,1,"n"]
+["root/blob.bin",160,-98,100,100,64,4,"s"],
+["root/empty.txt",160,56,16,16,0.8,0,"n"],
+["root/flat.gif",238.75,110.75,125.5,125.5,48,3,"n"],
+["root/one.c",226,-56,16,16,16,1,"s"],
+["root/photo.png",304.75,-110.75,125.5,125.5,64,4,"s"],
+["root/tall.mp4",372.25,110.75,125.5,125.5,320,20,"n"],
+["root/unmeasured.c",383.5,-56,16,16,16,1,"s"],
+["root/unsized.webp",462.25,-110.75,125.5,125.5,128,8,"s"],
+["root/wide.png",505.75,110.75,125.5,125.5,0.8,0,"n"],
+["root/zero.svg",565.15,-80.15,64.3,64.3,16,1,"s"]
 ],
 "streets": [
-["root",155.75,0,311.5,48,"x",true,null]
+["root",322.65,0,645.3,80,"x",true,null]
 ]}}
