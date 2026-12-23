@@ -306,19 +306,29 @@ One tree is one commit.
 | Height, 8–32 blocks | Age; it reaches half height at 30 days | CodeCity |
 | Canopy width, up to 20–40 blocks, narrower on young trees | How many files changed | CodeCity |
 | Leaf colour, brown to dark green | A quiet day to a busy day | CodeCity |
-| Kind of tree | The era the commit belongs to | Mod |
+| Shape, trunk and bark | The era the commit belongs to, varied from tree to tree | Mod |
 | Fireflies round the canopy | One per author, in that author's colour, bigger for authors with more commits | CodeCity |
 
 **Natural gaps:** the kind of tree changes with each era. Because the oldest commits stand nearest the gem, the forest forms rings, and walking outward is walking forward through the project's history. Commits use the same era dates as buildings; one made between two eras belongs to the earlier.
 
-| Era | Kind of tree |
-|---|---|
-| Victorian | Broad old park trees with thick, spreading roots |
-| Art deco | Formal, evenly rounded avenue trees |
-| Mid-century | Open, layered trees with several trunks |
-| Contemporary | Slim, airy trees with one straight trunk |
+| Era | Shape | Trunk and bark |
+|---|---|---|
+| Victorian | Broad, spreading old park trees with heavy, twisting branches | Thick, dark and gnarled, with roots above ground |
+| Art deco | Tall, formal avenue trees: ovals, columns and tiered crowns | Straight, smooth grey-brown |
+| Mid-century | Open, layered trees with flat, sideways canopies | Several slim, leaning trunks in reddish brown |
+| Contemporary | Light, airy trees with small separate clumps of leaves | Slender and pale |
 
-All of them keep CodeCity's rounded outline, height and width, its very dark brown trunk about a third of the tree's height, and leaves that are darker underneath. A quiet stretch doesn't leave a bare patch, because CodeCity places trees by order, not date; the change of tree is what shows it.
+**Built from parts, like the buildings (call).** Each tree combines a trunk, a branch pattern, a crown and small details from its era's set. The commit's ID picks them, so two neighbouring trees of the same era look different, but a tree never changes its parts by itself.
+
+| Layer | Decided by |
+|---|---|
+| Height and width | Commit age and files changed (CodeCity) |
+| Leaf colour | Quiet or busy day (CodeCity) |
+| Set of parts | Era |
+| Which parts from the set | Commit ID |
+| Growth stage | Height: saplings have thin trunks and sparse leaves; full-grown trees have thick trunks, big branches, moss and hanging vines |
+
+CodeCity draws every tree with the same round crown and the same dark trunk. The mod keeps its height, width, leaf colour and position, and replaces the rest with this variety. With architecture turned off, trees go back to the plain round shape. A quiet stretch doesn't leave a bare patch, because CodeCity places trees by order, not date; the change of tree is what shows it.
 
 **Fireflies** are glowing orbs 1 to 2½ blocks across. They circle just outside the canopy at tilted angles, bobbing, pulsing and flickering as on the web. Right-clicking a trunk shows the commit and lights up each author's orbit ring.
 
@@ -435,7 +445,7 @@ One switch in the settings menu turns off extras, and another turns off architec
 
 - **Colours** come in steps instead of a smooth range (section 4.4).
 - **Island depth.** CodeCity's island is deeper than its radius, about 1,000 blocks for the codecity repo. The underside is squashed to at most 96 blocks **(call)**; section 4.15 explains.
-- **Trees.** Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
+- **Trees** vary in shape and bark instead of all being round with a dark trunk (section 4.7). Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
 - **Fireflies and floating text** are shown only near a player, to keep the game fast.
 - **Pictures** are less sharp, and SVG and video show a placeholder.
 - **Selecting** doesn't exist here, so there is no rainbow line, no outline, and no fading of the rest of the city. You walk up to a building and read its sign, or jump to it.
@@ -697,7 +707,7 @@ A deleted city's plot is not reused.
 
 1. Scan client, layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
-3. **Sample street** in the four styles, with its lamps, paving, signs, trees, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
+3. **Sample street** in the four styles, with its lamps, paving, signs, several trees of each era from sapling to full-grown, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures and the history board. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
@@ -708,7 +718,7 @@ After step 4 there is something playable to try. Publishing on Modrinth is Thali
 
 ## 14. Left to the builder
 
-Exact block choices within each colour family, interior layouts, tree shapes, form wording, save-file format, chunk-change budgets per tick, and internal code structure.
+Exact block choices within each colour family, interior layouts, form wording, save-file format, chunk-change budgets per tick, and internal code structure.
 
 ## 15. Every CodeCity setting, accounted for
 
@@ -722,7 +732,7 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Pictures and patterns** | `MEDIA_ENABLED`, `MEDIA_SIDE_MARGIN_FRAC`, `MEDIA_BOTTOM_OFFSET_FLOORS`, `DATA_ENABLED` | `MEDIA_PLACEHOLDER_COLOR`, `DATA_COLOR` use the nearest block | `MEDIA_EMISSION`, `DATA_EMISSION` |
 | **Hover and selection** | – | `BUILDING_TRANSITION_MS`: buildings rise floor by floor | `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY`, and the fading of distant buildings: `DETAIL`, `OUTLINE`, `BODY_OPACITY` and `OUTLINE_OPACITY` for `DEFAULT` and `LEVEL1`–`LEVEL4` |
 | **Streets** | `TIERS`, `BUILDING_GAP`, `STREET_GAP`, `ROOT_END_PAD`, `PARENT_JOIN_PAD`, `LABEL_HEIGHT_FRAC`, `LABEL_FILL` | `ASPHALT_COLOR`, `SIDEWALK_DEFAULT` use the nearest block; `LABEL_STROKE` is a dark shadow | `SIDEWALK_HOVER`, `SIDEWALK_SELECTED`, `LABEL_STROKE_WIDTH_FRAC`, `PATH_LINEWIDTH_PCT`, `PATH_OPACITY`, `HOVER_PATH_COLOR`, `HOVER_PATH_OPACITY` |
-| **Trees** | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC` follow the kind of tree | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY` |
+| **Trees** | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` follow the kind of tree | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY` |
 | **Fireflies** | `ENABLED`, `SCALE_MIN`, `SCALE_MAX`, `ORBIT_SPEED`, `BOB_AMPLITUDE`, `BOB_SPEED`, `PULSE_AMPLITUDE`, `PULSE_SPEED`, `FLICKER_AMOUNT` | `ORBIT_RING_ENABLED`, `ORBIT_RING_THICKNESS`: rings show when you right-click the tree | `EMISSION_STRENGTH` |
 | **Island** | `SIDES`, `IRREGULARITY`, `TIERS`, `ROUNDNESS`, `GRASS_THICKNESS`, `GROUND_BUFFER_PERCENT`, `GRASS_COLOR` | `ENABLED` stays on, because players need ground; `DEPTH` is squashed; `GRASS_SIDE_COLOR`, `ROCK_COLOR`, `GRASS_TEXTURE`, `GRASS_PATCH_SIZE`, `ROCK_TEXTURE`, `ROCK_PATCH_SIZE` choose and mix blocks | `HEMI_SKY_COLOR`, `HEMI_GROUND_COLOR` |
 | **Ground slab** | `ENABLED`, `HALO_WIDTH`, `CORNER_RADIUS` | `COLOR` uses the nearest block | – |
