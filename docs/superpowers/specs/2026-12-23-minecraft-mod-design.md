@@ -50,8 +50,19 @@ Thalida chose A. It needs no change to the live site.
 ### 3.1 Making a portal
 
 1. Craft a **CodeCity Gem**: one ender pearl surrounded by eight amethyst shards **(call)**.
-2. Build an upright amethyst-block frame, 4 wide and 5 tall, with a 2 × 3 opening **(call)**. Corners are optional, as with Nether portals.
+2. Build an upright rectangular frame of amethyst blocks, **any size a Nether portal can be**. The smallest is 4 wide and 5 tall, with a 2 × 3 opening. The largest is 23 × 23, with a 21 × 21 opening.
 3. Right-click the frame with the gem. The gem is used up, the frame wakes with a soft glow, and the input form opens.
+
+**Frame rules, the same as a Nether portal's (Thalida's decision):**
+
+- The opening can be 2 to 21 blocks wide and 3 to 21 tall, in any combination. It must be a rectangle.
+- It stands upright, facing north–south or east–west. It can't lie flat.
+- Corners are optional.
+- The opening must be empty when you light it.
+- Portals side by side can share frame blocks. Clicking a shared block acts on the opening nearest the click.
+- In Survival you stand in the portal for about 4 seconds before you travel; in Creative it is immediate. The server's own Nether portal delay settings apply here too.
+
+If the frame isn't valid, the gem isn't used up and a message says what is wrong, such as `The opening needs to be at least 2 wide and 3 tall`.
 
 An amethyst frame that was never lit with a gem is only decoration.
 
@@ -77,11 +88,11 @@ An amethyst frame that was never lit with a gem is only decoration.
 
 **Changing it:** right-click the lit frame again. The form also shows the current repo, when it was last updated, and a **Refresh** button. Only the player who lit the portal, or a server operator, can change where it goes **(call)**. Anyone can walk through.
 
-**Closing it:** break any frame block. The portal closes and drops the gem.
+**Closing it:** break any frame block except a corner, or put a block in the opening. The portal closes and drops the gem.
 
 ### 3.3 Arriving
 
-You step in and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The portals and boards line the two long sides:
+You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The portals and boards line the two long sides:
 
 ```
    ┌─ Home ──── Back ───┐
@@ -393,7 +404,7 @@ CodeCity has no interiors, so all of this is the mod's **(call)**.
 
 An earlier draft said permanent dusk. CodeCity's sky is night, so the city follows that.
 
-**The plaza** wears the newest era's style, because it is where the project is now **(call)**. Its portals are the same amethyst frames as in your own world.
+**The plaza** wears the newest era's style, because it is where the project is now **(call)**. Its portals are amethyst frames too, always the smallest size so that all of them fit **(call)**.
 
 **The history board** on the plaza shows the natural gaps as one timeline **(call)**:
 
@@ -565,7 +576,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 - The gem is a standard item with a custom look, and the portal's glow, light and labels are sent to players rather than saved in the world. Removing the mod therefore leaves plain amethyst frames and an ordinary item behind.
 - To remove it safely, players leave the cities first, then remove CodeCity **but keep Fabric API installed**. Fabric API is what lets a world open when one of its dimensions is missing; without it the world can fail to load. The README and Modrinth page will say so.
 - What happens to a player who logged out inside a city when the mod is removed is unconfirmed. A test covers it, and the README will report the result.
-- Only players pass through portals. Animals, carts and dropped items don't **(call)**.
+- Only players pass through portals. Animals, carts and dropped items don't **(call)**. This is the one deliberate difference from how a Nether portal carries things.
 
 ## 8. Rules inside cities
 
@@ -680,7 +691,7 @@ A deleted city's plot is not reused.
 - Per world: the list of cities and their plots, and the settings.
 - Per city: repo and branch, the trimmed scan, the finished layout, the era and edit-group dates, the block version of each picture, and a version number. The layout is saved rather than recalculated, so updating the mod can't leave a half-explored city mismatched.
 - Per chunk: the city version it was drawn from. A mod update that changes how blocks are drawn counts as a new version and redraws the same way.
-- Per portal: position, destination repo and branch, owner.
+- Per portal: position, direction, opening size, destination repo and branch, owner.
 - Per player: home place, Back trail.
 
 ## 12. How we'll know it works
@@ -691,7 +702,7 @@ A deleted city's plot is not reused.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
-- **In-game automated tests** for: lighting and breaking portals; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection.
+- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection.
 - **Joining without the mod**, by hand, using an unmodified game against a server that has it. Automated client tests load the mod's own test setup, so they can't prove this.
 - **Adding and removing the mod** on a copy of an existing world, confirming other dimensions are unchanged.
 - **Offline**, with a fake CodeCity server that is slow, down, or returns errors.
