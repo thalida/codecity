@@ -102,7 +102,11 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └─ New ──── books ───┘
 ```
 
-**Size.** The plaza is a simple paved strip behind the gem, as wide as the main street and 28 blocks long **(call)**. It has no gardens and no settings of its own, to keep it simple (Thalida's decision). CodeCity's own settings, such as gem size and street width, still change the space around the gem as they do on the web. The strip was empty in all 23 test layouts, from 1 file to 4,000.
+**Size.** The plaza is an open paved square behind the gem, 48 blocks wide and 32 deep, so arriving never feels confined (Thalida's decision). It has no gardens. There is one setting for it, **Plaza width**.
+
+It gets narrower only where the city's own buildings or streets are in the way, because CodeCity decides where those go. In 72 test cities it was at least as wide as the main street every time, and usually wider: 41 had room for the full 48 blocks, including both real repos, 23 had 32 to 47, and 8 very small ones had 12 to 24.
+
+CodeCity has no setting for a start area. Its gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
 | Portal | Goes to | When it shows |
 |---|---|---|
@@ -599,7 +603,7 @@ Any player can do this. A city can be checked at most once a minute, because eac
 
 Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
 
-Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem and the plaza never move, because every layout is anchored to the gem.
+Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem never moves, because every layout is anchored to it, so the plaza stays where it is too. It can only get wider or narrower, with the portals staying along its edges.
 
 ### 5.3 With several players
 
@@ -734,6 +738,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
 | | Interiors, furniture and lifts | On |
 | | Tree shapes: natural or CodeCity's plain round | Natural |
+| | Plaza width, 32 to 96 blocks | 48 |
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
@@ -766,7 +771,6 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | Refused address types, and the rule for local folders | Turning these off would put the host's files at risk |
 | No automatic updates | Thalida's decision (section 5.1) |
 | Space between cities and the dimension's height | Changing them would break cities that already exist |
-| Plaza size | Kept simple: it follows the main street's width |
 | Left-out CodeCity settings | They control things Minecraft doesn't have, such as bloom |
 
 ## 11. How it is built
