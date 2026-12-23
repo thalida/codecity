@@ -159,6 +159,16 @@ gen-types:
     @cd app && npx openapi-typescript ../.local/openapi.generated.json -o src/types/manifest.generated.ts
     @echo "[codecity] regenerated app/src/types/manifest.generated.ts"
 
+# Write CodeCity's settings and expected layouts for the Minecraft mod. Run it
+# after changing the layout, the settings, or their fixtures.
+mc-export:
+    @docker compose -f docker-compose.test.yml run --rm mcexport --write --large
+
+# Fail if `just mc-export` would change anything, or a setting isn't accounted
+# for in minecraft/settings-coverage.json.
+mc-export-check:
+    @docker compose -f docker-compose.test.yml run --rm mcexport --check
+
 # ── Build ────────────────────────────────────────────────────────
 build:
     docker build \

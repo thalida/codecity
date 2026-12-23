@@ -25,3 +25,10 @@ api/tests/fixtures
 # Auto-generated from the OpenAPI schema by `just gen-types` (openapi-typescript).
 # Edit api/models/*.py and regenerate; never hand-format this file.
 app/src/types/manifest.generated.ts
+
+# Written by `just mc-export`, which compares them byte for byte.
+minecraft/core/src/main/resources/codecity/settings-defaults.json
+minecraft/core/src/test/resources/parity
+minecraft/**/build
+minecraft/.gradle
+minecraft/mod/run

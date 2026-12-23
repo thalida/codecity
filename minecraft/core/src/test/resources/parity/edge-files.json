@@ -1,0 +1,23 @@
+{"manifest": {"tree":{"name":"root","type":"directory","path":"root","children_count":6,"descendants_count":6,"children":[{"name":"empty.txt","type":"file","path":"root/empty.txt","extension":".txt","size":0,"lines":0},{"name":"blob.bin","type":"file","path":"root/blob.bin","extension":".bin","size":4096,"lines":0,"binary":true},{"name":"wide.png","type":"file","path":"root/wide.png","extension":".png","size":51200,"lines":0,"media_width":1920,"media_height":1080},{"name":"zero.svg","type":"file","path":"root/zero.svg","extension":".svg","size":120,"lines":1,"media_width":0,"media_height":0},{"name":"one.c","type":"file","path":"root/one.c","extension":".c","size":1,"lines":1},{"name":"unmeasured.c","type":"file","path":"root/unmeasured.c","extension":".c","size":null,"lines":null}]},"stats":{"lineCountRange":{"min":1,"max":1},"byteSizeRange":{"min":1,"max":51200}}},
+"plain": {"buildings": [
+["root/blob.bin",96,-82,100,100,64,4,"s"],
+["root/empty.txt",96,40,16,16,0.8,0,"n"],
+["root/one.c",120,40,16,16,16,1,"n"],
+["root/unmeasured.c",144,40,16,16,16,1,"n"],
+["root/wide.png",216.75,-94.75,125.5,125.5,0.8,0,"s"],
+["root/zero.svg",192.15,64.15,64.3,64.3,16,1,"n"]
+],
+"streets": [
+["root",155.75,0,311.5,48,"x",true,null]
+]},
+"reserved": {"buildings": [
+["root/blob.bin",96,-82,100,100,64,4,"s"],
+["root/empty.txt",96,40,16,16,0.8,0,"n"],
+["root/one.c",120,40,16,16,16,1,"n"],
+["root/unmeasured.c",144,40,16,16,16,1,"n"],
+["root/wide.png",216.75,-94.75,125.5,125.5,0.8,0,"s"],
+["root/zero.svg",192.15,64.15,64.3,64.3,16,1,"n"]
+],
+"streets": [
+["root",155.75,0,311.5,48,"x",true,null]
+]}}

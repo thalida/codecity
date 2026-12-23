@@ -1,0 +1,1900 @@
+{
+  "BUILDING_DIMENSIONS": {
+    "MIN_FLOORS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Min floors",
+      "tip": "Floors for the smallest file, the bottom of the height range.",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    },
+    "MAX_FLOORS": {
+      "kind": "slider",
+      "default": 64,
+      "label": "Max floors",
+      "tip": "Floors for the largest file, the top of the height range. Above ~200 the tallest buildings dwarf the city.",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    },
+    "FULL_HEIGHT_LINES": {
+      "kind": "slider",
+      "default": 2000,
+      "label": "Full height at (lines)",
+      "tip": "Line count that earns a max-floors building. A repo whose largest file is smaller stays proportionally shorter, so tiny files read as a low-rise city.",
+      "min": 100,
+      "max": 10000,
+      "step": 100
+    },
+    "FLOOR_HEIGHT": {
+      "kind": "slider",
+      "default": 16,
+      "label": "Floor height",
+      "tip": "World units per floor. Above 50 the proportions stop reading as buildings.",
+      "min": 1,
+      "max": 50,
+      "step": 1
+    },
+    "EMPTY_SLAB_FLOORS": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Empty file height",
+      "tip": "An empty (0 byte) file has nothing to stack, so it renders as a flat slab. Height as a fraction of one floor, above zero so it still catches clicks.",
+      "min": 0.01,
+      "max": 1,
+      "step": 0.01
+    },
+    "MIN_WIDTH": {
+      "kind": "slider",
+      "default": 16,
+      "label": "Min width",
+      "tip": "Footprint width for the smallest file, the bottom of the width range. Footprints are square, so depth matches width.",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    },
+    "MAX_WIDTH": {
+      "kind": "slider",
+      "default": 128,
+      "label": "Max width",
+      "tip": "Footprint width for the largest file, the top of the width range.",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    },
+    "FULL_WIDTH_KB": {
+      "kind": "slider",
+      "default": 64,
+      "label": "Full width at (KB)",
+      "tip": "File size that earns a max-width footprint. A repo whose largest file is smaller keeps proportionally narrower footprints.",
+      "min": 1,
+      "max": 1024,
+      "step": 1
+    },
+    "DISTANCE_FROM_ROAD": {
+      "kind": "number",
+      "default": 8,
+      "label": "Distance from road",
+      "tip": "Gap between every building's wall and the street edge.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "DATA_HEIGHT_RATIO": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Data block height × width",
+      "tip": "Binary files render as squat, windowless blocks sized by bytes. Height as a fraction of that width: below 1 they stay warehouse-like, above 1 they tower.",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.05
+    }
+  },
+  "BUILDINGS": {
+    "HALF_LIFE_DAYS": {
+      "kind": "slider",
+      "default": 90,
+      "label": "Color half-life (days)",
+      "tip": "Days untouched before a file is halfway to its stalest color.",
+      "min": 1,
+      "max": 730,
+      "step": 1
+    },
+    "SATURATION_MIN": {
+      "kind": "slider",
+      "default": 50,
+      "label": "Saturation min",
+      "tip": "Saturation for the oldest, least-recently-modified files: how muted their color gets.",
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    "SATURATION_MAX": {
+      "kind": "slider",
+      "default": 100,
+      "label": "Saturation max",
+      "tip": "Saturation for the newest files: how rich their color gets.",
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    "LIGHTNESS_MIN": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Lightness min",
+      "tip": "Lightness for stale files, giving them a dim, near-gray, rundown look.",
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    "LIGHTNESS_MAX": {
+      "kind": "slider",
+      "default": 40,
+      "label": "Lightness max",
+      "tip": "Lightness for recently-modified files. Values much above 50 wash the color out toward white.",
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    "HUE_EXT_MAP": {
+      "kind": "hueMap",
+      "default": {
+        ".js": 45,
+        ".mjs": 45,
+        ".cjs": 45,
+        ".jsx": 187,
+        ".ts": 201,
+        ".tsx": 201,
+        ".mts": 201,
+        ".cts": 201,
+        ".py": 52,
+        ".pyx": 52,
+        ".pyi": 52,
+        ".html": 19,
+        ".htm": 19,
+        ".xml": 88,
+        ".css": 261,
+        ".scss": 340,
+        ".sass": 340,
+        ".less": 201,
+        ".vue": 155,
+        ".svelte": 14,
+        ".json": 39,
+        ".yaml": 0,
+        ".yml": 0,
+        ".toml": 25,
+        ".ini": 25,
+        ".env": 45,
+        ".md": 145,
+        ".markdown": 145,
+        ".mdx": 45,
+        ".txt": 65,
+        ".rst": 65,
+        ".rb": 4,
+        ".go": 187,
+        ".rs": 14,
+        ".java": 4,
+        ".kt": 262,
+        ".kts": 262,
+        ".swift": 13,
+        ".c": 201,
+        ".h": 201,
+        ".cpp": 201,
+        ".cc": 201,
+        ".hpp": 201,
+        ".cs": 290,
+        ".php": 237,
+        ".lua": 199,
+        ".dart": 4,
+        ".scala": 290,
+        ".pl": 30,
+        ".r": 258,
+        ".ex": 4,
+        ".exs": 4,
+        ".erl": 95,
+        ".clj": 1,
+        ".hs": 39,
+        ".zig": 39,
+        ".nim": 45,
+        ".sh": 14,
+        ".bash": 14,
+        ".zsh": 14,
+        ".fish": 14,
+        ".ps1": 199,
+        ".sql": 45,
+        ".graphql": 340,
+        ".gql": 340,
+        ".svg": 43,
+        ".png": 174,
+        ".jpg": 174,
+        ".jpeg": 174,
+        ".gif": 174,
+        ".webp": 174,
+        ".bmp": 174,
+        ".ico": 174,
+        ".avif": 174,
+        ".mp4": 35,
+        ".webm": 35,
+        ".mov": 35,
+        ".m4v": 35,
+        ".ogv": 35,
+        ".mkv": 35,
+        ".mp3": 1,
+        ".wav": 1,
+        ".flac": 1,
+        ".aac": 1,
+        ".m4a": 1,
+        ".ogg": 1,
+        ".pdf": 1,
+        ".zip": 64,
+        ".tar": 64,
+        ".gz": 64,
+        ".7z": 64,
+        ".rar": 64,
+        ".diff": 110,
+        ".patch": 110,
+        ".log": 64,
+        ".lock": 46
+      },
+      "label": "Extension hues (0–359°)",
+      "tip": "Hue per file extension, matched to the file icon color."
+    },
+    "OUTLINE_WIDTH": {
+      "kind": "number",
+      "default": 4,
+      "label": "Linewidth",
+      "tip": "Pixel thickness shared by per-building, hover, and selected outlines. Above 10 the wireframe occludes facade detail; below 1 it vanishes at typical zoom.",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "OUTLINE_HOVER_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Hover color",
+      "tip": "Outline color when the cursor is over a building."
+    },
+    "OUTLINE_HOVER_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Hover opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "OUTLINE_SELECTED_OPACITY": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Selected opacity",
+      "tip": "The selected outline always uses an animated rainbow color, tunable under Post-Processing.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "BUILDING_TRANSITION_MS": {
+      "kind": "number",
+      "default": 500,
+      "label": "Enter / refresh (ms)",
+      "tip": "How long buildings fade in when they first appear or refresh. Above 3000ms feels sluggish, below 50ms reads as a hard cut.",
+      "min": 50,
+      "max": 3000,
+      "step": 10
+    },
+    "SLAB_HEIGHT_FRAC": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Slab thickness × floor",
+      "tip": "Floor-slab strip height as a fraction of one floor. Above 0.4 the slab eats into the window band and the facade reads as banding instead of windows.",
+      "min": 0,
+      "max": 0.4,
+      "step": 0.01
+    },
+    "WINDOW_WIDTH_FRAC": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Window width × cell",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "WINDOW_HEIGHT_FRAC": {
+      "kind": "slider",
+      "default": 0.45,
+      "label": "Window height × floor",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "WINDOW_MARGIN_FRAC": {
+      "kind": "slider",
+      "default": 0.08,
+      "label": "Window margin × face",
+      "tip": "Horizontal margin per edge of the window grid, as a fraction of face width. Above 0.2 there is only room for ~3 window columns on a typical building.",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.005
+    },
+    "DOOR_HEIGHT_FRAC": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Door height × floor",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "ROOF_BORDER_FRAC": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Roof border × face",
+      "tip": "Width of the roof border strip, as a fraction of the face. Above 0.1 it eats into the icon area at the top of the facade.",
+      "min": 0,
+      "max": 0.1,
+      "step": 0.005
+    },
+    "WINDOW_COLS_MAX": {
+      "kind": "number",
+      "default": 8,
+      "label": "Max window columns",
+      "tip": "Hard cap on window columns per face. Above 10 the grid gets too dense to read at typical zoom.",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "WIDTH_PER_WINDOW_COL": {
+      "kind": "number",
+      "default": 12,
+      "label": "Width per window col",
+      "tip": "World-unit width allotted per window column. Above 32, small buildings end up with zero windows.",
+      "min": 1,
+      "max": 32,
+      "step": 1
+    },
+    "DOOR_WIDTH_FRAC": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Door width",
+      "tip": "Door width as a fraction of the building's own width, so bigger buildings get proportionally wider doors.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "SLAB_LIGHTNESS_DELTA": {
+      "kind": "slider",
+      "default": -10,
+      "label": "Floor slab",
+      "tip": "Lightness offset for the floor-slab strip, in HSL percentage points (negative darkens).",
+      "min": -100,
+      "max": 100,
+      "step": 1
+    },
+    "DOOR_LIGHTNESS_DELTA": {
+      "kind": "slider",
+      "default": -50,
+      "label": "Door",
+      "tip": "Lightness offset for the door (negative darkens).",
+      "min": -100,
+      "max": 100,
+      "step": 1
+    },
+    "UNLIT_LIGHTNESS_DELTA": {
+      "kind": "slider",
+      "default": -10,
+      "label": "Unlit pane lightness Δ",
+      "tip": "Lightness offset for unlit window panes, relative to the building hue.",
+      "min": -20,
+      "max": 20,
+      "step": 1
+    },
+    "GAP_BASE_THRESHOLD": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Gap fraction (base)",
+      "tip": "Base fraction of cells with no window at all, as architectural gaps.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "GAP_AGE_BONUS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Gap fraction (age bonus)",
+      "tip": "Extra empty-cell fraction for the oldest buildings, fading to 0 for the newest.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "LIT_FRESHNESS_EXPONENT": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Lit-window dim curve",
+      "tip": "1 is linear; higher values mean only the freshest buildings glow, and beyond 4 only the newest ~6% of files visibly light up.",
+      "min": 1,
+      "max": 4,
+      "step": 0.1
+    },
+    "DIM_GLOW_COLOR": {
+      "kind": "color",
+      "default": "#806626",
+      "label": "Old building glow",
+      "tip": "Warm amber tint that lit windows drift toward as the file ages, by creation date rather than last-modified."
+    },
+    "WINDOW_EMISSION": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Emission (bloom)",
+      "tip": "How brightly the newest building's lit windows glow, fading to none for the oldest. Requires Bloom enabled in Effects. 0 = no glow, 1 = moderate, 3 = full neon.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "MEDIA_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "Render the image/video billboard on media-file buildings. Off skips the mesh entirely, no fetch or decode: the buildings still show, without the picture."
+    },
+    "MEDIA_SIDE_MARGIN_FRAC": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Side margin × width",
+      "tip": "Horizontal margin on each side of the billboard, as a fraction of building width. Above 0.4 the billboard shrinks to a sliver.",
+      "min": 0,
+      "max": 0.4,
+      "step": 0.01
+    },
+    "MEDIA_BOTTOM_OFFSET_FLOORS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Bottom offset × floors",
+      "tip": "How many floor heights above the ground the billboard's bottom edge sits. 1.0 clears the door; raise it to lift the billboard higher on the building.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "MEDIA_PLACEHOLDER_COLOR": {
+      "kind": "color",
+      "default": "#29293d",
+      "label": "Placeholder color",
+      "tip": "Color shown on the billboard while the texture is loading, or if the load fails."
+    },
+    "MEDIA_EMISSION": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Emission (bloom)",
+      "tip": "Brightness multiplier on billboard images. Requires Bloom enabled in Effects to glow. 0 = black, 1 = normal, higher = neon storefront.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "DATA_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "Wrap binary-file data blocks in a facade of their own bytes: a byte-pattern fingerprint, a font glyph, or an audio waveform. Off leaves them sealed and blank."
+    },
+    "DATA_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Facade color",
+      "tip": "Tint for the data facades: the byte-pattern fingerprint, font glyph, and audio waveform render white by default, recolor them here."
+    },
+    "DATA_EMISSION": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Emission (bloom)",
+      "tip": "Brightness multiplier on the data facades. Requires Bloom enabled in Effects to glow. 0 is black, 1 is normal, higher is neon.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "GRIME_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "Vertical streaks of darker color falling from the top of each face on aged buildings. Turn off for clean facades regardless of age."
+    },
+    "GRIME_INTENSITY": {
+      "kind": "rangePair",
+      "default": [
+        0,
+        1
+      ],
+      "label": "Intensity (new → old)",
+      "tip": "How dark each streak gets, from newest buildings (left) to oldest (right). 0 is invisible, 1 is strongly darkened.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GRIME_COVERAGE": {
+      "kind": "rangePair",
+      "default": [
+        0,
+        0.55
+      ],
+      "label": "Coverage (new → old)",
+      "tip": "Fraction of vertical bands that streak, from newest buildings (left) to oldest (right). Lower is sparser, higher is nearly every band.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "DEFAULT_DETAIL": {
+      "kind": "select",
+      "default": "full",
+      "label": "Detail",
+      "tip": "Full = textured walls + windows + doors. Silhouette = solid-color box. Hidden = body invisible (only outline can show).",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full"
+        },
+        {
+          "value": "silhouette",
+          "label": "Silhouette"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ]
+    },
+    "DEFAULT_OUTLINE": {
+      "kind": "toggle",
+      "default": false,
+      "label": "Outline",
+      "tip": "Show the wireframe edge overlay."
+    },
+    "DEFAULT_BODY_OPACITY": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Body opacity",
+      "tip": "Opacity for the body / silhouette layer.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "DEFAULT_OUTLINE_OPACITY": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Outline opacity",
+      "tip": "Opacity for the wireframe outline layer (only visible if Outline is on).",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL1_DETAIL": {
+      "kind": "select",
+      "default": "full",
+      "label": "Detail",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full"
+        },
+        {
+          "value": "silhouette",
+          "label": "Silhouette"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ]
+    },
+    "LEVEL1_OUTLINE": {
+      "kind": "toggle",
+      "default": false,
+      "label": "Outline"
+    },
+    "LEVEL1_BODY_OPACITY": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Body opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL1_OUTLINE_OPACITY": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Outline opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL2_DETAIL": {
+      "kind": "select",
+      "default": "full",
+      "label": "Detail",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full"
+        },
+        {
+          "value": "silhouette",
+          "label": "Silhouette"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ]
+    },
+    "LEVEL2_OUTLINE": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Outline"
+    },
+    "LEVEL2_BODY_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Body opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL2_OUTLINE_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Outline opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL3_DETAIL": {
+      "kind": "select",
+      "default": "silhouette",
+      "label": "Detail",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full"
+        },
+        {
+          "value": "silhouette",
+          "label": "Silhouette"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ]
+    },
+    "LEVEL3_OUTLINE": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Outline"
+    },
+    "LEVEL3_BODY_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Body opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL3_OUTLINE_OPACITY": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Outline opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL4_DETAIL": {
+      "kind": "select",
+      "default": "silhouette",
+      "label": "Detail",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full"
+        },
+        {
+          "value": "silhouette",
+          "label": "Silhouette"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ]
+    },
+    "LEVEL4_OUTLINE": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Outline"
+    },
+    "LEVEL4_BODY_OPACITY": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Body opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LEVEL4_OUTLINE_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Outline opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "CAMERA": {
+    "ELEVATION": {
+      "kind": "slider",
+      "default": 45,
+      "label": "Elevation",
+      "tip": "Angle of the default camera above the horizon, always looking at the root gem. 90° is straight overhead.",
+      "min": 0,
+      "max": 90,
+      "step": 1
+    },
+    "AZIMUTH": {
+      "kind": "slider",
+      "default": 35,
+      "label": "Azimuth",
+      "tip": "How far the default camera swings around the gem, off the main street axis. 0° looks straight down the street.",
+      "min": -180,
+      "max": 180,
+      "step": 1
+    }
+  },
+  "RAINBOW": {
+    "SPEED": {
+      "kind": "slider",
+      "default": 0.0005,
+      "label": "Speed",
+      "tip": "How fast the hue cycles. Shared by the selected building outline and the gem-to-selection path line.",
+      "min": 0,
+      "max": 0.005,
+      "step": 0.0001
+    },
+    "SATURATION": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Saturation",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LIGHTNESS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Lightness",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "BLOOM": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "Turns off the glow pass and keeps windows flat, for a before/after look."
+    },
+    "STRENGTH": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Strength",
+      "tip": "Overall glow intensity. 0 disables it, 1 is full strength.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "RADIUS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Radius",
+      "tip": "How far each bright pixel's glow spreads. Lower is tighter halos, higher is soft diffuse glow.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "THRESHOLD": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Threshold (cutoff)",
+      "tip": "Brightness cutoff for glow: lower blooms more pixels, higher fewer. At 1.0 and above only bright windows bloom, not matte walls.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    }
+  },
+  "FIREFLIES": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Fireflies enabled",
+      "tip": "Master toggle. When off, no firefly orbs are placed or rendered."
+    },
+    "SCALE_MIN": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Scale min",
+      "tip": "Size multiplier for an author with no commits yet: the size every orb grows from.",
+      "min": 0.1,
+      "max": 5,
+      "step": 0.05
+    },
+    "SCALE_MAX": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Scale max",
+      "tip": "Size multiplier for the author with the most commits.",
+      "min": 0.5,
+      "max": 10,
+      "step": 0.05
+    },
+    "ORBIT_SPEED": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Orbit speed",
+      "tip": "How fast each firefly orbits its tree, radians/sec. 0 = stationary.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "BOB_AMPLITUDE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Bob amplitude",
+      "tip": "How far each orb drifts up and down in world units. 0 = no vertical movement.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "BOB_SPEED": {
+      "kind": "slider",
+      "default": 1.1,
+      "label": "Bob speed",
+      "tip": "How fast the vertical bob oscillates in radians/sec. Higher is faster bobbing.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "EMISSION_STRENGTH": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Emission strength",
+      "tip": "Base brightness multiplier. Above 1 the orbs glow (bloom); lower is subtler.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "PULSE_AMPLITUDE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Pulse amplitude",
+      "tip": "Brightness swing. 0 is a steady glow, 1 is full ±100% modulation.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "PULSE_SPEED": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Pulse speed",
+      "tip": "How fast the pulse oscillates, radians/sec.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "FLICKER_AMOUNT": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Flicker",
+      "tip": "Random brightness jitter on top of the pulse. 0 is smooth, 1 is jittery.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ORBIT_RING_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show orbit ring",
+      "tip": "Draws a subtle ring around each tree showing the firefly's orbital path."
+    },
+    "ORBIT_RING_THICKNESS": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Ring thickness",
+      "tip": "Tube radius of the orbit ring in world units.",
+      "min": 0.02,
+      "max": 0.5,
+      "step": 0.01
+    }
+  },
+  "FOOTPRINT": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "When off, the slab is hidden and trees can grow inside the halo area."
+    },
+    "COLOR": {
+      "kind": "color",
+      "default": "#0a0b0f",
+      "label": "Color",
+      "tip": "Slab color; near-black by default so it reads as a darker frame around the city."
+    },
+    "HALO_WIDTH": {
+      "kind": "number",
+      "default": 24,
+      "label": "Halo width",
+      "tip": "World units of asphalt added outward around every layout rect. Above 256 the halo dwarfs the city and reads as a paved plaza.",
+      "min": 0,
+      "max": 256,
+      "step": 4
+    },
+    "CORNER_RADIUS": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Halo radius × halo width",
+      "tip": "Corner roundness as a multiple of Halo width: 0 is sharp, 2 rounds by two halo widths. Only shows where the silhouette ends, not where rects overlap.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    }
+  },
+  "GEM": {
+    "SIDES": {
+      "kind": "select",
+      "default": "8",
+      "label": "Sides",
+      "tip": "Polyhedron face count. 4 = tetrahedron, 8 = octahedron, 20 = icosahedron. Per-face colors cycle through the Face colors palette.",
+      "options": [
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "8",
+          "label": "8"
+        },
+        {
+          "value": "20",
+          "label": "20"
+        }
+      ]
+    },
+    "EDGE_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Edge color",
+      "tip": "Neutral separator line drawn around each gem face."
+    },
+    "BODY_OPACITY": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Body opacity",
+      "tip": "Gem transparency. Low is jewel-like, high is plastic.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "FACE_1": {
+      "kind": "color",
+      "default": "#ff63a8",
+      "label": "Face 1"
+    },
+    "FACE_2": {
+      "kind": "color",
+      "default": "#ff7300",
+      "label": "Face 2"
+    },
+    "FACE_3": {
+      "kind": "color",
+      "default": "#e4a200",
+      "label": "Face 3"
+    },
+    "FACE_4": {
+      "kind": "color",
+      "default": "#6aca00",
+      "label": "Face 4"
+    },
+    "FACE_5": {
+      "kind": "color",
+      "default": "#00d7b3",
+      "label": "Face 5"
+    },
+    "FACE_6": {
+      "kind": "color",
+      "default": "#00c5ff",
+      "label": "Face 6"
+    },
+    "FACE_7": {
+      "kind": "color",
+      "default": "#7a9fff",
+      "label": "Face 7"
+    },
+    "FACE_8": {
+      "kind": "color",
+      "default": "#e17aff",
+      "label": "Face 8"
+    },
+    "GLOW_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "Adds a soft glowing halo behind the gem."
+    },
+    "GLOW_INNER_SCALE": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Inner scale × radius",
+      "tip": "Size of the inner \"hot core\" halo, as a multiple of the gem radius. Beyond 12× radius the inner core overlaps the outer halo.",
+      "min": 1,
+      "max": 12,
+      "step": 0.1
+    },
+    "GLOW_INNER_OPACITY": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Inner opacity",
+      "tip": "Brightness of the hot core. Lower for a subtler halo.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GLOW_OUTER_SCALE": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Outer scale × radius",
+      "tip": "Size of the outer atmospheric halo. Beyond 30× radius it extends past the typical camera frame.",
+      "min": 1,
+      "max": 30,
+      "step": 0.5
+    },
+    "GLOW_OUTER_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Outer opacity",
+      "tip": "Brightness of the atmospheric halo.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GLOW_ANIMATE_COLORS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Animate colors",
+      "tip": "Cycle the halo color through the gem face palette. Off uses the edge color from Appearance above."
+    },
+    "GLOW_CYCLE_PERIOD_SECONDS": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Cycle period (s)",
+      "tip": "Seconds for one full pass through every palette color. Below 1s reads as flicker, above 30s the cycle feels static.",
+      "min": 1,
+      "max": 30,
+      "step": 0.5
+    },
+    "GLOW_EMISSION": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Emission (bloom)",
+      "tip": "Brightness multiplier on the halo. Requires Bloom enabled in Effects to glow. 0 = invisible, 1 = normal, higher = neon.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "ROTATION_SPEED": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Rotation speed",
+      "tip": "Radians per second. Above 3 rad/sec the gem looks frantic.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "BOB_FREQUENCY": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Bob frequency",
+      "tip": "How fast the gem oscillates vertically. Above 5 cycles/sec it reads as vibration, not bobbing.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "BOB_AMPLITUDE_FRAC": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Bob amplitude",
+      "tip": "Vertical bob distance, as a fraction of the gem radius. Above 2× radius the gem flies off the street.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "HOVER_SCALE": {
+      "kind": "slider",
+      "default": 1.25,
+      "label": "Hover scale",
+      "tip": "Multiplier applied to the gem when the cursor is over it. Above 3× the gem dominates the scene on hover.",
+      "min": 1,
+      "max": 3,
+      "step": 0.05
+    },
+    "SCALE_LERP_SPEED": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Hover lerp",
+      "tip": "Per-frame ease toward the hover scale.",
+      "min": 0.01,
+      "max": 1,
+      "step": 0.01
+    }
+  },
+  "GEM_SIZING": {
+    "RADIUS_AS_STREET_FRAC": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Radius × street width",
+      "tip": "Gem radius relative to the root street width. Bigger gems demand more empty plaza space.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
+    },
+    "MIN_RADIUS": {
+      "kind": "number",
+      "default": 8,
+      "label": "Min radius",
+      "tip": "Floor for narrow root streets so the gem stays visible. Below 1 the gem vanishes, above 50 it dwarfs the root plaza.",
+      "min": 1,
+      "max": 50,
+      "step": 1
+    }
+  },
+  "REPO_LABEL": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "Master toggle for the floating holographic repo-name label."
+    },
+    "HEIGHT_PCT": {
+      "kind": "slider",
+      "default": 85,
+      "label": "Height % of max building",
+      "tip": "How high the panel floats, as a percent of the tallest possible building. 0 sits at the island floor, 100 levels with the tallest building, 200 is double that.",
+      "min": 0,
+      "max": 200,
+      "step": 1
+    },
+    "FONT_SIZE": {
+      "kind": "slider",
+      "default": 192,
+      "label": "Font size",
+      "tip": "Panel height in world units. Width scales with the text so long names don't squish.",
+      "min": 10,
+      "max": 300,
+      "step": 1
+    },
+    "ANIMATION_SPEED": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Animation speed",
+      "tip": "Multiplier on the holographic scanline / glitch rate. 0 freezes the label, 4 reads as frantic.",
+      "min": 0,
+      "max": 4,
+      "step": 0.05
+    },
+    "OPACITY": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Opacity",
+      "tip": "Master opacity for the whole label.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "BEAM_COLOR": {
+      "kind": "color",
+      "default": "#bfb3ff",
+      "label": "Beam color",
+      "tip": "Color of the light beam rising from the gem."
+    },
+    "TEXT_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Text color",
+      "tip": "Tint applied to the holographic text. White preserves the chromatic-aberration look; other colors fold the aberration into the chosen hue."
+    }
+  },
+  "HOME_BACKDROP": {
+    "ELEVATION": {
+      "kind": "slider",
+      "default": 45,
+      "label": "Elevation",
+      "tip": "Angle above the horizon the backdrop orbits at. 0° is street level, looking straight across the city at the gem.",
+      "min": 0,
+      "max": 90,
+      "step": 1
+    },
+    "AZIMUTH": {
+      "kind": "slider",
+      "default": 35,
+      "label": "Azimuth",
+      "tip": "Where the orbit starts out, off the main street axis. The rotation carries it around from there.",
+      "min": -180,
+      "max": 180,
+      "step": 1
+    },
+    "DISTANCE": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Orbit radius",
+      "tip": "How far out the turntable circles the gem, in multiples of the distance the camera opens at: 1 is exactly that far, 0.5 half, 2 twice. Measured off the gem.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "ROTATE_SPEED": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Rotation speed",
+      "tip": "How fast the orbit circles. 0 holds a still frame.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    }
+  },
+  "ISLAND": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show island",
+      "tip": "Master toggle for the floating-island mesh. When off, the city sits over empty sky."
+    },
+    "SIDES": {
+      "kind": "slider",
+      "default": 32,
+      "label": "Polygon sides",
+      "tip": "How many sides the island top has: 6 is a chunky hexagon, 12 the default dodecagon, 48 lots of small facets.",
+      "min": 6,
+      "max": 48,
+      "step": 1
+    },
+    "IRREGULARITY": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Irregularity",
+      "tip": "0 is a perfectly regular polygon. Higher values jitter vertices inward for a natural island silhouette.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "TIERS": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Tier rings",
+      "tip": "How many chunky tier rings make up the underside. 1 is a sharp cone, 4 to 6 a chunky tapered look, 10 lots of facet detail.",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "DEPTH": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Depth (× radius)",
+      "tip": "Total island depth as a fraction of island radius. Larger is a deeper, more \"iceberg\" silhouette.",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.05
+    },
+    "ROUNDNESS": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Roundness",
+      "tip": "Body shape: 0 tapers to a point, 1 is a very rounded bowl.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GRASS_THICKNESS": {
+      "kind": "slider",
+      "default": 0.025,
+      "label": "Grass thickness",
+      "tip": "Vertical thickness of the green grass layer as a fraction of island radius. 0 leaves no grass band, just the flat top.",
+      "min": 0,
+      "max": 0.1,
+      "step": 0.005
+    },
+    "GRASS_TEXTURE": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Grass texture",
+      "tip": "How much the grass varies in lightness, patch to patch. 0 is flat.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "GRASS_PATCH_SIZE": {
+      "kind": "number",
+      "default": 256,
+      "label": "Grass patch size",
+      "tip": "World units across one patch of grass. Smaller reads as finer ground detail.",
+      "min": 10,
+      "max": 600,
+      "step": 10
+    },
+    "ROCK_TEXTURE": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Rock texture",
+      "tip": "How much the rock varies in lightness, patch to patch. 0 is flat.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "ROCK_PATCH_SIZE": {
+      "kind": "number",
+      "default": 512,
+      "label": "Rock patch size",
+      "tip": "World units across one patch of rock. Larger than the grass reads as strata.",
+      "min": 10,
+      "max": 1200,
+      "step": 10
+    },
+    "GRASS_COLOR": {
+      "kind": "color",
+      "default": "#18341f",
+      "label": "Grass color",
+      "tip": "Top surface where the city sits."
+    },
+    "GRASS_SIDE_COLOR": {
+      "kind": "color",
+      "default": "#214529",
+      "label": "Grass side color",
+      "tip": "Vertical band wrapping the top edge. It faces outward, so lighting tends to hit it dimmer than the top, brighten it if the side band looks too dark."
+    },
+    "ROCK_COLOR": {
+      "kind": "color",
+      "default": "#71778e",
+      "label": "Rock color",
+      "tip": "Uniform rock/earth color for the cliff band, tier rings, and bottom cap."
+    },
+    "HEMI_SKY_COLOR": {
+      "kind": "color",
+      "default": "#e8f6fc",
+      "label": "Hemi sky color",
+      "tip": "Warm tone blended onto upward-facing surfaces, as if lit from above."
+    },
+    "HEMI_GROUND_COLOR": {
+      "kind": "color",
+      "default": "#031117",
+      "label": "Hemi ground color",
+      "tip": "Cool tone blended onto downward-facing surfaces, as if lit from below."
+    }
+  },
+  "WORLD": {
+    "GROUND_BUFFER_PERCENT": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Ground buffer (% of city)",
+      "tip": "Padding around the city as a percentage of the city's longest dimension. 0% fits the island exactly to the city; 50% adds a generous halo of bare ground.",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    }
+  },
+  "RUINS": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show deleted files",
+      "tip": "When on, a file deleted before the scrubbed commit leaves a faint gray stub instead of vanishing. Roads and plots of a deleted folder fade in too."
+    },
+    "BUILDING_OPACITY": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Building opacity",
+      "tip": "How faint a deleted file’s building stub is. Low reads as a ghost; 1 is fully solid.",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.02
+    },
+    "STUB_HEIGHT": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Building height",
+      "tip": "Height in floors for a deleted file’s stub. Uniform for every one, independent of how big the file once was.",
+      "min": 0.05,
+      "max": 4,
+      "step": 0.05
+    },
+    "DESATURATION": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Desaturation",
+      "tip": "How far a deleted file’s building color is pulled toward gray. 0 keeps its file color, 1 is fully gray.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "X_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Cross out the roof",
+      "tip": "When on, a deleted file’s roof is crossed out. The file-type icon stays readable underneath."
+    },
+    "X_COLOR": {
+      "kind": "color",
+      "default": "#290000",
+      "label": "Cross color",
+      "tip": "Color of the cross over a deleted file’s roof."
+    },
+    "X_WIDTH": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Cross thickness",
+      "tip": "How thick each stroke of the cross is, as a fraction of the roof. High values swallow the icon underneath.",
+      "min": 0.02,
+      "max": 0.6,
+      "step": 0.02
+    },
+    "ROAD_COLOR": {
+      "kind": "color",
+      "default": "#050703",
+      "label": "Road color",
+      "tip": "Tint for the plots and roads of a deleted folder, so a deleted block reads apart from a live one."
+    },
+    "SIDEWALK_COLOR": {
+      "kind": "color",
+      "default": "#070906",
+      "label": "Sidewalk color",
+      "tip": "Color for the sidewalk border strip of a deleted folder road."
+    }
+  },
+  "SCENE": {
+    "SKY_COLOR": {
+      "kind": "color",
+      "default": "#010005",
+      "label": "Sky color",
+      "tip": "Solid color of the sky. Past the island's edge the camera sees this directly, so the island reads as floating in space."
+    },
+    "STARS_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "When off, no stars or twinkle appear."
+    },
+    "STARS_DENSITY": {
+      "kind": "slider",
+      "default": 0.0075,
+      "label": "Density",
+      "tip": "Higher values paint more stars. Above ~0.01 the sky reads as a noise field.",
+      "min": 0,
+      "max": 0.02,
+      "step": 0.0005
+    },
+    "AURORA_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "When off, no aurora appears."
+    },
+    "AURORA_INTENSITY": {
+      "kind": "slider",
+      "default": 0.022,
+      "label": "Intensity",
+      "tip": "Peak brightness of the aurora bands. Kept low so they read as a faint nebula and stay under the bloom threshold.",
+      "min": 0,
+      "max": 0.15,
+      "step": 0.002
+    },
+    "FOG_ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Enabled",
+      "tip": "When off, there is no haze. Turning it back on restores the other fog settings below."
+    },
+    "FOG_COLOR": {
+      "kind": "color",
+      "default": "#0f0821",
+      "label": "Color",
+      "tip": "Tint that building bases mix toward. Match the sky/ground for a seamless horizon."
+    },
+    "FOG_INTENSITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Intensity",
+      "tip": "Peak fog amount at street level. 0 turns it off, 1 fully tints the ground to the fog color.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "FOG_HEIGHT_FRAC": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Falloff height ×",
+      "tip": "How much of each building the haze covers, as a fraction of its own height. At 0.5 a 2-floor stub and a 60-floor tower wear the same relative skirt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "SCRUBBER": {
+    "INDEX_WEIGHT": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Even spacing",
+      "tip": "0 places each commit by when it happened, so busy bursts bunch tight. 1 gives every commit the same width. In between keeps the shape of time, still grabbable.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "STREETS": {
+    "ASPHALT_COLOR": {
+      "kind": "color",
+      "default": "#313544",
+      "label": "Color",
+      "tip": "Color of the inner road stripe."
+    },
+    "SIDEWALK_DEFAULT": {
+      "kind": "color",
+      "default": "#4b5163",
+      "label": "Default",
+      "tip": "Resting tint on every sidewalk."
+    },
+    "SIDEWALK_HOVER": {
+      "kind": "color",
+      "default": "#6d6e74",
+      "label": "Hover",
+      "tip": "When the cursor is over a street."
+    },
+    "SIDEWALK_SELECTED": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Selected",
+      "tip": "When a street (directory) is selected."
+    },
+    "LABEL_FILL": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Text color",
+      "tip": "Text color of the names painted on each road."
+    },
+    "LABEL_STROKE": {
+      "kind": "color",
+      "default": "rgba(8, 9, 14, 0.95)",
+      "label": "Outline color",
+      "tip": "Outline color of the label text, typically darker than the fill so it reads against any asphalt color."
+    },
+    "LABEL_STROKE_WIDTH_FRAC": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Outline width",
+      "tip": "Text outline thickness, as a fraction of the rendered character height. Above 0.5 the stroke overwhelms the glyph fill.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "LABEL_HEIGHT_FRAC": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Label size",
+      "tip": "Label height as a fraction of the street width. Wider streets get bigger labels; above 2× the street width labels clip into adjacent rows.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "PATH_LINEWIDTH_PCT": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Line width %",
+      "tip": "Shared thickness for both the rainbow selection line and the hover-preview line, as a % of the narrowest street tier width.",
+      "min": 1,
+      "max": 50,
+      "step": 1
+    },
+    "PATH_OPACITY": {
+      "kind": "slider",
+      "default": 0.95,
+      "label": "Selection opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "HOVER_PATH_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Hover preview color",
+      "tip": "Solid color of the hover-preview line. Faded white by default so it reads as a draft, not the committed selection."
+    },
+    "HOVER_PATH_OPACITY": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Hover preview opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "STREET_TIERS": {
+    "TIERS": {
+      "kind": "tierWidths",
+      "default": [
+        {
+          "min_descendants": 0,
+          "width": 32
+        },
+        {
+          "min_descendants": 4,
+          "width": 48
+        },
+        {
+          "min_descendants": 8,
+          "width": 80
+        },
+        {
+          "min_descendants": 16,
+          "width": 96
+        },
+        {
+          "min_descendants": 32,
+          "width": 128
+        }
+      ],
+      "label": "Street width tiers",
+      "tip": "World-unit width per descendant-count tier. Wider streets read as more important directories from the air."
+    }
+  },
+  "STREET_LAYOUT": {
+    "BUILDING_GAP": {
+      "kind": "number",
+      "default": 8,
+      "label": "Building sibling gap",
+      "tip": "Gap between two sibling buildings packed along a street. Lower is tighter blocks. A pair touching a side street uses Street sibling gap instead, if larger.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "STREET_GAP": {
+      "kind": "number",
+      "default": 32,
+      "label": "Street sibling gap",
+      "tip": "Clearance on each side of a branching side street where it joins its parent. Raising it spaces out branches without widening building-to-building blocks.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "ROOT_END_PAD": {
+      "kind": "number",
+      "default": 8,
+      "label": "Root end pad",
+      "tip": "Fallback pad at each end of the root street, which has no parent intersection. Beyond ~50 world units streets balloon noticeably.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "PARENT_JOIN_PAD": {
+      "kind": "number",
+      "default": 8,
+      "label": "Parent join pad",
+      "tip": "Extra clear space where a child street meets its parent. Beyond ~50 world units streets balloon noticeably.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    }
+  },
+  "TREES": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Trees enabled",
+      "tip": "Master toggle. When off, every tree canopy and trunk is hidden."
+    },
+    "CITY_CLEARANCE_PERCENT": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Distance from city (% of island)",
+      "tip": "Minimum gap from any building or street, as a share of the island, so the gap suits a small repo as well as a large one.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "CITY_CLEARANCE_LIMITS": {
+      "kind": "rangePair",
+      "default": [
+        0,
+        256
+      ],
+      "label": "Distance limits (world units)",
+      "tip": "World-unit floor and ceiling for that gap, applied after the percentage so a huge island cannot clear a huge ring.",
+      "min": 0,
+      "max": 2000,
+      "step": 1
+    },
+    "DENSITY_FALLOFF": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Density falloff",
+      "tip": "How tightly trees cluster near the city. 0 spreads them evenly.",
+      "min": 0,
+      "max": 50,
+      "step": 0.1
+    },
+    "EDGE_INSET_PERCENT": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Island edge inset (% of island)",
+      "tip": "How far short of the island edge trees stop, as a share of the island radius.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "EDGE_INSET_LIMITS": {
+      "kind": "rangePair",
+      "default": [
+        0,
+        256
+      ],
+      "label": "Inset limits (world units)",
+      "tip": "World-unit floor and ceiling for the inset, applied after the percentage so a huge island keeps its rim in proportion.",
+      "min": 0,
+      "max": 2000,
+      "step": 1
+    },
+    "COLOR_BUSY_DAY": {
+      "kind": "color",
+      "default": "#001908",
+      "label": "Busy-day color",
+      "tip": "Color for commits made on a busy day, when many commits share the same date."
+    },
+    "COLOR_SOLO_DAY": {
+      "kind": "color",
+      "default": "#5a370a",
+      "label": "Solo-day color",
+      "tip": "Color for commits made on a solo day, the only commit on that date."
+    },
+    "TRUNK_COLOR": {
+      "kind": "color",
+      "default": "#110c08",
+      "label": "Trunk color",
+      "tip": "Color of every tree trunk."
+    },
+    "SHADING_STRENGTH": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Shading strength",
+      "tip": "Shading depth on the canopy. 0 is flat, 1 is fully dark at the base.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "MIN_HEIGHT": {
+      "kind": "slider",
+      "default": 32,
+      "label": "Min height",
+      "tip": "Tree height for the newest commit, independent of building size. Older commits grow taller toward Max height.",
+      "min": 4,
+      "max": 400,
+      "step": 4
+    },
+    "MAX_HEIGHT": {
+      "kind": "slider",
+      "default": 128,
+      "label": "Max height",
+      "tip": "Tree height for the oldest commit.",
+      "min": 16,
+      "max": 800,
+      "step": 4
+    },
+    "HALF_LIFE_DAYS": {
+      "kind": "slider",
+      "default": 30,
+      "label": "Growth half-life (days)",
+      "tip": "Age at which a commit tree is halfway to full height.",
+      "min": 1,
+      "max": 3650,
+      "step": 5
+    },
+    "TRUNK_HEIGHT_FRAC": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Trunk height (% of canopy)",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
+    },
+    "CANOPY_TRUNK_OVERLAP_FRAC": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Canopy-trunk overlap (% of trunk)",
+      "tip": "How much of the trunk top hides inside the canopy. 0 means the canopy just touches the trunk top; 1 means it reaches the ground and hides the whole trunk.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "MIN_WIDTH": {
+      "kind": "slider",
+      "default": 80,
+      "label": "Min canopy width",
+      "tip": "Canopy diameter for commits that changed the fewest files, independent of building size.",
+      "min": 2,
+      "max": 400,
+      "step": 2
+    },
+    "MAX_WIDTH": {
+      "kind": "slider",
+      "default": 160,
+      "label": "Max canopy width",
+      "tip": "Canopy diameter for commits that changed the most files.",
+      "min": 4,
+      "max": 600,
+      "step": 2
+    },
+    "TRUNK_RADIUS_FRAC": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Trunk thickness (% of canopy)",
+      "min": 0.05,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "WIDTH_AGE_FLOOR": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Age shrink floor",
+      "tip": "Width multiplier for the shortest, newest trees. 1 means no shrink, 0.5 half-width saplings, 0 makes width follow height. Tallest trees stay full width.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "OUTLINE_WIDTH": {
+      "kind": "number",
+      "default": 1,
+      "label": "Linewidth",
+      "tip": "Pixel thickness shared by hover and selected canopy outlines.",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "OUTLINE_HOVER_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Hover color",
+      "tip": "Outline color when a tree is hovered (not selected)."
+    },
+    "OUTLINE_HOVER_OPACITY": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Hover opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "OUTLINE_SELECTED_OPACITY": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Selected opacity",
+      "tip": "The selected outline always uses an animated rainbow color, tunable under Post-Processing.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "LIVE_UPDATES": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Auto-refresh",
+      "tip": "Re-render the city whenever the project's files change."
+    },
+    "POLL_SECONDS": {
+      "kind": "number",
+      "default": 5,
+      "label": "Poll interval (s)",
+      "tip": "How often to check for changes. Lower is snappier, heavier on the server.",
+      "min": 1,
+      "max": 60,
+      "step": 1
+    }
+  }
+}

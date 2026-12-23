@@ -1,0 +1,13 @@
+{"manifest": {"tree":{"name":"root","type":"directory","path":"root","children_count":1,"descendants_count":1,"children":[{"name":"f00000.c","type":"file","path":"root/f00000.c","extension":".c","size":9658,"lines":558}]},"stats":{"lineCountRange":{"min":558,"max":558},"byteSizeRange":{"min":9658,"max":9658}}},
+"plain": {"buildings": [
+["root/f00000.c",64,-32,16,16,16,1,"s"]
+],
+"streets": [
+["root",48,0,96,32,"x",true,null]
+]},
+"reserved": {"buildings": [
+["root/f00000.c",64,-32,16,16,16,1,"s"]
+],
+"streets": [
+["root",48,0,96,32,"x",true,null]
+]}}
