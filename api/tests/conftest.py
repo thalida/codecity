@@ -3,6 +3,7 @@
 Fixtures:
   - quiet_logs          (autouse, session) CODECITY_QUIET=1 for the whole run
   - allow_local_repos   (autouse, session)
+  - allow_file_remotes  (function) let a repo on disk stand in for a remote
   - redirect_cache_root (function) per-test CACHE_ROOT / CLONES_ROOT tempdir
   - init_git_repo       (function) factory for a working or bare repo
   - make_fake_remote    (function) bare repo with 'main' + 'feature'
@@ -77,6 +78,17 @@ def allow_local_repos() -> Iterator[None]:
             os.environ.pop("CODECITY_ALLOW_LOCAL_REPOS", None)
         else:
             os.environ["CODECITY_ALLOW_LOCAL_REPOS"] = prev
+
+
+@pytest.fixture
+def allow_file_remotes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Let a throwaway repo on disk play the remote. Production refuses `file`
+    twice, in classify() and in git's own environment, so both are widened."""
+    from api.git import clone, source
+
+    widened = (*clone.REMOTE_PROTOCOLS, "file")
+    monkeypatch.setattr(clone, "REMOTE_PROTOCOLS", widened)
+    monkeypatch.setattr(source, "REMOTE_PROTOCOLS", widened)
 
 
 # ── Cache redirection ────────────────────────────────────────────────

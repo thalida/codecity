@@ -80,6 +80,7 @@ What a client sees, covered by `test_server_file.py` (the routes) and
 | a local path, hosted (`ALLOW_LOCAL_REPOS` off) | `403 local repositories are disabled`              |
 | a local path that isn't in a git working tree  | `404 path is not inside a git working tree`        |
 | a `src` that is neither a path nor a URL       | `400`                                              |
+| a URL git could open but we won't (`file://`)  | `400`                                              |
 
 Resolving per request rather than remembering which roots were scanned is what
 makes a read survive a restart: the browser holds a manifest for as long as its

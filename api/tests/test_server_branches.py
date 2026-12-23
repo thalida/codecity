@@ -30,7 +30,7 @@ def client(tmp_path: Path) -> TestClient:
 
 
 def test_branches_happy_path(
-    client: TestClient, make_fake_remote, tmp_path: Path
+    client: TestClient, make_fake_remote, tmp_path: Path, allow_file_remotes
 ) -> None:
     bare, _ = make_fake_remote(tmp_path)
     r = client.get("/api/branches", params={"src": f"file://{bare}"})

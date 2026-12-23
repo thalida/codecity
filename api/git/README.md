@@ -1,6 +1,6 @@
 # `api/git` — everything that shells out to git
 
-Five modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
+Six modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
 past it into the submodules directly, which is allowed but means the barrel is
 a contract with the HTTP layer only.
 
@@ -9,6 +9,7 @@ a contract with the HTTP layer only.
 | `cmd.py`     | how a git command against a local repo is invoked        |
 | `source.py`  | what a `?src=` string is, and where it resolves on disk  |
 | `clone.py`   | fetching and updating a remote into the local cache      |
+| `hosts.py`   | which hosts a public deployment will connect to          |
 | `objects.py` | the object database — `ls-tree`, `cat-file`, `rev-parse` |
 | `meta.py`    | history walks, working-tree state, the repo footer       |
 
@@ -31,6 +32,36 @@ good repo. If you add a git invocation, route it through `git_argv`.
 Talking to a **remote** is a different job with different needs (credential
 prompts disabled, no `-C`, streamed progress) and lives in `clone.py`, which has
 its own `_run_git`.
+
+## Only three protocols, checked twice
+
+A remote is `https://`, `http://`, `ssh://` or the `git@host:path` form of ssh.
+`REMOTE_PROTOCOLS` in `clone.py` is the one list, and two things read it:
+
+- `classify` in `source.py` calls any other address invalid, so every route
+  refuses it before git runs.
+- `_git_env` in `clone.py` passes it to git as `GIT_ALLOW_PROTOCOL`, for an
+  address that reaches git some other way, like the stored origin of an old
+  clone.
+
+`file://` is the one that matters. It names a repo on this machine, so treating
+it as a remote would step around `CODECITY_ALLOW_LOCAL_REPOS`. `git://` is out
+because it is unauthenticated and unencrypted, and hosts that offer it offer
+https too.
+
+git-lfs does its own networking and ignores `GIT_ALLOW_PROTOCOL`. A repo can
+commit an `.lfsconfig` naming a local path as its lfs store, so each clone's
+config turns off the agent that reads one (`_NO_LOCAL_LFS`).
+
+With `CODECITY_HOSTED` on, a host that resolves to a private, loopback or
+link-local address is refused as well. `hosts.py` checks the name before git
+runs, which is a first line only: git resolves it again, follows redirects, and
+git-lfs posts wherever `.lfsconfig` says. Only egress rules on the deployment
+close those. Self-hosted instances skip the check, since a git server on the
+local network is a normal thing to want there.
+
+Tests clone from throwaway repos on disk, so they widen the list with the
+`allow_file_remotes` fixture.
 
 ## Clones are blobless, and that has consequences
 

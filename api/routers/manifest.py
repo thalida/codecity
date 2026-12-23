@@ -40,6 +40,7 @@ from api.git import (
     RepoNotFoundError,
     ResolveError,
     SourceKind,
+    UNRECOGNIZED_SOURCE_ERROR,
     SourceRef,
     classify,
     clone_dir_for,
@@ -102,7 +103,7 @@ def cached_manifest(
         raise HTTPException(400, "missing 'src' query param")
     kind = classify(src)
     if kind is SourceKind.INVALID:
-        raise HTTPException(400, "unrecognized source: pass a local path or a git URL")
+        raise HTTPException(400, UNRECOGNIZED_SOURCE_ERROR)
     if kind is SourceKind.REMOTE:
         # The clone dir keys on the branch AS PASSED, so a repo first opened
         # without one lives elsewhere than the branch recorded for it later.
@@ -161,7 +162,7 @@ async def manifest(
             return
         kind = classify(src)
         if kind is SourceKind.INVALID:
-            yield sse.error("unrecognized source: pass a local path or a git URL")
+            yield sse.error(UNRECOGNIZED_SOURCE_ERROR)
             return
         # The PENDING label, and the only name derivation in this route: the
         # scanner bakes the canonical tree.name later. See the README.

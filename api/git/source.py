@@ -24,13 +24,23 @@ from api.git.clone import (
     BranchNotFoundError,
     clone_dir_for,
     CloneError,
+    HostNotAllowedError,
     HostUnreachableError,
+    REMOTE_PROTOCOLS,
     RepoNotFoundError,
     ensure_clone,
 )
 
 _LOCAL_PATH_PREFIX = re.compile(r"^(/|~|\./|\.\./|[A-Za-z]:[\\/])")
-_GIT_SSH_FORM = re.compile(r"^[^@]+@[^:]+:")
+_REMOTE_URL = re.compile(r"^([a-z]+)://[^\s-]\S*")
+# Strict because git's own reading is loose: a slash before the colon makes it a
+# local path, `name::rest` runs a helper, and a leading dash is an option.
+_GIT_SSH_FORM = re.compile(r"^\w[\w.+-]*@(\[[\da-fA-F:.]+\]|\w[\w.-]*):[^\s-]\S*")
+
+UNRECOGNIZED_SOURCE_ERROR = (
+    "unrecognized source: pass a local path, or a git URL like "
+    "https://github.com/owner/repo (http://, ssh:// and git@host:path work too)"
+)
 
 _NOT_GIT_ERROR = (
     "path is not inside a git working tree. CodeCity requires a git "
@@ -92,14 +102,18 @@ def classify(raw: str) -> SourceKind:
     """Classify a raw ?src= value as a local path, a remote git URL, or invalid.
 
     Path-like prefixes (absolute, home, relative, Windows drive) → LOCAL.
-    URLs (scheme:// or git@host:path SSH form) → REMOTE.
-    Anything else → INVALID.
+    URLs in REMOTE_PROTOCOLS, or the git@host:path SSH form → REMOTE.
+    Anything else → INVALID, `file://` included: it names a local repo while
+    skipping every check resolve_local makes.
     """
     if not raw:
         return SourceKind.INVALID
     if _LOCAL_PATH_PREFIX.match(raw):
         return SourceKind.LOCAL
-    if "://" in raw or _GIT_SSH_FORM.match(raw):
+    url = _REMOTE_URL.fullmatch(raw)
+    if url and url[1] in REMOTE_PROTOCOLS:
+        return SourceKind.REMOTE
+    if _GIT_SSH_FORM.fullmatch(raw):
         return SourceKind.REMOTE
     return SourceKind.INVALID
 
@@ -196,7 +210,7 @@ def get_repo_root(ref: SourceRef) -> Path:
     no `git rev-parse` either, since a city asks for hundreds of files at once."""
     kind = classify(ref.src)
     if kind is SourceKind.INVALID:
-        raise ResolveError(400, "unrecognized source: pass a local path or a git URL")
+        raise ResolveError(400, UNRECOGNIZED_SOURCE_ERROR)
     if kind is SourceKind.LOCAL:
         if not local_repos_allowed():
             raise ResolveError(403, _LOCAL_DISABLED_ERROR)
@@ -270,13 +284,13 @@ def resolve_source(src: str, branch: str | None) -> Path:
         raise ResolveError(400, "missing 'src' query param")
     kind = classify(src)
     if kind is SourceKind.INVALID:
-        raise ResolveError(400, "unrecognized source: pass a local path or a git URL")
+        raise ResolveError(400, UNRECOGNIZED_SOURCE_ERROR)
     if kind is SourceKind.REMOTE:
         try:
             return ensure_clone(src, branch)
         except RepoNotFoundError as e:
             raise ResolveError(400, str(e), ErrorCode.REPO_NOT_FOUND)
-        except (BranchNotFoundError, HostUnreachableError) as e:
+        except (BranchNotFoundError, HostNotAllowedError, HostUnreachableError) as e:
             raise ResolveError(400, str(e))
         except CloneError as e:
             raise ResolveError(502, str(e))

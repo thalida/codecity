@@ -53,6 +53,7 @@ from .objects import (
 from .source import (
     ResolveError,
     SourceKind,
+    UNRECOGNIZED_SOURCE_ERROR,
     SourceRef,
     classify,
     RepoFile,
@@ -76,6 +77,7 @@ __all__ = [
     "RepoNotFoundError",
     "ResolveError",
     "SourceKind",
+    "UNRECOGNIZED_SOURCE_ERROR",
     "SourceRef",
     "TreeBlob",
     "blob_sizes_batch",

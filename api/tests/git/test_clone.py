@@ -37,6 +37,9 @@ from api.core.exceptions import ScanCancelledError
 
 os.environ["CODECITY_QUIET"] = "1"
 
+# The remotes here are bare repos on disk, which production refuses to clone.
+pytestmark = pytest.mark.usefixtures("allow_file_remotes")
+
 
 def _run(*args: str, cwd: Path) -> None:
     subprocess.run(args, cwd=str(cwd), check=True, capture_output=True)
