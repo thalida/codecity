@@ -31,6 +31,9 @@ public final class CityFactory {
           0,
           BlockGrid.edge(StartArea.PLAZA.width() / 2));
 
+  /** Building goes one call deeper per folder, and some repos nest hundreds deep. */
+  public static final long STACK_BYTES = 64L * 1024 * 1024;
+
   private CityFactory() {}
 
   public static City build(

@@ -3,13 +3,19 @@ package io.codecity.core.store;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.Fixtures;
 import io.codecity.core.city.City;
+import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityFactoryTest;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.scan.ManifestParser;
+import io.codecity.core.settings.SettingsLoader;
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -109,22 +115,81 @@ class CityStoreTest {
     assertTrue(reopened.city(x).isEmpty());
     assertTrue(reopened.city(x).isEmpty());
     assertTrue(reopened.city(y).isPresent());
-    // Loading it again repairs it.
-    assertEquals(x, reopened.save(loaded("x", "weighted-200")).number());
-    assertTrue(reopened.city(x).isPresent());
+  }
+
+  private void damage(int number, String file) throws IOException {
+    Path path = dir.resolve("cities").resolve(number + "").resolve(file);
+    byte[] whole = Files.readAllBytes(path);
+    Files.write(path, java.util.Arrays.copyOf(whole, whole.length / 2));
+  }
+
+  /** A city whose saved reply is a real one, as it is outside these tests. */
+  private static CityLoader.Loaded real(String name) throws Exception {
+    String reply = "{\"manifest\": " + Fixtures.json("edge-files").get("manifest") + "}";
+    City city =
+        CityFactory.build(
+            repo(name),
+            ManifestParser.parseReply(new StringReader(reply)),
+            SettingsLoader.layoutDefaults(),
+            SettingsLoader.paletteDefaults());
+    return new CityLoader.Loaded(city, reply.getBytes(StandardCharsets.UTF_8));
   }
 
   @Test
-  void damagedIndexIsKept() throws IOException {
-    new CityStore(dir).save(loaded("x", "one-file"));
+  void damagedCityIsRebuiltFromItsOwnScan() throws Exception {
+    CityLoader.Loaded x = real("x");
+    int number = new CityStore(dir).save(x).number();
+    damage(number, "city.json.gz");
+    assertEquals(Optional.of(x.city()), new CityStore(dir).city(number));
+    // Mended for good, so the scan isn't needed next time.
+    damage(number, "scan.json.gz");
+    assertEquals(Optional.of(x.city()), new CityStore(dir).city(number));
+  }
+
+  @Test
+  void anotherFormatIsRebuiltFromItsScan() throws Exception {
+    CityLoader.Loaded x = real("x");
+    int number = new CityStore(dir).save(x).number();
+    Path file = dir.resolve("cities").resolve(number + "").resolve("city.json.gz");
+    try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file))) {
+      out.write("{\"format\": 999, \"city\": {}}".getBytes(StandardCharsets.UTF_8));
+    }
+    assertEquals(Optional.of(x.city()), new CityStore(dir).city(number));
+  }
+
+  @Test
+  void aLostCityStartsAgainInACleanWorld() throws Exception {
+    int number = new CityStore(dir).save(real("x")).number();
+    damage(number, "city.json.gz");
+    damage(number, "scan.json.gz");
+    CityStore store = new CityStore(dir);
+    assertTrue(store.city(number).isEmpty());
+    // Its old world holds streets that the repo may no longer have.
+    CityStore.Entry again = store.save(loaded("x", "weighted-200"));
+    assertTrue(again.number() > number);
+    assertEquals(List.of(again), store.list());
+    assertTrue(new CityStore(dir).city(again.number()).isPresent());
+  }
+
+  @Test
+  void savesNothingOnceClosed() throws IOException {
+    CityStore store = new CityStore(dir);
+    store.save(loaded("x", "one-file"));
+    store.close();
+    assertThrows(IOException.class, () -> store.save(loaded("y", "one-file")));
+    assertEquals(1, new CityStore(dir).list().size());
+    assertFalse(Files.exists(dir.resolve("cities").resolve("1")));
+  }
+
+  @Test
+  void damagedIndexIsRebuilt() throws IOException {
+    CityStore.Entry x = new CityStore(dir).save(loaded("x", "one-file"));
     for (String broken : List.of("{\"cities\": [{", "null", "{}", "{\"cities\": [null]}")) {
       Files.writeString(dir.resolve("cities.json"), broken);
       CityStore reopened = new CityStore(dir);
-      assertTrue(reopened.list().isEmpty(), broken);
+      assertEquals(Optional.of(x.number()), reopened.find(repo("x")).map(CityStore.Entry::number));
       assertEquals(broken, Files.readString(dir.resolve("cities.json.broken")));
-      assertFalse(Files.exists(dir.resolve("cities.json")));
-      reopened.save(loaded("y", "one-file"));
-      assertEquals(1, new CityStore(dir).list().size());
+      assertEquals(reopened.list(), new CityStore(dir).list());
     }
   }
 

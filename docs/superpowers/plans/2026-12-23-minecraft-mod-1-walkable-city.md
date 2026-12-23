@@ -28,6 +28,7 @@ The spec's eight stages (section 13) are split into six plans. Each ends with so
 ## Global Constraints
 
 - All work is on branch `feat/minecraft-mod`, never `main`. Do not push.
+- Thalida approves everything a player sees or uses, from a sample in Modrinth, before it is built into the full mod (spec section 13). Every later plan starts with its samples.
 - Mod id `codecity`; Java package `io.codecity`; everything registered is under `codecity:`.
 - **Add nothing to a registry that is synced to clients** (blocks, items, entity types, sounds, command argument types, game rules). Players without the mod must be able to join.
 - `minecraft/core` never imports `net.minecraft` or `net.fabricmc`.

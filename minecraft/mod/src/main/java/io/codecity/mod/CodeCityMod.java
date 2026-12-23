@@ -6,10 +6,14 @@ import io.codecity.core.store.CityStore;
 import io.codecity.core.store.TravelStore;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -25,7 +29,12 @@ public final class CodeCityMod implements ModInitializer {
 
   /** Everything that lives as long as one server does. */
   public record Services(
-      CityStore cities, TravelStore travel, CityLoader loader, CityWorlds worlds) {}
+      MinecraftServer server,
+      CityStore cities,
+      TravelStore travel,
+      CityLoader loader,
+      CityWorlds worlds,
+      Set<UUID> stranded) {}
 
   private static volatile Services services;
 
@@ -35,7 +44,8 @@ public final class CodeCityMod implements ModInitializer {
 
   public static Services services(MinecraftServer server) {
     Services now = services;
-    if (now == null) throw new IllegalStateException("CodeCity isn't running on " + server);
+    // In singleplayer, late work for one world could otherwise land in the next one opened.
+    if (now == null || now.server != server) throw new IllegalStateException("CodeCity isn't running on " + server);
     return now;
   }
 
@@ -44,9 +54,15 @@ public final class CodeCityMod implements ModInitializer {
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
     ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openAll());
-    ServerLifecycleEvents.SERVER_STOPPING.register(server -> services(server).loader().close());
+    ServerLifecycleEvents.SERVER_STOPPING.register(
+        server -> {
+          services(server).loader().close();
+          services(server).cities().close();
+        });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
-    ServerTickEvents.END_SERVER_TICK.register(CityTravel::catchFallers);
+    ServerTickEvents.END_SERVER_TICK.register(CityTravel::tick);
+    ServerPlayConnectionEvents.JOIN.register(
+        (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> CodeCityCommands.register(dispatcher));
   }
@@ -59,9 +75,11 @@ public final class CodeCityMod implements ModInitializer {
         URI.create(
             System.getProperty("codecity.server", CodeCityClient.DEFAULT_SERVER.toString()));
     return new Services(
+        server,
         cities,
         new TravelStore(dir),
         new CityLoader(CodeCityClient.connectingTo(codeCity), LOADS_AT_ONCE),
-        new CityWorlds(server, cities));
+        new CityWorlds(server, cities),
+        new HashSet<>());
   }
 }

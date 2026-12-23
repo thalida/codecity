@@ -72,3 +72,8 @@ answers on different computers, and one rounding can move a street.
 with the Modrinth app and it sets up an instance with Minecraft, Fabric, Fabric
 API and the mod. When you update Fabric API, update `fabric_api_modrinth_id` in
 `gradle.properties` too.
+
+**Before removing the mod**, everyone should run `/codecity home`. Minecraft puts
+a player whose world is missing in the overworld at the same coordinates, which
+can be inside stone. If the mod is still there and only the city is gone, it
+sends them home by itself.

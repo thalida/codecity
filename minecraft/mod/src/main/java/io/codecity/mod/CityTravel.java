@@ -122,7 +122,7 @@ public final class CityTravel {
     }
     CodeCityMod.Services services = CodeCityMod.services(player.level().getServer());
     ServerLevel city = services.worlds().open(entry);
-    if (!CityWorlds.isCity(player.level().dimension())) {
+    if (!inCity(player)) {
       services.travel().setHome(player.getUUID(), here(player));
     }
     move(player, city, ARRIVAL, EAST, 0);
@@ -140,10 +140,14 @@ public final class CityTravel {
 
   /** Back to where the player last entered CodeCity from, or to their respawn point. */
   public static void goHome(ServerPlayer player) {
-    if (!CityWorlds.isCity(player.level().dimension())) {
+    if (!inCity(player)) {
       player.sendSystemMessage(Component.literal("You're not in a city"));
       return;
     }
+    sendHome(player);
+  }
+
+  private static void sendHome(ServerPlayer player) {
     MinecraftServer server = player.level().getServer();
     CodeCityMod.Services services = CodeCityMod.services(server);
     Optional<Place> home = services.travel().home(player.getUUID());
@@ -157,6 +161,7 @@ public final class CityTravel {
       move(player, level, new Vec3(h.x(), h.y(), h.z()), h.yaw(), h.pitch());
     }
     services.travel().clearHome(player.getUUID());
+    services.travel().setInCity(player.getUUID(), false);
   }
 
   private static ServerLevel world(MinecraftServer server, String dimension) {
@@ -170,14 +175,32 @@ public final class CityTravel {
         new TeleportTransition(to, at, Vec3.ZERO, yaw, pitch, TeleportTransition.DO_NOTHING));
   }
 
-  /** Puts anyone who fell off a city back on its plaza, long before the void would hurt them. */
-  static void catchFallers(MinecraftServer server) {
+  /**
+   * Minecraft puts a player whose city is missing in the overworld at the same coordinates, which is
+   * often inside stone. They go home at the end of the tick, once they have fully joined.
+   */
+  static void joined(ServerPlayer player) {
+    CodeCityMod.Services services = CodeCityMod.services(player.level().getServer());
+    if (services.travel().inCity(player.getUUID()) && !inCity(player)) {
+      services.stranded().add(player.getUUID());
+    }
+  }
+
+  static void tick(MinecraftServer server) {
+    CodeCityMod.Services services = CodeCityMod.services(server);
     for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-      if (player.getY() < FALLEN_BELOW
-          && !player.isDeadOrDying()
-          && CityWorlds.isCity(player.level().dimension())) {
+      if (player.isDeadOrDying()) continue;
+      if (services.stranded().remove(player.getUUID())) sendHome(player);
+      // Checked here because there are many ways out: dying, commands, other mods' portals.
+      services.travel().setInCity(player.getUUID(), inCity(player));
+      // Back to the plaza, long before the void would hurt them.
+      if (player.getY() < FALLEN_BELOW && inCity(player)) {
         move(player, player.level(), ARRIVAL, EAST, 0);
       }
     }
+  }
+
+  private static boolean inCity(ServerPlayer player) {
+    return CityWorlds.isCity(player.level().dimension());
   }
 }

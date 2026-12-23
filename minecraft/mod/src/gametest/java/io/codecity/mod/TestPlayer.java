@@ -24,7 +24,10 @@ final class TestPlayer extends ServerPlayer {
   }
 
   static TestPlayer join(MinecraftServer server) {
-    UUID id = UUID.randomUUID();
+    return join(server, UUID.randomUUID());
+  }
+
+  static TestPlayer join(MinecraftServer server, UUID id) {
     CommonListenerCookie cookie =
         CommonListenerCookie.createInitial(
             new GameProfile(id, "t" + id.toString().substring(0, 8)), false);

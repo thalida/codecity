@@ -1,6 +1,7 @@
 package io.codecity.core.store;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.store.TravelStore.Place;
@@ -55,5 +56,30 @@ class TravelStoreTest {
     TravelStore store = new TravelStore(file);
     store.setHome(ada, BED);
     assertEquals(Optional.of(BED), store.home(ada));
+  }
+
+  @Test
+  void remembersWhoIsInACity() {
+    TravelStore store = new TravelStore(dir);
+    assertFalse(store.inCity(ada));
+    store.setInCity(ada, true);
+    store.setHome(bo, BED);
+    TravelStore reopened = new TravelStore(dir);
+    assertTrue(reopened.inCity(ada));
+    assertFalse(reopened.inCity(bo));
+    reopened.setInCity(ada, false);
+    assertFalse(new TravelStore(dir).inCity(ada));
+    assertEquals(Optional.of(BED), new TravelStore(dir).home(bo));
+  }
+
+  @Test
+  void readsHomesSavedBeforeCitiesWereTracked() throws IOException {
+    Files.writeString(
+        dir.resolve("players.json"),
+        "{\"homes\":{\"" + ada + "\":{\"dimension\":\"minecraft:overworld\",\"x\":1,\"y\":2,"
+            + "\"z\":3,\"yaw\":4,\"pitch\":5}}}");
+    TravelStore store = new TravelStore(dir);
+    assertTrue(store.home(ada).isPresent());
+    assertFalse(store.inCity(ada));
   }
 }

@@ -34,8 +34,6 @@ public final class CityLoader implements AutoCloseable {
 
   /** The last block Minecraft lets anyone reach. Cities have no other size limit. */
   static final int WORLD_EDGE = 29_999_983;
-  // Layout goes one call deeper per folder, and some repos nest hundreds deep.
-  private static final long STACK_BYTES = 64L * 1024 * 1024;
 
   /** A finished city, and the server's reply it was built from. */
   public record Loaded(City city, byte[] rawJson) {}
@@ -118,7 +116,8 @@ public final class CityLoader implements AutoCloseable {
 
   private void start(Job job) {
     Thread thread =
-        new Thread(null, () -> run(job), "CodeCity loader " + job.repo.displayName(), STACK_BYTES);
+        new Thread(null, () -> run(job), "CodeCity loader " + job.repo.displayName(),
+            CityFactory.STACK_BYTES);
     thread.setDaemon(true);
     running.add(thread);
     thread.start();
@@ -137,7 +136,8 @@ public final class CityLoader implements AutoCloseable {
       // Even a stack overflow must free the slot and tell the player.
       failure = new LoadException(Reason.BAD_RESPONSE, "Something went wrong building it", t);
     }
-    finish(job);
+    // Layout can't be interrupted, so it may finish after the world it was for has closed.
+    if (!finish(job)) failure = new LoadException(Reason.REFUSED, "The server is stopping");
     if (failure == null) job.result.complete(loaded);
     else job.result.completeExceptionally(failure);
   }
@@ -181,16 +181,20 @@ public final class CityLoader implements AutoCloseable {
     return "Waiting… " + ahead + " ahead of you";
   }
 
-  /** Frees the job's places first, so its players can load again straight away. */
-  private synchronized void finish(Job job) {
+  /**
+   * Frees the job's places first, so its players can load again straight away. False if the loader
+   * has closed.
+   */
+  private synchronized boolean finish(Job job) {
     jobs.remove(job.repo.key());
     job.players.forEach(byPlayer::remove);
     running.remove(Thread.currentThread());
-    if (closed) return;
+    if (closed) return false;
     Job next = waiting.poll();
     if (next != null) start(next);
     int ahead = 1;
     for (Job still : waiting) still.say(place(ahead++));
+    return true;
   }
 
   private static CompletableFuture<Loaded> refused(String why) {

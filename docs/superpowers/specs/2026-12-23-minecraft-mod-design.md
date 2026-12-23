@@ -934,6 +934,8 @@ A city's world is made on its first visit and opened again whenever the server s
 
 ## 13. Order of work
 
+**Thalida approves everything first.** Anything a player sees or uses is made as a small sample to try in Modrinth, changed until Thalida says yes, and only then built into the full mod. This covers buildings, trees, interiors, signs, the gem, the island, the sky and light, portals, the guidebook, the map and the menus. Behind-the-scenes work, such as saving and bug fixes, doesn't wait.
+
 1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. City worlds and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building, a binary building and a vacant lot, reviewed with Thalida and adjusted until it feels right.
@@ -943,11 +945,11 @@ A city's world is made on its first visit and opened again whenever the server s
 7. Extras: moss, vines, cobwebs, street furniture, interiors, lifts, fireflies.
 8. Hardening, README, and a file ready for Modrinth.
 
-After step 4 there is something playable to try. Publishing on Modrinth is Thalida's decision and happens separately.
+Publishing on Modrinth is Thalida's decision and happens separately.
 
 ## 14. Left to the builder
 
-Small details settled while building, without asking Thalida about each one. Anything visible can still be changed after seeing the sample street.
+Small details the builder picks a first version of. Anything a player sees or uses still goes to Thalida as a sample before it's built into the full mod (section 13).
 
 - **Exact shades:** which block stands for each step of a file type's colour, such as which yellow. Section 4.17 sets the other materials.
 - **Room layouts:** where the furniture in section 4.17 goes.

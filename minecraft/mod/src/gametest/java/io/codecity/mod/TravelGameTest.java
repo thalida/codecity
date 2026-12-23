@@ -2,7 +2,9 @@ package io.codecity.mod;
 
 import com.mojang.brigadier.CommandDispatcher;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.store.TravelStore;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -236,5 +238,49 @@ public class TravelGameTest {
     helper.assertTrue(player.wasTold("test/" + repo), "Told " + player.told);
     player.leave();
     helper.succeed();
+  }
+
+  /** Minecraft puts a player whose world is missing in the overworld, often inside stone. */
+  @GameTest
+  public void joiningWithoutTheirCityGoesHome(GameTestHelper helper) {
+    UUID id = UUID.randomUUID();
+    TravelStore travel = CodeCityMod.services(server(helper)).travel();
+    travel.setHome(id, new TravelStore.Place("minecraft:overworld", 321.5, 90, -45.5, 10, 20));
+    travel.setInCity(id, true);
+    TestPlayer player = TestPlayer.join(server(helper), id);
+    helper
+        .startSequence()
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              Vec3 at = player.position();
+              check(Math.abs(at.x - 321.5) < 0.1 && Math.abs(at.z + 45.5) < 0.1, "At " + at);
+              check(!travel.inCity(id), "Still thought to be in a city");
+              check(travel.home(id).isEmpty(), "Home not cleared");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void knowsWhoIsInACityHoweverTheyLeave(GameTestHelper helper) {
+    TravelStore travel = CodeCityMod.services(server(helper)).travel();
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo("track"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(travel.inCity(player.getUUID()), "Not noticed"))
+        .thenExecute(
+            () ->
+                player.teleportTo(
+                    server(helper).overworld(), 0, 100, 0, Set.of(), 0, 0, true))
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              check(!inCity(player), "Didn't leave");
+              check(!travel.inCity(player.getUUID()), "Still thought to be in a city");
+              player.leave();
+            })
+        .thenSucceed();
   }
 }

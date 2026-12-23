@@ -226,4 +226,23 @@ class CityLoaderTest {
     failure(load("w", di));
     assertSame(Reason.REFUSED, failure(load("w", di)).reason());
   }
+
+  @Test
+  void aLoadThatOutlivesTheServerIsDropped() throws Exception {
+    CountDownLatch busy = new CountDownLatch(1);
+    loader =
+        new CityLoader(
+            (r, p) -> {
+              busy.countDown();
+              // As layout does: carries on whatever it's told.
+              while (release.getCount() > 0) Thread.onSpinWait();
+              return scan(1);
+            },
+            1);
+    CompletableFuture<?> late = load("x", ada);
+    assertTrue(busy.await(5, TimeUnit.SECONDS));
+    loader.close();
+    release.countDown();
+    assertSame(Reason.REFUSED, failure(late).reason());
+  }
 }
