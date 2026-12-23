@@ -6,10 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["io.codecity.mod.FakeCodeCity"],
-    "fabric-gametest": [
-      "io.codecity.mod.CityWorldsGameTest",
-      "io.codecity.mod.TravelGameTest"
-    ]
+    "fabric-gametest": ["io.codecity.mod.CityWorldsGameTest", "io.codecity.mod.TravelGameTest"],
+    "fabric-client-gametest": ["io.codecity.mod.LookAround"]
   },
   "depends": { "codecity": "*" }
 }

@@ -10,6 +10,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PaletteSettings;
 import io.codecity.core.settings.SettingsLoader;
+import java.lang.System.Logger.Level;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +30,8 @@ import java.util.function.Consumer;
  * asking for the same repo share the work.
  */
 public final class CityLoader implements AutoCloseable {
+  private static final System.Logger LOG = System.getLogger(CityLoader.class.getName());
+
   /** The last block Minecraft lets anyone reach. Cities have no other size limit. */
   static final int WORLD_EDGE = 29_999_983;
   // Layout goes one call deeper per folder, and some repos nest hundreds deep.
@@ -142,9 +145,15 @@ public final class CityLoader implements AutoCloseable {
   private Loaded build(Job job) throws LoadException, InterruptedException {
     job.say("Asking CodeCity…");
     CodeCityClient.Scan scan = source.fetch(job.repo, p -> job.say(describe(p)));
+    long scanned = System.nanoTime();
     job.say("Laying out streets…");
     City city = CityFactory.build(job.repo, scan.manifest(), settings, palette);
     checkFits(city.bounds());
+    LOG.log(
+        Level.INFO,
+        "{0}: city ready in {1} ms after scan",
+        job.repo.displayName(),
+        (System.nanoTime() - scanned) / 1_000_000);
     return new Loaded(city, scan.rawJson());
   }
 

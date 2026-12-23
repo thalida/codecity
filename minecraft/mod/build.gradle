@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
@@ -8,7 +11,10 @@ base { archivesName = 'codecity' }
 
 // Loom hides the game's own libraries from development servers, going by file, so a copy is needed
 // for them to have the one the finished mod bundles.
-configurations { serverIcu }
+configurations {
+    serverIcu
+    packed { transitive = false }
+}
 def copyServerIcu = tasks.register('copyServerIcu', Copy) {
     from configurations.serverIcu
     into layout.buildDirectory.dir('server-icu')
@@ -19,6 +25,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    packed "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     implementation project(':core')
     // Sorts names as the web app does. Only the game ships it, not the dedicated server.
     include "com.ibm.icu:icu4j:${icu4j_version}"
@@ -31,7 +38,7 @@ fabricApi {
         createSourceSet = true
         modId = 'codecity-test'
         enableGameTests = true
-        enableClientGameTests = false
+        enableClientGameTests = true
         // Accepting Minecraft's licence is for whoever runs a server, not the build.
         eula = false
     }
@@ -48,4 +55,48 @@ processResources {
 jar {
     from project(':core').sourceSets.main.output
     from(rootProject.file('../LICENSE')) { rename { "${it}_codecity" } }
+}
+
+// The real server, and whichever repo `just mc-look` was given.
+tasks.named('runClientGameTest') {
+    jvmArgs "-Dcodecity.look=${providers.gradleProperty('look').getOrElse('thalida/codecity')}"
+}
+
+// One file the Modrinth app imports to set up the whole game: Minecraft, Fabric and both mods.
+def modpackIndex = tasks.register('modpackIndex') {
+    def fabricApi = configurations.packed
+    def index = layout.buildDirectory.file('modpack/modrinth.index.json')
+    def versionId = project.version.toString()
+    def needs = [minecraft: minecraft_version, 'fabric-loader': loader_version]
+    def modrinthId = fabric_api_modrinth_id
+    inputs.files fabricApi
+    inputs.property 'about', [versionId, needs.toString(), modrinthId]
+    outputs.file index
+    doLast {
+        def api = fabricApi.singleFile
+        def hash = { MessageDigest.getInstance(it).digest(api.bytes).encodeHex().toString() }
+        index.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
+            formatVersion: 1,
+            game: 'minecraft',
+            versionId: versionId,
+            name: 'CodeCity',
+            summary: 'Walk through any repo as a city.',
+            files: [[
+                path: "mods/${api.name}".toString(),
+                hashes: [sha1: hash('SHA-1'), sha512: hash('SHA-512')],
+                env: [client: 'required', server: 'required'],
+                downloads: ["https://cdn.modrinth.com/data/P7dR8mSH/versions/${modrinthId}/${api.name.replace('+', '%2B')}".toString()],
+                fileSize: api.length(),
+            ]],
+            dependencies: needs,
+        ]))
+    }
+}
+
+tasks.register('modpack', Zip) {
+    archiveBaseName = 'codecity'
+    archiveExtension = 'mrpack'
+    destinationDirectory = layout.buildDirectory.dir('modpack')
+    from modpackIndex
+    into('overrides/mods') { from tasks.named('jar') }
 }

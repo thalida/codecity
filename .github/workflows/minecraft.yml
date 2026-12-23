@@ -1,0 +1,53 @@
+name: Minecraft
+
+on:
+  pull_request:
+    paths: &paths
+      - 'minecraft/**'
+      - 'app/src/city/layout/**'
+      - 'app/src/state/settings/**'
+      - 'app/src/constants/buildings.ts'
+      - 'app/src/utils/fileKind.ts'
+      - 'app/tests/_helpers/layoutTreeFixtures.ts'
+      - 'app/scripts/minecraft-export.mjs'
+      - '.github/workflows/minecraft.yml'
+  push:
+    branches: [main]
+    paths: *paths
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Compared with what is committed, then the big cities, which aren't.
+      - name: Check the export from the web app
+        run: docker compose -f docker-compose.test.yml run --rm mcexport --check --large
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Also checks that the committed Gradle wrapper is a genuine one.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Test and build
+        working-directory: minecraft
+        run: ./gradlew test :mod:runGameTest :mod:build
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: minecraft-test-reports
+          path: |
+            minecraft/*/build/reports/
+            minecraft/*/build/test-results/
+            minecraft/mod/build/run/**/logs/

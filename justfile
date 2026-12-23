@@ -170,6 +170,12 @@ test-mc: (_mc "test" ":mod:runGameTest")
 # Play the Minecraft mod in a development game.
 mc-client: (_mc ":mod:runClient")
 
+# Make the pack file that the Modrinth app imports, in minecraft/mod/build/modpack.
+mc-pack: (_mc ":mod:modpack")
+
+# Tour a repo's city in the real game and save pictures of it to look at.
+mc-look repo="thalida/codecity": (_mc ":mod:runClientGameTest" ("-Plook=" + repo))
+
 # Run the Minecraft mod on a development server.
 mc-server: (_mc ":mod:runServer")
 

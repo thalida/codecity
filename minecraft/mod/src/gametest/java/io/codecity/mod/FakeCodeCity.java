@@ -32,6 +32,8 @@ public final class FakeCodeCity implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    // `just mc-look` visits the real one.
+    if (System.getProperty("codecity.look") != null) return;
     try {
       HttpServer http =
           HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);

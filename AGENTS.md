@@ -136,12 +136,18 @@ leaving those containers pointing at a gone network (`just dev` then fails with
     part that would drop into another project unchanged.
   - `git/`, `scan/`, `routers/` and `models/` carry a README each. Read it
     before working in one.
+- `minecraft/` — a Fabric mod that builds the same cities in Minecraft. `core/` is
+  plain Java and ports `app/src/city/layout/`; `mod/` is the Minecraft side. Its
+  tests hold the port to the web app's own output, so a layout or settings change
+  there needs `just mc-export` and a matching change here. Read its README first.
 - `.github/` — readme assets + CI workflows.
 
 ## Commands (run via `just`, not raw npm)
 
 `just --list` is the source. The ones you'll want most: `just dev`, `just test`,
 `just lint`, `just gen-types`. `just release` ships to production.
+`just test-mc`, `just mc-client` and `just mc-look` test, play and photograph the
+Minecraft mod.
 `just hero-image` recaptures the landing's fallback wallpaper from the showcase
 pose, so the still and the live backdrop stay the same city.
 
