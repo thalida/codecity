@@ -102,20 +102,25 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └─ New ──── books ───┘
 ```
 
-**Size.** The plaza is an open paved square behind the gem, 48 blocks wide and 32 deep, so arriving never feels confined (Thalida's decision). It has no gardens. There is one setting for it, **Plaza width**.
+**Size.** The plaza is an open paved area behind the gem, with no gardens. It starts at the size that suits this design best, **48 blocks wide and 56 deep**, and players can change it (Thalida's request):
+
+| Setting | Default | Range | Why that default |
+|---|---|---|---|
+| **Plaza width** | 48 blocks | 32 to 96 | The widest main street is 32 blocks, which leaves 8 blocks on each side for the portals and guidebook stand without blocking the view |
+| **Plaza depth** | 56 blocks | 32 to 96 | In the largest cities the gem is 32 blocks across and its top is 48 blocks up. From 56 blocks back you see all of it when you arrive, without looking up |
 
 **The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
-This is one new CodeCity layout setting, **Start area width**, in the shared layout rules. Thalida has agreed to changing CodeCity for this. It is off on the web by default, so existing cities there don't change, and 48 blocks in the mod, where it is shown as **Plaza width**.
+This adds two CodeCity layout settings, **Start area width** and **Start area depth**, to the shared layout rules. Thalida has agreed to changing CodeCity for this. They are 0 on the web by default, which means off, so existing cities there don't change. The mod shows them as **Plaza width** and **Plaza depth**.
 
-Tried in a throwaway copy of the layout on 72 test cities:
+Tried in a throwaway copy of the layout on 72 test cities at the default size. The smallest and largest sizes also left nothing in the plaza and no overlaps:
 
 | | Without it | With it |
 |---|---|---|
 | Cities with something in the plaza | 31 | 0 |
 | Buildings overlapping a building or street | 0 | 0 |
 
-33 cities, including both real repos, came out exactly the same. In the other 39 some buildings sit further along the main street, which typically grew by about 4%, and by 35% at most. Those cities differ a little from the web unless the setting is turned on there too.
+33 cities, including both real repos, came out exactly the same. In the other 39 some buildings sit further along the main street, which typically grew by about 4%, and by 35% at most. Those cities differ a little from the web unless the settings are turned on there too.
 
 CodeCity's gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
@@ -750,6 +755,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Interiors, furniture and lifts | On |
 | | Tree shapes: natural or CodeCity's plain round | Natural |
 | | Plaza width, 32 to 96 blocks | 48 |
+| | Plaza depth, 32 to 96 blocks | 56 |
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
@@ -861,7 +867,7 @@ A deleted city's plot is not reused.
 
 ## 13. Order of work
 
-1. The start area setting in CodeCity's layout, then the scan client, the Java layout and matching tests. No Minecraft yet.
+1. The start area settings in CodeCity's layout, then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
