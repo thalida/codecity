@@ -143,6 +143,11 @@ _AUTH_REQUIRED_PATTERNS = (
     re.compile(r"terminal prompts disabled", re.IGNORECASE),
     re.compile(r"Permission denied \(publickey", re.IGNORECASE),
 )
+# How egress.py's two answers read once git has reported them.
+_EGRESS_REFUSED = re.compile(r"CONNECT tunnel failed, response 403", re.IGNORECASE)
+_EGRESS_UNREACHABLE = re.compile(
+    r"CONNECT tunnel failed, response 502|returned error: 502", re.IGNORECASE
+)
 _HOST_UNREACHABLE_PATTERNS = (
     re.compile(r"Could not resolve host", re.IGNORECASE),
     re.compile(
@@ -224,6 +229,10 @@ def _maybe_raise_clean_clone_error(
                 "that URL does not point to a git repository. Check it for typos "
                 "or extra parts (a #anchor, ?query, or /tree/<branch> suffix)."
             )
+    if _EGRESS_REFUSED.search(stderr_text):
+        raise HostNotAllowedError("that host is not a public address")
+    if _EGRESS_UNREACHABLE.search(stderr_text):
+        raise HostUnreachableError("could not reach that host")
     for pat in _HOST_UNREACHABLE_PATTERNS:
         if pat.search(stderr_text):
             raise HostUnreachableError("could not resolve host")

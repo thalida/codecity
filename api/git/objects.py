@@ -21,9 +21,11 @@ from api.utils.shas import is_object_sha
 from api.utils.content import count_lines, is_binary_bytes
 from api.utils.media import probe_media_dims_from_bytes
 
+
 # GIT_NO_LAZY_FETCH=1 so a blob the hydrate skipped reports "missing" and reads
 # as 0 lines, rather than triggering a per-object fetch that hangs. See README.
-_GIT_ENV = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+def _git_env() -> dict[str, str]:
+    return {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
 
 
 class BlobUnavailable(Enum):
@@ -51,7 +53,7 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
         git_argv(root, *args),
         capture_output=True,
         check=False,
-        env=_GIT_ENV,
+        env=_git_env(),
     )
 
 
@@ -160,7 +162,7 @@ def _lfs_smudge(root: Path, pointer: bytes) -> bytes | None:
             input=pointer,
             capture_output=True,
             check=False,
-            env=_GIT_ENV,
+            env=_git_env(),
             timeout=_LFS_SMUDGE_TIMEOUT_S,
         )
     except (OSError, subprocess.SubprocessError):
@@ -242,7 +244,7 @@ def _stats_into(
         input="\n".join(unique).encode("ascii"),
         capture_output=True,
         check=False,
-        env=_GIT_ENV,
+        env=_git_env(),
     )
     out = proc.stdout
     i = 0
@@ -325,7 +327,7 @@ def blob_sizes_batch(root: Path, shas: list[str]) -> dict[str, int]:
         input="\n".join(unique).encode("ascii"),
         capture_output=True,
         check=False,
-        env=_GIT_ENV,
+        env=_git_env(),
     )
     out: dict[str, int] = {}
     for line in proc.stdout.decode("ascii", "replace").splitlines():

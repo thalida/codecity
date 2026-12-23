@@ -1,6 +1,6 @@
 # `api/git` — everything that shells out to git
 
-Six modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
+Eight modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
 past it into the submodules directly, which is allowed but means the barrel is
 a contract with the HTTP layer only.
 
@@ -10,6 +10,7 @@ a contract with the HTTP layer only.
 | `source.py`  | what a `?src=` string is, and where it resolves on disk  |
 | `clone.py`   | fetching and updating a remote into the local cache      |
 | `hosts.py`   | which hosts a public deployment will connect to          |
+| `egress.py`  | the proxy that holds git to those hosts                  |
 | `objects.py` | the object database — `ls-tree`, `cat-file`, `rev-parse` |
 | `meta.py`    | history walks, working-tree state, the repo footer       |
 
@@ -55,10 +56,22 @@ config turns off the agent that reads one (`_NO_LOCAL_LFS`).
 
 With `CODECITY_HOSTED` on, a host that resolves to a private, loopback or
 link-local address is refused as well. `hosts.py` checks the name before git
-runs, which is a first line only: git resolves it again, follows redirects, and
-git-lfs posts wherever `.lfsconfig` says. Only egress rules on the deployment
-close those. Self-hosted instances skip the check, since a git server on the
-local network is a normal thing to want there.
+runs, so the visitor gets a clear answer. That can't be the only check: git
+resolves the name again, follows redirects, and git-lfs posts wherever
+`.lfsconfig` says.
+
+So at startup `egress.py` opens a proxy on loopback and puts it in the process
+environment, which every git and git-lfs process inherits. It resolves each host
+itself, refuses anything that isn't public, and connects to the address it
+checked. If it stops, git can't connect at all. ssh can't use a proxy, so it is
+off when hosted (the image ships no ssh client either).
+
+One gap is left: git-lfs never uses a proxy for `localhost` or `127.0.0.1`
+written out, so it can still reach ports inside its own container. The api is the
+only thing listening there, and it is already public.
+
+Self-hosted instances skip all of this, since a git server on the local network
+is a normal thing to want there.
 
 Tests clone from throwaway repos on disk, so they widen the list with the
 `allow_file_remotes` fixture.

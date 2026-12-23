@@ -8,6 +8,8 @@ Scalar is mounted at /api/docs and OpenAPI JSON relocated to
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -15,6 +17,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from api.core.config import GZIP_MIN_BYTES
+from api.git import guard_outbound
 from api.models.responses import ErrorResponse
 from api.routers import branches, commit, file, manifest, meta, timeline
 from api.core.middleware import (
@@ -66,12 +69,19 @@ async def _api_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(status_code=status, content=body.model_dump(exclude_none=True))
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+    guard_outbound()
+    yield
+
+
 def create_app(static_dir: Path | None = None) -> FastAPI:
     app = FastAPI(
         title="CodeCity API",
         docs_url=None,  # disable Swagger UI
         redoc_url=None,  # disable default ReDoc
         openapi_url="/api/openapi.json",
+        lifespan=_lifespan,
     )
     # GZip compresses ordinary responses (it skips text/event-stream); the SSE
     # middleware stream-gzips the manifest event stream with per-event flush.

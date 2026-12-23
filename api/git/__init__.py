@@ -8,6 +8,8 @@ can be reorganised without touching a caller.
     cmd       how a git command against a local repo is invoked
     source    what a `src` string is, and where it resolves on disk
     clone     fetching and updating a remote into the local cache
+    hosts     which hosts a public deployment will connect to
+    egress    the proxy that holds git to those hosts
     objects   the object database (ls-tree, cat-file, blob stats)
     meta      history walks, working-tree state, the repo footer
 
@@ -28,6 +30,7 @@ from .clone import (
     list_remote_branches,
 )
 from .cmd import git_argv, run_git
+from .egress import guard_outbound
 from .meta import (
     GitHistory,
     GitState,
@@ -92,6 +95,7 @@ __all__ = [
     "fetch_lfs_history",
     "get_repo_root",
     "git_argv",
+    "guard_outbound",
     "hydrate_blobs",
     "is_git_repo",
     "is_lfs_pointer",
