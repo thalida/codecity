@@ -306,29 +306,25 @@ One tree is one commit.
 | Height, 8–32 blocks | Age; it reaches half height at 30 days | CodeCity |
 | Canopy width, up to 20–40 blocks, narrower on young trees | How many files changed | CodeCity |
 | Leaf colour, brown to dark green | A quiet day to a busy day | CodeCity |
-| Shape, trunk and bark | The era the commit belongs to, varied from tree to tree | Mod |
+| Growth stage, sapling to ancient | Age, following the tree's height | Mod |
 | Fireflies round the canopy | One per author, in that author's colour, bigger for authors with more commits | CodeCity |
 
-**Natural gaps:** the kind of tree changes with each era. Because the oldest commits stand nearest the gem, the forest forms rings, and walking outward is walking forward through the project's history. Commits use the same era dates as buildings; one made between two eras belongs to the earlier.
+**One species, at different ages (Thalida's decision).** Every tree in the city is the same kind, an oak-like tree with a dark trunk. What changes is how grown it is:
 
-| Era | Shape | Trunk and bark |
-|---|---|---|
-| Victorian | Broad, spreading old park trees with heavy, twisting branches | Thick, dark and gnarled, with roots above ground |
-| Art deco | Tall, formal avenue trees: ovals, columns and tiered crowns | Straight, smooth grey-brown |
-| Mid-century | Open, layered trees with flat, sideways canopies | Several slim, leaning trunks in reddish brown |
-| Contemporary | Light, airy trees with small separate clumps of leaves | Slender and pale |
+| Stage | Commit age | Height | Looks like |
+|---|---|---|---|
+| **Sapling** | Up to about a week | 8–13 blocks | Thin trunk, a few light branches, small sparse crown |
+| **Young** | A week to a month | 14–19 | Slim trunk, fuller crown |
+| **Mature** | One to four months | 20–27 | Thick trunk, strong branches, full round crown |
+| **Ancient** | Older than four months | 28–32 | Massive gnarled trunk, roots above ground, heavy spreading branches, moss and hanging vines |
 
-**Built from parts, like the buildings (call).** Each tree combines a trunk, a branch pattern, a crown and small details from its era's set. The commit's ID picks them, so two neighbouring trees of the same era look different, but a tree never changes its parts by itself.
+The heights are CodeCity's own, from its 30-day half-life. The stages are only a way to describe them: trunk, branches, crown and moss all build up gradually with height, so two commits made a day apart never look like different stages. That also means trees need no natural-gap grouping.
 
-| Layer | Decided by |
-|---|---|
-| Height and width | Commit age and files changed (CodeCity) |
-| Leaf colour | Quiet or busy day (CodeCity) |
-| Set of parts | Era |
-| Which parts from the set | Commit ID |
-| Growth stage | Height: saplings have thin trunks and sparse leaves; full-grown trees have thick trunks, big branches, moss and hanging vines |
+Because the oldest commits stand nearest the gem, ancient trees surround the city and saplings grow towards the island's rim. In a project that has been quiet for a long time, nearly every tree is ancient, which is accurate.
 
-CodeCity draws every tree with the same round crown and the same dark trunk. The mod keeps its height, width, leaf colour and position, and replaces the rest with this variety. With architecture turned off, trees go back to the plain round shape. A quiet stretch doesn't leave a bare patch, because CodeCity places trees by order, not date; the change of tree is what shows it.
+**No two look identical (call).** Each commit's ID varies its branches, lean and crown a little. A tree keeps its own character as it grows.
+
+CodeCity draws every tree with the same smooth round crown. The mod keeps its position, height, width and leaf colour, and gives it a natural shape. With architecture turned off, trees go back to the plain round shape.
 
 **Fireflies** are small glowing orbs, ¼ to ¾ of a block across **(call)**, larger for authors with more commits. CodeCity's size would convert to 1 to 2½ blocks, which suits a view from above but is far too big up close. The final size is tuned on the sample street. They circle just outside the canopy at tilted angles, bobbing, pulsing and flickering as on the web. Right-clicking a trunk shows the commit and lights up each author's orbit ring.
 
@@ -422,9 +418,9 @@ There is one set of era dates per city, from file creation, and one set of edit 
 |---|---|---|---|
 | Building style and interior | Colour step | Missing and lit windows | Positions and sizes of buildings and streets |
 | Media and binary building style | Condition: cracks, moss, vines, cobwebs | Amber light and grime | File-type colour family |
-| Street furniture, paving detail, signs | | Tree height | Tree order and canopy width |
-| Kind of tree | | | Leaf colour (commits that day) |
-| Plaza, era plaques, history board | | | Fireflies |
+| Street furniture, paving detail, signs | | | Tree order |
+| Plaza, era plaques, history board | | Tree height and growth | Leaf colour (commits that day) |
+| | | | Fireflies |
 
 ### 4.13 Minecraft extras
 
@@ -445,7 +441,7 @@ One switch in the settings menu turns off extras, and another turns off architec
 
 - **Colours** come in steps instead of a smooth range (section 4.4).
 - **Island depth.** CodeCity's island is deeper than its radius, about 1,000 blocks for the codecity repo. The underside is squashed to at most 96 blocks **(call)**; section 4.15 explains.
-- **Trees** vary in shape and bark instead of all being round with a dark trunk (section 4.7). Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
+- **Trees** have a natural shape that grows with age, instead of one smooth round crown (section 4.7). Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
 - **Fireflies** are about a quarter of CodeCity's size (section 4.7). They and floating text are shown only near a player, to keep the game fast.
 - **Pictures** are less sharp, and SVG and video show a placeholder.
 - **Selecting** doesn't exist here, so there is no rainbow line, no outline, and no fading of the rest of the city. You walk up to a building and read its sign, or jump to it.
@@ -470,7 +466,7 @@ The whole city stands on one floating island with open night sky all around and 
 
 **Added for Minecraft (call)**
 
-- Grass, flowers, bushes, ferns and mossy boulders between the trees. The forest floor changes a little with each era's kind of tree.
+- Grass, flowers, bushes, ferns and mossy boulders between the trees. The forest floor is mossier under ancient trees and more open among saplings.
 - Hanging roots and vines under the rim, and glowing crystals in the rock in the gem's eight colours, so the underside looks good at night.
 - A few thin waterfalls off the edge.
 - A railed lookout on the rim at the far end of the main street, for seeing the edge and the sky. Jump to a folder lists it.
@@ -482,7 +478,7 @@ The whole city stands on one floating island with open night sky all around and 
 
 **When the city changes size,** the island grows or shrinks with it at the next update. Its outline is recalculated, so rim, trees and waterfalls can move. Anyone standing where the ground disappears is moved to safety first.
 
-**Natural gaps** don't change the island's shape. They show in the forest rings on top of it.
+**Natural gaps** don't change the island's shape. The city on top of it shows them.
 
 ### 4.16 Walls, windows, doors and roofs
 
@@ -707,7 +703,7 @@ A deleted city's plot is not reused.
 
 1. Scan client, layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
-3. **Sample street** in the four styles, with its lamps, paving, signs, several trees of each era from sapling to full-grown with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
+3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures and the history board. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
@@ -732,7 +728,7 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Pictures and patterns** | `MEDIA_ENABLED`, `MEDIA_SIDE_MARGIN_FRAC`, `MEDIA_BOTTOM_OFFSET_FLOORS`, `DATA_ENABLED` | `MEDIA_PLACEHOLDER_COLOR`, `DATA_COLOR` use the nearest block | `MEDIA_EMISSION`, `DATA_EMISSION` |
 | **Hover and selection** | – | `BUILDING_TRANSITION_MS`: buildings rise floor by floor | `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY`, and the fading of distant buildings: `DETAIL`, `OUTLINE`, `BODY_OPACITY` and `OUTLINE_OPACITY` for `DEFAULT` and `LEVEL1`–`LEVEL4` |
 | **Streets** | `TIERS`, `BUILDING_GAP`, `STREET_GAP`, `ROOT_END_PAD`, `PARENT_JOIN_PAD`, `LABEL_HEIGHT_FRAC`, `LABEL_FILL` | `ASPHALT_COLOR`, `SIDEWALK_DEFAULT` use the nearest block; `LABEL_STROKE` is a dark shadow | `SIDEWALK_HOVER`, `SIDEWALK_SELECTED`, `LABEL_STROKE_WIDTH_FRAC`, `PATH_LINEWIDTH_PCT`, `PATH_OPACITY`, `HOVER_PATH_COLOR`, `HOVER_PATH_OPACITY` |
-| **Trees** | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` follow the kind of tree | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY` |
+| **Trees** | `ENABLED`, `CITY_CLEARANCE_PERCENT`, `CITY_CLEARANCE_LIMITS`, `DENSITY_FALLOFF`, `EDGE_INSET_PERCENT`, `EDGE_INSET_LIMITS`, `MIN_HEIGHT`, `MAX_HEIGHT`, `HALF_LIFE_DAYS`, `MIN_WIDTH`, `MAX_WIDTH`, `WIDTH_AGE_FLOOR` | `COLOR_BUSY_DAY`, `COLOR_SOLO_DAY` tint the leaves in steps; `TRUNK_COLOR`, `TRUNK_RADIUS_FRAC`, `TRUNK_HEIGHT_FRAC`, `CANOPY_TRUNK_OVERLAP_FRAC` follow the growth stage | `SHADING_STRENGTH`, `OUTLINE_WIDTH`, `OUTLINE_HOVER_COLOR`, `OUTLINE_HOVER_OPACITY`, `OUTLINE_SELECTED_OPACITY` |
 | **Fireflies** | `ENABLED`, `ORBIT_SPEED`, `BOB_AMPLITUDE`, `BOB_SPEED`, `PULSE_AMPLITUDE`, `PULSE_SPEED`, `FLICKER_AMOUNT` | `SCALE_MIN`, `SCALE_MAX` are shrunk to about a quarter; `ORBIT_RING_ENABLED`, `ORBIT_RING_THICKNESS`: rings show when you right-click the tree | `EMISSION_STRENGTH` |
 | **Island** | `SIDES`, `IRREGULARITY`, `TIERS`, `ROUNDNESS`, `GRASS_THICKNESS`, `GROUND_BUFFER_PERCENT`, `GRASS_COLOR` | `ENABLED` stays on, because players need ground; `DEPTH` is squashed; `GRASS_SIDE_COLOR`, `ROCK_COLOR`, `GRASS_TEXTURE`, `GRASS_PATCH_SIZE`, `ROCK_TEXTURE`, `ROCK_PATCH_SIZE` choose and mix blocks | `HEMI_SKY_COLOR`, `HEMI_GROUND_COLOR` |
 | **Ground slab** | `ENABLED`, `HALO_WIDTH`, `CORNER_RADIUS` | `COLOR` uses the nearest block | – |
