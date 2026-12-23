@@ -24,9 +24,22 @@ public final class ManifestParser {
   }
 
   public static Manifest parse(Reader json) throws ManifestFormatException {
+    return parse(json, false);
+  }
+
+  /** Reads the server's final event, which holds the scan as its "manifest". */
+  public static Manifest parseReply(Reader json) throws ManifestFormatException {
+    return parse(json, true);
+  }
+
+  private static Manifest parse(Reader json, boolean reply) throws ManifestFormatException {
     JsonReader in = new JsonReader(json);
     in.setNestingLimit(MAX_NESTING);
     try {
+      if (reply) {
+        in.beginObject();
+        while (!in.nextName().equals("manifest")) in.skipValue();
+      }
       return new ManifestParser(in).manifest();
     } catch (IOException | IllegalStateException | NumberFormatException | JsonParseException e) {
       throw new ManifestFormatException("Not a CodeCity scan", e);
