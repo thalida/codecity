@@ -28,8 +28,34 @@ In the game, operators can use:
 | Command                           | Does                                           |
 | --------------------------------- | ---------------------------------------------- |
 | `/codecity visit <repo> [branch]` | Builds the repo's city if needed and enters it |
+| `/codecity sample`                | Opens a street showing every building style    |
 | `/codecity home`                  | Back to where you came from (anyone can)       |
 | `/codecity list`                  | Names the cities in this save (anyone can)     |
+
+## The kit of parts
+
+A building is stacked from one-floor parts drawn as text, one file per style in
+`core/src/main/resources/codecity/kit/`. Change a file, run `just test-mc`, and
+look at the result with `/codecity sample`. That street is rebuilt each time the
+server starts, and the game names each building so it's easy to say which one
+needs work. Real cities keep plain boxes until its look is approved.
+
+- **`sections`**: a floor of one window's width, 4 across and 4 tall, top row
+  first. `wall` is the wall itself and `outside` is what sticks out from it by one
+  block; a space there means nothing. Narrower windows leave out columns, and the
+  right half of a wall is mirrored. A `CORNER` is 1 across.
+- **`keys`**: which role each letter stands for. `wall`, `vivid` and `pane` come
+  from the file: its type's colour, that colour at its brightest, and its windows.
+- **`trims`**: sets of blocks for the roles. Each building uses one set, picked by
+  its path. **`blocks`** holds the roles that are the same for every set.
+- A role is one block name, or four: pristine, lived-in, worn and abandoned.
+  Blocks separated by `|` are mixed. `{out}`, `{in}`, `{left}` and `{right}` become
+  compass directions for whichever side the part is on.
+- **`roofs`**: which shapes from `Roofs.java` the style picks from. Name one twice
+  to make it more common.
+
+Copper must be a `waxed_` block, or it would keep changing colour, and leaves must
+be `persistent=true`, or they would decay.
 
 ## Staying the same as the web app
 
