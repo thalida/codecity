@@ -120,7 +120,7 @@ Each player sees their own Home, Back and New destinations, even when standing s
 ### 3.4 Exploring
 
 - **Signs** name every street, building and commit tree, and right-clicking one opens its details. Section 4.8 lists what each says.
-- **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. `/codecity goto <path>` jumps to any folder or file **(call)**.
+- **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. The guidebook (section 3.7) reaches every folder and file, and `/codecity goto <path>` does the same **(call)**.
 - **Go inside** any building except binary files and empty files (section 4.10).
 - Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players **(call)**. Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
 
@@ -135,6 +135,57 @@ Using New or Back takes you to the other city's plaza. Back works like a browser
 - Leaving by any route clears the Back trail, so the next trip starts fresh.
 - `/codecity home` always works while you are in a city.
 - If you log out in a city you log back in there, with Home still remembered.
+
+### 3.7 The guidebook and map
+
+When you arrive in a city you get two items: a **guidebook** about that repo and a **map** of its city (Thalida's idea). The book is for reading and jumping around; the map is for seeing where things are.
+
+**The guidebook** is a Minecraft book with clickable text:
+
+```
+┌──────────────────────┐  ┌──────────────────────┐
+│   thalida/codecity   │  │  Landmarks           │
+│   branch: main       │  │                      │
+│                      │  │  Tallest building    │
+│  772 buildings       │  │  › manifest.generat… │
+│  202 streets         │  │    1,224 lines       │
+│  279 trees           │  │  Oldest building     │
+│                      │  │  › LICENSE           │
+│  › Find a file       │  │    Apr 18, 2026      │
+│  › Folders           │  │  Deepest street      │
+│  › Landmarks         │  │  › ReadmeTab         │
+│  › How to read this  │  │    8 levels down     │
+│  › Go to the plaza   │  │                      │
+│  › Go home           │  │  ‹ Contents          │
+└──────────────────────┘  └──────────────────────┘
+```
+
+| Chapter | What it has | Clicking does |
+|---|---|---|
+| **Contents** | The repo, branch, size and last update | Opens any chapter; goes to the plaza or home |
+| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend | Nothing, it's for reading |
+| **Folders** | The top-level folders, with how many files each holds | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
+| **Landmarks** | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there |
+| **History** | Each era with its dates and the quiet gaps between them | Takes you to that era's oldest building |
+| **People** | The authors with the most commits, each in their firefly colour | Takes you to their latest commit's tree |
+
+- **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
+- **Jumping** puts you on the street in front of the building's door, facing it, or beside a tree. The book then offers **Return to where I was (call)**.
+
+**The map** shows the city from above, north up, drawn from the layout. All of it is visible straight away, with no need to explore first.
+
+- Streets are dark, buildings use their file-type colour, trees are green, and the island's edge is visible.
+- Markers show you and the way you face, the plaza, other players in the city, and the last thing you chose with **Show on map**, with its name.
+- **Right-click switches between two views (call):** the area around you, about 500 blocks across, which follows you as you walk; and the whole city. An ordinary Minecraft map covers at most 2,048 blocks, but the mod draws its own, so the whole-city view fits any size. In very large cities that view shows only main streets and districts, because a map is just 128 × 128 dots.
+- Minecraft can't tell where on a held map you point, so jumping is done from the book.
+
+**Looking after them (call):**
+
+- You have one book and one map at a time. In another city they change to that city, and they disappear when you leave, so copies never pile up.
+- They go only into empty slots and never move or replace your things. With no room, a message tells you to use **Get book and map** in the CodeCity menu, which also replaces lost ones.
+- They can't be dropped or put in chests.
+- After the city updates, both show the new version the next time you open them.
+- Anyone can turn them off for themselves in the CodeCity menu.
 
 ## 4. How a city looks
 
@@ -563,6 +614,8 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 | codecity.io is unreachable or too slow | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button |
 | Repo has no files | `This repo is empty, so there's no city to build` |
 | Repo is too large (over 20,000 files by default **(call)**) | Told the size and the limit; an operator can raise it |
+| No empty slot for the book and map | A message says to use **Get book and map** in the menu once there's room |
+| A book link points to a file an update removed | `That file is no longer in this city`, and the book is brought up to date |
 | The Back city was deleted | Back disappears; Home still works |
 | The home portal was destroyed | Home still works, because it goes to a place, not to a portal |
 | The player disconnects while a portal loads | The city finishes; the portal is ready when they return |
@@ -582,7 +635,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 
 Cities are **look, don't touch**: players can't break or place blocks there **(call)**. A refresh rewrites buildings, so anything a player built would be destroyed without warning. The normal world is unaffected.
 
-Doors, signs and the plaza portals still work. Your game mode and inventory never change.
+Doors, signs and the plaza portals still work. Your game mode never changes. The only change to your inventory is the guidebook and map, which use empty slots and are taken back when you leave.
 
 ## 9. Privacy and safety
 
@@ -603,7 +656,8 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 ┌─────────────── CodeCity ───────────────┐
 │  You're in: thalida/codecity           │
 │  [ Go home ]        [ Refresh city ]   │
-│  [ Jump to a folder… ]                 │
+│  [ Find a file or folder… ]            │
+│  [ Get book and map ]                  │
 │  [ Cities ]         [ Settings ]       │
 └────────────────────────────────────────┘
 
@@ -619,7 +673,7 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 
 | Page | What's there | Who can use it |
 |---|---|---|
-| Main | Home, refresh, jump to a folder | Everyone; only the options that make sense where you are |
+| Main | Home, refresh, find a file or folder, get the book and map or turn them off | Everyone; only the options that make sense where you are |
 | Cities | Every city with its size and last update; visit or delete | Everyone can look; operators can visit and delete |
 | Buildings | Heights, widths, ageing, windows, grime | Operators |
 | Colours | The colour family for each file type | Operators |
@@ -652,6 +706,8 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 - **Nothing new in synced registries.** A new block, item, entity type, sound, command argument type or game rule would disconnect players without the mod. Settings are therefore stored by the mod itself rather than as game rules, commands use vanilla argument types, and the gem is a vanilla item with a custom name, an existing vanilla model and a hidden `custom_data` tag.
 - **The forms and menus are vanilla dialogs**, which offer text boxes, switches, choice buttons and sliders. The pause-screen button uses the vanilla tag for adding dialogs there. Input is returned through a `dynamic/custom` click. Fabric API has no event for this yet, so it needs one small mixin on `ServerCommonPacketListenerImpl.handleCustomClickAction`. The text box must raise its default 32-character limit; the mod allows 512. All input is untrusted and checked on the server. Vanilla shows a small warning icon on every server-sent form, which can't be removed.
 - **Per-player labels, portals and close-up pictures** use packet-only entities. Polymer Virtual Entity is the established library for this and can be bundled if it supports the target version.
+- **The guidebook** is a vanilla written book. Its links use the same `custom` click as the forms, or fall back to the `/codecity` commands; which one works best inside a book is tried early. Repo text in it is always plain text, and only the mod creates links.
+- **The city map** is a vanilla map item whose picture and markers the mod sends itself, separately to each player. It uses its own range of map numbers so it never touches a world's real maps. It relies on the same technique as the close-up pictures, so the same early test covers it.
 - **Biomes are data**, so players without the mod receive the city's own grass, leaf, sky and fog colours. How well leaf colour can vary from tree to tree must be tried early; if it blends badly, trees use fixed leaf blocks instead.
 - **Close-up pictures** are map images in packet-only item frames. This is unproven here, so a small test comes before the feature. If it fails, buildings keep the block version of each picture.
 - **The dimension is taller than normal**, 1,024 blocks with the ground 128 above the bottom. Minecraft allows up to 4,064.
@@ -692,7 +748,7 @@ A deleted city's plot is not reused.
 - Per city: repo and branch, the trimmed scan, the finished layout, the era and edit-group dates, the block version of each picture, and a version number. The layout is saved rather than recalculated, so updating the mod can't leave a half-explored city mismatched.
 - Per chunk: the city version it was drawn from. A mod update that changes how blocks are drawn counts as a new version and redraws the same way.
 - Per portal: position, direction, opening size, destination repo and branch, owner.
-- Per player: home place, Back trail.
+- Per player: home place, Back trail, and whether they want the book and map.
 
 ## 12. How we'll know it works
 
@@ -702,7 +758,7 @@ A deleted city's plot is not reused.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
-- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection.
+- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, being taken back by every way of leaving, and a full inventory staying untouched.
 - **Joining without the mod**, by hand, using an unmodified game against a server that has it. Automated client tests load the mod's own test setup, so they can't prove this.
 - **Adding and removing the mod** on a copy of an existing world, confirming other dimensions are unchanged.
 - **Offline**, with a fake CodeCity server that is slow, down, or returns errors.
@@ -715,8 +771,8 @@ A deleted city's plot is not reused.
 1. Scan client, layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
-4. Portals, form, Home, Back, New.
-5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures and the history board. The map-image and leaf-colour tests come first.
+4. Portals, form, Home, Back, New, and the guidebook with its jumps.
+5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the history board and the city map. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
 7. Extras: moss, vines, street furniture, interiors, lifts, fireflies.
 8. Hardening, README, and a file ready for Modrinth.
