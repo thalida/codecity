@@ -92,19 +92,19 @@ An amethyst frame that was never lit with a gem is only decoration.
 
 ### 3.3 Arriving
 
-You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The portals and boards line the two long sides:
+You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The portals, guidebook stand and history board line the two long sides:
 
 ```
    ┌─ Home ──── Back ───┐
    │                    │
  you ►                  ◆  ═════ main street ═════►
    │                    │
-   └─ New ── update ── history ┘
+   └─ New ─── books ── history ┘
 ```
 
 **Size (call).** The plaza has two parts:
 
-- **The core** holds the portals and boards. It is as wide as the main street (8 to 32 blocks) and 28 blocks long. On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move.
+- **The core** holds the portals, guidebook stand and history board. It is as wide as the main street (8 to 32 blocks) and 28 blocks long. On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move.
 - **The gardens** widen it to as much as 48 × 48 blocks, with seating, planting and a paved surround, wherever there is room. Both real repos tested have room for the full size. Some made-up layouts had buildings right beside the core, and there the gardens shrink to fit.
 
 If new files later need garden space, an update takes it back and the portals stay where they are.
@@ -155,6 +155,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 │  › Folders           │  │  Deepest street      │
 │  › Landmarks         │  │  › ReadmeTab         │
 │  › How to read this  │  │    8 levels down     │
+│  › Update this city  │  │                      │
 │  › Go to the plaza   │  │                      │
 │  › Go home           │  │  ‹ Contents          │
 └──────────────────────┘  └──────────────────────┘
@@ -162,7 +163,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 
 | Chapter | What it has | Clicking does |
 |---|---|---|
-| **Contents** | The repo, branch, size and last update | Opens any chapter; goes to the plaza or home |
+| **Contents** | The repo, branch, size and last update | Opens any chapter; checks for updates (section 5.1); goes to the plaza or home |
 | **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend | Nothing, it's for reading |
 | **Folders** | The top-level folders, with how many files each holds | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
 | **Landmarks** | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there |
@@ -182,7 +183,8 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 **Looking after them (call):**
 
 - You have one book and one map at a time. In another city they change to that city, and they disappear when you leave, so copies never pile up.
-- They go only into empty slots and never move or replace your things. With no room, a message tells you to use **Get book and map** in the CodeCity menu, which also replaces lost ones.
+- They go only into empty slots and never move or replace your things. With no room, a message tells you where to get them later.
+- **The guidebook stand** on the plaza is a lectern: right-click it to get the book and map if you had no room, lost them or turned them off. **Get book and map** in the CodeCity menu does the same from anywhere in the city.
 - They can't be dropped or put in chests.
 - After the city updates, both show the new version the next time you open them.
 - Anyone can turn them off for themselves in the CodeCity menu.
@@ -566,21 +568,21 @@ These CodeCity rules apply to every ordinary and media building, whatever its st
 
 Cities **never update on their own** (Thalida's decision). A city stays exactly as it was until a player updates it.
 
-Every plaza has an **update board**:
+Updating is done from the **guidebook** (Thalida's decision), so you can do it from anywhere in the city and the plaza needs no update board. The contents page says how old the city is:
 
 ```
 ┌──────────────────────┐
 │   thalida/codecity   │
 │  Updated 3 days ago  │
-│  ▶ Check for changes │
+│  › Update this city  │
 └──────────────────────┘
 ```
 
-1. Right-click the board. The mod asks CodeCity whether the repo has changed.
+1. Click **Update this city**. The mod asks CodeCity whether the repo has changed.
 2. If not, it says `Already up to date`.
 3. If so, a form shows what changed, such as `3 new, 12 edited, 1 deleted`, with **Update city** and **Not now**.
 
-Any player can use the board. A city can be checked at most once a minute, because each check of a remote repo costs the CodeCity server a git fetch. The Refresh buttons in the menu and on the portal form do exactly the same thing. The mod never contacts CodeCity about an existing city unless a player asks.
+Any player can do this. A city can be checked at most once a minute, because each check of a remote repo costs the CodeCity server a git fetch. The Refresh buttons in the menu and on the portal form do exactly the same thing, so nobody needs the book to update. The mod never contacts CodeCity about an existing city unless a player asks.
 
 ### 5.2 What happens during an update
 
@@ -589,7 +591,7 @@ Any player can use the board. A city can be checked at most once a minute, becau
 3. The mod works out which blocks differ and changes **only those**, a few at a time. New buildings rise floor by floor, deleted ones come down, and edited ones change height or brighten.
 4. Areas nobody is near are not touched. They are marked out of date and redrawn before anyone sees them.
 
-Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the board offers it as `Only ages have changed`.
+Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
 
 Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem and the plaza's core never move, because every layout is anchored to the gem. Only the plaza's gardens can shrink or grow.
 
@@ -614,7 +616,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 | codecity.io is unreachable or too slow | Existing cities still work. New ones say `Can't reach CodeCity` with a Retry button |
 | Repo has no files | `This repo is empty, so there's no city to build` |
 | Repo is too large (over 20,000 files by default **(call)**) | Told the size and the limit; an operator can raise it |
-| No empty slot for the book and map | A message says to use **Get book and map** in the menu once there's room |
+| No empty slot for the book and map | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
 | A book link points to a file an update removed | `That file is no longer in this city`, and the book is brought up to date |
 | The Back city was deleted | Back disappears; Home still works |
 | The home portal was destroyed | Home still works, because it goes to a place, not to a portal |
@@ -803,7 +805,7 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Repo name** | `ENABLED`, `HEIGHT_PCT`, `FONT_SIZE`, `OPACITY`, `TEXT_COLOR`, `BEAM_COLOR` | – | `ANIMATION_SPEED` |
 | **Sky and haze** | `SKY_COLOR`, `FOG_ENABLED`, `FOG_COLOR` | `STARS_ENABLED`, `STARS_DENSITY` use Minecraft's own stars; `FOG_INTENSITY` sets how near the haze begins | `FOG_HEIGHT_FRAC`, `AURORA_ENABLED`, `AURORA_INTENSITY` |
 | **Effects** | – | – | Selection rainbow: `SPEED`, `SATURATION`, `LIGHTNESS`. Bloom: `ENABLED`, `STRENGTH`, `RADIUS`, `THRESHOLD` |
-| **Live updates** | – | `ENABLED` and `POLL_SECONDS` are replaced by the update board | – |
+| **Live updates** | – | `ENABLED` and `POLL_SECONDS` are replaced by **Update this city** in the guidebook | – |
 | **Timeline** | – | – | `INDEX_WEIGHT`, and deleted-file ruins: `ENABLED`, `BUILDING_OPACITY`, `STUB_HEIGHT`, `DESATURATION`, `X_ENABLED`, `X_COLOR`, `X_WIDTH`, `ROAD_COLOR`, `SIDEWALK_COLOR` |
 | **Camera and landing page** | – | – | `ELEVATION`, `AZIMUTH`, `DISTANCE`, `ROTATE_SPEED`; you are the camera |
 
