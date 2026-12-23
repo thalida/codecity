@@ -29,6 +29,12 @@ updates:
       # and one test suite down with it. Drop this once its peer range moves.
       - dependency-name: typescript
         versions: ['>=6.1.0']
+      # Vitest can't read this jsdom's Blobs, and canvas contexts come back null.
+      - dependency-name: jsdom
+        versions: ['>=31']
+      # A migration, not a bump: 11 runs effect cleanup after unmount.
+      - dependency-name: preact
+        versions: ['>=11']
     commit-message:
       prefix: chore
 
