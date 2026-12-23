@@ -180,12 +180,19 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 - **Right-click switches between two views (call):** the area around you, about 500 blocks across, which follows you as you walk; and the whole city. An ordinary Minecraft map covers at most 2,048 blocks, but the mod draws its own, so the whole-city view fits any size. In very large cities that view shows only main streets and districts, because a map is just 128 × 128 dots.
 - Minecraft can't tell where on a held map you point, so jumping is done from the book.
 
+**You keep the map when you leave (Thalida's decision).** Carry it, hang it in an item frame, store it or give it away, like any Minecraft map.
+
+- **It stays live.** When anyone updates that city, every map of it changes too, wherever it is in that world. It never changes on its own, because cities don't.
+- Outside the city it always shows the whole city, named after the repo, without player markers.
+- **One to keep per city (call).** The first visit's map is yours. On later visits, if you aren't carrying it, you are lent one that goes when you leave, so copies don't pile up. If you lose yours, the guidebook stand gives you a new one to keep.
+- If the city is deleted, its maps keep their last picture. If the mod is removed, they go blank.
+
 **Looking after them (call):**
 
-- You have one book and one map at a time. In another city they change to that city, and they disappear when you leave, so copies never pile up.
+- You have one book. In another city it changes to that city, and it disappears when you leave.
 - They go only into empty slots and never move or replace your things. With no room, a message tells you where to get them later.
 - **The guidebook stand** on the plaza is a lectern: right-click it to get the book and map if you had no room, lost them or turned them off. **Get book and map** in the CodeCity menu does the same from anywhere in the city.
-- They can't be dropped or put in chests.
+- The book and lent maps can't be dropped or put in chests.
 - After the city updates, both show the new version the next time you open them.
 - Anyone can turn them off for themselves in the CodeCity menu.
 
@@ -628,7 +635,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 - Everything is named under `codecity:`.
 - Cities exist only in the mod's own dimension. The mod never changes how other worlds generate, and outside its dimension it never places or removes blocks.
 - It doesn't use Nether portal blocks or change Nether portals.
-- The gem is a standard item with a custom look, and the portal's glow, light and labels are sent to players rather than saved in the world. Removing the mod therefore leaves plain amethyst frames and an ordinary item behind.
+- The gem is a standard item with a custom look, and the portal's glow, light and labels are sent to players rather than saved in the world. Removing the mod therefore leaves plain amethyst frames, ordinary items and blank city maps behind.
 - To remove it safely, players leave the cities first, then remove CodeCity **but keep Fabric API installed**. Fabric API is what lets a world open when one of its dimensions is missing; without it the world can fail to load. The README and Modrinth page will say so.
 - What happens to a player who logged out inside a city when the mod is removed is unconfirmed. A test covers it, and the README will report the result.
 - Only players pass through portals. Animals, carts and dropped items don't **(call)**. This is the one deliberate difference from how a Nether portal carries things.
@@ -637,7 +644,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 
 Cities are **look, don't touch**: players can't break or place blocks there **(call)**. A refresh rewrites buildings, so anything a player built would be destroyed without warning. The normal world is unaffected.
 
-Doors, signs and the plaza portals still work. Your game mode never changes. The only change to your inventory is the guidebook and map, which use empty slots and are taken back when you leave.
+Doors, signs and the plaza portals still work. Your game mode never changes. The only change to your inventory is the guidebook and map, which use empty slots. The book is taken back when you leave, and you keep one map per city.
 
 ## 9. Privacy and safety
 
@@ -750,7 +757,8 @@ A deleted city's plot is not reused.
 - Per city: repo and branch, the trimmed scan, the finished layout, the era and edit-group dates, the block version of each picture, and a version number. The layout is saved rather than recalculated, so updating the mod can't leave a half-explored city mismatched.
 - Per chunk: the city version it was drawn from. A mod update that changes how blocks are drawn counts as a new version and redraws the same way.
 - Per portal: position, direction, opening size, destination repo and branch, owner.
-- Per player: home place, Back trail, and whether they want the book and map.
+- Per city, also: its whole-city map picture, kept even if the city is deleted.
+- Per player: home place, Back trail, whether they want the book and map, and which cities they already have a map of.
 
 ## 12. How we'll know it works
 
@@ -760,7 +768,7 @@ A deleted city's plot is not reused.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
-- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, being taken back by every way of leaving, and a full inventory staying untouched.
+- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, and a full inventory staying untouched; the book and lent maps being taken back by every way of leaving; a kept map in an item frame at home changing after an update.
 - **Joining without the mod**, by hand, using an unmodified game against a server that has it. Automated client tests load the mod's own test setup, so they can't prove this.
 - **Adding and removing the mod** on a copy of an existing world, confirming other dimensions are unchanged.
 - **Offline**, with a fake CodeCity server that is slow, down, or returns errors.
