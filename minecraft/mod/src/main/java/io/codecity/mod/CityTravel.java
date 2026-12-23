@@ -5,6 +5,7 @@ import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.TravelStore.Place;
+import io.codecity.core.style.SampleStreet;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -30,6 +31,8 @@ public final class CityTravel {
   private static final Vec3 ARRIVAL = new Vec3(-51.5, 1, 0.5);
   private static final float EAST = -90;
   private static final double FALLEN_BELOW = -100;
+  /** In ticks. Text above the hotbar fades after a few seconds. */
+  private static final int LABEL_EVERY = 10;
 
   private CityTravel() {}
 
@@ -120,10 +123,14 @@ public final class CityTravel {
       player.sendSystemMessage(Component.literal(entry.name() + " is ready to visit"));
       return;
     }
-    CodeCityMod.Services services = CodeCityMod.services(player.level().getServer());
-    ServerLevel city = services.worlds().open(entry);
+    enter(player, CodeCityMod.services(player.level().getServer()).worlds().open(entry));
+  }
+
+  static void enter(ServerPlayer player, ServerLevel city) {
     if (!inCity(player)) {
-      services.travel().setHome(player.getUUID(), here(player));
+      CodeCityMod.services(player.level().getServer())
+          .travel()
+          .setHome(player.getUUID(), here(player));
     }
     move(player, city, ARRIVAL, EAST, 0);
   }
@@ -197,7 +204,15 @@ public final class CityTravel {
       if (player.getY() < FALLEN_BELOW && inCity(player)) {
         move(player, player.level(), ARRIVAL, EAST, 0);
       }
+      if (server.getTickCount() % LABEL_EVERY == 0) label(player);
     }
+  }
+
+  /** On the sample street, names the building beside the player. */
+  private static void label(ServerPlayer player) {
+    if (player.level().dimension() != CityWorlds.SAMPLE) return;
+    SampleStreet.near(player.getX(), player.getZ())
+        .ifPresent(s -> player.sendOverlayMessage(Component.literal(s.label())));
   }
 
   private static boolean inCity(ServerPlayer player) {

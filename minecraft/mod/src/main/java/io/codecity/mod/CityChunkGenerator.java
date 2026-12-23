@@ -1,8 +1,9 @@
 package io.codecity.mod;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.codecity.core.render.CityRenderer;
+import io.codecity.core.render.ChunkRenderer;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -11,17 +12,21 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -44,9 +49,10 @@ final class CityChunkGenerator extends ChunkGenerator {
   private static final Map<String, BlockState> STATES = new ConcurrentHashMap<>();
 
   private final Holder<Biome> biome;
-  private final Supplier<Optional<CityRenderer>> renderer;
+  private final Supplier<? extends Optional<? extends ChunkRenderer>> renderer;
 
-  CityChunkGenerator(Holder<Biome> biome, Supplier<Optional<CityRenderer>> renderer) {
+  CityChunkGenerator(
+      Holder<Biome> biome, Supplier<? extends Optional<? extends ChunkRenderer>> renderer) {
     super(new FixedBiomeSource(biome));
     this.biome = biome;
     this.renderer = renderer;
@@ -73,22 +79,41 @@ final class CityChunkGenerator extends ChunkGenerator {
                 r.renderChunk(
                     chunk.getPos().x(),
                     chunk.getPos().z(),
-                    (x, y, z, block) -> chunk.setBlockState(pos.set(x, y, z), state(block))));
+                    (x, y, z, block) -> {
+                      BlockState state = state(block);
+                      chunk.setBlockState(pos.set(x, y, z), state);
+                      if (joins(state.getBlock())) chunk.markPosForPostProcessing(pos);
+                    }));
     return CompletableFuture.completedFuture(chunk);
+  }
+
+  /** Blocks whose shape depends on what's beside them, which Minecraft works out later. */
+  private static boolean joins(Block block) {
+    return block instanceof CrossCollisionBlock
+        || block instanceof WallBlock
+        || block instanceof StairBlock;
   }
 
   private static BlockState state(String name) {
     return STATES.computeIfAbsent(
         name,
         n ->
-            BuiltInRegistries.BLOCK
-                .getOptional(Identifier.parse(n))
+            parse(n)
                 .orElseGet(
                     () -> {
                       CodeCityMod.LOG.error("No block called {}; using stone", n);
-                      return Blocks.STONE;
-                    })
-                .defaultBlockState());
+                      return Blocks.STONE.defaultBlockState();
+                    }));
+  }
+
+  /** Reads names like {@code minecraft:oak_stairs[facing=north]}. */
+  static Optional<BlockState> parse(String name) {
+    try {
+      return Optional.of(
+          BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, name, false).blockState());
+    } catch (CommandSyntaxException e) {
+      return Optional.empty();
+    }
   }
 
   @Override

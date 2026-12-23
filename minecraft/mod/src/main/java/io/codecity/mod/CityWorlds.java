@@ -1,14 +1,21 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.render.ChunkRenderer;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.store.CityStore;
+import io.codecity.core.style.SampleStreet;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -21,8 +28,12 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
+import net.minecraft.world.level.storage.LevelStorageSource;
 
-/** Gives every saved city its own world, {@code codecity:city/<number>}. */
+/**
+ * Gives every saved city its own world, {@code codecity:city/<number>}, and the street for trying
+ * out building styles another, {@code codecity:sample}.
+ */
 public final class CityWorlds {
   // Must match data/codecity/dimension_type/city.json.
   static final int MIN_Y = -128;
@@ -35,6 +46,9 @@ public final class CityWorlds {
   private static final ResourceKey<DimensionType> TYPE =
       ResourceKey.create(Registries.DIMENSION_TYPE, CITY);
   private static final ResourceKey<Biome> BIOME = ResourceKey.create(Registries.BIOME, CITY);
+
+  static final ResourceKey<Level> SAMPLE =
+      ResourceKey.create(Registries.DIMENSION, CodeCityMod.id("sample"));
 
   private final MinecraftServer server;
   private final CityStore cities;
@@ -50,7 +64,8 @@ public final class CityWorlds {
 
   public static boolean isCity(ResourceKey<Level> world) {
     Identifier id = world.identifier();
-    return id.getNamespace().equals(CodeCityMod.ID) && id.getPath().startsWith(PATH);
+    return world == SAMPLE
+        || id.getNamespace().equals(CodeCityMod.ID) && id.getPath().startsWith(PATH);
   }
 
   /**
@@ -61,10 +76,27 @@ public final class CityWorlds {
     cities.list().forEach(this::open);
   }
 
-  /** The city's world, made the way Minecraft makes its own extra dimensions if it isn't open. */
   public ServerLevel open(CityStore.Entry entry) {
+    return open(key(entry.number()), renderer(entry.number()));
+  }
+
+  ServerLevel openSample() {
+    return open(SAMPLE, () -> Optional.of(SampleStreet.renderer()));
+  }
+
+  /** Deletes the sample street, so a new version of the mod never shows the last one's. */
+  static void clearSample(LevelStorageSource.LevelStorageAccess storage) throws IOException {
+    Path dir = storage.getDimensionPath(SAMPLE);
+    if (!Files.exists(dir)) return;
+    try (Stream<Path> found = Files.walk(dir)) {
+      for (Path p : found.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
+    }
+  }
+
+  /** The world, made the way Minecraft makes its own extra dimensions if it isn't open. */
+  private ServerLevel open(
+      ResourceKey<Level> key, Supplier<? extends Optional<? extends ChunkRenderer>> renderer) {
     if (!server.isSameThread()) throw new IllegalStateException("Not on the server's thread");
-    ResourceKey<Level> key = key(entry.number());
     ServerLevel open = server.getLevel(key);
     if (open != null) return open;
 
@@ -77,7 +109,7 @@ public final class CityWorlds {
             new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
             key,
             new LevelStem(
-                holder(TYPE), new CityChunkGenerator(holder(BIOME), renderer(entry.number()))),
+                holder(TYPE), new CityChunkGenerator(holder(BIOME), renderer)),
             List.of(),
             false);
     level.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());

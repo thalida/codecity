@@ -4,6 +4,8 @@ import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.TravelStore;
+import io.codecity.mod.mixin.MinecraftServerAccessor;
+import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -68,6 +70,11 @@ public final class CodeCityMod implements ModInitializer {
   }
 
   private static Services start(MinecraftServer server) {
+    try {
+      CityWorlds.clearSample(((MinecraftServerAccessor) server).codecity$storage());
+    } catch (IOException e) {
+      LOG.warn("Can't clear the sample street, so it may show an older version", e);
+    }
     Path dir = server.getWorldPath(LevelResource.ROOT).resolve(ID);
     CityStore cities = new CityStore(dir);
     // For trying a CodeCity server running on your own computer.
