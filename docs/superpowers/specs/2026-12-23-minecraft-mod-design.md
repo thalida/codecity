@@ -102,25 +102,23 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └─ New ──── books ───┘
 ```
 
-**Size.** The plaza is an open paved area behind the gem, with no gardens. It starts at the size that suits this design best, **48 blocks wide and 56 deep**, and players can change it (Thalida's request):
+**Size.** The plaza is one fixed build, the same in every city: an open paved area behind the gem, **48 blocks wide and 56 deep**, with no gardens. Players can't change its size (Thalida's decision). That size was chosen to fit everything:
 
-| Setting | Default | Range | Why that default |
-|---|---|---|---|
-| **Plaza width** | 48 blocks | 32 to 96 | The widest main street is 32 blocks, which leaves 8 blocks on each side for the portals and guidebook stand without blocking the view |
-| **Plaza depth** | 56 blocks | 32 to 96 | In the largest cities the gem is 32 blocks across and its top is 48 blocks up. From 56 blocks back you see all of it when you arrive, without looking up |
+- **Width:** the widest main street is 32 blocks, which leaves 8 on each side for the portals and guidebook stand without blocking the view.
+- **Depth:** in the largest cities the gem is 32 blocks across and its top is 48 blocks up. From 56 blocks back you see all of it when you arrive, without looking up.
 
 **The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
-This adds two CodeCity layout settings, **Start area width** and **Start area depth**, to the shared layout rules. Thalida has agreed to changing CodeCity for this. They are 0 on the web by default, which means off, so existing cities there don't change. The mod shows them as **Plaza width** and **Plaza depth**.
+CodeCity's shared layout rules gain an optional **reserved start area**, which Thalida has agreed to. The mod always asks for it. The website doesn't, so cities there don't change. It isn't a setting anyone sees.
 
-Tried in a throwaway copy of the layout on 72 test cities at the default size. The smallest and largest sizes also left nothing in the plaza and no overlaps:
+Tried in a throwaway copy of the layout on 72 test cities:
 
 | | Without it | With it |
 |---|---|---|
 | Cities with something in the plaza | 31 | 0 |
 | Buildings overlapping a building or street | 0 | 0 |
 
-33 cities, including both real repos, came out exactly the same. In the other 39 some buildings sit further along the main street, which typically grew by about 4%, and by 35% at most. Those cities differ a little from the web unless the settings are turned on there too.
+33 cities, including both real repos, came out exactly the same. In the other 39 some buildings sit further along the main street, which typically grew by about 4%, and by 35% at most. Those cities differ a little from the web.
 
 CodeCity's gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
@@ -754,8 +752,6 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
 | | Interiors, furniture and lifts | On |
 | | Tree shapes: natural or CodeCity's plain round | Natural |
-| | Plaza width, 32 to 96 blocks | 48 |
-| | Plaza depth, 32 to 96 blocks | 56 |
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
@@ -788,6 +784,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | Refused address types, and the rule for local folders | Turning these off would put the host's files at risk |
 | No automatic updates | Thalida's decision (section 5.1) |
 | Space between cities and the dimension's height | Changing them would break cities that already exist |
+| The plaza | It is one fixed build, sized so everything fits (section 3.3) |
 | Left-out CodeCity settings | They control things Minecraft doesn't have, such as bloom |
 
 ## 11. How it is built
@@ -850,7 +847,7 @@ A deleted city's plot is not reused.
 
 ## 12. How we'll know it works
 
-- **Same city as the web app.** The TypeScript layout produces test files for several repo shapes, including the existing 2,000, 10,000 and 30,000-file cases. The Java layout must match every position to 0.0001 units, with the start area both off and on. With it off, the web app's existing layout tests must not change. With it on, nothing may touch the reserved space. If someone changes the TypeScript rules without updating the mod, CI fails.
+- **Same city as the web app.** The TypeScript layout produces test files for several repo shapes, including the existing 2,000, 10,000 and 30,000-file cases. The Java layout must match every position to 0.0001 units, with and without the reserved start area. Without it, the web app's existing layout tests must not change. With it, nothing may touch the reserved space. If someone changes the TypeScript rules without updating the mod, CI fails.
 - **Every setting accounted for.** CI fails if CodeCity gains or loses a setting that section 15's list, kept as a data file in the mod, doesn't cover.
 - **Pictures.** Damaged, huge, wrongly named and unsupported files show the placeholder, and never stall or crash the game.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
@@ -867,7 +864,7 @@ A deleted city's plot is not reused.
 
 ## 13. Order of work
 
-1. The start area settings in CodeCity's layout, then the scan client, the Java layout and matching tests. No Minecraft yet.
+1. The reserved start area in CodeCity's layout, then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
