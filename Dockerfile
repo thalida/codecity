@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1.7
 
 # ─────── Stage 1: build the frontend ───────
-FROM node:24-bookworm-slim AS web-builder
+# On the machine doing the build, whatever it builds for: the output is the same
+# static files, and node can hang under the emulator a multi-arch build uses.
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS web-builder
 # Pin npm to host version — container ships npm 11.13.0, which is stricter
 # about lockfile shape and refuses npm ci with EUSAGE on the host-generated
 # lockfile (missing @emnapi/core, @emnapi/runtime entries).
