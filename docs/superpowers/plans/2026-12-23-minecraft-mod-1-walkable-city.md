@@ -18,7 +18,7 @@ The spec's eight stages (section 13) are split into six plans. Each ends with so
 | -------------------- | ----------- | -------------------------------------------------------------------------------------------- |
 | **1. Walkable city** | 1–2         | Visit any repo by command and walk its plain city (this plan)                                |
 | **2. Sample street** | 3           | Walk one street in all four styles, and change it until Thalida likes it                     |
-| **3. Portals**       | 4           | Build portals, use the form, go Home, Back and New, use the guidebook                        |
+| **3. Portals**       | 4           | Build portals, use the form, go home, hop between repos and use the guidebook                |
 | **4. Full look**     | 5           | See whole cities in full style, with trees, island, gem, signs, pictures and the map         |
 | **5. Living city**   | 6           | Update a city with friends inside, and change every setting in menus                         |
 | **6. Finish**        | 7–8         | Interiors, lifts, wear and furniture; the Joining, Removing and Speed checks; a release file |

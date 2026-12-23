@@ -16,7 +16,7 @@ It is for **wandering and exploring, with a basic understanding of the code**. Y
 - The city is recognisably _the same city_ as codecity.io shows for that repo.
 - CodeCity's existing rules and settings decide how things look. The mod adds Minecraft richness on top; it does not replace those rules.
 - It has the feel of a real, polished city: older files in Victorian buildings, newer ones in modern buildings.
-- Portals take you from the normal world to a repo, from repo to repo, and reliably home.
+- Portals take you from the normal world to a repo and reliably home, and you can hop from repo to repo while you're there.
 - Cities refresh when the repo changes, including with several players inside.
 - It runs from the Modrinth App on Windows, Mac and Linux, and friends can join without installing it.
 - It is safe to add to an existing world and alongside other mods.
@@ -92,19 +92,19 @@ An amethyst frame that was never lit with a gem is only decoration.
 
 ### 3.3 Arriving
 
-You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. The three portals and the guidebook stand line the two long sides:
+You step in, wait the usual moment, and appear on the **plaza**, a forecourt behind the start of the repo's main street. You face the floating CodeCity gem, with the main street and skyline beyond it. Right behind you is **one portal, which takes you home**, with the **guidebook stand** beside it. Nothing else is on the plaza (Thalida's decision).
 
 ```
-   ┌─ Home ──── Back ───┐
+   ┌────────────────────┐
    │                    │
- you ►                  ◆  ═════ main street ═════►
-   │                    │
-   └─ New ──── books ───┘
+ Home ► you             ◆  ═════ main street ═════►
+ books                  │
+   └────────────────────┘
 ```
 
-**Size.** The plaza is one fixed build, the same in every city: an open paved area behind the gem, **48 blocks wide and 56 deep**, with no gardens. Players can't change its size (Thalida's decision). That size was chosen to fit everything:
+**Size.** The plaza is one fixed build, the same in every city: an open paved area behind the gem, **48 blocks wide and 56 deep**, with no gardens. Players can't change its size (Thalida's decision). That size was chosen for the view:
 
-- **Width:** the widest main street is 32 blocks, which leaves 8 on each side for the portals and guidebook stand without blocking the view.
+- **Width:** the widest main street is 32 blocks, which leaves 8 open on each side so it doesn't feel closed in.
 - **Depth:** in the largest cities the gem is 32 blocks across and its top is 48 blocks up. From 56 blocks back you see all of it when you arrive, without looking up.
 
 **The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
@@ -122,13 +122,7 @@ An early trial on 72 test cities, before it was built, showed what it does to th
 
 CodeCity's gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
-| Portal   | Goes to                                        | When it shows                      |
-| -------- | ---------------------------------------------- | ---------------------------------- |
-| **Home** | The exact spot where you left the normal world | Always                             |
-| **Back** | The city you came from                         | Only if you came from another city |
-| **New**  | Any repo: right-click it to open the form      | Always                             |
-
-Each player sees their own Home, Back and New destinations, even when standing side by side. One player choosing a repo on New never redirects anyone else. New goes blank again after you use it or leave.
+**The Home portal** takes each player to the exact spot where they left the normal world, even when several players step in together. It is always there and can't be changed or closed. Visiting another repo is done from the guidebook or the menu (section 3.5).
 
 ### 3.4 Exploring
 
@@ -139,9 +133,14 @@ Each player sees their own Home, Back and New destinations, even when standing s
 
 ### 3.5 Hopping between repos
 
-Using New or Back takes you to the other city's plaza. Back works like a browser's back button: each use goes one city further back, and it disappears at the first city.
+You don't need a portal to go from one city to another. The guidebook's contents page and the CodeCity menu both have:
 
-**How it is remembered:** the world's save keeps an ordered list of the cities each player came through. New adds the city you are leaving, Back takes the last one off, and going home clears the list. It survives logging out and restarting, is separate for every player, and is never sent to CodeCity. A city that has since been deleted is skipped. Home is saved separately (section 3.6).
+- **Visit another repo:** opens the same form as a portal (section 3.2). Progress shows above your hotbar while you keep exploring. When the city is ready you get a message with a **Go** button, so you are never moved without asking **(call)**.
+- **Back to** the city you came from, by name, such as `Back to react`. It works like a browser's back button: each use goes one city further back, and it disappears at the first city.
+
+Both take you to the other city's plaza, and only you, never the players around you.
+
+**How it is remembered:** the world's save keeps an ordered list of the cities each player came through. Visiting another repo adds the city you are leaving, Back takes the last one off, and going home clears the list. It survives logging out and restarting, is separate for every player, and is never sent to CodeCity. A city that has since been deleted is skipped. Home is saved separately (section 3.6).
 
 ### 3.6 Getting home
 
@@ -171,19 +170,21 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 │  › Landmarks         │  │  › ReadmeTab         │
 │  › How to read this  │  │    8 levels down     │
 │  › Update this city  │  │                      │
+│  › Visit another repo│  │                      │
+│  › Back to react     │  │                      │
 │  › Go to the plaza   │  │                      │
 │  › Go home           │  │  ‹ Contents          │
 └──────────────────────┘  └──────────────────────┘
 ```
 
-| Chapter                   | What it has                                                                                              | Clicking does                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Contents**              | The repo, branch, size and last update                                                                   | Opens any chapter; checks for updates (section 5.1); goes to the plaza or home |
-| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend  | Nothing, it's for reading                                                      |
-| **Folders**               | The top-level folders, with how many files each holds                                                    | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
-| **Landmarks**             | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there                                                                |
-| **History**               | A timeline of the eras and the quiet gaps between them (section 4.11)                                    | Shows an era's dates, then takes you to its oldest building                    |
-| **People**                | The authors with the most commits, each in their firefly colour                                          | Takes you to their latest commit's tree                                        |
+| Chapter                   | What it has                                                                                              | Clicking does                                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Contents**              | The repo, branch, size and last update                                                                   | Opens any chapter; checks for updates (section 5.1); visits another repo; goes back, to the plaza or home |
+| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend  | Nothing, it's for reading                                                                                 |
+| **Folders**               | The top-level folders, with how many files each holds                                                    | Opens that folder: its subfolders, its files, **Go there** and **Show on map**                            |
+| **Landmarks**             | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there                                                                                           |
+| **History**               | A timeline of the eras and the quiet gaps between them (section 4.11)                                    | Shows an era's dates, then takes you to its oldest building                                               |
+| **People**                | The authors with the most commits, each in their firefly colour                                          | Takes you to their latest commit's tree                                                                   |
 
 - **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
 - **Jumping** puts you on the street in front of the building's door, facing it, or beside a tree. The book then offers **Return to where I was (call)**.
@@ -489,7 +490,7 @@ CodeCity has no interiors, so all of this is the mod's **(call)**.
 
 An earlier draft said permanent dusk. CodeCity's sky is night, so the city follows that.
 
-**The plaza** wears the newest era's style, because it is where the project is now **(call)**. Its portals are amethyst frames too, always the smallest size so that all of them fit **(call)**.
+**The plaza** wears the newest era's style, because it is where the project is now **(call)**. Its Home portal is an amethyst frame too, always the smallest size **(call)**.
 
 **The guidebook's History chapter** shows the natural gaps as one timeline **(call)**:
 
@@ -726,7 +727,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 
 Cities are **look, don't touch**: players can't break or place blocks there unless an operator allows it **(call)**. A refresh rewrites buildings, so anything a player built would be destroyed without warning. The normal world is unaffected.
 
-Doors, signs and the plaza portals still work. Your game mode never changes. The only change to your inventory is the guidebook and map, which use empty slots. The book is taken back when you leave, and the maps are yours to keep.
+Doors, signs, the Home portal and the guidebook stand still work. Your game mode never changes. The only change to your inventory is the guidebook and map, which use empty slots. The book is taken back when you leave, and the maps are yours to keep.
 
 ## 9. Privacy and safety
 
@@ -747,6 +748,8 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 ┌─────────────── CodeCity ───────────────┐
 │  You're in: thalida/codecity           │
 │  [ Go home ]        [ Refresh city ]   │
+│  [ Visit another repo ]                │
+│  [ Back to react ]                     │
 │  [ Find a file or folder… ]            │
 │  [ Get book and map ]                  │
 │  [ Cities ]         [ Settings ]       │
@@ -767,21 +770,21 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 - **My settings** affect only you, and anyone can change them.
 - **World settings** affect everyone, because all players share the same blocks. Operators change them.
 
-| Page                | What's there                                                          | Kind  |
-| ------------------- | --------------------------------------------------------------------- | ----- |
-| Main                | Home, refresh, find a file or folder, get the book and map            | –     |
-| Cities              | Every city with its size and last update; visit or delete (operators) | –     |
-| **My settings**     | Book, map, floating text, fireflies, pictures (section 10.1)          | Mine  |
-| Buildings           | Heights, widths, ageing, windows, grime, pictures and binary patterns | World |
-| Colours             | The colour family for each file type                                  | World |
-| Streets             | Widths, spacing, road names, ground slab                              | World |
-| Trees and fireflies | Sizes, growth, colours, density, motion                               | World |
-| Island              | Shape, size, grass                                                    | World |
-| Gem, name and sky   | Gem shape, colours and motion; repo name and beam; sky and haze       | World |
-| City style          | Architecture, eras, condition and every extra (section 10.1)          | World |
-| Portals and travel  | Section 10.1                                                          | World |
-| City rules          | Section 10.1                                                          | World |
-| Server              | Section 10.1                                                          | World |
+| Page                | What's there                                                                         | Kind  |
+| ------------------- | ------------------------------------------------------------------------------------ | ----- |
+| Main                | Home, visit another repo, Back, refresh, find a file or folder, get the book and map | –     |
+| Cities              | Every city with its size and last update; visit or delete (operators)                | –     |
+| **My settings**     | Book, map, floating text, fireflies, pictures (section 10.1)                         | Mine  |
+| Buildings           | Heights, widths, ageing, windows, grime, pictures and binary patterns                | World |
+| Colours             | The colour family for each file type                                                 | World |
+| Streets             | Widths, spacing, road names, ground slab                                             | World |
+| Trees and fireflies | Sizes, growth, colours, density, motion                                              | World |
+| Island              | Shape, size, grass                                                                   | World |
+| Gem, name and sky   | Gem shape, colours and motion; repo name and beam; sky and haze                      | World |
+| City style          | Architecture, eras, condition and every extra (section 10.1)                         | World |
+| Portals and travel  | Section 10.1                                                                         | World |
+| City rules          | Section 10.1                                                                         | World |
+| Server              | Section 10.1                                                                         | World |
 
 The Buildings to Gem pages hold every CodeCity setting marked **Same** or **Adapted** in section 15 that still has something to change.
 
@@ -919,7 +922,7 @@ A deleted city's plot is not reused.
 - **Real blocks.** Every block named in the kit exists in the Minecraft version being built for, copper is always waxed, and no cobweb blocks a door, stair or path.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
-- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail, after a restart, and past a deleted city; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, and a full inventory staying untouched; the book being taken back, and maps kept, by every way of leaving; a map in an item frame at home changing after an update.
+- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail, after a restart, and past a deleted city; two players going home to different places through the same portal; a new city becoming ready without moving the player until they press Go; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, and a full inventory staying untouched; the book being taken back, and maps kept, by every way of leaving; a map in an item frame at home changing after an update.
 - **Joining without the mod**, by hand, using an unmodified game against a server that has it. Automated client tests load the mod's own test setup, so they can't prove this.
 - **Adding and removing the mod** on a copy of an existing world, confirming other dimensions are unchanged.
 - **Offline**, with a fake CodeCity server that is slow, down, or returns errors.
@@ -933,7 +936,7 @@ A deleted city's plot is not reused.
 1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
 3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building, a binary building and a vacant lot, reviewed with Thalida and adjusted until it feels right.
-4. Portals, form, Home, Back, New, and the guidebook with its jumps.
+4. Portals, the form, the Home portal, and the guidebook with its jumps, visiting another repo and Back.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the History chapter and the city map. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
 7. Extras: moss, vines, cobwebs, street furniture, interiors, lifts, fireflies.
