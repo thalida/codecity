@@ -17,7 +17,7 @@ The spec's eight stages (section 13) are split into six plans. Each ends with so
 | Plan                 | Spec stages | What you can do at the end                                                                   |
 | -------------------- | ----------- | -------------------------------------------------------------------------------------------- |
 | **1. Walkable city** | 1–2         | Visit any repo by command and walk its plain city (this plan)                                |
-| **2. Sample street** | 3           | Walk one street in all four styles, and change it until Thalida likes it                     |
+| **2. Sample street** | 3           | Walk a street in all four styles, in four rounds, and change it until Thalida likes it       |
 | **3. Portals**       | 4           | Build portals, use the form, go home, hop between repos and use the guidebook                |
 | **4. Full look**     | 5           | See whole cities in full style, with trees, island, gem, signs, pictures and the map         |
 | **5. Living city**   | 6           | Update a city with friends inside, and change every setting in menus                         |
@@ -761,3 +761,50 @@ Run: `just test-mc`, `just mc-export-check`, `just test-app`, `just lint-app`
 Expected: all exit 0.
 
 - [ ] **Step 5: Commit** as `Build and test the Minecraft mod in CI`, then show Thalida the screenshots before writing Plan 2
+
+## Finished
+
+Every task is done and reviewed, and Thalida approved the night light on 2026-12-23.
+
+### Decided while building
+
+Each line gives the decision, the reason, and what it costs if it was wrong.
+
+- the exporter gives itself a jsdom window — a settings file reads the page URL on import — no cost if wrong, --check would show drift
+- edge-files also holds four files with mediaKind — the shared fixtures have none, so picture sizing went untested — no cost if wrong
+- days are counted in UTC, where the web app uses the viewer's own timezone — a shared world must look the same to everyone — a file edited near midnight can land one day off
+- no redirects are followed at all, not even on the same host — simpler, and the address can't leak — a server that redirects /api/manifest would say it didn't answer like CodeCity
+- github.com/owner/repo without https:// is accepted; GitHub addresses must be exactly owner/repo — people paste both — a link to a file or branch page is refused with a hint
+- rawJson is the server's whole final reply, not just the manifest inside it — a later server can add fields without breaking the mod — readers must use parseReply
+- CityLoader takes a ScanSource interface that CodeCityClient implements — tests can drive it without a server — no cost if wrong
+- every city is its own world (codecity:city/<number>), replacing plots in one shared dimension — Thalida's decision; tried first in a real server: worlds added, saved, closed and reopened while running, 200 in 0.2 s — needs two accessors into Minecraft internals, which a Minecraft update could break
+- no size limits except the world's edge and a quarter of the game's memory for one reply — Thalida's decision — a very large repo on a small server is refused for memory
+- all saved cities' worlds open at server start — Minecraft puts a returning player in the overworld if their world isn't open yet — hundreds of cities add a little to start time and to each tick
+- a street whose width comes out odd in blocks gets an odd-width road — keeps the road centred — no cost if wrong
+- ICU4J (15 MB) is bundled inside the mod — dedicated servers don't ship it, and without it names sort differently from the web app — a bigger download; could be trimmed later
+- worlds are added by swapping in a new copy of the server's list, so it is safe at any point in a tick — simpler than waiting for a gap — another mod that keeps the old list wouldn't see new cities
+- sky is Minecraft's own night sky with stars, sun and clouds off, rather than the End's — the design asks for stars — no cost if wrong
+- the CodeCity server can be set with -Dcodecity.server until settings arrive — tests and local development need it — no cost if wrong
+- home always returns to the exact spot, even if something has been built there since; the design's "nearest safe place" (3.6) isn't in this plan's tests and moves to the plan that adds portals — a player could land inside a block until then
+- a player who is dead when their city finishes is told it's ready rather than moved — moving a dead player breaks respawning — no cost if wrong
+- added a Modrinth pack (`just mc-pack`), which the plan didn't have — Thalida asked for it — its Fabric API id must be updated along with the version
+- in-game checks are done in Thalida's Modrinth app rather than a development copy — Thalida asked — `just mc-look` is written but has never been run to the end
+- night brightened (ambient_light_color #0a0a0a → #b0aca8) after Thalida's screenshots — design says everything stays readable — a sample until approved
+- building, breaking, hunger and item loss work normally in cities — design section 8 rules come in a later plan — players can alter a city until then
+- visit teleports without a Go button, and needs cheats in singleplayer — portals (plan 3) replace the command — inconvenient until then
+- no refresh or delete for cities — plan 5 — a city stays as first scanned
+- visited cities stay in memory while the game runs — not measured — many huge cities use more memory
+- name order follows ICU's English, so another browser language could order streets differently — small position differences
+- git@ addresses accept a few odd forms — CodeCity rejects bad ones itself — a vaguer error message
+- homes are written to disk on the game thread — tiny file — a short stutter on a slow disk
+- addresses on private networks are passed on — the CodeCity server decides — relies on its checks
+- joining without the mod and other mods that change the world list are untested — design section 12, plan 6 — problems would show up late
+
+### Left for later
+
+- A player taken from bed leaves the bed marked occupied
+- Running out of memory gives a general message instead of "too large"
+- Names with separately typed accents may sort differently from codecity.io
+- A busy or failing codecity.io gives the wrong reason
+- Java 26 may cut scans off at 60 s (unverified)
+- Deleting only the codecity folder restarts city numbers at 0, over old worlds
