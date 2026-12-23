@@ -24,6 +24,10 @@ public final class SettingsLoader {
     return palette(defaults());
   }
 
+  public static FacadeSettings facadeDefaults() {
+    return facade(defaults());
+  }
+
   static JsonObject defaults() {
     try (InputStream in =
         SettingsLoader.class.getResourceAsStream("/codecity/settings-defaults.json")) {
@@ -75,6 +79,20 @@ public final class SettingsLoader {
         number(all, "BUILDINGS", "HALF_LIFE_DAYS"),
         Map.copyOf(hues),
         number(all, "FOOTPRINT", "HALO_WIDTH"));
+  }
+
+  static FacadeSettings facade(JsonObject all) {
+    String store = "BUILDINGS";
+    boolean grime = value(all, store, "GRIME_ENABLED").getAsBoolean();
+    var coverage = value(all, store, "GRIME_COVERAGE").getAsJsonArray();
+    return new FacadeSettings(
+        value(all, store, "WINDOW_COLS_MAX").getAsInt(),
+        number(all, store, "WIDTH_PER_WINDOW_COL"),
+        number(all, store, "GAP_BASE_THRESHOLD"),
+        number(all, store, "GAP_AGE_BONUS"),
+        number(all, store, "LIT_FRESHNESS_EXPONENT"),
+        grime ? coverage.get(0).getAsDouble() : 0,
+        grime ? coverage.get(1).getAsDouble() : 0);
   }
 
   private static double number(JsonObject all, String store, String key) {
