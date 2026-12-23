@@ -23,8 +23,9 @@ import time
 from pathlib import Path
 from typing import Callable, NamedTuple
 
-from api.core.config import CACHE_ROOT
+from api.core.config import CACHE_ROOT, hosted
 from api.core.progress import Throttle, log
+from api.git.hosts import is_public_host
 
 # The scan's own cancel Event, so a client disconnect aborts the clone too.
 # Cycle-free: the scan package never imports clone.
@@ -50,6 +51,10 @@ class HostUnreachableError(CloneError):
     """DNS / network failure reaching the remote host."""
 
 
+class HostNotAllowedError(CloneError):
+    """A hosted deployment was asked to reach an address that isn't public."""
+
+
 class CloneInterruptedError(CloneError):
     """The connection dropped mid-transfer (early EOF / RPC failed / unexpected
     disconnect). Common on very large repos over a flaky link; retryable."""
@@ -59,6 +64,7 @@ __all__ = [
     "BranchNotFoundError",
     "CloneError",
     "CloneInterruptedError",
+    "HostNotAllowedError",
     "HostUnreachableError",
     "RepoNotFoundError",
     "clone_dir_for",
@@ -231,6 +237,17 @@ def _maybe_raise_clean_clone_error(
 # What a remote may be reached over. classify() turns the rest away up front;
 # git is told too, for whatever reaches it another way (see README).
 REMOTE_PROTOCOLS = ("https", "http", "ssh")
+
+
+# A repo's own .lfsconfig can name a local path as its lfs store. git-lfs reads
+# those through this agent and ignores GIT_ALLOW_PROTOCOL, so the agent is off.
+_NO_LOCAL_LFS = ("lfs.customtransfer.lfs-standalone-file.path", "false")
+
+
+def _require_public_host(url: str) -> None:
+    """Hosted only: a self-hoster's git server is often on their own network."""
+    if hosted() and not is_public_host(url):
+        raise HostNotAllowedError("that host is not a public address")
 
 
 def _git_env() -> dict[str, str]:
@@ -725,6 +742,7 @@ def _fresh_clone(
 
     # --progress: stderr isn't a TTY here, so git needs telling.
     args = ["clone", "--filter=blob:none", "--progress"]
+    args += ["--config", "=".join(_NO_LOCAL_LFS)]
     if branch:
         args += ["--branch", branch]
     args += ["--", url, str(target)]
@@ -778,6 +796,7 @@ def ensure_clone(
     Raises BranchNotFoundError, RepoNotFoundError, HostUnreachableError, or
     CloneError.
     """
+    _require_public_host(url)
     with _CLONE_LOCK:
         return _clone_or_update(
             url,
@@ -801,6 +820,8 @@ def _clone_or_update(
     if target.exists():
         try:
             _log(f"fetching updates for {url}")
+            # Again here, for a clone made before the setting existed.
+            _run_git("config", *_NO_LOCAL_LFS, cwd=target)
             # Same HTTP/1.1 + retry hardening as the clone. No before_retry: a
             # fetch into the existing repo is safe to re-run as-is.
             _run_net_git(
@@ -994,6 +1015,7 @@ def _prune_ls_remote_cache(now: float) -> None:
 
 
 def _ls_remote(url: str) -> tuple[list[str], str | None]:
+    _require_public_host(url)
     try:
         proc = subprocess.run(
             ["git", "ls-remote", "--symref", "--", url],

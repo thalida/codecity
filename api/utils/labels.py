@@ -27,7 +27,12 @@ def label_from_source(src: str | None) -> str | None:
         return None
     no_branch = re.sub(r"@[^@/]+$", "", src)  # strip a trailing @branch
     if "://" in no_branch or _GIT_SSH_FORM.match(no_branch):
-        m = re.search(r"[/:]([^/]+)/([^/]+?)(?:\.git)?$", no_branch)
-        return f"{m.group(1)}/{m.group(2)}" if m else no_branch
+        # Split, not one regex: that backtracks for seconds on a crafted URL.
+        head, _, name = no_branch.rpartition("/")
+        _, slash, owner = head.rpartition("/")
+        if not slash:
+            owner = owner.partition(":")[2]
+        name = name.removesuffix(".git") or name
+        return f"{owner}/{name}" if owner and name else no_branch
     parts = [p for p in re.split(r"[/\\]", no_branch) if p]  # local path → basename
     return parts[-1] if parts else no_branch

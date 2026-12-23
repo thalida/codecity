@@ -65,7 +65,7 @@ export function initCaptureHarness(): void {
         try {
           ready = pose(h, MANIFEST.peek() as Manifest, overrides) !== false;
         } catch (err) {
-          console.error(`[capture] shot "${shot}" pose failed`, err);
+          console.error('[capture] shot "%s" pose failed', shot, err);
         }
         attempts += 1;
         if (ready || attempts >= MAX_POSE_ATTEMPTS) {

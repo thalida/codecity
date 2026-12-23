@@ -32,6 +32,12 @@ class LabelFromSourceTests(unittest.TestCase):
             label_from_source("git@github.com:owner/repo.git"), "owner/repo"
         )
 
+    def test_urls_with_ports_and_without_an_owner(self) -> None:
+        self.assertEqual(
+            label_from_source("ssh://git@host:2222/owner/repo.git"), "owner/repo"
+        )
+        self.assertEqual(label_from_source("https://host:8443/repo"), "host:8443/repo")
+
     def test_trailing_branch_stripped(self) -> None:
         self.assertEqual(
             label_from_source("https://github.com/owner/repo@main"), "owner/repo"

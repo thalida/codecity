@@ -5,6 +5,7 @@ that takes a `src` is covered the day it is added."""
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,8 @@ from fastapi.testclient import TestClient
 
 from api.app import create_app
 from api.git import SourceKind, classify, clone
+from api.git.hosts import is_public_host
+from api.tests.conftest import commit_all, init_repo
 
 # Whatever else a route requires, so the request fails on `src` and not on it.
 _OTHER_PARAMS = {"sha": "0" * 40, "path": "README.md"}
@@ -144,3 +147,75 @@ def test_a_clone_already_made_from_a_file_url_stops_updating(
         assert clone.ensure_clone(url).is_dir()
     with pytest.raises(clone.CloneError, match="not allowed"):
         clone.ensure_clone(url)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "http://127.0.0.1:9000/o/r",
+        "http://2130706433/o/r",
+        "http://localhost/o/r",
+        "http://10.0.0.5/o/r",
+        "http://169.254.169.254/latest/meta-data",
+        "http://user@192.168.1.4/o/r",
+        "http://[::1]/o/r",
+        "http://[::ffff:127.0.0.1]/o/r",
+        "ssh://git@127.0.0.1/o/r",
+        "git@10.0.0.5:o/r",
+        "git@[::1]:o/r",
+    ],
+)
+def test_a_hosted_deployment_only_reaches_public_hosts(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, src: str
+) -> None:
+    def _no_git(*_a: object, **_kw: object) -> None:
+        raise AssertionError("git was run")
+
+    monkeypatch.setenv("CODECITY_HOSTED", "1")
+    monkeypatch.setattr(clone.subprocess, "run", _no_git)
+    monkeypatch.setattr(clone.subprocess, "Popen", _no_git)
+    for route in ("/api/branches", "/api/manifest/signature"):
+        r = client.get(route, params={"src": src})
+        assert (r.status_code, "public address" in r.text) == (400, True)
+    for route in ("/api/manifest", "/api/timeline"):
+        assert "public address" in client.get(route, params={"src": src}).text
+
+
+def test_public_and_unresolvable_hosts_are_left_to_git() -> None:
+    assert is_public_host("https://1.1.1.1/o/r")
+    assert is_public_host("git@1.1.1.1:o/r")
+    assert is_public_host("https://no-such-host.invalid/o/r")
+
+
+def test_a_self_hosted_instance_may_use_its_own_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("CODECITY_HOSTED", raising=False)
+    clone._require_public_host("http://127.0.0.1:3000/o/r")
+
+
+def test_lfs_cannot_read_a_store_on_this_machine(
+    tmp_path: Path, redirect_cache_root: Path, allow_file_remotes: None
+) -> None:
+    """A repo that names a local path in .lfsconfig, by the object's real oid."""
+    if subprocess.run(["git", "lfs", "version"], capture_output=True).returncode:
+        pytest.skip("git-lfs is not installed")
+    store, repo = tmp_path / "store", tmp_path / "repo"
+    for root in (store, repo):
+        init_repo(root)
+        (root / ".gitattributes").write_text("*.bin filter=lfs -text\n")
+    (store / "s.bin").write_text("PRIVATE")
+    commit_all(store)
+    pointer = subprocess.run(
+        ["git", "-C", str(store), "cat-file", "blob", "HEAD:s.bin"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    assert pointer.startswith(b"version https://git-lfs")
+    (repo / "s.bin").write_bytes(pointer)
+    (repo / ".lfsconfig").write_text(f"[lfs]\n\turl = file://{store}\n")
+    commit_all(repo)
+
+    with pytest.raises(clone.CloneError):
+        clone.ensure_clone(f"file://{repo}")
+    assert not any(p.is_file() for p in clone.CLONES_ROOT.rglob("s.bin"))

@@ -24,6 +24,7 @@ from api.git.clone import (
     BranchNotFoundError,
     clone_dir_for,
     CloneError,
+    HostNotAllowedError,
     HostUnreachableError,
     REMOTE_PROTOCOLS,
     RepoNotFoundError,
@@ -289,7 +290,7 @@ def resolve_source(src: str, branch: str | None) -> Path:
             return ensure_clone(src, branch)
         except RepoNotFoundError as e:
             raise ResolveError(400, str(e), ErrorCode.REPO_NOT_FOUND)
-        except (BranchNotFoundError, HostUnreachableError) as e:
+        except (BranchNotFoundError, HostNotAllowedError, HostUnreachableError) as e:
             raise ResolveError(400, str(e))
         except CloneError as e:
             raise ResolveError(502, str(e))
