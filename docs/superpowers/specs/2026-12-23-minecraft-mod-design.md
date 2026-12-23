@@ -102,21 +102,11 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └─ New ──── books ───┘
 ```
 
-**Size.** The plaza is an open paved area behind the gem that **grows with the city** (Thalida's request). It is always the main street's width plus 12 blocks of open space on each side, and 32 blocks deep **(call)**. It has no gardens.
+**Size.** The plaza is an open paved square behind the gem, 48 blocks wide and 32 deep, so arriving never feels confined (Thalida's decision). It has no gardens. There is one setting for it, **Plaza width**.
 
-| Main street | Plaza |
-|---|---|
-| 8 blocks (tiniest repos) | 32 wide |
-| 12 | 36 wide |
-| 20 | 44 wide |
-| 24 | 48 wide |
-| 32 (big repos) | 56 wide |
+**The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
-If a repo grows enough to get a wider main street, the next update widens the plaza too, and the portals move out to its new edges.
-
-**The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza therefore always gets its full size.
-
-This is one new CodeCity layout setting, **Start area space**: how much open space to keep on each side of the main street behind the gem. It lives in the shared layout rules. Thalida has agreed to changing CodeCity for this. It is off on the web by default, so existing cities there don't change, and 12 blocks a side in the mod, where it is shown as **Plaza space**.
+This is one new CodeCity layout setting, **Start area width**, in the shared layout rules. Thalida has agreed to changing CodeCity for this. It is off on the web by default, so existing cities there don't change, and 48 blocks in the mod, where it is shown as **Plaza width**.
 
 Tried in a throwaway copy of the layout on 72 test cities:
 
@@ -624,7 +614,7 @@ Any player can do this. A city can be checked at most once a minute, because eac
 
 Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
 
-Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem never moves, because every layout is anchored to it, and the plaza stays right behind it. Its space is reserved, so nothing can be built over it.
+Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem never moves, because every layout is anchored to it, and the plaza's space is reserved, so both stay where they are.
 
 ### 5.3 With several players
 
@@ -759,7 +749,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
 | | Interiors, furniture and lifts | On |
 | | Tree shapes: natural or CodeCity's plain round | Natural |
-| | Plaza space on each side of the main street, 4 to 32 blocks | 12 |
+| | Plaza width, 32 to 96 blocks | 48 |
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
