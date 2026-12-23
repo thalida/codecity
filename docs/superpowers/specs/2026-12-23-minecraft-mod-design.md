@@ -122,7 +122,7 @@ Each player sees their own Home, Back and New destinations, even when standing s
 - **Signs** name every street, building and commit tree, and right-clicking one opens its details. Section 4.8 lists what each says.
 - **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. The guidebook (section 3.7) reaches every folder and file, and `/codecity goto <path>` does the same **(call)**.
 - **Go inside** any building except binary files and empty files (section 4.10).
-- Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players **(call)**. Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
+- Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players, unless an operator turns them on **(call)**. Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
 
 ### 3.5 Hopping between repos
 
@@ -194,7 +194,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 - **The guidebook stand** on the plaza is a lectern: right-click it to get the book and map if you had no room, lost them or turned them off. **Get book and map** in the CodeCity menu does the same from anywhere in the city.
 - The book can't be dropped or put in chests. Maps can.
 - After the city updates, both show the new version the next time you open them.
-- Anyone can turn them off for themselves in the CodeCity menu.
+- Anyone can turn either one off for themselves, and change what the map shows, in **My settings** (section 10.1).
 
 ## 4. How a city looks
 
@@ -202,7 +202,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 
 All sizes, positions, colours and ages come from CodeCity's settings. The defaults are exported from the TypeScript source into a file the mod reads, so nobody copies numbers by hand.
 
-Players change these settings **in the game**, through menus (section 10). A CodeCity setting with no Minecraft equivalent, such as bloom or outline thickness, isn't shown. Section 15 lists every setting and what happens to it.
+Players change these settings **in the game**, through menus (section 10). A CodeCity setting with no Minecraft equivalent, such as bloom or outline thickness, isn't shown. The mod's own features have settings too (section 10.1). Section 15 lists every CodeCity setting and what happens to it.
 
 ### 4.2 Scale
 
@@ -510,7 +510,7 @@ These are additions, not CodeCity rules. Each follows data CodeCity already has,
 | Furniture and lighting inside buildings | Era, line count and condition |
 | A few villagers strolling the main street | Decoration only **(call)**; they can't trade |
 
-One switch in the settings menu turns off extras, and another turns off architecture, for a pure CodeCity look.
+Each extra has its own switch (section 10.1). Turning off extras, condition and architecture gives a pure CodeCity look.
 
 ### 4.14 Where Minecraft has to differ
 
@@ -642,11 +642,11 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 - The gem is a standard item with a custom look, and the portal's glow, light and labels are sent to players rather than saved in the world. Removing the mod therefore leaves plain amethyst frames, ordinary items and blank city maps behind.
 - To remove it safely, players leave the cities first, then remove CodeCity **but keep Fabric API installed**. Fabric API is what lets a world open when one of its dimensions is missing; without it the world can fail to load. The README and Modrinth page will say so.
 - What happens to a player who logged out inside a city when the mod is removed is unconfirmed. A test covers it, and the README will report the result.
-- Only players pass through portals. Animals, carts and dropped items don't **(call)**. This is the one deliberate difference from how a Nether portal carries things.
+- Only players pass through portals. Animals, carts and dropped items don't, unless a setting allows them **(call)**. This is the one deliberate difference from how a Nether portal carries things.
 
 ## 8. Rules inside cities
 
-Cities are **look, don't touch**: players can't break or place blocks there **(call)**. A refresh rewrites buildings, so anything a player built would be destroyed without warning. The normal world is unaffected.
+Cities are **look, don't touch**: players can't break or place blocks there unless an operator allows it **(call)**. A refresh rewrites buildings, so anything a player built would be destroyed without warning. The normal world is unaffected.
 
 Doors, signs and the plaza portals still work. Your game mode never changes. The only change to your inventory is the guidebook and map, which use empty slots. The book is taken back when you leave, and the maps are yours to keep.
 
@@ -684,27 +684,95 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 └────────────────────────────────────────┘
 ```
 
-| Page | What's there | Who can use it |
+**Just about everything is a setting (Thalida's decision),** as in CodeCity. There are two kinds:
+
+- **My settings** affect only you, and anyone can change them.
+- **World settings** affect everyone, because all players share the same blocks. Operators change them.
+
+| Page | What's there | Kind |
 |---|---|---|
-| Main | Home, refresh, find a file or folder, get the book and map or turn them off | Everyone; only the options that make sense where you are |
-| Cities | Every city with its size and last update; visit or delete | Everyone can look; operators can visit and delete |
-| Buildings | Heights, widths, ageing, windows, grime | Operators |
-| Colours | The colour family for each file type | Operators |
-| Streets | Widths and spacing | Operators |
-| Pictures | Images and binary patterns on or off | Operators |
-| Trees and island | Trees on or off, heights, canopy, density, island shape | Operators |
-| City style | Architecture on or off, how many eras to look for (up to four), extras, fireflies, gem, repo name, sky and haze | Operators |
-| Server | CodeCity address, approved hosts, city limits | Operators |
+| Main | Home, refresh, find a file or folder, get the book and map | – |
+| Cities | Every city with its size and last update; visit or delete (operators) | – |
+| **My settings** | Book, map, floating text, fireflies, pictures (section 10.1) | Mine |
+| Buildings | Heights, widths, ageing, windows, grime, pictures and binary patterns | World |
+| Colours | The colour family for each file type | World |
+| Streets | Widths, spacing, road names, ground slab | World |
+| Trees and fireflies | Sizes, growth, colours, density, motion | World |
+| Island | Shape, size, grass | World |
+| Gem, name and sky | Gem shape, colours and motion; repo name and beam; sky and haze | World |
+| City style | Architecture, eras, condition and every extra (section 10.1) | World |
+| Portals and travel | Section 10.1 | World |
+| City rules | Section 10.1 | World |
+| Server | Section 10.1 | World |
+
+The Buildings to Gem pages hold every CodeCity setting marked **Same** or **Adapted** in section 15 that still has something to change.
 
 - In a single-player world you are the operator, so everything is available.
-- Settings apply to every city in that world, because everyone shares the same blocks **(call)**. Each world keeps its own.
-- Names, ranges, defaults and explanations come from CodeCity's own settings, so sliders match the web app. Hovering shows the same tip text.
-- Nothing changes until **Apply**. Cities then re-render the way a refresh does, with the plaza as the first place you see it. Cities nobody is in update when next visited.
-- The menu warns before a change that would rebuild whole cities, and **Reset to CodeCity** restores the defaults.
+- World settings apply to every city in that world **(call)**. Each world keeps its own. My settings are remembered per player in each world.
+- For CodeCity's settings, the names, ranges, defaults and explanations come from CodeCity itself, so sliders match the web app. The mod's own settings are declared the same way. Hovering over any setting shows its tip.
+- Changed settings are marked, and each page can be reset on its own.
+- Nothing changes until **Apply**. My settings and rules then take effect at once. When a setting changes blocks, cities re-render the way a refresh does, with the plaza as the first place you see it. Cities nobody is in update when next visited.
+- The menu warns before a change that would rebuild whole cities. **Reset to CodeCity** restores CodeCity's defaults, and on the mod's own pages the button is **Reset**.
 - Sliders move in whole blocks, so every choice can actually be built. Floors stay 4 blocks tall and buildings at least 4 blocks wide **(call)**; the kit of parts relies on both. Heights go up to 200 floors, which the dimension is tall enough for.
 - Colours are picked from the available block families, shown by name and in their colour, because a free colour picker would offer colours Minecraft doesn't have.
 
 **Commands** exist only as a backup for each menu action, for server consoles and for getting unstuck: `/codecity` opens the menu, and `/codecity home`, `goto`, `refresh`, `list`, `visit` and `delete` do the same as their buttons.
+
+### 10.1 The mod's own settings
+
+Defaults are the behaviour described in the rest of this document **(call)**.
+
+| Page | Setting | Default |
+|---|---|---|
+| **My settings** | Get the guidebook on arrival | On |
+| | Get a map on arrival | On |
+| | Map opens on: around me, or the whole city | Around me |
+| | Map distance: how far the around-me view reaches | 500 blocks |
+| | Map shows: me, other players, plaza, chosen place | All on |
+| | Show me on other players' maps | On |
+| | See fireflies, street and building names, the floating repo name, close-up pictures | All on |
+| | How near I must be to see names, fireflies and pictures | Tuned for speed |
+| **City style** | Architecture | On |
+| | Most eras to look for | 4 |
+| | Which style each era uses | Oldest to newest |
+| | Condition: cracks, moss, vines, cobwebs, dead lamps, each on or off | All on |
+| | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
+| | Interiors, furniture and lifts | On |
+| | Tree shapes: natural or CodeCity's plain round | Natural |
+| | Largest plaza garden | 48 × 48 |
+| | Deepest island underside | 96 blocks |
+| | Most trees in a city | 5,000 |
+| **Portals and travel** | Who can light portals: everyone or operators | Everyone |
+| | Who can change a portal: its owner or everyone | Its owner |
+| | Wait before travelling | Same as Nether portals |
+| | Animals, carts and items can go through | Off |
+| | Give the gem back when a portal closes | On |
+| | Jumping from the book, signs and menu | On |
+| **City rules** | Players can build and break | Off |
+| | Monsters, hunger, fall damage, fighting between players, each on or off | All off |
+| | Keep items if you die | On |
+| | Who can update a city: everyone or operators | Everyone |
+| **Server** | Guidebooks and maps allowed at all | On |
+| | CodeCity address | `https://codecity.io` |
+| | Approved hosts and owners | Any |
+| | Largest repo | 20,000 files |
+| | Cities loading at once | 2 |
+| | Largest picture file | 10 MB |
+
+- A world setting always wins: if an operator turns fireflies off, nobody sees them, whatever their own settings say.
+- Turning on **Players can build and break** shows a warning first: updating the city rewrites its buildings and destroys what players made there.
+- With monsters on, they appear only in dark places outdoors, never on the plaza. It is always night in a city, so this makes unlit streets dangerous.
+
+**What stays fixed, and why:**
+
+| Fixed | Why |
+|---|---|
+| 1 block = 4 CodeCity units, and 4-block floors | Every building part is made for that size. Building sizes themselves are adjustable |
+| Portal frame sizes | They follow the Nether portal rules |
+| Refused address types, and the rule for local folders | Turning these off would put the host's files at risk |
+| No automatic updates | Thalida's decision (section 5.1) |
+| Space between cities and the dimension's height | Changing them would break cities that already exist |
+| Left-out CodeCity settings | They control things Minecraft doesn't have, such as bloom |
 
 ## 11. How it is built
 
@@ -742,7 +810,7 @@ Each part has one job and can be tested alone. The first three don't depend on M
 | **Dimension** | Gives new chunks their blocks from the renderer; empty sky elsewhere |
 | **Refresher** | Checks for changes, compares old and new blocks, applies differences gradually |
 | **Portals** | Frames, gem, labels, who can change what |
-| **Menus and settings** | Every form and menu, built from the exported CodeCity settings; permissions; saving |
+| **Menus and settings** | Every form and menu, built from one list of settings: CodeCity's exported ones plus the mod's own; permissions; saving |
 | **Travel** | Home, Back trail, safe landing, per player |
 | **City life** | Signs' details, gem, fireflies, lifts, decorations, protection |
 | **Pictures** | Fetches images and binary patterns, makes the block and map versions, sends maps to nearby players |
@@ -762,7 +830,7 @@ A deleted city's plot is not reused.
 - Per chunk: the city version it was drawn from. A mod update that changes how blocks are drawn counts as a new version and redraws the same way.
 - Per portal: position, direction, opening size, destination repo and branch, owner.
 - Per city, also: its whole-city map picture, kept even if the city is deleted.
-- Per player: home place, Back trail, and whether they want the book and map.
+- Per player: home place, Back trail, and My settings.
 
 ## 12. How we'll know it works
 
@@ -776,6 +844,7 @@ A deleted city's plot is not reused.
 - **Joining without the mod**, by hand, using an unmodified game against a server that has it. Automated client tests load the mod's own test setup, so they can't prove this.
 - **Adding and removing the mod** on a copy of an existing world, confirming other dimensions are unchanged.
 - **Offline**, with a fake CodeCity server that is slow, down, or returns errors.
+- **Settings.** An automated test fails if any setting is missing from the menus, has no tip, or changes nothing. My settings never affect another player, and world settings always win.
 - **Menus.** Every page opens and saves on a game without the mod, and players who aren't operators can't change settings even by faking a menu reply.
 - **By eye.** The sample street first, then side-by-side screenshots of the codecity repo on the web and in Minecraft, reviewed with Thalida.
 - **Speed**, on this Mac with the codecity repo: the portal is ready within 15 seconds of the scan arriving, and the game keeps 20 ticks per second while walking and refreshing.
