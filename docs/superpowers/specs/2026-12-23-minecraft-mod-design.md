@@ -102,12 +102,7 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └─ New ──── books ───┘
 ```
 
-**Size (call).** The plaza has two parts:
-
-- **The core** holds the portals and guidebook stand. It is as wide as the main street (8 to 32 blocks) and 28 blocks long. On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move.
-- **The gardens** widen it to as much as 48 × 48 blocks, with seating, planting and a paved surround, wherever there is room. Both real repos tested have room for the full size. Some made-up layouts had buildings right beside the core, and there the gardens shrink to fit.
-
-If new files later need garden space, an update takes it back and the portals stay where they are.
+**Size (call).** The plaza is a simple paved strip, as wide as the main street (8 to 32 blocks) and 28 blocks long, with no gardens around it (Thalida's decision). On 23 test layouts, from 1 file to 4,000, this strip was always empty, so it never has to move or change size.
 
 | Portal | Goes to | When it shows |
 |---|---|---|
@@ -604,7 +599,7 @@ Any player can do this. A city can be checked at most once a minute, because eac
 
 Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
 
-Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem and the plaza's core never move, because every layout is anchored to the gem. Only the plaza's gardens can shrink or grow.
+Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem and the plaza never move, because every layout is anchored to the gem.
 
 ### 5.3 With several players
 
@@ -739,7 +734,6 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on |
 | | Interiors, furniture and lifts | On |
 | | Tree shapes: natural or CodeCity's plain round | Natural |
-| | Largest plaza garden | 48 × 48 |
 | | Deepest island underside | 96 blocks |
 | | Most trees in a city | 5,000 |
 | **Portals and travel** | Who can light portals: everyone or operators | Everyone |
