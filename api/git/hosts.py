@@ -1,7 +1,7 @@
 """Which hosts a public deployment will connect to on a visitor's behalf.
 
-A first line only: git resolves the name again and follows redirects itself, so
-the deployment's own egress rules have to back this up (see README)."""
+clone.py asks before running git, for a clear answer early. egress.py asks again
+for every connection git then makes."""
 
 from __future__ import annotations
 
@@ -22,6 +22,16 @@ def _host_of(url: str) -> str | None:
         return None
 
 
+def public_addresses(host: str) -> list[str]:
+    """What `host` resolves to, or nothing if any of it isn't publicly routable:
+    git may connect to whichever answers. Raises OSError if it doesn't resolve."""
+    found = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    addresses = list(dict.fromkeys(str(entry[4][0]) for entry in found))
+    if all(ipaddress.ip_address(a.partition("%")[0]).is_global for a in addresses):
+        return addresses
+    return []
+
+
 def is_public_host(url: str) -> bool:
     """Whether every address `url`'s host resolves to is publicly routable.
 
@@ -30,11 +40,6 @@ def is_public_host(url: str) -> bool:
     if not host:
         return False
     try:
-        found = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        return bool(public_addresses(host))
     except (OSError, UnicodeError):
         return True
-    # Any one of them, not just the first: git may connect to whichever answers.
-    return all(
-        ipaddress.ip_address(str(entry[4][0]).partition("%")[0]).is_global
-        for entry in found
-    )
