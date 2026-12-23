@@ -141,6 +141,8 @@ Each player sees their own Home, Back and New destinations, even when standing s
 
 Using New or Back takes you to the other city's plaza. Back works like a browser's back button: each use goes one city further back, and it disappears at the first city.
 
+**How it is remembered:** the world's save keeps an ordered list of the cities each player came through. New adds the city you are leaving, Back takes the last one off, and going home clears the list. It survives logging out and restarting, is separate for every player, and is never sent to CodeCity. A city that has since been deleted is skipped. Home is saved separately (section 3.6).
+
 ### 3.6 Getting home
 
 - Home returns you to the exact place and facing from which you last entered CodeCity from any other dimension.
@@ -653,7 +655,7 @@ The current city stays. Whoever asked sees why. Nothing is ever half-replaced by
 | Repo is too large (over 20,000 files by default **(call)**) | Told the size and the limit; an operator can raise it                                                     |
 | No empty slot for the book and map                          | A message says to use the plaza's guidebook stand, or **Get book and map** in the menu, once there's room |
 | A book link points to a file an update removed              | `That file is no longer in this city`, and the book is brought up to date                                 |
-| The Back city was deleted                                   | Back disappears; Home still works                                                                         |
+| The Back city was deleted                                   | Back goes to the city before it, or disappears if there is none; Home still works                         |
 | The home portal was destroyed                               | Home still works, because it goes to a place, not to a portal                                             |
 | The player disconnects while a portal loads                 | The city finishes; the portal is ready when they return                                                   |
 | Many players request cities at once                         | One load per player, two at a time per server; the rest see their place in line **(call)**                |
@@ -864,7 +866,7 @@ A deleted city's plot is not reused.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
-- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, and a full inventory staying untouched; the book being taken back, and maps kept, by every way of leaving; a map in an item frame at home changing after an update.
+- **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail, after a restart, and past a deleted city; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, and a full inventory staying untouched; the book being taken back, and maps kept, by every way of leaving; a map in an item frame at home changing after an update.
 - **Joining without the mod**, by hand, using an unmodified game against a server that has it. Automated client tests load the mod's own test setup, so they can't prove this.
 - **Adding and removing the mod** on a copy of an existing world, confirming other dimensions are unchanged.
 - **Offline**, with a fake CodeCity server that is slow, down, or returns errors.
