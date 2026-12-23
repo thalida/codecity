@@ -160,9 +160,9 @@ Rounding is applied to each shape's *edges*, never to its size, so shapes that d
 | Last edited → vivid to dim (90-day half-life) | Vivid, muted or faded blocks (section 4.4) |
 | Last edited → more missing windows | Same fractions (25%, up to 75%) |
 | Last edited → fewer lit windows (exponent 2) | Same fraction, using light-giving blocks behind glass |
-| Creation date → lit windows turn amber | Cool light for newer files, amber light for older |
+| Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files |
 | Creation date → vertical grime streaks from the roof (up to 55% of bands) | Same coverage, using darker blocks that thin out going down |
-| Floor-slab lines, dark door facing the street | Same |
+| Floor lines, windows, door | Same rules (section 4.16) |
 | Roof border in the colour before ageing | A line of vivid trim at the roof edge |
 | File-type icon on the roof | The same icon on a hanging sign by the door, and on the roof where the roof is flat |
 | Empty file → flat slab | One thin slab, with a sign |
@@ -190,6 +190,8 @@ Instead, each hue belongs to a colour family with three hand-picked steps that k
 **These follow natural gaps too (call).** Testing showed that a fixed day limit can split files edited one day apart. So last-edit days are grouped by the same method as eras (section 4.5), and every file in a group gets the step for the group's average recency. Two files edited in the same burst always look equally fresh. In codecity today that gives 705 lived-in and 67 worn buildings. In a ten-year-old repo it gives 697 abandoned and 61 lived-in, divided by a 164-day silence.
 
 Groups are worked out again at each update. Missing windows, lit windows, amber light and grime don't need groups: CodeCity changes them smoothly with each file's own dates, so they have no cut-off to fall in the wrong place.
+
+A file type CodeCity has no colour for gets one worked out from its name, by CodeCity's own formula, so it matches the web. A file with no creation date counts as half-aged for grime and amber light, as on the web, and joins the city's most common era.
 
 There are twelve families, one per 30° of hue **(call)**. Languages with similar hues, such as Python (52°) and JavaScript (45°), can look alike; the signs settle it. The mapping lives in one data file so it can be tuned by eye without changing code.
 
@@ -264,7 +266,14 @@ Empty files, binary files and media keep their CodeCity shapes; section 4.9 cove
 
 ### 4.6 Streets
 
-**From CodeCity:** position, width, length, the flat join to the parent street, the rounded open end, a road surface that takes 60% of the width, and the two colours, dark blue-grey road and lighter sidewalk.
+**How the city is laid out, from CodeCity:**
+
+- The repo's top folder is the main street. Each subfolder is a side street that branches off at a right angle, and its own subfolders branch off that.
+- Files and subfolders run along the street in alphabetical order, starting from the gem. Each takes whichever side of the road has space sooner, so names run A to Z down both sides.
+- Every building faces its street, 2 blocks back from the sidewalk.
+- The road past the gem stays empty for one gem-width before the first building, so the gem and plaza always have open space.
+
+**How a street looks, from CodeCity:** a flat end where it joins its parent and a rounded open end (the main street is rounded at both), a road surface that takes 60% of the width, and two colours, dark blue-grey road and lighter sidewalk.
 
 | Street width | Sidewalk, road, sidewalk |
 |---|---|
@@ -307,11 +316,11 @@ One tree is one commit.
 | Victorian | Broad old park trees with thick, spreading roots |
 | Art deco | Formal, evenly rounded avenue trees |
 | Mid-century | Open, layered trees with several trunks |
-| Contemporary | Slim, airy trees with light trunks |
+| Contemporary | Slim, airy trees with one straight trunk |
 
-All of them keep CodeCity's rounded outline, height and width. A quiet stretch doesn't leave a bare patch, because CodeCity places trees by order, not date; the change of tree is what shows it.
+All of them keep CodeCity's rounded outline, height and width, its very dark brown trunk about a third of the tree's height, and leaves that are darker underneath. A quiet stretch doesn't leave a bare patch, because CodeCity places trees by order, not date; the change of tree is what shows it.
 
-**Fireflies** circle just outside the canopy at tilted angles, bobbing, pulsing and flickering as on the web. Right-clicking a trunk shows the commit and lights up each author's orbit ring.
+**Fireflies** are glowing orbs 1 to 2½ blocks across. They circle just outside the canopy at tilted angles, bobbing, pulsing and flickering as on the web. Right-clicking a trunk shows the commit and lights up each author's orbit ring.
 
 **Placement** follows CodeCity's rules: a clearing around the city, thicker near the city and thinner outward, a margin at the island's edge.
 
@@ -345,12 +354,12 @@ The picture has two versions **(call)**:
 1. **From a distance**, it is built from coloured blocks, one per pixel. This is part of the city, so everyone sees it.
 2. **Within 48 blocks**, map images replace it on the wall you're facing, at 128 pixels per block. Minecraft's map colours are limited, so expect a good poster, not a photograph.
 
-- Pictures are fetched when someone first comes near. Until then, or if fetching fails, the frame shows CodeCity's dark placeholder (`#29293d`).
-- PNG, JPEG, GIF and WebP are shown; animated ones show their first frame. SVG and video need tools the mod won't carry, so they show the placeholder with the file name, plus CodeCity's ▶ for video. The web app shows real frames for both.
+- Pictures are fetched when someone first comes near. Until then, or if fetching fails, the frame shows CodeCity's dark blue placeholder (`#29293d`). A picture that can never be shown gets CodeCity's dark red one (`#3a1d1d`).
+- PNG, JPEG, GIF and WebP are shown; animated ones show their first frame. SVG and video need tools the mod won't carry, so they show the blue placeholder with the file name, plus CodeCity's ▶ for video. The web app shows real frames for both.
 - Files over 10 MB or 40 megapixels keep the placeholder **(call)**, so a huge file can't stall the game.
 - Operators can switch pictures off, because a repo's images are shown to everyone in the city.
 
-**Binary files** are sealed and windowless, 0.7 times as tall as they are wide, and wear a pattern over the whole of every side in white on the file type's colour. CodeCity's server already draws the byte pattern, so the mod asks for that and shows it in the same two versions. A font shows a lowercase "a" in its own lettering (TTF and OTF), and a sound file shows its waveform (WAV). Other font and sound formats show the byte pattern, which differs from the web.
+**Binary files** are sealed and windowless, 0.7 times as tall as they are wide, and wear a pattern over the whole of every side in white on the file type's colour, over faint warehouse seams at each floor. They have no door. CodeCity's server already draws the byte pattern, so the mod asks for that and shows it in the same two versions. A font shows a lowercase "a" in its own lettering (TTF and OTF), and a sound file shows its waveform (WAV). Other font and sound formats show the byte pattern, which differs from the web.
 
 **Empty files** are a single thin slab: a vacant lot with a sign. The paving round it follows its street's era.
 
@@ -371,10 +380,10 @@ CodeCity has no interiors, so all of this is the mod's **(call)**.
 | Thing | From CodeCity | In Minecraft |
 |---|---|---|
 | **Gem** | Eight differently coloured faces, white edges, see-through, half as wide in radius as the main street; turns, bobs, and its glow cycles through the colours every 10 seconds | Same size, colours and motion, up to 32 blocks tall. Its lowest point is 2 to 8 blocks above the ground. It isn't solid |
-| **Repo name** | White text 48 blocks tall, 218 blocks up with default settings, turned to face you, on a lavender beam that widens from the gem | Same size and place. The shimmering scan lines are left out |
-| **Sky** | Near-black with twinkling stars and a very faint aurora | Permanent night with Minecraft's stars. No aurora |
+| **Repo name** | The repo's name without its owner (`codecity`), in white 48 blocks tall, 218 blocks up with default settings, turned to face you. Long names shrink to fit. A lavender beam widens up from the gem, with a pulse of light travelling up it every few seconds | Same size, place and pulse. The font is Minecraft's, and the shimmering scan lines and glitches are left out |
+| **Sky** | Near-black with twinkling stars and a very faint aurora | Permanent night with Minecraft's stars, which don't twinkle or show below the island. No aurora |
 | **Haze** | Dark purple mist round the lower half of buildings | Purple fog in the distance; Minecraft can't fog each building separately |
-| **Light** | Everything stays readable despite the dark sky | The dimension's base light is raised so wall colours read clearly, and lit windows and lamps still stand out |
+| **Light** | Everything stays readable despite the dark sky, and a building's sides differ slightly in brightness | Minecraft already shades each side differently. The dimension's base light is raised so wall colours read clearly, and lit windows and lamps still stand out |
 
 An earlier draft said permanent dusk. CodeCity's sky is night, so the city follows that.
 
@@ -464,6 +473,24 @@ The whole city stands on one floating island with open night sky all around and 
 **When the city changes size,** the island grows or shrinks with it at the next update. Its outline is recalculated, so rim, trees and waterfalls can move. Anyone standing where the ground disappears is moved to safety first.
 
 **Natural gaps** don't change the island's shape. They show in the forest rings on top of it.
+
+### 4.16 Walls, windows, doors and roofs
+
+These CodeCity rules apply to every ordinary and media building, whatever its style. The style decides the shape of each window and door, never how many there are.
+
+| Part | CodeCity's rule | In Minecraft |
+|---|---|---|
+| **Windows across** | One per 12 units of wall, from 1 to 8 a side, with a small margin at each corner | One per 3 blocks, from 1 to 8 a side |
+| **Windows up** | One row per floor; none on the ground floor of the door side | Same |
+| **Window size** | Half its bay wide, not quite half a floor tall | 1–2 blocks wide and 2 tall |
+| **Missing windows** | Scattered, 25% rising to 75% the longer a file goes unedited | Bricked or boarded up to suit the style |
+| **Lit windows** | Scattered; nearly all when just edited, falling away quickly | Light behind tinted glass |
+| **Unlit windows** | Slightly darker than the wall | Dark glass |
+| **Pattern** | Different on each side and for each file, but never changes by itself | Same, picked from the file's path |
+| **Grime** | Streaks from the top, darkest there, fading downward, over the wall but not the windows | Same |
+| **Floor line** | A thin, darker strip at the top of each floor | A ledge or band in the building's style |
+| **Door** | A fifth of the building's width and three-quarters of a floor tall, in a very dark version of the building's colour, on the street side only | 1–6 blocks wide and 3 tall. Wide ones are grand entrances with a door you can open in the middle |
+| **Roof** | Building colour, vivid border, and the file-type icon the right way up for someone at the door | Shaped by style. Flat roofs, binary files and empty slabs show the icon |
 
 ## 5. Refreshing
 
@@ -708,3 +735,26 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Camera and landing page** | – | – | `ELEVATION`, `AZIMUTH`, `DISTANCE`, `ROTATE_SPEED`; you are the camera |
 
 The syntax and colour themes only affect the web app's panels, so they don't apply.
+
+## 16. Every part of CodeCity's rendering code, accounted for
+
+Checked against every folder in `app/src/city/`, including what no setting controls.
+
+| Folder | What it draws or does | Where it is here |
+|---|---|---|
+| `components/buildings` | Walls, windows, doors, roofs, icons, colours, ageing, pictures, binary patterns, growing in, hover ghost and outline | 4.3–4.5, 4.9, 4.16; growing in is 5.2; hover effects left out |
+| `components/streets` | Sidewalks, roads, rounded ends, road names, hover tints | 4.6, 4.8; hover tints left out |
+| `components/trees` | Trees and where they stand, hover outline | 4.7; outline left out |
+| `components/fireflies` | Orbs, orbits, rings, author colours | 4.7 |
+| `components/gem` | Gem, white edges, two halos, spin, bob, colour cycle | 4.11 |
+| `components/repoLabel` | Floating name, beam, pulse, scan lines | 4.11; scan lines left out |
+| `components/island` | Outline, grass, rim, rock, patches | 4.15 |
+| `components/footprint` | Dark ground round everything | 4.3 |
+| `components/sky` | Night, stars, aurora | 4.11; aurora left out |
+| `components/pathLine` | Rainbow line to a selection | Left out, 4.14 |
+| `layout` | Where everything goes and how big it is | 4.2, 4.6, 11.2 |
+| `interaction` | Hovering, clicking, hover text | Signs, 4.8 |
+| `render` | Camera, glow pass, frame timing | Your own eyes; glow left out |
+| `timeline` | Replaying history, ruins of deleted files, unmeasured files | Not in the first version, section 1 |
+| `utils`, `constants`, `state`, `types` | Haze, sunlight, ageing curve and shared plumbing | 4.4, 4.11, 11.2 |
+| `capture` | Screenshots for the README | Doesn't apply |
