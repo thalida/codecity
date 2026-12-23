@@ -32,10 +32,10 @@ from api.git.clone import (
 )
 
 _LOCAL_PATH_PREFIX = re.compile(r"^(/|~|\./|\.\./|[A-Za-z]:[\\/])")
-_REMOTE_URL = re.compile(r"([a-z]+)://[^\s-]\S*")
+_REMOTE_URL = re.compile(r"^([a-z]+)://[^\s-]\S*")
 # Strict because git's own reading is loose: a slash before the colon makes it a
 # local path, `name::rest` runs a helper, and a leading dash is an option.
-_GIT_SSH_FORM = re.compile(r"\w[\w.+-]*@(\[[\da-fA-F:.]+\]|\w[\w.-]*):[^\s-]\S*")
+_GIT_SSH_FORM = re.compile(r"^\w[\w.+-]*@(\[[\da-fA-F:.]+\]|\w[\w.-]*):[^\s-]\S*")
 
 UNRECOGNIZED_SOURCE_ERROR = (
     "unrecognized source: pass a local path, or a git URL like "
