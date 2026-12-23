@@ -134,8 +134,8 @@ Each player sees their own Home, Back and New destinations, even when standing s
 
 - **Signs** name every street, building and commit tree, and right-clicking one opens its details. Section 4.8 lists what each says.
 - **Jump to a folder.** Large cities are too long to walk, so a street sign's details include buttons for its parent folder and largest subfolders. The guidebook (section 3.7) reaches every folder and file, and `/codecity goto <path>` does the same **(call)**.
-- **Go inside** any building except binary files and empty files (section 4.10).
-- Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players, unless an operator turns them on **(call)**. Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
+- **Go inside** any building, including binary files (section 4.10). Empty files are vacant lots you can walk onto.
+- Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players, unless an operator turns them on (confirmed by Thalida). Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
 
 ### 3.5 Hopping between repos
 
@@ -249,8 +249,8 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 | Floor lines, windows, door                                                          | Same rules (section 4.16)                                                                                            |
 | Roof border in the colour before ageing                                             | A line of vivid trim at the roof edge                                                                                |
 | File-type icon on the roof                                                          | The same icon on a hanging sign by the door, and on the roof where the roof is flat                                  |
-| Empty file → flat slab                                                              | One thin slab, with a sign                                                                                           |
-| Binary file → sealed block wearing its own bytes                                    | Same (section 4.9)                                                                                                   |
+| Empty file → flat slab                                                              | A vacant lot with a sign, no building (section 4.9)                                                                  |
+| Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                             |
 | Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                   |
 | Near-black ground slab reaching 24 units past every building and street             | Dark paving 6 blocks out, with rounded outer corners. The ground between buildings is paving; grass starts beyond it |
 | Commit → tree; author → firefly                                                     | Section 4.7                                                                                                          |
@@ -344,7 +344,7 @@ The layers are independent, so any style can appear at any size and in any condi
 - Very tall buildings vary by section so 50 floors don't look copied and pasted.
 - Streets, lamps, signs and plaza furniture come from the same kit, one set per style.
 
-Empty files, binary files and media keep their CodeCity shapes; section 4.9 covers them. If every file was created at the same time, the whole city is contemporary.
+Binary files and media keep their CodeCity shapes, and empty files are vacant lots; section 4.9 covers them. If every file was created at the same time, the whole city is contemporary.
 
 **How the quality gets there.** The buildings are designed in code from standard blocks, not downloaded models. Polish takes rounds of looking at them in the game, so a **sample street** comes early (section 13): every style as a small, medium and tall building, each in pristine and abandoned condition, plus a few neighbours of the same style and size to check they look different. Whole cities aren't dressed until Thalida likes that street.
 
@@ -449,9 +449,18 @@ The picture has two versions **(call)**:
 - Files over 10 MB or 40 megapixels keep the placeholder **(call)**, so a huge file can't stall the game.
 - Operators can switch pictures off, because a repo's images are shown to everyone in the city.
 
-**Binary files** are sealed and windowless, 0.7 times as tall as they are wide, and wear a pattern over the whole of every side in white on the file type's colour, over faint warehouse seams at each floor. They have no door. CodeCity's server already draws the byte pattern, so the mod asks for that and shows it in the same two versions. A font shows a lowercase "a" in its own lettering (TTF and OTF), and a sound file shows its waveform (WAV). Other font and sound formats show the byte pattern, which differs from the web.
+**Binary files** are windowless, 0.7 times as tall as they are wide, and wear a pattern over the whole of every side in white on the file type's colour, over faint warehouse seams at each floor. CodeCity gives them no door; the mod adds one on the street side, sized by the usual rule (section 4.16), so you can go in (Thalida's decision). CodeCity's server already draws the byte pattern, so the mod asks for that and shows it in the same two versions. A font shows a lowercase "a" in its own lettering (TTF and OTF), and a sound file shows its waveform (WAV). Other font and sound formats show the byte pattern, which differs from the web.
 
-**Empty files** are a single thin slab: a vacant lot with a sign. The paving round it follows its street's era.
+**Empty files are vacant lots, not buildings (Thalida's decision).** The lot covers the same ground CodeCity gives the file and has no walls or roof, so nothing else on the street moves. A sign shows the file's name and says it is empty. When someone adds content to the file, the next update puts up a building there.
+
+| Era          | Vacant lot                                           |
+| ------------ | ---------------------------------------------------- |
+| Victorian    | Low iron railings round rough grass                  |
+| Art deco     | Low stone border round clipped grass                 |
+| Mid-century  | Chain fence round gravel                             |
+| Contemporary | Clean kerb round a bare plot marked out for building |
+
+Weeds grow taller the longer the file has gone unedited, following the same condition steps as buildings.
 
 ### 4.10 Inside buildings
 
@@ -463,6 +472,7 @@ CodeCity has no interiors, so all of this is the mod's **(call)**.
 - Rooms match the era: panelled studies, deco lobbies, open-plan offices, bright studios.
 - More lines means more bookshelves. Worn and abandoned buildings have dust, cobwebs, fallen beams and dark rooms, but the way up is never blocked.
 - A media building's ground floor is a gallery with the picture hung inside.
+- Binary buildings have no windows, so they are lit from inside, and each era has its own kind: a Victorian warehouse stacked with crates, an art deco vault lined with deposit boxes, a mid-century substation full of machinery, or a contemporary data centre with rows of server racks. The bigger the file, the fuller it is. The file's byte pattern also hangs in the entrance.
 - Lit windows have lit rooms behind them.
 
 ### 4.11 Gem, repo name and sky
@@ -532,6 +542,7 @@ Each extra has its own switch (section 10.1). Turning off extras, condition and 
 - **Trees** have a natural shape that grows with age, instead of one smooth round crown (section 4.7). Placement follows the same rules but not the same exact spots. At most 5,000 trees per city **(call)**, sampled evenly across history with the first and last commits kept, as CodeCity does at its own cap.
 - **Fireflies** are about a quarter of CodeCity's size (section 4.7). They and floating text are shown only near a player, to keep the game fast.
 - **Pictures** are less sharp, and SVG and video show a placeholder.
+- **Empty files** are vacant lots instead of thin slabs, and **binary files** have a door and an inside (section 4.9).
 - **Selecting** doesn't exist here, so there is no rainbow line, no outline, and no fading of the rest of the city. You walk up to a building and read its sign, or jump to it.
 
 ### 4.15 The island
@@ -570,7 +581,7 @@ The whole city stands on one floating island with open night sky all around and 
 
 ### 4.16 Walls, windows, doors and roofs
 
-These CodeCity rules apply to every ordinary and media building, whatever its style. The style decides the shape of each window and door, never how many there are.
+These CodeCity rules apply to every ordinary and media building, whatever its style. The style decides the shape of each window and door, never how many there are. Binary buildings follow only the door and roof rules, and vacant lots none of them.
 
 | Part                | CodeCity's rule                                                                                                                              | In Minecraft                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -584,7 +595,7 @@ These CodeCity rules apply to every ordinary and media building, whatever its st
 | **Grime**           | Streaks from the top, darkest there, fading downward, over the wall but not the windows                                                      | Same                                                                                             |
 | **Floor line**      | A thin, darker strip at the top of each floor                                                                                                | A ledge or band in the building's style                                                          |
 | **Door**            | A fifth of the building's width and three-quarters of a floor tall, in a very dark version of the building's colour, on the street side only | 1–6 blocks wide and 3 tall. Wide ones are grand entrances with a door you can open in the middle |
-| **Roof**            | Building colour, vivid border, and the file-type icon the right way up for someone at the door                                               | Shaped by style. Flat roofs, binary files and empty slabs show the icon                          |
+| **Roof**            | Building colour, vivid border, and the file-type icon the right way up for someone at the door                                               | Shaped by style. Flat roofs and binary files show the icon                                       |
 
 ## 5. Refreshing
 
@@ -866,7 +877,7 @@ A deleted city's plot is not reused.
 
 1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. The dimension and one plain city: streets, sized and coloured buildings.
-3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building and a binary building, reviewed with Thalida and adjusted until it feels right.
+3. **Sample street** in the four styles, with its lamps, paving, signs, trees from sapling to ancient with their fireflies, a media building, a binary building and a vacant lot, reviewed with Thalida and adjusted until it feels right.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the History chapter and the city map. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
@@ -885,7 +896,7 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 
 | Group                       | Same                                                                                                                                                                                                                  | Adapted                                                                                                                                                                                                                                                              | Left out                                                                                                                                                                                                                        |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Building size**           | `MIN_FLOORS`, `MAX_FLOORS`, `FULL_HEIGHT_LINES`, `MIN_WIDTH`, `MAX_WIDTH`, `FULL_WIDTH_KB`, `DISTANCE_FROM_ROAD`, `DATA_HEIGHT_RATIO`                                                                                 | `FLOOR_HEIGHT` fixed at 4 blocks; `EMPTY_SLAB_FLOORS` one thin slab                                                                                                                                                                                                  | –                                                                                                                                                                                                                               |
+| **Building size**           | `MIN_FLOORS`, `MAX_FLOORS`, `FULL_HEIGHT_LINES`, `MIN_WIDTH`, `MAX_WIDTH`, `FULL_WIDTH_KB`, `DISTANCE_FROM_ROAD`, `DATA_HEIGHT_RATIO`                                                                                 | `FLOOR_HEIGHT` fixed at 4 blocks; `EMPTY_SLAB_FLOORS` has no effect, because empty files are lots                                                                                                                                                                    | –                                                                                                                                                                                                                               |
 | **Building colour**         | `HALF_LIFE_DAYS`, `HUE_EXT_MAP`                                                                                                                                                                                       | `SATURATION_MIN`, `SATURATION_MAX`, `LIGHTNESS_MIN`, `LIGHTNESS_MAX` become the three colour steps                                                                                                                                                                   | –                                                                                                                                                                                                                               |
 | **Walls and windows**       | `GAP_BASE_THRESHOLD`, `GAP_AGE_BONUS`, `LIT_FRESHNESS_EXPONENT`, `GRIME_ENABLED`, `GRIME_INTENSITY`, `GRIME_COVERAGE`, `WINDOW_COLS_MAX`, `WIDTH_PER_WINDOW_COL`                                                      | Drawn by the kit of parts: `WINDOW_WIDTH_FRAC`, `WINDOW_HEIGHT_FRAC`, `WINDOW_MARGIN_FRAC`, `DOOR_HEIGHT_FRAC`, `DOOR_WIDTH_FRAC`, `SLAB_HEIGHT_FRAC`, `ROOF_BORDER_FRAC`, `SLAB_LIGHTNESS_DELTA`, `DOOR_LIGHTNESS_DELTA`, `UNLIT_LIGHTNESS_DELTA`, `DIM_GLOW_COLOR` | `WINDOW_EMISSION`                                                                                                                                                                                                               |
 | **Pictures and patterns**   | `MEDIA_ENABLED`, `MEDIA_SIDE_MARGIN_FRAC`, `MEDIA_BOTTOM_OFFSET_FLOORS`, `DATA_ENABLED`                                                                                                                               | `MEDIA_PLACEHOLDER_COLOR`, `DATA_COLOR` use the nearest block                                                                                                                                                                                                        | `MEDIA_EMISSION`, `DATA_EMISSION`                                                                                                                                                                                               |
