@@ -1,0 +1,23 @@
+# What the frontend checks in docker-compose.test.yml run on. Installed here, in
+# layers keyed on the lockfiles, so a run only pays for it when they change.
+FROM node:24-bookworm-slim
+
+# node-canvas links libexpat1. The fonts keep label measurements the width a
+# browser gives them, which the label atlas pagination test depends on.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libexpat1 fontconfig fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG NPM_VERSION=11.6.2
+RUN npm install -g npm@${NPM_VERSION}
+
+# Where the services mount the source. Their anonymous node_modules volumes start
+# out as copies of these. Retried: canvas's prebuilt download can flake.
+WORKDIR /repo/app
+COPY app/package.json app/package-lock.json app/.npmrc ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund || (sleep 5 && npm ci --no-audit --no-fund)
+WORKDIR /repo
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund

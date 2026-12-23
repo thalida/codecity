@@ -11,7 +11,8 @@ def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
         [sys.executable, "-m", "api", *args],
         capture_output=True,
         text=True,
-        timeout=5,
+        # Only there to catch a hang: startup is under a second, but slow under load.
+        timeout=30,
     )
 
 

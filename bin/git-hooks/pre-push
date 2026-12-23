@@ -22,9 +22,28 @@ set -euo pipefail
 # hooks, and the gate has to check the tree being pushed.
 cd "$(git rev-parse --show-toplevel)"
 
+# Job control gives each check its own process group, so stopping one stops
+# what it started too.
+set -m
+stop() { kill -- "-$1" 2>/dev/null; }
+
 LOGS=$(mktemp -d)
-trap 'rm -rf "$LOGS"' EXIT
-trap 'kill $(jobs -p) 2>/dev/null; wait; exit 130' INT TERM
+LABEL=codecity.pre-push
+discard() {
+    local left
+    left=$(docker ps -aq --filter "label=com.docker.compose.project.working_dir=$PWD" "$@" 2>/dev/null || true)
+    # shellcheck disable=SC2086
+    [ -z "$left" ] || docker rm -fv $left >/dev/null 2>&1 || true
+}
+cleanup() {
+    discard --filter "label=$LABEL=$$"
+    rm -rf "$LOGS"
+}
+# Interrupted while docker was still creating a container, a run can leave one
+# behind that cleanup was too early to see. Never started, so safe to drop.
+discard --filter "label=$LABEL" --filter status=created
+trap cleanup EXIT
+trap 'for pid in $(jobs -p); do stop "$pid" || true; done; wait; exit 130' INT TERM
 
 NAMES=()
 PIDS=()
@@ -35,14 +54,13 @@ check() {
     NAMES+=("$name")
     PIDS+=($!)
 }
-COMPOSE=(docker compose -f docker-compose.test.yml run --rm)
+COMPOSE=(docker compose -f docker-compose.test.yml run --rm --label "$LABEL=$$")
 
 # app/'s comment cap runs over what this push changes, not the whole tree: that
 # rule arrived long after its comments did. api/ has no such backlog, so its cap
 # runs over everything. Listed here (git is on the host), linted in there.
 CHANGED_APP=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- 'app/**' \
     | grep -E '\.(js|mjs|cjs|ts|tsx|css)$' | sed 's|^app/||' | tr '\n' ' ' || true)
-NPM_VERSION=$(grep '^NPM_VERSION=' .env | cut -d= -f2)
 
 echo "[pre-push] running quality gate on $PWD"
 check pytest "${COMPOSE[@]}" pytest
@@ -52,15 +70,23 @@ check pyright "${COMPOSE[@]}" pyright
 check vitest "${COMPOSE[@]}" vitest
 # Same command `just lint` runs, so the gate and the recipe can't diverge.
 check eslint+typecheck "${COMPOSE[@]}" vitest \
-    sh -c "npm install -g npm@$NPM_VERSION && npm ci && npm run lint && npm run typecheck \
+    sh -c "npm run lint && npm run typecheck \
         && { [ -z '$CHANGED_APP' ] || npx eslint $CHANGED_APP; }"
 # Its own container: the app-scoped vitest service can't see the root config.
 check prettier "${COMPOSE[@]}" prettier
 # uv writes the schema on the host, the container regenerates and diffs it.
 check generated-types just check-types-fresh
 
+# A stalled download would otherwise hold the push open with nothing to show.
+LIMIT=${PRE_PUSH_TIMEOUT:-600}
 FAILED=()
 for i in "${!PIDS[@]}"; do
+    while kill -0 "${PIDS[$i]}" 2>/dev/null && [ "$SECONDS" -lt "$LIMIT" ]; do
+        sleep 1
+    done
+    if kill -0 "${PIDS[$i]}" 2>/dev/null && stop "${PIDS[$i]}"; then
+        echo "[pre-push] stopped after ${LIMIT}s" >>"$LOGS/${NAMES[$i]}"
+    fi
     if wait "${PIDS[$i]}"; then
         echo "[pre-push] ok      ${NAMES[$i]}"
     else
