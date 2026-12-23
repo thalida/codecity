@@ -529,11 +529,11 @@ These are additions, not CodeCity rules. Each follows data CodeCity already has,
 | Extra                                                  | Follows                                                                                                        |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | Cracked blocks, loose bricks, dead lamps               | Worn or abandoned condition                                                                                    |
+| Cobwebs, tarnished copper, fallen leaves               | Worn or abandoned condition (section 4.17)                                                                     |
 | Moss and vines on walls, roofs and ledges              | Abandoned condition, and heavier on older eras. An old file still being edited looks like a restored Victorian |
 | Lamps, benches, planters                               | Street width and era                                                                                           |
 | Island plants, boulders, crystals, waterfalls, lookout | Decoration only                                                                                                |
 | Furniture and lighting inside buildings                | Era, line count and condition                                                                                  |
-| A few villagers strolling the main street              | Decoration only **(call)**; they can't trade                                                                   |
 
 Each extra has its own switch (section 10.1). Turning off extras, condition and architecture gives a pure CodeCity look.
 
@@ -591,13 +591,65 @@ These CodeCity rules apply to every ordinary and media building, whatever its st
 | **Windows up**      | One row per floor; none on the ground floor of the door side                                                                                 | Same                                                                                             |
 | **Window size**     | Half its bay wide, not quite half a floor tall                                                                                               | 1–2 blocks wide and 2 tall                                                                       |
 | **Missing windows** | Scattered, 25% rising to 75% the longer a file goes unedited                                                                                 | Bricked or boarded up to suit the style                                                          |
-| **Lit windows**     | Scattered; nearly all when just edited, falling away quickly                                                                                 | Light behind tinted glass                                                                        |
+| **Lit windows**     | Scattered; nearly all when just edited, falling away quickly                                                                                 | Light behind clear or coloured glass                                                             |
 | **Unlit windows**   | Slightly darker than the wall                                                                                                                | Dark glass                                                                                       |
 | **Pattern**         | Different on each side and for each file, but never changes by itself                                                                        | Same, picked from the file's path                                                                |
 | **Grime**           | Streaks from the top, darkest there, fading downward, over the wall but not the windows                                                      | Same                                                                                             |
 | **Floor line**      | A thin, darker strip at the top of each floor                                                                                                | A ledge or band in the building's style                                                          |
 | **Door**            | A fifth of the building's width and three-quarters of a floor tall, in a very dark version of the building's colour, on the street side only | 1–6 blocks wide and 3 tall. Wide ones are grand entrances with a door you can open in the middle |
 | **Roof**            | Building colour, vivid border, and the file-type icon the right way up for someone at the door                                               | Shaped by style. Flat roofs and binary files show the icon                                       |
+
+### 4.17 Building materials
+
+Thalida asked for the best of Minecraft's blocks, not just a few. These were chosen from the full list for 26.4.1 **(call)**, and the sample street (section 13) is where they get adjusted by eye.
+
+**The file type's colour still covers most of every wall.** These blocks are for everything else: trim, frames, roofs, doors, wear and rooms.
+
+**Outside, by style**
+
+| Part              | Victorian                                                | Art deco                                               | Mid-century                                          | Contemporary                                                  |
+| ----------------- | -------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------- |
+| Trim and frames   | Stone bricks, Chiseled stone bricks, Polished granite    | Polished calcite, Quartz pillar, Chiseled quartz block | Smooth stone, Polished andesite, Light gray concrete | White concrete, Smooth quartz, Iron block                     |
+| Base of the wall  | Cobblestone, Bricks                                      | Polished blackstone, Polished deepslate                | Stone bricks, Tuff bricks                            | Polished tuff, Polished basalt                                |
+| Roof              | Deepslate tiles, Dark oak stairs, Cut copper             | Cut copper, Polished blackstone bricks, Gold block     | Smooth stone slab, Gravel                            | Gray concrete, Grass block, Daylight detector as solar panels |
+| Metalwork         | Iron bars, Iron chain, Lightning rod                     | Copper grate, Copper bars, Lightning rod               | Iron bars, Iron trapdoor                             | Copper grate, Iron chain, End rod                             |
+| Doors             | Dark oak door, Spruce door                               | Copper door                                            | Birch door, Poplar door                              | Pale oak door, Copper door                                    |
+| Lights            | Lantern                                                  | Copper bulb, Copper lantern                            | Redstone lamp, Ochre froglight                       | Sea lantern, End rod, Pearlescent froglight                   |
+| Finishing touches | Flower pot, Bell in the clock tower, smoke from chimneys | Barrel and Scaffolding as water tanks, Chiseled copper | Awnings from wool slabs, Barrel                      | Azalea, Flowering azalea and Moss block on roof gardens       |
+
+Coloured stairs and slabs now exist for concrete and wool, so ledges, sills and awnings can carry the file type's colour too.
+
+**Condition, on every style**
+
+|                          | Pristine          | Lived-in          | Worn                                  | Abandoned                                                                         |
+| ------------------------ | ----------------- | ----------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| Copper parts             | Bright            | Exposed           | Weathered                             | Oxidized, fully green                                                             |
+| Stone bricks             | Clean             | Clean             | Some Cracked stone bricks             | Cracked and Mossy stone bricks                                                    |
+| Deepslate and blackstone | Clean             | Clean             | Some cracked                          | Mostly cracked                                                                    |
+| Cobwebs                  | None              | None              | A few under eaves and in room corners | Under eaves, in broken windows, across ceilings and attics                        |
+| Plants on the building   | None              | None              | Glow lichen, a few vines              | Vine, Moss carpet, Hanging roots, Shelf mushroom; Pale hanging moss on Victorians |
+| At the foot of the wall  | Clean             | Clean             | Leaf litter                           | Leaf litter, Dead bush, Short dry grass, Coarse dirt                              |
+| Missing windows          | Neatly bricked up | Neatly bricked up | Boarded with trapdoors                | Boarded, some with cobwebs in the gaps                                            |
+
+The number of missing windows still comes from CodeCity's rule (section 4.16); condition only changes how they look. Older eras get more moss and vines, as in section 4.13.
+
+**Rooms, by style**
+
+| Style              | Furnished with                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Victorian          | Bookshelf, Chiseled bookshelf, Dark oak planks, Red carpet, Candle, Decorated pot, Lectern, fireplaces from Bricks and Campfire |
+| Art deco           | Polished blackstone and Polished calcite floors in a pattern, Gold block, Copper bulb, Chiseled copper, Jukebox                 |
+| Mid-century        | Birch planks, Poplar shelf, Orange carpet, Loom, Note block, Flower pot                                                         |
+| Contemporary       | Smooth quartz, Pale oak planks, Pale oak shelf, White carpet, Sea lantern, Azalea in planters                                   |
+| Any abandoned room | Cobweb, Leaf litter, Moss carpet, Brown mushroom, fallen beams, empty shelves                                                   |
+
+**Rules for using them**
+
+- **One small set per building.** Each building picks two or three trim blocks from its style, by the file's path. Using everything at once would look messy, not rich.
+- **Nothing changes by itself.** Copper is always the waxed kind, so it only tarnishes when an update says so. Plants are kept from growing or spreading, and leaves from decaying.
+- **Nothing gets in the way.** Cobwebs slow players down, so they never go in doorways, on stairs or ladders, or along the clear path through a room. Fires sit out of reach.
+- **Nothing harmful or slow.** No lava, magma, falling spikes or wither roses. Blocks that cost the game more, such as decorated pots, shelves and bells, are limited to a few per building.
+- Streets, lamps and vacant lots use the same sets, so each block of the city matches.
 
 ## 5. Refreshing
 
@@ -748,41 +800,41 @@ The Buildings to Gem pages hold every CodeCity setting marked **Same** or **Adap
 
 Defaults are the behaviour described in the rest of this document **(call)**.
 
-| Page                   | Setting                                                                                            | Default                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
-| **My settings**        | Get the guidebook on arrival                                                                       | On                      |
-|                        | Get a map on arrival                                                                               | On                      |
-|                        | Map opens on: around me, or the whole city                                                         | Around me               |
-|                        | Map distance: how far the around-me view reaches                                                   | 500 blocks              |
-|                        | Map shows: me, other players, plaza, chosen place                                                  | All on                  |
-|                        | Show me on other players' maps                                                                     | On                      |
-|                        | See fireflies, street and building names, the floating repo name, close-up pictures                | All on                  |
-|                        | How near I must be to see names, fireflies and pictures                                            | Tuned for speed         |
-| **City style**         | Architecture                                                                                       | On                      |
-|                        | Most eras to look for                                                                              | 4                       |
-|                        | Which style each era uses                                                                          | Oldest to newest        |
-|                        | Condition: cracks, moss, vines, cobwebs, dead lamps, each on or off                                | All on                  |
-|                        | Extras: street furniture, crossings, island plants, waterfalls, lookout, villagers, each on or off | All on                  |
-|                        | Interiors, furniture and lifts                                                                     | On                      |
-|                        | Tree shapes: natural or CodeCity's plain round                                                     | Natural                 |
-|                        | Deepest island underside                                                                           | 96 blocks               |
-|                        | Most trees in a city                                                                               | 5,000                   |
-| **Portals and travel** | Who can light portals: everyone or operators                                                       | Everyone                |
-|                        | Who can change a portal: its owner and operators, or everyone                                      | Its owner and operators |
-|                        | Wait before travelling                                                                             | Same as Nether portals  |
-|                        | Animals, carts and items can go through                                                            | Off                     |
-|                        | Give the gem back when a portal closes                                                             | On                      |
-|                        | Jumping from the book, signs and menu                                                              | On                      |
-| **City rules**         | Players can build and break                                                                        | Off                     |
-|                        | Monsters, hunger, fall damage, fighting between players, each on or off                            | All off                 |
-|                        | Keep items if you die                                                                              | On                      |
-|                        | Who can update a city: everyone or operators                                                       | Everyone                |
-| **Server**             | Guidebooks and maps allowed at all                                                                 | On                      |
-|                        | CodeCity address                                                                                   | `https://codecity.io`   |
-|                        | Approved hosts and owners                                                                          | Any                     |
-|                        | Largest repo                                                                                       | 20,000 files            |
-|                        | Cities loading at once                                                                             | 2                       |
-|                        | Largest picture file                                                                               | 10 MB                   |
+| Page                   | Setting                                                                                 | Default                 |
+| ---------------------- | --------------------------------------------------------------------------------------- | ----------------------- |
+| **My settings**        | Get the guidebook on arrival                                                            | On                      |
+|                        | Get a map on arrival                                                                    | On                      |
+|                        | Map opens on: around me, or the whole city                                              | Around me               |
+|                        | Map distance: how far the around-me view reaches                                        | 500 blocks              |
+|                        | Map shows: me, other players, plaza, chosen place                                       | All on                  |
+|                        | Show me on other players' maps                                                          | On                      |
+|                        | See fireflies, street and building names, the floating repo name, close-up pictures     | All on                  |
+|                        | How near I must be to see names, fireflies and pictures                                 | Tuned for speed         |
+| **City style**         | Architecture                                                                            | On                      |
+|                        | Most eras to look for                                                                   | 4                       |
+|                        | Which style each era uses                                                               | Oldest to newest        |
+|                        | Condition: cracks, moss, vines, cobwebs, tarnished copper, dead lamps, each on or off   | All on                  |
+|                        | Extras: street furniture, crossings, island plants, waterfalls, lookout, each on or off | All on                  |
+|                        | Interiors, furniture and lifts                                                          | On                      |
+|                        | Tree shapes: natural or CodeCity's plain round                                          | Natural                 |
+|                        | Deepest island underside                                                                | 96 blocks               |
+|                        | Most trees in a city                                                                    | 5,000                   |
+| **Portals and travel** | Who can light portals: everyone or operators                                            | Everyone                |
+|                        | Who can change a portal: its owner and operators, or everyone                           | Its owner and operators |
+|                        | Wait before travelling                                                                  | Same as Nether portals  |
+|                        | Animals, carts and items can go through                                                 | Off                     |
+|                        | Give the gem back when a portal closes                                                  | On                      |
+|                        | Jumping from the book, signs and menu                                                   | On                      |
+| **City rules**         | Players can build and break                                                             | Off                     |
+|                        | Monsters, hunger, fall damage, fighting between players, each on or off                 | All off                 |
+|                        | Keep items if you die                                                                   | On                      |
+|                        | Who can update a city: everyone or operators                                            | Everyone                |
+| **Server**             | Guidebooks and maps allowed at all                                                      | On                      |
+|                        | CodeCity address                                                                        | `https://codecity.io`   |
+|                        | Approved hosts and owners                                                               | Any                     |
+|                        | Largest repo                                                                            | 20,000 files            |
+|                        | Cities loading at once                                                                  | 2                       |
+|                        | Largest picture file                                                                    | 10 MB                   |
 
 - A world setting always wins: if an operator turns fireflies off, nobody sees them, whatever their own settings say.
 - Turning on **Players can build and break** shows a warning first: updating the city rewrites its buildings and destroys what players made there.
@@ -864,6 +916,7 @@ A deleted city's plot is not reused.
 - **Every setting accounted for.** CI fails if CodeCity gains or loses a setting that section 15's list, kept as a data file in the mod, doesn't cover.
 - **Pictures.** Damaged, huge, wrongly named and unsupported files show the placeholder, and never stall or crash the game.
 - **Eras and edit groups.** Fixed test histories cover steady work, one burst, two bursts, a many-year gap, and new files after a long silence.
+- **Real blocks.** Every block named in the kit exists in the Minecraft version being built for, copper is always waxed, and no cobweb blocks a door, stair or path.
 - **Same looks.** Window, lit-window and grime amounts match CodeCity's fractions within a small tolerance.
 - **Name order.** Files with accents, capitals, numbers and symbols sort the same in both, because sort order decides position.
 - **In-game automated tests** for: lighting and breaking portals at the smallest, largest and uneven sizes, without corners, sharing a frame, and just outside the size limits; Home from another dimension; Home after five hops; blocked home; Back with and without a trail, after a restart, and past a deleted city; two players with different destinations; refreshing with someone inside a changing building; restarting mid-refresh; city protection; the book and map arriving, switching city, surviving death and a restart, and a full inventory staying untouched; the book being taken back, and maps kept, by every way of leaving; a map in an item frame at home changing after an update.
@@ -883,14 +936,21 @@ A deleted city's plot is not reused.
 4. Portals, form, Home, Back, New, and the guidebook with its jumps.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the History chapter and the city map. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
-7. Extras: moss, vines, street furniture, interiors, lifts, fireflies.
+7. Extras: moss, vines, cobwebs, street furniture, interiors, lifts, fireflies.
 8. Hardening, README, and a file ready for Modrinth.
 
 After step 4 there is something playable to try. Publishing on Modrinth is Thalida's decision and happens separately.
 
 ## 14. Left to the builder
 
-Exact block choices within each colour family, interior layouts, form wording, save-file format, chunk-change budgets per tick, and internal code structure.
+Small details settled while building, without asking Thalida about each one. Anything visible can still be changed after seeing the sample street.
+
+- **Exact shades:** which block stands for each step of a file type's colour, such as which yellow. Section 4.17 sets the other materials.
+- **Room layouts:** where the furniture in section 4.17 goes.
+- **Menu wording:** the exact words on buttons and messages.
+- **Saving:** how a city is stored on disk.
+- **Building speed:** how many blocks to place at a time, so the game doesn't lag.
+- **Code structure:** how the mod's code is organised inside.
 
 ## 15. Every CodeCity setting, accounted for
 
