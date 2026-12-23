@@ -55,7 +55,7 @@
     "highlight.js": "^11.13.0",
     "lucide-preact": "^1.94.0",
     "marked": "^18.4.2",
-    "preact": "^10.29.8",
+    "preact": "^11.3.0",
     "rbush": "^4.0.1",
     "three": "^0.187.0",
     "three-mesh-bvh": "^0.10.1",

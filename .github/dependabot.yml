@@ -32,9 +32,6 @@ updates:
       # Vitest can't read this jsdom's Blobs, and canvas contexts come back null.
       - dependency-name: jsdom
         versions: ['>=31']
-      # A migration, not a bump: 11 runs effect cleanup after unmount.
-      - dependency-name: preact
-        versions: ['>=11']
     commit-message:
       prefix: chore
 

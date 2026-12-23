@@ -6,7 +6,7 @@
 // Applies the manifest STRAIGHT TO THE SCENE, never writing MANIFEST: that
 // signal means "the project you opened", which a backdrop is not.
 
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import { effect } from '@preact/signals';
 import { fetchCachedManifest, manifestUrlFor, streamManifest, ScanPhase } from '@/api/manifest';
 import { SERVER_CONFIG } from '@/state/stores/serverData';
@@ -84,7 +84,9 @@ function candidates(featuredRepo: string | undefined): Candidate[] {
 }
 
 export function useHomeBackdrop(): void {
-  useEffect(() => {
+  // Layout, so cleanup runs as the view leaves: run later, it would clear the
+  // backdrop of a landing you had already come back to.
+  useLayoutEffect(() => {
     const controller = new AbortController();
     // One go each, so a re-run cannot re-fetch a failure: this is what lets
     // the effect give featured its turn when the config lands late.

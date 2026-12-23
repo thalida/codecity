@@ -3,7 +3,7 @@
 // "nothing to show" block.
 
 import './Pane.css';
-import type { ComponentChildren, JSX, Ref } from 'preact';
+import type { ComponentChildren, HTMLAttributes, Ref } from 'preact';
 import { PaneHeader } from '@/components/panes/PaneHeader/PaneHeader';
 
 export interface PaneProps {
@@ -45,7 +45,7 @@ export interface PaneProps {
   bodyRef?: Ref<HTMLDivElement>;
   /** Extra attributes spread onto the `.pane-body` (e.g. tabpanel role/id for a
    *  tabbed pane whose body is the panel). Only applies when Pane owns the body. */
-  bodyProps?: JSX.HTMLAttributes<HTMLDivElement>;
+  bodyProps?: HTMLAttributes<HTMLDivElement>;
   /** Content rendered AFTER the body (e.g. ControlsPane's sticky action bar),
    *  outside the scrolling body region. */
   footerSlot?: ComponentChildren;
