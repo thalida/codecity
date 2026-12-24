@@ -350,39 +350,64 @@ The layers are independent, so any style can appear at any size and in any condi
 - Very tall buildings vary by section so 50 floors don't look copied and pasted.
 - Streets, lamps, signs and plaza furniture come from the same kit, one set per style.
 
-**Tiles and their labels.** The kit is the only place that says what a building can have. Every visible part belongs to a tile: windows, doors, corner piers, ledges, brackets, roof edges, dormers, chimneys, flower boxes, bushes. Nothing is added on afterwards. The code filters the kit by labels ("ground floors that fit this width"), picks from what matches using the file's path, and stacks the result. It has no rule for any one style.
+**Tiles and their pieces.** The kit is the only place that says what a building can have. Every visible part belongs to a tile: windows, doors, corner piers, ledges, brackets, roof edges, dormers, chimneys, flower boxes, bushes. Nothing is added on afterwards. The code filters the kit by labels ("ground floors that fit this width"), picks from what matches using the file's path, and stacks the result. It has no rule for any one style.
 
-Every tile in every style carries the same labels:
+A tile is one floor, made of small **saved pieces**. A piece is an ordinary Minecraft structure file, the same kind the game's villages and bastions are made of, so it can be built in the game and saved with a structure block.
+
+| Piece     | What it is                                                               |
+| --------- | ------------------------------------------------------------------------ |
+| `section` | The part between two posts, usually a window. Saved at a few widths      |
+| `between` | A second kind of section that takes turns with the first (optional)      |
+| `door`    | The section with the front door. Ground floors only                      |
+| `wall`    | One plain column. It fills any space left beside a section               |
+| `post`    | One post                                                                 |
+| `corner`  | The end of a wall, when it differs from a post (optional)                |
+| `street`  | One column of what stands in front, such as bushes or barrels (optional) |
+
+Nothing is ever stretched. On a wider plot the stacker repeats sections and posts and fills what is left with `wall`; on a narrower one it uses fewer, down to one.
+
+- A piece is saved facing south, 4 blocks tall for each floor. From front to back it is 4 deep: what sticks out, the wall, the glass, and the block behind the glass.
+- As in the game's own files, **structure void** means "leave this alone" and **air** means "clear this".
+- **White concrete** becomes the file's wall and **white stained glass** its glass, so every piece works in all colors and all three wall materials.
+- Random swaps, such as some stone bricks being cracked, use the game's own `processor_list` format.
+- Roofs change shape with width, so a roof tile gives its slope and its blocks. Its dormer, gable window and chimney top are saved pieces.
+
+Every tile in every style also carries the same labels:
 
 | Label      | Says                                                                                           |
 | ---------- | ---------------------------------------------------------------------------------------------- |
 | `floor`    | `ground`, `middle` or `roof`                                                                   |
-| `height`   | How many floors it takes up. Roofs give theirs as a slope, since it depends on width           |
-| `width`    | Narrowest and widest wall it fits. Its drawing marks which columns may repeat                  |
+| `height`   | How many floors it takes up                                                                    |
+| `width`    | Narrowest and widest wall it fits                                                              |
+| `every`    | The usual distance from post to post                                                           |
 | `building` | Fewest and most floors a building may have to use it                                           |
 | `span`     | How far up a building it may sit, from 0 (street) to 1 (roof), such as stone in the lowest 0.3 |
 | `body`     | Which parts of a building it suits: `main`, `wing`, `tower`, `upper`                           |
 | `base`     | What it must stand on                                                                          |
 | `top`      | What it offers the next tile. A tile stacks only where its `base` matches the `top` below      |
-| `windows`  | Number of windows in one section                                                               |
+| `windows`  | Number of windows in its widest section                                                        |
 | `door`     | Whether it has one                                                                             |
 | `features` | Chimney, dormer, flower boxes, planting and so on                                              |
 | `weight`   | How often it is picked compared with the others                                                |
 
-The building decides its features first, then asks for tiles that have them. If nothing matches, it falls back to a plain tile that every style must provide, so no building is left with a gap. CodeCity still decides size, floors, style and color. A tile marks its colored wall with one letter and can't choose the color.
+`base` and `top` do the job of the names on the game's jigsaw blocks. Bastions stack their floors the same way, with names like `stage_1_bottom`. We don't use the game's own jigsaw builder because it can't aim for an exact width and height, and CodeCity sets both.
 
-**Adding tiles.** A set of tiles is a Minecraft data pack, because data packs hold what gets built and resource packs only change how blocks look and sound. The mod's own styles ship in the same format, so they double as examples:
+The building decides its features first, then asks for tiles that have them. If nothing matches, it falls back to a plain tile that every style must provide, so no building is left with a gap. CodeCity still decides size, floors, style and color.
+
+**Adding tiles.** A set of tiles is a Minecraft data pack. The mod's own styles ship in the same format, so they double as examples:
 
 ```
-data/<pack name>/codecity/
-  styles/<style>.json     letters for blocks, building shapes, color rules
-  tiles/<style>/*.json    one tile each: its labels and its drawings
+data/<pack name>/
+  structure/<style>/<tile>/*.nbt         the saved pieces, such as section_3.nbt
+  codecity/tile/<style>/<tile>.json      the tile's labels
+  codecity/style/<style>.json            building shapes, features, roof colors
+  worldgen/processor_list/<style>.json   random block swaps
 ```
 
 - A pack can add tiles to an existing style, replace one, or bring a whole new set for one of the five eras.
 - Only the server or the world's owner needs the pack, as long as its tiles use standard blocks. Tiles that name any other block are skipped.
-- Every tile is checked as it loads: all labels present and true (the counted windows must match `windows`), known blocks, and a drawing that fits its height and width. A bad tile is skipped, with a message naming the file and the problem. It never stops a city from building.
-- A tile can't change a building's size, color or position, or run commands.
+- Every tile is checked as it loads: all labels present and true (the counted windows must match `windows`), every piece the right height and depth, and a section that fits every panel. A bad tile is skipped, with a message naming the file and the problem. It never stops a city from building.
+- A tile can't change a building's size, color or position, or run commands. Creatures and commands saved in a piece are ignored.
 
 Binary files and media keep their CodeCity shapes, and empty files are vacant lots; section 4.9 covers them. If every file was created at the same time, the whole city is contemporary.
 

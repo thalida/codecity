@@ -142,8 +142,8 @@ leaving those containers pointing at a gone network (`just dev` then fails with
   there needs `just mc-export` and a matching change here. Read its README first.
   - Buildings are stacked from tiles. The stacking code only filters a kit by its
     labels, picks and stacks. It never names a style or a style's blocks: anything
-    specific to an era, chimneys and trim included, goes in that era's tile and
-    style files.
+    specific to an era, chimneys and trim included, goes in that era's saved
+    pieces, tile and style files.
 - `.github/` — readme assets + CI workflows.
 
 ## Commands (run via `just`, not raw npm)
