@@ -1,6 +1,6 @@
 # Building research, one era at a time
 
-Each era gets the same steps: study tutorials and good builds, design short, medium, tall and abandoned versions, show Thalida **one picture**, change it until they say yes. Designs are original.
+Each era gets the same steps: study tutorials and good builds, design short, medium, tall and abandoned versions, show Thalida **one picture**, change it until they say yes. Before showing it, put every building next to good builds of its own kind and fix what looks worse. Designs are original.
 
 | Era          | Status                   |
 | ------------ | ------------------------ |
@@ -16,7 +16,7 @@ Each era gets the same steps: study tutorials and good builds, design short, med
 - Mix window designs between buildings and between floors. Keep one design per floor so it stays calm.
 - Glass is stained in the file's colour.
 - Chimneys change place from building to building.
-- Abandoned means cracked grey stone, cobwebs and a few vines, not a blanket of leaves.
+- Abandoned means cracked grey stone and a few cobwebs, not a blanket of leaves. No vines: they spread in the game.
 
 Earlier lessons for all buildings: [first pass](first-pass.md).
 
@@ -26,26 +26,34 @@ Earlier lessons for all buildings: [first pass](first-pass.md).
 
 The pictures come from a hand-made [prototype](medieval-prototype.java.txt), not the mod's code.
 
+**Compared with good builds**
+
+| Building  | Compared with                                     | What mine got wrong                                      | Now                                                             |
+| --------- | ------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
+| Short     | [Small house], [townhouse]                        | Squashed top floor, heavy beams all round                | Stone base set in, one tall shuttered window                    |
+| Medium    | [Connected houses], [market house], [harbor house] | Small square windows, a new gadget on each, no calm area | Two tall storeys and a gable, one tall window per bay           |
+| Tall      | [Town tower], [stone tower]                       | Rows of small windows, like a block of flats             | Mostly plain wall, openings that grow upward, a rich top        |
+| Abandoned | [Castle ruins]                                    | Damage sprinkled everywhere                              | One corner fallen in, walls stepping down to it, a rubble heap  |
+
 **How it is built**
 
-- Stone at the bottom, timber above. The upper floor steps out over the street on brackets, and every part that sticks out has something holding it up. [Townhouse], [wall guide]
-- A few strong beams split each wall into bays. A bay holds one window or stays a plain painted panel. The panel is the file type's colour. [Wall guide]
-- Steep roof that overhangs, with the gable facing the street. [Overgrown house]
-- Tall files become a stone tower: heavy base, recessed strips for the windows, a ledge every few floors, battlements on brackets, then a bell stage and pointed roof. Real tower houses had thick walls and few openings. [San Gimignano]
+- Stone at the bottom, set in by one block. Timber above, resting on a row of brackets.
+- Two CodeCity floors make one storey, so windows can be tall and narrow. The building's height does not change.
+- Even bays: post, painted panel, window, painted panel, post. The panel is the file type's colour.
+- Horizontal wooden bands between storeys, and nothing else stuck to the wall.
+- Steep overhanging roof with its gable to the street. The bright line follows the roof edge.
 
 **Windows**
 
-A window is glass plus the parts around it: something above, something below, something at the sides, in the building's own materials ([Grian], [TheMythicalSausage], [60 designs], [castle windows]).
+Glass is stained in the file's colour and set back in the wall. Two layers, a pane with a full block behind it, show the colour; one layer looks nearly black over a dark room.
 
-| Design    | Where                 | How                                                                  |
-| --------- | --------------------- | -------------------------------------------------------------------- |
-| Shuttered | Cottage, hall         | Open spruce trapdoors each side, slab hood, upside-down stair sill   |
-| Arched    | Hall, stone base      | Three high, upside-down stairs rounding the top corners              |
-| Oriel     | Middle of the hall    | A two-floor box one block out, on stair brackets, with its own roof  |
-| Hooded    | Gable                 | Four stairs make a small pointed roof over the glass                 |
-| Stone     | Tower, by stage       | Small square, then arched, then tall arched near the top             |
+| Building | Design                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------- |
+| Cottage  | Three high with spruce shutters                                                                |
+| Hall     | One design per storey: rounded top, then square top, then one in the gable; shop arches below |
+| Tower    | Slits low down, then a pair of arches, then a tall pair                                        |
 
-Two layers of stained glass, a pane with a full block behind it, show the colour; one layer looks nearly black over a dark room.
+More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
 
 **Chimneys:** up the outside wall from the ground, or across the ridge near the back. More places to come with the variations. Towers have none.
 
@@ -54,21 +62,20 @@ Two layers of stained glass, a pane with a full block behind it, show the colour
 | Part      | Blocks                                                                          |
 | --------- | ------------------------------------------------------------------------------- |
 | Base      | Stone bricks, cobblestone lowest, a little andesite                             |
-| Beams     | Dark oak logs upright, dark oak planks across                                   |
+| Beams     | Stripped spruce with spruce planks, or dark oak on the cottage                  |
 | Panels    | The file type's colour in terracotta or wool                                    |
 | Tower     | A brick or stone block in the file type's colour, with stone brick corners      |
 | Roof      | Spruce when small, deepslate tiles when bigger                                  |
-| Abandoned | Cracked stone bricks, cobblestone, tuff, andesite, cracked deepslate, cobwebs, vines, boards |
+| Abandoned | Cracked stone bricks, cobblestone, cracked and cobbled deepslate, a few cobwebs and strands of pale hanging moss |
 
 **Abandoned**
 
-Break real pieces out and let plants hang from the gaps, with rubble below ([Last of Us tutorial]). Holes start at the roof ([overgrown skyscraper]). Give every stain a cause ([texturing guide]). Plaster falls off to show what is under it, and webs go in nooks ([abandoned house]).
+One big collapse with its rubble right below it. Walls step down towards it, broken floors stay behind, and stone shows only where plaster fell near the break. Webs go only where two surfaces meet. The rest of the house stays whole.
 
 **Still open**
 
-- Vines spread in the game. They have to be stopped from growing, or swapped for something that stays put.
 - Blocks for the colours with no brick-like block (lime, green, cyan, blue, magenta) on towers.
-- The hall has three windows a floor where CodeCity's rule gives up to five.
+- Tall windows cover two CodeCity floors, and towers have far fewer than CodeCity's rule gives. Needs settling with the window rule.
 - Only one design for each height so far; each needs several once the look is approved.
 
 [Townhouse]: https://www.youtube.com/watch?v=4NmGwMCEX_8
@@ -83,3 +90,10 @@ Break real pieces out and let plants hang from the gaps, with rubble below ([Las
 [60 designs]: https://www.youtube.com/watch?v=vbWRcpf1AbI
 [Castle windows]: https://www.youtube.com/watch?v=dQHIh4_AfcQ
 [Abandoned house]: https://www.youtube.com/watch?v=9lS6bpkUdWU
+[Small house]: https://www.youtube.com/watch?v=ib0N29F2aMA
+[Connected houses]: https://www.youtube.com/watch?v=cNnIV_d74Js
+[Market house]: https://www.youtube.com/watch?v=oARwauB-1Ik
+[Harbor house]: https://www.youtube.com/watch?v=qSqRSI8ypAc
+[Town tower]: https://www.youtube.com/watch?v=JS9XKZVtCTY
+[Stone tower]: https://www.youtube.com/watch?v=7VxV_9-hxec
+[Castle ruins]: https://www.youtube.com/watch?v=2CxyBA5wUcY
