@@ -358,8 +358,18 @@ compared with the ones above. Same 10 files, places and real builds, two reviews
 | Narrow one-block windows with one wall block between | 17 of 20   | 63      | No   |
 
 Matching the timber to the file color was looked at and dropped by Thalida: all houses keep the same brown wood. Named
-most often: one small window repeated in a grid, and short houses with only a strip of stone under them. Next test: a full
-stone ground floor on 3 and 4 floor houses, wherever a colored floor remains above it.
+most often: one small window repeated in a grid, and short houses with only a strip of stone under them.
+
+Later tests, each one change against the best so far:
+
+| Change                                                            | Picked out | Average | Kept |
+| ----------------------------------------------------------------- | ---------- | ------- | ---- |
+| Full stone ground floor on 3 and 4 floor houses, color kept above | 13 of 20   | 70      | Yes  |
+| One main bay window, one block out, on the front                  | 16 of 20   | 65      | No   |
+
+Only sheet 3 changes with the stone ground floor (sheet 1 came out identical and sheet 2 has no houses that short), so that
+row reuses the earlier reviews of sheets 1 and 2. The bay's glass was called wide, bare and modern, and the wide building
+still repeated one window above it.
 
 ## Round 9: failed
 
