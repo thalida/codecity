@@ -597,6 +597,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - One line was added to the reviewer prompt: judge by eye only, run no commands.
 - All six named windows: dark, brown on brown, lost between posts, with no even rhythm.
 
+### r122 to r125: rows of bare tall windows (worse, undone)
+
+| House                 | r122   | r125   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 80, 78 | 62, 60 |
+| Big stone tower       | 60, 73 | 66, 68 |
+| Low blue house        | 66, 78 | 70, 66 |
+| Tall red tower        | 56, 69 | 66, 64 |
+| Stone tower, pink top | 63, 76 | 74, 68 |
+| Teal house            | 76, 84 | 68, 74 |
+| Red roof, chimney     | 66, 76 | 62, 60 |
+| Pink timber house     | 80, 68 | 74, 74 |
+| Low stone house       | 73, 66 | 58, 64 |
+| Purple house          | 70, 58 | 69, 77 |
+| **Average**           | **71** | **67** |
+| **Picked, of 20**     | **12** | **16** |
+
+- r122 stays the version to beat.
+- The tall windows had no frame or sill, so they read as bare strips. With fewer posts, the walls read as empty panels.
+- Real fronts give each window an arched or bracketed top and a sill, and run a timber rail across the strips between.
+- r125 also held the r124 changes, so some roofs differ in color between the two sheets.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
