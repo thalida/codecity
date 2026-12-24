@@ -684,6 +684,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - One wide lit window in place of a pair was worse with both reviewers: "a modern picture window". Undone.
 - The upside-down corners in older stone arches were a real drawing mistake, and that fix stays.
 
+### r127 to r129: lit windows glow through lattice, tall stone arches (kept)
+
+| House                 | r127   | r129   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 77, 76 | 83, 78 |
+| Big stone tower       | 68, 57 | 79, 64 |
+| Low blue house        | 70, 70 | 76, 68 |
+| Tall red tower        | 63, 62 | 75, 66 |
+| Stone tower, pink top | 81, 74 | 81, 74 |
+| Teal house            | 78, 74 | 85, 80 |
+| Red roof, chimney     | 75, 80 | 75, 80 |
+| Pink timber house     | 70, 79 | 70, 79 |
+| Low stone house       | 62, 74 | 62, 74 |
+| Purple house          | 52, 65 | 64, 54 |
+| **Average**           | **70** | **73** |
+| **Picked, of 20**     | **14** | **10** |
+
+- r129 is the new version to beat. It has not passed.
+- Lit windows were flat cream panels. Now the light shows through an open trapdoor lattice.
+- Still named: the lattice is a grid of bright dots on wide windows, the red tower's timber wing is crowded, and the low stone house's gable window is dark and hard to read.
+- The size check looked for blocks with "glass" in the name, so it called small lattice-lit houses windowless. It now asks for at least one lit or dark window, whatever the blocks are.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
