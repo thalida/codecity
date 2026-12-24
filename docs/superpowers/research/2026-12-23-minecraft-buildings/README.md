@@ -1,65 +1,55 @@
-# How good Minecraft buildings are made
+# Building research, one era at a time
 
-Research for the building outsides in the Minecraft mod. **Not approved yet:** Thalida approves these rules and blocks before anything is built from them.
+Each era gets the same steps: study tutorials and good builds, design short, medium, tall and abandoned versions, show Thalida **one picture**, change it until they say yes. Designs are original.
 
-Designs are original. The references teach what makes a build good; none of them is copied.
+| Era          | Status                   |
+| ------------ | ------------------------ |
+| Medieval     | Shown, waiting for a yes |
+| Victorian    | Not started              |
+| Art deco     | Not started              |
+| Contemporary | Not started              |
+| Neon         | Not started              |
 
-![How each wall is put together](walls.png)
+Earlier lessons for all buildings: [first pass](first-pass.md).
 
-## Rules for every building
+## Medieval
 
-| Rule | Learned from |
-| ---- | ------------ |
-| Design one floor and one window well, then repeat it. Floors are 4 blocks tall, older styles have windows 2 tall. | [Craftitect] |
-| Set the glass back from the wall, so each window has a shadow. | [Craftitect], [gamevector] |
-| Depth needs a reason: a sill, a ledge, a pier, a balcony. Never stick blocks on just to break up a flat wall. | [WesterosCraft exteriors] |
-| Too much ornament ruins a building. The Craftitect's own art deco tower improved when fancy corner windows became plain squares. | [Craftitect] |
-| Three main blocks and one accent. | [gamevector] |
-| Use a different texture for columns than for the bands they cross. | [Craftitect] |
-| Different bottom, middle and top. | [Premium Minecraft], [WBC Builds] |
-| Every roof edge is finished with a ledge or low wall. | [WesterosCraft exteriors], [Craftitect] |
-| Sides that face a neighbor can be plainer than the front. | [Craftitect] |
+![Short, medium, tall and abandoned](medieval.png)
 
-## Rules by style
+The pictures come from a hand-made [prototype](medieval-prototype.java.txt), not the mod's code.
 
-- **Victorian:** brick with stone framing. Stone cap over each window and sill under it, a heavy ledge with small brackets at the top, bay windows, dark slate roof. [Mechitect] shows the wall, frame and ledge step by step; [WBC Builds] shows how the style changed from 1715 to 1915.
-- **Art deco:** piers run unbroken to the top, windows are narrow and join into tall lines with dark panels, upper floors step back, and each step gets a thin edge. [Craftitect]
-- **Mid-century:** long horizontal bands and ribbon windows, thin bars between panes, columns at street level, almost no trim. [Craftitect]
-- **Contemporary:** balance balconies, big windows and dividing walls in one accent material. Thin balcony floors with glass rails. [Craftitect]
+**How it is built**
 
-## Old and abandoned
+- Stone at the bottom, timber above. The upper floor steps out over the street on brackets, and every part that sticks out has something holding it up. [Townhouse], [wall guide]
+- A few strong beams split each wall into bays. A bay holds one window or stays a plain painted panel. The panel is the file type's colour. [Wall guide]
+- Steep roof that overhangs, with the gable facing the street. [Overgrown house]
+- Tall files become a stone tower: heavy base, recessed strips for the windows, a ledge every few floors, battlements on brackets, then a bell stage and pointed roof. Real tower houses had thick walls and few openings. [San Gimignano]
 
-- Change blocks in patches two or three wide, never as scattered dots. [Gradient guide], [WesterosCraft gradients]
-- Darkest and mossiest near the ground, under ledges and at corners, where water runs. [Gradient guide], [WesterosCraft gradients]
-- Climbing plants are made of leaf blocks, which look better than vines and can be varied. [cyjay cool]
-- Keep the shape symmetrical, but not the damage. [Ruins guide]
+**Blocks**
 
-## Limits that come from CodeCity
+| Part      | Blocks                                                                          |
+| --------- | ------------------------------------------------------------------------------- |
+| Base      | Stone bricks, cobblestone lowest, a little andesite                             |
+| Beams     | Dark oak logs upright, dark oak planks across                                   |
+| Panels    | The file type's colour in terracotta or wool                                    |
+| Tower     | A brick or stone block in the file type's colour, with stone brick corners      |
+| Roof      | Spruce when small, deepslate tiles when bigger                                  |
+| Abandoned | Leaf blocks for ivy, mud bricks where paint fell off, mossy and cracked bricks |
 
-The file type's colour covers most of every wall, so art deco piers use it instead of the usual pale stone. Position, footprint, height, floor count, window count and lit windows stay as CodeCity has them. Trim sticks out 1 block at most.
+**Abandoned**
 
-## Blocks
+Break real pieces out and let plants hang from the gaps, with rubble below ([Last of Us tutorial]). Holes start at the roof ([overgrown skyscraper]). Give every stain a cause ([texturing guide]).
 
-Left column: what the sample street uses now. The boards show examples; every colour family needs its own set.
+**Still open**
 
-![Victorian](blocks-1-victorian.png)
-![Art deco](blocks-2-art-deco.png)
-![Mid-century](blocks-3-mid-century.png)
-![Contemporary](blocks-4-contemporary.png)
+- Blocks for the colours with no brick-like block (lime, green, cyan, blue, magenta) on towers.
+- The hall has three windows a floor where CodeCity's rule gives up to five.
+- Only one design for each height so far; each needs several once the look is approved.
 
-Which blocks replace which is our choice, made by measuring the game's own block pictures. Only the Craftitect and Mechitect videos name blocks for these styles.
-
-## Gaps
-
-No guide gave exact steps for mid-century offices or weathered city buildings. Those rules lean on one video each and on the reference pictures.
-
-[Craftitect]: https://www.youtube.com/watch?v=vaQvmtAv6_o
-[Mechitect]: https://www.youtube.com/watch?v=NYVNXoKLS_8
-[WBC Builds]: https://www.youtube.com/watch?v=EQHv_5oAXRg
-[cyjay cool]: https://www.youtube.com/watch?v=567BM1Dz8c4
-[gamevector]: https://gamevector.blog/how-to-build-a-skyscraper-in-minecraft/
-[Premium Minecraft]: https://premiumminecraft.com/the-build-process-part-1-make-better-city-buildings
-[WesterosCraft exteriors]: https://westeroscraft.com/docs/building/fundamentals/exteriors
-[WesterosCraft gradients]: https://westeroscraft.com/docs/building/fundamentals/gradients
-[Gradient guide]: https://minecraftgradient.blog/minecraft-wall-gradient/
-[Ruins guide]: https://www.game.guide/minecraft-ruins
+[Townhouse]: https://www.youtube.com/watch?v=4NmGwMCEX_8
+[Wall guide]: https://www.youtube.com/watch?v=WUjajq91ir4
+[Overgrown house]: https://www.youtube.com/watch?v=NUMAMBlo_p8
+[Last of Us tutorial]: https://www.youtube.com/watch?v=7_l4FURIiGg
+[Overgrown skyscraper]: https://www.youtube.com/watch?v=e0RKob_POLM
+[Texturing guide]: https://www.youtube.com/watch?v=gLbyUAurweA
+[San Gimignano]: https://www.medievalists.net/2010/04/medieval-skyscrapers-the-historic-centre-of-san-gimignano/
