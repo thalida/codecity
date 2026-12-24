@@ -1282,6 +1282,27 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 
 **Next test, rule fixed before it is built or scored:** r168 with timber framing in the gable. Four new reviewers score each version, r168 included, on every sheet that changes. It stays only if my houses gain at least 3 points beyond the real builds and are not picked more often.
 
+### r168 against r174: timber framing in the gable (not kept)
+
+| House                       | r168           | r174           |
+| --------------------------- | -------------- | -------------- |
+| Pink timber house           | 82, 85, 84, 85 | 82, 80, 84, 82 |
+| Low stone house             | 78, 80, 83, 84 | 73, 77, 83, 80 |
+| Red roof house              | 72, 77, 84, 85 | 78, 78, 82, 80 |
+| Purple house                | 68, 72, 83, 82 | 71, 70, 79, 77 |
+| **Average**                 | **80.2**       | **78.5**       |
+| The 13 real builds, average | 84.9           | 83.8           |
+| **Picked, of 16**           | **3**          | **3**          |
+
+- Eight new reviewers, four per version, sheet 3 only. Against the real builds my houses moved -0.6 points; the rule asked for at least +3.
+- The rule also said to score every sheet that changed. Sheets 1 and 2 changed but were not scored: I stopped after sheet 3 showed no gain, so the version is dropped without them.
+- The reviewers' question was the same but shortened to a 300-word answer and read from a file, for both versions.
+- r168 scored 80.2 with 3 picks last time and 80.2 with 3 picks from new reviewers this time.
+- Two earlier drawings were dropped on sight and never reviewed: posts alone (hidden behind the wide window) and a gable window on a beam standing out (it looked like a loose plank).
+- Three of the four who saw r174 said the best real houses set their posts close together, with one narrow window between each pair.
+
+**Next test, rule fixed before it is built or scored:** close-set posts with a narrow window between them. Four new reviewers per version on sheet 3 first. If my houses there gain less than 3 points beyond the real builds, or are picked more often, it is dropped. If not, the other changed sheets are scored the same way and the rule is applied to all of them together.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
