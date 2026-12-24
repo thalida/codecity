@@ -1322,6 +1322,37 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 
 **Next test, rule fixed before it is built or scored:** r168's shapes unchanged, with window frames that stand out from the lattice. The same rule as this round: sheet 3 first with four new reviewers per version, dropped if my houses gain less than 3 points beyond the real builds or are picked more often, and otherwise the other changed sheets too.
 
+### r168 against r178: dark timber and black glass (not kept)
+
+| House                       | r168           | r178           |
+| --------------------------- | -------------- | -------------- |
+| Pink timber house           | 77, 83, 77, 85 | 83, 80, 82, 82 |
+| Low stone house             | 74, 74, 71, 77 | 70, 69, 70, 75 |
+| Red roof house              | 68, 75, 70, 75 | 74, 75, 74, 76 |
+| Purple house                | 64, 68, 64, 70 | 64, 65, 67, 70 |
+| **Average**                 | **73.2**       | **73.5**       |
+| The 13 real builds, average | 85.7           | 86.1           |
+| **Picked, of 16**           | **5**          | **8**          |
+
+- Eight new reviewers, four per version, sheet 3. Against the real builds my houses moved -0.2 points and were picked more often, so by the rule it is dropped.
+- Shapes unchanged. The lattice (124, 99, 56) was nearly the same brown as the timber (115, 89, 52); this version made the timber dark oak and the dark windows black.
+
+### How far the test can be trusted
+
+The same r168 picture was scored by four separate groups of four reviewers:
+
+| r168 scored by | My four houses | Real builds | Gap   | Picked, of 16 |
+| -------------- | -------------- | ----------- | ----- | ------------- |
+| Round 1        | 80.2           | 86.7        | -6.5  | 3             |
+| Round 2        | 80.2           | 84.9        | -4.7  | 3             |
+| Round 3        | 76.4           | 85.7        | -9.3  | 5             |
+| Round 4        | 73.2           | 85.7        | -12.4 | 5             |
+
+- With nothing changed, the gap to the real builds moved by 7.8 points. A 3-point rule with four reviewers per version cannot tell a small gain from luck.
+- So r168 being better than r162 (about 3 points) is not shown. It stays only because nothing has beaten it. The other small steps kept earlier, all under 5 points, are just as uncertain.
+- The fall of 9.4 points for r176 is larger than any swing seen without a change.
+- Reviewers also pick real builds. In these 32 reviews of sheet 3, real build 16 was picked 31 times, 13 was picked 8 times and 7 was picked 5 times. A set of only real builds would not meet "nobody picks any of them".
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
