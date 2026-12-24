@@ -1208,6 +1208,24 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - All four named the same fault in the wider front: no posts from the stone base to the roof between its windows.
 - Tried and dropped before review, all on the old narrow front: slim windows between posts, a thick frame that stepped out, and a post standing out between two windows. Seven blocks is too narrow for any of them.
 
+### r162 to r168: the wider front with posts between its windows (too close to call)
+
+| House             | r162           | r168           |
+| ----------------- | -------------- | -------------- |
+| Low blue house    | 68, 74         | 68, 74         |
+| Big timber house  | 64, 66         | 64, 66         |
+| Blue tower house  | 76, 62         | 76, 62         |
+| Pink timber house | 82, 78, 84, 80 | 82, 78, 84, 80 |
+| Low stone house   | 66, 66, 79, 73 | 66, 66, 79, 73 |
+| Red roof house    | 77, 68, 83, 79 | 77, 68, 83, 79 |
+| Purple house      | 62, 56, 77, 76 | 78, 73, 66, 66 |
+| **Average**       | **72.5**       | **73.1**       |
+| **Picked, of 22** | **10**         | **10**         |
+
+- Six reviewers, half in each order: four on the sheet with the purple house, two on the other changed sheet. The third sheet was identical.
+- Again every reviewer who saw the purple house preferred the version they saw second, by 10 to 17 points. Showing both versions to one reviewer cannot settle a small change.
+- Next test, with its rule fixed before any score came in: eight new reviewers, four per version, each seeing one sheet. The new front stays only if the purple house averages at least 5 points higher and is not picked more often.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
