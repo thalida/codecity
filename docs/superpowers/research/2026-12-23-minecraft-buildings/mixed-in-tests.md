@@ -663,6 +663,27 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Also changed: no middle rail on two-floor timber, fewer small windows in stone bases, square tops on flower box windows.
 - Still named: the stone tower is a flat, blank slab, the purple house's windows do not match, and the red tower's stone base has small scattered windows.
 
+### r127 to r128: tall stone arches, one wide front window (tie, not kept as is)
+
+| House                 | r127   | r128   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 79, 87 | 78, 87 |
+| Big stone tower       | 58, 74 | 67, 67 |
+| Low blue house        | 70, 85 | 70, 85 |
+| Tall red tower        | 62, 57 | 75, 64 |
+| Stone tower, pink top | 74, 73 | 74, 73 |
+| Teal house            | 80, 78 | 80, 78 |
+| Red roof, chimney     | 74, 80 | 74, 80 |
+| Pink timber house     | 76, 77 | 76, 77 |
+| Low stone house       | 66, 71 | 66, 71 |
+| Purple house          | 62, 70 | 50, 58 |
+| **Average**           | **73** | **73** |
+| **Picked, of 20**     | **11** | **11** |
+
+- The arches in stone towers helped the tall red tower with both reviewers. They split on the big stone tower: better than a blank slab, but with no frame or sill they can read as holes.
+- One wide lit window in place of a pair was worse with both reviewers: "a modern picture window". Undone.
+- The upside-down corners in older stone arches were a real drawing mistake, and that fix stays.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
