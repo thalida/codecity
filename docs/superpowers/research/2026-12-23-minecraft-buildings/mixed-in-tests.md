@@ -283,6 +283,20 @@ Two rounds of single fixes have not beaten the fifth grid. The real houses besid
 with a dark, framed window in nearly every gap, over stone arches. Mine have long plank walls with one or two windows,
 and roofs so low that little wall is left. The wall layout has to change, not only its trim.
 
+### Medieval, fifth version against seventh on the same files
+
+The grids above each used different files, so their averages can't be compared with each other. The fifth and seventh
+versions were drawn on the same 10 new files, in the same places among the same real builds, one fresh reviewer a sheet.
+
+| Version | Picked out | Average |
+| ------- | ---------- | ------- |
+| Fifth   | 9 of 10    | 62      |
+| Seventh | 7 of 10    | 70      |
+
+The seventh scored higher on 7 files, lower on 2 and the same on 1, so it stays, though both fail. A layout with a thick
+post at every bay was tried and dropped before review: it hid the windows, cut file color to 29% and left 73 tall
+buildings without windows. From here: one change at a time, tested on the same files, kept only if it scores better.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
