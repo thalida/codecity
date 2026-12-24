@@ -957,6 +957,49 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - r144 was never sent: it let arch-only ground floors onto small houses, and the automatic check found some with no windows at all.
 - Still picked: purple (its ground floor is still planks), red roof (hood, shutters and cobwebs crowd the gable), big timber house (small dark windows lost between beams).
 
+### r145 to r146: lower windows and plainer gables (worse, not kept)
+
+| House                 | r145           | r146           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 82, 73         | 86, 76         |
+| Big timber house      | 70, 66         | 72, 66         |
+| Blue tower house      | 67, 71         | 70, 72         |
+| Teal house            | 84, 82         | 78, 72         |
+| Stone tower, pink top | 72, 68         | 72, 68         |
+| Tall red tower        | 66, 76         | 66, 76         |
+| Pink timber house     | 76, 74, 76, 80 | 68, 66, 62, 66 |
+| Low stone house       | 78, 73, 68, 74 | 78, 73, 68, 74 |
+| Red roof with chimney | 70, 66, 75, 79 | 67, 62, 69, 71 |
+| Purple house          | 64, 63, 63, 67 | 75, 72, 58, 69 |
+| **Average**           | **72.2**       | **70.4**       |
+| **Picked, of 28**     | **17**         | **22**         |
+
+- Eight reviewers, half in each order. Scores list those who saw the old sheet first, then those who saw the new one first.
+- All four liked the pink house and the red roof less: windows without sills or frames, and a blank band across the gable. Teal also lost its large gable window.
+- Purple gained a stone ground floor in place of planks, which three of four scored higher.
+
+### r145 to r148: wider windows, old gables back (tie, not kept)
+
+| House                 | r145           | r148           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 80, 81         | 86, 86         |
+| Big timber house      | 70, 77         | 72, 77         |
+| Blue tower house      | 68, 62         | 77, 69         |
+| Teal house            | 84, 84         | 84, 84         |
+| Stone tower, pink top | 65, 76         | 65, 72         |
+| Tall red tower        | 58, 69         | 58, 64         |
+| Pink timber house     | 70, 68, 78, 74 | 82, 77, 70, 62 |
+| Low stone house       | 80, 70, 69, 77 | 84, 72, 64, 73 |
+| Red roof with chimney | 78, 64, 65, 67 | 78, 64, 65, 67 |
+| Purple house          | 64, 57, 62, 70 | 77, 68, 60, 64 |
+| **Average**           | **71.0**       | **72.2**       |
+| **Picked, of 28**     | **17**         | **16**         |
+
+- Eight reviewers, half in each order, listed the same way.
+- The blue tower and the low blue house gained in both orders.
+- On sheet 3 the order decided it: the two who saw the new sheet second scored pink, purple and low stone higher, and the two who saw it first scored them lower.
+- Moving the narrow windows down crowds them into a dark strip on the purple side wall. Next: wider windows and stone ground floors, without that move.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
