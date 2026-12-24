@@ -1256,10 +1256,31 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 | **Picked, of 16**           | **3**          | **7**          |
 
 - Four new reviewers saw r171. The r168 scores are the four separate ones from the round before.
-- Rule set beforehand: keep only with a gain of 3 points beyond the real builds and no more picks. It changed by -4.1 and was picked more, so it is undone.
-- The other two sheets changed only slightly and were not scored.
+- No keep rule was written down before this round. An earlier version of this note said one was; that was wrong. Against the real builds it fell 4.1 points and it was picked more often, so it is undone.
+- The other two sheets also changed and were not scored.
 - Three of four asked for the same thing: one tall, narrow window centered in each timber bay, all matching, with a smaller one in the gable. Shutters and flowers on low fronts read as clutter.
-- A real fault turned up on the way. In 58 of 799 houses a glowing block showed beside a window at a corner or an arch, in every version so far. It is fixed in the shared window step, and the automatic check now looks for it at three ages.
+- A real fault turned up on the way. In 58 of 799 houses a glowing block showed beside a window at a corner or an arch. That count is from r168; earlier versions were not counted. It is fixed in the shared window step, and the automatic check now looks for it at three ages.
+
+### r168 against r172: one plain upright window per bay (not kept)
+
+| House                       | r168           | r172           |
+| --------------------------- | -------------- | -------------- |
+| Pink timber house           | 82, 85, 83, 85 | 86, 84, 86, 88 |
+| Low stone house             | 78, 74, 86, 88 | 73, 70, 73, 80 |
+| Red roof house              | 75, 77, 85, 87 | 77, 74, 77, 80 |
+| Purple house                | 68, 70, 79, 81 | 67, 66, 70, 74 |
+| **Average**                 | **80.2**       | **76.6**       |
+| The 13 real builds, average | 86.7           | 86.9           |
+| **Picked, of 16**           | **3**          | **8**          |
+
+- Four new reviewers saw r172. The r168 scores are the same four used against r171, so the two results share one baseline.
+- No keep rule was written down beforehand. It fell 3.9 points against the real builds and was picked more often, so it is undone. The glowing block fix stays.
+- The other two sheets also changed and were not scored.
+- All four named the purple house: its gable is one wide, empty triangle. They asked for posts and a cross-beam in it, or for the gable to step out on brackets. Three wanted a framed window there.
+- Three named the low stone house: plain slots between strips of wall don't read as windows. They asked for frames, sills and shutters.
+- r171 was too crowded and r172 too bare. The timber in the gable was missing from both.
+
+**Next test, rule fixed before it is built or scored:** r168 with timber framing in the gable. Four new reviewers score each version, r168 included, on every sheet that changes. It stays only if my houses gain at least 3 points beyond the real builds and are not picked more often.
 
 ## Round 9: failed
 
