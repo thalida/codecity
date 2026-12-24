@@ -5,7 +5,7 @@ Each era gets the same steps: study tutorials and good builds, design short, med
 | Era          | Status                   |
 | ------------ | ------------------------ |
 | Medieval     | Approved 2026-12-23      |
-| Victorian    | Studying                 |
+| Victorian    | Shown, waiting for a yes |
 | Art deco     | Not started              |
 | Contemporary | Not started              |
 | Neon         | Not started              |
@@ -79,6 +79,33 @@ One big collapse with its rubble right below it. Walls step down towards it, bro
 - Blocks for the colours with no brick-like block (lime, green, cyan, blue, magenta) on towers.
 - Only one design for each height so far; each needs several once the look is approved.
 
+## Victorian
+
+![Short, medium, tall and abandoned](victorian.png)
+
+The pictures come from a hand-made [prototype](victorian-prototype.java.txt), not the mod's code. It uses helpers from the medieval one.
+
+**Compared with good builds**
+
+| Building  | Compared with                              | What mine got wrong                                         | Now                                                           |
+| --------- | ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------- |
+| Short     | [Painted house], [gothic cottage]          | Four floors tall, thick white gable                         | Low gable with white edges, bay window, small porch           |
+| Medium    | [Painted house], [brick townhouse], [row houses] | Trim ran together into bands, heavy middle strip, hat-like roof | Middle bay stands forward, trim sits inside the openings, slate roof with dormers |
+| Tall      | [Tall clock tower], [stone clock tower], [corner mansion] | Nothing major                                    | Upright white piers, sunk windows, clock on a wider head, lantern |
+| Abandoned | [Castle ruins]                             | Roof floated over the hole                                  | Roof caved in, one corner open to the ground, boarded windows |
+
+**How it is built**
+
+- White corner boards, a pale stone ground floor on a grey plinth, brick or painted boards above.
+- Windows are two wide and tall, with a white sill and head inside the opening. Trim that sticks out looks like steps.
+- The top ledge has a bright line, white brackets and a white slab standing out one block.
+- Steep slate roof with small windows in it and an iron rail along the top.
+- Light or pale wool goes behind the glass. Red glass over a dark room vanishes into red brick.
+
+**Blocks:** smooth quartz trim, polished calcite bricks and polished andesite below, deepslate tile roof. Walls are the file type's colour: cherry planks, cinnabar bricks and sulfur bricks here. Abandoned adds cracked stone bricks, cobblestone and cobwebs.
+
+**Still open:** the medium house has no chimney yet; one comes with the variations.
+
 [Townhouse]: https://www.youtube.com/watch?v=4NmGwMCEX_8
 [Wall guide]: https://www.youtube.com/watch?v=WUjajq91ir4
 [Overgrown house]: https://www.youtube.com/watch?v=NUMAMBlo_p8
@@ -98,3 +125,10 @@ One big collapse with its rubble right below it. Walls step down towards it, bro
 [Town tower]: https://www.youtube.com/watch?v=JS9XKZVtCTY
 [Stone tower]: https://www.youtube.com/watch?v=7VxV_9-hxec
 [Castle ruins]: https://www.youtube.com/watch?v=2CxyBA5wUcY
+[Painted house]: https://www.youtube.com/watch?v=ZxWT8D50MiQ
+[Gothic cottage]: https://www.youtube.com/watch?v=nySOXNBB_kM
+[Brick townhouse]: https://www.youtube.com/watch?v=zvyAQNvwB-8
+[Row houses]: https://www.youtube.com/watch?v=thvLN9Jiz2Q
+[Tall clock tower]: https://www.youtube.com/watch?v=g-Qk_SjnTHQ
+[Stone clock tower]: https://www.youtube.com/watch?v=8iYb_uyvCV4
+[Corner mansion]: https://www.youtube.com/watch?v=Ge1u1XvNCKI

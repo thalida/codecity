@@ -1,0 +1,113 @@
+package io.codecity.core.style;
+import static io.codecity.core.style.Med.*;
+import io.codecity.core.layout.Facing; import io.codecity.core.render.BlockRect;
+/** Hand-made Victorian designs for approval pictures. Not the mod's code. */
+class Vic {
+  static final String Q="smooth_quartz",QS="smooth_quartz_slab",QT="smooth_quartz_stairs",CB="polished_calcite_bricks",SLATE="deepslate_tiles",SLT="deepslate_tile_stairs",SLB="deepslate_tile_slab",PL="polished_andesite",LIT="ochre_froglight";
+  static String WALL,GLASS,BRIGHT;
+  static void look(String wall,String glass,String bright){WALL=wall;GLASS=glass;BRIGHT=bright;GL=glass;PANEL=wall;}
+  static BuildingModel make(String n){return switch(n){case "small"->small();case "medium"->medium();case "ruin"->ruin();default->tall();};}
+
+  /** A tall window two wide: glass a block back, a thin white sill below and a cap above. */
+  static void sash(Canvas c,int i,int y,int tall,int o,int cap,boolean lit){
+    for(int k=i-1;k<=i+2;k++)for(int u=-1;u<=tall;u++)for(int d=1;d<=2;d++)if(m(VOID).equals(c.get(k,y+u,o-d)))put(c,k,y+u,o-d,WALL);
+    for(int k=i;k<i+2;k++)for(int u=0;u<tall;u++){put(c,k,y+u,o,null);put(c,k,y+u,o-1,GLASS+"_stained_glass_pane");put(c,k,y+u,o-2,lit?GLASS+"_stained_glass":"white_wool");put(c,k,y+u,o-3,lit?LIT:"white_wool");}
+    row(c,i,i+1,y,o,QS+"[type=bottom]");
+    if(cap==0)row(c,i,i+1,y+tall-1,o,QS+"[type=top]");
+    if(cap==1){row(c,i,i+1,y+tall-1,o,QS+"[type=top]");row(c,i-1,i+2,y+tall,o+1,QS+"[type=bottom]");}
+    if(cap==2)head(c,i,i+1,y+tall-1,o,QT);}
+  static String stairs(){return WALL.equals("cinnabar_bricks")?"cinnabar_brick_stairs":WALL.equals("sulfur_bricks")?QT:"cherry_stairs";}
+  static void shell(BuildingModel a,BlockRect r,int y0,int y1,String b){fill(a,r,y0,y1,b);fill(a,in(r,1),y0,y1,VOID);}
+  static void corners(BuildingModel a,BlockRect r,int y0,int y1,String b){for(int x:new int[]{r.minX(),r.maxX()-1})for(int z:new int[]{r.minZ(),r.maxZ()-1})for(int y=y0;y<=y1;y++)a.set(x,y,z,m(b));}
+  /** Brackets, a bright band between them, and a white ledge standing out on top. */
+  static void ledge(BuildingModel a,BlockRect r,int y,int step){fill(a,r,y,y,BRIGHT);fill(a,r,y+1,y+1,Q);for(Facing f:Facing.values()){Canvas c=new Canvas(a,r,f);int w=c.width();
+      for(int i=0;i<w;i++)if(Math.min(i,w-1-i)%step==0)put(c,i,y,1,QT+"[half=top,facing={in}]");row(c,-1,w,y+1,1,QS+"[type=bottom]");}}
+  /** Steep slate sides stepping in one block every few rows, with a flat top. */
+  static BlockRect mansard(BuildingModel a,BlockRect r,int y0,int steps,int rise){BlockRect q=r;for(int k=0;k<steps;k++){q=in(r,k);fill(a,q,y0+k*rise,y0+k*rise+rise-1,VOID);for(Facing f:Facing.values()){Canvas c=new Canvas(a,q,f);for(int i=0;i<c.width();i++)for(int s=0;s<rise;s++)put(c,i,y0+k*rise+s,0,s==rise-1&&k<steps-1?SLT+"[half=bottom,facing={in}]":SLATE);}}return q;}
+  static void dormer(Canvas c,int i,int y,int tall,boolean lit){for(int k=i-1;k<=i+2;k++)for(int u=0;u<=tall;u++)for(int d=0;d<4;d++)put(c,k,y+u,-d,u==tall?SLATE:Q);
+    for(int k=i;k<i+2;k++)for(int u=0;u<tall;u++){put(c,k,y+u,0,GLASS+"_stained_glass_pane");put(c,k,y+u,-1,lit?GLASS+"_stained_glass":"white_wool");put(c,k,y+u,-2,lit?LIT:"white_wool");}
+    head(c,i,i+1,y+tall-1,0,QT);put(c,i-1,y+tall,0,SLT+"[half=bottom,facing={right}]");put(c,i+2,y+tall,0,SLT+"[half=bottom,facing={left}]");row(c,i,i+1,y+tall,0,Q);row(c,i,i+1,y+tall+1,0,SLB+"[type=bottom]");row(c,i,i+1,y+tall+1,-1,SLB+"[type=bottom]");}
+
+  /** A gabled cottage: door on one side, a bay window on the other. */
+  static BuildingModel small(){look("cherry_planks","pink","pink_concrete");BlockRect r=new BlockRect(0,-18,8,-10);BuildingModel a=model(r,14);
+    shell(a,r,1,7,WALL);fill(a,r,1,1,PL);corners(a,r,1,6,Q);
+    for(int k=-1;k<4;k++){int y=8+k;for(int z=-19;z<=-10;z++)for(int side=0;side<2;side++)a.set(side==0?k:7-k,y,z,m((z==-19||z==-10?QT:SLT)+"[half=bottom,facing="+(side==0?"east":"west")+"]"));
+      if(k>=0)for(int x=k+1;x<7-k;x++)for(int z=-18;z<-10;z++)a.set(x,y,z,m(z==-18||z==-11?WALL:VOID));}
+    for(Facing f:Facing.values()){Canvas c=new Canvas(a,r,f);boolean front=f==Facing.SOUTH;row(c,1,6,6,0,BRIGHT);if(front||f==Facing.NORTH)row(c,0,7,7,1,QS+"[type=bottom]");
+      if(front){for(int y=1;y<=2;y++)for(int i=1;i<3;i++)put(c,i,y,0,"dark_oak_door[half="+(y==1?"lower":"upper")+",facing={in}]");
+        for(int i=1;i<3;i++){put(c,i,3,0,GLASS+"_stained_glass_pane");put(c,i,3,-1,LIT);}row(c,0,2,4,1,SLT+"[half=bottom,facing={in}]");put(c,0,3,1,QT+"[half=top,facing={in}]");
+        for(int i=3;i<7;i++){boolean e=i==3||i==6;put(c,i,1,1,PL);for(int y=2;y<=4;y++){put(c,i,y,1,e?"quartz_pillar[axis=y]":GLASS+"_stained_glass_pane");if(!e){put(c,i,y,0,GLASS+"_stained_glass");put(c,i,y,-1,LIT);}}put(c,i,5,1,SLT+"[half=bottom,facing={in}]");}}
+      else for(int i:f==Facing.NORTH?new int[]{3}:new int[]{1,5})sash(c,i,2,4,0,0,true);
+      if(front||f==Facing.NORTH){for(int k=3;k<5;k++)for(int y=8;y<=9;y++){put(c,k,y,0,GLASS+"_stained_glass_pane");put(c,k,y,-1,GLASS+"_stained_glass");put(c,k,y,-2,LIT);}head(c,3,4,9,0,stairs());}}
+    for(int y=9;y<=13;y++)for(int x=6;x<8;x++)a.set(x,y,-16,m(y==13?"brick_slab[type=bottom]":"bricks"));return a;}
+
+  /** Three storeys and a slate mansard, with a middle bay that stands forward and carries its own gable. */
+  static BuildingModel medium(){look("cinnabar_bricks","red","red_concrete");BlockRect r=new BlockRect(0,-26,16,-10),s=in(r,1);BuildingModel a=model(r,44);
+    shell(a,s,1,28,WALL);fill(a,s,1,1,PL);shell(a,s,2,8,CB);fill(a,s,9,9,Q);corners(a,s,2,28,Q);
+    for(Facing f:Facing.values()){Canvas c=new Canvas(a,s,f);boolean bay=f==Facing.SOUTH||f==Facing.NORTH;
+      for(int i:new int[]{2,6,10}){if(bay&&i==6)continue;sash(c,i,3,4,0,0,h(i,3,f.ordinal())<65);sash(c,i,12,5,0,0,h(i,12,f.ordinal())<60);sash(c,i,21,4,0,2,h(i,21,f.ordinal())<60);}}
+    ledge(a,s,28,2);mansard(a,s,30,2,3);BlockRect top=mansard(a,in(s,2),36,2,1);
+    for(Facing f:new Facing[]{Facing.EAST,Facing.WEST}){Canvas c=new Canvas(a,s,f);for(int i:new int[]{3,9})dormer(c,i,31,3,i==3);}
+    for(Facing f:new Facing[]{Facing.SOUTH,Facing.NORTH}){Canvas c=new Canvas(a,s,f);for(int i:new int[]{2,10})dormer(c,i,31,3,i==2);
+      for(int i=5;i<9;i++)for(int y=1;y<=35;y++){put(c,i,y,1,y==1?PL:y<9?CB:y==9?Q:WALL);if(y>28)for(int d=0;d<5;d++)put(c,i,y,-d,WALL);}
+      row(c,6,7,28,1,BRIGHT);row(c,5,8,29,1,Q);
+      for(int[] w:new int[][]{{12,5},{21,5},{31,4}})for(int k=6;k<8;k++){for(int u=0;u<w[1];u++){put(c,k,w[0]+u,1,null);put(c,k,w[0]+u,0,GLASS+"_stained_glass_pane");put(c,k,w[0]+u,-1,GLASS+"_stained_glass");put(c,k,w[0]+u,-2,LIT);}put(c,k,w[0],1,QS+"[type=bottom]");head(c,6,7,w[0]+w[1]-1,1,QT);}
+      for(int k=6;k<8;k++)for(int y=2;y<=7;y++){put(c,k,y,1,null);put(c,k,y,0,y<4?null:y==4?Q:GLASS+"_stained_glass_pane");if(y>4){put(c,k,y,-1,GLASS+"_stained_glass");put(c,k,y,-2,LIT);}}
+      head(c,6,7,7,1,QT);for(int k=6;k<8;k++){put(c,k,1,1,"polished_andesite_stairs[half=bottom,facing={in}]");put(c,k,2,0,"dark_oak_door[half=lower,facing={in}]");put(c,k,3,0,"dark_oak_door[half=upper,facing={in}]");}
+      // the little gable over the middle bay
+      for(int d=-6;d<=1;d++){String t=d==1?QT:SLT;put(c,4,35,d,t+"[half=bottom,facing={right}]");put(c,9,35,d,t+"[half=bottom,facing={left}]");put(c,5,36,d,t+"[half=bottom,facing={right}]");put(c,8,36,d,t+"[half=bottom,facing={left}]");
+        for(int k=6;k<8;k++){put(c,k,36,d,WALL);put(c,k,37,d,(d==1?QS:SLB)+"[type=bottom]");}}}
+    fill(a,top,38,38,Q);for(Facing f:Facing.values()){Canvas c=new Canvas(a,top,f);for(int i=0;i<c.width();i++)put(c,i,39,0,"iron_bars[east="+(bar(f,i,c.width())?"true":"false")+",west="+(bar(f,i,c.width())?"true":"false")+",north="+(bar(f,i,c.width())?"false":"true")+",south="+(bar(f,i,c.width())?"false":"true")+"]");}
+    return a;}
+  static boolean bar(Facing f,int i,int w){return f==Facing.SOUTH||f==Facing.NORTH;}
+
+  /** A clock tower: unbroken corner and middle piers, windows sunk between them, the clock on a wider head. */
+  static BuildingModel tall(){look("sulfur_bricks","yellow","yellow_concrete");BlockRect r=new BlockRect(0,-34,24,-10),s=in(r,1);BuildingModel a=model(r,124);
+    shell(a,r,1,13,CB);fill(a,r,1,2,PL);corners(a,r,3,13,Q);fill(a,s,14,79,VOID);
+    for(Facing f:Facing.values()){Canvas b=new Canvas(a,r,f),c=new Canvas(a,s,f);boolean front=f==Facing.SOUTH;
+      row(b,0,23,13,0,Q);row(b,-1,24,13,1,QS+"[type=top]");
+      for(int i:new int[]{4,18})sash(b,i,5,5,0,2,false);
+      for(int y=1;y<=10;y++)for(int i=9;i<15;i++){int e=y==10?2:y==9?1:0;if(i<9+e||i>14-e)continue;put(b,i,y,0,null);put(b,i,y,-1,i==9||i==14||y>8?Q:y>4?GLASS+"_stained_glass_pane":y==4?Q:front&&i>10&&i<13&&y>2?null:y<3?PL:"dark_oak_planks");if(y>4&&y<9&&i>9&&i<14){put(b,i,y,-2,GLASS+"_stained_glass");put(b,i,y,-3,LIT);}}
+      head(b,9,14,8,0,QT);head(b,10,13,9,0,QT);head(b,11,12,10,0,QT);
+      if(front)for(int k=11;k<13;k++){put(b,k,1,0,"polished_andesite_stairs[half=bottom,facing={in}]");put(b,k,1,-1,PL);put(b,k,2,-1,"polished_andesite_stairs[half=bottom,facing={in}]");put(b,k,2,-1,"dark_oak_door[half=lower,facing={in}]");put(b,k,3,-1,"dark_oak_door[half=upper,facing={in}]");}
+      for(int i=0;i<22;i++)for(int y=14;y<=79;y++){boolean pier=i<2||i>19||i==8||i==13;put(c,i,y,0,pier?Q.equals("")?Q:i==8||i==13?"quartz_pillar[axis=y]":Q:null);if(!pier)put(c,i,y,-1,WALL);else put(c,i,y,-1,WALL);}
+      int[] y0={18,40,62};for(int g=0;g<3;g++)for(int i:new int[]{4,10,16}){int t=13;boolean lit=h(i,g,f.ordinal())<45;
+        for(int k=i;k<i+2;k++){for(int u=0;u<t;u++){put(c,k,y0[g]+u,-1,u%5==4?WALL:GLASS+"_stained_glass_pane");put(c,k,y0[g]+u,-2,GLASS+"_stained_glass");put(c,k,y0[g]+u,-3,lit?LIT:"white_wool");}}
+        head(c,i,i+1,y0[g]+t-1,-1,"sulfur_brick_stairs");row(c,i-1,i+2,y0[g]-1,0,QS+"[type=top]");}
+      for(int y:new int[]{14,35,57}){row(c,0,21,y,0,Q);row(c,0,21,y+1,0,Q);row(c,-1,22,y+1,1,QS+"[type=bottom]");}
+      row(c,0,21,79,0,Q);row(c,0,21,78,0,Q);
+      for(int i=0;i<24;i++)if(Math.min(i,23-i)%3==0)put(b,i,79,0,QT+"[half=top,facing={in}]");}
+    shell(a,r,80,99,WALL);fill(a,r,80,80,BRIGHT);
+    for(Facing f:Facing.values()){Canvas b=new Canvas(a,r,f);
+      for(int y=81;y<=99;y++)for(int i:new int[]{0,1,22,23})put(b,i,y,0,Q);row(b,0,23,81,0,Q);row(b,0,23,99,0,Q);
+      for(int i=2;i<22;i++)for(int y=81;y<=99;y++){double d=Math.hypot(i-11.5,y-90);if(d<7.2){put(b,i,y,0,null);put(b,i,y,-1,"white_concrete");}else if(d<8.6)put(b,i,y,0,Q);}
+      for(int t=0;t<12;t++){int i=(int)Math.floor(12+6.2*Math.sin(t*Math.PI/6)-(t==0||t==6?0:0)),y=(int)Math.round(90+6.2*Math.cos(t*Math.PI/6));put(b,i,y,-1,"black_concrete");if(t==0||t==6)put(b,11,y,-1,"black_concrete");}
+      for(int y=90;y<=94;y++)row(b,11,12,y,-1,"black_concrete");for(int i=13;i<=15;i++)put(b,i,90,-1,"black_concrete");
+      row(b,-1,24,99,1,QS+"[type=top]");for(int i=0;i<24;i++)if(Math.min(i,23-i)%3==0)put(b,i,98,1,QT+"[half=top,facing={in}]");}
+    BlockRect cap=mansard(a,r,100,5,2);fill(a,cap,110,110,Q);for(Facing f:Facing.values()){Canvas c=new Canvas(a,cap,f);row(c,-1,c.width(),110,1,QS+"[type=bottom]");Canvas b=new Canvas(a,r,f);dormer(new Canvas(a,in(r,1),f),10,101,4,true);}
+    // open lantern, then the point
+    BlockRect l=in(cap,2);for(int y=111;y<=114;y++)for(int x=l.minX();x<l.maxX();x++)for(int z=l.minZ();z<l.maxZ();z++){boolean ex=x==l.minX()||x==l.maxX()-1,ez=z==l.minZ()||z==l.maxZ()-1;boolean mid=(x-l.minX()==4||x-l.minX()==5)||(z-l.minZ()==4||z-l.minZ()==5);if(ex&&ez||(ex||ez)&&mid&&false)a.set(x,y,z,m(Q));else if((ex||ez)&&((x-l.minX())%3==0&&ez||(z-l.minZ())%3==0&&ex))a.set(x,y,z,m("quartz_pillar[axis=y]"));}
+    fill(a,in(l,3),111,114,LIT);fill(a,l,115,115,Q);
+    for(int k=0;k<5;k++){BlockRect q=in(l,k);int y=116+(k<3?k:3+(k-3)*2);fill(a,q,y,y+(k<3?0:1),SLATE);if(k<4)for(Facing f:Facing.values()){Canvas c=new Canvas(a,q,f);for(int i=0;i<c.width();i++)put(c,i,y+(k<3?0:1),0,SLT+"[half=bottom,facing={in}]");}}
+    for(int y=123;y<=124;y++)a.set(11,y,-22,m("lightning_rod"));return a;}
+
+  /** The medium house after its roof and one front corner came down. */
+  static BuildingModel ruin(){BuildingModel a=medium();BlockRect r=a.area();
+    for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++){double d=Math.hypot(1-x,-12-z);int H=(int)(1+2.4*d+h(x/2,z/2,3)/40.);
+      for(int y=1;y<=44;y++){String b=a.get(x,y,z);if(b==null)continue;String n=b.replace("minecraft:","");boolean room=x>=2&&x<14&&z>=-24&&z<-12,lining=room&&(x==2||x==13||z==-24||z==-13);
+        if((y==9||y==19||y==29)&&room){a.set(x,y,z,y+1<H&&!(y==29&&d<13)?m("dark_oak_planks"):null);continue;}
+        if(room&&y<30&&!n.contains("pane")){a.set(x,y,z,lining&&y<H-1&&n.equals(VOID)?m("dark_oak_planks"):null);continue;}
+        if(n.equals(VOID)||n.contains("froglight")||n.equals("white_wool")||n.endsWith("stained_glass")){a.set(x,y,z,null);continue;}
+        boolean trim=x<1||x>14||z<-25||z>-12;
+        if(y>H||y>29.5+Math.max(0,d-8)*.75+h(x/2,z/2,9)/70.||trim&&y>H-4){a.set(x,y,z,null);continue;}
+        int g=h(x,y,z);
+        if(n.contains("pane")){a.set(x,y,z,h(x/3+z/3,y/9,7)<40?y%2==0?m("spruce_planks"):b:null);continue;}
+        if(n.equals(SLATE))a.set(x,y,z,m(g<35?"cracked_deepslate_tiles":SLATE));
+        else if(n.equals(WALL)&&H-y<3+h(x/2,y/3,z/2)/40)a.set(x,y,z,m(g<45?"cracked_stone_bricks":g<75?SB:"cobblestone"));
+        else if(n.equals(CB)&&h(x/2,y/2,z/2)<30)a.set(x,y,z,m(g<60?"cracked_stone_bricks":SB));}}
+    for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++){double d=Math.hypot(2-x,-13-z);boolean out=x<1||x>14||z<-25||z>-12;int top=(int)Math.round(4.6-d*.5+h(x,z,4)/80.);if(out)top=d<3?2:d<5+h(x,z,6)/50.?1:0;
+      for(int y=1;y<=top;y++)if(a.get(x,y,z)==null){int g=h(x,y,z+5);a.set(x,y,z,m(y==top&&g<30?"cobblestone_slab[type=bottom]":y==top&&g<45?SST+"[half=bottom,facing=east]":g<58?"cobblestone":g<74?"cracked_stone_bricks":g<84?WALL:g<94?"cobbled_deepslate":"dark_oak_planks"));}}
+    settle(a,r);
+    for(int y=5;y<29;y++)for(int x=2;x<14;x++)for(int z=-24;z<-12;z++)if(a.get(x,y,z)==null&&View.solid(a.get(x,y+1,z))&&(View.solid(a.get(x+1,y,z))||View.solid(a.get(x,y,z-1)))&&h(x,y,z+9)<18)a.set(x,y,z,m("cobweb"));
+    return a;}
+}
