@@ -189,19 +189,27 @@ my average is within 5 points of the others'.
 
 ## The steps to approval
 
-Parts stay modular throughout: shape, floors, roof, door and extras are separate and can be swapped. Every version goes
-through these in order. Anything that fails is fixed and starts again from the top.
+Agreed with Thalida on 2026-12-23. Parts stay modular throughout: shape, floors, roof, door and extras are separate and
+can be swapped.
 
-1. **Automatic check:** every listed file is built in every era. Right plot, floor count, file color, door side and age;
-   nothing floating, dark, windowless or with a chimney below its ridge.
-2. **Smell test:** a quick look at the builds on their own, from all sides, over a set that uses every part, abandoned
-   ones included. Does anything look odd? No real builds here; comparing is what the next steps are for.
-3. **Era grid:** fresh reviewers see mine hidden among real builds of the same era. None of mine may be picked out.
-4. **All-styles mix:** the same with every style together. None picked out, and my average within 5 points of the real
-   ones.
-5. **Cover:** every shape, floor, roof, door and extra has been through steps 3 and 4, in different combinations and
-   heights.
-6. **Thalida says yes** to the whole kit, part by part. Nothing goes in the game before that.
+One era at a time, medieval first:
+
+1. **Build** the parts, the abandoned versions and the empty lots.
+2. **Automatic check:** every listed file is built. Right plot, floor count, file color, door side and age; nothing
+   floating, dark, windowless or with a chimney below its ridge.
+3. **Smell test:** a quick look at the builds on their own, from all sides, over a set that uses every part. Does
+   anything look odd? No real builds here; comparing is what the era grid is for.
+4. **Era grid:** fresh reviewers see mine hidden among real builds of the same era. None may be picked out, and every
+   part has to go through it.
+5. **Thalida's look:** one sheet, only after the era grid passes. Thalida says what looks odd.
+6. **Lock the era** and start the next.
+
+Then, with all five locked:
+
+7. **All-styles mix:** none picked out, and my average within 5 points of the real ones.
+8. **Thalida approves** the whole kit, part by part. Nothing goes in the game before that.
+
+Anything that fails is fixed and that era goes back to step 2.
 
 ## Era grids, on every revision (Thalida's rule, 2026-12-23)
 
