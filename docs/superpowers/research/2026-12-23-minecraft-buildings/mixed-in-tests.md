@@ -1150,6 +1150,25 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - My smell test found a squashed bay on narrow towers with a short middle storey. The bay is now left out where its own gable has no room.
 - Still named: brown shutters, frames and timber that run together, and flat upper floors on the blue tower.
 
+### r162 to r164: gray leaded glass in unlit windows (not kept)
+
+| House             | r162           | r164           |
+| ----------------- | -------------- | -------------- |
+| Low blue house    | 78, 84, 84, 82 | 77, 82, 84, 82 |
+| Big timber house  | 70, 79, 84, 82 | 64, 66, 66, 66 |
+| Blue tower house  | 72, 86, 83, 81 | 72, 85, 83, 81 |
+| Pink timber house | 80, 78, 84, 77 | 76, 74, 84, 77 |
+| Low stone house   | 73, 70, 74, 72 | 73, 70, 74, 72 |
+| Red roof house    | 69, 71, 79, 75 | 63, 66, 68, 66 |
+| Purple house      | 66, 67, 71, 68 | 66, 67, 71, 68 |
+| **Average**       | **76.4**       | **73.0**       |
+| **Picked, of 28** | **11**         | **17**         |
+
+- Eight reviewers, four per sheet, half in each order. Sheet 2 also changed but was not scored.
+- Pale panes read as modern sash windows. Medieval windows need dark, warm or brown wooden openings, even if they are harder to see.
+- Tried and dropped before review: a rail under every one-floor window (it hid the file's color and squashed the windows) and darker shutters (they looked like black holes).
+- Still named: the low stone and purple houses show wide bare panels beside one big lattice, and want posts and a cross beam.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
