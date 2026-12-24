@@ -445,6 +445,28 @@ Six new reviewers, old and new sheets, half in the other order. Old is the redra
 The reviewers split on two houses: one of each pair liked the old blue tower house or the old purple house better.
 Still named: a small spike on a flat tower top, one floor repeated up the red tower, a dark gable on the low stone house.
 
+### Steeper tower roofs, pale dark-window glass: a tie, not kept as it was
+
+The same six reviewers scored the old and new sheets, half in the other order.
+Average 65 before and 65 after; mine picked out 15 times of 20 before, 13 after.
+
+| House                 | Old    | New    |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 64, 56 | 75, 67 |
+| Big stone tower       | 61, 52 | 61, 52 |
+| Low blue house        | 66, 58 | 70, 60 |
+| Tall red tower        | 56, 56 | 61, 57 |
+| Stone tower, pink top | 66, 55 | 77, 73 |
+| Teal house            | 76, 75 | 76, 74 |
+| Red roof, chimney     | 79, 67 | 77, 70 |
+| Pink timber house     | 80, 76 | 70, 79 |
+| Low stone house       | 68, 57 | 55, 50 |
+| Purple house          | 70, 64 | 48, 55 |
+
+What helped: tower roofs that rise from the full width of the tower. What hurt:
+light gray glass in dark windows, which reads as modern. Next version keeps the
+roofs, darkens the glass, gives the stone tower a timber top and opens the gables.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
