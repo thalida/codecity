@@ -1,6 +1,6 @@
 # Building research, one era at a time
 
-Each era gets the same steps: study tutorials and good builds, design short, medium, tall and abandoned versions, show Thalida **one picture**, change it until they say yes. Before showing it, put every building next to good builds of its own kind and fix what looks worse. Designs are original.
+Each era gets the same steps: study tutorials and good builds, design short, medium, tall and abandoned versions, show Thalida **one picture**, change it until they say yes. Before showing it, put every building next to good builds of its own kind and fix what looks worse. That covers every part, up close: windows, doors, walls, corners, base, roof, chimney and damage. Designs are original.
 
 | Era          | Status                   |
 | ------------ | ------------------------ |
@@ -31,9 +31,9 @@ The pictures come from a hand-made [prototype](medieval-prototype.java.txt), not
 | Building  | Compared with                                     | What mine got wrong                                      | Now                                                             |
 | --------- | ------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
 | Short     | [Small house], [townhouse]                        | Squashed top floor, heavy beams all round                | Stone base set in, one tall shuttered window                    |
-| Medium    | [Connected houses], [market house], [harbor house] | Small square windows, a new gadget on each, no calm area | Two tall storeys and a gable, one tall window per bay           |
-| Tall      | [Town tower], [stone tower]                       | Rows of small windows, like a block of flats             | Mostly plain wall, openings that grow upward, a rich top        |
-| Abandoned | [Castle ruins]                                    | Damage sprinkled everywhere                              | One corner fallen in, walls stepping down to it, a rubble heap  |
+| Medium    | [Connected houses], [market house], [harbor house] | Small square windows, a new gadget on each, no calm area | Two tall storeys and a gable, one tall window per bay; arched door and windows in the stone |
+| Tall      | [Town tower], [stone tower]                       | Boxed-in slits, some missing, off centre; tiny door; blank base | Paired windows in tall recessed arches, plain even slits, arched door, buttresses, open bell room |
+| Abandoned | [Castle ruins]                                    | Damage sprinkled everywhere                              | One corner fallen in, walls stepping down to it, open to the ground, a rubble heap  |
 
 **How it is built**
 
@@ -50,8 +50,8 @@ Glass is stained in the file's colour and set back in the wall. Two layers, a pa
 | Building | Design                                                                                         |
 | -------- | ---------------------------------------------------------------------------------------------- |
 | Cottage  | Three high with spruce shutters                                                                |
-| Hall     | One design per storey: rounded top, then square top, then one in the gable; shop arches below |
-| Tower    | Slits low down, then a pair of arches, then a tall pair                                        |
+| Hall     | One design per storey: rounded top, then square top, then one in the gable; small arches in the stone |
+| Tower    | Plain slits low down, then two arched lights in a recessed arch, then a taller pair. All line up on the middle |
 
 More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
 
@@ -61,7 +61,7 @@ More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
 
 | Part      | Blocks                                                                          |
 | --------- | ------------------------------------------------------------------------------- |
-| Base      | Stone bricks, cobblestone lowest, a little andesite                             |
+| Base      | Stone bricks, cobblestone lowest and in small patches                            |
 | Beams     | Stripped spruce with spruce planks, or dark oak on the cottage                  |
 | Panels    | The file type's colour in terracotta or wool                                    |
 | Tower     | A brick or stone block in the file type's colour, with stone brick corners      |
@@ -70,7 +70,7 @@ More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
 
 **Abandoned**
 
-One big collapse with its rubble right below it. Walls step down towards it, broken floors stay behind, and stone shows only where plaster fell near the break. Webs go only where two surfaces meet. The rest of the house stays whole.
+One big collapse with its rubble right below it. Walls step down towards it, broken floors stay behind, and whole panels beside the break are bare stone. Webs go only where two surfaces meet. The rest of the house stays whole.
 
 **Still open**
 

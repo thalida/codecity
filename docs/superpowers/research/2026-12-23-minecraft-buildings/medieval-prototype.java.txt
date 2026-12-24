@@ -10,7 +10,7 @@ class Med {
   static BlockRect in(BlockRect r,int k){return new BlockRect(r.minX()+k,r.minZ()+k,r.maxX()-k,r.maxZ()-k);}
   static void fill(BuildingModel a,BlockRect r,int y0,int y1,String b){for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++)for(int y=y0;y<=y1;y++)a.set(x,y,z,m(b));}
   static int h(int a,int b,int c){int v=a*73856093^b*19349663^c*83492791;v^=v>>>13;v*=0x5bd1e995;v^=v>>>15;return Math.floorMod(v,100);}
-  static String stone(int i,int y,int s){int q=h(i/3,y/2,s);return y==1||y==2&&q<40?"cobblestone":q<9?"andesite":SB;}
+  static String stone(int i,int y,int s){int q=h(i/2,y,s);return y==1||y==2&&q<40?"cobblestone":q<7?"cobblestone":SB;}
   static void put(Canvas c,int i,int y,int out,String b){c.set(i,y,out,m(b));}
   static void row(Canvas c,int i0,int i1,int y,int out,String b){for(int i=i0;i<=i1;i++)put(c,i,y,out,b);}
   /** Glass set one block back in the wall, so the opening has real depth. */
@@ -46,7 +46,7 @@ class Med {
     for(Facing f:Facing.values()){Canvas c=new Canvas(a,r,f),g=new Canvas(a,b,f);
       for(int i=0;i<8;i++){put(c,i,4,0,BEAM);if(i==0||i==7||i==2||i==5)put(c,i,3,0,BST+"[half=top,facing={in}]");}
       for(int i=1;i<7;i++)for(int y=5;y<=8;y++)put(c,i,y,0,PANEL);
-      for(int i=2;i<6;i++)put(c,i,8,0,BEAM);
+      for(int i=1;i<7;i++)put(c,i,8,0,BEAM);
       // panes sit just inside the wall face on a house this small, so the glass still shows
       if(f!=Facing.EAST){for(int i=3;i<5;i++)for(int y=5;y<=7;y++){put(c,i,y,0,GL+"_stained_glass_pane");put(c,i,y,-1,GL+"_stained_glass");put(c,i,y,-2,f==Facing.SOUTH?"ochre_froglight":VOID);}
         for(int i:new int[]{2,5})for(int y=5;y<=7;y++)put(c,i,y,1,"spruce_trapdoor[half=bottom,open=true,facing={out}]");}
@@ -54,38 +54,43 @@ class Med {
       else if(f!=Facing.EAST){put(g,2,2,0,GL+"_stained_glass_pane");put(g,3,2,0,GL+"_stained_glass_pane");}}
     gable(a,r,9,1,"spruce_planks","spruce_stairs",new int[0]);opening(new Canvas(a,r,Facing.SOUTH),3,4,10,11,true);
     Canvas e=new Canvas(a,r,Facing.EAST);
-    for(int y=1;y<=13;y++)for(int i=y<5?1:2;i<(y<5?5:4);i++)for(int o=0;o<2;o++)put(e,i,y,o,y==13?SSL+"[type=bottom]":h(i,y,2)<35?"cobblestone":SB);
-    put(e,1,5,1,SST+"[half=bottom,facing={right}]");put(e,4,5,1,SST+"[half=bottom,facing={left}]");return a;}
+    for(int y=1;y<=13;y++)for(int i=y<4?1:2;i<(y<4?5:4);i++)for(int o=0;o<2;o++)put(e,i,y,o,y==13?SSL+"[type=bottom]":h(i,y,2)<22?"cobblestone":SB);
+    put(e,1,4,1,SST+"[half=bottom,facing={right}]");put(e,4,4,1,SST+"[half=bottom,facing={left}]");
+    for(int y=5;y<=7;y++){put(e,4,y,0,POST);if(y>5){put(e,5,y,0,GL+"_stained_glass_pane");put(e,5,y,-1,GL+"_stained_glass");put(e,5,y,-2,"ochre_froglight");}}return a;}
 
   static BuildingModel medium(){wood("stripped_spruce_log","spruce","light_blue",System.getenv().getOrDefault("P2","light_blue_wool"),"light_blue_concrete");
     BlockRect r=new BlockRect(0,-26,16,-10),b=in(r,1);BuildingModel a=model(r,43);stoneWall(a,b,8,9);fill(a,r,9,24,VOID);
     for(Facing f:Facing.values()){Canvas c=new Canvas(a,b,f);boolean front=f==Facing.SOUTH;
-      if(front){for(int at:new int[]{1,10}){opening(c,at,at+2,1,5,at==10);row(c,at,at+2,1,-1,BEAM);row(c,at,at+2,1,0,BSL+"[type=top]");head(c,at,at+2,5,0,SST);}
-        for(int i=6;i<8;i++)for(int y=1;y<=4;y++)put(c,i,y,0,null);for(int i=6;i<8;i++)for(int y=3;y<=4;y++)put(c,i,y,-1,BEAM);doors(c,6,-1);head(c,6,7,4,0,SST);
-        for(int i:new int[]{5,8})put(c,i,4,1,"lantern[hanging=true]");}
-      else for(int at:new int[]{3,9}){opening(c,at,at+1,3,5,h(at,2,f.ordinal())<40);head(c,at,at+1,5,0,SST);}
+      for(int at:new int[]{2,10}){opening(c,at,at+1,3,6,front);head(c,at,at+1,6,0,SST);row(c,at,at+1,2,0,SB);row(c,at,at+1,2,1,SSL+"[type=top]");}
+      if(front){for(int i=5;i<9;i++)for(int y=1;y<=6;y++){put(c,i,y,0,null);put(c,i,y,-1,i==5||i==8||y==3?POST:y<3?null:GL+"_stained_glass_pane");if(y>3)put(c,i,y,-2,i==5||i==8?POST:GL+"_stained_glass");if(y>3)put(c,i,y,-3,"ochre_froglight");}
+        doors(c,6,-1);head(c,5,8,6,0,SST);}
       Canvas o=new Canvas(a,r,f);for(int i=0;i<16;i++)put(o,i,8,0,i%5==0?BST+"[half=top,facing={in}]":i%5==1||i%5==4?null:BSL+"[type=top]");}
     storey(a,r,9,8,new int[]{0,5,10,15},21,true);storey(a,r,17,8,new int[]{0,5,10,15},22,false);
     for(Facing f:Facing.values()){Canvas c=new Canvas(a,r,f);row(c,0,15,17,1,BSL+"[type=bottom]");}
     gable(a,r,25,2,D,DST,new int[]{5,10});
-    for(Facing f:new Facing[]{Facing.SOUTH,Facing.NORTH}){Canvas c=new Canvas(a,r,f);opening(c,7,8,27,31,true);row(c,7,8,27,0,BSL+"[type=bottom]");head(c,7,8,31,0,BST);opening(c,7,8,35,36,false);row(c,0,15,25,1,BSL+"[type=bottom]");}
-    for(int z:new int[]{-22,-21})for(int x=11;x<14;x++)for(int y=27;y<=42;y++)a.set(x,y,z,m(y==42?SSL+"[type=bottom]":y==41?SB:h(x,y,z)<30?"cobblestone":SB));return a;}
+    for(Facing f:new Facing[]{Facing.SOUTH,Facing.NORTH}){Canvas c=new Canvas(a,r,f);opening(c,7,8,27,31,true);row(c,7,8,27,0,BSL+"[type=bottom]");head(c,7,8,31,0,BST);for(int y=34;y<40;y++)row(c,7,8,y,0,POST);row(c,0,15,25,1,BSL+"[type=bottom]");}
+    for(int z:new int[]{-22,-21})for(int x=11;x<14;x++)for(int y=27;y<=42;y++)a.set(x,y,z,m(y==42?SSL+"[type=bottom]":h(x,y,z)<14?"cobblestone":SB));corners(a,b,3,6);corners(a,r,11,15);corners(a,r,19,23);return a;}
+  /** Windows on two walls share the space behind a corner, so both get glass there. */
+  static void corners(BuildingModel a,BlockRect r,int y0,int y1){for(int y=y0;y<=y1;y++)for(int i=2;i<4;i++)for(int j=2;j<4;j++)for(int x:new int[]{r.minX()+i,r.maxX()-1-i})for(int z:new int[]{r.minZ()+j,r.maxZ()-1-j})a.set(x,y,z,m(GL+"_stained_glass"));}
 
   /** Mostly plain wall; the openings grow and the stonework gets richer towards the top. */
   static BuildingModel tall(){wood("stripped_spruce_log","spruce","red",System.getenv().getOrDefault("P3","bricks"),"red_concrete");
     BlockRect r=new BlockRect(0,-34,24,-10),s=in(r,1);BuildingModel a=model(r,124);stoneWall(a,r,11,30);fill(a,s,12,83,VOID);
     for(Facing f:Facing.values()){Canvas b=new Canvas(a,r,f),c=new Canvas(a,s,f);boolean front=f==Facing.SOUTH;
       row(b,0,23,12,0,SST+"[half=bottom,facing={in}]");
-      if(front){for(int i=10;i<14;i++)for(int y=1;y<=7;y++){put(b,i,y,0,null);put(b,i,y,-1,BEAM);}for(int i=9;i<15;i+=5)for(int y=1;y<=7;y++)put(b,i,y,1,y==7?SST+"[half=bottom,facing="+(i==9?"{right}":"{left}")+"]":"polished_andesite");
-        row(b,10,13,8,1,SSL+"[type=bottom]");for(int i=11;i<13;i++)for(int y=1;y<=2;y++)put(b,i,y,-1,null);doors(b,11,-1);head(b,10,13,7,0,SST);}
+      for(int i:new int[]{0,1,22,23})for(int y=1;y<=8;y++)put(b,i,y,1,y==8?SST+"[half=bottom,facing={in}]":stone(i,y,f.ordinal()+50));
+      if(front){for(int y=1;y<=9;y++)for(int i=8;i<16;i++)if(y<8||i>8&&i<15&&(y<9||i>9&&i<14)){put(b,i,y,0,null);put(b,i,y,-1,SB);}
+        head(b,8,15,7,0,SST);head(b,9,14,8,0,SST);head(b,10,13,9,0,SST);
+        for(int i=10;i<14;i++)for(int y=1;y<=7;y++){boolean jamb=i==10||i==13;put(b,i,y,-1,null);put(b,i,y,-2,y==3||jamb&&y<3?POST:y<3?null:GL+"_stained_glass_pane");if(y>3){put(b,i,y,-3,GL+"_stained_glass");put(b,i,y,-4,"ochre_froglight");}}
+        doors(b,11,-2);head(b,10,13,7,-1,SST);}
+      else for(int i:new int[]{7,16})hole(b,i,5,3);
       for(int i=0;i<22;i++)for(int y=12;y<=83;y++){boolean quoin=i<2||i>19||(i==2||i==19)&&(y/2)%2==0;put(c,i,y,0,quoin?SB:PANEL);}
       for(int y:new int[]{35,59}){row(c,0,21,y,0,SB);row(c,-1,22,y,1,SSL+"[type=top]");}
-      // stage one: arrow slits only
-      for(int i:new int[]{5,16})for(int y:new int[]{17,27})if(h(i,y,f.ordinal())<80)slit(c,i,y,3);
-      // stage two: one pair of arched lights, slits either side
-      pair(c,42,6,front);for(int i:new int[]{4,17})if(h(i,44,f.ordinal())<60)slit(c,i,44,3);
-      // stage three: the great window
-      pair(c,64,12,f!=Facing.WEST);for(int i:new int[]{4,17})slit(c,i,68,4);
+      // stage one: plain slits in even pairs, lined up with the lights above
+      for(int y:new int[]{18,27})for(int i:new int[]{6,15})hole(c,i,y,3);
+      // the windows climb the middle, each inside a taller recessed arch
+      bay(c,5,16,39,56);lights(c,41,8,h(f.ordinal(),2,5)<50);
+      bay(c,5,16,62,81);lights(c,64,13,f==Facing.SOUTH||f==Facing.EAST);
       // the head swells back out on brackets
       for(int i=0;i<24;i++){put(b,i,83,0,i%3==0||i==23?SST+"[half=top,facing={in}]":null);put(b,i,84,0,i%3==0||i==23?SB:SST+"[half=top,facing={in}]");}
     }
@@ -94,38 +99,43 @@ class Med {
     for(int x:new int[]{0,19})for(int z:new int[]{-34,-15}){BlockRect t=new BlockRect(x,z,x+5,z+5);fill(a,t,86,97,SB);fill(a,in(t,1),88,97,VOID);
       for(Facing f:Facing.values()){Canvas c=new Canvas(a,t,f);for(int y=87;y<=95;y++)row(c,1,3,y,0,PANEL);put(c,2,91,0,null);put(c,2,92,0,null);put(c,2,93,0,SST+"[half=top,facing={in}]");}
       spire(a,t,98,3);}
-    BlockRect u=in(r,5);fill(a,u,88,103,SB);fill(a,in(u,1),90,102,null);fill(a,in(u,4),90,102,VOID);
+    BlockRect u=in(r,5);fill(a,u,88,103,SB);fill(a,in(u,1),90,102,null);fill(a,in(u,1),102,102,BEAM);fill(a,in(u,6),101,101,BEAM);a.set(12,100,-22,m("gold_block"));a.set(11,100,-22,m("gold_block"));a.set(12,100,-23,m("gold_block"));a.set(11,100,-23,m("gold_block"));
     for(Facing f:Facing.values()){Canvas c=new Canvas(a,u,f);for(int i=0;i<14;i++)for(int y=88;y<=93;y++)put(c,i,y,0,i<2||i>11||y==93?SB:PANEL);
       for(int at:new int[]{2,8}){for(int i=at;i<at+4;i++)for(int y=94;y<=101;y++)put(c,i,y,0,null);head(c,at,at+3,101,0,SST);for(int y=94;y<=101;y++)put(c,at==2?6:7,y,0,"polished_andesite");}}
     spire(a,u,104,3);return a;}
-  static void slit(Canvas c,int i,int y,int tall){for(int k=-1;k<=1;k++)for(int u=-1;u<=tall;u++)put(c,i+k,y+u,0,SB);opening(c,i,i,y,y+tall-1,false);}
-  /** Two lights sharing a stone frame and a slim column. */
-  static void pair(Canvas c,int y,int tall,boolean lit){for(int i=7;i<=14;i++)for(int u=-1;u<=tall+1;u++)put(c,i,y+u,0,u==tall+1&&(i<9||i>12)?PANEL:SB);
-    for(int at:new int[]{8,11}){opening(c,at,at+2,y,y+tall-1,lit);head(c,at,at+2,y+tall-1,0,SST);}
-    for(int u=0;u<tall;u++){put(c,10,y+u,0,u==0||u==tall-1?SB:"stone_brick_wall");put(c,11,y+u,0,u==0||u==tall-1?SB:"stone_brick_wall");}
-    row(c,7,14,y-1,1,SST+"[half=top,facing={in}]");}
+  static void hole(Canvas c,int i,int y,int tall){for(int u=0;u<tall;u++){put(c,i,y+u,0,null);put(c,i,y+u,-1,VOID);}}
+  /** A shallow blind arch: the wall steps back one block and closes in a stepped curve. */
+  static void bay(Canvas c,int i0,int i1,int y0,int y1){for(int y=y0;y<=y1;y++){int e=y==y1?3:y==y1-1?1:0;for(int i=i0+e;i<=i1-e;i++){put(c,i,y,0,null);put(c,i,y,-1,PANEL);}
+      if(e>0||y==y1-2){put(c,i0+e,y,0,"brick_stairs[half=top,facing={left}]");put(c,i1-e,y,0,"brick_stairs[half=top,facing={right}]");}}
+    row(c,i0,i1,y0-1,0,SB);row(c,i0,i1,y0-1,1,null);}
+  /** Two tall arched lights either side of a stone column, flush with the back of the recess. */
+  static void lights(Canvas c,int y,int tall,boolean lit){for(int i=6;i<=15;i++){put(c,i,y-1,-1,SB);put(c,i,y-1,0,SSL+"[type=bottom]");}
+    for(int u=0;u<=tall;u++)for(int i=6;i<=15;i++)if(i==6||i==15||i==10||i==11||u==tall)put(c,i,y+u,-1,SB);
+    for(int at:new int[]{7,12}){for(int i=at;i<at+3;i++)for(int u=0;u<tall;u++){put(c,i,y+u,-1,GL+"_stained_glass_pane");put(c,i,y+u,-2,GL+"_stained_glass");put(c,i,y+u,-3,lit?"ochre_froglight":VOID);}
+      for(int i:new int[]{at,at+2})put(c,i,y+tall-1,-2,SB);head(c,at,at+2,y+tall-1,-1,SST);}}
   static void spire(BuildingModel a,BlockRect r,int y0,int rise){int w=r.maxX()-r.minX();for(Facing f:Facing.values()){Canvas c=new Canvas(a,r,f);row(c,-1,w,y0,1,DST+"[half=bottom,facing={in}]");}
     for(int k=0;k<(w+1)/2;k++){BlockRect q=in(r,k);for(int s=0;s<(k==0?1:rise);s++){int y=y0+(k==0?0:1+(k-1)*rise+s);fill(a,q,y,y,D);if(s==(k==0?0:rise-1)&&q.maxX()-q.minX()>1)for(Facing f:Facing.values()){Canvas c=new Canvas(a,q,f);for(int i=0;i<c.width();i++)put(c,i,y,0,DST+"[half=bottom,facing={in}]");}}}}
 
   /** One big collapse at a corner: walls step down to it, broken floors stay behind, the rest lies in a heap. */
   static BuildingModel ruin(){BuildingModel a=medium();BlockRect r=a.area();
-    for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++){double d=Math.hypot(15-x,-11-z);int H=(int)(3+1.95*d+h(x/2,z/2,3)/25.);
+    for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++){double d=Math.hypot(15-x,-11-z);int H=(int)(1+2.0*d+h(x/2,z/2,3)/40.);
       for(int y=1;y<=43;y++){String b=a.get(x,y,z);if(b==null)continue;String n=b.replace("minecraft:","");boolean in=x>=2&&x<14&&z>=-24&&z<-12;
         boolean floor=(y==9||y==17||y==25)&&x>0&&x<15&&z>-26&&z<-11&&(n.equals(VOID)||n.contains("glass"));
-        if(floor){a.set(x,y,z,d*2.6+h(x,z,y)/25.>(y-5)?m(h(x,z,1)<12?"spruce_slab[type=top]":"spruce_planks"):null);continue;}
+        if(floor){a.set(x,y,z,d*2.0+h(x/2,z/2,y)/40.>y-1?m(h(x,z,1)<12?"spruce_slab[type=top]":"spruce_planks"):null);continue;}
         boolean ring=x>0&&x<15&&z>-26&&z<-11&&(x==1||x==14||z==-25||z==-12);
         if(n.equals(VOID)||n.contains("froglight")||n.equals(BEAM)&&ring){a.set(x,y,z,ring&&y<H-2?m("dark_oak_planks"):null);continue;}
-        int top=n.equals(POST)?H+3:H;
+        int top=y>25?z>=-13?H-7:H-1:y<9?H-1:n.equals(POST)?H+3:H;
         if(y>top){a.set(x,y,z,null);continue;}
+        if(n.endsWith("stained_glass")){a.set(x,y,z,null);continue;}
         if(n.contains("glass")){a.set(x,y,z,h(x+z,y/3,7)<35&&y<H-6?b:null);continue;}
-        int g=h(x,y,z);boolean raw=H-y<5+h(x/2,z/2,8)/30||(y<14&&h((x+z)/4,1,6)<45&&y>=9);
+        int g=h(x,y,z);boolean raw=Math.max(15-x,-11-z)<10;
         String grey=g<50?"cracked_stone_bricks":g<78?SB:"cobblestone";
         if(n.equals(PANEL))a.set(x,y,z,m(raw?grey:PANEL));
         else if(n.equals(SB)||n.equals("andesite"))a.set(x,y,z,m(g<(H-y<8?60:26)?"cracked_stone_bricks":SB));
         else if(n.equals(D))a.set(x,y,z,m(g<30?"cracked_deepslate_tiles":D));
       }}
     // what fell, heaped under the break and spilling out of it
-    for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++){double d=Math.hypot(14-x,-12-z);int top=(int)Math.round(4.8-d*.5+h(x,z,4)/60.);if(x<0||x>15||z<-26||z>-11)top=Math.min(top,1+h(x/2,z/2,6)/60);
+    for(int x=r.minX();x<r.maxX();x++)for(int z=r.minZ();z<r.maxZ();z++){double d=Math.hypot(14-x,-12-z);int top=(int)Math.round(3.1-d*.4+h(x,z,4)/80.);if(x<0||x>15||z<-26||z>-11)top=d<3.5+h(x,z,6)/50.?1:0;
       for(int y=1;y<=top;y++)if(a.get(x,y,z)==null){int g=h(x,y,z+5);a.set(x,y,z,m(y==top&&g<30?"cobblestone_slab[type=bottom]":y==top&&g<45?"stone_brick_stairs[half=bottom,facing=west]":g<62?"cobblestone":g<78?"cracked_stone_bricks":g<96?"cobbled_deepslate":"spruce_planks"));}}
     settle(a,r);
     // webs only where two surfaces meet, moss only under broken floors
