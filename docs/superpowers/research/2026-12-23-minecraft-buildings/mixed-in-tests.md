@@ -1243,6 +1243,24 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - From here a change is measured by how far the changed houses move beyond the unchanged ones, with separate reviewers for each version.
 - Still named: square lattice windows of different sizes with no frame, and a thick plain plank roof edge.
 
+### r168 against r171: shutters, planted sills and a two-tone roof edge (not kept)
+
+| House                       | r168           | r171           |
+| --------------------------- | -------------- | -------------- |
+| Pink timber house           | 82, 85, 83, 85 | 82, 88, 79, 79 |
+| Low stone house             | 78, 74, 86, 88 | 72, 83, 71, 83 |
+| Red roof house              | 75, 77, 85, 87 | 66, 82, 66, 78 |
+| Purple house                | 68, 70, 79, 81 | 62, 80, 63, 71 |
+| **Average**                 | **80.2**       | **75.3**       |
+| The 13 real builds, average | 86.7           | 85.9           |
+| **Picked, of 16**           | **3**          | **7**          |
+
+- Four new reviewers saw r171. The r168 scores are the four separate ones from the round before.
+- Rule set beforehand: keep only with a gain of 3 points beyond the real builds and no more picks. It changed by -4.1 and was picked more, so it is undone.
+- The other two sheets changed only slightly and were not scored.
+- Three of four asked for the same thing: one tall, narrow window centered in each timber bay, all matching, with a smaller one in the gable. Shutters and flowers on low fronts read as clutter.
+- A real fault turned up on the way. In 58 of 799 houses a glowing block showed beside a window at a corner or an arch, in every version so far. It is fixed in the shared window step, and the automatic check now looks for it at three ages.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
