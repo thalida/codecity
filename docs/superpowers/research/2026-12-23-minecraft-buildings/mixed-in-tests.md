@@ -1391,8 +1391,9 @@ The same r168 picture was scored by four separate groups of four reviewers:
 
 ### Wider comparison set (set 2026-12-24, before any scores on it)
 
-Thalida pointed out that the real builds were too narrow a set, mostly rustic cottages, and that the claim "real medieval
-roofs are light" was wrong. Both are true. That claim is withdrawn, and light looks are only extras beside the dark ones.
+Claude picked the earlier real builds, picked them too narrowly (mostly rustic cottages), and from them wrongly claimed
+that real medieval roofs are light. Thalida had already said dark roofs are common, and Claude did not go back and check.
+The claim is withdrawn, and light looks are only extras beside the dark ones.
 
 - **How the 36 were picked:** nine Google image searches, four single buildings from the top of each. The searches were
   "minecraft" plus: medieval house, medieval town house build, medieval stone manor build, medieval city buildings,
@@ -1407,6 +1408,30 @@ roofs are light" was wrong. Both are true. That claim is withdrawn, and light lo
 - **Reviewer question:** the same, plus one paragraph saying the range is wide on purpose and that being a different kind
   of medieval building is not a reason to stand out.
 - **Unchanged:** the pass mark and the rule for keeping a change. Scores on these sheets are not compared with older ones.
+
+### Best so far on the wider set: failed
+
+| House                    | Score | Picked, of 6 |
+| ------------------------ | ----- | ------------ |
+| Tall blue, 1201          | 67.3  | 6            |
+| Low orange, 1209         | 70.0  | 6            |
+| Blue, brick roof, 1203   | 71.7  | 4            |
+| Purple, 1210             | 73.7  | 3            |
+| Pink, heavy timber, 1202 | 74.5  | 4            |
+| Teal, 1206               | 77.2  | 3            |
+| Blue, red roof, 1207     | 78.2  | 0            |
+| Tall pink, 1205          | 81.7  | 0            |
+| Pink timber, 1208        | 82.2  | 0            |
+| Red with tower, 1204     | 85.2  | 0            |
+
+- Eighteen new reviewers, six a sheet. **Mine average 76.2, the real builds 87.9: a gap of 11.7, and 5 is allowed.**
+- **Mine picked 26 times of 60 (43%), real builds 23 of 372 (6%).** Mild picks are counted as picks for both.
+- **Two real builds took 22 of the 23 real picks:** the second tower (12 of 12, a spiky fantasy tower) and the fourth brick
+  house (10 of 12, nearly all planks). Without them the real builds average 90.1 with 1 pick of 348.
+- **Stricter from here on:** both stay on the sheets, but a pass must hold with them counted and with them left out.
+- Reasons given most: a small stone gable stuck across the front windows (1201), a dark ragged gable opening in a bare wall
+  (1209), scattered unframed ground-floor windows (1203, 1206), and timber so thick it reads as slabs (1202, 1210).
+- No reviewer objected to a dark roof.
 
 ## Round 9: failed
 
