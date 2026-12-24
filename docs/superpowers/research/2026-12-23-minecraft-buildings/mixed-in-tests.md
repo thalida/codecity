@@ -345,6 +345,22 @@ planks. Both reviewers of the third sheet called the walls flat and untextured. 
 Three revisions in a row followed what reviewers asked for and scored lower. Their picks show which building is off, not
 what will fix it. Next: measure how the highest-scored real houses build a wall before changing another tile.
 
+### Medieval, all 12 file colors: a new starting point
+
+Every test above used only yellow and teal files. The kit now works in all 12 CodeCity colors, each as concrete, wool or
+terracotta by the file's last edit, never mixed. Teal has no dye, so it uses copper, prismarine and warped planks. Because
+CodeCity decides the wall block, reviewers are now told never to count its color or texture. Scores from here can't be
+compared with the ones above. Same 10 files, places and real builds, two reviews a sheet.
+
+| Version                                              | Picked out | Average | Kept |
+| ---------------------------------------------------- | ---------- | ------- | ---- |
+| Stackable tiles                                      | 15 of 20   | 66      | Yes  |
+| Narrow one-block windows with one wall block between | 17 of 20   | 63      | No   |
+
+Matching the timber to the file color was looked at and dropped by Thalida: all houses keep the same brown wood. Named
+most often: one small window repeated in a grid, and short houses with only a strip of stone under them. Next test: a full
+stone ground floor on 3 and 4 floor houses, wherever a colored floor remains above it.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
