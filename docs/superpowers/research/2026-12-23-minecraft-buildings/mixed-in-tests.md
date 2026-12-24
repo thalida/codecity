@@ -1,0 +1,65 @@
+# Mixed-in tests
+
+Each sheet mixes our samples with frames of other people's builds. A fresh reviewer who has
+seen nothing else gives every building a chance that a program made it, and a quality out of 10.
+One reviewer per sheet, so treat a single number as rough. The other builds come from the videos in
+`parts.md`; some show the same building twice, or only part of one.
+
+## Round 1 (stackable floors): failed
+
+All 20 of ours were suspected. No sheet passed.
+
+| Era | Short | Medium | Tall | Abandoned |
+| --- | --- | --- | --- | --- |
+| Medieval | 80%, 5/10 | 62%, 7/10 | 85%, 5/10 | 72%, 5/10 |
+| Victorian | 80%, 6/10 | 60%, 8/10 | 82%, 6/10 | 60%, 6/10 |
+| Art deco | 76%, 6/10 | 82%, 5/10 | 88%, 6/10 | 86%, 4/10 |
+| Contemporary | 85%, 4/10 | 80%, 5/10 | 93%, 3/10 | 88%, 3/10 |
+| Neon | 87%, 4/10 | 92%, 3/10 | 90%, 4/10 | 91%, 3/10 |
+
+Part of this is the picture: ours all share one flat preview style, sky and camera, so spotting one
+gives away the rest. The faults in the buildings themselves:
+
+- Neon: the maze pattern reads as wallpaper, there are no readable windows or floors, two colors only.
+- Contemporary: thick lid roofs, blank panels, boxes that only touch, lit windows scattered singly.
+- Art deco: windows vanish between the stripes, the same spikes at every step, noisy yellow brick.
+- Medieval: short house too dark with a tiny door, tall tower bare and gray.
+- Victorian: tall one trimmed equally everywhere, so nothing leads the eye.
+- Abandoned: the same diagonal bite every time, random gray blocks, rubble climbing the wall.
+
+## Round 2 (lighter medieval, calmer tall ones, neon without the maze, varied collapses): failed
+
+All 20 suspected again. From here reviewers also score the building alone, ignoring sky, light and
+camera. Cells are overall / building alone, then quality. The preview pictures also changed this
+round (trees, softer light, varied cameras), so round 1 and 2 numbers are not strictly like for like.
+
+| Era | Short | Medium | Tall | Abandoned |
+| --- | --- | --- | --- | --- |
+| Medieval | 85 / 65%, 6 | 82 / 64%, 6 | 78 / 58%, 6 | 82 / 60%, 6 |
+| Victorian | 82 / 62%, 6 | 78 / 55%, 7 | 80 / 62%, 6 | 85 / 68%, 6 |
+| Art deco | 80 / 58%, 7 | 82 / 60%, 7 | 84 / 68%, 6 | 88 / 78%, 5 |
+| Contemporary | 88 / 72%, 5 | 80 / 62%, 6 | 94 / 85%, 3 | 93 / 88%, 3 |
+| Neon | 92 / 82%, 3 | 88 / 74%, 5 | 90 / 76%, 5 | 94 / 90%, 3 |
+
+What gave them away: box plans, stacked-lump spires, small doors, windows lit at random, trim spread
+evenly, mirror symmetry, and ruins that look like something was subtracted from a finished building.
+
+## Round 3 (new shapes, curved roofs, double doors, side wings, boarded ruins): failed
+
+19 of 20 suspected (over 50% overall). The tall contemporary tower was the first to get under, though
+its quality score was only 4. Skies, light and cameras were varied more again, so the building-alone
+number is the fairer one to compare between rounds.
+
+| Era | Short | Medium | Tall | Abandoned |
+| --- | --- | --- | --- | --- |
+| Medieval | 85 / 58%, 6 | 70 / 55%, 7 | 74 / 48%, 6 | 74 / 48%, 7 |
+| Victorian | 86 / 62%, 6 | 60 / 42%, 8 | 83 / 65%, 5 | 72 / 42%, 7 |
+| Art deco | 84 / 58%, 7 | 78 / 66%, 6 | 78 / 55%, 6 | 83 / 68%, 6 |
+| Contemporary | 88 / 68%, 5 | 82 / 72%, 6 | 35 / 42%, 4 | 85 / 72%, 5 |
+| Neon | 92 / 78%, 4 | 88 / 82%, 4 | 72 / 52%, 6 | 95 / 90%, 3 |
+
+Other builders on the same sheets: 3 to 32% building alone, quality 3 to 9.
+
+What gave them away: neighbouring parts that ignore each other, blank sides beside a detailed front,
+an accent color with no clear job, the same window on every floor of a tower, small doors, and
+collapses that are one smooth diagonal.
