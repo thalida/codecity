@@ -1000,6 +1000,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - On sheet 3 the order decided it: the two who saw the new sheet second scored pink, purple and low stone higher, and the two who saw it first scored them lower.
 - Moving the narrow windows down crowds them into a dark strip on the purple side wall. Next: wider windows and stone ground floors, without that move.
 
+### r145 to r150: slim plain windows (worse, not kept)
+
+| House                 | r145           | r150           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 82, 74         | 86, 77         |
+| Big timber house      | 80, 64         | 81, 64         |
+| Blue tower house      | 69, 71         | 76, 67         |
+| Teal house            | 80, 86         | 84, 80         |
+| Stone tower, pink top | 72, 75         | 72, 68         |
+| Tall red tower        | 68, 70         | 68, 62         |
+| Pink timber house     | 76, 80, 82, 85 | 72, 75, 76, 82 |
+| Low stone house       | 68, 70, 78, 81 | 67, 70, 70, 78 |
+| Red roof with chimney | 64, 66, 68, 71 | 60, 62, 61, 66 |
+| Purple house          | 60, 63, 75, 77 | 50, 52, 48, 52 |
+| **Average**           | **73.4**       | **68.8**       |
+| **Picked, of 28**     | **14**         | **18**         |
+
+- Eight reviewers, half in each order. Scores list those who saw the old sheet first, then those who saw the new one first.
+- r149 was never sent: my own look found top windows half covered by the roof edge. r150 moved them down, but also took away sills, shutters and wide windows.
+- All four on sheet 3 scored purple, pink and red roof lower. Purple lost its wide framed window with flowers, leaving small holes in a plain wall.
+- Wide framed windows with sills, boxes or shutters fit better than slim plain ones, even when the slim ones look calmer.
+- Two reviewers named the doors on all four sheet 3 houses: small and flat, where others have arches, porches or deep recesses. Next: doorways.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
