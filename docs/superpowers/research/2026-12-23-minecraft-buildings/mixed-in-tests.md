@@ -187,14 +187,14 @@ with almost no windows and lamps sticking out of the ruins.
 **Pass mark, set before round 9:** reviewers name none of my buildings as not fitting, on all four sheets, and
 my average is within 5 points of the others'.
 
-## Era check, before every fit round (Thalida's rule, 2026-12-23)
+## Era grids, on every revision (Thalida's rule, 2026-12-23)
 
-Every revision, to any era, is checked against all five eras before fit is scored. Fresh reviewers see my buildings from
-all five eras shuffled together, without labels, and say which era each one looks like. A building placed in the wrong
-era fails and is fixed, whatever its fit score.
+Each era has its own grid: real Minecraft builds from that era, with a few of mine shuffled in. Fresh reviewers are told
+the era, then asked which buildings stand out as not belonging and which part causes it. They are never asked to name
+an era. Any building of mine they pick out is fixed, and the grids are run again with newly drawn files.
 
-Why: in round 9 the tall Victorian scored 86 for fit, but Thalida saw at once that Victorian looked modern. The fit
-question can't catch that.
+Why: in round 9 the tall Victorian scored 86 for fit, but Thalida saw at once that Victorian looked modern. A sheet that
+mixes all styles can't catch that; a sheet of only real Victorian builds can.
 
 ## Round 9: failed
 
