@@ -160,3 +160,29 @@ the samples are whatever the kit puts together for randomly picked files.
 Thalida's correction: the score is about how well a building fits in with the others, not whether a program
 made it. Reviewers are asked which buildings stand out as not belonging to the pattern of the sheet, and why.
 Rounds 1 to 7 asked the old question, so their scores can't be compared with later ones.
+
+## Round 8 (first modular round, random files, new question): failed
+
+Fit out of 100, higher is better. Mine average 59, other people's 82. Reviewers named 15 of my 20 as not
+fitting, and 2 of the other 37. The files were drawn at random, then redrawn once before review to fix a tower
+with almost no windows and lamps sticking out of the ruins.
+
+| Era          | Short | Medium | Tall | Abandoned |
+| ------------ | ----- | ------ | ---- | --------- |
+| Medieval     | 86    | 86     | 42   | 80        |
+| Victorian    | 69    | 66     | 76   | 62        |
+| Art deco     | 56    | 64     | 70   | 42        |
+| Contemporary | 54    | 52     | 52   | 45        |
+| Neon         | 50    | 42     | 50   | 40        |
+| Others' mean | 81    | 86     | 82   | 77        |
+
+- **Shared cause:** large areas of one color, and windows that are blank, too few or have no frame.
+- **Medieval:** the tall tower's stone bands sit flush, so they look painted on.
+- **Victorian:** blank black roof needs dormers; windows need wider glass and frames; ruin repeats one window.
+- **Art deco:** blank bays between piers; openings with no glass, so floors and lamps show; flat top.
+- **Contemporary:** plain slab with no base, middle or top; blank color panel where a window should be.
+- **Neon:** one flat color or near-black everywhere, with no corner posts or floor bands in a second material.
+- **Ruins:** color too clean and even; damage needs worn, mixed blocks and a varied window grid.
+
+**Pass mark, set before round 9:** reviewers name none of my buildings as not fitting, on all four sheets, and
+my average is within 5 points of the others'.
