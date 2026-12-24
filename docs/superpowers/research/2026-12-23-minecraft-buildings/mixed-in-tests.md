@@ -935,6 +935,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - On the new sheets mine were picked 21 times in 28 and the real builds 4 times in 104, so mine still stand out clearly.
 - Small window changes have stalled. The fault named most for the low houses is the ground floor: a short stone strip, a thick brown band and a door that is easy to miss, where the best real houses have a tall stone storey with arches, slim posts and thin bands.
 
+### r142 to r145: a full stone ground floor (kept, biggest gain so far)
+
+| House                 | r142           | r145           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 70, 68         | 84, 82         |
+| Big timber house      | 62, 60         | 74, 70         |
+| Blue tower house      | 76, 72         | 76, 72         |
+| Teal house            | 64, 72         | 82, 87         |
+| Stone tower, pink top | 88, 78         | 88, 78         |
+| Tall red tower        | 87, 74         | 87, 74         |
+| Pink timber house     | 68, 66, 70, 66 | 84, 80, 80, 82 |
+| Low stone house       | 66, 65, 66, 64 | 80, 76, 75, 80 |
+| Red roof with chimney | 58, 58, 60, 60 | 73, 68, 68, 74 |
+| Purple house          | 54, 55, 56, 56 | 64, 62, 62, 66 |
+| **Average**           | **66.4**       | **76.0**       |
+| **Picked, of 28**     | **25**         | **13**         |
+
+- Eight reviewers, half in each order: two each on sheets 1 and 2, four on sheet 3. All eight scored every changed house higher.
+- Low houses now stand on a full stone storey with windows and arches. The plank ledge that ran around the house is gone; only a bracket under each post sticks out.
+- r144 was never sent: it let arch-only ground floors onto small houses, and the automatic check found some with no windows at all.
+- Still picked: purple (its ground floor is still planks), red roof (hood, shutters and cobwebs crowd the gable), big timber house (small dark windows lost between beams).
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
