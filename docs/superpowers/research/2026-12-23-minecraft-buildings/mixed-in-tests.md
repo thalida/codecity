@@ -104,3 +104,20 @@ the sheet (order, neighbours) and is not proof that a design got better or worse
 **Do the pictures give it away?** A rough copy of the real New York row, drawn with the preview tool,
 was picked at 90 / 80%, quality 3. Inconclusive: the copy was plainer than the original (14 to 20% on
 earlier sheets). Reviewers do say the shared clean look raises their overall score.
+
+## Round 5 (gentler medieval roofs, two-shade walls, stepped deco crown, new neon block): failed
+
+All 20 suspected. Building alone averages 63% (round 3 was 61%, round 4 was 68%).
+
+| Era | Short | Medium | Tall | Abandoned |
+| --- | --- | --- | --- | --- |
+| Medieval | 82 / 50%, 7 | 80 / 62%, 6 | 78 / 58%, 6 | 72 / 50%, 7 |
+| Victorian | 85 / 55%, 7 | 78 / 58%, 7 | 80 / 57%, 7 | 77 / 58%, 7 |
+| Art deco | 85 / 55%, 7 | 80 / 62%, 6 | 82 / 66%, 6 | 83 / 70%, 5 |
+| Contemporary | 88 / 62%, 5 | 76 / 60%, 5 | 86 / 78%, 4 | 84 / 72%, 5 |
+| Neon | 88 / 64%, 5 | 90 / 82%, 4 | 80 / 60%, 6 | 90 / 82%, 4 |
+
+**Rounds 1 to 5 could not have counted as a pass.** Thalida asked how these footprints would work in
+CodeCity, and most would not: many samples sat on hand-picked rectangles with wings added on. CodeCity
+gives every building a square. From round 6 every sample is built inside a square of a size CodeCity
+makes, and wings, towers and terraces are cut out of that square.
