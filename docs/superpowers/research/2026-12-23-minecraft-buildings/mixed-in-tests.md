@@ -63,3 +63,21 @@ Other builders on the same sheets: 3 to 32% building alone, quality 3 to 9.
 What gave them away: neighbouring parts that ignore each other, blank sides beside a detailed front,
 an accent color with no clear job, the same window on every floor of a tower, small doors, and
 collapses that are one smooth diagonal.
+
+## Round 4 (calmer neon, shared ground floors, corner tower, uneven collapses): failed, worse than round 3
+
+All 20 suspected.
+
+| Era | Short | Medium | Tall | Abandoned |
+| --- | --- | --- | --- | --- |
+| Medieval | 86 / 62%, 6 | 85 / 68%, 5 | 84 / 66%, 6 | 82 / 65%, 6 |
+| Victorian | 88 / 70%, 6 | 80 / 58%, 7 | 82 / 58%, 7 | 80 / 62%, 7 |
+| Art deco | 90 / 74%, 6 | 88 / 74%, 5 | 80 / 62%, 6 | 82 / 68%, 6 |
+| Contemporary | 87 / 66%, 6 | 78 / 60%, 6 | 80 / 72%, 5 | 88 / 78%, 4 |
+| Neon | 90 / 72%, 5 | 93 / 88%, 3 | 78 / 60%, 6 | 92 / 86%, 3 |
+
+Average for the building alone: round 2 69%, round 3 61%, round 4 68%. No steady improvement. Every
+round used new reviewers, so part of the movement may be the reviewer and not the design.
+
+Named again and again: trim on every edge, flat one-material walls, the same window unit repeated,
+nothing one-off that tells a story, parts attached instead of joined.
