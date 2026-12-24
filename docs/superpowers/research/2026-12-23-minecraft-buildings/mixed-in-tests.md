@@ -1115,6 +1115,25 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Pink timber and low stone lost 1 to 2 points. Reviewers named a pale web in the gable, which comes from the extra cobwebs under the eaves.
 - Still named on the towers: small dark windows lost in the timber, and a tower roof that looks too small for its tower.
 
+### r159 to r160: one wide shuttered window a bay on tall houses (kept)
+
+| House                 | r159           | r160           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 84, 84, 86, 87 | 84, 84, 86, 87 |
+| Big timber house      | 75, 71, 75, 77 | 75, 71, 75, 77 |
+| Blue tower house      | 58, 62, 67, 66 | 67, 74, 74, 73 |
+| Teal house            | 88, 80, 86, 84 | 88, 80, 86, 84 |
+| Stone tower, pink top | 82, 68, 70, 66 | 82, 68, 73, 64 |
+| Tall red tower        | 83, 62, 80, 68 | 83, 62, 80, 68 |
+| **Average**           | **75.4**       | **76.9**       |
+| **Picked, of 24**     | **11**         | **11**         |
+
+- Eight reviewers, half in each order: four on each of the two tower sheets. The third sheet changed by only a few cobwebs, so nobody scored it this round, and its four houses are missing here.
+- The blue tower gained 7 to 12 points with all four, in both orders. No other house moved by more than 3 points.
+- The number picked did not change. The blue tower is still picked, now for flat upper floors instead of its windows.
+- The tower roof slope was evened out in the same version. No reviewer noticed it.
+- Still named: small dark windows on the tall red and pink-topped towers, and the big timber house's one plain roof slope.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
