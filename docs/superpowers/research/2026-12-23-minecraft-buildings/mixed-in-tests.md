@@ -529,6 +529,29 @@ Same method, always against r118. Scores are the two reviewers of each sheet. St
 - r121 changes the test itself. Files of two and three floors became four floors, because a low house was nearly all roof. That is 28 of the 799 test files and two of these ten houses. The mod still uses two floors; it needs `MIN_FLOORS` 4 when these buildings go in.
 - Named next: lit windows without bars, the lantern drawn as a blue square, small stacked tower windows.
 
+### r121 to r122: matched windows and a real tower window (kept)
+
+Both versions were drawn again first, because the picture tool drew lanterns as flat squares and lit glass brighter than the game does. Do not compare these numbers with the r121 numbers above.
+
+| House                 | r121   | r122   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 76, 74 | 76, 74 |
+| Big stone tower       | 58, 57 | 66, 62 |
+| Low blue house        | 64, 60 | 70, 66 |
+| Tall red tower        | 66, 70 | 73, 64 |
+| Stone tower, pink top | 78, 75 | 79, 73 |
+| Teal house            | 73, 74 | 82, 80 |
+| Red roof, chimney     | 74, 84 | 74, 84 |
+| Pink timber house     | 77, 82 | 77, 82 |
+| Low stone house       | 66, 69 | 70, 71 |
+| Purple house          | 58, 72 | 71, 58 |
+| **Average**           | **70** | **73** |
+| **Picked, of 20**     | **15** | **12** |
+
+- Side wings and front bays now have an odd width, so both windows on a front match.
+- Timber towers get a wide arched window in its own frame. Stone towers lost their heavy square frame.
+- Still named: windows that vanish into brown timber, scattered openings in tall stone bases, and the purple house's bare gable.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
