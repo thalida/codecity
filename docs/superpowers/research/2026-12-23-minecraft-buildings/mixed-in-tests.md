@@ -409,6 +409,42 @@ What the reviewers said most often in the last round:
 - Red tower: thin timber level with the wall, and small windows pushed to the corners.
 - Stone tower: tall blank panels with narrow slits.
 
+### Medieval, gables and shutters redrawn: kept, not a pass
+
+The first use of the new comparing rule. Six reviewers each scored the old kit (the 73 row above) and the new one, half in
+the other order.
+
+| Kit                                                           | Picked out | Average |
+| ------------------------------------------------------------- | ---------- | ------- |
+| Old: glass level with the wall inside frames                  | 13 of 20   | 63      |
+| New: gable windows that fill the gable, solid closed shutters | 9 of 20    | 69      |
+
+The new kit was kept. Still named: the stone tower (blank slab with slits), the red tower (empty middle, thin timber) and the
+purple house (wide blank panels). The next version changes those three through the shared tiles: posts that stick out on tall
+timber floors, one wide window per stone tower stage, and a window in every bay of the paired floor.
+
+### Medieval, framed towers and wide tower windows: kept, not a pass
+
+Six new reviewers, old and new sheets, half in the other order. Old is the redrawn gables kit above.
+
+| House                  | Old    | New    |
+| ---------------------- | ------ | ------ |
+| Blue tower house       | 56, 63 | 68, 58 |
+| Big stone tower        | 64, 53 | 75, 62 |
+| Low blue house         | 76, 72 | 76, 72 |
+| Tall red tower         | 48, 38 | 60, 56 |
+| Stone tower, pink top  | 70, 60 | 79, 75 |
+| Teal house             | 82, 78 | 82, 78 |
+| Red roof, tall chimney | 82, 74 | 82, 74 |
+| Pink timber house      | 81, 80 | 81, 80 |
+| Low stone house        | 70, 60 | 70, 60 |
+| Purple house           | 60, 75 | 79, 66 |
+| **Average**            | **67** | **72** |
+| **Picked out**         | **11** | **8**  |
+
+The reviewers split on two houses: one of each pair liked the old blue tower house or the old purple house better.
+Still named: a small spike on a flat tower top, one floor repeated up the red tower, a dark gable on the low stone house.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was

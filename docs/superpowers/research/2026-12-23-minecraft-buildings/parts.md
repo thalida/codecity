@@ -130,6 +130,21 @@ For empty files. These come from single paused frames, not whole videos.
 
 From finished builds in thumbnails only. Tall ones use a few windows two floors high rather than one small window per floor. Stone towers are split into two or three stages by a ledge, with a short wider room at the top. Timber is mid brown and the wall between it is light, so the frame shows.
 
+### Medieval warehouses and granaries
+
+For binary files, which have no windows. Single frames only, not watched through:
+
+- [LionCheater, Granary Tutorial, 0:04](https://www.youtube.com/watch?v=oX_hNJ5Kyw0&t=4)
+- [LionCheater, How to Build a Medieval Granary, 0:06](https://www.youtube.com/watch?v=1yl8BMSvp8M&t=6)
+- [LionCheater, Medieval Warehouse Tutorial, 0:08](https://www.youtube.com/watch?v=1A9K-cxm9Co&t=8) and [11:55](https://www.youtube.com/watch?v=1A9K-cxm9Co&t=715)
+- [Catlinecrafting, Medieval Warehouse Tutorial, 8:00](https://www.youtube.com/watch?v=hnW4Z_0ufFw&t=480), [13:00](https://www.youtube.com/watch?v=hnW4Z_0ufFw&t=780) and [13:46](https://www.youtube.com/watch?v=hnW4Z_0ufFw&t=826)
+- [Realistic Medieval Granary, 10:14](https://www.youtube.com/watch?v=05I50-7YeMM&t=614)
+
+### Mixing blocks, medieval
+
+From four pictures of finished houses, not a video. Roofs mix two close shades in long flat groups, about one third the
+second block. Stone bases are smooth gray with cobblestone near arches and corners. Timber is hardly mixed at all.
+
 ## Art deco
 
 | Part            | How it is built                                                                                                                                                                                     | Seen at                                                                                                                                         |
