@@ -1452,6 +1452,17 @@ Added while drawing, before any reviewer saw it:
 - The arched, shuttered and paired windows of short houses lose their one-block arch too, for the same reason as fix 2.
 - Fix 4 means single corner posts on tall houses, and slim gable posts instead of plank beams.
 
+Thalida then looked at drafts and asked for more, so the version reviewed is **r185**, not r182. Still no reviewer had
+seen any of it:
+
+- **Softer ridge:** the top line sags from each gable to the middle in half-block slab steps (`ridge`). My first try had
+  separate notches, which Thalida said looked weird. They were right: it read as broken, so it is gone.
+- **Slimmer peak:** I had put the tallest jumps where the roof is three blocks wide, which made a solid lump. In the front
+  views I looked at (Google Images, "minecraft curved medieval roof how to build steps", Graysun's roof guide among them)
+  most roof edges stay one thin band and close in a narrow tip. The tile now lists its last steps (`top_rise`).
+- **Chimney smoke:** a campfire on a hay bale between the chimney pots. It goes out halfway along CodeCity's age scale
+  (about 90 days without an edit), or whenever no window is lit. The pictures show the fire but not the moving smoke.
+
 **Keep it only if**, on the three wide sheets with eight new reviewers per version, my houses gain at least 5 points beyond
 the real builds and are not picked more often. Both versions are scored in the same round.
 
