@@ -80,6 +80,20 @@ on any other. The pillars never move. This is the pattern to use.
 | Arched panel | Spruce stairs step in under each beam so every infill panel has cut corners. Calcite infill, one block back. | [NeatCraft, 14:00](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=840) |
 | Flower shelf | Grass blocks under the window, fronted by oak and dark oak trapdoors standing on edge. | [NeatCraft, 15:00](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=900) |
 | Post top | Spruce trapdoor flat against the top of each post, a stair above it carrying the beam. | [NeatCraft, 30:03 and 30:30](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=1803) |
+| Arched window with border | Hole 3 wide, 4 high. Spruce trapdoors on edge up both sides, three spruce stairs stepped as an arch that sticks out over it, iron bars one block back, flower box of spruce trapdoors below. | [Lex the Builder, 0:12](https://www.youtube.com/watch?v=1XXpmsOBWpE&t=12) and [13:48](https://www.youtube.com/watch?v=1XXpmsOBWpE&t=828) |
+| Hooded window | Dark hole 3 wide with one thin post up the middle. A small stair and slab hood on top, a wide spruce slab as the sill, moss and leaves hanging off it. No glass showing. | [overgrown house, 38:25 to 42:25](https://www.youtube.com/watch?v=NUMAMBlo_p8&t=2305) |
+| Row of small windows | 2-wide panes with a stripped oak post between each and one plank block under and over, straight under the roof edge. | [tower base, 0:13](https://www.youtube.com/watch?v=e5A5b_d8sI0&t=13) |
+| Big tower window | One per tower, 4 wide and 6 high with a stepped stone top. Stripped spruce logs line the sides inside the hole, panes behind, flower box below. Everything else on that wall stays bare. | [tower base, 0:07 and 44:45](https://www.youtube.com/watch?v=e5A5b_d8sI0&t=7) |
+| Double door | Two doors in log-lined holes, each two steps up, thin post on a log stump between them, planters at the ends. | [Lex the Builder, 0:08](https://www.youtube.com/watch?v=1XXpmsOBWpE&t=8) |
+| Stone ground floor | Cobblestone panel set back between stone brick posts, with stone brick stairs stepped in under the top. | [Lex the Builder, 0:05](https://www.youtube.com/watch?v=1XXpmsOBWpE&t=5) |
+| Toothed corner | Stone brick stairs up the corner, turned the other way each block, on a calcite wall. | [overgrown house, 38:30](https://www.youtube.com/watch?v=NUMAMBlo_p8&t=2310) |
+| Overhang | Upper floor one block out on a line of spruce slabs, with logs or stairs under it every few blocks. | [overgrown house, 38:25](https://www.youtube.com/watch?v=NUMAMBlo_p8&t=2305) |
+| Roof edge | Dark slate roof with a spruce stair border one block out that lifts at both ends. The end of the ridge pokes out. | [tower base, 0:19](https://www.youtube.com/watch?v=e5A5b_d8sI0&t=19) |
+| Stone tower | Plain stone brick shaft, corners built up in ribs, one ring of teeth partway up and one at the top, then open posts under a steep slate cone. | [tower base, 0:03 and 0:19](https://www.youtube.com/watch?v=e5A5b_d8sI0&t=3) |
+| Timber tower | Stone core inside a log frame with big X braces. The top two floors swell out on brackets into a full house with its own gables. | [tower base, 0:19](https://www.youtube.com/watch?v=e5A5b_d8sI0&t=19) |
+| Round tower | Wide stepped stone foot, narrow shaft with ribs, wooden gallery on top, cone of mixed acacia and dark oak stairs. | [fantasy tower, 0:10 and 9:28](https://www.youtube.com/watch?v=BVXN48URQLM&t=10) |
+| Chimney | Brick or acacia colored stack through the roof slope with a ring of trapdoors at the top, or a full stone stack standing outside the end wall. | [Lex the Builder, 0:12](https://www.youtube.com/watch?v=1XXpmsOBWpE&t=12), [overgrown house, 42:43](https://www.youtube.com/watch?v=NUMAMBlo_p8&t=2563) |
+| Plank roof | Oak and spruce planks blended in large patches, slightly lifted at the ends. | [overgrown house, 42:25](https://www.youtube.com/watch?v=NUMAMBlo_p8&t=2545) |
 | Lanterns | Hung under the overhangs, not stood on the wall. | [NeatCraft, 30:30](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=1830) |
 
 ## Abandoned (any era)
