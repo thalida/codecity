@@ -574,6 +574,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - One reviewer compared the two sheets by computer instead of by eye.
 - Still named: a bright pane beside a dark one, a near-black roof edge on a near-black roof, and small scattered openings in tall stone bases.
 
+### r122 to r124: matched pairs, calmer stone bases, no black edge on black roofs (no clear win)
+
+| House                 | r122   | r124   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 77, 80 | 78, 76 |
+| Big stone tower       | 62, 66 | 60, 60 |
+| Low blue house        | 70, 65 | 72, 68 |
+| Tall red tower        | 58, 58 | 67, 62 |
+| Stone tower, pink top | 66, 68 | 69, 66 |
+| Teal house            | 76, 77 | 78, 74 |
+| Red roof, chimney     | 80, 79 | 80, 79 |
+| Pink timber house     | 74, 85 | 70, 80 |
+| Low stone house       | 62, 73 | 69, 74 |
+| Purple house          | 55, 66 | 73, 73 |
+| **Average**           | **70** | **71** |
+| **Picked, of 20**     | **13** | **13** |
+
+- r122 stays the version to beat. The parts that helped go into the next version and are tested again with it.
+- Both reviewers liked the timber edge on the purple house and the calmer base on the red tower.
+- Dropping one roof choice changed the roof color of most test houses, and those scores went both ways.
+- One line was added to the reviewer prompt: judge by eye only, run no commands.
+- All six named windows: dark, brown on brown, lost between posts, with no even rhythm.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
