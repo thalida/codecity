@@ -380,16 +380,18 @@ The style file holds what isn't one tile's business: building shapes, features a
 
 **Weathering is one list.** Each entry says what changes, what it becomes, which date drives it and how much of it a new and an old file get. The code knows only these four general steps, and any style can use them:
 
-| Entry     | Does                                                                           | Medieval uses it for                                                                                  |
-| --------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `blocks`  | Swaps blocks for similar ones                                                  | Wall fade, mixed bricks, cracks, moss, wood, dead bushes, lanterns from yellow to blue to bare chains |
-| `windows` | Changes the look of some dark or closed windows                                | Broken panes, boards                                                                                  |
-| `walls`   | Opens or boards a small bit of the file's wall, with something solid behind it | Boards with gaps, small holes                                                                         |
-| `hang`    | Hangs blocks under eaves and in corners                                        | Cobwebs, lanterns on chains                                                                           |
+| Entry     | Does                                                                                                   | Medieval uses it for                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `blocks`  | Swaps blocks for similar ones                                                                          | Wall fade, mixed bricks, cracks, moss, wood, dead bushes, lanterns from yellow to blue to bare chains |
+| `windows` | Changes the look of some dark or closed windows                                                        | Broken panes, boards                                                                                  |
+| `open`    | Opens or boards a small bit of the outer `wall` or the `roof`, with something dark and solid behind it | Boards with gaps, small holes in walls and roof                                                       |
+| `hang`    | Hangs blocks under eaves and in corners                                                                | Cobwebs, lanterns on chains                                                                           |
 
 - `by` is `last_edit` for everything except cracked stone, which uses `created`, as CodeCity's grime does. An entry without `by` stays the same at every age.
 - `share` is the part changed on a new and on an old file. Below 0 it starts later; above 1 it finishes early.
 - `spread` is the size of a patch, so blocks change in groups and not as single specks. `up_to` keeps an entry near the ground, such as moss.
+- Openings never show the lit inside, never sit on a roof's ridge or edge, and never let their dark backing show around a corner.
+- Vacant lots use the same `blocks` entries. Each fence section, bed, stall or well also has an old version, and turns to it at a moment of its own, so a plot goes bit by bit. It keeps the same things in the same places at every age.
 - Boarded windows are CodeCity's closed ones and broken windows its dark ones, so its counts stay exact.
 
 **Windows show how active a file is.** Tiles decide where windows are, how many there are and their shape. CodeCity decides what each one shows, from the file's last edit, with its own fractions: closed 25% rising to 75%, and lit falling away quickly. The style file's `windows` gives the blocks for `lit`, `dark` and `closed`; medieval uses amber glass over a light, dark glass, and shut wooden shutters. One window always stays unshut, because a building without any would read as a binary file.
