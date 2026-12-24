@@ -792,6 +792,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Neither reviewer of the first sheet picked any of ours.
 - The checks found 53 buildings with holes where tower brackets cut into the hall roof. Half-open edge blocks no longer replace anything already there, and all 799 are clean.
 
+### r134 to r135: no shutters on gable windows, a split window on the purple house (undone)
+
+| House                 | r134   | r135   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 80, 84 | 80, 84 |
+| Big timber house      | 66, 72 | 66, 72 |
+| Low blue house        | 77, 79 | 77, 79 |
+| Tall red tower        | 79, 66 | 79, 66 |
+| Stone tower, pink top | 78, 70 | 78, 70 |
+| Teal house            | 85, 74 | 85, 74 |
+| Red roof with chimney | 64, 71 | 60, 63 |
+| Pink timber house     | 68, 79 | 76, 72 |
+| Low stone house       | 72, 66 | 72, 66 |
+| Purple house          | 58, 64 | 64, 52 |
+| **Average**           | **73** | **72** |
+| **Picked, of 20**     | **11** | **11** |
+
+- Not a win, so r134 stays the version to beat.
+- Both reviewers scored the red-roof house lower without its shutters. The bare openings read as holes.
+- Both called the purple house's split window lopsided: one half lit, the other boarded.
+- The four reviewers of the first two sheets saw no change at all, so those shutters were too small to matter.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
