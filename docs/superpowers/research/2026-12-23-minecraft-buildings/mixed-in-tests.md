@@ -313,6 +313,14 @@ ones have arches and buttresses, a boxy stone door surround, and the smooth teal
 those parts redesigned together as one set. A new check also found window openings without glass in 62 of the 893
 buildings, in every version tested here except the last; fixed.
 
+### Medieval, rebuilt as stackable tiles: better, not passed
+
+Same 10 files, places and real builds, two reviews a sheet: 9 of 20 picked out, average 75 (seventh version 70 with 7 of
+10, one review a sheet). Kept as the new best. Every part is now a ground, middle or roof tile: doors, flower boxes,
+bushes, barrels, gardens, roof windows and chimneys are variations of tiles, not extras. Still named: wide sheets of
+glass on 17-4-83424 and 20-8-type fronts, no stone ground floor on 3-floor houses, a barn-like door, one window repeated
+across a whole front, flush timber. File color fell from 36% to 31% of the street front.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
