@@ -552,6 +552,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Timber towers get a wide arched window in its own frame. Stone towers lost their heavy square frame.
 - Still named: windows that vanish into brown timber, scattered openings in tall stone bases, and the purple house's bare gable.
 
+### r122 to r123: darker lattice and plainer stone towers (tie, not kept)
+
+| House                 | r122   | r123   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 84, 71 | 84, 71 |
+| Big stone tower       | 66, 72 | 63, 68 |
+| Low blue house        | 75, 79 | 75, 79 |
+| Tall red tower        | 58, 66 | 67, 66 |
+| Stone tower, pink top | 70, 74 | 70, 74 |
+| Teal house            | 84, 80 | 84, 80 |
+| Red roof, chimney     | 80, 78 | 81, 78 |
+| Pink timber house     | 77, 77 | 78, 77 |
+| Low stone house       | 68, 66 | 69, 66 |
+| Purple house          | 64, 60 | 66, 63 |
+| **Average**           | **72** | **73** |
+| **Picked, of 20**     | **10** | **10** |
+
+- Closed windows got black behind the lattice, and the small window under a stone tower's timber top was removed.
+- Most reviewers could barely see the change. The big stone tower lost points in both orders for looking blanker.
+- One reviewer compared the two sheets by computer instead of by eye.
+- Still named: a bright pane beside a dark one, a near-black roof edge on a near-black roof, and small scattered openings in tall stone bases.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
