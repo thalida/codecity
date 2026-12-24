@@ -186,3 +186,31 @@ with almost no windows and lamps sticking out of the ruins.
 
 **Pass mark, set before round 9:** reviewers name none of my buildings as not fitting, on all four sheets, and
 my average is within 5 points of the others'.
+
+## Era check, before every fit round (Thalida's rule, 2026-12-23)
+
+Every revision, to any era, is checked against all five eras before fit is scored. Fresh reviewers see my buildings from
+all five eras shuffled together, without labels, and say which era each one looks like. A building placed in the wrong
+era fails and is fixed, whatever its fit score.
+
+Why: in round 9 the tall Victorian scored 86 for fit, but Thalida saw at once that Victorian looked modern. The fit
+question can't catch that.
+
+## Round 9: failed
+
+New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
+68, the others' 78.
+
+| Era             | Short | Medium | Tall | Abandoned |
+| --------------- | ----- | ------ | ---- | --------- |
+| Medieval        | 85    | 66     | 64   | 74        |
+| Victorian       | 86    | 60     | 86   | 42        |
+| Art deco        | 82    | 62     | 80   | 52        |
+| Contemporary    | 68    | 74     | 68   | 35        |
+| Neon            | 55    | 70     | 78   | 68        |
+| Others' average | 75    | 82     | 78   | 77        |
+
+Causes named: small or hard-to-read windows (medium Victorian and art deco, tall medieval, abandoned art deco), one
+floor repeated all the way up (medium medieval), flat bright blue against white (contemporary), plain box (short neon),
+color patches that don't follow the structure (medium neon, abandoned Victorian), ruins that look sliced instead of
+collapsed (abandoned contemporary).
