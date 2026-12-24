@@ -187,6 +187,19 @@ with almost no windows and lamps sticking out of the ruins.
 **Pass mark, set before round 9:** reviewers name none of my buildings as not fitting, on all four sheets, and
 my average is within 5 points of the others'.
 
+## When a set of parts is approved
+
+All five must be true:
+
+1. **Modular:** shape, floors, roof, door and extras are separate parts that can be swapped.
+2. **Fits CodeCity:** stays in the square plot with the right floor count, file color, door side and age, and passes the
+   automatic check on every file.
+3. **Checked up close:** every part of every building, from all sides and including the abandoned ones, compared with
+   real builds. Anything that can't be pointed to in a real build is fixed or removed.
+4. **Passes both reviewer checks:** none are picked out of their own era's grid or out of the mix of all styles, and in
+   the mix the average is within 5 points of the real builds.
+5. **Thalida says yes** to the whole kit, part by part. Nothing goes in the game before that.
+
 ## Era grids, on every revision (Thalida's rule, 2026-12-23)
 
 Each era has its own grid: real Minecraft builds from that era, with a few of mine shuffled in. Fresh reviewers are told
@@ -195,6 +208,16 @@ an era. Any building of mine they pick out is fixed, and the grids are run again
 
 Why: in round 9 the tall Victorian scored 86 for fit, but Thalida saw at once that Victorian looked modern. A sheet that
 mixes all styles can't catch that; a sheet of only real Victorian builds can.
+
+### First era grids: failed
+
+14 of my 15 were picked out. Scores for short, medium, tall: medieval 42, 55, 27; Victorian 15, 42, 34; art deco 52, 38,
+90 (the tall one was not picked out); contemporary 52, 45, 30; neon 25, 57, 48. Of the 70 real pictures, 4 were also
+picked out. Some real pictures show the same build twice. Main causes: tiny windows on flat walls, one floor repeated,
+house shapes from the wrong era, no real balconies, and nothing hanging off the neon walls.
+
+Thalida then found two faults I had looked straight past: a block of wool stuck on the medieval walls, and chimneys that
+stopped below the ridge. That is why step 3 covers the whole building and not only what reviewers complained about.
 
 ## Round 9: failed
 
