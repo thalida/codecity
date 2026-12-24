@@ -336,6 +336,15 @@ Named most often: windows that don't stand out from the wall, one window repeate
 siding where real houses have smooth plaster between the timbers. Next test: the stackable tiles with only the wall block
 changed.
 
+### Medieval, wool walls: much worse, dropped
+
+The stackable tiles with only the wall block changed, from planks to wool in the same colors, to look like plaster. Same
+10 files, places and real builds, two reviews a sheet: 17 of 20 picked out, average 64, against 9 of 20 and 75 with
+planks. Both reviewers of the third sheet called the walls flat and untextured. Planks stay.
+
+Three revisions in a row followed what reviewers asked for and scored lower. Their picks show which building is off, not
+what will fix it. Next: measure how the highest-scored real houses build a wall before changing another tile.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
