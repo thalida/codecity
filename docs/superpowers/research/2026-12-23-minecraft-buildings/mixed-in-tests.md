@@ -1389,6 +1389,25 @@ The same r168 picture was scored by four separate groups of four reviewers:
 - The same three reasons come back for both versions: windows read as dark brown clumps or bare grids, the wall between
   the posts is wide and empty, and the roof edge is one heavy brown band.
 
+### Wider comparison set (set 2026-12-24, before any scores on it)
+
+Thalida pointed out that the real builds were too narrow a set, mostly rustic cottages, and that the claim "real medieval
+roofs are light" was wrong. Both are true. That claim is withdrawn, and light looks are only extras beside the dark ones.
+
+- **How the 36 were picked:** nine Google image searches, four single buildings from the top of each. The searches were
+  "minecraft" plus: medieval house, medieval town house build, medieval stone manor build, medieval city buildings,
+  medieval tower house tall, tudor house build, medieval brick house, medieval shop inn build, gothic medieval house.
+- **Passed over by eye:** interiors, whole-city views, collages, stalls, repeats, cut-off towers and buildings that look
+  Victorian. No result was passed over for its roof color.
+- **Roofs, counted by eye:** 22 dark, 7 mid brown or gray, 4 red or orange, 1 green, 2 with no clear roof, 0 light. The
+  gothic search leans dark; without its four builds it is 18 dark of 32.
+- **Not checked:** these are small search pictures, not builds seen in the game, and some may be made by an AI tool.
+- **Sheets:** three sheets of 24, in four rows. Each has 3, 3 or 4 of the ten test houses and 20 or 21 real builds. Every
+  real build is on one or two sheets. All pictures go through the same small size.
+- **Reviewer question:** the same, plus one paragraph saying the range is wide on purpose and that being a different kind
+  of medieval building is not a reason to stand out.
+- **Unchanged:** the pass mark and the rule for keeping a change. Scores on these sheets are not compared with older ones.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
