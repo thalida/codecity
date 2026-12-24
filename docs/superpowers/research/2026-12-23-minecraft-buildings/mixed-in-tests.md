@@ -892,6 +892,26 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Kept as a fault fix, not on scores: the darkest stone set is limited to four floors, because it turned the light stone roof edge dark on a dark roof.
 - Tried and dropped before review: plain stone roof edges, which looked like snow.
 
+### r139 to r142: shutters in the other wood (kept, small win)
+
+| House                 | r139           | r142           |
+| --------------------- | -------------- | -------------- |
+| Teal house            | 77, 84         | 79, 84         |
+| Stone tower, pink top | 74, 82         | 74, 82         |
+| Tall red tower        | 70, 79         | 70, 79         |
+| Pink timber house     | 74, 67, 66, 71 | 79, 63, 69, 60 |
+| Low stone house       | 62, 65, 74, 74 | 72, 74, 79, 72 |
+| Red roof with chimney | 64, 68, 70, 70 | 69, 71, 74, 66 |
+| Purple house          | 56, 58, 62, 58 | 56, 58, 62, 58 |
+| **Average**           | **69.3**       | **70.5**       |
+| **Picked, of 22**     | **18**         | **15**         |
+
+- r142 is the new version to beat. It has not passed.
+- Six reviewers, half in each order: four on sheet 3, two on sheet 2. Sheet 1 barely changed, so it was left out.
+- Changes: shutters and sills take the other wood; arched windows get side shutters where wall still shows past them; flower windows have an arched top and a clear middle.
+- The low stone house gained most. The pink house lost with both reviewers who saw the new sheet first: its dark shutters and dark windows run into a band.
+- One cause named for all four weak houses: posts, floor bands and roof edges are the same brown and equally thick.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
