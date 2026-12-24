@@ -344,11 +344,45 @@ The layers are independent, so any style can appear at any size and in any condi
 
 - Parts share standard connection sizes, so every floor in a style stacks on every other. A test builds each combination of style, height, width and condition and checks for gaps, floating blocks and blocked doors.
 - The same file always gets the same parts. When it is edited, its size, colour and condition can change, but it stays recognisably the same building.
-- Parts are data files, separate from the code that assembles them. New parts and whole new styles can be added without touching that code.
+- Tiles are data files. The code that stacks them knows nothing about any style; see "Tiles and their labels" below.
 - Walls have depth: recessed windows, sills, pilasters and ledges instead of flat faces.
 - The narrowest buildings (4–6 blocks) use their own small parts, because full ornament doesn't fit.
 - Very tall buildings vary by section so 50 floors don't look copied and pasted.
 - Streets, lamps, signs and plaza furniture come from the same kit, one set per style.
+
+**Tiles and their labels.** The kit is the only place that says what a building can have. Every visible part belongs to a tile: windows, doors, corner piers, ledges, brackets, roof edges, dormers, chimneys, flower boxes, bushes. Nothing is added on afterwards. The code filters the kit by labels ("ground floors that fit this width"), picks from what matches using the file's path, and stacks the result. It has no rule for any one style.
+
+Every tile in every style carries the same labels:
+
+| Label      | Says                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `floor`    | `ground`, `middle` or `roof`                                                                   |
+| `height`   | How many floors it takes up. Roofs give theirs as a slope, since it depends on width           |
+| `width`    | Narrowest and widest wall it fits. Its drawing marks which columns may repeat                  |
+| `building` | Fewest and most floors a building may have to use it                                           |
+| `span`     | How far up a building it may sit, from 0 (street) to 1 (roof), such as stone in the lowest 0.3 |
+| `body`     | Which parts of a building it suits: `main`, `wing`, `tower`, `upper`                           |
+| `base`     | What it must stand on                                                                          |
+| `top`      | What it offers the next tile. A tile stacks only where its `base` matches the `top` below      |
+| `windows`  | Number of windows in one section                                                               |
+| `door`     | Whether it has one                                                                             |
+| `features` | Chimney, dormer, flower boxes, planting and so on                                              |
+| `weight`   | How often it is picked compared with the others                                                |
+
+The building decides its features first, then asks for tiles that have them. If nothing matches, it falls back to a plain tile that every style must provide, so no building is left with a gap. CodeCity still decides size, floors, style and color. A tile marks its colored wall with one letter and can't choose the color.
+
+**Adding tiles.** A set of tiles is a Minecraft data pack, because data packs hold what gets built and resource packs only change how blocks look and sound. The mod's own styles ship in the same format, so they double as examples:
+
+```
+data/<pack name>/codecity/
+  styles/<style>.json     letters for blocks, building shapes, color rules
+  tiles/<style>/*.json    one tile each: its labels and its drawings
+```
+
+- A pack can add tiles to an existing style, replace one, or bring a whole new set for one of the five eras.
+- Only the server or the world's owner needs the pack, as long as its tiles use standard blocks. Tiles that name any other block are skipped.
+- Every tile is checked as it loads: all labels present and true (the counted windows must match `windows`), known blocks, and a drawing that fits its height and width. A bad tile is skipped, with a message naming the file and the problem. It never stops a city from building.
+- A tile can't change a building's size, color or position, or run commands.
 
 Binary files and media keep their CodeCity shapes, and empty files are vacant lots; section 4.9 covers them. If every file was created at the same time, the whole city is contemporary.
 
