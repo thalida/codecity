@@ -506,6 +506,29 @@ The same reviewers scored the old and the new sheet, half of them in the other o
 - r118 adds a building shape, which changes which shape a file gets. Three of the ten test houses changed shape, so part of the gain is a better shape, not better pieces. The pink-topped tower lost its tower and dropped from 75 to 63.
 - The bay had no floor under it at first. The gap check missed that because it ignored openings straight into plain air. It now counts them, and every style lays its own floor under any part that sticks out above the ground.
 
+## Medieval, three more comparisons (r119 to r121)
+
+Same method, always against r118. Scores are the two reviewers of each sheet. Still not a pass.
+
+| House                 | r118   | r119   | r118   | r120       | r118   | r121   |
+| --------------------- | ------ | ------ | ------ | ---------- | ------ | ------ |
+| Blue tower house      | 84, 78 | 84, 78 | 76, 74 | 76, 74     | 82, 78 | 82, 78 |
+| Big stone tower       | 68, 60 | 68, 60 | 60, 52 | 60, 52     | 66, 56 | 66, 56 |
+| Low blue house        | 62, 63 | 54, 56 | 64, 58 | 58, 58     | 50, 60 | 77, 76 |
+| Tall red tower        | 58, 74 | 58, 74 | -      | not scored | 68, 66 | 68, 66 |
+| Stone tower, pink top | 60, 66 | 74, 86 | -      | not scored | 58, 60 | 77, 77 |
+| Teal house            | 80, 87 | 80, 87 | -      | not scored | 80, 80 | 80, 80 |
+| Red roof, chimney     | 74, 75 | 66, 62 | 77, 71 | 80, 68     | 72, 74 | 72, 74 |
+| Pink timber house     | 70, 77 | 67, 74 | 78, 80 | 78, 80     | 66, 72 | 66, 72 |
+| Low stone house       | 55, 60 | 48, 50 | 55, 56 | 57, 56     | 48, 48 | 64, 60 |
+| Purple house          | 64, 66 | 64, 66 | 70, 64 | 70, 64     | 62, 68 | 57, 52 |
+
+- r119 turned the roof of the pink-topped tower toward the street (kept) and put flush plank frames in low gables (dropped).
+- r120 put the file's wall under low gable windows: a tie, not kept. Its second sheet had changed but was not sent to reviewers.
+- r121 is the first version kept as a whole: average 66 to 70, picked out 12 to 10 times of 20.
+- r121 changes the test itself. Files of two and three floors became four floors, because a low house was nearly all roof. That is 28 of the 799 test files and two of these ten houses. The mod still uses two floors; it needs `MIN_FLOORS` 4 when these buildings go in.
+- Named next: lit windows without bars, the lantern drawn as a blue square, small stacked tower windows.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
