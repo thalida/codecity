@@ -220,6 +220,10 @@ an era. Any building of mine they pick out is fixed, and the grids are run again
 Why: in round 9 the tall Victorian scored 86 for fit, but Thalida saw at once that Victorian looked modern. A sheet that
 mixes all styles can't catch that; a sheet of only real Victorian builds can.
 
+**What can never be flagged (Thalida's rule, 2026-12-23):** anything CodeCity decides. That is the file color on the
+walls, the height, the width and the plot shape. Reviewers are told these are set, and a pick that is only about them is
+dropped. Windows, roof, wall depth, materials, door and details still count.
+
 ### First era grids: failed
 
 14 of my 15 were picked out. Scores for short, medium, tall: medieval 42, 55, 27; Victorian 15, 42, 34; art deco 52, 38,
@@ -229,6 +233,14 @@ house shapes from the wrong era, no real balconies, and nothing hanging off the 
 
 Thalida then found two faults I had looked straight past: a block of wool stuck on the medieval walls, and chimneys that
 stopped below the ridge. That is why the smell test covers the whole building and not only what reviewers complained about.
+
+### Medieval, second grid: failed
+
+Three sheets, 8 of my buildings covering every medieval part, 13 real ones on each. All 8 were picked out. Mine scored
+40 to 70, average 55. Part of that was color and height, which reviewers had not yet been told to leave out. What still
+counts: walls too flat, small plain windows with no sill or arch, one window repeated on every floor, and a wall block
+whose grid looks like tiles. Changed after it: posts one block in front of the wall, arches and sills, windows two floors
+high on tall walls, stone foot with arched windows, smooth wall blocks.
 
 ## Round 9: failed
 
