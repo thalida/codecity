@@ -140,6 +140,10 @@ leaving those containers pointing at a gone network (`just dev` then fails with
   plain Java and ports `app/src/city/layout/`; `mod/` is the Minecraft side. Its
   tests hold the port to the web app's own output, so a layout or settings change
   there needs `just mc-export` and a matching change here. Read its README first.
+  - Buildings are stacked from tiles. The stacking code only filters a kit by its
+    labels, picks and stacks. It never names a style or a style's blocks: anything
+    specific to an era, chimneys and trim included, goes in that era's tile and
+    style files.
 - `.github/` — readme assets + CI workflows.
 
 ## Commands (run via `just`, not raw npm)
