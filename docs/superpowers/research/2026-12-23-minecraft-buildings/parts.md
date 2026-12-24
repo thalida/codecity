@@ -72,6 +72,33 @@ and the same openings from the ground up. What changes per floor:
 Every floor ends in the same one-block granite band, so any middle floor can go
 on any other. The pillars never move. This is the pattern to use.
 
+## Medieval
+
+| Part | How it is built | Seen at |
+| --- | --- | --- |
+| Frame wall | Full stripped spruce logs as posts and beams, one block in front of the infill. Spruce stairs run diagonally between posts as braces, spaced posts about 5 apart. | [NeatCraft, 5:45](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=345) |
+| Arched panel | Spruce stairs step in under each beam so every infill panel has cut corners. Calcite infill, one block back. | [NeatCraft, 14:00](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=840) |
+| Flower shelf | Grass blocks under the window, fronted by oak and dark oak trapdoors standing on edge. | [NeatCraft, 15:00](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=900) |
+| Post top | Spruce trapdoor flat against the top of each post, a stair above it carrying the beam. | [NeatCraft, 30:03 and 30:30](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=1803) |
+| Lanterns | Hung under the overhangs, not stood on the wall. | [NeatCraft, 30:30](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=1830) |
+
+## Abandoned (any era)
+
+All from one builder who takes a finished building and wrecks it,
+[Rabniff](https://www.youtube.com/watch?v=_6QCEcLntvo).
+
+| Step | How it is built | Seen at |
+| --- | --- | --- |
+| One big hole | A corner is torn open from the roof down through two floors. The edge is ragged in every direction, and the floors inside show as broken ledges. | [5:27](https://www.youtube.com/watch?v=_6QCEcLntvo&t=327), [12:15](https://www.youtube.com/watch?v=_6QCEcLntvo&t=735) |
+| Broken edge | Stairs, slabs and walls of the same stone at the torn edge, so it crumbles instead of ending in full cubes. | [4:30](https://www.youtube.com/watch?v=_6QCEcLntvo&t=270) |
+| Stone patches | Cobblestone and andesite swapped into stone brick in small groups; granite and terracotta into brick. | [13:10](https://www.youtube.com/watch?v=_6QCEcLntvo&t=790) |
+| Roof | Pieces missing along the edge, the remaining roof uneven. | [12:45](https://www.youtube.com/watch?v=_6QCEcLntvo&t=765) |
+| Windows | Glass mostly gone. One or two dark trapdoors nailed across at odd heights as boards. | [11:53](https://www.youtube.com/watch?v=_6QCEcLntvo&t=713), [13:10](https://www.youtube.com/watch?v=_6QCEcLntvo&t=790) |
+| Rubble | Flat, low piles of stairs and slabs on the grass near the hole, in the same blocks that fell, with gaps. | [6:45](https://www.youtube.com/watch?v=_6QCEcLntvo&t=405), [12:15](https://www.youtube.com/watch?v=_6QCEcLntvo&t=735) |
+| Timber | A broken row of stairs and fence posts left hanging where a floor was. | [8:02](https://www.youtube.com/watch?v=_6QCEcLntvo&t=482) |
+
+He also uses a lot of leaves; Thalida does not want that, so leave them out.
+
 ## Still to watch
 
 Medieval, ruins, art deco, contemporary and neon.
