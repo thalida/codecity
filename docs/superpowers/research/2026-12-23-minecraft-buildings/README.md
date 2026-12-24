@@ -4,8 +4,8 @@ Each era gets the same steps: study tutorials and good builds, design short, med
 
 | Era          | Status                   |
 | ------------ | ------------------------ |
-| Medieval     | Shown, waiting for a yes |
-| Victorian    | Not started              |
+| Medieval     | Approved 2026-12-23      |
+| Victorian    | Studying                 |
 | Art deco     | Not started              |
 | Contemporary | Not started              |
 | Neon         | Not started              |
@@ -72,10 +72,11 @@ More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
 
 One big collapse with its rubble right below it. Walls step down towards it, broken floors stay behind, and whole panels beside the break are bare stone. Webs go only where two surfaces meet. The rest of the house stays whole.
 
+**Window rule, approved with the look:** tall windows may cover two CodeCity floors, and towers have far fewer windows than CodeCity's rule gives. Height and floor count still come from the file.
+
 **Still open**
 
 - Blocks for the colours with no brick-like block (lime, green, cyan, blue, magenta) on towers.
-- Tall windows cover two CodeCity floors, and towers have far fewer than CodeCity's rule gives. Needs settling with the window rule.
 - Only one design for each height so far; each needs several once the look is approved.
 
 [Townhouse]: https://www.youtube.com/watch?v=4NmGwMCEX_8
