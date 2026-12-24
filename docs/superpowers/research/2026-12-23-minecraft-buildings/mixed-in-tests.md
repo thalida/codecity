@@ -297,6 +297,22 @@ The seventh scored higher on 7 files, lower on 2 and the same on 1, so it stays,
 post at every bay was tried and dropped before review: it hid the windows, cut file color to 29% and left 73 tall
 buildings without windows. From here: one change at a time, tested on the same files, kept only if it scores better.
 
+### Medieval, single changes on the same 10 files: none helped
+
+Same files, places and real builds as the comparison above.
+
+| Change to the seventh version          | Reviews a sheet | Picked out | Average | Kept |
+| -------------------------------------- | --------------- | ---------- | ------- | ---- |
+| None                                   | 1               | 7 of 10    | 70      |      |
+| Dark wood shutters                     | 1               | 6 of 10    | 71      | No   |
+| A framed window in every side wall gap | 2               | 14 of 20   | 67      | No   |
+
+One reviewer can score the same sheet about 7 points from another, so changes this small can't be told apart. Named
+again and again: upper floors flat on the stone instead of standing out on brackets, blank stone ground floors where real
+ones have arches and buttresses, a boxy stone door surround, and the smooth teal block read as sheets of glass. Next:
+those parts redesigned together as one set. A new check also found window openings without glass in 62 of the 893
+buildings, in every version tested here except the last; fixed.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
