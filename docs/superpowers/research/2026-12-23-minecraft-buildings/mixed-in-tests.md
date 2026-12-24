@@ -1444,6 +1444,14 @@ Thalida approved these four fixes on 2026-12-24. All are in shared tiles and sha
 
 It also carries the extra lighter timber and stone edges, added beside the dark ones, so some houses change material.
 
+Added while drawing, before any reviewer saw it:
+
+- **Curved roofs, asked for by Thalida:** a gentle flare at the edge, steep toward the peak, then one small last step. It
+  replaces the straight main roofs. Only parts up to 7 blocks wide stay straight, because a curve can't show there. The
+  tile lists its climbs and its last step (`rise`, `top_rise`); the code only spreads them over the width.
+- The arched, shuttered and paired windows of short houses lose their one-block arch too, for the same reason as fix 2.
+- Fix 4 means single corner posts on tall houses, and slim gable posts instead of plank beams.
+
 **Keep it only if**, on the three wide sheets with eight new reviewers per version, my houses gain at least 5 points beyond
 the real builds and are not picked more often. Both versions are scored in the same round.
 
