@@ -814,6 +814,25 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Both called the purple house's split window lopsided: one half lit, the other boarded.
 - The four reviewers of the first two sheets saw no change at all, so those shutters were too small to matter.
 
+### r134 to r136: slim paired windows in the gables (undone)
+
+| House                 | r134   | r136   |
+| --------------------- | ------ | ------ |
+| Tall red tower        | 80, 80 | 80, 80 |
+| Stone tower, pink top | 83, 75 | 83, 75 |
+| Teal house            | 74, 81 | 62, 70 |
+| Red roof with chimney | 64, 74 | 58, 63 |
+| Pink timber house     | 76, 77 | 80, 80 |
+| Low stone house       | 68, 75 | 68, 75 |
+| Purple house          | 60, 70 | 50, 55 |
+| **Average**           | **74** | **70** |
+| **Picked, of 14**     | **5**  | **8**  |
+
+- Clearly worse, so r134 stays the version to beat.
+- Four reviewers, not six: the first sheet barely changed, so it was left out.
+- Slim windows work on real houses because there is a row of them. One or two alone leave the gable looking blank.
+- What the reviewers asked for in a main gable: one large lattice window with a clear frame and a sill, split by posts if it is wide.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
