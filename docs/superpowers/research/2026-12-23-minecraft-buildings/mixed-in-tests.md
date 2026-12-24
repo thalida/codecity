@@ -751,6 +751,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - r131 had the timber change alone. It was checked but never reviewed.
 - Still named: the flat stone tower, no sill or frame on the purple house's big window, heavy brown framing on the pink house.
 
+### r132 to r133: cobble courses, no shutters on narrow windows (tie, undone)
+
+| House                 | r132   | r133   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 83, 82 | 83, 82 |
+| Big stone tower       | 70, 66 | 70, 66 |
+| Low blue house        | 86, 84 | 86, 84 |
+| Tall red tower        | 68, 70 | 68, 70 |
+| Stone tower, pink top | 76, 78 | 76, 78 |
+| Teal house            | 84, 80 | 84, 80 |
+| Red roof, chimney     | 77, 69 | 78, 68 |
+| Pink timber house     | 66, 76 | 76, 66 |
+| Low stone house       | 76, 75 | 76, 75 |
+| Purple house          | 62, 65 | 74, 56 |
+| **Average**           | **75** | **75** |
+| **Picked, of 20**     | **9**  | **8**  |
+
+- r132 stays the version to beat.
+- No reviewer saw the change to the stone tower. It was too small.
+- On the pink and purple houses each reviewer preferred the sheet they saw second, so those scores settle nothing.
+- Real builds are picked too: 8 times across the six old sheets. The ones picked were the unfinished roof and three all-stone towers.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
