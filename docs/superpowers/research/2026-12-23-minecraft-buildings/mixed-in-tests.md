@@ -321,6 +321,21 @@ bushes, barrels, gardens, roof windows and chimneys are variations of tiles, not
 glass on 17-4-83424 and 20-8-type fronts, no stone ground floor on 3-floor houses, a barn-like door, one window repeated
 across a whole front, flush timber. File color fell from 36% to 31% of the street front.
 
+### Medieval, two revisions of the tiles: both worse, dropped
+
+Same 10 files, places and real builds, two reviews a sheet.
+
+| Version                                                   | Picked out | Average | Kept |
+| --------------------------------------------------------- | ---------- | ------- | ---- |
+| Stackable tiles                                           | 9 of 20    | 75      | Yes  |
+| Narrow arched windows, stone foot, bay window             | 10 of 20   | 72      | No   |
+| Wider windows, darker behind the glass, plain side panels | 13 of 20   | 70      | No   |
+
+Each changed several things at once, so neither result says which change did the harm. From here: one change at a time.
+Named most often: windows that don't stand out from the wall, one window repeated in a grid, and plank walls that read as
+siding where real houses have smooth plaster between the timbers. Next test: the stackable tiles with only the wall block
+changed.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
