@@ -1134,6 +1134,22 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - The tower roof slope was evened out in the same version. No reviewer noticed it.
 - Still named: small dark windows on the tall red and pink-topped towers, and the big timber house's one plain roof slope.
 
+### r160 to r162: a front gable on wide medium houses (kept)
+
+| House             | r160           | r162           |
+| ----------------- | -------------- | -------------- |
+| Low blue house    | 84, 86, 85, 78 | 84, 86, 85, 78 |
+| Big timber house  | 66, 62, 68, 64 | 80, 79, 78, 72 |
+| Blue tower house  | 76, 78, 73, 77 | 76, 78, 73, 77 |
+| **Average**       | **74.8**       | **78.8**       |
+| **Picked, of 12** | **5**          | **2**          |
+
+- Four reviewers, half in each order. The other two sheets were identical in both versions, so nobody scored them.
+- Houses 7 or 8 floors tall and 16 or more blocks wide now carry a timber gable over a bay that steps out of the front. The big timber house gained 8 to 17 points with all four.
+- A rounding slip also threw the whole shape away when the middle storey was exactly one floor tall. Those houses fell back to a plain block under one big roof: 16 of 72 sizes tried before, none now.
+- My smell test found a squashed bay on narrow towers with a short middle storey. The bay is now left out where its own gable has no room.
+- Still named: brown shutters, frames and timber that run together, and flat upper floors on the blue tower.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
