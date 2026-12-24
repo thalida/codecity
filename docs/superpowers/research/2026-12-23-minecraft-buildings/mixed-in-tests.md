@@ -1367,6 +1367,28 @@ The same r168 picture was scored by four separate groups of four reviewers:
   gain at least 5 points beyond the real builds and are not picked more often. Smaller gains can't be told from luck.
 - Scores from before the swap are not compared with scores after it; the kept version is scored again on the new sheets.
 
+### Best so far against r179: one large framed window (not kept)
+
+| House                  | Best so far | r179     |
+| ---------------------- | ----------- | -------- |
+| Pink timber house      | 75.4        | 76.0     |
+| Low stone house        | 66.4        | 66.6     |
+| Red roof house         | 63.9        | 70.8     |
+| Purple house           | 62.2        | 61.4     |
+| **My average**         | **67.0**    | **68.7** |
+| The 13 real builds     | 88.6        | 88.6     |
+| **Mine picked, of 32** | **25**      | **24**   |
+| Real picked, of 104    | 1           | 0        |
+
+- Sixteen new reviewers, eight per version, sheet 3 with the unfinished real house replaced. Beyond the real builds my
+  houses moved +1.7 points, under the 5 needed, so by the rule it is dropped.
+- What changed: the paired-window tile drew one large arched window in a timber frame, narrow fronts got a planter, and
+  the second beam under gable windows went.
+- **The unfinished house was hiding how far off mine are.** With it on the sheet mine were picked 3 to 5 times of 16;
+  without it they are picked 25 times of 32, and the gap to the real builds is 22 points, not 5 to 12.
+- The same three reasons come back for both versions: windows read as dark brown clumps or bare grids, the wall between
+  the posts is wide and empty, and the roof edge is one heavy brown band.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
