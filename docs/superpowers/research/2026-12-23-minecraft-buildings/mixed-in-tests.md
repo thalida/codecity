@@ -1226,6 +1226,23 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Again every reviewer who saw the purple house preferred the version they saw second, by 10 to 17 points. Showing both versions to one reviewer cannot settle a small change.
 - Next test, with its rule fixed before any score came in: eight new reviewers, four per version, each seeing one sheet. The new front stays only if the purple house averages at least 5 points higher and is not picked more often.
 
+### r162 against r168, one sheet per reviewer (kept, small gain)
+
+| House             | r162           | r168           |
+| ----------------- | -------------- | -------------- |
+| Pink timber house | 82, 80, 80, 80 | 82, 85, 83, 85 |
+| Low stone house   | 81, 68, 70, 68 | 78, 74, 86, 88 |
+| Red roof house    | 78, 73, 74, 72 | 75, 77, 85, 87 |
+| Purple house      | 71, 62, 64, 62 | 68, 70, 79, 81 |
+| **Average**       | **72.8**       | **80.2**       |
+| **Picked, of 16** | **8**          | **3**          |
+
+- Eight new reviewers, four per version, each seeing one sheet. Only the purple house differs between the sheets.
+- The purple house rose 9.8 points and was picked by 2 of 4 instead of 4 of 4, so it meets the rule set beforehand.
+- The three unchanged houses rose 6.6 points on average, so most of that rise is a more generous group. The gain beyond them is about 3 points, the same as in the round before.
+- From here a change is measured by how far the changed houses move beyond the unchanged ones, with separate reviewers for each version.
+- Still named: square lattice windows of different sizes with no frame, and a thick plain plank roof edge.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
