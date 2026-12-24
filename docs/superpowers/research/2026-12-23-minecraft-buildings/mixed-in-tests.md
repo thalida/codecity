@@ -267,6 +267,22 @@ loose shelves; paired windows that read as an H of wood; one long wall with no p
 stone windows sit in a raised frame, one clear wide window instead of the pair, glass moved forward so it shows from the
 street, shutters on the big window, a post at least every few blocks and a beam at each floor.
 
+### Medieval, sixth grid: failed, worse than the fifth
+
+10 new files, 8 picked out. Mine scored 46 to 79, average 65. Causes: tall timber walls that read as stacked glass with no
+floor lines; yellow glass lost in yellow walls; blank framed panels up the stone towers; one window in a long wall.
+Changed after it: a beam on brackets at every second floor of tall walls, small roof windows on long roofs, amber glass in
+yellow houses, shutters in the wall color, pots on sills, and fewer posts on low walls. File color fell from 40% to 36%.
+
+### Medieval, seventh grid: failed
+
+10 new files, 7 picked out, along with one real build on two of the sheets: the house whose roof isn't finished. Mine
+scored 48 to 83, average 68. One side wall was fixed after I first drew this grid and before reviewers saw it.
+Causes: side walls with few or unframed windows (5 of the 7), and flat caps with a small spike on towers (the other 2).
+Two rounds of single fixes have not beaten the fifth grid. The real houses beside them have a post every 3 or 4 blocks
+with a dark, framed window in nearly every gap, over stone arches. Mine have long plank walls with one or two windows,
+and roofs so low that little wall is left. The wall layout has to change, not only its trim.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
