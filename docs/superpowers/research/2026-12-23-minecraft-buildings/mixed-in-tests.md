@@ -773,6 +773,25 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - On the pink and purple houses each reviewer preferred the sheet they saw second, so those scores settle nothing.
 - Real builds are picked too: 8 times across the six old sheets. The ones picked were the unfinished roof and three all-stone towers.
 
+### r132 to r134: towers that step out under a taller spire (kept)
+
+| House                               | r132   | r134   |
+| ----------------------------------- | ------ | ------ |
+| Blue tower house                    | 83, 84 | 83, 84 |
+| Big stone tower, now a timber house | 64, 64 | 82, 83 |
+| Low blue house                      | 86, 85 | 86, 85 |
+| Tall red tower                      | 64, 58 | 75, 70 |
+| Stone tower, pink top               | 69, 77 | 69, 77 |
+| Teal house                          | 80, 84 | 80, 84 |
+| **Average**                         | **75** | **80** |
+| **Picked, of 12**                   | **5**  | **2**  |
+
+- r134 is the new version to beat. It has not passed.
+- Four reviewers, not six: the third sheet came out identical, so it was left out.
+- Towers need nine floors now. Below that there is no room for the stepped-out top, so those plots get stepped-out houses. That is why the big stone tower is gone.
+- Neither reviewer of the first sheet picked any of ours.
+- The checks found 53 buildings with holes where tower brackets cut into the hall roof. Half-open edge blocks no longer replace anything already there, and all 799 are clean.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
