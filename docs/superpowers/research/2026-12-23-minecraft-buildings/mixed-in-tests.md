@@ -1092,6 +1092,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - The red roof house gained 1 to 3 points with all four. Cobwebs left its panes in this round, and most of the four credited that. It is too small to count alone, so it goes into the next round.
 - Small window and panel changes have now failed to win six times. The two clear gains were bigger shapes: the stone ground floors and the framed doorways. Next: upper floors that visibly step out on brackets, and a tower roof that overhangs.
 
+### r153 to r159: deeper overhangs, a wider tower roof and clear panes (kept)
+
+| House                 | r153           | r159           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 82, 84         | 82, 84         |
+| Big timber house      | 70, 74         | 70, 74         |
+| Blue tower house      | 62, 70         | 64, 70         |
+| Teal house            | 80, 78, 86, 88 | 80, 78, 86, 88 |
+| Stone tower, pink top | 68, 66, 66, 70 | 77, 75, 72, 72 |
+| Tall red tower        | 64, 72, 57, 64 | 71, 79, 62, 62 |
+| Pink timber house     | 84, 82         | 83, 80         |
+| Low stone house       | 73, 65         | 71, 65         |
+| Red roof with chimney | 69, 60         | 74, 70         |
+| Purple house          | 67, 62         | 67, 62         |
+| **Average**           | **71.7**       | **73.8**       |
+| **Picked, of 26**     | **18**         | **16**         |
+
+- Eight reviewers, half in each order. Scores list those who saw the old sheet first, then those who saw the new one first. Four of the eight looked at the tower sheet this time, because it changed most, so there are 26 scores instead of 28.
+- Three changes went in together: the stone base sits two blocks inside the timber floors on wide towers, the tower roof flares wider, and broken panes hold no cobwebs.
+- The pink-topped tower gained with all four reviewers, and the red roof house with both. The tall red tower gained with three and lost 2 points with one.
+- Pink timber and low stone lost 1 to 2 points. Reviewers named a pale web in the gable, which comes from the extra cobwebs under the eaves.
+- Still named on the towers: small dark windows lost in the timber, and a tower roof that looks too small for its tower.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
