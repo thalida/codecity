@@ -4,20 +4,19 @@ Written for the first four eras, before Thalida chose five. The lessons and link
 
 Designs are original. The references teach what makes a build good; none of them is copied.
 
-
 ## Rules for every building
 
-| Rule | Learned from |
-| ---- | ------------ |
-| Design one floor and one window well, then repeat it. Floors are 4 blocks tall, older styles have windows 2 tall. | [Craftitect] |
-| Set the glass back from the wall, so each window has a shadow. | [Craftitect], [gamevector] |
-| Depth needs a reason: a sill, a ledge, a pier, a balcony. Never stick blocks on just to break up a flat wall. | [WesterosCraft exteriors] |
-| Too much ornament ruins a building. The Craftitect's own art deco tower improved when fancy corner windows became plain squares. | [Craftitect] |
-| Three main blocks and one accent. | [gamevector] |
-| Use a different texture for columns than for the bands they cross. | [Craftitect] |
-| Different bottom, middle and top. | [Premium Minecraft], [WBC Builds] |
-| Every roof edge is finished with a ledge or low wall. | [WesterosCraft exteriors], [Craftitect] |
-| Sides that face a neighbor can be plainer than the front. | [Craftitect] |
+| Rule                                                                                                                             | Learned from                            |
+| -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Design one floor and one window well, then repeat it. Floors are 4 blocks tall, older styles have windows 2 tall.                | [Craftitect]                            |
+| Set the glass back from the wall, so each window has a shadow.                                                                   | [Craftitect], [gamevector]              |
+| Depth needs a reason: a sill, a ledge, a pier, a balcony. Never stick blocks on just to break up a flat wall.                    | [WesterosCraft exteriors]               |
+| Too much ornament ruins a building. The Craftitect's own art deco tower improved when fancy corner windows became plain squares. | [Craftitect]                            |
+| Three main blocks and one accent.                                                                                                | [gamevector]                            |
+| Use a different texture for columns than for the bands they cross.                                                               | [Craftitect]                            |
+| Different bottom, middle and top.                                                                                                | [Premium Minecraft], [WBC Builds]       |
+| Every roof edge is finished with a ledge or low wall.                                                                            | [WesterosCraft exteriors], [Craftitect] |
+| Sides that face a neighbor can be plainer than the front.                                                                        | [Craftitect]                            |
 
 ## Rules by style
 
@@ -40,7 +39,6 @@ The file type's colour covers most of every wall, so art deco piers use it inste
 ## Blocks
 
 The block boards were removed.
-
 
 Which blocks replace which is our choice, made by measuring the game's own block pictures. Only the Craftitect and Mechitect videos name blocks for these styles.
 

@@ -1,12 +1,12 @@
 {
   "BUILDING_DIMENSIONS": {
-    "MIN_FLOORS": "same",
+    "MIN_FLOORS": "built-in",
     "MAX_FLOORS": "same",
     "FULL_HEIGHT_LINES": "same",
-    "FLOOR_HEIGHT": "adapted",
+    "FLOOR_HEIGHT": "built-in",
     "EMPTY_SLAB_FLOORS": "adapted",
-    "MIN_WIDTH": "same",
-    "MAX_WIDTH": "same",
+    "MIN_WIDTH": "built-in",
+    "MAX_WIDTH": "built-in",
     "FULL_WIDTH_KB": "same",
     "DISTANCE_FROM_ROAD": "same",
     "DATA_HEIGHT_RATIO": "same"

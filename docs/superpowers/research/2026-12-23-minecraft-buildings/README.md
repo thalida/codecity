@@ -28,12 +28,12 @@ The pictures come from a hand-made [prototype](medieval-prototype.java.txt), not
 
 **Compared with good builds**
 
-| Building  | Compared with                                     | What mine got wrong                                      | Now                                                             |
-| --------- | ------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- |
-| Short     | [Small house], [townhouse]                        | Squashed top floor, heavy beams all round                | Stone base set in, one tall shuttered window                    |
-| Medium    | [Connected houses], [market house], [harbor house] | Small square windows, a new gadget on each, no calm area | Two tall storeys and a gable, one tall window per bay; arched door and windows in the stone |
-| Tall      | [Town tower], [stone tower]                       | Boxed-in slits, some missing, off centre; tiny door; blank base | Paired windows in tall recessed arches, plain even slits, arched door, buttresses, open bell room |
-| Abandoned | [Castle ruins]                                    | Damage sprinkled everywhere                              | One corner fallen in, walls stepping down to it, open to the ground, a rubble heap  |
+| Building  | Compared with                                      | What mine got wrong                                             | Now                                                                                               |
+| --------- | -------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Short     | [Small house], [townhouse]                         | Squashed top floor, heavy beams all round                       | Stone base set in, one tall shuttered window                                                      |
+| Medium    | [Connected houses], [market house], [harbor house] | Small square windows, a new gadget on each, no calm area        | Two tall storeys and a gable, one tall window per bay; arched door and windows in the stone       |
+| Tall      | [Town tower], [stone tower]                        | Boxed-in slits, some missing, off centre; tiny door; blank base | Paired windows in tall recessed arches, plain even slits, arched door, buttresses, open bell room |
+| Abandoned | [Castle ruins]                                     | Damage sprinkled everywhere                                     | One corner fallen in, walls stepping down to it, open to the ground, a rubble heap                |
 
 **How it is built**
 
@@ -47,10 +47,10 @@ The pictures come from a hand-made [prototype](medieval-prototype.java.txt), not
 
 Glass is stained in the file's colour and set back in the wall. Two layers, a pane with a full block behind it, show the colour; one layer looks nearly black over a dark room.
 
-| Building | Design                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------- |
-| Cottage  | Three high with spruce shutters                                                                |
-| Hall     | One design per storey: rounded top, then square top, then one in the gable; small arches in the stone |
+| Building | Design                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------- |
+| Cottage  | Three high with spruce shutters                                                                                |
+| Hall     | One design per storey: rounded top, then square top, then one in the gable; small arches in the stone          |
 | Tower    | Plain slits low down, then two arched lights in a recessed arch, then a taller pair. All line up on the middle |
 
 More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
@@ -59,13 +59,13 @@ More on windows: [Grian], [TheMythicalSausage], [60 designs], [castle windows].
 
 **Blocks**
 
-| Part      | Blocks                                                                          |
-| --------- | ------------------------------------------------------------------------------- |
-| Base      | Stone bricks, cobblestone lowest and in small patches                            |
-| Beams     | Stripped spruce with spruce planks, or dark oak on the cottage                  |
-| Panels    | The file type's colour in terracotta or wool                                    |
-| Tower     | A brick or stone block in the file type's colour, with stone brick corners      |
-| Roof      | Spruce when small, deepslate tiles when bigger                                  |
+| Part      | Blocks                                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------------------- |
+| Base      | Stone bricks, cobblestone lowest and in small patches                                                            |
+| Beams     | Stripped spruce with spruce planks, or dark oak on the cottage                                                   |
+| Panels    | The file type's colour in terracotta or wool                                                                     |
+| Tower     | A brick or stone block in the file type's colour, with stone brick corners                                       |
+| Roof      | Spruce when small, deepslate tiles when bigger                                                                   |
 | Abandoned | Cracked stone bricks, cobblestone, cracked and cobbled deepslate, a few cobwebs and strands of pale hanging moss |
 
 **Abandoned**
@@ -89,12 +89,12 @@ The first version was turned down for looking modern: smooth white trim, flat wa
 
 **Compared with good builds and real houses**
 
-| Building  | Compared with                                             | Taken from them                                                                      |
-| --------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Short     | [Gothic cottage]; real Carpenter Gothic cottages          | Even gable with a stone edge, porch with posts and railing across the front          |
-| Medium    | [Painted house], [corner mansion]; real brick Queen Annes | Corner turret with a pointed roof, gabled bay beside it, porch, tall chimney         |
-| Tall      | [Tall clock tower]                                        | Corner turrets with points, tall paired windows, gable over each clock, steep spire  |
-| Abandoned | [Castle ruins]                                            | The gable side has fallen in and the turret still stands, rubble under the break     |
+| Building  | Compared with                                             | Taken from them                                                                     |
+| --------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Short     | [Gothic cottage]; real Carpenter Gothic cottages          | Even gable with a stone edge, porch with posts and railing across the front         |
+| Medium    | [Painted house], [corner mansion]; real brick Queen Annes | Corner turret with a pointed roof, gabled bay beside it, porch, tall chimney        |
+| Tall      | [Tall clock tower]                                        | Corner turrets with points, tall paired windows, gable over each clock, steep spire |
+| Abandoned | [Castle ruins]                                            | The gable side has fallen in and the turret still stands, rubble under the break    |
 
 **How it is built**
 

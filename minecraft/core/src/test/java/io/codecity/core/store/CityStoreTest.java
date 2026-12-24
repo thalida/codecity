@@ -130,7 +130,7 @@ class CityStoreTest {
         CityFactory.build(
             repo(name),
             ManifestParser.parseReply(new StringReader(reply)),
-            SettingsLoader.layoutDefaults(),
+            SettingsLoader.worldLayout(),
             SettingsLoader.paletteDefaults());
     return new CityLoader.Loaded(city, reply.getBytes(StandardCharsets.UTF_8));
   }

@@ -224,7 +224,7 @@ public final class CityStore {
                 return CityFactory.build(
                     repo(entry),
                     ManifestParser.parseReply(in),
-                    SettingsLoader.layoutDefaults(),
+                    SettingsLoader.worldLayout(),
                     SettingsLoader.paletteDefaults());
               }
             });

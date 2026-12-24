@@ -57,6 +57,11 @@ jar {
     from(rootProject.file('../LICENSE')) { rename { "${it}_codecity" } }
 }
 
+// A kept world still holds blocks from the last run's city sizes.
+tasks.named('runGameTest') {
+    doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
+}
+
 // The real server, and whichever repo `just mc-look` was given.
 tasks.named('runClientGameTest') {
     jvmArgs "-Dcodecity.look=${providers.gradleProperty('look').getOrElse('thalida/codecity')}"

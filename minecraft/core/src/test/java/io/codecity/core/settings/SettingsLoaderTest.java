@@ -31,6 +31,20 @@ class SettingsLoaderTest {
   }
 
   @Test
+  void worldBuildingsHaveRoomForTheirDesigns() {
+    LayoutSettings world = SettingsLoader.worldLayout();
+    assertEquals(48, world.minWidth());
+    assertEquals(128, world.maxWidth());
+    assertEquals(2, world.minFloors());
+    assertEquals(16, world.floorHeight());
+
+    LayoutSettings web = SettingsLoader.layoutDefaults();
+    assertEquals(web.streetGap(), world.streetGap());
+    assertEquals(web.maxFloors(), world.maxFloors());
+    assertEquals(web.tiers(), world.tiers());
+  }
+
+  @Test
   void missingSettingNamesItself() {
     JsonObject broken = SettingsLoader.defaults();
     broken.getAsJsonObject("STREET_LAYOUT").remove("BUILDING_GAP");

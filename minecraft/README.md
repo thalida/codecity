@@ -66,8 +66,9 @@ the sample repos in the web app:
 
 1. Run `just mc-export`.
 2. Run `just test-mc` and port whatever now differs.
-3. Give any new setting a line in `settings-coverage.json`: `same`, `adapted` or
-   `left-out`.
+3. Give any new setting a line in `settings-coverage.json`: `same`, `adapted`,
+   `built-in` or `left-out`. A `built-in` one has a fixed value in the mod, because
+   the building designs depend on it, and must never appear in the menu.
 
 ## Why it is the way it is
 

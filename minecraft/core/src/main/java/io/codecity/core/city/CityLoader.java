@@ -65,7 +65,7 @@ public final class CityLoader implements AutoCloseable {
 
   private final ScanSource source;
   private final int parallel;
-  private final LayoutSettings settings = SettingsLoader.layoutDefaults();
+  private final LayoutSettings settings = SettingsLoader.worldLayout();
   private final PaletteSettings palette = SettingsLoader.paletteDefaults();
 
   // All guarded by `this`.

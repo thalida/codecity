@@ -9,13 +9,13 @@ One reviewer per sheet, so treat a single number as rough. The other builds come
 
 All 20 of ours were suspected. No sheet passed.
 
-| Era | Short | Medium | Tall | Abandoned |
-| --- | --- | --- | --- | --- |
-| Medieval | 80%, 5/10 | 62%, 7/10 | 85%, 5/10 | 72%, 5/10 |
-| Victorian | 80%, 6/10 | 60%, 8/10 | 82%, 6/10 | 60%, 6/10 |
-| Art deco | 76%, 6/10 | 82%, 5/10 | 88%, 6/10 | 86%, 4/10 |
+| Era          | Short     | Medium    | Tall      | Abandoned |
+| ------------ | --------- | --------- | --------- | --------- |
+| Medieval     | 80%, 5/10 | 62%, 7/10 | 85%, 5/10 | 72%, 5/10 |
+| Victorian    | 80%, 6/10 | 60%, 8/10 | 82%, 6/10 | 60%, 6/10 |
+| Art deco     | 76%, 6/10 | 82%, 5/10 | 88%, 6/10 | 86%, 4/10 |
 | Contemporary | 85%, 4/10 | 80%, 5/10 | 93%, 3/10 | 88%, 3/10 |
-| Neon | 87%, 4/10 | 92%, 3/10 | 90%, 4/10 | 91%, 3/10 |
+| Neon         | 87%, 4/10 | 92%, 3/10 | 90%, 4/10 | 91%, 3/10 |
 
 Part of this is the picture: ours all share one flat preview style, sky and camera, so spotting one
 gives away the rest. The faults in the buildings themselves:
@@ -33,13 +33,13 @@ All 20 suspected again. From here reviewers also score the building alone, ignor
 camera. Cells are overall / building alone, then quality. The preview pictures also changed this
 round (trees, softer light, varied cameras), so round 1 and 2 numbers are not strictly like for like.
 
-| Era | Short | Medium | Tall | Abandoned |
-| --- | --- | --- | --- | --- |
-| Medieval | 85 / 65%, 6 | 82 / 64%, 6 | 78 / 58%, 6 | 82 / 60%, 6 |
-| Victorian | 82 / 62%, 6 | 78 / 55%, 7 | 80 / 62%, 6 | 85 / 68%, 6 |
-| Art deco | 80 / 58%, 7 | 82 / 60%, 7 | 84 / 68%, 6 | 88 / 78%, 5 |
+| Era          | Short       | Medium      | Tall        | Abandoned   |
+| ------------ | ----------- | ----------- | ----------- | ----------- |
+| Medieval     | 85 / 65%, 6 | 82 / 64%, 6 | 78 / 58%, 6 | 82 / 60%, 6 |
+| Victorian    | 82 / 62%, 6 | 78 / 55%, 7 | 80 / 62%, 6 | 85 / 68%, 6 |
+| Art deco     | 80 / 58%, 7 | 82 / 60%, 7 | 84 / 68%, 6 | 88 / 78%, 5 |
 | Contemporary | 88 / 72%, 5 | 80 / 62%, 6 | 94 / 85%, 3 | 93 / 88%, 3 |
-| Neon | 92 / 82%, 3 | 88 / 74%, 5 | 90 / 76%, 5 | 94 / 90%, 3 |
+| Neon         | 92 / 82%, 3 | 88 / 74%, 5 | 90 / 76%, 5 | 94 / 90%, 3 |
 
 What gave them away: box plans, stacked-lump spires, small doors, windows lit at random, trim spread
 evenly, mirror symmetry, and ruins that look like something was subtracted from a finished building.
@@ -50,13 +50,13 @@ evenly, mirror symmetry, and ruins that look like something was subtracted from 
 its quality score was only 4. Skies, light and cameras were varied more again, so the building-alone
 number is the fairer one to compare between rounds.
 
-| Era | Short | Medium | Tall | Abandoned |
-| --- | --- | --- | --- | --- |
-| Medieval | 85 / 58%, 6 | 70 / 55%, 7 | 74 / 48%, 6 | 74 / 48%, 7 |
-| Victorian | 86 / 62%, 6 | 60 / 42%, 8 | 83 / 65%, 5 | 72 / 42%, 7 |
-| Art deco | 84 / 58%, 7 | 78 / 66%, 6 | 78 / 55%, 6 | 83 / 68%, 6 |
+| Era          | Short       | Medium      | Tall        | Abandoned   |
+| ------------ | ----------- | ----------- | ----------- | ----------- |
+| Medieval     | 85 / 58%, 6 | 70 / 55%, 7 | 74 / 48%, 6 | 74 / 48%, 7 |
+| Victorian    | 86 / 62%, 6 | 60 / 42%, 8 | 83 / 65%, 5 | 72 / 42%, 7 |
+| Art deco     | 84 / 58%, 7 | 78 / 66%, 6 | 78 / 55%, 6 | 83 / 68%, 6 |
 | Contemporary | 88 / 68%, 5 | 82 / 72%, 6 | 35 / 42%, 4 | 85 / 72%, 5 |
-| Neon | 92 / 78%, 4 | 88 / 82%, 4 | 72 / 52%, 6 | 95 / 90%, 3 |
+| Neon         | 92 / 78%, 4 | 88 / 82%, 4 | 72 / 52%, 6 | 95 / 90%, 3 |
 
 Other builders on the same sheets: 3 to 32% building alone, quality 3 to 9.
 
@@ -68,13 +68,13 @@ collapses that are one smooth diagonal.
 
 All 20 suspected.
 
-| Era | Short | Medium | Tall | Abandoned |
-| --- | --- | --- | --- | --- |
-| Medieval | 86 / 62%, 6 | 85 / 68%, 5 | 84 / 66%, 6 | 82 / 65%, 6 |
-| Victorian | 88 / 70%, 6 | 80 / 58%, 7 | 82 / 58%, 7 | 80 / 62%, 7 |
-| Art deco | 90 / 74%, 6 | 88 / 74%, 5 | 80 / 62%, 6 | 82 / 68%, 6 |
+| Era          | Short       | Medium      | Tall        | Abandoned   |
+| ------------ | ----------- | ----------- | ----------- | ----------- |
+| Medieval     | 86 / 62%, 6 | 85 / 68%, 5 | 84 / 66%, 6 | 82 / 65%, 6 |
+| Victorian    | 88 / 70%, 6 | 80 / 58%, 7 | 82 / 58%, 7 | 80 / 62%, 7 |
+| Art deco     | 90 / 74%, 6 | 88 / 74%, 5 | 80 / 62%, 6 | 82 / 68%, 6 |
 | Contemporary | 87 / 66%, 6 | 78 / 60%, 6 | 80 / 72%, 5 | 88 / 78%, 4 |
-| Neon | 90 / 72%, 5 | 93 / 88%, 3 | 78 / 60%, 6 | 92 / 86%, 3 |
+| Neon         | 90 / 72%, 5 | 93 / 88%, 3 | 78 / 60%, 6 | 92 / 86%, 3 |
 
 Average for the building alone: round 2 69%, round 3 61%, round 4 68%. No steady improvement. Every
 round used new reviewers, so part of the movement may be the reviewer and not the design.
@@ -86,13 +86,13 @@ nothing one-off that tells a story, parts attached instead of joined.
 
 **Same sheet, second reviewer.** Medium sheets of rounds 3 and 4, building alone, first / second:
 
-| Era | Round 3 | Round 4 |
-| --- | --- | --- |
-| Medieval | 55 / 50% | 68 / 68% |
-| Victorian | 42 / 42% | 58 / 58% |
-| Art deco | 66 / 68% | 74 / 75% |
+| Era          | Round 3  | Round 4  |
+| ------------ | -------- | -------- |
+| Medieval     | 55 / 50% | 68 / 68% |
+| Victorian    | 42 / 42% | 58 / 58% |
+| Art deco     | 66 / 68% | 74 / 75% |
 | Contemporary | 72 / 66% | 60 / 62% |
-| Neon | 82 / 82% | 88 / 87% |
+| Neon         | 82 / 82% | 88 / 87% |
 
 Reviewers agree within 6 points on the same sheet. They are all the same AI model, so agreeing does
 not make them right.
@@ -109,13 +109,13 @@ earlier sheets). Reviewers do say the shared clean look raises their overall sco
 
 All 20 suspected. Building alone averages 63% (round 3 was 61%, round 4 was 68%).
 
-| Era | Short | Medium | Tall | Abandoned |
-| --- | --- | --- | --- | --- |
-| Medieval | 82 / 50%, 7 | 80 / 62%, 6 | 78 / 58%, 6 | 72 / 50%, 7 |
-| Victorian | 85 / 55%, 7 | 78 / 58%, 7 | 80 / 57%, 7 | 77 / 58%, 7 |
-| Art deco | 85 / 55%, 7 | 80 / 62%, 6 | 82 / 66%, 6 | 83 / 70%, 5 |
+| Era          | Short       | Medium      | Tall        | Abandoned   |
+| ------------ | ----------- | ----------- | ----------- | ----------- |
+| Medieval     | 82 / 50%, 7 | 80 / 62%, 6 | 78 / 58%, 6 | 72 / 50%, 7 |
+| Victorian    | 85 / 55%, 7 | 78 / 58%, 7 | 80 / 57%, 7 | 77 / 58%, 7 |
+| Art deco     | 85 / 55%, 7 | 80 / 62%, 6 | 82 / 66%, 6 | 83 / 70%, 5 |
 | Contemporary | 88 / 62%, 5 | 76 / 60%, 5 | 86 / 78%, 4 | 84 / 72%, 5 |
-| Neon | 88 / 64%, 5 | 90 / 82%, 4 | 80 / 60%, 6 | 90 / 82%, 4 |
+| Neon         | 88 / 64%, 5 | 90 / 82%, 4 | 80 / 60%, 6 | 90 / 82%, 4 |
 
 **Rounds 1 to 5 could not have counted as a pass.** Thalida asked how these footprints would work in
 CodeCity, and most would not: many samples sat on hand-picked rectangles with wings added on. CodeCity

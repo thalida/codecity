@@ -22,7 +22,7 @@ final class TestCities {
       return CityFactory.build(
           RepoAddress.parse("test/" + repo, null),
           ManifestParser.parse(new StringReader(manifest(parityCase))),
-          SettingsLoader.layoutDefaults(),
+          SettingsLoader.worldLayout(),
           SettingsLoader.paletteDefaults());
     } catch (Exception e) {
       throw new IllegalStateException(e);

@@ -14,10 +14,22 @@ import java.util.Map;
 
 /** Reads the defaults that `just mc-export` copies out of the web app. */
 public final class SettingsLoader {
+  // Built in, never offered in the menu: smaller plots leave no room for the building designs.
+  private static final Map<String, Number> WORLD_DIMENSIONS =
+      Map.of("MIN_WIDTH", 48, "MAX_WIDTH", 128, "MIN_FLOORS", 2);
+
   private SettingsLoader() {}
 
   public static LayoutSettings layoutDefaults() {
     return layout(defaults());
+  }
+
+  /** What cities are laid out with: the web app's defaults, plus the sizes the mod fixes. */
+  public static LayoutSettings worldLayout() {
+    JsonObject all = defaults();
+    JsonObject dims = all.getAsJsonObject("BUILDING_DIMENSIONS");
+    WORLD_DIMENSIONS.forEach((key, size) -> dims.getAsJsonObject(key).addProperty("default", size));
+    return layout(all);
   }
 
   public static PaletteSettings paletteDefaults() {

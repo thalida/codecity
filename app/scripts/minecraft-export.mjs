@@ -16,7 +16,7 @@ const coveragePath = resolve(repo, 'minecraft/settings-coverage.json');
 
 // The mod's plaza, 48 x 56 blocks at 4 units a block.
 const PLAZA = { width: 192, depth: 224 };
-const COVERAGE = new Set(['same', 'adapted', 'left-out']);
+const COVERAGE = new Set(['same', 'adapted', 'built-in', 'left-out']);
 
 // The settings barrel reads the current URL on import, so it needs a window.
 globalThis.window = new JSDOM('', { url: 'http://localhost/' }).window;
