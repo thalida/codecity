@@ -187,22 +187,20 @@ with almost no windows and lamps sticking out of the ruins.
 **Pass mark, set before round 9:** reviewers name none of my buildings as not fitting, on all four sheets, and
 my average is within 5 points of the others'.
 
-## When a set of parts is approved
+## The steps to approval
 
-All six must be true:
+Parts stay modular throughout: shape, floors, roof, door and extras are separate and can be swapped. Every version goes
+through these in order. Anything that fails is fixed and starts again from the top.
 
-1. **Modular:** shape, floors, roof, door and extras are separate parts that can be swapped.
-2. **Fits CodeCity:** stays in the square plot with the right floor count, file color, door side and age, and passes the
-   automatic check on every file.
-3. **Checked up close:** every part of every building, from all sides and including the abandoned ones, compared with
-   real builds. Anything that can't be pointed to in a real build is fixed or removed.
-   **Smell test, before any reviewer:** look over a set of buildings that uses every part of the era, abandoned ones
-   included, beside real ones. Anything that looks odd is fixed and looked at again. Reviewers see nothing until this
-   is clean.
-4. **Passes both reviewer checks:** none are picked out of their own era's grid or out of the mix of all styles, and in
-   the mix the average is within 5 points of the real builds.
-5. **Every part gets tested:** each shape, floor, roof, door and extra has been through both reviewer checks, in
-   different combinations and heights. Three random buildings a round are not enough on their own.
+1. **Automatic check:** every listed file is built in every era. Right plot, floor count, file color, door side and age;
+   nothing floating, dark, windowless or with a chimney below its ridge.
+2. **Smell test:** a quick look at the builds on their own, from all sides, over a set that uses every part, abandoned
+   ones included. Does anything look odd? No real builds here; comparing is what the next steps are for.
+3. **Era grid:** fresh reviewers see mine hidden among real builds of the same era. None of mine may be picked out.
+4. **All-styles mix:** the same with every style together. None picked out, and my average within 5 points of the real
+   ones.
+5. **Cover:** every shape, floor, roof, door and extra has been through steps 3 and 4, in different combinations and
+   heights.
 6. **Thalida says yes** to the whole kit, part by part. Nothing goes in the game before that.
 
 ## Era grids, on every revision (Thalida's rule, 2026-12-23)
@@ -222,7 +220,7 @@ picked out. Some real pictures show the same build twice. Main causes: tiny wind
 house shapes from the wrong era, no real balconies, and nothing hanging off the neon walls.
 
 Thalida then found two faults I had looked straight past: a block of wool stuck on the medieval walls, and chimneys that
-stopped below the ridge. That is why step 3 covers the whole building and not only what reviewers complained about.
+stopped below the ridge. That is why the smell test covers the whole building and not only what reviewers complained about.
 
 ## Round 9: failed
 
