@@ -384,6 +384,31 @@ The same ten test files among real medieval builds, two reviewers a sheet, so 20
 - Low houses came out up to 5 blocks shorter than their file's size. Roof windows reserved room for a chimney that wasn't there.
 - Not reviewed yet: glass set one block back, roof edges in the roof's own block, upside-down stairs under every edge.
 
+### Medieval, three more tries: all failed
+
+The same ten test files, two reviewers a sheet, 20 looks each time.
+
+| Kit                                                         | Picked out | Average |
+| ----------------------------------------------------------- | ---------- | ------- |
+| Material mixing, roof edge trim, one weathering list        | 20 of 20   | 63      |
+| Glass level with the wall inside frames, sills and shutters | 12 of 20   | 73      |
+| Two-floor windows on towers, beam under low upper floors    | 18 of 20   | 65      |
+
+The last two rows can't be compared. Three of the ten pictures (1202, 1206, 1208) were the same file in both rounds, and their
+average still fell from 80 to 73. The seven changed ones fell from 70 to 62. The drop was mostly the reviewers, so the round
+doesn't show that the changes helped or hurt, and the 73 may have been partly luck.
+
+**New rule for comparing versions:** the same reviewer scores the old sheet and the new sheet, half of them in the other order.
+A change is kept only if it beats the old version there. This is for choosing between versions only. Passing still needs fresh
+reviewers who have seen neither, with none picked out.
+
+What the reviewers said most often in the last round:
+
+- Low houses: the gable is a dark hole with no readable window.
+- Purple house: wide blank panels beside one clump of planks.
+- Red tower: thin timber level with the wall, and small windows pushed to the corners.
+- Stone tower: tall blank panels with narrow slits.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
