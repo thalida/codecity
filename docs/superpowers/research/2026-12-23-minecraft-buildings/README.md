@@ -85,26 +85,25 @@ One big collapse with its rubble right below it. Walls step down towards it, bro
 
 The pictures come from a hand-made [prototype](victorian-prototype.java.txt), not the mod's code. It uses helpers from the medieval one.
 
-**Compared with good builds**
+The first version was turned down for looking modern: smooth white trim, flat walls, boxy shapes. **Check the whole shape against good builds and real buildings first, then the parts.** Never judge a version only against the one before it.
 
-| Building  | Compared with                              | What mine got wrong                                         | Now                                                           |
-| --------- | ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------- |
-| Short     | [Painted house], [gothic cottage]          | Four floors tall, thick white gable                         | Low gable with white edges, bay window, small porch           |
-| Medium    | [Painted house], [brick townhouse], [row houses] | Trim ran together into bands, heavy middle strip, hat-like roof | Middle bay stands forward, trim sits inside the openings, slate roof with dormers |
-| Tall      | [Tall clock tower], [stone clock tower], [corner mansion] | Nothing major                                    | Upright white piers, sunk windows, clock on a wider head, lantern |
-| Abandoned | [Castle ruins]                             | Roof floated over the hole                                  | Roof caved in, one corner open to the ground, boarded windows |
+**Compared with good builds and real houses**
+
+| Building  | Compared with                                             | Taken from them                                                                      |
+| --------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Short     | [Gothic cottage]; real Carpenter Gothic cottages          | Even gable with a stone edge, porch with posts and railing across the front          |
+| Medium    | [Painted house], [corner mansion]; real brick Queen Annes | Corner turret with a pointed roof, gabled bay beside it, porch, tall chimney         |
+| Tall      | [Tall clock tower]                                        | Corner turrets with points, tall paired windows, gable over each clock, steep spire  |
+| Abandoned | [Castle ruins]                                            | The gable side has fallen in and the turret still stands, rubble under the break     |
 
 **How it is built**
 
-- White corner boards, a pale stone ground floor on a grey plinth, brick or painted boards above.
-- Windows are two wide and tall, with a white sill and head inside the opening. Trim that sticks out looks like steps.
-- The top ledge has a bright line, white brackets and a white slab standing out one block.
-- Steep slate roof with small windows in it and an iron rail along the top.
-- Light or pale wool goes behind the glass. Red glass over a dark room vanishes into red brick.
+- Nothing is a plain box: a turret, bay, gable or porch breaks up every front.
+- Cream stone goes around windows, at corners and in a band at each floor. The wall stays mostly brick.
+- Windows are tall and narrow, with a hood above and a sill below.
+- Roofs are steep dark slate, with an iron rail or a point on top.
 
-**Blocks:** smooth quartz trim, polished calcite bricks and polished andesite below, deepslate tile roof. Walls are the file type's colour: cherry planks, cinnabar bricks and sulfur bricks here. Abandoned adds cracked stone bricks, cobblestone and cobwebs.
-
-**Still open:** the medium house has no chimney yet; one comes with the variations.
+**Blocks:** smooth sandstone trim, birch fence porches, stone brick base, deepslate tile roof. Walls are the file type's colour: warped planks, bricks and sulfur bricks here. Abandoned adds cracked stone bricks, cobblestone and cobwebs, no vines.
 
 [Townhouse]: https://www.youtube.com/watch?v=4NmGwMCEX_8
 [Wall guide]: https://www.youtube.com/watch?v=WUjajq91ir4
