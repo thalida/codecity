@@ -242,6 +242,31 @@ counts: walls too flat, small plain windows with no sill or arch, one window rep
 whose grid looks like tiles. Changed after it: posts one block in front of the wall, arches and sills, windows two floors
 high on tall walls, stone foot with arched windows, smooth wall blocks.
 
+### Medieval, third grid: failed, closer
+
+First one where reviewers were told color, height, width and plot shape are set. 10 of my buildings from unseen files; 8
+were picked out. Mine scored 55 to 80, average 66. Causes: windows small, flush and without frames; one window stamped
+on every floor of a tall wall; roof the same brown as the frame; a long blank stone foot; few small things around the
+walls. One real build was picked out too, because its roof wasn't finished. Changed after it: slate or brick roofs, one
+large planted window on the street face, hoods and sills on stone windows, barrels and bushes at the foot, and clean
+panels on tall walls. The extra windows meant to fill blank walls had been cutting into every spare strip, which made
+the tall ones look like a cage; now they only go where no window is near.
+
+### Medieval, fourth grid: failed
+
+10 new files, 7 picked out. Mine scored 48 to 80, average 66. Causes: on low houses the wood ran together into brown
+slabs; windows were lumps of trim that hid the glass; bare lit panels over the doors; posts on tall walls flush with the
+wall; roof edges poking through other roofs. Changed after it: stone porches, plain bright glass, no floor of crossed
+braces, posts one block out that run from ground to eaves, and a fixed roof direction for every shape so wings meet the
+main roof at right angles. File color on the walls went from 31% to 42% on average.
+
+### Medieval, fifth grid: failed, closer again
+
+10 new files, 5 picked out, along with 3 real builds. Mine scored 50 to 86, average 72. Causes: stone windows that read as
+loose shelves; paired windows that read as an H of wood; one long wall with no posts and bare panes. Changed after it:
+stone windows sit in a raised frame, one clear wide window instead of the pair, glass moved forward so it shows from the
+street, shutters on the big window, a post at least every few blocks and a beam at each floor.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
