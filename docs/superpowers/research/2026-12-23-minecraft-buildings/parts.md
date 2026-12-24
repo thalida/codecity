@@ -96,6 +96,38 @@ on any other. The pillars never move. This is the pattern to use.
 | Plank roof | Oak and spruce planks blended in large patches, slightly lifted at the ends. | [overgrown house, 42:25](https://www.youtube.com/watch?v=NUMAMBlo_p8&t=2545) |
 | Lanterns | Hung under the overhangs, not stood on the wall. | [NeatCraft, 30:30](https://www.youtube.com/watch?v=0rUjuGpEgJI&t=1830) |
 
+## Art deco
+
+| Part | How it is built | Seen at |
+| --- | --- | --- |
+| Upright strips | Piers run unbroken from the ground to the top, 1 to 2 wide, one block in front of the glass. Between them the glass is only 1 to 2 wide. Floor lines sit back behind the piers, so the eye goes up. | [Art deco guide, 6:02](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=362), [500 Fifth, 5:45](https://www.youtube.com/watch?v=j4R-cFXs3Fw&t=345) |
+| Mixed piers | Wide plain piers at the edges of a bay, narrow stair or wall piers in between; a different texture strip up the middle of the wide one. | [Art deco guide, 9:45](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=585) |
+| Floor panel | One row of darker block (trapdoors, granite, brick) between the piers at each floor. | [Art deco guide, 6:02 and 9:45](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=585) |
+| Stepped opening | Tall glass where the outer strips stop lower than the middle ones, making a stepped top. | [Art deco guide, 8:52](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=532) |
+| Copper crown | Only the tops of the piers get green copper: small teeth, at every step back. | [Art deco guide, 12:25 and 15:00](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=745) |
+| Step backs | Outer bays stop first, the middle goes on. Each step ends with its piers poking one block above the roof. | [500 Fifth, 5:36](https://www.youtube.com/watch?v=j4R-cFXs3Fw&t=336) |
+| Dark center | The middle bay is a deep dark slot the whole height, no floor lines. | [500 Fifth, 5:45](https://www.youtube.com/watch?v=j4R-cFXs3Fw&t=345) |
+| Low building | Shops with black and glass fronts, one copper band above, short upright piers over it, tall framed door breaking through the band, sign on the roof edge. | [500 Fifth, 0:14 and 1:35](https://www.youtube.com/watch?v=j4R-cFXs3Fw&t=95) |
+| Entrance | Flat white canopy with a copper lattice edge, dark doors with gold blocks between and patterned panels above, planters each side. | [Art deco guide, 9:45 and 11:43](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=703) |
+| Gold frame | Lattice of birch on black with a teal strip between. Interiors and doors only. | [Art deco guide, 5:19](https://www.youtube.com/watch?v=Jwzs4aDkBcg&t=319) |
+
+## Contemporary
+
+| Part | How it is built | Seen at |
+| --- | --- | --- |
+| Concrete grid | One bay: 5 wide opening, 2 high, stairs under the top as a slope, thin walls splitting the glass. Repeated sideways, then up. | [Skyscraper guide, 0:59 to 1:39](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=59) |
+| Dark fins | Thin dark wall posts every 2 blocks in front of dark glass, floor lines nearly invisible. | [Skyscraper guide, 3:50 and 4:18](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=230) |
+| Wrap balconies | White bands 1 high wrap the corner, glass set 2 back in shadow. | [Skyscraper guide, 7:36](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=456) |
+| Ribbed bands | Stairs side by side as a wavy white band per floor, solid ribbed pier up the middle. | [Skyscraper guide, 8:15](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=495) |
+| Corner balconies | Thin dark slabs stick out at the corners, colored wall behind, plain glass between. | [Skyscraper guide, 10:14](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=614) |
+| Brick grid | 2-wide openings with a granite panel under each and one brick stair in each top corner; dark slot with projecting blocks between the pairs. | [Skyscraper guide, 14:52](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=892) |
+| Balconies with glass rail | White slab 2 deep each side of dark piers, glass panes as rail, yellow wall behind. | [apartment, 0:03 and 14:22](https://www.youtube.com/watch?v=_SRrH5Pqtek&t=862) |
+| Two-tone block | Flat white frame meeting a flat dark one, 2-wide windows, one column of open balconies with plants. | [apartment complex, 0:08 and 15:02](https://www.youtube.com/watch?v=K1k-jse0s9c&t=8) |
+| Lobby | Tower stands on thin posts with a glass lobby set back, or a low concrete colonnade in front. | [Skyscraper guide, 5:37 and 15:31](https://www.youtube.com/watch?v=vaQvmtAv6_o&t=931) |
+
+The Skyscraper guide works the way the mod has to: design one bay, repeat it
+into a floor, stack the floor, then give it a separate bottom and top.
+
 ## Abandoned (any era)
 
 All from one builder who takes a finished building and wrecks it,
