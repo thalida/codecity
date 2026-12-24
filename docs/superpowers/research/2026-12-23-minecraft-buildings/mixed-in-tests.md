@@ -121,3 +121,20 @@ All 20 suspected. Building alone averages 63% (round 3 was 61%, round 4 was 68%)
 CodeCity, and most would not: many samples sat on hand-picked rectangles with wings added on. CodeCity
 gives every building a square. From round 6 every sample is built inside a square of a size CodeCity
 makes, and wings, towers and terraces are cut out of that square.
+
+## Round 6 (first one on CodeCity's square plots): failed
+
+All 20 suspected. Building alone averages 67%. Sizes are the middle of each group in a real repo: 17
+blocks wide with 4 floors, 20 with 8, 23 with 17. Ruins are 20 with 8.
+
+| Era          | Short       | Medium      | Tall        | Abandoned   |
+| ------------ | ----------- | ----------- | ----------- | ----------- |
+| Medieval     | 82 / 62%, 6 | 76 / 60%, 6 | 80 / 62%, 6 | 68 / 42%, 7 |
+| Victorian    | 86 / 66%, 6 | 72 / 50%, 7 | 78 / 58%, 7 | 72 / 48%, 7 |
+| Art deco     | 90 / 78%, 5 | 86 / 78%, 4 | 82 / 68%, 6 | 85 / 68%, 5 |
+| Contemporary | 88 / 72%, 5 | 45 / 40%, 5 | 80 / 66%, 5 | 90 / 80%, 4 |
+| Neon         | 92 / 85%, 4 | 93 / 85%, 3 | 88 / 80%, 5 | 93 / 86%, 3 |
+
+Faults named: walls in one material, right up to the damage; accents (gold, orange, green, light bands)
+that mark nothing; blocks joined with no transition; the same window on every floor; fins of uneven
+spacing; rubble that doesn't match what fell.
