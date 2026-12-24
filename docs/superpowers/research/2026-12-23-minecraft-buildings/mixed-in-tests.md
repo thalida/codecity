@@ -1070,6 +1070,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Slim lights read as boarded slots. The wide arched lattice is the better focal window.
 - All four on sheet 3 named the same remaining gap: large wall panels with too little timber. Next: posts, rails and braces beside the windows, with the windows left alone.
 
+### r153 to r157: foot braces and clear panes (tie, not kept)
+
+| House                 | r153           | r157           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 76, 86         | 81, 84         |
+| Big timber house      | 71, 71         | 75, 68         |
+| Blue tower house      | 69, 65         | 69, 65         |
+| Teal house            | 84, 84         | 84, 84         |
+| Stone tower, pink top | 76, 73         | 76, 73         |
+| Tall red tower        | 72, 68         | 72, 68         |
+| Pink timber house     | 82, 77, 82, 79 | 82, 77, 80, 77 |
+| Low stone house       | 66, 62, 77, 73 | 72, 69, 68, 64 |
+| Red roof with chimney | 67, 65, 67, 64 | 69, 67, 70, 65 |
+| Purple house          | 57, 56, 75, 69 | 65, 64, 64, 59 |
+| **Average**           | **71.9**       | **71.8**       |
+| **Picked, of 28**     | **18**         | **19**         |
+
+- Eight reviewers, half in each order. Scores list those who saw the old sheet first, then those who saw the new one first.
+- Purple and low stone gained with the two who saw the braces second, and lost more with the two who saw them first: short, offset patches of wall that read like hung cloth.
+- The red roof house gained 1 to 3 points with all four. Cobwebs left its panes in this round, and most of the four credited that. It is too small to count alone, so it goes into the next round.
+- Small window and panel changes have now failed to win six times. The two clear gains were bigger shapes: the stone ground floors and the framed doorways. Next: upper floors that visibly step out on brackets, and a tower roof that overhangs.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
