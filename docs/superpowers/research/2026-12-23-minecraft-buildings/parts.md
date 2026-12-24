@@ -7,6 +7,14 @@ not from a description. Anything without a time has not been checked.
 `README.md` and `first-pass.md` came from thumbnails and transcripts. Where they
 disagree with this file, this file wins.
 
+## What the parts have to become
+
+Buildings in the mod are stacked, not drawn whole. Every era needs ground
+floors, middle floors that repeat, and tops, each in several variations and
+each fitting any width and depth. A sample building may only use those pieces.
+A floor is 4 blocks high; a tall window may cover two floors, so middle floors
+also come in pairs. For each part, note how it could repeat.
+
 ## Victorian
 
 ### Windows
@@ -19,6 +27,9 @@ disagree with this file, this file wins.
 | Deep grid | Hole two blocks deep and black behind, filled with a yellow wood grid. A brick piece sticks out above, white blocks at mid height on the piers. | [Townhouse street, 0:12](https://www.youtube.com/watch?v=u8i9pcTiW1o&t=12s) |
 | Colored shutters | Warped trapdoors either side of the hole, a white iron trapdoor on edge inside it, one laid flat as the sill. Some windows have one shutter closed. | [Townhouse street, 0:12](https://www.youtube.com/watch?v=u8i9pcTiW1o&t=12s) |
 | Awning and flower shelf | Iron trapdoor laid flat above as an awning, wooden trapdoor flat below holding plants. | [Townhouse street, 0:12](https://www.youtube.com/watch?v=u8i9pcTiW1o&t=12s) |
+| Edge-on border with a top light | Birch trapdoors on edge up both sides of a 2-wide hole and one laid flat across it, leaving a small pane above. Birch stairs step in at the top corners, birch stairs as the sill. Glass one block back. | [corivian townhouse, 1:49 to 5:09](https://www.youtube.com/watch?v=_b00Tql7xlU&t=109) |
+| Bay | Pushed out one block: sandstone stairs under it, trapdoors on edge at its corners and either side of the glass, sandstone top that becomes a balcony for the floor above. | [corivian townhouse, 5:09](https://www.youtube.com/watch?v=_b00Tql7xlU&t=309) |
+| Balcony door | 5-wide arch: narrow door in the middle, a trapdoor-edged side light each side, small panes in the stepped top. | [corivian townhouse, 3:29 and 5:26](https://www.youtube.com/watch?v=_b00Tql7xlU&t=326) |
 
 The glass is clear or dark in all of these, never glowing.
 
@@ -39,8 +50,27 @@ The glass is clear or dark in all of these, never glowing.
 | Small ledge | A row of open fence gates under the ledge as fine brackets. | [Zeplington, 1:13](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=73s) |
 | Block ledge | White ledge on square brackets, one block apart. | [Second Empire house, 30:12](https://www.youtube.com/watch?v=DQ_NeLmaDDs&t=1812s) |
 | Steep roof | Starts with stair and slab rows that lie almost flat on the ledge, then a near-upright dark wall, then a white cap. | [Zeplington, 1:52](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=112s) |
+| Flat top | Stair and slab rows step in to a white rim around a flat middle with an iron railing. | [Zeplington, 2:10](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=130s) |
+| Porch | White piers at the ends and thin birch fence posts between, each on a white rail and topped with diorite wall and white upside-down stairs. A row of closed fence gates hangs under the roof edge. Black carpet covers the edge; stairs and slabs step up to the wall. | [Zeplington, 2:21](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=141s) |
+| Front door | Dark door set deep between two white piers that run up past it, window above, steps between white blocks with lanterns and pots. | [Zeplington, 2:31](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=151s) |
 | Chimney | Brick, set into the side wall from the ground, wider at the bottom with a stepped shoulder. | [Zeplington, 1:15](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=75s) |
 | Base | Dark stone with wooden trapdoors as vents, white porch rail on top. | [Zeplington, 1:13](https://www.youtube.com/watch?v=ZxWT8D50MiQ&t=73s) |
+
+### How a real one stacks into floors
+
+[corivian townhouse, 6:00](https://www.youtube.com/watch?v=_b00Tql7xlU&t=360). Six blocks of width carry the same pillars
+and the same openings from the ground up. What changes per floor:
+
+| Floor | What it has |
+| --- | --- |
+| Ground | Stone brick feet on every pillar with a stair sticking out on top, two windows and a door, thin stone line above. |
+| Middle A | Three plain bordered windows. |
+| Middle B | A bay over the two left openings, one plain window beside it. |
+| Middle C | Balcony on the bay's roof with the arched door, one plain window beside it. |
+| Top | Stepped gable over the left openings, small slate roof with a white edge over the right one. |
+
+Every floor ends in the same one-block granite band, so any middle floor can go
+on any other. The pillars never move. This is the pattern to use.
 
 ## Still to watch
 
