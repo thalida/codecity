@@ -728,6 +728,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Boards on old windows are solid trapdoors now. Slabs left black slots.
 - Removing shutters beside posts on tall houses made no visible difference. The timber on the red tower and the pink-topped tower is still too crowded, and is next.
 
+### r130 to r132: thinner timber, arched house windows (kept)
+
+| House                 | r130   | r132   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 81, 85 | 81, 85 |
+| Big stone tower       | 64, 61 | 66, 68 |
+| Low blue house        | 70, 74 | 72, 74 |
+| Tall red tower        | 64, 64 | 78, 70 |
+| Stone tower, pink top | 75, 82 | 75, 82 |
+| Teal house            | 68, 73 | 76, 80 |
+| Red roof, chimney     | 74, 77 | 74, 77 |
+| Pink timber house     | 62, 63 | 65, 66 |
+| Low stone house       | 70, 76 | 70, 76 |
+| Purple house          | 57, 62 | 67, 56 |
+| **Average**           | **70** | **73** |
+| **Picked, of 20**     | **13** | **11** |
+
+- r132 is the new version to beat. It has not passed.
+- Posts between bays are flush with the wall now; only corner posts stand out. This helped the tall red tower most.
+- Paired and shuttered house windows have arched heads. The purple house split the reviewers: 57 to 67, and 62 to 56.
+- r131 had the timber change alone. It was checked but never reviewed.
+- Still named: the flat stone tower, no sill or frame on the purple house's big window, heavy brown framing on the pink house.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
