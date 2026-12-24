@@ -491,6 +491,21 @@ Towers gained from the full-width roof and the timber top; low houses lost from 
 bare panes, so the second version kept the towers and put the old gables back.
 Still named: lit gable pane, dark low gable, even window grid, door-like tower window.
 
+## Medieval, four more comparisons (r113 to r118)
+
+The same reviewers scored the old and the new sheet, half of them in the other order. Still not a pass.
+
+| Change                                                          | Old average | New average | Picked out, old | Picked out, new | Kept              |
+| --------------------------------------------------------------- | ----------- | ----------- | --------------- | --------------- | ----------------- |
+| r114: slim stone tower lights, open strip under gable windows   | 69          | 65          | 14 of 20        | 17 of 20        | no                |
+| r116: timber-filled gables, smaller framed tower windows        | 69          | 70          | 13 of 20        | 12 of 20        | gables only       |
+| r117: arched stone tower window, row of tall timber windows     | 66.6        | 66.6        | 18 of 24        | 19 of 24        | stone window only |
+| r118: gabled bay on tall houses, no sills over bare wall strips | 66          | 71          | 15 of 20        | 12 of 20        | yes               |
+
+- r117 changed nothing on the third sheet, so its numbers cover six houses with four reviewers each. The stone window helped the big stone tower with all four and hurt the pink-topped one with three of four.
+- r118 adds a building shape, which changes which shape a file gets. Three of the ten test houses changed shape, so part of the gain is a better shape, not better pieces. The pink-topped tower lost its tower and dropped from 75 to 63.
+- The bay had no floor under it at first. The gap check missed that because it ignored openings straight into plain air. It now counts them, and every style lays its own floor under any part that sticks out above the ground.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
