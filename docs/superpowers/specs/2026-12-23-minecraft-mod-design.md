@@ -248,10 +248,10 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 | Last edited → more missing windows                                                  | Same fractions (25%, up to 75%)                                                                                      |
 | Last edited → fewer lit windows (exponent 2)                                        | Same fraction, using light-giving blocks behind glass                                                                |
 | Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files                                         |
-| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | Same coverage, using darker blocks that thin out going down                                                          |
+| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | More worn stone and timber the older the file. Not streaks on the wall, which is always one material                 |
 | Floor lines, windows, door                                                          | Same rules (section 4.16)                                                                                            |
-| Roof border in the colour before ageing                                             | A line of vivid trim at the roof edge                                                                                |
-| File-type icon on the roof                                                          | The same icon on a hanging sign by the door, and on the roof where the roof is flat                                  |
+| Roof border in the colour before ageing                                             | Left out (Thalida's decision): roof edges use the roof's own block                                                   |
+| File-type icon on the roof                                                          | The same icon on a painting by the door                                                                              |
 | Empty file → flat slab                                                              | A vacant lot with a sign, no building (section 4.9)                                                                  |
 | Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                             |
 | Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                   |
@@ -314,7 +314,7 @@ A project with few eras shows few styles. That is honest: a repo written in two 
 
 **What style may not change.** Position, footprint, total height, floor count, colour family, door side, and the window and grime fractions all still come from CodeCity. Roofs and spires fit _inside_ the building's height. Setbacks only cut into the footprint, and trim sticks out by at most 1 block, because buildings can be 2 blocks apart. A missing window becomes a bricked-up one in the right style.
 
-**Colour and style together.** The main wall uses the file type's colour, and one line of trim at the roof edge always keeps the vivid version, because CodeCity's roof border shows the colour before ageing. The rest of the roof, trim, frames and doors use the style's own small set of neutral materials, so a yellow Python Victorian and a yellow Python glass tower look related but clearly different.
+**Colour and style together.** The main wall uses the file type's colour. Roof edges stay in the roof's own block **(Thalida's decision)**. The rest of the roof, trim, frames and doors use the style's own small set of neutral materials, so a yellow Python Victorian and a yellow Python glass tower look related but clearly different.
 
 **A kit of parts.** Thalida wants buildings to be modular, so each one feels unique. No building is designed whole. Each is put together from separate layers, and each layer is driven by a different fact about the file:
 
@@ -386,6 +386,18 @@ A roof tile also gives:
 | `attach`    | Pieces it carries: `end` (a window in the end wall), `slope` (dormers in a row), `ridge` or `side` (a stack that climbs past the top) |
 
 The style file holds what isn't one tile's business: building shapes, features and how often they appear, roof colors, how many panels the door wall has, how blocks wear, and the `abandoned` look (how a corner falls, windows, webs, rubble) and `lot` (edges, paths, plants, how much stands on it).
+
+**Windows show how active a file is.** Tiles decide where windows are, how many there are and their shape. CodeCity decides what each one shows, from the file's last edit, with its own fractions: closed 25% rising to 75%, and lit falling away quickly. The style file's `windows` gives the blocks for `lit`, `dark` and `closed`; medieval uses amber glass over a light, dark glass, and shut wooden shutters. One window always stays unshut, because a building without any would read as a binary file.
+
+**The file's icon hangs by the door.** Structure blocks in a door piece mark the spot, and the mod hangs a custom painting there: one for each of CodeCity's file icons. The pictures come with the mod from Modrinth **(Thalida's decision)**. Someone who joins without the mod needs the picture pack to see them.
+
+**Any age can have any style.** The code only knows ages, oldest to newest. `codecity/eras.json` lists which style fills each one, so medieval is just the set in the oldest place. A pack can:
+
+- replace `eras.json` to put another style in any place;
+- add tiles to a style from another pack, by using that style's folder name;
+- add a whole style. It needs only a name, a floor block and a lamp block, one ground tile, one middle tile and one roof. Everything else is optional.
+
+A tile that differs from another only in where it may go is a variant of that tile, not a copy.
 
 Tiles in every style use the same labels. Only `floor` is required; one left out means "fits anywhere". Windows and doors are counted from the pieces, so there is no label to get wrong:
 
@@ -656,7 +668,7 @@ The whole city stands on one floating island with open night sky all around and 
 
 ### 4.16 Walls, windows, doors and roofs
 
-These CodeCity rules apply to every ordinary and media building, whatever its style. The style decides the shape of each window and door, never how many there are. Binary buildings follow only the door and roof rules, and vacant lots none of them.
+These CodeCity rules apply to every ordinary and media building, whatever its style. The style's tiles decide how many windows there are and their shape; CodeCity decides which are lit, dark or closed (section 4.5). Binary buildings follow only the door and roof rules, and vacant lots none of them.
 
 | Part                | CodeCity's rule                                                                                                                              | In Minecraft                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -670,7 +682,7 @@ These CodeCity rules apply to every ordinary and media building, whatever its st
 | **Grime**           | Streaks from the top, darkest there, fading downward, over the wall but not the windows                                                      | Same                                                                                             |
 | **Floor line**      | A thin, darker strip at the top of each floor                                                                                                | A ledge or band in the building's style                                                          |
 | **Door**            | A fifth of the building's width and three-quarters of a floor tall, in a very dark version of the building's colour, on the street side only | 1–6 blocks wide and 3 tall. Wide ones are grand entrances with a door you can open in the middle |
-| **Roof**            | Building colour, vivid border, and the file-type icon the right way up for someone at the door                                               | Shaped by style. Flat roofs and binary files show the icon                                       |
+| **Roof**            | The file-type icon, moved to a painting by the door                                                                                          | Shaped by style, with no coloured edge                                                           |
 
 ### 4.17 Building materials
 
