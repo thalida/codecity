@@ -912,6 +912,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - The low stone house gained most. The pink house lost with both reviewers who saw the new sheet first: its dark shutters and dark windows run into a band.
 - One cause named for all four weak houses: posts, floor bands and roof edges are the same brown and equally thick.
 
+### r142 to r143: two-tone timber and a raised gable window (tie, not kept)
+
+| House                 | r142           | r143           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 74, 74         | 74, 74         |
+| Big timber house      | 69, 59         | 75, 64         |
+| Blue tower house      | 82, 83         | 82, 83         |
+| Teal house            | 80, 82         | 80, 80         |
+| Stone tower, pink top | 68, 71         | 71, 66         |
+| Tall red tower        | 74, 62         | 74, 62         |
+| Pink timber house     | 66, 66, 76, 64 | 75, 75, 66, 66 |
+| Low stone house       | 68, 63, 71, 77 | 69, 65, 68, 75 |
+| Red roof with chimney | 58, 57, 64, 70 | 59, 60, 62, 68 |
+| Purple house          | 54, 52, 67, 72 | 64, 56, 55, 62 |
+| **Average**           | **68.7**       | **68.9**       |
+| **Picked, of 28**     | **21**         | **21**         |
+
+- Eight reviewers, half in each order: two each on sheets 1 and 2, four on sheet 3.
+- Dark posts with lighter beams helped the big timber house in both orders. Worth trying again on its own.
+- The purple house's raised, lit gable window lost ground: reviewers saw a wide glowing grid with no frame.
+- On the new sheets mine were picked 21 times in 28 and the real builds 4 times in 104, so mine still stand out clearly.
+- Small window changes have stalled. The fault named most for the low houses is the ground floor: a short stone strip, a thick brown band and a door that is easy to miss, where the best real houses have a tall stone storey with arches, slim posts and thin bands.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
