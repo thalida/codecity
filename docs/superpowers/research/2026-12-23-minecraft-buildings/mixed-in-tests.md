@@ -1192,6 +1192,22 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - A version with no roof stretch at all left 95 of 893 houses shorter than their file size asks for, so it never went to review.
 - Still named: the wide dark lattice on low fronts, which wants two or three narrow framed windows.
 
+### r162 to r167: a wider front on four-floor houses (tie, not kept as it was)
+
+| House             | r162           | r167           |
+| ----------------- | -------------- | -------------- |
+| Pink timber house | 76, 80, 82, 80 | 76, 80, 82, 80 |
+| Low stone house   | 62, 73, 80, 69 | 62, 73, 80, 69 |
+| Red roof house    | 64, 70, 73, 64 | 64, 70, 73, 64 |
+| Purple house      | 52, 58, 74, 71 | 68, 66, 60, 54 |
+| **Average**       | **70.5**       | **70.1**       |
+| **Picked, of 16** | **8**          | **9**          |
+
+- Four reviewers, half in each order. The other two sheets were identical in both versions, so nobody scored them.
+- Every reviewer preferred whichever version they saw second, by 8 to 17 points. Swapping the order is what shows this is a tie.
+- All four named the same fault in the wider front: no posts from the stone base to the roof between its windows.
+- Tried and dropped before review, all on the old narrow front: slim windows between posts, a thick frame that stepped out, and a post standing out between two windows. Seven blocks is too narrow for any of them.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
