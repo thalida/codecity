@@ -72,6 +72,21 @@ and the same openings from the ground up. What changes per floor:
 Every floor ends in the same one-block granite band, so any middle floor can go
 on any other. The pillars never move. This is the pattern to use.
 
+### New York rows, one floor repeated
+
+All from [Realistic New York Buildings](https://www.youtube.com/watch?v=UGbi_ywR3QY&t=8), four minutes, every building made by stacking one floor.
+
+| Part | How it is built | Time |
+| --- | --- | --- |
+| Middle floor A | Two flat piers each side with a narrow window between them, two windows in the middle set one block back, a different block in the row between floors. | 0:58 |
+| Middle floor B | Three windows, 2 wide and 3 high, no frame. One brown slab line sunk into the brick under each. Pale stone corners. | 3:54 |
+| Middle floor C | Like B on white, with a dark shutter on one side of the glass and a slab sill. | 4:23 |
+| Rough stone floors | The lowest two floors swap to rougher brick with stairs making grooves. | 4:30 |
+| Ground floor, home | Black stone foot, white stone floor, six steps up to an arched door, small side windows. | 1:58 |
+| Ground floor, shop | All black, thin posts, big gray glass, one dark ledge above. | 4:40 |
+| Fire stairs | Trapdoor platforms with fence posts down the middle, one per floor. On about half of the buildings. | 2:55 |
+| Roof edge | Flat roof. Two rows of stairs stepping out, over a row of small brackets. | 4:23 |
+
 ## Medieval
 
 | Part | How it is built | Seen at |
@@ -128,6 +143,29 @@ on any other. The pillars never move. This is the pattern to use.
 The Skyscraper guide works the way the mod has to: design one bay, repeat it
 into a floor, stack the floor, then give it a separate bottom and top.
 
+One more short one: white slab roofs and floors with thick flat edges, dark gray
+walls and glass set two blocks back, an outside stair, a roof terrace on thin
+posts ([small modern house, 0:04 and 15:51](https://www.youtube.com/watch?v=kqV1woH5vd0&t=4)).
+
+## Neon
+
+| Part | How it is built | Seen at |
+| --- | --- | --- |
+| Lit circuit wall | Black tile frame, 2 thick, around one tall panel. Inside it, short bars of the lit color with dark gaps, no two rows the same. One color per building. | [dark tower, 0:10](https://www.youtube.com/watch?v=B5YUCXy2QCs&t=10) |
+| Light line | One unbroken lit strip runs up beside the panel and turns a corner at the top. | [dark tower, 0:10](https://www.youtube.com/watch?v=B5YUCXy2QCs&t=10) |
+| Second slab | A lower, narrower slab leans on the main one, so the outline steps once. | [dark tower, 0:08 and 20:34](https://www.youtube.com/watch?v=B5YUCXy2QCs&t=8) |
+| Lit slots | Gray concrete tower, thin piers, one low lit slot per floor. Dark by day, bright at night. | [tower tutorial, 51:45 and 52:30](https://www.youtube.com/watch?v=GkyLc3Cw_N0&t=3150) |
+| Ring top | Two wide lit rings around a narrow neck, then a small stepped spire. | [tower tutorial, 52:20](https://www.youtube.com/watch?v=GkyLc3Cw_N0&t=3140) |
+| Curved legs | Two white ribs sweep from the ground into the wall at the entrance. | [tower tutorial, 52:00](https://www.youtube.com/watch?v=GkyLc3Cw_N0&t=3120) |
+| Frame around the door | A big square bracket of teal with one lit line inside, on a plain dark block with three rows of slots. | [tower tutorial, 51:45](https://www.youtube.com/watch?v=GkyLc3Cw_N0&t=3105) |
+| Smooth future tower | Dark bands and blue glass, one floor each; a white ribbed panel slides across the front with one glowing slit; slanted glass top; stands on posts. | [skyscraper tutorial, 0:05 and 40:17](https://www.youtube.com/watch?v=Brfrh-x14d4&t=5) |
+| Short shop | One floor. Copper frame, wide lit display windows each side, deep red doors in the middle, thin teal and pink light bars above and below the glass, sign in the middle of the roof edge, a few pipes and one mast on the roof. | [mechanic shop, 0:18 and 29:36](https://www.youtube.com/watch?v=m6rSAUTUf2E&t=18) |
+| Glass sign | Flat sheet of stained glass held off the wall by thin white rods. | [neon house, 0:08 and 0:20](https://www.youtube.com/watch?v=642cOl75r44&t=20) |
+
+The neon house (642cOl75r44) and the 2032 wall (yPQuNDTQRsM) stack many colors
+and shapes. Skip that: these are calm, one color each. Of the 2032 video, only
+an overview was looked at.
+
 ## Abandoned (any era)
 
 All from one builder who takes a finished building and wrecks it,
@@ -145,6 +183,19 @@ All from one builder who takes a finished building and wrecks it,
 
 He also uses a lot of leaves; Thalida does not want that, so leave them out.
 
-## Still to watch
+### A second ruin
 
-Medieval, ruins, art deco, contemporary and neon.
+[Abandoned house, 36:49 and 36:57](https://www.youtube.com/watch?v=DQ0a0qufQjY&t=2209): the stone ground floor stays, broken down
+to different heights. The roof timbers still stand as bare ribs where the boards
+are gone. Fallen slabs and dirt lie in the grass around it (36:35). It also has a
+tree growing through it and hanging leaves; both are left out here on purpose.
+
+## Not useful
+
+- xaAIkWNE7gY: called modern, but it is a cobblestone box.
+- nhIAADxZMWA: city views and talk, no close look at how a wall is made.
+
+## Looked at closely or not
+
+Every row above with a time was looked at as a still from the video, not from a
+cover picture. The videos were not watched start to finish.
