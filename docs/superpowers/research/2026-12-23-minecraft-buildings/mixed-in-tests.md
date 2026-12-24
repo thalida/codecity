@@ -833,6 +833,22 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Slim windows work on real houses because there is a row of them. One or two alone leave the gable looking blank.
 - What the reviewers asked for in a main gable: one large lattice window with a clear frame and a sill, split by posts if it is wide.
 
+### r134 to r137: a flower box, clearer middle windows, bars in broken panes (kept)
+
+| House                 | r134           | r137           |
+| --------------------- | -------------- | -------------- |
+| Pink timber house     | 77, 66, 62, 71 | 82, 74, 68, 77 |
+| Purple house          | 62, 62, 74, 66 | 73, 72, 66, 59 |
+| Red roof with chimney | 80, 76, 75, 68 | 80, 76, 75, 68 |
+| Low stone house       | 68, 68, 78, 64 | 68, 68, 78, 64 |
+| **Average**           | **70**         | **72**         |
+| **Picked, of 16**     | **10**         | **8**          |
+
+- r137 is the new version to beat. It has not passed.
+- Four reviewers, all on the third sheet, two in each order. The other two sheets barely changed.
+- All four scored the pink house higher once the shutters came off its middle windows.
+- The purple house is a tie: each reviewer preferred the sheet they saw second. They want the flower box and a clear frame, without flowers hiding the window.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
