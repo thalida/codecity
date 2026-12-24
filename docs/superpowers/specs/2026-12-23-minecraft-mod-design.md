@@ -286,16 +286,19 @@ There are twelve families, one per 30° of hue **(call)**. Languages with simila
 
 Thalida wants a real, polished city where older buildings look older. CodeCity already places every file on a straight timeline from the repo's oldest file (age 1) to its newest (age 0), and uses it for grime and amber windows. Style uses the same timeline, divided into **eras** at the repo's real quiet periods.
 
-| Era                                 | Style                  | Signature details                                                                                                 |
-| ----------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Oldest                              | **Victorian**          | Steep or mansard roofs, bay windows, cornices, corner stonework, ironwork, chimneys; a clock tower on the tallest |
-| In between, average age 0.5 or more | **Brick and art deco** | Stepped setbacks, strong vertical lines, decorated entrances, crowns and spires, rooftop water tanks              |
-| In between, average age under 0.5   | **Mid-century**        | Clean grids, horizontal bands, concrete frames, flat roofs, ground floors set back under canopies                 |
-| Newest                              | **Contemporary**       | Large glass areas, thin frames, slim fins, roof gardens and terraces                                              |
+| Era                                   | Style            | Signature details                                                                            |
+| ------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| Oldest                                | **Medieval**     | Timber frames, stone, steep roofs, upper floors that stick out; stone towers when tall       |
+| In between, average age 2/3 or more   | **Victorian**    | Brick, stone window frames, bay windows, heavy roof ledges, steep or mansard roofs           |
+| In between, average age 1/3 to 2/3    | **Art deco**     | Bold vertical lines, decorated entrances; stepped towers when tall, hotels and cinemas small |
+| In between, average age under 1/3     | **Contemporary** | Big windows, clean walls, thin frames, balconies, roof gardens                               |
+| Newest                                | **Neon**         | The near future: sleek walls with glowing edges and signs in the file type's colour          |
 
-**How eras are found (call).** File creation days are grouped so that files made close together stay together and the breaks fall between bursts of work. The mod uses as few groups as describe the history well, from one to four: natural-breaks grouping, each day weighted by the square root of its file count, stopping at 90% goodness of fit. With four eras, the two middle ones are always art deco then mid-century. With one era, everything is contemporary.
+**Thalida chose these five on 2026-12-23**, replacing Victorian, art deco, mid-century and contemporary. Each must look clearly newer than the one before. Age alone picks the era and file size alone picks the height, so every era needs short, medium and tall designs. The road, lot, media, binary and interior tables below still name the first four eras; each is redone with its own research round.
 
-Tested on real repos:
+**How eras are found (call).** File creation days are grouped so that files made close together stay together and the breaks fall between bursts of work. The mod uses as few groups as describe the history well, from one to five: natural-breaks grouping, each day weighted by the square root of its file count, stopping at 90% goodness of fit. Two eras never share a style, and styles always run in the order above. With one era, everything is neon.
+
+Tested on real repos, with the first four styles and at most four groups, so the style names and some breaks will change:
 
 | Repo                       | Result                                                                                                             |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
