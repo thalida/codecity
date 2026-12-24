@@ -81,3 +81,26 @@ round used new reviewers, so part of the movement may be the reviewer and not th
 
 Named again and again: trim on every edge, flat one-material walls, the same window unit repeated,
 nothing one-off that tells a story, parts attached instead of joined.
+
+## Checking the test itself
+
+**Same sheet, second reviewer.** Medium sheets of rounds 3 and 4, building alone, first / second:
+
+| Era | Round 3 | Round 4 |
+| --- | --- | --- |
+| Medieval | 55 / 50% | 68 / 68% |
+| Victorian | 42 / 42% | 58 / 58% |
+| Art deco | 66 / 68% | 74 / 75% |
+| Contemporary | 72 / 66% | 60 / 62% |
+| Neon | 82 / 82% | 88 / 87% |
+
+Reviewers agree within 6 points on the same sheet. They are all the same AI model, so agreeing does
+not make them right.
+
+**Different sheet, nearly the same building.** Short art deco only lost some bushes between rounds 3
+and 4 and still went from 58 to 74%. So a change of 10 to 15 points between rounds may come from
+the sheet (order, neighbours) and is not proof that a design got better or worse.
+
+**Do the pictures give it away?** A rough copy of the real New York row, drawn with the preview tool,
+was picked at 90 / 80%, quality 3. Inconclusive: the copy was plainer than the original (14 to 20% on
+earlier sheets). Reviewers do say the shared clean look raises their overall score.
