@@ -371,6 +371,19 @@ Only sheet 3 changes with the stone ground floor (sheet 1 came out identical and
 row reuses the earlier reviews of sheets 1 and 2. The bay's glass was called wide, bare and modern, and the wide building
 still repeated one window above it.
 
+### Medieval as saved pieces: failed twice
+
+The same ten test files among real medieval builds, two reviewers a sheet, so 20 looks each time.
+
+| Kit                                                        | Picked out | Average |
+| ---------------------------------------------------------- | ---------- | ------- |
+| First saved pieces                                         | 20 of 20   | 59      |
+| Calmer windows in line, framed gables, full height reached | 18 of 20   | 63      |
+
+- Nearly every pick was for the windows: glass level with the wall, no frame or sill, and the same color as the wall.
+- Low houses came out up to 5 blocks shorter than their file's size. Roof windows reserved room for a chimney that wasn't there.
+- Not reviewed yet: glass set one block back, roof edges in the roof's own block, upside-down stairs under every edge.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
