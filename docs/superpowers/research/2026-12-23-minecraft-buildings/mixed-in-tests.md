@@ -189,7 +189,7 @@ my average is within 5 points of the others'.
 
 ## When a set of parts is approved
 
-All five must be true:
+All six must be true:
 
 1. **Modular:** shape, floors, roof, door and extras are separate parts that can be swapped.
 2. **Fits CodeCity:** stays in the square plot with the right floor count, file color, door side and age, and passes the
@@ -198,7 +198,9 @@ All five must be true:
    real builds. Anything that can't be pointed to in a real build is fixed or removed.
 4. **Passes both reviewer checks:** none are picked out of their own era's grid or out of the mix of all styles, and in
    the mix the average is within 5 points of the real builds.
-5. **Thalida says yes** to the whole kit, part by part. Nothing goes in the game before that.
+5. **Every part gets tested:** each shape, floor, roof, door and extra has been through both reviewer checks, in
+   different combinations and heights. Three random buildings a round are not enough on their own.
+6. **Thalida says yes** to the whole kit, part by part. Nothing goes in the game before that.
 
 ## Era grids, on every revision (Thalida's rule, 2026-12-23)
 
