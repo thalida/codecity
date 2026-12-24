@@ -1047,6 +1047,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - r151 set the door back under a deep arch, but left buildings 4 blocks wide without a door. The automatic check caught it, so it was never sent.
 - Still named most: the red roof house's dark, cobwebbed gable windows, large lattices without posts on the low houses, and the big timber house's plain roof.
 
+### r153 to r155: wide windows split by a post (worse, not kept)
+
+| House                 | r153           | r155           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 78, 84         | 80, 76         |
+| Big timber house      | 68, 70         | 68, 70         |
+| Blue tower house      | 66, 67         | 62, 66         |
+| Teal house            | 85, 82         | 82, 80         |
+| Stone tower, pink top | 73, 73         | 73, 73         |
+| Tall red tower        | 66, 68         | 66, 69         |
+| Pink timber house     | 77, 77, 86, 86 | 77, 77, 83, 84 |
+| Low stone house       | 68, 64, 80, 80 | 75, 66, 66, 66 |
+| Red roof with chimney | 69, 68, 78, 75 | 67, 72, 69, 68 |
+| Purple house          | 66, 62, 75, 79 | 73, 67, 62, 64 |
+| **Average**           | **73.9**       | **71.5**       |
+| **Picked, of 28**     | **16**         | **19**         |
+
+- Eight reviewers, half in each order. Scores list those who saw the old sheet first, then those who saw the new one first.
+- Wide low-house windows became two slim lights with a post between, gables lost their shutters, and cobwebs moved from the glass to the corners.
+- On sheet 3 each reviewer preferred the sheet they saw second, but the losses (up to 15) were much larger than the gains (up to 7).
+- Slim lights read as boarded slots. The wide arched lattice is the better focal window.
+- All four on sheet 3 named the same remaining gap: large wall panels with too little timber. Next: posts, rails and braces beside the windows, with the windows left alone.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
