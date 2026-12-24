@@ -641,6 +641,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Worse: one wide window in a small gable reads as a barn vent once it is broken, with bare panels beside it.
 - Still named: a middle rail makes narrow walls look striped, and stone bases have too many small slots.
 
+### r126 to r127: old shutters keep their lattice (kept)
+
+| House                 | r126   | r127   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 74, 69 | 76, 76 |
+| Big stone tower       | 66, 66 | 69, 64 |
+| Low blue house        | 82, 78 | 82, 78 |
+| Tall red tower        | 60, 60 | 70, 70 |
+| Stone tower, pink top | 68, 68 | 79, 77 |
+| Teal house            | 78, 80 | 78, 80 |
+| Red roof, chimney     | 58, 57 | 74, 69 |
+| Pink timber house     | 76, 77 | 76, 78 |
+| Low stone house       | 62, 59 | 70, 66 |
+| Purple house          | 64, 61 | 64, 61 |
+| **Average**           | **68** | **73** |
+| **Picked, of 20**     | **14** | **11** |
+
+- r127 is the new version to beat. It has not passed.
+- Old boarded windows were flat slats with black gaps, which reviewers called vents. Now most of the lattice stays, with a few boards.
+- Also changed: no middle rail on two-floor timber, fewer small windows in stone bases, square tops on flower box windows.
+- Still named: the stone tower is a flat, blank slab, the purple house's windows do not match, and the red tower's stone base has small scattered windows.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
