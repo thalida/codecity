@@ -467,6 +467,30 @@ What helped: tower roofs that rise from the full width of the tower. What hurt:
 light gray glass in dark windows, which reads as modern. Next version keeps the
 roofs, darkens the glass, gives the stone tower a timber top and opens the gables.
 
+### Open gables and gray glass: a tie; then the best of both: kept
+
+Each version was scored by six new reviewers against the last clear winner, half
+in the other order.
+
+| House                 | Winner | Open gables | Winner | Best of both |
+| --------------------- | ------ | ----------- | ------ | ------------ |
+| Blue tower house      | 64, 65 | 74, 74      | 65, 60 | 77, 72       |
+| Big stone tower       | 56, 55 | 68, 58      | 58, 50 | 70, 62       |
+| Stone tower, pink top | 64, 56 | 75, 74      | 62, 60 | 76, 81       |
+| Tall red tower        | 54, 60 | 54, 60      | 50, 66 | 58, 66       |
+| Teal house            | 68, 77 | 68, 77      | 76, 80 | 76, 80       |
+| Red roof, chimney     | 63, 77 | 71, 66      | 78, 78 | 78, 78       |
+| Pink timber house     | 76, 82 | 80, 77      | 80, 80 | 80, 80       |
+| Low blue house        | 66, 76 | 62, 62      | 78, 77 | 78, 77       |
+| Low stone house       | 46, 70 | 50, 52      | 66, 68 | 66, 68       |
+| Purple house          | 57, 75 | 55, 48      | 73, 76 | 65, 52       |
+| **Average**           | **65** | **65**      | **69** | **72**       |
+| **Picked, of 20**     | **14** | **13**      | **10** | **9**        |
+
+Towers gained from the full-width roof and the timber top; low houses lost from wide
+bare panes, so the second version kept the towers and put the old gables back.
+Still named: lit gable pane, dark low gable, even window grid, door-like tower window.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
