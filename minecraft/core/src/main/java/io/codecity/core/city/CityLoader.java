@@ -49,9 +49,15 @@ public final class CityLoader implements AutoCloseable {
       this.repo = repo;
     }
 
-    void say(String text) {
+    synchronized void say(String text) {
       status = text;
       for (Consumer<String> listener : listeners) tell(listener, text);
+    }
+
+    // Shares say's lock, so a status is never told twice or missed.
+    synchronized void follow(Consumer<String> listener) {
+      listeners.add(listener);
+      if (status != null) tell(listener, status);
     }
 
     static void tell(Consumer<String> listener, String text) {
@@ -100,16 +106,13 @@ public final class CityLoader implements AutoCloseable {
       }
       job.players.add(player);
       byPlayer.put(player, job);
-      job.listeners.add(status);
-      if (isNew) {
-        if (running.size() < parallel) {
-          start(job);
-        } else {
-          waiting.add(job);
-          job.status = place(waiting.size());
-        }
+      boolean startNow = isNew && running.size() < parallel;
+      if (isNew && !startNow) {
+        waiting.add(job);
+        job.status = place(waiting.size());
       }
-      if (job.status != null) Job.tell(status, job.status);
+      job.follow(status);
+      if (startNow) start(job);
     }
     return job.result.copy();
   }

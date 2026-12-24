@@ -31,7 +31,7 @@ public final class SampleStreet {
   private static final double NEAR = 12;
   private static final BlockRect PLAZA = new BlockRect(-56, -24, 0, 24);
   // Blue, yellow, red, green and purple.
-  private static final int[] FAMILIES = {8, 2, 0, 4, 9};
+  private static final int[] FAMILIES = {7, 2, 0, 3, 8};
 
   private enum Size {
     TINY(5, 2),

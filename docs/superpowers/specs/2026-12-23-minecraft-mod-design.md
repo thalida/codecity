@@ -248,7 +248,7 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 | Last edited → more missing windows                                                  | Same fractions (25%, up to 75%)                                                                                      |
 | Last edited → fewer lit windows (exponent 2)                                        | Same fraction, using light-giving blocks behind glass                                                                |
 | Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files                                         |
-| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | More worn stone and timber the older the file. Not streaks on the wall, which is always one material                 |
+| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | More worn stone and timber the older the file. Not streaks on the wall, whose blocks show the last edit              |
 | Floor lines, windows, door                                                          | Same rules (section 4.16)                                                                                            |
 | Roof border in the colour before ageing                                             | Left out (Thalida's decision): roof edges use the roof's own block                                                   |
 | File-type icon on the roof                                                          | The same icon on a painting by the door                                                                              |
@@ -265,22 +265,13 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 
 Matching each colour to the numerically nearest block was tested and **does not work**. A Python building goes yellow, then green, then black as it ages, and most old files end up black.
 
-Instead, each hue belongs to a colour family with three hand-picked steps that keep the hue recognisable. A building's step, and its condition, come from how recently it was edited:
-
-| CodeCity recency | Roughly               | Colour step                                     | Condition |
-| ---------------- | --------------------- | ----------------------------------------------- | --------- |
-| 0.6 and up       | edited within 60 days | Vivid, such as concrete                         | Pristine  |
-| 0.4–0.6          | 60 to 135 days        | Muted, a darker or softer block of the same hue | Lived-in  |
-| 0.25–0.4         | 135 to 270 days       | Muted                                           | Worn      |
-| below 0.25       | older                 | Faded, such as terracotta                       | Abandoned |
-
-**These follow natural gaps too (call).** Testing showed that a fixed day limit can split files edited one day apart. So last-edit days are grouped by the same method as eras (section 4.5), and every file in a group gets the step for the group's average recency. Two files edited in the same burst always look equally fresh. In codecity today that gives 705 lived-in and 67 worn buildings. In a ten-year-old repo it gives 697 abandoned and 61 lived-in, divided by a 164-day silence.
-
-Groups are worked out again at each update. Missing windows, lit windows, amber light and grime don't need groups: CodeCity changes them smoothly with each file's own dates, so they have no cut-off to fall in the wrong place.
+Instead, each hue belongs to a colour family with three hand-picked steps that keep the hue recognisable: concrete, then wool, then terracotta. A building moves through them gradually as its file goes unedited. There are no fixed steps and no jump to an "abandoned" version, so files edited a day apart always look alike.
 
 A file type CodeCity has no colour for gets one worked out from its name, by CodeCity's own formula, so it matches the web. A file with no creation date counts as half-aged for grime and amber light, as on the web, and joins the city's most common era.
 
-There are twelve families, one per 30° of hue **(call)**. Languages with similar hues, such as Python (52°) and JavaScript (45°), can look alike; the signs settle it. The mapping lives in one data file so it can be tuned by eye without changing code.
+**Each hue goes to the closest Minecraft dye** (Thalida, 2026-12-24), as the eye sees it: 11 of the 16 dyes, since white, black, brown and the two grays have no strong hue of their own. Walls use only that dye's concrete, wool and terracotta, never another block. Cyan terracotta is almost gray, so the oldest cyan files look the most faded. Languages with similar hues, such as Python (52°) and JavaScript (45°), can look alike; the signs settle it. The mapping lives in `colour-families.json`, so it can be tuned without changing code.
+
+**Everything weathers gradually, by one system** (Thalida, 2026-12-24). Walls, roofs, stone, wood, windows, flowers, lanterns and cobwebs all follow one `weathering` list in the style's files (section 4.5). An abandoned building is simply the far end: no lit windows, all terracotta, the most cracks, moss and cobwebs, boarded and broken windows, small gaps in the walls. Nothing collapses.
 
 ### 4.5 Architecture: a city built over time
 
@@ -318,14 +309,14 @@ A project with few eras shows few styles. That is honest: a repo written in two 
 
 **A kit of parts.** Thalida wants buildings to be modular, so each one feels unique. No building is designed whole. Each is put together from separate layers, and each layer is driven by a different fact about the file:
 
-| Layer                                          | Decided by                                                                       | Examples                                                                                        |
-| ---------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Height: how many floor pieces are stacked      | Line count                                                                       | 3 floors or 50 floors                                                                           |
-| Width: how many wall sections each floor has   | File size in bytes                                                               | A narrow townhouse or a full block                                                              |
-| Style: which set of pieces is used             | Creation date                                                                    | Victorian through contemporary                                                                  |
-| Variant: which piece from that style's set     | Picked from the file's path, so it looks random but never changes                | Two Victorians: one with bay windows and a gable roof, one with flat windows and a mansard roof |
-| Colour                                         | File type and last edit                                                          | Yellow for Python, vivid or faded                                                               |
-| Condition: pristine, lived-in, worn, abandoned | Last edit, grouped by quiet periods (section 4.4), plus grime from creation date | Clean trim and lit windows, up to cracks, bricked-up windows, moss and vines                    |
+| Layer                                        | Decided by                                                        | Examples                                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Height: how many floor pieces are stacked    | Line count                                                        | 3 floors or 50 floors                                                                           |
+| Width: how many wall sections each floor has | File size in bytes                                                | A narrow townhouse or a full block                                                              |
+| Style: which set of pieces is used           | Creation date                                                     | Victorian through contemporary                                                                  |
+| Variant: which piece from that style's set   | Picked from the file's path, so it looks random but never changes | Two Victorians: one with bay windows and a gable roof, one with flat windows and a mansard roof |
+| Colour                                       | File type and last edit                                           | Yellow for Python, vivid or faded                                                               |
+| Weathering: a smooth scale, new to abandoned | Last edit, plus creation date for cracked stone                   | Clean trim and lit windows, up to cracks, boarded windows, moss and cobwebs                     |
 
 **Buildings are stacked from modular floors.** Every style has its own set of pieces:
 
@@ -340,10 +331,10 @@ A project with few eras shows few styles. That is honest: a repo written in two 
 
 Each floor is 4 blocks tall and is itself made of corner, wall and window sections, so the same floor design fits any width. The ground floor, top floor and roof count towards the file's floors and height; nothing is added on top. One- and two-floor buildings use combined pieces.
 
-The layers are independent, so any style can appear at any size and in any condition: a tall, run-down Victorian next to a tall, freshly restored one. Condition is applied over the finished building, so no part has to be designed twice for "clean" and "ruined".
+The layers are independent, so any style can appear at any size and at any age: a tall, run-down Victorian next to a tall, freshly restored one. Weathering is applied over the finished building, so no part has to be designed twice for "clean" and "ruined".
 
-- Parts share standard connection sizes, so every floor in a style stacks on every other. A test builds each combination of style, height, width and condition and checks for gaps, floating blocks and blocked doors.
-- The same file always gets the same parts. When it is edited, its size, colour and condition can change, but it stays recognisably the same building.
+- Parts share standard connection sizes, so every floor in a style stacks on every other. A test builds each combination of style, height, width and age and checks for gaps, floating blocks and blocked doors.
+- The same file always gets the same parts. When it is edited, its size, colour and weathering can change, but it stays recognisably the same building.
 - Tiles are data files. The code that stacks them knows nothing about any style; see "Tiles and their labels" below.
 - Walls have depth: recessed windows, sills, pilasters and ledges instead of flat faces.
 - The narrowest buildings (4–6 blocks) use their own small parts, because full ornament doesn't fit.
@@ -385,7 +376,21 @@ A roof tile also gives:
 | `end_posts` | Where posts stand in the end wall, from 0 to 1                                                                                        |
 | `attach`    | Pieces it carries: `end` (a window in the end wall), `slope` (dormers in a row), `ridge` or `side` (a stack that climbs past the top) |
 
-The style file holds what isn't one tile's business: building shapes, features and how often they appear, roof colors, how many panels the door wall has, how blocks wear, and the `abandoned` look (how a corner falls, windows, webs, rubble) and `lot` (edges, paths, plants, how much stands on it).
+The style file holds what isn't one tile's business: building shapes, features and how often they appear, how many panels the door wall has, `skins` (sets of roof, timber and stone blocks, one of each per building), `weathering`, and `lot` (edges, paths, plants, how much stands on it).
+
+**Weathering is one list.** Each entry says what changes, what it becomes, which date drives it and how much of it a new and an old file get. The code knows only these four general steps, and any style can use them:
+
+| Entry     | Does                                                                           | Medieval uses it for                                                                                  |
+| --------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `blocks`  | Swaps blocks for similar ones                                                  | Wall fade, mixed bricks, cracks, moss, wood, dead bushes, lanterns from yellow to blue to bare chains |
+| `windows` | Changes the look of some dark or closed windows                                | Broken panes, boards                                                                                  |
+| `walls`   | Opens or boards a small bit of the file's wall, with something solid behind it | Boards with gaps, small holes                                                                         |
+| `hang`    | Hangs blocks under eaves and in corners                                        | Cobwebs, lanterns on chains                                                                           |
+
+- `by` is `last_edit` for everything except cracked stone, which uses `created`, as CodeCity's grime does. An entry without `by` stays the same at every age.
+- `share` is the part changed on a new and on an old file. Below 0 it starts later; above 1 it finishes early.
+- `spread` is the size of a patch, so blocks change in groups and not as single specks. `up_to` keeps an entry near the ground, such as moss.
+- Boarded windows are CodeCity's closed ones and broken windows its dark ones, so its counts stay exact.
 
 **Windows show how active a file is.** Tiles decide where windows are, how many there are and their shape. CodeCity decides what each one shows, from the file's last edit, with its own fractions: closed 25% rising to 75%, and lit falling away quickly. The style file's `windows` gives the blocks for `lit`, `dark` and `closed`; medieval uses amber glass over a light, dark glass, and shut wooden shutters. One window always stays unshut, because a building without any would read as a binary file.
 
@@ -426,8 +431,7 @@ data/<pack name>/
   structure/<style>/<tile>/*.nbt         the saved pieces, such as section_3.nbt
   codecity/tile/<style>/<tile>.json      the tile's labels
   codecity/style/<style>.json            building shapes, features, roof colors
-  worldgen/processor_list/<style>.json   random block swaps
-  worldgen/processor_list/<style>_abandoned.json   the swaps for abandoned buildings
+  worldgen/processor_list/<style>.json   random block swaps, such as kinds of flower
 ```
 
 - A pack can add tiles to an existing style, replace one, or bring a whole new set for one of the five eras.
@@ -437,7 +441,7 @@ data/<pack name>/
 
 Binary files and media keep their CodeCity shapes, and empty files are vacant lots; section 4.9 covers them. If every file was created at the same time, the whole city is contemporary.
 
-**How the quality gets there.** The buildings are designed in code from standard blocks, not downloaded models. Polish takes rounds of looking at them in the game, so a **sample street** comes early (section 13): every style as a small, medium and tall building, each in pristine and abandoned condition, plus a few neighbours of the same style and size to check they look different. Whole cities aren't dressed until Thalida likes that street.
+**How the quality gets there.** The buildings are designed in code from standard blocks, not downloaded models. Polish takes rounds of looking at them in the game, so a **sample street** comes early (section 13): every style as a small, medium and tall building, each new and abandoned, plus a few neighbours of the same style and size to check they look different. Whole cities aren't dressed until Thalida likes that street.
 
 ### 4.6 Streets
 
@@ -513,7 +517,7 @@ What signs say follows CodeCity's hover text, so the two always agree. Long path
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Road name**, large and flat on the road, repeated along it | Folder name, half as tall as the street is wide. Shrinks to fit, then ends in "…" | –                                                                                                                  |
 | **Street sign** at each junction                             | Folder name and file count                                                        | Path, files and folders inside, total size, main languages, era. Buttons: jump to the parent or largest subfolders |
-| **Building plaque** by the door, with the file-type icon     | File name, language, line count (pixel size for pictures)                         | Full path, size, created, last changed, era, condition                                                             |
+| **Building plaque** by the door, with the file-type icon     | File name, language, line count (pixel size for pictures)                         | Full path, size, created, last changed, era, how weathered                                                         |
 | **Commit marker** at each trunk                              | Start of the commit message                                                       | Full message, short ID, authors, date, files changed                                                               |
 | **Era plaque** on the oldest building of each era            | Era dates, such as `Begun March 2024`                                             | How many buildings, and how long the quiet spell before it was                                                     |
 
@@ -551,14 +555,14 @@ The picture has two versions **(call)**:
 | Mid-century  | Chain fence round gravel                             |
 | Contemporary | Clean kerb round a bare plot marked out for building |
 
-Weeds grow taller the longer the file has gone unedited, following the same condition steps as buildings.
+Weeds grow taller the longer the file has gone unedited, following the same weathering as buildings.
 
 ### 4.10 Inside buildings
 
 **Buildings are empty inside (Thalida's decision, 2026-12-23).** There is no furniture, no room layouts and no lifts.
 
 - Each CodeCity floor is a real floor, 4 blocks from one to the next, with bare walls.
-- The inside is never dark. Ceiling lamps light every floor to at least level 11 of 15 wherever you can stand, including in worn, abandoned and binary buildings, so you can always see the bare inside. The lights are plain ceiling lamps, one kind per era.
+- The inside is never dark. Ceiling lamps light every floor to at least level 11 of 15 wherever you can stand, including in old and binary buildings, so you can always see the bare inside. The lights are plain ceiling lamps, one kind per era.
 - One plain staircase reaches every floor **(call)**, and is never blocked.
 - Interior lamps don't decide how windows look from the street. CodeCity's lit-window rule still does.
 
@@ -599,28 +603,28 @@ Clicking an era shows its dates and a link to that era's oldest building. The nu
 
 There is one set of era dates per city, from file creation, and one set of edit groups, from last edits.
 
-| Uses the eras                          | Uses the edit groups                    | Smooth, so no cut-off   | No date involved                             |
-| -------------------------------------- | --------------------------------------- | ----------------------- | -------------------------------------------- |
-| Building style                         | Colour step                             | Missing and lit windows | Positions and sizes of buildings and streets |
-| Media and binary building style        | Condition: cracks, moss, vines, cobwebs | Amber light and grime   | File-type colour family                      |
-| Street furniture, paving detail, signs |                                         |                         | Tree order                                   |
-| Plaza, era plaques, History chapter    |                                         | Tree height and growth  | Leaf colour (commits that day)               |
-|                                        |                                         |                         | Fireflies                                    |
+| Uses the eras                          | Uses the edit groups              | Smooth, so no cut-off   | No date involved                             |
+| -------------------------------------- | --------------------------------- | ----------------------- | -------------------------------------------- |
+| Building style                         | Colour step                       | Missing and lit windows | Positions and sizes of buildings and streets |
+| Media and binary building style        | Weathering: cracks, moss, cobwebs | Amber light and grime   | File-type colour family                      |
+| Street furniture, paving detail, signs |                                   |                         | Tree order                                   |
+| Plaza, era plaques, History chapter    |                                   | Tree height and growth  | Leaf colour (commits that day)               |
+|                                        |                                   |                         | Fireflies                                    |
 
 ### 4.13 Minecraft extras
 
 These are additions, not CodeCity rules. Each follows data CodeCity already has, so they still mean something:
 
-| Extra                                                  | Follows                                                                                                        |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Cracked blocks, loose bricks, dead lamps               | Worn or abandoned condition                                                                                    |
-| Cobwebs, tarnished copper, fallen leaves               | Worn or abandoned condition (section 4.17)                                                                     |
-| Moss and vines on walls, roofs and ledges              | Abandoned condition, and heavier on older eras. An old file still being edited looks like a restored Victorian |
-| Lamps, benches, planters                               | Street width and era                                                                                           |
-| Island plants, boulders, crystals, waterfalls, lookout | Decoration only                                                                                                |
-| Ceiling lamps inside buildings                         | Era                                                                                                            |
+| Extra                                                  | Follows                                                                                  |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Cracked and mixed blocks, dead lamps                   | Weathering (section 4.5)                                                                 |
+| Cobwebs, tarnished copper, dead bushes                 | Weathering (section 4.5)                                                                 |
+| Moss on stone, strongest near the ground               | Weathering, by last edit. An old file still being edited looks like a restored Victorian |
+| Lamps, benches, planters                               | Street width and era                                                                     |
+| Island plants, boulders, crystals, waterfalls, lookout | Decoration only                                                                          |
+| Ceiling lamps inside buildings                         | Era                                                                                      |
 
-Each extra has its own switch (section 10.1). Turning off extras, condition and architecture gives a pure CodeCity look.
+Each extra has its own switch (section 10.1). Turning off extras, weathering and architecture gives a pure CodeCity look.
 
 ### 4.14 Where Minecraft has to differ
 
@@ -704,24 +708,12 @@ Thalida asked for the best of Minecraft's blocks, not just a few. These were cho
 
 Coloured stairs and slabs now exist for concrete and wool, so ledges, sills and awnings can carry the file type's colour too.
 
-**Condition, on every style**
-
-|                          | Pristine          | Lived-in          | Worn                      | Abandoned                                                                         |
-| ------------------------ | ----------------- | ----------------- | ------------------------- | --------------------------------------------------------------------------------- |
-| Copper parts             | Bright            | Exposed           | Weathered                 | Oxidized, fully green                                                             |
-| Stone bricks             | Clean             | Clean             | Some Cracked stone bricks | Cracked and Mossy stone bricks                                                    |
-| Deepslate and blackstone | Clean             | Clean             | Some cracked              | Mostly cracked                                                                    |
-| Cobwebs                  | None              | None              | A few under eaves         | Under eaves and in broken windows                                                 |
-| Plants on the building   | None              | None              | Glow lichen, a few vines  | Vine, Moss carpet, Hanging roots, Shelf mushroom; Pale hanging moss on Victorians |
-| At the foot of the wall  | Clean             | Clean             | Leaf litter               | Leaf litter, Dead bush, Short dry grass, Coarse dirt                              |
-| Missing windows          | Neatly bricked up | Neatly bricked up | Boarded with trapdoors    | Boarded, some with cobwebs in the gaps                                            |
-
-The number of missing windows still comes from CodeCity's rule (section 4.16); condition only changes how they look. Older eras get more moss and vines, as in section 4.13.
+**Weathering, on every style.** Each style's list follows the same idea: similar blocks fold into the walls, roof, stone and wood a few at a time, with cracks and moss last. Copper goes from bright to oxidized. Fresh flowers become dead bushes, lights go out, and cobwebs grow under eaves and in broken windows. No vines, because they keep growing.
 
 **Rules for using them**
 
 - **One small set per building.** Each building picks two or three trim blocks from its style, by the file's path. Using everything at once would look messy, not rich.
-- **Nothing changes by itself.** Copper is always the waxed kind, so it only tarnishes when an update says so. Plants are kept from growing or spreading, and leaves from decaying.
+- **Nothing changes by itself.** Copper is always the waxed kind, so it only tarnishes when an update says so. Only plants that don't grow or spread are used, and leaves are kept from decaying.
 - **Nothing gets in the way.** Cobwebs slow players down, so they never go in doorways or on stairs.
 - **Nothing harmful or slow.** No lava, magma, falling spikes or wither roses. Blocks that cost the game more, such as decorated pots, shelves and bells, are limited to a few per building.
 - Streets, lamps and vacant lots use the same sets, so each block of the city matches.
@@ -854,7 +846,7 @@ Thalida wants everything possible to be done through UI. Nobody should need to e
 | Trees and fireflies | Sizes, growth, colours, density, motion                                              | World |
 | Island              | Shape, size, grass                                                                   | World |
 | Gem, name and sky   | Gem shape, colours and motion; repo name and beam; sky and haze                      | World |
-| City style          | Architecture, eras, condition and every extra (section 10.1)                         | World |
+| City style          | Architecture, eras, weathering and every extra (section 10.1)                        | World |
 | Portals and travel  | Section 10.1                                                                         | World |
 | City rules          | Section 10.1                                                                         | World |
 | Server              | Section 10.1                                                                         | World |
@@ -889,7 +881,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | **City style**         | Architecture                                                                            | On                      |
 |                        | Most eras to look for                                                                   | 4                       |
 |                        | Which style each era uses                                                               | Oldest to newest        |
-|                        | Condition: cracks, moss, vines, cobwebs, tarnished copper, dead lamps, each on or off   | All on                  |
+|                        | Weathering: cracks, moss, cobwebs, tarnished copper, dead lamps, each on or off         | All on                  |
 |                        | Extras: street furniture, crossings, island plants, waterfalls, lookout, each on or off | All on                  |
 |                        | Tree shapes: natural or CodeCity's plain round                                          | Natural                 |
 |                        | Deepest island underside                                                                | 96 blocks               |
@@ -956,7 +948,7 @@ Each part has one job and can be tested alone. The first three don't depend on M
 | **CodeCity client**    | Turns a repo URL into a scan: progress, errors, timeouts, fingerprint checks                                           |
 | **Layout**             | Scan + settings → streets and buildings. A Java version of `app/src/city/layout/`                                      |
 | **City model**         | Layout + scan → everything drawn: ages, colour family, windows, grime, trees, signs                                    |
-| **Architecture**       | The kit of parts, the assembler that joins them, and the condition layer applied on top                                |
+| **Architecture**       | The kit of parts, the assembler that joins them, and the weathering applied on top                                     |
 | **Block renderer**     | For any chunk of a city, says exactly which blocks belong there. Same input, same answer, every time                   |
 | **City store**         | Saves each city's scan, layout, version and location with the world                                                    |
 | **City worlds**        | Opens a world for each city and gives its new chunks their blocks from the renderer; empty sky elsewhere               |

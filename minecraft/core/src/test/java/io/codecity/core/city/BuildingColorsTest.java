@@ -48,12 +48,27 @@ class BuildingColorsTest {
   }
 
   @Test
-  void familiesWrap() {
-    assertEquals(0, BuildingColors.family(0));
-    assertEquals(0, BuildingColors.family(14));
-    assertEquals(1, BuildingColors.family(15));
-    assertEquals(11, BuildingColors.family(344));
-    assertEquals(0, BuildingColors.family(345));
+  void eachHueGoesToItsClosestDye() {
+    assertEquals("red", dye(0));
+    assertEquals("red", dye(13));
+    assertEquals("orange", dye(14));
+    assertEquals("yellow", dye(52));
+    assertEquals("green", dye(55));
+    assertEquals("lime", dye(145));
+    assertEquals("cyan", dye(168));
+    assertEquals("light_blue", dye(201));
+    assertEquals("blue", dye(216));
+    assertEquals("purple", dye(260));
+    assertEquals("magenta", dye(288));
+    assertEquals("pink", dye(344));
+    assertEquals("red", dye(345));
+    assertEquals("red", dye(359));
+  }
+
+  private static String dye(int hue) {
+    return BuildingColors.block(hue, ColorStep.VIVID)
+        .replace("minecraft:", "")
+        .replace("_concrete", "");
   }
 
   @Test
@@ -107,12 +122,15 @@ class BuildingColorsTest {
   }
 
   @Test
-  void everyFamilyHasThreeDifferentBlocks() {
+  void wallsAreOnlyConcreteWoolOrTerracotta() {
     Set<String> seen = new HashSet<>();
-    for (int hue = 0; hue < 360; hue += 30) {
-      for (ColorStep step : ColorStep.values()) seen.add(BuildingColors.block(hue, step));
+    for (int hue = 0; hue < 360; hue++) {
+      String dye = dye(hue);
+      assertEquals("minecraft:" + dye + "_concrete", BuildingColors.block(hue, ColorStep.VIVID));
+      assertEquals("minecraft:" + dye + "_wool", BuildingColors.block(hue, ColorStep.MUTED));
+      assertEquals("minecraft:" + dye + "_terracotta", BuildingColors.block(hue, ColorStep.FADED));
+      seen.add(dye);
     }
-    assertEquals(36, seen.size());
-    seen.forEach(b -> assertEquals("minecraft:", b.substring(0, 10)));
+    assertEquals(11, seen.size());
   }
 }

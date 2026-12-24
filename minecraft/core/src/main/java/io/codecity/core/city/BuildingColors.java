@@ -24,7 +24,8 @@ import java.util.List;
 public final class BuildingColors {
   private static final int MAX_GROUPS = 4;
   private static final double SECONDS_PER_DAY = 86_400;
-  private static final String[][] BLOCKS = loadBlocks();
+  private static final JsonArray FAMILIES = loadFamilies();
+  private static final String[][] BLOCKS = blocks();
 
   private final PaletteSettings palette;
   private final List<NaturalBreaks.Group> groups;
@@ -64,9 +65,15 @@ public final class BuildingColors {
     return (int) (Math.abs(hash) % 360);
   }
 
-  /** Which of the 12 colour families a hue falls in. */
+  /** The dye closest to a hue as the eye sees it. Red, the first, wraps past 359. */
   public static int family(int hue) {
-    return ((hue + 15) % 360) / 30;
+    int found = 0;
+    for (int i = 1; i < FAMILIES.size(); i++) if (hue >= fromHue(i)) found = i;
+    return hue >= fromHue(0) ? 0 : found;
+  }
+
+  private static int fromHue(int family) {
+    return FAMILIES.get(family).getAsJsonObject().get("from_hue").getAsInt();
   }
 
   /** 1 for just edited, 0.5 at the half-life or when the date is unknown. */
@@ -91,7 +98,7 @@ public final class BuildingColors {
     return block(hue(f.extension(), palette), ColorStep.VIVID);
   }
 
-  /** The block for one of the 12 families, where 0 is red. */
+  /** The block for one family, in the order of colour-families.json. */
   public static String ofFamily(int family, ColorStep step) {
     return BLOCKS[family][step.ordinal()];
   }
@@ -126,24 +133,26 @@ public final class BuildingColors {
     }
   }
 
-  private static String[][] loadBlocks() {
+  private static String[][] blocks() {
+    String[][] out = new String[FAMILIES.size()][];
+    for (int i = 0; i < out.length; i++) {
+      var family = FAMILIES.get(i).getAsJsonObject();
+      out[i] =
+          new String[] {
+            family.get("vivid").getAsString(),
+            family.get("muted").getAsString(),
+            family.get("faded").getAsString()
+          };
+    }
+    return out;
+  }
+
+  private static JsonArray loadFamilies() {
     try (InputStream in =
         BuildingColors.class.getResourceAsStream("/codecity/colour-families.json")) {
       if (in == null) throw new IllegalStateException("colour-families.json is missing");
-      JsonArray families =
-          JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
-              .getAsJsonArray();
-      String[][] out = new String[families.size()][];
-      for (int i = 0; i < out.length; i++) {
-        var family = families.get(i).getAsJsonObject();
-        out[i] =
-            new String[] {
-              family.get("vivid").getAsString(),
-              family.get("muted").getAsString(),
-              family.get("faded").getAsString()
-            };
-      }
-      return out;
+      return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+          .getAsJsonArray();
     } catch (IOException e) {
       throw new IllegalStateException("colour-families.json can't be read", e);
     }

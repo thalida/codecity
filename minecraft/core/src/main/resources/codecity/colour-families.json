@@ -1,72 +1,77 @@
 [
   {
     "name": "red",
+    "from_hue": 345,
     "vivid": "minecraft:red_concrete",
     "muted": "minecraft:red_wool",
     "faded": "minecraft:red_terracotta"
   },
   {
     "name": "orange",
+    "from_hue": 14,
     "vivid": "minecraft:orange_concrete",
     "muted": "minecraft:orange_wool",
     "faded": "minecraft:orange_terracotta"
   },
   {
     "name": "yellow",
+    "from_hue": 32,
     "vivid": "minecraft:yellow_concrete",
     "muted": "minecraft:yellow_wool",
     "faded": "minecraft:yellow_terracotta"
   },
   {
-    "name": "lime",
-    "vivid": "minecraft:lime_concrete",
-    "muted": "minecraft:lime_wool",
-    "faded": "minecraft:lime_terracotta"
-  },
-  {
     "name": "green",
+    "from_hue": 55,
     "vivid": "minecraft:green_concrete",
     "muted": "minecraft:green_wool",
     "faded": "minecraft:green_terracotta"
   },
   {
-    "name": "sea",
-    "vivid": "minecraft:waxed_oxidized_copper",
-    "muted": "minecraft:dark_prismarine",
-    "faded": "minecraft:warped_planks"
+    "name": "lime",
+    "from_hue": 84,
+    "vivid": "minecraft:lime_concrete",
+    "muted": "minecraft:lime_wool",
+    "faded": "minecraft:lime_terracotta"
   },
   {
     "name": "cyan",
+    "from_hue": 168,
     "vivid": "minecraft:cyan_concrete",
     "muted": "minecraft:cyan_wool",
     "faded": "minecraft:cyan_terracotta"
   },
   {
-    "name": "sky",
+    "name": "light_blue",
+    "from_hue": 196,
     "vivid": "minecraft:light_blue_concrete",
     "muted": "minecraft:light_blue_wool",
     "faded": "minecraft:light_blue_terracotta"
   },
   {
     "name": "blue",
+    "from_hue": 216,
     "vivid": "minecraft:blue_concrete",
     "muted": "minecraft:blue_wool",
     "faded": "minecraft:blue_terracotta"
   },
   {
     "name": "purple",
+    "from_hue": 260,
     "vivid": "minecraft:purple_concrete",
     "muted": "minecraft:purple_wool",
     "faded": "minecraft:purple_terracotta"
   },
   {
     "name": "magenta",
+    "from_hue": 288,
     "vivid": "minecraft:magenta_concrete",
     "muted": "minecraft:magenta_wool",
     "faded": "minecraft:magenta_terracotta"
   },
   {
     "name": "pink",
+    "from_hue": 320,
     "vivid": "minecraft:pink_concrete",
     "muted": "minecraft:pink_wool",
     "faded": "minecraft:pink_terracotta"
