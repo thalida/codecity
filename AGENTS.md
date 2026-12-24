@@ -143,7 +143,8 @@ leaving those containers pointing at a gone network (`just dev` then fails with
   - Buildings are stacked from tiles. The stacking code only filters a kit by its
     labels, picks and stacks. It never names a style or a style's blocks: anything
     specific to an era, chimneys and trim included, goes in that era's saved
-    pieces, tile and style files.
+    pieces, tile and style files. Numbers count too: a size, chance or cutoff
+    that shapes how a building looks is read from the kit, never written in code.
 - `.github/` — readme assets + CI workflows.
 
 ## Commands (run via `just`, not raw npm)

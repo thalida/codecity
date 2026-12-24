@@ -370,7 +370,22 @@ Nothing is ever stretched. On a wider plot the stacker repeats sections and post
 - As in the game's own files, **structure void** means "leave this alone" and **air** means "clear this".
 - **White concrete** becomes the file's wall and **white stained glass** its glass, so every piece works in all colors and all three wall materials.
 - Random swaps, such as some stone bricks being cracked, use the game's own `processor_list` format.
-- Roofs change shape with width, so a roof tile gives its slope and its blocks. Its dormer, gable window and chimney top are saved pieces.
+- Roofs change shape with width, so a roof tile gives its slope and its blocks. Everything on a roof is a saved piece listed under `attach`.
+
+**What the code may decide.** Only what is true for any style: which tiles match, which piece fits a gap, what stands on what, and nothing floating. How a building looks, down to the numbers, is the kit's. If a rule would make sense for one style and not another, it belongs in the kit.
+
+A roof tile also gives:
+
+| Field       | Says                                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `sides`     | 2 for a gable, 4 for a point or a flat top                                                                                            |
+| `rise`      | Rows gained for each step inward, spread over any width                                                                               |
+| `stretch`   | How many extra rows it may take, so a building reaches its file's exact height                                                        |
+| `split`     | When a wide roof becomes several side by side                                                                                         |
+| `end_posts` | Where posts stand in the end wall, from 0 to 1                                                                                        |
+| `attach`    | Pieces it carries: `end` (a window in the end wall), `slope` (dormers in a row), `ridge` or `side` (a stack that climbs past the top) |
+
+The style file holds what isn't one tile's business: building shapes, features and how often they appear, roof colors, how many panels the door wall has, how blocks wear, and the `abandoned` look (how a corner falls, windows, webs, rubble) and `lot` (edges, paths, plants, how much stands on it).
 
 Every tile in every style also carries the same labels:
 
@@ -402,6 +417,7 @@ data/<pack name>/
   codecity/tile/<style>/<tile>.json      the tile's labels
   codecity/style/<style>.json            building shapes, features, roof colors
   worldgen/processor_list/<style>.json   random block swaps
+  worldgen/processor_list/<style>_abandoned.json   the swaps for abandoned buildings
 ```
 
 - A pack can add tiles to an existing style, replace one, or bring a whole new set for one of the five eras.
