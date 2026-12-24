@@ -387,7 +387,7 @@ A roof tile also gives:
 
 The style file holds what isn't one tile's business: building shapes, features and how often they appear, roof colors, how many panels the door wall has, how blocks wear, and the `abandoned` look (how a corner falls, windows, webs, rubble) and `lot` (edges, paths, plants, how much stands on it).
 
-Every tile in every style also carries the same labels:
+Tiles in every style use the same labels. Only `floor` is required; one left out means "fits anywhere". Windows and doors are counted from the pieces, so there is no label to get wrong:
 
 | Label      | Says                                                                                           |
 | ---------- | ---------------------------------------------------------------------------------------------- |
@@ -400,8 +400,6 @@ Every tile in every style also carries the same labels:
 | `body`     | Which parts of a building it suits: `main`, `wing`, `tower`, `upper`                           |
 | `base`     | What it must stand on                                                                          |
 | `top`      | What it offers the next tile. A tile stacks only where its `base` matches the `top` below      |
-| `windows`  | Number of windows in its widest section                                                        |
-| `door`     | Whether it has one                                                                             |
 | `features` | Chimney, dormer, flower boxes, planting and so on                                              |
 | `weight`   | How often it is picked compared with the others                                                |
 
@@ -422,7 +420,7 @@ data/<pack name>/
 
 - A pack can add tiles to an existing style, replace one, or bring a whole new set for one of the five eras.
 - Only the server or the world's owner needs the pack, as long as its tiles use standard blocks. Tiles that name any other block are skipped.
-- Every tile is checked as it loads: all labels present and true (the counted windows must match `windows`), every piece the right height and depth, and a section that fits every panel. A bad tile is skipped, with a message naming the file and the problem. It never stops a city from building.
+- Loading a tile only checks that it isn't **broken**: its files can be read, its pieces are the height and depth the stacker needs, and the few it can't build without are there. How a tile looks is up to whoever made it. A broken tile is skipped, with a message naming the file and the problem, which is how the game treats a broken recipe or loot table. It never stops a city from building.
 - A tile can't change a building's size, color or position, or run commands. Creatures and commands saved in a piece are ignored.
 
 Binary files and media keep their CodeCity shapes, and empty files are vacant lots; section 4.9 covers them. If every file was created at the same time, the whole city is contemporary.
