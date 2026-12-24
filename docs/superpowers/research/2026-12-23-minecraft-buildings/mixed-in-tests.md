@@ -138,3 +138,25 @@ blocks wide with 4 floors, 20 with 8, 23 with 17. Ruins are 20 with 8.
 Faults named: walls in one material, right up to the damage; accents (gold, orange, green, light bands)
 that mark nothing; blocks joined with no transition; the same window on every floor; fins of uneven
 spacing; rubble that doesn't match what fell.
+
+## Round 7 (neon rebuilt from panels, plainer art deco, mixed wall shades): failed
+
+All 20 suspected. Building alone averages 68%.
+
+| Era          | Short       | Medium      | Tall        | Abandoned   |
+| ------------ | ----------- | ----------- | ----------- | ----------- |
+| Medieval     | 80 / 60%, 6 | 72 / 55%, 6 | 82 / 58%, 6 | 72 / 55%, 6 |
+| Victorian    | 85 / 68%, 6 | 60 / 42%, 8 | 78 / 55%, 7 | 70 / 50%, 7 |
+| Art deco     | 90 / 82%, 4 | 85 / 76%, 5 | 88 / 72%, 5 | 85 / 74%, 4 |
+| Contemporary | 88 / 76%, 5 | 85 / 74%, 5 | 88 / 68%, 5 | 88 / 78%, 4 |
+| Neon         | 92 / 84%, 4 | 82 / 72%, 4 | 85 / 72%, 5 | 93 / 88%, 3 |
+
+Seven rounds have all averaged 61 to 69%, so tuning one building at a time is not working. Every sample so
+far was also one fixed shape per era and size, which is not the modular kit Thalida asked for. From round 8
+the samples are whatever the kit puts together for randomly picked files.
+
+## What the score means from round 8
+
+Thalida's correction: the score is about how well a building fits in with the others, not whether a program
+made it. Reviewers are asked which buildings stand out as not belonging to the pattern of the sheet, and why.
+Rounds 1 to 7 asked the old question, so their scores can't be compared with later ones.

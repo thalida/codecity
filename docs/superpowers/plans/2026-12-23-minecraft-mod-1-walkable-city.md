@@ -14,14 +14,14 @@
 
 The spec's eight stages (section 13) are split into six plans. Each ends with something that runs, and each is written once the one before it works, because it depends on the names and lessons from that one.
 
-| Plan                 | Spec stages | What you can do at the end                                                                   |
-| -------------------- | ----------- | -------------------------------------------------------------------------------------------- |
-| **1. Walkable city** | 1–2         | Visit any repo by command and walk its plain city (this plan)                                |
-| **2. Sample street** | 3           | Walk a street in all four styles, in four rounds, and change it until Thalida likes it       |
-| **3. Portals**       | 4           | Build portals, use the form, go home, hop between repos and use the guidebook                |
-| **4. Full look**     | 5           | See whole cities in full style, with trees, island, gem, signs, pictures and the map         |
-| **5. Living city**   | 6           | Update a city with friends inside, and change every setting in menus                         |
-| **6. Finish**        | 7–8         | Interiors, lifts, wear and furniture; the Joining, Removing and Speed checks; a release file |
+| Plan                 | Spec stages | What you can do at the end                                                             |
+| -------------------- | ----------- | -------------------------------------------------------------------------------------- |
+| **1. Walkable city** | 1–2         | Visit any repo by command and walk its plain city (this plan)                          |
+| **2. Sample street** | 3           | Walk a street in all four styles, in four rounds, and change it until Thalida likes it |
+| **3. Portals**       | 4           | Build portals, use the form, go home, hop between repos and use the guidebook          |
+| **4. Full look**     | 5           | See whole cities in full style, with trees, island, gem, signs, pictures and the map   |
+| **5. Living city**   | 6           | Update a city with friends inside, and change every setting in menus                   |
+| **6. Finish**        | 7–8         | Wear and street furniture; the Joining, Removing and Speed checks; a release file      |
 
 **Left plain on purpose in this plan:** buildings are hollow boxes without windows, streets have square ends, the ground is a flat rectangle, and there are no trees, gem, signs or protection from building. Plans 2 to 5 cover these.
 

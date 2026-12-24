@@ -294,7 +294,7 @@ Thalida wants a real, polished city where older buildings look older. CodeCity a
 | In between, average age under 1/3   | **Contemporary** | Big windows, clean walls, thin frames, balconies, roof gardens                               |
 | Newest                              | **Neon**         | The near future: sleek walls with glowing edges and signs in the file type's colour          |
 
-**Thalida chose these five on 2026-12-23**, replacing Victorian, art deco, mid-century and contemporary. Each must look clearly newer than the one before. Age alone picks the era and file size alone picks the height, so every era needs short, medium and tall designs. The road, lot, media, binary and interior tables below still name the first four eras; each is redone with its own research round.
+**Thalida chose these five on 2026-12-23**, replacing Victorian, art deco, mid-century and contemporary. Each must look clearly newer than the one before. Age alone picks the era and file size alone picks the height, so every era needs short, medium and tall designs. The road, lot, media and binary tables below still name the first four eras; each is redone with its own research round.
 
 **How eras are found (call).** File creation days are grouped so that files made close together stay together and the breaks fall between bursts of work. The mod uses as few groups as describe the history well, from one to five: natural-breaks grouping, each day weighted by the square root of its file count, stopping at 90% goodness of fit. Two eras never share a style, and styles always run in the order above. With one era, everything is neon.
 
@@ -470,16 +470,12 @@ Weeds grow taller the longer the file has gone unedited, following the same cond
 
 ### 4.10 Inside buildings
 
-CodeCity has no interiors, so all of this is the mod's **(call)**.
+**Buildings are empty inside (Thalida's decision, 2026-12-23).** There is no furniture, no room layouts and no lifts.
 
-- Each CodeCity floor is a real floor, 4 blocks from one to the next.
-- Buildings 4–7 blocks wide have ladders. Wider ones have stairs.
-- Buildings over 8 floors also have a **lift**: right-click its panel and choose a floor.
-- Rooms match the era: panelled studies, deco lobbies, open-plan offices, bright studios.
-- More lines means more bookshelves. Worn and abandoned buildings have dust, cobwebs, fallen beams and dark rooms, but the way up is never blocked.
-- A media building's ground floor is a gallery with the picture hung inside.
-- Binary buildings have no windows, so they are lit from inside, and each era has its own kind: a Victorian warehouse stacked with crates, an art deco vault lined with deposit boxes, a mid-century substation full of machinery, or a contemporary data centre with rows of server racks. The bigger the file, the fuller it is. The file's byte pattern also hangs in the entrance.
-- Lit windows have lit rooms behind them.
+- Each CodeCity floor is a real floor, 4 blocks from one to the next, with bare walls.
+- The inside is never dark. Ceiling lamps light every floor to at least level 11 of 15 wherever you can stand, including in worn, abandoned and binary buildings, so you can always see the bare inside. The lights are plain ceiling lamps, one kind per era.
+- One plain staircase reaches every floor **(call)**, and is never blocked.
+- Interior lamps don't decide how windows look from the street. CodeCity's lit-window rule still does.
 
 ### 4.11 Gem, repo name and sky
 
@@ -520,7 +516,7 @@ There is one set of era dates per city, from file creation, and one set of edit 
 
 | Uses the eras                          | Uses the edit groups                    | Smooth, so no cut-off   | No date involved                             |
 | -------------------------------------- | --------------------------------------- | ----------------------- | -------------------------------------------- |
-| Building style and interior            | Colour step                             | Missing and lit windows | Positions and sizes of buildings and streets |
+| Building style                         | Colour step                             | Missing and lit windows | Positions and sizes of buildings and streets |
 | Media and binary building style        | Condition: cracks, moss, vines, cobwebs | Amber light and grime   | File-type colour family                      |
 | Street furniture, paving detail, signs |                                         |                         | Tree order                                   |
 | Plaza, era plaques, History chapter    |                                         | Tree height and growth  | Leaf colour (commits that day)               |
@@ -537,7 +533,7 @@ These are additions, not CodeCity rules. Each follows data CodeCity already has,
 | Moss and vines on walls, roofs and ledges              | Abandoned condition, and heavier on older eras. An old file still being edited looks like a restored Victorian |
 | Lamps, benches, planters                               | Street width and era                                                                                           |
 | Island plants, boulders, crystals, waterfalls, lookout | Decoration only                                                                                                |
-| Furniture and lighting inside buildings                | Era, line count and condition                                                                                  |
+| Ceiling lamps inside buildings                         | Era                                                                                                            |
 
 Each extra has its own switch (section 10.1). Turning off extras, condition and architecture gives a pure CodeCity look.
 
@@ -607,7 +603,7 @@ These CodeCity rules apply to every ordinary and media building, whatever its st
 
 Thalida asked for the best of Minecraft's blocks, not just a few. These were chosen from the full list for 26.4.1 **(call)**, and the sample street (section 13) is where they get adjusted by eye.
 
-**The file type's colour still covers most of every wall.** These blocks are for everything else: trim, frames, roofs, doors, wear and rooms.
+**The file type's colour still covers most of every wall.** These blocks are for everything else: trim, frames, roofs, doors and wear.
 
 **Outside, by style**
 
@@ -625,33 +621,23 @@ Coloured stairs and slabs now exist for concrete and wool, so ledges, sills and 
 
 **Condition, on every style**
 
-|                          | Pristine          | Lived-in          | Worn                                  | Abandoned                                                                         |
-| ------------------------ | ----------------- | ----------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
-| Copper parts             | Bright            | Exposed           | Weathered                             | Oxidized, fully green                                                             |
-| Stone bricks             | Clean             | Clean             | Some Cracked stone bricks             | Cracked and Mossy stone bricks                                                    |
-| Deepslate and blackstone | Clean             | Clean             | Some cracked                          | Mostly cracked                                                                    |
-| Cobwebs                  | None              | None              | A few under eaves and in room corners | Under eaves, in broken windows, across ceilings and attics                        |
-| Plants on the building   | None              | None              | Glow lichen, a few vines              | Vine, Moss carpet, Hanging roots, Shelf mushroom; Pale hanging moss on Victorians |
-| At the foot of the wall  | Clean             | Clean             | Leaf litter                           | Leaf litter, Dead bush, Short dry grass, Coarse dirt                              |
-| Missing windows          | Neatly bricked up | Neatly bricked up | Boarded with trapdoors                | Boarded, some with cobwebs in the gaps                                            |
+|                          | Pristine          | Lived-in          | Worn                      | Abandoned                                                                         |
+| ------------------------ | ----------------- | ----------------- | ------------------------- | --------------------------------------------------------------------------------- |
+| Copper parts             | Bright            | Exposed           | Weathered                 | Oxidized, fully green                                                             |
+| Stone bricks             | Clean             | Clean             | Some Cracked stone bricks | Cracked and Mossy stone bricks                                                    |
+| Deepslate and blackstone | Clean             | Clean             | Some cracked              | Mostly cracked                                                                    |
+| Cobwebs                  | None              | None              | A few under eaves         | Under eaves and in broken windows                                                 |
+| Plants on the building   | None              | None              | Glow lichen, a few vines  | Vine, Moss carpet, Hanging roots, Shelf mushroom; Pale hanging moss on Victorians |
+| At the foot of the wall  | Clean             | Clean             | Leaf litter               | Leaf litter, Dead bush, Short dry grass, Coarse dirt                              |
+| Missing windows          | Neatly bricked up | Neatly bricked up | Boarded with trapdoors    | Boarded, some with cobwebs in the gaps                                            |
 
 The number of missing windows still comes from CodeCity's rule (section 4.16); condition only changes how they look. Older eras get more moss and vines, as in section 4.13.
-
-**Rooms, by style**
-
-| Style              | Furnished with                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Victorian          | Bookshelf, Chiseled bookshelf, Dark oak planks, Red carpet, Candle, Decorated pot, Lectern, fireplaces from Bricks and Campfire |
-| Art deco           | Polished blackstone and Polished calcite floors in a pattern, Gold block, Copper bulb, Chiseled copper, Jukebox                 |
-| Mid-century        | Birch planks, Poplar shelf, Orange carpet, Loom, Note block, Flower pot                                                         |
-| Contemporary       | Smooth quartz, Pale oak planks, Pale oak shelf, White carpet, Sea lantern, Azalea in planters                                   |
-| Any abandoned room | Cobweb, Leaf litter, Moss carpet, Brown mushroom, fallen beams, empty shelves                                                   |
 
 **Rules for using them**
 
 - **One small set per building.** Each building picks two or three trim blocks from its style, by the file's path. Using everything at once would look messy, not rich.
 - **Nothing changes by itself.** Copper is always the waxed kind, so it only tarnishes when an update says so. Plants are kept from growing or spreading, and leaves from decaying.
-- **Nothing gets in the way.** Cobwebs slow players down, so they never go in doorways, on stairs or ladders, or along the clear path through a room. Fires sit out of reach.
+- **Nothing gets in the way.** Cobwebs slow players down, so they never go in doorways or on stairs.
 - **Nothing harmful or slow.** No lava, magma, falling spikes or wither roses. Blocks that cost the game more, such as decorated pots, shelves and bells, are limited to a few per building.
 - Streets, lamps and vacant lots use the same sets, so each block of the city matches.
 
@@ -821,7 +807,6 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 |                        | Which style each era uses                                                               | Oldest to newest        |
 |                        | Condition: cracks, moss, vines, cobwebs, tarnished copper, dead lamps, each on or off   | All on                  |
 |                        | Extras: street furniture, crossings, island plants, waterfalls, lookout, each on or off | All on                  |
-|                        | Interiors, furniture and lifts                                                          | On                      |
 |                        | Tree shapes: natural or CodeCity's plain round                                          | Natural                 |
 |                        | Deepest island underside                                                                | 96 blocks               |
 |                        | Most trees in a city                                                                    | 5,000                   |
@@ -895,7 +880,7 @@ Each part has one job and can be tested alone. The first three don't depend on M
 | **Portals**            | Frames, gem, labels, who can change what                                                                               |
 | **Menus and settings** | Every form and menu, built from one list of settings: CodeCity's exported ones plus the mod's own; permissions; saving |
 | **Travel**             | Home, Back trail, safe landing, per player                                                                             |
-| **City life**          | Signs' details, gem, fireflies, lifts, decorations, protection                                                         |
+| **City life**          | Signs' details, gem, fireflies, decorations, protection                                                                |
 | **Pictures**           | Fetches images and binary patterns, makes the block and map versions, sends maps to nearby players                     |
 
 The block renderer being a pure function is what makes the rest simple. New areas, refreshes and out-of-date areas all ask the same question, "what should be here?", so they can't disagree. It also means a city costs nothing until someone walks into it.
@@ -937,9 +922,9 @@ A city's world is made on its first visit and opened again whenever the server s
 
 ## 13. Order of work
 
-**Thalida approves everything first.** Anything a player sees or uses is made as a small sample to try in Modrinth, changed until Thalida says yes, and only then built into the full mod. This covers buildings, trees, interiors, signs, the gem, the island, the sky and light, portals, the guidebook, the map and the menus. Behind-the-scenes work, such as saving and bug fixes, doesn't wait.
+**Thalida approves everything first.** Anything a player sees or uses is made as a small sample to try in Modrinth, changed until Thalida says yes, and only then built into the full mod. This covers buildings, trees, signs, the gem, the island, the sky and light, portals, the guidebook, the map and the menus. Behind-the-scenes work, such as saving and bug fixes, doesn't wait.
 
-**Research comes before each sample (Thalida's request).** For buildings, roads, trees, interiors and everything else a player sees, first study good builds and tutorials: how they are constructed and which blocks they use. Thalida approves the examples, rules and blocks, and only then is the sample built. Designs take inspiration and never copy. Building outsides come first ([research](../research/2026-12-23-minecraft-buildings/README.md)), the road is next.
+**Research comes before each sample (Thalida's request).** For buildings, roads, trees and everything else a player sees, first study good builds and tutorials: how they are constructed and which blocks they use. Thalida approves the examples, rules and blocks, and only then is the sample built. Designs take inspiration and never copy. Building outsides come first ([research](../research/2026-12-23-minecraft-buildings/README.md)), the road is next.
 
 1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. City worlds and one plain city: streets, sized and coloured buildings.
@@ -947,7 +932,7 @@ A city's world is made on its first visit and opened again whenever the server s
 4. Portals, the form, the Home portal, and the guidebook with its jumps, visiting another repo and Back.
 5. Full city look: architecture everywhere, windows, grime, trees, island, gem, signs, pictures, the History chapter and the city map. The map-image and leaf-colour tests come first.
 6. Refresh, including several players, and the settings menus.
-7. Extras: moss, vines, cobwebs, street furniture, interiors, lifts, fireflies.
+7. Extras: moss, vines, cobwebs, street furniture, fireflies.
 8. Hardening, README, and a file ready for Modrinth.
 
 Publishing on Modrinth is Thalida's decision and happens separately.
@@ -957,7 +942,6 @@ Publishing on Modrinth is Thalida's decision and happens separately.
 Small details the builder picks a first version of. Anything a player sees or uses still goes to Thalida as a sample before it's built into the full mod (section 13).
 
 - **Exact shades:** which block stands for each step of a file type's colour, such as which yellow. Section 4.17 sets the other materials.
-- **Room layouts:** where the furniture in section 4.17 goes.
 - **Menu wording:** the exact words on buttons and messages.
 - **Saving:** how a city is stored on disk.
 - **Building speed:** how many blocks to place at a time, so the game doesn't lag.

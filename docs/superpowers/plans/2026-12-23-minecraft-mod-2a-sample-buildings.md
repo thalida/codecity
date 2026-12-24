@@ -19,7 +19,6 @@ Each round ends with a pack for Thalida's Modrinth app and a yes or no. "No" mea
 | **2a** | Outsides of ordinary buildings: four styles, three sizes, new and run-down, and neighbours (this plan) |
 | **2b** | The street: lamps, paving, benches, signs, vacant lots, picture and binary buildings                   |
 | **2c** | Trees from sapling to ancient, and fireflies                                                           |
-| **2d** | Insides: rooms, stairs, lifts, and how they look run-down                                              |
 
 The gem, island, repo name, portals, guidebook, map and menus get their own samples in Plans 3 to 5.
 
@@ -143,7 +142,7 @@ void fewTrimsPerBuilding()           // 2 or 3 distinct trims for each of 500 se
   - `static BuildingModel BuildingAssembler.build(CityBuilding b, BuildingLook look)`
   - `BuildingModel`: `String get(int x, int y, int z)` in city coordinates (null for air), `BlockRect area()` (the base grown by 1), `void render(BlockRect chunk, BlockSink out)`
 
-Order: base, ground floor, repeated middle floors with a ledge or variant change every 5 to 8 floors, top floor, roof, then wear on top. Each floor has a plain floor inside, and a light behind every lit pane; rooms come in round 2d.
+Order: base, ground floor, repeated middle floors with a ledge or variant change every 5 to 8 floors, top floor, roof, then wear on top. Each floor has a plain floor inside, and a light behind every lit pane; the inside is otherwise empty, with a lamp on every ceiling.
 
 Roofs, by path: Victorian gable, hip or mansard, plus a clock tower when over 20 floors; art deco stepped crown with a spire, setbacks over 12 floors; mid-century flat with a water tank or plant room; contemporary flat with a garden, terrace or solar panels.
 
