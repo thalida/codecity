@@ -1303,6 +1303,25 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 
 **Next test, rule fixed before it is built or scored:** close-set posts with a narrow window between them. Four new reviewers per version on sheet 3 first. If my houses there gain less than 3 points beyond the real builds, or are picked more often, it is dropped. If not, the other changed sheets are scored the same way and the rule is applied to all of them together.
 
+### r168 against r176: close-set posts with narrow windows (not kept)
+
+| House                       | r168           | r176           |
+| --------------------------- | -------------- | -------------- |
+| Pink timber house           | 82, 80, 80, 82 | 77, 82, 70, 80 |
+| Low stone house             | 80, 70, 79, 77 | 66, 66, 56, 71 |
+| Red roof house              | 80, 74, 80, 78 | 70, 69, 58, 69 |
+| Purple house                | 73, 66, 72, 70 | 62, 62, 52, 62 |
+| **Average**                 | **76.4**       | **67.0**       |
+| The 13 real builds, average | 85.7           | 85.7           |
+| **Picked, of 16**           | **5**          | **12**         |
+
+- Eight new reviewers, four per version, sheet 3. Against the real builds my houses moved -9.4 points and were picked far more often, so by the rule it is dropped and the other sheets were not scored.
+- Copied from three real fronts on the sheet (numbers 8, 11 and 14): windows one block wide between two posts, a strip of wall between the frames, all matching.
+- It failed because my windows are brown lattice between brown posts. The reviewers called them brown on brown, lost in the timber. The real ones are dark openings beside pale walls.
+- An earlier drawing with a cross rail (r175) was dropped at the smell test: on taller houses it made a checkerboard. It was never reviewed.
+
+**Next test, rule fixed before it is built or scored:** r168's shapes unchanged, with window frames that stand out from the lattice. The same rule as this round: sheet 3 first with four new reviewers per version, dropped if my houses gain less than 3 points beyond the real builds or are picked more often, and otherwise the other changed sheets too.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
