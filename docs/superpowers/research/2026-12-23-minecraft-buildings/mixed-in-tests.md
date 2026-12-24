@@ -869,6 +869,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Four reviewers, not six: the first sheet came out identical, so it was left out.
 - The lesson: a roof edge has to contrast with the roof, or the gable loses its outline.
 
+### r139 to r141: a timber rail beside the gable window (tie, undone)
+
+| House                 | r139     | r141     |
+| --------------------- | -------- | -------- |
+| Low blue house        | 82, 75   | 84, 79   |
+| Big timber house      | 74, 78   | 74, 78   |
+| Blue tower house      | 83, 83   | 83, 83   |
+| Teal house            | 66, 64   | 74, 70   |
+| Stone tower, pink top | 78, 74   | 78, 74   |
+| Tall red tower        | 72, 79   | 72, 79   |
+| Pink timber house     | 80, 75   | 80, 75   |
+| Low stone house       | 68, 71   | 73, 64   |
+| Red roof with chimney | 70, 66   | 70, 66   |
+| Purple house          | 64, 68   | 69, 61   |
+| **Average**           | **73.5** | **74.3** |
+| **Picked, of 20**     | **10**   | **11**   |
+
+- r140 never went to reviewers: my smell test found the rail turned taller houses into a checkerboard, so r141 kept the arched row's rail to four floors or fewer.
+- Six reviewers, two per sheet, one in each order. On sheet 3 each preferred the version seen second, so the rail shows no real gain there. Both said it leaves loose squares instead of framed bays.
+- The teal house gained in both orders, but not from the rail: splitting the window row into two tiles changed which floor it drew, and the new one has brackets under the eave.
+- Kept as a fault fix, not on scores: the darkest stone set is limited to four floors, because it turned the light stone roof edge dark on a dark roof.
+- Tried and dropped before review: plain stone roof edges, which looked like snow.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
