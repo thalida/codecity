@@ -706,6 +706,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Still named: the lattice is a grid of bright dots on wide windows, the red tower's timber wing is crowded, and the low stone house's gable window is dark and hard to read.
 - The size check looked for blocks with "glass" in the name, so it called small lattice-lit houses windowless. It now asks for at least one lit or dark window, whatever the blocks are.
 
+### r129 to r130: amber light, solid old boards (kept)
+
+| House                 | r129   | r130   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 78, 64 | 84, 71 |
+| Big stone tower       | 68, 66 | 68, 66 |
+| Low blue house        | 70, 70 | 78, 78 |
+| Tall red tower        | 60, 62 | 60, 62 |
+| Stone tower, pink top | 66, 71 | 66, 71 |
+| Teal house            | 70, 78 | 70, 77 |
+| Red roof, chimney     | 76, 75 | 76, 75 |
+| Pink timber house     | 77, 68 | 77, 68 |
+| Low stone house       | 66, 65 | 77, 63 |
+| Purple house          | 57, 54 | 66, 57 |
+| **Average**           | **68** | **71** |
+| **Picked, of 20**     | **17** | **14** |
+
+- r130 is the new version to beat. It has not passed.
+- Lit windows have shroomlight behind the lattice instead of froglight, so they glow amber, not near-white. The picture tool did not know shroomlight glows; that was fixed first.
+- Boards on old windows are solid trapdoors now. Slabs left black slots.
+- Removing shutters beside posts on tall houses made no visible difference. The timber on the red tower and the pink-topped tower is still too crowded, and is next.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
