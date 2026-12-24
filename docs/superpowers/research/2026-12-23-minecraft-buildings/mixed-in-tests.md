@@ -1433,6 +1433,20 @@ The claim is withdrawn, and light looks are only extras beside the dark ones.
   (1209), scattered unframed ground-floor windows (1203, 1206), and timber so thick it reads as slabs (1202, 1210).
 - No reviewer objected to a dark roof.
 
+### Next change, written before drawing it: r182
+
+Thalida approved these four fixes on 2026-12-24. All are in shared tiles and shapes, none in a single house.
+
+1. Tall houses lose the small front gable that cuts across the windows.
+2. Flower box windows become a clean framed rectangle instead of an arch with dark corners.
+3. Stone ground floors get matching framed windows instead of stepped arches.
+4. The thickest timber gets slimmer.
+
+It also carries the extra lighter timber and stone edges, added beside the dark ones, so some houses change material.
+
+**Keep it only if**, on the three wide sheets with eight new reviewers per version, my houses gain at least 5 points beyond
+the real builds and are not picked more often. Both versions are scored in the same round.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
