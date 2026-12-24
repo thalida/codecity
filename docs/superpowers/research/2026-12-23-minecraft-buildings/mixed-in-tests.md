@@ -849,6 +849,26 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - All four scored the pink house higher once the shutters came off its middle windows.
 - The purple house is a tie: each reviewer preferred the sheet they saw second. They want the flower box and a clear frame, without flowers hiding the window.
 
+### r137 to r139: roof edges that contrast with the roof (kept)
+
+| House                 | r137   | r138   | r139   |
+| --------------------- | ------ | ------ | ------ |
+| Tall red tower        | 78, 82 | 78, 82 | 78, 82 |
+| Stone tower, pink top | 74, 84 | 74, 84 | 74, 84 |
+| Teal house            | 84, 81 | 69, 68 | 84, 81 |
+| Red roof with chimney | 74, 70 | 74, 70 | 74, 70 |
+| Pink timber house     | 80, 77 | 80, 77 | 80, 77 |
+| Low stone house       | 64, 57 | 77, 63 | 77, 63 |
+| Purple house          | 62, 59 | 64, 57 | 64, 57 |
+| **Average**           | **73** | **73** | **75** |
+| **Picked, of 14**     | **6**  | **6**  | **5**  |
+
+- r139 is the new version to beat. It has not passed.
+- r138 took the gray stone edge off every building of six floors or fewer. That helped the low stone house and hurt the teal one, which got a red edge on a red roof.
+- r139 keeps the stone edge from five floors up and drops the red edge on red roofs. Its sheets came out identical to ones these reviewers had already scored, so its column is read from those.
+- Four reviewers, not six: the first sheet came out identical, so it was left out.
+- The lesson: a roof edge has to contrast with the roof, or the gable loses its outline.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
