@@ -1,6 +1,7 @@
 package io.codecity.core.city;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import io.codecity.core.Fixtures;
@@ -12,11 +13,16 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class BuildingColorsTest {
   private static final PaletteSettings P = SettingsLoader.paletteDefaults();
+  private static final Set<String> DYES =
+      Set.of(
+          "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime",
+          "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink");
   private static final Instant NOW = Instant.parse("2026-12-23T12:00:00Z");
 
   private static FileNode edited(String ext, String modified) {
@@ -69,6 +75,24 @@ class BuildingColorsTest {
     return BuildingColors.block(hue, ColorStep.VIVID)
         .replace("minecraft:", "")
         .replace("_concrete", "");
+  }
+
+  @Test
+  void everyFileTypeTheWebColorsHasAMinecraftColor() {
+    assertEquals(P.hueByExtension().keySet(), P.colorByExtension().keySet());
+    assertEquals("yellow", P.colorByExtension().get(".py"));
+    P.colorByExtension()
+        .forEach((type, color) -> assertTrue(DYES.contains(color), type + " is " + color));
+  }
+
+  @Test
+  void aFileTypeCanBeAnyMinecraftColor() {
+    PaletteSettings brown =
+        new PaletteSettings(90, P.hueByExtension(), Map.of(".py", "brown"), P.haloWidth());
+    FileNode file = editedDaysAgo(0);
+    BuildingColors c = new BuildingColors(List.of(file), NOW, brown);
+    assertEquals("minecraft:brown_concrete", c.wall(file));
+    assertEquals("minecraft:brown_concrete", c.vivid(file));
   }
 
   @Test

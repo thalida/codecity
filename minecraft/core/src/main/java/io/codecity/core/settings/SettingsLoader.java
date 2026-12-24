@@ -12,7 +12,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reads the defaults that `just mc-export` copies out of the web app. */
+/**
+ * Reads the defaults that `just mc-export` copies out of the web app, and the Minecraft color of each
+ * file type.
+ */
 public final class SettingsLoader {
   // Built in, never offered in the menu: smaller plots leave no room for the building designs.
   private static final Map<String, Number> WORLD_DIMENSIONS =
@@ -41,13 +44,16 @@ public final class SettingsLoader {
   }
 
   static JsonObject defaults() {
-    try (InputStream in =
-        SettingsLoader.class.getResourceAsStream("/codecity/settings-defaults.json")) {
-      if (in == null) throw new IllegalStateException("settings-defaults.json is missing");
+    return read("settings-defaults.json");
+  }
+
+  private static JsonObject read(String name) {
+    try (InputStream in = SettingsLoader.class.getResourceAsStream("/codecity/" + name)) {
+      if (in == null) throw new IllegalStateException(name + " is missing");
       return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
           .getAsJsonObject();
     } catch (IOException e) {
-      throw new IllegalStateException("settings-defaults.json can't be read", e);
+      throw new IllegalStateException(name + " can't be read", e);
     }
   }
 
@@ -87,9 +93,14 @@ public final class SettingsLoader {
         .getAsJsonObject()
         .entrySet()
         .forEach(e -> hues.put(e.getKey(), e.getValue().getAsInt()));
+    Map<String, String> colors = new HashMap<>();
+    read("file-colors.json")
+        .entrySet()
+        .forEach(e -> colors.put(e.getKey(), e.getValue().getAsString()));
     return new PaletteSettings(
         number(all, "BUILDINGS", "HALF_LIFE_DAYS"),
         Map.copyOf(hues),
+        Map.copyOf(colors),
         number(all, "FOOTPRINT", "HALO_WIDTH"));
   }
 

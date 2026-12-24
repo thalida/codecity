@@ -91,11 +91,17 @@ public final class BuildingColors {
   }
 
   public String wall(FileNode f) {
-    return block(hue(f.extension(), palette), step(f));
+    return block(f.extension(), step(f));
   }
 
   public String vivid(FileNode f) {
-    return block(hue(f.extension(), palette), ColorStep.VIVID);
+    return block(f.extension(), ColorStep.VIVID);
+  }
+
+  private String block(String extension, ColorStep step) {
+    String color = palette.colorByExtension().get(extension);
+    if (color == null) return block(hue(extension, palette), step);
+    return "minecraft:" + color + "_" + step.material();
   }
 
   /** The block for one family, in the order of colour-families.json. */
