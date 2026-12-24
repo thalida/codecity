@@ -1169,6 +1169,29 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Tried and dropped before review: a rail under every one-floor window (it hid the file's color and squashed the windows) and darker shutters (they looked like black holes).
 - Still named: the low stone and purple houses show wide bare panels beside one big lattice, and want posts and a cross beam.
 
+### r162 to r166: gentler roofs on narrow gables (not kept)
+
+| House                 | r162           | r166           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 82, 80         | 82, 80         |
+| Big timber house      | 80, 72         | 80, 70         |
+| Blue tower house      | 66, 67         | 71, 62         |
+| Teal house            | 87, 86         | 87, 86         |
+| Stone tower, pink top | 72, 71         | 75, 71         |
+| Tall red tower        | 69, 78         | 69, 78         |
+| Pink timber house     | 80, 83, 83, 85 | 82, 85, 77, 82 |
+| Low stone house       | 69, 68, 71, 76 | 69, 68, 71, 76 |
+| Red roof house        | 77, 66, 75, 75 | 67, 78, 62, 62 |
+| Purple house          | 68, 62, 69, 76 | 58, 73, 55, 52 |
+| **Average**           | **74.8**       | **72.4**       |
+| **Picked, of 28**     | **12**         | **15**         |
+
+- Eight reviewers, half in each order: four on the sheet with the low houses, two on each of the others.
+- An even slope freed room for another storey with more of the file's color, but three of four reviewers scored both changed houses lower: a shallow cap on a box.
+- Lesson: a medieval house needs a steep roof that dominates, with the top storey inside the gable.
+- A version with no roof stretch at all left 95 of 893 houses shorter than their file size asks for, so it never went to review.
+- Still named: the wide dark lattice on low fronts, which wants two or three narrow framed windows.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
