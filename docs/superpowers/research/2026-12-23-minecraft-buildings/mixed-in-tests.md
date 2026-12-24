@@ -196,6 +196,9 @@ All six must be true:
    automatic check on every file.
 3. **Checked up close:** every part of every building, from all sides and including the abandoned ones, compared with
    real builds. Anything that can't be pointed to in a real build is fixed or removed.
+   **Smell test, before any reviewer:** look over a set of buildings that uses every part of the era, abandoned ones
+   included, beside real ones. Anything that looks odd is fixed and looked at again. Reviewers see nothing until this
+   is clean.
 4. **Passes both reviewer checks:** none are picked out of their own era's grid or out of the mix of all styles, and in
    the mix the average is within 5 points of the real builds.
 5. **Every part gets tested:** each shape, floor, roof, door and extra has been through both reviewer checks, in
