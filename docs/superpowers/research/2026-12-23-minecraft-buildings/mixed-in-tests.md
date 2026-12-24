@@ -185,7 +185,12 @@ with almost no windows and lamps sticking out of the ruins.
 - **Ruins:** color too clean and even; damage needs worn, mixed blocks and a varied window grid.
 
 **Pass mark, set before round 9:** reviewers name none of my buildings as not fitting, on all four sheets, and
-my average is within 5 points of the others'.
+my average is within 5 points of the others'. Replaced on 2026-12-24, see below.
+
+**Pass mark now, agreed with Thalida on 2026-12-24:** reviewers pick mine no more often than the real builds, counted as
+a share of the times each was shown, and my average is within 5 points of the real average. Both over all sheets
+together, with at least six new reviewers a sheet. The old mark asked for no picks at all, which real builds don't
+reach either.
 
 ## The steps to approval
 
@@ -199,14 +204,14 @@ One era at a time, medieval first:
    floating, dark, windowless or with a chimney below its ridge.
 3. **Smell test:** a quick look at the builds on their own, from all sides, over a set that uses every part. Does
    anything look odd? No real builds here; comparing is what the era grid is for.
-4. **Era grid:** fresh reviewers see mine hidden among real builds of the same era. None may be picked out, and every
-   part has to go through it.
+4. **Era grid:** fresh reviewers see mine hidden among real builds of the same era. It has to meet the pass mark above,
+   and every part has to go through it.
 5. **Thalida's look:** one sheet, only after the era grid passes. Thalida says what looks odd.
 6. **Lock the era** and start the next.
 
 Then, with all five locked:
 
-7. **All-styles mix:** none picked out, and my average within 5 points of the real ones.
+7. **All-styles mix:** the same pass mark.
 8. **Thalida approves** the whole kit, part by part. Nothing goes in the game before that.
 
 Anything that fails is fixed and that era goes back to step 2.
@@ -1352,6 +1357,15 @@ The same r168 picture was scored by four separate groups of four reviewers:
 - So r168 being better than r162 (about 3 points) is not shown. It stays only because nothing has beaten it. The other small steps kept earlier, all under 5 points, are just as uncertain.
 - The fall of 9.4 points for r176 is larger than any swing seen without a change.
 - Reviewers also pick real builds. In these 32 reviews of sheet 3, real build 16 was picked 31 times, 13 was picked 8 times and 7 was picked 5 times. A set of only real builds would not meet "nobody picks any of them".
+
+### Rules from here on (set 2026-12-24, before any new drawing)
+
+- **Unfinished real house replaced.** Real build `tqpfhl 10` has no roof slopes and was picked almost every time, which
+  makes the real builds look worse than they are. In its place goes the first real build in the list that isn't already
+  on that sheet: `gj0i1h 6` on sheet 1 and `h80hyl 2` on sheet 3. Sheet 2 never had it. Everything else keeps its place.
+- **Comparing two versions:** eight new reviewers per version on each sheet compared. A change is kept only if my houses
+  gain at least 5 points beyond the real builds and are not picked more often. Smaller gains can't be told from luck.
+- Scores from before the swap are not compared with scores after it; the kept version is scored again on the new sheets.
 
 ## Round 9: failed
 
