@@ -1023,6 +1023,30 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Wide framed windows with sills, boxes or shutters fit better than slim plain ones, even when the slim ones look calmer.
 - Two reviewers named the doors on all four sheet 3 houses: small and flat, where others have arches, porches or deep recesses. Next: doorways.
 
+### r145 to r153: framed doorways and stone ground floors (kept)
+
+| House                 | r145           | r153           |
+| --------------------- | -------------- | -------------- |
+| Low blue house        | 74, 77         | 83, 84         |
+| Big timber house      | 68, 69         | 76, 74         |
+| Blue tower house      | 80, 82         | 80, 82         |
+| Teal house            | 83, 81         | 86, 84         |
+| Stone tower, pink top | 68, 82         | 68, 82         |
+| Tall red tower        | 71, 72         | 71, 72         |
+| Pink timber house     | 75, 68, 71, 74 | 81, 71, 77, 78 |
+| Low stone house       | 70, 74, 67, 66 | 76, 79, 72, 70 |
+| Red roof with chimney | 65, 65, 62, 61 | 69, 69, 66, 65 |
+| Purple house          | 58, 57, 68, 53 | 71, 73, 68, 63 |
+| **Average**           | **70.0**       | **74.6**       |
+| **Picked, of 28**     | **22**         | **17**         |
+
+- Eight reviewers, half in each order. Scores list those who saw the old sheet first, then those who saw the new one first.
+- No house dropped with any reviewer, in either order.
+- Stone doorways now have a stone frame and hood standing out one block, with the file picture above the door like a shop sign. Before, a bright framed picture sat beside a flat door.
+- Low houses always get a full stone (or plastered) ground floor. The timber ground floors are gone. That is most of the purple house's gain.
+- r151 set the door back under a deep arch, but left buildings 4 blocks wide without a door. The automatic check caught it, so it was never sent.
+- Still named most: the red roof house's dark, cobwebbed gable windows, large lattices without posts on the low houses, and the big timber house's plain roof.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
