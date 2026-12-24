@@ -619,6 +619,28 @@ Both versions were drawn again first, because the picture tool drew lanterns as 
 - Real fronts give each window an arched or bracketed top and a sill, and run a timber rail across the strips between.
 - r125 also held the r124 changes, so some roofs differ in color between the two sheets.
 
+### r122 to r126: arched windows with rails and sills (kept)
+
+| House                 | r122   | r126   |
+| --------------------- | ------ | ------ |
+| Blue tower house      | 67, 60 | 71, 66 |
+| Big stone tower       | 70, 66 | 76, 72 |
+| Low blue house        | 60, 70 | 73, 80 |
+| Tall red tower        | 55, 53 | 67, 60 |
+| Stone tower, pink top | 64, 62 | 74, 68 |
+| Teal house            | 74, 80 | 82, 76 |
+| Red roof, chimney     | 76, 74 | 66, 58 |
+| Pink timber house     | 68, 77 | 82, 73 |
+| Low stone house       | 62, 71 | 58, 52 |
+| Purple house          | 58, 66 | 76, 61 |
+| **Average**           | **67** | **70** |
+| **Picked, of 20**     | **15** | **13** |
+
+- r126 is the new version to beat. It has not passed: reviewers still picked houses out.
+- Black roofs with a black edge now have a timber edge. Closed windows have black behind the lattice.
+- Worse: one wide window in a small gable reads as a barn vent once it is broken, with bare panels beside it.
+- Still named: a middle rail makes narrow walls look striped, and stone bases have too many small slots.
+
 ## Round 9: failed
 
 New random files, same fit question. Reviewers named 11 of my 20 as not fitting, and 4 of the other 37. My average was
