@@ -1452,7 +1452,7 @@ Added while drawing, before any reviewer saw it:
 - The arched, shuttered and paired windows of short houses lose their one-block arch too, for the same reason as fix 2.
 - Fix 4 means single corner posts on tall houses, and slim gable posts instead of plank beams.
 
-Thalida then looked at drafts and asked for more, so the version reviewed is **r185**, not r182. Still no reviewer had
+Thalida then looked at drafts and asked for more, so the version reviewed is **r191**, not r182. Still no reviewer had
 seen any of it:
 
 - **Softer ridge:** the top line sags from each gable to the middle in half-block slab steps (`ridge`). My first try had
@@ -1462,6 +1462,13 @@ seen any of it:
   most roof edges stay one thin band and close in a narrow tip. The tile now lists its last steps (`top_rise`).
 - **Chimney smoke:** a campfire on a hay bale between the chimney pots. It goes out halfway along CodeCity's age scale
   (about 90 days without an edit), or whenever no window is lit. The pictures show the fire but not the moving smoke.
+- **Peak tip:** the narrow tip first ended in two stacked blocks, which read as a post. It is now one row of slabs.
+- **Windows clear of the roof:** a roof's hanging stairs sat in front of the top row of glass. The stairs are part of the
+  roof tile, so they stay. Roofs with a hanging edge now stand on `eaves` storeys, which are the same tiles with windows
+  one row lower, or carry a two-row strip of plain wall (`strip`), taken from the roof's own height.
+- **Room for other parts:** the spots needed by other parts' roof edges and by the chimney are worked out from their tiles
+  before wall tiles are picked, so a wall uses its plain piece there. On all 799 ordinary files no roof covers any glass;
+  73 of 27,689 windows still have a small timber bracket in front of a third or more of their glass.
 
 **Keep it only if**, on the three wide sheets with eight new reviewers per version, my houses gain at least 5 points beyond
 the real builds and are not picked more often. Both versions are scored in the same round.
