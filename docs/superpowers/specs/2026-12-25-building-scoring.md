@@ -97,3 +97,27 @@ is worse only when it is worse than most of them. A test house never shares a ma
 Keep the answers where reviewers cannot see even the file names.
 
 Not tried yet: aged houses, other sizes, night, other styles, the blind sheet, the street.
+
+## Second try: the townhouse after its fixes
+
+What changed in the method: every reviewer compared every part with the same three real
+houses, a part counts as worse only when it is worse than at least two of them, the whole
+real house came from a different maker, and the before/after pair was shown without saying
+which was newer.
+
+- Reviewers: 4 for the build, 2 for the aging. All 4 found the broken house, called the
+  wrong-style house not medieval, and picked the fixed roof edge.
+- Townhouse: 96 comparisons, 29 better, 65 as good, 2 worse (walls against one house, way
+  in against one house, from different reviewers). No part was worse than two houses for anyone.
+- Before/after: 4 of 4 picked the new version; the stone bottom was called the same.
+- Real house from another maker: all 4 marked its windows worse than two or more of the
+  three. So a real house can miss the mark too, and the three it is compared with are strong.
+- Aging: both reviewers found the same two faults (a notch where a bush replaced a step, hay
+  showing under a dead chimney fire) and said wear stops above the stone. Faults fixed and
+  a few more shutters go missing; the upper walls still barely age.
+
+Changed after this scoring, seen in the game but not scored: corners over the front door,
+the wooden eave run up to the wing roof, and the aging fixes.
+
+Still not tried: other sizes, other styles, the blind sheet, the street. The person has not
+yet crossed out real builds they dislike.
