@@ -104,12 +104,15 @@ scores it.
    scorecard per criterion, listing every building with its score and the reason for it. The criteria
    are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then the AI
    check and does it fit. Each round ends with a heat map.
-4. A style passes when reviewers pick mine no more often than real builds, my average is within 5
+4. Never fix only the top complaint. Read every section for every building, find what one cause does
+   to several sections at once, and pick the change that helps most of them. Before making it, name what
+   scored well and must stay. After it, check that no other section got worse.
+5. A style passes when reviewers pick mine no more often than real builds, my average is within 5
    points of the real average, and there are at least 6 new reviewers a sheet. The mark is never made
    easier.
-5. Never held against a building: the file's color, its height or width alone, the square plot.
-6. Real scores are reported, bad ones too. Nothing is called good before it has passed.
-7. Thalida sees finished buildings after they pass, and approves everything before it goes in the mod.
+6. Never held against a building: the file's color, its height or width alone, the square plot.
+7. Real scores are reported, bad ones too. Nothing is called good before it has passed.
+8. Thalida sees finished buildings after they pass, and approves everything before it goes in the mod.
 
 ## Check at every step
 
