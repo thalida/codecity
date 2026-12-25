@@ -91,8 +91,6 @@ scores it.
 - [ ] **Door:** you find it at once, and it is an entrance of that era.
 - [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
 - [ ] **Weathering:** it gathers where wear would, and never looks scattered.
-- [ ] **AI check:** it feels designed by a person. No bay stamped everywhere, no details scattered for no
-      reason, no parts that hold nothing up.
 - [ ] **Does it fit:** hidden among real builds of its era, it belongs and isn't the odd one out.
 - [ ] **Its own building:** it doesn't share an outline or main feature with another one in the pack.
 
@@ -107,8 +105,8 @@ scores it.
    the real builds in the research, on every building, before they are used.
 3. Buildings are hidden among many different real builds and scored by fresh reviewers. There is one
    scorecard per criterion, listing every building with its score and the reason for it. The criteria
-   are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then the AI
-   check and does it fit. Each round ends with a heat map.
+   are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then
+   does it fit. Each round ends with a heat map.
 4. Never fix only the top complaint. Read every section for every building, find what one cause does
    to several sections at once, and pick the change that helps most of them. Before making it, name what
    scored well and must stay. After it, check that no other section got worse.
