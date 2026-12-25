@@ -68,8 +68,12 @@ final class PackTab extends EditorScreen.Tab {
     ui.field(
         "Empty blocks", x, y, half, d.mostBeside().map(String::valueOf).orElse(""), "any", null,
         this::beside);
-    ui.lines(
+    y = ui.lines(
         "A building that leaves more is skipped, unless nothing fits better.", x, y + 24, w, Look.HINT);
+    y = ui.lines("Blocks kept free on each side for the yard", x, y + 6, w, Look.QUIET) + 3;
+    ui.field(
+        "Free blocks", x, y, half, d.leastAround() == 0 ? "" : "" + d.leastAround(), "0", null,
+        s -> ui.edit(p -> p.edit(q -> q.setLeastAround(s.isBlank() ? 0 : Ui.number(s)))));
     ui.copyDelete(
         ui.bottom() - 24, () -> copy(d),
         () ->

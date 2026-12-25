@@ -45,10 +45,15 @@ public record Shape(
 
   /** This building on a file's square plot, or empty if it can't be, or isn't meant to be. */
   public Optional<Grown> on(int plot, int wanted, long file) {
+    return on(plot, 0, wanted, file);
+  }
+
+  /** The same, with this many blocks of the plot left free on each side. */
+  public Optional<Grown> on(int plot, int free, int wanted, long file) {
     if (!forWidth.allows(plot) || !forFloors.allows(wanted)) return Optional.empty();
-    Optional<int[]> x = Grow.across(wide, across, plot, file);
+    Optional<int[]> x = Grow.across(wide, across, plot - 2 * free, file);
     Optional<int[]> y = Grow.up(tall, floors, up, wanted, file);
-    Optional<int[]> z = Grow.across(deep, back, plot, file);
+    Optional<int[]> z = Grow.across(deep, back, plot - 2 * free, file);
     if (x.isEmpty() || y.isEmpty() || z.isEmpty()) return Optional.empty();
     return Optional.of(new Grown(x.get(), y.get(), z.get()));
   }

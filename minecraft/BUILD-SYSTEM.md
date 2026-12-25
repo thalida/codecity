@@ -46,13 +46,14 @@ A pack is whole buildings, labels and palettes.
    the same versions, so a building stays as even as it was built. Ground left over is yard.
 3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fill its
    plot from side to side, by their frequency. The pack says how many blocks may stay empty beside a
-   building. If nothing fills the plot, it takes what comes closest. A building may also name the
+   building. If nothing fills the plot, it takes what comes closest. It also says how many blocks stay
+   free on each side, so a fence or a hedge can go all the way around. A building may also name the
    floors and plots it is meant for. Every size a file can have needs at least one building, so
    check them all: 28 to 48 blocks and 1 to 32 floors.
 4. **A yard** shows how big the plot is. It is built like a building and marked "Yard": a fence, a
    gate, a path, whatever suits the style. It grows to cover the whole plot, the middle of its gateway
-   lines up with the building's front door, and it stays out of wherever the building stands. Keep
-   things in it small, since a building can cover any part of it. It should fill every plot exactly,
+   lines up with the building's front door, and it stays out of wherever the building stands. A bed
+   or a woodpile the building would cut into is left out whole, so keep things in it small and apart. It should fill every plot exactly,
    so give it a repeat that is one block wide. Anything there should be only one of, like a gate and
    its roof, goes on columns and rows that don't repeat.
    Rows marked "Below street" replace the ground itself: paths, garden beds, a pond.

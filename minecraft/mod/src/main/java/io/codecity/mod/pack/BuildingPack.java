@@ -5,6 +5,7 @@ import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -46,18 +47,29 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * order. If none does, the ones that come closest, so a file is only left out when nothing fits.
    */
   public List<String> fitting(Wanted w) {
-    TreeMap<String, Integer> beside = new TreeMap<>();
-    buildings.forEach(
-        (name, b) -> {
-          if (b.isYard()) return;
-          b.shape()
-              .on(w.plot, w.floors, w.file)
-              .ifPresent(g -> beside.put(name, g.beside(w.plot)));
-        });
+    TreeMap<String, Integer> beside = beside(w, free(w));
     if (beside.isEmpty()) return List.of();
     int most = Math.max(draft.mostBeside().orElse(w.plot), Collections.min(beside.values()));
     beside.values().removeIf(empty -> empty > most);
     return List.copyOf(beside.keySet());
+  }
+
+  /** How many blocks stay free on each side: what the pack asks for, or none if nothing fits then. */
+  private int free(Wanted w) {
+    return beside(w, draft.leastAround()).isEmpty() ? 0 : draft.leastAround();
+  }
+
+  /** How much of the plot each building that fits leaves empty beside it. */
+  private TreeMap<String, Integer> beside(Wanted w, int free) {
+    TreeMap<String, Integer> out = new TreeMap<>();
+    buildings.forEach(
+        (name, b) -> {
+          if (b.isYard()) return;
+          b.shape()
+              .on(w.plot, free, w.floors, w.file)
+              .ifPresent(g -> out.put(name, g.beside(w.plot)));
+        });
+    return out;
   }
 
   /** The file's building, or empty if the pack has none that fits. */
@@ -78,7 +90,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
             .map(p -> new Palette(draft, p, w.color, w.age))
             .orElseGet(() -> Palette.plain(w.color, w.age));
     Building b = buildings.get(name);
-    Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
+    Grown grown = b.shape().on(w.plot, free(w), w.floors, w.file).orElseThrow();
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), (w.plot - size.getZ()) / 2);
     Map<BlockPos, BlockState> blocks = new HashMap<>();
@@ -127,9 +139,40 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         if (inside && seen.add(to)) next.add(to);
       }
     }
+    Set<BlockPos> left = cut(building, yard, open, plot);
     yard.forEach(
         (p, s) -> {
-          if (open.contains(p.atY(0))) building.putIfAbsent(p, s);
+          if (open.contains(p.atY(0)) && !left.contains(p.atY(0))) building.putIfAbsent(p, s);
         });
+  }
+
+  /**
+   * The ground under everything in the yard the building would cut a piece off, so a garden bed is
+   * whole or not there. What stands along the plot's edge always stays.
+   */
+  private static Set<BlockPos> cut(
+      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, Set<BlockPos> open,
+      int plot) {
+    Set<BlockPos> left = new HashSet<>();
+    Set<BlockPos> seen = new HashSet<>();
+    for (BlockPos start : yard.keySet()) {
+      if (!stands(yard, start, plot) || !seen.add(start)) continue;
+      List<BlockPos> thing = new ArrayList<>(List.of(start));
+      for (int i = 0; i < thing.size(); i++)
+        for (Direction d : Direction.values()) {
+          BlockPos to = thing.get(i).relative(d);
+          if (stands(yard, to, plot) && seen.add(to)) thing.add(to);
+        }
+      if (thing.stream().anyMatch(p -> !open.contains(p.atY(0)) || building.containsKey(p)))
+        thing.forEach(p -> left.add(p.atY(0)));
+    }
+    return left;
+  }
+
+  private static boolean stands(Map<BlockPos, BlockState> yard, BlockPos p, int plot) {
+    return p.getY() >= 0
+        && Math.min(p.getX(), p.getZ()) > 0
+        && Math.max(p.getX(), p.getZ()) < plot - 1
+        && yard.containsKey(p);
   }
 }

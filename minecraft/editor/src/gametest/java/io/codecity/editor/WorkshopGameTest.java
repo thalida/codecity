@@ -367,6 +367,35 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void whatTheBuildingWouldCutIsLeftOutOfTheYard(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    m.set(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1), Blocks.OAK_DOOR);
+    m.w.look();
+    // the house stands in the middle: one bed runs into it from the front, one stays clear behind it
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++)
+        if (x == 0 || z == 0 || x == plot - 1 || z == plot - 1)
+          drawn.put(new BlockPos(x, 0, z), Blocks.OAK_FENCE.defaultBlockState());
+    for (int z = plot / 2; z < plot - 1; z++)
+      drawn.put(new BlockPos(plot / 2, 0, z), Blocks.HAY_BLOCK.defaultBlockState());
+    drawn.put(new BlockPos(plot / 2, 0, 1), Blocks.MELON.defaultBlockState());
+    Building yard =
+        new Building(new Vec3i(plot, 1, plot), drawn, Map.of(), new CompoundTag()).asYard(true);
+    m.w.change(m.id, s -> s.with("beds", yard));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND + 1);
+    t.assertTrue(world(t).getBlockState(at.offset(plot / 2, 0, 1)).is(Blocks.MELON), "no melon");
+    for (int z = 0; z < plot; z++)
+      t.assertTrue(
+          !world(t).getBlockState(at.offset(plot / 2, 0, z)).is(Blocks.HAY_BLOCK), "hay at " + z);
+    t.assertTrue(
+        world(t).getBlockState(at.offset(plot / 2, 0, plot - 1)).is(Blocks.OAK_FENCE), "no fence");
+    t.succeed();
+  }
+
+  @GameTest
   public void rowsBelowTheStreetReplaceTheGround(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;

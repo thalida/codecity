@@ -26,6 +26,7 @@ public final class PackDraft {
   private static final String FREQUENCY = "often";
   private static final String PATCH = "patch";
   private static final String BESIDE = "beside";
+  private static final String AROUND = "around";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The three kinds of rows in a palette. Walls and windows have one for each file color. */
@@ -349,11 +350,24 @@ public final class PackDraft {
   }
 
   public void setMostBeside(Optional<Integer> blocks) {
+    setBlocks(BESIDE, blocks);
+  }
+
+  /** The blocks of plot that stay free on each side of a building, so its yard can go around it. */
+  public int leastAround() {
+    return pack.has(AROUND) ? pack.get(AROUND).getAsInt() : 0;
+  }
+
+  public void setLeastAround(int blocks) {
+    setBlocks(AROUND, blocks == 0 ? Optional.empty() : Optional.of(blocks));
+  }
+
+  private void setBlocks(String key, Optional<Integer> blocks) {
     change(
         next -> {
           if (blocks.orElse(0) < 0) throw new IllegalArgumentException("it can't be below 0");
-          next.remove(BESIDE);
-          blocks.ifPresent(n -> next.addProperty(BESIDE, n));
+          next.remove(key);
+          blocks.ifPresent(n -> next.addProperty(key, n));
         });
   }
 

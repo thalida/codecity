@@ -122,6 +122,10 @@ class PackDraftTest {
   @Test
   void whatStaysEmptyBesideABuildingCanHaveALimit() {
     assertTrue(pack.mostBeside().isEmpty());
+    assertEquals(0, pack.leastAround());
+    pack.setLeastAround(2);
+    assertEquals(2, PackDraft.read(pack.write()).leastAround());
+    assertThrows(IllegalArgumentException.class, () -> pack.setLeastAround(-1));
     pack.setMostBeside(Optional.of(0));
     assertEquals(Optional.of(0), PackDraft.read(pack.write()).mostBeside());
     assertThrows(IllegalArgumentException.class, () -> pack.setMostBeside(Optional.of(-1)));

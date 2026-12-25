@@ -40,6 +40,8 @@ class ShapeTest {
   void neverStandsOnAPlotThatIsTooSmall() {
     assertTrue(ANY.on(17, 3, 1).isPresent(), "it can leave out the column that repeats");
     assertTrue(ANY.on(16, 3, 1).isEmpty());
+    assertEquals(17, ANY.on(21, 2, 3, 1).orElseThrow().x().length, "2 blocks stay free on each side");
+    assertTrue(ANY.on(20, 2, 3, 1).isEmpty());
   }
 
   @Test
