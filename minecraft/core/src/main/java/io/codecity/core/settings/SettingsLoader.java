@@ -19,7 +19,7 @@ import java.util.Map;
 public final class SettingsLoader {
   // Built in, never offered in the menu: smaller plots leave no room for the building designs.
   private static final Map<String, Number> WORLD_DIMENSIONS =
-      Map.of("MIN_WIDTH", 48, "MAX_WIDTH", 128, "MIN_FLOORS", 2);
+      Map.of("MIN_WIDTH", 72, "MAX_WIDTH", 192, "MIN_FLOORS", 2);
 
   private SettingsLoader() {}
 

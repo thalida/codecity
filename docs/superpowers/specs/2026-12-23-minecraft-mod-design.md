@@ -862,7 +862,7 @@ The Buildings to Gem pages hold every CodeCity setting marked **Same** or **Adap
 - Changed settings are marked, and each page can be reset on its own.
 - Nothing changes until **Apply**. My settings and rules then take effect at once. When a setting changes blocks, cities re-render the way a refresh does, with the plaza as the first place you see it. Cities nobody is in update when next visited.
 - The menu warns before a change that would rebuild whole cities. **Reset to CodeCity** restores CodeCity's defaults, and on the mod's own pages the button is **Reset**.
-- Sliders move in whole blocks, so every choice can actually be built. Floors stay 4 blocks tall, buildings are 12 to 32 blocks wide, and the smallest building has 2 floors so there is room for a roof. The kit of parts relies on all three, so none has a slider. Heights go up to 200 floors, which the dimension is tall enough for.
+- Sliders move in whole blocks, so every choice can actually be built. Floors stay 4 blocks tall, buildings are 18 to 48 blocks wide, and the smallest building has 2 floors so there is room for a roof. The kit of parts relies on all three, so none has a slider. Heights go up to 200 floors, which the dimension is tall enough for.
 - Colours are picked from the available block families, shown by name and in their colour, because a free colour picker would offer colours Minecraft doesn't have.
 
 **Commands** exist only as a backup for each menu action, for server consoles and for getting unstuck: `/codecity` opens the menu, and `/codecity home`, `goto`, `refresh`, `list`, `visit` and `delete` do the same as their buttons.
