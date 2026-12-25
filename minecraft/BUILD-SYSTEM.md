@@ -142,6 +142,7 @@ scores it.
    | Detail | Are these things from that era, enough but not crowded? |
    | Together | Do all the parts look like one building from that era? |
    | Fits | Would it fit in with other good builds from that era? |
+   | Yard | Next to real yards of that era: are its path, gate, planting and things as rich, and is the plot full? |
 
    Each answer is good, fix or can't see, with a reason about the era and the photo that shows the
    part best. A fix must point at the building. Can't see means a better photo is needed; it never
@@ -170,5 +171,6 @@ scores it.
       repeated part joins?
 - [ ] Did I judge the whole plot: path, gate, fence, garden and the ground around it?
 - [ ] Did I study real builds of this part before designing it?
+- [ ] Does anything in a yard already mean something in CodeCity? A tree is a commit, so no trees.
 - [ ] Did I leave the old medieval builds alone?
 - [ ] Have I said plainly what changed, what isn't done and what I couldn't check?

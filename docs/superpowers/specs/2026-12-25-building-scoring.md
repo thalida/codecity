@@ -16,6 +16,9 @@ does the style hold together, and are we done. Each has its own answer. No singl
 Outline, top, walls, openings, bottom, way in, extras, and the signature: what makes the style
 recognizable at a glance. The real builds say what each one looks like in that style.
 
+The yard is scored on its own, next to real yards and not real houses. Its parts are the same for
+every style too: ground and path, edge and gate, planting, things standing in it, and how full it is.
+
 | Style | Top | Openings | Bottom | Signature | Hard to judge |
 | --- | --- | --- | --- | --- | --- |
 | Medieval | steep, curved roof | small, deep | heavy stone | crooked timber, jetties | roof joins |
@@ -39,6 +42,8 @@ open, inside is lit, right floors, fits the plot, file color shows. A style may 
 - For each part: worse, as good or better than two named real builds of about the same size.
 - "Worse" must name the difference in blocks. Light, haze and sharpness are not blocks. If no block
   difference can be named, it is as good. This is what stops prettier pictures from winning.
+- Judge what a file really gets: a grown building on its whole plot, in a spread of the plot sizes and
+  floors that real projects have. Never the drawing it grew from.
 - Smallest, middle and tallest size, each at new, half-aged and old. Aged ones are also compared with
   themselves when new: worn, or just messy?
 - Score = how many parts are as good or better, out of the parts it has. Ready = all of them.
