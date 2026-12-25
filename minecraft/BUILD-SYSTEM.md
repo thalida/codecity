@@ -103,14 +103,28 @@ scores it.
    corners, walls, windows, door, base, colors. For each part ask whether a real builder would put it
    there, and why. Write down everything wrong before changing anything. Colors are compared with
    the real builds in the research, on every building, before they are used.
-3. Buildings are hidden among many different real builds and scored by fresh reviewers. There is one
-   scorecard per criterion, listing every building with its score and the reason for it. The criteria
-   are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then
-   does it fit. Does it fit is asked about the building, not its picture: reviewers imagine every building
-   in the same field and light, then add or take off points for its outline, roof, walls, ground floor
-   and openings. Parts outside the picture, or hidden by its angle, cost nothing on any card. Every sheet
-   also holds a real person's house copied into our plain world and photographed like ours. Its score
-   shows how much the picture costs, and is reported beside ours. Each round ends with a heat map.
+3. Every building gets the rubric. Fresh reviewers see one building at a time, in photos from its
+   front, corners and back, and first say what it is and what they would remember. Then they read the
+   look: the era or style, and what each part should do for it. A new style only needs a new look.
+
+   | Part | The question, for the era being judged |
+   | --- | --- |
+   | Shape | Is this an outline from that era, clear and memorable? |
+   | Roof | Is this a well-built roof from that era? |
+   | Walls | Are these walls from that era, with depth? |
+   | Windows | Are these windows from that era? |
+   | Bottom | Does it meet the ground the way that era's buildings do? |
+   | Door | Is this a door from that era, and can you tell it's the way in? |
+   | Detail | Are these things from that era, enough but not crowded? |
+   | Together | Do all the parts look like one building from that era? |
+   | Fits | Would it fit in with other good builds from that era? |
+
+   Each answer is good, fix or can't see, with a reason about the era and the photo that shows the
+   part best. A fix must point at the building. Can't see means a better photo is needed; it never
+   counts against the building, and a part hidden in one photo is judged from another. Results are
+   shown as one color grid, buildings by parts.
+   Each style also ends with a blind sheet: the buildings hidden among many real ones, with a real
+   person's house copied into our plain world beside them to show how much the picture costs.
 4. Never fix only the top complaint. Read every section for every building, find what one cause does
    to several sections at once, and pick the change that helps most of them. Before making it, name what
    scored well and must stay. After it, check that no other section got worse.
