@@ -179,8 +179,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   }
 
   /**
-   * The ground under everything in the yard the building would cut a piece off, so a garden bed is
-   * whole or not there. What stands along the plot's edge always stays.
+   * The ground under everything in the yard the building would cut a piece off or has its own ground
+   * under, so a garden bed is whole or not there. What stands along the plot's edge always stays.
    */
   private static Set<BlockPos> cut(
       Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, Set<BlockPos> open,
@@ -195,7 +195,12 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
           BlockPos to = thing.get(i).relative(d);
           if (stands(yard, to, plot) && seen.add(to)) thing.add(to);
         }
-      if (thing.stream().anyMatch(p -> !open.contains(p.atY(0)) || building.containsKey(p)))
+      if (thing.stream()
+          .anyMatch(
+              p ->
+                  !open.contains(p.atY(0))
+                      || building.containsKey(p)
+                      || building.containsKey(p.atY(-1))))
         thing.forEach(p -> left.add(p.atY(0)));
     }
     return left;

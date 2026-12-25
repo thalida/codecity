@@ -408,6 +408,44 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void nothingFromTheYardStandsOnTheBuildingsOwnGround(GameTestHelper t)
+      throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    BlockPos house = m.at(m.w, HOUSE);
+    for (int z = WIDE; z < WIDE + 2; z++) m.set(house.offset(2, -1, z), Blocks.PACKED_MUD);
+    m.w.look();
+    // every other spot has something of its own, so one of two spots in a row always does
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) {
+        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
+        if ((x + z) % 2 == 0)
+          drawn.put(new BlockPos(x, 1, z), Blocks.MELON.defaultBlockState());
+      }
+    Building yard =
+        new Building(new Vec3i(plot, 2, plot), drawn, Map.of(), new CompoundTag())
+            .asYard(true)
+            .withGround(1);
+    m.w.change(m.id, s -> s.with("melons", yard));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
+    int path = 0;
+    int melons = 0;
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) {
+        boolean melon = world(t).getBlockState(at.offset(x, 1, z)).is(Blocks.MELON);
+        if (melon) melons++;
+        if (!world(t).getBlockState(at.offset(x, 0, z)).is(Blocks.PACKED_MUD)) continue;
+        path++;
+        t.assertTrue(!melon, "a melon stands on the path at " + x + " " + z);
+      }
+    t.assertTrue(path > 0, "no path at all");
+    t.assertTrue(melons > 0, "no melons at all");
+    t.succeed();
+  }
+
+  @GameTest
   public void rowsBelowTheStreetReplaceTheGround(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;
