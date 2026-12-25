@@ -9,6 +9,7 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -116,6 +117,16 @@ class PackDraftTest {
     assertEquals(new PackDraft.Ages(80, 100), pack.ages().orElseThrow());
     assertThrows(IllegalArgumentException.class, () -> pack.setAges(90, 80));
     assertThrows(IllegalArgumentException.class, () -> pack.setAges(0, 101));
+  }
+
+  @Test
+  void theYardBesideABuildingCanHaveALimit() {
+    assertTrue(pack.yard().isEmpty());
+    pack.setYard(Optional.of(0));
+    assertEquals(Optional.of(0), PackDraft.read(pack.write()).yard());
+    assertThrows(IllegalArgumentException.class, () -> pack.setYard(Optional.of(-1)));
+    pack.setYard(Optional.empty());
+    assertTrue(pack.yard().isEmpty());
   }
 
   @Test

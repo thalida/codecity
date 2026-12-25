@@ -39,13 +39,15 @@ A pack is whole buildings, labels and palettes.
 1. **A building** is built with real blocks, as one piece. Marks on it say which columns and rows may
    repeat, and where each floor starts.
 2. **To grow it**, CodeCity repeats marked parts, whole, as often as the file needs, or leaves them
-   out for a small one. Every building should have some for wider and some for taller. Marked parts
+   out for a small one. Not every building can grow both ways, and it doesn't have to. Marked parts
    right next to each other are versions of one another: CodeCity mixes them, a different mix for
    every file and never the same one twice in a row. So build a few versions of a floor or a stretch
    of wall instead of one. Parts marked apart, like a left and a right wing, grow together and get
    the same versions, so a building stays as even as it was built. Ground left over is yard.
-3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fit its
-   plot, by their frequency. A building may also name the floors and plots it is meant for.
+3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fill its
+   plot from side to side, by their frequency. The pack says how many blocks may stay empty. A
+   building may also name the floors and plots it is meant for. Every size a file can have needs at
+   least one building.
 4. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
    100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.

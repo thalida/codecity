@@ -27,7 +27,12 @@ public record Shape(
   }
 
   /** For each column, row and level of the finished building, the one it's a copy of. */
-  public record Grown(int[] x, int[] y, int[] z) {}
+  public record Grown(int[] x, int[] y, int[] z) {
+    /** Whether it fills a plot from side to side, but for this many blocks of yard. */
+    public boolean leavesAtMost(int yard, int plot) {
+      return plot - x.length <= yard;
+    }
+  }
 
   public Shape {
     floors = floors.stream().sorted().distinct().toList();

@@ -26,13 +26,20 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public record Made(
       String building, String palette, Vec3i size, Map<BlockPos, BlockState> blocks) {}
 
-  /** Names of the buildings that can be this size, in a steady order. */
+  /** Names of the buildings that can be this size and fill the plot, in a steady order. */
   public List<String> fitting(Wanted w) {
     return new TreeMap<>(buildings)
         .entrySet().stream()
-            .filter(e -> e.getValue().shape().on(w.plot, w.floors, w.file).isPresent())
+            .filter(e -> fits(e.getValue(), w))
             .map(Map.Entry::getKey)
             .toList();
+  }
+
+  private boolean fits(Building b, Wanted w) {
+    return b.shape()
+        .on(w.plot, w.floors, w.file)
+        .filter(g -> draft.yard().map(yard -> g.leavesAtMost(yard, w.plot)).orElse(true))
+        .isPresent();
   }
 
   /** The file's building, or empty if the pack has none that fits. */

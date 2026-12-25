@@ -2,6 +2,7 @@ package io.codecity.editor;
 
 import io.codecity.core.pack.PackDraft;
 import java.util.List;
+import java.util.Optional;
 
 /** The pack being edited, the others in the project, and new ones. */
 final class PackTab extends EditorScreen.Tab {
@@ -63,6 +64,11 @@ final class PackTab extends EditorScreen.Tab {
     ui.field(
         "Oldest file age", x + half + 20, y, half, set ? "" + to : "", "100", null,
         s -> ages(from, Ui.number(s)));
+    y = ui.lines("Most empty blocks beside a building", x, y + 26, w, Look.QUIET) + 3;
+    ui.field(
+        "Yard", x, y, half, d.yard().map(String::valueOf).orElse(""), "any", null, this::yard);
+    ui.lines(
+        "A building that leaves more of a file's plot empty is skipped.", x, y + 24, w, Look.HINT);
     ui.copyDelete(
         ui.bottom() - 24, () -> copy(d),
         () ->
@@ -77,6 +83,11 @@ final class PackTab extends EditorScreen.Tab {
 
   private void ages(int from, int to) {
     ui.edit(s -> s.edit(d -> d.setAges(from, to)));
+  }
+
+  private void yard(String s) {
+    var most = s.isBlank() ? Optional.<Integer>empty() : Optional.of(Ui.number(s));
+    ui.edit(p -> p.edit(d -> d.setYard(most)));
   }
 
   private void add() {

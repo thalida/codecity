@@ -2,6 +2,7 @@ package io.codecity.core.pack;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.pack.Grow.Span;
@@ -40,6 +41,16 @@ class ShapeTest {
   void neverStandsOnAPlotThatIsTooSmall() {
     assertTrue(ANY.on(17, 3, 1).isPresent(), "it can leave out the column that repeats");
     assertTrue(ANY.on(16, 3, 1).isEmpty());
+  }
+
+  @Test
+  void leavesNoMoreYardBesideItThanAllowed() {
+    Shape still =
+        new Shape(
+            18, 22, 12, List.of(0), List.of(), List.of(), List.of(), Limit.NONE, Limit.NONE);
+    assertTrue(still.on(22, 1, 1).orElseThrow().leavesAtMost(4, 22));
+    assertFalse(still.on(23, 1, 1).orElseThrow().leavesAtMost(4, 23));
+    assertTrue(ANY.on(40, 3, 1).orElseThrow().leavesAtMost(0, 40), "it grows instead");
   }
 
   @Test
