@@ -100,6 +100,11 @@ scores it.
 
 1. Only real in-game pictures, without shaders, are shown or scored.
 2. Buildings go through the checklist first. Reviewers are the last blind test, never the design check.
+   The first review is my own: open every picture full size, one at a time, from every side, never
+   shrunk onto a sheet. Look at every part, not only what just changed: roof edges, undersides, peaks,
+   corners, walls, windows, door, base, colors. For each part ask whether a real builder would put it
+   there, and why. Write down everything wrong before changing anything. Colors are compared with
+   the real builds in the research, on every building, before they are used.
 3. Buildings are hidden among many different real builds and scored by fresh reviewers. There is one
    scorecard per criterion, listing every building with its score and the reason for it. The criteria
    are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then the AI
