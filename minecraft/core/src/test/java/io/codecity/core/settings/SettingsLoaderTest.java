@@ -33,14 +33,14 @@ class SettingsLoaderTest {
   @Test
   void worldBuildingsHaveRoomForTheirDesigns() {
     LayoutSettings world = SettingsLoader.worldLayout();
-    assertEquals(72, world.minWidth());
+    assertEquals(112, world.minWidth());
     assertEquals(192, world.maxWidth());
-    assertEquals(2, world.minFloors());
+    assertEquals(1, world.minFloors());
+    assertEquals(32, world.maxFloors());
     assertEquals(16, world.floorHeight());
 
     LayoutSettings web = SettingsLoader.layoutDefaults();
     assertEquals(web.streetGap(), world.streetGap());
-    assertEquals(web.maxFloors(), world.maxFloors());
     assertEquals(web.tiers(), world.tiers());
   }
 

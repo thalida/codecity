@@ -17,9 +17,10 @@ import java.util.Map;
  * file type.
  */
 public final class SettingsLoader {
-  // Built in, never offered in the menu: smaller plots leave no room for the building designs.
+  // Built in, never offered in the menu: whole buildings need wider plots than the web app's boxes,
+  // and look right at fewer floors.
   private static final Map<String, Number> WORLD_DIMENSIONS =
-      Map.of("MIN_WIDTH", 72, "MAX_WIDTH", 192, "MIN_FLOORS", 2);
+      Map.of("MIN_WIDTH", 112, "MAX_WIDTH", 192, "MIN_FLOORS", 1, "MAX_FLOORS", 32);
 
   private SettingsLoader() {}
 
