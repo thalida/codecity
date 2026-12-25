@@ -11,6 +11,10 @@ The findings are in [what-good-builds-need.md](what-good-builds-need.md).
   **Count** means blocks counted in a frame. **Guess** means judged by eye.
   A size with no mark is a count from a frame seen at an angle, so it can be off
   by one.
+- **Roof rows:** a stair block looks like two half-high rows from the end. So
+  "7 half rows" is 3.5 blocks high.
+- The small houses have a **Block by block** part, counted from full-size frames.
+  Block names there are what the texture looks like, unless marked Label.
 - Material shares are by eye, for the outside with the roof included. They are
   guesses unless marked Label.
 - "Not seen" means no frame showed it clearly. It does not mean it is missing.
@@ -35,28 +39,42 @@ andyisyoda, 24:45, https://www.youtube.com/watch?v=moNF8yen0A4
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 2:22, 4:09, 5:55, 7:41, 9:28, 11:14, 12:22, 13:01, 14:47, 16:33, 18:20, 20:06, 21:53, 23:08, 23:26, 23:38, 24:00 to 24:22
 
-- **Size:** long wall about 21, made of 4 repeats. Height not counted. One low stone floor, one timber floor, a roof room.
+- **Size:** the gable end is 9 wide (3 posts, 2 panels). The long wall has 4 panels, so 17. Overall height not counted. One low stone floor, one timber floor, a roof room.
 - **Wall height per floor:** stone about 3, timber panel 3 plus a beam above and below.
-- **Frame:** log posts 1 wide, panels 4 clear. Each wall square is 5x5 and shares its post with the next.
+- **Frame:** log posts 1 wide, panels 3 clear. Each wall square is 5x5 with its posts and beams, and shares a post with the next.
 - **Windows:** 1x1, at most one per panel, some panels empty. Each has an open trapdoor as a shutter. Tiny openings in the stone foot.
 - **Door:** stone steps up to a porch with its own small wooden roof.
 - **Jut:** the timber floor sticks out 1 all round. A short log stub sits under every post.
 - **Wall depth:** two layers, from the stone foot being set in 1.
 - **Base:** stone brick with a low skirt of stair blocks.
-- **Roof:** two ridges that cross, 45 degrees, sticks out about 1, thick stepped edge. The gable has its own small frame and windows.
+- **Roof:** two ridges that cross, 45 degrees, thick stepped edge. The gable has its own small frame and windows.
 - **Chimney:** cobble, wide at the foot, narrowing in steps, well above the ridge.
 - **Materials:** brick roof 35%, stone 25%, white panel 20%, oak log 20%.
 - **Details:** a row of small wood pieces under the roof edge.
 - **Floors differ:** heavy plain stone below, light framed timber above.
+
+**Block by block**
+- **Frames:** 0:40, 2:38, 4:36, 6:35, 8:33, 10:31, 12:29, 14:27, 16:25, 18:24, 20:22, 22:20.
+- **Height, bottom to top:** stone 3, log beam 1, white panel 3, log beam 1, then the gable (16:25, 22:20).
+- **Wall layers, outside in:** shutters and the wood row under the roof; then logs and white panels in one flat plane; then the stone foot, set back 1 below.
+- **Under each post:** one oak block hangs below the beam, in the space above the stone set-back (16:25).
+- **Window:** 1x1 in the middle of a 3x3 panel. Glass pane, plus an oak trapdoor that is either open at the side or shut over it (22:20).
+- **Door:** a gap 1 wide, 2 high at the bottom of a panel on the timber floor (16:25). The porch and steps are added in front.
+- **Gable:** the middle post runs right up to the ridge. White fill on both sides goes up in steps. One small window on each side.
+- **Roof slope:** 1 up, 1 in, all the way. Stair blocks.
+- **Roof overhang:** about 2 at the low edges (rough count at 22:20). The lowest row hangs level with the top beam. The gable edge stands out in front of the wall.
+- **Under the roof edge:** a row of small open pieces, like fence gates or fences, runs across the wall just below the beam (22:20).
+- **Chimney:** foot about 3 wide with two dark slots, then narrows in steps to 1 to 2, and passes the low roof edge (16:25).
+- **Blocks:** oak log, white wool, stone brick, brick stairs, cobblestone, oak trapdoor, glass pane, oak planks for floors.
 
 ### S2. Medieval Starter House
 TheMythicalSausage, 13:08, https://www.youtube.com/watch?v=l7a52TJ4EUg
 
 **Frames:** 0:10 to 0:30, 1:15, 2:12, 3:08, 4:05, 5:01, 5:58, 6:34, 6:54, 7:51, 8:47, 9:43, 10:40, 11:36, 12:05 to 12:56
 
-- **Size:** ground floor about 7x5 (guess), upper floor bigger by 1 on every side. 2 floors.
-- **Wall height per floor:** about 3 and about 3.
-- **Frame:** log posts at corners and along the wall. Spacing not counted.
+- **Size:** the stone core is 5x3 (count at 1:00). The log ring and upper floor are 7x5. 2 floors plus a roof room.
+- **Wall height per floor:** ground 3, upper about 2 above the log ring.
+- **Frame:** on the long side, 4 posts with 1 clear between them.
 - **Windows:** small, in the upper timber wall and one in the roof dormer. Size not counted.
 - **Door:** middle of the long side, set back under a covered porch.
 - **Jut:** 1 all round, resting on a full ring of logs.
@@ -68,12 +86,26 @@ TheMythicalSausage, 13:08, https://www.youtube.com/watch?v=l7a52TJ4EUg
 - **Details:** beam out of the gable with a lantern, bushes, mixed path blocks at the foot.
 - **Floors differ:** narrow stone floor under a porch, wider timber floor above.
 
+**Block by block**
+- **Frames:** 1:00, 2:02, 3:05, 4:07, 5:09, 5:30, 6:11, 6:45, 7:14, 8:16, 9:18, 10:20, 11:23, 12:25, 12:50.
+- **Ground floor:** 5x3 of stone and cobble. Each corner has a pillar 3 high standing outside the core: stair-block foot, wooden post, stone cap (3:05, 7:14). The pillars line up with the ring above.
+- **Floor line:** a flat ring of oak logs, 7x5, 1 high (3:05).
+- **Upper wall, long side, 7 blocks:** post, panel, post, window, post, panel, post (12:25). Corner posts are dressed with spruce trapdoors.
+- **Small lower roof:** spruce stairs and slabs, starting at the log ring and going down and out about 2, on thin posts with stone feet (8:16, 12:50).
+- **Main roof slope:** 1 up, 1 in. It covers the long side and hangs past the wall by about 1.
+- **Roof make-up:** spruce stairs for the two lowest rows and both ends, oak stairs in the middle (8:16).
+- **Roof window:** in the middle, 1 wide opening between two oak logs, with its own small stepped top (8:16).
+- **Ridge:** separate single bumps with gaps, and the two ends turn up (8:16).
+- **Gable:** a log sticks out near the top and carries a lantern (12:50).
+- **Door:** 1 wide in the middle of the long side, inside the porch (12:50).
+- **Blocks:** oak planks and oak stairs (labels at 4:07 and 6:11), oak log, stripped oak log, spruce stairs, slab and trapdoor, cobblestone, stone, stone stairs.
+
 ### S3. Starter Medieval House
 NeatCraft, 13:41, https://www.youtube.com/watch?v=zGfYhB95XY4
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 1:19, 2:18, 3:16, 4:15, 5:14, 6:13, 6:51, 7:12, 8:11, 9:10, 10:08, 11:07, 12:06, 12:36 to 13:29
 
-- **Size:** 9 wide, 7 deep (label). That includes a side piece 3 wide and 2 deep that becomes a small turret. One floor plus a roof room.
+- **Size:** 9 wide, 7 deep (label). The main part is 7x7. A side piece 3 long sticks out 2 and becomes a small turret. One floor plus a roof room.
 - **Wall height per floor:** about 5 to the beam (label partly hidden).
 - **Frame:** corner logs stand outside the wall line. Beam ends stick out past the corners.
 - **Windows:** small, covered with trapdoors.
@@ -87,14 +119,28 @@ NeatCraft, 13:41, https://www.youtube.com/watch?v=zGfYhB95XY4
 - **Details:** lanterns, a flowering bush by the wall.
 - **Floors differ:** plain plank wall below, gable with a window and a small sill above.
 
+**Block by block**
+- **Frames:** 0:14, 0:18, 0:25, 0:50, 1:15, 1:40, 2:05, 2:30, 2:55, 3:20, 3:45, 4:10, 4:35, 5:00, 5:25, 5:50, 6:15, 6:40, 6:50, 7:05, 7:30, 7:55, 8:20, 8:45, 9:10, 9:35, 10:00, 12:36, 13:10.
+- **Plan (0:18):** 7x7 with a corner post at each corner. The door is in the 4th of 7 blocks, so the exact middle. The turret piece is 3 long and sticks out 2 from the side, nearer the front.
+- **Beams (1:15, 5:25):** logs lie on top of the posts, and their ends stick out 1 past each corner. A stone button sits on each cut end.
+- **Windows (2:55):** small 1-high openings in the plank wall, half covered with slabs and trapdoors.
+- **Door:** spruce, 1 wide, 2 high, set in 1 (1:40).
+- **Gable fill (5:25), bottom to top:** 5 wide for 1 row, 3 wide for 2 rows, 1 wide for 2 rows. So the roof goes up about 2 for each 1 in.
+- **Roof overhang:** the lowest row hangs past the beam (7:05, 8:20). Amount not clean to count.
+- **Roof make-up (8:20):** spruce stairs at both ends and in one strip up the middle, dark tiles between.
+- **Ridge ends (7:05):** a cobble wall with a fence post on top.
+- **Roof windows:** one pane each, framed with wood.
+- **Turret (4:10, 4:35):** cobble, 3 wide, 6 more blocks above the floor line (label). Small wooden ledge at the floor line. Wooden collar and steps at the top.
+- **Builder's block list (0:14), read from small icons:** spruce log 45, planks 10, stairs 50, slabs 38, trapdoors 33, fences 25, fence gates 9, door 1; oak planks 85, stripped log 16; cobblestone 88, stairs 7, slabs 4, walls 3, buttons 4; dark tiles 40, tile stairs 34; blue panes 5, torches 18, ladders 11, barrels 3.
+
 ### S4. Simple Medieval House, Vanilla
 Dreymasmith Dreams, 7:07, no shaders, https://www.youtube.com/watch?v=_OJ2WyR_pMc
 
 **Frames:** 0:03, 0:07, 0:10, 0:18, 0:41, 1:12, 1:42, 2:13, 2:43, 3:14, 3:34, 3:45, 4:15, 4:46, 5:17, 5:47, 6:18, 6:33 to 7:01
 
-- **Size:** footprint not counted. 1 floor.
+- **Size:** 5 wide (count at 5:00). Length not counted. 1 floor.
 - **Wall height per floor:** 3.
-- **Frame:** thin fence posts placed in front of the wall, one every 2 to 3 (guess).
+- **Frame:** thin fence posts placed in front of the wall, one about every 2 (4:27).
 - **Windows:** one 1x1 deep in the wall, with a fence cross and a trapdoor hood.
 - **Door:** in the short end. No porch.
 - **Jut:** none.
@@ -107,14 +153,27 @@ Dreymasmith Dreams, 7:07, no shaders, https://www.youtube.com/watch?v=_OJ2WyR_pM
 - **Floors differ:** one floor only.
 - **Its village (0:03, 0:10):** bigger houses use the same recipe with closer posts, a stone foot, a low side roof, and a different roof wood on each house.
 
+**Block by block**
+- **Frames:** 0:35, 1:08, 1:41, 2:15, 2:48, 3:21, 3:54, 4:27, 5:00, 5:34, 6:07, 6:40.
+- **Wall:** 5 wide, 3 high, 1 thick (1:41, 5:00).
+- **Roof slope:** 1 up, 1 in. 7 half rows, so 3.5 high: 3 stairs on each side and a slab along the top (5:00).
+- **Roof width:** 7. It sticks out 1 on each side. The lowest stair sits outside the top wall block, so from the side you see only 2 blocks of wall (4:27).
+- **Roof at the ends:** also sticks out past the end wall, with a fence post under it in the middle, up to the ridge (3:54, 5:00).
+- **Frame:** the fence posts stand outside the wall, right under the roof edge, so they look like they carry it (3:54).
+- **Window:** a 1x1 hole with a fence in it. Outside, a birch trapdoor hangs over it like a lid (4:27).
+- **Door:** spruce, 1 wide, 2 high, beside the middle post, not in the middle (5:00).
+- **Texture:** a few white wool blocks are swapped for snow or white concrete powder (5:00).
+- **Builder's block list (0:35):** white wool, dark oak logs, dark oak fence, wooden stairs and matching slabs, spruce door, spruce or birch trapdoor, campfire or torches, 2 chests. Optional: hay, snow, white concrete powder, beds.
+- **Use:** the simplest full recipe here, and in plain Minecraft.
+
 ### S5. Easy Medieval Townhouse
 BlueNerd, 28:29, https://www.youtube.com/watch?v=Pmgqy_cfIAk
 
 **Frames:** 0:03 to 0:30, 2:44, 4:46, 6:49, 8:51, 10:54, 12:56, 14:15, 14:58, 17:01, 19:03, 21:06, 23:08, 25:11, 26:12, 26:38, 27:12, 27:41, 28:03
 
-- **Size:** L-shaped. Footprint not counted. 2 floors.
+- **Size:** L-shaped inside a square. Outer posts span 13x13, the wall line is 11x11 (count at 1:15). 2 floors.
 - **Wall height per floor:** stone 3, planks about 3, with a dark beam between.
-- **Frame:** dark log posts run the full height, 3 clear.
+- **Frame:** dark log posts run the full height. 3 clear on two sides, 5 clear on the other two.
 - **Windows:** small, with trapdoor sills and flower pots. Two in the gable.
 - **Door:** inside the cut-away corner, reached over a small paved yard with a low wall.
 - **Jut:** none in the wall. The roof sticks out 1.
@@ -126,6 +185,22 @@ BlueNerd, 28:29, https://www.youtube.com/watch?v=Pmgqy_cfIAk
 - **Details:** three log ends under the gable.
 - **Floors differ:** stone below, dark planks above.
 - **Second house (27:12, 28:03):** the same plan with a lighter roof reads as a different house.
+
+**Block by block**
+- **Frames:** 0:10, 1:00, 1:15, 2:00, 3:11, 5:22, 7:33, 9:44, 11:55, 12:10, 14:05, 16:16, 18:27, 20:38, 22:49, 25:00.
+- **Plan (1:15):** posts sit 1 outside the wall line. Along two sides they are 4 apart, along the other two 6 apart. One corner of the square is left out for the yard.
+- **Wall layers, outside in:** log posts, then the wall 1 behind, then openings.
+- **Height, bottom to top:** stone brick 3, dark beam 1, dark planks about 3, dark beam 1 (7:33, 11:55).
+- **Ground windows:** 1 wide, 2 high, two in a bay with 1 stone between (0:10).
+- **Upper windows:** 1x1, two in a bay. Each has a wooden sill block outside with a flower pot on it (0:10, 9:44).
+- **Foot:** stone brick stairs along the wall (0:10).
+- **Roof slope:** 1 up, 1 in. The front gable has 9 half rows, so about 4.5 high and about 9 wide (0:10).
+- **Roof make-up:** dark stairs for the edge and the lowest row, lighter spruce stairs inside (14:05, 16:16).
+- **Ridge:** half slabs with gaps. The far end turns up (0:10).
+- **Gable:** white fill in the middle, beam ends with buttons below it (0:10).
+- **Yard:** raised 1, paved, two short dark posts with cobble tops, a low cobble wall, stair steps between them (0:10).
+- **Door:** reached from the yard. What it is made of was not seen clearly.
+- **Blocks:** dark oak log, planks, stairs and slab, spruce stairs, stone brick and its stairs, cobblestone, a white block in the gable, flower pots.
 
 ---
 
