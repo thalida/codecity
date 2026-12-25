@@ -2,7 +2,6 @@ package io.codecity.core.pack;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.pack.Grow.Span;
@@ -44,13 +43,12 @@ class ShapeTest {
   }
 
   @Test
-  void leavesNoMoreYardBesideItThanAllowed() {
+  void growingLeavesLessEmptyBesideIt() {
+    assertEquals(0, ANY.on(40, 3, 1).orElseThrow().beside(40));
     Shape still =
         new Shape(
             18, 22, 12, List.of(0), List.of(), List.of(), List.of(), Limit.NONE, Limit.NONE);
-    assertTrue(still.on(22, 1, 1).orElseThrow().leavesAtMost(4, 22));
-    assertFalse(still.on(23, 1, 1).orElseThrow().leavesAtMost(4, 23));
-    assertTrue(ANY.on(40, 3, 1).orElseThrow().leavesAtMost(0, 40), "it grows instead");
+    assertEquals(22, still.on(40, 1, 1).orElseThrow().beside(40));
   }
 
   @Test

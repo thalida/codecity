@@ -46,6 +46,31 @@ public final class Grow {
             groups.stream().map(g -> order.stream().map(v -> version(g, v)).toList()).toList()));
   }
 
+  /**
+   * Fills the room so that one slice lands on a chosen spot, growing each side on its own. Room
+   * that can't be filled is left empty at the edges, as -1. Empty if a side is too wide.
+   */
+  public static Optional<int[]> around(
+      int size, List<Span> repeats, int room, long seed, int slice, int spot) {
+    List<Span> before = repeats.stream().filter(s -> s.to < slice).toList();
+    int from = slice + 1;
+    List<Span> after =
+        repeats.stream()
+            .filter(s -> s.from >= from)
+            .map(s -> new Span(s.from - from, s.to - from))
+            .toList();
+    Optional<int[]> left = across(slice, before, spot, seed);
+    Optional<int[]> right = across(size - from, after, room - spot - 1, seed);
+    if (left.isEmpty() || right.isEmpty()) return Optional.empty();
+    int[] out = new int[room];
+    Arrays.fill(out, -1);
+    int start = spot - left.get().length;
+    System.arraycopy(left.get(), 0, out, start, left.get().length);
+    out[spot] = slice;
+    for (int i = 0; i < right.get().length; i++) out[spot + 1 + i] = right.get()[i] + from;
+    return Optional.of(out);
+  }
+
   private static Span version(List<Span> group, int which) {
     return group.get(which % group.size());
   }

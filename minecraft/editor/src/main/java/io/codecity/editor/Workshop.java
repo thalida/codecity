@@ -88,7 +88,7 @@ public final class Workshop {
   }
 
   /** A building as a file would get it, on that file's plot. */
-  record Preview(Place place, Place plot, String building, String palette) {}
+  record Preview(Place place, Place plot, String building, String yard, String palette) {}
 
   /** What the menus and outlines show, safe to read while the world changes. */
   record Shown(
@@ -268,7 +268,7 @@ public final class Workshop {
 
   /** Builds what a file would get, next to the workshop. Empty choices are left to CodeCity. */
   void preview(String pack, Wanted wanted, String building, String palette) {
-    if (preview != null) clear(preview.place);
+    if (preview != null) clear(preview.plot);
     preview = null;
     BuildingPack from = packs.get(pack).now.made();
     Optional<String> own = palette.isEmpty() ? from.palette(wanted) : Optional.of(palette);
@@ -282,13 +282,11 @@ public final class Workshop {
                 : Optional.empty();
     made.ifPresent(
         m -> {
-          int x = PREVIEW.getX() + (wanted.plot() - m.size().getX()) / 2;
-          int z = PREVIEW.getZ() + (wanted.plot() - m.size().getZ()) / 2;
-          Place place = new Place(new BlockPos(x, GROUND + 1, z), m.size());
-          put(m.blocks(), place);
           Place plot =
               new Place(PREVIEW, new Vec3i(wanted.plot(), m.size().getY(), wanted.plot()));
-          preview = new Preview(place, plot, m.building(), m.palette());
+          put(m.blocks(), plot);
+          Place place = new Place(PREVIEW.offset(m.at()), m.size());
+          preview = new Preview(place, plot, m.building(), m.yard(), m.palette());
         });
     show();
   }

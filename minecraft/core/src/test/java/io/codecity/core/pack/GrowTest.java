@@ -154,6 +154,24 @@ class GrowTest {
   }
 
   @Test
+  void growsEachSideSoOneSliceLandsWhereItShould() {
+    List<Span> sides = List.of(new Span(1, 1), new Span(5, 5));
+    for (int spot = 2; spot < 26; spot++) {
+      int[] laid = Grow.around(7, sides, 28, 1, 3, spot).orElseThrow();
+      assertEquals(3, laid[spot]);
+      assertEquals(0, laid[0]);
+      assertEquals(6, laid[27]);
+    }
+    assertTrue(Grow.around(7, sides, 28, 1, 3, 1).isEmpty(), "no room for the left corner");
+  }
+
+  @Test
+  void roomThatCannotBeFilledStaysEmptyAtTheEdges() {
+    assertArrayEquals(
+        new int[] {-1, 0, 1, 2, -1}, Grow.around(3, List.of(), 5, 1, 1, 2).orElseThrow());
+  }
+
+  @Test
   void aRepeatNeedsAStartAndAnEnd() {
     assertThrows(IllegalArgumentException.class, () -> new Span(3, 2));
   }

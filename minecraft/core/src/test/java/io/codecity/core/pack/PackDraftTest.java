@@ -120,13 +120,13 @@ class PackDraftTest {
   }
 
   @Test
-  void theYardBesideABuildingCanHaveALimit() {
-    assertTrue(pack.yard().isEmpty());
-    pack.setYard(Optional.of(0));
-    assertEquals(Optional.of(0), PackDraft.read(pack.write()).yard());
-    assertThrows(IllegalArgumentException.class, () -> pack.setYard(Optional.of(-1)));
-    pack.setYard(Optional.empty());
-    assertTrue(pack.yard().isEmpty());
+  void whatStaysEmptyBesideABuildingCanHaveALimit() {
+    assertTrue(pack.mostBeside().isEmpty());
+    pack.setMostBeside(Optional.of(0));
+    assertEquals(Optional.of(0), PackDraft.read(pack.write()).mostBeside());
+    assertThrows(IllegalArgumentException.class, () -> pack.setMostBeside(Optional.of(-1)));
+    pack.setMostBeside(Optional.empty());
+    assertTrue(pack.mostBeside().isEmpty());
   }
 
   @Test

@@ -25,7 +25,7 @@ public final class PackDraft {
 
   private static final String FREQUENCY = "often";
   private static final String PATCH = "patch";
-  private static final String YARD = "yard";
+  private static final String BESIDE = "beside";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The three kinds of rows in a palette. Walls and windows have one for each file color. */
@@ -343,17 +343,17 @@ public final class PackDraft {
         });
   }
 
-  /** The most blocks of plot a building may leave empty from side to side, or any number. */
-  public Optional<Integer> yard() {
-    return pack.has(YARD) ? Optional.of(pack.get(YARD).getAsInt()) : Optional.empty();
+  /** The most blocks of plot a building may leave empty beside it, or any number. */
+  public Optional<Integer> mostBeside() {
+    return pack.has(BESIDE) ? Optional.of(pack.get(BESIDE).getAsInt()) : Optional.empty();
   }
 
-  public void setYard(Optional<Integer> blocks) {
+  public void setMostBeside(Optional<Integer> blocks) {
     change(
         next -> {
-          if (blocks.orElse(0) < 0) throw new IllegalArgumentException("a yard can't be below 0");
-          next.remove(YARD);
-          blocks.ifPresent(n -> next.addProperty(YARD, n));
+          if (blocks.orElse(0) < 0) throw new IllegalArgumentException("it can't be below 0");
+          next.remove(BESIDE);
+          blocks.ifPresent(n -> next.addProperty(BESIDE, n));
         });
   }
 

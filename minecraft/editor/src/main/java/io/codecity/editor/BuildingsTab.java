@@ -165,6 +165,17 @@ final class BuildingsTab extends EditorScreen.Tab {
     y = ui.heading("Name", x, from);
     ui.field("Building name", x, y, in, Workshop.title(n), "", null, this::rename);
     y += 24;
+    int half = (in - 4) / 2;
+    Ui.Style on = Ui.Style.ON;
+    Ui.Style off = Ui.Style.PLAIN;
+    ui.button("Building", x, y, half, b.isYard() ? off : on, () -> change(o -> o.asYard(false)));
+    ui.button(
+        "Yard", x + half + 4, y, half, b.isYard() ? on : off, () -> change(o -> o.asYard(true)));
+    y += 22;
+    if (b.isYard())
+      y = ui.lines(
+              "Goes around the building on every plot. Its gate lines up with the building's door.",
+              x, y, in, Look.HINT) + 4;
     Vec3i s = b.size();
     ui.steps("Width", y, s.getX(), 1, by -> change(o -> o.resized(0, 0, by, 0, 0)));
     ui.steps("Height", y + 20, s.getY(), 1, by -> change(o -> o.resized(0, 0, 0, 0, by)));
@@ -183,17 +194,7 @@ final class BuildingsTab extends EditorScreen.Tab {
             ? "Pick blocks to say what repeats."
             : "Parts right next to each other take turns, so a building isn't all copies.";
     y = ui.lines(hint, x, y, in, Look.HINT) + 4;
-    y = ui.heading("Floors", x, y + 6);
-    for (int i = 0; i < b.floors().size(); i++) {
-      int at = b.floors().get(i);
-      y = row("Floor " + (i + 1) + ": row " + (at + 1), Look.FLOOR, () -> floor(at), x, y, in);
-    }
-    if (b.floors().isEmpty())
-      y = ui.lines("Pick a block to say where a floor starts.", x, y, in, Look.HINT) + 4;
-    y = ui.lines(canHave(b), x, y + 3, in, Look.QUIET) + 6;
-    if (!b.uses(Palette.WALL))
-      y = ui.lines("Label some blocks wall color, or it can't show a file's color.", x, y, in,
-              Look.YELLOW) + 6;
+    if (!b.isYard()) y = floors(b, x, y, in);
     y = limits("For files with this many floors", Building.FOR_FLOORS, b, x, y, in);
     y = limits("For plots this wide", Building.FOR_WIDTH, b, x, y, in);
     y = ui.heading("Frequency", x, y);
@@ -211,6 +212,21 @@ final class BuildingsTab extends EditorScreen.Tab {
             ui.ask(
                 "Delete " + Workshop.title(n) + "?", "You can undo this.",
                 () -> ui.edit(p -> p.with(n, null))));
+  }
+
+  private int floors(Building b, int x, int y, int in) {
+    y = ui.heading("Floors", x, y + 6);
+    for (int i = 0; i < b.floors().size(); i++) {
+      int at = b.floors().get(i);
+      y = row("Floor " + (i + 1) + ": row " + (at + 1), Look.FLOOR, () -> floor(at), x, y, in);
+    }
+    if (b.floors().isEmpty())
+      y = ui.lines("Pick a block to say where a floor starts.", x, y, in, Look.HINT) + 4;
+    y = ui.lines(canHave(b), x, y + 3, in, Look.QUIET) + 6;
+    if (!b.uses(Palette.WALL))
+      y = ui.lines("Label some blocks wall color, or it can't show a file's color.", x, y, in,
+              Look.YELLOW) + 6;
+    return y;
   }
 
   private int row(String says, int color, Runnable remove, int x, int y, int w) {

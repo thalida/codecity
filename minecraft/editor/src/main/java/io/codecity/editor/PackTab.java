@@ -66,9 +66,10 @@ final class PackTab extends EditorScreen.Tab {
         s -> ages(from, Ui.number(s)));
     y = ui.lines("Most empty blocks beside a building", x, y + 26, w, Look.QUIET) + 3;
     ui.field(
-        "Yard", x, y, half, d.yard().map(String::valueOf).orElse(""), "any", null, this::yard);
+        "Empty blocks", x, y, half, d.mostBeside().map(String::valueOf).orElse(""), "any", null,
+        this::beside);
     ui.lines(
-        "A building that leaves more of a file's plot empty is skipped.", x, y + 24, w, Look.HINT);
+        "A building that leaves more is skipped, unless nothing fits better.", x, y + 24, w, Look.HINT);
     ui.copyDelete(
         ui.bottom() - 24, () -> copy(d),
         () ->
@@ -85,9 +86,9 @@ final class PackTab extends EditorScreen.Tab {
     ui.edit(s -> s.edit(d -> d.setAges(from, to)));
   }
 
-  private void yard(String s) {
+  private void beside(String s) {
     var most = s.isBlank() ? Optional.<Integer>empty() : Optional.of(Ui.number(s));
-    ui.edit(p -> p.edit(d -> d.setYard(most)));
+    ui.edit(p -> p.edit(d -> d.setMostBeside(most)));
   }
 
   private void add() {

@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -321,6 +323,50 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void aYardFillsThePlotAndItsGateMeetsTheDoor(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    Map<BlockPos, BlockState> ring = new HashMap<>();
+    BlockState fence = Blocks.SPRUCE_FENCE.defaultBlockState();
+    for (int i = 0; i < WIDE; i++)
+      for (int j = 0; j < WIDE; j++) {
+        boolean edge = i == 0 || j == 0 || i == WIDE - 1 || j == WIDE - 1;
+        ring.put(new BlockPos(i, 0, j), edge ? fence : Blocks.GRAVEL.defaultBlockState());
+      }
+    ring.put(new BlockPos(2, 0, WIDE - 1), Blocks.SPRUCE_FENCE_GATE.defaultBlockState());
+    Building yard =
+        new Building(new Vec3i(WIDE, 1, WIDE), ring, Map.of(), new CompoundTag())
+            .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
+            .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
+            .asYard(true);
+    BlockPos foot = m.at(m.w, HOUSE);
+    m.set(foot.offset(1, 1, WIDE - 1), Blocks.OAK_DOOR);
+    for (int z = 1; z < WIDE - 1; z++)
+      for (int x = 0; x < WIDE; x += WIDE - 1) m.set(foot.offset(x, 0, z), Blocks.OAK_PLANKS);
+    m.w.look();
+    m.w.change(m.id, s -> s.with("fence", yard));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    Workshop.Preview p = m.w.shown().preview();
+    t.assertTrue(p.building().equals(HOUSE) && p.yard().equals("fence"), "got " + p);
+    int front = plot - 1;
+    int gate = -1;
+    int door = -1;
+    for (int x = 0; x < plot; x++) {
+      BlockPos street = p.plot().at().offset(x, 0, front);
+      t.assertTrue(!world(t).getBlockState(street).isAir(), "nothing at the edge at " + x);
+      if (world(t).getBlockState(street).is(Blocks.SPRUCE_FENCE_GATE)) gate = x;
+      for (int z = 0; z < plot; z++) {
+        BlockState at = world(t).getBlockState(p.plot().at().offset(x, 1, z));
+        if (at.is(Blocks.OAK_DOOR)) door = x;
+      }
+    }
+    t.assertTrue(gate >= 0 && gate == door, "gate at " + gate + ", door at " + door);
+    for (BlockPos at : p.place().box())
+      t.assertTrue(!world(t).getBlockState(at).is(Blocks.GRAVEL), "the yard is in the building");
+    t.succeed();
+  }
+
+  @GameTest
   public void previewIsTheBuildingAFileGets(GameTestHelper t) throws IOException {
     Made m = make(t);
     PackState before = m.pack(m.w);
@@ -343,8 +389,8 @@ public final class WorkshopGameTest {
                 == Blocks.OAK_STAIRS.defaultBlockState().getValue(StairBlock.FACING),
         "stairs became " + roof);
     t.assertTrue(m.pack(m.w).equals(before), "looking changed the pack");
-    m.w.preview(m.id, new Wanted(9, 1, "red", 0, 7), "", "");
-    t.assertTrue(m.w.shown().preview() == null, "nothing here has one floor");
+    m.w.preview(m.id, new Wanted(WIDE - 2, 1, "red", 0, 7), "", "");
+    t.assertTrue(m.w.shown().preview() == null, "nothing here is this narrow");
     for (BlockPos at : p.place().box())
       t.assertTrue(world(t).getBlockState(at).isAir(), "the last one is still there");
     t.succeed();

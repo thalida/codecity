@@ -13,12 +13,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -31,6 +33,8 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -60,6 +64,7 @@ public record Building(
   private static final String BUILDING = "building";
   private static final String FLOORS = "floors";
   private static final String FREQUENCY = "frequency";
+  private static final String YARD = "yard";
   /** The files it's meant for. */
   public static final String FOR_FLOORS = "for floors";
 
@@ -128,6 +133,31 @@ public record Building(
   /** How often it comes up next to other buildings that fit the same file. */
   public int frequency() {
     return about.getIntOr(FREQUENCY, 1);
+  }
+
+  /** Whether it goes around the building on every plot, instead of being one. */
+  public boolean isYard() {
+    return about.getBooleanOr(YARD, false);
+  }
+
+  public Building asYard(boolean yard) {
+    return says(YARD, yard ? ByteTag.valueOf(true) : null);
+  }
+
+  /** The column of the front door or gate, which is the lowest one nearest the street. */
+  static OptionalInt wayIn(Map<BlockPos, BlockState> blocks) {
+    return blocks.entrySet().stream()
+        .filter(
+            e ->
+                e.getValue().getBlock() instanceof DoorBlock
+                    || e.getValue().getBlock() instanceof FenceGateBlock)
+        .map(Map.Entry::getKey)
+        .min(
+            Comparator.<BlockPos>comparingInt(p -> -p.getZ())
+                .thenComparingInt(Vec3i::getY)
+                .thenComparingInt(Vec3i::getX))
+        .map(p -> OptionalInt.of(p.getX()))
+        .orElse(OptionalInt.empty());
   }
 
   public Limit limit(String which) {

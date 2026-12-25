@@ -42,7 +42,7 @@ final class PreviewTab extends EditorScreen.Tab {
   @Override
   WorldView world() {
     if (made() == null) return null;
-    world.show(Look.around(made().place()));
+    world.show(Look.around(made().plot()));
     return world;
   }
 
@@ -125,7 +125,8 @@ final class PreviewTab extends EditorScreen.Tab {
     List<EditorScreen.Option> buildings = new ArrayList<>();
     buildings.add(new EditorScreen.Option("Let CodeCity pick", 0, () -> building = ""));
     for (String b : ui.state().buildings().keySet())
-      buildings.add(new EditorScreen.Option(Workshop.title(b), 0, () -> building = b));
+      if (!ui.state().buildings().get(b).isYard())
+        buildings.add(new EditorScreen.Option(Workshop.title(b), 0, () -> building = b));
     String got = made.map(m -> Workshop.title(m.building())).orElse("None fits");
     ui.button(got, x, y, w, Ui.Style.PLAIN, () -> ui.choose("Building", buildings));
     if (building.isEmpty()) ui.text("Picked by CodeCity", x, y + 22, Look.HINT);
@@ -144,5 +145,8 @@ final class PreviewTab extends EditorScreen.Tab {
     ui.text(
         size.getX() + " wide, " + size.getY() + " high, " + size.getZ() + " deep", x, y + 12, w,
         Look.TEXT);
+    if (made.get().yard().isEmpty()) return;
+    ui.text("Yard", x, y + 30, Look.QUIET);
+    ui.text(Workshop.title(made.get().yard()), x, y + 42, w, Look.TEXT);
   }
 }

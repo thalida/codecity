@@ -45,16 +45,22 @@ A pack is whole buildings, labels and palettes.
    of wall instead of one. Parts marked apart, like a left and a right wing, grow together and get
    the same versions, so a building stays as even as it was built. Ground left over is yard.
 3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fill its
-   plot from side to side, by their frequency. The pack says how many blocks may stay empty. A
-   building may also name the floors and plots it is meant for. Every size a file can have needs at
-   least one building.
-4. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
+   plot from side to side, by their frequency. The pack says how many blocks may stay empty beside a
+   building. If nothing fills the plot, it takes what comes closest. A building may also name the
+   floors and plots it is meant for. Every size a file can have needs at least one building, so
+   check them all: 28 to 48 blocks and 1 to 32 floors.
+4. **A yard** shows how big the plot is. It is built like a building and marked "Yard": a fence, a
+   gate, a path, whatever suits the style. It grows to cover the whole plot, its gate lines up with
+   the building's door, and it stays out of wherever the building stands. Keep things in it small,
+   since a building can cover any part of it. It should fill every plot exactly, so give it repeats
+   that are one block wide.
+5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
    100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
-5. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
+6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
    building needs some blocks labeled "wall color".
-6. Every other block stays as it was built.
+7. Every other block stays as it was built.
 
 It replaced tiles and layouts, where a building was put together from many small pieces that each had
 rules about their neighbors. Whole buildings keep what makes a design look designed.

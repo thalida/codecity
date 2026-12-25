@@ -4,6 +4,8 @@ import io.codecity.core.pack.Grow.Span;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 /**
  * How big a building is as drawn, how it may grow, and which files it's meant for.
@@ -28,9 +30,9 @@ public record Shape(
 
   /** For each column, row and level of the finished building, the one it's a copy of. */
   public record Grown(int[] x, int[] y, int[] z) {
-    /** Whether it fills a plot from side to side, but for this many blocks of yard. */
-    public boolean leavesAtMost(int yard, int plot) {
-      return plot - x.length <= yard;
+    /** How many blocks of a plot stay empty beside it, both sides together. */
+    public int beside(int plot) {
+      return plot - x.length;
     }
   }
 
@@ -49,6 +51,23 @@ public record Shape(
     Optional<int[]> z = Grow.across(deep, back, plot, file);
     if (x.isEmpty() || y.isEmpty() || z.isEmpty()) return Optional.empty();
     return Optional.of(new Grown(x.get(), y.get(), z.get()));
+  }
+
+  /**
+   * This yard over a whole plot, or empty if it can't be, or isn't meant to be.
+   *
+   * @param gate the column with its gate, and where that has to go; in the middle without one
+   */
+  public Optional<Grown> over(int plot, int wanted, long file, OptionalInt gate, OptionalInt door) {
+    if (!forWidth.allows(plot) || !forFloors.allows(wanted)) return Optional.empty();
+    Optional<int[]> middle = Grow.around(wide, across, plot, file, wide / 2, plot / 2);
+    Optional<int[]> x =
+        gate.isEmpty() || door.isEmpty()
+            ? middle
+            : Grow.around(wide, across, plot, file, gate.getAsInt(), door.getAsInt()).or(() -> middle);
+    Optional<int[]> z = Grow.around(deep, back, plot, file, deep / 2, plot / 2);
+    if (x.isEmpty() || z.isEmpty()) return Optional.empty();
+    return Optional.of(new Grown(x.get(), IntStream.range(0, tall).toArray(), z.get()));
   }
 
   /** Every number of floors it can have, up to a highest one, as runs without a gap. */
