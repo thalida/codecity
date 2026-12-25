@@ -72,6 +72,13 @@ public final class BuildingColors {
     return hue >= fromHue(0) ? 0 : found;
   }
 
+  /** Every color a file type can have, by Minecraft's name for it. */
+  public static List<String> families() {
+    List<String> names = new ArrayList<>();
+    FAMILIES.forEach(f -> names.add(f.getAsJsonObject().get("name").getAsString()));
+    return List.copyOf(names);
+  }
+
   private static int fromHue(int family) {
     return FAMILIES.get(family).getAsJsonObject().get("from_hue").getAsInt();
   }

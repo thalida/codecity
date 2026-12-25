@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.city.BuildingColors;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.List;
@@ -77,7 +78,7 @@ class PackDraftTest {
   void eachPaletteHasItsOwnWallsAndWindowsForEveryFileColor() {
     pack.addPalette("Birch");
     for (Rows rows : List.of(Rows.WALLS, Rows.WINDOWS)) {
-      assertEquals(16, pack.rows("Oak", rows).size());
+      assertEquals(BuildingColors.families(), pack.rows("Oak", rows));
       pack.setBlocks("Oak", rows, "red", 50, MIXED);
       assertEquals(MIXED, pack.blocks("Oak", rows, "red", 50));
       assertFalse(pack.blocks("Birch", rows, "red", 50).equals(MIXED));
@@ -169,6 +170,6 @@ class PackDraftTest {
     opened.setBlocks("P", Rows.WINDOWS, "red", 0, MIXED);
     assertEquals(MIXED, opened.blocks("P", Rows.WINDOWS, "red", 0));
     assertEquals(OAK, opened.blocks("P", Rows.WINDOWS, "blue", 0));
-    assertEquals(16, opened.rows("P", Rows.WINDOWS).size());
+    assertEquals(BuildingColors.families(), opened.rows("P", Rows.WINDOWS));
   }
 }

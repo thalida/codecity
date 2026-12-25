@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.codecity.core.city.BuildingColors;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -21,10 +22,8 @@ public final class PackDraft {
   /** The ages a block can change at: 0 is brand new, 100 is oldest. */
   public static final List<Integer> AGES = List.of(0, 50, 100);
 
-  public static final List<String> FILE_COLORS =
-      List.of(
-          "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
-          "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
+  /** The colors a file type can have. CodeCity picks them by hue, so there's no gray or brown. */
+  public static final List<String> FILE_COLORS = BuildingColors.families();
 
   private static final String EVERY_COLOR = "any color";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
