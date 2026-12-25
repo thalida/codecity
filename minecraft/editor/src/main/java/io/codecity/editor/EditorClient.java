@@ -88,8 +88,8 @@ public final class EditorClient implements ClientModInitializer {
                           all.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS), List.of())
                       .withBiomeAndLayers(
                           List.of(
-                              new FlatLayerInfo(64, Blocks.STONE),
-                              new FlatLayerInfo(1, Blocks.GRASS_BLOCK)),
+                              new FlatLayerInfo(64, Blocks.AIR),
+                              new FlatLayerInfo(1, Ground.BLOCK)),
                           Optional.empty(),
                           all.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
               return WorldPresets.createNormalWorldDimensions(all)

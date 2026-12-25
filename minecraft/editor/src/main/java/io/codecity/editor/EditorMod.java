@@ -37,6 +37,7 @@ public final class EditorMod implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    Ground.register();
     Path project = project();
     if (!Files.isDirectory(project)) throw new IllegalStateException("No packs at " + project);
     ServerLifecycleEvents.SERVER_STARTED.register(
@@ -58,11 +59,13 @@ public final class EditorMod implements ModInitializer {
         (world, player, at, state, entity) -> {
           if (workshop != null && !world.isClientSide()) workshop.lookNearPlayers();
         });
-    // The ground is part of the room, not of any building.
+    // Digging is for making a building go down, so not between buildings.
     AttackBlockCallback.EVENT.register(
         (player, world, hand, at, side) -> {
           Workshop w = workshop;
-          boolean fixed = w != null && Workshop.isWorkshop(at) && w.shown().at(at) == null;
+          boolean fixed =
+              w != null && Workshop.isWorkshop(at) && world.getBlockState(at).is(Ground.BLOCK)
+                  && !w.shown().over(at);
           return fixed ? InteractionResult.FAIL : InteractionResult.PASS;
         });
   }

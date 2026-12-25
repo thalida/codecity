@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,7 @@ public final class WorkshopGameTest {
 
   private static Made make(GameTestHelper t) throws IOException {
     // Every test uses the same spot, so what the last one left behind has to go first.
-    for (BlockPos p : BlockPos.betweenClosed(-100, Workshop.GROUND, -100, 60, 40, 0))
+    for (BlockPos p : BlockPos.betweenClosed(-100, Workshop.GROUND - 4, -100, 60, 40, 0))
       if (!world(t).getBlockState(p).equals(Workshop.untouched(p)))
         world(t).setBlock(p, Workshop.untouched(p), Block.UPDATE_CLIENTS);
     Path to = Files.createTempDirectory("codecity-editor");
@@ -411,9 +412,6 @@ public final class WorkshopGameTest {
             .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
             .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
             .asYard(true);
-    Building sunk = yard.dug(1);
-    t.assertTrue(sunk.size().equals(yard.size().offset(0, 1, 0)), "digging adds a row to fill");
-    t.assertTrue(sunk.dug(0).equals(yard), "filling it in again isn't the way back");
     m.w.change(m.id, s -> s.with("path", yard.withGround(1)));
     BlockPos at = m.at(m.w, "path");
     t.assertTrue(at.getY() == Workshop.GROUND, "stands at " + at);
@@ -421,9 +419,9 @@ public final class WorkshopGameTest {
     m.w.look();
     t.assertTrue(
         m.pack(m.w).buildings().get("path").blocks().equals(yard.blocks()),
-        "the grass around it became part of it");
+        "the ground around it became part of it");
     m.w.change(m.id, s -> s.with("path", null));
-    t.assertTrue(world(t).getBlockState(at.offset(2, 0, 0)).is(Blocks.GRASS_BLOCK), "left a hole");
+    t.assertTrue(world(t).getBlockState(at.offset(2, 0, 0)).is(Ground.BLOCK), "left a hole");
     m.w.change(m.id, s -> s.with("path", yard.withGround(1)));
 
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
@@ -432,14 +430,51 @@ public final class WorkshopGameTest {
     for (int x = 0; x < plot; x++)
       t.assertTrue(
           world(t).getBlockState(p.plot().at().atY(Workshop.GROUND).offset(x, 0, plot - 1))
-              .is(x == door ? Blocks.PACKED_MUD : Blocks.GRASS_BLOCK),
+              .is(x == door ? Blocks.PACKED_MUD : Ground.BLOCK),
           "the ground is wrong at " + x);
     t.assertTrue(p.place().at().getY() == Workshop.GROUND + 1, "the house sank too");
     m.w.preview(m.id, new Wanted(WIDE - 2, 1, "red", 0, 7), "", "");
     t.assertTrue(
         world(t).getBlockState(p.plot().at().atY(Workshop.GROUND).offset(door, 0, plot - 1))
-            .is(Blocks.GRASS_BLOCK),
+            .is(Ground.BLOCK),
         "the last path is still there");
+    t.succeed();
+  }
+
+  @GameTest
+  public void whatIsDugIsPartOfTheBuilding(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    BlockPos at = m.at(m.w, HOUSE);
+    Building was = m.pack(m.w).buildings().get(HOUSE);
+    int deep = 3;
+    m.set(at.offset(2, -1, 2), Blocks.AIR);
+    m.w.look();
+    t.assertTrue(m.pack(m.w).buildings().get(HOUSE).equals(was), "a hole with nothing in it counts");
+    List<BlockPos> built = new ArrayList<>();
+    for (int down = 1; down <= deep; down++) built.add(at.offset(1, -down, 2));
+    built.add(at.offset(2, -deep, 2));
+    built.forEach(q -> m.set(q, Blocks.BRICKS));
+    m.w.look();
+    Building dug = m.pack(m.w).buildings().get(HOUSE);
+    t.assertTrue(dug.ground() == deep, "goes down " + dug.ground());
+    t.assertTrue(dug.floors().size() == was.floors().size(), "a basement became a floor");
+    long bricks = dug.blocks().values().stream().filter(b -> b.is(Blocks.BRICKS)).count();
+    t.assertTrue(bricks == built.size(), "has " + bricks + " of what was built");
+    t.assertTrue(
+        dug.blocks().size() == was.blocks().size() + built.size() + deep - 1,
+        "more than the room above the bottom is dug out");
+    t.assertTrue(m.at(m.w, HOUSE).equals(at.below(deep)), "the house moved");
+    m.stands(m.w);
+
+    m.w.preview(m.id, new Wanted(9, 2, "red", 0, 7), HOUSE, "");
+    Workshop.Place p = m.w.shown().preview().place();
+    t.assertTrue(p.at().getY() == Workshop.GROUND + 1 - deep, "stands at " + p.at());
+    t.assertTrue(world(t).getBlockState(p.at().offset(2, 0, 2)).is(Blocks.BRICKS), "no bottom");
+    t.assertTrue(world(t).getBlockState(p.at().offset(2, 1, 2)).isAir(), "it isn't hollow");
+
+    built.forEach(q -> m.set(q, Blocks.AIR));
+    m.w.look();
+    t.assertTrue(m.pack(m.w).buildings().get(HOUSE).equals(was), "taking it away isn't the way back");
     t.succeed();
   }
 

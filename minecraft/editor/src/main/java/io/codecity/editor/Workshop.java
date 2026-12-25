@@ -50,7 +50,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * drafts, so closing the game loses nothing.
  */
 public final class Workshop {
-  /** The top of the ground that buildings stand on. */
+  /** The row that is street level. */
   static final int GROUND = 0;
 
   private static final int GAP = 12;
@@ -81,9 +81,9 @@ public final class Workshop {
           at, at.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1));
     }
 
-    Iterable<BlockPos> floor() {
-      return BlockPos.betweenClosed(
-          at.below(), at.offset(size.getX() - 1, -1, size.getZ() - 1));
+    /** The box and one block more on every side. */
+    Iterable<BlockPos> around() {
+      return BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(size));
     }
   }
 
@@ -100,6 +100,11 @@ public final class Workshop {
     Name at(BlockPos p) {
       for (var e : places.entrySet()) if (e.getValue().holds(p)) return e.getKey();
       return null;
+    }
+
+    /** Whether the spot is in, under or above a building. */
+    boolean over(BlockPos p) {
+      return places.values().stream().anyMatch(o -> o.holds(p.atY(o.at.getY())));
     }
 
     Building building(Name n) {
@@ -148,7 +153,7 @@ public final class Workshop {
     clearLastTime();
     arrange();
     places.values().forEach(this::wipe);
-    places.forEach(this::stand);
+    places.forEach((n, p) -> put(building(n).blocks(), p));
     show();
   }
 
@@ -199,11 +204,9 @@ public final class Workshop {
     return own.isEmpty() ? own : Character.toUpperCase(own.charAt(0)) + own.substring(1);
   }
 
-  /** What is there when nobody has built: grass, stone below it and air above. */
+  /** What is there when nobody has built. */
   static BlockState untouched(BlockPos p) {
-    Block b =
-        p.getY() > GROUND ? Blocks.AIR : p.getY() == GROUND ? Blocks.GRASS_BLOCK : Blocks.STONE;
-    return b.defaultBlockState();
+    return (p.getY() == GROUND ? Ground.BLOCK : Blocks.AIR).defaultBlockState();
   }
 
   private void untouch(BlockPos p) {
@@ -241,7 +244,6 @@ public final class Workshop {
 
   private void clear(Place place) {
     place.box().forEach(this::untouch);
-    place.floor().forEach(this::untouch);
   }
 
   /** Buildings may have been elsewhere last time, if the project's files changed in between. */
@@ -251,16 +253,9 @@ public final class Workshop {
     CompoundTag nbt = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
     int[] v = nbt.getIntArray("places").orElse(new int[0]);
     for (int i = 0; i < v.length; i += 6)
-      clear(
+      wipe(
           new Place(
               new BlockPos(v[i], v[i + 1], v[i + 2]), new Vec3i(v[i + 3], v[i + 4], v[i + 5])));
-  }
-
-  private void stand(Name name, Place place) {
-    put(building(name).blocks(), place);
-    if (place.at.getY() <= GROUND) return;
-    for (BlockPos p : place.floor())
-      world.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), NO_UPDATES);
   }
 
   /** Puts blocks where there are none yet, and then lets them join each other. */
@@ -337,17 +332,28 @@ public final class Workshop {
     Place in = place;
     // Building past an edge makes the building bigger, so nothing placed is ever lost.
     for (int[] past = past(in); Arrays.stream(past).sum() > 0; past = past(in)) {
-      t = t.resized(past[0], past[1], past[2], past[3], past[4]);
-      in = new Place(in.at.offset(-past[0], 0, -past[1]), t.size());
+      t = t.resized(past[0], past[1], past[2], past[3], past[4]).dug(t.ground() + past[5]);
+      in = new Place(in.at.offset(-past[0], -past[5], -past[1]), t.size());
     }
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     Map<BlockPos, CompoundTag> marks = new HashMap<>(t.marks());
     for (BlockPos p : in.box()) {
       BlockState b = Building.alone(world.getBlockState(p));
-      if (b.equals(untouched(p))) marks.remove(p.subtract(in.at));
+      if (Ground.isFree(b)) marks.remove(p.subtract(in.at));
       else blocks.put(p.subtract(in.at), b);
     }
-    return new Building(t.size(), blocks, marks, t.about());
+    // Room above something built below the street is dug out, in the city too.
+    for (BlockPos p : List.copyOf(blocks.keySet()))
+      for (BlockPos up = p.above(); up.getY() < t.ground(); up = up.above())
+        blocks.putIfAbsent(up, Blocks.AIR.defaultBlockState());
+    t = new Building(t.size(), blocks, marks, t.about());
+    int filled = 0;
+    while (filled < t.ground() && emptyRow(t, filled)) filled++;
+    return t.dug(t.ground() - filled);
+  }
+
+  private static boolean emptyRow(Building t, int y) {
+    return t.blocks().keySet().stream().noneMatch(p -> p.getY() == y);
   }
 
   /** Whether the spot is already part of something. */
@@ -356,17 +362,19 @@ public final class Workshop {
         || preview != null && preview.place.holds(p);
   }
 
-  /** Whether anything stands just outside: left, back, right, front and on top. */
+  /** Whether anything stands just outside: left, back, right, front, on top and below. */
   private int[] past(Place place) {
-    int[] past = new int[5];
+    int[] past = new int[6];
     BlockPos far = place.at.offset(place.size).offset(-1, -1, -1);
-    for (BlockPos p : BlockPos.betweenClosed(place.at.offset(-1, 0, -1), far.offset(1, 1, 1))) {
-      if (place.holds(p) || world.getBlockState(p).equals(untouched(p)) || others(p)) continue;
+    for (BlockPos p : place.around()) {
+      if (place.holds(p) || !world.isInWorldBounds(p) || others(p)) continue;
+      if (Ground.isFree(world.getBlockState(p))) continue;
       if (p.getX() < place.at.getX()) past[0] = 1;
       if (p.getZ() < place.at.getZ()) past[1] = 1;
       if (p.getX() > far.getX()) past[2] = 1;
       if (p.getZ() > far.getZ()) past[3] = 1;
       if (p.getY() > far.getY()) past[4] = 1;
+      if (p.getY() < place.at.getY()) past[5] = 1;
     }
     return past;
   }
@@ -475,7 +483,7 @@ public final class Workshop {
     old.forEach((n, place) -> { if (!places.containsKey(n) || changed.contains(n)) wipe(place); });
     // Anything left lying where a building goes would be taken for part of it.
     changed.forEach(n -> wipe(places.get(n)));
-    changed.forEach(n -> stand(n, places.get(n)));
+    changed.forEach(n -> put(building(n).blocks(), places.get(n)));
     along.forEach(
         (p, by) -> {
           if (!by.equals(Vec3i.ZERO)) p.teleportRelative(by.getX(), 0, by.getZ());
@@ -484,9 +492,7 @@ public final class Workshop {
 
   /** Clears a building's room and the blocks just past it that made it grow. */
   private void wipe(Place place) {
-    clear(place);
-    BlockPos far = place.at.offset(place.size);
-    BlockPos.betweenClosed(place.at.offset(-1, 0, -1), far).forEach(this::untouch);
+    for (BlockPos p : place.around()) if (world.isInWorldBounds(p)) untouch(p);
   }
 
   private static boolean near(Place place, Player p) {

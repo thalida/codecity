@@ -48,7 +48,8 @@ final class BlockPicker implements EditorScreen.PopUp {
     // Potted plants, wall torches and the like are never in an inventory.
     List<Block> rest = new ArrayList<>();
     for (Block b : BuiltInRegistries.BLOCK)
-      if (!seen.contains(b) && (b == Blocks.AIR || !b.defaultBlockState().isAir())) rest.add(b);
+      if (!seen.contains(b) && b != Ground.BLOCK
+          && (b == Blocks.AIR || !b.defaultBlockState().isAir())) rest.add(b);
     groups.add(new Group("Not in the inventory", rest.get(1), rest));
     open = groups.getFirst();
     ui.scrollBack("picker");

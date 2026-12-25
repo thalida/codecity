@@ -70,7 +70,7 @@ final class WorldView {
     Vec3 ahead = Vec3.directionFromRotation(pitch, yaw);
     Vec3 right = Vec3.directionFromRotation(0, yaw + 90);
     Vec3 eye = on.getCenter().subtract(ahead.scale(far)).subtract(right.scale(aside() * far));
-    double y = Math.max(eye.y, Workshop.GROUND + 1.2);
+    double y = Math.max(eye.y, on.minY + .2);
     me.snapTo(eye.x, y - me.getEyeHeight(), eye.z, yaw, pitch);
   }
 
