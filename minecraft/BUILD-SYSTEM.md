@@ -59,6 +59,8 @@ A pack is whole buildings, labels and palettes.
    from the yard stands on that. A yard should fill every plot
    exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
    gate and its roof, goes on columns and rows that don't repeat.
+   Leave a step of open ground between the gate, each bed and each bush: whatever touches is one thing,
+   and is left out whole when the building reaches any of it.
    You build in empty space, up and down from a floor that only shows where the street is. Nothing is
    filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
    the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A
@@ -68,6 +70,9 @@ A pack is whole buildings, labels and palettes.
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
+   List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
+   other order lets it look newer again. Something two blocks tall, like a door, changes whole. The way
+   in still leads to the front door's place after age has taken the door.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
    building needs some blocks labeled "wall color".

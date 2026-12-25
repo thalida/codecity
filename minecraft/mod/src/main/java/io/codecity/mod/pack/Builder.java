@@ -15,6 +15,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Turns a building from a pack into the blocks of one file's building. */
 public final class Builder {
@@ -49,25 +51,43 @@ public final class Builder {
   public Map<BlockPos, BlockState> build(
       Building b, Grown grown, Palette palette, long file) {
     Map<BlockPos, BlockState> out = new HashMap<>();
+    grow(b, grown)
+        .forEach(
+            (to, from) -> {
+              BlockState placed = b.blocks().get(from);
+              String label = b.label(from);
+              BlockPos spot = foot(to, placed);
+              out.put(
+                  to,
+                  label.isEmpty()
+                      ? placed
+                      : palette
+                          .block(label, file, spot.getX(), spot.getY(), spot.getZ())
+                          .flatMap(this::named)
+                          .map(wanted -> like(placed, wanted))
+                          .orElse(placed));
+            });
+    return out;
+  }
+
+  /** Where each block goes, and the spot in the building as it was built that it comes from. */
+  static Map<BlockPos, BlockPos> grow(Building b, Grown grown) {
+    Map<BlockPos, BlockPos> out = new HashMap<>();
     for (int y = 0; y < grown.y().length; y++)
       for (int z = 0; z < grown.z().length; z++)
         for (int x = 0; x < grown.x().length; x++) {
           BlockPos from = new BlockPos(grown.x()[x], grown.y()[y], grown.z()[z]);
-          BlockState placed = b.blocks().get(from);
-          if (placed == null) continue;
-          BlockPos to = new BlockPos(x, y, z);
-          String label = b.label(from);
-          out.put(
-              to,
-              label.isEmpty()
-                  ? placed
-                  : palette
-                      .block(label, file, to.getX(), to.getY(), to.getZ())
-                      .flatMap(this::named)
-                      .map(wanted -> like(placed, wanted))
-                      .orElse(placed));
+          if (b.blocks().containsKey(from)) out.put(new BlockPos(x, y, z), from);
         }
     return out;
+  }
+
+  /** The upper half of a door or a tall plant goes by its lower half, so both always match. */
+  private static BlockPos foot(BlockPos p, BlockState s) {
+    return s.getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF)
+        .filter(half -> half == DoubleBlockHalf.UPPER)
+        .map(half -> p.below())
+        .orElse(p);
   }
 
   private Optional<Block> named(String name) {

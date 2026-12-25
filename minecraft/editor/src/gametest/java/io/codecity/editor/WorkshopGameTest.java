@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,8 +31,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Makes a small pack from nothing, the way the editor does, and then changes it. */
 public final class WorkshopGameTest {
@@ -364,6 +367,18 @@ public final class WorkshopGameTest {
     t.assertTrue(gate >= 0 && gate == door, "gate at " + gate + ", door at " + door);
     for (BlockPos at : p.place().box())
       t.assertTrue(!world(t).getBlockState(at).is(Blocks.GRAVEL), "the yard is in the building");
+
+    // A palette may take the door away with age. The way in still leads to where it was.
+    m.w.label(List.of(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1)), "trim");
+    List<Choice> gone = List.of(new Choice("air", 100));
+    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 0, gone)));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "Dark");
+    BlockPos corner = m.w.shown().preview().plot().at();
+    t.assertTrue(
+        world(t).getBlockState(corner.offset(gate, 0, front)).is(Blocks.SPRUCE_FENCE_GATE),
+        "the gate moved when the door went");
+    for (BlockPos at : m.w.shown().preview().place().box())
+      t.assertTrue(!world(t).getBlockState(at).is(Blocks.OAK_DOOR), "the door is still there");
     t.succeed();
   }
 
@@ -479,6 +494,47 @@ public final class WorkshopGameTest {
           if (s.is(Blocks.PUMPKIN)) post++;
         }
     t.assertTrue(post == 3, "the post on the edge should stay, found " + post);
+    t.succeed();
+  }
+
+  @GameTest
+  public void bothHalvesOfADoorChangeTogether(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    Map<BlockPos, CompoundTag> labels = new HashMap<>();
+    CompoundTag frame = new CompoundTag();
+    frame.putString(Building.LABEL, "frame");
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) {
+        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
+        if ((x + z) % 2 == 0) continue;
+        BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+          BlockPos p = new BlockPos(x, half == DoubleBlockHalf.LOWER ? 1 : 2, z);
+          drawn.put(p, door.setValue(DoorBlock.HALF, half));
+          labels.put(p, frame);
+        }
+      }
+    Building yard =
+        new Building(new Vec3i(plot, 3, plot), drawn, labels, new CompoundTag())
+            .asYard(true)
+            .withGround(1);
+    List<Choice> either = List.of(new Choice("birch_door", 50), new Choice("air", 50));
+    m.w.change(
+        m.id,
+        s -> s.with("doors", yard).edit(d -> d.setBlocks("Dark", Rows.LABELS, "frame", 0, either)));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "Dark");
+    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
+    Set<Boolean> seen = new HashSet<>();
+    for (int z : new int[] {0, plot - 1})
+      for (int x = 1 - z % 2; x < plot; x += 2) {
+        boolean lower = world(t).getBlockState(at.offset(x, 1, z)).is(Blocks.BIRCH_DOOR);
+        boolean upper = world(t).getBlockState(at.offset(x, 2, z)).is(Blocks.BIRCH_DOOR);
+        t.assertTrue(lower == upper, "half a door at " + x + " " + z);
+        seen.add(lower);
+      }
+    t.assertTrue(seen.size() == 2, "some doors should stay and some go");
     t.succeed();
   }
 

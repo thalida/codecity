@@ -96,7 +96,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
 
-    OptionalInt door = Building.door(blocks);
+    // Found in the building as it was built, since a palette may take the door away with age.
+    Map<BlockPos, BlockState> built = new HashMap<>();
+    Builder.grow(b, grown).forEach((to, from) -> built.put(to.offset(at), b.blocks().get(from)));
+    OptionalInt door = Building.door(built);
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
         (n, y) -> {
