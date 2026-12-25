@@ -106,7 +106,9 @@ scores it.
 3. Buildings are hidden among many different real builds and scored by fresh reviewers. There is one
    scorecard per criterion, listing every building with its score and the reason for it. The criteria
    are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then
-   does it fit. Each round ends with a heat map.
+   does it fit. Does it fit is asked about the building, not its picture: reviewers imagine every building
+   in the same field and light, then add or take off points for its outline, roof, walls, ground floor
+   and openings. Parts outside the picture cost nothing. Each round ends with a heat map.
 4. Never fix only the top complaint. Read every section for every building, find what one cause does
    to several sections at once, and pick the change that helps most of them. Before making it, name what
    scored well and must stay. After it, check that no other section got worse.
