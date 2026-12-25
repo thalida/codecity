@@ -8,12 +8,14 @@ list at the end.
 
 A build system that fully works for any pack. The medieval pack is its test.
 
-## Fixed: what CodeCity decides
+## Set by CodeCity
 
-Everything else may change.
+A file's color, size and height come from CodeCity. The ranges behind them are the mod's own settings,
+so change those when buildings need wider plots or other lowest and highest floors, instead of
+squeezing a design to fit. The web app's settings stay as they are. Everything else may change.
 
-- **Size:** a file's plot is square, 18 to 48 blocks wide. Buildings stay inside it.
-- **Floors:** a file has a number of floors, from 1. Every one is real; the roof isn't counted.
+- **Size:** a file's plot is square, 18 to 48 blocks wide for now. Buildings stay inside it.
+- **Floors:** a file has a number of floors. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
 - **Age:** decides which pack is used (medieval is the oldest) and how weathered the building is.
