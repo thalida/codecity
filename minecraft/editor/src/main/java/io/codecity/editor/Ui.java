@@ -211,7 +211,7 @@ abstract class Ui extends Screen {
       fields.put(id, f);
       addWidget(f.box);
     } else if (!f.given.equals(value)) {
-      // Something else changed it: undo, or another tile opening.
+      // Something else changed it: undo, or another building opening.
       f.given = value;
       if (!f.box.getValue().equals(value)) f.box.setValue(value);
     }

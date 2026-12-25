@@ -1,5 +1,6 @@
 package io.codecity.editor;
 
+import io.codecity.mod.pack.Building;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Opens the workshop, and shows labels in it. */
 public final class EditorClient implements ClientModInitializer {
-  static final String BUTTON = "Edit tile packs";
+  static final String BUTTON = "Edit building packs";
   private static final String FOLDER = "codecity-pack-editor";
 
   private static KeyMapping menu;
@@ -110,31 +111,22 @@ public final class EditorClient implements ClientModInitializer {
     }
     while (menu.consumeClick()) if (mc.gui.screen() == null) EditorScreen.open(mc);
     if (mc.gui.screen() instanceof EditorScreen s) {
-      if (s.tab() != s.tiles || s.tiles.tile() == null) return;
-      outline(mc, shown, s.tiles.name());
-      s.tiles.picked().forEach(p -> Look.picked(mc.level, p));
+      s.tab().outline(mc.level);
       return;
     }
     BlockPos at = pointedAt(mc);
     Workshop.Name name = at == null ? null : shown.at(at);
     if (name == null) return;
-    outline(mc, shown, name);
-    var mark = shown.tile(name).marks().get(at.subtract(shown.places().get(name).at()));
-    if (mark == null || !mark.contains(Tile.LABEL)) return;
-    String label = mark.getStringOr(Tile.LABEL, "");
+    Look.box(shown.places().get(name));
+    var mark = shown.building(name).marks().get(at.subtract(shown.places().get(name).at()));
+    if (mark == null || !mark.contains(Building.LABEL)) return;
+    String label = mark.getStringOr(Building.LABEL, "");
     int color = Look.color(labels(shown, name), label);
     mc.gui.hud.setOverlayMessage(Component.literal(label).withColor(color), false);
   }
 
   private static List<String> labels(Workshop.Shown shown, Workshop.Name name) {
     return shown.packs().get(name.pack()).draft().labels();
-  }
-
-  private static void outline(Minecraft mc, Workshop.Shown shown, Workshop.Name name) {
-    Workshop.Place place = shown.places().get(name);
-    if (place == null) return;
-    Look.tile(place);
-    Look.labels(mc.level, place, shown.tile(name), labels(shown, name));
   }
 
   /** What to press, for as long as no menu is open. */

@@ -32,20 +32,22 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += '-Xlint:-classfile'
 }
 
-// Without this path the editor refuses to start. Tests get a copy, so they can't change real packs.
+// Without this path the editor refuses to start. Tests make packs of their own, starting from none.
 def packs = project(':mod').file('src/main/resources/data/codecity')
 def testPacks = layout.buildDirectory.dir('test-packs')
-def copyPacks = tasks.register('copyPacks', Sync) {
-    from packs
-    into testPacks
+def noPacks = tasks.register('noPacks') {
     outputs.upToDateWhen { false }
+    doLast {
+        delete testPacks
+        mkdir testPacks
+    }
 }
 tasks.withType(JavaExec).configureEach {
     systemProperty 'codecity.packs', packs
 }
 ['runGameTest', 'runClientGameTest'].each { name ->
     tasks.named(name) {
-        dependsOn copyPacks
+        dependsOn noPacks
         systemProperty 'codecity.packs', testPacks.get().asFile
         doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
     }
@@ -53,6 +55,8 @@ tasks.withType(JavaExec).configureEach {
 tasks.named('runClientGameTest') {
     def film = layout.buildDirectory.dir('film')
     systemProperty 'codecity.film', film.get().asFile
+    // Every moment as a picture makes the run several times longer.
+    systemProperty 'codecity.frames', project.hasProperty('film')
     doFirst { delete film }
 }
 

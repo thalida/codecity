@@ -1,22 +1,30 @@
 package io.codecity.editor;
 
+import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Made;
+import io.codecity.mod.pack.BuildingPack.Wanted;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -37,29 +45,30 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Every tile of every pack in the project, standing in one world as real blocks. The world is where
- * tiles are changed; the project's files change only on {@link #save}. What isn't saved is kept in
+ * Every building of every pack in the project, standing in one world as real blocks. The world is where
+ * buildings are changed; the project's files change only on {@link #save}. What isn't saved is kept in
  * drafts, so closing the game loses nothing.
  */
 public final class Workshop {
-  /** The top of the ground that tiles stand on. */
+  /** The top of the ground that buildings stand on. */
   static final int GROUND = 0;
 
-  static final List<String> KINDS = List.of("Walls", "Roofs", "Floors", "Ceilings", "Yard");
-
-  private static final int GAP = 3;
+  private static final int GAP = 12;
   private static final int ROW_WIDTH = 96;
   /** Room in front of each row for a player to step back. */
-  private static final int AISLE = 7;
+  private static final int AISLE = 24;
+
+  /** Left of the rows, where nothing else ever stands. */
+  private static final BlockPos PREVIEW = new BlockPos(-ROW_WIDTH, GROUND + 1, -ROW_WIDTH);
   private static final int UNDO_STEPS = 200;
   private static final String STANDING = "standing.nbt";
   private static final int NO_UPDATES =
       Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS | Block.UPDATE_SUPPRESS_DROPS;
 
-  /** Which tile, in which pack. */
-  record Name(String pack, String tile) {}
+  /** Which building, in which pack. */
+  record Name(String pack, String building) {}
 
-  /** The room one tile has in the world. */
+  /** The room one building has in the world. */
   record Place(BlockPos at, Vec3i size) {
     boolean holds(BlockPos p) {
       return p.getX() >= at.getX() && p.getX() < at.getX() + size.getX()
@@ -78,21 +87,24 @@ public final class Workshop {
     }
   }
 
+  /** A building as a file would get it, on that file's plot. */
+  record Preview(Place place, Place plot, String building, String palette) {}
+
   /** What the menus and outlines show, safe to read while the world changes. */
   record Shown(
       Map<String, PackState> packs, Map<Name, Place> places, Set<Name> unsaved,
-      Set<String> unsavedPacks, Set<String> undo, Set<String> redo) {
+      Set<String> unsavedPacks, Set<String> undo, Set<String> redo, Preview preview) {
     static final Shown NOTHING =
-        new Shown(Map.of(), Map.of(), Set.of(), Set.of(), Set.of(), Set.of());
+        new Shown(Map.of(), Map.of(), Set.of(), Set.of(), Set.of(), Set.of(), null);
 
     Name at(BlockPos p) {
       for (var e : places.entrySet()) if (e.getValue().holds(p)) return e.getKey();
       return null;
     }
 
-    Tile tile(Name n) {
+    Building building(Name n) {
       PackState pack = packs.get(n.pack);
-      return pack == null ? null : pack.tiles().get(n.tile);
+      return pack == null ? null : pack.buildings().get(n.building);
     }
   }
 
@@ -109,6 +121,8 @@ public final class Workshop {
   private final HolderGetter<Block> all;
   private final Map<String, Open> packs = new TreeMap<>();
   private Map<Name, Place> places = new LinkedHashMap<>();
+  private final Builder builder;
+  private Preview preview;
   private volatile Shown shown = Shown.NOTHING;
 
   Workshop(ServerLevel world, Path project, Path drafts) throws IOException {
@@ -116,6 +130,7 @@ public final class Workshop {
     this.project = project;
     this.drafts = drafts;
     all = world.registryAccess().lookupOrThrow(Registries.BLOCK);
+    builder = new Builder(all);
     Set<String> ids = new HashSet<>(ids(project));
     ids.addAll(ids(drafts));
     for (String id : ids) {
@@ -123,6 +138,12 @@ public final class Workshop {
       open.saved = Files.exists(json(project, id)) ? read(project, id) : PackState.NOTHING;
       open.now = Files.exists(json(drafts, id)) ? read(drafts, id) : open.saved;
       packs.put(id, open);
+    }
+    if (packs.isEmpty()) {
+      Open first = new Open();
+      first.saved = PackState.NOTHING;
+      first.now = new PackState(Map.of(), PackDraft.create("New pack").write());
+      packs.put("new_pack", first);
     }
     clearLastTime();
     arrange();
@@ -152,20 +173,15 @@ public final class Workshop {
   }
 
   private PackState read(Path root, String pack) throws IOException {
-    Map<String, Tile> tiles = new HashMap<>();
-    Map<String, CompoundTag> layouts = new HashMap<>();
+    Map<String, Building> buildings = new HashMap<>();
     Path folder = root.resolve("structure").resolve(pack);
     if (Files.isDirectory(folder))
-      try (Stream<Path> files = Files.walk(folder)) {
-        for (Path f : files.filter(p -> p.toString().endsWith(".nbt")).toList()) {
-          String name = folder.relativize(f).toString().replace('\\', '/').replace(".nbt", "");
-          CompoundTag nbt = NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap());
-          if (Tile.isTile(nbt)) tiles.put(name, Tile.read(nbt, all));
-          else layouts.put(name, nbt);
-        }
+      try (Stream<Path> files = Files.list(folder)) {
+        for (Path f : files.filter(p -> p.toString().endsWith(".nbt")).toList())
+          buildings.put(f.getFileName().toString().replace(".nbt", ""), Building.read(f, all));
       }
     String json = PackDraft.read(Files.readString(json(root, pack))).write();
-    return new PackState(tiles, layouts, json);
+    return new PackState(buildings, json);
   }
 
   Shown shown() {
@@ -177,47 +193,27 @@ public final class Workshop {
     return p.getZ() < 0;
   }
 
-  /** The tiles made to go together, which share a folder. */
-  static String set(String name) {
-    int slash = name.lastIndexOf('/');
-    return slash < 0 ? "" : name.substring(0, slash);
-  }
-
-  /** The name people read: the file's own, without its folder. */
+  /** The name people read. */
   static String title(String name) {
-    String own = name.substring(name.lastIndexOf('/') + 1).replace('_', ' ');
+    String own = name.replace('_', ' ');
     return own.isEmpty() ? own : Character.toUpperCase(own.charAt(0)) + own.substring(1);
   }
 
-  /** Lines tiles up in rows, one kind after another, going away from the free ground. */
+  /** Lines buildings up in rows, one pack after another, going away from the free ground. */
   private void arrange() {
-    Map<List<String>, List<Name>> rows = new LinkedHashMap<>();
-    packs.forEach(
-        (id, open) ->
-            open.now.tiles().entrySet().stream()
-                .sorted(
-                    Comparator.comparingInt(
-                            (Map.Entry<String, Tile> e) -> KINDS.indexOf(e.getValue().kind()))
-                        .thenComparing(e -> set(e.getKey()))
-                        .thenComparing(Map.Entry::getKey))
-                .forEach(
-                    e ->
-                        rows.computeIfAbsent(
-                                List.of(id, e.getValue().kind(), set(e.getKey())),
-                                k -> new ArrayList<>())
-                            .add(new Name(id, e.getKey()))));
     Map<Name, Place> next = new LinkedHashMap<>();
     int front = -AISLE;
-    for (List<Name> row : rows.values()) {
+    for (var open : packs.entrySet()) {
       int x = 0;
       int deep = 0;
-      for (Name n : row) {
-        Vec3i s = tile(n).size();
+      for (var e : open.getValue().now.buildings().entrySet()) {
+        Vec3i s = e.getValue().size();
         if (x > 0 && x + s.getX() > ROW_WIDTH) {
           front -= deep + AISLE;
           x = 0;
           deep = 0;
         }
+        Name n = new Name(open.getKey(), e.getKey());
         next.put(n, new Place(new BlockPos(x, GROUND + 1, front - s.getZ()), s));
         x += s.getX() + GAP;
         deep = Math.max(deep, s.getZ());
@@ -227,17 +223,19 @@ public final class Workshop {
     places = next;
   }
 
-  private Tile tile(Name n) {
-    return packs.get(n.pack).now.tiles().get(n.tile);
+  private Building building(Name n) {
+    return packs.get(n.pack).now.buildings().get(n.building);
   }
 
   private void clear(Place place) {
-    for (BlockPos p : place.box()) world.setBlock(p, Blocks.AIR.defaultBlockState(), NO_UPDATES);
+    for (BlockPos p : place.box())
+      if (!world.getBlockState(p).isAir())
+        world.setBlock(p, Blocks.AIR.defaultBlockState(), NO_UPDATES);
     for (BlockPos p : place.floor())
       world.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), NO_UPDATES);
   }
 
-  /** Tiles may have been elsewhere last time, if the project's files changed in between. */
+  /** Buildings may have been elsewhere last time, if the project's files changed in between. */
   private void clearLastTime() throws IOException {
     Path file = drafts.resolve(STANDING);
     if (!Files.exists(file)) return;
@@ -250,36 +248,73 @@ public final class Workshop {
   }
 
   private void stand(Name name, Place place) {
-    Tile t = tile(name);
-    for (BlockPos p : place.box()) {
-      BlockState b = t.blocks().getOrDefault(p.subtract(place.at), Blocks.AIR.defaultBlockState());
-      world.setBlock(p, b, NO_UPDATES);
-    }
-    for (BlockPos p : place.box()) {
+    put(building(name).blocks(), place);
+    for (BlockPos p : place.floor())
+      world.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), NO_UPDATES);
+  }
+
+  /** Puts blocks where there are none yet, and then lets them join each other. */
+  private void put(Map<BlockPos, BlockState> blocks, Place place) {
+    blocks.forEach((p, b) -> world.setBlock(p.offset(place.at), b, NO_UPDATES));
+    for (BlockPos spot : blocks.keySet()) {
+      BlockPos p = spot.offset(place.at);
       BlockState b = world.getBlockState(p);
       if (b.getBlock() instanceof CrossCollisionBlock
           || b.getBlock() instanceof WallBlock
           || b.getBlock() instanceof StairBlock)
         world.setBlock(p, Block.updateFromNeighbourShapes(b, world, p), NO_UPDATES);
     }
-    for (BlockPos p : place.floor())
-      world.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), NO_UPDATES);
+  }
+
+  /** Builds what a file would get, next to the workshop. Empty choices are left to CodeCity. */
+  void preview(String pack, Wanted wanted, String building, String palette) {
+    if (preview != null) clear(preview.place);
+    preview = null;
+    BuildingPack from = packs.get(pack).now.made();
+    Optional<String> own = palette.isEmpty() ? from.palette(wanted) : Optional.of(palette);
+    Optional<Made> made =
+        building.isEmpty()
+            ? Choose.one(
+                    from.fitting(wanted), n -> from.buildings().get(n).frequency(), wanted.file(), 1)
+                .map(n -> from.make(wanted, n, own, builder))
+            : from.fitting(wanted).contains(building)
+                ? Optional.of(from.make(wanted, building, own, builder))
+                : Optional.empty();
+    made.ifPresent(
+        m -> {
+          int x = PREVIEW.getX() + (wanted.plot() - m.size().getX()) / 2;
+          int z = PREVIEW.getZ() + (wanted.plot() - m.size().getZ()) / 2;
+          Place place = new Place(new BlockPos(x, GROUND + 1, z), m.size());
+          put(m.blocks(), place);
+          Place plot =
+              new Place(PREVIEW, new Vec3i(wanted.plot(), m.size().getY(), wanted.plot()));
+          preview = new Preview(place, plot, m.building(), m.palette());
+        });
+    show();
   }
 
   /** Takes in whatever players changed in the world. */
   void look() {
+    look(p -> world.isLoaded(p.at));
+  }
+
+  /** The same, but only where a player could have just built, since looking everywhere is slow. */
+  void lookNearPlayers() {
+    look(p -> world.players().stream().anyMatch(who -> near(p, who)));
+  }
+
+  private void look(Predicate<Place> where) {
     boolean moved = false;
     for (var open : packs.entrySet()) {
       PackState next = open.getValue().now;
       for (var e : places.entrySet()) {
         Place place = e.getValue();
-        // Nobody can have changed what nobody is near.
-        if (!e.getKey().pack.equals(open.getKey()) || !world.isLoaded(place.at)) continue;
-        Tile was = next.tiles().get(e.getKey().tile);
-        Tile now = asBuilt(was, place);
+        if (!e.getKey().pack.equals(open.getKey()) || !where.test(place)) continue;
+        Building was = next.buildings().get(e.getKey().building);
+        Building now = asBuilt(was, place);
         if (now.equals(was)) continue;
         moved |= !now.size().equals(was.size());
-        next = next.with(e.getKey().tile, now);
+        next = next.with(e.getKey().building, now);
       }
       if (next != open.getValue().now) step(open.getValue(), next);
     }
@@ -287,35 +322,43 @@ public final class Workshop {
     show();
   }
 
-  private Tile asBuilt(Tile was, Place place) {
+  private Building asBuilt(Building was, Place place) {
+    Building t = was;
+    Place in = place;
+    // Building past an edge makes the building bigger, so nothing placed is ever lost.
+    for (int[] past = past(in); Arrays.stream(past).sum() > 0; past = past(in)) {
+      t = t.resized(past[0], past[1], past[2], past[3], past[4]);
+      in = new Place(in.at.offset(-past[0], 0, -past[1]), t.size());
+    }
+    Map<BlockPos, BlockState> blocks = new HashMap<>();
+    Map<BlockPos, CompoundTag> marks = new HashMap<>(t.marks());
+    for (BlockPos p : in.box()) {
+      BlockState b = Building.alone(world.getBlockState(p));
+      if (b.isAir()) marks.remove(p.subtract(in.at));
+      else blocks.put(p.subtract(in.at), b);
+    }
+    return new Building(t.size(), blocks, marks, t.about());
+  }
+
+  /** Whether the spot is already part of something. */
+  private boolean others(BlockPos p) {
+    return places.values().stream().anyMatch(o -> o.holds(p))
+        || preview != null && preview.place.holds(p);
+  }
+
+  /** Whether anything stands just outside: left, back, right, front and on top. */
+  private int[] past(Place place) {
     int[] past = new int[5];
     BlockPos far = place.at.offset(place.size).offset(-1, -1, -1);
     for (BlockPos p : BlockPos.betweenClosed(place.at.offset(-1, 0, -1), far.offset(1, 1, 1))) {
-      if (place.holds(p) || world.getBlockState(p).isAir()) continue;
+      if (place.holds(p) || world.getBlockState(p).isAir() || others(p)) continue;
       if (p.getX() < place.at.getX()) past[0] = 1;
       if (p.getZ() < place.at.getZ()) past[1] = 1;
       if (p.getX() > far.getX()) past[2] = 1;
       if (p.getZ() > far.getZ()) past[3] = 1;
       if (p.getY() > far.getY()) past[4] = 1;
     }
-    // Building past an edge makes the tile bigger, so nothing placed is ever lost.
-    Tile t = was;
-    BlockPos at = place.at;
-    if (java.util.Arrays.stream(past).sum() > 0) {
-      t = was.resized(past[0], past[1], past[2], past[3], past[4]);
-      at = at.offset(-past[0], 0, -past[1]);
-    }
-    Map<BlockPos, BlockState> blocks = new HashMap<>();
-    Map<BlockPos, CompoundTag> marks = new HashMap<>(t.marks());
-    for (BlockPos p : new Place(at, t.size()).box()) {
-      BlockPos spot = p.subtract(at);
-      CompoundTag mark = marks.get(spot);
-      boolean clears = mark != null && mark.contains(Tile.CLEARS);
-      BlockState b = Tile.alone(world.getBlockState(p));
-      if (b.isAir() != clears) marks.remove(spot);
-      if (!b.isAir() || clears) blocks.put(spot, b);
-    }
-    return new Tile(t.size(), blocks, marks, t.about());
+    return past;
   }
 
   /** Makes one change to a pack that can be undone. */
@@ -339,9 +382,7 @@ public final class Workshop {
   /** Adds a pack that isn't in the project until it's saved, and says which files it will have. */
   String addPack(PackState pack) {
     look();
-    String own = pack.draft().name().toLowerCase().replaceAll("[^a-z0-9]+", "_");
-    String id = own;
-    for (int i = 2; packs.containsKey(id); i++) id = own + "_" + i;
+    String id = free(pack.draft().name());
     Open open = new Open();
     open.saved = PackState.NOTHING;
     open.now = pack;
@@ -372,8 +413,7 @@ public final class Workshop {
   /** Deletes the files of whatever a pack had and doesn't have any more. */
   private static void delete(Path root, String pack, PackState was, Set<String> kept)
       throws IOException {
-    Set<String> gone = new HashSet<>(was.tiles().keySet());
-    gone.addAll(was.layouts().keySet());
+    Set<String> gone = new HashSet<>(was.buildings().keySet());
     gone.removeAll(kept);
     for (String piece : gone) Files.deleteIfExists(file(root, pack, piece));
   }
@@ -398,21 +438,21 @@ public final class Workshop {
   }
 
   private void restand(String pack, PackState was) {
-    Map<Name, Tile> before = new HashMap<>();
-    was.tiles().forEach((n, t) -> before.put(new Name(pack, n), t));
+    Map<Name, Building> before = new HashMap<>();
+    was.buildings().forEach((n, t) -> before.put(new Name(pack, n), t));
     rearrange(before);
     show();
   }
 
   /** Stands up again whatever moved, or looks different from what was there before. */
-  private void rearrange(Map<Name, Tile> before) {
+  private void rearrange(Map<Name, Building> before) {
     Map<Name, Place> old = places;
     arrange();
     Set<Name> changed = new HashSet<>();
     places.forEach(
         (n, place) -> {
-          Tile was = before.get(n);
-          if (!place.equals(old.get(n)) || was != null && !was.blocks().equals(tile(n).blocks()))
+          Building was = before.get(n);
+          if (!place.equals(old.get(n)) || was != null && !was.blocks().equals(building(n).blocks()))
             changed.add(n);
         });
     Map<Player, Vec3i> along = new HashMap<>();
@@ -423,7 +463,7 @@ public final class Workshop {
             if (to != null && near(place, p)) along.put(p, to.at.subtract(place.at));
           });
     old.forEach((n, place) -> { if (!places.containsKey(n) || changed.contains(n)) wipe(place); });
-    // Anything left lying where a tile goes would be taken for part of it.
+    // Anything left lying where a building goes would be taken for part of it.
     changed.forEach(n -> wipe(places.get(n)));
     changed.forEach(n -> stand(n, places.get(n)));
     along.forEach(
@@ -432,7 +472,7 @@ public final class Workshop {
         });
   }
 
-  /** Clears a tile's room and the blocks just past it that made it grow. */
+  /** Clears a building's room and the blocks just past it that made it grow. */
   private void wipe(Place place) {
     clear(place);
     BlockPos far = place.at.offset(place.size);
@@ -452,18 +492,18 @@ public final class Workshop {
   /** Labels blocks, or with an empty label makes them always stay the block they are. */
   void label(Collection<BlockPos> spots, String label) {
     look();
-    Map<Name, List<BlockPos>> byTile = new HashMap<>();
+    Map<Name, List<BlockPos>> byBuilding = new HashMap<>();
     for (BlockPos p : spots) {
       Name n = shown.at(p);
       if (n != null && !world.getBlockState(p).isAir())
-        byTile.computeIfAbsent(n, k -> new ArrayList<>()).add(p.subtract(places.get(n).at));
+        byBuilding.computeIfAbsent(n, k -> new ArrayList<>()).add(p.subtract(places.get(n).at));
     }
-    byTile.forEach(
+    byBuilding.forEach(
         (n, own) ->
-            change(n.pack, s -> s.with(n.tile, labeled(s.tiles().get(n.tile), own, label))));
+            change(n.pack, s -> s.with(n.building, labeled(s.buildings().get(n.building), own, label))));
   }
 
-  private static Tile labeled(Tile t, List<BlockPos> spots, String label) {
+  private static Building labeled(Building t, List<BlockPos> spots, String label) {
     Map<BlockPos, CompoundTag> marks = new HashMap<>(t.marks());
     for (BlockPos spot : spots) {
       if (label.isEmpty()) {
@@ -471,10 +511,10 @@ public final class Workshop {
         continue;
       }
       CompoundTag mark = marks.containsKey(spot) ? marks.get(spot).copy() : new CompoundTag();
-      mark.putString(Tile.LABEL, label);
+      mark.putString(Building.LABEL, label);
       marks.put(spot, mark);
     }
-    return new Tile(t.size(), t.blocks(), marks, t.about());
+    return new Building(t.size(), t.blocks(), marks, t.about());
   }
 
   private void show() {
@@ -487,30 +527,53 @@ public final class Workshop {
         (id, open) -> {
           now.put(id, open.now);
           open.now
-              .tiles()
+              .buildings()
               .forEach(
                   (n, t) -> {
-                    if (!t.equals(open.saved.tiles().get(n))) unsaved.add(new Name(id, n));
+                    if (!t.equals(open.saved.buildings().get(n))) unsaved.add(new Name(id, n));
                   });
           if (!open.now.equals(open.saved)) unsavedPacks.add(id);
           if (!open.undo.isEmpty()) undo.add(id);
           if (!open.redo.isEmpty()) redo.add(id);
         });
-    shown = new Shown(now, places, unsaved, unsavedPacks, undo, redo);
+    shown = new Shown(now, places, unsaved, unsavedPacks, undo, redo, preview);
   }
 
-  /** Writes what changed in one pack to the project, and nothing else. */
-  void save(String pack) {
+  /** Writes what changed in one pack to the project, and nothing else. Says which files it has. */
+  String save(String pack) {
     look();
     Open open = packs.get(pack);
     try {
-      write(project, pack, open.saved, open.now);
+      String id = open.saved == PackState.NOTHING ? named(pack) : pack;
+      write(project, id, open.saved, open.now);
       open.saved = open.now;
       keep();
+      show();
+      return id;
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    show();
+  }
+
+  /** Until a pack is saved its files can still be named after whatever it's called by now. */
+  private String named(String pack) throws IOException {
+    Open open = packs.remove(pack);
+    String id = free(open.now.draft().name());
+    packs.put(id, open);
+    if (id.equals(pack)) return id;
+    if (Files.exists(json(drafts, pack))) {
+      delete(drafts, pack, read(drafts, pack), Set.of());
+      Files.delete(json(drafts, pack));
+    }
+    rearrange(Map.of());
+    return id;
+  }
+
+  private String free(String name) {
+    String own = name.toLowerCase().replaceAll("[^a-z0-9]+", "_");
+    String id = own;
+    for (int i = 2; packs.containsKey(id); i++) id = own + "_" + i;
+    return id;
   }
 
   private static void write(Path root, String pack, PackState was, PackState now)
@@ -519,19 +582,11 @@ public final class Workshop {
       Files.createDirectories(json(root, pack).getParent());
       Files.writeString(json(root, pack), now.pack() + "\n");
     }
-    for (var e : now.tiles().entrySet())
-      if (was == null || !e.getValue().equals(was.tiles().get(e.getKey())))
+    for (var e : now.buildings().entrySet())
+      if (was == null || !e.getValue().equals(was.buildings().get(e.getKey())))
         e.getValue().write(file(root, pack, e.getKey()));
-    for (var e : now.layouts().entrySet())
-      if (was == null || !e.getValue().equals(was.layouts().get(e.getKey()))) {
-        Path f = file(root, pack, e.getKey());
-        Files.createDirectories(f.getParent());
-        NbtIo.writeCompressed(e.getValue(), f);
-      }
     if (was == null) return;
-    Set<String> kept = new HashSet<>(now.tiles().keySet());
-    kept.addAll(now.layouts().keySet());
-    delete(root, pack, was, kept);
+    delete(root, pack, was, now.buildings().keySet());
   }
 
   /** Keeps what isn't saved to the project yet for the next time the game opens. */
@@ -544,12 +599,13 @@ public final class Workshop {
         write(drafts, e.getKey(), was, e.getValue().now);
       else if (was != null) {
         Files.delete(last);
-        // Leftovers would come back as tiles the next time something isn't saved.
+        // Leftovers would come back as buildings the next time something isn't saved.
         delete(drafts, e.getKey(), was, Set.of());
       }
     }
     int[] v =
-        places.values().stream()
+        Stream.concat(
+                places.values().stream(), Stream.ofNullable(preview).map(Preview::place))
             .flatMapToInt(
                 p ->
                     java.util.stream.IntStream.of(

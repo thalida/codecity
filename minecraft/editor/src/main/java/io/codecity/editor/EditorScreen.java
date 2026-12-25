@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
@@ -50,6 +51,9 @@ final class EditorScreen extends Ui {
     void escape() {
       ui.onClose();
     }
+
+    /** Draws round things in the world. */
+    void outline(ClientLevel level) {}
   }
 
   /** A question on top of everything, or a list to choose from. */
@@ -58,14 +62,14 @@ final class EditorScreen extends Ui {
   }
 
   private static String openPack = "";
-  private static String openTab = "Tiles";
+  private static String openTab = "Buildings";
 
-  final LayoutsTab layouts = new LayoutsTab(this);
-  final TilesTab tiles = new TilesTab(this);
+  final BuildingsTab buildings = new BuildingsTab(this);
   final LabelsTab labels = new LabelsTab(this);
   final PalettesTab palettes = new PalettesTab(this);
+  final PreviewTab preview = new PreviewTab(this);
   final PackTab pack = new PackTab(this);
-  private final List<Tab> tabs = List.of(labels, layouts, tiles, palettes);
+  private final List<Tab> tabs = List.of(labels, buildings, palettes, preview);
   private PopUp popUp;
   private String said = "";
   private boolean wrong;
@@ -82,7 +86,7 @@ final class EditorScreen extends Ui {
     return w == null ? Workshop.Shown.NOTHING : w.shown();
   }
 
-  /** Starts on the tile the player was pointing at. */
+  /** Starts on the building the player was pointing at. */
   static void open(Minecraft mc) {
     if (shown().packs().isEmpty()) return;
     EditorScreen s = new EditorScreen();
@@ -90,8 +94,8 @@ final class EditorScreen extends Ui {
       Workshop.Name at = shown().at(h.getBlockPos());
       if (at != null) {
         openPack = at.pack();
-        openTab = "Tiles";
-        TilesTab.remember(at);
+        openTab = "Buildings";
+        BuildingsTab.remember(at);
       }
     }
     var window = mc.getWindow();
@@ -123,7 +127,7 @@ final class EditorScreen extends Ui {
 
   Tab tab() {
     if (openTab.equals(pack.name)) return pack;
-    return tabs.stream().filter(t -> t.name.equals(openTab)).findFirst().orElse(tiles);
+    return tabs.stream().filter(t -> t.name.equals(openTab)).findFirst().orElse(buildings);
   }
 
   void go(Tab to) {
@@ -242,8 +246,12 @@ final class EditorScreen extends Ui {
     String id = packId();
     onServer(
         w -> {
-          w.save(id);
-          minecraft.execute(() -> say("Saved", false));
+          String saved = w.save(id);
+          minecraft.execute(
+              () -> {
+                if (id.equals(openPack)) use(saved);
+                say("Saved", false);
+              });
         });
   }
 

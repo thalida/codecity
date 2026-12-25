@@ -25,11 +25,28 @@ Everything else may change.
    live in the pack.
 2. Every change must work for a pack that doesn't exist yet. If only medieval needs it, it belongs in
    the medieval pack.
-3. Keep it simple. Fewer ideas beat more. The current system (tiles, layouts, palettes, labels) may
-   be replaced by anything better.
+3. Keep it simple. Fewer ideas beat more. The system below may be replaced by anything better.
 4. No checks written for one past mistake.
 5. A percent or frequency of 0 means never. Leaving something out means no restriction.
 6. A block without a label never changes.
+
+## How a pack works
+
+A pack is whole buildings, labels and palettes.
+
+1. **A building** is built with real blocks, as one piece. Marks on it say which columns and rows may
+   repeat, and where each floor starts.
+2. **To grow it**, CodeCity only repeats marked parts, whole. Everything marked across repeats the same
+   number of times, so a building stays as even as it was built. Ground that is left over is yard.
+3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fit its
+   plot, by their frequency. A building may also name the floors and plots it is meant for.
+4. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
+   100. The new block keeps the old one's form: stairs stay stairs, facing the same way.
+5. "wall color" and "window" are filled in by the file's color.
+6. Every other block stays as it was built.
+
+It replaced tiles and layouts, where a building was put together from many small pieces that each had
+rules about their neighbors. Whole buildings keep what makes a design look designed.
 
 ## The editor
 

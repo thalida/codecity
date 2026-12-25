@@ -152,16 +152,6 @@ class PackDraftTest {
   }
 
   @Test
-  void decorationSharedByThePackBecomesEachPalettesOwn() {
-    PackDraft opened =
-        PackDraft.read(
-            "{\"name\":\"A\",\"old decoration\":[\"cobweb\"],\"palettes\":{\"P\":{},\"Q\":{}}}");
-    opened.setDecoration("P", List.of());
-    assertTrue(opened.decoration("P").isEmpty());
-    assertEquals(List.of("cobweb"), opened.decoration("Q"));
-  }
-
-  @Test
   void percentsAlwaysComeTo100() {
     List<Choice> three = PackDraft.with(PackDraft.with(OAK, "stone"), "dirt");
     for (int percent : List.of(0, 1, 33, 99, 100)) {
@@ -187,9 +177,9 @@ class PackDraftTest {
     assertEquals(new PackDraft.Ages(0, 40), opened.ages().orElseThrow());
     assertEquals(pack.write(), opened.write());
 
-    PackDraft extra = PackDraft.read("{\"name\":\"A\",\"old decoration\":[\"cobweb\"]}");
+    PackDraft extra = PackDraft.read("{\"name\":\"A\",\"made by\":\"someone\"}");
     extra.addLabel("wood");
-    assertTrue(extra.write().contains("cobweb"));
+    assertTrue(extra.write().contains("someone"));
   }
 
   @Test
@@ -202,14 +192,17 @@ class PackDraftTest {
   }
 
   @Test
-  void windowsSharedByEveryColorBecomeOneRowPerColor() {
-    PackDraft opened =
-        PackDraft.read(
-            "{\"name\":\"A\",\"palettes\":{\"P\":{\"windows\":"
-                + "{\"any color\":{\"0\":[\"oak_planks\"]}}}}}");
-    opened.setBlocks("P", Rows.WINDOWS, "red", 0, MIXED);
-    assertEquals(MIXED, opened.blocks("P", Rows.WINDOWS, "red", 0));
-    assertEquals(OAK, opened.blocks("P", Rows.WINDOWS, "blue", 0));
-    assertEquals(BuildingColors.families(), opened.rows("P", Rows.WINDOWS));
+  void everyFileColorHasAWallAndWindowRow() {
+    assertEquals(BuildingColors.families(), pack.rows("Oak", Rows.WALLS));
+    assertEquals(BuildingColors.families(), pack.rows("Oak", Rows.WINDOWS));
+  }
+
+  @Test
+  void aRenamedPackKeepsEverythingElseAndNeedsAName() {
+    pack.rename("  Farms ");
+    assertEquals("Farms", pack.name());
+    assertEquals(List.of("wood", "roof"), pack.labels());
+    assertThrows(IllegalArgumentException.class, () -> pack.rename("  "));
+    assertEquals("Farms", pack.name());
   }
 }

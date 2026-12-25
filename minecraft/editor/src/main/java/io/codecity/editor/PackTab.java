@@ -41,8 +41,7 @@ final class PackTab extends EditorScreen.Tab {
   private static String says(PackState s, PackDraft d) {
     String ages =
         d.ages().map(a -> "File ages " + a.from() + " to " + a.to()).orElse("No file ages yet");
-    return ages + ", " + EditorScreen.count(s.layouts().size(), "layout") + ", "
-        + EditorScreen.count(s.tiles().size(), "tile") + ", "
+    return ages + ", " + EditorScreen.count(s.buildings().size(), "building") + ", "
         + EditorScreen.count(d.palettes().size(), "palette");
   }
 
@@ -81,8 +80,7 @@ final class PackTab extends EditorScreen.Tab {
   }
 
   private void add() {
-    make(new PackState(java.util.Map.of(), java.util.Map.of(), PackDraft.create("x").write()),
-        "New pack");
+    make(new PackState(java.util.Map.of(), PackDraft.create("x").write()), "New pack");
   }
 
   private void copy(PackDraft d) {

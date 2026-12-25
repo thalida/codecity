@@ -9,13 +9,12 @@ import java.util.stream.Stream;
 
 /** The pack's one list of labels, and everywhere each of them is used. */
 final class LabelsTab extends EditorScreen.Tab {
-  /** Where a label is used: the names of layouts, tiles and palettes. */
-  private record Uses(List<String> layouts, List<String> tiles, List<String> palettes) {
+  /** Where a label is used: the names of buildings and palettes. */
+  private record Uses(List<String> buildings, List<String> palettes) {
     String says() {
       String all =
           Stream.of(
-                  layouts.isEmpty() ? "" : EditorScreen.count(layouts.size(), "layout"),
-                  tiles.isEmpty() ? "" : EditorScreen.count(tiles.size(), "tile"),
+                  buildings.isEmpty() ? "" : EditorScreen.count(buildings.size(), "building"),
                   palettes.isEmpty() ? "" : EditorScreen.count(palettes.size(), "palette"))
               .filter(s -> !s.isEmpty())
               .collect(Collectors.joining(", "));
@@ -23,7 +22,7 @@ final class LabelsTab extends EditorScreen.Tab {
     }
 
     boolean none() {
-      return layouts.isEmpty() && tiles.isEmpty() && palettes.isEmpty();
+      return buildings.isEmpty() && palettes.isEmpty();
     }
   }
 
@@ -40,7 +39,7 @@ final class LabelsTab extends EditorScreen.Tab {
 
   @Override
   String hint() {
-    return "Labels go on blocks inside tiles, on whole tiles, and on spots in layouts.";
+    return "Labels go on blocks in buildings. Palettes say which block each label turns into.";
   }
 
   private Map<String, Uses> uses() {
@@ -53,11 +52,7 @@ final class LabelsTab extends EditorScreen.Tab {
       out.put(
           l,
           new Uses(
-              now.layouts().entrySet().stream()
-                  .filter(e -> PackState.uses(e.getValue(), l))
-                  .map(Map.Entry::getKey)
-                  .toList(),
-              now.tiles().entrySet().stream()
+              now.buildings().entrySet().stream()
                   .filter(e -> e.getValue().uses(l))
                   .map(Map.Entry::getKey)
                   .toList(),
@@ -105,10 +100,9 @@ final class LabelsTab extends EditorScreen.Tab {
     y = ui.heading("Used in", x, y + 26);
     y = ui.scroll("used in", x, y, w + 4, ui.bottom() - 30 - y);
     if (in.none()) ui.text("Nothing yet", x, y + 2, Look.HINT);
-    for (String l : in.layouts) y = place(Layout.title(l), "Layout", x, y, w, () -> ui.layouts.show(l));
     for (String p : in.palettes) y = place(p, "Palette", x, y, w, () -> ui.palettes.show(p));
-    for (String t : in.tiles)
-      y = place(Workshop.title(t), "Tile", x, y, w, () -> ui.tiles.show(t));
+    for (String b : in.buildings)
+      y = place(Workshop.title(b), "Building", x, y, w, () -> ui.buildings.show(b));
     ui.endScroll(y);
     ui.button("Delete", x, ui.bottom() - 24, w, Ui.Style.BAD, () -> delete(label, in));
   }

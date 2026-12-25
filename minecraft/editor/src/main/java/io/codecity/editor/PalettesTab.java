@@ -183,7 +183,6 @@ final class PalettesTab extends EditorScreen.Tab {
         () -> ui.show(new BlockPicker(ui, b -> choices(c, old -> PackDraft.with(old, b)))));
   }
 
-  /** The rows' own buttons, and what CodeCity may leave on old buildings. */
   private int under(PackDraft d, int x, int y, int w) {
     List<String> unused = d.unusedLabels(open);
     String in = open;
@@ -192,32 +191,7 @@ final class PalettesTab extends EditorScreen.Tab {
         () ->
             ui.choose(
                 "Add a row for", ui.labelOptions(unused, l -> edit(n -> n.addRow(in, l)))));
-    y = ui.heading("Decoration on old buildings", x, y + 36);
-    List<String> has = d.decoration(open);
-    int cx = x;
-    for (String b : has) {
-      ui.box(cx, y, 20, 20, ui.hovers(cx, y, 20, 20) ? 0xFFA83A3A : Look.ROW);
-      Pictures.block(ui.g, Pictures.block(b), cx + 2, y + 2);
-      ui.tip("Remove " + Pictures.name(b), cx, y, 20, 20);
-      ui.spot(
-          cx, y, 20, 20, "Remove " + Pictures.name(b),
-          () -> edit(n -> n.setDecoration(in, has.stream().filter(o -> !o.equals(b)).toList())));
-      cx += CELL;
-    }
-    ui.g.outline(cx, y, 20, 20, ui.hovers(cx, y, 20, 20) ? 0xFFFFFFFF : Look.BAR);
-    ui.text("+", cx + 7, y + 6, Look.TEXT);
-    ui.spot(
-        cx, y, 20, 20, "Add decoration",
-        () ->
-            ui.show(
-                new BlockPicker(
-                    ui,
-                    b -> {
-                      List<String> next = new ArrayList<>(has);
-                      if (!next.contains(b)) next.add(b);
-                      edit(n -> n.setDecoration(in, next));
-                    })));
-    return y + 28;
+    return y + 30;
   }
 
   private void swap(String row) {

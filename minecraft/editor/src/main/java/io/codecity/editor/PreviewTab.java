@@ -1,0 +1,148 @@
+package io.codecity.editor;
+
+import io.codecity.core.pack.PackDraft;
+import io.codecity.core.settings.LayoutSettings;
+import io.codecity.core.settings.SettingsLoader;
+import io.codecity.mod.pack.BuildingPack.Wanted;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.IntConsumer;
+import net.minecraft.client.multiplayer.ClientLevel;
+
+/** What a file would get from this pack, built for real, for any file worth trying. */
+final class PreviewTab extends EditorScreen.Tab {
+  /** What was asked for, so it's only built again when that changes. */
+  private record Asked(PackState pack, Wanted file, String building, String palette) {}
+
+  private static final LayoutSettings SIZES = SettingsLoader.worldLayout();
+  private static final int SMALLEST = Look.blocks(SIZES.minWidth());
+  private static final int LARGEST = Look.blocks(SIZES.maxWidth());
+
+  private static int plot = SMALLEST;
+  private static int floors = SIZES.minFloors();
+  private static String color = PackDraft.FILE_COLORS.getFirst();
+  private static int age;
+  private static long file;
+
+  private final WorldView world;
+  private String building = "";
+  private String palette = "";
+  private Asked asked;
+
+  PreviewTab(EditorScreen ui) {
+    super("Preview", ui);
+    world = new WorldView(ui);
+  }
+
+  private static Workshop.Preview made() {
+    return EditorScreen.shown().preview();
+  }
+
+  @Override
+  WorldView world() {
+    if (made() == null) return null;
+    world.show(Look.around(made().place()));
+    return world;
+  }
+
+  @Override
+  String hint() {
+    return "This is what a file like this gets. Right-drag turns, scroll zooms.";
+  }
+
+  @Override
+  void outline(ClientLevel level) {
+    if (made() != null) Look.box(made().plot());
+  }
+
+  private void ask() {
+    PackState s = ui.state();
+    if (!s.buildings().containsKey(building)) building = "";
+    if (!ui.draft().palettes().contains(palette)) palette = "";
+    Asked now = new Asked(s, new Wanted(plot, floors, color, age, file), building, palette);
+    if (now.equals(asked)) return;
+    asked = now;
+    String id = ui.packId();
+    ui.onServer(w -> w.preview(id, now.file, now.building, now.palette));
+  }
+
+  @Override
+  void draw() {
+    ask();
+    int x = EditorScreen.RAIL;
+    int top = EditorScreen.TOP;
+    int w = EditorScreen.LIST;
+    ui.box(x, top, w, ui.height - top, Look.PANEL);
+    if (made() == null) {
+      ui.box(ui.middle(), top, ui.width - ui.middle() - EditorScreen.SIDE, ui.height, Look.MIDDLE);
+      ui.lines(
+          "No building in this pack fits this file.", ui.middle() + 16, top + 16, 260, Look.TEXT);
+    }
+    ui.text("The file", x + 7, top + 10, 0xFFFFFFFF);
+    int y = top + 26;
+    y = number("Floors", floors, SIZES.minFloors(), SIZES.maxFloors(), n -> floors = n, x + 6, y);
+    y = number("Plot width", plot, SMALLEST, LARGEST, n -> plot = n, x + 6, y);
+    y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
+    y = ui.heading("Color", x + 7, y + 4);
+    int at = x + 6;
+    for (String c : PackDraft.FILE_COLORS) {
+      if (at + 20 > x + w) {
+        at = x + 6;
+        y += 24;
+      }
+      ui.box(at, y, 20, 20, c.equals(color) ? Look.YELLOW : Look.ROW);
+      Pictures.block(ui.g, Pictures.block(c + "_concrete"), at + 2, y + 2);
+      ui.tip(c.replace('_', ' '), at, y, 20, 20);
+      ui.spot(at, y, 20, 20, c, () -> color = c);
+      at += 24;
+    }
+    ui.button("Another file like this", x + 6, y + 32, w - 12, Ui.Style.GO, () -> file++);
+    choices();
+  }
+
+  private int number(String says, int now, int least, int most, IntConsumer to, int x, int y) {
+    int w = EditorScreen.LIST - 12;
+    ui.text(says, x + 1, y + 5, Look.QUIET);
+    ui.button(
+        "-", x + w - 78, y, 18, now > least ? Ui.Style.PLAIN : Ui.Style.OFF,
+        () -> to.accept(now - 1));
+    ui.field(
+        says, x + w - 58, y, 38, "" + now, "", null,
+        s -> to.accept(Math.clamp(Ui.number(s), least, most)));
+    ui.button(
+        "+", x + w - 18, y, 18, now < most ? Ui.Style.PLAIN : Ui.Style.OFF,
+        () -> to.accept(now + 1));
+    return y + 22;
+  }
+
+  /** Which building and palette it got, and a way to try others. */
+  private void choices() {
+    int x = ui.width - EditorScreen.SIDE + EditorScreen.PAD;
+    int w = EditorScreen.SIDE - 2 * EditorScreen.PAD;
+    int y = ui.heading("Building", x, ui.panel("What it gets"));
+    var made = Optional.ofNullable(made());
+    List<EditorScreen.Option> buildings = new ArrayList<>();
+    buildings.add(new EditorScreen.Option("Let CodeCity pick", 0, () -> building = ""));
+    for (String b : ui.state().buildings().keySet())
+      buildings.add(new EditorScreen.Option(Workshop.title(b), 0, () -> building = b));
+    String got = made.map(m -> Workshop.title(m.building())).orElse("None fits");
+    ui.button(got, x, y, w, Ui.Style.PLAIN, () -> ui.choose("Building", buildings));
+    if (building.isEmpty()) ui.text("Picked by CodeCity", x, y + 22, Look.HINT);
+    y = ui.heading("Palette", x, y + 40);
+    List<EditorScreen.Option> palettes = new ArrayList<>();
+    palettes.add(new EditorScreen.Option("Let CodeCity pick", 0, () -> palette = ""));
+    for (String p : ui.draft().palettes())
+      palettes.add(new EditorScreen.Option(p, 0, () -> palette = p));
+    String paint = made.map(Workshop.Preview::palette).filter(p -> !p.isEmpty()).orElse("None");
+    ui.button(paint, x, y, w, Ui.Style.PLAIN, () -> ui.choose("Palette", palettes));
+    if (palette.isEmpty()) ui.text("Picked by CodeCity", x, y + 22, Look.HINT);
+    y += 44;
+    if (made.isEmpty()) return;
+    var size = made.get().place().size();
+    ui.text("Built size", x, y, Look.QUIET);
+    ui.text(
+        size.getX() + " wide, " + size.getY() + " high, " + size.getZ() + " deep", x, y + 12, w,
+        Look.TEXT);
+  }
+}

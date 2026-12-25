@@ -14,6 +14,8 @@ import org.joml.Vector3f;
 final class WorldView {
   private static final float FRONT = 180;
   private static final float ABOVE = 14;
+  /** Past the tallest thing the world has room for. */
+  private static final double FAR = 1000;
 
   private final EditorScreen ui;
   private AABB on;
@@ -59,7 +61,7 @@ final class WorldView {
   }
 
   void zoom(double up) {
-    away = Math.clamp((away == 0 ? enough() : away) * Math.pow(.88, up), 2, 90);
+    away = Math.clamp((away == 0 ? enough() : away) * Math.pow(.88, up), 2, FAR / 2);
   }
 
   void hold(LocalPlayer me) {
@@ -84,7 +86,7 @@ final class WorldView {
             .add(new Vector3f(camera.leftVector()).mul((float) -across))
             .add(new Vector3f(camera.upVector()).mul((float) up));
     Vec3 from = camera.position();
-    Vec3 to = from.add(new Vec3(way.x, way.y, way.z).normalize().scale(160));
+    Vec3 to = from.add(new Vec3(way.x, way.y, way.z).normalize().scale(FAR));
     BlockHitResult hit =
         mc.level.clip(
             new ClipContext(

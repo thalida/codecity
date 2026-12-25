@@ -11,6 +11,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 /** Picks a block the way the creative inventory does: by its tabs, or by searching. */
 final class BlockPicker implements EditorScreen.PopUp {
@@ -47,8 +48,8 @@ final class BlockPicker implements EditorScreen.PopUp {
     // Potted plants, wall torches and the like are never in an inventory.
     List<Block> rest = new ArrayList<>();
     for (Block b : BuiltInRegistries.BLOCK)
-      if (!seen.contains(b) && !b.defaultBlockState().isAir()) rest.add(b);
-    groups.add(new Group("Not in the inventory", rest.getFirst(), rest));
+      if (!seen.contains(b) && (b == Blocks.AIR || !b.defaultBlockState().isAir())) rest.add(b);
+    groups.add(new Group("Not in the inventory", rest.get(1), rest));
     open = groups.getFirst();
     ui.scrollBack("picker");
   }
@@ -89,7 +90,7 @@ final class BlockPicker implements EditorScreen.PopUp {
       show = new ArrayList<>();
       for (Group group : groups)
         for (Block b : group.blocks)
-          if (b.getName().getString().toLowerCase().contains(search.strip().toLowerCase())
+          if (Pictures.name(b).toLowerCase().contains(search.strip().toLowerCase())
               && !show.contains(b)) show.add(b);
     }
     int top = ui.scroll("picker", x + 8, y + 58, w - 16, DOWN * CELL);
@@ -99,7 +100,7 @@ final class BlockPicker implements EditorScreen.PopUp {
       int cy = top + i / ACROSS * CELL;
       i++;
       if (cy < y + 58 - CELL || cy > y + h) continue;
-      String name = b.getName().getString();
+      String name = Pictures.name(b);
       boolean over = ui.hovers(cx, cy, CELL, CELL);
       ui.box(cx, cy, CELL - 1, CELL - 1, over ? 0xFF8A96A6 : Look.FIELD);
       Pictures.block(ui.g, b, cx, cy);

@@ -1,14 +1,14 @@
 package io.codecity.editor;
 
-import io.codecity.core.pack.PackDraft;
+import io.codecity.mod.pack.Building;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -18,18 +18,21 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 
 /**
- * Uses the editor the way a person does, with real keys and clicks, and films it into build/film.
- * It works on a copy of the packs.
+ * Uses the editor the way a person does, with real keys and clicks. Pictures of
+ * each step go in build/film/screens, and with -Pfilm every moment of it in build/film.
+ * It starts from no packs at all and ends with a saved one.
  */
 public final class UseTheEditor implements FabricClientGameTest {
-  private static final String TILE = "timber_wall/timber_floor_shuttered_5_wide";
-  private static final Workshop.Name NAME = new Workshop.Name("medieval", TILE);
-  private static final String FILE = "structure/medieval/" + TILE + ".nbt";
+  private static final String HOUSE = "small_house";
+
   private static final int FRAME_TICKS = 2;
 
   private ClientGameTestContext game;
@@ -67,242 +70,335 @@ public final class UseTheEditor implements FabricClientGameTest {
     game.clickScreenButton(EditorClient.BUTTON);
     game.waitFor(mc -> mc.gui.screen() instanceof EditorScreen, 20 * 120);
     game.waitTicks(60);
-    look("1-open");
+    look("01-first-time");
 
-    fill("Search tiles", "shuttered 5");
-    click("Timber floor shuttered 5 wide");
-    look("2-tile");
-    check(ask(s -> s.tiles.name().tile().equals(TILE)), "clicking a tile in the list opens it");
-    // The camera takes a moment to come to rest.
+    click("New pack");
+    fill("Pack name", "Trial");
+    enter();
+    look("02-pack");
+    click("Buildings");
+    film(6);
+    look("03-no-buildings");
+    click("New building");
+    film(20);
+    fill("Building name", "Small house");
+    enter();
+    check(pack().buildings().containsKey(HOUSE), "a building can be made from nothing");
+    look("04-empty-building");
+
+    key(InputKeys.ESCAPE);
+    byHand();
+    look("05-by-hand");
+    house();
+    key(InputKeys.R);
+    game.waitTicks(40);
+    look("06-house");
+    click("Trim empty edges");
     game.waitTicks(20);
-    BlockPos beam = spot(l -> l.equals("wood") || l.equals("beams"));
-    point(at(beam));
-    game.getInput().pressMouse(InputKeys.LEFT);
-    film(20);
-    look("3-block");
-    check(ask(s -> s.tiles.picked().contains(beam)), "clicking a block picks it");
-    game.getInput().pressMouse(InputKeys.LEFT);
-    film(10);
-    check(ask(s -> s.tiles.picked().isEmpty()), "clicking it again lets it go");
-    game.getInput().pressMouse(InputKeys.LEFT);
-    film(10);
-    click("rough stone");
-    film(20);
-    check(label(beam).equals("rough stone"), "picking a label gives it to the block");
-    check(unsaved(), "the change shows as not saved");
-    check(files().equals(before), "nothing is written before saving");
-    game.getInput().pressKey(InputKeys.ESCAPE);
-    click("Above");
-    film(10);
-    look("4-above");
-    game.getInput().pressKey(InputKeys.ESCAPE);
-    turn(120, -20);
-    look("5-turned");
-    turn(-160, 40);
 
     click("Labels");
-    film(10);
-    look("6-labels");
-    fill("New label", "carved stone");
-    click("Add label");
-    film(10);
-    check(pack().draft().labels().contains("carved stone"), "a new label is in the list");
-    click("rough stone");
-    film(10);
-    fill("Label name", "field stone");
-    game.getInput().pressKey(InputKeys.ENTER);
-    film(10);
-    look("7-renamed");
-    check(label(beam).equals("field stone"), "renaming a label renames it on the blocks too");
-    click("Delete");
-    film(10);
-    look("8-takes-over");
-    game.getInput().pressKey(InputKeys.ESCAPE);
+    for (String label : new String[] {"frame", "stone", "roof"}) {
+      fill("New label", label);
+      click("Add label");
+      film(6);
+    }
+    look("07-labels");
+
+    click("Buildings");
+    game.waitTicks(30);
+    BlockPos wall = pick(Blocks.SMOOTH_SANDSTONE);
+    look("08-block");
+    check(ask(s -> s.buildings.picked().equals(Set.of(wall))), "clicking a block picks it");
+    game.getInput().pressMouse(InputKeys.LEFT);
+    film(6);
+    check(ask(s -> s.buildings.picked().isEmpty()), "clicking it again lets it go");
+    game.getInput().pressMouse(InputKeys.LEFT);
+    film(6);
+    label("wall color");
+    check(label(wall).equals("wall color"), "picking a label gives it to the blocks");
+    pick(Blocks.GLASS_PANE);
+    label("window");
+    pick(Blocks.SPRUCE_LOG);
+    label("frame");
+    pick(Blocks.COBBLESTONE);
+    label("stone");
+    pick(Blocks.SPRUCE_STAIRS);
+    label("roof");
+    key(InputKeys.ESCAPE);
+    look("09-labeled");
+
+    BlockPos foot = place().at();
+    floor(foot);
+    floor(foot.offset(0, 4, 0));
+    pick(foot.offset(0, 4, 8), foot.offset(0, 7, 8));
+    click("Taller");
+    film(6);
+    pick(foot.offset(3, 1, 8), foot.offset(6, 1, 8));
+    click("Wider");
+    film(6);
+    look("10-repeats");
+    key(InputKeys.ESCAPE);
+    film(6);
+    look("11-about");
+    check(house(b -> b.shape().floorsItCanHave(9).size() == 1), "it can have any floors from two");
+    turn(120, -20);
+    look("12-turned");
+    turn(-120, 20);
 
     click("Palettes");
+    click("New palette");
     film(10);
-    look("9-palettes");
+    look("13-palettes");
+    row("frame", "dark oak log", "Dark Oak Log");
+    row("stone", "stone bricks", "Stone Bricks");
+    row("roof", "deepslate tiles", "Deepslate Tiles");
+    add("roof", 100, "cobbled deepslate", "Cobbled Deepslate");
+    look("14-blocks");
     click("Wall colors");
+    add("red", 0, "red terracotta", "Red Terracotta");
+    look("15-walls");
+    click("Add to orange at 0");
     film(10);
-    look("10-walls");
-    click("Blocks");
+    look("16-picker");
+    key(InputKeys.ESCAPE);
+
+    click("Preview");
+    game.waitTicks(40);
+    look("17-preview");
+    fill("Floors", "7");
+    enter();
+    fill("Plot width", "30");
+    enter();
+    game.waitTicks(40);
+    look("18-taller-and-wider");
+    var made = game.computeOnClient(mc -> EditorScreen.shown().preview());
+    check(made.place().size().getX() == 29, "it grew by whole parts: " + made.place().size());
+    fill("Age", "100");
+    enter();
+    game.waitTicks(20);
+    look("19-old");
+
+    click("Labels");
+    click("stone");
     film(6);
-    String row =
-        ask(s -> s.draft().rows(s.draft().palettes().getFirst(), PackDraft.Rows.LABELS).getFirst());
-    int had = blocks(row);
-    click("Add to " + row + " at 0");
-    film(10);
-    look("11-picker");
-    fill("Search blocks", "mud bricks");
-    film(10);
-    look("12-search");
-    click("Mud Bricks");
-    film(10);
-    look("13-added");
-    check(blocks(row) == had + 1, "the picked block is in the palette");
-
-    click("Layouts");
-    film(10);
-    look("14-layouts");
-    click("Jettied ground");
+    fill("Label name", "field stone");
+    enter();
+    look("20-renamed");
+    check(house(b -> b.uses("field stone")), "renaming a label renames it on the blocks too");
+    click("Delete");
     film(6);
-    int[] mid = ask(s -> new int[] {s.state().layouts().size()});
-    click("Square 6 6");
-    film(6);
-    look("15-square");
-    click("New layout");
-    film(10);
-    look("16-new-layout");
-    check(pack().layouts().size() == mid[0] + 1, "a new layout is in the pack");
+    look("21-takes-over");
+    key(InputKeys.ESCAPE);
 
-    click(pack().draft().name());
-    film(10);
-    look("17-pack");
-    click("New pack");
-    film(10);
-    look("18-new-pack");
-    check(ask(s -> s.draft().name()).equals("New pack"), "a new pack opens");
-    click("Tiles");
-    film(10);
-    look("19-empty-tiles");
-    click("+");
-    film(10);
-    look("20-first-tile");
-    check(ask(s -> s.state().tiles().size()) == 1, "a first tile can be made from nothing");
-    click("New pack");
-    click("Medieval");
-    click("Tiles");
-    film(10);
-    ask(
-        s -> {
-          s.tiles.show(TILE);
-          return 0;
-        });
-    film(10);
-
-    game.getInput().pressKey(InputKeys.ESCAPE);
-    game.runOnClient(
-        mc -> {
-          var server = mc.getSingleplayerServer();
-          server.execute(
-              () ->
-                  server.getPlayerList().getPlayers().getFirst().getInventory()
-                      .setItem(0, new ItemStack(Items.BRICKS)));
-        });
-    game.waitTicks(10);
-    BlockPos brick = byHand().subtract(place().at());
-    look("21-by-hand");
-
-    game.getInput().pressKey(InputKeys.R);
-    film(20);
+    check(unsaved(), "changes show as not saved");
+    check(files().equals(before), "nothing is written before saving");
     click("Save pack");
     film(30);
     look("22-saved");
     check(!unsaved(), "saving clears the mark");
-    boolean kept =
-        game.computeOnClient(
-            mc ->
-                Tile.read(
-                        EditorMod.project().resolve(FILE),
-                        mc.level.registryAccess()
-                            .lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK))
-                    .blocks()
-                    .get(brick)
-                    .is(Blocks.BRICKS));
-    check(kept, "the brick placed by hand is in the file");
     check(
-        files().keySet().stream().noneMatch(f -> f.contains("new_pack")),
-        "saving one pack leaves the others alone");
+        files().keySet().contains("structure/trial/" + HOUSE + ".nbt"),
+        "the building is in the project: " + files().keySet());
+    var server = game.computeOnClient(mc -> mc.getSingleplayerServer());
     game.runOnClient(mc -> mc.gui.setScreen(new PauseScreen(true)));
     game.waitTicks(5);
     game.clickScreenButton("menu.returnToMenu");
-    game.waitFor(
-        mc -> mc.getSingleplayerServer() == null && mc.gui.screen() instanceof TitleScreen,
-        20 * 60);
+    // The test tool leaves the world a tick late, after the title screen was already set.
+    game.waitFor(mc -> server.isShutdown() && mc.level == null, 20 * 60);
+    game.waitTicks(20);
+    game.setScreen(TitleScreen::new);
+  }
+
+  /** Builds the rest of a house in the world, as a player would with a lot more clicking. */
+  private void house() {
+    BlockPos foot = place().at();
+    onServer(
+        server -> {
+          var world = server.overworld();
+          java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState>
+              put = (p, b) -> world.setBlockAndUpdate(foot.offset(p), b);
+          for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 9; x++)
+              for (int z = 0; z < 9; z++) {
+                boolean end = x == 0 || x == 8;
+                boolean side = z == 0 || z == 8;
+                if (!end && !side) continue;
+                Block b = Blocks.SMOOTH_SANDSTONE;
+                if (end && side || y % 4 == 0) b = Blocks.SPRUCE_LOG;
+                if (y == 0) b = Blocks.COBBLESTONE;
+                if (!end && y % 4 == 2 && (x == 3 || x == 6)) b = Blocks.GLASS_PANE;
+                put.accept(new BlockPos(x, y, z), b.defaultBlockState());
+              }
+          var stair = Blocks.SPRUCE_STAIRS.defaultBlockState();
+          for (int x = 0; x < 9; x++)
+            for (int z = 0; z < 5; z++) {
+              put.accept(new BlockPos(x, 8 + z, z), stair.setValue(StairBlock.FACING, Direction.SOUTH));
+              put.accept(new BlockPos(x, 8 + z, 8 - z), stair);
+              if ((x == 0 || x == 8) && z > 0)
+                for (int in = z; in < 9 - z; in++)
+                  put.accept(new BlockPos(x, 7 + z, in), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+            }
+        });
+  }
+
+  private void onServer(java.util.function.Consumer<net.minecraft.server.MinecraftServer> task) {
+    game.runOnClient(
+        mc -> {
+          var server = mc.getSingleplayerServer();
+          server.execute(() -> task.accept(server));
+        });
+    game.waitTicks(20);
+  }
+
+  private void key(int key) {
+    game.getInput().pressKey(key);
+    film(6);
+  }
+
+  private void enter() {
+    key(InputKeys.ENTER);
+    film(10);
+  }
+
+  /** Picks one block of a kind the way a person would, by clicking where it can be seen. */
+  private BlockPos pick(Block kind) {
+    BlockPos foot = place().at();
+    if (ask(s -> !s.buildings.picked().isEmpty())) key(InputKeys.ESCAPE);
+    for (var e : seen().entrySet()) {
+      if (!house(b -> kind.equals(kindAt(b, e.getKey().subtract(foot))))) continue;
+      point(e.getValue());
+      game.getInput().pressMouse(InputKeys.LEFT);
+      film(10);
+      return e.getKey();
+    }
+    throw new AssertionError("No " + kind + " in sight");
+  }
+
+  private static Block kindAt(Building b, BlockPos p) {
+    var s = b.blocks().get(p);
+    return s == null ? null : s.getBlock();
+  }
+
+  /** Picks everything between two blocks by dragging. */
+  private void pick(BlockPos from, BlockPos to) {
+    ask(
+        s -> {
+          s.buildings.picked().clear();
+          return 0;
+        });
+    point(at(from));
+    game.getInput().holdMouse(InputKeys.LEFT);
+    point(at(to));
+    game.getInput().releaseMouse(InputKeys.LEFT);
+    film(6);
+  }
+
+  private void floor(BlockPos at) {
+    ask(
+        s -> {
+          s.buildings.picked().clear();
+          return 0;
+        });
+    point(at(at.offset(0, 0, 8)));
+    game.getInput().pressMouse(InputKeys.LEFT);
+    film(6);
+    click("A floor starts here");
+    film(6);
+  }
+
+  private void label(String label) {
+    click("Pick every one like this");
+    film(6);
+    click(label);
+    film(10);
+  }
+
+  private void row(String label, String search, String block) {
+    click("Add a row");
+    film(6);
+    click(label);
+    film(6);
+    add(label, 0, search, block);
+  }
+
+  private void add(String row, int age, String search, String block) {
+    click("Add to " + row + " at " + age);
+    film(6);
+    fill("Search blocks", search);
+    click(block);
+    film(6);
   }
 
   private PackState pack() {
     return ask(EditorScreen::state);
   }
 
-  private int blocks(String row) {
-    return ask(
-        s ->
-            s.draft()
-                .blocks(s.draft().palettes().getFirst(), PackDraft.Rows.LABELS, row, 0)
-                .size());
-  }
-
-  /** Breaks a block of the tile and puts a brick there, with the real mouse buttons. */
-  private BlockPos byHand() {
+  /** Puts the first block down with the real mouse button. */
+  private void byHand() {
     BlockPos foot = place().at();
-    BlockPos low =
-        tile().marks().keySet().stream()
-            .map(p -> p.offset(foot))
-            .max(java.util.Comparator.<BlockPos>comparingInt(p -> p.getZ()).thenComparingInt(p -> -Math.abs(p.getY() - foot.getY() - 1)))
-            .orElseThrow();
+    onServer(
+        server ->
+            server.getPlayerList().getPlayers().getFirst().getInventory()
+                .setItem(0, new ItemStack(Items.COBBLESTONE)));
     game.runOnClient(
-        mc -> mc.player.snapTo(low.getX() + .5, low.getY() - 1, low.getZ() + 3.5, 180, 0));
-    game.getInput().lookAt(low);
-    film(16);
-    BlockPos hit = pointedAt();
-    game.getInput().pressKey(o -> o.keyAttack);
-    film(12);
-    check(game.computeOnClient(mc -> mc.level.getBlockState(hit).isAir()), "the block breaks");
+        mc -> mc.player.snapTo(foot.getX() + 2.5, foot.getY(), foot.getZ() + 11.5, 180, 40));
+    game.getInput().lookAt(foot.offset(2, -1, 8));
+    film(10);
     game.getInput().pressKey(o -> o.keyUse);
     film(16);
-    for (BlockPos p : BlockPos.betweenClosed(hit.offset(-1, -1, -3), hit.offset(1, 1, 1)))
-      if (game.computeOnClient(mc -> mc.level.getBlockState(p).is(Blocks.BRICKS)))
-        return p.immutable();
-    throw new AssertionError("The brick wasn't placed");
-  }
-
-  private BlockPos pointedAt() {
-    return game.computeOnClient(
-        mc -> ((net.minecraft.world.phys.BlockHitResult) mc.hitResult).getBlockPos().immutable());
+    check(
+        house(b -> b.blocks().values().stream().anyMatch(s -> s.is(Blocks.COBBLESTONE))),
+        "a block placed by hand is part of the building");
   }
 
   private <T> T ask(Function<EditorScreen, T> what) {
     return game.computeOnClient(mc -> what.apply((EditorScreen) mc.gui.screen()));
   }
 
-  private Tile tile() {
-    return game.computeOnClient(mc -> EditorScreen.shown().tile(NAME));
+  private Workshop.Name name() {
+    return new Workshop.Name("new_pack", HOUSE);
+  }
+
+  private <T> T house(Function<Building, T> what) {
+    Workshop.Name n = name();
+    return game.computeOnClient(mc -> what.apply(EditorScreen.shown().building(n)));
   }
 
   private Workshop.Place place() {
-    return game.computeOnClient(mc -> EditorScreen.shown().places().get(NAME));
+    Workshop.Name n = name();
+    return game.computeOnClient(mc -> EditorScreen.shown().places().get(n));
   }
 
   private boolean unsaved() {
-    return game.computeOnClient(mc -> EditorScreen.shown().unsavedPacks().contains(NAME.pack()));
+    return ask(s -> EditorScreen.shown().unsavedPacks().contains(s.packId()));
   }
 
   private String label(BlockPos p) {
-    return tile().marks().get(p.subtract(place().at())).getStringOr(Tile.LABEL, "");
-  }
-
-  private BlockPos spot(Predicate<String> wanted) {
     BlockPos foot = place().at();
-    for (var e : tile().marks().entrySet()) {
-      BlockPos p = e.getKey().offset(foot);
-      if (wanted.test(e.getValue().getStringOr(Tile.LABEL, "")) && at(p) != null) return p;
-    }
-    throw new AssertionError("No such block in sight");
+    return house(b -> b.label(p.subtract(foot)));
   }
 
-  /** A place on the screen well inside the block, or null if it can't be seen. */
-  private double[] at(BlockPos p) {
+  /** A place on the screen well inside each block that can be seen. */
+  private Map<BlockPos, double[]> seen() {
     return ask(
         s -> {
-          for (double y = EditorScreen.TOP + 40; y < s.bottom() - 40; y += 4)
-            for (double x = s.middle() + 4; x < s.width - EditorScreen.SIDE; x += 4)
-              if (p.equals(s.tiles.view().under(x, y))
-                  && p.equals(s.tiles.view().under(x + 12, y))
-                  && p.equals(s.tiles.view().under(x, y + 12)))
-                return new double[] {x + 6, y + 6};
-          return null;
+          Map<BlockPos, double[]> out = new java.util.HashMap<>();
+          var view = s.buildings.view();
+          for (double y = EditorScreen.TOP + 40; y < s.bottom() - 40; y += 3)
+            for (double x = s.middle() + 4; x < s.width - EditorScreen.SIDE; x += 3) {
+              BlockPos p = view.under(x, y);
+              if (p == null || out.containsKey(p)) continue;
+              if (p.equals(view.under(x + 4, y + 4)) && p.equals(view.under(x + 4, y))
+                  && p.equals(view.under(x, y + 4))) out.put(p, new double[] {x + 2, y + 2});
+            }
+          return out;
         });
+  }
+
+  private double[] at(BlockPos p) {
+    double[] at = seen().get(p);
+    if (at == null) throw new AssertionError(p + " can't be seen");
+    return at;
   }
 
   /** Clicks whatever says these words, scrolling its list to it first if it has to. */
@@ -392,6 +488,10 @@ public final class UseTheEditor implements FabricClientGameTest {
   }
 
   private void film(int ticks) {
+    if (!Boolean.getBoolean("codecity.frames")) {
+      game.waitTicks(ticks);
+      return;
+    }
     Path to = Path.of(System.getProperty("codecity.film"));
     for (int i = 0; i < ticks; i += FRAME_TICKS) {
       game.waitTicks(FRAME_TICKS);

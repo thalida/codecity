@@ -1,26 +1,27 @@
 package io.codecity.editor;
 
+import io.codecity.mod.pack.Building;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-/** Small pictures of blocks and tiles for the menus. */
+/** Small pictures of blocks and buildings for the menus. */
 final class Pictures {
-  /** A tile seen flat from its front, or from above if it lies on the ground. */
-  private record Flat(Tile of, BlockState[][] seen) {}
+  /** A building seen flat from its front. */
+  private record Flat(Building of, BlockState[][] seen) {}
 
-  private static final Map<Workshop.Name, Flat> TILES = new HashMap<>();
+  private static final Map<Workshop.Name, Flat> FRONTS = new HashMap<>();
 
   private Pictures() {}
 
@@ -29,11 +30,20 @@ final class Pictures {
   }
 
   static String name(String block) {
-    return block(block).getName().getString();
+    return name(block(block));
+  }
+
+  /** Air is how a palette says that nothing goes there. */
+  static String name(Block b) {
+    return b == Blocks.AIR ? "Nothing" : b.getName().getString();
   }
 
   /** The block as it looks in an inventory. A few, like potted plants, aren't in any. */
   static void block(GuiGraphicsExtractor g, Block b, int x, int y) {
+    if (b == Blocks.AIR) {
+      g.outline(x + 2, y + 2, 12, 12, Look.HINT);
+      return;
+    }
     ItemStack item = new ItemStack(b);
     if (item.isEmpty()) sprite(g, b.defaultBlockState(), x + 1, y + 1, 14, 14);
     else g.item(item, x, y);
@@ -43,16 +53,16 @@ final class Pictures {
     var look =
         Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(s);
     int color = 0xFF000000 | s.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col;
-    boolean gray = s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+    boolean gray = s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(Blocks.GRASS_BLOCK);
     g.blitSprite(GuiPipeline.TEXTURED, look.sprite(), x, y, w, h, gray ? color : -1);
   }
 
-  static void tile(
-      GuiGraphicsExtractor g, Workshop.Name name, Tile tile, int x, int y, int size) {
-    Flat flat = TILES.get(name);
-    if (flat == null || flat.of != tile) {
-      flat = new Flat(tile, flat(tile));
-      TILES.put(name, flat);
+  static void building(
+      GuiGraphicsExtractor g, Workshop.Name name, Building of, int x, int y, int size) {
+    Flat flat = FRONTS.get(name);
+    if (flat == null || flat.of != of) {
+      flat = new Flat(of, flat(of));
+      FRONTS.put(name, flat);
     }
     g.fill(x, y, x + size, y + size, Look.SKY);
     int wide = flat.seen.length;
@@ -78,18 +88,10 @@ final class Pictures {
     return shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds();
   }
 
-  private static BlockState[][] flat(Tile t) {
-    Vec3i s = t.size();
-    boolean above = s.getY() < s.getZ() && !t.kind().equals("Walls");
-    BlockState[][] out = new BlockState[s.getX()][above ? s.getZ() : s.getY()];
+  private static BlockState[][] flat(Building b) {
+    BlockState[][] out = new BlockState[b.size().getX()][b.size().getY()];
     // Blocks come lowest and furthest back first, so the ones seen last are in front.
-    t.blocks()
-        .forEach(
-            (p, b) -> {
-              if (b.isAir()) return;
-              if (above) out[p.getX()][p.getZ()] = b;
-              else out[p.getX()][s.getY() - 1 - p.getY()] = b;
-            });
+    b.blocks().forEach((p, s) -> out[p.getX()][b.size().getY() - 1 - p.getY()] = s);
     return out;
   }
 }

@@ -1,0 +1,98 @@
+package io.codecity.mod.pack;
+
+import io.codecity.core.pack.Palette;
+import io.codecity.core.pack.Shape.Grown;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.BlockFamilies;
+import net.minecraft.data.BlockFamily;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Turns a building from a pack into the blocks of one file's building. */
+public final class Builder {
+  /** The game's own lists of which blocks are the same material in another form. */
+  private static final Map<Block, BlockFamily> FAMILIES = new HashMap<>();
+
+  private static final Map<Block, BlockFamily.Variant> FORMS = new HashMap<>();
+
+  static {
+    BlockFamilies.getAllFamilies()
+        .forEach(
+            f ->
+                f.getVariants()
+                    .forEach(
+                        (form, b) -> {
+                          FORMS.putIfAbsent(b, form);
+                          FAMILIES.putIfAbsent(b, f);
+                        }));
+    BlockFamilies.getAllFamilies().forEach(f -> FAMILIES.put(f.getBaseBlock(), f));
+  }
+
+  private final HolderGetter<Block> all;
+
+  public Builder(HolderGetter<Block> all) {
+    this.all = all;
+  }
+
+  /**
+   * Blocks by where they go, counted from the building's lowest left corner at the back. How they
+   * join their neighbors is left to the world they go in.
+   */
+  public Map<BlockPos, BlockState> build(
+      Building b, Grown grown, Optional<Palette> palette, long file) {
+    Map<BlockPos, BlockState> out = new HashMap<>();
+    for (int y = 0; y < grown.y().length; y++)
+      for (int z = 0; z < grown.z().length; z++)
+        for (int x = 0; x < grown.x().length; x++) {
+          BlockPos from = new BlockPos(grown.x()[x], grown.y()[y], grown.z()[z]);
+          BlockState placed = b.blocks().get(from);
+          if (placed == null) continue;
+          BlockPos to = new BlockPos(x, y, z);
+          String label = b.label(from);
+          out.put(
+              to,
+              label.isEmpty()
+                  ? placed
+                  : palette
+                      .flatMap(p -> p.block(label, file * 31 + to.asLong()))
+                      .flatMap(this::named)
+                      .map(wanted -> like(placed, wanted))
+                      .orElse(placed));
+        }
+    return out;
+  }
+
+  private Optional<Block> named(String name) {
+    return Optional.ofNullable(Identifier.tryParse(name))
+        .flatMap(id -> all.get(ResourceKey.create(Registries.BLOCK, id)))
+        .map(h -> h.value());
+  }
+
+  /**
+   * The wanted material in the form that was built: stairs stay stairs, turned the same way. A
+   * material without that form leaves the block as it was built.
+   */
+  static BlockState like(BlockState placed, Block wanted) {
+    if (wanted.defaultBlockState().isAir()) return wanted.defaultBlockState();
+    Block to = wanted;
+    BlockFamily.Variant form = FORMS.get(placed.getBlock());
+    if (form != null && !full(placed.getBlock()) && form != FORMS.get(wanted)) {
+      BlockFamily family = FAMILIES.get(wanted);
+      to = family == null ? null : family.get(form);
+    }
+    return to == null ? placed : to.withPropertiesOf(placed);
+  }
+
+  private static boolean full(Block b) {
+    return Block.isShapeFullBlock(
+        b.defaultBlockState().getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+  }
+}

@@ -51,14 +51,14 @@ public final class EditorMod implements ModInitializer {
         });
     ServerTickEvents.END_SERVER_TICK.register(
         server -> {
-          if (workshop != null && server.getTickCount() % LOOK_EVERY == 0) workshop.look();
+          if (workshop != null && server.getTickCount() % LOOK_EVERY == 0) workshop.lookNearPlayers();
         });
     // Looking now, before another block goes there, is how the label goes with the broken one.
     PlayerBlockBreakEvents.AFTER.register(
         (world, player, at, state, entity) -> {
-          if (workshop != null && !world.isClientSide()) workshop.look();
+          if (workshop != null && !world.isClientSide()) workshop.lookNearPlayers();
         });
-    // The ground is part of the room, not of any tile.
+    // The ground is part of the room, not of any building.
     AttackBlockCallback.EVENT.register(
         (player, world, hand, at, side) -> {
           Workshop w = workshop;
@@ -73,6 +73,11 @@ public final class EditorMod implements ModInitializer {
     rules.set(GameRules.ADVANCE_WEATHER, false, server);
     rules.set(GameRules.SPAWN_MOBS, false, server);
     rules.set(GameRules.RANDOM_TICK_SPEED, 0, server);
+    // A new world starts at sunrise, which colors everything.
+    server
+        .getCommands()
+        .performPrefixedCommand(
+            server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
     try {
       workshop =
           new Workshop(

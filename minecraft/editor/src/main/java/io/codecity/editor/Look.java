@@ -1,5 +1,8 @@
 package io.codecity.editor;
 
+import io.codecity.core.pack.Palette;
+import io.codecity.core.render.BlockGrid;
+import io.codecity.mod.pack.Building;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +38,15 @@ final class Look {
   private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
 
   /** One entry in the list of what fills a spot, which CodeCity knows and no palette does. */
-  static final List<String> FROM_THE_FILE =
-      List.of("wall color", "window", "icon", "picture", "chimney fire", "chimney hay");
+  static final List<String> FROM_THE_FILE = List.of(Palette.WALL, Palette.WINDOW);
+
+  /** The color of each way a building can grow. */
+  static final Map<Building.Way, Integer> WAYS =
+      Map.of(
+          Building.Way.ACROSS, 0xFF6BE07A, Building.Way.BACK, 0xFFFFA24A, Building.Way.UP,
+          0xFF5AB0FF);
+
+  static final int FLOOR = 0xFFFFFFFF;
 
   private Look() {}
 
@@ -47,13 +57,13 @@ final class Look {
     return 0xFF000000 | Mth.hsvToRgb((n * .618034f + .08f) % 1f, .7f, 1f);
   }
 
-  static void labels(ClientLevel level, Workshop.Place place, Tile tile, List<String> labels) {
+  static void labels(ClientLevel level, Workshop.Place place, Building building, List<String> labels) {
     Map<String, Set<BlockPos>> full = new java.util.HashMap<>();
-    tile.marks()
+    building.marks()
         .forEach(
             (spot, mark) -> {
               BlockPos at = spot.offset(place.at());
-              String label = mark.getStringOr(Tile.LABEL, null);
+              String label = mark.getStringOr(Building.LABEL, null);
               if (label == null) return;
               var shape = level.getBlockState(at).getShape(level, at);
               if (shape.isEmpty() || shape.bounds().equals(FULL))
@@ -66,8 +76,44 @@ final class Look {
     full.forEach((label, spots) -> outline(spots, color(labels, label), 3));
   }
 
-  static void tile(Workshop.Place place) {
+  static void box(Workshop.Place place) {
     Gizmos.cuboid(around(place).inflate(.04), GizmoStyle.stroke(0x99FFFFFF, 2));
+  }
+
+  /** CodeCity's sizes, in blocks. */
+  static int blocks(double units) {
+    return BlockGrid.edge(units);
+  }
+
+  /** Like a ruler round the building: which columns and rows repeat, and where floors start. */
+  static void growth(Workshop.Place place, Building b) {
+    AABB all = around(place);
+    for (Building.Way way : Building.Way.values())
+      for (var span : b.repeats(way)) {
+        double from = span.from() + .1;
+        double to = span.to() + .9;
+        AABB bar =
+            switch (way) {
+              case ACROSS ->
+                  new AABB(
+                      all.minX + from, all.minY, all.maxZ + .5, all.minX + to, all.minY + .3,
+                      all.maxZ + .8);
+              case BACK ->
+                  new AABB(
+                      all.maxX + .5, all.minY, all.minZ + from, all.maxX + .8, all.minY + .3,
+                      all.minZ + to);
+              case UP ->
+                  new AABB(
+                      all.minX - .8, all.minY + from, all.maxZ - .3, all.minX - .5, all.minY + to,
+                      all.maxZ);
+            };
+        Gizmos.cuboid(bar, GizmoStyle.fill(WAYS.get(way)));
+      }
+    for (int row : b.floors()) {
+      double y = all.minY + row;
+      Gizmos.line(
+          new Vec3(all.minX - 1.6, y, all.maxZ), new Vec3(all.minX - .3, y, all.maxZ), FLOOR, 4);
+    }
   }
 
   static AABB around(Workshop.Place place) {

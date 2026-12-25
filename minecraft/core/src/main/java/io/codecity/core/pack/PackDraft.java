@@ -23,8 +23,6 @@ public final class PackDraft {
   /** The colors a file type can have. CodeCity picks them by hue, so there's no gray or brown. */
   public static final List<String> FILE_COLORS = BuildingColors.families();
 
-  private static final String EVERY_COLOR = "any color";
-  private static final String DECORATION = "old decoration";
   private static final String FREQUENCY = "often";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -60,24 +58,7 @@ public final class PackDraft {
   }
 
   public static PackDraft read(String json) {
-    JsonObject pack = JsonParser.parseString(json).getAsJsonObject();
-    JsonObject palettes = existing(pack, "palettes");
-    if (!palettes.isEmpty() && pack.has(DECORATION)) {
-      JsonElement shared = pack.remove(DECORATION);
-      for (String name : palettes.keySet()) {
-        JsonObject palette = palettes.getAsJsonObject(name);
-        if (!palette.has(DECORATION)) palette.add(DECORATION, shared.deepCopy());
-      }
-    }
-    for (String name : palettes.keySet()) {
-      JsonObject windows = existing(palettes.getAsJsonObject(name), Rows.WINDOWS.key);
-      JsonElement shared = windows.remove(EVERY_COLOR);
-      if (shared == null) continue;
-      for (String color : FILE_COLORS) {
-        if (!windows.has(color)) windows.add(color, shared.deepCopy());
-      }
-    }
-    return new PackDraft(pack);
+    return new PackDraft(JsonParser.parseString(json).getAsJsonObject());
   }
 
   public String write() {
@@ -196,24 +177,6 @@ public final class PackDraft {
           if (frequency < 0) throw new IllegalArgumentException("a frequency can't be below 0");
           requireKnown(palettes(), palette);
           child(next, "palettes").getAsJsonObject(palette).addProperty(FREQUENCY, frequency);
-        });
-  }
-
-  /** The blocks CodeCity may leave on old buildings of this palette. */
-  public List<String> decoration(String palette) {
-    JsonObject p = palette(palette);
-    List<String> out = new ArrayList<>();
-    if (p.has(DECORATION)) p.getAsJsonArray(DECORATION).forEach(e -> out.add(e.getAsString()));
-    return List.copyOf(out);
-  }
-
-  public void setDecoration(String palette, List<String> blocks) {
-    change(
-        next -> {
-          requireKnown(palettes(), palette);
-          JsonArray list = new JsonArray();
-          blocks.forEach(list::add);
-          child(next, "palettes").getAsJsonObject(palette).add(DECORATION, list);
         });
   }
 
