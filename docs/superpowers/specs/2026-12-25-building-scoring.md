@@ -121,3 +121,41 @@ the wooden eave run up to the wing roof, and the aging fixes.
 
 Still not tried: other sizes, other styles, the blind sheet, the street. The person has not
 yet crossed out real builds they dislike.
+
+## Third try: the first house, tower and hall
+
+Six new reviewers, each comparing 8 parts with 3 real houses. All six caught every hidden test.
+
+| House | Better | As good | Worse |
+| --- | --- | --- | --- |
+| First house | 57 | 81 | 6 |
+| Hall | 55 | 81 | 8 |
+| Tower | 43 | 83 | 18 |
+
+- **Failed:** the tower's way in, worse than two or more real houses for 3 of 6 reviewers. The porch
+  brackets hid the door.
+- **Before and after:** both reviewers of each house picked the new one.
+- **Checked in the game and fixed:** the hidden door, open fires on all four chimneys, the tower
+  chimney touching the timber floor, a post in front of the hall's end windows, a window jammed into
+  the first house's round tower, and moss that skipped some kinds of stone.
+
+## Fourth try: all four houses after those fixes
+
+Four new reviewers. All four caught every hidden test.
+
+| House | Better | As good | Worse |
+| --- | --- | --- | --- |
+| First house | 39 | 56 | 1 |
+| Hall | 38 | 55 | 3 |
+| Tower | 35 | 55 | 6 |
+| Townhouse | 33 | 58 | 5 |
+
+- **Failed:** the tower's windows, worse than two or more real houses for 2 of 4 reviewers. They had
+  been moved level with the wall after the third try, which made them flat.
+- **Before and after:** the new first house, hall and townhouse were picked. The old tower was picked
+  narrowly, for its set-back door and windows.
+- **Ageing:** nothing broken on the tower or hall. The upper floors look new at every age and the roof
+  moss is too bright. Both belong in the palettes.
+- **Changed since, so not covered by these scores:** the tower's door and narrow windows are set back
+  again, with shutters on the windows; the townhouse passage has a full arch; the chimneys mix two
+  close stones.
