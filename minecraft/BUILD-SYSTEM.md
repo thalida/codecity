@@ -74,17 +74,42 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 2. Order: research, build whole buildings, score, turn them into something CodeCity can repeat, score
    again, fix, repeat.
 
+## Building checklist
+
+The same list for every building in every style. Each line is about the building's own era:
+not "is this a good roof" but "is this a good roof for that era", next to real builds of it. Go through
+it on full-size pictures of all sides, new, halfway and fully weathered. Fix what fails before anyone
+scores it.
+
+- [ ] **Shape:** the outline is one that era would build at this size, and is interesting without any
+      color or detail.
+- [ ] **Roof:** it is that era's kind of roof, has a character of its own, and its edges are finished.
+- [ ] **Windows:** they are that era's windows, line up with what is above and below, and leave some
+      wall plain.
+- [ ] **Depth:** walls step in and out the way that era built, and whatever sticks out is held up.
+- [ ] **Base:** it meets the ground the way that era did, and the ground floor is a real floor.
+- [ ] **Door:** you find it at once, and it is an entrance of that era.
+- [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
+- [ ] **Weathering:** it gathers where wear would, and never looks scattered.
+- [ ] **AI check:** it feels designed by a person. No bay stamped everywhere, no details scattered for no
+      reason, no parts that hold nothing up.
+- [ ] **Does it fit:** hidden among real builds of its era, it belongs and isn't the odd one out.
+- [ ] **Its own building:** it doesn't share an outline or main feature with another one in the pack.
+
 ## Judging
 
 1. Only real in-game pictures, without shaders, are shown or scored.
-2. Buildings are hidden among many different real builds and scored by fresh reviewers. Each round
-   ends with a heat map.
-3. A style passes when reviewers pick mine no more often than real builds, my average is within 5
+2. Buildings go through the checklist first. Reviewers are the last blind test, never the design check.
+3. Buildings are hidden among many different real builds and scored by fresh reviewers. There is one
+   scorecard per criterion, listing every building with its score and the reason for it. The criteria
+   are shape, roof, windows, depth, base, door and detail, each judged for the building's era, then the AI
+   check and does it fit. Each round ends with a heat map.
+4. A style passes when reviewers pick mine no more often than real builds, my average is within 5
    points of the real average, and there are at least 6 new reviewers a sheet. The mark is never made
    easier.
-4. Never held against a building: the file's color, its height or width alone, the square plot.
-5. Real scores are reported, bad ones too. Nothing is called good before it has passed.
-6. Thalida sees finished buildings after they pass, and approves everything before it goes in the mod.
+5. Never held against a building: the file's color, its height or width alone, the square plot.
+6. Real scores are reported, bad ones too. Nothing is called good before it has passed.
+7. Thalida sees finished buildings after they pass, and approves everything before it goes in the mod.
 
 ## Check at every step
 
