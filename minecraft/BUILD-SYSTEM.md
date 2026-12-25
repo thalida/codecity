@@ -54,7 +54,9 @@ A pack is whole buildings, labels and palettes.
    gate, a path, whatever suits the style. It grows to cover the whole plot, the middle of its gateway
    lines up with the building's front door, and it stays out of wherever the building stands. A bed
    or a woodpile the building would cut into is left out whole, so keep things in it small and apart.
-   The ground next to it carries on there, and on under the building. A yard should fill every plot
+   The ground next to it carries on there, and on under the building. Whatever hung on a piece that is
+   left out goes with it. A building can bring its own ground, like a path to its door, and nothing
+   from the yard stands on that. A yard should fill every plot
    exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
    gate and its roof, goes on columns and rows that don't repeat.
    You build in empty space, up and down from a floor that only shows where the street is. Nothing is
@@ -64,6 +66,8 @@ A pack is whole buildings, labels and palettes.
 5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
    100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
+   A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
+   label with nothing for an age keeps what it had at the age before.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
    building needs some blocks labeled "wall color".
@@ -88,7 +92,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. No floating parts, no accidental
    gaps, nothing that falls or grows.
 2. Insides stay empty and lit, with nowhere for monsters to appear.
-3. Weathering is gradual and follows the last edit. Buildings don't collapse.
+3. Weathering is gradual and follows the last edit, for the building and its yard alike. 50 is
+   clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber, a dead and barren
+   yard. That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
+   shows its file's color.
 4. Original designs, never copies of someone's build.
 
 ## Medieval
@@ -127,29 +134,14 @@ scores it.
    corners, walls, windows, door, base, colors. For each part ask whether a real builder would put it
    there, and why. Write down everything wrong before changing anything. Colors are compared with
    the real builds in the research, on every building, before they are used.
-3. Every building gets the rubric. Fresh reviewers see one building at a time, in photos from its
-   front, corners and back, and first say what it is and what they would remember. Then they read the
-   look: the era or style, and what each part should do for it. A new style only needs a new look.
-
-   | Part | The question, for the era being judged |
-   | --- | --- |
-   | Shape | Is this an outline from that era, clear and memorable? |
-   | Roof | Is this a well-built roof from that era? |
-   | Walls | Are these walls from that era, with depth? |
-   | Windows | Are these windows from that era? |
-   | Bottom | Does it meet the ground the way that era's buildings do? |
-   | Door | Is this a door from that era, and can you tell it's the way in? |
-   | Detail | Are these things from that era, enough but not crowded? |
-   | Together | Do all the parts look like one building from that era? |
-   | Fits | Would it fit in with other good builds from that era? |
-   | Yard | Next to real yards of that era: are its path, gate, planting and things as rich, and is the plot full? |
-
-   Each answer is good, fix or can't see, with a reason about the era and the photo that shows the
-   part best. A fix must point at the building. Can't see means a better photo is needed; it never
-   counts against the building, and a part hidden in one photo is judged from another. Results are
-   shown as one color grid, buildings by parts.
-   Each style also ends with a blind sheet: the buildings hidden among many real ones, with a real
-   person's house copied into our plain world beside them to show how much the picture costs.
+3. Fresh reviewers move around whole plots in the real game, at a spread of the sizes files really
+   have. They compare every part with the same part on three real houses and three real yards: worse,
+   as good or better. "Worse" must name a difference in the blocks. A few plots have planted faults,
+   and a reviewer who misses them isn't counted. A part needs work when half or more of the counted
+   reviewers find it worse than at least two of the three. Before anything is changed, look at it in
+   the game: would a real builder do that? Results are shown as one color grid, plots by parts.
+   `docs/superpowers/specs/2026-12-25-building-scoring.md` has the whole method. Each style also ends
+   with a blind sheet: the buildings hidden among many real ones.
 4. Never fix only the top complaint. Read every section for every building, find what one cause does
    to several sections at once, and pick the change that helps most of them. Before making it, name what
    scored well and must stay. After it, check that no other section got worse.
