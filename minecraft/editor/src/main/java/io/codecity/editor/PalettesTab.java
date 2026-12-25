@@ -114,6 +114,10 @@ final class PalettesTab extends EditorScreen.Tab {
     for (String row : d.rows(open, page)) y = row(d, row, x, y, w, age);
     if (page == Rows.LABELS) y = under(d, x, y, w);
     else {
+      if (page == Rows.WALLS)
+        y = ui.lines(
+            "A color left empty uses its own concrete, wool and terracotta.", x, y + 6, w,
+            Look.HINT);
       ui.button(
           "Use these for every palette", x, y + 6, 160, Ui.Style.PLAIN,
           () -> {

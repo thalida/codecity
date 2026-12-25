@@ -46,12 +46,17 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return Choose.one(draft.palettes(), draft::frequency, w.file, 2);
   }
 
-  /** One of the fitting buildings, in a palette of choice. Without one it stays as built. */
+  /** One of the fitting buildings, in a palette of choice. Without one, only the file's color. */
   public Made make(Wanted w, String name, Optional<String> palette, Builder builder) {
     Building b = buildings.get(name);
     Grown grown = b.shape().on(w.plot, w.floors).orElseThrow();
     Map<BlockPos, BlockState> blocks =
-        builder.build(b, grown, palette.map(p -> new Palette(draft, p, w.color, w.age)), w.file);
+        builder.build(
+            b, grown,
+            palette
+                .map(p -> new Palette(draft, p, w.color, w.age))
+                .orElseGet(() -> Palette.plain(w.color, w.age)),
+            w.file);
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
     return new Made(name, palette.orElse(""), size, blocks);
   }

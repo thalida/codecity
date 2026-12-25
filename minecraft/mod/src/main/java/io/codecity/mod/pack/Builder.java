@@ -47,7 +47,7 @@ public final class Builder {
    * join their neighbors is left to the world they go in.
    */
   public Map<BlockPos, BlockState> build(
-      Building b, Grown grown, Optional<Palette> palette, long file) {
+      Building b, Grown grown, Palette palette, long file) {
     Map<BlockPos, BlockState> out = new HashMap<>();
     for (int y = 0; y < grown.y().length; y++)
       for (int z = 0; z < grown.z().length; z++)
@@ -62,7 +62,7 @@ public final class Builder {
               label.isEmpty()
                   ? placed
                   : palette
-                      .flatMap(p -> p.block(label, file, to.getX(), to.getY(), to.getZ()))
+                      .block(label, file, to.getX(), to.getY(), to.getZ())
                       .flatMap(this::named)
                       .map(wanted -> like(placed, wanted))
                       .orElse(placed));

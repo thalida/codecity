@@ -25,6 +25,7 @@ public final class BuildingColors {
   private static final int MAX_GROUPS = 4;
   private static final double SECONDS_PER_DAY = 86_400;
   private static final JsonArray FAMILIES = loadFamilies();
+  private static final List<String> NAMES = names();
   private static final String[][] BLOCKS = blocks();
 
   private final PaletteSettings palette;
@@ -74,6 +75,10 @@ public final class BuildingColors {
 
   /** Every color a file type can have, by Minecraft's name for it. */
   public static List<String> families() {
+    return NAMES;
+  }
+
+  private static List<String> names() {
     List<String> names = new ArrayList<>();
     FAMILIES.forEach(f -> names.add(f.getAsJsonObject().get("name").getAsString()));
     return List.copyOf(names);
@@ -106,9 +111,13 @@ public final class BuildingColors {
   }
 
   private String block(String extension, ColorStep step) {
-    String color = palette.colorByExtension().get(extension);
-    if (color == null) return block(hue(extension, palette), step);
-    return "minecraft:" + color + "_" + step.material();
+    return ofFamily(NAMES.indexOf(color(extension, palette)), step);
+  }
+
+  /** A file type's color, always one of {@link #families}: its own if set, else its hue's. */
+  public static String color(String extension, PaletteSettings p) {
+    String own = p.colorByExtension().get(extension);
+    return own != null && NAMES.contains(own) ? own : NAMES.get(family(hue(extension, p)));
   }
 
   /** The block for one family, in the order of colour-families.json. */

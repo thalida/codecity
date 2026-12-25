@@ -1,6 +1,7 @@
 package io.codecity.editor;
 
 import io.codecity.core.pack.Grow.Span;
+import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape;
 import io.codecity.core.pack.Shape.Limit;
 import io.codecity.core.settings.SettingsLoader;
@@ -186,6 +187,9 @@ final class BuildingsTab extends EditorScreen.Tab {
     if (b.floors().isEmpty())
       y = ui.lines("Pick a block to say where a floor starts.", x, y, in, Look.HINT) + 4;
     y = ui.lines(canHave(b), x, y + 3, in, Look.QUIET) + 6;
+    if (!b.uses(Palette.WALL))
+      y = ui.lines("Label some blocks wall color, or it can't show a file's color.", x, y, in,
+              Look.YELLOW) + 6;
     y = limits("For files with this many floors", Building.FOR_FLOORS, b, x, y, in);
     y = limits("For plots this wide", Building.FOR_WIDTH, b, x, y, in);
     y = ui.heading("Frequency", x, y);

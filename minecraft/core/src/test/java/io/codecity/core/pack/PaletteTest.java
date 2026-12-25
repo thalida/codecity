@@ -16,7 +16,8 @@ class PaletteTest {
     pack.addLabel("frame");
     pack.addPalette("One");
     pack.addRow("One", "frame");
-    pack.setBlocks("One", Rows.LABELS, "frame", 0, List.of(new Choice("a", 70), new Choice("b", 30)));
+    pack.setBlocks(
+        "One", Rows.LABELS, "frame", 0, List.of(new Choice("a", 70), new Choice("b", 30)));
     pack.setBlocks("One", Rows.LABELS, "frame", 100, List.of(new Choice("old", 100)));
     pack.setBlocks("One", Rows.WALLS, "red", 0, List.of(new Choice("red wall", 100)));
     pack.setBlocks("One", Rows.WALLS, "blue", 0, List.of(new Choice("blue wall", 100)));
@@ -69,7 +70,25 @@ class PaletteTest {
     assertEquals(1, share(0, Palette.WALL, "red wall"));
     assertEquals(1, share(0, Palette.WINDOW, "red glass"));
     assertEquals(
-        Optional.of("blue wall"), new Palette(pack(), "One", "blue", 0).block(Palette.WALL, 7, 1, 2, 3));
+        Optional.of("blue wall"),
+        new Palette(pack(), "One", "blue", 0).block(Palette.WALL, 7, 1, 2, 3));
+  }
+
+  @Test
+  void everyFileColorPaintsTheWallsEvenWhenThePackSaysNothing() {
+    for (String color : PackDraft.FILE_COLORS)
+      for (int age : PackDraft.AGES) {
+        Optional<String> plain = Palette.plain(color, age).block(Palette.WALL, 7, 1, 2, 3);
+        assertTrue(plain.orElse("").startsWith("minecraft:" + color + "_"), color + " at " + age);
+        PackDraft bare = PackDraft.create("Bare");
+        bare.addPalette("None");
+        assertEquals(plain, new Palette(bare, "None", color, age).block(Palette.WALL, 7, 1, 2, 3));
+        bare.setBlocks("None", Rows.WALLS, color, 100, List.of(new Choice("own", 100)));
+        Optional<String> wall =
+            new Palette(bare, "None", color, age).block(Palette.WALL, 7, 1, 2, 3);
+        assertEquals(age == 100 ? Optional.of("own") : plain, wall);
+      }
+    assertEquals(Optional.empty(), Palette.plain("red", 0).block("frame", 7, 1, 2, 3));
   }
 
   @Test
@@ -111,6 +130,5 @@ class PaletteTest {
   @Test
   void saysNothingAboutLabelsItDoesNotHave() {
     assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 7, 1, 2, 3));
-    assertEquals(Optional.empty(), new Palette(pack(), "One", "green", 0).block(Palette.WALL, 7, 1, 2, 3));
   }
 }

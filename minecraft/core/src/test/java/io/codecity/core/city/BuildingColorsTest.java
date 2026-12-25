@@ -19,10 +19,6 @@ import org.junit.jupiter.api.Test;
 
 class BuildingColorsTest {
   private static final PaletteSettings P = SettingsLoader.paletteDefaults();
-  private static final Set<String> DYES =
-      Set.of(
-          "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime",
-          "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink");
   private static final Instant NOW = Instant.parse("2026-12-23T12:00:00Z");
 
   private static FileNode edited(String ext, String modified) {
@@ -82,17 +78,32 @@ class BuildingColorsTest {
     assertEquals(P.hueByExtension().keySet(), P.colorByExtension().keySet());
     assertEquals("yellow", P.colorByExtension().get(".py"));
     P.colorByExtension()
-        .forEach((type, color) -> assertTrue(DYES.contains(color), type + " is " + color));
+        .forEach(
+            (type, color) ->
+                assertTrue(BuildingColors.families().contains(color), type + " is " + color));
   }
 
   @Test
-  void aFileTypeCanBeAnyMinecraftColor() {
-    PaletteSettings brown =
-        new PaletteSettings(90, P.hueByExtension(), Map.of(".py", "brown"), P.haloWidth());
+  void aFileTypeCanBeAnotherHueButNeverOneWithoutColor() {
+    assertEquals("minecraft:pink_concrete", python("pink"));
+    for (String dull : List.of("white", "light_gray", "gray", "black", "brown", "pnik"))
+      assertEquals("minecraft:yellow_concrete", python(dull), dull);
+  }
+
+  private static String python(String color) {
+    PaletteSettings own =
+        new PaletteSettings(90, P.hueByExtension(), Map.of(".py", color), P.haloWidth());
     FileNode file = editedDaysAgo(0);
-    BuildingColors c = new BuildingColors(List.of(file), NOW, brown);
-    assertEquals("minecraft:brown_concrete", c.wall(file));
-    assertEquals("minecraft:brown_concrete", c.vivid(file));
+    BuildingColors c = new BuildingColors(List.of(file), NOW, own);
+    assertEquals(c.vivid(file), c.wall(file));
+    return c.wall(file);
+  }
+
+  @Test
+  void anyFileTypeAtAllHasAHue() {
+    for (String type :
+        List.of("", ".", ".nobody-knows", ".\u6f22\u5b57", ".\ud83d\ude00", "Makefile"))
+      assertTrue(BuildingColors.families().contains(BuildingColors.color(type, P)), type);
   }
 
   @Test

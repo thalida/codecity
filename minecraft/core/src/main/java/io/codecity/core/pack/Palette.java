@@ -1,8 +1,11 @@
 package io.codecity.core.pack;
 
+import io.codecity.core.city.BuildingColors;
+import io.codecity.core.city.ColorStep;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,22 +26,39 @@ public final class Palette {
    * @param age from 0 (brand new) to 100 (oldest)
    */
   public Palette(PackDraft pack, String name, String color, double age) {
-    this.age = age;
-    this.patch = pack.patch(name);
+    this(color, age, pack.patch(name));
     for (String label : pack.rows(name, Rows.LABELS)) read(pack, name, Rows.LABELS, label, label);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
   }
 
+  private Palette(String color, double age, int patch) {
+    this.age = age;
+    this.patch = patch;
+    int family = PackDraft.FILE_COLORS.indexOf(color);
+    rows.put(
+        WALL,
+        Arrays.stream(ColorStep.values())
+            .map(step -> List.of(new Choice(BuildingColors.ofFamily(family, step), 100)))
+            .toList());
+  }
+
+  /** Only the file's color, for a pack without palettes. */
+  public static Palette plain(String color, double age) {
+    return new Palette(color, age, 1);
+  }
+
   private void read(PackDraft pack, String name, Rows kind, String row, String label) {
     if (!pack.rows(name, kind).contains(row)) return;
     List<List<Choice>> ages = new ArrayList<>();
+    // Walls already have the plain file color, so an age the pack leaves out still has its hue.
+    List<List<Choice>> plain = rows.get(label);
     List<Choice> before = List.of();
     for (int a : PackDraft.AGES) {
       List<Choice> now = pack.blocks(name, kind, row, a);
       // An age left empty looks like the one before it.
       if (!now.isEmpty()) before = now;
-      ages.add(before);
+      ages.add(before.isEmpty() && plain != null ? plain.get(ages.size()) : before);
     }
     rows.put(label, ages);
   }
