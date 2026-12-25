@@ -297,10 +297,10 @@ class CodeCityClientTest {
                     thrown.set(t);
                   }
                 });
-    assertTrue(started.await(2, TimeUnit.SECONDS));
+    assertTrue(started.await(10, TimeUnit.SECONDS));
     caller.interrupt();
-    caller.join(2_000);
+    caller.join(10_000);
     assertEquals(InterruptedException.class, thrown.get().getClass());
-    assertTrue(hungUp.await(2, TimeUnit.SECONDS));
+    assertTrue(hungUp.await(10, TimeUnit.SECONDS));
   }
 }

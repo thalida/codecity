@@ -376,14 +376,20 @@ public final class WorkshopGameTest {
     // the house stands in the middle: one bed runs into it from the front, one stays clear behind it
     Map<BlockPos, BlockState> drawn = new HashMap<>();
     for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++)
+      for (int z = 0; z < plot; z++) {
+        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
         if (x == 0 || z == 0 || x == plot - 1 || z == plot - 1)
-          drawn.put(new BlockPos(x, 0, z), Blocks.OAK_FENCE.defaultBlockState());
-    for (int z = plot / 2; z < plot - 1; z++)
-      drawn.put(new BlockPos(plot / 2, 0, z), Blocks.HAY_BLOCK.defaultBlockState());
-    drawn.put(new BlockPos(plot / 2, 0, 1), Blocks.MELON.defaultBlockState());
+          drawn.put(new BlockPos(x, 1, z), Blocks.OAK_FENCE.defaultBlockState());
+      }
+    for (int z = plot / 2; z < plot - 1; z++) {
+      drawn.put(new BlockPos(plot / 2, 0, z), Blocks.PODZOL.defaultBlockState());
+      drawn.put(new BlockPos(plot / 2, 1, z), Blocks.HAY_BLOCK.defaultBlockState());
+    }
+    drawn.put(new BlockPos(plot / 2, 1, 1), Blocks.MELON.defaultBlockState());
     Building yard =
-        new Building(new Vec3i(plot, 1, plot), drawn, Map.of(), new CompoundTag()).asYard(true);
+        new Building(new Vec3i(plot, 2, plot), drawn, Map.of(), new CompoundTag())
+            .asYard(true)
+            .withGround(1);
     m.w.change(m.id, s -> s.with("beds", yard));
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
     BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND + 1);
@@ -393,6 +399,11 @@ public final class WorkshopGameTest {
           !world(t).getBlockState(at.offset(plot / 2, 0, z)).is(Blocks.HAY_BLOCK), "hay at " + z);
     t.assertTrue(
         world(t).getBlockState(at.offset(plot / 2, 0, plot - 1)).is(Blocks.OAK_FENCE), "no fence");
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++)
+        t.assertTrue(
+            world(t).getBlockState(at.offset(x, -1, z)).is(Blocks.MOSS_BLOCK),
+            "the ground is wrong at " + x + " " + z);
     t.succeed();
   }
 

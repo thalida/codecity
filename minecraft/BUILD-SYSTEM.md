@@ -53,9 +53,10 @@ A pack is whole buildings, labels and palettes.
 4. **A yard** shows how big the plot is. It is built like a building and marked "Yard": a fence, a
    gate, a path, whatever suits the style. It grows to cover the whole plot, the middle of its gateway
    lines up with the building's front door, and it stays out of wherever the building stands. A bed
-   or a woodpile the building would cut into is left out whole, so keep things in it small and apart. It should fill every plot exactly,
-   so give it a repeat that is one block wide. Anything there should be only one of, like a gate and
-   its roof, goes on columns and rows that don't repeat.
+   or a woodpile the building would cut into is left out whole, so keep things in it small and apart.
+   The ground next to it carries on there, and on under the building. A yard should fill every plot
+   exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
+   gate and its roof, goes on columns and rows that don't repeat.
    You build in empty space, up and down from a floor that only shows where the street is. Nothing is
    filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
    the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A

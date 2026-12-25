@@ -119,7 +119,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return new Made(name, yard.orElse(""), palette.orElse(""), at, size, blocks);
   }
 
-  /** Adds the yard wherever the street's ground is reached from the plot's edge, under jetties too. */
+  /**
+   * Adds the yard wherever the street's ground is reached from the plot's edge, under jetties too.
+   * Its soil goes on under the building, which may stand on it or have a cellar in it.
+   */
   private static void around(
       Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, int plot) {
     Set<BlockPos> seen = new HashSet<>();
@@ -139,11 +142,40 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         if (inside && seen.add(to)) next.add(to);
       }
     }
-    Set<BlockPos> left = cut(building, yard, open, plot);
+    open.removeAll(cut(building, yard, open, plot));
+    Map<BlockPos, BlockPos> ground = nearest(open, plot);
+    int deep = yard.keySet().stream().mapToInt(BlockPos::getY).min().orElse(0);
+    for (var g : ground.entrySet())
+      for (int y = deep; y < 0; y++) {
+        BlockState s = yard.get(g.getValue().atY(y));
+        if (s != null) building.putIfAbsent(g.getKey().atY(y), s);
+      }
     yard.forEach(
         (p, s) -> {
-          if (open.contains(p.atY(0)) && !left.contains(p.atY(0))) building.putIfAbsent(p, s);
+          if (p.getY() >= 0 && open.contains(p.atY(0))) building.putIfAbsent(p, s);
         });
+  }
+
+  /** For every spot of the plot the closest open one, whose ground carries on there. */
+  private static Map<BlockPos, BlockPos> nearest(Set<BlockPos> open, int plot) {
+    Map<BlockPos, BlockPos> out = new HashMap<>();
+    Deque<BlockPos> next = new ArrayDeque<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) {
+        BlockPos p = new BlockPos(x, 0, z);
+        if (!open.contains(p)) continue;
+        out.put(p, p);
+        next.add(p);
+      }
+    while (!next.isEmpty()) {
+      BlockPos p = next.remove();
+      for (Direction d : Direction.Plane.HORIZONTAL) {
+        BlockPos to = p.relative(d);
+        if (Math.min(to.getX(), to.getZ()) < 0 || Math.max(to.getX(), to.getZ()) >= plot) continue;
+        if (out.putIfAbsent(to, out.get(p)) == null) next.add(to);
+      }
+    }
+    return out;
   }
 
   /**
