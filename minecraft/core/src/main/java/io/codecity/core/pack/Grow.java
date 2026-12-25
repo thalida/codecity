@@ -28,7 +28,7 @@ public final class Grow {
   private Grow() {}
 
   /**
-   * Repeats marked parts until no more fit, or is empty if there isn't even room for one of each.
+   * Repeats marked parts, or leaves them out, to fill the room. Empty if even that is too wide.
    * Every group of versions gets the same ones in the same order, so what matches keeps matching.
    */
   public static Optional<int[]> across(int size, List<Span> repeats, int room, long seed) {
@@ -37,7 +37,7 @@ public final class Grow {
     int[] wide = new int[most];
     for (int v = 0; v < most; v++) for (List<Span> g : groups) wide[v] += version(g, v).size();
     int left = room - size + repeats.stream().mapToInt(Span::size).sum();
-    if (left < Arrays.stream(wide).min().orElse(0)) return Optional.empty();
+    if (left < 0) return Optional.empty();
     List<Integer> order = new ArrayList<>();
     for (int v; (v = next(wide, order, left, w -> true, seed)) >= 0; left -= wide[v]) order.add(v);
     return Optional.of(
@@ -51,8 +51,8 @@ public final class Grow {
   }
 
   /**
-   * Repeats floors until there are exactly as many as a file has, as evenly as that allows. Empty if
-   * the building can't have that many.
+   * Repeats marked floors, or leaves them out, until there are exactly as many as a file has, as
+   * evenly as that allows. Empty if the building can't have that many.
    *
    * @param floors the first slice of each floor, lowest first
    * @param seed files with another seed get their versions in another order
@@ -73,7 +73,7 @@ public final class Grow {
     for (int i = 0; i < groups.size(); i++) {
       List<Span> g = groups.get(i);
       // A part without a floor in it can't help reach a number of floors, so it stays as drawn.
-      if (share[i] == 0) {
+      if (Arrays.stream(each.get(i)).allMatch(n -> n == 0)) {
         parts.add(g);
         continue;
       }
@@ -137,11 +137,10 @@ public final class Grow {
     int[][] best = new int[wanted + 1][];
     best[0] = new int[0];
     for (int[] sizes : groups) {
-      boolean still = Arrays.stream(sizes).allMatch(s -> s == 0);
       boolean[] can = reachable(sizes, wanted);
       int[][] next = new int[wanted + 1][];
       for (int n = 0; n <= wanted; n++)
-        for (int mine = still ? 0 : 1; mine <= (still ? 0 : n); mine++) {
+        for (int mine = 0; mine <= n; mine++) {
           if (!can[mine] || best[n - mine] == null) continue;
           int[] with = Arrays.copyOf(best[n - mine], best[n - mine].length + 1);
           with[with.length - 1] = mine;

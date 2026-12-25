@@ -38,7 +38,8 @@ class ShapeTest {
 
   @Test
   void neverStandsOnAPlotThatIsTooSmall() {
-    assertTrue(ANY.on(17, 3, 1).isEmpty());
+    assertTrue(ANY.on(17, 3, 1).isPresent(), "it can leave out the column that repeats");
+    assertTrue(ANY.on(16, 3, 1).isEmpty());
   }
 
   @Test
@@ -53,13 +54,13 @@ class ShapeTest {
 
   @Test
   void saysHowManyFloorsItCanHave() {
-    assertEquals(List.of(new Span(3, 40)), ANY.floorsItCanHave(40));
+    assertEquals(List.of(new Span(2, 40)), ANY.floorsItCanHave(40));
     Shape pairs =
         new Shape(
             9, 25, 9, List.of(0, 5, 10, 15), List.of(), List.of(), List.of(new Span(5, 14)),
             Limit.NONE, Limit.NONE);
     assertEquals(
-        List.of(new Span(4, 4), new Span(6, 6), new Span(8, 8)), pairs.floorsItCanHave(9));
+        List.of(new Span(2, 2), new Span(4, 4), new Span(6, 6), new Span(8, 8)), pairs.floorsItCanHave(9));
   }
 
   @Test

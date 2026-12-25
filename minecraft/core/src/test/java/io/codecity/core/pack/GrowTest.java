@@ -70,7 +70,9 @@ class GrowTest {
   void saysWhenItCannotHaveThatManyFloors() {
     List<Integer> starts = List.of(0, 5, 10, 15);
     List<Span> pairs = List.of(new Span(5, 14));
-    assertTrue(Grow.up(20, starts, pairs, 3, 1).isEmpty(), "fewer than drawn");
+    assertTrue(Grow.up(20, starts, pairs, 1, 1).isEmpty(), "fewer than what can't be left out");
+    assertTrue(Grow.up(20, starts, pairs, 3, 1).isEmpty(), "half of the only pair");
+    assertTrue(Grow.up(20, starts, pairs, 2, 1).isPresent(), "no pair at all");
     assertTrue(Grow.up(20, starts, pairs, 5, 1).isEmpty(), "half a pair");
     assertTrue(Grow.up(20, starts, pairs, 6, 1).isPresent());
     assertTrue(Grow.up(20, starts, List.of(), 5, 1).isEmpty(), "nothing repeats");
@@ -107,7 +109,8 @@ class GrowTest {
   @Test
   void aShortBuildingLeavesVersionsOut() {
     assertEquals(2, starts(2, 1).size());
-    assertTrue(Grow.up(22, STARTS, VERSIONS, 1, 1).isEmpty(), "at least one of them stays");
+    assertEquals(1, starts(1, 1).size());
+    assertTrue(Grow.up(22, STARTS, VERSIONS, 0, 1).isEmpty(), "the ground floor always stays");
   }
 
   @Test
@@ -146,7 +149,8 @@ class GrowTest {
   void aNarrowPlotLeavesSidewaysVersionsOut() {
     List<Span> versions = List.of(new Span(1, 3), new Span(4, 6));
     assertEquals(5, Grow.across(8, versions, 6, 1).orElseThrow().length);
-    assertTrue(Grow.across(8, versions, 4, 1).isEmpty());
+    assertEquals(2, Grow.across(8, versions, 4, 1).orElseThrow().length);
+    assertTrue(Grow.across(8, versions, 1, 1).isEmpty());
   }
 
   @Test
