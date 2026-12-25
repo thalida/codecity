@@ -16,11 +16,25 @@ at 6:02 (front) and 7:02 (side).
 - One line of wood stands a block in front of the wall and runs from the lowest
   row to the peak.
 - **Steep part, 2 up for 1 in:** one stair on top of one full block, then one step
-  in, and repeat. The underside is made of plain full blocks. There are no
-  upside-down stairs here, so there are no notches.
+  in, and repeat.
+- **Under the steep part:** an upside-down stair hangs below each full block, its
+  tall side toward the bottom of the roof. The inside of the gable then steps down
+  in one smooth line and the rows join. Add it below the full block, never in
+  place of it: swapping it in is what leaves notches. S3 leaves this trim out;
+  Thalida wants it on every roof, and M1 shows it at 48:10.
 - **Bottom rows:** plain stairs, 1 up for 1 in. This is what makes the roof flare
   out. Shutters or beam ends sit under it, right against the wall.
 - The cut end of each wall beam shows just inside the edge, with a button on it.
+
+- Nothing under the trim hangs lower than the row outside it. Where the next row
+  is a slab, use a slab there too, or a stub shows at the corner.
+- The outermost row stays a slab, along the walls and at the gable ends.
+
+## Small window roofs
+
+- The top is two slabs, one in the top half of its block and one on top of it.
+- Closed trapdoors lie under the steps, never on top, and run one block past the
+  lowest step. They stop at the main roof and never replace a roof block.
 
 ## The peak
 
