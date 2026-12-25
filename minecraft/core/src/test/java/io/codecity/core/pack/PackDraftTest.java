@@ -123,6 +123,7 @@ class PackDraftTest {
     String before = pack.write();
     assertThrows(IllegalArgumentException.class, () -> pack.addLabel("roof"));
     assertThrows(IllegalArgumentException.class, () -> pack.setFrequency("Oak", -1));
+    assertThrows(IllegalArgumentException.class, () -> pack.setPatch("Oak", 0));
     assertEquals(before, pack.write());
   }
 
@@ -145,6 +146,9 @@ class PackDraftTest {
     pack.setFrequency("Oak", 30);
     pack.copyPalette("Oak", "Oak copy");
     pack.setFrequency("Oak copy", 0);
+    pack.setPatch("Oak copy", 4);
+    assertEquals(1, pack.patch("Oak"));
+    assertEquals(4, PackDraft.read(pack.write()).patch("Oak copy"));
     assertEquals(30, pack.frequency("Oak"));
     assertEquals(0, pack.frequency("Oak copy"));
     pack.removePalette("Oak");

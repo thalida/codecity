@@ -17,12 +17,14 @@ public final class Palette {
 
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
   private final double age;
+  private final int patch;
 
   /**
    * @param age from 0 (brand new) to 100 (oldest)
    */
   public Palette(PackDraft pack, String name, String color, double age) {
     this.age = age;
+    this.patch = pack.patch(name);
     for (String label : pack.rows(name, Rows.LABELS)) read(pack, name, Rows.LABELS, label, label);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
@@ -42,12 +44,13 @@ public final class Palette {
   }
 
   /**
-   * The block for one spot, or empty if this palette doesn't say. The same spot always gives the same
-   * block, and changes once at its own moment as the file ages.
+   * The block for one spot of a file's building, or empty if this palette doesn't say. The same spot
+   * always gives the same block, and changes once, with its patch, as the file ages.
    */
-  public Optional<String> block(String label, long spot) {
+  public Optional<String> block(String label, long file, int x, int y, int z) {
     List<List<Choice>> ages = rows.get(label);
     if (ages == null) return Optional.empty();
+    long spot = patchAt(file, x, y, z);
     double turn = part(spot, 1);
     int at = 0;
     for (int i = 1; i < PackDraft.AGES.size(); i++) {
@@ -63,6 +66,36 @@ public final class Palette {
       if (left < 0) return Optional.of(c.block());
     }
     return Optional.empty();
+  }
+
+  /**
+   * The patch a spot is in. Every cube of the patch size has one middle, somewhere inside it, and a
+   * spot joins the nearest one, so patches come out uneven but never overlap.
+   */
+  private long patchAt(long file, int x, int y, int z) {
+    if (patch == 1) return spot(file, x, y, z);
+    long nearest = 0;
+    double least = Double.MAX_VALUE;
+    for (int i = -1; i <= 1; i++)
+      for (int j = -1; j <= 1; j++)
+        for (int k = -1; k <= 1; k++) {
+          int a = Math.floorDiv(x, patch) + i;
+          int b = Math.floorDiv(y, patch) + j;
+          int c = Math.floorDiv(z, patch) + k;
+          long cube = spot(file, a, b, c);
+          double dx = (a + part(cube, 3)) * patch - x;
+          double dy = (b + part(cube, 4)) * patch - y;
+          double dz = (c + part(cube, 5)) * patch - z;
+          double far = dx * dx + dy * dy + dz * dz;
+          if (far >= least) continue;
+          least = far;
+          nearest = cube;
+        }
+    return nearest;
+  }
+
+  private static long spot(long file, int x, int y, int z) {
+    return ((file * 31 + x) * 1_000_003 + y) * 1_000_003 + z;
   }
 
   /** A steady number from 0 up to 1. */

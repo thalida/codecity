@@ -24,6 +24,7 @@ public final class PackDraft {
   public static final List<String> FILE_COLORS = BuildingColors.families();
 
   private static final String FREQUENCY = "often";
+  private static final String PATCH = "patch";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The three kinds of rows in a palette. Walls and windows have one for each file color. */
@@ -177,6 +178,21 @@ public final class PackDraft {
           if (frequency < 0) throw new IllegalArgumentException("a frequency can't be below 0");
           requireKnown(palettes(), palette);
           child(next, "palettes").getAsJsonObject(palette).addProperty(FREQUENCY, frequency);
+        });
+  }
+
+  /** About how many blocks across change together; 1 is every block on its own. */
+  public int patch(String palette) {
+    JsonObject p = palette(palette);
+    return p.has(PATCH) ? p.get(PATCH).getAsInt() : 1;
+  }
+
+  public void setPatch(String palette, int blocks) {
+    change(
+        next -> {
+          if (blocks < 1) throw new IllegalArgumentException("a patch is at least 1 block");
+          requireKnown(palettes(), palette);
+          child(next, "palettes").getAsJsonObject(palette).addProperty(PATCH, blocks);
         });
   }
 

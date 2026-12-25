@@ -280,7 +280,15 @@ final class PalettesTab extends EditorScreen.Tab {
           edit(n -> n.setFrequency(name, to));
         });
     int all = d.palettes().stream().mapToInt(d::frequency).sum();
-    ui.lines(share(often, all), x, y + 22, w, Look.HINT);
+    y = ui.lines(share(often, all), x, y + 22, w, Look.HINT);
+    y = ui.heading("Patch size", x, y + 8);
+    ui.field(
+        "Patch size", x, y, w, String.valueOf(d.patch(name)), "", null,
+        s -> {
+          int to = Ui.number(s);
+          edit(n -> n.setPatch(name, to));
+        });
+    ui.lines("Blocks this close change together. 1 is each on its own.", x, y + 22, w, Look.HINT);
     ui.copyDelete(
         ui.bottom() - 24,
         () -> {

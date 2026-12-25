@@ -41,7 +41,8 @@ A pack is whole buildings, labels and palettes.
 3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fit its
    plot, by their frequency. A building may also name the floors and plots it is meant for.
 4. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
-   100. The new block keeps the old one's form: stairs stay stairs, facing the same way.
+   100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
+   size says how many blocks change together, so wear gathers instead of being sprinkled about.
 5. "wall color" and "window" are filled in by the file's color.
 6. Every other block stays as it was built.
 

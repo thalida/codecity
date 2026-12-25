@@ -7,12 +7,10 @@ import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.LongStream;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class PaletteTest {
-  private static final int SPOTS = 20_000;
-
   private static PackDraft pack() {
     PackDraft pack = PackDraft.create("A pack");
     pack.addLabel("frame");
@@ -26,11 +24,38 @@ class PaletteTest {
     return pack;
   }
 
+  private static final int SIDE = 40;
+
   private static double share(double age, String label, String block) {
-    Palette p = new Palette(pack(), "One", "red", age);
-    Optional<String> wanted = Optional.of(block);
-    return LongStream.range(0, SPOTS).filter(s -> p.block(label, s).equals(wanted)).count()
-        / (double) SPOTS;
+    return share(pack(), age, label, block);
+  }
+
+  private static double share(PackDraft pack, double age, String label, String block) {
+    Palette p = new Palette(pack, "One", "red", age);
+    return spots().filter(s -> is(p, label, block, s, 0)).count() / (double) spots().count();
+  }
+
+  /** How many blocks have the same block beside them. */
+  private static double together(PackDraft pack, double age) {
+    Palette p = new Palette(pack, "One", "red", age);
+    return spots().filter(s -> is(p, "frame", "old", s, 0) == is(p, "frame", "old", s, 1)).count()
+        / (double) spots().count();
+  }
+
+  private static IntStream spots() {
+    return IntStream.range(0, SIDE * SIDE * SIDE);
+  }
+
+  private static boolean is(Palette p, String label, String block, int spot, int right) {
+    int x = spot % SIDE + right;
+    return p.block(label, 7, x, spot / SIDE % SIDE, spot / SIDE / SIDE)
+        .equals(Optional.of(block));
+  }
+
+  private static PackDraft patches(int size) {
+    PackDraft pack = pack();
+    pack.setPatch("One", size);
+    return pack;
   }
 
   @Test
@@ -44,7 +69,7 @@ class PaletteTest {
     assertEquals(1, share(0, Palette.WALL, "red wall"));
     assertEquals(1, share(0, Palette.WINDOW, "red glass"));
     assertEquals(
-        Optional.of("blue wall"), new Palette(pack(), "One", "blue", 0).block(Palette.WALL, 5));
+        Optional.of("blue wall"), new Palette(pack(), "One", "blue", 0).block(Palette.WALL, 7, 1, 2, 3));
   }
 
   @Test
@@ -65,8 +90,27 @@ class PaletteTest {
   }
 
   @Test
+  void biggerPatchesKeepMoreNeighborsAlike() {
+    assertEquals(.5, together(patches(1), 75), .02);
+    assertTrue(together(patches(3), 75) > together(patches(1), 75));
+    assertTrue(together(patches(6), 75) > together(patches(3), 75));
+  }
+
+  @Test
+  void patchesKeepThePercentsAndTheAging() {
+    assertEquals(.7, share(patches(3), 0, "frame", "a"), .05);
+    assertEquals(.5, share(patches(3), 75, "frame", "old"), .05);
+    Palette younger = new Palette(patches(3), "One", "red", 70);
+    Palette older = new Palette(patches(3), "One", "red", 80);
+    assertTrue(
+        spots()
+            .filter(s -> is(younger, "frame", "old", s, 0))
+            .allMatch(s -> is(older, "frame", "old", s, 0)));
+  }
+
+  @Test
   void saysNothingAboutLabelsItDoesNotHave() {
-    assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 1));
-    assertEquals(Optional.empty(), new Palette(pack(), "One", "green", 0).block(Palette.WALL, 1));
+    assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 7, 1, 2, 3));
+    assertEquals(Optional.empty(), new Palette(pack(), "One", "green", 0).block(Palette.WALL, 7, 1, 2, 3));
   }
 }

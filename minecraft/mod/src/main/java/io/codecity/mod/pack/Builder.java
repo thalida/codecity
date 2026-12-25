@@ -62,7 +62,7 @@ public final class Builder {
               label.isEmpty()
                   ? placed
                   : palette
-                      .flatMap(p -> p.block(label, file * 31 + to.asLong()))
+                      .flatMap(p -> p.block(label, file, to.getX(), to.getY(), to.getZ()))
                       .flatMap(this::named)
                       .map(wanted -> like(placed, wanted))
                       .orElse(placed));
