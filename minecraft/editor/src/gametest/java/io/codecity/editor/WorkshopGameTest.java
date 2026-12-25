@@ -446,6 +446,43 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void nothingOnTheEdgeIsLeftHangingFromALeftOutPiece(GameTestHelper t)
+      throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++)
+        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
+    // a beam on one post, from over the edge right into the building
+    int middle = plot / 2;
+    for (int y = 1; y < 3; y++)
+      drawn.put(new BlockPos(middle, y, plot - 2), Blocks.MELON.defaultBlockState());
+    for (int z = middle; z < plot; z++)
+      drawn.put(new BlockPos(middle, 3, z), Blocks.MELON.defaultBlockState());
+    // and a post that stands on the edge by itself
+    for (int y = 1; y < 4; y++)
+      drawn.put(new BlockPos(2, y, plot - 1), Blocks.PUMPKIN.defaultBlockState());
+    Building yard =
+        new Building(new Vec3i(plot, 4, plot), drawn, Map.of(), new CompoundTag())
+            .asYard(true)
+            .withGround(1);
+    m.w.change(m.id, s -> s.with("beam", yard));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
+    int post = 0;
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++)
+        for (int y = 1; y < 4; y++) {
+          BlockState s = world(t).getBlockState(at.offset(x, y, z));
+          t.assertTrue(!s.is(Blocks.MELON), "part of the beam is left at " + x + " " + y + " " + z);
+          if (s.is(Blocks.PUMPKIN)) post++;
+        }
+    t.assertTrue(post == 3, "the post on the edge should stay, found " + post);
+    t.succeed();
+  }
+
+  @GameTest
   public void rowsBelowTheStreetReplaceTheGround(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;

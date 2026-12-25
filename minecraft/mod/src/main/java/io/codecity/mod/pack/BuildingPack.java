@@ -150,10 +150,28 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         BlockState s = yard.get(g.getValue().atY(y));
         if (s != null) building.putIfAbsent(g.getKey().atY(y), s);
       }
-    yard.forEach(
-        (p, s) -> {
-          if (p.getY() >= 0 && open.contains(p.atY(0))) building.putIfAbsent(p, s);
-        });
+    Map<BlockPos, BlockState> kept = new HashMap<>(yard);
+    kept.keySet().removeIf(p -> p.getY() < 0 || !open.contains(p.atY(0)));
+    Set<BlockPos> hanging = new HashSet<>(kept.keySet());
+    hanging.retainAll(held(yard.keySet()));
+    hanging.removeAll(held(kept.keySet()));
+    kept.keySet().removeAll(hanging);
+    kept.forEach(building::putIfAbsent);
+  }
+
+  /** The blocks of a yard that something carries, down to the ones on the ground. */
+  private static Set<BlockPos> held(Set<BlockPos> blocks) {
+    Set<BlockPos> out = new HashSet<>();
+    Deque<BlockPos> next = new ArrayDeque<>();
+    for (BlockPos p : blocks) if (p.getY() == 0 && out.add(p)) next.add(p);
+    while (!next.isEmpty()) {
+      BlockPos p = next.remove();
+      for (Direction d : Direction.values()) {
+        BlockPos to = p.relative(d);
+        if (blocks.contains(to) && out.add(to)) next.add(to);
+      }
+    }
+    return out;
   }
 
   /** For every spot of the plot the closest open one, whose ground carries on there. */
@@ -180,7 +198,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /**
    * The ground under everything in the yard the building would cut a piece off or has its own ground
-   * under, so a garden bed is whole or not there. What stands along the plot's edge always stays.
+   * under, so a garden bed is whole or not there. What stands on the plot's edge always stays.
    */
   private static Set<BlockPos> cut(
       Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, Set<BlockPos> open,
