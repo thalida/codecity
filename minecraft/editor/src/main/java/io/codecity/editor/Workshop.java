@@ -199,6 +199,17 @@ public final class Workshop {
     return own.isEmpty() ? own : Character.toUpperCase(own.charAt(0)) + own.substring(1);
   }
 
+  /** What is there when nobody has built: grass, stone below it and air above. */
+  static BlockState untouched(BlockPos p) {
+    Block b =
+        p.getY() > GROUND ? Blocks.AIR : p.getY() == GROUND ? Blocks.GRASS_BLOCK : Blocks.STONE;
+    return b.defaultBlockState();
+  }
+
+  private void untouch(BlockPos p) {
+    if (!world.getBlockState(p).equals(untouched(p))) world.setBlock(p, untouched(p), NO_UPDATES);
+  }
+
   /** Lines buildings up in rows, one pack after another, going away from the free ground. */
   private void arrange() {
     Map<Name, Place> next = new LinkedHashMap<>();
@@ -208,13 +219,14 @@ public final class Workshop {
       int deep = 0;
       for (var e : open.getValue().now.buildings().entrySet()) {
         Vec3i s = e.getValue().size();
+        int foot = GROUND + 1 - e.getValue().ground();
         if (x > 0 && x + s.getX() > ROW_WIDTH) {
           front -= deep + AISLE;
           x = 0;
           deep = 0;
         }
         Name n = new Name(open.getKey(), e.getKey());
-        next.put(n, new Place(new BlockPos(x, GROUND + 1, front - s.getZ()), s));
+        next.put(n, new Place(new BlockPos(x, foot, front - s.getZ()), s));
         x += s.getX() + GAP;
         deep = Math.max(deep, s.getZ());
       }
@@ -228,11 +240,8 @@ public final class Workshop {
   }
 
   private void clear(Place place) {
-    for (BlockPos p : place.box())
-      if (!world.getBlockState(p).isAir())
-        world.setBlock(p, Blocks.AIR.defaultBlockState(), NO_UPDATES);
-    for (BlockPos p : place.floor())
-      world.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), NO_UPDATES);
+    place.box().forEach(this::untouch);
+    place.floor().forEach(this::untouch);
   }
 
   /** Buildings may have been elsewhere last time, if the project's files changed in between. */
@@ -249,6 +258,7 @@ public final class Workshop {
 
   private void stand(Name name, Place place) {
     put(building(name).blocks(), place);
+    if (place.at.getY() <= GROUND) return;
     for (BlockPos p : place.floor())
       world.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), NO_UPDATES);
   }
@@ -282,9 +292,11 @@ public final class Workshop {
                 : Optional.empty();
     made.ifPresent(
         m -> {
-          Place plot =
-              new Place(PREVIEW, new Vec3i(wanted.plot(), m.size().getY(), wanted.plot()));
-          put(m.blocks(), plot);
+          var rows = m.blocks().keySet().stream().mapToInt(Vec3i::getY).summaryStatistics();
+          int deep = Math.min(0, rows.getMin());
+          Vec3i size = new Vec3i(wanted.plot(), rows.getMax() + 1 - deep, wanted.plot());
+          Place plot = new Place(PREVIEW.above(deep), size);
+          put(m.blocks(), new Place(PREVIEW, size));
           Place place = new Place(PREVIEW.offset(m.at()), m.size());
           preview = new Preview(place, plot, m.building(), m.yard(), m.palette());
         });
@@ -332,7 +344,7 @@ public final class Workshop {
     Map<BlockPos, CompoundTag> marks = new HashMap<>(t.marks());
     for (BlockPos p : in.box()) {
       BlockState b = Building.alone(world.getBlockState(p));
-      if (b.isAir()) marks.remove(p.subtract(in.at));
+      if (b.equals(untouched(p))) marks.remove(p.subtract(in.at));
       else blocks.put(p.subtract(in.at), b);
     }
     return new Building(t.size(), blocks, marks, t.about());
@@ -349,7 +361,7 @@ public final class Workshop {
     int[] past = new int[5];
     BlockPos far = place.at.offset(place.size).offset(-1, -1, -1);
     for (BlockPos p : BlockPos.betweenClosed(place.at.offset(-1, 0, -1), far.offset(1, 1, 1))) {
-      if (place.holds(p) || world.getBlockState(p).isAir() || others(p)) continue;
+      if (place.holds(p) || world.getBlockState(p).equals(untouched(p)) || others(p)) continue;
       if (p.getX() < place.at.getX()) past[0] = 1;
       if (p.getZ() < place.at.getZ()) past[1] = 1;
       if (p.getX() > far.getX()) past[2] = 1;
@@ -466,7 +478,7 @@ public final class Workshop {
     changed.forEach(n -> stand(n, places.get(n)));
     along.forEach(
         (p, by) -> {
-          if (!by.equals(Vec3i.ZERO)) p.teleportRelative(by.getX(), by.getY(), by.getZ());
+          if (!by.equals(Vec3i.ZERO)) p.teleportRelative(by.getX(), 0, by.getZ());
         });
   }
 
@@ -474,9 +486,7 @@ public final class Workshop {
   private void wipe(Place place) {
     clear(place);
     BlockPos far = place.at.offset(place.size);
-    for (BlockPos p : BlockPos.betweenClosed(place.at.offset(-1, 0, -1), far))
-      if (!world.getBlockState(p).isAir())
-        world.setBlock(p, Blocks.AIR.defaultBlockState(), NO_UPDATES);
+    BlockPos.betweenClosed(place.at.offset(-1, 0, -1), far).forEach(this::untouch);
   }
 
   private static boolean near(Place place, Player p) {

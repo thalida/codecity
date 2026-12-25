@@ -95,9 +95,9 @@ public final class WorkshopGameTest {
 
   private static Made make(GameTestHelper t) throws IOException {
     // Every test uses the same spot, so what the last one left behind has to go first.
-    for (BlockPos p : BlockPos.betweenClosed(-100, 1, -100, 60, 40, 0))
-      if (!world(t).getBlockState(p).isAir())
-        world(t).setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+    for (BlockPos p : BlockPos.betweenClosed(-100, Workshop.GROUND, -100, 60, 40, 0))
+      if (!world(t).getBlockState(p).equals(Workshop.untouched(p)))
+        world(t).setBlock(p, Workshop.untouched(p), Block.UPDATE_CLIENTS);
     Path to = Files.createTempDirectory("codecity-editor");
     Path packs = Files.createDirectories(to.resolve("packs"));
     Workshop w = new Workshop(world(t), packs, to.resolve("drafts"));
@@ -363,6 +363,54 @@ public final class WorkshopGameTest {
     t.assertTrue(gate >= 0 && gate == door, "gate at " + gate + ", door at " + door);
     for (BlockPos at : p.place().box())
       t.assertTrue(!world(t).getBlockState(at).is(Blocks.GRAVEL), "the yard is in the building");
+    t.succeed();
+  }
+
+  @GameTest
+  public void rowsBelowTheStreetReplaceTheGround(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    m.set(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1), Blocks.OAK_DOOR);
+    m.w.look();
+    BlockState path = Blocks.PACKED_MUD.defaultBlockState();
+    Map<BlockPos, BlockState> strip = new HashMap<>();
+    for (int z = 0; z < WIDE; z++) strip.put(new BlockPos(2, 0, z), path);
+    for (int x : new int[] {0, 4})
+      strip.put(new BlockPos(x, 1, WIDE - 1), Blocks.SPRUCE_FENCE_GATE.defaultBlockState());
+    Building yard =
+        new Building(new Vec3i(WIDE, 2, WIDE), strip, Map.of(), new CompoundTag())
+            .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
+            .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
+            .asYard(true);
+    Building sunk = yard.dug(1);
+    t.assertTrue(sunk.size().equals(yard.size().offset(0, 1, 0)), "digging adds a row to fill");
+    t.assertTrue(sunk.dug(0).equals(yard), "filling it in again isn't the way back");
+    m.w.change(m.id, s -> s.with("path", yard.withGround(1)));
+    BlockPos at = m.at(m.w, "path");
+    t.assertTrue(at.getY() == Workshop.GROUND, "stands at " + at);
+    m.stands(m.w);
+    m.w.look();
+    t.assertTrue(
+        m.pack(m.w).buildings().get("path").blocks().equals(yard.blocks()),
+        "the grass around it became part of it");
+    m.w.change(m.id, s -> s.with("path", null));
+    t.assertTrue(world(t).getBlockState(at.offset(2, 0, 0)).is(Blocks.GRASS_BLOCK), "left a hole");
+    m.w.change(m.id, s -> s.with("path", yard.withGround(1)));
+
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    Workshop.Preview p = m.w.shown().preview();
+    int door = 1;
+    for (int x = 0; x < plot; x++)
+      t.assertTrue(
+          world(t).getBlockState(p.plot().at().atY(Workshop.GROUND).offset(x, 0, plot - 1))
+              .is(x == door ? Blocks.PACKED_MUD : Blocks.GRASS_BLOCK),
+          "the ground is wrong at " + x);
+    t.assertTrue(p.place().at().getY() == Workshop.GROUND + 1, "the house sank too");
+    m.w.preview(m.id, new Wanted(WIDE - 2, 1, "red", 0, 7), "", "");
+    t.assertTrue(
+        world(t).getBlockState(p.plot().at().atY(Workshop.GROUND).offset(door, 0, plot - 1))
+            .is(Blocks.GRASS_BLOCK),
+        "the last path is still there");
     t.succeed();
   }
 

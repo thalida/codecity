@@ -31,7 +31,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public record Wanted(int plot, int floors, String color, double age, long file) {}
 
   /**
-   * One file's building in its yard, counted from the plot's lowest left corner at the back.
+   * One file's building in its yard, counted from the plot's left corner at the back. Row 0 stands on
+   * the street's ground, and the rows below it replace that ground.
    *
    * @param at where on the plot the building stands
    * @param size of the building alone
@@ -79,32 +80,38 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Building b = buildings.get(name);
     Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
-    Vec3i at = new Vec3i((w.plot - size.getX()) / 2, 0, (w.plot - size.getZ()) / 2);
+    Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), (w.plot - size.getZ()) / 2);
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
 
-    OptionalInt door = Building.wayIn(blocks);
+    OptionalInt door = Building.door(blocks);
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
         (n, y) -> {
           if (y.isYard())
             y.shape()
-                .over(w.plot, w.floors, w.file, Building.wayIn(y.blocks()), door)
+                .over(w.plot, w.floors, w.file, Building.gate(y.blocks()), door)
                 .ifPresent(g -> yards.put(n, g));
         });
     Optional<String> yard =
         Choose.one(List.copyOf(yards.keySet()), n -> buildings.get(n).frequency(), w.file, 3);
     yard.ifPresent(
-        n -> around(blocks, builder.build(buildings.get(n), yards.get(n), paint, w.file), w.plot));
+        n -> {
+          Building y = buildings.get(n);
+          BlockPos down = new BlockPos(0, -y.ground(), 0);
+          Map<BlockPos, BlockState> own = new HashMap<>();
+          builder.build(y, yards.get(n), paint, w.file)
+              .forEach((p, s) -> own.put(p.offset(down), s));
+          around(blocks, own, w.plot);
+        });
     return new Made(name, yard.orElse(""), palette.orElse(""), at, size, blocks);
   }
 
-  /** Adds the yard wherever it's reached from the plot's edge without going through a wall. */
+  /** Adds the yard wherever the street's ground is reached from the plot's edge, under jetties too. */
   private static void around(
       Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, int plot) {
-    int top = yard.keySet().stream().mapToInt(BlockPos::getY).max().orElse(0);
     Set<BlockPos> seen = new HashSet<>();
-    for (BlockPos p : building.keySet()) if (p.getY() <= top) seen.add(p.atY(0));
+    for (BlockPos p : building.keySet()) if (p.getY() == 0) seen.add(p);
     Set<BlockPos> open = new HashSet<>();
     Deque<BlockPos> next = new ArrayDeque<>();
     for (int i = 0; i < plot; i++)
@@ -122,7 +129,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     }
     yard.forEach(
         (p, s) -> {
-          if (open.contains(p.atY(0))) building.put(p, s);
+          if (open.contains(p.atY(0))) building.putIfAbsent(p, s);
         });
   }
 }

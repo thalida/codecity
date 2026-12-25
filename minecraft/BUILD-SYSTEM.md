@@ -50,10 +50,12 @@ A pack is whole buildings, labels and palettes.
    floors and plots it is meant for. Every size a file can have needs at least one building, so
    check them all: 28 to 48 blocks and 1 to 32 floors.
 4. **A yard** shows how big the plot is. It is built like a building and marked "Yard": a fence, a
-   gate, a path, whatever suits the style. It grows to cover the whole plot, its gate lines up with
-   the building's door, and it stays out of wherever the building stands. Keep things in it small,
-   since a building can cover any part of it. It should fill every plot exactly, so give it repeats
-   that are one block wide.
+   gate, a path, whatever suits the style. It grows to cover the whole plot, the middle of its gateway
+   lines up with the building's front door, and it stays out of wherever the building stands. Keep
+   things in it small, since a building can cover any part of it. It should fill every plot exactly,
+   so give it a repeat that is one block wide. Anything there should be only one of, like a gate and
+   its roof, goes on columns and rows that don't repeat.
+   Rows marked "Below street" replace the ground itself: paths, garden beds, a pond.
 5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
    100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
@@ -158,6 +160,10 @@ scores it.
 - [ ] Is there a new number, name or special case in the code that describes a look?
 - [ ] Is this the simplest way, and does the next build need it?
 - [ ] Did I use the real game and real blocks?
-- [ ] Did I test it, and look at the whole result?
+- [ ] Did I test it, and look at the whole result, on the plots and floors files really have?
+- [ ] Have I seen every small part close up in the game, from both sides, and every place where a
+      repeated part joins?
+- [ ] Did I judge the whole plot: path, gate, fence, garden and the ground around it?
+- [ ] Did I study real builds of this part before designing it?
 - [ ] Did I leave the old medieval builds alone?
 - [ ] Have I said plainly what changed, what isn't done and what I couldn't check?

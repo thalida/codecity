@@ -65,6 +65,7 @@ public record Building(
   private static final String FLOORS = "floors";
   private static final String FREQUENCY = "frequency";
   private static final String YARD = "yard";
+  private static final String GROUND = "ground";
   /** The files it's meant for. */
   public static final String FOR_FLOORS = "for floors";
 
@@ -144,20 +145,60 @@ public record Building(
     return says(YARD, yard ? ByteTag.valueOf(true) : null);
   }
 
-  /** The column of the front door or gate, which is the lowest one nearest the street. */
-  static OptionalInt wayIn(Map<BlockPos, BlockState> blocks) {
-    return blocks.entrySet().stream()
-        .filter(
-            e ->
-                e.getValue().getBlock() instanceof DoorBlock
-                    || e.getValue().getBlock() instanceof FenceGateBlock)
-        .map(Map.Entry::getKey)
-        .min(
-            Comparator.<BlockPos>comparingInt(p -> -p.getZ())
-                .thenComparingInt(Vec3i::getY)
-                .thenComparingInt(Vec3i::getX))
-        .map(p -> OptionalInt.of(p.getX()))
-        .orElse(OptionalInt.empty());
+  /** How many of its lowest rows are below the street, where they replace the ground. */
+  public int ground() {
+    return about.getIntOr(GROUND, 0);
+  }
+
+  /** Says how many of the rows it already has are below the street. */
+  public Building withGround(int rows) {
+    return says(GROUND, rows == 0 ? null : IntTag.valueOf(rows));
+  }
+
+  /** Goes this many rows below the street, with everything above it staying where it is. */
+  public Building dug(int rows) {
+    int by = rows - ground();
+    Vec3i next = size.offset(0, by, 0);
+    BlockPos up = new BlockPos(0, by, 0);
+    return new Building(next, moved(blocks, up, next), moved(marks, up, next), about)
+        .withRepeats(Way.UP, moved(repeats(Way.UP), by, next.getY()))
+        .withFloors(floors().stream().map(f -> f + by).filter(f -> f >= 0).toList())
+        .withGround(rows);
+  }
+
+  /** The column of the front door, or the left one of two in the middle of a wider one. */
+  static OptionalInt door(Map<BlockPos, BlockState> blocks) {
+    List<Integer> row = front(blocks, DoorBlock.class);
+    if (row.isEmpty()) return OptionalInt.empty();
+    int last = 0;
+    while (last + 1 < row.size() && row.get(last + 1) == row.get(last) + 1) last++;
+    return OptionalInt.of((row.getFirst() + row.get(last)) / 2);
+  }
+
+  /** The middle column of a yard's way in, whose gates may be shut or swung open to the sides. */
+  static OptionalInt gate(Map<BlockPos, BlockState> blocks) {
+    List<Integer> row = front(blocks, FenceGateBlock.class);
+    return row.isEmpty()
+        ? OptionalInt.empty()
+        : OptionalInt.of((row.getFirst() + row.getLast()) / 2);
+  }
+
+  /** The columns with such a block in the row nearest the street, and lowest there. */
+  private static List<Integer> front(
+      Map<BlockPos, BlockState> blocks, Class<? extends Block> kind) {
+    List<BlockPos> all =
+        blocks.entrySet().stream()
+            .filter(e -> kind.isInstance(e.getValue().getBlock()))
+            .map(Map.Entry::getKey)
+            .sorted(
+                Comparator.<BlockPos>comparingInt(p -> -p.getZ())
+                    .thenComparingInt(Vec3i::getY)
+                    .thenComparingInt(Vec3i::getX))
+            .toList();
+    return all.stream()
+        .filter(p -> p.getZ() == all.getFirst().getZ() && p.getY() == all.getFirst().getY())
+        .map(Vec3i::getX)
+        .toList();
   }
 
   public Limit limit(String which) {

@@ -180,9 +180,10 @@ final class BuildingsTab extends EditorScreen.Tab {
     ui.steps("Width", y, s.getX(), 1, by -> change(o -> o.resized(0, 0, by, 0, 0)));
     ui.steps("Height", y + 20, s.getY(), 1, by -> change(o -> o.resized(0, 0, 0, 0, by)));
     ui.steps("Depth", y + 40, s.getZ(), 1, by -> change(o -> o.resized(0, 0, 0, by, 0)));
+    ui.steps("Below street", y + 60, b.ground(), 0, by -> change(o -> o.dug(o.ground() + by)));
     ui.button(
-        "Trim empty edges", x, y + 62, in, Ui.Style.PLAIN, () -> change(Building::trimmed));
-    y = ui.heading("Repeats", x, y + 90);
+        "Trim empty edges", x, y + 82, in, Ui.Style.PLAIN, () -> change(Building::trimmed));
+    y = ui.heading("Repeats", x, y + 110);
     boolean none = true;
     for (Way way : Way.values())
       for (Span span : b.repeats(way)) {
