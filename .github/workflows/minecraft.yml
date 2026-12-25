@@ -40,7 +40,7 @@ jobs:
 
       - name: Test and build
         working-directory: minecraft
-        run: ./gradlew test :mod:runGameTest :mod:build
+        run: ./gradlew test :mod:runGameTest :mod:build :editor:runGameTest :editor:neverShipped
 
       - name: Upload test reports
         if: failure()

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "codecity-editor",
+  "version": "0",
+  "name": "CodeCity pack editor",
+  "description": "Changes the tile packs in the CodeCity project. For development only, never shipped.",
+  "license": "AGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.codecity.editor.EditorMod"],
+    "client": ["io.codecity.editor.EditorClient"]
+  },
+  "depends": { "codecity": "*", "fabric-api": "*" }
+}

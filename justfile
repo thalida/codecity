@@ -165,7 +165,7 @@ mc-export:
     @docker compose -f docker-compose.test.yml run --rm mcexport --write --large
 
 # Test the Minecraft mod. Needs JDK 25: `brew install openjdk@25`.
-test-mc: (_mc "test" ":mod:runGameTest")
+test-mc: (_mc "test" ":mod:runGameTest" ":editor:runGameTest" ":editor:neverShipped")
 
 # Play the Minecraft mod in a development game.
 mc-client: (_mc ":mod:runClient")
@@ -175,6 +175,9 @@ mc-pack: (_mc ":mod:modpack")
 
 # Tour a repo's city in the real game and save pictures of it to look at.
 mc-look repo="thalida/codecity": (_mc ":mod:runClientGameTest" ("-Plook=" + repo))
+
+# Edit the Minecraft tile packs in this project, in the game. Never part of what ships.
+mc-editor: (_mc ":editor:runClient")
 
 # Run the Minecraft mod on a development server.
 mc-server: (_mc ":mod:runServer")

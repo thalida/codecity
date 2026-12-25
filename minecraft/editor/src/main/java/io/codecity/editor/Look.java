@@ -1,0 +1,129 @@
+package io.codecity.editor;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** The editor's colors, and the outlines it draws around blocks in the world. */
+final class Look {
+  static final int PANEL = 0xFF1D2127;
+  static final int TOP = 0xFF2A3038;
+  static final int RAIL = 0xFF23282F;
+  static final int MIDDLE = 0xFF262C34;
+  static final int ROW = 0xFF303741;
+  static final int ROW_HOVER = 0xFF39414D;
+  static final int ROW_ON = 0xFF454D59;
+  static final int FIELD = 0xFF12151A;
+  static final int LINE = 0xFF3A424D;
+  static final int BAR = 0xFF5E6877;
+  static final int TEXT = 0xFFEEF1F5;
+  static final int QUIET = 0xFFB4BDC9;
+  static final int HINT = 0xFF7F8997;
+  static final int YELLOW = 0xFFFFD84A;
+  static final int SKY = 0xFF8FB8F5;
+
+  private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
+
+  /** One entry in the list of what fills a spot, which CodeCity knows and no palette does. */
+  static final List<String> FROM_THE_FILE =
+      List.of("wall color", "window", "icon", "picture", "chimney fire", "chimney hay");
+
+  private Look() {}
+
+  /** Spreads labels round the color wheel, so neighbors in the list look different. */
+  static int color(List<String> labels, String label) {
+    int n = labels.indexOf(label);
+    if (n < 0) n = labels.size() + FROM_THE_FILE.indexOf(label);
+    return 0xFF000000 | Mth.hsvToRgb((n * .618034f + .08f) % 1f, .7f, 1f);
+  }
+
+  static void labels(ClientLevel level, Workshop.Place place, Tile tile, List<String> labels) {
+    Map<String, Set<BlockPos>> full = new java.util.HashMap<>();
+    tile.marks()
+        .forEach(
+            (spot, mark) -> {
+              BlockPos at = spot.offset(place.at());
+              String label = mark.getStringOr(Tile.LABEL, null);
+              if (label == null) return;
+              var shape = level.getBlockState(at).getShape(level, at);
+              if (shape.isEmpty() || shape.bounds().equals(FULL))
+                full.computeIfAbsent(label, k -> new HashSet<>()).add(at);
+              else
+                Gizmos.cuboid(
+                    shape.bounds().move(at).inflate(.01),
+                    GizmoStyle.stroke(color(labels, label), 3));
+            });
+    full.forEach((label, spots) -> outline(spots, color(labels, label), 3));
+  }
+
+  static void tile(Workshop.Place place) {
+    Gizmos.cuboid(around(place).inflate(.04), GizmoStyle.stroke(0x99FFFFFF, 2));
+  }
+
+  static AABB around(Workshop.Place place) {
+    Vec3i s = place.size();
+    return AABB.encapsulatingFullBlocks(
+        place.at(), place.at().offset(s.getX() - 1, s.getY() - 1, s.getZ() - 1));
+  }
+
+  /** Hugs the block's own shape: a full box round a thin trapdoor makes it look thick. */
+  static void picked(ClientLevel level, BlockPos p) {
+    var shape = level.getBlockState(p).getShape(level, p);
+    AABB box = shape.isEmpty() ? FULL : shape.bounds();
+    Gizmos.cuboid(
+        box.move(p).inflate(.02), GizmoStyle.strokeAndFill(0xFFFFFFFF, 6, 0x40FFFFFF));
+  }
+
+  /** Draws only the outer edges, so blocks that share a label read as one piece. */
+  private static void outline(Set<BlockPos> spots, int color, float width) {
+    Set<List<Integer>> seen = new HashSet<>();
+    for (BlockPos p : spots)
+      for (Direction.Axis along : Direction.Axis.values()) {
+        Direction.Axis[] side =
+            java.util.Arrays.stream(Direction.Axis.values())
+                .filter(a -> a != along)
+                .toArray(Direction.Axis[]::new);
+        for (int i = 0; i < 4; i++) {
+          BlockPos e = p.relative(side[0], i & 1).relative(side[1], i >> 1);
+          if (seen.add(List.of(along.ordinal(), e.getX(), e.getY(), e.getZ())))
+            edge(spots, e, along, side, color, width);
+        }
+      }
+  }
+
+  private static void edge(
+      Set<BlockPos> spots, BlockPos e, Direction.Axis along, Direction.Axis[] side, int color,
+      float width) {
+    int n = 0;
+    int u = 0;
+    int v = 0;
+    for (int i = 0; i < 4; i++)
+      if (spots.contains(e.relative(side[0], (i & 1) - 1).relative(side[1], (i >> 1) - 1))) {
+        n++;
+        u += (i & 1) * 2 - 1;
+        v += (i >> 1) * 2 - 1;
+      }
+    // Two side by side make one flat face, and four are all inside: neither has an edge here.
+    if (n == 4 || n == 2 && (u != 0 || v != 0)) return;
+    Vec3 out =
+        Vec3.ZERO
+            .relative(up(side[0]), -.01 * Integer.signum(u))
+            .relative(up(side[1]), -.01 * Integer.signum(v));
+    Vec3 from = Vec3.atLowerCornerOf(e).add(out);
+    Gizmos.line(from, from.relative(up(along), 1), color, width);
+  }
+
+  private static Direction up(Direction.Axis a) {
+    return Direction.fromAxisAndDirection(a, Direction.AxisDirection.POSITIVE);
+  }
+}

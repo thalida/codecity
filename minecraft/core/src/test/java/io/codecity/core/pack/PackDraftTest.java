@@ -119,22 +119,62 @@ class PackDraftTest {
   }
 
   @Test
-  void undoAndRedoStepThroughChanges() {
-    pack.renamePalette("Oak", "Dark oak");
-    pack.undo();
-    assertEquals(List.of("Oak"), pack.palettes());
-    pack.redo();
-    assertEquals(List.of("Dark oak"), pack.palettes());
-    pack.undo();
-    pack.addLabel("stone");
-    assertFalse(pack.canRedo());
+  void aRefusedChangeLeavesThePackAlone() {
+    String before = pack.write();
+    assertThrows(IllegalArgumentException.class, () -> pack.addLabel("roof"));
+    assertThrows(IllegalArgumentException.class, () -> pack.setFrequency("Oak", -1));
+    assertEquals(before, pack.write());
   }
 
   @Test
-  void aRefusedChangeIsNotAnUndoStep() {
-    assertThrows(IllegalArgumentException.class, () -> pack.addLabel("roof"));
-    pack.undo();
-    assertTrue(pack.palettes().isEmpty());
+  void anotherLabelTakesOverAnUnusedRowButKeepsItsOwn() {
+    pack.addPalette("Birch");
+    pack.addRow("Oak", "wood");
+    pack.setBlocks("Oak", Rows.LABELS, "wood", 0, OAK);
+    pack.addRow("Birch", "wood");
+    pack.addRow("Birch", "roof");
+    pack.setBlocks("Birch", Rows.LABELS, "roof", 0, MIXED);
+    pack.replaceLabel("wood", "roof");
+    assertEquals(List.of("roof"), pack.labels());
+    assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "roof", 0));
+    assertEquals(MIXED, pack.blocks("Birch", Rows.LABELS, "roof", 0));
+  }
+
+  @Test
+  void aCopiedPaletteChangesOnItsOwn() {
+    pack.setFrequency("Oak", 30);
+    pack.copyPalette("Oak", "Oak copy");
+    pack.setFrequency("Oak copy", 0);
+    assertEquals(30, pack.frequency("Oak"));
+    assertEquals(0, pack.frequency("Oak copy"));
+    pack.removePalette("Oak");
+    assertEquals(List.of("Oak copy"), pack.palettes());
+  }
+
+  @Test
+  void decorationSharedByThePackBecomesEachPalettesOwn() {
+    PackDraft opened =
+        PackDraft.read(
+            "{\"name\":\"A\",\"old decoration\":[\"cobweb\"],\"palettes\":{\"P\":{},\"Q\":{}}}");
+    opened.setDecoration("P", List.of());
+    assertTrue(opened.decoration("P").isEmpty());
+    assertEquals(List.of("cobweb"), opened.decoration("Q"));
+  }
+
+  @Test
+  void percentsAlwaysComeTo100() {
+    List<Choice> three = PackDraft.with(PackDraft.with(OAK, "stone"), "dirt");
+    for (int percent : List.of(0, 1, 33, 99, 100)) {
+      for (int i = 0; i < three.size(); i++) {
+        List<Choice> now = PackDraft.withPercent(three, i, percent);
+        assertEquals(percent, now.get(i).percent());
+        assertEquals(100, now.stream().mapToInt(Choice::percent).sum());
+        assertEquals(
+            100, PackDraft.without(now, i).stream().mapToInt(Choice::percent).sum());
+      }
+    }
+    assertEquals(OAK, PackDraft.withPercent(OAK, 0, 20));
+    assertTrue(PackDraft.without(OAK, 0).isEmpty());
   }
 
   @Test

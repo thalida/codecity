@@ -1,0 +1,2510 @@
+{
+  "name": "Medieval",
+  "age": "oldest",
+  "labels": [
+    "roof",
+    "roof edge",
+    "stone",
+    "rough stone",
+    "wood",
+    "beams",
+    "window light",
+    "lantern",
+    "bush",
+    "flowers",
+    "wild plants",
+    "chain",
+    "barrel",
+    "by the wall",
+    "standing lantern",
+    "greenery",
+    "arched stone window",
+    "bare ground",
+    "beam",
+    "carrying corner",
+    "chimney",
+    "corner",
+    "flower box window",
+    "framed window",
+    "grass",
+    "narrow roof edge",
+    "open window",
+    "panel",
+    "path",
+    "path end",
+    "plain",
+    "plain stone",
+    "plastered window",
+    "roof hole",
+    "roof window",
+    "short ridge end",
+    "shuttered window",
+    "slit window",
+    "small window",
+    "stone band",
+    "stone corner",
+    "stone window",
+    "stone window under timber",
+    "upright timbers",
+    "wild flowers",
+    "window",
+    "yard things"
+  ],
+  "old decoration": ["cobweb"],
+  "picture blocks": [
+    "white_concrete",
+    "orange_concrete",
+    "magenta_concrete",
+    "light_blue_concrete",
+    "yellow_concrete",
+    "lime_concrete",
+    "pink_concrete",
+    "gray_concrete",
+    "light_gray_concrete",
+    "cyan_concrete",
+    "purple_concrete",
+    "blue_concrete",
+    "brown_concrete",
+    "green_concrete",
+    "red_concrete",
+    "black_concrete",
+    "white_terracotta",
+    "orange_terracotta",
+    "magenta_terracotta",
+    "light_blue_terracotta",
+    "yellow_terracotta",
+    "lime_terracotta",
+    "pink_terracotta",
+    "gray_terracotta",
+    "light_gray_terracotta",
+    "cyan_terracotta",
+    "purple_terracotta",
+    "blue_terracotta",
+    "brown_terracotta",
+    "green_terracotta",
+    "red_terracotta",
+    "black_terracotta",
+    "white_wool",
+    "orange_wool",
+    "magenta_wool",
+    "light_blue_wool",
+    "yellow_wool",
+    "lime_wool",
+    "pink_wool",
+    "gray_wool",
+    "light_gray_wool",
+    "cyan_wool",
+    "purple_wool",
+    "blue_wool",
+    "brown_wool",
+    "green_wool",
+    "red_wool",
+    "black_wool"
+  ],
+  "data blocks": ["white_concrete", "light_gray_concrete"],
+  "palettes": {
+    "slate and spruce": {
+      "often": 36,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_spruce_log"],
+          "50": [{"block": "stripped_spruce_log", "percent": 70}, {"block": "oak_log", "percent": 30}],
+          "100": [{"block": "oak_log", "percent": 65}, {"block": "stripped_spruce_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate and spruce, colored glass": {
+      "often": 24,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_spruce_log"],
+          "50": [{"block": "stripped_spruce_log", "percent": 70}, {"block": "oak_log", "percent": 30}],
+          "100": [{"block": "oak_log", "percent": 65}, {"block": "stripped_spruce_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate and dark oak": {
+      "often": 30,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [{"block": "tuff_bricks", "percent": 82}, {"block": "polished_tuff", "percent": 18}],
+          "50": [
+            {"block": "tuff_bricks", "percent": 50},
+            {"block": "polished_tuff", "percent": 25},
+            {"block": "tuff", "percent": 25}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "tuff", "percent": 30},
+            {"block": "tuff_bricks", "percent": 20},
+            {"block": "stone_bricks", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "tuff", "percent": 80}, {"block": "andesite", "percent": 20}],
+          "50": [
+            {"block": "tuff", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "mossy_cobblestone", "percent": 20}
+          ],
+          "100": [{"block": "mossy_cobblestone", "percent": 60}, {"block": "tuff", "percent": 40}]
+        },
+        "wood": {
+          "0": ["dark_oak_planks"],
+          "50": [{"block": "dark_oak_planks", "percent": 65}, {"block": "stripped_dark_oak_wood", "percent": 35}],
+          "100": [
+            {"block": "dark_oak_planks", "percent": 40},
+            {"block": "spruce_wood", "percent": 35},
+            {"block": "stripped_dark_oak_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_dark_oak_log"],
+          "50": [{"block": "stripped_dark_oak_log", "percent": 70}, {"block": "dark_oak_log", "percent": 30}],
+          "100": [{"block": "dark_oak_log", "percent": 65}, {"block": "stripped_dark_oak_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate and dark oak, colored glass": {
+      "often": 20,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [{"block": "tuff_bricks", "percent": 82}, {"block": "polished_tuff", "percent": 18}],
+          "50": [
+            {"block": "tuff_bricks", "percent": 50},
+            {"block": "polished_tuff", "percent": 25},
+            {"block": "tuff", "percent": 25}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "tuff", "percent": 30},
+            {"block": "tuff_bricks", "percent": 20},
+            {"block": "stone_bricks", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "tuff", "percent": 80}, {"block": "andesite", "percent": 20}],
+          "50": [
+            {"block": "tuff", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "mossy_cobblestone", "percent": 20}
+          ],
+          "100": [{"block": "mossy_cobblestone", "percent": 60}, {"block": "tuff", "percent": 40}]
+        },
+        "wood": {
+          "0": ["dark_oak_planks"],
+          "50": [{"block": "dark_oak_planks", "percent": 65}, {"block": "stripped_dark_oak_wood", "percent": 35}],
+          "100": [
+            {"block": "dark_oak_planks", "percent": 40},
+            {"block": "spruce_wood", "percent": 35},
+            {"block": "stripped_dark_oak_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_dark_oak_log"],
+          "50": [{"block": "stripped_dark_oak_log", "percent": 70}, {"block": "dark_oak_log", "percent": 30}],
+          "100": [{"block": "dark_oak_log", "percent": 65}, {"block": "stripped_dark_oak_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate, stone edge": {
+      "often": 50,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["stone_bricks"],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_dark_oak_log"],
+          "50": [{"block": "stripped_dark_oak_log", "percent": 70}, {"block": "dark_oak_log", "percent": 30}],
+          "100": [{"block": "dark_oak_log", "percent": 65}, {"block": "stripped_dark_oak_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate, pale edge": {
+      "often": 40,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["polished_tuff"],
+          "50": [{"block": "polished_tuff", "percent": 55}, {"block": "tuff", "percent": 45}],
+          "100": [{"block": "tuff", "percent": 80}, {"block": "polished_tuff", "percent": 20}]
+        },
+        "stone": {
+          "0": [{"block": "tuff_bricks", "percent": 82}, {"block": "polished_tuff", "percent": 18}],
+          "50": [
+            {"block": "tuff_bricks", "percent": 50},
+            {"block": "polished_tuff", "percent": 25},
+            {"block": "tuff", "percent": 25}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "tuff", "percent": 30},
+            {"block": "tuff_bricks", "percent": 20},
+            {"block": "stone_bricks", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "tuff", "percent": 80}, {"block": "andesite", "percent": 20}],
+          "50": [
+            {"block": "tuff", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "mossy_cobblestone", "percent": 20}
+          ],
+          "100": [{"block": "mossy_cobblestone", "percent": 60}, {"block": "tuff", "percent": 40}]
+        },
+        "wood": {
+          "0": ["oak_planks"],
+          "50": [{"block": "oak_planks", "percent": 80}, {"block": "stripped_oak_wood", "percent": 20}],
+          "100": [
+            {"block": "oak_planks", "percent": 50},
+            {"block": "stripped_oak_wood", "percent": 25},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ],
+          "instead": {"trapdoor": "spruce_trapdoor"}
+        },
+        "beams": {
+          "0": ["stripped_oak_log"],
+          "50": [{"block": "stripped_oak_log", "percent": 80}, {"block": "stripped_spruce_log", "percent": 20}],
+          "100": [{"block": "stripped_oak_log", "percent": 45}, {"block": "stripped_spruce_log", "percent": 55}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate and oak": {
+      "often": 24,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["oak_planks"],
+          "50": [{"block": "oak_planks", "percent": 80}, {"block": "stripped_oak_wood", "percent": 20}],
+          "100": [
+            {"block": "oak_planks", "percent": 50},
+            {"block": "stripped_oak_wood", "percent": 25},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ],
+          "instead": {"trapdoor": "spruce_trapdoor"}
+        },
+        "beams": {
+          "0": ["stripped_oak_log"],
+          "50": [{"block": "stripped_oak_log", "percent": 80}, {"block": "stripped_spruce_log", "percent": 20}],
+          "100": [{"block": "stripped_oak_log", "percent": 45}, {"block": "stripped_spruce_log", "percent": 55}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "slate and oak, colored glass": {
+      "often": 16,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "deepslate_tiles", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "deepslate_tiles", "percent": 45},
+            {"block": "deepslate_bricks", "percent": 30},
+            {"block": "cracked_deepslate_tiles", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 30},
+            {"block": "deepslate_bricks", "percent": 25},
+            {"block": "cracked_deepslate_tiles", "percent": 25},
+            {"block": "polished_blackstone_bricks", "percent": 20}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["oak_planks"],
+          "50": [{"block": "oak_planks", "percent": 80}, {"block": "stripped_oak_wood", "percent": 20}],
+          "100": [
+            {"block": "oak_planks", "percent": 50},
+            {"block": "stripped_oak_wood", "percent": 25},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ],
+          "instead": {"trapdoor": "spruce_trapdoor"}
+        },
+        "beams": {
+          "0": ["stripped_oak_log"],
+          "50": [{"block": "stripped_oak_log", "percent": 80}, {"block": "stripped_spruce_log", "percent": 20}],
+          "100": [{"block": "stripped_oak_log", "percent": 45}, {"block": "stripped_spruce_log", "percent": 55}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "brick, stone edge": {
+      "often": 24,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "bricks", "percent": 84}, {"block": "granite", "percent": 16}],
+          "50": [
+            {"block": "bricks", "percent": 50},
+            {"block": "granite", "percent": 25},
+            {"block": "mud_bricks", "percent": 25}
+          ],
+          "100": [
+            {"block": "granite", "percent": 30},
+            {"block": "mud_bricks", "percent": 30},
+            {"block": "bricks", "percent": 25},
+            {"block": "polished_granite", "percent": 15}
+          ]
+        },
+        "roof edge": {
+          "0": ["stone_bricks"],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_dark_oak_log"],
+          "50": [{"block": "stripped_dark_oak_log", "percent": 70}, {"block": "dark_oak_log", "percent": 30}],
+          "100": [{"block": "dark_oak_log", "percent": 65}, {"block": "stripped_dark_oak_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "brick, stone edge, colored glass": {
+      "often": 16,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "bricks", "percent": 84}, {"block": "granite", "percent": 16}],
+          "50": [
+            {"block": "bricks", "percent": 50},
+            {"block": "granite", "percent": 25},
+            {"block": "mud_bricks", "percent": 25}
+          ],
+          "100": [
+            {"block": "granite", "percent": 30},
+            {"block": "mud_bricks", "percent": 30},
+            {"block": "bricks", "percent": 25},
+            {"block": "polished_granite", "percent": 15}
+          ]
+        },
+        "roof edge": {
+          "0": ["stone_bricks"],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_dark_oak_log"],
+          "50": [{"block": "stripped_dark_oak_log", "percent": 70}, {"block": "dark_oak_log", "percent": 30}],
+          "100": [{"block": "dark_oak_log", "percent": 65}, {"block": "stripped_dark_oak_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "brick and spruce": {
+      "often": 40,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "bricks", "percent": 84}, {"block": "granite", "percent": 16}],
+          "50": [
+            {"block": "bricks", "percent": 50},
+            {"block": "granite", "percent": 25},
+            {"block": "mud_bricks", "percent": 25}
+          ],
+          "100": [
+            {"block": "granite", "percent": 30},
+            {"block": "mud_bricks", "percent": 30},
+            {"block": "bricks", "percent": 25},
+            {"block": "polished_granite", "percent": 15}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [{"block": "tuff_bricks", "percent": 82}, {"block": "polished_tuff", "percent": 18}],
+          "50": [
+            {"block": "tuff_bricks", "percent": 50},
+            {"block": "polished_tuff", "percent": 25},
+            {"block": "tuff", "percent": 25}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "tuff", "percent": 30},
+            {"block": "tuff_bricks", "percent": 20},
+            {"block": "stone_bricks", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "tuff", "percent": 80}, {"block": "andesite", "percent": 20}],
+          "50": [
+            {"block": "tuff", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "mossy_cobblestone", "percent": 20}
+          ],
+          "100": [{"block": "mossy_cobblestone", "percent": 60}, {"block": "tuff", "percent": 40}]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_spruce_log"],
+          "50": [{"block": "stripped_spruce_log", "percent": 70}, {"block": "oak_log", "percent": 30}],
+          "100": [{"block": "oak_log", "percent": 65}, {"block": "stripped_spruce_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "brick, granite edge": {
+      "often": 3,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "bricks", "percent": 84}, {"block": "granite", "percent": 16}],
+          "50": [
+            {"block": "bricks", "percent": 50},
+            {"block": "granite", "percent": 25},
+            {"block": "mud_bricks", "percent": 25}
+          ],
+          "100": [
+            {"block": "granite", "percent": 30},
+            {"block": "mud_bricks", "percent": 30},
+            {"block": "bricks", "percent": 25},
+            {"block": "polished_granite", "percent": 15}
+          ]
+        },
+        "roof edge": {
+          "0": ["polished_granite"],
+          "50": [{"block": "polished_granite", "percent": 55}, {"block": "granite", "percent": 45}],
+          "100": [{"block": "granite", "percent": 80}, {"block": "polished_granite", "percent": 20}]
+        },
+        "stone": {
+          "0": [
+            {"block": "stone_bricks", "percent": 80},
+            {"block": "andesite", "percent": 10},
+            {"block": "cracked_stone_bricks", "percent": 10}
+          ],
+          "50": [
+            {"block": "stone_bricks", "percent": 50},
+            {"block": "cracked_stone_bricks", "percent": 20},
+            {"block": "andesite", "percent": 15},
+            {"block": "mossy_stone_bricks", "percent": 15}
+          ],
+          "100": [
+            {"block": "mossy_stone_bricks", "percent": 35},
+            {"block": "cracked_stone_bricks", "percent": 30},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "andesite", "percent": 15}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobblestone", "percent": 78}, {"block": "andesite", "percent": 22}],
+          "50": [
+            {"block": "cobblestone", "percent": 55},
+            {"block": "mossy_cobblestone", "percent": 25},
+            {"block": "andesite", "percent": 20}
+          ],
+          "100": [
+            {"block": "mossy_cobblestone", "percent": 60},
+            {"block": "cobblestone", "percent": 20},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["dark_oak_planks"],
+          "50": [{"block": "dark_oak_planks", "percent": 65}, {"block": "stripped_dark_oak_wood", "percent": 35}],
+          "100": [
+            {"block": "dark_oak_planks", "percent": 40},
+            {"block": "spruce_wood", "percent": 35},
+            {"block": "stripped_dark_oak_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_dark_oak_log"],
+          "50": [{"block": "stripped_dark_oak_log", "percent": 70}, {"block": "dark_oak_log", "percent": 30}],
+          "100": [{"block": "dark_oak_log", "percent": 65}, {"block": "stripped_dark_oak_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    },
+    "dark stone": {
+      "often": 12,
+      "blocks": {
+        "roof": {
+          "0": [{"block": "bricks", "percent": 84}, {"block": "granite", "percent": 16}],
+          "50": [
+            {"block": "bricks", "percent": 50},
+            {"block": "granite", "percent": 25},
+            {"block": "mud_bricks", "percent": 25}
+          ],
+          "100": [
+            {"block": "granite", "percent": 30},
+            {"block": "mud_bricks", "percent": 30},
+            {"block": "bricks", "percent": 25},
+            {"block": "polished_granite", "percent": 15}
+          ]
+        },
+        "roof edge": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "stone": {
+          "0": [{"block": "deepslate_bricks", "percent": 82}, {"block": "deepslate_tiles", "percent": 18}],
+          "50": [
+            {"block": "deepslate_bricks", "percent": 50},
+            {"block": "cracked_deepslate_bricks", "percent": 25},
+            {"block": "cobbled_deepslate", "percent": 25}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 35},
+            {"block": "cracked_deepslate_bricks", "percent": 35},
+            {"block": "polished_blackstone_bricks", "percent": 20},
+            {"block": "tuff_bricks", "percent": 10}
+          ]
+        },
+        "rough stone": {
+          "0": [{"block": "cobbled_deepslate", "percent": 80}, {"block": "deepslate_bricks", "percent": 20}],
+          "50": [
+            {"block": "cobbled_deepslate", "percent": 60},
+            {"block": "tuff", "percent": 20},
+            {"block": "deepslate_bricks", "percent": 20}
+          ],
+          "100": [
+            {"block": "cobbled_deepslate", "percent": 40},
+            {"block": "mossy_cobblestone", "percent": 40},
+            {"block": "tuff", "percent": 20}
+          ]
+        },
+        "wood": {
+          "0": ["spruce_planks"],
+          "50": [{"block": "spruce_planks", "percent": 65}, {"block": "stripped_spruce_wood", "percent": 35}],
+          "100": [
+            {"block": "spruce_planks", "percent": 40},
+            {"block": "oak_wood", "percent": 35},
+            {"block": "stripped_spruce_wood", "percent": 25}
+          ]
+        },
+        "beams": {
+          "0": ["stripped_spruce_log"],
+          "50": [{"block": "stripped_spruce_log", "percent": 70}, {"block": "oak_log", "percent": 30}],
+          "100": [{"block": "oak_log", "percent": 65}, {"block": "stripped_spruce_log", "percent": 35}]
+        },
+        "window light": {"0": ["shroomlight"], "50": ["black_concrete"]},
+        "lantern": {"0": ["lantern[hanging=true]"], "50": ["soul_lantern[hanging=true]"], "100": ["iron_chain"]},
+        "bush": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 40},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "poppy", "percent": 20},
+            {"block": "cornflower", "percent": 15}
+          ],
+          "50": ["azalea_leaves[persistent=true]"],
+          "100": ["dead_bush"]
+        },
+        "flowers": {
+          "0": [
+            {"block": "potted_red_tulip", "percent": 35},
+            {"block": "potted_poppy", "percent": 25},
+            {"block": "potted_cornflower", "percent": 20},
+            {"block": "potted_azure_bluet", "percent": 20}
+          ],
+          "50": [
+            {"block": "potted_fern", "percent": 45},
+            {"block": "potted_dead_bush", "percent": 35},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "potted_dead_bush", "percent": 45}, {"block": "air", "percent": 55}]
+        },
+        "wild plants": {
+          "0": [
+            {"block": "short_grass", "percent": 71},
+            {"block": "azure_bluet", "percent": 9},
+            {"block": "dandelion", "percent": 10},
+            {"block": "poppy", "percent": 10}
+          ],
+          "50": [
+            {"block": "short_grass", "percent": 85},
+            {"block": "azure_bluet", "percent": 5},
+            {"block": "dandelion", "percent": 5},
+            {"block": "poppy", "percent": 5}
+          ],
+          "100": ["short_grass", "fern", "dead_bush"]
+        },
+        "chain": {"0": ["iron_chain"]},
+        "barrel": {"0": ["barrel[facing=up]"]},
+        "by the wall": {
+          "0": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 24},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 8},
+            {"block": "hay_block", "percent": 8},
+            {"block": "short_grass", "percent": 10},
+            {"block": "poppy", "percent": 7},
+            {"block": "cornflower", "percent": 7}
+          ],
+          "50": [
+            {"block": "azalea_leaves[persistent=true]", "percent": 28},
+            {"block": "barrel[facing=up]", "percent": 16},
+            {"block": "composter", "percent": 6},
+            {"block": "short_grass", "percent": 25},
+            {"block": "fern", "percent": 10},
+            {"block": "air", "percent": 15}
+          ],
+          "100": [
+            {"block": "dead_bush", "percent": 28},
+            {"block": "short_grass", "percent": 20},
+            {"block": "fern", "percent": 12},
+            {"block": "barrel[facing=up]", "percent": 6},
+            {"block": "air", "percent": 34}
+          ]
+        },
+        "standing lantern": {
+          "0": ["lantern"],
+          "50": ["soul_lantern"],
+          "100": [{"block": "air", "percent": 75}, {"block": "soul_lantern", "percent": 25}]
+        },
+        "greenery": {
+          "0": [
+            {"block": "oak_leaves[persistent=true]", "percent": 55},
+            {"block": "azalea_leaves[persistent=true]", "percent": 25},
+            {"block": "flowering_azalea_leaves[persistent=true]", "percent": 20}
+          ],
+          "50": [
+            {"block": "oak_leaves[persistent=true]", "percent": 65},
+            {"block": "azalea_leaves[persistent=true]", "percent": 15},
+            {"block": "air", "percent": 20}
+          ],
+          "100": [{"block": "air", "percent": 70}, {"block": "oak_leaves[persistent=true]", "percent": 30}]
+        }
+      },
+      "walls": {
+        "white": {"0": ["white_concrete"], "50": ["white_wool"], "100": ["white_terracotta"]},
+        "orange": {"0": ["orange_concrete"], "50": ["orange_wool"], "100": ["orange_terracotta"]},
+        "magenta": {"0": ["magenta_concrete"], "50": ["magenta_wool"], "100": ["magenta_terracotta"]},
+        "light_blue": {"0": ["light_blue_concrete"], "50": ["light_blue_wool"], "100": ["light_blue_terracotta"]},
+        "yellow": {"0": ["yellow_concrete"], "50": ["yellow_wool"], "100": ["yellow_terracotta"]},
+        "lime": {"0": ["lime_concrete"], "50": ["lime_wool"], "100": ["lime_terracotta"]},
+        "pink": {"0": ["pink_concrete"], "50": ["pink_wool"], "100": ["pink_terracotta"]},
+        "gray": {"0": ["gray_concrete"], "50": ["gray_wool"], "100": ["gray_terracotta"]},
+        "light_gray": {"0": ["light_gray_concrete"], "50": ["light_gray_wool"], "100": ["light_gray_terracotta"]},
+        "cyan": {"0": ["cyan_concrete"], "50": ["cyan_wool"], "100": ["cyan_terracotta"]},
+        "purple": {"0": ["purple_concrete"], "50": ["purple_wool"], "100": ["purple_terracotta"]},
+        "blue": {"0": ["blue_concrete"], "50": ["blue_wool"], "100": ["blue_terracotta"]},
+        "brown": {"0": ["brown_concrete"], "50": ["brown_wool"], "100": ["brown_terracotta"]},
+        "green": {"0": ["green_concrete"], "50": ["green_wool"], "100": ["green_terracotta"]},
+        "red": {"0": ["red_concrete"], "50": ["red_wool"], "100": ["red_terracotta"]},
+        "black": {"0": ["black_concrete"], "50": ["black_wool"], "100": ["black_terracotta"]}
+      },
+      "windows": {
+        "any color": {
+          "0": ["glass_pane"],
+          "50": ["glass_pane"],
+          "100": [{"block": "glass_pane", "percent": 88}, {"block": "dark_oak_trapdoor", "percent": 12}]
+        }
+      }
+    }
+  }
+}

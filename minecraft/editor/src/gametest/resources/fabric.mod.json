@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "codecity-editor-test",
+  "version": "0",
+  "name": "CodeCity pack editor tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.codecity.editor.WorkshopGameTest"],
+    "fabric-client-gametest": ["io.codecity.editor.UseTheEditor"]
+  },
+  "depends": { "codecity-editor": "*" }
+}

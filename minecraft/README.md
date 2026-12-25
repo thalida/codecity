@@ -6,6 +6,9 @@ A Fabric mod that turns a repo into a city you can walk around. The design is in
 - `core/` is plain Java with no Minecraft in it: it reads a scan, lays the city
   out and decides which block goes where.
 - `mod/` connects that to the game.
+- `editor/` changes the tile packs from inside the game. It only runs from this
+  project and never ships: it builds no jar, and `neverShipped` fails if any of it
+  turns up in the mod or the mod pack.
 
 ## Working on it
 
@@ -14,6 +17,7 @@ You need JDK 25 (`brew install openjdk@25`). Then:
 ```sh
 just test-mc                # every test, including those inside a real server
 just mc-client              # play it
+just mc-editor              # change the tile packs in the game
 just mc-look owner/repo     # tour a city in the real game and save pictures
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
 just mc-export              # refresh what the tests compare against
@@ -31,6 +35,18 @@ In the game, operators can use:
 | `/codecity sample`                | Opens a street showing every building style    |
 | `/codecity home`                  | Back to where you came from (anyone can)       |
 | `/codecity list`                  | Names the cities in this save (anyone can)     |
+
+## The tile packs
+
+They are in `mod/src/main/resources/data/codecity`: a pack's labels and palettes
+in `codecity/pack/<pack>.json`, its tiles in `structure/<pack>/`. Change them with
+`just mc-editor`, which opens a world where every tile stands as real blocks. Save
+pack writes the changed tiles back; anything unsaved is kept for next time.
+
+A tile is an ordinary Minecraft structure of ordinary blocks. Marker entities in it
+say the rest: one describes the tile, and one in a block's spot gives that block
+its label. A block with a label is a stand-in for whatever the palette puts there.
+Layouts, `shape_*.nbt`, are still in the older drawing format.
 
 ## The kit of parts
 

@@ -7,9 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.city.BuildingColors;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -26,6 +24,8 @@ public final class PackDraft {
   public static final List<String> FILE_COLORS = BuildingColors.families();
 
   private static final String EVERY_COLOR = "any color";
+  private static final String DECORATION = "old decoration";
+  private static final String FREQUENCY = "often";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The three kinds of rows in a palette. Walls and windows have one for each file color. */
@@ -48,8 +48,6 @@ public final class PackDraft {
   public record Ages(int from, int to) {}
 
   private JsonObject pack;
-  private final Deque<JsonObject> undo = new ArrayDeque<>();
-  private final Deque<JsonObject> redo = new ArrayDeque<>();
 
   private PackDraft(JsonObject pack) {
     this.pack = pack;
@@ -64,6 +62,13 @@ public final class PackDraft {
   public static PackDraft read(String json) {
     JsonObject pack = JsonParser.parseString(json).getAsJsonObject();
     JsonObject palettes = existing(pack, "palettes");
+    if (!palettes.isEmpty() && pack.has(DECORATION)) {
+      JsonElement shared = pack.remove(DECORATION);
+      for (String name : palettes.keySet()) {
+        JsonObject palette = palettes.getAsJsonObject(name);
+        if (!palette.has(DECORATION)) palette.add(DECORATION, shared.deepCopy());
+      }
+    }
     for (String name : palettes.keySet()) {
       JsonObject windows = existing(palettes.getAsJsonObject(name), Rows.WINDOWS.key);
       JsonElement shared = windows.remove(EVERY_COLOR);
@@ -77,6 +82,15 @@ public final class PackDraft {
 
   public String write() {
     return GSON.toJson(pack);
+  }
+
+  public String name() {
+    return pack.get("name").getAsString();
+  }
+
+  public void rename(String name) {
+    if (name.isBlank()) throw new IllegalArgumentException("a name can't be empty");
+    change(next -> next.addProperty("name", name.strip()));
   }
 
   public List<String> labels() {
@@ -116,6 +130,21 @@ public final class PackDraft {
         });
   }
 
+  /** Lets another label take over: palettes without a row for it hand it the old one's row. */
+  public void replaceLabel(String from, String to) {
+    change(
+        next -> {
+          requireKnown(labels(), from);
+          requireKnown(labels(), to);
+          setLabels(next, labels().stream().filter(l -> !l.equals(from)).toList());
+          for (String palette : palettes()) {
+            JsonObject rows = rowsOf(next, palette, Rows.LABELS);
+            if (rows.has(to)) rows.remove(from);
+            else rename(rows, from, to);
+          }
+        });
+  }
+
   public List<String> palettes() {
     return List.copyOf(existing(pack, "palettes").keySet());
   }
@@ -134,6 +163,57 @@ public final class PackDraft {
           requireKnown(palettes(), from);
           requireNew(palettes(), to);
           rename(child(next, "palettes"), from, to);
+        });
+  }
+
+  public void copyPalette(String name, String copy) {
+    change(
+        next -> {
+          requireKnown(palettes(), name);
+          requireNew(palettes(), copy);
+          JsonObject palettes = child(next, "palettes");
+          palettes.add(copy, palettes.get(name).deepCopy());
+        });
+  }
+
+  public void removePalette(String name) {
+    change(
+        next -> {
+          requireKnown(palettes(), name);
+          child(next, "palettes").remove(name);
+        });
+  }
+
+  /** How often this palette is picked, compared with the others; 0 is never. */
+  public int frequency(String palette) {
+    JsonObject p = palette(palette);
+    return p.has(FREQUENCY) ? p.get(FREQUENCY).getAsInt() : 1;
+  }
+
+  public void setFrequency(String palette, int frequency) {
+    change(
+        next -> {
+          if (frequency < 0) throw new IllegalArgumentException("a frequency can't be below 0");
+          requireKnown(palettes(), palette);
+          child(next, "palettes").getAsJsonObject(palette).addProperty(FREQUENCY, frequency);
+        });
+  }
+
+  /** The blocks CodeCity may leave on old buildings of this palette. */
+  public List<String> decoration(String palette) {
+    JsonObject p = palette(palette);
+    List<String> out = new ArrayList<>();
+    if (p.has(DECORATION)) p.getAsJsonArray(DECORATION).forEach(e -> out.add(e.getAsString()));
+    return List.copyOf(out);
+  }
+
+  public void setDecoration(String palette, List<String> blocks) {
+    change(
+        next -> {
+          requireKnown(palettes(), palette);
+          JsonArray list = new JsonArray();
+          blocks.forEach(list::add);
+          child(next, "palettes").getAsJsonObject(palette).add(DECORATION, list);
         });
   }
 
@@ -214,6 +294,44 @@ public final class PackDraft {
         });
   }
 
+  /** Adds a block with an even share, taken from the others in proportion. */
+  public static List<Choice> with(List<Choice> choices, String block) {
+    List<Choice> out = new ArrayList<>(choices);
+    out.add(new Choice(block, 0));
+    return withPercent(out, choices.size(), 100 / out.size());
+  }
+
+  public static List<Choice> without(List<Choice> choices, int index) {
+    if (choices.size() == 1) return List.of();
+    List<Choice> out = new ArrayList<>(withPercent(choices, index, 0));
+    out.remove(index);
+    return List.copyOf(out);
+  }
+
+  /** Sets one block's percent. The others keep their proportions and fill the rest of 100. */
+  public static List<Choice> withPercent(List<Choice> choices, int index, int percent) {
+    if (choices.size() == 1) return List.of(new Choice(choices.getFirst().block(), 100));
+    int before = 0;
+    for (int i = 0; i < choices.size(); i++) if (i != index) before += choices.get(i).percent();
+    int left = 100 - Math.clamp(percent, 0, 100);
+    int others = choices.size() - 1;
+    List<Choice> out = new ArrayList<>();
+    for (int i = 0; i < choices.size(); i++) {
+      Choice c = choices.get(i);
+      if (i == index) {
+        out.add(new Choice(c.block(), Math.clamp(percent, 0, 100)));
+        continue;
+      }
+      // Sharing out what is left one by one makes the whole come to exactly 100.
+      int share = before == 0 ? left / others : Math.round((float) left * c.percent() / before);
+      left -= share;
+      before -= c.percent();
+      others--;
+      out.add(new Choice(c.block(), share));
+    }
+    return List.copyOf(out);
+  }
+
   public void copyToEveryPalette(String palette, Rows rows) {
     change(
         next -> {
@@ -245,39 +363,20 @@ public final class PackDraft {
         });
   }
 
-  public boolean canUndo() {
-    return !undo.isEmpty();
-  }
-
-  public boolean canRedo() {
-    return !redo.isEmpty();
-  }
-
-  public void undo() {
-    if (canUndo()) step(undo, redo);
-  }
-
-  public void redo() {
-    if (canRedo()) step(redo, undo);
-  }
-
-  private void step(Deque<JsonObject> from, Deque<JsonObject> to) {
-    to.push(pack);
-    pack = from.pop();
-  }
-
-  /** Works on a copy, so a refused change leaves the pack and its undo steps alone. */
+  /** Works on a copy, so a refused change leaves the pack alone. */
   private void change(Consumer<JsonObject> edit) {
     JsonObject next = pack.deepCopy();
     edit.accept(next);
-    undo.push(pack);
-    redo.clear();
     pack = next;
   }
 
   private JsonObject shownRows(String palette, Rows rows) {
-    requireKnown(palettes(), palette);
-    return existing(pack.getAsJsonObject("palettes").getAsJsonObject(palette), rows.key);
+    return existing(palette(palette), rows.key);
+  }
+
+  private JsonObject palette(String name) {
+    requireKnown(palettes(), name);
+    return pack.getAsJsonObject("palettes").getAsJsonObject(name);
   }
 
   private static JsonObject rowsOf(JsonObject pack, String palette, Rows rows) {
