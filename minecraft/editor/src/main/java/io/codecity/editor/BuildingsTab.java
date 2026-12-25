@@ -178,7 +178,11 @@ final class BuildingsTab extends EditorScreen.Tab {
         none = false;
         y = row(says(way, span), Look.WAYS.get(way), () -> repeat(way, span), x, y, in);
       }
-    if (none) y = ui.lines("Pick blocks to say what repeats.", x, y, in, Look.HINT) + 4;
+    String hint =
+        none
+            ? "Pick blocks to say what repeats."
+            : "Parts right next to each other take turns, so a building isn't all copies.";
+    y = ui.lines(hint, x, y, in, Look.HINT) + 4;
     y = ui.heading("Floors", x, y + 6);
     for (int i = 0; i < b.floors().size(); i++) {
       int at = b.floors().get(i);

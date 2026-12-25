@@ -30,7 +30,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public List<String> fitting(Wanted w) {
     return new TreeMap<>(buildings)
         .entrySet().stream()
-            .filter(e -> e.getValue().shape().on(w.plot, w.floors).isPresent())
+            .filter(e -> e.getValue().shape().on(w.plot, w.floors, w.file).isPresent())
             .map(Map.Entry::getKey)
             .toList();
   }
@@ -49,7 +49,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   /** One of the fitting buildings, in a palette of choice. Without one, only the file's color. */
   public Made make(Wanted w, String name, Optional<String> palette, Builder builder) {
     Building b = buildings.get(name);
-    Grown grown = b.shape().on(w.plot, w.floors).orElseThrow();
+    Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
     Map<BlockPos, BlockState> blocks =
         builder.build(
             b, grown,

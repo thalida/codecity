@@ -38,8 +38,11 @@ A pack is whole buildings, labels and palettes.
 
 1. **A building** is built with real blocks, as one piece. Marks on it say which columns and rows may
    repeat, and where each floor starts.
-2. **To grow it**, CodeCity only repeats marked parts, whole. Everything marked across repeats the same
-   number of times, so a building stays as even as it was built. Ground that is left over is yard.
+2. **To grow it**, CodeCity only repeats marked parts, whole. Marked parts right next to each other
+   are versions of one another: CodeCity mixes them, a different mix for every file and never the same
+   one twice in a row, and a small file gets only some of them. So build a few versions of a floor or
+   a stretch of wall instead of one. Parts marked apart, like a left and a right wing, grow together
+   and get the same versions, so a building stays as even as it was built. Ground left over is yard.
 3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fit its
    plot, by their frequency. A building may also name the floors and plots it is meant for.
 4. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
@@ -56,8 +59,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 ## The editor
 
 1. It is for developing CodeCity only. It never ships with the mod.
-2. It can do everything needed to make a pack, from empty to saved. Packs aren't made by scripts that
-   write their files.
+2. It can do everything needed to make a pack, from empty to saved. A pack is plain files, so code may
+   write them too, and then it is opened and checked in the editor like any other.
 3. Building happens with real blocks in a real Minecraft world. Everything saves inside the build.
 4. Project files change only on Save pack. The button is on every screen.
 5. No modes and no secret keys. Clicking picks, clicking again lets go. Deleting asks first.

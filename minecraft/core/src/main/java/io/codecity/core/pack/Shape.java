@@ -37,18 +37,20 @@ public record Shape(
   }
 
   /** This building on a file's square plot, or empty if it can't be, or isn't meant to be. */
-  public Optional<Grown> on(int plot, int wanted) {
-    if (wide > plot || deep > plot || !forWidth.allows(plot) || !forFloors.allows(wanted))
-      return Optional.empty();
-    return Grow.up(tall, floors, up, wanted)
-        .map(y -> new Grown(Grow.across(wide, across, plot), y, Grow.across(deep, back, plot)));
+  public Optional<Grown> on(int plot, int wanted, long file) {
+    if (!forWidth.allows(plot) || !forFloors.allows(wanted)) return Optional.empty();
+    Optional<int[]> x = Grow.across(wide, across, plot, file);
+    Optional<int[]> y = Grow.up(tall, floors, up, wanted, file);
+    Optional<int[]> z = Grow.across(deep, back, plot, file);
+    if (x.isEmpty() || y.isEmpty() || z.isEmpty()) return Optional.empty();
+    return Optional.of(new Grown(x.get(), y.get(), z.get()));
   }
 
   /** Every number of floors it can have, up to a highest one, as runs without a gap. */
   public List<Span> floorsItCanHave(int most) {
     List<Span> out = new ArrayList<>();
     for (int n = 1; n <= most; n++) {
-      if (!forFloors.allows(n) || Grow.up(tall, floors, up, n).isEmpty()) continue;
+      if (!forFloors.allows(n) || Grow.up(tall, floors, up, n, 0).isEmpty()) continue;
       if (!out.isEmpty() && out.getLast().to() == n - 1)
         out.set(out.size() - 1, new Span(out.getLast().from(), n));
       else out.add(new Span(n, n));

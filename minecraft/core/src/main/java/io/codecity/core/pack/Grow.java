@@ -2,8 +2,12 @@ package io.codecity.core.pack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
 /**
  * Makes a building fit a file by repeating the parts its pack says may repeat. Everything is a list
@@ -23,12 +27,27 @@ public final class Grow {
 
   private Grow() {}
 
-  /** Repeats every span equally often, as many times as fit, so what matches keeps matching. */
-  public static int[] across(int size, List<Span> repeats, int room) {
-    int more = repeats.stream().mapToInt(Span::size).sum();
-    int[] times = new int[repeats.size()];
-    Arrays.fill(times, more == 0 || room < size ? 1 : 1 + (room - size) / more);
-    return lay(size, repeats, times);
+  /**
+   * Repeats marked parts until no more fit, or is empty if there isn't even room for one of each.
+   * Every group of versions gets the same ones in the same order, so what matches keeps matching.
+   */
+  public static Optional<int[]> across(int size, List<Span> repeats, int room, long seed) {
+    List<List<Span>> groups = groups(repeats);
+    int most = groups.stream().mapToInt(List::size).max().orElse(0);
+    int[] wide = new int[most];
+    for (int v = 0; v < most; v++) for (List<Span> g : groups) wide[v] += version(g, v).size();
+    int left = room - size + repeats.stream().mapToInt(Span::size).sum();
+    if (left < Arrays.stream(wide).min().orElse(0)) return Optional.empty();
+    List<Integer> order = new ArrayList<>();
+    for (int v; (v = next(wide, order, left, w -> true, seed)) >= 0; left -= wide[v]) order.add(v);
+    return Optional.of(
+        lay(
+            size, groups,
+            groups.stream().map(g -> order.stream().map(v -> version(g, v)).toList()).toList()));
+  }
+
+  private static Span version(List<Span> group, int which) {
+    return group.get(which % group.size());
   }
 
   /**
@@ -36,50 +55,117 @@ public final class Grow {
    * the building can't have that many.
    *
    * @param floors the first slice of each floor, lowest first
+   * @param seed files with another seed get their versions in another order
    */
-  public static Optional<int[]> up(int size, List<Integer> floors, List<Span> repeats, int wanted) {
-    int[] each =
-        repeats.stream()
-            .mapToInt(s -> (int) floors.stream().filter(f -> f >= s.from && f <= s.to).count())
-            .toArray();
-    int[] times = new int[repeats.size()];
-    Arrays.fill(times, 1);
-    if (!share(each, times, wanted - floors.size())) return Optional.empty();
-    return Optional.of(lay(size, repeats, times));
-  }
-
-  /** Finds how often each span goes in so they fill exactly this many floors. */
-  private static boolean share(int[] each, int[] times, int left) {
-    if (left < 0) return false;
-    // For every number of floors, the span to add last that keeps the most-used one least used.
-    int[][] best = new int[left + 1][];
-    best[0] = times.clone();
-    for (int n = 1; n <= left; n++)
-      for (int i = 0; i < each.length; i++) {
-        if (each[i] == 0 || each[i] > n || best[n - each[i]] == null) continue;
-        int[] next = best[n - each[i]].clone();
-        next[i]++;
-        if (best[n] == null || spread(next) < spread(best[n])) best[n] = next;
+  public static Optional<int[]> up(
+      int size, List<Integer> floors, List<Span> repeats, int wanted, long seed) {
+    List<List<Span>> groups = groups(repeats);
+    int fixed = floors.size();
+    List<int[]> each = new ArrayList<>();
+    for (List<Span> g : groups) {
+      int[] n = g.stream().mapToInt(s -> has(s, floors)).toArray();
+      each.add(n);
+      fixed -= Arrays.stream(n).sum();
+    }
+    int[] share = share(each, wanted - fixed);
+    if (share == null) return Optional.empty();
+    List<List<Span>> parts = new ArrayList<>();
+    for (int i = 0; i < groups.size(); i++) {
+      List<Span> g = groups.get(i);
+      // A part without a floor in it can't help reach a number of floors, so it stays as drawn.
+      if (share[i] == 0) {
+        parts.add(g);
+        continue;
       }
-    if (best[left] == null) return false;
-    System.arraycopy(best[left], 0, times, 0, times.length);
-    return true;
+      boolean[] can = reachable(each.get(i), share[i]);
+      List<Integer> order = new ArrayList<>();
+      int left = share[i];
+      while (left > 0) {
+        int v = next(each.get(i), order, left, n -> can[n], seed + i);
+        order.add(v);
+        left -= each.get(i)[v];
+      }
+      parts.add(order.stream().map(g::get).toList());
+    }
+    return Optional.of(lay(size, groups, parts));
   }
 
-  private static int spread(int[] times) {
-    return Arrays.stream(times).map(t -> t * t).sum();
+  private static int has(Span s, List<Integer> floors) {
+    return (int) floors.stream().filter(f -> f >= s.from && f <= s.to).count();
   }
 
-  private static int[] lay(int size, List<Span> repeats, int[] times) {
-    List<Integer> out = new ArrayList<>();
-    for (int at = 0; at < size; at++) {
-      out.add(at);
-      for (int i = 0; i < times.length; i++) {
-        if (repeats.get(i).to != at) continue;
-        for (int t = 1; t < times[i]; t++)
-          for (int s = repeats.get(i).from; s <= at; s++) out.add(s);
+  /** Repeats that touch are versions of each other: any of them can go in any of their places. */
+  private static List<List<Span>> groups(List<Span> repeats) {
+    List<List<Span>> out = new ArrayList<>();
+    for (Span s : repeats.stream().sorted(Comparator.comparingInt(Span::from)).toList()) {
+      if (out.isEmpty() || out.getLast().getLast().to + 1 != s.from) out.add(new ArrayList<>());
+      out.getLast().add(s);
+    }
+    return out;
+  }
+
+  /** The next version: not the one just used if that can be helped, then the least used one. */
+  private static int next(
+      int[] sizes, List<Integer> order, int left, IntPredicate rest, long seed) {
+    int best = -1;
+    double least = 0;
+    for (int v = 0; v < sizes.length; v++) {
+      if (sizes[v] == 0 || sizes[v] > left || !rest.test(left - sizes[v])) continue;
+      double turn =
+          Collections.frequency(order, v)
+              + Palette.part(seed * 31 + order.size(), 6 + v)
+              + (!order.isEmpty() && order.getLast() == v ? order.size() + 1 : 0);
+      if (best < 0 || turn < least) {
+        best = v;
+        least = turn;
       }
     }
-    return out.stream().mapToInt(Integer::intValue).toArray();
+    return best;
+  }
+
+  /** Which numbers of floors these versions can add up to. */
+  private static boolean[] reachable(int[] sizes, int most) {
+    boolean[] can = new boolean[most + 1];
+    can[0] = true;
+    for (int n = 1; n <= most; n++) for (int s : sizes) can[n] |= s > 0 && s <= n && can[n - s];
+    return can;
+  }
+
+  /** How many floors each group gets, as even as possible, or null if they can't add up. */
+  private static int[] share(List<int[]> groups, int wanted) {
+    if (wanted < 0) return null;
+    int[][] best = new int[wanted + 1][];
+    best[0] = new int[0];
+    for (int[] sizes : groups) {
+      boolean still = Arrays.stream(sizes).allMatch(s -> s == 0);
+      boolean[] can = reachable(sizes, wanted);
+      int[][] next = new int[wanted + 1][];
+      for (int n = 0; n <= wanted; n++)
+        for (int mine = still ? 0 : 1; mine <= (still ? 0 : n); mine++) {
+          if (!can[mine] || best[n - mine] == null) continue;
+          int[] with = Arrays.copyOf(best[n - mine], best[n - mine].length + 1);
+          with[with.length - 1] = mine;
+          if (next[n] == null || spread(with) < spread(next[n])) next[n] = with;
+        }
+      best = next;
+    }
+    return best[wanted];
+  }
+
+  private static int spread(int[] floors) {
+    return Arrays.stream(floors).map(f -> f * f).sum();
+  }
+
+  /** Every slice in order, with each group's place taken by the parts chosen for it. */
+  private static int[] lay(int size, List<List<Span>> groups, List<List<Span>> parts) {
+    IntStream.Builder out = IntStream.builder();
+    int at = 0;
+    for (int i = 0; i < groups.size(); i++) {
+      IntStream.range(at, groups.get(i).getFirst().from).forEach(out::add);
+      for (Span s : parts.get(i)) IntStream.rangeClosed(s.from, s.to).forEach(out::add);
+      at = groups.get(i).getLast().to + 1;
+    }
+    IntStream.range(at, size).forEach(out::add);
+    return out.build().toArray();
   }
 }

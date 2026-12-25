@@ -23,7 +23,7 @@ class ShapeTest {
 
   @Test
   void growsToAFilesPlotAndFloors() {
-    var grown = ANY.on(24, 6).orElseThrow();
+    var grown = ANY.on(24, 6, 1).orElseThrow();
     assertEquals(24, grown.x().length);
     assertEquals(12, grown.z().length);
     assertEquals(22 + 3 * 5, grown.y().length);
@@ -31,24 +31,24 @@ class ShapeTest {
 
   @Test
   void isDrawnAsItIsWhenThatFits() {
-    var grown = ANY.on(18, 3).orElseThrow();
+    var grown = ANY.on(18, 3, 1).orElseThrow();
     assertArrayEquals(IntStream.range(0, 18).toArray(), grown.x());
     assertArrayEquals(IntStream.range(0, 22).toArray(), grown.y());
   }
 
   @Test
   void neverStandsOnAPlotThatIsTooSmall() {
-    assertTrue(ANY.on(17, 3).isEmpty());
+    assertTrue(ANY.on(17, 3, 1).isEmpty());
   }
 
   @Test
   void isOnlyForTheFilesItIsMeantFor() {
     Limit upTo4 = new Limit(Optional.empty(), Optional.of(4));
     Limit from20 = new Limit(Optional.of(20), Optional.empty());
-    assertTrue(shape(upTo4, Limit.NONE).on(24, 4).isPresent());
-    assertTrue(shape(upTo4, Limit.NONE).on(24, 5).isEmpty());
-    assertTrue(shape(Limit.NONE, from20).on(19, 3).isEmpty());
-    assertTrue(shape(Limit.NONE, from20).on(20, 3).isPresent());
+    assertTrue(shape(upTo4, Limit.NONE).on(24, 4, 1).isPresent());
+    assertTrue(shape(upTo4, Limit.NONE).on(24, 5, 1).isEmpty());
+    assertTrue(shape(Limit.NONE, from20).on(19, 3, 1).isEmpty());
+    assertTrue(shape(Limit.NONE, from20).on(20, 3, 1).isPresent());
   }
 
   @Test
@@ -67,6 +67,6 @@ class ShapeTest {
     Shape none =
         new Shape(
             9, 9, 9, List.of(), List.of(), List.of(), List.of(), Limit.NONE, Limit.NONE);
-    assertTrue(none.on(18, 1).isEmpty());
+    assertTrue(none.on(18, 1, 1).isEmpty());
   }
 }
