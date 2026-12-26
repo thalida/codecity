@@ -237,8 +237,11 @@ def peak(s, u, y, o, deep):
     """The pointed top of a dormer or a gable, two wide."""
     for i, half in ((u, "right"), (u + 1, "left")):
         s.p(i, y, o, st(TRIM, half))
-        for j in range(o - deep, o):  # a stair under more roof would leave a hole
-            s.p(i, y, j, SLATE if s.at(i, y + 1, j) in s.b.d else st(SLATE_, half))
+        for j in range(o - deep, o):  # a stair under more roof, or in a flat one, would leave a hole
+            if s.at(i, y + 1, j) in s.b.d:
+                s.p(i, y, j, SLATE)
+            elif s.at(i, y, j) not in s.b.d:
+                s.p(i, y, j, st(SLATE_, half))
 
 
 def shaped(s, u0, y, o=0, deep=3, h=4):
