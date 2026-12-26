@@ -3,7 +3,7 @@
 from dkit import *  # noqa: F403
 
 # Wall only at the ends and right behind an upright, so the glass reads as one band.
-SOLID = {"south": {*range(15, 22), 26}, "west": {0, 1, 10}, "east": {0, 1, 10, 19, 20}, "north": {0, 1, 6, 13, 20, 25, 26}}
+SOLID = {"south": {*range(15, 22), 26}, "west": {0, 1, 5, 10}, "east": {0, 1, 5, 10, 15, 19, 20}, "north": {0, 1, 6, 13, 20, 25, 26}}
 
 
 def corner(floors):
@@ -19,14 +19,15 @@ def corner(floors):
             for u in range(s.n):
                 x, _, z = s.at(u, 0, 0)
                 if (x, z) in plan and (x, z) not in curve and u not in SOLID[s.way]:
-                    window(s, u, q, 1, 2), s.p(u, q + 1, 1, sl(TRIM, "top"))  # a second thin line under the glass
+                    window(s, u, q, 1, 2)
+                    (s.way, u) == ("south", 14) or s.p(u, q + 1, 1, sl(TRIM, "top"))  # a second thin line, up to the canopy
                 elif (x, z) in plan and (x, z) not in curve and 1 < u < s.n - 2 and not (s.way == "south" and u > 14):
                     s.box(u, u, q + 2, q + 3, 0, 0, PANEL), s.p(u, q + 1, 1, sl(TRIM, "top"))
         put(b, curve, q + 2, q + 3, "glass")
     put(b, around(plan), T, T, sl(TRIM, "top")), deck(b, plan, T)
     roof_house(b, 5, 17, 2, 12, T)
     F = S[0]
-    for s, spots in ((S[1], (6, 13, 20)), (S[2], (10,)), (S[3], (10,))):  # slim pale uprights
+    for s, spots in ((S[1], (6, 13, 20)), (S[2], (5, 10, 15)), (S[3], (5, 10))):  # slim pale uprights
         for u in spots:
             s.box(u, u, 1, T + 2, 1, 1, TRIM), s.p(u, 0, 1, FOOT), s.p(u, T + 3, 1, sl(TIP))
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):

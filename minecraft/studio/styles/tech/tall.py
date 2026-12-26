@@ -33,7 +33,7 @@ def served(n):
         b.box(W, q + 3, 18, 20, q + 3, 21, PANEL)
     # the stair: one flight a floor, all the same way, a walk back beside it
     for q in range(0, T, 4):
-        for i in range(4):
+        for i in range(0 if q else 1, 4):  # the base is the first step up
             b.box(21, q + i, 3 + i, 22, q + i, 3 + i, st("polished_andesite", "south"))
             b.box(23, q + i, 3 + i, 23, q + i + 1, 3 + i, RAIL)
         b.box(W, q + 4, 7, 25, q + 4, 8, sl(BEAM, "top")), b.box(24, q + 4, 2, 25, q + 4, 6, sl(BEAM, "top"))

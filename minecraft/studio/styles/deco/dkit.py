@@ -53,11 +53,12 @@ def put(b, spots, y0, y1, v):
 
 
 def hollow(b, plan, y0, y1, wall=WALL):
-    """Walls round a plan with a floor every four rows, and a stone foot under it all."""
+    """Walls round a plan with a floor every four rows, lights set flat into it, and a stone foot under it all."""
     edge = rim(plan)
     put(b, plan - edge, y0, y1, None), put(b, edge, y0, y1, wall)
     for q in range(y0 - y0 % 4, y1 + 1, 4):
         put(b, plan - edge, q, q, FLOOR)
+        put(b, {(x, z) for x, z in plan - edge if x % 4 == 0 and z % 5 == 3} if q else (), q, q, LAMP)
     if y0 == 0:
         put(b, plan, -1, -1, FOOT), put(b, edge, 0, 0, FOOT)
 

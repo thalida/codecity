@@ -72,15 +72,16 @@ def lit(B,M,about):
         for k in room:
             for c in side(k):
                 if c in dark and c not in seen: seen.add(c); room.append(c)
-        while seen:  # the lamp that reaches most of what is left, so few are needed
+        while seen:  # the lamp that reaches most of what is left, so few are needed, and none against a window if it can be helped
             def top(k):
                 while up(k) not in B and near(k): k=up(k)
                 return k
             def reach(k): r=REACH-top(k)[1]+k[1]; return sum((c:=(k[0]+i,k[1],k[2]+j)) in seen and stays(k,c) for i in range(-r,r+1) for j in range(abs(i)-r,r-abs(i)+1))
             for k in room:
                 if k not in score: score[k]=reach(k)
-            k=max(room,key=lambda k:(k in dark,score[k],k)); t=top(k); at=t
-            if clear(up(t)): at=k if clear(up(k,-1)) else up(k,-1)  # nothing to hang from: set into the floor
+            k=max(room,key=lambda k:(k in dark,not glass(top(k)),score[k],k)); t=top(k); at=t
+            # nothing to hang from, or it would hang in a part a small building leaves out: set into the floor
+            if clear(up(t)) or not stays(t,k) and stays(up(k,-1),k): at=k if clear(up(k,-1)) else up(k,-1)
             bulb(at,'room lamp'); gone=shine(at)|{at,k}; dark-=gone; seen-=gone
             near_gone={(c[0]+i,c[2]+j) for c in gone for i in range(-REACH,REACH+1) for j in range(abs(i)-REACH,REACH-abs(i)+1)}
             for k in room:  # only what is near a new lamp counts differently now

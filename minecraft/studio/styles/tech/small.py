@@ -103,7 +103,7 @@ def mast_hall(n):
             for i in range(1, 6):  # one rod in over the roof, and one each way along its edge to where the next one lands
                 b.box(x, T + 6 - i, z + way * i, x, T + 7 - i, z + way * i, FRAME)
                 for k in (x - i, x + i) if i < 5 else ():
-                    b.box(k, T + 1 if k in (0, W - 1) else T + 6 - i, z, k, T + 7 - i, z, FRAME)  # the last lands on the roof
+                    b.box(k, T + 1 if i == 4 else T + 6 - i, z, k, T + 7 - i, z, FRAME)  # the last lands on the roof
         for z in range(3, D - 3, 3):
             b.p(x, T + 2, z, sl(BEAM))
     unit(b, 17, 3, T + 1), unit(b, 17, D - 6, T + 1), funnel(b, 6, 4, T + 1, 3), funnel(b, 6, D - 5, T + 1, 3)

@@ -9,8 +9,8 @@ from tower import tower
 
 BY_FOUR = [[4 * i for i in range(n)] for n in range(14)]
 SRC = {  # nothing that repeats upward may hold a canopy, a roof edge or a part's top
-    "corner_house": (corner(3), [(7, 10), (12, 14)], [(4, 6), (7, 10)], [(6, 9)], BY_FOUR[3], 4),
-    "corner_house_low": (corner(1), [(7, 10), (12, 14)], [(4, 6), (7, 10)], [], BY_FOUR[1], 1),
+    "corner_house": (corner(3), [(7, 13)], [(6, 10)], [(6, 9)], BY_FOUR[3], 4),
+    "corner_house_low": (corner(1), [(7, 13)], [(6, 10)], [], BY_FOUR[1], 1),
     "stepped_house": (stepped(4), [(2, 5), (20, 23)], [(8, 11)], [(6, 9), (10, 13)], BY_FOUR[4], 7),
     "court": (court(5), [(5, 8), (24, 27)], [(8, 11)], [(6, 9), (10, 13)], BY_FOUR[5], 12),
     "office": (slab(4, 8), [(2, 3), (10, 11), (19, 20), (27, 28)], [(8, 9)], [(9, 12), (19, 22), (23, 26)], BY_FOUR[8], None),

@@ -61,7 +61,8 @@ def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=Fa
     for i, (x, w) in enumerate(xs):
         rows = [(Z - 4, 3, i), (1, 3, i + 1)] + [(z, d, i + j) for j, (z, d) in enumerate(zs) if (i + j) % 2 or z in (zs[0][0], zs[-2][0])]
         for z, d, k in rows:
-            scene = fits(scenes, size, w, 4 if z in (1, Z - 4) else d, k)
+            # behind the building a slim yard has only what is flat enough for a narrow strip
+            scene = fits(scenes, size, w, 3 if slim and z == 1 else 4 if z in (1, Z - 4) else d, k)
             scene = swap(scene, z >= Z // 2) if swap else scene
             if scene:
                 y.add(scene, x + (w - 1 - size[scene][0]) // 2 if w > 1 else x, z, k)

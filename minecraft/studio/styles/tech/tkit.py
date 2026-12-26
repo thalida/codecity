@@ -101,9 +101,9 @@ def funnel(b, x, z, y, h, way="south"):
 
 
 def duct(b, spots, bands):
-    """A long pipe of the file's color, a steel band round it wherever a post stands."""
+    """A long pipe of the file's color on short steel legs, a band round it at each one."""
     for i, (x, y, z) in enumerate(spots):
-        b.p(x, y, z, FRAME if bands(x, y, z) else WALL)
+        b.p(x, y + 1, z, FRAME if bands(x, y, z) else WALL), bands(x, y, z) and b.p(x, y, z, FRAME)
 
 
 def risers(b, x, way, spots, top):
