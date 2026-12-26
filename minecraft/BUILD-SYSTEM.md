@@ -74,7 +74,8 @@ A pack is whole buildings, labels and palettes.
    List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
    other order lets it look newer again. Something two blocks tall, like a door, changes whole.
    When age takes away what held a piece up, that piece goes too. Give paving a label of its own that
-   never becomes nothing, or old yards get holes with things standing over them. The way
+   never becomes nothing, or old yards get holes with things standing over them. A thin mast, post or
+   chain needs a core that never becomes nothing either, or everything above it goes with one gap. The way
    in still leads to the front door's place after age has taken the door.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
