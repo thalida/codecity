@@ -1,0 +1,2590 @@
+{
+  "name": "Tech",
+  "labels": [
+    "glass",
+    "beam",
+    "panel",
+    "slats",
+    "foot",
+    "stair",
+    "rail",
+    "grille",
+    "mast",
+    "path",
+    "path edge",
+    "lawn",
+    "soil",
+    "hedge",
+    "grasses",
+    "flowers",
+    "pool",
+    "garden light",
+    "frame",
+    "pipe",
+    "room lamp",
+    "window lamp"
+  ],
+  "around": 2,
+  "palettes": {
+    "Steel": {
+      "often": 1,
+      "patch": 3,
+      "blocks": {
+        "glass": {
+          "0": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 62
+            },
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 38
+            }
+          ],
+          "100": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 20
+            },
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "beam": {
+          "0": [
+            {
+              "block": "smooth_stone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_stone",
+              "percent": 68
+            },
+            {
+              "block": "stone",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone",
+              "percent": 22
+            },
+            {
+              "block": "stone",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "panel": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 30
+            },
+            {
+              "block": "andesite",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ]
+        },
+        "slats": {
+          "0": [
+            {
+              "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "gray_concrete",
+              "percent": 60
+            },
+            {
+              "block": "gray_terracotta",
+              "percent": 40
+            }
+          ]
+        },
+        "foot": {
+          "0": [
+            {
+              "block": "polished_tuff",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_tuff",
+              "percent": 68
+            },
+            {
+              "block": "tuff",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_tuff",
+              "percent": 22
+            },
+            {
+              "block": "tuff",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "stair": {
+          "0": [
+            {
+              "block": "polished_andesite",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_andesite",
+              "percent": 68
+            },
+            {
+              "block": "andesite",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_andesite",
+              "percent": 22
+            },
+            {
+              "block": "andesite",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "rail": {
+          "0": [
+            {
+              "block": "iron_bars",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "iron_bars",
+              "percent": 80
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "iron_bars",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "grille": {
+          "0": [
+            {
+              "block": "iron_trapdoor",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "iron_trapdoor",
+              "percent": 85
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "iron_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "mast": {
+          "0": [
+            {
+              "block": "waxed_lightning_rod",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "waxed_exposed_lightning_rod",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_lightning_rod",
+              "percent": 100
+            }
+          ]
+        },
+        "path": {
+          "0": [
+            {
+              "block": "stone_bricks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "stone_bricks",
+              "percent": 60
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 25
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 35
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 30
+            },
+            {
+              "block": "cobblestone",
+              "percent": 20
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 15
+            }
+          ]
+        },
+        "path edge": {
+          "0": [
+            {
+              "block": "chiseled_stone_bricks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "chiseled_stone_bricks",
+              "percent": 60
+            },
+            {
+              "block": "stone_bricks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 50
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 50
+            }
+          ]
+        },
+        "lawn": {
+          "0": [
+            {
+              "block": "grass_block",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "grass_block",
+              "percent": 72
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 28
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 55
+            },
+            {
+              "block": "podzol",
+              "percent": 30
+            },
+            {
+              "block": "grass_block",
+              "percent": 15
+            }
+          ]
+        },
+        "soil": {
+          "0": [
+            {
+              "block": "podzol",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "podzol",
+              "percent": 60
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ]
+        },
+        "hedge": {
+          "0": [
+            {
+              "block": "azalea_leaves",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 55
+            },
+            {
+              "block": "pale_oak_leaves",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "pale_oak_leaves",
+              "percent": 35
+            },
+            {
+              "block": "mangrove_roots",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 30
+            }
+          ]
+        },
+        "grasses": {
+          "50": [
+            {
+              "block": "fern",
+              "percent": 45
+            },
+            {
+              "block": "short_grass",
+              "percent": 25
+            },
+            {
+              "block": "dead_bush",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "dead_bush",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "flowers": {
+          "50": [
+            {
+              "block": "short_grass",
+              "percent": 45
+            },
+            {
+              "block": "fern",
+              "percent": 30
+            },
+            {
+              "block": "dead_bush",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "dead_bush",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "pool": {
+          "100": [
+            {
+              "block": "mud",
+              "percent": 100
+            }
+          ]
+        },
+        "garden light": {
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "gray_concrete",
+              "percent": 100
+            }
+          ]
+        },
+        "frame": {
+          "0": [
+            {
+              "block": "iron_block",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "iron_block",
+              "percent": 58
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 27
+            },
+            {
+              "block": "andesite",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "iron_block",
+              "percent": 22
+            },
+            {
+              "block": "andesite",
+              "percent": 38
+            },
+            {
+              "block": "brown_terracotta",
+              "percent": 40
+            }
+          ]
+        },
+        "pipe": {
+          "0": [
+            {
+              "block": "smooth_quartz",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 68
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 22
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 38
+            },
+            {
+              "block": "diorite",
+              "percent": 40
+            }
+          ]
+        },
+        "room lamp": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ]
+        },
+        "window lamp": {
+          "50": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb",
+              "percent": 100
+            }
+          ]
+        }
+      },
+      "walls": {
+        "red": {
+          "50": [
+            {
+              "block": "red_concrete",
+              "percent": 74
+            },
+            {
+              "block": "red_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "red_concrete",
+              "percent": 46
+            },
+            {
+              "block": "red_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "orange": {
+          "50": [
+            {
+              "block": "orange_concrete",
+              "percent": 74
+            },
+            {
+              "block": "orange_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "orange_concrete",
+              "percent": 46
+            },
+            {
+              "block": "orange_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "yellow": {
+          "50": [
+            {
+              "block": "yellow_concrete",
+              "percent": 74
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "yellow_concrete",
+              "percent": 46
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "green": {
+          "50": [
+            {
+              "block": "green_concrete",
+              "percent": 74
+            },
+            {
+              "block": "green_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "green_concrete",
+              "percent": 46
+            },
+            {
+              "block": "green_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "lime": {
+          "50": [
+            {
+              "block": "lime_concrete",
+              "percent": 74
+            },
+            {
+              "block": "lime_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "lime_concrete",
+              "percent": 46
+            },
+            {
+              "block": "lime_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "cyan": {
+          "50": [
+            {
+              "block": "cyan_concrete",
+              "percent": 74
+            },
+            {
+              "block": "cyan_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "cyan_concrete",
+              "percent": 46
+            },
+            {
+              "block": "cyan_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "light_blue": {
+          "50": [
+            {
+              "block": "light_blue_concrete",
+              "percent": 74
+            },
+            {
+              "block": "light_blue_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "light_blue_concrete",
+              "percent": 46
+            },
+            {
+              "block": "light_blue_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "blue": {
+          "50": [
+            {
+              "block": "blue_concrete",
+              "percent": 74
+            },
+            {
+              "block": "blue_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "blue_concrete",
+              "percent": 46
+            },
+            {
+              "block": "blue_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "purple": {
+          "50": [
+            {
+              "block": "purple_concrete",
+              "percent": 74
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "purple_concrete",
+              "percent": 46
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "magenta": {
+          "50": [
+            {
+              "block": "magenta_concrete",
+              "percent": 74
+            },
+            {
+              "block": "magenta_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "magenta_concrete",
+              "percent": 46
+            },
+            {
+              "block": "magenta_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "pink": {
+          "50": [
+            {
+              "block": "pink_concrete",
+              "percent": 74
+            },
+            {
+              "block": "pink_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "pink_concrete",
+              "percent": 46
+            },
+            {
+              "block": "pink_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        }
+      },
+      "windows": {
+        "red": {
+          "0": [
+            {
+              "block": "red_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "red_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "red_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "orange": {
+          "0": [
+            {
+              "block": "orange_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "orange_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "orange_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "yellow": {
+          "0": [
+            {
+              "block": "yellow_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "yellow_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "yellow_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "green": {
+          "0": [
+            {
+              "block": "green_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "green_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "green_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "lime": {
+          "0": [
+            {
+              "block": "lime_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lime_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "lime_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "cyan": {
+          "0": [
+            {
+              "block": "cyan_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cyan_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "cyan_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "light_blue": {
+          "0": [
+            {
+              "block": "light_blue_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_blue_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_blue_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "blue": {
+          "0": [
+            {
+              "block": "blue_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "blue_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "blue_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "purple": {
+          "0": [
+            {
+              "block": "purple_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "purple_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "purple_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "magenta": {
+          "0": [
+            {
+              "block": "magenta_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "magenta_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "magenta_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "pink": {
+          "0": [
+            {
+              "block": "pink_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pink_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "pink_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        }
+      }
+    },
+    "White": {
+      "often": 1,
+      "patch": 3,
+      "blocks": {
+        "glass": {
+          "0": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 62
+            },
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 38
+            }
+          ],
+          "100": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 20
+            },
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "beam": {
+          "0": [
+            {
+              "block": "smooth_stone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_stone",
+              "percent": 68
+            },
+            {
+              "block": "stone",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone",
+              "percent": 22
+            },
+            {
+              "block": "stone",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "panel": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 30
+            },
+            {
+              "block": "andesite",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ]
+        },
+        "slats": {
+          "0": [
+            {
+              "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "gray_concrete",
+              "percent": 60
+            },
+            {
+              "block": "gray_terracotta",
+              "percent": 40
+            }
+          ]
+        },
+        "foot": {
+          "0": [
+            {
+              "block": "polished_tuff",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_tuff",
+              "percent": 68
+            },
+            {
+              "block": "tuff",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_tuff",
+              "percent": 22
+            },
+            {
+              "block": "tuff",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "stair": {
+          "0": [
+            {
+              "block": "polished_andesite",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_andesite",
+              "percent": 68
+            },
+            {
+              "block": "andesite",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_andesite",
+              "percent": 22
+            },
+            {
+              "block": "andesite",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "rail": {
+          "0": [
+            {
+              "block": "iron_bars",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "iron_bars",
+              "percent": 80
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "iron_bars",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "grille": {
+          "0": [
+            {
+              "block": "iron_trapdoor",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "iron_trapdoor",
+              "percent": 85
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "iron_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "mast": {
+          "0": [
+            {
+              "block": "waxed_lightning_rod",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "waxed_exposed_lightning_rod",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_lightning_rod",
+              "percent": 100
+            }
+          ]
+        },
+        "path": {
+          "0": [
+            {
+              "block": "stone_bricks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "stone_bricks",
+              "percent": 60
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 25
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 35
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 30
+            },
+            {
+              "block": "cobblestone",
+              "percent": 20
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 15
+            }
+          ]
+        },
+        "path edge": {
+          "0": [
+            {
+              "block": "chiseled_stone_bricks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "chiseled_stone_bricks",
+              "percent": 60
+            },
+            {
+              "block": "stone_bricks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 50
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 50
+            }
+          ]
+        },
+        "lawn": {
+          "0": [
+            {
+              "block": "grass_block",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "grass_block",
+              "percent": 72
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 28
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 55
+            },
+            {
+              "block": "podzol",
+              "percent": 30
+            },
+            {
+              "block": "grass_block",
+              "percent": 15
+            }
+          ]
+        },
+        "soil": {
+          "0": [
+            {
+              "block": "podzol",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "podzol",
+              "percent": 60
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ]
+        },
+        "hedge": {
+          "0": [
+            {
+              "block": "azalea_leaves",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 55
+            },
+            {
+              "block": "pale_oak_leaves",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "pale_oak_leaves",
+              "percent": 35
+            },
+            {
+              "block": "mangrove_roots",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 30
+            }
+          ]
+        },
+        "grasses": {
+          "50": [
+            {
+              "block": "fern",
+              "percent": 45
+            },
+            {
+              "block": "short_grass",
+              "percent": 25
+            },
+            {
+              "block": "dead_bush",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "dead_bush",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "flowers": {
+          "50": [
+            {
+              "block": "short_grass",
+              "percent": 45
+            },
+            {
+              "block": "fern",
+              "percent": 30
+            },
+            {
+              "block": "dead_bush",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "dead_bush",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "pool": {
+          "100": [
+            {
+              "block": "mud",
+              "percent": 100
+            }
+          ]
+        },
+        "garden light": {
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "gray_concrete",
+              "percent": 100
+            }
+          ]
+        },
+        "frame": {
+          "0": [
+            {
+              "block": "smooth_quartz",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 62
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 38
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_diorite",
+              "percent": 34
+            },
+            {
+              "block": "diorite",
+              "percent": 36
+            },
+            {
+              "block": "brown_terracotta",
+              "percent": 30
+            }
+          ]
+        },
+        "pipe": {
+          "0": [
+            {
+              "block": "smooth_quartz",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 68
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 22
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 38
+            },
+            {
+              "block": "diorite",
+              "percent": 40
+            }
+          ]
+        },
+        "room lamp": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ]
+        },
+        "window lamp": {
+          "50": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb",
+              "percent": 100
+            }
+          ]
+        }
+      },
+      "walls": {
+        "red": {
+          "50": [
+            {
+              "block": "red_concrete",
+              "percent": 74
+            },
+            {
+              "block": "red_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "red_concrete",
+              "percent": 46
+            },
+            {
+              "block": "red_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "orange": {
+          "50": [
+            {
+              "block": "orange_concrete",
+              "percent": 74
+            },
+            {
+              "block": "orange_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "orange_concrete",
+              "percent": 46
+            },
+            {
+              "block": "orange_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "yellow": {
+          "50": [
+            {
+              "block": "yellow_concrete",
+              "percent": 74
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "yellow_concrete",
+              "percent": 46
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "green": {
+          "50": [
+            {
+              "block": "green_concrete",
+              "percent": 74
+            },
+            {
+              "block": "green_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "green_concrete",
+              "percent": 46
+            },
+            {
+              "block": "green_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "lime": {
+          "50": [
+            {
+              "block": "lime_concrete",
+              "percent": 74
+            },
+            {
+              "block": "lime_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "lime_concrete",
+              "percent": 46
+            },
+            {
+              "block": "lime_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "cyan": {
+          "50": [
+            {
+              "block": "cyan_concrete",
+              "percent": 74
+            },
+            {
+              "block": "cyan_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "cyan_concrete",
+              "percent": 46
+            },
+            {
+              "block": "cyan_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "light_blue": {
+          "50": [
+            {
+              "block": "light_blue_concrete",
+              "percent": 74
+            },
+            {
+              "block": "light_blue_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "light_blue_concrete",
+              "percent": 46
+            },
+            {
+              "block": "light_blue_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "blue": {
+          "50": [
+            {
+              "block": "blue_concrete",
+              "percent": 74
+            },
+            {
+              "block": "blue_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "blue_concrete",
+              "percent": 46
+            },
+            {
+              "block": "blue_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "purple": {
+          "50": [
+            {
+              "block": "purple_concrete",
+              "percent": 74
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "purple_concrete",
+              "percent": 46
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "magenta": {
+          "50": [
+            {
+              "block": "magenta_concrete",
+              "percent": 74
+            },
+            {
+              "block": "magenta_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "magenta_concrete",
+              "percent": 46
+            },
+            {
+              "block": "magenta_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        },
+        "pink": {
+          "50": [
+            {
+              "block": "pink_concrete",
+              "percent": 74
+            },
+            {
+              "block": "pink_terracotta",
+              "percent": 26
+            }
+          ],
+          "100": [
+            {
+              "block": "pink_concrete",
+              "percent": 46
+            },
+            {
+              "block": "pink_terracotta",
+              "percent": 26
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 18
+            }
+          ]
+        }
+      },
+      "windows": {
+        "red": {
+          "0": [
+            {
+              "block": "red_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "red_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "red_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "orange": {
+          "0": [
+            {
+              "block": "orange_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "orange_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "orange_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "yellow": {
+          "0": [
+            {
+              "block": "yellow_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "yellow_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "yellow_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "green": {
+          "0": [
+            {
+              "block": "green_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "green_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "green_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "lime": {
+          "0": [
+            {
+              "block": "lime_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lime_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "lime_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "cyan": {
+          "0": [
+            {
+              "block": "cyan_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cyan_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "cyan_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "light_blue": {
+          "0": [
+            {
+              "block": "light_blue_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_blue_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_blue_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "blue": {
+          "0": [
+            {
+              "block": "blue_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "blue_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "blue_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "purple": {
+          "0": [
+            {
+              "block": "purple_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "purple_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "purple_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "magenta": {
+          "0": [
+            {
+              "block": "magenta_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "magenta_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "magenta_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "pink": {
+          "0": [
+            {
+              "block": "pink_stained_glass_pane",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pink_stained_glass_pane",
+              "percent": 70
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "pink_stained_glass_pane",
+              "percent": 25
+            },
+            {
+              "block": "light_gray_stained_glass_pane",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        }
+      }
+    }
+  }
+}

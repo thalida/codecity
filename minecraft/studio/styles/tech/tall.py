@@ -35,7 +35,7 @@ def served(n):
     for q in range(0, T, 4):
         for i in range(4):
             b.box(21, q + i, 3 + i, 22, q + i, 3 + i, st("polished_andesite", "south"))
-            b.p(23, q + i + 1, 3 + i, RAIL)
+            b.box(23, q + i, 3 + i, 23, q + i + 1, 3 + i, RAIL)
         b.box(W, q + 4, 7, 25, q + 4, 8, sl(BEAM, "top")), b.box(24, q + 4, 2, 25, q + 4, 6, sl(BEAM, "top"))
         b.box(21, q + 4, 1, 25, q + 4, 2, sl(BEAM, "top"))
         for z in range(1, 9):
@@ -50,7 +50,7 @@ def served(n):
             b.p(20, y, z, FRAME if y % 4 == 0 else v)
         b.box(16, T + 3, z, 20, T + 3, z, v), b.box(16, T + 1, z, 16, T + 2, z, v)
     b.box(2, T + 1, 16, 5, T + 4, 21, WALL), b.box(3, T + 2, 22, 4, T + 3, 22, RAIL), b.box(2, T + 5, 16, 5, T + 5, 21, sl(BEAM))
-    unit(b, 13, 3, T + 1), unit(b, 2, 3, T + 1), funnel(b, 14, 20, T + 1, 3), funnel(b, 16, 20, T + 1, 4), mast(b, 4, 18, T + 5, 6)
+    unit(b, 14, 3, T + 1), unit(b, 2, 3, T + 1), funnel(b, 14, 20, T + 1, 3), funnel(b, 16, 20, T + 1, 4), mast(b, 4, 18, T + 5, 6)
     entrance(Side(b, "south", D - 3, 0, W - 1), 14, 2)
     return b
 
@@ -120,7 +120,7 @@ def crossed(tops=(("x", 2), ("belt", 1), ("x", 2))):
             if kind == "x":
                 for bay in range(0, s.n - 1, 9):
                     for i in range(1, 9):
-                        s.p(bay + i, y + i - 1, 0, FRAME), s.p(bay + 9 - i, y + i - 1, 0, FRAME)
+                        s.box(bay + i, bay + i, y + i - 1, y + i, 0, 0, FRAME), s.box(bay + 9 - i, bay + 9 - i, y + i - 1, y + i, 0, 0, FRAME)
         if kind == "belt":
             for s in S:
                 s.box(0, s.n - 1, y + 1, y + 3, 0, 0, WALL)
