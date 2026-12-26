@@ -96,7 +96,7 @@ public class GrowPlots {
     return IntStream.rangeClosed(BlockGrid.edge(sizes.minWidth()), BlockGrid.edge(sizes.maxWidth()))
         .boxed()
         .flatMap(p -> IntStream.rangeClosed(sizes.minFloors(), sizes.maxFloors()).boxed()
-            .flatMap(f -> Stream.of(0, 100).map(age -> new int[] {p, f, age})))
+            .flatMap(f -> Stream.of(0, 50, 100).map(age -> new int[] {p, f, age})))
         .toList()
         .parallelStream()
         .flatMap(
