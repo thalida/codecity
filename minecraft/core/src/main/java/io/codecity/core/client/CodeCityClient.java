@@ -15,12 +15,9 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Flow;
 import java.util.function.Consumer;
 
 /** Asks a CodeCity server to scan a repo. Sends only the repo's address and branch. */
@@ -74,9 +71,7 @@ public final class CodeCityClient implements ScanSource {
             .header("Accept", "text/event-stream")
             .build();
     try (ReplyStream body = new ReplyStream(idleTimeout, maxBytes)) {
-      HttpResponse<Flow.Publisher<List<ByteBuffer>>> response =
-          http.send(request, HttpResponse.BodyHandlers.ofPublisher());
-      response.body().subscribe(body);
+      HttpResponse<Void> response = http.send(request, headers -> body);
       String type = response.headers().firstValue("Content-Type").orElse("");
       if (response.statusCode() != 200 || !type.startsWith("text/event-stream")) {
         throw badResponse(null);

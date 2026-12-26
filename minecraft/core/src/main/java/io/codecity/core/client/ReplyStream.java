@@ -3,11 +3,14 @@ package io.codecity.core.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Flow;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -16,7 +19,7 @@ import java.util.concurrent.TimeUnit;
  * A reply's body as a stream that gives up when the server goes quiet or sends too much. Java's own
  * request timeout stops counting once the headers arrive.
  */
-final class ReplyStream extends InputStream implements Flow.Subscriber<List<ByteBuffer>> {
+final class ReplyStream extends InputStream implements HttpResponse.BodySubscriber<Void> {
   static final class TooLargeException extends IOException {}
 
   private sealed interface Signal {
@@ -38,6 +41,12 @@ final class ReplyStream extends InputStream implements Flow.Subscriber<List<Byte
   ReplyStream(Duration idle, long maxBytes) {
     this.idleNanos = idle.toNanos();
     this.maxBytes = maxBytes;
+  }
+
+  /** Done at once: the reply is read as it comes, and connects even if the caller has given up. */
+  @Override
+  public CompletionStage<Void> getBody() {
+    return CompletableFuture.completedFuture(null);
   }
 
   @Override

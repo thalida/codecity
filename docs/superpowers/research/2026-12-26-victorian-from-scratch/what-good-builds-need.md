@@ -28,13 +28,13 @@ Only curves went too far the other way. An arched roof on a box was a barn and a
 shaft with a dome was a silo, whatever the windows did. A plain-material picture has to
 be checked against everyday buildings too, not only against the other styles.
 
-| Shape         | Known by                                                                | Floors  | Seen in          |
-| ------------- | ----------------------------------------------------------------------- | ------- | ---------------- |
-| Terrace       | round bays side by side, curved gables, pots along the roof             | 2 to 8  | V3, V9           |
-| Porch house   | porch that bends round a domed corner tower, low bowed roof             | 2 to 6  | V4, V7, V24      |
-| Bay house     | a door in the middle, a bay each side, a hipped roof, an end chimney each side | 1 to 6 | V3, V6 |
-| Flats         | stacked bays under curved gables, stone strips between, a top floor set back | 5 to 32 | V9, V20 |
-| Mansard block | bowed roof with round dormers and an iron rail, domed corner            | 5 to 32 | V7, V8, V20, V23 |
+| Shape         | Known by                                                                       | Floors  | Seen in          |
+| ------------- | ------------------------------------------------------------------------------ | ------- | ---------------- |
+| Terrace       | round bays side by side, curved gables, pots along the roof                    | 2 to 8  | V3, V9           |
+| Porch house   | porch that bends round a domed corner tower, low bowed roof                    | 2 to 6  | V4, V7, V24      |
+| Bay house     | a door in the middle, a bay each side, a hipped roof, an end chimney each side | 1 to 6  | V3, V6           |
+| Flats         | stacked bays under curved gables, stone strips between, a top floor set back   | 5 to 32 | V9, V20          |
+| Mansard block | bowed roof with round dormers and an iron rail, domed corner                   | 5 to 32 | V7, V8, V20, V23 |
 
 A city repeats every building many times, so each has to be an everyday one. A station, a
 clock tower and a glass house were built and dropped: four in a row made no sense.
