@@ -22,7 +22,7 @@ def block(across, back, floors):
                     s.hooded(u + 1, q), s.hooded(u + 4, q)
                 else:
                     s.window(u + 1, q), s.window(u + 4, q)
-                    s.p(u + 1, q, 1, sl(TRIM, "top")), s.p(u + 4, q, 1, sl(TRIM, "top"))
+                    s.box(u + 1, u + 4, q, q, 1, 1, sl(TRIM, "top"))
         for u in range(0, s.n, 6):
             pier(s, u, 0, 3) if shop else None
         s.box(0, s.n - 1, 4, 4, 0, 0, TRIM), cornice(s, 0, s.n - 1, 3) if shop else band(s, 0, s.n - 1, 4)
@@ -43,7 +43,7 @@ def block(across, back, floors):
         b.p(cx + x, 0, cz + z, FOOT)
         for q in range(0, T + 4, 4):
             tall = q in (0, T)
-            if (x, z) in ((r, 0), (0, r)) or abs(x) == abs(z) or tall and r in (x, z):
+            if (x, z) in ((r, 0), (0, r)) or x > 0 and z > 0 and abs(x - z) <= 1 or tall and r in (x, z):
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 2, cz + z, GLASS), b.p(cx + x, q + 3, cz + z, STAIN)
             if q in (4, T - 4, T) or q and q % 8 == 0:
                 b.p(cx + x, q, cz + z, TRIM)

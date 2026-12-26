@@ -7,7 +7,7 @@ def face(s, m, y):
     """A clock seven wide."""
     for x, z, rim in disc(3):
         s.p(m + x, y + 3 + z, 1, "polished_deepslate" if rim else TRIM)
-    s.box(m, m, y + 3, y + 5, 2, 2, IRON), s.p(m, y + 3, 1, "polished_deepslate"), s.p(m + 1, y + 3, 1, "polished_deepslate")
+    s.box(m, m, y + 3, y + 5, 1, 1, "polished_deepslate"), s.p(m + 1, y + 3, 1, "polished_deepslate")
 
 
 def stage(b, h, y0, y1, corner=QUOIN):
@@ -39,11 +39,11 @@ def clock(floors, base=3):
             s.box(m - 2, m + 2, q, q, 1, 1, TRIM), s.box(m - 1, m + 1, q, q, 2, 2, WALL)
             s.box(m - 1, m + 1, q, q, 0, 1, FLOOR), s.window(m - 1, q, 3, 2, 3)
             for u in (m - 2, m + 2):
-                s.box(u, u, q + 1, q + 3, 1, 1, TRIM)
+                s.box(u, u, q, q + 3, 1, 2, TRIM)
         s.box(m - 2, m + 2, T, T, 1, 2, TRIM), s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     y = T + 1
     for s in stage(b, h, y, y + 7):
-        s.box(0, s.n - 1, y, y + 7, 0, 0, WALL), s.box(0, 0, y, y + 7, 0, 0, QUOIN), face(s, h, y)
+        s.box(1, s.n - 2, y, y + 7, 0, 0, WALL), face(s, h, y)
         s.box(0, s.n - 1, y + 8, y + 8, 0, 0, TRIM), cornice(s, 0, s.n - 1, y + 7)
     y += 9
     b.box(-h, y - 1, -h, h, y - 1, h, TRIM)

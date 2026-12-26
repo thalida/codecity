@@ -6,8 +6,8 @@ POST = "polished_calcite_wall"
 OUT = 4  # how deep the porch is
 
 
-def lace(b, x, z, rim, porch):
-    """A carved board hanging under the edge of the porch roof."""
+def lace(b, x, z, porch):
+    """A carved bracket beside a post, under the edge of the porch roof."""
     for way, back, i, j in (("south", "north", 0, 1), ("north", "south", 0, -1), ("east", "west", 1, 0), ("west", "east", -1, 0)):
         if (x + i, z + j) not in porch:
             return b.p(x, 3, z, f"pale_oak_trapdoor[facing={back},half=top,open=true]")
@@ -40,14 +40,17 @@ def villa(wide, floors, deep=19):
     top = bowed(b, 0, wide - 1, 0, Z, T + 1, (0, 0.5, 1.5, 2.5))
     # posts along the edge, a low rail between them and a lace row under the roof
     step = {(x, Z + OUT) for x in range(6, 9)}
+    posts = set()
     for x, z in rim - step:
         far = abs(x - cx) ** 2 + (z - cz) ** 2 >= (r + 2) ** 2
         turn = (x - cx) * (z - cz) == 0 or abs(x - cx) == abs(z - cz) if x > wide - 2 and z > Z - 2 else False
         post = turn or (z in (-OUT, Z + OUT) and (x + OUT) % 5 == 0) or (x in (-OUT, wide + 3) and (z + OUT) % 5 == 0)
+        b.p(x, 1, z, "pale_oak_fence")
         if post and far:
-            b.box(x, 1, z, x, 3, z, POST)
-        else:
-            b.p(x, 1, z, "pale_oak_fence"), lace(b, x, z, rim, porch)
+            posts.add((x, z)), b.box(x, 1, z, x, 3, z, POST)
+    for x, z in rim - posts:
+        if any(abs(x - i) + abs(z - j) == 1 for i, j in posts):
+            lace(b, x, z, porch)
     for x, z in step:
         b.p(x, 0, z + 1, st("stone_brick", "north")), b.p(x, 0, z, FOOT)
     F.box(6, 8, 1, 3, 0, 0, TRIM), F.door(7, 1), F.p(7, 3, 0, STAIN), F.p(7, 3, -1, LAMP)

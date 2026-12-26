@@ -28,9 +28,9 @@ def station(middle, floors, sheds, wing=9):
         F.p(u, top + 1, 0, "polished_calcite_wall")
     F.box(0, F.n - 1, top + 2, top + 2, 0, 0, sl(TRIM))
     # a glass canopy over the doors
-    F.box(1, F.n - 2, 5, 5, 1, 3, "white_stained_glass"), F.box(1, F.n - 2, 5, 5, 4, 4, RIB)
-    for u in range(-3, 5, 3):
-        portal(F, c - wing + 1 + u - 1, 1, 0)
+    F.box(1, F.n - 2, 5, 5, 1, 3, "white_stained_glass"), F.box(1, F.n - 2, 5, 5, 4, 4, sl(RIB, "top"))
+    for u in (-3, 0, 3):
+        portal(F, c - wing + 1 + u, 1, 0)
     # the pavilions, square and capped with a bowed roof
     for x0 in (0, W - wing):
         S = shell(b, x0, x0 + wing - 1, back, front + 1, 0, tall, corner=QUOIN)
@@ -56,4 +56,4 @@ def station(middle, floors, sheds, wing=9):
 
 
 if __name__ == "__main__":
-    save(station(11, 2, 3), "vh1"), save(station(17, 4, 4), "vh2")
+    save(station(13, 3, 3), "vh1"), save(station(17, 4, 4), "vh2")
