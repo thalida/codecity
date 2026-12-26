@@ -9,7 +9,6 @@
     "stair",
     "rail",
     "grille",
-    "mast",
     "path",
     "path edge",
     "lawn",
@@ -267,26 +266,6 @@
             {
               "block": "air",
               "percent": 55
-            }
-          ]
-        },
-        "mast": {
-          "0": [
-            {
-              "block": "waxed_lightning_rod",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "waxed_exposed_lightning_rod",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "waxed_weathered_lightning_rod",
-              "percent": 100
             }
           ]
         },
@@ -1549,26 +1528,6 @@
             {
               "block": "air",
               "percent": 55
-            }
-          ]
-        },
-        "mast": {
-          "0": [
-            {
-              "block": "waxed_lightning_rod",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "waxed_exposed_lightning_rod",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "waxed_weathered_lightning_rod",
-              "percent": 100
             }
           ]
         },

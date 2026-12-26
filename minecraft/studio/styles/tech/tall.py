@@ -92,9 +92,10 @@ def drums(n):
     b.box(8, T + 1, 8, 18, T + 4, 18, WALL), b.box(8, T + 5, 8, 18, T + 5, 18, sl(BEAM))
     for s in sides(b, 8, 18, 8, 18):
         s.box(1, s.n - 2, T + 2, T + 3, 0, 0, DARK), s.box(1, s.n - 2, T + 3, T + 3, 1, 1, td("iron", "out", "top", "true"))
-    for x, z0, z1 in ((11, 9, D), (17, -1, 17)):
-        near = z0 if z1 == D else z1
-        b.box(x, T + 5, near, x, T + 9, near, FRAME)
+    for x, z0, z1 in ((11, 5, D), (17, -1, 21)):  # each stands on two posts, a weight on its short end
+        near, tail = (9, z0) if z1 == D else (17, z1)
+        b.box(x, T + 5, 9, x, T + 9, 9, FRAME), b.box(x, T + 5, 17, x, T + 9, 17, FRAME)
+        b.box(x - 1, T + 9, min(tail, tail + (near > 9) * -1), x + 1, T + 9, tail + (near == 9), FRAME)
         for z in range(z0, z1 + 1):
             b.p(x, T + 10, z, WALL), b.p(x, T + 11, z, RAIL)
         end = z1 if z1 == D else z0
@@ -125,6 +126,8 @@ def crossed(tops=(("x", 3), ("belt", 1), ("x", 3))):
                 for u in range(s.n):
                     if (u + 2) % 3:
                         s.box(u, u, y + 1, y + 3, 0, 0, DARK), s.box(u, u, y + 1, y + 3, 1, 1, td("iron", "out", "top", "true"))
+                    elif (u + 2) % 12 == 0:  # no dark slit behind a post
+                        s.box(u, u, y + 1, y + 3, 1, 1, WALL)
         y += 4 * f
     for s in out:
         s.box(0, s.n - 1, T, T, 0, 0, FRAME), s.box(0, s.n - 1, T + 3, T + 3, 0, 0, FRAME)

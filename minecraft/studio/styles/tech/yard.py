@@ -1,4 +1,4 @@
-"""Three High-tech yards, each a whole plot: a paved square, a lawn cut in strips, a neat service court."""
+"""Three High-tech yards, each a whole plot: a paved square, a lawn, a neat service court."""
 
 from tech import BY
 from tkit import BEAM, DARK, FOOT, FRAME, LAMP, PANEL, RAIL, WALL, sl, st, td
@@ -22,10 +22,10 @@ def bed(y, x, z, k, w, d):
 
 
 def pool(y, x, z, k):
-    """A long flat pool, its water level with the ground, two jets in a line."""
-    y.box(x, x + 4, 0, 0, z, z + 2, BEAM), y.box(x + 1, x + 3, -1, -1, z + 1, z + 1, LAMP), y.box(x + 1, x + 3, 0, 0, z + 1, z + 1, "water")
-    for i in (0, 4):
-        y.p(x + i, 1, z + 1, sl(FOOT)), y.p(x + i, 1, z, sl(FOOT)), y.p(x + i, 1, z + 2, sl(FOOT))
+    """A flat pool, its water level with the ground and lit from below, a low seat at each end."""
+    y.box(x, x + 6, 0, 0, z, z + 3, BEAM), y.box(x + 1, x + 5, -1, -1, z + 1, z + 2, LAMP), y.box(x + 1, x + 5, 0, 0, z + 1, z + 2, "water")
+    for i in (0, 6):
+        y.box(x + i, x + i, 1, 1, z, z + 3, sl(FOOT))
 
 
 def funnels(y, x, z, k):
@@ -47,12 +47,12 @@ def seat(y, x, z, k):
     y.p(x, 1, z, LAMP if k % 2 else FRAME), y.p(x + 3, 1, z, LAMP if k % 2 else FRAME), y.box(x + 1, x + 2, 1, 1, z, z, sl(BEAM, "top"))
 
 
-def cube(y, x, z, k):
-    """A steel frame standing on its plate with a solid block of the building's color inside."""
-    for i in (0, 2):
-        for j in (0, 2):
-            y.box(x + i, x + i, 1, 3, z + j, z + j, RAIL)
-    y.box(x, x + 2, 4, 4, z, z + 2, sl(BEAM)), y.p(x + 1, 1, z + 1, FRAME), y.p(x + 1, 2, z + 1, WALL)
+def shelter(y, x, z, k):
+    """A place to wait: a glass back, a bench along it, a flat stone roof on thin posts."""
+    y.box(x, x + 3, 1, 3, z, z, "light_blue_stained_glass"), y.box(x, x + 3, 1, 1, z + 1, z + 1, sl(BEAM))
+    for i in (0, 3):
+        y.box(x + i, x + i, 1, 3, z, z, FRAME), y.box(x + i, x + i, 1, 3, z + 2, z + 2, RAIL)
+    y.box(x, x + 3, 4, 4, z, z + 2, sl(BEAM))
 
 
 def cooler(y, x, z, k):
@@ -61,9 +61,12 @@ def cooler(y, x, z, k):
 
 
 def tank(y, x, z, k):
-    """A pale tank on its foot, a pipe down one end."""
-    y.box(x, x + 3, 1, 1, z, z + 1, sl(FOOT, "top")), y.box(x, x + 3, 2, 3, z, z + 1, PIPE_BLOCK), y.box(x, x + 3, 4, 4, z, z + 1, sl(PIPE_BLOCK))
-    y.box(x + 1, x + 1, 2, 3, z, z + 1, WALL)
+    """A round tank lying in two steel straps, a pipe out of its top."""
+    for j, way in ((0, "south"), (1, "north")):
+        y.box(x, x + 4, 1, 1, z + j, z + j, st(PIPE_BLOCK, way, "top")), y.box(x, x + 4, 2, 2, z + j, z + j, st(PIPE_BLOCK, way))
+        for i in (1, 3):
+            y.box(x + i, x + i, 1, 2, z + j, z + j, FRAME)
+    y.box(x + 2, x + 2, 3, 3, z, z, FRAME), y.p(x + 2, 4, z, st(PIPE_BLOCK, "south", "bottom")), y.p(x + 2, 4, z + 1, DARK)
 
 
 def planter(y, x, z, k):
@@ -85,7 +88,7 @@ def wide_bed(y, x, z, k):
     bed(y, x, z, k, 4, 2)
 
 
-SIZE = {pool: (5, 3), funnels: (5, 2), rack: (5, 3), seat: (4, 1), cube: (3, 3), cooler: (3, 2), tank: (4, 2), planter: (3, 2)}
+SIZE = {pool: (7, 4), funnels: (5, 2), rack: (5, 3), seat: (4, 1), shelter: (4, 3), cooler: (3, 2), tank: (5, 2), planter: (3, 2)}
 SIZE |= {tub: (1, 1), small_bed: (2, 2), wide_bed: (4, 2)}
 
 # ---- what stands round a yard
@@ -129,8 +132,8 @@ def yard(name, edge, scenes, lawn, walk):
 if __name__ == "__main__":
     plain = lambda off, z: PATH if (z % 4) or off else LAMP  # noqa: E731
     paved = lambda x, z: LINE if x % 6 == 0 or z % 6 == 0 else PATH  # noqa: E731
-    strips = lambda x, z: PATH if z % 5 == 0 else "grass_block"  # noqa: E731
+    grass = lambda x, z: "grass_block"  # noqa: E731
     court = lambda x, z: BEAM if (x // 3 + z // 3) % 2 else PATH  # noqa: E731
-    yard("plaza_yard", low_wall, [pool, cube, seat, planter, small_bed, tub], paved, plain)
-    yard("lawn_yard", hedge, [rack, wide_bed, funnels, seat, small_bed, tub], strips, plain)
+    yard("plaza_yard", low_wall, [pool, shelter, seat, planter, small_bed, tub], paved, plain)
+    yard("lawn_yard", hedge, [rack, cooler, wide_bed, funnels, seat, small_bed, tub], grass, plain)
     yard("service_yard", fence, [tank, funnels, cooler, planter, small_bed, tub], court, plain)

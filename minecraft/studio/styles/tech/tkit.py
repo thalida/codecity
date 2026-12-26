@@ -17,7 +17,6 @@ DARK = "gray_concrete"
 FOOT = "polished_tuff"
 FLOOR = "polished_andesite"
 RAIL = "iron_bars"
-PIPE = "waxed_lightning_rod[facing=up]"
 LAMP = "sea_lantern"
 
 
@@ -34,7 +33,7 @@ def glass_box(b, x0, x1, z0, z1, a, n, edge=WALL):
         b.box(x0 + 1, q + 1, z0 + 1, x1 - 1, q + 3, z1 - 1, None)
         ring(b, x0, x1, z0, z1, q, edge if f else FOOT)
     b.box(x0, 4 * n, z0, x1, 4 * n, z1, BEAM)
-    for q in range(4 * a + 4, 4 * n + 1, 4):
+    for q in range(4 * a, 4 * n + 1, 4):  # in every floor, so no lamp has to hang in the room
         ceiling(b, x0, x1, z0, z1, q)
 
 
@@ -73,12 +72,14 @@ def plinth(b, x0, x1, z0, z1):
 
 
 def entrance(s, m, out):
-    """Two pale doors in clear glass under a flat plate in the file's color, lit from below. out is how far the
+    """Two steel doors in a steel frame under a flat plate in the file's color, lit from below. out is how far the
     plinth reaches; two steps lead down from there."""
     s.box(m - 1, m + 2, 1, 3, 0, 0, FRAME), s.box(m, m + 1, 3, 3, 0, 0, STAIN), s.box(m, m + 1, 3, 3, -1, -1, LAMP)
-    s.door(m, 1, 0, "pale_oak_door"), s.door(m + 1, 1, 0, "pale_oak_door", "right")
+    s.door(m, 1, 0, "iron_door"), s.door(m + 1, 1, 0, "iron_door", "right")
     s.box(m - 1, m + 2, 1, 2, 1, out, None), s.box(m - 1, m + 2, 3, 3, 1, out + 2, WALL)
     s.box(m, m + 1, 3, 3, out + 1, out + 1, LAMP)
+    for u in (m - 1, m + 2):  # steel doors open only by a button, so each leaf has one outside and one inside
+        s.p(u, 2, 1, "stone_button[face=wall,facing=out]"), s.p(u, 2, -1, "stone_button[face=wall,facing=in]")
     for u in (m - 1, m + 2):
         s.box(u, u, 1, 2, out + 2, out + 2, RAIL), s.p(u, 0, out + 2, FOOT)
     s.box(m - 1, m + 2, 0, 0, out + 1, out + 1, FOOT), s.box(m, m + 1, 0, 0, out + 2, out + 2, st(FOOT, "in"))
@@ -105,5 +106,13 @@ def duct(b, spots, bands):
         b.p(x, y, z, FRAME if bands(x, y, z) else WALL)
 
 
+def risers(b, x, way, spots, top):
+    """Air pipes in the file's color climbing the outside in front of the frame, bent over the roof edge. way is inwards."""
+    for z in spots:
+        b.box(x, 0, z, x, top + 2, z, WALL), b.box(x, top + 3, z, x + way, top + 3, z, WALL), b.box(x + way, top + 1, z, x + way, top + 2, z, WALL)
+        for y in range(0, top + 1, 4):
+            b.p(x, y, z, FRAME)
+
+
 def mast(b, x, z, y, h):
-    b.p(x, y, z, FRAME), b.box(x, y + 1, z, x, y + h - 1, z, RAIL), b.box(x, y + h, z, x, y + h + 1, z, PIPE)
+    b.p(x, y, z, FRAME), b.box(x, y + 1, z, x, y + h, z, RAIL), b.p(x, y + 1, z, FRAME)

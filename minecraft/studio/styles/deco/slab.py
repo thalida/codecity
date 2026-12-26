@@ -47,7 +47,7 @@ def slab(low, floors):
         s.box(0, n - 1, T, T, 0, 0, TRIM), s.box(0, n - 1, T + 1, T + 1, 0, 0, WALL)
         crest(s, a, c, T + 1), s.box(a, c, T + 1, T + 1, 1, 1, sl(TIP))
         for u in (*range(a), *range(c + 1, n)):
-            s.p(u, T + 2, 0, sl(TRIM))
+            s.p(u, T + 2, 0, sl(TIP))
         s.box(0, n - 1, 4, 4, 0, 1, TRIM) if front else None
     put(b, middle - rim(middle), T, T, ROOF)
     F = main[0]
@@ -56,5 +56,5 @@ def slab(low, floors):
     for u in (m - 1, m, m + 1):
         window(F, u, 4, 1)
     F.box(m - 2, m + 2, 8, 8, 1, 1, TIP), entrance(F, m, row=True), F.p(m - 2, 5, 1, TRIM), F.p(m + 2, 5, 1, TRIM)
-    roof_house(b, A + 2, W - A - 3, 5, D - 6, T, 4, 2, 2)
+    roof_house(b, A + 2, W - A - 3, 4, D - 5, T, 4, 2, 2)  # its top step holds the whole stretch that repeats
     return b

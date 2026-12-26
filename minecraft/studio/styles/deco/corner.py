@@ -17,6 +17,8 @@ def corner(floors):
         for s in S:
             for u in range(s.n):
                 x, _, z = s.at(u, 0, 0)
+                if q == 0 and s.way == "south" and u == 11:
+                    continue  # a small house ends its glass here, so plain wall meets the door frame
                 if (x, z) in plan and (x, z) not in curve and u not in SOLID[s.way]:
                     window(s, u, q, 1, 2), s.p(u, q + 1, 1, sl(TRIM, "top"))  # a second thin line under the glass
                 elif (x, z) in plan and (x, z) not in curve and 1 < u < s.n - 2 and not (s.way == "south" and u > 14):
@@ -31,8 +33,8 @@ def corner(floors):
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):
         F.box(19, 20, 1 if o > 0 else T if o < 0 else 1, top, o, o, TRIM), F.box(19, 20, top + 1, top + 1, o, o, sl(TIP))
     F.box(19, 20, 0, 0, 1, 2, FOOT)
-    for y in range(7, T + 4 if floors > 1 else 0, 2):  # bars through the fin
-        F.p(18, y, 1, sl(TIP)), F.p(21, y, 1, sl(TIP))
+    for y in (T - 1, T + 1, T + 3) if floors > 1 else ():  # three bands right round the top of the fin
+        F.box(18, 18, y, y, 1, 3, sl(TIP)), F.box(21, 21, y, y, 1, 3, sl(TIP)), F.box(19, 20, y, y, 3, 3, sl(TIP))
     F.box(15, 18, 1, 3, 0, 0, TRIM), F.door(16, 1), F.door(17, 1, hinge="right")
     F.box(16, 17, 3, 3, 0, 0, STAIN), F.box(16, 17, 3, 3, -1, -1, LAMP)
     F.box(15, 18, 4, 4, 1, 2, TRIM), F.box(15, 18, 4, 4, 3, 3, TRIM)

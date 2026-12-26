@@ -33,9 +33,11 @@ def stepped(floors):
                 window(s, u, q), (brow(s, u, q) if q < T - 4 else None)
         for u in (10, 17):  # the two narrow bays at the back
             window(S[1], u, q, 2), (brow(S[1], u, q, 2) if q < T - 4 else None)
+    for q in range(4, T, 4):  # the window ledges run on round the corners
+        put(b, {(x, z) for x, z in around(plan) if min(x, W - 1 - x) < 2 and min(z, D - 1 - z) < 2}, q, q, sl(TRIM, "top"))
     put(b, around(plan), T, T, sl(TRIM, "top"))
     for s, spots in zip(S, ((1, 5, 23, 27), (1, 5, 9, 12, 16, 19, 23, 27), (2, 6, 10, 14, 18), (2, 6, 10, 14, 18))):
         piers(s, spots, T + 1)
-    tall_middle(b, S[0], m, T)
+    tall_middle(b, S[0], m, T, row=True)
     roof_house(b, m - 4, m + 4, 3, 14, T)
     return b

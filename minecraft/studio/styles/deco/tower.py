@@ -35,7 +35,7 @@ def tower(tops):
                 for u in range(1, s.n - 1):
                     s.p(u, q, 1 if abs(u - half) % 3 == 2 or abs(u - half) >= half - 1 else 0, TRIM)
         low = T
-    for half, up in ((4, 3), (3, 6), (2, 9), (1, 12)):
+    for half, up in ((6, 2), (3, 6), (2, 9), (1, 12)):  # no step ends inside a stretch that repeats
         b.box(m - half, low + 1, m - half, m + half, low + up, m + half, WALL)
         for s in sides(b, m - half, m + half, m - half, m + half):
             s.box(0, s.n - 1, low + up, low + up, 0, 0, TRIM), s.box(half, half, low + 1, low + up, 0, 0, TIP)
