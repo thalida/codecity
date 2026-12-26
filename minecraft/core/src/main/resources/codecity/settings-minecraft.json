@@ -1,0 +1,10 @@
+{
+  "BUILDING_DIMENSIONS": {
+    "MIN_WIDTH": 112,
+    "MAX_WIDTH": 192,
+    "MAX_FLOORS": 32
+  },
+  "SCENE": {
+    "AURORA_INTENSITY": 0.044
+  }
+}

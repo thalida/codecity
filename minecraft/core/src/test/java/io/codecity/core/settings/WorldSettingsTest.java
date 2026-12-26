@@ -1,0 +1,91 @@
+package io.codecity.core.settings;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.codecity.core.settings.WorldSettings.Field;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+class WorldSettingsTest {
+  private static final Field AURORA = field("AURORA_INTENSITY");
+  private static final Field WIDEST = field("MAX_WIDTH");
+  private static final Field NARROWEST = field("MIN_WIDTH");
+
+  private final WorldSettings settings = WorldSettings.read("{}");
+
+  private static Field field(String key) {
+    return WorldSettings.fields().stream()
+        .filter(f -> f.key().equals(key))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  @AfterEach
+  void putBack() {
+    SettingsLoader.use(SettingsLoader.minecraft());
+  }
+
+  @Test
+  void everySettingSaysWhatItIs() {
+    var titles = new java.util.HashSet<String>();
+    for (Field f : WorldSettings.fields()) {
+      assertTrue(titles.add(f.title()), "two settings are called " + f.title());
+      assertFalse(f.title().isBlank());
+      assertFalse(f.tip().isBlank());
+      assertFalse(settings.isChanged(f), f.key());
+    }
+  }
+
+  @Test
+  void aChangeIsUsedAndKept() {
+    settings.set(AURORA, 0.1);
+    settings.use();
+    assertEquals(0.1, SettingsLoader.worldSky().aurora());
+    assertTrue(WorldSettings.read(settings.write()).isChanged(AURORA));
+  }
+
+  @Test
+  void whatIsTurnedOffIsGone() {
+    settings.set(field("AURORA_ENABLED"), false);
+    settings.set(field("STARS_ENABLED"), false);
+    settings.use();
+    assertEquals(0, SettingsLoader.worldSky().aurora());
+    assertEquals(0, SettingsLoader.worldSky().stars());
+  }
+
+  @Test
+  void puttingItBackLeavesNothingBehind() {
+    String untouched = settings.write();
+    settings.set(AURORA, 0.1);
+    settings.reset(AURORA);
+    assertEquals(untouched, settings.write());
+    settings.undo();
+    assertTrue(settings.isChanged(AURORA));
+    settings.undo();
+    assertFalse(settings.canUndo());
+    settings.redo();
+    assertTrue(settings.isChanged(AURORA));
+  }
+
+  @Test
+  void whatCannotWorkIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> settings.set(AURORA, -1));
+    assertThrows(IllegalArgumentException.class, () -> settings.set(AURORA, Double.NaN));
+    assertThrows(IllegalArgumentException.class, () -> settings.set(field("SKY_COLOR"), "blue"));
+    settings.set(WIDEST, 60);
+    assertThrows(IllegalArgumentException.class, () -> settings.set(NARROWEST, 61));
+    assertFalse(settings.isChanged(NARROWEST));
+  }
+
+  @Test
+  void eachStreetWidthCanChange() {
+    Field streets = field("TIERS");
+    settings.setWidth(streets, 1, 52);
+    settings.use();
+    assertEquals(52, SettingsLoader.worldLayout().tiers().get(1).width());
+    assertEquals(32, SettingsLoader.worldLayout().tiers().getFirst().width());
+  }
+}

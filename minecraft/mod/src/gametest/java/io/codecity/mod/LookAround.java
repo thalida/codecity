@@ -47,7 +47,6 @@ public final class LookAround implements FabricClientGameTest {
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
-      world.getConnection().waitForChunksRender();
       shoot(game, "1-plaza");
 
       City city =
@@ -122,9 +121,17 @@ public final class LookAround implements FabricClientGameTest {
     game.waitTicks(5);
   }
 
+  private static int chunks(ClientGameTestContext game) {
+    return game.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount());
+  }
+
   private static void shoot(ClientGameTestContext game, String name) {
-    // Long enough for distant chunks to be made, sent and drawn.
-    game.waitTicks(200);
+    // Fabric's own wait never ends in a city, so this goes by when nothing more arrives.
+    int before = -1;
+    for (int now = chunks(game); now != before; now = chunks(game)) {
+      before = now;
+      game.waitTicks(100);
+    }
     game.takeScreenshot(TestScreenshotOptions.of("look-" + name).withSize(1600, 1000));
   }
 }

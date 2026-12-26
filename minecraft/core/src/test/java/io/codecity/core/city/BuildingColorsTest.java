@@ -92,7 +92,7 @@ class BuildingColorsTest {
 
   private static String python(String color) {
     PaletteSettings own =
-        new PaletteSettings(90, P.hueByExtension(), Map.of(".py", color), P.haloWidth());
+        new PaletteSettings(90, P.hueByExtension(), Map.of(".py", color));
     FileNode file = editedDaysAgo(0);
     BuildingColors c = new BuildingColors(List.of(file), NOW, own);
     assertEquals(c.vivid(file), c.wall(file));

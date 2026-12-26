@@ -225,7 +225,7 @@ public final class CityStore {
                     repo(entry),
                     ManifestParser.parseReply(in),
                     SettingsLoader.worldLayout(),
-                    SettingsLoader.paletteDefaults());
+                    SettingsLoader.worldPalette());
               }
             });
     Thread thread =

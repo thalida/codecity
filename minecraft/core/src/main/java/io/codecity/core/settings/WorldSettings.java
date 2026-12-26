@@ -1,0 +1,196 @@
+package io.codecity.core.settings;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * What's different from the web app's settings in Minecraft, while it's being changed. A setting
+ * put back to the web app's value isn't kept, so it follows the web app from then on.
+ */
+public final class WorldSettings {
+  /** The settings that change something in Minecraft today. */
+  private static final List<Field> FIELDS =
+      List.of(
+          new Field("SCENE", "SKY_COLOR"),
+          new Field("SCENE", "STARS_ENABLED"),
+          new Field("SCENE", "STARS_DENSITY"),
+          new Field("SCENE", "AURORA_ENABLED"),
+          new Field("SCENE", "AURORA_INTENSITY"),
+          new Field("BUILDING_DIMENSIONS", "MIN_FLOORS"),
+          new Field("BUILDING_DIMENSIONS", "MAX_FLOORS"),
+          new Field("BUILDING_DIMENSIONS", "FULL_HEIGHT_LINES"),
+          new Field("BUILDING_DIMENSIONS", "MIN_WIDTH"),
+          new Field("BUILDING_DIMENSIONS", "MAX_WIDTH"),
+          new Field("BUILDING_DIMENSIONS", "FULL_WIDTH_KB"),
+          new Field("BUILDING_DIMENSIONS", "DATA_HEIGHT_RATIO"),
+          new Field("BUILDING_DIMENSIONS", "DISTANCE_FROM_ROAD"),
+          new Field("BUILDINGS", "HALF_LIFE_DAYS"),
+          new Field("STREET_LAYOUT", "BUILDING_GAP"),
+          new Field("STREET_LAYOUT", "STREET_GAP"),
+          new Field("STREET_LAYOUT", "ROOT_END_PAD"),
+          new Field("STREET_LAYOUT", "PARENT_JOIN_PAD"),
+          new Field("STREET_TIERS", "TIERS"));
+
+  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+  /** One setting. What it's called, what it does and how far it goes all come from the web app. */
+  public record Field(String group, String key) {
+    private JsonObject about() {
+      return SettingsLoader.about(group, key);
+    }
+
+    /** The web app's name for it, unless that only makes sense under the web app's own heading. */
+    public String title() {
+      String label = about().get("label").getAsString();
+      return label.contains(" ") ? label : words(key);
+    }
+
+    public String groupTitle() {
+      return words(group);
+    }
+
+    public String tip() {
+      return about().get("tip").getAsString();
+    }
+
+    public String kind() {
+      return about().get("kind").getAsString();
+    }
+
+    public double step() {
+      return about().has("step") ? about().get("step").getAsDouble() : 1;
+    }
+
+    JsonElement web() {
+      return about().get("default");
+    }
+
+    private static String words(String key) {
+      String s = key.toLowerCase(Locale.ROOT).replace('_', ' ');
+      return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+  }
+
+  private final Deque<JsonObject> before = new ArrayDeque<>();
+  private final Deque<JsonObject> after = new ArrayDeque<>();
+  private JsonObject changes;
+
+  private WorldSettings(JsonObject changes) {
+    this.changes = changes;
+  }
+
+  public static WorldSettings read(String json) {
+    return new WorldSettings(JsonParser.parseString(json).getAsJsonObject());
+  }
+
+  public String write() {
+    return GSON.toJson(changes) + "\n";
+  }
+
+  /** Makes everything that reads the settings from now on use these. */
+  public void use() {
+    SettingsLoader.use(changes);
+  }
+
+  public static List<Field> fields() {
+    return FIELDS;
+  }
+
+  public JsonElement value(Field f) {
+    JsonObject group = changes.getAsJsonObject(f.group);
+    return group != null && group.has(f.key) ? group.get(f.key) : f.web();
+  }
+
+  public boolean isChanged(Field f) {
+    return !value(f).equals(f.web());
+  }
+
+  public void reset(Field f) {
+    set(f, f.web());
+  }
+
+  public void set(Field f, boolean on) {
+    set(f, new JsonPrimitive(on));
+  }
+
+  public void set(Field f, double value) {
+    JsonObject about = f.about();
+    double least = about.get("min").getAsDouble();
+    double most = about.get("max").getAsDouble();
+    if (!(value >= least && value <= most))
+      throw new IllegalArgumentException("it goes from " + number(least) + " to " + number(most));
+    set(f, number(value));
+  }
+
+  /** A color, as the web app writes them: a # and six digits. */
+  public void set(Field f, String color) {
+    if (!color.matches("#[0-9a-fA-F]{6}"))
+      throw new IllegalArgumentException("a color looks like #0f0821");
+    set(f, new JsonPrimitive(color));
+  }
+
+  /** How wide a street is once its folder holds enough, for one of the steps. */
+  public void setWidth(Field f, int tier, double width) {
+    if (!(width >= 1)) throw new IllegalArgumentException("a street has to have a width");
+    JsonArray tiers = value(f).getAsJsonArray().deepCopy();
+    tiers.get(tier).getAsJsonObject().add("width", number(width));
+    set(f, tiers);
+  }
+
+  private void set(Field f, JsonElement value) {
+    if (value.equals(value(f))) return;
+    JsonObject next = changes.deepCopy();
+    if (!next.has(f.group)) next.add(f.group, new JsonObject());
+    JsonObject group = next.getAsJsonObject(f.group);
+    if (value.equals(f.web())) group.remove(f.key);
+    else group.add(f.key, value);
+    if (group.isEmpty()) next.remove(f.group);
+    LayoutSettings sizes = SettingsLoader.layout(SettingsLoader.withChanges(next));
+    if (sizes.minFloors() > sizes.maxFloors() || sizes.minWidth() > sizes.maxWidth())
+      throw new IllegalArgumentException("the smallest can't be over the largest");
+    before.push(changes);
+    after.clear();
+    changes = next;
+  }
+
+  public boolean canUndo() {
+    return !before.isEmpty();
+  }
+
+  public boolean canRedo() {
+    return !after.isEmpty();
+  }
+
+  public void undo() {
+    step(before, after);
+  }
+
+  public void redo() {
+    step(after, before);
+  }
+
+  private void step(Deque<JsonObject> from, Deque<JsonObject> to) {
+    if (from.isEmpty()) return;
+    to.push(changes);
+    changes = from.pop();
+  }
+
+  /** Whole numbers without a point, as the web app's file has them. */
+  private static JsonPrimitive number(double n) {
+    return n == Math.rint(n)
+        ? new JsonPrimitive((long) n)
+        : new JsonPrimitive(
+            new BigDecimal(n).setScale(6, RoundingMode.HALF_UP).stripTrailingZeros());
+  }
+}

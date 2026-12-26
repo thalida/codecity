@@ -13,14 +13,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads the defaults that `just mc-export` copies out of the web app, and the Minecraft color of each
- * file type.
+ * Reads the settings that `just mc-export` copies out of the web app, what's different from them in
+ * Minecraft, and the Minecraft color of each file type.
  */
 public final class SettingsLoader {
-  // Built in, never offered in the menu: whole buildings need wider plots than the web app's boxes,
-  // and look right at fewer floors.
-  private static final Map<String, Number> WORLD_DIMENSIONS =
-      Map.of("MIN_WIDTH", 112, "MAX_WIDTH", 192, "MIN_FLOORS", 1, "MAX_FLOORS", 32);
+  private static final JsonObject DEFAULTS = read("settings-defaults.json");
+
+  private static volatile JsonObject world = withChanges(minecraft());
 
   private SettingsLoader() {}
 
@@ -28,12 +27,49 @@ public final class SettingsLoader {
     return layout(defaults());
   }
 
-  /** What cities are laid out with: the web app's defaults, plus the sizes the mod fixes. */
+  /** What cities are laid out with: the web app's settings, and what Minecraft does differently. */
   public static LayoutSettings worldLayout() {
+    return layout(world);
+  }
+
+  public static PaletteSettings worldPalette() {
+    return palette(world);
+  }
+
+  public static SkySettings worldSky() {
+    String scene = "SCENE";
+    boolean stars = value(world, scene, "STARS_ENABLED").getAsBoolean();
+    boolean aurora = value(world, scene, "AURORA_ENABLED").getAsBoolean();
+    return new SkySettings(
+        Integer.parseInt(value(world, scene, "SKY_COLOR").getAsString().substring(1), 16),
+        stars ? number(world, scene, "STARS_DENSITY") : 0,
+        aurora ? number(world, scene, "AURORA_INTENSITY") : 0);
+  }
+
+  static JsonObject minecraft() {
+    return read("settings-minecraft.json");
+  }
+
+  static void use(JsonObject changes) {
+    world = withChanges(changes);
+  }
+
+  static JsonObject withChanges(JsonObject changes) {
     JsonObject all = defaults();
-    JsonObject dims = all.getAsJsonObject("BUILDING_DIMENSIONS");
-    WORLD_DIMENSIONS.forEach((key, size) -> dims.getAsJsonObject(key).addProperty("default", size));
-    return layout(all);
+    for (var group : changes.entrySet())
+      for (var e : group.getValue().getAsJsonObject().entrySet()) {
+        value(all, group.getKey(), e.getKey());
+        all.getAsJsonObject(group.getKey())
+            .getAsJsonObject(e.getKey())
+            .add("default", e.getValue());
+      }
+    return all;
+  }
+
+  /** What the web app says about a setting. */
+  static JsonObject about(String group, String key) {
+    value(DEFAULTS, group, key);
+    return DEFAULTS.getAsJsonObject(group).getAsJsonObject(key);
   }
 
   public static PaletteSettings paletteDefaults() {
@@ -45,7 +81,7 @@ public final class SettingsLoader {
   }
 
   static JsonObject defaults() {
-    return read("settings-defaults.json");
+    return DEFAULTS.deepCopy();
   }
 
   private static JsonObject read(String name) {
@@ -101,8 +137,7 @@ public final class SettingsLoader {
     return new PaletteSettings(
         number(all, "BUILDINGS", "HALF_LIFE_DAYS"),
         Map.copyOf(hues),
-        Map.copyOf(colors),
-        number(all, "FOOTPRINT", "HALO_WIDTH"));
+        Map.copyOf(colors));
   }
 
   static FacadeSettings facade(JsonObject all) {

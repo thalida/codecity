@@ -44,6 +44,11 @@ fabricApi {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    // The game's own libraries, not this code, are what it would warn about.
+    options.compilerArgs += '-Xlint:-classfile'
+}
+
 // The same expected cities core is tested with.
 sourceSets.gametest.resources.srcDir project(':core').file('src/test/resources')
 

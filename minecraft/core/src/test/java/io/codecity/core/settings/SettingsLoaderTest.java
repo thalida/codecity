@@ -27,7 +27,6 @@ class SettingsLoaderTest {
     PaletteSettings p = SettingsLoader.paletteDefaults();
     assertEquals(90, p.halfLifeDays());
     assertEquals(52, p.hueByExtension().get(".py"));
-    assertEquals(24, p.haloWidth());
   }
 
   @Test

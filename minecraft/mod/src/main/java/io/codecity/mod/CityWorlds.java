@@ -43,7 +43,7 @@ public final class CityWorlds {
 
   private static final String PATH = "city/";
   private static final Identifier CITY = CodeCityMod.id("city");
-  private static final ResourceKey<DimensionType> TYPE =
+  public static final ResourceKey<DimensionType> TYPE =
       ResourceKey.create(Registries.DIMENSION_TYPE, CITY);
   private static final ResourceKey<Biome> BIOME = ResourceKey.create(Registries.BIOME, CITY);
 

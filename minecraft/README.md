@@ -41,7 +41,7 @@ In the game, operators can use:
 They are in `mod/src/main/resources/data/codecity`: a pack's labels and palettes
 in `codecity/pack/<pack>.json`, its buildings in `structure/<pack>/`. Change them
 with `just mc-editor`, which opens a world where every building stands as real
-blocks. Save pack writes the changed ones back; anything unsaved is kept for next
+blocks. Save writes the changed ones back; anything unsaved is kept for next
 time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works.
 
 A building is an ordinary Minecraft structure of ordinary blocks. Marker entities
@@ -88,6 +88,11 @@ the sample repos in the web app:
 3. Give any new setting a line in `settings-coverage.json`: `same`, `adapted`,
    `built-in` or `left-out`. A `built-in` one has a fixed value in the mod, because
    the building designs depend on it, and must never appear in the menu.
+
+What Minecraft does differently from the web app is in
+`core/src/main/resources/codecity/settings-minecraft.json`. The **Settings** screen
+in `just mc-editor` changes it. A new setting shows up there once it's in
+`WorldSettings.FIELDS`, so add it when the mod starts using it.
 
 ## Why it is the way it is
 

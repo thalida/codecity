@@ -72,7 +72,7 @@ public final class CityLoader implements AutoCloseable {
   private final ScanSource source;
   private final int parallel;
   private final LayoutSettings settings = SettingsLoader.worldLayout();
-  private final PaletteSettings palette = SettingsLoader.paletteDefaults();
+  private final PaletteSettings palette = SettingsLoader.worldPalette();
 
   // All guarded by `this`.
   private final Map<String, Job> jobs = new HashMap<>();
