@@ -86,7 +86,14 @@ def pair(y):
             for q in(y+1,y+2): p(x,q,z,PANE)
             p(x,y,z,log(LOG,'x')); p(x,y,o,leaf('azalea' if x==6 else 'flowering_azalea'))
         for x in(7,9): p(x,y+2,z,st(BM,'east' if x==7 else 'west','top'))
-    panel_side(y)
+    for x,o,i in((4,3,'east'),(12,13,'west')):  # here the sides get the small room, so it winds round the tower
+        for z in(4,8):
+            for q in range(y,y+3): p(x,q,z,LOG)
+            for q in(y+1,y+2): p(o,q,z,LOG)
+        for z in(5,6,7):
+            for q in(y+1,y+2): p(o,q,z,PANE); p(x,q,z,None)
+            p(x,y,z,log(LOG,'z'))
+        for z in range(4,9): p(o,y,z,st(BM,i,'top')); p(o,y+3,z,st(RF,i))
 def panel_side(y):
     for x in(4,12):
         for q in range(y,y+3): p(x,q,6,LOG)
@@ -131,12 +138,14 @@ P=[v+UP for v in(34,31,29,27,25,23,22,21)]
 H=Hip(b,8,6,P,6)
 p(8,34+UP,6,ED+'_wall'); p(8,35+UP,6,ED+'_wall')
 dormer(b,H.top,8,8,11,26+UP)
+# ---------- a chimney from the lookout's hearth, out through the back of the roof
+b.box(11,21+UP,3,12,30+UP,4,shaft); fire=smoke(b,11,12,3,4,30+UP)
 # ---------- life
 for q in((2,0,6),(2,0,7),(14,0,4),(14,0,5),(14,0,9)): p(*q,leaf('azalea' if q[2]%2 else 'flowering_azalea'))
 p(11,0,12,'barrel[facing=up]'); p(5,0,12,'barrel[facing=south]')
 H.wet={(x,H.top(x,z),z) for (x,z) in H.col if (x<=3 and 4<=z<=8) or (z>=10 and 11<=x<=13)}
 webs(b,[(5,15+UP,11),(13,15+UP,9),(3,15+UP,3)])
-b.old={(9,9,11):None,(9,10,11):None,(7,14+UP,1):None,(7,15+UP,1):None,(3,14+UP,7):None,(3,15+UP,7):None,(13,18+UP,7):None,(13,19+UP,7):None,(7,18+UP,1):None,(7,19+UP,1):None}
+b.old={**fire,(9,9,11):None,(9,10,11):None,(7,14+UP,1):None,(7,15+UP,1):None,(3,14+UP,7):None,(3,15+UP,7):None,(13,18+UP,7):None,(13,19+UP,7):None,(7,18+UP,1):None,(7,19+UP,1):None}
 for q in((8,1,11),(4,1,12)): b.old[q]='moss_carpet'
 for q in((2,1,6),(2,1,7),(2,2,7),(3,1,7),(3,1,8),(5,1,11),(6,1,11),(14,0,6)): b.old[q]='azalea_leaves[persistent=true]'
 from grow import *

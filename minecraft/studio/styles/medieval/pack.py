@@ -70,7 +70,7 @@ for h in 'ghtkuvowl':
         if l in('stone','rubble') and k[1]<LOW: l='damp stone' if l=='stone' else 'damp rubble'
         if l=='loose window' and 'trapdoor' not in B[k]: l='window'
         if l=='window' and 'bars' in B[k]: l='bars'
-        if l in('rubble','damp rubble') and '[' in B[k]: l+=' steps'
+        if l in('rubble','damp rubble') and ('[' in B[k] or '_wall' in B[k]): l+=' steps'  # a mix may hold blocks without these forms
         if l: L[k]=l
     for k,v in B.items():
         if v.startswith('iron_bars'): L[k]='bars'

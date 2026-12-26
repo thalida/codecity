@@ -44,6 +44,7 @@ for x,e in((3,2),(15,16)):
     for z in(5,9):
         for y in range(5,min(W.seen[(x,z)],W.seen[(e,z)])): p(x,y,z,LOG)
     for z in(6,7,8): p(x,9,z,log(LOG,'z'))
+for z in(6,7,8): p(3,10,z,WALL)  # no dark nook beside the chimney
 for y in(6,7): p(14,y,7,PANE)
 for y in(6,7):
     for z in(6,8): p(15,y,z,td(SH,'east'))
