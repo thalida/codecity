@@ -65,8 +65,7 @@ A pack is whole buildings, labels and palettes.
    filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
    the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A
    basement only counts as a floor if you say a floor starts there.
-5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and
-   100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
+5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and 100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
@@ -96,7 +95,7 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 9. Two tabs on top: Settings and Packs. In Packs, a list at the top left opens another pack, and under
    it are the open one's parts. Save saves everything that changed.
 10. CodeCity's own settings, such as the sky and the sizes of buildings and streets, have their own
-   screen. Every setting that changes something in Minecraft is on it.
+    screen. Every setting that changes something in Minecraft is on it.
 
 ## Buildings
 
@@ -108,6 +107,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    yard. That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
    shows its file's color.
 4. Original designs, never copies of someone's build.
+5. **You can always tell a file's type.** The mod floats the file's icon above every
+   building, whatever its style, so a pack never has to draw one. The file color on
+   the walls is the first hint from far away: keep it easy to see, new and old. Leave
+   the air above the roof free.
 
 ## Medieval
 
@@ -132,6 +135,8 @@ scores it.
 - [ ] **Base:** it meets the ground the way that era did, and the ground floor is a real floor.
 - [ ] **Door:** you find it at once, and it is an entrance of that era.
 - [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
+- [ ] **File type:** among mixed files, icon and color tell you its type from the street and from
+      above, new and fully weathered.
 - [ ] **Weathering:** it gathers where wear would, and never looks scattered.
 - [ ] **Does it fit:** hidden among real builds of its era, it belongs and isn't the odd one out.
 - [ ] **Its own building:** it doesn't share an outline or main feature with another one in the pack.

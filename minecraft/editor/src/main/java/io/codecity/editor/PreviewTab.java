@@ -1,14 +1,17 @@
 package io.codecity.editor;
 
+import io.codecity.core.city.FileIcons;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.mod.CityIcons;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.AABB;
 
 /** What a file would get from this pack, built for real, for any file worth trying. */
 final class PreviewTab extends EditorScreen.Tab {
@@ -43,6 +46,17 @@ final class PreviewTab extends EditorScreen.Tab {
   boolean atNight() {
     boolean asked = lit != null && lit.pack.equals(ui.packId());
     return asked ? lit.night : ui.draft().atNight();
+  }
+
+  /** Of a file type that has this color, and another one for another file. */
+  List<CityIcons.Icon> icon() {
+    if (made() == null) return List.of();
+    AABB plot = Look.around(made().plot());
+    AABB building = Look.around(made().place());
+    String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
+    return List.of(
+        new CityIcons.Icon(
+            (float) plot.getCenter().x, (float) building.maxY, (float) plot.getCenter().z, name));
   }
 
   @Override

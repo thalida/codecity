@@ -1,8 +1,9 @@
-// Writes CodeCity's settings and expected layouts for the Minecraft mod, whose
-// Java code must reproduce them. Run through `just mc-export`.
+// Writes CodeCity's settings, file icons and expected layouts for the Minecraft
+// mod, whose Java code must reproduce them. Run through `just mc-export`.
 //   --check  compare with what is committed; --large  only the big cases
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
+import { createCanvas, loadImage } from 'canvas';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
@@ -10,12 +11,19 @@ const repo = resolve(import.meta.dirname, '../..');
 const check = process.argv.includes('--check');
 const large = process.argv.includes('--large');
 const mainRes = resolve(repo, 'minecraft/core/src/main/resources/codecity');
+const textures = resolve(repo, 'minecraft/mod/src/main/resources/assets/codecity/textures');
+const iconPackage = resolve(repo, 'app/node_modules/material-icon-theme');
 const parityDir = resolve(repo, 'minecraft/core/src/test/resources/parity');
 const largeDir = resolve(repo, '.local/minecraft-parity');
 const coveragePath = resolve(repo, 'minecraft/settings-coverage.json');
 
 // The mod's plaza, 48 x 56 blocks at 4 units a block.
 const PLAZA = { width: 192, depth: 224 };
+// Every icon has a square of this many pixels in one sheet, with room around it.
+// An icon is often its building's own color, so each sits on a dark badge that shows on any roof.
+const ICON = { slot: 128, margin: 6, padding: 14, corner: 24, badge: '#0d0b14', across: 16 };
+// How far a color may be off, since each kind of computer smooths edges its own way.
+const SAME_COLOR = 40;
 const COVERAGE = new Set(['same', 'adapted', 'built-in', 'left-out']);
 
 // The settings barrel reads the current URL on import, so it needs a window.
@@ -33,6 +41,8 @@ const load = (path) => vite.ssrLoadModule(resolve(repo, 'app', path));
 const { layoutCity } = await load('src/city/layout/algorithm.ts');
 const schema = await load('src/state/settings/schema.ts');
 const { getHue } = await load('src/city/components/buildings/color.ts');
+const iconMap = await load('src/constants/fileIconMap.ts');
+const { getFileIconName } = await load('src/utils/fileIcons.ts');
 const T = await load('tests/_helpers/layoutTreeFixtures.ts');
 
 // Finite and defined, or the export would silently pin a hole.
@@ -158,7 +168,74 @@ function names() {
   return T.mkDir('root', [...files.map((n) => T.mkFile(n, 'root', rng)), ...dirs], 'root');
 }
 
+function iconTable() {
+  const { NAME_ICON, EXT_ICON, GENERIC_FILE, GENERIC_BINARY } = iconMap;
+  const used = [
+    ...Object.values(NAME_ICON),
+    ...Object.values(EXT_ICON),
+    GENERIC_FILE,
+    GENERIC_BINARY,
+  ];
+  const sheet = [...new Set(used)].sort();
+  return {
+    across: ICON.across,
+    down: Math.ceil(sheet.length / ICON.across),
+    sheet,
+    names: NAME_ICON,
+    extensions: EXT_ICON,
+    file: GENERIC_FILE,
+    data: GENERIC_BINARY,
+  };
+}
+
+async function iconSheet({ sheet: names, across, down }) {
+  const { slot, margin, padding, corner, badge } = ICON;
+  const badgeSize = slot - 2 * margin;
+  const size = badgeSize - 2 * padding;
+  const canvas = createCanvas(slot * across, slot * down);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = badge;
+  for (const [i, name] of names.entries()) {
+    const svg = new JSDOM(readFileSync(resolve(iconPackage, `icons/${name}.svg`), 'utf8'), {
+      contentType: 'image/svg+xml',
+    }).window.document.documentElement;
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    const image = await loadImage(Buffer.from(svg.outerHTML));
+    const x = (i % across) * slot + margin;
+    const y = Math.floor(i / across) * slot + margin;
+    ctx.beginPath();
+    ctx.roundRect(x, y, badgeSize, badgeSize, corner);
+    ctx.fill();
+    ctx.drawImage(image, x + padding, y + padding, size, size);
+  }
+  return canvas;
+}
+
+async function samePicture(path, canvas) {
+  const { width, height } = canvas;
+  const pixels = (c) => c.getContext('2d').getImageData(0, 0, width, height).data;
+  const current = createCanvas(width, height);
+  try {
+    const image = await loadImage(path);
+    if (image.width !== width || image.height !== height) return false;
+    current.getContext('2d').drawImage(image, 0, 0);
+  } catch {
+    return false;
+  }
+  const [a, b] = [pixels(current), pixels(canvas)];
+  for (let i = 0; i < a.length; i += 4) {
+    const [alphaA, alphaB] = [a[i + 3] / 255, b[i + 3] / 255];
+    if (Math.abs(a[i + 3] - b[i + 3]) > SAME_COLOR) return false;
+    for (let c = i; c < i + 3; c++) {
+      if (Math.abs(a[c] * alphaA - b[c] * alphaB) > SAME_COLOR) return false;
+    }
+  }
+  return true;
+}
+
 const outputs = new Map();
+const pictures = new Map();
 const failures = [];
 if (large) {
   for (const [name, n] of [
@@ -184,6 +261,27 @@ if (large) {
   // Extensions with no colour of their own, which get one from a hash.
   const unknown = ['.zzz', '', '.文', '.😀', '.verylongextension'];
   const hues = Object.fromEntries(unknown.map((ext) => [ext, getHue(ext, {})]));
+  const icons = iconTable();
+  outputs.set(resolve(mainRes, 'file-icons.json'), `${JSON.stringify(icons, null, 2)}\n`);
+  pictures.set(resolve(textures, 'file-icons.png'), await iconSheet(icons));
+  outputs.set(
+    resolve(textures, 'file-icons-license.txt'),
+    readFileSync(resolve(iconPackage, 'LICENSE'), 'utf8')
+  );
+  const files = [
+    ['package.json', '.json', false, null],
+    ['PACKAGE.JSON', '.JSON', false, null],
+    ['data.json', '.json', false, null],
+    ['Dockerfile', '', false, null],
+    ['main.py', '.py', false, null],
+    ['song.mp3', '.mp3', true, null],
+    ['blob.zzz', '.zzz', true, null],
+    ['notes.zzz', '.zzz', false, null],
+    ['photo.zzz', '.zzz', true, 'image'],
+  ].map(([name, extension, binary, mediaKind]) => ({ name, extension, binary, mediaKind }));
+  const chosen = files.map((f) => ({ ...f, icon: getFileIconName(f) }));
+  outputs.set(resolve(parityDir, 'icons.json'), `${JSON.stringify(chosen, null, 2)}\n`);
+
   outputs.set(resolve(parityDir, 'hues.json'), `${JSON.stringify(hues, null, 2)}\n`);
 
   for (const [name, tree] of Object.entries(cases)) {
@@ -207,10 +305,19 @@ for (const [path, text] of outputs) {
   }
 }
 
+for (const [path, canvas] of pictures) {
+  if (check) {
+    if (!(await samePicture(path, canvas))) failures.push(`${relative(repo, path)} is out of date`);
+  } else {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, canvas.toBuffer('image/png'));
+  }
+}
+
 if (failures.length > 0) {
   console.error(failures.join('\n'));
   console.error('Run `just mc-export` and commit the result; see minecraft/README.md.');
   process.exit(1);
 }
-console.log(`${outputs.size} files ${check ? 'up to date' : 'written'}`);
+console.log(`${outputs.size + pictures.size} files ${check ? 'up to date' : 'written'}`);
 process.exit(0);

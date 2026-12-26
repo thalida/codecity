@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class FacadeTest {
   private static CityBuilding building(String path, int width) {
     return new CityBuilding(
-        path, new BlockRect(0, 0, width, width), 40, Facing.SOUTH, "wall", "trim", false);
+        path, new BlockRect(0, 0, width, width), 40, Facing.SOUTH, "wall", "trim", "document", false);
   }
 
   private static Facade facade(String path, double created, double modified) {

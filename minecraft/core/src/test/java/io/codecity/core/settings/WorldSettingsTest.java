@@ -48,6 +48,17 @@ class WorldSettingsTest {
   }
 
   @Test
+  void iconsAreMinecraftsOwnSettings() {
+    assertTrue(SettingsLoader.iconSize() > 0);
+    settings.set(field("SIZE"), 12);
+    settings.use();
+    assertEquals(12, SettingsLoader.iconSize());
+    settings.set(field("SHOWN"), false);
+    settings.use();
+    assertEquals(0, SettingsLoader.iconSize());
+  }
+
+  @Test
   void whatIsTurnedOffIsGone() {
     settings.set(field("AURORA_ENABLED"), false);
     settings.set(field("STARS_ENABLED"), false);

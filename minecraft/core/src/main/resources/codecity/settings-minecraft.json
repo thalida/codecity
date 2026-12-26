@@ -4,6 +4,9 @@
     "MAX_WIDTH": 192,
     "MAX_FLOORS": 32
   },
+  "STREET_LAYOUT": {
+    "BUILDING_GAP": 0
+  },
   "SCENE": {
     "AURORA_INTENSITY": 0.044
   }

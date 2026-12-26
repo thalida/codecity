@@ -13,11 +13,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads the settings that `just mc-export` copies out of the web app, what's different from them in
- * Minecraft, and the Minecraft color of each file type.
+ * Reads the settings that `just mc-export` copies out of the web app, the ones only Minecraft has,
+ * what's set differently in Minecraft, and the Minecraft color of each file type.
  */
 public final class SettingsLoader {
-  private static final JsonObject DEFAULTS = read("settings-defaults.json");
+  private static final JsonObject DEFAULTS = everySetting();
 
   private static volatile JsonObject world = withChanges(minecraft());
 
@@ -46,6 +46,22 @@ public final class SettingsLoader {
         aurora ? number(world, scene, "AURORA_INTENSITY") : 0);
   }
 
+  /** How wide the icons above buildings are, in blocks. None show at 0. */
+  public static double iconSize() {
+    boolean shown = value(world, "FILE_ICONS", "SHOWN").getAsBoolean();
+    return shown ? number(world, "FILE_ICONS", "SIZE") : 0;
+  }
+
+  private static JsonObject everySetting() {
+    JsonObject all = read("settings-defaults.json");
+    for (var group : read("settings-own.json").entrySet()) {
+      if (all.has(group.getKey()))
+        throw new IllegalStateException("The web app has a " + group.getKey() + " too");
+      all.add(group.getKey(), group.getValue());
+    }
+    return all;
+  }
+
   static JsonObject minecraft() {
     return read("settings-minecraft.json");
   }
@@ -66,7 +82,7 @@ public final class SettingsLoader {
     return all;
   }
 
-  /** What the web app says about a setting. */
+  /** What a setting is called, what it does and where it starts. */
   static JsonObject about(String group, String key) {
     value(DEFAULTS, group, key);
     return DEFAULTS.getAsJsonObject(group).getAsJsonObject(key);

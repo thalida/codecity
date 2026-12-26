@@ -111,7 +111,7 @@ final class SettingsTab extends EditorScreen.Tab {
     }
     if (settings().isChanged(f))
       ui.button(
-          "Use the CodeCity app's value", x, y, w, Ui.Style.PLAIN,
+          "Back to the usual", x, y, w, Ui.Style.PLAIN,
           () -> change(s -> s.reset(f)));
   }
 

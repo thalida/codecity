@@ -8,6 +8,7 @@ import io.codecity.core.Fixtures;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.Manifest;
+import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.HashMap;
 import java.util.List;
@@ -25,10 +26,14 @@ public class CityFactoryTest {
   }
 
   static City city(Manifest m) {
+    return city(m, SettingsLoader.layoutDefaults());
+  }
+
+  private static City city(Manifest m, LayoutSettings settings) {
     return CityFactory.build(
         new RepoAddress("https://github.com/a/b", null),
         m,
-        SettingsLoader.layoutDefaults(),
+        settings,
         SettingsLoader.paletteDefaults());
   }
 
@@ -36,10 +41,27 @@ public class CityFactoryTest {
     return c.buildings().stream().filter(b -> b.path().equals(path)).findFirst().orElseThrow();
   }
 
+  @Test
+  void eachBuildingKnowsItsFilesIcon() {
+    City c = city("edge-files");
+    assertEquals("c", building(c, "root/unmeasured.c").icon());
+    assertEquals("image", building(c, "root/photo.png").icon());
+  }
+
   @ParameterizedTest
   @FieldSource("CASES")
   void neighboursNeverOverlap(String name) {
-    City c = city(name);
+    checkOverlaps(city(name));
+  }
+
+  /** Minecraft's settings leave no room between lots, so rounding to blocks mustn't cost any. */
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void neighboursNeverOverlapInMinecraft(String name) {
+    checkOverlaps(city(Fixtures.manifest(name), SettingsLoader.worldLayout()));
+  }
+
+  private static void checkOverlaps(City c) {
     Map<Long, String> taken = new HashMap<>();
     for (CityBuilding b : c.buildings()) {
       for (int x = b.base().minX(); x < b.base().maxX(); x++) {

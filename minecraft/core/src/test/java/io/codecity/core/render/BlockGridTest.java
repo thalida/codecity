@@ -16,6 +16,7 @@ class BlockGridTest {
     assertEquals(-1, BlockGrid.edge(-2.1));
     assertEquals(2, BlockGrid.edge(6));
     assertEquals(-1, BlockGrid.edge(-6));
+    assertEquals(BlockGrid.edge(130), BlockGrid.edge(130 - 1e-10));
   }
 
   @Test

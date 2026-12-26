@@ -15,13 +15,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What's different from the web app's settings in Minecraft, while it's being changed. A setting
- * put back to the web app's value isn't kept, so it follows the web app from then on.
+ * What's set differently from where settings start, while it's being changed. A web app setting put
+ * back to the start isn't kept, so it follows the web app from then on.
  */
 public final class WorldSettings {
   /** The settings that change something in Minecraft today. */
   private static final List<Field> FIELDS =
       List.of(
+          new Field("FILE_ICONS", "SHOWN"),
+          new Field("FILE_ICONS", "SIZE"),
           new Field("SCENE", "SKY_COLOR"),
           new Field("SCENE", "STARS_ENABLED"),
           new Field("SCENE", "STARS_DENSITY"),
@@ -44,13 +46,13 @@ public final class WorldSettings {
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-  /** One setting. What it's called, what it does and how far it goes all come from the web app. */
+  /** One setting. The web app says what its own are called, what they do and how far they go. */
   public record Field(String group, String key) {
     private JsonObject about() {
       return SettingsLoader.about(group, key);
     }
 
-    /** The web app's name for it, unless that only makes sense under the web app's own heading. */
+    /** Its own name, unless that only makes sense under the web app's heading. */
     public String title() {
       String label = about().get("label").getAsString();
       return label.contains(" ") ? label : words(key);
@@ -72,7 +74,8 @@ public final class WorldSettings {
       return about().has("step") ? about().get("step").getAsDouble() : 1;
     }
 
-    JsonElement web() {
+    /** Where it starts. */
+    JsonElement start() {
       return about().get("default");
     }
 
@@ -109,15 +112,15 @@ public final class WorldSettings {
 
   public JsonElement value(Field f) {
     JsonObject group = changes.getAsJsonObject(f.group);
-    return group != null && group.has(f.key) ? group.get(f.key) : f.web();
+    return group != null && group.has(f.key) ? group.get(f.key) : f.start();
   }
 
   public boolean isChanged(Field f) {
-    return !value(f).equals(f.web());
+    return !value(f).equals(f.start());
   }
 
   public void reset(Field f) {
-    set(f, f.web());
+    set(f, f.start());
   }
 
   public void set(Field f, boolean on) {
@@ -153,7 +156,7 @@ public final class WorldSettings {
     JsonObject next = changes.deepCopy();
     if (!next.has(f.group)) next.add(f.group, new JsonObject());
     JsonObject group = next.getAsJsonObject(f.group);
-    if (value.equals(f.web())) group.remove(f.key);
+    if (value.equals(f.start())) group.remove(f.key);
     else group.add(f.key, value);
     if (group.isEmpty()) next.remove(f.group);
     LayoutSettings sizes = SettingsLoader.layout(SettingsLoader.withChanges(next));

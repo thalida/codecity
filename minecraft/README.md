@@ -94,6 +94,15 @@ What Minecraft does differently from the web app is in
 in `just mc-editor` changes it. A new setting shows up there once it's in
 `WorldSettings.FIELDS`, so add it when the mod starts using it.
 
+Settings only Minecraft has, such as how big the file icons are, are described in
+`settings-own.json` beside it, in the same form as the web app's.
+
+**File icons** are the web app's own. `just mc-export` copies its table of which
+file gets which icon, and draws every icon onto one sheet,
+`mod/src/main/resources/assets/codecity/textures/file-icons.png`. The server sends
+each player where the icons of their city go (`CityIcons`), and `IconRenderer`
+draws them. They aren't blocks or entities, so nothing about them is saved.
+
 ## Why it is the way it is
 
 **Every city is its own world.** Nothing is next door, so a city can grow as much

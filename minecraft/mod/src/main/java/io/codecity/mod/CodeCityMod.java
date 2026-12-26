@@ -8,18 +8,23 @@ import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +41,8 @@ public final class CodeCityMod implements ModInitializer {
       TravelStore travel,
       CityLoader loader,
       CityWorlds worlds,
-      Set<UUID> stranded) {}
+      Set<UUID> stranded,
+      Map<UUID, ResourceKey<Level>> shown) {}
 
   private static volatile Services services;
 
@@ -54,6 +60,8 @@ public final class CodeCityMod implements ModInitializer {
   @Override
   public void onInitialize() {
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
+    PayloadTypeRegistry.clientboundPlay()
+        .registerLarge(CityIcons.TYPE, CityIcons.CODEC, CityIcons.MOST_BYTES);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
     ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openAll());
     ServerLifecycleEvents.SERVER_STOPPING.register(
@@ -87,6 +95,7 @@ public final class CodeCityMod implements ModInitializer {
         new TravelStore(dir),
         new CityLoader(CodeCityClient.connectingTo(codeCity), LOADS_AT_ONCE),
         new CityWorlds(server, cities),
-        new HashSet<>());
+        new HashSet<>(),
+        new HashMap<>());
   }
 }

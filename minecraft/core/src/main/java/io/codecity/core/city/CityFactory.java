@@ -53,6 +53,7 @@ public final class CityFactory {
               b.door(),
               colors.wall(b.file()),
               colors.vivid(b.file()),
+              FileIcons.of(b.file()),
               b.floors() == 0);
       buildings.add(built);
       bounds = bounds.union(built.base());

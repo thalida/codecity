@@ -1,0 +1,14 @@
+package io.codecity.mod;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+/** What the mod adds to each player's own game. */
+@Environment(EnvType.CLIENT)
+public final class CodeCityModClient implements ClientModInitializer {
+  @Override
+  public void onInitializeClient() {
+    IconRenderer.start();
+  }
+}

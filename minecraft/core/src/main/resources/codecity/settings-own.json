@@ -1,0 +1,19 @@
+{
+  "FILE_ICONS": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show icons",
+      "tip": "Floats each file's icon above its building, so you can tell file types apart from the street and from above."
+    },
+    "SIZE": {
+      "kind": "slider",
+      "default": 18,
+      "label": "Icon size",
+      "tip": "How wide an icon is, in blocks.",
+      "min": 1,
+      "max": 32,
+      "step": 1
+    }
+  }
+}

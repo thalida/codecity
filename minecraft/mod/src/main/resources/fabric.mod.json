@@ -12,7 +12,8 @@
   "license": "AGPL-3.0-only",
   "environment": "*",
   "entrypoints": {
-    "main": ["io.codecity.mod.CodeCityMod"]
+    "main": ["io.codecity.mod.CodeCityMod"],
+    "client": ["io.codecity.mod.CodeCityModClient"]
   },
   "mixins": ["codecity.mixins.json"],
   "depends": {

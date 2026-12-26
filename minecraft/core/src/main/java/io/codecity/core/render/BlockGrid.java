@@ -7,11 +7,14 @@ public final class BlockGrid {
   public static final int UNITS_PER_BLOCK = 4;
   public static final int BLOCKS_PER_FLOOR = 4;
 
+  /** Two sums for one shared edge can differ by a speck, which mustn't round them apart. */
+  private static final double SPECK = 1e-6;
+
   private BlockGrid() {}
 
   /** Rounds an edge, never a size, so things that touch still touch. */
   public static int edge(double units) {
-    return (int) Math.floor(units / UNITS_PER_BLOCK + 0.5);
+    return (int) Math.floor(units / UNITS_PER_BLOCK + 0.5 + SPECK);
   }
 
   public static BlockRect of(Rect r) {

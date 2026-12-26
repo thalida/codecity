@@ -52,6 +52,7 @@ class BuildingAssemblerTest {
             door,
             BuildingColors.ofFamily(7, step),
             BuildingColors.ofFamily(7, ColorStep.VIVID),
+            "document",
             false);
     BuildingLook look = new BuildingLook(style, condition, age, age, 7);
     return new Shape(b, look, BuildingAssembler.build(b, look));

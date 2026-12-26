@@ -1,0 +1,65 @@
+[
+  {
+    "name": "package.json",
+    "extension": ".json",
+    "binary": false,
+    "mediaKind": null,
+    "icon": "nodejs"
+  },
+  {
+    "name": "PACKAGE.JSON",
+    "extension": ".JSON",
+    "binary": false,
+    "mediaKind": null,
+    "icon": "nodejs"
+  },
+  {
+    "name": "data.json",
+    "extension": ".json",
+    "binary": false,
+    "mediaKind": null,
+    "icon": "json"
+  },
+  {
+    "name": "Dockerfile",
+    "extension": "",
+    "binary": false,
+    "mediaKind": null,
+    "icon": "docker"
+  },
+  {
+    "name": "main.py",
+    "extension": ".py",
+    "binary": false,
+    "mediaKind": null,
+    "icon": "python"
+  },
+  {
+    "name": "song.mp3",
+    "extension": ".mp3",
+    "binary": true,
+    "mediaKind": null,
+    "icon": "audio"
+  },
+  {
+    "name": "blob.zzz",
+    "extension": ".zzz",
+    "binary": true,
+    "mediaKind": null,
+    "icon": "hex"
+  },
+  {
+    "name": "notes.zzz",
+    "extension": ".zzz",
+    "binary": false,
+    "mediaKind": null,
+    "icon": "document"
+  },
+  {
+    "name": "photo.zzz",
+    "extension": ".zzz",
+    "binary": true,
+    "mediaKind": "image",
+    "icon": "document"
+  }
+]

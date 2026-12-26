@@ -60,10 +60,13 @@ public final class LookAround implements FabricClientGameTest {
       BlockRect b = city.bounds();
       CodeCityMod.LOG.info(
           "LOOK {} buildings, {} streets, {}", city.buildings().size(), city.streets().size(), b);
+      int icons = game.computeOnClient(mc -> IconRenderer.inCity().size());
+      if (icons != city.buildings().size())
+        throw new AssertionError(icons + " icons for " + city.buildings().size() + " buildings");
       double midX = (b.minX() + b.maxX()) / 2.0;
       double midZ = (b.minZ() + b.maxZ()) / 2.0;
       double wide = Math.max(b.maxX() - b.minX(), b.maxZ() - b.minZ());
-      double up = Math.min(wide * 0.75, 380);
+      double up = Math.min(wide * 0.75, 250);
 
       fly(game, world, -40, 40, 60, -75, 25);
       shoot(game, "2-main-street");

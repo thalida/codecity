@@ -5,6 +5,8 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.store.CityStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -174,6 +176,27 @@ public class CityWorldsGameTest {
     helper.assertFalse(
         overworld.getChunkSource().getGenerator() instanceof CityChunkGenerator,
         "The overworld is a city");
+    helper.succeed();
+  }
+
+  @GameTest
+  public void iconsReachThePlayersGameWhole(GameTestHelper helper) {
+    CityStore.Entry entry = TestCities.save(server(helper), "icons", "edge-files");
+    ServerLevel level = worlds(helper).open(entry);
+    City city = worlds(helper).city(level.dimension()).orElseThrow();
+    CityIcons sent = CityIcons.of(level.dimension(), city);
+    helper.assertValueEqual(sent.icons().size(), city.buildings().size(), "icons");
+    for (int i = 0; i < sent.icons().size(); i++) {
+      CityIcons.Icon icon = sent.icons().get(i);
+      BlockPos roof = BlockPos.containing(icon.x(), icon.y() - 1, icon.z());
+      helper.assertFalse(level.getBlockState(roof).isAir(), "Nothing under " + icon);
+      helper.assertTrue(level.getBlockState(roof.above()).isAir(), "Inside something: " + icon);
+      helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
+    }
+    ByteBuf wire = Unpooled.buffer();
+    CityIcons.CODEC.encode(wire, sent);
+    helper.assertValueEqual(CityIcons.CODEC.decode(wire), sent, "what arrived");
+    helper.assertTrue(worlds(helper).city(Level.OVERWORLD).isEmpty(), "A city in the overworld");
     helper.succeed();
   }
 }

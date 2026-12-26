@@ -39,7 +39,7 @@ class CityRendererTest {
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
-    return new CityBuilding("f", base, height, door, WALL, TRIM, height == 0);
+    return new CityBuilding("f", base, height, door, WALL, TRIM, "document", height == 0);
   }
 
   /** Draws every chunk touching the area, checking each stays inside itself and paints once. */

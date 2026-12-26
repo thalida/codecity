@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,6 +23,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -188,6 +190,7 @@ public final class CityTravel {
    */
   static void joined(ServerPlayer player) {
     CodeCityMod.Services services = CodeCityMod.services(player.level().getServer());
+    services.shown().remove(player.getUUID());
     if (services.travel().inCity(player.getUUID()) && !inCity(player)) {
       services.stranded().add(player.getUUID());
     }
@@ -200,12 +203,38 @@ public final class CityTravel {
       if (services.stranded().remove(player.getUUID())) sendHome(player);
       // Checked here because there are many ways out: dying, commands, other mods' portals.
       services.travel().setInCity(player.getUUID(), inCity(player));
+      showIcons(player, services);
       // Back to the plaza, long before the void would hurt them.
       if (player.getY() < FALLEN_BELOW && inCity(player)) {
         move(player, player.level(), ARRIVAL, EAST, 0);
       }
       if (server.getTickCount() % LABEL_EVERY == 0) label(player);
     }
+  }
+
+  /** Tells the player's game about the city's icons, once each time they come to it. */
+  private static void showIcons(ServerPlayer player, CodeCityMod.Services services) {
+    ResourceKey<Level> world = player.level().dimension();
+    if (world == services.shown().put(player.getUUID(), world) || !inCity(player)) return;
+    CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool())
+        .thenAccept(
+            found ->
+                found.ifPresent(
+                    city -> {
+                      CityIcons icons = CityIcons.of(world, city);
+                      withPlayer(services.server(), player.getUUID(), p -> send(p, icons));
+                    }))
+        .exceptionally(
+            e -> {
+              CodeCityMod.LOG.error("No icons for {}", world.identifier(), e);
+              return null;
+            });
+  }
+
+  private static void send(ServerPlayer player, CityIcons icons) {
+    boolean here = player.level().dimension() == icons.world();
+    if (here && ServerPlayNetworking.canSend(player, CityIcons.TYPE))
+      ServerPlayNetworking.send(player, icons);
   }
 
   /** On the sample street, names the building beside the player. */

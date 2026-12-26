@@ -5,12 +5,14 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.ColorStep;
+import io.codecity.core.city.FileIcons;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.ChunkRenderer;
 import io.codecity.core.render.CityRenderer;
+import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -120,6 +122,8 @@ public final class SampleStreet {
             left ? Facing.SOUTH : Facing.NORTH,
             BuildingColors.ofFamily(family, step(condition)),
             BuildingColors.ofFamily(family, ColorStep.VIVID),
+            FileIcons.example(
+                BuildingColors.families().get(family), SettingsLoader.worldPalette(), number),
             false);
     double created = 0.95 - 0.3 * style.ordinal();
     String label = number + ": " + words(style) + ", " + words(size).toLowerCase(Locale.ROOT)

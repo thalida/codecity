@@ -80,6 +80,13 @@ public final class CityWorlds {
     return open(key(entry.number()), renderer(entry.number()));
   }
 
+  /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */
+  Optional<City> city(ResourceKey<Level> world) {
+    if (world == SAMPLE) return Optional.of(SampleStreet.city());
+    if (!isCity(world)) return Optional.empty();
+    return cities.city(Integer.parseInt(world.identifier().getPath().substring(PATH.length())));
+  }
+
   ServerLevel openSample() {
     return open(SAMPLE, () -> Optional.of(SampleStreet.renderer()));
   }
