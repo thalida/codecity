@@ -222,6 +222,10 @@ Keep fixing and scoring until the grid is mostly green and only very minor touch
 - [ ] Did I test it, and look at the whole result, on the plots and floors files really have?
 - [ ] Have I seen every small part close up in the game, from both sides, and every place where a
       repeated part joins?
+- [ ] Does every roof step, canopy and parapet lie wholly inside or wholly outside a part that
+      repeats? One that ends halfway through gets sliced into fins.
+- [ ] Is there a lamp in every floor, in the parts that always stay too? Otherwise small versions are
+      dark inside.
 - [ ] Did I judge the whole plot: path, gate, fence, garden and the ground around it?
 - [ ] Did I study real builds of this part before designing it?
 - [ ] Does anything in a yard already mean something in CodeCity? A tree is a commit, so no trees.
