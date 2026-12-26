@@ -202,15 +202,6 @@ class PackDraftTest {
   }
 
   @Test
-  void aPlainBlockNameMeansAlways() {
-    PackDraft opened =
-        PackDraft.read(
-            "{\"name\":\"A\",\"labels\":[\"wood\"],\"palettes\":{\"P\":{\"blocks\":"
-                + "{\"wood\":{\"0\":[\"oak_planks\"]}}}}}");
-    assertEquals(OAK, opened.blocks("P", Rows.LABELS, "wood", 0));
-  }
-
-  @Test
   void everyFileColorHasAWallAndWindowRow() {
     assertEquals(BuildingColors.families(), pack.rows("Oak", Rows.WALLS));
     assertEquals(BuildingColors.families(), pack.rows("Oak", Rows.WINDOWS));

@@ -339,7 +339,7 @@ public final class WorkshopGameTest {
       }
     ring.put(new BlockPos(2, 0, WIDE - 1), Blocks.SPRUCE_FENCE_GATE.defaultBlockState());
     Building yard =
-        new Building(new Vec3i(WIDE, 1, WIDE), ring, Map.of(), new CompoundTag())
+        new Building(new Vec3i(WIDE, 1, WIDE), 0, ring, Map.of(), new CompoundTag())
             .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
             .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
             .asYard(true);
@@ -402,9 +402,8 @@ public final class WorkshopGameTest {
     }
     drawn.put(new BlockPos(plot / 2, 1, 1), Blocks.MELON.defaultBlockState());
     Building yard =
-        new Building(new Vec3i(plot, 2, plot), drawn, Map.of(), new CompoundTag())
-            .asYard(true)
-            .withGround(1);
+        new Building(new Vec3i(plot, 2, plot), 1, drawn, Map.of(), new CompoundTag())
+            .asYard(true);
     m.w.change(m.id, s -> s.with("beds", yard));
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
     BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND + 1);
@@ -439,9 +438,8 @@ public final class WorkshopGameTest {
           drawn.put(new BlockPos(x, 1, z), Blocks.MELON.defaultBlockState());
       }
     Building yard =
-        new Building(new Vec3i(plot, 2, plot), drawn, Map.of(), new CompoundTag())
-            .asYard(true)
-            .withGround(1);
+        new Building(new Vec3i(plot, 2, plot), 1, drawn, Map.of(), new CompoundTag())
+            .asYard(true);
     m.w.change(m.id, s -> s.with("melons", yard));
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
     BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
@@ -479,9 +477,8 @@ public final class WorkshopGameTest {
     for (int y = 1; y < 4; y++)
       drawn.put(new BlockPos(2, y, plot - 1), Blocks.PUMPKIN.defaultBlockState());
     Building yard =
-        new Building(new Vec3i(plot, 4, plot), drawn, Map.of(), new CompoundTag())
-            .asYard(true)
-            .withGround(1);
+        new Building(new Vec3i(plot, 4, plot), 1, drawn, Map.of(), new CompoundTag())
+            .asYard(true);
     m.w.change(m.id, s -> s.with("beam", yard));
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
     BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
@@ -517,9 +514,8 @@ public final class WorkshopGameTest {
         }
       }
     Building yard =
-        new Building(new Vec3i(plot, 3, plot), drawn, labels, new CompoundTag())
-            .asYard(true)
-            .withGround(1);
+        new Building(new Vec3i(plot, 3, plot), 1, drawn, labels, new CompoundTag())
+            .asYard(true);
     List<Choice> either = List.of(new Choice("birch_door", 50), new Choice("air", 50));
     m.w.change(
         m.id,
@@ -550,11 +546,11 @@ public final class WorkshopGameTest {
     for (int x : new int[] {0, 4})
       strip.put(new BlockPos(x, 1, WIDE - 1), Blocks.SPRUCE_FENCE_GATE.defaultBlockState());
     Building yard =
-        new Building(new Vec3i(WIDE, 2, WIDE), strip, Map.of(), new CompoundTag())
+        new Building(new Vec3i(WIDE, 2, WIDE), 1, strip, Map.of(), new CompoundTag())
             .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
             .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
             .asYard(true);
-    m.w.change(m.id, s -> s.with("path", yard.withGround(1)));
+    m.w.change(m.id, s -> s.with("path", yard));
     BlockPos at = m.at(m.w, "path");
     t.assertTrue(at.getY() == Workshop.GROUND, "stands at " + at);
     m.stands(m.w);
@@ -564,7 +560,7 @@ public final class WorkshopGameTest {
         "the ground around it became part of it");
     m.w.change(m.id, s -> s.with("path", null));
     t.assertTrue(world(t).getBlockState(at.offset(2, 0, 0)).is(Ground.BLOCK), "left a hole");
-    m.w.change(m.id, s -> s.with("path", yard.withGround(1)));
+    m.w.change(m.id, s -> s.with("path", yard));
 
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
     Workshop.Preview p = m.w.shown().preview();

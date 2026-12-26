@@ -44,10 +44,17 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * One whole building, saved as an ordinary Minecraft structure. What CodeCity needs to know about it
- * travels in marker entities: one for the building, and one in each block's spot that has a label.
+ * travels in marker entities: one for the building, which stands on the street's level, and one in
+ * each block's spot that has a label.
+ *
+ * @param ground how many of its lowest rows are below the street, where they replace the ground
  */
 public record Building(
-    Vec3i size, Map<BlockPos, BlockState> blocks, Map<BlockPos, CompoundTag> marks, CompoundTag about) {
+    Vec3i size,
+    int ground,
+    Map<BlockPos, BlockState> blocks,
+    Map<BlockPos, CompoundTag> marks,
+    CompoundTag about) {
   public static final String LABEL = "label";
 
   /** Which way a part repeats. The names are also what it's saved under. */
@@ -65,7 +72,6 @@ public record Building(
   private static final String FLOORS = "floors";
   private static final String FREQUENCY = "frequency";
   private static final String YARD = "yard";
-  private static final String GROUND = "ground";
   /** The files it's meant for. */
   public static final String FOR_FLOORS = "for floors";
 
@@ -107,7 +113,7 @@ public record Building(
   }
 
   public static Building empty(Vec3i size) {
-    return new Building(size, Map.of(), Map.of(), new CompoundTag());
+    return new Building(size, 0, Map.of(), Map.of(), new CompoundTag());
   }
 
   public String label(BlockPos p) {
@@ -145,25 +151,14 @@ public record Building(
     return says(YARD, yard ? ByteTag.valueOf(true) : null);
   }
 
-  /** How many of its lowest rows are below the street, where they replace the ground. */
-  public int ground() {
-    return about.getIntOr(GROUND, 0);
-  }
-
-  /** Says how many of the rows it already has are below the street. */
-  public Building withGround(int rows) {
-    return says(GROUND, rows == 0 ? null : IntTag.valueOf(rows));
-  }
-
   /** Goes this many rows below the street, with everything above it staying where it is. */
   public Building dug(int rows) {
-    int by = rows - ground();
+    int by = rows - ground;
     Vec3i next = size.offset(0, by, 0);
     BlockPos up = new BlockPos(0, by, 0);
-    return new Building(next, moved(blocks, up, next), moved(marks, up, next), about)
+    return new Building(next, rows, moved(blocks, up, next), moved(marks, up, next), about)
         .withRepeats(Way.UP, moved(repeats(Way.UP), by, next.getY()))
-        .withFloors(floors().stream().map(f -> f + by).filter(f -> f >= 0).toList())
-        .withGround(rows);
+        .withFloors(floors().stream().map(f -> f + by).filter(f -> f >= 0).toList());
   }
 
   /** The column of the front door, or the left one of two in the middle of a wider one. */
@@ -216,7 +211,7 @@ public record Building(
     CompoundTag next = about.copy();
     if (value == null) next.remove(key);
     else next.put(key, value);
-    return new Building(size, blocks, marks, next);
+    return new Building(size, ground, blocks, marks, next);
   }
 
   public Building withFloors(List<Integer> floors) {
@@ -251,7 +246,7 @@ public record Building(
   public Building resized(int left, int back, int right, int front, int top) {
     Vec3i next = size.offset(left + right, top, back + front);
     BlockPos by = new BlockPos(left, 0, back);
-    return new Building(next, moved(blocks, by, next), moved(marks, by, next), about)
+    return new Building(next, ground, moved(blocks, by, next), moved(marks, by, next), about)
         .withRepeats(Way.ACROSS, moved(repeats(Way.ACROSS), left, next.getX()))
         .withRepeats(Way.BACK, moved(repeats(Way.BACK), back, next.getZ()))
         .withRepeats(Way.UP, moved(repeats(Way.UP), 0, next.getY()))
@@ -307,15 +302,19 @@ public record Building(
     }
     Map<BlockPos, CompoundTag> marks = new LinkedHashMap<>();
     CompoundTag about = null;
+    int ground = 0;
     for (var t : nbt.getListOrEmpty("entities")) {
       CompoundTag e = (CompoundTag) t;
       CompoundTag data =
           e.getCompoundOrEmpty("nbt").getCompoundOrEmpty("data").getCompoundOrEmpty("codecity");
-      if (data.contains(BUILDING)) about = data.getCompoundOrEmpty(BUILDING);
-      else marks.put(spot(e.getListOrEmpty("blockPos")), data);
+      BlockPos at = spot(e.getListOrEmpty("blockPos"));
+      if (data.contains(BUILDING)) {
+        about = data.getCompoundOrEmpty(BUILDING);
+        ground = at.getY();
+      } else marks.put(at, data);
     }
     if (about == null) throw new IOException("Not a building");
-    return new Building(spot(nbt.getListOrEmpty("size")), blocks, marks, about);
+    return new Building(spot(nbt.getListOrEmpty("size")), ground, blocks, marks, about);
   }
 
   public void write(Path file) throws IOException {
@@ -336,7 +335,7 @@ public record Building(
     ListTag markers = new ListTag();
     CompoundTag building = new CompoundTag();
     building.put(BUILDING, about);
-    markers.add(marker(BlockPos.ZERO, building));
+    markers.add(marker(new BlockPos(0, ground, 0), building));
     marks.forEach((at, mark) -> markers.add(marker(at, mark)));
 
     CompoundTag nbt = new CompoundTag();

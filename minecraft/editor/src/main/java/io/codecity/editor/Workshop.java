@@ -346,7 +346,7 @@ public final class Workshop {
     for (BlockPos p : List.copyOf(blocks.keySet()))
       for (BlockPos up = p.above(); up.getY() < t.ground(); up = up.above())
         blocks.putIfAbsent(up, Blocks.AIR.defaultBlockState());
-    t = new Building(t.size(), blocks, marks, t.about());
+    t = new Building(t.size(), t.ground(), blocks, marks, t.about());
     int filled = 0;
     while (filled < t.ground() && emptyRow(t, filled)) filled++;
     return t.dug(t.ground() - filled);
@@ -528,7 +528,7 @@ public final class Workshop {
       mark.putString(Building.LABEL, label);
       marks.put(spot, mark);
     }
-    return new Building(t.size(), t.blocks(), marks, t.about());
+    return new Building(t.size(), t.ground(), t.blocks(), marks, t.about());
   }
 
   private void show() {

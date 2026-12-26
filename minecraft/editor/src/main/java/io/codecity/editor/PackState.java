@@ -81,6 +81,6 @@ record PackState(Map<String, Building> buildings, String pack) {
               }
               marks.put(at, next);
             });
-    return new Building(b.size(), b.blocks(), marks, b.about());
+    return new Building(b.size(), b.ground(), b.blocks(), marks, b.about());
   }
 }

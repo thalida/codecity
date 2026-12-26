@@ -241,15 +241,9 @@ public final class PackDraft {
     JsonObject ages = shownRows(palette, rows).getAsJsonObject(row);
     if (ages == null || !ages.has(String.valueOf(age))) return List.of();
     List<Choice> choices = new ArrayList<>();
-    JsonArray blocks = ages.getAsJsonArray(String.valueOf(age));
-    for (JsonElement e : blocks) {
-      if (e.isJsonPrimitive()) {
-        choices.add(new Choice(e.getAsString(), 100 / blocks.size()));
-      } else {
-        JsonObject choice = e.getAsJsonObject();
-        choices.add(
-            new Choice(choice.get("block").getAsString(), choice.get("percent").getAsInt()));
-      }
+    for (JsonElement e : ages.getAsJsonArray(String.valueOf(age))) {
+      JsonObject choice = e.getAsJsonObject();
+      choices.add(new Choice(choice.get("block").getAsString(), choice.get("percent").getAsInt()));
     }
     return List.copyOf(choices);
   }
