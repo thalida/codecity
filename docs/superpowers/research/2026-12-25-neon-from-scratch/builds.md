@@ -23,6 +23,10 @@ Frames 0:18, 5:55, 9:15, 12:57 (plain), 16:39, 24:03, 28:20, 29:36 (plain), 35:5
 - Roof: flat with a low edge, ladder rail along one edge, 4 or 5 separate machines with gaps between them, one tall mast, one smoking stack.
 - Yard: dark brick ground, red and white curb stripe round the plot.
 
+Seen again up close (12:57, 24:03, 28:20, 29:36, 34:10, 35:50): the front is layers of small machines, grates and lit
+panels, nothing left flat. Cut copper body, mangrove trapdoors, iron trapdoors over sea lanterns, lodestones, rows of iron
+bars, a rail along the roof edge, a caged campfire, a bar mast with a redstone torch, a red and white curb round the plot.
+
 ### N3. Cafe (Freedom.) https://www.youtube.com/watch?v=AXnhqiU93ZI
 Frames 0:20, 0:24, 1:00, 2:00, 3:50, 7:41, 12:00, 26:24, 31:12.
 - 3 floors, about 11 wide. All dark deepslate bricks, so only the lit things are read.
@@ -49,6 +53,10 @@ Frames 0:08, 0:14, 0:20, 2:22, 7:24, 13:19, 19:15, 22:12, 25:10, 27:14, 29:19 (a
 - See-through colored glass sheets stand off the wall on thin white rods.
 - Small gray box units (air conditioners) under many windows.
 
+Seen again up close (0:07, 0:11, 0:14, 13:19, 19:15, 27:14, 29:19): strong flat colors that hold up in daylight, each on
+its own block of the building pushed to its own depth. Window strips with yellow bars, big sheets of colored glass on white
+rods off the wall, gray box units, a zigzag stair in a yellow gap, a tall lit pink panel, thin roof caps, street planters.
+
 ### N7. Ramen shop with a giant sign (elodie dot txt and LeonSBU) https://www.youtube.com/watch?v=u02Wh3L5Ltc
 Frames 18:09 to 20:30.
 - 3 floors, about 11 wide. L-shaped: tall back tower and a lower front with stepped balconies.
@@ -62,6 +70,10 @@ Frames 0:10, 0:18, 1:00 (day), 6:56, 13:51, 20:47, 27:43, 41:34, 55:26 (plain), 
 - 4 to 5 floors, steps in at each floor, like a ship. Two big garage doors at street level.
 - Sign on the first step, a much larger sign standing on the roof. Red and white striped stack.
 - Wide concrete yard with painted lines, crates, a wire fence with a gate.
+
+Seen again up close (1:00, 6:56 to 62:21): each step up is smaller and set back, with a thin green copper cap. Two garage
+doors with a yellow and white stripe, a red sign on the first step and a larger one on the roof, a red and white stack, a
+yellow tank, painted yard lines, a bar fence, crates.
 
 ### N9. City apartments (befoozle) https://www.youtube.com/watch?v=vaO5rqXmPIQ
 Frames 0:18, 3:13, 4:49, 6:26, 8:02, 11:15, 12:52 (plain), 14:28 (plain).
