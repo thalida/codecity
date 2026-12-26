@@ -25,20 +25,22 @@ the same window everywhere, thin poles with nothing on them, a bare box with a n
   lights. The dark frame, ledges and machines come from the palette.
 - **It has to work at night.** City worlds are always night, so the file's color needs light near it to be seen.
 - Trees mean commits: roof plants stay small and boxed.
-- Signs carry shapes, not words. The big sign is the natural spot for the file's icon.
+- No big roof signs, though 7 of the 20 have one. Every building already has its file's icon floating above it,
+  so a sign there only competes with it. Lit rooflines, windows and machines carry the neon look instead.
+- Gates, cranes and awnings take the file's color. A second bright color as big as the walls hides which file it is.
 - **Plots:** paving, a lit curb, painted lines, railings with a gate, stalls, vending machines, crates, bins, lamp
   posts with wires, a hologram. Fuller near the street.
 - **Age 0 / 50 / 100:** 0 is clean with everything lit. 50 has dead tubes, green copper, stains, boarded
   windows, rubbish. 100 is dark apart from a few last lights, with torn walls, hanging cables, missing
   sign parts, cracked paving with weeds.
 
-## Rough shapes to try, small and large
+## The buildings
 
-| Floors   | Building         | One big feature                                                         | Grows            |
-| -------- | ---------------- | ----------------------------------------------------------------------- | ---------------- |
-| 1 to 2   | Noodle bar       | Sign on the roof taller than the shop                                   | wide             |
-| 2 to 5   | Stacked boxes    | Boxes sticking out by different amounts, stair between                  | wide, tall       |
-| 2 to 6   | Factory          | Steps in at each level, twin smoke stacks, big garage door              | wide, deep       |
-| 3 to 9   | Balcony block    | L-shaped, lit walkway on every floor, corner lift tower                 | wide, deep, tall |
-| 6 to 16  | Screen block     | Big lit screens in dark frames, no two alike                            | wide, tall       |
-| 10 to 32 | Three-slab tower | Slabs of different height joined, bracket line over the top, crown sign | tall, wide       |
+| Floors   | Building     | One big feature                                       | Grows            |
+| -------- | ------------ | ----------------------------------------------------- | ---------------- |
+| 1 to 2   | Machine room | Two big cooling fans on the roof                      | wide, deep, tall |
+| 2 to 9   | Crates       | Stacked boxes sticking out, a crane lifting the next  | tall             |
+| 3 to 9   | Plant        | Saw-tooth roof drawn in light, twin smoke stacks      | wide, deep, tall |
+| 4 to 12  | Branch       | Two wings split from one lift tower round a courtyard | wide, deep, tall |
+| 6 to 20  | Screen       | A whole front that is one lit page of code            | wide, deep, tall |
+| 10 to 32 | Racks        | Slabs of server racks of different heights, joined    | tall             |
