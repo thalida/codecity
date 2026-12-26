@@ -1,5 +1,5 @@
 """write.py OUT : writes a style's pack files (labels, palettes, buildings) the way the editor saves them, from pk/."""
-import gzip,struct,json,sys,os,shutil
+import gzip,heapq,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,AGES,AROUND=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','AGES','AROUND'))
 # ---- the few tag kinds a building needs
@@ -20,16 +20,76 @@ def state(s):
     if p: d['properties']=dict(q.split('=') for q in p[:-1].split(','))
     return d
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
+GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
+OPEN=('pane','bars','leaves','cobweb','trapdoor','lantern','fence','slab','stairs','door','rod','carpet','glass','chain',':light[')
+SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
+BULB='minecraft:waxed_copper_bulb[lit=true,powered=false]'
+# Copper bulbs give less light as they weather: 15, 12, 8, 4. A room keeps enough at every age that nothing can spawn.
+DIMS={'room lamp':{50:['waxed_exposed_copper_bulb'],100:['waxed_weathered_copper_bulb']},
+ 'window lamp':{50:['waxed_weathered_copper_bulb'],100:['waxed_oxidized_copper_bulb']}}
+REACH=5  # two short of where the dimmest room lamp ends, since a building grows
+def lit(B,M,about):
+    """Lights every room with copper bulbs: in place of whatever glowed there, and wherever something could stand in the dark."""
+    lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
+    side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
+    unseen=lambda c:B.get(c,'').startswith('minecraft:light['); air=lambda c:c not in B or unseen(c)
+    clear=lambda c:c not in B or any(n in B[c] for n in OPEN); up=lambda k,n=1:(k[0],k[1]+n,k[2]); out={tuple(lo)}; q=[tuple(lo)]
+    for k in q:
+        for c in side(k):
+            if near(c) and air(c) and c not in out: out.add(c); q.append(c)
+    def bulb(k,l): B[k]=BULB; M[k]=l
+    glass=lambda k:any('glass' in B.get(tuple(a+b for a,b in zip(k,d)),'') and air(tuple(a+2*b for a,b in zip(k,d))) for d in SIDES)  # right behind a pane
+    for k in [k for k in B if unseen(k) and k not in out]: del B[k]; M.pop(k,None)
+    for k in {c for k in B for c in side(k) if c not in B and near(c) and all(n in B for n in side(c))}:  # a hole of one block is no room
+        walls=[c for c in side(k) if not clear(c)]
+        if walls: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
+    thin=lambda c:c in B and clear(c) and 'glass' not in B[c]; shows=lambda k:any(c in out or thin(c) and any(d in out for d in side(c)) for c in side(k))  # part of the outside, even behind a grille
+    lamps=[k for k,v in B.items() if any(g in v for g in GLOWS) and 'campfire' not in v]
+    glows=[k for k in lamps if not any(c in out for c in side(k)) and (glass(k) or not shows(k))]
+    row={k for k in lamps if glass(k)}
+    for k in glows:  # a window's end can show from the side too, and has to match the rest of it
+        if glass(k): glows.extend(c for c in side(k) if c in row and c not in glows)
+    for k in glows:
+        if 'lantern[' in B[k] and 'sea_' not in B[k] and not glass(k): del B[k]; M.pop(k,None); glows[glows.index(k)]=None
+    for k in filter(None,glows): bulb(k,'window lamp' if glass(k) else 'room lamp') if glass(k) or any(c not in B for c in side(k)) else None
+    marked=[[(a,b) for a,b in zip(l[::2],l[1::2])] for l in(about.get(w,[]) for w in('across','up','back'))]
+    part=lambda k:[next((p for p in ps if p[0]<=v<=p[1]),None) for v,ps in zip(k,marked)]
+    stays=lambda lamp,k:all(p in(None,q) for p,q in zip(part(lamp),part(k)))  # a small building leaves marked parts out, and their lamps with them
+    def shine(lamp):
+        far={lamp:0}; todo=[(0,lamp)]
+        while todo:
+            d,k=heapq.heappop(todo)
+            for c in side(k):
+                n=d+1+(part(c)!=part(lamp))  # a marked part can repeat, and is longer then
+                if n<=REACH and near(c) and n<far.get(c,99) and clear(c): far[c]=n; heapq.heappush(todo,(n,c))
+        return {k for k in far if stays(lamp,k)}
+    bright=set().union(*(shine(k) for k in B if M.get(k)=='room lamp'))
+    # sealed gaps too low to stand in count as well: age can take away the block above
+    dark={up(k) for k in B if up(k) not in B and up(k) not in out and near(up(k))}-bright
+    while dark:
+        room=[min(dark)]; seen=set(room)  # one floor of one room
+        for k in room:
+            for c in side(k):
+                if c in dark and c not in seen: seen.add(c); room.append(c)
+        while seen:  # the lamp that reaches most of what is left, so few are needed
+            def top(k):
+                while up(k) not in B and near(k): k=up(k)
+                return k
+            def reach(k): r=REACH-top(k)[1]+k[1]; return sum((c:=(k[0]+i,k[1],k[2]+j)) in seen and stays(k,c) for i in range(-r,r+1) for j in range(abs(i)-r,r-abs(i)+1))
+            k=max(room,key=lambda k:(k in dark,reach(k),k)); t=top(k); at=k if clear(up(t)) else t
+            bulb(at,'room lamp'); gone=shine(at)|{at,k}; dark-=gone; seen-=gone
+    return [sum(l==w for l in M.values()) for w in DIMS]
 def building(src,about,version):
     rows=[l.rstrip('\n').split(' ',3) for l in open(f'pk/{src}.run')]; B={tuple(map(int,r[:3])):r[3] for r in rows}
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
     assert all(min(k[i] for k in B)==0 for i in range(3)),(src,'does not start at its lowest corner')
+    if not about.get('yard'): print('  lamps in rooms and windows',src,*lit(B,M,about))
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):
         if B[k] not in pal: pal.append(B[k])
         blocks.append({'pos':list(k),'state':pal.index(B[k])})
     states=[state(s) for s in pal]
-    missing={l for l in M.values()}-set(LABELS)-{'wall color','window'}; assert not missing,(src,missing)
+    missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'wall color','window'}; assert not missing,(src,missing)
     below=eval(open(f'pk/{src}.grow').read())['below']  # the building's marker stands on the street
     return {'size':[max(k[i] for k in B)+1 for i in range(3)],'palette':states,'blocks':blocks,
         'entities':[marker((0,below,0),{'building':about})]+[marker(k,{'label':M[k]}) for k in sorted(M,key=order)],'DataVersion':version}
@@ -37,8 +97,9 @@ def choices(l):
     even=[c if isinstance(c,tuple) else (c,None) for c in l]; left=100-sum(p or 0 for _,p in even); n=sum(p is None for _,p in even)
     out=[{'block':b,'percent':p if p is not None else left//n} for b,p in even]; assert sum(c['percent'] for c in out)==100,l; return out
 def main(version):
-    pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':LABELS,'around':AROUND,'ages':dict(zip(('from','to'),AGES)) if AGES else None,'palettes':{}}
+    pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*DIMS],'around':AROUND,'ages':dict(zip(('from','to'),AGES)) if AGES else None,'palettes':{}}
     if not AGES: del pack['ages']
+    for p in PALETTES.values(): p['blocks'].update(DIMS)
     for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**{k:{row:{str(a):choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows') if k in p}}
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}')

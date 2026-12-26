@@ -22,6 +22,13 @@ The check looks for rooms with no light, blocks that touch nothing, a building
 with no door, and sizes that no building fits. It can't say whether a building
 looks good. Check one pack at a time: two at once trip over each other.
 
+## Lamps
+
+`tools/write.py` lights every room with copper bulbs, the same way in every
+style. It adds two labels, `room lamp` and `window lamp`, and each palette says
+how they dim with age. The lamps are ordinary blocks in the saved buildings, so
+the editor can move or change them.
+
 ## Looking at it in the game
 
 ```sh

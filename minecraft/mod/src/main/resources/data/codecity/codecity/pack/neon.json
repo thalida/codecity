@@ -60,7 +60,9 @@
     "pink glass",
     "gray glass",
     "purple glass",
-    "hologram"
+    "hologram",
+    "room lamp",
+    "window lamp"
   ],
   "around": 2,
   "palettes": {
@@ -1258,6 +1260,34 @@
           "100": [
             {
               "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "room lamp": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ]
+        },
+        "window lamp": {
+          "50": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb",
               "percent": 100
             }
           ]

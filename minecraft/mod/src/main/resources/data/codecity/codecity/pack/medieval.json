@@ -55,7 +55,9 @@
     "pumpkins",
     "lawn",
     "bed",
-    "tufts"
+    "tufts",
+    "room lamp",
+    "window lamp"
   ],
   "around": 2,
   "palettes": {
@@ -1402,6 +1404,34 @@
             {
               "block": "air",
               "percent": 55
+            }
+          ]
+        },
+        "room lamp": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ]
+        },
+        "window lamp": {
+          "50": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb",
+              "percent": 100
             }
           ]
         }
@@ -3084,6 +3114,34 @@
               "percent": 55
             }
           ]
+        },
+        "room lamp": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ]
+        },
+        "window lamp": {
+          "50": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb",
+              "percent": 100
+            }
+          ]
         }
       },
       "walls": {
@@ -4636,6 +4694,34 @@
             {
               "block": "air",
               "percent": 55
+            }
+          ]
+        },
+        "room lamp": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ]
+        },
+        "window lamp": {
+          "50": [
+            {
+              "block": "waxed_weathered_copper_bulb",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb",
+              "percent": 100
             }
           ]
         }
