@@ -1,256 +1,247 @@
-"""Six shapes at two sizes each, to compare before anything is drawn for real."""
+"""Shapes at two sizes each, to put beside the other styles before anything is drawn for real.
+Nothing here is pointed: curves are what sets this style apart."""
 
 from vkit import *  # noqa: F403
 
+BELL = (1.12, 1.0, 0.98, 0.94, 0.88, 0.78, 0.64, 0.48, 0.36, 0.28, 0.24)
 
-def terrace(homes, floors, deep=14):
-    b, T, W = B(), 4 * floors, 8 * homes
-    b.box(-1, -1, -1, W, -1, deep + 2, FOOT)
-    F, K, R, L = shell(b, 0, W - 1, 0, deep - 1, 0, T, corner=WALL)
-    for h in range(homes):
-        u = 8 * h
-        F.box(u, u, 0, T, 0, 0, QUOIN)
+
+def bell(b, cx, cz, r, y, tip=4):
+    """A bell shaped roof: it swells over its ledge, then draws in to a small lantern."""
+    spire(b, cx, cz, y, [r * k for k in BELL], SLATE, tip)
+
+
+def dome(b, cx, cz, r, y, v=SLATE, tall=1.0):
+    n = int(r * tall)
+    spire(b, cx, cz, y, [(max(0, 1 - (i / (n + 0.5)) ** 2)) ** 0.5 * r for i in range(n + 1)], v, 1)
+    return y + n
+
+
+def rows_of(s, q, first, step, hood=True):
+    for u in range(first, s.n - 2, step):
+        s.hooded(u, q) if hood else s.window(u, q)
+
+
+def shaped(F, u0, u1, y, o=1):
+    """A curved gable with a pale edge."""
+    c, half = (u0 + u1) / 2, (u1 - u0) / 2
+    for i, k in enumerate((1, 1, 0.98, 0.78, 0.55, 0.5, 0.42, 0.18)):
+        a, z = round(c - half * k), round(c + half * k)
+        F.box(a, z, y + i, y + i, o, o, WALL), F.box(a, z, y + i, y + i, o - 3, o - 1, SLATE)
+        F.p(a, y + i, o, TRIM), F.p(z, y + i, o, TRIM)
+    F.box(round(c - 1), round(c + 1), y + 1, y + 3, o, o, GLASS)
+
+
+def curved(b, x0, x1, z0, z1, y, steps=(0, 0, 0, 1, 1, 2, 3), rail=True):
+    """A mansard that bows out, flat on top inside an iron rail."""
+    for i, j in enumerate(steps):
+        b.box(x0 + j, y + i, z0 + j, x1 - j, y + i, z1 - j, SLATE)
+    e, top = steps[-1] + 1, y + len(steps)
+    b.box(x0 + e, y, z0 + e, x1 - e, top - 2, z1 - e, None)
+    ring(b, x0 + e, x1 - e, z0 + e, z1 - e, top, IRON) if rail else None
+    return top
+
+
+def round_dormer(s, u, y, o=0):
+    """A round topped window standing out of the roof."""
+    s.box(u - 1, u + 1, y, y + 3, o, o, TRIM), s.box(u, u, y + 1, y + 2, o, o, GLASS)
+    s.p(u - 1, y + 3, o, st(TRIM, "right")), s.p(u + 1, y + 3, o, st(TRIM, "left")), s.p(u, y + 4, o, sl(TRIM))
+
+
+def terrace(homes, floors, deep=16):
+    b, T, W, Z = B(), 4 * floors, 10 * homes + 1, deep - 1
+    b.box(0, -1, 0, W - 1, -1, Z, FOOT)
+    F, K, R, L = shell(b, 0, W - 1, 0, Z, 0, T)
+    for s in (K, R, L):
         for q in range(0, T, 4):
-            F.box(u + 1, u + 4, q, q + 4, 1, 1, TRIM)
-            F.box(u + 2, u + 3, q, q + 4, 2, 2, TRIM)
-            F.box(u + 1, u + 4, q + 1, q + 3, 0, 1, None)
-            F.box(u + 1, u + 4, q, q, 0, 0, FLOOR)
-            for i, o in ((1, 1), (2, 2), (3, 2), (4, 1)):
-                F.window(u + i, q, 3, o)
-            if q:
-                F.hooded(u + 6, q)
-            K.hooded(W - 3 - u, q), K.hooded(W - 6 - u, q)
-        F.door(u + 6, 1)
-        F.box(u + 5, u + 7, 3, 3, 0, 0, TRIM), F.box(u + 5, u + 7, 4, 4, 1, 1, sl(TRIM))
-        F.p(u + 6, 0, 1, st(FOOT.replace("bricks", "brick"), "in"))
-        F.box(u + 1, u + 4, T, T, 1, 1, TRIM), F.box(u + 2, u + 3, T, T, 2, 2, TRIM)
-    for q in range(4, T + 1, 4):
-        F.box(0, W - 1, q, q, 0, 0, TRIM)
-    ring(b, 0, W - 1, 0, deep - 1, T, TRIM)
-    mansard(b, 0, W - 1, 0, deep - 1, T + 1, 6, rail=False)
-    for h in range(homes):  # a gable over every bay, a stack on every wall between two homes
-        u = 8 * h
-        for i in range(3):
-            b.box(u + 1 + i, T + 1, deep - 4, u + 5 - i, T + 1 + i * 1, deep, WALL)
-        F.box(u + 1, u + 4, T + 1, T + 3, 0, 1, WALL)
-        F.box(u + 2, u + 3, T + 1, T + 2, 1, 1, GLASS)
-        for i in range(3):
-            for o in range(-5, 2):
-                F.p(u + i, T + 3 + i, o, st(SLATE_, "right")), F.p(u + 5 - i, T + 3 + i, o, st(SLATE_, "left"))
-                F.box(u + i + 1, u + 4 - i, T + 3 + i, T + 3 + i, o, o, WALL) if i < 2 else 0
-        chimney(b, u + 6, 5, T + 1, T + 11, 2, 4)
+            rows_of(s, q, 3, 5)
+    for h in range(homes):
+        u = 10 * h
+        for q in range(0, T, 4):
+            for i, o in ((1, 1), (2, 2), (3, 3), (4, 3), (5, 2), (6, 1)):
+                F.box(u + i, u + i, q, q, 0, o, WALL if q else FOOT)
+                F.box(u + i, u + i, q + 1, q + 3, 0, o, None), F.window(u + i, q, 3, o)
+            for i, o in ((2, 1), (5, 1), (3, 2), (4, 2)):
+                F.p(u + i, q, o, FLOOR)
+            F.hooded(u + 8, q) if q else F.door(u + 8, 1)
+        for i, o in ((1, 1), (2, 2), (3, 3), (4, 3), (5, 2), (6, 1)):
+            F.box(u + i, u + i, T, T, 0, o, TRIM)
+        F.p(u + 8, 0, 1, st("stone_brick", "in"))
+    for s in (F, K, R, L):
+        s.box(0, s.n - 1, T, T, 0, 0, TRIM), band(s, 0, s.n - 1, T)
+    top = curved(b, 0, W - 1, 0, Z, T + 1, (0, 0, 1, 1, 2), False)
+    for h in range(homes):
+        shaped(F, 10 * h + 1, 10 * h + 6, T + 1) if h % 2 == 0 else round_dormer(F, 10 * h + 4, T + 1)
+        chimney(b, 10 * h, 4, T + 1, top + 5, 2, 4)
+    chimney(b, W - 2, 4, T + 1, top + 5, 2, 4)
     return b
 
 
-def block(wide, floors, deep=20):
-    """A mansard block with a domed corner."""
+def block(wide, floors, deep=22):
+    b, T, Z = B(), 4 * floors, deep - 1
+    b.box(0, -1, 0, wide - 1, -1, Z, FOOT)
+    S = shell(b, 0, wide - 1, 0, Z, 0, T)
+    for s in S:
+        for q in range(0, T, 4):
+            rows_of(s, q, 3, 4, q > 0)
+        for q in (4, T - 4):
+            s.box(0, s.n - 1, q, q, 0, 0, TRIM), band(s, 0, s.n - 1, q)
+        cornice(s, 0, s.n - 1, T - 1)
+    curved(b, 0, wide - 1, 0, Z, T + 1)
+    for s in S:
+        for u in range(3, s.n - 2, 8):
+            round_dormer(s, u, T + 1)
+    cx, cz = wide - 4, Z - 3
+    drum(b, cx, cz, 6, 0, T + 5)
+    for q in range(0, T + 4, 4):
+        for x, z in ((6, 0), (0, 6), (4, 4), (0, -6), (-6, 0)):
+            if (cx + x > wide - 1) or (cz + z > Z):
+                b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, GLASS)
+    for q in (4, T - 4, T + 5):
+        drum(b, cx, cz, 6, q, q, TRIM)
+    bell(b, cx, cz, 6, T + 6, 5)
+    S[0].door(wide // 2 - 5, 1), S[0].door(wide // 2 - 4, 1, hinge="right")
+    return b
+
+
+def hall(aisle, floors, bays, r=8):
+    """An iron roofed hall: a half round front that is all window, low aisles beside it, one round stack."""
+    b, T, N = B(), 4 * floors, 2 * r + 1
+    W, Z = N + 2 * aisle, 5 * bays
+    low = max(4, T - 4)
+    b.box(0, -1, 0, W - 1, -1, Z, FOOT)
+    for x0, x1, top in ((0, aisle, low), (aisle + N - 1, W - 1, low), (aisle, aisle + N - 1, T)):
+        S = shell(b, x0, x1, 0, Z, 0, top)
+        for s in S:
+            for q in range(0, top, 4):
+                step = 5 if s.way in ("east", "west") else 4
+                for u in range(2, s.n - 2, step):
+                    s.window(u, q, 3, 0, 2 if step == 5 else 1)
+            band(s, 0, s.n - 1, top)
+            s.box(0, s.n - 1, top + 1, top + 1, 0, 0, "polished_calcite_wall") if top == low else 0
+    c = aisle + r
+    for z in range(0, Z + 1):
+        rib = z % 5 == 0
+        for x in range(-r, r + 1):
+            h = lambda v: round(max(0, r * r - v * v) ** 0.5)  # noqa: E731
+            for y in range(0, h(x) + 1):
+                rim = y >= h(abs(x) + 1) or y == h(x) or abs(x) == r
+                end = z in (0, Z)
+                if rim:
+                    v = TRIM if end else "polished_deepslate" if rib else SLATE if abs(x) > 3 else "white_stained_glass"
+                elif end:
+                    v = "polished_calcite_wall" if x % 3 == 0 or y == 4 else GLASS
+                else:
+                    v = None
+                b.p(c + x, T + 1 + y, z, v)
+    F = Side(b, "south", Z, 0, W - 1)
+    F.box(c - 2, c + 2, 1, 3, 0, 0, TRIM), F.box(c - 1, c + 1, 1, 3, 0, 0, None)
+    F.door(c - 1, 1), F.door(c, 1, hinge="right"), F.box(c - 1, c + 1, 3, 3, 0, 0, STAIN), F.box(c + 1, c + 1, 1, 2, 0, 0, GLASS)
+    x = 3
+    for i, y in enumerate(range(0, T + r + 12)):
+        rr = 3 if y < 3 else 2.3 if y < T + r + 8 else 3
+        drum(b, x, -3, rr, y, y, BRICK if y not in (3, T + r + 7) else TRIM, "air")
+    return b
+
+
+def light(floors, r=8):
+    """A round tower: rings of balconies, a glass lantern room and a dome."""
     b, T = B(), 4 * floors
-    b.box(-1, -1, -1, wide, -1, deep, FOOT)
-    S = shell(b, 0, wide - 1, 0, deep - 1, 0, T)
-    for s in S:
-        for u in range(3, s.n - 3, 4):
-            s.box(u - 1, u - 1, 0, T, 1, 1, QUOIN)
-            for q in range(0, T, 4):
-                s.window(u, q) if q % 12 else s.hooded(u, q)
-        for q in range(4, T + 1, 12):
-            s.box(-1, s.n, q, q, 1, 1, TRIM), s.box(-1, s.n, q, q, 2, 2, sl(TRIM, "top"))
-        s.box(-1, s.n, T, T, 1, 1, TRIM), s.box(-2, s.n + 1, T, T, 2, 2, sl(TRIM, "top"))
-    j = mansard(b, 0, wide - 1, 0, deep - 1, T + 1, 7)
-    for s in S:
-        for u in range(3, s.n - 3, 4):
-            s.box(u - 1, u + 1, T + 1, T + 4, 0, 0, TRIM), s.box(u, u, T + 2, T + 3, 0, 0, GLASS)
-            s.box(u - 1, u + 1, T + 5, T + 5, 0, 0, sl(SLATE_))
-    # the corner: an eight sided tower with a green bell on top
-    cx, cz, r = wide - 3, deep - 3, 4
-    for y in range(0, T + 7):
-        for x in range(-r, r + 1):
-            for z in range(-r, r + 1):
-                if abs(x) + abs(z) <= 6:
-                    e = max(abs(x), abs(z)) == r or abs(x) + abs(z) == 6
-                    v = (WALL if y % 4 else TRIM) if e else None
-                    b.p(cx + x, y, cz + z, v)
-                    if e and y % 4 and (abs(x) in (0,) or abs(z) in (0,)):
-                        b.p(cx + x, y, cz + z, GLASS)
-    for i, r in enumerate((5, 5, 4, 4, 4, 4, 3, 3, 3, 2, 2, 1, 1)):
-        for x in range(-r, r + 1):
-            for z in range(-r, r + 1):
-                if abs(x) + abs(z) <= r + max(1, r // 2):
-                    b.p(cx + x, T + 7 + i, cz + z, TRIM if i == 0 else GREEN)
-    b.box(cx, T + 20, cz, cx, T + 23, cz, IRON)
-    F = S[0]
-    F.door(wide // 2 - 4, 1), F.door(wide // 2 - 3, 1, hinge="right")
-    for x in range(4, wide - 8, 10):
-        chimney(b, x, 4, T + 7, T + 12, 4, 2)
+    drum(b, 0, 0, r + 2, -1, 0, FOOT, FOOT), drum(b, 0, 0, r + 1, 1, 4), drum(b, 0, 0, r, 5, T)
+    drum(b, 0, 0, r + 2, 4, 4, TRIM)
+    around = [(x, z) for x, z, rim in disc(r) if rim]
+    for q in range(4, T, 4):
+        for x, z in around:
+            if x == 0 or z == 0 or abs(x) == abs(z):
+                b.box(x, q + 1, z, x, q + 3, z, GLASS)
+        if q % 20 == 0:
+            for x, z, rim in disc(r + 2):
+                if (x, q, z) not in b.d:
+                    b.p(x, q, z, sl(TRIM, "top")), rim and b.p(x, q + 1, z, IRON)
+    for x, z, rim in disc(r + 2):
+        b.p(x, T, z, TRIM), rim and b.p(x, T + 1, z, IRON)
+    drum(b, 0, 0, r - 2, T + 1, T + 5, GLASS, "air")
+    for x, z, rim in disc(r - 2):
+        if rim and (x + z) % 3 == 0:
+            b.box(x, T + 1, z, x, T + 5, z, "polished_deepslate")
+    drum(b, 0, 0, r - 1, T + 6, T + 6, TRIM)
+    dome(b, 0, 0, r - 2, T + 7, SLATE, 1.1)
+    s = Side(b, "south", r + 1, 0, 0)
+    s.box(-1, 1, 1, 3, 0, 0, TRIM), s.door(0, 1), s.p(0, 0, 2, st("stone_brick", "in"))
     return b
 
 
-def works(teeth, floors, deep=22):
-    """Pillars, tall iron windows and a sawtooth roof, each tooth with its stack."""
-    b, T, W = B(), 4 * floors, 9 * teeth + 1
-    b.box(-1, -1, -1, W, -1, deep, FOOT)
-    S = shell(b, 0, W - 1, 0, deep - 1, 0, T, corner=FOOT)
-    for s in S:
-        step = 9 if s.way in ("south", "north") else 7
-        for u in range(0, s.n, step):
-            s.box(u, u, 0, T, 1, 1, FOOT), s.box(u, u, 0, 2, 2, 2, FOOT)
-            s.p(u, 3, 2, st("stone_brick", "in"))
-        for u in range(0, s.n - step, step):
-            m = u + step // 2
-            wide = 2 if step == 9 else 1
-            s.box(m - wide, m + wide + (step == 9), 1, T - 2, 0, 0, GLASS)
-            for q in range(4, T - 2, 4):
-                s.box(m - wide, m + wide + (step == 9), q, q, 0, 0, "polished_deepslate")
-            s.box(m - wide, m + wide + (step == 9), T - 2, T - 2, 0, 0, STAIN)
-            s.box(m - wide - 1, m + wide + 1 + (step == 9), T - 1, T - 1, 1, 1, sl(TRIM))
-        s.box(0, s.n - 1, T, T, 1, 1, TRIM)
-    for t in range(teeth):
-        x = 9 * t
-        for i in range(9):  # steep glass one way, a slate slope the other
-            top = T + 1 + (8 - i) * 2 // 3
-            b.box(x + i, T + 1, 0, x + i, top, deep - 1, WALL)
-            b.box(x + i, top + 1, -1, x + i, top + 1, deep, sl(SLATE_) if (8 - i) * 2 % 3 else SLATE)
-        chimney(b, x + 1, 3, T + 1, T + 18, 3, 3, False)
-        b.box(x, T + 16, 2, x + 4, T + 16, 6, sl("brick", "top"))
-    S[0].door(4, 1), S[0].door(5, 1, hinge="right")
-    return b
-
-
-def tower(floors, w=13):
-    """A clock tower: a wide foot, a plain shaft with corner posts, a clock room and a spire."""
-    b, T, c = B(), 4 * floors, w // 2
-    b.box(-3, -1, -3, w + 2, -1, w + 2, FOOT)
-    shell(b, -2, w + 1, -2, w + 1, 0, 4, TRIM, FOOT)
-    S = shell(b, 0, w - 1, 0, w - 1, 0, T)
-    for s in S:
-        for u in (0, w - 1):
-            s.box(u, u, 5, T, 1, 1, QUOIN)
-        for q in range(4, T - 8, 4):
-            for u in (c - 2, c, c + 2):
-                s.window(u, q)
-            if q % 16 == 0:
-                s.box(-1, w, q, q, 1, 1, TRIM), s.box(-1, w, q + 1, q + 1, 2, 2, IRON)
-                s.box(-1, w, q, q, 2, 2, sl(TRIM, "top"))
-        s.box(-1, w, T - 8, T - 8, 1, 1, TRIM), s.box(-1, w, T, T, 1, 1, TRIM)
-        for y in range(9):  # the clock
-            for u in range(-4, 5):
-                if u * u + (y - 4) ** 2 <= 18:
-                    s.p(c + u, T - 8 + y, 1, TRIM if u * u + (y - 4) ** 2 <= 10 else "polished_deepslate")
-        s.box(c, c, T - 4, T - 2, 2, 2, "iron_bars"), s.box(c, c + 1, T - 4, T - 4, 2, 2, "iron_bars")
-        for i in range(5):
-            s.box(c - 4 + i, c + 4 - i, T + 1 + i, T + 1 + i, 0, 1, WALL)
-            s.p(c - 5 + i, T + 1 + i, 1, st(SLATE_, "right")), s.p(c + 5 - i, T + 1 + i, 1, st(SLATE_, "left"))
-    for i in range(20):
-        j = i // 3
-        if j <= c:
-            b.box(j, T + 1 + i, j, w - 1 - j, T + 1 + i, w - 1 - j, GREEN)
-    for x in (0, w - 1):
-        for z in (0, w - 1):
-            b.box(x, T, z, x, T + 5, z, QUOIN), b.box(x, T + 6, z, x, T + 8, z, SLATE_ + "_wall")
-    b.box(c, T + 21, c, c, T + 25, c, IRON)
-    s = Side(b, "south", w + 1, -2, w + 1)
-    s.box(c + 1, c + 3, 1, 3, 0, 0, None), s.box(c + 1, c + 3, 1, 3, -2, -2, TRIM)
-    s.door(c + 2, 1, -2)
-    return b
-
-
-def glass(ribs, floors, r=9):
-    """A long glass vault with a taller domed middle."""
-    b, up, W = B(), 4 * floors, 4 * ribs + 1
+def glass(ribs, floors, r=8):
+    b, up, W, Z = B(), 4 * floors, 4 * ribs + 1, 2 * r
+    b.box(0, -1, 0, W - 1, -1, Z, FOOT)
     dark = "polished_deepslate"
-    b.box(-1, -1, -1, W, -1, 2 * r + 1, FOOT)
-
-    def vault(x0, x1, z0, z1, y0, rr, base):
-        m = (z0 + z1) / 2
-        for x in range(x0, x1 + 1):
-            for z in range(z0, z1 + 1):
-                h = int(round((max(0, rr * rr - (z - m) ** 2)) ** 0.5))
-                for y in range(base, y0 + h + 1):
-                    edge = z in (z0, z1) or x in (x0, x1) or y == y0 + h
-                    nh = int(round((max(0, rr * rr - (abs(z - m) + 1) ** 2)) ** 0.5))
-                    if edge or y > y0 + nh:
-                        rib = (x - x0) % 4 == 0 and (z in (z0, z1) or x not in (x0, x1) or (z - z0) % 3 == 0)
-                        b.p(x, y, z, dark if rib or y in (base, y0) else "white_stained_glass")
-                    else:
-                        b.p(x, y, z, None)
-
-    vault(0, W - 1, 0, 2 * r, up, r, 0)
-    m = W // 2
-    R = r + 2
-    for x in range(-R, R + 1):
-        for z in range(-R, R + 1):
-            d = (x * x + z * z) ** 0.5
-            for y in range(0, up + 4 + R + 1):
-                e = d if y <= up + 4 else (d * d + (y - up - 4) ** 2) ** 0.5
-                if e <= R + 0.4:
-                    e2 = e > R - 0.7
-                    rib = x == 0 or z == 0 or abs(abs(x) - abs(z)) < 1 or y in (0, up + 4)
-                    b.p(m + x, y, r + z, (dark if rib else "white_stained_glass") if e2 else None)
-    b.box(m - 2, up + 4 + R, r - 2, m + 2, up + 7 + R, r + 2, "white_stained_glass")
-    b.box(m - 2, up + 8 + R, r - 2, m + 2, up + 8 + R, r + 2, WALL)
-    b.box(m, up + 9 + R, r, m, up + 11 + R, r, IRON)
+    for x in range(W):
+        rib = x % 4 == 0
+        for z in range(-r, r + 1):
+            h = lambda v: round(max(0, r * r - v * v) ** 0.5 * 0.9)  # noqa: E731
+            for y in range(0, up + h(z) + 1):
+                rim = abs(z) == r or x in (0, W - 1) or y >= up + h(abs(z) + 1) and y > up or y == up + h(z)
+                v = None
+                if rim:
+                    v = dark if rib and (x not in (0, W - 1) or z % 4 == 0) or y == up else "white_stained_glass"
+                    v = WALL if y < 2 else TRIM if y == 2 else v
+                    v = "cyan_stained_glass" if abs(z) < 3 and y > up and not rib else v
+                b.p(x, y, r + z, v if y else (v or FLOOR))
+    m, R = W // 2, 6
+    drum(b, m, r, R, 0, up + 9, "white_stained_glass", "air")
+    for x, z, rim in disc(R):
+        if rim and (x in (0, 4, -4) or z in (0, 4, -4)):
+            b.box(m + x, 3, r + z, m + x, up + 9, r + z, dark)
+    drum(b, m, r, R, up + 9, up + 10, WALL, "air"), drum(b, m, r, R + 1, up + 11, up + 11, TRIM, "air")
+    dome(b, m, r, R, up + 12, "white_stained_glass", 1.0)
+    for i in range(7):
+        rr = round(max(0, R * R - i * i) ** 0.5)
+        for x, z in ((rr, 0), (-rr, 0), (0, rr), (0, -rr)):
+            b.p(m + x, up + 12 + i, r + z, dark)
     return b
 
 
-def porch(wide, floors, deep=18):
-    """A house with a porch all round, a gable to the front and one pointed corner tower."""
-    b, T = B(), 4 * floors
-    b.box(-4, -1, -4, wide + 3, -1, deep + 3, FOOT)
-    b.box(-4, 0, -4, wide + 3, 0, deep + 3, "spruce_planks")
-    S = shell(b, 0, wide - 1, 0, deep - 1, 0, T)
+def villa(wide, floors, deep=19):
+    """Low bowed roof, a round corner tower with a bell on top, and a porch that bends round it."""
+    b, T, Z = B(), 4 * floors, deep - 1
+    b.box(-4, -1, -4, wide + 3, -1, Z + 4, FOOT), b.box(-4, 0, -4, wide + 3, 0, Z + 4, "spruce_planks")
+    cx, cz = wide - 2, Z - 1
+    drum(b, cx, cz, 8, -1, 0, "spruce_planks", "spruce_planks")
+    for x, z, rim in disc(8):  # the porch roof
+        b.p(cx + x, 4, cz + z, sl(TRIM if rim else SLATE_, "top"))
+    for x in range(-4, wide + 4):
+        for z in range(-4, Z + 5):
+            rim = x in (-4, wide + 3) or z in (-4, Z + 4)
+            b.p(x, 4, z, sl(TRIM if rim else SLATE_, "top"))
+    S = shell(b, 0, wide - 1, 0, Z, 0, T)
     for s in S:
-        for u in range(3, s.n - 2, 4):
-            for q in range(0, T, 4):
-                s.window(u, q) if q % 8 == 0 else s.hooded(u, q)
-        s.box(-1, s.n, T, T, 1, 1, sl(TRIM, "top"))
-        for q in range(4, T, 4):
-            s.box(0, s.n - 1, q, q, 0, 0, TRIM)
-    for i in range(3):
-        ring(b, -4 + i, wide + 3 - i, -4 + i, deep + 3 - i, 4 + i // 2, sl(SLATE_, "top" if i % 2 else "bottom"))
-    for s in sides(b, -4, wide + 3, -4, deep + 3):
-        for u in range(0, s.n, 5):
+        for q in range(0, T, 4):
+            rows_of(s, q, 3, 4)
+        cornice(s, 0, s.n - 1, T - 1)
+    curved(b, 0, wide - 1, 0, Z, T + 1, (0, 1, 2, 3))
+    for s in sides(b, -4, wide + 3, -4, Z + 4):
+        for u in range(0, s.n, 4):
             s.box(u, u, 1, 3, 0, 0, "polished_calcite_wall")
         for u in range(s.n):
-            if u % 5:
-                s.p(u, 1, 0, "birch_fence"), s.p(u, 3, 0, "birch_fence")
-    S[0].door(wide // 2, 1)
-    s = sides(b, -4, wide + 3, -4, deep + 3)[0]
-    s.box(wide // 2 + 3, wide // 2 + 5, 1, 1, 0, 0, None)
-    s.box(wide // 2 + 3, wide // 2 + 5, 0, 0, 1, 1, st("spruce", "in"))
-    # the main roof runs front to back, steep, over the whole house
-    m = wide // 2
-    for i in range(m + 2):
-        y = T + 1 + i
-        for z in range(-1, deep + 1):
-            b.p(-1 + i, y, z, st(SLATE_, "east")), b.p(wide - i, y, z, st(SLATE_, "west"))
-        for z in (0, deep - 1):
-            b.box(i, y, z, wide - 1 - i, y, z, WALL) if i <= m else 0
-        for z in (-1, deep):
-            b.p(-1 + i, y, z, st(TRIM, "east")), b.p(wide - i, y, z, st(TRIM, "west"))
-    S[0].window(m - 1, T + 2, 3), S[0].window(m + 1, T + 2, 3)
-    cx, cz = wide - 1, deep - 1
-    for y in range(1, T + 5):
-        for x in range(-3, 4):
-            for z in range(-3, 4):
-                if abs(x) + abs(z) <= 4:
-                    e = max(abs(x), abs(z)) == 3 or abs(x) + abs(z) == 4
-                    b.p(cx + x, y, cz + z, (TRIM if y % 4 == 0 else GLASS if 0 in (x, z) else WALL) if e else None)
-    for i in range(14):
-        r = 4 - i // 3
-        for x in range(-r, r + 1):
-            for z in range(-r, r + 1):
-                if abs(x) + abs(z) <= r + r // 2:
-                    b.p(cx + x, T + 5 + i, cz + z, SLATE)
-    b.box(cx, T + 19, cz, cx, T + 21, cz, IRON)
-    chimney(b, 4, 4, T + 1, T + wide // 2 + 5, 3, 2)
+            u % 4 and s.p(u, 1, 0, "pale_oak_fence")
+    drum(b, cx, cz, 5, 0, T + 4)
+    for q in range(0, T + 4, 4):
+        for x, z in ((5, 0), (0, 5), (3, 4), (4, 3)):
+            b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, GLASS)
+        drum(b, cx, cz, 5, q, q, TRIM)
+    drum(b, cx, cz, 6, T + 4, T + 4, TRIM), bell(b, cx, cz, 5, T + 5, 4)
+    F = sides(b, -4, wide + 3, -4, Z + 4)[0]
+    F.box(8, 10, 1, 1, 0, 0, None), F.box(8, 10, 0, 0, 1, 1, st("spruce", "in")), S[0].door(5, 1)
+    chimney(b, 3, 4, T + 1, T + 9, 4, 2)
     return b
 
 
 for name, small, large in (
-    ("vt", terrace(3, 2), terrace(5, 5, 22)),
-    ("vb", block(26, 5), block(38, 14, 34)),
-    ("vw", works(2, 2, 22), works(4, 5, 36)),
-    ("vc", tower(6), tower(24, 17)),
-    ("vg", glass(6, 1, 8), glass(10, 2, 12)),
-    ("vp", porch(17, 2, 17), porch(25, 4, 25)),
+    ("vt", terrace(3, 2), terrace(4, 5, 22)),
+    ("vb", block(28, 6), block(40, 14, 36)),
+    ("vh", hall(4, 2, 5), hall(8, 5, 7, 11)),
+    ("vl", light(6), light(22, 10)),
+    ("vg", glass(6, 1), glass(10, 2, 11)),
+    ("vv", villa(19, 2), villa(27, 4, 25)),
 ):
     save(small, name + "1"), save(large, name + "2")

@@ -150,6 +150,7 @@ scores it.
 - [ ] **Does it fit:** hidden among real builds of its era, it belongs and isn't the odd one out.
 - [ ] **Its own building:** it doesn't share an outline or main feature with another one in this pack
       or in another era's pack. Put them side by side to check.
+      Do it with the rough shapes, all in one plain material, before drawing any detail.
 
 ## Judging
 

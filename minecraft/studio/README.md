@@ -43,6 +43,10 @@ just mc-photo-close
 `python3 minecraft/studio/tools/look.py` with nothing after it explains the views.
 Day and night can be open together. Pictures land in `studio/build/walk/pic`.
 
+Before drawing details, put a new style's shapes beside the other styles' in one plain
+material. `just mc-photo-plain new ruined` makes `new-plain` and `ruined-plain` to open
+the same way.
+
 `tools/loose.py` and `tools/standing.py` say more about one grown plot: pieces
 touching nothing, and how much of a building still stands when it is ruined.
 

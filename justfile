@@ -207,6 +207,10 @@ mc-photo-look name *view:
 mc-photo-sheet out columns +shots:
     @cd minecraft/studio && python3 tools/sheet.py "$@"
 
+# Copy grown plots as NAME-plain, all in one material, to compare shapes without color.
+mc-photo-plain +names:
+    @cd minecraft/studio && python3 tools/plain.py {{names}}
+
 # Close the games that `just mc-photo-open` opened.
 mc-photo-close:
     @cd minecraft/studio && python3 tools/games.py close
