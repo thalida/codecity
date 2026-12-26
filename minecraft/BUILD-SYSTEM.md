@@ -182,6 +182,7 @@ scores it.
 - [ ] Is there a new number, name or special case in the code that describes a look?
 - [ ] Is this the simplest way, and does the next build need it?
 - [ ] Did I use the real game and real blocks?
+- [ ] Is every block name in the buildings and palettes one the game has? A made-up one leaves a gap.
 - [ ] Did I test it, and look at the whole result, on the plots and floors files really have?
 - [ ] Have I seen every small part close up in the game, from both sides, and every place where a
       repeated part joins?

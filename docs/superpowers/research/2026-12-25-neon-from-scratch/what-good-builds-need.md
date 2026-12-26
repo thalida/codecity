@@ -47,3 +47,14 @@ the same window everywhere, thin poles with nothing on them, a bare box with a n
 
 Every side is a front: a dark body, a few big raised plates in the file's color, lit glass in the
 same color, and slots of pipes between steel ribs.
+
+## Lessons from building them
+
+- A sign has to say something about the file. The plant's lights up one bar for each floor.
+- Double doors in a lit frame, with wide steps and a lamp above. A single door gets lost on a big front.
+- Ground floor bays are filled to the end. A blank bay reads as unfinished.
+- Yard things need a shape people know: a battery, a cooling unit, a metal bin. Plain colored pillars and
+  cubes were hard to name.
+- Old patches are at least three blocks wide. Smaller ones look like noise.
+- Thin things like the crane's mast need a steel core that age never takes.
+- Ruined yards turn green. Paving cracks and grows moss, but never leaves a hole.
