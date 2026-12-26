@@ -14,16 +14,21 @@ BUILD = STUDIO / "build"
 PLOTS = BUILD / "plots"
 SHIPPED = MINECRAFT / "mod/src/main/resources/data/codecity"
 STYLES = {
-    # The scripts that draw a style, in order. Each writes into build/STYLE/.
+    # Styles drawn by other scripts than pack.py and yard.py, in order. Each writes into build/STYLE/.
     "medieval": [
         *([f"{h}.py"] for h in "oghktuvwl"),
         ["skin.py", *"oghktuvwl"],
         ["yard.py"],
         ["pack.py", *"oghktuvwl"],
     ],
-    "neon": [["pack.py"], ["yard.py"]],
-    "victorian": [["pack.py"], ["yard.py"]],
 }
+
+
+def scripts(style):
+    """Every other style is drawn by its pack.py and yard.py."""
+    if not (STUDIO / "styles" / style).is_dir():
+        sys.exit(f"no style called {style} in {STUDIO / 'styles'}")
+    return STYLES.get(style, [["pack.py"], ["yard.py"]])
 
 
 def java_home():
@@ -46,11 +51,20 @@ def properties():
     return dict(line.split("=", 1) for line in lines if "=" in line and line[0] != "#")
 
 
-def real_blocks():
-    """Every block name the game has, from its own files."""
+def game():
+    """The game's own files, for the version the mod is built with."""
     home = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle"))
-    jar = home / f"caches/fabric-loom/{properties()['minecraft_version']}/minecraft-client.jar"
-    names = zipfile.ZipFile(jar).namelist()
+    version = properties()["minecraft_version"]
+    return zipfile.ZipFile(home / f"caches/fabric-loom/{version}/minecraft-client.jar")
+
+
+def save_format():
+    return json.loads(game().read("version.json"))["world_version"]
+
+
+def real_blocks():
+    """Every block name the game has."""
+    names = game().namelist()
     return {n.split("/")[-1][:-5] for n in names if n.startswith("assets/minecraft/blockstates/")} | {"air"}
 
 

@@ -110,11 +110,12 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 
 ## Buildings
 
-1. Only blocks from the plain game, placed the way the game allows. No floating parts, no accidental
+1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. Insides stay empty and lit, with nowhere for monsters to appear.
    Every style lights them with copper bulbs, which dim as the building ages but never go out. Glowing
-   blocks behind a window are bulbs too, so windows dim with it.
+   blocks behind a window are bulbs too, so windows dim with it. A building named in its style's
+   `OWN_LIGHT` keeps exactly the light it was drawn with.
 3. Weathering is gradual and follows the last edit, for the building and its yard alike. 50 is
    clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber, a dead and barren
    yard. That leaves room for the ages between. Even a ruin stands: nothing floats, and it still

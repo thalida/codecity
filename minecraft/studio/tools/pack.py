@@ -3,22 +3,20 @@
 import sys
 from pathlib import Path
 
-from common import BUILD, PLOTS, SHIPPED, STUDIO, STYLES, made_up_blocks, run
-
-# The save format of the game version the packs are written for.
-DATA_VERSION = "5141"
+from common import BUILD, PLOTS, SHIPPED, STUDIO, made_up_blocks, run, save_format, scripts
 
 
 def draw(style):
     out = BUILD / style
     (out / "pk").mkdir(parents=True, exist_ok=True)
     PLOTS.mkdir(parents=True, exist_ok=True)
-    for script, *args in STYLES[style]:
+    for script, *args in scripts(style):
         run([sys.executable, STUDIO / "styles" / style / script, *args], out)
 
 
 def write(style, out):
-    env = {"PACK": style, "STYLE": str(STUDIO / "styles" / style), "DATA_VERSION": DATA_VERSION}
+    look = str(STUDIO / "styles" / style)
+    env = {"PACK": style, "STYLE": look, "DATA_VERSION": str(save_format())}
     print(run([sys.executable, STUDIO / "tools/write.py", str(out)], BUILD / style, **env), end="")
     if bad := made_up_blocks(out, style):
         sys.exit(f"not real blocks: {bad}")
