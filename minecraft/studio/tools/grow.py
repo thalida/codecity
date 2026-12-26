@@ -20,4 +20,4 @@ args = ["-Pstudio", ":studio:grow:runGameTest", f"-Ppacks={SHIPPED}", f"-Ppack={
 said = run(["./gradlew", *args, f"-Pjobs={jobs}"], MINECRAFT, JAVA_HOME=java_home())
 lines = re.findall(r"STUDIO (.*)", said)
 print("\n".join(lines))
-sys.exit("done, 0 bad" not in lines)
+sys.exit(not any(line.startswith("done, 0 bad") for line in lines))

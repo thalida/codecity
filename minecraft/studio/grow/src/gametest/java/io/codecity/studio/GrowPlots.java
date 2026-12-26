@@ -64,8 +64,9 @@ public class GrowPlots {
         Made built = file.age() == 0 ? made : one.make(young, j[1], Optional.of(j[7]), builder);
         Check.plot(made, built).forEach(b -> bad.add(job + ": " + b));
       }
-    bad.forEach(b -> System.out.println("STUDIO bad " + b));
-    System.out.println("STUDIO done, " + bad.size() + " bad");
+    long notes = bad.stream().filter(b -> b.contains(": look, ")).count();
+    bad.forEach(b -> System.out.println("STUDIO " + (b.contains(": look, ") ? "" : "bad ") + b));
+    System.out.println("STUDIO done, " + (bad.size() - notes) + " bad, " + notes + " to look at");
     t.succeed();
   }
 

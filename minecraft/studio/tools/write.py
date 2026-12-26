@@ -67,7 +67,7 @@ def lit(B,M,about):
     # sealed gaps too low to stand in count as well: age can take away the block above
     dark={up(k) for k in B if up(k) not in B and up(k) not in out and near(up(k))}-bright
     while dark:
-        room=[min(dark)]; seen=set(room)  # one floor of one room
+        room=[min(dark)]; seen=set(room); score={}  # one floor of one room
         for k in room:
             for c in side(k):
                 if c in dark and c not in seen: seen.add(c); room.append(c)
@@ -76,8 +76,13 @@ def lit(B,M,about):
                 while up(k) not in B and near(k): k=up(k)
                 return k
             def reach(k): r=REACH-top(k)[1]+k[1]; return sum((c:=(k[0]+i,k[1],k[2]+j)) in seen and stays(k,c) for i in range(-r,r+1) for j in range(abs(i)-r,r-abs(i)+1))
-            k=max(room,key=lambda k:(k in dark,reach(k),k)); t=top(k); at=k if clear(up(t)) else t
+            for k in room:
+                if k not in score: score[k]=reach(k)
+            k=max(room,key=lambda k:(k in dark,score[k],k)); t=top(k); at=k if clear(up(t)) else t
             bulb(at,'room lamp'); gone=shine(at)|{at,k}; dark-=gone; seen-=gone
+            near_gone={(c[0]+i,c[2]+j) for c in gone for i in range(-REACH,REACH+1) for j in range(abs(i)-REACH,REACH-abs(i)+1)}
+            for k in room:  # only what is near a new lamp counts differently now
+                if (k[0],k[2]) in near_gone: score.pop(k,None)
     return [sum(l==w for l in M.values()) for w in DIMS]
 def whole(src,pieces,about):
     """A thing that reaches out of the part that repeats would be torn when the yard grows."""

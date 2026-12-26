@@ -546,6 +546,38 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void groundThatWearsAwayShowsTheYardBelow(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    BlockPos step = m.at(m.w, HOUSE).offset(2, -1, WIDE);
+    m.set(step, Blocks.PACKED_MUD);
+    m.w.look();
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++)
+        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
+    Building yard =
+        new Building(new Vec3i(plot, 1, plot), 1, drawn, Map.of(), new CompoundTag()).asYard(true);
+    m.w.change(m.id, s -> s.with("lawn", yard));
+    m.w.label(List.of(m.at(m.w, HOUSE).offset(2, 0, WIDE)), "trim");
+    List<Choice> gone = List.of(new Choice("air", 100));
+    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 100, gone)));
+    for (int age : new int[] {0, 100}) {
+      m.w.preview(m.id, new Wanted(plot, 2, "red", age, 7), "", "Dark");
+      BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
+      int mud = 0;
+      for (int x = 0; x < plot; x++)
+        for (int z = 0; z < plot; z++) {
+          BlockState ground = world(t).getBlockState(at.offset(x, 0, z));
+          if (ground.is(Blocks.PACKED_MUD)) mud++;
+          else t.assertTrue(ground.is(Blocks.MOSS_BLOCK), "a hole at " + x + " " + z + ", age " + age);
+        }
+      t.assertTrue(mud > 0 == (age == 0), mud + " spots of its own ground at age " + age);
+    }
+    t.succeed();
+  }
+
+  @GameTest
   public void anyBlockCanBeTheWayIn(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;

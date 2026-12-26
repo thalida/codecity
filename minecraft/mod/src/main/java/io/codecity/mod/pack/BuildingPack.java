@@ -124,7 +124,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
           builder.build(y, yards.get(n), paint, w.file)
               .forEach((p, s) -> own.put(p.offset(down), s));
           Set<BlockPos> house = new HashSet<>(blocks.keySet());
-          around(blocks, built.keySet(), own, pieces(y, yards.get(n), down), w.plot);
+          around(blocks, built, own, pieces(y, yards.get(n), down), w.plot);
           asBuilt(y, yards.get(n), down).forEach(built::putIfAbsent);
           Set<BlockPos> outside = new HashSet<>(blocks.keySet());
           outside.removeAll(house);
@@ -144,18 +144,24 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * Adds the yard everywhere outside the building: next to it, under one that floats, and on top of
    * one that is dug in. Its ground goes on below the building, which may have a cellar in it.
    *
-   * @param house where the building has blocks when new, so its yard is the same at every age
+   * @param built the building when new, so its yard is the same at every age
    */
   private static void around(
-      Map<BlockPos, BlockState> building, Set<BlockPos> house, Map<BlockPos, BlockState> yard,
-      Map<BlockPos, Piece> pieces, int plot) {
+      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> built,
+      Map<BlockPos, BlockState> yard, Map<BlockPos, Piece> pieces, int plot) {
+    Set<BlockPos> house = built.keySet();
     Set<BlockPos> crowded = crowded(house, yard, pieces, outside(house, yard.keySet(), plot), plot);
     Map<BlockPos, BlockPos> ground = ground(pieces.keySet(), crowded, plot);
     int deep = yard.keySet().stream().mapToInt(BlockPos::getY).min().orElse(0);
     for (var g : ground.entrySet())
       for (int y = deep; y < 0; y++) {
         BlockState s = yard.get(g.getValue().atY(y));
-        if (s != null) building.putIfAbsent(g.getKey().atY(y), s);
+        if (s == null) continue;
+        BlockPos p = g.getKey().atY(y);
+        // Ground the building lost to age shows the yard's, but what was dug out stays that way.
+        boolean worn = building.containsKey(p) && building.get(p).isAir() && !built.get(p).isAir();
+        if (worn) building.put(p, s);
+        else building.putIfAbsent(p, s);
       }
     yard.forEach(
         (p, s) -> {
