@@ -174,7 +174,7 @@ mc-client: (_mc ":mod:runClient")
 mc-pack: (_mc ":mod:modpack")
 
 # Open the pack editor, click the buttons named, and save a picture after each.
-mc-editor-look clicks="Settings": (_mc ":editor:runClientGameTest" ("-Pclick=" + clicks))
+mc-editor-look clicks="Settings": (_mc ":editor:runClientGameTest" ("-Pclick=" + quote(clicks)))
 
 # Tour a repo's city in the real game and save pictures of it to look at.
 mc-look repo="thalida/codecity": (_mc ":mod:runClientGameTest" ("-Plook=" + repo))
