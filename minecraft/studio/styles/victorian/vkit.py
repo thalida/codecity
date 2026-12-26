@@ -140,8 +140,7 @@ def chimney(b, x, z, y0, y1, w=2, d=4, pots=True):
     b.box(x, y0, z, x + w - 1, y1, z + d - 1, BRICK)
     ring(b, x, x + w - 1, z, z + d - 1, y1 - 3, TRIM)
     for s in sides(b, x, x + w - 1, z, z + d - 1):
-        s.box(0, s.n - 1, y1 - 1, y1 - 1, 1, 1, st("brick", "in", "top"))
-        s.box(-1, s.n, y1, y1, 1, 1, sl("brick"))
+        s.box(0, s.n - 1, y1, y1, 1, 1, sl("brick", "top"))
     if pots:
         b.box(x, y1 + 1, z, x + w - 1, y1 + 1, z + d - 1, "flower_pot")
 
@@ -164,28 +163,65 @@ def slope(b, x0, x1, z0, z1, y, rows, steep=2, ends=True):
     return (rows - 1) // steep
 
 
-def gable(s, u0, u1, y, o=0, deep=4, edge=TRIM, lights=True):
-    """A pointed wall with a pale edge and a small slate roof running back from it."""
-    n = (u1 - u0) // 2
-    for i in range(n + 1):
-        a, c = u0 + i, u1 - i
-        s.box(a, c, y + i, y + i, o, o, WALL)
-        for k in range(-deep, 2):
-            v = edge if k == 1 else SLATE_
-            s.p(a - 1, y + i, o + k, st(v, "right")), s.p(c + 1, y + i, o + k, st(v, "left"))
-            if k < 0:
-                s.box(a, c, y + i, y + i, o + k, o + k, None)
-    odd = (u1 - u0) % 2 == 0
-    for k in range(-deep, 2):
-        v = edge if k == 1 else SLATE_
-        if odd:
-            s.p(u0 + n, y + n + 1, o + k, sl(v))
-        else:
-            s.p(u0 + n, y + n + 1, o + k, st(v, "right")), s.p(u1 - n, y + n + 1, o + k, st(v, "left"))
-    m = u0 + n
-    if lights:
-        s.box(m, m + (not odd), y + 1, y + 2, o, o, GLASS)
-        s.box(m, m + (not odd), y, y, o + 1, o + 1, sl(TRIM, "top"))
+BELL = (1.0, 1.0, 0.98, 0.93, 0.85, 0.72, 0.52, 0.34, 0.26)
+
+
+def bell(b, cx, cz, r, y, tip=3):
+    """A dome that draws in to a small neck at the top."""
+    spire(b, cx, cz, y, [r * k for k in BELL], SLATE, tip)
+
+
+def dome(b, cx, cz, r, y, v=SLATE, tall=1.0, tip=1):
+    n = int(r * tall)
+    spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.5)) ** 2) ** 0.5 * r for i in range(n + 1)], v, tip)
+    return y + n
+
+
+def bowed(b, x0, x1, z0, z1, y, rows=(0, 0, 0.5, 1, 1.5, 2.5, 3.5), rail=True):
+    """A roof that bows out and ends flat. Each row says how far in it stands, a half being stairs."""
+    for i, j in enumerate(rows):
+        k = int(j)
+        ring_of = sides(b, x0 + k, x1 - k, z0 + k, z1 - k)
+        for s in ring_of:
+            s.box(0, s.n - 1, y + i, y + i, 0, 0, st(SLATE_, "in") if j != k else SLATE)
+            s.box(1, s.n - 2, y + i, y + i, -1, -1, SLATE)
+    e, top = int(rows[-1]) + 1, y + len(rows) - 1
+    b.box(x0 + e, top, z0 + e, x1 - e, top, z1 - e, SLATE)
+    if rail:
+        for s in sides(b, x0 + e, x1 - e, z0 + e, z1 - e):
+            s.box(0, s.n - 1, top + 1, top + 1, 0, 0, IRON)
+            for u in (0, s.n - 1):
+                s.p(u, top + 1, 0, SLATE), s.p(u, top + 2, 0, "polished_calcite_wall")
+    return top
+
+
+def round_dormer(s, u, y, o=0, deep=3):
+    """A round topped window standing out of a roof, two panes wide."""
+    s.box(u - 1, u + 2, y, y + 3, o - deep, o, SLATE), s.box(u, u + 1, y, y + 3, o - deep, o - 1, None)
+    for i, half in ((u - 1, "right"), (u + 2, "left")):
+        s.box(i, i, y, y + 2, o, o, TRIM), s.p(i, y + 3, o, st(TRIM, half))
+        s.box(i, i, y + 3, y + 3, o - deep, o - 1, st(SLATE_, half))
+    s.box(u, u + 1, y, y, o, o, TRIM), s.box(u, u + 1, y + 1, y + 2, o, o, GLASS)
+    s.box(u, u + 1, y + 3, y + 3, o, o, STAIN), s.box(u, u + 1, y + 4, y + 4, o, o, TRIM)
+    s.box(u, u + 1, y + 4, y + 4, o - deep, o - 1, SLATE)
+    s.box(u, u + 1, y + 5, y + 5, o, o, sl(TRIM))
+
+
+def shaped(s, u0, y, o=0, deep=3):
+    """A curved gable six wide: broad shoulders, a round head, a pale edge, a tall window."""
+    rows = ((0, 5), (0, 5), (0, 5), (0, 5), (1, 4), (1, 4), (1, 4), (2, 3))
+    for i, (a, c) in enumerate(rows):
+        s.box(u0 + a, u0 + c, y + i, y + i, o, o, WALL)
+        s.box(u0 + a, u0 + c, y + i, y + i, o - deep, o - 1, SLATE)
+        s.box(u0 + 2, u0 + 3, y + i, y + i, o - deep, o - 1, None) if i < 5 else None
+    for a, half in ((0, "right"), (5, "left")):
+        s.box(u0 + a, u0 + a, y, y + 2, o, o, TRIM), s.p(u0 + a, y + 3, o, TRIM)
+        s.p(u0 + a, y + 4, o, st(TRIM, half))
+    for a, half in ((1, "right"), (4, "left")):
+        s.box(u0 + a, u0 + a, y + 5, y + 5, o, o, TRIM), s.p(u0 + a, y + 6, o, st(TRIM, half))
+    s.box(u0 + 2, u0 + 3, y + 7, y + 7, o, o, TRIM), s.box(u0 + 2, u0 + 3, y + 8, y + 8, o, o, sl(TRIM))
+    s.box(u0 + 2, u0 + 3, y + 1, y + 3, o, o, GLASS), s.box(u0 + 2, u0 + 3, y + 4, y + 4, o, o, STAIN)
+    s.box(u0 + 1, u0 + 4, y + 5, y + 5, o + 1, o + 1, sl(TRIM)), s.box(u0 + 2, u0 + 3, y, y, o + 1, o + 1, sl(TRIM, "top"))
 
 
 def save(b, name):
