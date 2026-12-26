@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -58,6 +59,8 @@ public record Building(
 
   /** Blocks of a yard with the same number are one thing, like a bench. */
   public static final String PIECE = "piece";
+
+  public static final String WAY_IN = "way in";
 
   /** Which way a part repeats. The names are also what it's saved under. */
   public enum Way {
@@ -128,6 +131,12 @@ public record Building(
         : OptionalInt.of(mark.getIntOr(PIECE, 0));
   }
 
+  /** Whether people come in here, for a way in that isn't a door or a gate. */
+  public boolean isWayIn(BlockPos spot) {
+    CompoundTag mark = marks.get(spot);
+    return mark != null && mark.getBooleanOr(WAY_IN, false);
+  }
+
   /** A number no thing in the yard has yet. */
   public int nextPiece() {
     return 1 + marks.values().stream().mapToInt(m -> m.getIntOr(PIECE, 0)).max().orElse(0);
@@ -173,38 +182,40 @@ public record Building(
         .withFloors(floors().stream().map(f -> f + by).filter(f -> f >= 0).toList());
   }
 
-  /** The column of the front door, or the left one of two in the middle of a wider one. */
-  static OptionalInt door(Map<BlockPos, BlockState> blocks) {
-    List<Integer> row = front(blocks, DoorBlock.class);
+  /** The column of the way in: the marked spots, or else the front door. */
+  static OptionalInt door(Set<BlockPos> marked, Map<BlockPos, BlockState> blocks) {
+    List<Integer> row = front(marked.isEmpty() ? of(blocks, DoorBlock.class) : marked);
     if (row.isEmpty()) return OptionalInt.empty();
     int last = 0;
     while (last + 1 < row.size() && row.get(last + 1) == row.get(last) + 1) last++;
     return OptionalInt.of((row.getFirst() + row.get(last)) / 2);
   }
 
-  /** The middle column of a yard's way in, whose gates may be shut or swung open to the sides. */
-  static OptionalInt gate(Map<BlockPos, BlockState> blocks) {
-    List<Integer> row = front(blocks, FenceGateBlock.class);
+  /** The middle column of a yard's way in: the marked spots, or else its gates, open or shut. */
+  OptionalInt gate() {
+    Set<BlockPos> marked =
+        marks.keySet().stream().filter(this::isWayIn).collect(Collectors.toSet());
+    List<Integer> row = front(marked.isEmpty() ? of(blocks, FenceGateBlock.class) : marked);
     return row.isEmpty()
         ? OptionalInt.empty()
         : OptionalInt.of((row.getFirst() + row.getLast()) / 2);
   }
 
-  /** The columns with such a block in the row nearest the street, and lowest there. */
-  private static List<Integer> front(
-      Map<BlockPos, BlockState> blocks, Class<? extends Block> kind) {
-    List<BlockPos> all =
-        blocks.entrySet().stream()
-            .filter(e -> kind.isInstance(e.getValue().getBlock()))
-            .map(Map.Entry::getKey)
-            .sorted(
-                Comparator.<BlockPos>comparingInt(p -> -p.getZ())
-                    .thenComparingInt(Vec3i::getY)
-                    .thenComparingInt(Vec3i::getX))
-            .toList();
-    return all.stream()
-        .filter(p -> p.getZ() == all.getFirst().getZ() && p.getY() == all.getFirst().getY())
+  private static Set<BlockPos> of(Map<BlockPos, BlockState> blocks, Class<? extends Block> kind) {
+    return blocks.entrySet().stream()
+        .filter(e -> kind.isInstance(e.getValue().getBlock()))
+        .map(Map.Entry::getKey)
+        .collect(Collectors.toSet());
+  }
+
+  /** The columns of the spots nearest the street, and lowest there. */
+  private static List<Integer> front(Set<BlockPos> spots) {
+    int z = spots.stream().mapToInt(Vec3i::getZ).max().orElse(0);
+    int y = spots.stream().filter(p -> p.getZ() == z).mapToInt(Vec3i::getY).min().orElse(0);
+    return spots.stream()
+        .filter(p -> p.getZ() == z && p.getY() == y)
         .map(Vec3i::getX)
+        .sorted()
         .toList();
   }
 

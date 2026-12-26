@@ -68,19 +68,19 @@ final class Check {
   private static Set<BlockPos> dark(Made made, Map<BlockPos, BlockState> blocks) {
     // The way out of a corner by the wall can lead through the yard, so all of the plot counts.
     BoundingBox plot = BoundingBox.encapsulatingPositions(blocks.keySet()).orElseThrow();
-    BlockPos low = new BlockPos(plot.minX() - 1, 0, plot.minZ() - 1);
+    BlockPos low = new BlockPos(plot.minX() - 1, plot.minY(), plot.minZ() - 1);
     BlockPos high = new BlockPos(plot.maxX() + 1, plot.maxY() + 1, plot.maxZ() + 1);
     Predicate<BlockPos> near =
         p ->
             p.getX() >= low.getX() && p.getX() <= high.getX()
-                && p.getY() >= 0 && p.getY() <= high.getY()
+                && p.getY() >= low.getY() && p.getY() <= high.getY()
                 && p.getZ() >= low.getZ() && p.getZ() <= high.getZ();
     Predicate<BlockPos> air =
         p ->
             !blocks.containsKey(p)
                 || blocks.get(p).getCollisionShape(EmptyBlockGetter.INSTANCE, p).isEmpty();
     Set<BlockPos> outside = new HashSet<>();
-    for (int y = 0; y <= high.getY(); y++) outside.add(low.atY(y));
+    for (int y = low.getY(); y <= high.getY(); y++) outside.add(low.atY(y));
     outside = reach(outside.stream().filter(air).toList(), p -> near.test(p) && air.test(p));
     Map<BlockPos, Integer> light = new HashMap<>();
     Deque<BlockPos> next = new ArrayDeque<>();
@@ -103,7 +103,7 @@ final class Check {
       }
     }
     Set<BlockPos> out = new HashSet<>();
-    BlockPos corner = BlockPos.ZERO.offset(made.at()).atY(0);
+    BlockPos corner = BlockPos.ZERO.offset(made.at());
     for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(made.size())))
       if (air.test(p) && air.test(p.above()) && !air.test(p.below())
           && !outside.contains(p) && !light.containsKey(p)) out.add(p.immutable());

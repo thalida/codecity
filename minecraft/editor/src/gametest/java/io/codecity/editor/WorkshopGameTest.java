@@ -546,6 +546,42 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void anyBlockCanBeTheWayIn(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    // no door and no gate: a hatch left of the middle of the house, and a lamp in the hedge
+    m.set(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1), Blocks.OAK_TRAPDOOR);
+    m.w.look();
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < 3; x++)
+      for (int z = 0; z < 2; z++) drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
+    BlockPos lamp = new BlockPos(1, 0, 1);
+    drawn.put(lamp, Blocks.GLOWSTONE.defaultBlockState());
+    CompoundTag in = new CompoundTag();
+    in.putBoolean(Building.WAY_IN, true);
+    Building yard =
+        new Building(new Vec3i(3, 1, 2), 1, drawn, Map.of(lamp, in), new CompoundTag())
+            .withRepeats(Way.ACROSS, List.of(new Span(0, 0), new Span(2, 2)))
+            .withRepeats(Way.BACK, List.of(new Span(0, 0)))
+            .asYard(true);
+    m.w.change(m.id, s -> s.with("hedge", yard));
+    m.w.wayIn(List.of(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1)), true);
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    Workshop.Preview p = m.w.shown().preview();
+    BlockPos corner = p.plot().at().atY(Workshop.GROUND);
+    List<Integer> hatches = new ArrayList<>();
+    List<Integer> lamps = new ArrayList<>();
+    for (int x = 0; x < plot; x++) {
+      if (world(t).getBlockState(corner.offset(x, 0, plot - 1)).is(Blocks.GLOWSTONE)) lamps.add(x);
+      for (int z = 0; z < plot; z++)
+        if (world(t).getBlockState(corner.offset(x, 2, z)).is(Blocks.OAK_TRAPDOOR)) hatches.add(x);
+    }
+    t.assertTrue(!hatches.contains(plot / 2), "it needs a way in that isn't in the middle");
+    t.assertTrue(lamps.equals(hatches), "way in at " + hatches + ", the yard's at " + lamps);
+    t.succeed();
+  }
+
+  @GameTest
   public void aHouseMayFloatOverAPit(GameTestHelper t) throws IOException {
     BlockPos at = boxOn(t, -3, -4, 0);
     for (int y = -4; y < 3; y++)

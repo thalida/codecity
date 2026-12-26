@@ -59,8 +59,8 @@ A pack is whole buildings, labels and palettes.
    from the yard stands on that. A yard should fill every plot
    exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
    gate and its roof, goes on columns and rows that don't repeat.
-   The gateway is found by its fence gates, open or shut. A yard with only an arch gets its way in at
-   the middle of the plot, wherever the door is.
+   The way in is found by its door and by the yard's fence gates. If either is something else, like an
+   arch or a hatch, mark those blocks "This is the way in".
    Mark everything that belongs together as one piece: a bench, or a whole scene of a bench, a lamp
    and a flower bed. The building goes down first, and a piece is only placed where all of it fits.
    Anywhere else stays plain ground. The ground, the paths and the fence belong to no piece. Keep a

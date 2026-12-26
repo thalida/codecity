@@ -2,6 +2,7 @@ package io.codecity.core.pack;
 
 import io.codecity.core.pack.Grow.Span;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -56,14 +57,21 @@ public record Shape(
    * @param gate the column with its gate, and where that has to go; in the middle without one
    */
   public Optional<Grown> over(int plot, long file, OptionalInt gate, OptionalInt door) {
-    Optional<int[]> middle = Grow.around(wide, across, plot, file, wide / 2, plot / 2);
+    Optional<int[]> middle = filled(wide, across, plot, file);
     Optional<int[]> x =
         gate.isEmpty() || door.isEmpty()
             ? middle
             : Grow.around(wide, across, plot, file, gate.getAsInt(), door.getAsInt()).or(() -> middle);
-    Optional<int[]> z = Grow.around(deep, back, plot, file, deep / 2, plot / 2);
+    Optional<int[]> z = filled(deep, back, plot, file);
     if (x.isEmpty() || z.isEmpty()) return Optional.empty();
     return Optional.of(new Grown(x.get(), IntStream.range(0, tall).toArray(), z.get()));
+  }
+
+  /** Keeps the middle in the middle, unless only repeating more on one side fills the plot. */
+  private static Optional<int[]> filled(int size, List<Span> repeats, int plot, long file) {
+    Optional<int[]> even = Grow.around(size, repeats, plot, file, size / 2, plot / 2);
+    if (even.isPresent() && Arrays.stream(even.get()).noneMatch(i -> i < 0)) return even;
+    return Grow.across(size, repeats, plot, file).filter(all -> all.length == plot).or(() -> even);
   }
 
   /** Every number of floors it can have, up to a highest one, as runs without a gap. */

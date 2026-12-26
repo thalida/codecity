@@ -99,13 +99,19 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     // Found in the building as it was built, since a palette may take the door away with age.
     Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
     dropHanging(blocks, built, blocks.keySet());
-    OptionalInt door = Building.door(built);
+    Set<BlockPos> marked = new HashSet<>();
+    Builder.grow(b, grown)
+        .forEach(
+            (to, from) -> {
+              if (b.isWayIn(from)) marked.add(to.offset(at));
+            });
+    OptionalInt door = Building.door(marked, built);
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
         (n, y) -> {
           if (y.isYard())
             y.shape()
-                .over(w.plot, w.file, Building.gate(y.blocks()), door)
+                .over(w.plot, w.file, y.gate(), door)
                 .ifPresent(g -> yards.put(n, g));
         });
     Optional<String> yard =

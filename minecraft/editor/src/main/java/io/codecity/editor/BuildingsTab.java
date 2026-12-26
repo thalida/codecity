@@ -329,6 +329,15 @@ final class BuildingsTab extends EditorScreen.Tab {
     ui.button(
         "A floor starts here", x, y, w, b.floors().contains(low) ? Ui.Style.ON : Ui.Style.PLAIN,
         () -> floor(low));
+    y += 22;
+    boolean in = picked.stream().allMatch(p -> b.isWayIn(p.subtract(foot)));
+    ui.button(
+        "This is the way in", x, y, w, in ? Ui.Style.ON : Ui.Style.PLAIN,
+        () -> {
+          List<BlockPos> spots = List.copyOf(picked);
+          ui.onServer(server -> server.wayIn(spots, !in));
+        });
+    ui.tip("Only needed without a door or a gate", x, y, w, 18);
     y = ui.heading("Label", x, y + 26);
     ui.field("Search labels", x, y, w, labelSearch, "Search labels", s -> labelSearch = s, null);
     y += 22;

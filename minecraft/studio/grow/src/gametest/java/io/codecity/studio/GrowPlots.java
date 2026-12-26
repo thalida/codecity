@@ -1,11 +1,14 @@
 package io.codecity.studio;
 
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.render.BlockGrid;
+import io.codecity.core.settings.LayoutSettings;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
-import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.BuildingPack;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,9 +39,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public class GrowPlots {
   private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
   private static final BlockPos CORNER = new BlockPos(4096, 64, 4096);
-  private static final int SMALLEST = 28;
-  private static final int WIDEST = 48;
-  private static final int TALLEST = 32;
 
   @GameTest
   public void grow(GameTestHelper t) throws IOException {
@@ -91,9 +91,10 @@ public class GrowPlots {
 
   /** Every building at every size it fits, and any size that nothing fits. */
   private static List<String> every(BuildingPack pack, Builder builder) {
-    return IntStream.rangeClosed(SMALLEST, WIDEST)
+    LayoutSettings sizes = SettingsLoader.worldLayout();
+    return IntStream.rangeClosed(BlockGrid.edge(sizes.minWidth()), BlockGrid.edge(sizes.maxWidth()))
         .boxed()
-        .flatMap(p -> IntStream.rangeClosed(1, TALLEST).boxed()
+        .flatMap(p -> IntStream.rangeClosed(sizes.minFloors(), sizes.maxFloors()).boxed()
             .flatMap(f -> Stream.of(0, 100).map(age -> new int[] {p, f, age})))
         .toList()
         .parallelStream()

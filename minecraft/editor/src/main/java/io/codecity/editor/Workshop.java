@@ -60,7 +60,6 @@ public final class Workshop {
   private static final int AISLE = 24;
 
   /** Left of the rows, where nothing else ever stands. */
-  private static final BlockPos PREVIEW = new BlockPos(-ROW_WIDTH, GROUND + 1, -ROW_WIDTH);
   private static final int UNDO_STEPS = 200;
   private static final String STANDING = "standing.nbt";
   private static final int NO_UPDATES =
@@ -291,9 +290,11 @@ public final class Workshop {
           var rows = m.blocks().keySet().stream().mapToInt(Vec3i::getY).summaryStatistics();
           int deep = Math.min(0, rows.getMin());
           Vec3i size = new Vec3i(wanted.plot(), rows.getMax() + 1 - deep, wanted.plot());
-          Place plot = new Place(PREVIEW.above(deep), size);
-          put(m.blocks(), new Place(PREVIEW, size));
-          Place place = new Place(PREVIEW.offset(m.at()), m.size());
+          // It ends an aisle short of the buildings, however wide the plot is.
+          BlockPos at = new BlockPos(-AISLE - wanted.plot(), GROUND + 1, -ROW_WIDTH);
+          Place plot = new Place(at.above(deep), size);
+          put(m.blocks(), new Place(at, size));
+          Place place = new Place(at.offset(m.at()), m.size());
           preview = new Preview(place, plot, m.building(), m.yard(), m.palette());
         });
     show();
@@ -521,6 +522,15 @@ public final class Workshop {
         (b, mark) -> {
           if (one) mark.putInt(Building.PIECE, b.nextPiece());
           else mark.remove(Building.PIECE);
+        });
+  }
+
+  void wayIn(Collection<BlockPos> spots, boolean in) {
+    mark(
+        spots,
+        (b, mark) -> {
+          if (in) mark.putBoolean(Building.WAY_IN, true);
+          else mark.remove(Building.WAY_IN);
         });
   }
 
