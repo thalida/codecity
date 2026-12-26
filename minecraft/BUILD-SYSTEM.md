@@ -153,6 +153,10 @@ scores it.
 - [ ] **Palette:** count the blocks of the real builds and put both side by side. Every block either
       has a label or is meant to be the same in every palette. A post or rail in one palette must not
       be left in the stone of another.
+- [ ] **Every file color:** grow one plot per palette in all 11 file colors and look at them side by
+      side. Big trim, roofs and edges stay neutral (white, cream, gray, black, wood, slate), because a
+      colorful one clashes with some walls. Strong color belongs in small accents.
+- [ ] **Ground at 100:** a label that also paves a yard never turns into nothing.
 - [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
 - [ ] **File type:** among mixed files, icon and color tell you its type from the street and from
       above, new and fully weathered.
