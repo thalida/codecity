@@ -59,6 +59,8 @@ A pack is whole buildings, labels and palettes.
    from the yard stands on that. A yard should fill every plot
    exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
    gate and its roof, goes on columns and rows that don't repeat.
+   The gateway is found by its fence gates, open or shut. A yard with only an arch gets its way in at
+   the middle of the plot, wherever the door is.
    Leave a step of open ground between the gate, each bed and each bush: whatever touches is one thing,
    and is left out whole when the building reaches any of it.
    You build in empty space, up and down from a floor that only shows where the street is. Nothing is
@@ -71,7 +73,8 @@ A pack is whole buildings, labels and palettes.
    label with nothing for an age keeps what it had at the age before.
    List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
    other order lets it look newer again. Something two blocks tall, like a door, changes whole.
-   When age takes away what held a piece up, that piece goes too. The way
+   When age takes away what held a piece up, that piece goes too. Give paving a label of its own that
+   never becomes nothing, or old yards get holes with things standing over them. The way
    in still leads to the front door's place after age has taken the door.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
@@ -135,6 +138,8 @@ scores it.
 - [ ] **Depth:** walls step in and out the way that era built, and whatever sticks out is held up.
 - [ ] **Base:** it meets the ground the way that era did, and the ground floor is a real floor.
 - [ ] **Door:** you find it at once, and it is an entrance of that era.
+- [ ] **Stairs, ledges and rails:** every stair leads to a door or a deck, every rail guards somewhere
+      to stand, and a ledge runs whole past whatever crosses it.
 - [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
 - [ ] **File type:** among mixed files, icon and color tell you its type from the street and from
       above, new and fully weathered.
