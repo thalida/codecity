@@ -1,0 +1,110 @@
+"""What every Art deco building is drawn with. Front is +z; a Side (see vkit) draws on one wall as if you
+stood in front of it: u runs left to right, o is how far out of the wall."""
+
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../victorian"))
+from vkit import B, Side, late, save, sides, sl, st  # noqa: E402,F401
+
+WALL = "cyan_concrete"  # the file's color
+STAIN = "cyan_stained_glass_pane"  # the file's color, in glass
+GLASS = "glass_pane"
+TRIM = "smooth_quartz"
+TIP = "waxed_oxidized_cut_copper"
+PANEL = "polished_blackstone"
+FOOT = "polished_deepslate"
+ROOF = "polished_andesite"
+FLOOR = "birch_planks"
+RAIL = "iron_bars"
+LAMP = "sea_lantern"
+NEAR = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def rounded(w, d, r, corners="ab"):
+    """Every spot of a w by d plan whose named corners are rounded by r: a, b at the front, c, d at the back."""
+    out = set()
+    for x in range(w):
+        for z in range(d):
+            left, front = x < r, z >= d - r
+            name = {(True, True): "a", (False, True): "b", (True, False): "c", (False, False): "d"}[left, front]
+            if (left or x >= w - r) and (front or z < r) and name in corners:
+                cx, cz = r - 0.5 if left else w - r - 0.5, d - r - 0.5 if front else r - 0.5
+                if (x - cx) ** 2 + (z - cz) ** 2 > (r + 0.2) ** 2:
+                    continue
+            out.add((x, z))
+    return out
+
+
+def rim(plan):
+    return {(x, z) for x, z in plan if any((x + i, z + j) not in plan for i, j in NEAR)}
+
+
+def around(plan):
+    """The spots just outside a plan, its corners too."""
+    return {(x + i, z + j) for x, z in plan for i in (-1, 0, 1) for j in (-1, 0, 1)} - plan
+
+
+def put(b, spots, y0, y1, v):
+    for x, z in spots:
+        for y in range(y0, y1 + 1):
+            b.p(x, y, z, v)
+
+
+def hollow(b, plan, y0, y1, wall=WALL):
+    """Walls round a plan with a floor every four rows, and a stone foot under it all."""
+    edge = rim(plan)
+    put(b, plan - edge, y0, y1, None), put(b, edge, y0, y1, wall)
+    for q in range(y0 - y0 % 4, y1 + 1, 4):
+        put(b, plan - edge, q, q, FLOOR)
+    if y0 == 0:
+        put(b, plan, -1, -1, FOOT), put(b, edge, 0, 0, FOOT)
+
+
+def deck(b, plan, y, edge=TIP):
+    """A flat roof behind a low wall with a thin edge on it."""
+    put(b, plan, y, y, ROOF), put(b, rim(plan), y, y, TRIM)
+    put(b, rim(plan), y + 1, y + 1, WALL), put(b, rim(plan), y + 2, y + 2, sl(edge))
+
+
+def strip(s, u, y0, y1, o=0, panel=lambda q: PANEL):
+    """One tall line of glass from floor to floor, a dark panel at each floor, the top row stained and lit."""
+    for y in range(y0, y1 + 1):
+        if y % 4 == 0:
+            s.p(u, y, o, panel(y))
+        else:
+            s.p(u, y, o, STAIN if y % 4 == 3 or y == y1 else GLASS)
+            s.p(u, y, o - 1, LAMP if y % 4 == 3 or y == y1 else None)
+
+
+def window(s, u, q, w=3, h=3, o=0):
+    s.box(u, u + w - 1, q + 4 - h, q + 2, o, o, GLASS)
+    s.box(u, u + w - 1, q + 3, q + 3, o, o, STAIN), s.box(u, u + w - 1, q + 3, q + 3, o - 1, o - 1, LAMP)
+
+
+def brow(s, u, q, w=3):
+    """A thin ledge over a window, a block wider each side."""
+    s.box(u - 1, u + w, q + 4, q + 4, 1, 1, sl(TRIM, "top"))
+
+
+def entrance(s, m, o=0, wide=3):
+    """A door with glass each side in a pale frame, under a flat canopy with a copper edge, up two steps."""
+    s.box(m - 2, m + 2, 1, 4, o, o, TRIM), s.box(m - 1, m + 1, 1, 2, o, o, "glass")
+    s.box(m - 1, m + 1, 3, 3, o, o, STAIN), s.box(m - 1, m + 1, 3, 3, o - 1, o - 1, LAMP)
+    s.box(m - 1, m + 1, 1, 2, o - 1, o - 1, None)
+    s.door(m, 1, o)
+    s.box(m - 2, m + 2, 0, 0, o + 1, o + 1, FOOT), s.box(m - 1, m + 1, 0, 0, o + 2, o + 2, st(FOOT, "in"))
+    s.box(m - wide, m + wide, 4, 4, o + 1, o + 1, TRIM)
+    s.box(m - wide + 1, m + wide - 1, 4, 4, o + 2, o + 2, TRIM)
+    s.box(m - wide, m + wide, 5, 5, o + 1, o + 1, sl(TIP)), s.box(m - wide + 1, m + wide - 1, 5, 5, o + 2, o + 2, sl(TIP))
+
+
+def roof_house(b, x0, x1, z0, z1, y, h=3):
+    """A small round-ended room on a flat roof with a band and a round-topped light."""
+    plan = {(x + x0, z + z0) for x, z in rounded(x1 - x0 + 1, z1 - z0 + 1, 2, "abcd")}
+    hollow(b, plan, y, y + h, WALL), put(b, plan, y, y, ROOF)
+    put(b, rim(plan), y + h, y + h, TRIM), put(b, plan - rim(plan), y + h, y + h, ROOF)
+    put(b, plan, y + h + 1, y + h + 1, sl(TIP))
+    for s in sides(b, x0, x1, z0, z1):
+        for u in range(2, s.n - 2):
+            s.p(u, y + h - 1, 0, GLASS)
