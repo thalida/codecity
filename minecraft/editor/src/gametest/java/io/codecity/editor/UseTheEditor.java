@@ -36,6 +36,8 @@ public final class UseTheEditor implements FabricClientGameTest {
   private static final int FRAME_TICKS = 2;
   /** Enough for the editor to notice blocks that changed in the world. */
   private static final int LOOK_TICKS = 8;
+  /** With -Pclick="Settings,Icon size" nothing else is clicked. */
+  private static final String CLICKS = System.getProperty("codecity.click", "");
   private static final boolean FILMING = Boolean.getBoolean("codecity.frames");
 
   private ClientGameTestContext game;
@@ -51,7 +53,10 @@ public final class UseTheEditor implements FabricClientGameTest {
         (mc, screen, w, h) ->
             ScreenEvents.afterExtract(screen).register((s, g) -> pointer(g)));
     try {
-      use();
+      open();
+      if (CLICKS.isEmpty()) use();
+      else justThese();
+      leave();
     } catch (IOException e) {
       throw new java.io.UncheckedIOException(e);
     }
@@ -65,14 +70,27 @@ public final class UseTheEditor implements FabricClientGameTest {
     }
   }
 
-  private void use() throws IOException {
-    Map<String, Integer> before = files();
+  private void open() {
     game.getInput().resizeWindow(1708, 960);
     game.runOnClient(mc -> mc.options.guiScale().set(2));
     game.waitTicks(5);
     game.clickScreenButton(EditorClient.BUTTON);
     game.waitFor(mc -> mc.gui.screen() instanceof EditorScreen, 20 * 120);
     game.waitTicks(60);
+  }
+
+  /** Clicks only what it was told to, with a picture after each. */
+  private void justThese() {
+    int n = 0;
+    for (String name : CLICKS.split(",")) {
+      click(name.strip());
+      film(20);
+      look("just-" + ++n);
+    }
+  }
+
+  private void use() throws IOException {
+    Map<String, Integer> before = files();
     look("01-first-time");
 
     click("About");
@@ -190,6 +208,12 @@ public final class UseTheEditor implements FabricClientGameTest {
     click("Settings");
     game.waitTicks(20);
     look("23-codecity");
+    click("Badge darkness");
+    film(6);
+    for (int i = 0; i < 10; i++) click("-");
+    look("28-badge");
+    for (int i = 0; i < 10; i++) click("Undo");
+    film(6);
     click("Aurora intensity");
     film(6);
     look("24-aurora");
@@ -238,6 +262,9 @@ public final class UseTheEditor implements FabricClientGameTest {
     check(
         files().keySet().contains("structure/trial/" + HOUSE + ".nbt"),
         "the building is in the project: " + files().keySet());
+  }
+
+  private void leave() {
     var server = game.computeOnClient(mc -> mc.getSingleplayerServer());
     game.runOnClient(mc -> mc.gui.setScreen(new PauseScreen(true)));
     game.waitTicks(5);

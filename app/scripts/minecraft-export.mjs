@@ -20,8 +20,8 @@ const coveragePath = resolve(repo, 'minecraft/settings-coverage.json');
 // The mod's plaza, 48 x 56 blocks at 4 units a block.
 const PLAZA = { width: 192, depth: 224 };
 // Every icon has a square of this many pixels in one sheet, with room around it.
-// An icon is often its building's own color, so each sits on a dark badge that shows on any roof.
-const ICON = { slot: 128, margin: 6, padding: 14, corner: 24, badge: '#0d0b14a6', across: 16 };
+// An icon is often its building's own color, so a dark badge goes behind it. It's in the last slot.
+const ICON = { slot: 128, margin: 6, padding: 14, corner: 24, badge: '#0d0b14', across: 16 };
 // How far a color may be off, since each kind of computer smooths edges its own way.
 const SAME_COLOR = 40;
 const COVERAGE = new Set(['same', 'adapted', 'built-in', 'left-out']);
@@ -179,7 +179,7 @@ function iconTable() {
   const sheet = [...new Set(used)].sort();
   return {
     across: ICON.across,
-    down: Math.ceil(sheet.length / ICON.across),
+    down: Math.ceil((sheet.length + 1) / ICON.across),
     sheet,
     names: NAME_ICON,
     extensions: EXT_ICON,
@@ -194,7 +194,7 @@ async function iconSheet({ sheet: names, across, down }) {
   const size = badgeSize - 2 * padding;
   const canvas = createCanvas(slot * across, slot * down);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = badge;
+  const place = (i) => [(i % across) * slot + margin, Math.floor(i / across) * slot + margin];
   for (const [i, name] of names.entries()) {
     const svg = new JSDOM(readFileSync(resolve(iconPackage, `icons/${name}.svg`), 'utf8'), {
       contentType: 'image/svg+xml',
@@ -202,13 +202,13 @@ async function iconSheet({ sheet: names, across, down }) {
     svg.setAttribute('width', size);
     svg.setAttribute('height', size);
     const image = await loadImage(Buffer.from(svg.outerHTML));
-    const x = (i % across) * slot + margin;
-    const y = Math.floor(i / across) * slot + margin;
-    ctx.beginPath();
-    ctx.roundRect(x, y, badgeSize, badgeSize, corner);
-    ctx.fill();
+    const [x, y] = place(i);
     ctx.drawImage(image, x + padding, y + padding, size, size);
   }
+  ctx.fillStyle = badge;
+  ctx.beginPath();
+  ctx.roundRect(...place(names.length), badgeSize, badgeSize, corner);
+  ctx.fill();
   return canvas;
 }
 

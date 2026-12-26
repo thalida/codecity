@@ -68,6 +68,7 @@ tasks.named('runClientGameTest') {
     systemProperty 'codecity.film', film.get().asFile
     // Every moment as a picture makes the run several times longer.
     systemProperty 'codecity.frames', project.hasProperty('film')
+    systemProperty 'codecity.click', project.findProperty('click') ?: ''
     doFirst { delete film }
 }
 

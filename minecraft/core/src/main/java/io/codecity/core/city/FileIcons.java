@@ -22,6 +22,8 @@ public final class FileIcons {
   private static final String FILE = TABLE.get("file").getAsString();
   private static final String DATA = TABLE.get("data").getAsString();
   private static final Map<String, Spot> SHEET = sheet();
+  /** The dark badge that goes behind every icon. */
+  public static final Spot BADGE = slot(names().size());
 
   /** A part of the sheet, each side from 0 to 1. */
   public record Spot(float left, float top, float right, float bottom) {}
@@ -68,18 +70,25 @@ public final class FileIcons {
   }
 
   private static Map<String, Spot> sheet() {
+    List<String> names = names();
+    Map<String, Spot> out = new HashMap<>();
+    for (int i = 0; i < names.size(); i++) out.put(names.get(i), slot(i));
+    return Map.copyOf(out);
+  }
+
+  private static List<String> names() {
     List<String> names = new ArrayList<>();
     TABLE.getAsJsonArray("sheet").forEach(e -> names.add(e.getAsString()));
-    Map<String, Spot> out = new HashMap<>();
+    return names;
+  }
+
+  private static Spot slot(int i) {
     int across = TABLE.get("across").getAsInt();
     float w = 1f / across;
     float h = 1f / TABLE.get("down").getAsInt();
-    for (int i = 0; i < names.size(); i++) {
-      int column = i % across;
-      int row = i / across;
-      out.put(names.get(i), new Spot(column * w, row * h, (column + 1) * w, (row + 1) * h));
-    }
-    return Map.copyOf(out);
+    int column = i % across;
+    int row = i / across;
+    return new Spot(column * w, row * h, (column + 1) * w, (row + 1) * h);
   }
 
   private static JsonObject load() {

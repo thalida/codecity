@@ -52,6 +52,16 @@ public final class SettingsLoader {
     return shown ? number(world, "FILE_ICONS", "SIZE") : 0;
   }
 
+  /** Blocks between a roof and its icon. */
+  public static double iconHeight() {
+    return number(world, "FILE_ICONS", "HEIGHT");
+  }
+
+  /** From 0, no badge behind an icon, to 1, one nothing shows through. */
+  public static double badgeDarkness() {
+    return number(world, "FILE_ICONS", "BADGE");
+  }
+
   private static JsonObject everySetting() {
     JsonObject all = read("settings-defaults.json");
     for (var group : read("settings-own.json").entrySet()) {

@@ -51,8 +51,12 @@ class WorldSettingsTest {
   void iconsAreMinecraftsOwnSettings() {
     assertTrue(SettingsLoader.iconSize() > 0);
     settings.set(field("SIZE"), 12);
+    settings.set(field("HEIGHT"), 3);
+    settings.set(field("BADGE"), 0.5);
     settings.use();
     assertEquals(12, SettingsLoader.iconSize());
+    assertEquals(3, SettingsLoader.iconHeight());
+    assertEquals(0.5, SettingsLoader.badgeDarkness());
     settings.set(field("SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.iconSize());

@@ -29,11 +29,13 @@ public final class IconRenderer {
   /** How often the sheet is halved, so faraway icons don't shimmer. */
   private static final int HALVINGS = 4;
   private static final int CHUNK = 16;
-  /** Shares of an icon's size, and of how far away buildings show. */
-  private static final double ABOVE_ROOF = 0.25;
+  /** A share of how far away buildings show. */
   private static final double FADES_OVER = 0.1;
 
-  private record Placed(Vector3f at, FileIcons.Spot spot, int alpha) {}
+  /** How much nearer an icon is than its badge, so the badge is always the one behind. */
+  private static final float IN_FRONT = 0.002f;
+
+  private record Placed(Vector3f at, FileIcons.Spot spot, double shown) {}
 
   private static CityIcons city = new CityIcons(Level.OVERWORLD, List.of());
   private static Supplier<List<CityIcons.Icon>> more = List::of;
@@ -65,11 +67,13 @@ public final class IconRenderer {
     if (size == 0) return;
     var camera = frame.levelState().cameraRenderState;
     double limit = Minecraft.getInstance().options.getEffectiveRenderDistance() * CHUNK;
+    double rise = SettingsLoader.iconHeight() + size / 2;
     List<Placed> seen = new ArrayList<>();
-    place(inCity(), camera.pos, size, limit, seen);
-    place(more.get(), camera.pos, size, limit, seen);
+    place(inCity(), camera.pos, rise, limit, seen);
+    place(more.get(), camera.pos, rise, limit, seen);
     if (seen.isEmpty()) return;
 
+    double badge = SettingsLoader.badgeDarkness();
     float half = (float) size / 2;
     Vector3f right = camera.orientation.transform(new Vector3f(half, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, half, 0));
@@ -80,20 +84,18 @@ public final class IconRenderer {
             RenderTypes.text(SHEET),
             (pose, out) -> {
               for (Placed p : seen) {
-                FileIcons.Spot s = p.spot;
-                corner(out, pose, p, right, up, -1, 1, s.left(), s.top());
-                corner(out, pose, p, right, up, -1, -1, s.left(), s.bottom());
-                corner(out, pose, p, right, up, 1, -1, s.right(), s.bottom());
-                corner(out, pose, p, right, up, 1, 1, s.right(), s.top());
+                if (badge > 0) square(out, pose, p.at, FileIcons.BADGE, p.shown * badge, right, up);
+                Vector3f nearer = new Vector3f(p.at).mul(1 - IN_FRONT);
+                square(out, pose, nearer, p.spot, p.shown, right, up);
               }
             });
   }
 
   private static void place(
-      List<CityIcons.Icon> icons, Vec3 eye, double size, double limit, List<Placed> out) {
+      List<CityIcons.Icon> icons, Vec3 eye, double rise, double limit, List<Placed> out) {
     for (CityIcons.Icon icon : icons) {
       double x = icon.x() - eye.x;
-      double y = icon.y() + size * (ABOVE_ROOF + 0.5) - eye.y;
+      double y = icon.y() + rise - eye.y;
       double z = icon.z() - eye.z;
       // The way the game's own fog measures it, so an icon goes when its building does.
       double away = Math.max(Math.hypot(x, z), Math.abs(y));
@@ -103,19 +105,24 @@ public final class IconRenderer {
           new Placed(
               new Vector3f((float) x, (float) y, (float) z),
               FileIcons.spot(icon.name()),
-              (int) Math.round(255 * shown)));
+              shown));
     }
   }
 
+  private static void square(
+      VertexConsumer out, PoseStack.Pose pose, Vector3f at, FileIcons.Spot s, double shown,
+      Vector3f right, Vector3f up) {
+    int alpha = (int) Math.round(255 * shown);
+    corner(out, pose, new Vector3f(at).sub(right).add(up), alpha, s.left(), s.top());
+    corner(out, pose, new Vector3f(at).sub(right).sub(up), alpha, s.left(), s.bottom());
+    corner(out, pose, new Vector3f(at).add(right).sub(up), alpha, s.right(), s.bottom());
+    corner(out, pose, new Vector3f(at).add(right).add(up), alpha, s.right(), s.top());
+  }
+
   private static void corner(
-      VertexConsumer out, PoseStack.Pose pose, Placed p, Vector3f right, Vector3f up,
-      int across, int high, float u, float v) {
-    out.addVertex(
-            pose,
-            p.at.x + across * right.x + high * up.x,
-            p.at.y + across * right.y + high * up.y,
-            p.at.z + across * right.z + high * up.z)
-        .setColor(255, 255, 255, p.alpha)
+      VertexConsumer out, PoseStack.Pose pose, Vector3f at, int alpha, float u, float v) {
+    out.addVertex(pose, at.x, at.y, at.z)
+        .setColor(255, 255, 255, alpha)
         .setUv(u, v)
         .setLight(LightCoordsUtil.FULL_BRIGHT);
   }

@@ -24,6 +24,8 @@ public final class WorldSettings {
       List.of(
           new Field("FILE_ICONS", "SHOWN"),
           new Field("FILE_ICONS", "SIZE"),
+          new Field("FILE_ICONS", "HEIGHT"),
+          new Field("FILE_ICONS", "BADGE"),
           new Field("SCENE", "SKY_COLOR"),
           new Field("SCENE", "STARS_ENABLED"),
           new Field("SCENE", "STARS_DENSITY"),

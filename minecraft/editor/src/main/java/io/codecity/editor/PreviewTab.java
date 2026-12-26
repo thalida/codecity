@@ -62,7 +62,9 @@ final class PreviewTab extends EditorScreen.Tab {
   @Override
   WorldView world() {
     if (made() == null) return null;
-    world.show(Look.around(made().plot()));
+    double size = SettingsLoader.iconSize();
+    double icon = size == 0 ? 0 : SettingsLoader.iconHeight() + size;
+    world.show(Look.around(made().plot()).expandTowards(0, icon, 0));
     return world;
   }
 
