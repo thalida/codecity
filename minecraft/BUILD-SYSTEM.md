@@ -169,6 +169,8 @@ scores it.
    corners, walls, windows, door, base, colors. For each part ask whether a real builder would put it
    there, and why. Write down everything wrong before changing anything. Colors are compared with
    the real builds in the research, on every building, before they are used.
+   Before scoring, stand four of each building side by side (`just mc-photo-street`). A city repeats
+   them all, so each has to be an everyday building, not a landmark there would only be one of.
 3. Fresh reviewers move around whole plots in the real game, at a spread of the sizes files really
    have. They compare every part with the same part on three real houses and three real yards: worse,
    as good or better. "Worse" must name a difference in the blocks. A few plots have planted faults,

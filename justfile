@@ -207,6 +207,10 @@ mc-photo-look name *view:
 mc-photo-sheet out columns +shots:
     @cd minecraft/studio && python3 tools/sheet.py "$@"
 
+# Stand grown plots side by side as one plot, to see how a building looks repeated
+mc-photo-street out +names:
+    @cd minecraft/studio && python3 tools/street.py {{out}} {{names}}
+
 # Copy grown plots as NAME-plain, all in one material, to compare shapes without color.
 mc-photo-plain +names:
     @cd minecraft/studio && python3 tools/plain.py {{names}}

@@ -147,8 +147,8 @@ def grown(src, most=None, yard=False):
     return about | ({"most floors": most} if most else {}) | ({"yard": True} if yard else {})
 
 
-MOST = {"terrace": 8, "porch_house": 6, "station": 8, "glass_house": 4, "glass_house_two": 2, "glass_house_low": 1}
-NAMES = ("terrace", "porch_house", "station", "clock_tower", "corner_block", "glass_house", "glass_house_two", "glass_house_low")
+MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1}
+NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block", "flats")
 YARDS = ("railing_yard", "wall_yard", "garden_yard")
 if all(os.path.exists(f"pk/{n}.grow") for n in (*NAMES, *YARDS)):
     BUILDINGS = {n: (n, grown(n, MOST.get(n))) for n in NAMES} | {n: (n, grown(n, yard=True)) for n in YARDS}

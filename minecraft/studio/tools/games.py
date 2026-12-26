@@ -45,6 +45,7 @@ if __name__=='__main__':
     # open night A=B ... or open day A=B ... opens just that one; two at once slows the whole computer
     which={'night':['req2'],'day':['req']}[sys.argv[2]]; names=dict(a.split('=') for a in sys.argv[2:] if '=' in a); at={k:i*600 for i,k in enumerate(dict.fromkeys(names.values()))}
     # add as the last word: leaves the other game and its houses alone, for work beside it
+    if gone:=[k for k in at if not os.path.exists(f'{S}plots/{k}.txt')]: sys.exit(f'not grown yet: {gone}')  # the game would crash on them
     beside='add' in sys.argv; old={}
     if beside:
         old=json.load(open(S+'walk/houses.json')); assert not set(old)&set(names),'names already used'

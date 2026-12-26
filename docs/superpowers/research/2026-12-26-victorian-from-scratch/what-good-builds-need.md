@@ -32,22 +32,19 @@ be checked against everyday buildings too, not only against the other styles.
 | ------------- | ----------------------------------------------------------------------- | ------- | ---------------- |
 | Terrace       | round bays side by side, curved gables, pots along the roof             | 2 to 8  | V3, V9           |
 | Porch house   | porch that bends round a domed corner tower, low bowed roof             | 2 to 6  | V4, V7, V24      |
-| Station       | two domed pavilions, a fan window between them, a low glass shed behind | 2 to 4  | V11, V12, V14    |
-| Clock tower   | broad base, shaft with bays, clocks, open columns, a small dome         | 6 to 32 | V15, V17, V19    |
+| Bay house     | a door in the middle, a bay each side, a hipped roof, an end chimney each side | 1 to 6 | V3, V6 |
+| Flats         | stacked bays under curved gables, stone strips between, a top floor set back | 5 to 32 | V9, V20 |
 | Mansard block | bowed roof with round dormers and an iron rail, domed corner            | 5 to 32 | V7, V8, V20, V23 |
-| Glass house   | dark ribs, round roof, a dome in the middle                             | 1 to 3  | V14, V15         |
 
-A station is where things pass through, a clock tower keeps time, a glass house is where
-small things are grown, a terrace is one unit repeated. The shape stays general, so any
-file may land in any of them; its type is told by the icon above it.
+A city repeats every building many times, so each has to be an everyday one. A station, a
+clock tower and a glass house were built and dropped: four in a row made no sense.
 
 ## Growing
 
 - Terrace: repeat a whole house or a bay, with a plain bay as the other version.
-- Station: repeat the shed backward, and the middle between the pavilions sideways.
+- Bay house: repeat the wall between a bay and the door, and the depth.
 - Mansard block: repeat a bay sideways and a floor upward; a ledge every few floors stops tall ones looking endless (V20).
-- Clock tower: repeat the shaft floor. The base, clocks and columns never repeat.
-- Glass house: repeat one rib to the next rib.
+- Flats: repeat a strip sideways and a floor upward. The end bays and gables never repeat.
 
 ## Yards
 
