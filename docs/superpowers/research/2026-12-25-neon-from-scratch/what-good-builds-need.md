@@ -1,18 +1,20 @@
 # What good cyberpunk builds share
 
-From the 20 builds and cities in [builds.md](builds.md). Counts are by eye from still frames.
+From the 20 builds and cities in [builds.md](builds.md), whose numbers are used here. A build is only listed
+where its note describes the thing, so the real number may be higher.
 
-| Seen in | What |
+| What | Seen in |
 |---|---|
-| 18 of 20 | One calm main material, usually dark. Color comes from light, signs and a few trim lines, not from mixing walls |
-| 17 of 20 | Straight lit lines or bands at the floor edges, up a corner, or framing the front |
-| 15 of 20 | Parts of different height or depth pushed into each other. Never one plain box |
-| 14 of 20 | A sign that is part of the outline: on the roof, or hanging off the side, 1 to 3 floors high |
-| 14 of 20 | Machines on a flat roof: masts in groups, vents, stacks, tanks, a railing |
-| 12 of 20 | Things on the walls: gray box units, pipes that turn corners, cables |
-| 11 of 20 | A low, wide, very lit opening at street level under an awning or thick ledge |
-| 9 of 20 | Rough and busy at the bottom, clean toward the top |
-| 8 of 20 | Copper in one or more ages as trim |
+| Color comes from light, signs and trim over one calm main material | N2, N3, N4, N5, N8, N13, N14, N15, N16, N17, N20 |
+| Or each part (N6, N9, N11) or each building (N19) has one strong color of its own | N6, N9, N11, N19 |
+| Lit or striped lines at the floor edges, up the wall, or framing the front | N2, N3, N4, N5, N10, N11, N14, N16, N17, N19, N20 |
+| Parts of different height or depth pushed into each other, or steps in as it rises | N1, N3, N6, N7, N8, N9, N11, N12, N13, N14, N19 |
+| A big sign, mostly on the roof | N1, N2, N3, N4, N7, N8, N19 |
+| Machines on a flat roof: masts in groups, vents, stacks, a railing | N1, N2, N3, N5, N8, N11, N17 |
+| Things hung on the walls: gray box units, pipes, cables, screens | N1, N5, N6, N9, N10, N11 |
+| A wide lit opening at street level | N1, N2, N3, N4, N8 |
+| Copper as trim or as a whole part | N1, N2, N5, N6, N10, N11 |
+| Rough and dirty at the bottom, clean toward the top | N11 (its builder says so) |
 
 What it is not: scattered glowing blocks, a different color on every wall, sloped roofs as the main shape,
 the same window everywhere, thin poles with nothing on them, a bare box with a neon edge.

@@ -121,6 +121,13 @@ https://www.youtube.com/watch?v=pfkkSYIF9Vk frames 29:00, 29:20, 29:35; https://
 - More frames: [8:01 and 9:15](https://www.youtube.com/watch?v=S2h_GhXe-j4&t=481) a whole wall as one lit picture, and next to it a rounded tower wrapped in lit green and purple bands with dark ledges between; [8:26](https://www.youtube.com/watch?v=U0MLt7qdX_U&t=506) orange, purple and teal strips on one front; [11:48](https://www.youtube.com/watch?v=U0MLt7qdX_U&t=708) dark blue box with a teal cap line and lit windows; [16:18](https://www.youtube.com/watch?v=U0MLt7qdX_U&t=978) the same at night.
 - Low buildings in front mix Japanese-style roofs and sign boards. Big gate over the street.
 
+### N20. impulseSV's city, Hermitcraft 10 (plain Minecraft, daylight)
+https://www.youtube.com/watch?v=yDf2aYI6k58 frames 0:51, 2:34, 9:26, 12:51, 16:17
+- Red block tower: full-height ribs at the corners, a column of purple lit panels up the middle of the front, one panel per floor with a dark ledge between.
+- Street: dark mixed gray, white lit curb lines, plots are plain light gray slabs level with the curb.
+- Front made of joined strips, white, orange, red and purple, with a full-height light tube on the corner:
+  https://www.youtube.com/watch?v=5K9OXb32srY frame 5:32.
+
 ## Parts, from idea videos (plain Minecraft)
 
 | Part | How it is built | Seen at |
@@ -139,8 +146,3 @@ https://www.youtube.com/watch?v=pfkkSYIF9Vk frames 29:00, 29:20, 29:35; https://
 | Rubbish | Brown trapdoors and carpets as cardboard, cobweb scraps, old sofa, cart, bins | [5:13](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=313), [6:09](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=369) |
 | Food stall | Striped awning 5 or 6 wide, counter, stools | [10:53](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=653) |
 | Vending machine | Copper box 4 wide with a lit middle and pictures | [11:50](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=710) |
-
-### N20. impulseSV's city, Hermitcraft 10 (plain Minecraft, daylight)
-https://www.youtube.com/watch?v=yDf2aYI6k58 frames 0:51, 2:34, 9:26, 12:51, 16:17
-- Red block tower: full-height ribs at the corners, a column of purple lit panels up the middle of the front, one panel per floor with a dark ledge between.
-- Street: dark mixed gray, white lit curb lines, plots are plain light gray slabs level with the curb.
