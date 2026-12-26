@@ -76,13 +76,13 @@ def mast_hall(n):
     """A hall with nothing holding its roof but rods, let down from tall masts in the file's color."""
     b, W, D, T = B(), 25, 21, 4 * n
     plinth(b, 0, W - 1, 0, D - 1)
-    glass_box(b, 1, W - 2, 3, D - 4, 0, n, PANEL)
+    glass_box(b, 1, W - 2, 3, D - 4, 0, n)
     for s in sides(b, 1, W - 2, 3, D - 4):
         ends = s.way in ("east", "west")
         bars(s, (u for u in range(1, s.n) if u % (3 if ends else 4) == (0 if ends else 3)), 1, T - 1)
         for q in range(4, T, 4):
-            s.box(0, s.n - 1, q, q, 1, 1, sl(BEAM, "top"))
-    b.box(0, T, 0, W - 1, T, D - 1, BEAM), ring(b, 0, W - 1, 0, D - 1, T, PANEL)
+            s.box(0, s.n - 1, q, q, 1, 1, sl(WALL, "top"))
+    b.box(0, T, 0, W - 1, T, D - 1, BEAM), ring(b, 0, W - 1, 0, D - 1, T, WALL)
     for x in range(4, W, 8):
         b.box(x, T + 1, 0, x, T + 1, D - 1, FRAME)
         for z, way in ((0, 1), (D - 1, -1)):

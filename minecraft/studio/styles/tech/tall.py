@@ -106,7 +106,7 @@ def drums(n):
 
 
 def crossed(tops=(("x", 3), ("belt", 1), ("x", 3))):
-    """Glass floors held by a frame of big crosses, every so often a floor of machines behind slats."""
+    """Glass floors held by a frame with big crosses in the file's color, every so often a floor of machines behind slats."""
     b, W, D = B(), 25, 25
     n = 1 + sum(f for _, f in tops)
     T = 4 * n
@@ -119,7 +119,7 @@ def crossed(tops=(("x", 3), ("belt", 1), ("x", 3))):
             if kind == "x":
                 for bay in range(0, s.n - 1, 12):
                     for i in range(1, 12):
-                        s.box(bay + i, bay + i, y + i - 1, y + i, 0, 0, FRAME), s.box(bay + 12 - i, bay + 12 - i, y + i - 1, y + i, 0, 0, FRAME)
+                        s.box(bay + i, bay + i, y + i - 1, y + i, 0, 0, WALL), s.box(bay + 12 - i, bay + 12 - i, y + i - 1, y + i, 0, 0, WALL)
         if kind == "belt":
             for s in S:
                 s.box(0, s.n - 1, y + 1, y + 3, 0, 0, WALL)
@@ -135,7 +135,8 @@ def crossed(tops=(("x", 3), ("belt", 1), ("x", 3))):
     b.box(6, T + 1, 6, W - 7, T + 5, D - 7, WALL), b.box(6, T + 6, 6, W - 7, T + 6, D - 7, sl(BEAM))
     for s in sides(b, 6, W - 7, 6, D - 7):
         s.box(1, s.n - 2, T + 3, T + 4, 0, 0, DARK), s.box(1, s.n - 2, T + 4, T + 4, 1, 1, td("iron", "out", "top", "true"))
-    for x, z in ((8, 8), (W - 9, D - 9)):
-        mast(b, x, z, T + 6, 12)
+    unit(b, 10, 10, T + 6)
+    for x, z, h in ((3, 3, 18), (5, 3, 12), (3, 5, 9)):  # one group in a corner that never repeats
+        mast(b, x, z, T + 1, h)
     entrance(S[0], 18, 2)
     return b
