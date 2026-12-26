@@ -580,8 +580,7 @@ function _layoutDir(
 
 // Walks the tree into a street network in world coordinates. `color` starts
 // null: the renderer calls getBuildingColor before drawing.
-/** @param onPlaced Called once per node as the packer commits it, so a caller
- *  that knows the node count can turn the pack into a percent.
+/** @param onPlaced Called once per node as the packer commits it.
  *  @param startArea Kept clear when given. The web app never passes one. */
 export function layoutCity(
   manifest: ManifestLike | DirLike,

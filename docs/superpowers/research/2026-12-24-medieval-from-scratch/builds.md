@@ -22,10 +22,10 @@ The findings are in [what-good-builds-need.md](what-good-builds-need.md).
 - Most finished shots use shaders. Builds in mostly plain Minecraft: S4, M4, M9,
   M10, T1, W1, W2. T5 and T7 are plain while being built.
 
-| | Small | Medium | Tall | Weathered |
-|---|---|---|---|---|
-| Buildings | S1 to S5 | M1 to M12 | T1 to T7 | W1 to W4 |
-| Floors | 1 to 2 | 3 to 4 | 5 or more | 1 to 2 |
+|           | Small    | Medium    | Tall      | Weathered |
+| --------- | -------- | --------- | --------- | --------- |
+| Buildings | S1 to S5 | M1 to M12 | T1 to T7  | W1 to W4  |
+| Floors    | 1 to 2   | 3 to 4    | 5 or more | 1 to 2    |
 
 Floors include a room inside the roof. A few builds sit on the edge of a group,
 and their notes say so.
@@ -35,6 +35,7 @@ and their notes say so.
 ## Small: 1 to 2 floors
 
 ### S1. Medieval House, 5x5 building system
+
 andyisyoda, 24:45, https://www.youtube.com/watch?v=moNF8yen0A4
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 2:22, 4:09, 5:55, 7:41, 9:28, 11:14, 12:22, 13:01, 14:47, 16:33, 18:20, 20:06, 21:53, 23:08, 23:26, 23:38, 24:00 to 24:22
@@ -54,6 +55,7 @@ andyisyoda, 24:45, https://www.youtube.com/watch?v=moNF8yen0A4
 - **Floors differ:** heavy plain stone below, light framed timber above.
 
 **Block by block**
+
 - **Frames:** 0:40, 2:38, 4:36, 6:35, 8:33, 10:31, 12:29, 14:27, 16:25, 18:24, 20:22, 22:20.
 - **Height, bottom to top:** stone 3, log beam 1, white panel 3, log beam 1, then the gable (16:25, 22:20).
 - **Wall layers, outside in:** shutters and the wood row under the roof; then logs and white panels in one flat plane; then the stone foot, set back 1 below.
@@ -68,6 +70,7 @@ andyisyoda, 24:45, https://www.youtube.com/watch?v=moNF8yen0A4
 - **Blocks:** oak log, white wool, stone brick, brick stairs, cobblestone, oak trapdoor, glass pane, oak planks for floors.
 
 ### S2. Medieval Starter House
+
 TheMythicalSausage, 13:08, https://www.youtube.com/watch?v=l7a52TJ4EUg
 
 **Frames:** 0:10 to 0:30, 1:15, 2:12, 3:08, 4:05, 5:01, 5:58, 6:34, 6:54, 7:51, 8:47, 9:43, 10:40, 11:36, 12:05 to 12:56
@@ -87,6 +90,7 @@ TheMythicalSausage, 13:08, https://www.youtube.com/watch?v=l7a52TJ4EUg
 - **Floors differ:** narrow stone floor under a porch, wider timber floor above.
 
 **Block by block**
+
 - **Frames:** 1:00, 2:02, 3:05, 4:07, 5:09, 5:30, 6:11, 6:45, 7:14, 8:16, 9:18, 10:20, 11:23, 12:25, 12:50.
 - **Ground floor:** 5x3 of stone and cobble. Each corner has a pillar 3 high standing outside the core: stair-block foot, wooden post, stone cap (3:05, 7:14). The pillars line up with the ring above.
 - **Floor line:** a flat ring of oak logs, 7x5, 1 high (3:05).
@@ -101,6 +105,7 @@ TheMythicalSausage, 13:08, https://www.youtube.com/watch?v=l7a52TJ4EUg
 - **Blocks:** oak planks and oak stairs (labels at 4:07 and 6:11), oak log, stripped oak log, spruce stairs, slab and trapdoor, cobblestone, stone, stone stairs.
 
 ### S3. Starter Medieval House
+
 NeatCraft, 13:41, https://www.youtube.com/watch?v=zGfYhB95XY4
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 1:19, 2:18, 3:16, 4:15, 5:14, 6:13, 6:51, 7:12, 8:11, 9:10, 10:08, 11:07, 12:06, 12:36 to 13:29
@@ -120,6 +125,7 @@ NeatCraft, 13:41, https://www.youtube.com/watch?v=zGfYhB95XY4
 - **Floors differ:** plain plank wall below, gable with a window and a small sill above.
 
 **Block by block**
+
 - **Frames:** 0:14, 0:18, 0:25, 0:50, 1:15, 1:40, 2:05, 2:30, 2:55, 3:20, 3:45, 4:10, 4:35, 5:00, 5:25, 5:50, 6:15, 6:40, 6:50, 7:05, 7:30, 7:55, 8:20, 8:45, 9:10, 9:35, 10:00, 12:36, 13:10.
 - **Plan (0:18):** 7x7 with a corner post at each corner. The door is in the 4th of 7 blocks, so the exact middle. The turret piece is 3 long and sticks out 2 from the side, nearer the front.
 - **Beams (1:15, 5:25):** logs lie on top of the posts, and their ends stick out 1 past each corner. A stone button sits on each cut end.
@@ -134,6 +140,7 @@ NeatCraft, 13:41, https://www.youtube.com/watch?v=zGfYhB95XY4
 - **Builder's block list (0:14), read from small icons:** spruce log 45, planks 10, stairs 50, slabs 38, trapdoors 33, fences 25, fence gates 9, door 1; oak planks 85, stripped log 16; cobblestone 88, stairs 7, slabs 4, walls 3, buttons 4; dark tiles 40, tile stairs 34; blue panes 5, torches 18, ladders 11, barrels 3.
 
 ### S4. Simple Medieval House, Vanilla
+
 Dreymasmith Dreams, 7:07, no shaders, https://www.youtube.com/watch?v=_OJ2WyR_pMc
 
 **Frames:** 0:03, 0:07, 0:10, 0:18, 0:41, 1:12, 1:42, 2:13, 2:43, 3:14, 3:34, 3:45, 4:15, 4:46, 5:17, 5:47, 6:18, 6:33 to 7:01
@@ -154,6 +161,7 @@ Dreymasmith Dreams, 7:07, no shaders, https://www.youtube.com/watch?v=_OJ2WyR_pM
 - **Its village (0:03, 0:10):** bigger houses use the same recipe with closer posts, a stone foot, a low side roof, and a different roof wood on each house.
 
 **Block by block**
+
 - **Frames:** 0:35, 1:08, 1:41, 2:15, 2:48, 3:21, 3:54, 4:27, 5:00, 5:34, 6:07, 6:40.
 - **Wall:** 5 wide, 3 high, 1 thick (1:41, 5:00).
 - **Roof slope:** 1 up, 1 in. 7 half rows, so 3.5 high: 3 stairs on each side and a slab along the top (5:00).
@@ -167,6 +175,7 @@ Dreymasmith Dreams, 7:07, no shaders, https://www.youtube.com/watch?v=_OJ2WyR_pM
 - **Use:** the simplest full recipe here, and in plain Minecraft.
 
 ### S5. Easy Medieval Townhouse
+
 BlueNerd, 28:29, https://www.youtube.com/watch?v=Pmgqy_cfIAk
 
 **Frames:** 0:03 to 0:30, 2:44, 4:46, 6:49, 8:51, 10:54, 12:56, 14:15, 14:58, 17:01, 19:03, 21:06, 23:08, 25:11, 26:12, 26:38, 27:12, 27:41, 28:03
@@ -187,6 +196,7 @@ BlueNerd, 28:29, https://www.youtube.com/watch?v=Pmgqy_cfIAk
 - **Second house (27:12, 28:03):** the same plan with a lighter roof reads as a different house.
 
 **Block by block**
+
 - **Frames:** 0:10, 1:00, 1:15, 2:00, 3:11, 5:22, 7:33, 9:44, 11:55, 12:10, 14:05, 16:16, 18:27, 20:38, 22:49, 25:00.
 - **Plan (1:15):** posts sit 1 outside the wall line. Along two sides they are 4 apart, along the other two 6 apart. One corner of the square is left out for the yard.
 - **Wall layers, outside in:** log posts, then the wall 1 behind, then openings.
@@ -207,6 +217,7 @@ BlueNerd, 28:29, https://www.youtube.com/watch?v=Pmgqy_cfIAk
 ## Medium: 3 to 4 floors
 
 ### M1. Big Medieval Tavern (Inn)
+
 NeatCraft, 48:39, https://www.youtube.com/watch?v=jOlZKkc371c
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 0:44, 4:40, 8:09, 11:38, 15:07, 18:37, 22:06, 24:20, 25:35, 29:04, 32:33, 36:03, 39:32, 43:01, 44:46, 45:29, 46:20, 46:28, 47:12, 47:17, 47:55
@@ -227,6 +238,7 @@ NeatCraft, 48:39, https://www.youtube.com/watch?v=jOlZKkc371c
 - **Late step (47:55):** odd stairs and slabs are mixed into the roof for texture.
 
 ### M2. Big Medieval Mansion
+
 NeatCraft, 35:15, https://www.youtube.com/watch?v=2hTDa2sz9ms
 
 **Frames:** 0:03, 0:08, 0:10, 0:11, 0:18, 0:30, 0:32, 0:45, 1:10, 3:23, 5:54, 8:26, 10:57, 13:29, 16:01, 17:38, 18:32, 21:04, 23:35, 26:07, 28:38, 31:10, 32:26, 32:57, 33:00, 33:40, 34:12 to 34:43
@@ -246,6 +258,7 @@ NeatCraft, 35:15, https://www.youtube.com/watch?v=2hTDa2sz9ms
 - **Floors differ:** each floor has its own panel: stone with posts, then big diagonal braces in the outer parts, then paired windows under gables.
 
 ### M3. Medieval Town House
+
 Catlinecrafting, 51:55, https://www.youtube.com/watch?v=W7JAuCz45jQ
 
 **Frames:** 0:03, 0:11, 0:18, 0:30, 0:47, 4:59, 8:42, 12:25, 16:08, 19:51, 23:35, 25:58, 27:18, 31:01, 34:44, 38:28, 42:11, 45:54, 47:46, 48:33, 49:35, 50:22, 50:28, 51:08
@@ -265,6 +278,7 @@ Catlinecrafting, 51:55, https://www.youtube.com/watch?v=W7JAuCz45jQ
 - **Floors differ:** plain heavy stone, then a dense tall timber screen.
 
 ### M4. Medieval Townhouse
+
 TheMythicalSausage, 37:12, no shaders, https://www.youtube.com/watch?v=txYK_1qeUfA
 
 **Frames:** 0:10 to 0:34, 3:34, 6:14, 8:54, 11:34, 14:14, 16:54, 18:36, 19:34, 22:14, 24:54, 27:34, 30:14, 32:53, 34:14, 34:47, 35:32, 36:05, 36:10, 36:39, 36:45
@@ -284,6 +298,7 @@ TheMythicalSausage, 37:12, no shaders, https://www.youtube.com/watch?v=txYK_1qeU
 - **Floors differ:** shop front, one showpiece window, dark plank roof floor.
 
 ### M5. FOUR Storey Medieval House
+
 andyisyoda, 36:04, https://www.youtube.com/watch?v=XwBQGM-4NQ4
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 0:54, 2:43, 3:27, 4:31, 6:03, 6:19, 8:07, 8:38, 9:55, 11:13, 11:44, 13:32, 13:48, 15:20, 16:23, 17:08, 18:57, 20:45, 21:33, 22:33, 24:08, 24:21, 26:09, 26:43, 27:58, 29:19, 29:46, 31:34, 31:54, 33:22, 33:44, 34:27, 35:04, 35:11, 35:32
@@ -303,6 +318,7 @@ andyisyoda, 36:04, https://www.youtube.com/watch?v=XwBQGM-4NQ4
 - **Floors differ:** the building gets smaller at the terrace, then most of the height is roof.
 
 ### M6. Medieval Tower House
+
 Kwell, 14:54, https://www.youtube.com/watch?v=aCC5mW_KHu0
 
 **Frames:** 0:03, 0:04, 0:10, 0:11, 0:18, 0:30, 1:26, 2:30, 3:34, 4:38, 5:42, 6:46, 7:27, 7:50, 8:54, 9:58, 11:02, 12:06, 13:10, 13:43, 13:56, 14:14, 14:29, 14:41
@@ -322,6 +338,7 @@ Kwell, 14:54, https://www.youtube.com/watch?v=aCC5mW_KHu0
 - **Floors differ:** rough grey below the ledge, pale and framed above.
 
 ### M7. Wizard Tower, part 1
+
 Zaypixel, 30:25, https://www.youtube.com/watch?v=EaRyDI0HjJY (part 2 not seen)
 
 **Frames:** 0:03, 0:10, 0:18, 0:28, 0:30, 2:55, 5:06, 7:16, 9:27, 11:38, 13:49, 15:13, 16:00, 18:10, 20:21, 22:32, 24:43, 26:54, 27:59, 28:20, 28:26, 29:03, 29:30, 29:34, 29:58
@@ -341,6 +358,7 @@ Zaypixel, 30:25, https://www.youtube.com/watch?v=EaRyDI0HjJY (part 2 not seen)
 - **Floors differ:** tall stone with the door, narrower stone with one window, light open top.
 
 ### M8. Tall Medieval Townhouse
+
 Mechitect, 9:13, https://www.youtube.com/watch?v=DeJEJAPYj8s
 
 **Frames:** 0:14, 0:42, 1:09, 1:37, 2:05, 2:32, 3:00, 3:28, 3:55, 4:23, 4:51, 5:18, 5:46, 6:14, 6:41, 7:09, 7:37, 8:04, 8:32, 9:00
@@ -361,6 +379,7 @@ Mechitect, 9:13, https://www.youtube.com/watch?v=DeJEJAPYj8s
 - **Before and after:** from 1:09 to 2:05 it is a flat plain box. By 6:14 to 6:41 the ledges, corners and trim are on and it looks like a house. The size did not change.
 
 ### M9. Medieval Tower House
+
 TheMythicalSausage, 42:05, https://www.youtube.com/watch?v=A2sBWNKIG9E
 
 **Frames:** 0:10 to 0:38, 4:02, 7:03, 10:04, 13:05, 16:06, 19:07, 21:03, 22:08, 25:09, 28:10, 31:11, 34:12, 37:13, 38:44, 39:21, 40:12, 40:50, 40:55, 41:28
@@ -380,6 +399,7 @@ TheMythicalSausage, 42:05, https://www.youtube.com/watch?v=A2sBWNKIG9E
 - **Floors differ:** nearly blank below, all the detail on top.
 
 ### M10. Simple Medieval Townhouse
+
 McCoolHandLuke, 18:22, no shaders, https://www.youtube.com/watch?v=l2HkqqoGf7w
 
 **Frames:** 0:18, 0:30, 1:00, 1:46, 3:05, 4:24, 4:28, 5:43, 7:02, 8:21, 9:40, 12:17, 13:36, 16:14, 17:10
@@ -393,6 +413,7 @@ McCoolHandLuke, 18:22, no shaders, https://www.youtube.com/watch?v=l2HkqqoGf7w
 - **Not seen or not counted:** wall heights, post spacing, door surround, chimney, base.
 
 ### M11. Medieval Town Hall, 19x17
+
 LionCheater, 35:39, https://www.youtube.com/watch?v=zqEnMiyfK2w
 
 **Frames:** 0:01, 0:02, 0:03, 0:04, 0:10, 0:18, 0:30, 0:32, 3:25, 5:58, 8:32, 11:05, 13:38, 16:12, 17:50, 18:45, 21:18, 23:51, 26:25, 28:58, 31:31, 32:48, 33:20, 34:03, 34:35, 34:39, 34:50, 35:04, 35:07, 35:08, 35:15
@@ -412,6 +433,7 @@ LionCheater, 35:39, https://www.youtube.com/watch?v=zqEnMiyfK2w
 - **Floors differ:** open stone porch, balconies with small gables, plain wall and roof. The tower stays plain and rises past all of it.
 
 ### M12. Medieval Town Hall, very wide
+
 Catlinecrafting, 66:13, https://www.youtube.com/watch?v=G-uAbXrn2rY
 
 **Frames:** 0:03, 0:08, 0:10, 0:18, 0:20, 0:30, 0:35, 1:00, 6:21, 11:05, 15:50, 20:35, 25:20, 30:04, 33:07, 34:49, 39:34, 44:18, 49:03, 53:48, 58:33, 60:55, 61:55, 63:14, 64:14, 64:22, 65:13
@@ -436,6 +458,7 @@ Catlinecrafting, 66:13, https://www.youtube.com/watch?v=G-uAbXrn2rY
 ## Tall: 5 floors or more
 
 ### T1. Norman Castle Keep
+
 dudieboy, 35:03, plain Minecraft, https://www.youtube.com/watch?v=XuCM4_LZshc
 
 **Frames:** 0:03, 0:10, 0:18, 0:30, 0:32, 3:22, 3:56, 5:07, 5:52, 6:18, 7:29, 8:23, 8:41, 9:52, 10:54, 11:03, 12:14, 13:24, 14:37, 15:48, 15:55, 16:59, 17:32, 18:10, 18:26, 19:21, 20:33, 20:56, 21:44, 22:55, 23:27, 24:06, 25:17, 25:58, 26:29, 27:40, 28:29, 28:51, 30:02, 30:59, 31:13, 32:15, 32:25, 32:46, 33:28, 34:00, 34:04, 34:31
@@ -450,6 +473,7 @@ dudieboy, 35:03, plain Minecraft, https://www.youtube.com/watch?v=XuCM4_LZshc
 - **Materials:** stone brick and close matches 93%, wood 4%, banners 3%.
 
 Floor by floor:
+
 1. Store room. No windows. Sloped foot outside.
 2. Great hall. Thin slits only. The door is here.
 3. Upper hall. Slits, banners outside.
@@ -459,6 +483,7 @@ Floor by floor:
 - **Weathering:** mossy and cracked blocks added in patches at the end (34:04).
 
 ### T2. Castle Tower
+
 Stevler, 45:28, https://www.youtube.com/watch?v=egXsMjJ19wo
 
 **Frames:** 0:10, 0:14, 0:18, 0:30, 0:41, 1:39, 2:57, 4:14, 4:21, 5:32, 6:49, 7:37, 8:07, 9:25, 10:42, 10:52, 12:00, 13:17, 14:08, 14:35, 15:53, 17:10, 17:23, 18:28, 19:46, 20:39, 21:03, 22:21, 22:44, 23:38, 23:54, 24:56, 26:13, 27:10, 28:49, 30:06, 30:25, 31:24, 32:41, 33:41, 36:56, 40:12, 41:50, 42:30, 43:25, 44:06, 44:11, 44:43, 44:45, 44:47
@@ -473,6 +498,7 @@ Stevler, 45:28, https://www.youtube.com/watch?v=egXsMjJ19wo
 - **Materials:** stone brick and andesite 85%, wood 15%.
 
 Floor by floor:
+
 1. Plain stone with the door. A shorter part joins at the side with its own wall top, and a low part with a wooden roof.
 2. Plain stone. Slits 1x2, about 8 above the ones below (rough count).
 3. Three to four tall openings in a row, wooden shutters and rails.
@@ -482,6 +508,7 @@ Floor by floor:
 7. The cone.
 
 ### T3. Fantasy Wizard Tower, parts 1 to 3
+
 DiddiHD, https://www.youtube.com/watch?v=oua4ERZ6Wps (25:11), https://www.youtube.com/watch?v=b2mCh3_BpAM (24:30), https://www.youtube.com/watch?v=YUoirwaqUHc (24:16)
 
 **Frames, part 1:** 0:03 to 0:30, 2:25, 4:13, 6:01, 7:50, 9:38, 11:26, 12:36, 13:14, 15:03, 16:51, 18:39, 20:27, 22:16, 23:10, 23:32, 24:03, 24:28, 24:48
@@ -498,6 +525,7 @@ DiddiHD, https://www.youtube.com/watch?v=oua4ERZ6Wps (25:11), https://www.youtub
 - **Materials:** dark stone in many cuts 65%, teal wood roofs 25%, other 10%.
 
 From bottom to top:
+
 1. Wide foot with uprights and the door.
 2. A ring of columns with openings.
 3. A wide roof that runs right round.
@@ -509,6 +537,7 @@ From bottom to top:
 - **Style:** fantasy.
 
 ### T4. Mage Tower
+
 BuildBros, 6:42, https://www.youtube.com/watch?v=TguTx39RyuY
 
 **Frames:** 0:03 to 0:39, 1:07, 1:36, 2:05, 2:34, 3:03, 3:21, 3:32, 4:00, 4:29, 4:58, 5:27, 5:56, 6:10 to 6:36
@@ -527,6 +556,7 @@ BuildBros, 6:42, https://www.youtube.com/watch?v=TguTx39RyuY
 - **Why it matters:** the best example here of a building that keeps going up.
 
 ### T5. Fantasy Medieval Tower Cottage, Build it 4 Ways
+
 Jax and Wild, 53:02, https://www.youtube.com/watch?v=p4JiUN8wH60
 
 **Frames:** 0:03, 0:04, 0:18, 0:20, 0:30, 0:48, 1:55, 3:45, 5:05, 5:34, 7:24, 8:53, 9:14, 11:03, 12:41, 12:53, 14:42, 16:29, 16:32, 18:21, 20:11, 20:17, 22:01, 23:50, 24:05, 25:40, 26:31, 27:29, 27:53, 29:19, 31:09, 31:41, 32:58, 34:48, 35:29, 36:37, 38:27, 39:17, 40:17, 42:06, 43:05, 43:56, 45:46, 46:53, 48:47, 49:35, 50:38, 51:26, 51:30, 52:14
@@ -541,6 +571,7 @@ Jax and Wild, 53:02, https://www.youtube.com/watch?v=p4JiUN8wH60
 - **Materials:** wood 40%, near-white walls 25%, red roof 25%, leaves 10%.
 
 Floor by floor:
+
 1. Cobble foot, middle post, a bay with a hood.
 2. A short band of small panels, then a big round blue window in a timber ring.
 3. Split panels with small windows.
@@ -552,6 +583,7 @@ Floor by floor:
 - **Four versions (52:14):** the same shape in four sets of colors looks like four houses.
 
 ### T6. Watchtower
+
 Cortezerino, 28:54, https://www.youtube.com/watch?v=VtPZ9V9BxRA
 
 **Frames:** 0:03, 0:10, 0:18, 0:26, 0:30, 1:00, 2:46, 4:50, 6:55, 8:59, 11:03, 13:07, 14:27, 15:12, 17:16, 19:20, 21:25, 23:29, 25:33, 26:35, 27:01, 27:36, 28:02 to 28:28
@@ -569,6 +601,7 @@ Cortezerino, 28:54, https://www.youtube.com/watch?v=VtPZ9V9BxRA
 - **Floors differ:** about two thirds is plain shaft. All the show is at the top.
 
 ### T7. Wizard Tower in ONE CHUNK
+
 Pixlriffs, 9:12, https://www.youtube.com/watch?v=5cgZ8tacUew
 
 **Frames:** 0:03, 0:04, 0:09, 0:10, 0:18, 0:30, 0:53, 1:32, 2:12, 2:52, 3:31, 4:11, 4:36, 4:50, 5:30, 6:10, 6:49, 7:29, 8:08, 8:28, 8:36, 8:47, 8:56, 8:57, 9:04, 9:05
@@ -590,6 +623,7 @@ Pixlriffs, 9:12, https://www.youtube.com/watch?v=5cgZ8tacUew
 ## Weathered
 
 ### W1. Abandoned House
+
 TheMythicalSausage, 37:19, plain Minecraft, https://www.youtube.com/watch?v=DQ0a0qufQjY
 
 **Frames:** 0:10 to 0:34, 3:35, 6:15, 8:55, 11:36, 14:16, 16:57, 18:40, 19:37, 22:18, 24:58, 27:39, 30:19, 33:00, 34:20, 34:53, 35:38, 36:12, 36:16, 36:45
@@ -602,6 +636,7 @@ TheMythicalSausage, 37:19, plain Minecraft, https://www.youtube.com/watch?v=DQ0a
 - **Ground:** patches of gravel, stone and dirt run out from the wall (8:55).
 
 ### W2. How to make ANY BUILDING look RUINED
+
 R0ckBu1lder, 5:57, plain Minecraft, https://www.youtube.com/watch?v=bMMi-Lo6eTA
 
 **Frames:** 0:03, 0:06, 0:18, 0:30, 0:34, 1:00, 1:25, 1:51, 2:17, 2:42, 2:59, 3:08, 3:33, 3:59, 4:25, 4:50, 5:16, 5:29, 5:34
@@ -614,6 +649,7 @@ R0ckBu1lder, 5:57, plain Minecraft, https://www.youtube.com/watch?v=bMMi-Lo6eTA
 - **Ground:** fallen pieces at the foot.
 
 ### W3. Overgrown Medieval House
+
 MrMattRanger, 43:13, https://www.youtube.com/watch?v=NUMAMBlo_p8
 
 **Frames:** 0:03, 0:10, 0:11, 0:18, 0:30, 0:39, 4:08, 7:14, 10:20, 13:26, 16:32, 19:38, 21:37, 22:43, 25:49, 28:55, 32:01, 35:07, 38:12, 39:46, 40:24, 41:16, 41:55, 42:00, 42:34
@@ -626,6 +662,7 @@ MrMattRanger, 43:13, https://www.youtube.com/watch?v=NUMAMBlo_p8
 - **Plants:** flower boxes with leaves hanging below. Leaves on the chimney top.
 
 ### W4. Abandoned house tutorial
+
 Driøn_086, 25:01, https://www.youtube.com/watch?v=hLlhiAr3NGo
 
 **Frames:** 0:03, 0:10, 0:23, 0:30, 2:24, 4:11, 5:59, 7:47, 9:34, 11:22, 12:31, 13:10, 14:57, 16:45, 18:32, 20:20, 22:08, 23:02, 23:24, 23:54, 24:17 to 24:39

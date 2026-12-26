@@ -4,16 +4,16 @@ Read this before designing or changing anything on a plot outside the building.
 
 ## Seen in videos
 
-| What | How it is built | Seen at |
-| --- | --- | --- |
-| Straight path strips | 2 wide test strips of one main block, with a second close block broken in at random | [BlueNerd, 17 path tips, 2:12](https://www.youtube.com/watch?v=eSprODXIBvM&t=132) |
-| Earth path | Set into the ground, about 3 wide. The edge goes in and out with grass; low plants on both sides, some on the path; a low broken fence on one side | [BlueNerd, 3:22](https://www.youtube.com/watch?v=eSprODXIBvM&t=202) |
-| Stone path | Two or three gray stones mixed evenly, some mossy. Flower beds push into the edge. A lantern on a short post stands in a bed, never on the path | [BlueNerd, 5:32](https://www.youtube.com/watch?v=eSprODXIBvM&t=332) |
-| Paving in front of houses | Paths widen into a paved patch in front of the doors, with steps down to lower ground | [BlueNerd, 23:02](https://www.youtube.com/watch?v=eSprODXIBvM&t=1382) |
-| Farm path | About 4 wide, brown blocks mixed. Low rail fence right along it with a lantern on every few posts, bushes and flowers thick behind the fence | [Jozzah, 5 paths, 0:10](https://www.youtube.com/watch?v=aU2N0Kc-EE4&t=10) |
-| Rugged stone path | Stone brick and cobble with patches of dirt at the edge, bushes beside it | [Jozzah, 2:47](https://www.youtube.com/watch?v=aU2N0Kc-EE4&t=167) |
-| Garden behind a wall | Flowers of 3 or 4 kinds packed close in one bed, not spread out, against a low brick wall | [ItsMarloe, 2:27](https://www.youtube.com/watch?v=BliOr4g5vFg&t=147) |
-| Gateway floor | Paving runs under the gate and a block or two past it, stone with a few mossy ones | [disruptive builds, 11:57](https://www.youtube.com/watch?v=6e1ZG11Nwj4&t=717) |
+| What                      | How it is built                                                                                                                                    | Seen at                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Straight path strips      | 2 wide test strips of one main block, with a second close block broken in at random                                                                | [BlueNerd, 17 path tips, 2:12](https://www.youtube.com/watch?v=eSprODXIBvM&t=132) |
+| Earth path                | Set into the ground, about 3 wide. The edge goes in and out with grass; low plants on both sides, some on the path; a low broken fence on one side | [BlueNerd, 3:22](https://www.youtube.com/watch?v=eSprODXIBvM&t=202)               |
+| Stone path                | Two or three gray stones mixed evenly, some mossy. Flower beds push into the edge. A lantern on a short post stands in a bed, never on the path    | [BlueNerd, 5:32](https://www.youtube.com/watch?v=eSprODXIBvM&t=332)               |
+| Paving in front of houses | Paths widen into a paved patch in front of the doors, with steps down to lower ground                                                              | [BlueNerd, 23:02](https://www.youtube.com/watch?v=eSprODXIBvM&t=1382)             |
+| Farm path                 | About 4 wide, brown blocks mixed. Low rail fence right along it with a lantern on every few posts, bushes and flowers thick behind the fence       | [Jozzah, 5 paths, 0:10](https://www.youtube.com/watch?v=aU2N0Kc-EE4&t=10)         |
+| Rugged stone path         | Stone brick and cobble with patches of dirt at the edge, bushes beside it                                                                          | [Jozzah, 2:47](https://www.youtube.com/watch?v=aU2N0Kc-EE4&t=167)                 |
+| Garden behind a wall      | Flowers of 3 or 4 kinds packed close in one bed, not spread out, against a low brick wall                                                          | [ItsMarloe, 2:27](https://www.youtube.com/watch?v=BliOr4g5vFg&t=147)              |
+| Gateway floor             | Paving runs under the gate and a block or two past it, stone with a few mossy ones                                                                 | [disruptive builds, 11:57](https://www.youtube.com/watch?v=6e1ZG11Nwj4&t=717)     |
 
 | Bed at a wall foot | Bushes 1 to 2 high right against the wall between two posts, 2 or 3 flowers in front, stone path touching it | [BlueNerd, 15 garden hacks, 0:30](https://www.youtube.com/watch?v=nMkFycf-fR8&t=30) |
 | Border in rows | Low white flowers in front, purple behind, red at the back, packed along the whole fence | [BlueNerd, 1:15](https://www.youtube.com/watch?v=nMkFycf-fR8&t=75) |
