@@ -46,5 +46,5 @@ def tower(tops):
     F.box(m - 2, m + 2, 5, 11, 0, 1, TRIM)
     for q in (4, 8):
         window(F, m - 1, q, 3), F.box(m - 1, m + 1, q + 1, q + 3, 1, 1, None)
-    F.box(m - 1, m + 1, 8, 8, 0, 1, TIP), F.box(m - 1, m + 1, 12, 12, 0, 1, TRIM), entrance(F, m, 0, 4)
+    F.box(m - 1, m + 1, 8, 8, 0, 1, TIP), F.box(m - 1, m + 1, 12, 12, 0, 1, TRIM), entrance(F, m, 0)
     return b
