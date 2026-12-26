@@ -35,21 +35,32 @@ tasks.withType(JavaCompile).configureEach {
 // Without this path the editor refuses to start. Tests make packs of their own, starting from none.
 def packs = project(':mod').file('src/main/resources/data/codecity')
 def testPacks = layout.buildDirectory.dir('test-packs')
+def settings = project(':core').file('src/main/resources/codecity/settings-minecraft.json')
+def testSettings = layout.buildDirectory.file('test-settings/settings-minecraft.json')
 def noPacks = tasks.register('noPacks') {
     outputs.upToDateWhen { false }
     doLast {
         delete testPacks
         mkdir testPacks
+        copy {
+            from settings
+            into testSettings.get().asFile.parentFile
+        }
     }
 }
 tasks.withType(JavaExec).configureEach {
     systemProperty 'codecity.packs', packs
+    systemProperty 'codecity.settings', settings
 }
 ['runGameTest', 'runClientGameTest'].each { name ->
     tasks.named(name) {
         dependsOn noPacks
         systemProperty 'codecity.packs', testPacks.get().asFile
-        doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
+        systemProperty 'codecity.settings', testSettings.get().asFile
+        doFirst {
+            delete layout.buildDirectory.dir('run/gameTest/world')
+            delete layout.buildDirectory.file('run/clientGameTest/codecity-settings.json')
+        }
     }
 }
 tasks.named('runClientGameTest') {

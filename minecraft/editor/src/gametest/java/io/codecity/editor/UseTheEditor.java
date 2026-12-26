@@ -26,14 +26,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 
 /**
- * Uses the editor the way a person does, with real keys and clicks. Pictures of
- * each step go in build/film/screens, and with -Pfilm every moment of it in build/film.
+ * Uses the editor's own buttons and keys, straight from code. Pictures of each step go
+ * in build/film/screens. With -Pfilm a mouse does it, and every moment goes in build/film.
  * It starts from no packs at all and ends with a saved one.
  */
 public final class UseTheEditor implements FabricClientGameTest {
   private static final String HOUSE = "small_house";
 
   private static final int FRAME_TICKS = 2;
+  /** Enough for the editor to notice blocks that changed in the world. */
+  private static final int LOOK_TICKS = 8;
+  private static final boolean FILMING = Boolean.getBoolean("codecity.frames");
 
   private ClientGameTestContext game;
   private int frame;
@@ -72,14 +75,15 @@ public final class UseTheEditor implements FabricClientGameTest {
     game.waitTicks(60);
     look("01-first-time");
 
-    click("New pack");
+    click("About");
+    film(6);
     fill("Pack name", "Trial");
     enter();
     look("02-pack");
     click("Buildings");
     film(6);
     look("03-no-buildings");
-    click("New building");
+    click("Add building");
     film(20);
     fill("Building name", "Small house");
     enter();
@@ -146,7 +150,7 @@ public final class UseTheEditor implements FabricClientGameTest {
     turn(-120, 20);
 
     click("Palettes");
-    click("New palette");
+    click("Add palette");
     film(10);
     look("13-palettes");
     row("frame", "dark oak log", "Dark Oak Log");
@@ -177,6 +181,41 @@ public final class UseTheEditor implements FabricClientGameTest {
     enter();
     game.waitTicks(20);
     look("19-old");
+    click("Night");
+    game.waitTicks(20);
+    look("19-old-at-night");
+    check(ask(s -> s.preview.atNight()), "a building can be seen the way a city lights it");
+    check(ask(s -> !s.draft().atNight()), "looking at night leaves the pack alone");
+
+    click("Settings");
+    game.waitTicks(20);
+    look("23-codecity");
+    click("Aurora intensity");
+    film(6);
+    look("24-aurora");
+    click("+");
+    film(6);
+    check(EditorMod.city().unsaved(), "a changed setting shows as not saved");
+    click("Undo");
+    film(6);
+    check(!EditorMod.city().unsaved(), "and undo takes it back");
+    click("Street width tiers");
+    film(6);
+    look("25-streets");
+    click("Packs");
+    film(6);
+    click("Add pack");
+    film(10);
+    click("New pack  \u25BC");
+    film(6);
+    look("26-packs");
+    click("New pack");
+    click("Delete");
+    click("Delete");
+    film(20);
+    click("About");
+    film(20);
+    look("27-about-the-pack");
 
     click("Labels");
     click("stone");
@@ -192,7 +231,7 @@ public final class UseTheEditor implements FabricClientGameTest {
 
     check(unsaved(), "changes show as not saved");
     check(files().equals(before), "nothing is written before saving");
-    click("Save pack");
+    click("Save");
     film(30);
     look("22-saved");
     check(!unsaved(), "saving clears the mark");
@@ -401,6 +440,26 @@ public final class UseTheEditor implements FabricClientGameTest {
     return at;
   }
 
+  /** Does what a button does, without a mouse. A box to type in still needs one. */
+  private boolean press(String says) {
+    boolean pressed =
+        ask(
+            s -> {
+              var button =
+                  s.spots().reversed().stream()
+                      .filter(p -> p.says().equals(says) && p.h() >= 9 && p.then() != null)
+                      .findFirst();
+              button.ifPresent(
+                  b -> {
+                    s.leave();
+                    b.then().run();
+                  });
+              return button.isPresent();
+            });
+    if (pressed) game.waitTicks(FRAME_TICKS);
+    return pressed;
+  }
+
   /** Clicks whatever says these words, scrolling its list to it first if it has to. */
   private void click(String says) {
     for (int i = 0; ; i++) {
@@ -413,6 +472,7 @@ public final class UseTheEditor implements FabricClientGameTest {
                       .map(p -> new double[] {p.x() + Math.min(30, p.w() / 2.0), p.y() + p.h() / 2.0})
                       .orElse(null));
       if (at != null) {
+        if (!FILMING && press(says)) return;
         point(at);
         film(6);
         game.getInput().pressMouse(InputKeys.LEFT);
@@ -451,6 +511,13 @@ public final class UseTheEditor implements FabricClientGameTest {
   }
 
   private void point(double[] gui) {
+    if (!FILMING) {
+      mouseX = gui[0];
+      mouseY = gui[1];
+      move();
+      game.waitTicks(1);
+      return;
+    }
     double fromX = mouseX;
     double fromY = mouseY;
     for (int i = 1; i <= 6; i++) {
@@ -488,8 +555,8 @@ public final class UseTheEditor implements FabricClientGameTest {
   }
 
   private void film(int ticks) {
-    if (!Boolean.getBoolean("codecity.frames")) {
-      game.waitTicks(ticks);
+    if (!FILMING) {
+      game.waitTicks(Math.min(ticks, LOOK_TICKS));
       return;
     }
     Path to = Path.of(System.getProperty("codecity.film"));

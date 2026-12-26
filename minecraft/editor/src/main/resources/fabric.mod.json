@@ -10,5 +10,6 @@
     "main": ["io.codecity.editor.EditorMod"],
     "client": ["io.codecity.editor.EditorClient"]
   },
+  "mixins": ["codecity-editor.mixins.json"],
   "depends": { "codecity": "*", "fabric-api": "*" }
 }

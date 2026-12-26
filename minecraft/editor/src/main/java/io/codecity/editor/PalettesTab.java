@@ -56,7 +56,7 @@ final class PalettesTab extends EditorScreen.Tab {
     int x = EditorScreen.RAIL;
     int top = EditorScreen.TOP;
     ui.box(x, top, EditorScreen.LIST, ui.height - top, Look.PANEL);
-    ui.button("New palette", x + 6, top + 6, EditorScreen.LIST - 12, Ui.Style.GO, this::add);
+    ui.button("Add palette", x + 6, top + 6, EditorScreen.LIST - 12, Ui.Style.GO, this::add);
     int y = ui.scroll("palettes", x, top + 30, EditorScreen.LIST, ui.bottom() - top - 30);
     for (String p : all) {
       ui.line(x + 6, y, EditorScreen.LIST - 18, 19, p.equals(open), p, () -> show(p));

@@ -27,6 +27,7 @@ public final class PackDraft {
   private static final String PATCH = "patch";
   private static final String BESIDE = "beside";
   private static final String AROUND = "around";
+  private static final String NIGHT = "night";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The three kinds of rows in a palette. Walls and windows have one for each file color. */
@@ -354,6 +355,19 @@ public final class PackDraft {
 
   public void setLeastAround(int blocks) {
     setBlocks(AROUND, blocks == 0 ? Optional.empty() : Optional.of(blocks));
+  }
+
+  /** Whether it's compared with real builds at night, for eras that are mostly shown that way. */
+  public boolean atNight() {
+    return pack.has(NIGHT) && pack.get(NIGHT).getAsBoolean();
+  }
+
+  public void setAtNight(boolean night) {
+    change(
+        next -> {
+          next.remove(NIGHT);
+          if (night) next.addProperty(NIGHT, true);
+        });
   }
 
   private void setBlocks(String key, Optional<Integer> blocks) {

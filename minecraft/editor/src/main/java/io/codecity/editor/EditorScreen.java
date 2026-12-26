@@ -1,14 +1,15 @@
 package io.codecity.editor;
 
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.settings.WorldSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -16,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 /** The menus: what they share, around whichever tab is open. */
 final class EditorScreen extends Ui {
   static final int TOP = 26;
-  static final int RAIL = 62;
+  static final int RAIL = 112;
   static final int LIST = 156;
   static final int SIDE = 168;
   static final int BOTTOM = 18;
@@ -36,6 +37,11 @@ final class EditorScreen extends Ui {
     abstract void draw();
 
     abstract String hint();
+
+    /** How much of the left is taken, before the world shows. */
+    int left() {
+      return RAIL + LIST;
+    }
 
     /** Whether the world shows in the middle, and where to look at it from. */
     WorldView world() {
@@ -59,17 +65,36 @@ final class EditorScreen extends Ui {
   /** A question on top of everything, or a list to choose from. */
   interface PopUp {
     void draw();
+
+    /** A list hanging from its button leaves the rest as it was. */
+    default boolean dims() {
+      return true;
+    }
   }
 
   private static String openPack = "";
   private static String openTab = "Buildings";
+  private static boolean inSettings;
 
   final BuildingsTab buildings = new BuildingsTab(this);
   final LabelsTab labels = new LabelsTab(this);
   final PalettesTab palettes = new PalettesTab(this);
   final PreviewTab preview = new PreviewTab(this);
   final PackTab pack = new PackTab(this);
-  private final List<Tab> tabs = List.of(labels, buildings, palettes, preview);
+  final SettingsTab settings = new SettingsTab(this);
+  private final List<Tab> parts = List.of(pack, buildings, labels, palettes, preview);
+  private final PopUp packList =
+      new PopUp() {
+        @Override
+        public void draw() {
+          choosePack();
+        }
+
+        @Override
+        public boolean dims() {
+          return false;
+        }
+      };
   private PopUp popUp;
   private String said = "";
   private boolean wrong;
@@ -95,6 +120,7 @@ final class EditorScreen extends Ui {
       if (at != null) {
         openPack = at.pack();
         openTab = "Buildings";
+        inSettings = false;
         BuildingsTab.remember(at);
       }
     }
@@ -126,16 +152,16 @@ final class EditorScreen extends Ui {
   }
 
   Tab tab() {
-    if (openTab.equals(pack.name)) return pack;
-    return tabs.stream().filter(t -> t.name.equals(openTab)).findFirst().orElse(buildings);
+    if (inSettings) return settings;
+    return parts.stream().filter(t -> t.name.equals(openTab)).findFirst().orElse(pack);
   }
 
   void go(Tab to) {
-    openTab = to.name;
+    inSettings = to == settings;
+    if (!inSettings) openTab = to.name;
     popUp = null;
   }
 
-  /** Opens another pack, and stays on the same tab. */
   void use(String id) {
     openPack = id;
   }
@@ -193,7 +219,7 @@ final class EditorScreen extends Ui {
   }
 
   int middle() {
-    return RAIL + LIST;
+    return tab().left();
   }
 
   int bottom() {
@@ -206,61 +232,105 @@ final class EditorScreen extends Ui {
     Tab tab = tab();
     tab.draw();
 
-    String id = packId();
     box(0, 0, width, TOP, Look.TOP);
-    int x = PAD - 2;
-    String name = draft().name();
-    int wide = font.width(name) + 16;
-    button(name, x, 4, wide, tab == pack ? Style.ON : Style.PLAIN, () -> go(pack));
-    x += wide + 4;
-    button("Undo", x, 4, 40, shown().undo().contains(id) ? Style.PLAIN : Style.OFF, this::undo);
-    button(
-        "Redo", x + 44, 4, 40, shown().redo().contains(id) ? Style.PLAIN : Style.OFF, this::redo);
-    boolean changed = shown().unsavedPacks().contains(id);
-    button("Save pack", width - 74, 4, 70, Style.GO, this::save);
+    button("Settings", 4, 4, 64, inSettings ? Style.ON : Style.PLAIN, () -> go(settings));
+    button("Packs", 72, 4, 52, inSettings ? Style.PLAIN : Style.ON, () -> inSettings = false);
+    String id = packId();
+    var city = EditorMod.city();
+    boolean back = inSettings ? city.now().canUndo() : shown().undo().contains(id);
+    boolean again = inSettings ? city.now().canRedo() : shown().redo().contains(id);
+    button("Undo", width - 142, 4, 40, back ? Style.PLAIN : Style.OFF, this::undo);
+    button("Redo", width - 98, 4, 40, again ? Style.PLAIN : Style.OFF, this::redo);
+    button("Save", width - 54, 4, 50, Style.GO, this::save);
+    boolean changed = city.unsaved() || !shown().unsavedPacks().isEmpty();
     String state = saidFor > 0 ? said : changed ? "Not saved yet" : "";
     text(
-        state, width - 82 - font.width(state), 9,
+        state, width - 150 - font.width(state), 9,
         saidFor <= 0 ? Look.YELLOW : wrong ? 0xFFFF9A8F : Look.TEXT);
 
-    box(0, TOP, RAIL, height - TOP, Look.RAIL);
-    int y = TOP + 6;
-    for (Tab t : tabs) {
-      boolean on = t == tab;
-      if (on || hovers(0, y, RAIL, 20)) box(0, y, RAIL, 20, Look.ROW);
-      if (on) box(0, y, 2, 20, Look.YELLOW);
-      text(t.name, 9, y + 6, on ? 0xFFFFFFFF : Look.QUIET);
-      spot(0, y, RAIL, 20, t.name, () -> go(t));
-      y += 22;
-    }
-    box(RAIL, height - BOTTOM, width - RAIL, BOTTOM, Look.TOP);
-    text(tab.hint(), RAIL + PAD, height - BOTTOM + 5, width - RAIL - 2 * PAD, Look.QUIET);
+    if (!inSettings) pack();
+    int from = inSettings ? 0 : RAIL;
+    box(from, height - BOTTOM, width - from, BOTTOM, Look.TOP);
+    text(tab.hint(), from + PAD, height - BOTTOM + 5, width - from - 2 * PAD, Look.QUIET);
 
     if (popUp != null) {
-      over();
+      over(popUp.dims());
       popUp.draw();
     }
   }
 
+  /** The pack that's open, a way to open or add another, and the open one's parts. */
+  private void pack() {
+    box(0, TOP, RAIL, height - TOP, Look.RAIL);
+    int w = RAIL - 2 * PAD;
+    int y = TOP + 6;
+    String name = font.plainSubstrByWidth(draft().name(), w - 24);
+    button(name + "  \u25BC", PAD, y, w, Style.PLAIN, () -> show(packList));
+    button("Add pack", PAD, y + 22, w, Style.GO, pack::add);
+    y += 50;
+    for (Tab t : parts) y = row(t.name, 9, y, t == tab(), () -> go(t));
+  }
+
+  /** Every pack, hanging from the button that shows the open one. */
+  private void choosePack() {
+    spot(0, 0, width, height, "", this::close);
+    int w = RAIL - 2 * PAD;
+    int y = TOP + 6 + BUTTON;
+    var all = shown().packs();
+    int tall = Math.min(all.size() * 20 + 4, bottom() - y);
+    frame(PAD, y, w, tall);
+    y = scroll("choose pack", PAD, y + 2, w, tall - 4);
+    for (var e : all.entrySet()) {
+      String id = e.getKey();
+      String name = e.getValue().draft().name();
+      line(PAD, y, w, 19, id.equals(packId()), name, () -> {
+        close();
+        openPack = id;
+      });
+      text(name, PAD + 8, y + 6, w - 16, Look.TEXT);
+      y += 20;
+    }
+    endScroll(y);
+  }
+
+  private int row(String says, int in, int y, boolean on, Runnable then) {
+    if (on || hovers(0, y, RAIL, 20)) box(0, y, RAIL, 20, Look.ROW);
+    if (on) box(0, y, 2, 20, Look.YELLOW);
+    text(says, in, y + 6, RAIL - in - PAD, on ? 0xFFFFFFFF : Look.TEXT);
+    spot(0, y, RAIL, 20, says, then);
+    return y + 21;
+  }
+
+  /** Everything that's changed, whichever screen it was on. */
   private void save() {
-    String id = packId();
+    EditorMod.city().save();
     onServer(
         w -> {
-          String saved = w.save(id);
-          minecraft.execute(
-              () -> {
-                if (id.equals(openPack)) use(saved);
-                say("Saved", false);
-              });
+          for (String id : w.shown().unsavedPacks()) {
+            String saved = w.save(id);
+            minecraft.execute(
+                () -> {
+                  if (id.equals(openPack)) use(saved);
+                });
+          }
+          minecraft.execute(() -> say("Saved", false));
         });
   }
 
   private void undo() {
+    if (inSettings) {
+      EditorMod.city().change(WorldSettings::undo);
+      return;
+    }
     String id = packId();
     onServer(w -> w.undo(id));
   }
 
   private void redo() {
+    if (inSettings) {
+      EditorMod.city().change(WorldSettings::redo);
+      return;
+    }
     String id = packId();
     onServer(w -> w.redo(id));
   }

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "io.codecity.editor.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["ClientLevelMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

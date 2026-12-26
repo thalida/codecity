@@ -15,15 +15,15 @@ final class PreviewTab extends EditorScreen.Tab {
   /** What was asked for, so it's only built again when that changes. */
   private record Asked(PackState pack, Wanted file, String building, String palette) {}
 
-  private static final LayoutSettings SIZES = SettingsLoader.worldLayout();
-  private static final int SMALLEST = Look.blocks(SIZES.minWidth());
-  private static final int LARGEST = Look.blocks(SIZES.maxWidth());
-
-  private static int plot = SMALLEST;
-  private static int floors = SIZES.minFloors();
+  private static int plot;
+  private static int floors;
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
   private static long file;
+  /** Which light was asked for in which pack, until another one is opened. */
+  private static Lit lit;
+
+  private record Lit(String pack, boolean night) {}
 
   private final WorldView world;
   private String building = "";
@@ -37,6 +37,12 @@ final class PreviewTab extends EditorScreen.Tab {
 
   private static Workshop.Preview made() {
     return EditorScreen.shown().preview();
+  }
+
+  /** A city is always at night, but a pack may be easier to compare with real builds by day. */
+  boolean atNight() {
+    boolean asked = lit != null && lit.pack.equals(ui.packId());
+    return asked ? lit.night : ui.draft().atNight();
   }
 
   @Override
@@ -56,7 +62,11 @@ final class PreviewTab extends EditorScreen.Tab {
     if (made() != null) Look.box(made().plot());
   }
 
-  private void ask() {
+  /** Builds what's asked for, inside the sizes CodeCity gives files now. */
+  void ask() {
+    LayoutSettings sizes = SettingsLoader.worldLayout();
+    plot = Math.clamp(plot, Look.blocks(sizes.minWidth()), Look.blocks(sizes.maxWidth()));
+    floors = Math.clamp(floors, sizes.minFloors(), sizes.maxFloors());
     PackState s = ui.state();
     if (!s.buildings().containsKey(building)) building = "";
     if (!ui.draft().palettes().contains(palette)) palette = "";
@@ -70,6 +80,9 @@ final class PreviewTab extends EditorScreen.Tab {
   @Override
   void draw() {
     ask();
+    LayoutSettings sizes = SettingsLoader.worldLayout();
+    int smallest = Look.blocks(sizes.minWidth());
+    int largest = Look.blocks(sizes.maxWidth());
     int x = EditorScreen.RAIL;
     int top = EditorScreen.TOP;
     int w = EditorScreen.LIST;
@@ -81,8 +94,8 @@ final class PreviewTab extends EditorScreen.Tab {
     }
     ui.text("The file", x + 7, top + 10, 0xFFFFFFFF);
     int y = top + 26;
-    y = number("Floors", floors, SIZES.minFloors(), SIZES.maxFloors(), n -> floors = n, x + 6, y);
-    y = number("Plot width", plot, SMALLEST, LARGEST, n -> plot = n, x + 6, y);
+    y = number("Floors", floors, sizes.minFloors(), sizes.maxFloors(), n -> floors = n, x + 6, y);
+    y = number("Plot width", plot, smallest, largest, n -> plot = n, x + 6, y);
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
     y = ui.heading("Color", x + 7, y + 4);
     int at = x + 6;
@@ -98,6 +111,8 @@ final class PreviewTab extends EditorScreen.Tab {
       at += 24;
     }
     ui.button("Another file like this", x + 6, y + 32, w - 12, Ui.Style.GO, () -> file++);
+    y = ui.heading("Light", x + 7, y + 62);
+    ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
     choices();
   }
 

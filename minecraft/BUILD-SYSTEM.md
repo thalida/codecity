@@ -87,10 +87,16 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 2. It can do everything needed to make a pack, from empty to saved. A pack is plain files, so code may
    write them too, and then it is opened and checked in the editor like any other.
 3. Building happens with real blocks in a real Minecraft world. Everything saves inside the build.
-4. Project files change only on Save pack. The button is on every screen.
+4. Project files change only on Save. The button is on every screen.
 5. No modes and no secret keys. Clicking picks, clicking again lets go. Deleting asks first.
 6. Short, plain words. Nothing on a screen is specific to one style.
 7. Only add what the next build needs. The drawn design is a starting point, not a contract.
+8. A pack says whether real builds of its era are mostly shown by day or at night, and is compared with
+   them in that light. A city is always at night, so every pack is checked there too. Preview has both.
+9. Two tabs on top: Settings and Packs. In Packs, a list at the top left opens another pack, and under
+   it are the open one's parts. Save saves everything that changed.
+10. CodeCity's own settings, such as the sky and the sizes of buildings and streets, have their own
+   screen. Every setting that changes something in Minecraft is on it.
 
 ## Buildings
 

@@ -33,7 +33,6 @@ final class BuildingsTab extends EditorScreen.Tab {
   /** Blocks this drag has already added, so passing over one twice doesn't matter. */
   private final Set<BlockPos> dragged = new HashSet<>();
   private final WorldView world;
-  private final int mostFloors = SettingsLoader.worldLayout().maxFloors();
   private boolean adding;
   private String search = "";
   private String labelSearch = "";
@@ -126,7 +125,7 @@ final class BuildingsTab extends EditorScreen.Tab {
     int top = EditorScreen.TOP;
     int w = EditorScreen.LIST - 18;
     ui.box(x, top, EditorScreen.LIST, ui.height - top, Look.PANEL);
-    ui.button("New building", x + 6, top + 6, EditorScreen.LIST - 12, Ui.Style.GO, this::add);
+    ui.button("Add building", x + 6, top + 6, EditorScreen.LIST - 12, Ui.Style.GO, this::add);
     ui.field(
         "Search buildings", x + 6, top + 28, EditorScreen.LIST - 12, search, "Search",
         s -> search = s, null);
@@ -266,7 +265,7 @@ final class BuildingsTab extends EditorScreen.Tab {
   private String canHave(Building b) {
     if (b == counted) return canHave;
     counted = b;
-    List<Span> runs = b.shape().floorsItCanHave(mostFloors);
+    List<Span> runs = b.shape().floorsItCanHave(SettingsLoader.worldLayout().maxFloors());
     canHave =
         runs.isEmpty()
             ? "No file can use it yet: it needs a floor."

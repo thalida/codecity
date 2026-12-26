@@ -21,6 +21,12 @@ public final class EditorMod implements ModInitializer {
   private static final int LOOK_EVERY = 5;
 
   private static volatile Workshop workshop;
+  private static CityFile city;
+
+  /** CodeCity's settings, which the menus change. */
+  static CityFile city() {
+    return city;
+  }
 
   static Workshop workshop() {
     return workshop;
@@ -40,6 +46,11 @@ public final class EditorMod implements ModInitializer {
     Ground.register();
     Path project = project();
     if (!Files.isDirectory(project)) throw new IllegalStateException("No packs at " + project);
+    Path game = FabricLoader.getInstance().getGameDir();
+    city =
+        new CityFile(
+            Path.of(System.getProperty("codecity.settings")),
+            game.resolve("codecity-settings.json"));
     ServerLifecycleEvents.SERVER_STARTED.register(
         server -> {
           if (server.getWorldData().getLevelName().equals(WORLD)) open(server, project);

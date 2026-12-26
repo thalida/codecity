@@ -63,8 +63,17 @@ public final class EditorClient implements ClientModInitializer {
           }
         });
     ClientTickEvents.END_CLIENT_TICK.register(EditorClient::tick);
+    Night.showWhen(EditorClient::atNight);
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath("codecity-editor", "bar"), EditorClient::bar);
+  }
+
+  /** Not while building, which is easier by day. */
+  private static boolean atNight() {
+    if (!(Minecraft.getInstance().gui.screen() instanceof EditorScreen s)) return false;
+    if (EditorScreen.shown().packs().isEmpty()) return false;
+    if (s.tab() == s.pack) return s.draft().atNight();
+    return s.tab() == s.settings || s.tab() == s.preview && s.preview.atNight();
   }
 
   static void open(Minecraft mc, Screen from) {

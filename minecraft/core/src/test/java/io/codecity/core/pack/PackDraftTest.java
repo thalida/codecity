@@ -134,6 +134,15 @@ class PackDraftTest {
   }
 
   @Test
+  void aPackKeepsWhetherItIsComparedAtNight() {
+    assertFalse(pack.atNight());
+    pack.setAtNight(true);
+    assertTrue(PackDraft.read(pack.write()).atNight());
+    pack.setAtNight(false);
+    assertFalse(PackDraft.read(pack.write()).atNight());
+  }
+
+  @Test
   void aRefusedChangeLeavesThePackAlone() {
     String before = pack.write();
     assertThrows(IllegalArgumentException.class, () -> pack.addLabel("roof"));

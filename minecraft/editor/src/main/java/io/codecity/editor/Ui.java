@@ -120,11 +120,11 @@ abstract class Ui extends Screen {
   }
 
   /** Everything drawn after this is above, and takes every click. */
-  void over() {
+  void over(boolean dims) {
     layer++;
     topLayer = layer;
     g.nextStratum();
-    g.fill(0, 0, width, height, 0x99000000);
+    if (dims) g.fill(0, 0, width, height, 0x99000000);
   }
 
   boolean hovers(int x, int y, int w, int h) {
@@ -192,6 +192,13 @@ abstract class Ui extends Screen {
     box(x, y, w, h, on ? Look.ROW_ON : hovers(x, y, w, h) ? Look.ROW_HOVER : Look.ROW);
     if (on) box(x, y, 2, h, Look.YELLOW);
     spot(x, y, w, h, says, then);
+  }
+
+  /** Two buttons side by side, with the one that's on lit up. */
+  void dayOrNight(int x, int y, int w, boolean night, Consumer<Boolean> to) {
+    int half = (w - 4) / 2;
+    button("Day", x, y, half, night ? Style.PLAIN : Style.ON, () -> to.accept(false));
+    button("Night", x + half + 4, y, half, night ? Style.ON : Style.PLAIN, () -> to.accept(true));
   }
 
   /** The value goes to {@code each} while typing, or to {@code done} on Enter or leaving. */
