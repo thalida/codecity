@@ -83,6 +83,7 @@ def plant(f,bays=2,deep=2,step=0):
     # a heat sink for a roof: tall fins in the file's color with light lying between them
     b.box(S0,HT+1,0,HX,HT+1,D,GOLD)
     for x in range(S0,HX+1,3): b.box(x,HT+1,-1,x,HT+6,D+1,WALL); b.box(x,HT+1,-1,x,HT+1,D+1,EDGE); b.box(x,HT+1,-1,x,HT+6,-1,EDGE); b.box(x,HT+1,D+1,x,HT+6,D+1,EDGE)
+    for z in range(2,D-1,BAY): b.box(S0-1,HT+3,z,S0-1,HT+4,z+1,td('iron','west','bottom','true'))  # the last fin is a wall to the street, so it breathes
     for z in(2,D-2): b.box(S0+1,HT+4,z,HX-1,HT+4,z,PIPE)
     # ---- the tower: dark, with its street corner all glass
     F,K,R,_=shell(b,HX+1,TX,0,D,y0,T,FR); n=F.n

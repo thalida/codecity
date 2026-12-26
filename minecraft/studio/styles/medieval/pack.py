@@ -39,7 +39,7 @@ def steady(B,L):
             if len(part)>12: big|=set(part)
         if big: held|=big; continue
         for k in list(loose):
-            if k not in cost: L[k]='loose trim'; n[1]+=1; solid.discard(k); continue
+            if k not in cost: L[k]='loose beam' if L.get(k)=='beams' else 'loose trim'; n[1]+=1; solid.discard(k); continue
             while k in came:
                 if L.get(k) in keep: L[k]=keep[L[k]]; n[0]+=1
                 k=came[k]
@@ -57,19 +57,23 @@ def steady(B,L):
     hung=[k for k,l in L.items() if l=='shutters']; bare=[k for k in hung if not any(m in solid and L.get(m) not in FALLS for m in near(k))]
     for k in bare: L[k]='loose shutter'  # the wall behind it may fall before it would
     print('shutters',len(hung),'on falling wall only',len(bare))
-    print('steady: roof kept',n[0],'of',n[0]+sum(l in keep for l in L.values()),'let go',n[1],collections.Counter(B[k].split('[')[0] for k,l in L.items() if l=='loose trim').most_common(5))
+    print('steady: roof kept',n[0],'of',n[0]+sum(l in keep for l in L.values()),'let go',n[1],collections.Counter(B[k].split('[')[0] for k,l in L.items() if l in('loose trim','loose beam')).most_common(5))
 for h in 'ghtkuvowl':
     B,M,old,base=rd(h+'new.txt'),rd(h+'.marks'),rd(h+'.old'),rd(h+'.txt'); L={}
     for k,l in M.items():
         if k not in B:
             if l not in('overgrowth','cobweb'): print(h,'lost',k,l); continue
             B[k]='cobweb' if l=='cobweb' else 'azalea_leaves[persistent=true]'
-        if B[k].startswith('chiseled') or l=='flush window' : l='window' if l=='flush window' else None
+        if B[k].startswith('chiseled'): l='carved stone'
+        if l=='flush window': l='window'
         if k[1]<0: l='paving'
         if l in('stone','rubble') and k[1]<LOW: l='damp stone' if l=='stone' else 'damp rubble'
         if l=='loose window' and 'trapdoor' not in B[k]: l='window'
         if l=='window' and 'bars' in B[k]: l='bars'
+        if l in('rubble','damp rubble') and '[' in B[k]: l+=' steps'
         if l: L[k]=l
+    for k,v in B.items():
+        if v.startswith('iron_bars'): L[k]='bars'
     for k,v in old.items():
         if v=='None':
             if k not in B: continue

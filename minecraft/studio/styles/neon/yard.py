@@ -95,8 +95,11 @@ def yard(name,ground,things,front,gatecolor,tube,row,hedge=False):
         ok=sorted((f for f in pool if SIZE[f][0]<=w-1+(w==1) and SIZE[f][1]<=d-1+(d==1)),key=lambda f:-SIZE[f][0]*SIZE[f][1])
         return ok[k%min(len(ok),3)] if ok else None
     k=0
-    for x,w in xs:
-        for z,d,q in[(z,d,things) for z,d in zs]+[(Z-4,3,front),(1,3,things)]:
+    turned=lambda x,y,z,v:p(z,y,x,v)
+    for i,(x,w) in enumerate(xs):  # every other stretch along the back is only one deep, for buildings that leave no more
+        if i%2==0 and w>2: now[1]+=1; now[0]=now[1]; row(turned,1,x,i,min(w-1,4)); now[0]=None
+    for i,(x,w) in enumerate(xs):
+        for z,d,q in[(z,d,things) for z,d in zs]+[(Z-4,3,front)]+[(1,3,things)]*(i%2 or w<3):
             k+=1; f=fit(q,w,d if q is things and d<6 and z not in(1,Z-4) else 4,k)
             if f:
                 a,c=SIZE[f]; at=x+(w-1-a)//2+(w==1)*0; add(f,max(x,at),z+max(0,(3-c)//2 if d==3 and z in(1,Z-4) else 0),k)

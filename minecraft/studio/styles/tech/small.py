@@ -15,11 +15,14 @@ def glass_house(n):
     frame(b, W, D, 6, T)
     for s in sides(b, 2, W - 3, 2, D - 3):
         bars(s, (u for u in range(s.n) if (u + 2) % 3 == 0), 4 if n > 1 else 1, T - 1)
-    b.box(0, T, 0, W - 1, T, D - 1, BEAM)
+    b.box(0, T, 0, W - 1, T, D - 1, BEAM), ceiling(b, 2, W - 3, 2, D - 3, T)
+    if n > 1:
+        ceiling(b, 4, W - 5, 4, D - 5, 4)
     for y in (T, T + 1):
         ring(b, 0, W - 1, 0, D - 1, y, WALL)
     for x, z in posts(W, D, 6):
         b.box(x, T, z, x, T + 2, z, FRAME)
+    unit(b, 8, 8, T + 1)  # in the bay that repeats, so a wide roof has more of them
     # the roof: a lantern of glass, one long pipe, a unit
     b.box(14, T + 1, 13, 22, T + 2, 16, WALL), b.box(15, T, 14, 21, T + 2, 15, None), b.box(15, T + 2, 14, 21, T + 2, 15, GLASS)
     duct(b, [(x, T + 1, 4) for x in range(2, W - 5)], lambda x, y, z: x % 6 == 0), unit(b, W - 5, 3, T + 1)
@@ -41,9 +44,7 @@ def vaults(n):
     for x in range(W):
         up = RISE[x % 8]
         for z in range(D):
-            b.p(x, T + up, z, WALL if up else FRAME)
-            if up and z % 6 == 0:
-                b.p(x, T + up + 1, z, FRAME)
+            b.p(x, T + up, z, WALL if up and z % 6 else FRAME)
             if up and z in (2, D - 3):
                 b.box(x, T, z, x, T + up - 1, z, GLASS)
         if up == 3 and x % 8 == 4:  # a strip of glass along each top lets the light in
@@ -82,12 +83,11 @@ def mast_hall(n):
     for x in range(4, W, 8):
         b.box(x, T + 1, 0, x, T + 1, D - 1, FRAME)
         for z, way in ((0, 1), (D - 1, -1)):
-            b.box(x, 0, z, x, T + 9, z, WALL), b.p(x, T + 10, z, FRAME), b.p(x, 0, z, FOOT)
-            for i in range(1, 8):  # over the roof, and along its edge
-                b.box(x, T + 9 - i, z + way * i, x, T + 10 - i, z + way * i, RAIL)
-            for i in range(1, 5):
-                for k in (x - i, x + i):
-                    0 <= k < W and b.box(k, T + 9 - 2 * i, z, k, T + 11 - 2 * i, z, RAIL)
+            b.box(x, 0, z, x, T + 6, z, WALL), b.p(x, T + 7, z, FRAME), b.p(x, 0, z, FOOT)
+            for i in range(1, 6):  # one rod in over the roof, and one each way along its edge to where the next one lands
+                b.box(x, T + 6 - i, z + way * i, x, T + 7 - i, z + way * i, FRAME)
+                for k in (x - i, x + i) if i < 5 else ():
+                    b.box(k, T + 6 - i, z, k, T + 7 - i, z, FRAME)
         for z in range(3, D - 3, 3):
             b.p(x, T + 2, z, sl(BEAM))
     unit(b, 17, 3, T + 1), unit(b, 17, D - 6, T + 1), funnel(b, 6, 4, T + 1, 3), funnel(b, 6, D - 5, T + 1, 3)

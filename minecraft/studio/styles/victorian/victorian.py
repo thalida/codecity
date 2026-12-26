@@ -14,10 +14,13 @@ BY = {
     "glass": "round glass",
     "white_stained_glass": "roof glass",
     "polished_calcite": "trim",
+    "polished_calcite_wall": "post",
     "polished_calcite_bricks": "corner stone",
     "stone_bricks": "base",
     "stone_brick": "base",
     "dark_prismarine": "roof",
+    "prismarine_bricks": "dome",
+    "prismarine_brick": "dome",
     "iron_bars": "rail",
     "bricks": "chimney",
     "brick": "chimney",
@@ -61,7 +64,6 @@ ROWS = {
     "iron": worn("polished_deepslate", ("polished_deepslate", 75), ("exposed_cut_copper", 25), gone=(("cobbled_deepslate", 45), ("polished_deepslate", 20), ("tuff_bricks", 35))),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),
     "porch floor": worn("spruce_planks", ("spruce_planks", 80), ("mangrove_planks", 20), gone=(("spruce_planks", 45), ("mud_bricks", 30), ("coarse_dirt", 25))),
-    "porch rail": worn("pale_oak_fence", ("pale_oak_fence", 78), ("air", 22), gone=(("pale_oak_fence", 35), ("air", 65))),
     "path": worn("smooth_stone", ("smooth_stone", 62), ("andesite", 23), ("mossy_cobblestone", 15), gone=(("andesite", 28), ("cobblestone", 24), ("mossy_cobblestone", 28), ("coarse_dirt", 20))),
     "path edge": worn("polished_andesite", ("andesite", 70), ("mossy_cobblestone", 30), gone=(("mossy_cobblestone", 50), ("coarse_dirt", 50))),
     "lawn": worn("grass_block", ("grass_block", 72), ("coarse_dirt", 28), gone=(("coarse_dirt", 55), ("podzol", 30), ("grass_block", 15))),
@@ -80,8 +82,9 @@ ROWS = {
 }
 
 
-def palette(trim, corner, base, roof, finial):
-    return look({**ROWS, "trim": trim, "corner stone": corner, "base": base, "roof": roof, "finial": finial})
+def palette(trim, post, corner, base, dome, finial, wood):
+    rail = worn(wood, (wood, 78), ("air", 22), gone=((wood, 35), ("air", 65)))
+    return look({**ROWS, "porch rail": rail, "trim": trim, "post": post, "corner stone": corner, "base": base, "roof": SLATE, "dome": dome, "finial": finial})
 
 
 GREY = stone("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks")
@@ -94,8 +97,24 @@ COPPER = worn(
 )
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 50), ("waxed_weathered_lightning_rod", 50), gone=(("waxed_oxidized_lightning_rod", 100),))
 PALETTES = {
-    "Marble": palette(stone("polished_calcite", "calcite", "tuff"), stone("polished_calcite_bricks", "calcite", "tuff_bricks"), GREY, SLATE, RODS),
-    "Sandstone": palette(stone("smooth_sandstone", "sandstone", "cobblestone"), stone("sandstone", "smooth_sandstone", "mossy_cobblestone"), stone("polished_tuff", "tuff_bricks", "tuff"), COPPER, RODS),
+    "Marble": palette(
+        stone("polished_calcite", "calcite", "tuff"),
+        stone("polished_calcite_wall", "diorite_wall", "tuff_wall"),
+        stone("polished_calcite_bricks", "calcite", "tuff_bricks"),
+        GREY,
+        SLATE,
+        RODS,
+        "pale_oak_fence",
+    ),
+    "Sandstone": palette(
+        stone("smooth_sandstone", "sandstone", "cobblestone"),
+        stone("sandstone_wall", "granite_wall", "cobblestone_wall"),
+        stone("sandstone", "smooth_sandstone", "mossy_cobblestone"),
+        stone("polished_tuff", "tuff_bricks", "tuff"),
+        COPPER,
+        RODS,
+        "birch_fence",
+    ),
 }
 LABELS = list(PALETTES["Marble"]["blocks"])
 MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1}

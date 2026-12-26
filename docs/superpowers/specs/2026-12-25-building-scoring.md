@@ -13,8 +13,9 @@ does the style hold together, and are we done. Each has its own answer. No singl
 
 ## 2. The parts, the same for every style
 
-Outline, top, walls, openings, bottom, way in, extras, and the signature: what makes the style
-recognizable at a glance. The real builds say what each one looks like in that style.
+Outline, top, walls, openings, bottom, way in, extras, the signature (what makes the style
+recognizable at a glance), and the palette: whether trim, posts, roof, base and rails go together. The
+file's color never counts, but what stands next to it does. Every palette of a pack is on some plot. The real builds say what each one looks like in that style.
 
 The yard is scored on its own, next to real yards and not real houses. Its parts are the same for
 every style too: ground and path, edge and gate, planting, things standing in it, and how full it is.

@@ -23,6 +23,7 @@ Then one line for each part, compared with ALL THREE real houses:
   WAY IN    the door or entrance and what leads to it
   EXTRAS    lights, machines, pipes, cables, balconies
   SIGNATURE what makes it recognizable as cyberpunk at a glance
+  PALETTE   do the blocks go together: trim, posts, roof, base, corners, rails. Look close up for a block whose color or texture clashes with its neighbours or looks left over. The one bright color on the walls and in some glass is given and never counts, but everything next to it does
 Then the yard. For each line say: broken, thin, fine or good, and name the blocks:
   GROUND    the ground and the path: does it lead from the gate to the door, and can you walk it
   EDGE      the fence, wall or hedge and its gate

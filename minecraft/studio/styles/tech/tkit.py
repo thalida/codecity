@@ -34,6 +34,15 @@ def glass_box(b, x0, x1, z0, z1, a, n, edge=WALL):
         b.box(x0 + 1, q + 1, z0 + 1, x1 - 1, q + 3, z1 - 1, None)
         ring(b, x0, x1, z0, z1, q, edge if f else FOOT)
     b.box(x0, 4 * n, z0, x1, 4 * n, z1, BEAM)
+    for q in range(4 * a + 4, 4 * n + 1, 4):
+        ceiling(b, x0, x1, z0, z1, q)
+
+
+def ceiling(b, x0, x1, z0, z1, q):
+    """Lights set into a ceiling."""
+    for x in range(x0 + 2, x1 - 1, 3):
+        for z in range(z0 + 2, z1 - 1, 3):
+            b.p(x, q, z, LAMP)
 
 
 def bars(s, spots, y0, y1):

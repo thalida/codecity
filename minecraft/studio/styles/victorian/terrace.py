@@ -78,6 +78,7 @@ def terrace(kinds, floors, deep=16):
                 F.p(u + 1 + i, T + 1, o, "polished_calcite_wall" if o > 1 else TRIM)
             shaped(F, u + 1, T + 1) if kind == "gable" else round_dormer(F, u + 3, T + 1)
         u += HALF if kind == "half" else HOME
+    F.box(W - 2, W - 2, 1, T - 2, 0, 0, QUOIN)  # a broad stone end, where a home has no window
     return b
 
 

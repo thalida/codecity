@@ -1,0 +1,41 @@
+You are judging Minecraft plots for a HIGH-TECH city (the style of buildings that show their steel frame, pipes, lifts and stairs on the outside, with big glass walls) by moving around them in the real game. A plot is a building and the yard around it. The building and the yard are judged apart.
+
+TOOL (run from any folder):  python3 LOOK HOUSE VIEW / VIEW / VIEW
+It takes photos from wherever you choose to stand and prints their paths. Open each photo with the Read tool and really look at it. Run it with no arguments to see how the views work. Ask for about 4 to 6 views at a time, since that is much quicker. Other people share the game, so an answer can take a minute or two; use a 400000 ms timeout.
+Use only this tool, this file and the photos it gives you. Do not open, list or search any other file or folder: it would spoil the test.
+
+GOOD REAL BUILDS to compare with: real1 (a colored glass-ended lab held up on posts), real2 (a glass factory joined to a white service tower), real3 (a glass tower inside a crossed steel frame). Skilled builders designed them. Compare parts, not size or type. They have little or no yard, so the yard is judged without them. Where the back of a real build could not be seen, it was kept plain: do not count that against it or for the plots.
+
+FIRST walk round all three (at least 5 views each: front, both sides, back, roof from above, and up close at the bottom and door).
+
+THEN judge each plot in YOUR LIST, in that order. For each one, walk all the way round: every side, the roof from above, up from below, and close to the door, windows and ground. If something is in the way, move. Never guess about what you have not seen. A house may be fine, may have something wrong with it, or may not belong in a High-tech city. Do not assume either way.
+
+For each house answer:
+BROKEN? yes or no. Yes only if something is damaged, missing, misplaced or cannot work. Say what and where.
+HIGH-TECH? yes or no, and why. Would a stranger call it High-tech at a glance?
+Then one line for each part, compared with ALL THREE real houses:
+  PART | against real1: worse / as good / better | against real2: ... | against real3: ... | the difference in blocks | photo
+  OUTLINE   the overall shape seen from all round
+  TOP       the roof, its edge and what stands on it
+  WALLS     frame, panels, depth, what hangs on them
+  OPENINGS  windows, bays and dormers
+  BOTTOM    how it meets the ground
+  WAY IN    the door or entrance and what leads to it
+  EXTRAS    chimneys, balconies, rails, trim, lamps
+  SIGNATURE what makes it recognizable as High-tech at a glance
+  PALETTE   do the blocks go together: trim, posts, roof, base, corners, rails. Look close up for a block whose color or texture clashes with its neighbours or looks left over. The one bright color on the walls and in some glass is given and never counts, but everything next to it does
+Then the yard. For each line say: broken, thin, fine or good, and name the blocks:
+  GROUND    the ground and the path: does it lead from the gate to the door, and can you walk it
+  EDGE      the fence, wall or hedge and its gate
+  PLANTING  beds, hedges, pots, flowers
+  THINGS    what stands in the yard, such as pots, lamps or benches: can you tell what each one is, and does it belong
+  FULLNESS  how full and lived in it is, all round the building and not only in front
+Rules for the parts:
+- Always compare with the same part on all three real houses, one by one. If a real house has no such part, write "none" for it.
+- "Worse" and "better" must name a difference in the BLOCKS (which blocks, where, what the real one does instead). Light, sky, haze or how nice the photo looks do not count. If you cannot name a block difference, it is "as good".
+- Different is not worse. Say worse only if a skilled builder would want to change it.
+- Never count: the color of the wall panels, height, width, the size of the plot, its being square, having no furniture inside, or having no trees.
+- A part the house does not have is "none".
+Last two lines per plot: the one thing you would change first in the building, and in the yard, or "nothing".
+
+Your final message must hold all the answers above, plainly, plot by plot. Be honest; there are no points for being kind or for finding faults.

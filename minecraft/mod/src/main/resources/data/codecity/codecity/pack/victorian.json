@@ -9,7 +9,6 @@
     "iron",
     "rail",
     "porch floor",
-    "porch rail",
     "path",
     "path edge",
     "lawn",
@@ -25,10 +24,13 @@
     "lamp",
     "gate",
     "bench end",
+    "porch rail",
     "trim",
+    "post",
     "corner stone",
     "base",
     "roof",
+    "dome",
     "finial",
     "room lamp",
     "window lamp"
@@ -264,34 +266,6 @@
             {
               "block": "coarse_dirt",
               "percent": 25
-            }
-          ]
-        },
-        "porch rail": {
-          "0": [
-            {
-              "block": "pale_oak_fence",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "pale_oak_fence",
-              "percent": 78
-            },
-            {
-              "block": "air",
-              "percent": 22
-            }
-          ],
-          "100": [
-            {
-              "block": "pale_oak_fence",
-              "percent": 35
-            },
-            {
-              "block": "air",
-              "percent": 65
             }
           ]
         },
@@ -603,6 +577,34 @@
             }
           ]
         },
+        "porch rail": {
+          "0": [
+            {
+              "block": "pale_oak_fence",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pale_oak_fence",
+              "percent": 78
+            },
+            {
+              "block": "air",
+              "percent": 22
+            }
+          ],
+          "100": [
+            {
+              "block": "pale_oak_fence",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
+            }
+          ]
+        },
         "trim": {
           "0": [
             {
@@ -631,6 +633,38 @@
             },
             {
               "block": "tuff",
+              "percent": 40
+            }
+          ]
+        },
+        "post": {
+          "0": [
+            {
+              "block": "polished_calcite_wall",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_calcite_wall",
+              "percent": 68
+            },
+            {
+              "block": "diorite_wall",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_calcite_wall",
+              "percent": 22
+            },
+            {
+              "block": "diorite_wall",
+              "percent": 38
+            },
+            {
+              "block": "tuff_wall",
               "percent": 40
             }
           ]
@@ -700,6 +734,42 @@
           ]
         },
         "roof": {
+          "0": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 72
+            },
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 28
+            }
+          ],
+          "100": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 28
+            },
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 26
+            },
+            {
+              "block": "air",
+              "percent": 16
+            }
+          ]
+        },
+        "dome": {
           "0": [
             {
               "block": "deepslate_tiles",
@@ -1707,34 +1777,6 @@
             }
           ]
         },
-        "porch rail": {
-          "0": [
-            {
-              "block": "pale_oak_fence",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "pale_oak_fence",
-              "percent": 78
-            },
-            {
-              "block": "air",
-              "percent": 22
-            }
-          ],
-          "100": [
-            {
-              "block": "pale_oak_fence",
-              "percent": 35
-            },
-            {
-              "block": "air",
-              "percent": 65
-            }
-          ]
-        },
         "path": {
           "0": [
             {
@@ -2043,6 +2085,34 @@
             }
           ]
         },
+        "porch rail": {
+          "0": [
+            {
+              "block": "birch_fence",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "birch_fence",
+              "percent": 78
+            },
+            {
+              "block": "air",
+              "percent": 22
+            }
+          ],
+          "100": [
+            {
+              "block": "birch_fence",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
+            }
+          ]
+        },
         "trim": {
           "0": [
             {
@@ -2071,6 +2141,38 @@
             },
             {
               "block": "cobblestone",
+              "percent": 40
+            }
+          ]
+        },
+        "post": {
+          "0": [
+            {
+              "block": "sandstone_wall",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sandstone_wall",
+              "percent": 68
+            },
+            {
+              "block": "granite_wall",
+              "percent": 32
+            }
+          ],
+          "100": [
+            {
+              "block": "sandstone_wall",
+              "percent": 22
+            },
+            {
+              "block": "granite_wall",
+              "percent": 38
+            },
+            {
+              "block": "cobblestone_wall",
               "percent": 40
             }
           ]
@@ -2140,6 +2242,42 @@
           ]
         },
         "roof": {
+          "0": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 72
+            },
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 28
+            }
+          ],
+          "100": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 28
+            },
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 26
+            },
+            {
+              "block": "air",
+              "percent": 16
+            }
+          ]
+        },
+        "dome": {
           "0": [
             {
               "block": "waxed_weathered_cut_copper",

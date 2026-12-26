@@ -92,7 +92,7 @@ def section(x0,w,kind,back,roof=False,goods=()):
     return x0+w
 at=14
 at=section(at,4,'win','win',goods=[((0,0,13),leaf('azalea'))])
-at=section(at,8,'wide','plain',True)
+at=section(at,8,'wide','wide',True)
 at=section(at,5,'win','plain',goods=[((-1,0,13),'spruce_log[axis=x]'),((0,0,13),'spruce_log[axis=x]'),((0,1,13),'spruce_log[axis=x]')])
 # ---------- taller: up to two timber floors between the stone foot and the roof
 END=at+1  # the last post

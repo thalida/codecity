@@ -62,7 +62,6 @@ ROWS = {
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
 SAND = stone("smooth_sandstone", "sandstone", "cobblestone")
 GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 42), ("dark_prismarine", 40), ("air", 18)))
-WARM = worn("waxed_cut_copper", ("waxed_cut_copper", 25), ("waxed_exposed_cut_copper", 75), gone=(("waxed_exposed_cut_copper", 30), ("waxed_weathered_cut_copper", 54), ("air", 16)))
 MAST = worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),))
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
 BLACK = stone("polished_blackstone", "polished_blackstone_bricks", "blackstone")
@@ -72,7 +71,7 @@ def palette(trim, metal, foot, mast):
     return look({**ROWS, "trim": trim, "metal": metal, "foot": foot, "mast": mast})
 
 
-PALETTES = {"Seaside": palette(QUARTZ, GREEN, STEEL, MAST), "Brass": palette(SAND, WARM, BLACK, RODS)}
+PALETTES = {"Seaside": palette(QUARTZ, GREEN, STEEL, MAST), "Onyx": palette(SAND, BLACK, BLACK, RODS)}
 LABELS = list(PALETTES["Seaside"]["blocks"])
 MOST = {"corner_house_low": 1, "corner_house": 4, "stepped_house": 7, "court": 12}
 NAMES = ("corner_house_low", "corner_house", "stepped_house", "court", "office", "tower")

@@ -150,6 +150,9 @@ scores it.
 - [ ] **Door:** you find it at once, and it is an entrance of that era.
 - [ ] **Stairs, ledges and rails:** every stair leads to a door or a deck, every rail guards somewhere
       to stand, and a ledge runs whole past whatever crosses it.
+- [ ] **Palette:** count the blocks of the real builds and put both side by side. Every block either
+      has a label or is meant to be the same in every palette. A post or rail in one palette must not
+      be left in the stone of another.
 - [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
 - [ ] **File type:** among mixed files, icon and color tell you its type from the street and from
       above, new and fully weathered.

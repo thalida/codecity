@@ -16,6 +16,8 @@ def tall_middle(b, s, m, T, half=5, top=6, row=False):
     for u, up in ((m - 3, top - 2), (m - 1, top), (m + 1, top), (m + 3, top - 2)):  # the same lines down its back
         s.box(u, u, T + 1, T + up, -2, -2, TRIM)
     entrance(s, m, 1, half - 1, row)
+    for u in (m - 3, m - 1, m + 1, m + 3):  # the lines stand on the canopy
+        s.p(u, 5, 2, TRIM)
 
 
 def stepped(floors):
@@ -26,12 +28,14 @@ def stepped(floors):
     deck(b, plan, T)
     for q in range(0, T, 4):
         for s in S:
-            spots = {"south": (2, 6, 20, 24), "north": (2, 6, 13, 20, 24), "east": (2, 6, 10, 15), "west": (3, 8, 12, 16)}[s.way]
+            spots = {"south": (2, 6, 20, 24), "north": (2, 6, 13, 20, 24), "east": (3, 7, 11, 15), "west": (3, 7, 11, 15)}[s.way]
             for u in spots:
                 window(s, u, q), (brow(s, u, q) if q < T - 4 else None)
+        for u in (10, 17):  # the two narrow bays at the back
+            window(S[1], u, q, 2), (brow(S[1], u, q, 2) if q < T - 4 else None)
     put(b, around(plan), T, T, sl(TRIM, "top"))
-    for s, spots in zip(S, ((1, 5, 23, 27), (1, 5, 9, 12, 16, 19, 23, 27), (1, 5, 9, 13, 14, 18), (2, 6, 7, 11, 15, 19))):
+    for s, spots in zip(S, ((1, 5, 23, 27), (1, 5, 9, 12, 16, 19, 23, 27), (2, 6, 10, 14, 18), (2, 6, 10, 14, 18))):
         piers(s, spots, T + 1)
     tall_middle(b, S[0], m, T)
-    roof_house(b, m - 4, m + 4, 3, 12, T)
+    roof_house(b, m - 4, m + 4, 3, 14, T)
     return b

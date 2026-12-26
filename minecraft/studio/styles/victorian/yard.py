@@ -146,7 +146,7 @@ def yard(name, edge, scenes, lawn, wild=None):
     # Towards the street things stay low, so every door shows from the gate, and vegetables stay behind the house.
     front = {vegetables: rose_bed, box_tree: small_bed, clipped: small_bed, arbour: dial_bed}
     show = lambda scene, street: front.get(scene, scene) if street else scene  # noqa: E731
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, flowers, wild, show)
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, flowers, wild, show, True)
     write(name, blocks, BY, across, back, pieces=pieces)
 
 
@@ -155,4 +155,4 @@ if __name__ == "__main__":
     paved = lambda x, z: "gravel" if x % 6 == 0 or z % 6 == 0 else "smooth_stone"  # noqa: E731
     yard("railing_yard", railing, [fountain, seat_and_urns, box_tree, three_urns, urn], paved)
     yard("wall_yard", low_wall, [frame, vegetables, potting, pots, urn], grass, "oxeye_daisy")
-    yard("garden_yard", hedge, [arbour, dial_bed, rose_bed, clipped, small_bed, urn], grass, "white_tulip")
+    yard("garden_yard", hedge, [arbour, dial_bed, seat_and_urns, rose_bed, clipped, small_bed, urn], grass, "white_tulip")

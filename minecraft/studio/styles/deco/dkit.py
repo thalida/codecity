@@ -122,12 +122,16 @@ def entrance(s, m, o=0, wide=3, row=False):
         tub(s, u, o + 2)
 
 
-def roof_house(b, x0, x1, z0, z1, y, h=3):
-    """A small round-ended room on a flat roof with a band and a round-topped light."""
+def roof_house(b, x0, x1, z0, z1, y, h=3, steps=1, rise=1):
+    """A small round-ended room on a flat roof with a band and a line of glass, its top climbing in steps."""
     plan = {(x + x0, z + z0) for x, z in rounded(x1 - x0 + 1, z1 - z0 + 1, 2, "abcd")}
     hollow(b, plan, y, y + h, WALL), put(b, plan, y, y, ROOF)
     put(b, rim(plan), y + h, y + h, TRIM), put(b, plan - rim(plan), y + h, y + h, ROOF)
     put(b, plan, y + h + 1, y + h + 1, sl(TIP))
+    for i in range(1, steps + 1):
+        top = {(x + x0 + 2 * i, z + z0 + 2 * i) for x, z in rounded(x1 - x0 + 1 - 4 * i, z1 - z0 + 1 - 4 * i, 1, "abcd")}
+        y1 = y + h + (rise + 1) * (i - 1) + 1
+        put(b, top, y1, y1 + rise - 1, WALL), put(b, top, y1 + rise, y1 + rise, TRIM), put(b, top, y1 + rise + 1, y1 + rise + 1, sl(TIP))
     for s in sides(b, x0, x1, z0, z1):
         for u in range(2, s.n - 2):
             s.p(u, y + h - 1, 0, GLASS)

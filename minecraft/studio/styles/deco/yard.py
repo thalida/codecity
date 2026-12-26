@@ -17,7 +17,7 @@ def stripes(y, x, z, k, w, d):
     y.box(x, x + w - 1, 0, 0, z, z + d - 1, "podzol")
     for i in range(w):
         for j in range(d):
-            y.p(x + i, 1, z + j, ROWS[(k * 2 + (i if d > w else j)) % 6])
+            y.p(x + i, 1, z + j, ROWS[(k * 2 + (i if d > w > 1 else j)) % 6])
 
 
 def pool(y, x, z, k):
@@ -128,7 +128,7 @@ def yard(name, edge, scenes, lawn, walk):
     def ground(off, x, z):
         return lawn(x, z) if off is None or off > 2 else "polished_tuff" if off == 2 else walk(off, z)
 
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, stripes)
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, stripes, slim=True)
     lights = [(x, y, z) for (x, y, z), v in blocks.items() if v == LAMP and z == max(k[2] for k in blocks)]
     write(name, blocks, BY, across, back, pieces=pieces, ways=lights)
 
@@ -137,7 +137,7 @@ if __name__ == "__main__":
     grass = lambda x, z: "grass_block"  # noqa: E731
     plain = lambda off, z: "smooth_stone"  # noqa: E731
     keyed = lambda off, z: DARK if (off + z) % 2 else "smooth_quartz"  # noqa: E731
-    paved = lambda x, z: DARK if (x + z) % 6 == 0 or (x - z) % 6 == 0 else "smooth_stone"  # noqa: E731
+    paved = lambda x, z: "polished_andesite" if (x + z) % 2 else "smooth_stone"  # noqa: E731
     yard("pool_yard", banded, [pool, loungers, bench, drum, urn, wide_bed], grass, plain)
     yard("court_yard", tiled, [cascade, bench, drum, tubs, urn], paved, plain)
     yard("lawn_yard", clipped, [stepped_hedge, fan, wide_bed, short_bed, bench, urn], grass, keyed)

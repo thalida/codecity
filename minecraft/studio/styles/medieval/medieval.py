@@ -1,7 +1,7 @@
 """The medieval pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os
 class Ints(list): pass
-LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','loose window','chimney fire','chimney hay','hedge','hedge foot','hedge top','fence','paving','path','path edge','worn ground','flowers','crops','light cloth','dark cloth','torn light cloth','torn dark cloth','potted flower','loose hay','pond','lily','water tub','garden wall','door','second door','fallen leaves','pumpkins','lawn','bed','tufts']
+LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','loose window','chimney fire','chimney hay','hedge','hedge foot','hedge top','fence','paving','path','path edge','worn ground','flowers','crops','light cloth','dark cloth','torn light cloth','torn dark cloth','potted flower','loose hay','pond','lily','water tub','garden wall','door','second door','fallen leaves','pumpkins','lawn','bed','tufts']
 def g(src,often=1,most=None,yard=False):
     """A building whose repeats and floors come from its design."""
     G=eval(open(f'pk/{src}.grow').read()); d={'floors':Ints(G['floors'])} if G['floors'] else {}
@@ -25,7 +25,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[(TL,20),(BR,25),(CD,40),(MC,15)]},
  'worn roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('air',75),(CD,25)]},
  'rafters':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('dark_oak_planks',75),(CD,25)]},
- 'loose trim':{100:['air']},
+ 'loose trim':{100:['air']},'loose beam':{0:['dark_oak_planks'],100:['air']},'carved stone':{0:['chiseled_stone_bricks']},
  'roof boards':{0:['dark_oak_planks'],100:[('air',55),('dark_oak_planks',45)]},
  'roof valley':{0:[TL],50:[(BR,40),(CD,35),(MC,25)],100:[(BR,20),(CD,35),(MC,45)]},
  'stone foot':{0:[SB],50:[(SB,35),(MB,35),(MC,30)],100:[(CB,30),(MB,35),(MC,35)]},
@@ -33,6 +33,8 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'stone':{0:[SB],50:[(SB,70),(CB,20),(MB,10)],100:[(SB,20),(CB,45),(MB,35)]},
  'damp rubble':{0:[(CO,70),(AN,30)],50:[(CO,35),(AN,20),(MC,45)],100:[(CO,15),(AN,10),(MC,75)]},
  'rubble':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
+ 'damp rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,35),(AN,20),(MC,45)],100:[(CO,15),(AN,10),(MC,75)]},
+ 'rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
  'plants':{0:['flowering_azalea_leaves'],50:[('azalea_leaves',65),('pale_oak_leaves',35)],100:[('pale_oak_leaves',60),('mangrove_roots',40)]},
  'overgrowth':{0:['air'],50:['azalea_leaves'],100:[('azalea_leaves',15),('pale_oak_leaves',55),('mangrove_roots',30)]},
  'climbing weeds':{0:['air'],100:[('azalea_leaves',15),('pale_oak_leaves',50),('mangrove_roots',35)]},
@@ -76,13 +78,14 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'windows':{c:{100:['air']} for c in COLORS}}}
 
 # The other two looks real medieval builds share: brick roofs over light timber, and wood shingles over mud brick. Only what differs from slate is said.
-BK,MU='bricks','mud_bricks'; SP,DO='spruce_planks','dark_oak_planks'
+BK,MU,PM='bricks','mud_bricks','packed_mud'; SP,DO='spruce_planks','dark_oak_planks'
 def like(name,**rows):
     P=PALETTES[name]; rows={k.replace('_',' '):v for k,v in rows.items()}
     return {'patch':P['patch'],'blocks':{k:dict(v) for k,v in {**P['blocks'],**rows}.items()},**{w:{c:dict(v) for c,v in P[w].items()} for w in('walls','windows')}}
 PALETTES['Brick']=like('Slate',
  frame={0:['stripped_spruce_log'],50:[('stripped_spruce_log',55),('spruce_log',45)],100:[('spruce_log',60),('stripped_spruce_log',10),('dark_oak_log',30)]},
  beams={0:[SP],50:[(SP,75),(DO,25)],100:[(DO,65),(SP,35)]},
+ loose_beam={0:[SP],100:['air']},
  roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(BK,25),('granite',20),(MU,35),(MC,20)]},
  worn_roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[('air',75),(MU,25)]},
  rafters={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(DO,75),(MU,25)]},
@@ -98,13 +101,17 @@ PALETTES['Timber']=like('Slate',
  stone_foot={0:[MU],50:[(MU,65),(MC,35)],100:[(MU,45),(MC,55)]},
  damp_stone={0:[MU],50:[(MU,75),(MC,25)],100:[(MU,45),(MC,55)]},
  stone={0:[MU],50:[(MU,90),(MC,10)],100:[(MU,70),(MC,30)]},
- rubble={0:[MU],50:[(MU,85),(MC,15)],100:[(MU,60),(MC,40)]},
- damp_rubble={0:[MU],50:[(MU,65),(MC,35)],100:[(MU,40),(MC,60)]},
+ rubble={0:[(MU,70),(PM,30)],50:[(MU,60),(PM,25),(MC,15)],100:[(MU,50),(PM,10),(MC,40)]},
+ damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),(MC,35)],100:[(MU,30),(PM,10),(MC,60)]},
+ rubble_steps={0:[MU],50:[(MU,85),(MC,15)],100:[(MU,60),(MC,40)]},
+ damp_rubble_steps={0:[MU],50:[(MU,65),(MC,35)],100:[(MU,40),(MC,60)]},
+ carved_stone={0:[DO]},
+ bars={0:['dark_oak_fence'],100:[('dark_oak_fence',45),('air',55)]},
  fallen_stones={0:['air'],100:[(MU,50),(MC,50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.
-WEAR=['pumpkin','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','grass_block','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars',
+WEAR=['pumpkin','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','grass_block','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
  TL,BR,SB,CO,AN,CD,CB,'dark_oak_log','dark_oak_planks','stripped_dark_oak_log',MB,MC,'gray_wool','podzol','coarse_dirt','mud','mud_bricks','leaf_litter','pale_oak_leaves','mangrove_roots','short_dry_grass','tall_dry_grass','dead_bush','cobweb','air']
 def wear(v):
     n=v[0]

@@ -17,6 +17,7 @@ QUOIN = "polished_calcite_bricks"
 FOOT = "stone_bricks"
 SLATE = "dark_prismarine"
 SLATE_ = "dark_prismarine"
+DOME = "prismarine_bricks"
 IRON = "iron_bars"
 BRICK = "bricks"
 FLOOR = "dark_oak_planks"
@@ -69,10 +70,10 @@ class Side:
         s.box(u - 1, u + w, q + 1, q + 3, 0, 0, TRIM), s.window(u, q, 3, 0, w)
         s.box(u - 1, u + w, q, q, 1, 1, sl(TRIM, "top")) if sill else None
 
-    def pair(s, u, q):
-        """A window four wide with a slim column on each side of the glass, on one ledge."""
+    def pair(s, u, q, head=True):
+        """A window four wide with a slim column on each side of the glass, on one ledge, a second over it."""
         s.window(u, q, 3, 0, 4), s.box(u - 1, u + 4, q, q, 1, 1, sl(TRIM, "top"))
-        s.box(u, u + 3, q + 3, q + 3, 1, 1, sl(TRIM, "top"))
+        s.box(u, u + 3, q + 3, q + 3, 1, 1, sl(TRIM, "top")) if head else None
         for i in (u - 1, u + 4):
             s.box(i, i, q + 1, q + 2, 1, 1, "polished_calcite_wall"), s.p(i, q + 3, 1, st(TRIM, "in", "top"))
 
@@ -114,6 +115,12 @@ def cornice(s, u0, u1, y, o=1):
 
 def band(s, u0, u1, y, o=1):
     s.box(u0, u1, y, y, o, o, sl(TRIM, "top"))
+
+
+def balcony(s, u0, u1, q):
+    """A stone floor two out with an iron rail round it."""
+    s.box(u0, u1, q, q, 0, 2, TRIM), s.box(u0, u1, q + 1, q + 1, 2, 2, IRON)
+    s.p(u0, q + 1, 1, IRON), s.p(u1, q + 1, 1, IRON)
 
 
 def disc(r):
@@ -175,7 +182,7 @@ def slope(b, x0, x1, z0, z1, y, rows, steep=2, ends=True):
     return (rows - 1) // steep
 
 
-def dome(b, cx, cz, r, y, v=SLATE, tall=1.0, tip=1):
+def dome(b, cx, cz, r, y, v=DOME, tall=1.0, tip=1):
     n = int(r * tall)
     spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.5)) ** 2) ** 0.5 * r for i in range(n + 1)], v, tip)
     return y + n
@@ -184,7 +191,7 @@ def dome(b, cx, cz, r, y, v=SLATE, tall=1.0, tip=1):
 def crowned(b, cx, cz, r, y):
     """A full round dome with a little glass turret on top."""
     n = r + 1
-    spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.7)) ** 2) ** 0.5 * (r + 0.4) for i in range(n)], SLATE, 0)
+    spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.7)) ** 2) ** 0.5 * (r + 0.4) for i in range(n)], DOME, 0)
     top = y + n
     b.box(cx - 1, top, cz - 1, cx + 1, top, cz + 1, TRIM)
     for i in (-1, 0, 1):
@@ -192,8 +199,8 @@ def crowned(b, cx, cz, r, y):
             b.box(cx + i, top + 1, cz + j, cx + i, top + 2, cz + j, "polished_calcite_wall" if i and j else GLASS)
     b.p(cx, top + 1, cz, LAMP), b.p(cx, top + 2, cz, LAMP)
     for w in sides(b, cx - 1, cx + 1, cz - 1, cz + 1):
-        w.box(0, 2, top + 3, top + 3, 0, 0, sl(SLATE_))
-    b.p(cx, top + 3, cz, SLATE), b.p(cx, top + 4, cz, "polished_calcite_wall")
+        w.box(0, 2, top + 3, top + 3, 0, 0, sl("prismarine_brick"))
+    b.p(cx, top + 3, cz, DOME), b.p(cx, top + 4, cz, "polished_calcite_wall")
     b.box(cx, top + 5, cz, cx, top + 6, cz, "lightning_rod[facing=up]")
 
 
@@ -223,9 +230,15 @@ def round_dormer(s, u, y, o=0, deep=3):
         for j in range(o - deep, o):  # only outside the roof: a stair inside it would leave a hole
             s.at(i, y + 3, j) in s.b.d or s.p(i, y + 3, j, st(SLATE_, half))
     s.box(u, u + 1, y, y, o, o, TRIM), s.box(u, u + 1, y + 1, y + 2, o, o, GLASS)
-    s.box(u, u + 1, y + 3, y + 3, o, o, STAIN), s.box(u, u + 1, y + 4, y + 4, o, o, TRIM)
-    s.box(u, u + 1, y + 4, y + 4, o - deep, o - 1, SLATE)
-    s.box(u, u + 1, y + 5, y + 5, o, o, sl(TRIM))
+    s.box(u, u + 1, y + 3, y + 3, o, o, STAIN), peak(s, u, y + 4, o, deep)
+
+
+def peak(s, u, y, o, deep):
+    """The pointed top of a dormer or a gable, two wide."""
+    for i, half in ((u, "right"), (u + 1, "left")):
+        s.p(i, y, o, st(TRIM, half))
+        for j in range(o - deep, o):  # a stair under more roof would leave a hole
+            s.p(i, y, j, SLATE if s.at(i, y + 1, j) in s.b.d else st(SLATE_, half))
 
 
 def shaped(s, u0, y, o=0, deep=3, h=4):
@@ -239,7 +252,7 @@ def shaped(s, u0, y, o=0, deep=3, h=4):
         s.box(u0 + a, u0 + a, y, y + h - 1, o, o, TRIM), s.p(u0 + a, y + h, o, st(TRIM, half))
     for a, half in ((1, "right"), (4, "left")):
         s.box(u0 + a, u0 + a, y + h + 1, y + h + 1, o, o, TRIM), s.p(u0 + a, y + h + 2, o, st(TRIM, half))
-    s.box(u0 + 2, u0 + 3, y + h + 3, y + h + 3, o, o, TRIM), s.box(u0 + 2, u0 + 3, y + h + 4, y + h + 4, o, o, sl(TRIM))
+    peak(s, u0 + 2, y + h + 3, o, deep)
     s.box(u0 + 2, u0 + 3, y + 1, y + h - 1, o, o, GLASS), s.box(u0 + 2, u0 + 3, y + h, y + h, o, o, STAIN)
     s.box(u0 + 1, u0 + 4, y + h + 1, y + h + 1, o + 1, o + 1, sl(TRIM)), s.box(u0 + 2, u0 + 3, y, y, o + 1, o + 1, sl(TRIM, "top"))
 

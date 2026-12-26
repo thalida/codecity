@@ -1316,7 +1316,7 @@
         }
       }
     },
-    "Brass": {
+    "Onyx": {
       "often": 1,
       "patch": 3,
       "blocks": {
@@ -1807,32 +1807,32 @@
         "metal": {
           "0": [
             {
-              "block": "waxed_cut_copper",
+              "block": "polished_blackstone",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "waxed_cut_copper",
-              "percent": 25
+              "block": "polished_blackstone",
+              "percent": 68
             },
             {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 75
+              "block": "polished_blackstone_bricks",
+              "percent": 32
             }
           ],
           "100": [
             {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 30
+              "block": "polished_blackstone",
+              "percent": 22
             },
             {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 54
+              "block": "polished_blackstone_bricks",
+              "percent": 38
             },
             {
-              "block": "air",
-              "percent": 16
+              "block": "blackstone",
+              "percent": 40
             }
           ]
         },

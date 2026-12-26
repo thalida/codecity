@@ -15,12 +15,11 @@ def block(across, back, floors):
             for q in range(0, T, 4):
                 if q == 0 and shop:
                     s.window(u + 1, q, 3, 0, 4)
-                elif q in (0, 4, T - 4) or q % 16 == 12:
+                elif q in (0, 4, T - 4):
                     s.pair(u + 1, q)
-                elif q % 8 == 0:
-                    s.framed(u + 1, q, 4)
-                else:
-                    s.pair(u + 1, q)
+                else:  # narrow, so plain wall runs up between the windows and the floors don't read as stripes
+                    s.framed(u + 2, q, 2, q % 12 > 0)
+                    balcony(s, u + 1, u + 4, q) if q % 12 == 0 else None
         for u in range(0, s.n, 6):
             pier(s, u, 0, 3) if shop else None
         s.box(0, s.n - 1, 4, 4, 0, 0, TRIM), cornice(s, 0, s.n - 1, 3) if shop else band(s, 0, s.n - 1, 4)

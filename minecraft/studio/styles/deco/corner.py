@@ -25,10 +25,13 @@ def corner(floors):
     put(b, around(plan), T, T, sl(TRIM, "top")), deck(b, plan, T)
     roof_house(b, 5, 17, 2, 12, T)
     F = S[0]
+    for s, spots in ((S[1], (6, 13, 20)), (S[2], (10,)), (S[3], (10,))):  # slim pale uprights over the dark panels
+        for u in spots:
+            s.box(u, u, 1, T + 2, 1, 1, TRIM), s.p(u, 0, 1, FOOT), s.p(u, T + 3, 1, sl(TIP))
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):
         F.box(19, 20, 1 if o > 0 else T if o < 0 else 1, top, o, o, TRIM), F.box(19, 20, top + 1, top + 1, o, o, sl(TIP))
     F.box(19, 20, 0, 0, 1, 2, FOOT)
-    for y in range(7, T + 4, 2):  # bars through the fin
+    for y in range(7, T + 4 if floors > 1 else 0, 2):  # bars through the fin
         F.p(18, y, 1, sl(TIP)), F.p(21, y, 1, sl(TIP))
     F.box(15, 18, 1, 3, 0, 0, TRIM), F.door(16, 1), F.door(17, 1, hinge="right")
     F.box(16, 17, 3, 3, 0, 0, STAIN), F.box(16, 17, 3, 3, -1, -1, LAMP)

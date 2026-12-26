@@ -12,7 +12,7 @@ SRC = {  # one bay of the frame repeats, so posts and crosses always meet
     "mast_hall": (mast_hall(3), [(8, 15)], [(9, 11)], [(6, 9)], BY_FOUR[3], 6),
     "served": (served(5), [(7, 12)], [(9, 14)], [(8, 11), (12, 15)], BY_FOUR[5], 16),
     "drums": (drums(5), [(13, 15)], [(12, 14)], [(8, 11), (12, 15)], BY_FOUR[5], 24),
-    "crossed": (crossed(), [(10, 18)], [(10, 18)], [(4, 11), (12, 15)], BY_FOUR[6], None),
+    "crossed": (crossed(), [(7, 18)], [(7, 18)], [(4, 15), (16, 19)], BY_FOUR[8], None),
 }
 
 if __name__ == "__main__":

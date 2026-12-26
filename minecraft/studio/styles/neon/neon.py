@@ -71,4 +71,10 @@ if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks','yg')):
      'branch':('branch',g('branch',most=14)),'screen':('screen',g('screen',most=20)),'racks':('racks',g('racks')),'racks_slim':('racks_slim',g('racks_slim')),
      'board_yard':('yn',g('yn',yard='yn')),'loading_yard':('ym',g('ym',yard='ym')),'garden_yard':('yg',g('yg',yard='yg'))}
 def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',74),(c+'_terracotta',26)),100:C((c+'_concrete',48),(c+'_terracotta',22),('waxed_weathered_copper_grate',7),('air',23))} for c in HUES},'windows':{c:{0:[c+'_stained_glass'],50:C((c+'_stained_glass',66),('gray_stained_glass',34)),100:C((c+'_stained_glass',22),('gray_stained_glass',28),('air',50))} for c in HUES}}
-PALETTES={'Chrome':like()}
+COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','magenta glass':'light blue glass','pink glass':'lime glass','orange glass':'lime glass','yellow glass':'light blue glass','pink light':'white light','warm light':'green light'}
+def cool(k,to):
+    """One label taking on another's blocks, new and old."""
+    new=next(b for b,l in BY.items() if l==to); return {0:[new],**R[to]}
+CYAN={0:['cyan_stained_glass'],50:C(('cyan_stained_glass',70),('gray_stained_glass',30)),100:R['light blue glass'][100]}
+VERDIGRIS={0:['waxed_oxidized_cut_copper'],50:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',30)),100:C(('waxed_oxidized_cut_copper',40),('dark_prismarine',60))}  # it paves yards too, so it never falls away
+PALETTES={'Chrome':like(),'Glacier':like(purple_glass=CYAN,copper_trim=VERDIGRIS,**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}

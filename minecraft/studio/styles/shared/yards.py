@@ -35,9 +35,10 @@ def fits(things, size, w, d, k):
     return ok[k % min(2, len(ok))] if ok else None
 
 
-def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None):
+def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=False):
     """ground(off, x, z) paves a spot, off being how far it is from the way in, or None beside it; edge(yard, x,
-    z, post) stands round it; gates(yard, x, z) is the way in; swap(scene, street) can trade a scene for another."""
+    z, post) stands round it; gates(yard, x, z) is the way in; swap(scene, street) can trade a scene for another.
+    slim draws the side borders as two single rows, so a narrow strip still keeps one."""
     y, xs, zs, at = Yard(), [], [], SIDE
     for half in range(2):
         for w in WIDE:
@@ -66,7 +67,9 @@ def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None):
                 y.add(scene, x + (w - 1 - size[scene][0]) // 2 if w > 1 else x, z, k)
     for x in (1, X - 3):  # a border down both sides
         for i, (z, d) in enumerate(zs):
-            d > 2 and y.add(border, x, z, i, 2, d - 1)
+            for j in range(2 if slim and d > 2 else 0):
+                y.add(border, x + j, z, i + j, 1, d - 1)
+            d > 2 and not slim and y.add(border, x, z, i, 2, d - 1)
     for x, z in [(x, z) for x in range(2, X - 2) for z in range(2, Z - 2) if wild and (x * 13 + z * 29) % 11 == 0]:
         if y[x, 0, z] == "grass_block" and (x, 1, z) not in y:
             y.p(x, 1, z, wild)

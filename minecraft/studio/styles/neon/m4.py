@@ -61,7 +61,7 @@ def shop(floors=2,xs=(0,1),deep=1):
             for f in range(1,floors): S.box(u,u+1,4*f+1,4*f+3,0,0,None); pane(S,u,u+1,4*f+1,4*f+3,-1)
         S.pipe(S.n-2 if S is R else 1,1,T+1); 
     # sides and back: plates of color standing off a dark wall, lit glass and pipes between them, steel ribs
-    def plate(S,u,w): S.box(u,u+w-1,1,T-1,0,0,FR); S.box(u,u+w-1,2,T-1,1,1,WALL); S.box(u,u+w-1,1,1,0,0,GOLD)
+    def plate(S,u,w): S.box(u,u+w-1,1,T-1,0,0,FR); S.box(u,u+w-1,2,T-1,1,1,WALL); S.box(u,u+w-1,1,1,0,0,GOLD); S.box(u+1,u+w-2,T-3,T-2,2,2,td('iron','out','bottom','true'))
     def glow(S,u,w):
         for f in range(floors): y=4*f; S.box(u,u+w-1,y+1,y+3,0,0,None); pane(S,u,u+w-1,y+1,y+3,-1); S.box(u,u+w-1,y+4,y+4,1,1,sl('smooth_stone','top')) if f<floors-1 else None
     def rib(S,u): S.box(u,u,0,T,1,1,EDGE); S.box(u,u,1,T-1,0,0,EDGE)
@@ -89,7 +89,7 @@ def shop(floors=2,xs=(0,1),deep=1):
     for u in(0,12): b.box(X0+u,T+1,z-3,X0+u,T+7,z,FR)
     b.box(X0,T+1,z-3,X0+12,T+1,z,EDGE); b.box(X0,T+8,z-3,X0+12,T+8,z,sl('polished_deepslate')); S.box(0,12,T+7,T+7,1,1,sl('smooth_stone','top'))
     for u in(1,7): S.fan(u,T+2); S.box(u+1,u+3,T+3,T+5,0,0,PINK)
-    for x,way in((X0-1,'west'),(X0+13,'east')): b.box(x,T+3,z-2,x,T+5,z-1,td('iron',way,'bottom','true'))
+    for x,way in((X0,'west'),(X0+12,'east')): b.box(x,T+3,z-2,x,T+5,z-1,td('iron',way,'bottom','true'))
     N=Side(b,'north',z-3,X0,X0+12)
     for u in(1,5,9): N.box(u,u+2,T+3,T+5,1,1,td('iron','out','bottom','true'))
     # ---- roof things

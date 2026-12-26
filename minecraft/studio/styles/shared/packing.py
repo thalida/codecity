@@ -48,11 +48,11 @@ def look(rows, often=1):
 
 
 def labels_of(blocks, by):
-    """Every block's label, a slab or stair taking the label of its full block."""
+    """Every block's label: its own, or for a slab, stair or wall the one of its full block."""
 
     def base(v):
         n = v.split("[")[0]
-        return next((n[: -len(t)] for t in FORMS if n.endswith(t) and n[: -len(t)] in by), n)
+        return n if n in by else next((n[: -len(t)] for t in FORMS if n.endswith(t) and n[: -len(t)] in by), n)
 
     return {k: by[base(v)] for k, v in blocks.items() if base(v) in by}
 

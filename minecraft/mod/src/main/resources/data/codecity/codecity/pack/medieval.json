@@ -8,6 +8,8 @@
     "worn roof",
     "rafters",
     "loose trim",
+    "loose beam",
+    "carved stone",
     "roof boards",
     "roof valley",
     "stone foot",
@@ -15,6 +17,8 @@
     "stone",
     "damp rubble",
     "rubble",
+    "damp rubble steps",
+    "rubble steps",
     "plants",
     "overgrowth",
     "climbing weeds",
@@ -245,6 +249,28 @@
             }
           ]
         },
+        "loose beam": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "carved stone": {
+          "0": [
+            {
+              "block": "chiseled_stone_bricks",
+              "percent": 100
+            }
+          ]
+        },
         "roof boards": {
           "0": [
             {
@@ -440,6 +466,86 @@
           ]
         },
         "rubble": {
+          "0": [
+            {
+              "block": "cobblestone",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "cobblestone",
+              "percent": 60
+            },
+            {
+              "block": "andesite",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "cobblestone",
+              "percent": 40
+            },
+            {
+              "block": "andesite",
+              "percent": 15
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 45
+            }
+          ]
+        },
+        "damp rubble steps": {
+          "0": [
+            {
+              "block": "cobblestone",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "cobblestone",
+              "percent": 35
+            },
+            {
+              "block": "andesite",
+              "percent": 20
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "cobblestone",
+              "percent": 15
+            },
+            {
+              "block": "andesite",
+              "percent": 10
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 75
+            }
+          ]
+        },
+        "rubble steps": {
           "0": [
             {
               "block": "cobblestone",
@@ -1953,6 +2059,28 @@
             }
           ]
         },
+        "loose beam": {
+          "0": [
+            {
+              "block": "spruce_planks",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "carved stone": {
+          "0": [
+            {
+              "block": "chiseled_stone_bricks",
+              "percent": 100
+            }
+          ]
+        },
         "roof boards": {
           "0": [
             {
@@ -2148,6 +2276,86 @@
           ]
         },
         "rubble": {
+          "0": [
+            {
+              "block": "cobblestone",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "cobblestone",
+              "percent": 60
+            },
+            {
+              "block": "andesite",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "cobblestone",
+              "percent": 40
+            },
+            {
+              "block": "andesite",
+              "percent": 15
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 45
+            }
+          ]
+        },
+        "damp rubble steps": {
+          "0": [
+            {
+              "block": "cobblestone",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "cobblestone",
+              "percent": 35
+            },
+            {
+              "block": "andesite",
+              "percent": 20
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "cobblestone",
+              "percent": 15
+            },
+            {
+              "block": "andesite",
+              "percent": 10
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 75
+            }
+          ]
+        },
+        "rubble steps": {
           "0": [
             {
               "block": "cobblestone",
@@ -3583,6 +3791,28 @@
             }
           ]
         },
+        "loose beam": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "carved stone": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
         "roof boards": {
           "0": [
             {
@@ -3716,6 +3946,86 @@
         "damp rubble": {
           "0": [
             {
+              "block": "packed_mud",
+              "percent": 30
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 70
+            }
+          ],
+          "50": [
+            {
+              "block": "packed_mud",
+              "percent": 20
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 35
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "packed_mud",
+              "percent": 10
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 60
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 30
+            }
+          ]
+        },
+        "rubble": {
+          "0": [
+            {
+              "block": "packed_mud",
+              "percent": 30
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 70
+            }
+          ],
+          "50": [
+            {
+              "block": "packed_mud",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 15
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "packed_mud",
+              "percent": 10
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 40
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 50
+            }
+          ]
+        },
+        "damp rubble steps": {
+          "0": [
+            {
               "block": "mud_bricks",
               "percent": 100
             }
@@ -3741,7 +4051,7 @@
             }
           ]
         },
-        "rubble": {
+        "rubble steps": {
           "0": [
             {
               "block": "mud_bricks",
@@ -3866,9 +4176,15 @@
           ]
         },
         "bars": {
+          "0": [
+            {
+              "block": "dark_oak_fence",
+              "percent": 100
+            }
+          ],
           "100": [
             {
-              "block": "iron_bars",
+              "block": "dark_oak_fence",
               "percent": 45
             },
             {

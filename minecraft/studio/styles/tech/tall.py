@@ -66,7 +66,7 @@ def drum(b, cx, cz, top):
             b.box(cx + x, 0, cz + z, cx + x, top, cz + z, FRAME if edge else None)
             for y in range(0, top, 4):
                 edge and b.box(cx + x, y + 2, cz + z, cx + x, y + 2, cz + z, GLASS)
-                b.p(cx + x, y, cz + z, PANEL if edge else FLOOR)
+                b.p(cx + x, y, cz + z, FRAME if edge else FLOOR)
             b.p(cx + x, -1, cz + z, FOOT), b.p(cx + x, top, cz + z, WALL), b.p(cx + x, top + 1, cz + z, sl(BEAM))
 
 
@@ -104,28 +104,26 @@ def drums(n):
     return b
 
 
-def crossed(tops=(("x", 2), ("belt", 1), ("x", 2))):
+def crossed(tops=(("x", 3), ("belt", 1), ("x", 3))):
     """Glass floors held by a frame of big crosses, every so often a floor of machines behind slats."""
-    b, W, D = B(), 28, 28
+    b, W, D = B(), 25, 25
     n = 1 + sum(f for _, f in tops)
     T = 4 * n
-    plinth(b, 0, W - 1, 0, D - 1), glass_box(b, 2, W - 3, 2, D - 3, 0, n), frame(b, W, D, 9, T + 3, rail=False, n=n)
+    plinth(b, 0, W - 1, 0, D - 1), glass_box(b, 2, W - 3, 2, D - 3, 0, n), [b.box(x, 0, z, x, T + 3, z, FRAME) for x, z in posts(W, D, 12)]
     S, out = sides(b, 2, W - 3, 2, D - 3), sides(b, 0, W - 1, 0, D - 1)
-    for s in S:
-        bars(s, (u for u in range(s.n) if (u + 2) % 9 in (3, 6)), 1, T - 1)
     y = 4
     for kind, f in tops:
         for s in out:
-            s.box(0, s.n - 1, y, y, 0, 0, FRAME)
+            s.box(0, s.n - 1, y, y, -1, 0, FRAME)
             if kind == "x":
-                for bay in range(0, s.n - 1, 9):
-                    for i in range(1, 9):
-                        s.box(bay + i, bay + i, y + i - 1, y + i, 0, 0, FRAME), s.box(bay + 9 - i, bay + 9 - i, y + i - 1, y + i, 0, 0, FRAME)
+                for bay in range(0, s.n - 1, 12):
+                    for i in range(1, 12):
+                        s.box(bay + i, bay + i, y + i - 1, y + i, 0, 0, FRAME), s.box(bay + 12 - i, bay + 12 - i, y + i - 1, y + i, 0, 0, FRAME)
         if kind == "belt":
             for s in S:
                 s.box(0, s.n - 1, y + 1, y + 3, 0, 0, WALL)
                 for u in range(s.n):
-                    if (u + 2) % 9 and (u + 2) % 3:
+                    if (u + 2) % 3:
                         s.box(u, u, y + 1, y + 3, 0, 0, DARK), s.box(u, u, y + 1, y + 3, 1, 1, td("iron", "out", "top", "true"))
         y += 4 * f
     for s in out:
@@ -136,5 +134,5 @@ def crossed(tops=(("x", 2), ("belt", 1), ("x", 2))):
         s.box(1, s.n - 2, T + 3, T + 4, 0, 0, DARK), s.box(1, s.n - 2, T + 4, T + 4, 1, 1, td("iron", "out", "top", "true"))
     for x, z in ((8, 8), (W - 9, D - 9)):
         mast(b, x, z, T + 6, 12)
-    entrance(S[0], 19, 2)
+    entrance(S[0], 18, 2)
     return b

@@ -15,8 +15,7 @@ def arched(s, u, q):
 def storey(s, u, q):
     """What sets a floor apart, so a tall one isn't the same all the way up: a balcony, a stone frame, or neither."""
     if q % 12 == 0:
-        s.box(u - 1, u + 3, q, q, 0, 2, TRIM), s.box(u - 1, u + 3, q + 1, q + 1, 2, 2, IRON)
-        s.p(u - 1, q + 1, 1, IRON), s.p(u + 3, q + 1, 1, IRON)
+        balcony(s, u - 1, u + 3, q)
     elif q % 12 == 4:
         s.framed(u, q, 3)
 

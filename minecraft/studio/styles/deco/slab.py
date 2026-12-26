@@ -55,6 +55,6 @@ def slab(low, floors):
     F.box(m - 2, m + 2, 5, 7, 0, 1, TRIM), F.box(m - 1, m + 1, 5, 7, 0, 1, None)
     for u in (m - 1, m, m + 1):
         window(F, u, 4, 1)
-    F.box(m - 2, m + 2, 8, 8, 1, 1, TIP), entrance(F, m, row=True)
-    roof_house(b, A + 3, W - A - 4, 5, D - 6, T, 4)
+    F.box(m - 2, m + 2, 8, 8, 1, 1, TIP), entrance(F, m, row=True), F.p(m - 2, 5, 1, TRIM), F.p(m + 2, 5, 1, TRIM)
+    roof_house(b, A + 2, W - A - 3, 5, D - 6, T, 4, 2, 2)
     return b

@@ -120,7 +120,7 @@ def yard(name, edge, scenes, lawn, walk):
     def ground(off, x, z):
         return lawn(x, z) if off is None or off > 2 else LINE if off == 2 else walk(off, z)
 
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, bed)
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, bed, slim=True)
     front = max(z for _, _, z in blocks)
     ways = [(x, y, z) for (x, y, z), v in blocks.items() if v == LAMP and z == front]
     write(name, blocks, BY, across, back, pieces=pieces, ways=ways)
