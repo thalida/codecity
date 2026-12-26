@@ -98,7 +98,6 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
     // Found in the building as it was built, since a palette may take the door away with age.
     Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
-    dropHanging(blocks, built);
     OptionalInt door = Building.door(built);
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
@@ -117,8 +116,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
           Map<BlockPos, BlockState> own = new HashMap<>();
           builder.build(y, yards.get(n), paint, w.file)
               .forEach((p, s) -> own.put(p.offset(down), s));
-          around(blocks, own, asBuilt(y, yards.get(n), down), w.plot);
+          around(blocks, own, w.plot);
+          asBuilt(y, yards.get(n), down).forEach(built::putIfAbsent);
         });
+    dropHanging(blocks, built);
     return new Made(name, yard.orElse(""), palette.orElse(""), at, size, blocks);
   }
 
@@ -134,8 +135,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * Its soil goes on under the building, which may stand on it or have a cellar in it.
    */
   private static void around(
-      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard,
-      Map<BlockPos, BlockState> yardBuilt, int plot) {
+      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, int plot) {
     Set<BlockPos> seen = new HashSet<>();
     for (BlockPos p : building.keySet()) if (p.getY() == 0) seen.add(p);
     Set<BlockPos> open = new HashSet<>();
@@ -163,7 +163,6 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       }
     Map<BlockPos, BlockState> kept = new HashMap<>(yard);
     kept.keySet().removeIf(p -> p.getY() < 0 || !open.contains(p.atY(0)));
-    dropHanging(kept, yardBuilt);
     kept.forEach(building::putIfAbsent);
   }
 
