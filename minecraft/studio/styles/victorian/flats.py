@@ -12,6 +12,15 @@ def arched(s, u, q):
     s.p(u, q + 3, 0, st(TRIM, "left", "top")), s.p(u + 2, q + 3, 0, st(TRIM, "right", "top"))
 
 
+def storey(s, u, q):
+    """What sets a floor apart, so a tall one isn't the same all the way up: a balcony, a stone cap, or neither."""
+    if q % 12 == 0:
+        s.box(u - 1, u + 3, q, q, 0, 1, TRIM), s.box(u - 1, u + 3, q + 1, q + 1, 1, 1, IRON)
+    elif q % 12 == 4:
+        s.window(u, q, 2, 0, 3), s.box(u, u + 2, q + 3, q + 3, 0, 0, TRIM)
+        s.box(u - 1, u + 3, q + 3, q + 3, 1, 1, sl(TRIM))
+
+
 def flats(across, back, floors):
     """across and back count bays of six; the set back floor is one of the floors."""
     b, T = B(), 4 * (floors - 1)
@@ -19,6 +28,7 @@ def flats(across, back, floors):
     b.box(0, -1, 0, W - 1, -1, Z, FOOT)
     S = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
     for s in S:
+        ends = (0, s.n - 7) if s is S[0] else ()  # where the bays go
         s.box(0, s.n - 1, 1, 3, 0, 0, QUOIN)
         for u in range(0, s.n - 1, 6):
             s.window(u + 2, 0, 3, 0, 3)
@@ -26,6 +36,8 @@ def flats(across, back, floors):
                 arched(s, u + 2, q) if q == T - 4 else s.window(u + 2, q, 3, 0, 3)
                 s.box(u + 2, u + 4, q, q, 0, 0, WALL)
                 s.box(u + 2, u + 4, q, q, 1, 1, sl(TRIM, "top"))
+                if u not in ends and q < T - 4:
+                    storey(s, u + 2, q)
         for u in range(0, s.n, 6):
             s.box(u, u, 5, T - 2, 1, 1, QUOIN), s.p(u, T - 2, 1, TRIM)
         s.box(0, s.n - 1, 4, 4, 0, 1, TRIM)
@@ -47,7 +59,7 @@ def flats(across, back, floors):
             if o:
                 F.p(u + i, T, o, TRIM), F.p(u + i, T + 1, o, "polished_calcite_wall" if o > 1 else TRIM)
         shaped(F, u, T + 1)
-    F.box(m - 1, m + 1, 0, 3, 0, 0, QUOIN), portal(F, m, 1, 1)
+    porch(F, m)
     return b
 
 

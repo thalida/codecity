@@ -68,9 +68,10 @@ class Side:
         s.box(u - 1, u + w, q, q, 1, 1, sl(TRIM, "top")) if sill else None
 
     def pair(s, u, q):
-        """Two tall windows joined by a pale panel, four wide, on one ledge."""
-        s.window(u, q), s.window(u + 3, q), s.box(u + 1, u + 2, q + 1, q + 3, 0, 0, TRIM)
-        s.box(u, u + 3, q, q, 1, 1, sl(TRIM, "top"))
+        """A window four wide between two slim columns, on one ledge."""
+        s.window(u, q, 3, 0, 4), s.box(u, u + 3, q, q, 1, 1, sl(TRIM, "top"))
+        for i in (u, u + 3):
+            s.box(i, i, q + 1, q + 2, 1, 1, "polished_calcite_wall"), s.p(i, q + 3, 1, st(TRIM, "in", "top"))
 
     def door(s, u, y, o=0, v="dark_oak_door", hinge="left"):
         for i, half in enumerate(("lower", "upper")):
@@ -256,6 +257,16 @@ def portal(s, u, wide=2, o=1):
     s.box(u, c - 1, 3, 3, 0, 0, STAIN), s.box(u, c - 1, 3, 3, -1, -1, LAMP)
     s.box(a, c, 5, 5, o, o, sl(TRIM)), s.box(a, c, 0, 0, o, o, FOOT)
     s.box(u, c - 1, 0, 0, o + 1, o + 1, st("stone_brick", "in"))
+
+
+def porch(s, m):
+    """A wide front door with a light on each side, under a stone porch on two columns with a rail on top."""
+    s.box(m - 2, m + 2, 1, 3, 0, 0, TRIM), s.box(m - 1, m + 1, 3, 3, 0, 0, STAIN), s.box(m - 1, m + 1, 3, 3, -1, -1, LAMP)
+    s.box(m - 1, m + 1, 1, 2, 0, 0, GLASS), s.door(m, 1)
+    s.box(m - 2, m + 2, 0, 0, 1, 2, FOOT), s.box(m - 1, m + 1, 0, 0, 3, 3, st("stone_brick", "in"))
+    for i in (m - 2, m + 2):
+        s.box(i, i, 1, 3, 2, 2, "polished_calcite_wall"), s.p(i, 5, 1, IRON)
+    s.box(m - 2, m + 2, 4, 4, 1, 2, TRIM), s.box(m - 2, m + 2, 5, 5, 2, 2, IRON)
 
 
 def save(b, name):
