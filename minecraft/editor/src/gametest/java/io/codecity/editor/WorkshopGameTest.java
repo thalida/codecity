@@ -461,6 +461,40 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void aYardMayRiseAndSink(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    int deep = 3;
+    int high = 4;
+    // a bank along the back that runs into the building, and a hollow in a front corner
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) {
+        boolean hollow = x < 3 && z > plot - 4;
+        int top = z < plot / 2 ? deep + high : hollow ? 1 : deep;
+        for (int y = 0; y < Math.max(top, deep); y++)
+          drawn.put(
+              new BlockPos(x, y, z),
+              (y < top ? Blocks.MOSS_BLOCK : Blocks.AIR).defaultBlockState());
+      }
+    Building yard =
+        new Building(new Vec3i(plot, deep + high, plot), deep, drawn, Map.of(), new CompoundTag())
+            .asYard(true);
+    m.w.change(m.id, s -> s.with("banks", yard));
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
+    for (int x = 0; x < plot; x++)
+      t.assertTrue(
+          world(t).getBlockState(at.offset(x, high, 0)).is(Blocks.MOSS_BLOCK), "no bank at " + x);
+    BlockPos hollow = at.offset(1, 0, plot - 2);
+    t.assertTrue(world(t).getBlockState(hollow).isAir(), "the hollow is filled in");
+    t.assertTrue(world(t).getBlockState(hollow.below()).isAir(), "the hollow is too shallow");
+    t.assertTrue(
+        world(t).getBlockState(hollow.below(2)).is(Blocks.MOSS_BLOCK), "the hollow has no floor");
+    t.succeed();
+  }
+
+  @GameTest
   public void nothingFromTheYardStandsOnTheBuildingsOwnGround(GameTestHelper t)
       throws IOException {
     Made m = make(t);
