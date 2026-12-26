@@ -191,17 +191,18 @@ scores it.
 
 ## When to stop
 
-A style gets at most two rounds of reviewers.
+Keep fixing and scoring until the grid is mostly green and only very minor touches are left.
 
-1. **Done** when no part needs work, every size has a building, nothing floats, and I see nothing
-   plainly broken. That can be after the first round.
-2. After that, only plainly broken things are fixed: a gap, a floating block, something that vanishes.
-   Each fix is looked at once in the game. It does not start another round.
-3. Smaller notes go on a list for later. They don't hold the style up.
-4. If a part still needs work after round two, stop there too. Show Thalida the building and name the
-   weak part.
-5. Then send the finished set and start the next style. The blind sheet comes once, when all the
-   styles are built.
+1. **Done** when almost every part is green, meaning no more than one reviewer finds it worse than most
+   real houses, nobody finds anything broken, every size has a building, and what is left on the list
+   is tiny. Reviewers must have scored the version that ships.
+2. After any fix that changes how a building looks, new reviewers score it again. Someone who has seen
+   an earlier version doesn't.
+3. Each round, look at every complaint in the game first. Fix the ones a skilled builder would, as one
+   weighed set, and say why the others stay.
+4. Only touches too small to change a score, such as one block, may follow the last round.
+5. Then send the finished set with its last grid and start the next style. The blind sheet comes once,
+   when all the styles are built.
 
 ## Check at every step
 

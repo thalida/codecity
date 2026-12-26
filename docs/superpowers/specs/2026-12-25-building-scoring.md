@@ -59,7 +59,7 @@ Reviewers are the same kind of AI and can share a blind spot, so agreement alone
 Before and after from the same spots, without saying which is newer. Keep it only if a part got better
 and none got worse. If a part stays worse after a fix, redesign that part instead of nudging it.
 Once every part is as good, stop changing it.
-At most two rounds a style: see "When to stop" in `minecraft/BUILD-SYSTEM.md`.
+Rounds go on until the grid is mostly green: see "When to stop" in `minecraft/BUILD-SYSTEM.md`.
 
 ## 7. Does the style hold together?
 
