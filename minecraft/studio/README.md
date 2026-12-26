@@ -17,6 +17,8 @@ just mc-pack-check neon     # grow every size a file can have, new and ruined
 `styles/<style>/` draws the buildings and yards as blocks and labels, and
 `<style>.py` there holds the palettes. Drawing replaces the whole pack, so bring
 changes made in the editor back into the style first, or they are lost.
+`styles/shared/` holds what every style can use: labels, ageing rows, writing the files, and
+how a yard is laid out. A new style brings only its own blocks and shapes.
 
 The check looks for rooms with no light, blocks that touch nothing, a building
 with no door, and sizes that no building fits. It can't say whether a building

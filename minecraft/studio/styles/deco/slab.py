@@ -44,7 +44,7 @@ def slab(low, floors):
             s.box(u, u, first if front else L + 2, T, 1, 1, WALL)
         for q in range(4 if front else L, T, 4):
             for u in (1, n - 2):
-                window(s, u, q, 1, 2), s.p(u, q + 1, 1, sl(TRIM, "top"))
+                window(s, u, q, 1, 2), s.p(u, q + 1, 0, PANEL)
         s.box(0, n - 1, T, T, 0, 0, TRIM), s.box(0, n - 1, T + 1, T + 1, 0, 0, WALL)
         crest(s, a, c, T + 1), s.box(a, c, T + 1, T + 1, 1, 1, sl(TIP))
         for u in (*range(a), *range(c + 1, n)):
@@ -57,5 +57,5 @@ def slab(low, floors):
     for u in (m - 1, m, m + 1):
         window(F, u, 4, 1)
     F.box(m - 2, m + 2, 8, 8, 1, 1, TIP), entrance(F, m)
-    roof_house(b, A + 4, W - A - 5, 5, D - 6, T, 4)
+    roof_house(b, A + 3, W - A - 4, 5, D - 6, T, 4)
     return b

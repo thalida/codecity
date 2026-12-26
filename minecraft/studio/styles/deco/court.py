@@ -31,5 +31,5 @@ def court(floors):
             put(b, {(x, z) for x, z in ledge if z >= D - 5 and not (abs(x - m) < 6 and z < D)}, q + 1, q + 1, RAIL)
     put(b, ledge, T, T, sl(TRIM, "top")), deck(b, plan, T)
     tall_middle(b, Side(b, "south", D - IN - 1, 0, W - 1), m, T, 5, 7)
-    roof_house(b, 4, 10, 4, 10, T), roof_house(b, W - 11, W - 5, 4, 10, T)
+    roof_house(b, 2, 11, 3, 12, T), roof_house(b, W - 12, W - 3, 3, 12, T)
     return b

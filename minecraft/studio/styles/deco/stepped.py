@@ -26,10 +26,8 @@ def stepped(floors):
         for s in S:
             spots = {"south": (2, 6, 20, 24), "north": (2, 6, 13, 20, 24), "east": (2, 6, 10, 15), "west": (3, 8, 12, 16)}[s.way]
             for u in spots:
-                window(s, u, q), brow(s, u, q)
-    for s in S:
-        for y in (T - 1, T):  # thin lines round the top
-            s.box(2, s.n - 3, y + 1, y + 1, 1, 1, sl(TRIM)) if y == T else None
+                window(s, u, q), (brow(s, u, q) if q < T - 4 else None)
+    put(b, around(plan), T, T, sl(TRIM, "top"))
     tall_middle(b, S[0], m, T)
-    roof_house(b, m - 4, m + 4, 4, 9, T)
+    roof_house(b, m - 4, m + 4, 3, 12, T)
     return b

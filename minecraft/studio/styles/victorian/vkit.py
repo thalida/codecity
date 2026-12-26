@@ -5,7 +5,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../medieval"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 from kit import B, sl, st, td  # noqa: E402,F401
+from packing import late  # noqa: E402
 
 WALL = "cyan_concrete"  # the file's color
 STAIN = "cyan_stained_glass_pane"  # the file's color, in glass
@@ -287,10 +289,3 @@ def save(b, name):
     with open(f"../plots/{name}.txt", "w") as f:
         f.write(f"{w} {hi[1] + 3} {w}\n" + "".join(rows))
     print(name, [hi[i] - lo[i] + 1 for i in range(3)], len(d))
-
-
-LATE = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
-
-
-def late(v):
-    return any(t in v for t in LATE)

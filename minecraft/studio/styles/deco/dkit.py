@@ -108,3 +108,12 @@ def roof_house(b, x0, x1, z0, z1, y, h=3):
     for s in sides(b, x0, x1, z0, z1):
         for u in range(2, s.n - 2):
             s.p(u, y + h - 1, 0, GLASS)
+
+
+def tidy(b):
+    """Takes out the lamps you could see from the side, where glass meets round a corner."""
+    glass = lambda k: "glass" in b.d.get(k, "")  # noqa: E731
+    for (x, y, z), v in list(b.d.items()):
+        if v == LAMP and sum(glass((x + i, y, z + j)) for i, j in NEAR) > 1:
+            del b.d[x, y, z]
+    return b

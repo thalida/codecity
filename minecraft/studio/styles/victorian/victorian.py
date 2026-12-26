@@ -1,16 +1,12 @@
 """The Victorian pack: which buildings, what every block is, and what each palette and age turns it into."""
 
 import os
-from pathlib import Path
+import sys
 
-
-class Ints(list):
-    """Written as whole numbers in one row."""
-
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
+from packing import Ints, every, look, stone, worn  # noqa: E402,F401
 
 MORE, AROUND, AGES = {}, 2, None
-HUES = "red orange yellow green lime cyan light_blue blue purple magenta pink".split()
-FORMS = ("_slab", "_stairs", "_wall")
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
@@ -56,20 +52,6 @@ BY = {
 }
 
 
-def base(v):
-    n = v.split("[")[0]
-    return next((n[: -len(t)] for t in FORMS if n.endswith(t) and n[: -len(t)] in BY), n)
-
-
-def worn(new, *half, gone=()):
-    """What a label becomes: new, then worn, then ruined."""
-    return {0: [new], 50: list(half), 100: list(gone)}
-
-
-def stone(a, b, c, holes=0):
-    return worn(a, (a, 68), (b, 32), gone=((a, 22), (b, 38), (c, 40 - holes), *([("air", holes)] if holes else [])))
-
-
 ROWS = {
     "clear glass": worn("glass_pane", ("glass_pane", 70), ("light_gray_stained_glass_pane", 30), gone=(("light_gray_stained_glass_pane", 35), ("air", 65))),
     "round glass": worn("glass", ("glass", 70), ("light_gray_stained_glass", 30), gone=(("light_gray_stained_glass", 35), ("air", 65))),
@@ -98,25 +80,8 @@ ROWS = {
 }
 
 
-def look(trim, corner, base, roof, finial, often=1):
-    rows = {**ROWS, "trim": trim, "corner stone": corner, "base": base, "roof": roof, "finial": finial}
-    blocks = {k: {a: c for a, c in ages.items() if c != [None]} for k, ages in rows.items()}
-    walls = {
-        c: {
-            50: [(f"{c}_concrete", 74), (f"{c}_terracotta", 26)],
-            100: [(f"{c}_concrete", 46), (f"{c}_terracotta", 26), ("mud_bricks", 10), ("air", 18)],
-        }
-        for c in HUES
-    }
-    windows = {
-        c: {
-            0: [f"{c}_stained_glass_pane"],
-            50: [(f"{c}_stained_glass_pane", 70), ("light_gray_stained_glass_pane", 30)],
-            100: [(f"{c}_stained_glass_pane", 25), ("light_gray_stained_glass_pane", 20), ("air", 55)],
-        }
-        for c in HUES
-    }
-    return {"patch": 3, "often": often, "blocks": blocks, "walls": walls, "windows": windows}
+def palette(trim, corner, base, roof, finial):
+    return look({**ROWS, "trim": trim, "corner stone": corner, "base": base, "roof": roof, "finial": finial})
 
 
 GREY = stone("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks")
@@ -129,26 +94,11 @@ COPPER = worn(
 )
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 50), ("waxed_weathered_lightning_rod", 50), gone=(("waxed_oxidized_lightning_rod", 100),))
 PALETTES = {
-    "Marble": look(stone("polished_calcite", "calcite", "tuff"), stone("polished_calcite_bricks", "calcite", "tuff_bricks"), GREY, SLATE, RODS),
-    "Sandstone": look(stone("smooth_sandstone", "sandstone", "cobblestone"), stone("sandstone", "smooth_sandstone", "mossy_cobblestone"), stone("polished_tuff", "tuff_bricks", "tuff"), COPPER, RODS),
+    "Marble": palette(stone("polished_calcite", "calcite", "tuff"), stone("polished_calcite_bricks", "calcite", "tuff_bricks"), GREY, SLATE, RODS),
+    "Sandstone": palette(stone("smooth_sandstone", "sandstone", "cobblestone"), stone("sandstone", "smooth_sandstone", "mossy_cobblestone"), stone("polished_tuff", "tuff_bricks", "tuff"), COPPER, RODS),
 }
 LABELS = list(PALETTES["Marble"]["blocks"])
-
-
-def marks(blocks):
-    """Every block's label."""
-    return {k: BY[base(v)] for k, v in blocks.items() if base(v) in BY}
-
-
-def grown(src, most=None, yard=False):
-    g = eval(Path(f"pk/{src}.grow").read_text())
-    about = {"floors": Ints(g["floors"])} if g["floors"] else {}
-    about |= {k: Ints(v for part in sorted(g[a]) for v in part) for k, a in (("across", "x"), ("back", "z"), ("up", "y")) if g[a]}
-    return about | ({"most floors": most} if most else {}) | ({"yard": True} if yard else {})
-
-
 MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1}
 NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block", "flats")
 YARDS = ("railing_yard", "wall_yard", "garden_yard")
-if all(os.path.exists(f"pk/{n}.grow") for n in (*NAMES, *YARDS)):
-    BUILDINGS = {n: (n, grown(n, MOST.get(n))) for n in NAMES} | {n: (n, grown(n, yard=True)) for n in YARDS}
+BUILDINGS = every(NAMES, YARDS, MOST)

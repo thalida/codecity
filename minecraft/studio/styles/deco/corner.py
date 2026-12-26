@@ -21,7 +21,7 @@ def corner(floors):
                     window(s, u, q, 1, 2)
         put(b, curve, q + 2, q + 3, "glass")
     put(b, around(plan), T, T, sl(TRIM, "top")), deck(b, plan, T)
-    roof_house(b, 9, 17, 4, 10, T)
+    roof_house(b, 5, 17, 2, 12, T)
     F = S[0]
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):
         F.box(19, 20, 1 if o > 0 else T if o < 0 else 1, top, o, o, TRIM), F.box(19, 20, top + 1, top + 1, o, o, sl(TIP))
