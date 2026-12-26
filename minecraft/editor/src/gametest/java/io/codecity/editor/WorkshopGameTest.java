@@ -493,6 +493,34 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void whatAgeLeavesHangingGoesToo(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    BlockPos foot = m.at(m.w, HOUSE);
+    // a melon on an arm out of the front wall, and one that hung in the air from the start
+    m.set(foot.offset(1, 2, WIDE), Blocks.HAY_BLOCK);
+    m.set(foot.offset(1, 2, WIDE + 1), Blocks.MELON);
+    m.set(foot.offset(3, 2, 2), Blocks.PUMPKIN);
+    m.w.look();
+    m.w.label(List.of(m.at(m.w, HOUSE).offset(1, 2, WIDE)), "trim");
+    Wanted file = new Wanted(21, 2, "red", 0, 7);
+    m.w.preview(m.id, file, "", "Dark");
+    t.assertTrue(count(m, Blocks.MELON) == 1, "the arm should hold it");
+    List<Choice> gone = List.of(new Choice("air", 100));
+    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 0, gone)));
+    m.w.preview(m.id, file, "", "Dark");
+    t.assertTrue(count(m, Blocks.MELON) == 0, "nothing holds it any more");
+    t.assertTrue(count(m, Blocks.PUMPKIN) > 0, "it was built hanging, so it stays");
+    t.succeed();
+  }
+
+  private static int count(Made m, Block kind) {
+    int n = 0;
+    for (BlockPos p : m.w.shown().preview().place().box())
+      if (world(m.t).getBlockState(p).is(kind)) n++;
+    return n;
+  }
+
+  @GameTest
   public void bothHalvesOfADoorChangeTogether(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;

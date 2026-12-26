@@ -19,6 +19,7 @@ import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** The buildings and palettes of one pack, and which of them a file gets. */
@@ -95,6 +96,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), (w.plot - size.getZ()) / 2);
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
+    dropHanging(blocks, Set.copyOf(blocks.keySet()));
 
     // Found in the building as it was built, since a palette may take the door away with age.
     Map<BlockPos, BlockState> built = new HashMap<>();
@@ -155,14 +157,24 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       }
     Map<BlockPos, BlockState> kept = new HashMap<>(yard);
     kept.keySet().removeIf(p -> p.getY() < 0 || !open.contains(p.atY(0)));
-    Set<BlockPos> hanging = new HashSet<>(kept.keySet());
-    hanging.retainAll(held(yard.keySet()));
-    hanging.removeAll(held(kept.keySet()));
-    kept.keySet().removeAll(hanging);
+    dropHanging(kept, yard.keySet());
     kept.forEach(building::putIfAbsent);
   }
 
-  /** The blocks of a yard that something carries, down to the ones on the ground. */
+  /** Takes away what was held up as it was built, once what held it is gone. */
+  private static void dropHanging(Map<BlockPos, BlockState> blocks, Set<BlockPos> built) {
+    Set<BlockPos> left = new HashSet<>();
+    blocks.forEach(
+        (p, s) -> {
+          if (!s.isAir()) left.add(p);
+        });
+    Set<BlockPos> hanging = held(built);
+    hanging.retainAll(left);
+    hanging.removeAll(held(left));
+    hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
+  }
+
+  /** The blocks that something carries, down to the ones on the ground. */
   private static Set<BlockPos> held(Set<BlockPos> blocks) {
     Set<BlockPos> out = new HashSet<>();
     Deque<BlockPos> next = new ArrayDeque<>();
