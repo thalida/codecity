@@ -5,7 +5,6 @@ import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import io.codecity.core.pack.Palette;
-import io.codecity.core.pack.Shape.Limit;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Way;
 import io.codecity.mod.pack.BuildingPack.Wanted;
@@ -18,7 +17,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -170,8 +169,7 @@ public final class WorkshopGameTest {
     Building b =
         make(t).w.shown().packs().values().iterator().next().buildings().get(HOUSE)
             .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
-            .withLimit(Building.FOR_FLOORS, new Limit(Optional.empty(), Optional.of(9)))
-            .withLimit(Building.FOR_WIDTH, new Limit(Optional.of(20), Optional.empty()))
+            .withMost(OptionalInt.of(9))
             .withFrequency(0);
     Path file = Files.createTempFile("building", ".nbt");
     b.write(file);

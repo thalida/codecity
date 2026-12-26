@@ -5,21 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.pack.Grow.Span;
-import io.codecity.core.pack.Shape.Limit;
 import java.util.List;
-import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class ShapeTest {
   /** Three floors of 5 and a roof; the middle floor repeats, and one column. */
-  private static Shape shape(Limit floors, Limit width) {
+  private static Shape shape(OptionalInt most) {
     return new Shape(
         18, 22, 12, List.of(0, 5, 10), List.of(new Span(9, 9)), List.of(),
-        List.of(new Span(5, 9)), floors, width);
+        List.of(new Span(5, 9)), most);
   }
 
-  private static final Shape ANY = shape(Limit.NONE, Limit.NONE);
+  private static final Shape ANY = shape(OptionalInt.empty());
 
   @Test
   void growsToAFilesPlotAndFloors() {
@@ -40,7 +39,8 @@ class ShapeTest {
   void neverStandsOnAPlotThatIsTooSmall() {
     assertTrue(ANY.on(17, 3, 1).isPresent(), "it can leave out the column that repeats");
     assertTrue(ANY.on(16, 3, 1).isEmpty());
-    assertEquals(17, ANY.on(21, 2, 3, 1).orElseThrow().x().length, "2 blocks stay free on each side");
+    assertEquals(17, ANY.on(21, 2, 3, 1).orElseThrow().x().length,
+        "2 blocks stay free on each side");
     assertTrue(ANY.on(20, 2, 3, 1).isEmpty());
   }
 
@@ -48,19 +48,16 @@ class ShapeTest {
   void growingLeavesLessEmptyBesideIt() {
     assertEquals(0, ANY.on(40, 3, 1).orElseThrow().beside(40));
     Shape still =
-        new Shape(
-            18, 22, 12, List.of(0), List.of(), List.of(), List.of(), Limit.NONE, Limit.NONE);
+        new Shape(18, 22, 12, List.of(0), List.of(), List.of(), List.of(), OptionalInt.empty());
     assertEquals(22, still.on(40, 1, 1).orElseThrow().beside(40));
   }
 
   @Test
-  void isOnlyForTheFilesItIsMeantFor() {
-    Limit upTo4 = new Limit(Optional.empty(), Optional.of(4));
-    Limit from20 = new Limit(Optional.of(20), Optional.empty());
-    assertTrue(shape(upTo4, Limit.NONE).on(24, 4, 1).isPresent());
-    assertTrue(shape(upTo4, Limit.NONE).on(24, 5, 1).isEmpty());
-    assertTrue(shape(Limit.NONE, from20).on(19, 3, 1).isEmpty());
-    assertTrue(shape(Limit.NONE, from20).on(20, 3, 1).isPresent());
+  void neverGetsMoreFloorsThanItLooksRightWith() {
+    Shape low = shape(OptionalInt.of(4));
+    assertTrue(low.on(24, 4, 1).isPresent());
+    assertTrue(low.on(24, 5, 1).isEmpty());
+    assertEquals(List.of(new Span(2, 4)), low.floorsItCanHave(40));
   }
 
   @Test
@@ -69,16 +66,16 @@ class ShapeTest {
     Shape pairs =
         new Shape(
             9, 25, 9, List.of(0, 5, 10, 15), List.of(), List.of(), List.of(new Span(5, 14)),
-            Limit.NONE, Limit.NONE);
+            OptionalInt.empty());
     assertEquals(
-        List.of(new Span(2, 2), new Span(4, 4), new Span(6, 6), new Span(8, 8)), pairs.floorsItCanHave(9));
+        List.of(new Span(2, 2), new Span(4, 4), new Span(6, 6), new Span(8, 8)),
+        pairs.floorsItCanHave(9));
   }
 
   @Test
   void aBuildingWithoutFloorsFitsNoFile() {
     Shape none =
-        new Shape(
-            9, 9, 9, List.of(), List.of(), List.of(), List.of(), Limit.NONE, Limit.NONE);
+        new Shape(9, 9, 9, List.of(), List.of(), List.of(), List.of(), OptionalInt.empty());
     assertTrue(none.on(18, 1, 1).isEmpty());
   }
 }

@@ -2,7 +2,6 @@ package io.codecity.mod.pack;
 
 import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.Shape;
-import io.codecity.core.pack.Shape.Limit;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -72,10 +71,7 @@ public record Building(
   private static final String FLOORS = "floors";
   private static final String FREQUENCY = "frequency";
   private static final String YARD = "yard";
-  /** The files it's meant for. */
-  public static final String FOR_FLOORS = "for floors";
-
-  public static final String FOR_WIDTH = "for width";
+  private static final String MOST = "most floors";
   private static final String MARKER = "minecraft:marker";
   private static final Comparator<Vec3i> ORDER =
       Comparator.<Vec3i>comparingInt(Vec3i::getY)
@@ -196,15 +192,15 @@ public record Building(
         .toList();
   }
 
-  public Limit limit(String which) {
-    CompoundTag l = about.getCompoundOrEmpty(which);
-    return new Limit(l.getInt("from"), l.getInt("to"));
+  /** The most floors it still looks right with, if it can't grow for ever. */
+  public OptionalInt most() {
+    return about.getInt(MOST).stream().mapToInt(n -> n).findFirst();
   }
 
   public Shape shape() {
     return new Shape(
         size.getX(), size.getY(), size.getZ(), floors(), repeats(Way.ACROSS), repeats(Way.BACK),
-        repeats(Way.UP), limit(FOR_FLOORS), limit(FOR_WIDTH));
+        repeats(Way.UP), most());
   }
 
   private Building says(String key, Tag value) {
@@ -235,11 +231,8 @@ public record Building(
     return says(FREQUENCY, IntTag.valueOf(often));
   }
 
-  public Building withLimit(String which, Limit limit) {
-    CompoundTag l = new CompoundTag();
-    limit.from().ifPresent(n -> l.putInt("from", n));
-    limit.to().ifPresent(n -> l.putInt("to", n));
-    return says(which, l.isEmpty() ? null : l);
+  public Building withMost(OptionalInt most) {
+    return says(MOST, most.isEmpty() ? null : IntTag.valueOf(most.getAsInt()));
   }
 
   /** Makes room on, or cuts off, the left, back, right, front and top, in blocks. */

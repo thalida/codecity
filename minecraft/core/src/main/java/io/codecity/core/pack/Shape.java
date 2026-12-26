@@ -8,25 +8,17 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
 /**
- * How big a building is as drawn, how it may grow, and which files it's meant for.
+ * How big a building is as drawn, and how it may grow.
  *
  * @param floors the lowest row of each floor, from the ground up
  * @param across the parts that repeat to make it wider
  * @param back the parts that repeat to make it deeper
  * @param up the parts that repeat to make it taller
+ * @param most the most floors it still looks right with, if it can't grow for ever
  */
 public record Shape(
     int wide, int tall, int deep, List<Integer> floors, List<Span> across, List<Span> back,
-    List<Span> up, Limit forFloors, Limit forWidth) {
-
-  /** The files something is meant for, both ends included. No end means no limit. */
-  public record Limit(Optional<Integer> from, Optional<Integer> to) {
-    public static final Limit NONE = new Limit(Optional.empty(), Optional.empty());
-
-    boolean allows(int n) {
-      return from.map(f -> n >= f).orElse(true) && to.map(t -> n <= t).orElse(true);
-    }
-  }
+    List<Span> up, OptionalInt most) {
 
   /** For each column, row and level of the finished building, the one it's a copy of. */
   public record Grown(int[] x, int[] y, int[] z) {
@@ -43,14 +35,14 @@ public record Shape(
     up = List.copyOf(up);
   }
 
-  /** This building on a file's square plot, or empty if it can't be, or isn't meant to be. */
+  /** This building on a file's square plot, or empty if it can't be. */
   public Optional<Grown> on(int plot, int wanted, long file) {
     return on(plot, 0, wanted, file);
   }
 
   /** The same, with this many blocks of the plot left free on each side. */
   public Optional<Grown> on(int plot, int free, int wanted, long file) {
-    if (!forWidth.allows(plot) || !forFloors.allows(wanted)) return Optional.empty();
+    if (wanted > most.orElse(wanted)) return Optional.empty();
     Optional<int[]> x = Grow.across(wide, across, plot - 2 * free, file);
     Optional<int[]> y = Grow.up(tall, floors, up, wanted, file);
     Optional<int[]> z = Grow.across(deep, back, plot - 2 * free, file);
@@ -59,12 +51,11 @@ public record Shape(
   }
 
   /**
-   * This yard over a whole plot, or empty if it can't be, or isn't meant to be.
+   * This yard over a whole plot, or empty if it can't be.
    *
    * @param gate the column with its gate, and where that has to go; in the middle without one
    */
-  public Optional<Grown> over(int plot, int wanted, long file, OptionalInt gate, OptionalInt door) {
-    if (!forWidth.allows(plot) || !forFloors.allows(wanted)) return Optional.empty();
+  public Optional<Grown> over(int plot, long file, OptionalInt gate, OptionalInt door) {
     Optional<int[]> middle = Grow.around(wide, across, plot, file, wide / 2, plot / 2);
     Optional<int[]> x =
         gate.isEmpty() || door.isEmpty()
@@ -76,10 +67,10 @@ public record Shape(
   }
 
   /** Every number of floors it can have, up to a highest one, as runs without a gap. */
-  public List<Span> floorsItCanHave(int most) {
+  public List<Span> floorsItCanHave(int highest) {
     List<Span> out = new ArrayList<>();
-    for (int n = 1; n <= most; n++) {
-      if (!forFloors.allows(n) || Grow.up(tall, floors, up, n, 0).isEmpty()) continue;
+    for (int n = 1; n <= Math.min(highest, most.orElse(highest)); n++) {
+      if (Grow.up(tall, floors, up, n, 0).isEmpty()) continue;
       if (!out.isEmpty() && out.getLast().to() == n - 1)
         out.set(out.size() - 1, new Span(out.getLast().from(), n));
       else out.add(new Span(n, n));

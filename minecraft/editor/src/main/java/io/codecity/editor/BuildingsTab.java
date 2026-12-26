@@ -3,7 +3,6 @@ package io.codecity.editor;
 import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape;
-import io.codecity.core.pack.Shape.Limit;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Way;
@@ -12,7 +11,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -195,8 +194,16 @@ final class BuildingsTab extends EditorScreen.Tab {
             : "Parts right next to each other take turns, so a building isn't all copies.";
     y = ui.lines(hint, x, y, in, Look.HINT) + 4;
     if (!b.isYard()) y = floors(b, x, y, in);
-    y = limits("For files with this many floors", Building.FOR_FLOORS, b, x, y, in);
-    y = limits("For plots this wide", Building.FOR_WIDTH, b, x, y, in);
+    if (!b.isYard()) {
+      y = ui.heading("Most floors", x, y);
+      ui.field(
+          "Most floors", x, y, in, b.most().isEmpty() ? "" : "" + b.most().getAsInt(), "any", null,
+          t -> {
+            OptionalInt to = t.isBlank() ? OptionalInt.empty() : OptionalInt.of(Ui.number(t));
+            change(o -> o.withMost(to));
+          });
+      y += 26;
+    }
     y = ui.heading("Frequency", x, y);
     ui.field(
         "Building frequency", x, y, in, "" + b.frequency(), "", null,
@@ -269,24 +276,6 @@ final class BuildingsTab extends EditorScreen.Tab {
                     .collect(Collectors.joining(", "))
                 + (runs.equals(List.of(new Span(1, 1))) ? " floor." : " floors.");
     return canHave;
-  }
-
-  private int limits(String title, String which, Building b, int x, int y, int w) {
-    y = ui.heading(title, x, y);
-    Limit now = b.limit(which);
-    int half = (w - 20) / 2;
-    ui.field(
-        title + " from", x, y, half, now.from().map(String::valueOf).orElse(""), "any", null,
-        s -> change(o -> o.withLimit(which, new Limit(typed(s), o.limit(which).to()))));
-    ui.text("to", x + half + 6, y + 5, Look.QUIET);
-    ui.field(
-        title + " to", x + half + 20, y, half, now.to().map(String::valueOf).orElse(""), "any",
-        null, s -> change(o -> o.withLimit(which, new Limit(o.limit(which).from(), typed(s)))));
-    return y + 26;
-  }
-
-  private static Optional<Integer> typed(String s) {
-    return s.isBlank() ? Optional.empty() : Optional.of(Ui.number(s));
   }
 
   private void blocks() {

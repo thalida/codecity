@@ -105,7 +105,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         (n, y) -> {
           if (y.isYard())
             y.shape()
-                .over(w.plot, w.floors, w.file, Building.gate(y.blocks()), door)
+                .over(w.plot, w.file, Building.gate(y.blocks()), door)
                 .ifPresent(g -> yards.put(n, g));
         });
     Optional<String> yard =
