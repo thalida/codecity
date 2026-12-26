@@ -9,6 +9,9 @@ import net.minecraft.world.level.GameType;
 public final class Photo implements FabricClientGameTest { static double lastX = 1e9;
   static final int G = -61;
   static void run(MinecraftServer s, String c) { s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), c); }
+  /** When a call for photos came in, from its file name: HOUSE-TIME-CALL-NUMBER.req. A call's own photos stay together. */
+  static String asked(Path r) { String[] n = r.getFileName().toString().split("-"); return n[n.length - 3].substring(0, 10) + n[n.length - 2]; }
+
   static void shoot(ClientGameTestContext game, TestServerContext server, TestSingleplayerContext world, String id, double[] v, Path out) {
     double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2]; double yaw = Math.toDegrees(Math.atan2(-dx, dz)), pitch = -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
     game.runOnClient(mc -> mc.options.fov().set((int) Math.round(v[6])));
@@ -42,11 +45,12 @@ public final class Photo implements FabricClientGameTest { static double lastX =
           } else if (a[0].equals("serve")) { // serve DIR : keeps the game open and takes every photo asked for in DIR/*.req until DIR/stop exists
             Path dir = Path.of(a[1]); System.out.println("PHOTO serving");
             while (!Files.exists(dir.resolve("stop"))) {
-              List<Path> q; try (var f = Files.list(dir)) { q = f.filter(x -> x.toString().endsWith(".req")).sorted().toList(); }
+              List<Path> q; try (var f = Files.list(dir)) { q = f.filter(x -> x.toString().endsWith(".req")).sorted(Comparator.comparing(Photo::asked)).toList(); }
               if (q.isEmpty()) { game.waitTicks(4); continue; }
-              for (Path r : q) { String[] b = Files.readString(r).trim().split(" ");
+              for (Path r : q) { if (!asked(r).equals(asked(q.get(0)))) break; // the oldest call only, so nobody waits behind newer ones
+                if (!Files.exists(r)) continue; String[] b = Files.readString(r).trim().split(" ");
                 server.runOnServer(s -> run(s, "time set " + b[0])); double[] v = new double[7]; for (int i = 0; i < 7; i++) v[i] = Double.parseDouble(b[i + 2]);
-                shoot(game, server, world, b[1], v, out); Files.delete(r); }
+                shoot(game, server, world, b[1], v, out); Files.deleteIfExists(r); }
             }
           }
         }

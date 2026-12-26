@@ -1,4 +1,4 @@
-// What the day game and the night game share. They are apart so both can be open at once.
+// What the photo games share. They are apart so two can be open at once: day beside night, or two by day.
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"

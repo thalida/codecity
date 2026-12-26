@@ -16,4 +16,4 @@ include 'editor'
 
 // Tools for making packs, left out of every other build. studio/README.md says what they do.
 if (providers.gradleProperty('studio').present)
-    ['grow', 'day', 'night'].each { include "studio:$it" }
+    ['grow', 'day', 'day2', 'night'].each { include "studio:$it" }

@@ -6,13 +6,13 @@ Stand anywhere outside the house and take photos. Prints each photo's path and t
   aim   how high the spot is that you look at;  side = how far left (-) or right (+) of the middle that spot is
   zoom  up to 1.6;  to see closer than that, come nearer with far;  night=yes for night
 Example, two photos in one go (quicker):  look.py HOUSE turn=30 far=36 up=10 aim=9 / turn=0 far=16 up=3 aim=3 zoom=1.5"""
-import json,math,os,sys,time
+import atexit,json,math,os,signal,sys,time
 S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/build/walk/'
 if len(sys.argv)<2: sys.exit(__doc__)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import views
 H=json.load(open(S+'houses.json'));k=sys.argv[1]
 if k not in H: sys.exit('no such house')
-import games;R=games.pick('night=yes' in ' '.join(sys.argv))
+import games;R=games.pick(H[k][2],'night=yes' in ' '.join(sys.argv))
 n,B=views.load(H[k][0]);X=H[k][1];cell=lambda p: tuple(math.floor(v) for v in p);todo=[]
 print(f'house is {n[0]} wide, {n[2]} deep, {n[1]} high')
 for num,part in enumerate(' '.join(sys.argv[2:]).split('/')):
@@ -28,8 +28,14 @@ for num,part in enumerate(' '.join(sys.argv[2:]).split('/')):
     i=f"{k}-{int(time.time()*1000)}-{os.getpid()}-{num}"
     open(S+f'{R}/{i}.tmp','w').write(f"{18000 if o['night']=='yes' else 3500} {i} {X+c[0]:.3f} {c[1]:.3f} {c[2]:.3f} {X+a[0]:.3f} {a[1]:.3f} {a[2]:.3f} {max(31,min(90,50/f('zoom'))):.0f}\n");os.rename(S+f'{R}/{i}.tmp',S+f'{R}/{i}.req')
     todo.append((i,part.strip(),hit))
+@atexit.register
+def forget():
+    """Takes back what the game hasn't got to, so it isn't kept busy for nobody."""
+    for i,*_ in todo:
+        if os.path.exists(q:=S+f'{R}/{i}.req'): os.remove(q)
+signal.signal(signal.SIGTERM,lambda *_: sys.exit(1))
 for i,part,hit in todo:
-    for _ in range(900):
+    for _ in range(2700):
         if not os.path.exists(S+f'{R}/{i}.req') and os.path.exists(S+f'pic/{i}.png'): break
         time.sleep(.2)
     else: sys.exit('the game did not answer')

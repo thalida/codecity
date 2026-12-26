@@ -1,9 +1,10 @@
-"""games.py open day|night NAME=PLOT ... [add] : opens a game with these plots of build/plots standing in it, and keeps it open for look.py.
+"""games.py open day|day2|night NAME=PLOT ... [add] : opens a game with these plots of build/plots standing in it, and keeps it open for look.py.
+day2 is a second game by day, to share the work out over two. Never open all three.
 The last word `add` leaves the other game open and only reopens this one. `games.py close` closes both."""
 import fcntl,json,os,subprocess,sys,time
 from common import BUILD,MINECRAFT,java_home
 S=f'{BUILD}/'; os.makedirs(S+'walk',exist_ok=True)
-GAMES={'req':('day','serve'),'req2':('night','serve2')}
+GAMES={'req':('day','serve'),'req2':('night','serve2'),'req3':('day2','serve3')}
 def running(r): return f'{S}gradle-{GAMES[r][0]} ' in subprocess.run(['ps','ax','-o','command'],capture_output=True,text=True).stdout
 def ready(r):
     """Whether every house stands in it, so no photo comes too early."""
@@ -20,17 +21,17 @@ def start(r):
     for _ in range(50):
         if running(r): return
         time.sleep(.2)
-def keep(which=GAMES):
+def keep(which):
     """Reopens a game that has closed. Several scripts may ask at once, so only one of them looks at a time."""
     with open(S+'walk/lock','w') as l:
         fcntl.flock(l,fcntl.LOCK_EX)
         for r in which:
             if not running(r): print('reopening',GAMES[r][0],file=sys.stderr); start(r)
-def pick(night=False):
-    """The game for this time of day: day is always by day, night is the city's night, with its own light and sky."""
-    keep(['req2' if night else 'req'])
-    for _ in range(600):
-        if ok:=[r for r in ('req2' if night else 'req',) if ready(r)]: return min(ok,key=lambda r:sum(f.endswith('.req') for f in os.listdir(f'{S}walk/{r}')))
+def pick(home,night=False):
+    """The game to photograph a house in: night is the city's night, with its own light and sky, and by day it is the one the house stands in."""
+    r='req2' if night else 'req' if home=='req2' else home; keep([r])
+    for _ in range(1600):
+        if ready(r): return r
         time.sleep(.3)
     sys.exit('no game got ready')
 def close(which=GAMES):
@@ -43,7 +44,7 @@ def close(which=GAMES):
 if __name__=='__main__':
     if sys.argv[1:]==['close']: close(); sys.exit()
     # open night A=B ... or open day A=B ... opens just that one; two at once slows the whole computer
-    which={'night':['req2'],'day':['req']}[sys.argv[2]]; names=dict(a.split('=') for a in sys.argv[2:] if '=' in a); at={k:i*600 for i,k in enumerate(dict.fromkeys(names.values()))}
+    which=[r for r,(app,_) in GAMES.items() if app==sys.argv[2]]; names=dict(a.split('=') for a in sys.argv[2:] if '=' in a); at={k:i*600 for i,k in enumerate(dict.fromkeys(names.values()))}
     # add as the last word: leaves the other game and its houses alone, for work beside it
     if gone:=[k for k in at if not os.path.exists(f'{S}plots/{k}.txt')]: sys.exit(f'not grown yet: {gone}')  # the game would crash on them
     beside='add' in sys.argv; old={}
@@ -53,10 +54,11 @@ if __name__=='__main__':
         old={a:v for a,v in json.load(open(S+'walk/houses.json')).items() if f'/{v[0]}.txt ' in stands}  # a closed game's names are free
         assert not set(old)&set(names),'names already used'
     else: close()
-    json.dump({**old,**{a:[k,at[k]] for a,k in names.items()}},open(S+'walk/houses.new','w')); os.replace(S+'walk/houses.new',S+'walk/houses.json')
+    json.dump({**old,**{a:[k,at[k],which[0]] for a,k in names.items()}},open(S+'walk/houses.new','w')); os.replace(S+'walk/houses.new',S+'walk/houses.json')
     extra=open(S+'walk/extra.txt').read().split('\n') if os.path.exists(S+'walk/extra.txt') else []  # commands to run once everything stands
     for r,(_,jobs) in GAMES.items():
         if beside and r not in which: continue
+        for f in os.listdir(f'{S}walk/{r}') if os.path.isdir(f'{S}walk/{r}') else (): os.remove(f'{S}walk/{r}/{f}')
         open(f'{S}walk/{jobs}.jobs','w').write('\n'.join([S+'walk/pic','cmd time set 3500']+[f'build {S}plots/{k}.txt {x} 0' for k,x in at.items()]+extra+[f'serve {S}walk/{r}'])+'\n')
     keep(which)
     for r in which:
