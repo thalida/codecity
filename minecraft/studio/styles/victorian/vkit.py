@@ -72,6 +72,7 @@ class Side:
     def pair(s, u, q):
         """A window four wide between two slim columns, on one ledge."""
         s.window(u, q, 3, 0, 4), s.box(u, u + 3, q, q, 1, 1, sl(TRIM, "top"))
+        s.box(u + 1, u + 2, q + 3, q + 3, 1, 1, sl(TRIM, "top"))
         for i in (u, u + 3):
             s.box(i, i, q + 1, q + 2, 1, 1, "polished_calcite_wall"), s.p(i, q + 3, 1, st(TRIM, "in", "top"))
 

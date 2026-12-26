@@ -30,7 +30,7 @@ def front_door(F, u):
     for i in (u - 1, u + 1):
         F.p(i, 0, 1, FOOT), F.box(i, i, 1, 3, 1, 1, "polished_calcite_wall")
         F.p(i, 0, 2, "stone_brick_wall"), F.p(i, 1, 2, IRON)
-    F.box(u - 1, u + 1, 4, 4, 1, 1, TRIM), F.box(u - 1, u + 1, 5, 5, 1, 1, sl(TRIM))
+    F.box(u - 1, u + 1, 4, 4, 1, 1, TRIM)
     F.p(u, 0, 1, FOOT), F.p(u, 0, 2, st("stone_brick", "in"))
 
 
@@ -41,31 +41,36 @@ def terrace(kinds, floors, deep=16):
     F, K, R, L = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
     for s in (R, L):
         for q in range(0, T, 4):
-            for z in (3, *range(8, Z - 5, 4), Z - 4):
-                s.window(z, q, 3, 0, 2), s.box(z, z + 1, q, q, 1, 1, sl(TRIM, "top"))
+            for z in (3, 9, Z - 4):
+                s.framed(z, q, 2, q > 0)
     for s in (K, R, L):
         s.box(0, s.n - 1, 4, 4, 0, 0, TRIM)
     for s in (F, K, R, L):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
-    top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0, 0.5, 1, 1.5), rail=False)
+    top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0, 0.5, 1, 1.5))
+    for s in (R, L):
+        round_dormer(s, 9, T + 1)
     u = 0
     for kind in (*kinds, "end"):
         chimney(b, u, 4, T + 1, top + 6, 2, 3)
         if kind == "end":
             break
         for q in range(0, T, 4):
-            top_floor = q == T - 4
             for x in (4,) if kind == "half" else (3, 7):
-                K.window(W - 1 - u - x, q, 3, 0, 2), K.box(W - 1 - u - x, W - u - x, q, q, 1, 1, sl(TRIM, "top"))
+                K.window(W - 1 - u - x, q, 3, 0, 2)
+                q and K.box(W - 1 - u - x, W - u - x, q, q, 1, 1, sl(TRIM, "top"))
             if kind == "half":
-                F.window(u + 2, q, 3, 0, 2) if q == 0 or top_floor else F.hooded(u + 2, q, 0, 2)
+                F.framed(u + 2, q, 2, q > 0)
                 continue
             bay(F, u + 1, q)
-            F.hooded(u + 8, q) if 4 < q < T - 4 else F.window(u + 8, q, 3) if q else None
+            F.framed(u + 8, q, 1, q > 4) if q else None
         if kind == "half":
             round_dormer(F, u + 2, T + 1)
         else:
-            front_door(F, u + 8)
+            front_door(F, u + 8), round_dormer(K, W - 6 - u, T + 1)
+            for o in (3, 4, 5):  # keeps the way to every door free of the yard's things
+                F.box(u + 7, u + 9, -1, -1, o, o, "smooth_stone")
+                b.d.update({F.at(i, y, o): "air" for i in range(u + 7, u + 10) for y in range(3)})
             for i, o in (*ROOM, *PANES, *POSTS):
                 o and F.p(u + 1 + i, T, o, TRIM)
             for i, o in (*PANES, *POSTS):

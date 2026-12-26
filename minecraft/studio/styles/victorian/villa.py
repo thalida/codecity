@@ -40,6 +40,8 @@ def villa(wide, floors, deep=19):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, wide - 1, 0, Z, T + 1, (0, 0.5, 1.5, 2.5))
     round_dormer(F, 3, T + 1, 0, 4)
+    for s, u in ((S[1], 3), (S[1], wide - 5), (S[2], deep - 10), (S[3], 8)):
+        round_dormer(s, u, T + 1)
     # posts along the edge, a low rail between them and a lace row under the roof
     step = {(x, Z + OUT) for x in range(2, 5)}
     posts = set()
@@ -55,7 +57,14 @@ def villa(wide, floors, deep=19):
             bracket(b, x, z, posts)
     for x, z in step:
         b.p(x, 0, z + 1, st("stone_brick", "north")), b.p(x, 0, z, FOOT)
-    F.box(2, 4, 1, 3, 0, 0, TRIM), F.door(3, 1), F.p(3, 3, 0, STAIN), F.p(3, 3, -1, LAMP)
+    F.box(1, 5, 1, 3, 0, 0, TRIM), F.box(2, 4, 1, 2, 0, 0, "glass"), F.door(3, 1)
+    F.box(2, 4, 3, 3, 0, 0, STAIN), F.box(2, 4, 3, 3, -1, -1, LAMP)
+    for o, side, face in ((OUT, TRIM, WALL), (OUT - 1, SLATE_, SLATE)):  # a small gable marks the way in
+        for y, half in ((5, 2), (6, 1)):
+            F.p(3 - half, y, o, st(side, "right")), F.p(3 + half, y, o, st(side, "left"))
+            F.box(4 - half, 2 + half, y, y, o, o, face if y == 5 else side)
+    for x in (1, 5):  # low walls beside the steps
+        F.p(x, 0, OUT + 1, FOOT), F.p(x, 1, OUT + 1, sl(TRIM))
     # the tower: tall panes all round, a pale ring at every floor
     drum(b, cx, cz, r, 0, T + 5)
     for q in range(0, T + 4, 4):

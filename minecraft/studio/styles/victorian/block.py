@@ -30,7 +30,8 @@ def block(across, back, floors):
     bowed(b, 0, W - 1, 0, Z, T + 1)
     for s in S:
         for u in range(1, s.n - 5, 6):
-            round_dormer(s, u + 2, T + 1, 0, 4)
+            if (s.way, u) not in (("south", s.n - 6), ("south", s.n - 12), ("east", 1), ("east", 7)):  # clear of the tower
+                round_dormer(s, u + 2, T + 1, 0, 4)
     r, cx, cz = 5, W - 4, Z - 3
     drum(b, cx, cz, r, 0, T + 6)
     b.box(cx - r + 1, 1, cz - r + 1, W - 2, T - 1, Z - 1, None)

@@ -43,8 +43,9 @@ def flats(across, back, floors):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, W - 1, 0, Z, T + 1, STEEP)
     for s in S:
+        gables = {"south": (0, s.n - 7), "east": (0,), "west": (s.n - 7,)}.get(s.way, ())  # these reach back into the roof
         for u in range(0, s.n - 1, 6):
-            if s is not S[0] or u not in (0, s.n - 7):
+            if u not in gables:
                 round_dormer(s, u + 3, T + 1, 0, 4)
     for x in (2, W - 4):
         chimney(b, x, 2, T + 1, top + 5, 2, 4)

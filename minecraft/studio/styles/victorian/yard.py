@@ -143,8 +143,10 @@ def gates(y, gate, z):
 
 def yard(name, edge, scenes, lawn, wild=None):
     ground = lambda off, x, z: lawn(x, z) if off is None or off > 2 else "gravel" if off == 2 else "smooth_stone"  # noqa: E731
-    kitchen = lambda scene, street: rose_bed if scene is vegetables and street else scene  # noqa: E731
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, flowers, wild, kitchen)
+    # Towards the street things stay low, so every door shows from the gate, and vegetables stay behind the house.
+    front = {vegetables: rose_bed, box_tree: small_bed, clipped: small_bed, arbour: dial_bed}
+    show = lambda scene, street: front.get(scene, scene) if street else scene  # noqa: E731
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, flowers, wild, show)
     write(name, blocks, BY, across, back, pieces=pieces)
 
 
