@@ -3,6 +3,17 @@
 from vkit import *  # noqa: F403
 
 
+def entrance(s, u):
+    """Two doors under a stone porch four wide, standing out from the shops: columns, lanterns, a rail on top."""
+    s.box(u, u + 3, 1, 3, 0, 1, None), s.box(u, u + 3, 0, 0, 0, 3, FOOT), s.box(u, u + 3, 0, 0, 4, 4, st("stone_brick", "in"))
+    for i in (u, u + 3):
+        s.box(i, i, 1, 3, 0, 1, TRIM), s.box(i, i, 1, 3, 3, 3, "polished_calcite_wall"), s.p(i, 3, 2, "lantern[hanging=true]")
+        s.box(i, i, 5, 5, 2, 3, IRON)
+    s.door(u + 1, 1), s.door(u + 2, 1, hinge="right")
+    s.box(u + 1, u + 2, 3, 3, 0, 0, STAIN), s.box(u + 1, u + 2, 3, 3, -1, -1, LAMP)
+    s.box(u, u + 3, 4, 4, 1, 3, TRIM), s.box(u, u + 3, 5, 5, 3, 3, IRON)
+
+
 def block(across, back, floors):
     """across and back count bays of six."""
     b, T = B(), 4 * floors
@@ -19,7 +30,8 @@ def block(across, back, floors):
                     s.pair(u + 1, q)
                 else:  # narrow, so plain wall runs up between the windows and the floors don't read as stripes
                     s.framed(u + 2, q, 2, q % 12 > 0)
-                    balcony(s, u + 1, u + 4, q) if q % 12 == 0 else None
+                    by_tower = (s.way, u) in (("south", s.n - 6), ("east", 1))
+                    balcony(s, u + 1, u + 4, q) if q % 12 == 0 and not by_tower else None
         for u in range(0, s.n, 6):
             pier(s, u, 0, 3) if shop else None
         s.box(0, s.n - 1, 4, 4, 0, 0, TRIM), cornice(s, 0, s.n - 1, 3) if shop else band(s, 0, s.n - 1, 4)
@@ -53,7 +65,9 @@ def block(across, back, floors):
     drum(b, cx, cz, r, T + 5, T + 5, TRIM), drum(b, cx, cz, r + 1, T + 6, T + 6, TRIM, TRIM)
     b.d.update(roof)  # the ledge stops where the main roof begins
     crowned(b, cx, cz, r, T + 7)
-    portal(S[0], 8, 2, 1, cap=False)
+    for h, v in ((0, FOOT), *((h, "polished_calcite_wall") for h in range(1, T + 4))):  # a slim shaft up the tower's corner
+        b.p(cx + r - 1, h, cz + r - 1, TRIM if h and h % 4 == 0 else v)
+    entrance(S[0], 7)
     for x in (3, W - 12):
         chimney(b, x, 2, T + 1, T + 13, 2, 3)
     return b

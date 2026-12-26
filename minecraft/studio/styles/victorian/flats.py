@@ -47,8 +47,9 @@ def flats(across, back, floors):
         for u in range(0, s.n - 1, 6):
             if u not in gables:
                 round_dormer(s, u + 3, T + 1, 0, 4)
-    for x in (2, W - 4):
-        chimney(b, x, 2, T + 1, top + 5, 2, 4)
+    for x in (2, W - 5):
+        for z in (2, Z - 9):
+            chimney(b, x, z, T + 1, top + 7, 3, 4)
     F, m = S[0], 6 * (across // 2) + 3
     for u in (0, W - 6):
         for q in range(0, T, 4):
