@@ -10,6 +10,6 @@ for s,p in zip(shots,ps):
     pics.append(m[-1])
 n=len(pics); f=''.join(f'[{i}]scale=660:-2[v{i}];' for i in range(n)); rows=[range(i,min(i+cols,n)) for i in range(0,n,cols)]
 assert all(len(r)==cols for r in rows),'fill the last row'
-f+=''.join(''.join(f'[v{i}]' for i in r)+f'hstack={cols}[r{k}];' for k,r in enumerate(rows)) if cols>1 else ''
+f+=''.join(''.join(f'[v{i}]' for i in r)+(f'hstack={cols}' if cols>1 else 'null')+f'[r{k}];' for k,r in enumerate(rows))
 f+=''.join(f'[r{k}]' for k in range(len(rows)))+(f'vstack={len(rows)}' if len(rows)>1 else 'null')
 subprocess.run(['ffmpeg','-v','error','-y',*sum((['-i',p] for p in pics),[]),'-filter_complex',f,out],check=True); print(out)
