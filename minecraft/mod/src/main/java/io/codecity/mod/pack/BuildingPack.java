@@ -96,11 +96,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), (w.plot - size.getZ()) / 2);
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
-    dropHanging(blocks, Set.copyOf(blocks.keySet()));
-
     // Found in the building as it was built, since a palette may take the door away with age.
-    Map<BlockPos, BlockState> built = new HashMap<>();
-    Builder.grow(b, grown).forEach((to, from) -> built.put(to.offset(at), b.blocks().get(from)));
+    Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
+    dropHanging(blocks, built);
     OptionalInt door = Building.door(built);
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
@@ -115,13 +113,20 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     yard.ifPresent(
         n -> {
           Building y = buildings.get(n);
-          BlockPos down = new BlockPos(0, -y.ground(), 0);
+          Vec3i down = new Vec3i(0, -y.ground(), 0);
           Map<BlockPos, BlockState> own = new HashMap<>();
           builder.build(y, yards.get(n), paint, w.file)
               .forEach((p, s) -> own.put(p.offset(down), s));
-          around(blocks, own, w.plot);
+          around(blocks, own, asBuilt(y, yards.get(n), down), w.plot);
         });
     return new Made(name, yard.orElse(""), palette.orElse(""), at, size, blocks);
+  }
+
+  /** The building at its size with its own blocks, before a palette or age changes any. */
+  private static Map<BlockPos, BlockState> asBuilt(Building b, Grown grown, Vec3i at) {
+    Map<BlockPos, BlockState> out = new HashMap<>();
+    Builder.grow(b, grown).forEach((to, from) -> out.put(to.offset(at), b.blocks().get(from)));
+    return out;
   }
 
   /**
@@ -129,7 +134,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * Its soil goes on under the building, which may stand on it or have a cellar in it.
    */
   private static void around(
-      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard, int plot) {
+      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard,
+      Map<BlockPos, BlockState> yardBuilt, int plot) {
     Set<BlockPos> seen = new HashSet<>();
     for (BlockPos p : building.keySet()) if (p.getY() == 0) seen.add(p);
     Set<BlockPos> open = new HashSet<>();
@@ -157,21 +163,28 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       }
     Map<BlockPos, BlockState> kept = new HashMap<>(yard);
     kept.keySet().removeIf(p -> p.getY() < 0 || !open.contains(p.atY(0)));
-    dropHanging(kept, yard.keySet());
+    dropHanging(kept, yardBuilt);
     kept.forEach(building::putIfAbsent);
   }
 
   /** Takes away what was held up as it was built, once what held it is gone. */
-  private static void dropHanging(Map<BlockPos, BlockState> blocks, Set<BlockPos> built) {
-    Set<BlockPos> left = new HashSet<>();
-    blocks.forEach(
-        (p, s) -> {
-          if (!s.isAir()) left.add(p);
-        });
-    Set<BlockPos> hanging = held(built);
+  private static void dropHanging(
+      Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> built) {
+    Set<BlockPos> left = solid(blocks);
+    Set<BlockPos> hanging = held(solid(built));
     hanging.retainAll(left);
     hanging.removeAll(held(left));
     hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
+  }
+
+  /** Where there is something to stand on. Invisible light carries nothing. */
+  private static Set<BlockPos> solid(Map<BlockPos, BlockState> blocks) {
+    Set<BlockPos> out = new HashSet<>();
+    blocks.forEach(
+        (p, s) -> {
+          if (!s.isAir() && !s.is(Blocks.LIGHT)) out.add(p);
+        });
+    return out;
   }
 
   /** The blocks that something carries, down to the ones on the ground. */
