@@ -36,11 +36,14 @@ the same window everywhere, thin poles with nothing on them, a bare box with a n
 
 ## The buildings
 
-| Floors   | Building     | One big feature                                       | Grows            |
-| -------- | ------------ | ----------------------------------------------------- | ---------------- |
-| 1 to 2   | Machine room | Two big cooling fans on the roof                      | wide, deep, tall |
-| 2 to 9   | Crates       | Stacked boxes sticking out, a crane lifting the next  | tall             |
-| 3 to 9   | Plant        | Saw-tooth roof drawn in light, twin smoke stacks      | wide, deep, tall |
-| 4 to 12  | Branch       | Two wings split from one lift tower round a courtyard | wide, deep, tall |
-| 6 to 20  | Screen       | A whole front that is one lit page of code            | wide, deep, tall |
-| 10 to 32 | Racks        | Slabs of server racks of different heights, joined    | tall             |
+| Floors  | Building     | One big feature                                                   | Grows            |
+| ------- | ------------ | ----------------------------------------------------------------- | ---------------- |
+| 1 to 2  | Machine room | Two big cooling fans on the roof                                  | wide, deep, tall |
+| 2 to 9  | Crates       | Stacked boxes sticking out, a crane lifting the next              | tall             |
+| 3 to 14 | Plant        | Tall cooling fins with light between them, twin smoke stacks      | wide, deep, tall |
+| 5 to 14 | Branch       | Two towers joined by glass bridges, one standing on legs          | wide, tall       |
+| 6 to 20 | Screen       | A whole front that is one lit page of code                        | wide, deep, tall |
+| 8 to 32 | Racks        | Server racks of different heights with light running between them | tall             |
+
+Every side is a front: a dark body, a few big raised plates in the file's color, lit glass in the
+same color, and slots of pipes between steel ribs.
