@@ -18,7 +18,7 @@ def block(across, back, floors):
                 elif q in (0, 4, T - 4) or q % 16 == 12:
                     s.pair(u + 1, q)
                 elif q % 8 == 0:
-                    s.hooded(u + 1, q, 0, 4)
+                    s.framed(u + 1, q, 4)
                 else:
                     s.pair(u + 1, q)
         for u in range(0, s.n, 6):
@@ -43,11 +43,13 @@ def block(across, back, floors):
             tall = q in (0, T)
             if (x, z) in ((r, 0), (0, r)) or x > 0 and z > 0 and abs(x - z) <= 1 or tall and r in (x, z):
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, "glass")
+            elif {x, z} == {r - 1, r - 3}:
+                b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, QUOIN)
             if q in (4, T - 4, T) or q and q % 8 == 0:
                 b.p(cx + x, q, cz + z, TRIM)
     drum(b, cx, cz, r, T + 5, T + 5, TRIM), drum(b, cx, cz, r + 1, T + 6, T + 6, TRIM, TRIM)
     crowned(b, cx, cz, r, T + 7)
-    portal(S[0], 2, 2, 1)
+    portal(S[0], 8, 2, 1, cap=False)
     for x in (3, W - 12):
         chimney(b, x, 2, T + 1, T + 13, 2, 3)
     return b

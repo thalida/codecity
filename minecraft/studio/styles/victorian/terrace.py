@@ -17,6 +17,8 @@ def bay(F, u, q):
         F.p(u + i, q, o, WALL if q else FOOT), F.window(u + i, q, 3, o)
     for i, o in PANES:
         F.b.d.pop(F.at(u + i, q + 3, o - 1), None)
+    for i in (0, 5):
+        F.p(u + i, q + 3, 0, WALL)
     for i in (2, 3):
         F.p(u + i, q + 3, 2, LAMP)
     for i, o in POSTS:
@@ -41,6 +43,8 @@ def terrace(kinds, floors, deep=16):
         for q in range(0, T, 4):
             for z in (3, *range(8, Z - 5, 4), Z - 4):
                 s.window(z, q, 3, 0, 2), s.box(z, z + 1, q, q, 1, 1, sl(TRIM, "top"))
+    for s in (K, R, L):
+        s.box(0, s.n - 1, 4, 4, 0, 0, TRIM)
     for s in (F, K, R, L):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0, 0.5, 1, 1.5), rail=False)
@@ -51,11 +55,12 @@ def terrace(kinds, floors, deep=16):
             break
         for q in range(0, T, 4):
             top_floor = q == T - 4
-            (K.window if top_floor else K.hooded)(W - 1 - u - 3, q, *((3, 0) if top_floor else (0, 1)))
+            for x in (4,) if kind == "half" else (3, 7):
+                K.window(W - 1 - u - x, q, 3, 0, 2), K.box(W - 1 - u - x, W - u - x, q, q, 1, 1, sl(TRIM, "top"))
             if kind == "half":
                 F.window(u + 2, q, 3, 0, 2) if q == 0 or top_floor else F.hooded(u + 2, q, 0, 2)
                 continue
-            (K.window if top_floor else K.hooded)(W - 1 - u - 7, q), bay(F, u + 1, q)
+            bay(F, u + 1, q)
             F.hooded(u + 8, q) if 4 < q < T - 4 else F.window(u + 8, q, 3) if q else None
         if kind == "half":
             round_dormer(F, u + 2, T + 1)

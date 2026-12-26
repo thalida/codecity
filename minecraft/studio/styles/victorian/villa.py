@@ -26,8 +26,9 @@ def villa(wide, floors, deep=19):
     second = {k for k in porch - rim if any((k[0] + i, k[1] + j) in rim for i in (-1, 0, 1) for j in (-1, 0, 1))}
     for x, z in porch:
         b.p(x, -1, z, FOOT), b.p(x, 0, z, FOOT if (x, z) in rim else "spruce_planks")
-        b.p(x, 4, z, sl(TRIM, "top") if (x, z) in rim else sl(SLATE_, "top") if (x, z) in second else SLATE)
-        (x, z) in rim or (x, z) in second or b.p(x, 5, z, sl(SLATE_))
+        b.p(x, 4, z, TRIM if (x, z) in rim else sl(SLATE_, "top") if (x, z) in second else SLATE)
+        by_tower = (x - cx) ** 2 + (z - cz) ** 2 <= (r + 2) ** 2
+        (x, z) in rim or (x, z) in second or by_tower or b.p(x, 5, z, sl(SLATE_))
     S = shell(b, 0, wide - 1, 0, Z, 0, T, corner=QUOIN)
     F = S[0]
     for s in S:
@@ -63,8 +64,12 @@ def villa(wide, floors, deep=19):
             if edge:
                 b.p(cx + x, q, cz + z, FOOT if q == 0 else TRIM)
                 flat = r in (abs(x), abs(z))
+                if {abs(x), abs(z)} == {r - 1, r - 2}:  # a pale post on each side of every window
+                    b.box(cx + x, q + 1, cz + z, cx + x, q + h, cz + z, QUOIN)
                 if flat and (min(abs(x), abs(z)) < 2 or q == T):
                     b.box(cx + x, q + 1, cz + z, cx + x, q + h - 1, cz + z, GLASS), b.p(cx + x, q + h, cz + z, STAIN)
+                    if min(abs(x), abs(z)):  # a pane would leave a slit where the wall turns
+                        b.box(cx + x, q + 1, cz + z, cx + x, q + h, cz + z, "glass")
     b.box(cx - r + 1, 1, cz - r + 1, wide - 2, T - 1, Z - 1, None)
     for q in range(4, T, 4):
         b.box(cx - r + 1, q, cz - r + 1, wide - 2, q, Z - 1, FLOOR)

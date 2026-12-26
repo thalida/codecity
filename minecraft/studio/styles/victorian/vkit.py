@@ -217,7 +217,8 @@ def round_dormer(s, u, y, o=0, deep=3):
     s.box(u - 1, u + 2, y, y + 3, o - deep, o, SLATE), s.box(u, u + 1, y, y + 3, o - deep, o - 1, None)
     for i, half in ((u - 1, "right"), (u + 2, "left")):
         s.box(i, i, y, y + 2, o, o, TRIM), s.p(i, y + 3, o, st(TRIM, half))
-        s.box(i, i, y + 3, y + 3, o - deep, o - 1, st(SLATE_, half))
+        for j in range(o - deep, o):  # only outside the roof: a stair inside it would leave a hole
+            s.at(i, y + 3, j) in s.b.d or s.p(i, y + 3, j, st(SLATE_, half))
     s.box(u, u + 1, y, y, o, o, TRIM), s.box(u, u + 1, y + 1, y + 2, o, o, GLASS)
     s.box(u, u + 1, y + 3, y + 3, o, o, STAIN), s.box(u, u + 1, y + 4, y + 4, o, o, TRIM)
     s.box(u, u + 1, y + 4, y + 4, o - deep, o - 1, SLATE)
@@ -246,7 +247,7 @@ def pier(s, u, y0, y1, o=1):
     s.box(u, u, y0 + 1, y1, o, o, QUOIN), s.p(u, y0, o, FOOT)
 
 
-def portal(s, u, wide=2, o=1):
+def portal(s, u, wide=2, o=1, cap=True):
     """A front door under a round stone arch. u is the left leaf; a wide one has two leaves."""
     a, c = u - 1, u + wide
     s.box(a, c, 1, 4, 0, o, TRIM), s.box(u, c - 1, 1, 3, 0, o, None)
@@ -255,14 +256,14 @@ def portal(s, u, wide=2, o=1):
         s.p(u, 3, o, None)
     s.door(u, 1), s.door(c - 1, 1, hinge="right") if wide > 1 else None
     s.box(u, c - 1, 3, 3, 0, 0, STAIN), s.box(u, c - 1, 3, 3, -1, -1, LAMP)
-    s.box(a, c, 5, 5, o, o, sl(TRIM)), s.box(a, c, 0, 0, o, o, FOOT)
+    s.box(a, c, 0, 0, o, o, FOOT), s.box(a, c, 5, 5, o, o, sl(TRIM)) if cap else None
     s.box(u, c - 1, 0, 0, o + 1, o + 1, st("stone_brick", "in"))
 
 
 def porch(s, m):
     """A wide front door with a light on each side, under a stone porch on two columns with a rail on top."""
     s.box(m - 2, m + 2, 1, 3, 0, 0, TRIM), s.box(m - 1, m + 1, 3, 3, 0, 0, STAIN), s.box(m - 1, m + 1, 3, 3, -1, -1, LAMP)
-    s.box(m - 1, m + 1, 1, 2, 0, 0, GLASS), s.door(m, 1)
+    s.box(m - 1, m + 1, 1, 2, 0, 0, "glass"), s.door(m, 1)
     s.box(m - 2, m + 2, 0, 0, 1, 2, FOOT), s.box(m - 1, m + 1, 0, 0, 3, 3, st("stone_brick", "in"))
     for i in (m - 2, m + 2):
         s.box(i, i, 1, 3, 2, 2, "polished_calcite_wall"), s.p(i, 5, 1, IRON)

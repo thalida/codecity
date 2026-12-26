@@ -24,7 +24,7 @@ def house(floors, between=4, deep=20):
     for s in S:
         for q in range(4, T, 4):
             s.box(0, s.n - 1, q, q, 0, 0, TRIM)
-        s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
+        s.box(0, s.n - 1, T, T, 0, 0, TRIM), band(s, 0, s.n - 1, T)
     top = bowed(b, 0, W - 1, 0, Z, T + 1, ROOF, rail=False)
     for u in (2, W - 8):
         for q in range(0, T, 4):

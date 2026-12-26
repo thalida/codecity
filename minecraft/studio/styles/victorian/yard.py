@@ -190,6 +190,8 @@ def yard(name, edge, scenes, lawn, wild=None):
         rows = [(Z - 4, 3, i), (1, 3, i + 1)] + [(z, d, i + j) for j, (z, d) in enumerate(zs) if (i + j) % 2 or z in (zs[0][0], zs[-2][0])]
         for z, d, k in rows:
             scene = fits(scenes, w, 4 if z in (1, Z - 4) else d, k)
+            if scene is vegetables and z >= Z // 2:  # a kitchen garden belongs behind the house
+                scene = rose_bed
             if scene:
                 y.add(scene, x + (w - 1 - SIZE[scene][0]) // 2 if w > 1 else x, z, k)
     for x in (1, X - 3):  # a border down both sides
