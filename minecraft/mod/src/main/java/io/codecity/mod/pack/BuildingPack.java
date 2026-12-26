@@ -271,7 +271,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /**
    * Where the ground of every spot comes from: a thing that stays has its own, and everything else
-   * goes on from the closest ground that belongs to nothing.
+   * goes on from the closest ground that belongs to nothing. A fence's foot never spreads inwards.
    */
   private static Map<BlockPos, BlockPos> ground(
       Set<BlockPos> pieces, Set<BlockPos> crowded, int plot) {
@@ -279,7 +279,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     for (int x = 0; x < plot; x++)
       for (int z = 0; z < plot; z++) plain.add(new BlockPos(x, 0, z));
     pieces.forEach(p -> { if (p.getY() < 0) plain.remove(p.atY(0)); });
-    Map<BlockPos, BlockPos> out = nearest(plain, plot);
+    Set<BlockPos> inner = new HashSet<>(plain);
+    inner.removeIf(p -> onEdge(p, plot));
+    Map<BlockPos, BlockPos> out = nearest(inner.isEmpty() ? plain : inner, plot);
+    plain.forEach(p -> out.put(p, p));
     pieces.forEach(p -> { if (p.getY() < 0 && !crowded.contains(p)) out.put(p.atY(0), p.atY(0)); });
     return out;
   }
@@ -297,17 +300,19 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       Piece piece = pieces.get(p);
       boolean ground = p.getY() < 0;
       if (ground && piece == null) continue;
-      boolean edge =
-          Math.min(p.getX(), p.getZ()) == 0 || Math.max(p.getX(), p.getZ()) == plot - 1;
       boolean room =
           !house.contains(p) && outside.contains(ground ? p.atY(0) : p)
-              && (ground || edge && piece == null || !onItsGround(house, p));
+              && (ground || onEdge(p, plot) && piece == null || !onItsGround(house, p));
       if (room) continue;
       if (piece == null) out.add(p);
       else gone.add(piece);
     }
     pieces.forEach((p, piece) -> { if (gone.contains(piece)) out.add(p); });
     return out;
+  }
+
+  private static boolean onEdge(BlockPos p, int plot) {
+    return Math.min(p.getX(), p.getZ()) == 0 || Math.max(p.getX(), p.getZ()) == plot - 1;
   }
 
   /** Whether the building has its own ground below, with none of its roof in between. */

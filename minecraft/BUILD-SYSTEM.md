@@ -54,7 +54,8 @@ A pack is whole buildings, labels and palettes.
    gate, a path, whatever suits the style. It grows to cover the whole plot, the middle of its gateway
    lines up with the building's front door, and it stays out of wherever the building stands. A bed
    or a woodpile the building would cut into is left out whole, so keep things in it small and apart.
-   The ground next to it carries on there, and on under the building. Whatever hung on a piece that is
+   The ground next to it carries on there, and on under the building, though never what the fence
+   stands on. Whatever hung on a piece that is
    left out goes with it. A building can bring its own ground, like a path to its door, and nothing
    from the yard stands on that. A yard should fill every plot
    exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
@@ -227,6 +228,9 @@ Keep fixing and scoring until the grid is mostly green and only very minor touch
       repeated part joins?
 - [ ] Does every roof step, canopy and parapet lie wholly inside or wholly outside a part that
       repeats? One that ends halfway through gets sliced into fins.
+- [ ] When it is wide, are the piers and windows still evenly spaced? Repeat a whole bay with its pier,
+      never a part of one.
+- [ ] Do the windows show a room, not a row of lamps? Look at the middle floors, up close.
 - [ ] Is there a lamp in every floor, in the parts that always stay too? Otherwise small versions are
       dark inside.
 - [ ] Did I judge the whole plot: path, gate, fence, garden and the ground around it?
