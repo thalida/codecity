@@ -39,8 +39,8 @@ def terrace(kinds, floors, deep=16):
     F, K, R, L = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
     for s in (R, L):
         for q in range(0, T, 4):
-            for z in (3, *range(8, Z - 5, 4), Z - 3):
-                s.hooded(z, q) if q < T - 4 else s.window(z, q)
+            for z in (3, *range(8, Z - 5, 4), Z - 4):
+                s.window(z, q, 3, 0, 2), s.box(z, z + 1, q, q, 1, 1, sl(TRIM, "top"))
     for s in (F, K, R, L):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0, 0.5, 1, 1.5), rail=False)

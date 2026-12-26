@@ -79,7 +79,8 @@ def lit(B,M,about):
             def reach(k): r=REACH-top(k)[1]+k[1]; return sum((c:=(k[0]+i,k[1],k[2]+j)) in seen and stays(k,c) for i in range(-r,r+1) for j in range(abs(i)-r,r-abs(i)+1))
             for k in room:
                 if k not in score: score[k]=reach(k)
-            k=max(room,key=lambda k:(k in dark,score[k],k)); t=top(k); at=k if clear(up(t)) else t
+            k=max(room,key=lambda k:(k in dark,score[k],k)); t=top(k); at=t
+            if clear(up(t)): at=k if clear(up(k,-1)) else up(k,-1)  # nothing to hang from: set into the floor
             bulb(at,'room lamp'); gone=shine(at)|{at,k}; dark-=gone; seen-=gone
             near_gone={(c[0]+i,c[2]+j) for c in gone for i in range(-REACH,REACH+1) for j in range(abs(i)-REACH,REACH-abs(i)+1)}
             for k in room:  # only what is near a new lamp counts differently now
