@@ -78,7 +78,7 @@ class Side:
     def vents(s,u0,u1,y):
         """Two rows of grates, as in the robot shop's front."""
         if not s.free(u0,u1,y,y+1,1): return
-        for u in range(u0,u1+1): s.p(u,y,1,td('mangrove','out','bottom','true')); s.p(u,y+1,1,td('iron','out','bottom','true'))
+        for u in range(u0,u1+1): s.p(u,y,1,td('waxed_copper','out','bottom','true')); s.p(u,y+1,1,td('iron','out','bottom','true'))
     def panel(s,u,y):
         """A meter cupboard with its levers and a lamp."""
         if not s.free(u,u+1,y,y+1,1): return

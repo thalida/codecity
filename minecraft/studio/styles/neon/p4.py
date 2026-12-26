@@ -28,6 +28,7 @@ def panelbay(s,u,y0,y1,w=5):
         for y in range(y0+1,y1): s.p(m,y,1,LIT if y%4==2 else BK)
     elif y1-y0>8:  # a slim one gets a grille on every floor
         for y in range(y0+2,y1,4): s.box(u+1,u+w-2,y,y,3,3,td('iron','out','bottom','true'))
+    elif w>=5 and y1-y0>4: s.box(u+1,u+w-2,y0+2,y0+2,3,3,td('iron','out','bottom','true'))
 def slotbay(s,u,y0,y1,w=5):
     """A dark slot with pipes climbing it past lit grates."""
     s.box(u,u+w-1,y0,y1-1,0,0,BK)

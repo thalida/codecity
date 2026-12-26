@@ -7,7 +7,7 @@ ACC=['magenta','orange','lime','yellow','light_blue','red','white']; GL=['light_
 BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'white light','ochre_froglight':'warm light','verdant_froglight':'green light','pearlescent_froglight':'pink light','light':'shine','shroomlight':'ground light',
  'light_gray_concrete':'panel','gray_concrete':'frame','black_concrete':'dark panel','polished_deepslate':'stone','deepslate_tiles':'base','smooth_stone':'ledge','dark_prismarine':'board',
  'waxed_copper_block':'copper joint','waxed_cut_copper':'copper trim','waxed_exposed_cut_copper':'copper trim','waxed_oxidized_cut_copper':'green copper','waxed_lightning_rod':'pipe','waxed_copper_bulb':'copper lamp','waxed_copper_grate':'copper grate',
- 'iron_trapdoor':'grille','iron_bars':'bars','mangrove_trapdoor':'vent','warped_trapdoor':'shade','campfire':'smoke','redstone_torch':'beacon','redstone_block':'beacon block',
+ 'iron_trapdoor':'grille','iron_bars':'bars','waxed_copper_trapdoor':'vent','warped_trapdoor':'shade','campfire':'smoke','redstone_torch':'beacon','redstone_block':'beacon block',
  'azalea_leaves':'plants','flowering_azalea_leaves':'plants','azalea':'pot plants','potted_azalea_bush':'potted plant','potted_flowering_azalea_bush':'potted plant',
  'moss_block':'moss ground','warped_nylium':'glow ground','warped_fungus':'glow plants','warped_roots':'glow plants','crimson_fungus':'glow plants','nether_sprouts':'glow plants','barrel':'crate','bamboo_planks':'pallet','water':'pool','lantern':'lamp','soul_lantern':'lamp','lever':'switch','end_rod':'light tube','blast_furnace':'machine','warped_fence_gate':'gate'}
 BY.update({c+'_concrete':c+' paint' for c in ACC}); BY.update({c+'_stained_glass':c.replace('_',' ')+' glass' for c in GL}); BY.update({c+'_wall_banner':'cloth' for c in('magenta','yellow','light_blue')})
@@ -38,7 +38,7 @@ R={'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:C(('se
  'copper lamp':{50:C(('waxed_copper_bulb',30),('waxed_weathered_copper_bulb',70)),100:['waxed_oxidized_copper_grate']},
  'copper grate':{50:['waxed_exposed_copper_grate'],100:['waxed_oxidized_copper_grate']},
  'grille':{50:C(('iron_trapdoor',85),('air',15)),100:C(('iron_trapdoor',50),('air',50))},'bars':{50:C(('iron_bars',85),('air',15)),100:C(('iron_bars',50),('air',50))},
- 'vent':{100:C(('mangrove_trapdoor',60),('air',40))},'shade':{50:C(('warped_trapdoor',75),('air',25)),100:C(('warped_trapdoor',35),('air',65))},
+ 'vent':{50:C(('waxed_exposed_copper_trapdoor',50),('waxed_weathered_copper_trapdoor',50)),100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},'shade':{50:C(('warped_trapdoor',75),('air',25)),100:C(('warped_trapdoor',35),('air',65))},
  'smoke':{50:['air']},'beacon':{100:['air']},'beacon block':{100:['red_terracotta']},
  'plants':{50:C(('azalea_leaves',55),('pale_oak_leaves',45)),100:C(('azalea_leaves',30),('pale_oak_leaves',30),('mangrove_roots',20),('air',20))},
  'pot plants':{50:['dead_bush'],100:['air']},'potted plant':{50:['potted_fern'],100:['potted_dead_bush']},
@@ -77,4 +77,4 @@ def cool(k,to):
     new=next(b for b,l in BY.items() if l==to); return {0:[new],**R[to]}
 CYAN={0:['cyan_stained_glass'],50:C(('cyan_stained_glass',70),('gray_stained_glass',30)),100:R['light blue glass'][100]}
 VERDIGRIS={0:['waxed_oxidized_cut_copper'],50:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',30)),100:C(('waxed_oxidized_cut_copper',40),('dark_prismarine',60))}  # it paves yards too, so it never falls away
-PALETTES={'Chrome':like(),'Glacier':like(purple_glass=CYAN,copper_trim=VERDIGRIS,**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}
+PALETTES={'Chrome':like(),'Glacier':like(purple_glass=CYAN,copper_trim=VERDIGRIS,vent={0:['waxed_oxidized_copper_trapdoor'],100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}

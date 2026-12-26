@@ -529,9 +529,19 @@
           ]
         },
         "vent": {
+          "50": [
+            {
+              "block": "waxed_exposed_copper_trapdoor",
+              "percent": 50
+            },
+            {
+              "block": "waxed_weathered_copper_trapdoor",
+              "percent": 50
+            }
+          ],
           "100": [
             {
-              "block": "mangrove_trapdoor",
+              "block": "waxed_oxidized_copper_trapdoor",
               "percent": 60
             },
             {
@@ -2451,9 +2461,15 @@
           ]
         },
         "vent": {
+          "0": [
+            {
+              "block": "waxed_oxidized_copper_trapdoor",
+              "percent": 100
+            }
+          ],
           "100": [
             {
-              "block": "mangrove_trapdoor",
+              "block": "waxed_oxidized_copper_trapdoor",
               "percent": 60
             },
             {

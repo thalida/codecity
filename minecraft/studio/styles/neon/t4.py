@@ -25,7 +25,7 @@ def rack(b,x0,x1,z0,z1,h,seed,skip=(),inner=()):
         bays=max(1,(n-1)//8); 
         for q in range(4,h,4):
             for j in range(bays):
-                a=1+j*(n-1)//bays; z=(j+1)*(n-1)//bays-1; k=((q//4)*(1 if j%2==0 else 3)+seed+j+{'south':0,'north':1,'east':2,'west':3}[s.way])%4; k=2 if q==4 and k==3 and s.way not in inner else k; drawer(s,a,q,z-a+1,3 if k==0 and s.way in inner else k,s.way not in inner)  # no balcony over the deck's own rail
+                a=1+j*(n-1)//bays; z=(j+1)*(n-1)//bays-1; k=((q//4)*(1 if j%2==0 else 3)+seed+j+{'south':0,'north':1,'east':2,'west':3}[s.way])%4; k=2 if q==4 and k in(0,3) and s.way not in inner else k; drawer(s,a,q,z-a+1,3 if k==0 and s.way in inner else k,s.way not in inner)  # nothing sticks out over the deck's own rail
                 if j: s.box(a-1,a-1,q,q+3,0,o,EDGE)
     b.box(x0-1,h,z0-1,x1+1,h,z1+1,EDGE)
     for s in(Side(b,'south',z1+1,x0-1,x1+1),Side(b,'north',z0-1,x0-1,x1+1),Side(b,'east',x1+1,z0-1,z1+1),Side(b,'west',x0-1,z0-1,z1+1)): 
@@ -62,9 +62,8 @@ def racks(f,w=9,D=16,three=True):
         for u in range(s.n): s.p(u,5,0,'iron_bars' if u%6 else EDGE+'_wall')
     m=F.n//2
     for s in(F,K,R,L):
-        for u in range(1,s.n-3,6):
-            z=min(u+4,s.n-2)
-            if s is F and u<=m+3 and z>=m-3: continue
+        spans=[(1,m-6),(m+5,s.n-2)] if s is F else [(1,s.n-2)]  # beside the door the glass runs right up to its frame
+        for u,z in[(u,min(u+4,e)) for a0,e in spans for u in range(a0,e-1,6)]:
             pane(s,u,z,1,3) if (u//6+(s is L)+(s is K))%2==0 else (s.vents(u,z,1),s.box(u,z,3,3,0,0,GOLD))
     wide_in(F,m,1,3,PINK,-1,1)
     # ---- the crown: two brackets of light, open like the start and end of a block of code

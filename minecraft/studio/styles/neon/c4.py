@@ -19,12 +19,8 @@ def shopfront(s,y,glass,light):
     n=s.n; clear(s,1,n-2,y+1,y+2); pane(s,1,n-2,y+1,y+2) if glass==WIN else (s.box(1,n-2,y+1,y+2,0,0,glass),s.box(1,n-2,y+1,y+2,-1,-1,light))
     s.box(0,n-1,y+3,y+3,1,1,sl('smooth_stone','top'))
 def doors(s,y):
-    """A closed container end: two leaves with their locking rods."""
-    n=s.n
-    for u in range(1,n-1): s.box(u,u,y+1,y+2,-1,-1,None)
-    s.box(1,n-2,y+1,y+2,0,0,'light_gray_concrete')
-    for u in(2,n-3): s.box(u,u,y+1,y+2,1,1,'waxed_lightning_rod[facing=up]')
-    s.p(n//2-1,y+1,1,'lever[face=wall,facing=out,powered=false]'); s.p(n//2+1,y+1,1,'lever[face=wall,facing=out,powered=false]')
+    """A closed container end with a loading bar across it, most of the way there."""
+    n=s.n; clear(s,1,n-2,y+1,y+2); s.box(1,n-2,y+1,y+2,-1,-1,BK); s.box(1,n-2,y+1,y+2,0,0,BK); s.box(1,(n-2)*2//3,y+1,y+2,0,0,LIME)
 def window(s,u0,u1,y,frame='bamboo'):
     clear(s,u0,u1,y,y); s.box(u0,u1,y,y,-1,-1,'yellow_stained_glass'); s.box(u0,u1,y,y,-2,-2,GOLD)
     for u in range(u0,u1+1,2): s.p(u,y,0,td(frame,'left','bottom','true'))
@@ -52,7 +48,7 @@ def stack(f):
             b.p(19,y,z1+1,'barrel[facing=up]'); b.p(19,y,9,'azalea'); b.p(20,y,9,'flowering_azalea') if 0 else None
     # street door in the left pile, framed in light, under its own little roof
     F=Side(b,'south',z1-1,0,9); clear(F,1,8,1,2); F.box(1,8,1,2,0,0,EDGE); F.box(2,2,1,2,0,0,WALL); F.box(7,7,1,2,0,0,WALL); F.box(3,3,1,2,0,0,GOLD); F.box(6,6,1,2,0,0,GOLD); F.box(4,5,1,2,0,0,None); F.box(4,5,0,0,0,0,FR); F.box(3,6,3,3,0,0,GOLD)
-    F.p(4,1,-1,'birch_door[facing=in,half=lower,hinge=left]'); F.p(4,2,-1,'birch_door[facing=in,half=upper,hinge=left]'); F.p(5,1,-1,'birch_door[facing=in,half=lower,hinge=right]'); F.p(5,2,-1,'birch_door[facing=in,half=upper,hinge=right]')
+    F.p(4,1,-1,'waxed_copper_door[facing=in,half=lower,hinge=left]'); F.p(4,2,-1,'waxed_copper_door[facing=in,half=upper,hinge=left]'); F.p(5,1,-1,'waxed_copper_door[facing=in,half=lower,hinge=right]'); F.p(5,2,-1,'waxed_copper_door[facing=in,half=upper,hinge=right]')
     F.box(4,5,0,0,1,1,st(EDGE,'in')); F.box(2,7,3,3,1,1,FR); F.box(2,7,3,3,2,2,WALL)
     for u in(1,8): F.box(u,u,0,2,1,1,'waxed_exposed_cut_copper')
     # outside stair up the left wall, turning at each floor
@@ -69,6 +65,12 @@ def stack(f):
         b.box(wx,y+4,zz-1,wx,y+6,zz+1,EDGE); b.box(wx+1,y+4,zz-1,wx+1,y+6,zz+1,None); b.p(wx,y+6,zz,GOLD)
         for y2,h in((y+4,'lower'),(y+5,'upper')): b.p(wx,y2,zz,f'iron_door[facing=east,half={h}]')
         for z in((3,) if up else (10,)): b.box(-2,0,z,-2,y+2,z,'polished_deepslate_wall') if i==0 or not up else None
+    # a dark footing all round, so the boxes stand on something
+    for x0,x1,za,zb in((0,9,1,z1-1),(12,21,1,z1+3)):
+        for x in range(x0-1,x1+2):
+            for z in range(za-1,zb+2):
+                if x0<=x<=x1 and za<=z<=zb: (x in(x0,x1) or z in(za,zb)) and b.d.get((x,0,z))==FR and b.p(x,0,z,EDGE)
+                elif (x,0,z) not in b.d: b.p(x,0,z,sl(EDGE))
     # ---- hung on the boxes: signs, ducts and boxes, each floor its own way
     for i in range(f):
         y=4*i

@@ -25,11 +25,18 @@ def lamp(p,x,z,k): # 1x1
     p(x,1,z,'polished_deepslate'); box(p,x,x,2,3,z,z,'polished_deepslate_wall'); p(x,4,z,[LIT,GOLD,PINK,LIME][k%4]); p(x,5,z,sl('polished_deepslate'))
 def bollard(p,x,z,k): p(x,1,z,'polished_deepslate_wall'); p(x,2,z,[LIME,LIT][k%2])
 def bin_(p,x,z,k): p(x,1,z,'cauldron')
-def packages(p,x,z,k): # 3x3 on a pallet
-    box(p,x,x+2,1,1,z,z+2,sl('bamboo','bottom')); a,c=[('orange_concrete','white_concrete'),('barrel[facing=up]','light_blue_concrete'),('magenta_concrete','barrel[facing=south]')][k%3]
-    box(p,x,x+2,1,1,z,z+2,'bamboo_planks'); box(p,x,x+1,2,2,z,z+1,a); p(x+2,2,z,c); p(x,3,z,c); p(x+2,2,z+2,c); p(x,4,z,td('bamboo','south','bottom','false'))
+def packages(p,x,z,k): # 3x3: one kind of box in a square stack, strapped to a pallet
+    a=['orange_concrete','barrel[facing=up]','light_blue_concrete'][k%3]; box(p,x,x+2,1,1,z,z+2,sl('bamboo_planks'.replace('_planks',''),'top')); box(p,x,x+2,2,2,z,z+2,a); box(p,x,x+2,3,3,z,z+1,a); box(p,x+1,x+1,2,2,z,z+2,'white_concrete'); box(p,x+1,x+1,3,3,z,z+1,'white_concrete')
+def van(p,x,z,k): # 5x3: a small truck, its cab and lights toward the right
+    c=['orange_concrete','light_blue_concrete','magenta_concrete'][k%3]
+    for u in range(5): box(p,x+u,x+u,1,1,z,z+2,'black_concrete' if u in(1,3) else sl('polished_deepslate','top'))
+    box(p,x,x+2,2,3,z,z+2,'white_concrete'); box(p,x,x+2,3,3,z,z+2,c); box(p,x,x+2,4,4,z,z+2,sl('smooth_stone'))
+    box(p,x+3,x+4,2,2,z,z+2,c); box(p,x+3,x+3,3,3,z,z+2,'black_concrete'); box(p,x+3,x+3,4,4,z,z+2,sl('smooth_stone')); p(x+4,2,z,LIT); p(x+4,2,z+2,LIT)
 def stack(p,x,z,k): # 2x2
-    box(p,x,x+1,1,1,z,z+1,'barrel[facing=up]'); p(x,2,z,['yellow_concrete','orange_concrete','lime_concrete'][k%3]); p(x+1,2,z,'white_concrete'); p(x,3,z,'barrel[facing=south]')
+    box(p,x,x+1,1,1,z,z+1,'barrel[facing=up]'); box(p,x,x+k%2,2,2,z,z,'barrel[facing=up]')
+def minivan(p,x,z,k): # 3x2: a small delivery van, nose to the right
+    c=['orange_concrete','light_blue_concrete','magenta_concrete'][k%3]
+    for v in(z,z+1): p(x,1,v,'black_concrete'); p(x+1,1,v,sl('polished_deepslate','top')); p(x+2,1,v,'black_concrete'); box(p,x,x+1,2,3,v,v,'white_concrete'); p(x,2,v,c); p(x+1,2,v,c); p(x+2,2,v,c); p(x+2,3,v,'gray_stained_glass'); box(p,x,x+2,4,4,v,v,sl('smooth_stone'))
 def container(p,x,z,k): # 5x3: ribbed, doors at one end
     c=['orange_concrete','magenta_concrete','light_blue_concrete'][k%3]
     for u in range(5): box(p,x+u,x+u,1,2,z,z+2,c if u%2 else c.replace('concrete','terracotta'))
@@ -63,16 +70,19 @@ def bench(p,x,z,k): # 3x1
 def crates_row(p,x,z,k,n): # boxes and barrels waiting along the rail, some stacked
     for v in range(n): p(x,1,z+v,['barrel[facing=up]','orange_concrete','white_concrete','light_blue_concrete'][(v+k)%4]); (v+k)%3==0 and p(x,2,z+v,'barrel[facing=south]')
 def battery_row(p,x,z,k,n): # a long battery, its charge in lit bars
+    if k%2:  # by turns with coils on a board edge
+        for v in range(n): coil(p,x,z+v,k) if v%2==0 else p(x,1,z+v,sl('polished_deepslate'))
+        return
     for v in range(n): p(x,1,z+v,'polished_deepslate'); p(x,2,z+v,LIME if v<=k%3 else 'black_concrete'); p(x,3,z+v,sl('smooth_stone'))
 def planter_row(p,x,z,k,n):
     for v in range(n): p(x,1,z+v,'polished_deepslate' if v!=1 else [LIME,PINK,LIT][k%3]); p(x,2,z+v,BLOOM if (v+k)%3==0 else LEAF)
-SIZE={chip:(5,4),chip_small:(3,3),caps:(3,1),resistor:(5,1),sink:(3,3),coil:(1,1),lamp:(1,1),bollard:(1,1),bin_:(1,1),packages:(3,3),stack:(2,2),container:(5,3),lifter:(5,2),charger:(1,1),vending:(2,1),planter:(3,2),planter_wide:(5,2),planter_one:(1,1),glowbed:(4,3),pool:(4,4),holo:(3,3),bench:(3,1)}
+SIZE={chip:(5,4),chip_small:(3,3),caps:(3,1),resistor:(5,1),sink:(3,3),coil:(1,1),lamp:(1,1),bollard:(1,1),bin_:(1,1),packages:(3,3),stack:(2,2),container:(5,3),lifter:(5,2),van:(5,3),minivan:(3,2),charger:(1,1),vending:(2,1),planter:(3,2),planter_wide:(5,2),planter_one:(1,1),glowbed:(4,3),pool:(4,4),holo:(3,3),bench:(3,1)}
 def rail(p,x,z,post,lit,hedge=False):
     """Bars between dark posts. Only the corners carry a light, so the gate and the building stay the brightest."""
     if hedge and not post: p(x,1,z,BLOOM if roll(x,z)%5==0 else LEAF)
     elif post: p(x,1,z,'polished_deepslate'); p(x,2,z,'polished_deepslate_wall'); p(x,3,z,GOLD if lit else 'polished_deepslate_slab[type=bottom]')
     else: p(x,1,z,'polished_deepslate_slab[type=bottom]' if 0 else 'polished_deepslate_wall') if 0 else p(x,1,z,'iron_bars')
-def yard(name,ground,things,front,gatecolor,tube,row,hedge=False):
+def yard(name,ground,things,front,gatecolor,tube,row,hedge=False,open_=False):
     B={}; P={}; now=[None,0]  # the piece being drawn, and how many there are
     def p(x,y,z,v):
         if v is None: B.pop((x,y,z),None)
@@ -100,7 +110,9 @@ def yard(name,ground,things,front,gatecolor,tube,row,hedge=False):
         if i%2==0 and w>2: now[1]+=1; now[0]=now[1]; row(turned,1,x,i,min(w-1,4)); now[0]=None
     for i,(x,w) in enumerate(xs):
         for z,d,q in[(z,d,things) for z,d in zs]+[(Z-4,3,front)]+[(1,3,things)]*(i%2 or w<3):
-            k+=1; f=fit(q,w,d if q is things and d<6 and z not in(1,Z-4) else 4,k)
+            k+=1
+            if open_ and q is things and w<4 and (i+k)%2: continue  # room to drive between what is parked
+            f=fit(q,w,d if q is things and d<6 and z not in(1,Z-4) else 4,k)
             if f:
                 a,c=SIZE[f]; at=x+(w-1-a)//2+(w==1)*0; add(f,max(x,at),z+max(0,(3-c)//2 if d==3 and z in(1,Z-4) else 0),k)
                 # what room is left in a stretch takes something small, a step away
@@ -149,5 +161,5 @@ def garden(x,z,X,Z,gx,xs,zs):
     return 'smooth_stone' if x in lines or z in rows or x in(1,X-2) else 'warped_nylium' if (x//3+z//2)%4==0 else 'moss_block'
 if __name__=='__main__':
     yard('yn',board,[chip,chip_small,sink,caps,resistor,coil,bollard,stack],[chip_small,resistor,caps,sink,lamp,vending],WALL,LIME,battery_row)
-    yard('ym',bays,[container,packages,lifter,stack,charger,bin_,bollard,vending],[packages,stack,vending,lamp],WALL,GOLD,crates_row)
+    yard('ym',bays,[van,container,lifter,minivan,packages,stack,charger,bin_],[minivan,packages,stack,lamp],WALL,GOLD,crates_row,open_=True)
     yard('yg',garden,[pool,glowbed,holo,planter_wide,planter,planter_one,bollard,bench],[planter_wide,holo,planter,bench,lamp],WALL,PINK,planter_row,hedge=True)
