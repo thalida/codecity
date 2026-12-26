@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-/** Finds what is plainly broken in a grown plot. Whether it looks good is for a person to say. */
+/** Finds what is likely wrong in a grown plot. A line that starts with "look" may be on purpose. */
 final class Check {
   private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
@@ -34,17 +34,27 @@ final class Check {
     dark.removeIf(p -> !built.blocks().getOrDefault(p, AIR).isAir());
     if (!dark.isEmpty()) out.add(dark.size() + " dark spots inside, one at " + dark.iterator().next());
     if (made == built && blocks.values().stream().noneMatch(s -> s.getBlock() instanceof DoorBlock))
-      out.add("no door");
+      out.add("look, no door");
     blocks.values().removeIf(s -> s.is(Blocks.LIGHT));
     long bare = made.yard().isEmpty() ? 0 : bare(blocks.keySet());
-    if (bare > 0) out.add(bare + " spots of the plot have no ground");
-    Set<BlockPos> loose = new HashSet<>(blocks.keySet());
-    loose.removeAll(
-        reach(blocks.keySet().stream().filter(p -> p.getY() <= 0).toList(), blocks::containsKey));
+    if (bare > 0) out.add("look, " + bare + " spots of the plot have no ground");
+    Set<BlockPos> loose = loose(blocks);
+    Map<BlockPos, BlockState> young = new HashMap<>(built.blocks());
+    young.values().removeIf(s -> s.isAir() || s.is(Blocks.LIGHT));
+    if (made != built) loose.removeAll(loose(young));
     if (!loose.isEmpty()) {
       BlockPos p = loose.iterator().next();
-      out.add(loose.size() + " loose blocks, one at " + p + " " + blocks.get(p).getBlock());
+      out.add(
+          (made == built ? "look, " : "") + loose.size() + " loose blocks, one at " + p + " "
+              + blocks.get(p).getBlock());
     }
+    return out;
+  }
+
+  private static Set<BlockPos> loose(Map<BlockPos, BlockState> blocks) {
+    Set<BlockPos> out = new HashSet<>(blocks.keySet());
+    out.removeAll(
+        reach(blocks.keySet().stream().filter(p -> p.getY() <= 0).toList(), blocks::containsKey));
     return out;
   }
 

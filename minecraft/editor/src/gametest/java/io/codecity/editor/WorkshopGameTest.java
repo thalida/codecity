@@ -494,6 +494,90 @@ public final class WorkshopGameTest {
     t.succeed();
   }
 
+  /**
+   * A closed box of planks with this many rows below the street, on a plot where a hill or a pit
+   * takes up all of the middle.
+   */
+  private static BlockPos boxOn(GameTestHelper t, int below, int from, int to)
+      throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    int wide = 7;
+    Map<BlockPos, BlockState> box = new HashMap<>();
+    for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, wide - 1, 4, wide - 1)) {
+      boolean shell =
+          p.getX() % (wide - 1) == 0 || p.getZ() % (wide - 1) == 0 || p.getY() % 4 == 0;
+      // what is dug out below the street is kept as air, the way the editor saves it
+      if (shell || p.getY() < below)
+        box.put(p.immutable(), (shell ? Blocks.OAK_PLANKS : Blocks.AIR).defaultBlockState());
+    }
+    Building house =
+        new Building(new Vec3i(wide, 5, wide), below, box, Map.of(), new CompoundTag())
+            .withFloors(List.of(1));
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) {
+        boolean middle = Math.min(x, z) > 3 && Math.max(x, z) < plot - 4;
+        for (int y = 0; y < 8 + Math.max(0, to); y++) {
+          boolean soil = y < 8 ? !(middle && y >= 8 + from) : middle && y < 8 + to;
+          if (soil || y < 8)
+            drawn.put(
+                new BlockPos(x, y, z),
+                (soil ? Blocks.MOSS_BLOCK : Blocks.AIR).defaultBlockState());
+        }
+      }
+    Building yard =
+        new Building(
+                new Vec3i(plot, 8 + Math.max(0, to), plot), 8, drawn, Map.of(), new CompoundTag())
+            .asYard(true);
+    m.w.change(m.id, s -> s.with("box", house).with("land", yard));
+    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "box", "");
+    Workshop.Preview p = m.w.shown().preview();
+    t.assertTrue(p != null && p.yard().equals("land"), "got " + p);
+    BlockPos at = p.plot().at().atY(Workshop.GROUND + 1).offset(plot / 2, 0, plot / 2);
+    int planks = 0;
+    for (BlockPos b : p.plot().box()) if (world(t).getBlockState(b).is(Blocks.OAK_PLANKS)) planks++;
+    long whole = box.values().stream().filter(s -> s.is(Blocks.OAK_PLANKS)).count();
+    t.assertTrue(planks == whole, planks + " planks of " + whole);
+    for (int y = 1; y < 4; y++)
+      t.assertTrue(
+          world(t).getBlockState(at.above(y - below)).isAir(), "the room is filled at " + y);
+    return at;
+  }
+
+  @GameTest
+  public void aHouseMayFloatOverAPit(GameTestHelper t) throws IOException {
+    BlockPos at = boxOn(t, -3, -4, 0);
+    for (int y = -4; y < 3; y++)
+      t.assertTrue(world(t).getBlockState(at.above(y)).isAir(), "something is under it at " + y);
+    t.assertTrue(world(t).getBlockState(at.above(-5)).is(Blocks.MOSS_BLOCK), "the pit is bottomless");
+    t.succeed();
+  }
+
+  @GameTest
+  public void aHouseMayBeDugIntoAHill(GameTestHelper t) throws IOException {
+    BlockPos at = boxOn(t, 0, 0, 7);
+    for (int y = 5; y < 7; y++)
+      t.assertTrue(
+          world(t).getBlockState(at.above(y)).is(Blocks.MOSS_BLOCK), "no hill on the roof at " + y);
+    t.succeed();
+  }
+
+  @GameTest
+  public void aHouseMayFloatInsideAHill(GameTestHelper t) throws IOException {
+    BlockPos at = boxOn(t, -2, 0, 9);
+    t.assertTrue(world(t).getBlockState(at.above(1)).is(Blocks.MOSS_BLOCK), "no soil under it");
+    t.assertTrue(world(t).getBlockState(at.above(8)).is(Blocks.MOSS_BLOCK), "no soil over it");
+    t.succeed();
+  }
+
+  @GameTest
+  public void aHouseMayBeUnderTheStreet(GameTestHelper t) throws IOException {
+    BlockPos at = boxOn(t, 5, 0, 0);
+    t.assertTrue(world(t).getBlockState(at.below()).is(Blocks.OAK_PLANKS), "no roof at the street");
+    t.succeed();
+  }
+
   @GameTest
   public void nothingFromTheYardStandsOnTheBuildingsOwnGround(GameTestHelper t)
       throws IOException {

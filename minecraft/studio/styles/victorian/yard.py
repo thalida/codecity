@@ -164,7 +164,7 @@ def hedge(y, x, z, post):
     post and y.p(x, 2, z, sl(CAP))
 
 
-def yard(name, edge, scenes, lawn):
+def yard(name, edge, scenes, lawn, wild=None):
     y, xs, zs, at = Yard(), [], [], SIDE
     for half in range(2):
         for w in WIDE:
@@ -185,16 +185,19 @@ def yard(name, edge, scenes, lawn):
             walk = abs(x - gate) <= 1 and z >= Z // 2
             edged = abs(x - gate) == 2 and z >= Z // 2
             y.p(x, 0, z, "smooth_stone" if walk else "gravel" if edged else lawn(x, z))
-    # The best places are along the street and the back, and round the house every other stretch is left as lawn.
+    # The best places are the two rows along the street and along the back. Further in, half is left as lawn.
     for i, (x, w) in enumerate(xs):
-        rows = [(Z - 4, 3, i), (1, 3, i + 1)] + [(z, d, i + j) for j, (z, d) in enumerate(zs) if (i + j) % 2]
+        rows = [(Z - 4, 3, i), (1, 3, i + 1)] + [(z, d, i + j) for j, (z, d) in enumerate(zs) if (i + j) % 2 or z in (zs[0][0], zs[-2][0])]
         for z, d, k in rows:
             scene = fits(scenes, w, 4 if z in (1, Z - 4) else d, k)
             if scene:
                 y.add(scene, x + (w - 1 - SIZE[scene][0]) // 2 if w > 1 else x, z, k)
-    for x in (2, X - 3):  # a low border down both sides
+    for x in (1, X - 3):  # a border down both sides
         for i, (z, d) in enumerate(zs):
-            d > 2 and y.add(flowers, x, z, i, 1, d - 1)
+            d > 2 and y.add(flowers, x, z, i, 2, d - 1)
+    for x, z in [(x, z) for x in range(2, X - 2) for z in range(2, Z - 2) if wild and (x * 13 + z * 29) % 11 == 0]:
+        if y[x, 0, z] == "grass_block" and (x, 1, z) not in y:
+            y.p(x, 1, z, wild)
     posts_x, posts_z = {x + w // 2 for x, w in xs if w > 2} | {0, X - 1}, {z + d // 2 for z, d in zs if d > 2} | {0, Z - 1}
     for x in range(X):
         abs(x - gate) > 2 and edge(y, x, Z - 1, x in posts_x), edge(y, x, 0, x in posts_x)
@@ -214,5 +217,5 @@ if __name__ == "__main__":
     grass = lambda x, z: "grass_block"  # noqa: E731
     paved = lambda x, z: "gravel" if x % 6 == 0 or z % 6 == 0 else "smooth_stone"  # noqa: E731
     yard("railing_yard", railing, [fountain, seat_and_urns, box_tree, three_urns, urn], paved)
-    yard("wall_yard", low_wall, [frame, vegetables, potting, pots, urn], grass)
-    yard("garden_yard", hedge, [arbour, dial_bed, rose_bed, clipped, small_bed, urn], grass)
+    yard("wall_yard", low_wall, [frame, vegetables, potting, pots, urn], grass, "oxeye_daisy")
+    yard("garden_yard", hedge, [arbour, dial_bed, rose_bed, clipped, small_bed, urn], grass, "white_tulip")

@@ -66,6 +66,9 @@ A pack is whole buildings, labels and palettes.
    Anywhere else stays plain ground. The ground, the paths and the fence belong to no piece. Keep a
    piece inside one stretch that repeats, and put the best ones along the street and in the corners,
    where a building seldom reaches.
+   The ground may rise and sink: a bank, a terrace or a hollow stays wherever there is room. Make a
+   hollow or a pond one piece, so a building never ends up over half of it. The building always
+   starts at the street, with its own basement or stilts if it has any. It doesn't follow the yard.
    You build in empty space, up and down from a floor that only shows where the street is. Nothing is
    filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
    the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A

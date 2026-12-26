@@ -98,6 +98,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
     // Found in the building as it was built, since a palette may take the door away with age.
     Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
+    dropHanging(blocks, built, blocks.keySet());
     OptionalInt door = Building.door(built);
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
@@ -116,10 +117,13 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
           Map<BlockPos, BlockState> own = new HashMap<>();
           builder.build(y, yards.get(n), paint, w.file)
               .forEach((p, s) -> own.put(p.offset(down), s));
-          around(blocks, own, pieces(y, yards.get(n), down), w.plot);
+          Set<BlockPos> house = Set.copyOf(blocks.keySet());
+          around(blocks, built.keySet(), own, pieces(y, yards.get(n), down), w.plot);
           asBuilt(y, yards.get(n), down).forEach(built::putIfAbsent);
+          Set<BlockPos> outside = new HashSet<>(blocks.keySet());
+          outside.removeAll(house);
+          dropHanging(blocks, built, outside);
         });
-    dropHanging(blocks, built);
     return new Made(name, yard.orElse(""), palette.orElse(""), at, size, blocks);
   }
 
@@ -131,48 +135,60 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   }
 
   /**
-   * Adds the yard wherever the street's ground is reached from the plot's edge, under jetties too.
-   * Its soil goes on under the building, which may stand on it or have a cellar in it.
+   * Adds the yard everywhere outside the building: next to it, under one that floats, and on top of
+   * one that is dug in. Its ground goes on below the building, which may have a cellar in it.
+   *
+   * @param house where the building has blocks when new, so its yard is the same at every age
    */
   private static void around(
-      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard,
+      Map<BlockPos, BlockState> building, Set<BlockPos> house, Map<BlockPos, BlockState> yard,
       Map<BlockPos, Piece> pieces, int plot) {
-    Set<BlockPos> seen = new HashSet<>();
-    for (BlockPos p : building.keySet()) if (p.getY() == 0) seen.add(p);
-    Set<BlockPos> open = new HashSet<>();
-    Deque<BlockPos> next = new ArrayDeque<>();
-    for (int i = 0; i < plot; i++)
-      for (int edge : new int[] {0, plot - 1})
-        for (BlockPos p : List.of(new BlockPos(i, 0, edge), new BlockPos(edge, 0, i)))
-          if (seen.add(p)) next.add(p);
-    while (!next.isEmpty()) {
-      BlockPos p = next.remove();
-      open.add(p);
-      for (Direction d : Direction.Plane.HORIZONTAL) {
-        BlockPos to = p.relative(d);
-        boolean inside = Math.min(to.getX(), to.getZ()) >= 0 && Math.max(to.getX(), to.getZ()) < plot;
-        if (inside && seen.add(to)) next.add(to);
-      }
-    }
-    Set<BlockPos> crowded = crowded(building, yard, pieces, open, plot);
-    Map<BlockPos, BlockPos> ground = ground(pieces.keySet(), crowded, open, plot);
+    Set<BlockPos> crowded = crowded(house, yard, pieces, outside(house, yard.keySet(), plot), plot);
+    Map<BlockPos, BlockPos> ground = ground(pieces.keySet(), crowded, plot);
     int deep = yard.keySet().stream().mapToInt(BlockPos::getY).min().orElse(0);
     for (var g : ground.entrySet())
       for (int y = deep; y < 0; y++) {
         BlockState s = yard.get(g.getValue().atY(y));
         if (s != null) building.putIfAbsent(g.getKey().atY(y), s);
       }
-    Map<BlockPos, BlockState> kept = new HashMap<>(yard);
-    kept.keySet().removeIf(p -> p.getY() < 0 || !open.contains(p.atY(0)) || crowded.contains(p));
-    kept.forEach(building::putIfAbsent);
+    yard.forEach(
+        (p, s) -> {
+          if (p.getY() >= 0 && !crowded.contains(p)) building.putIfAbsent(p, s);
+        });
   }
 
-  /** Takes away what was held up as it was built, once what held it is gone. */
+  /**
+   * Every spot as high as the yard goes that is reached from beside the plot without going up or
+   * down, so what has walls all around is inside even without a roof.
+   */
+  private static Set<BlockPos> outside(Set<BlockPos> house, Set<BlockPos> yard, int plot) {
+    Set<BlockPos> out = new HashSet<>();
+    Deque<BlockPos> next = new ArrayDeque<>();
+    int top = yard.stream().mapToInt(BlockPos::getY).max().orElse(0);
+    for (int y = 0; y <= top; y++)
+      for (int i = 0; i < plot; i++)
+        for (int edge : new int[] {0, plot - 1})
+          for (BlockPos p : List.of(new BlockPos(i, y, edge), new BlockPos(edge, y, i)))
+            if (!house.contains(p) && out.add(p)) next.add(p);
+    while (!next.isEmpty()) {
+      BlockPos p = next.remove();
+      for (Direction d : Direction.Plane.HORIZONTAL) {
+        BlockPos to = p.relative(d);
+        boolean near =
+            Math.min(to.getX(), to.getZ()) >= 0 && Math.max(to.getX(), to.getZ()) < plot;
+        if (near && !house.contains(to) && out.add(to)) next.add(to);
+      }
+    }
+    return out;
+  }
+
+  /** Takes away which of these were held up as built, once what held them is gone. */
   private static void dropHanging(
-      Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> built) {
+      Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> built, Set<BlockPos> which) {
     Set<BlockPos> left = solid(blocks);
     Set<BlockPos> hanging = held(solid(built));
     hanging.retainAll(left);
+    hanging.retainAll(which);
     hanging.removeAll(held(left));
     hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
   }
@@ -202,7 +218,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return out;
   }
 
-  /** For every spot of the plot the closest open one, whose ground carries on there. */
+  /** For every spot of the plot the closest of these, whose ground carries on there. */
   private static Map<BlockPos, BlockPos> nearest(Set<BlockPos> open, int plot) {
     Map<BlockPos, BlockPos> out = new HashMap<>();
     Deque<BlockPos> next = new ArrayDeque<>();
@@ -246,8 +262,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * goes on from the closest ground that belongs to nothing.
    */
   private static Map<BlockPos, BlockPos> ground(
-      Set<BlockPos> pieces, Set<BlockPos> crowded, Set<BlockPos> open, int plot) {
-    Set<BlockPos> plain = new HashSet<>(open);
+      Set<BlockPos> pieces, Set<BlockPos> crowded, int plot) {
+    Set<BlockPos> plain = new HashSet<>();
+    for (int x = 0; x < plot; x++)
+      for (int z = 0; z < plot; z++) plain.add(new BlockPos(x, 0, z));
     pieces.forEach(p -> { if (p.getY() < 0) plain.remove(p.atY(0)); });
     Map<BlockPos, BlockPos> out = nearest(plain, plot);
     pieces.forEach(p -> { if (p.getY() < 0 && !crowded.contains(p)) out.put(p.atY(0), p.atY(0)); });
@@ -256,27 +274,33 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /**
    * What the building leaves no room for, or has its own ground under. A thing it only reaches a
-   * part of goes whole. What stands on the plot's edge always stays.
+   * part of goes whole. What stands on the plot's edge may stand on the building's ground.
    */
   private static Set<BlockPos> crowded(
-      Map<BlockPos, BlockState> building, Map<BlockPos, BlockState> yard,
-      Map<BlockPos, Piece> pieces, Set<BlockPos> open, int plot) {
+      Set<BlockPos> house, Map<BlockPos, BlockState> yard, Map<BlockPos, Piece> pieces,
+      Set<BlockPos> outside, int plot) {
     Set<BlockPos> out = new HashSet<>();
     Set<Piece> gone = new HashSet<>();
     for (BlockPos p : yard.keySet()) {
       Piece piece = pieces.get(p);
-      boolean inside =
-          Math.min(p.getX(), p.getZ()) > 0 && Math.max(p.getX(), p.getZ()) < plot - 1;
-      if (piece == null && (p.getY() < 0 || !inside)) continue;
+      boolean ground = p.getY() < 0;
+      if (ground && piece == null) continue;
+      boolean edge =
+          Math.min(p.getX(), p.getZ()) == 0 || Math.max(p.getX(), p.getZ()) == plot - 1;
       boolean room =
-          open.contains(p.atY(0))
-              && !building.containsKey(p)
-              && (p.getY() < 0 || !building.containsKey(p.atY(-1)));
+          !house.contains(p) && outside.contains(ground ? p.atY(0) : p)
+              && (ground || edge && piece == null || !onItsGround(house, p));
       if (room) continue;
       if (piece == null) out.add(p);
       else gone.add(piece);
     }
     pieces.forEach((p, piece) -> { if (gone.contains(piece)) out.add(p); });
     return out;
+  }
+
+  /** Whether the building has its own ground below, with none of its roof in between. */
+  private static boolean onItsGround(Set<BlockPos> house, BlockPos p) {
+    for (int y = p.getY(); y >= 0; y--) if (house.contains(p.atY(y))) return false;
+    return house.contains(p.atY(-1));
   }
 }

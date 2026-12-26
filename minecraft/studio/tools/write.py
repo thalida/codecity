@@ -89,7 +89,7 @@ def whole(src,pieces,about):
 def building(src,about,version):
     rows=[l.rstrip('\n').split(' ',3) for l in open(f'pk/{src}.run')]; B={tuple(map(int,r[:3])):r[3] for r in rows}
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
-    assert all(min(k[i] for k in B)==0 for i in range(3)),(src,'does not start at its lowest corner')
+    assert all(min(k[i] for k in B)==0 for i in(0,2)),(src,'does not start at its left back corner')
     pieces={tuple(map(int,l.split()[:3])):int(l.split()[3]) for l in open(f'pk/{src}.pieces')} if about.get('yard') else {}; whole(src,pieces,about)
     if not about.get('yard'): print('  lamps in rooms and windows',src,*lit(B,M,about))
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
