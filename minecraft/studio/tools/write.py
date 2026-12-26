@@ -1,5 +1,5 @@
 """write.py OUT : writes a style's pack files (labels, palettes, buildings) the way the editor saves them, from pk/."""
-import gzip,heapq,struct,json,sys,os,shutil
+import gzip,heapq,multiprocessing,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,AGES,AROUND=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','AGES','AROUND'))
 # ---- the few tag kinds a building needs
@@ -112,7 +112,10 @@ def main(version):
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}')
     open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')
-    for name,(src,about) in BUILDINGS.items():
-        d=building(src,about,version); open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0)); print(name,d['size'],len(d['blocks']),'blocks',len(d['entities'])-1,'labels',about)
+    with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building
+        for said in all_cores.starmap(one,[(name,src,about,version) for name,(src,about) in BUILDINGS.items()],1): print(said)
+def one(name,src,about,version):
+    d=building(src,about,version); open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0))
+    return f"{name} {d['size']} {len(d['blocks'])} blocks {len(d['entities'])-1} labels {about}"
 if __name__=='__main__':
     main(int(os.environ['DATA_VERSION']))

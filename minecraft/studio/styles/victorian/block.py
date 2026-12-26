@@ -15,7 +15,6 @@ def block(across, back, floors):
             for q in range(0, T, 4):
                 if q == 0 and shop:
                     s.window(u + 1, q, 3, 0, 4)
-                    s.box(u + 1, u + 4, 1, 1, 0, 0, WALL)
                 elif q in (0, 4, T - 4) or q % 16 == 12:
                     s.pair(u + 1, q)
                 elif q % 8 == 0:

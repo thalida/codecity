@@ -33,6 +33,14 @@ def glass(ribs, floors, r=8):
     for s in sides(b, 0, W - 1, 0, Z):
         s.box(0, s.n - 1, 3, 3, 1, 1, sl(TRIM, "top"))
     m, R = W // 2, 6
+    for s in sides(b, 0, W - 1, 0, Z):
+        front = s.way == "south"
+        for u in range(0, s.n, 4):  # a pier at every rib, and a low window between
+            if front and abs(u - m) <= 4:
+                continue
+            s.box(u, u, 0, 2, 1, 1, QUOIN), s.p(u, 3, 1, TRIM)
+            if u + 4 < s.n and not (front and abs(u + 2 - m) <= 4):
+                s.box(u + 1, u + 3, 2, 2, 0, 0, GLASS), s.box(u + 1, u + 3, 1, 1, 1, 1, sl(TRIM, "top"))
     top = up + h(0) + 1
     for y in range(up + 1, top + 1):
         for x, z, rim in disc(R):

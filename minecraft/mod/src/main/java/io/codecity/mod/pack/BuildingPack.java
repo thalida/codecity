@@ -123,7 +123,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
           Map<BlockPos, BlockState> own = new HashMap<>();
           builder.build(y, yards.get(n), paint, w.file)
               .forEach((p, s) -> own.put(p.offset(down), s));
-          Set<BlockPos> house = Set.copyOf(blocks.keySet());
+          Set<BlockPos> house = new HashSet<>(blocks.keySet());
           around(blocks, built.keySet(), own, pieces(y, yards.get(n), down), w.plot);
           asBuilt(y, yards.get(n), down).forEach(built::putIfAbsent);
           Set<BlockPos> outside = new HashSet<>(blocks.keySet());
