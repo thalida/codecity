@@ -22,6 +22,7 @@ STYLES = {
         ["pack.py", *"oghktuvwl"],
     ],
     "neon": [["pack.py"], ["yard.py"]],
+    "victorian": [["pack.py"], ["yard.py"]],
 }
 
 

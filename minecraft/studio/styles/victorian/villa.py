@@ -3,14 +3,14 @@
 from vkit import *  # noqa: F403
 
 POST = "polished_calcite_wall"
-OUT = 4  # how deep the porch is
+OUT = 3  # how deep the porch is
 
 
-def lace(b, x, z, porch):
-    """A carved bracket beside a post, under the edge of the porch roof."""
-    for way, back, i, j in (("south", "north", 0, 1), ("north", "south", 0, -1), ("east", "west", 1, 0), ("west", "east", -1, 0)):
-        if (x + i, z + j) not in porch:
-            return b.p(x, 3, z, f"pale_oak_trapdoor[facing={back},half=top,open=true]")
+def bracket(b, x, z, posts):
+    """A carved bracket from a post up to the edge of the porch roof."""
+    for way, i, j in (("south", 0, 1), ("north", 0, -1), ("east", 1, 0), ("west", -1, 0)):
+        if (x + i, z + j) in posts:
+            return b.p(x, 3, z, st(TRIM, way, "top"))
 
 
 def villa(wide, floors, deep=19):
@@ -33,28 +33,27 @@ def villa(wide, floors, deep=19):
     for s in S:
         for q in range(0, T, 4):
             for u in range(3, s.n - 3, 5):
-                s.window(u, q, 3, 0, 2) if q in (0, T - 4) else s.hooded(u, q, 0, 2)
+                s.window(u, q, 3, 0, 2)
         for q in range(8, T, 4):
             band(s, 0, s.n - 1, q)
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, wide - 1, 0, Z, T + 1, (0, 0.5, 1.5, 2.5))
     # posts along the edge, a low rail between them and a lace row under the roof
-    step = {(x, Z + OUT) for x in range(6, 9)}
+    step = {(x, Z + OUT) for x in range(2, 5)}
     posts = set()
     for x, z in rim - step:
         far = abs(x - cx) ** 2 + (z - cz) ** 2 >= (r + 2) ** 2
         turn = (x - cx) * (z - cz) == 0 or abs(x - cx) == abs(z - cz) if x > wide - 2 and z > Z - 2 else False
-        post = turn or (z in (-OUT, Z + OUT) and (x + OUT) % 5 == 0) or (x in (-OUT, wide + 3) and (z + OUT) % 5 == 0)
+        post = turn or (z in (-OUT, Z + OUT) and x % 5 == 0) or (x in (-OUT, wide + OUT - 1) and z % 5 == 1)
         b.p(x, 1, z, "pale_oak_fence")
         if post and far:
             posts.add((x, z)), b.box(x, 1, z, x, 3, z, POST)
     for x, z in rim - posts:
         if any(abs(x - i) + abs(z - j) == 1 for i, j in posts):
-            lace(b, x, z, porch)
+            bracket(b, x, z, posts)
     for x, z in step:
         b.p(x, 0, z + 1, st("stone_brick", "north")), b.p(x, 0, z, FOOT)
-    F.box(6, 8, 1, 3, 0, 0, TRIM), F.door(7, 1), F.p(7, 3, 0, STAIN), F.p(7, 3, -1, LAMP)
-    F.box(6, 6, 1, 2, 0, 0, GLASS), F.box(8, 8, 1, 2, 0, 0, GLASS)
+    F.box(2, 4, 1, 3, 0, 0, TRIM), F.door(3, 1), F.p(3, 3, 0, STAIN), F.p(3, 3, -1, LAMP)
     # the tower: tall panes all round, a pale ring at every floor
     drum(b, cx, cz, r, 0, T + 5)
     for q in range(0, T + 4, 4):
@@ -72,9 +71,9 @@ def villa(wide, floors, deep=19):
         for x, z, edge in disc(o):
             b.p(cx + x, y, cz + z, v)
     crowned(b, cx, cz, r, T + 7)
-    chimney(b, 4, 4, T + 1, top + 5, 2, 2), chimney(b, wide - 9, 4, T + 1, top + 5, 2, 2)
+    chimney(b, 3, 4, T + 1, top + 5, 2, 2), chimney(b, wide - 6, 4, T + 1, top + 5, 2, 2)
     return b
 
 
 if __name__ == "__main__":
-    save(villa(19, 2), "vv1"), save(villa(27, 4, 25), "vv2")
+    save(villa(18, 2, 20), "vv1"), save(villa(23, 4, 25), "vv2")

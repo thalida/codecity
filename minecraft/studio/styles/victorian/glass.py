@@ -3,7 +3,7 @@
 from vkit import *  # noqa: F403
 
 RIB = "polished_deepslate"
-PALE, DEEP = "white_stained_glass", "cyan_stained_glass"
+PALE = "white_stained_glass"
 
 
 def glass(ribs, floors, r=8):
@@ -24,10 +24,10 @@ def glass(ribs, floors, r=8):
                     v = QUOIN if (rib if abs(z) == r else z % 4 == 0) else WALL
                 elif y == 3 or y == up:
                     v = TRIM if y == 3 else RIB
-                elif rib and (not end or z % 4 == 0 or y >= up + h(z) - 0):
+                elif rib and (not end or z % 4 == 0):
                     v = RIB
                 else:
-                    v = DEEP if abs(z) < 3 or y == up - 1 else PALE
+                    v = WALL if abs(z) < 2 and y > up else PALE
                 b.p(x, y, r + z, v)
         b.p(x, up + h(0) + 1, r, IRON)
     for s in sides(b, 0, W - 1, 0, Z):
@@ -46,7 +46,7 @@ def glass(ribs, floors, r=8):
         inner = {(x, z) for x, z, rim in disc(above) if not rim} if i < R else set()
         for x, z, rim in disc(here):
             if rim or (x, z) not in inner:
-                b.p(m + x, top + 2 + i, r + z, RIB if 0 in (x, z) or abs(x) == abs(z) else PALE if i < 4 else DEEP)
+                b.p(m + x, top + 2 + i, r + z, RIB if 0 in (x, z) or abs(x) == abs(z) else PALE if i < 4 else WALL)
             else:
                 b.p(m + x, top + 2 + i, r + z, None)
     b.p(m, top + R + 3, r, "polished_calcite_wall"), b.box(m, top + R + 4, r, m, top + R + 6, r, "lightning_rod[facing=up]")

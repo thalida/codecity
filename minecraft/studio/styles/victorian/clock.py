@@ -17,9 +17,8 @@ def stage(b, h, y0, y1, corner=QUOIN):
     return S
 
 
-def clock(floors, base=3):
+def clock(floors, wide=9, base=3, h=5):
     b, T, low = B(), 4 * floors, 4 * base
-    wide, h = 11, 6
     b.box(-wide, -1, -wide, wide, -1, wide, FOOT)
     S = stage(b, wide, 0, low)
     for s in S:
@@ -30,8 +29,8 @@ def clock(floors, base=3):
             s.p(u, low + 2, 0, "polished_calcite_wall")
         s.box(0, s.n - 1, low, low + 1, 0, 0, TRIM), cornice(s, 0, s.n - 1, low - 1), s.box(0, s.n - 1, low + 3, low + 3, 0, 0, sl(TRIM))
     b.box(1 - wide, low, 1 - wide, wide - 1, low, wide - 1, SLATE)
-    portal(S[0], wide - 1 + 0, 2, 1)
-    S = stage(b, h, low + 1 - 1, T)
+    portal(S[0], wide - 1, 2, 1)
+    S = stage(b, h, low, T)
     for s in S:
         m = h
         for q in range(low, T, 4):  # the bay, three wide with angled sides
@@ -50,14 +49,14 @@ def clock(floors, base=3):
     for i in (-h, h):  # an urn on every corner
         for j in (-h, h):
             b.box(i, y, j, i, y + 1, j, "polished_calcite_wall")
-    drum(b, 0, 0, 4, y, y, TRIM, TRIM)
-    for x, z, rim in disc(4):
-        if rim and (0 in (x, z) or abs(x) == abs(z) or 4 in (abs(x), abs(z)) and 2 in (abs(x), abs(z))):
+    drum(b, 0, 0, 3, y, y, TRIM, TRIM)
+    for x, z, rim in disc(3):
+        if rim and (0 in (x, z) or abs(x) == abs(z) or 3 in (abs(x), abs(z)) and 2 in (abs(x), abs(z))):
             b.box(x, y + 1, z, x, y + 5, z, QUOIN)
-    drum(b, 0, 0, 5, y + 6, y + 6, TRIM, TRIM)
-    crowned(b, 0, 0, 4, y + 7)
+    drum(b, 0, 0, 4, y + 6, y + 6, TRIM, TRIM)
+    crowned(b, 0, 0, 3, y + 7)
     return b
 
 
 if __name__ == "__main__":
-    save(clock(8), "vl1"), save(clock(22, 5), "vl2")
+    save(clock(7), "vl1"), save(clock(22, 13), "vl2")
