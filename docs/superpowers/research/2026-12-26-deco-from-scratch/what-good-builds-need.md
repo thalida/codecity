@@ -12,4 +12,4 @@ Worked out from [builds.md](builds.md). These are things to weigh, not rules.
 
 - Medieval and Victorian end in big roofs, this one is flat. Victorian breaks its front into pieces, this one keeps it whole.
 - Neon is also flat on top, but hard, dark and full of machines. This one is pale, symmetrical, and rounded or stepped.
-- Contemporary comes later: plain grids and glass, with no steps and no fins.
+- High-tech comes next: glass and steel frames, with no steps and no fins.

@@ -48,7 +48,9 @@ if __name__=='__main__':
     if gone:=[k for k in at if not os.path.exists(f'{S}plots/{k}.txt')]: sys.exit(f'not grown yet: {gone}')  # the game would crash on them
     beside='add' in sys.argv; old={}
     if beside:
-        old=json.load(open(S+'walk/houses.json')); assert not set(old)&set(names),'names already used'
+        stands=''.join(open(f'{S}walk/{jobs}.jobs').read() for r,(_,jobs) in GAMES.items() if r not in which and running(r))
+        old={a:v for a,v in json.load(open(S+'walk/houses.json')).items() if f'/{v[0]}.txt ' in stands}  # a closed game's names are free
+        assert not set(old)&set(names),'names already used'
         assert not running(which[0]),'that game is already open'
     else: close()
     json.dump({**old,**{a:[k,at[k]] for a,k in names.items()}},open(S+'walk/houses.new','w')); os.replace(S+'walk/houses.new',S+'walk/houses.json')

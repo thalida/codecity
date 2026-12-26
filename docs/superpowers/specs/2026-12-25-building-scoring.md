@@ -19,14 +19,14 @@ recognizable at a glance. The real builds say what each one looks like in that s
 The yard is scored on its own, next to real yards and not real houses. Its parts are the same for
 every style too: ground and path, edge and gate, planting, things standing in it, and how full it is.
 
-| Style        | Top                     | Openings           | Bottom            | Signature               | Hard to judge               |
-| ------------ | ----------------------- | ------------------ | ----------------- | ----------------------- | --------------------------- |
-| Medieval     | steep, curved roof      | small, deep        | heavy stone       | crooked timber, jetties | roof joins                  |
-| Victorian    | mansard or ornate gable | tall, framed, bays | raised, steps     | trim and bay windows    | too much trim               |
-| Art deco     | stepped crown           | tall strips        | grand entrance    | upright lines, symmetry | repeats are correct         |
-| Contemporary | flat, terraces          | large glass        | open or set back  | clean slabs             | plain is correct            |
-| Neon         | roof machinery, signs   | lit strips         | busy street front | light at night          | must be judged at night too |
-| Mushroom     | round cap               | few, tucked in     | grows from ground | reads as a mushroom     | few real builds             |
+| Style     | Top                     | Openings            | Bottom               | Signature                    | Hard to judge               |
+| --------- | ----------------------- | ------------------- | -------------------- | ---------------------------- | --------------------------- |
+| Medieval  | steep, curved roof      | small, deep         | heavy stone          | crooked timber, jetties      | roof joins                  |
+| Victorian | mansard or ornate gable | tall, framed, bays  | raised, steps        | trim and bay windows         | too much trim               |
+| Art deco  | stepped crown           | tall strips         | grand entrance       | upright lines, symmetry      | repeats are correct         |
+| High-tech | flat, machines, masts   | glass between steel | glass, under a frame | frame, pipes, stairs outside | the outside frame           |
+| Neon      | roof machinery, signs   | lit strips          | busy street front    | light at night               | must be judged at night too |
+| Mushroom  | round cap               | few, tucked in      | grows from ground    | reads as a mushroom          | few real builds             |
 
 The table is a first guess until each style's real builds are collected.
 
