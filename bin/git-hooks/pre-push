@@ -63,7 +63,7 @@ while read -r _ local_sha _ remote_sha; do
         || remote_sha=$(git merge-base origin/main "$local_sha")
     CHANGED+=$(git diff --name-only --no-renames "$remote_sha" "$local_sha")$'\n'
 done
-SHARED='bin/git-hooks/|docker-compose\.test\.yml$|\.env$|justfile$|Dockerfile$'
+SHARED='bin/git-hooks/|docker-compose\.test\.yml$|\.env$|justfile$|Dockerfile(\.test)?$'
 touched() { grep -qE "^($SHARED|$1)" <<<"$CHANGED"; }
 
 COMPOSE=(docker compose -f docker-compose.test.yml run --rm --label "$LABEL=$$")

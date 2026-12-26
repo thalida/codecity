@@ -137,21 +137,19 @@ services:
       - '/repo/app/node_modules'
 
   # Exports settings, file icons and layouts for the Minecraft mod. Same mounts
-  # as gentypes: it reads app/ and writes under minecraft/. Canvas needs libexpat1.
+  # as gentypes: it reads app/ and writes under minecraft/.
   mcexport:
-    image: node:24-bookworm-slim
+    <<: *node
     working_dir: /repo/app
-    init: true
     entrypoint:
       - sh
       - -c
-      - apt-get update >/dev/null && apt-get install -y --no-install-recommends libexpat1 >/dev/null && npm install -g npm@${NPM_VERSION:-11.6.2} >/dev/null && npm ci >/dev/null && for mode in "$$@"; do node scripts/minecraft-export.mjs $$mode || exit 1; done
+      - for mode in "$$@"; do node scripts/minecraft-export.mjs $$mode || exit 1; done
       - mcexport
     volumes:
       - '.:/repo'
       - '/repo/node_modules'
       - '/repo/app/node_modules'
-      - 'codecity-test-npm-cache:/root/.npm'
 
   prettier:
     <<: *node
