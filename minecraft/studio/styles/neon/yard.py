@@ -109,10 +109,10 @@ def yard(name,ground,things,front,gatecolor,tube,row,hedge=False,open_=False):
     for i,(x,w) in enumerate(xs):  # every other stretch along the back is only one deep, for buildings that leave no more
         if i%2==0 and w>2: now[1]+=1; now[0]=now[1]; row(turned,1,x,i,min(w-1,4)); now[0]=None
     for i,(x,w) in enumerate(xs):
-        for z,d,q in[(z,d,things) for z,d in zs]+[(Z-4,3,front)]+[(1,3,things)]*(i%2 or w<3):
+        for z,d,q in[(z,d,things) for z,d in zs]+[(Z-4,3,front)]+[(1,3,[t for t in things if t not in(van,minivan)])]*(i%2 or w<3):  # nothing parks tight against the back wall
             k+=1
-            if open_ and q is things and w<4 and (i+k)%2: continue  # room to drive between what is parked
-            f=fit(q,w,d if q is things and d<6 and z not in(1,Z-4) else 4,k)
+            if open_ and q is not front and w<4 and (i+k)%2: continue  # room to drive between what is parked
+            f=fit(q,w,d if q is things else 4,k)
             if f:
                 a,c=SIZE[f]; at=x+(w-1-a)//2+(w==1)*0; add(f,max(x,at),z+max(0,(3-c)//2 if d==3 and z in(1,Z-4) else 0),k)
                 # what room is left in a stretch takes something small, a step away

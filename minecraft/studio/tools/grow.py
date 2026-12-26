@@ -1,5 +1,6 @@
 """grow.py STYLE every                                      checks every size a file can have
-grow.py STYLE NAME=building,yard,floors,plot,age,color,palette ...  grows these plots into build/plots"""
+grow.py STYLE NAME=building,yard,floors,plot,age,color,palette ...  grows these plots into build/plots
+An eighth value is a file number from the check: that exact plot, with the yard and palette the pack picks for it."""
 
 import re
 import sys

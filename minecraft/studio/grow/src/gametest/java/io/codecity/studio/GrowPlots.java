@@ -50,18 +50,22 @@ public class GrowPlots {
     else
       for (String job : Files.readAllLines(Path.of(jobs))) {
         String[] j = job.split("\\|");
+        // With a file number the pack picks the yard and palette, just as it does in the check.
+        long number = j.length > 8 ? Long.parseLong(j[8]) : 7;
         Wanted file =
             new Wanted(
-                Integer.parseInt(j[4]), Integer.parseInt(j[3]), j[6], Integer.parseInt(j[5]), 7);
-        BuildingPack one = onlyYard(pack, j[2]);
+                Integer.parseInt(j[4]), Integer.parseInt(j[3]), j[6], Integer.parseInt(j[5]),
+                number);
+        BuildingPack one = j.length > 8 ? pack : onlyYard(pack, j[2]);
+        Optional<String> palette = j.length > 8 ? pack.palette(file) : Optional.of(j[7]);
         if (!one.fitting(file).contains(j[1])) {
           bad.add(job + " does not fit");
           continue;
         }
-        Made made = one.make(file, j[1], Optional.of(j[7]), builder);
+        Made made = one.make(file, j[1], palette, builder);
         save(t.getLevel(), made, file.plot(), Path.of(j[0]));
         Wanted young = new Wanted(file.plot(), file.floors(), file.color(), 0, file.file());
-        Made built = file.age() == 0 ? made : one.make(young, j[1], Optional.of(j[7]), builder);
+        Made built = file.age() == 0 ? made : one.make(young, j[1], palette, builder);
         Check.plot(made, built).forEach(b -> bad.add(job + ": " + b));
       }
     long notes = bad.stream().filter(b -> b.contains(": look, ")).count();
@@ -102,7 +106,8 @@ public class GrowPlots {
         .flatMap(
             s -> {
               Wanted file = new Wanted(s[0], s[1], "yellow", s[2], s[0] * 100L + s[1]);
-              String size = " on " + s[0] + " with " + s[1] + " floors, age " + s[2];
+              String size =
+                  " on " + s[0] + " with " + s[1] + " floors, age " + s[2] + ", file " + file.file();
               List<String> fits = pack.fitting(file);
               if (fits.isEmpty()) return Stream.of("nothing fits" + size);
               Wanted young = new Wanted(s[0], s[1], "yellow", 0, file.file());
