@@ -75,11 +75,10 @@ record PackState(Map<String, Building> buildings, String pack) {
               CompoundTag next = mark.copy();
               String label = mark.getStringOr(Building.LABEL, null);
               if (label != null) {
-                // The rest of a mark only says how its label behaves, so it goes with it.
-                if (now.apply(label) == null) return;
-                next.putString(Building.LABEL, now.apply(label));
+                next.remove(Building.LABEL);
+                if (now.apply(label) != null) next.putString(Building.LABEL, now.apply(label));
               }
-              marks.put(at, next);
+              if (!next.isEmpty()) marks.put(at, next);
             });
     return new Building(b.size(), b.ground(), b.blocks(), marks, b.about());
   }

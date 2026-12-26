@@ -36,6 +36,8 @@ final class Check {
     if (made == built && blocks.values().stream().noneMatch(s -> s.getBlock() instanceof DoorBlock))
       out.add("no door");
     blocks.values().removeIf(s -> s.is(Blocks.LIGHT));
+    long bare = made.yard().isEmpty() ? 0 : bare(blocks.keySet());
+    if (bare > 0) out.add(bare + " spots of the plot have no ground");
     Set<BlockPos> loose = new HashSet<>(blocks.keySet());
     loose.removeAll(
         reach(blocks.keySet().stream().filter(p -> p.getY() <= 0).toList(), blocks::containsKey));
@@ -44,6 +46,12 @@ final class Check {
       out.add(loose.size() + " loose blocks, one at " + p + " " + blocks.get(p).getBlock());
     }
     return out;
+  }
+
+  private static long bare(Set<BlockPos> blocks) {
+    BoundingBox plot = BoundingBox.encapsulatingPositions(blocks).orElseThrow();
+    long all = (long) plot.getXSpan() * plot.getZSpan();
+    return all - blocks.stream().filter(p -> p.getY() <= 0).map(p -> p.atY(0)).distinct().count();
   }
 
   /** Where something could stand that is shut off from outside and gets no light. */

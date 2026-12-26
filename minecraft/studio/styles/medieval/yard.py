@@ -10,6 +10,7 @@ def drift(seed,x,z,size):
     at=lambda i,j:int(hashlib.md5(f'{seed}{i},{j}'.encode()).hexdigest(),16)%1000/1000
     i,j=int(x//size),int(z//size); a,b=(x/size-i),(z/size-j); a,b=a*a*(3-2*a),b*b*(3-2*b)
     return at(i,j)*(1-a)*(1-b)+at(i+1,j)*a*(1-b)+at(i,j+1)*(1-a)*b+at(i+1,j+1)*a*b
+LOOSE='. ,f#%'  # grass and paths belong to nothing
 def put(p,x,z,c):
     """One letter of a drawing, from the ground up."""
     bush=lambda y,v=AZ:p(x,y,z,v,'plants' if v==FL else 'hedge')
@@ -118,9 +119,10 @@ FN=dict(well=well,cart=cart,stall=stall,woodshed=woodshed,arbor=arbor,hives=hive
 W=[6,5,4,3,1]; D=[5,4,3,1]; BORDER,LANE,NEAR=4,2,3; SIDE=4 # fence, a path two wide that still gets past a building filling its plot, and one row of plants
 def yard(name,run,post,gate,paving,front,back,near,side,verge,wild):
     """front/back/near[side][i]: rows as seen with the house at the top of the front ones, then (thing, column, row)."""
-    B={}; L={}
+    B={}; L={}; P={}; now=[None,0]  # the piece being drawn, and how many there are
     def p(x,y,z,v,l=None):
-        L.pop((x,y,z),None)
+        L.pop((x,y,z),None); P.pop((x,y,z),None)
+        if now[0]: P[x,y,z]=now[0]
         if v=='air': B.pop((x,y,z),None); return
         B[x,y,z]=v
         if l: L[x,y,z]=l
@@ -149,12 +151,18 @@ def yard(name,run,post,gate,paving,front,back,near,side,verge,wild):
         for x in(gx-1,gx,gx+1): p(x,0,z,*paving)
         for x in(gx-2,gx+2):
             if ragged(x,z)==0: p(x,0,z,'dirt_path','path edge')
+    def piece(thing,*at): now[1]+=1; now[0]=now[1]; thing(*at); now[0]=None
     def draw(scene,x,z,w,d):
         rows,*things=scene; rows=[q[:w] for q in rows[:d]] if d<3 or w<3 else rows; assert len(rows)<=d,(name,rows)
         for v,row in enumerate(rows):
             assert len(row)<=w,(name,row,w)
-            for u,c in enumerate(row): put(p,x+u,z+v,c)
-        for f,u,v,*a in things: FN[f](p,x+u,z+v,*a)
+            for u,c in enumerate(row): c in LOOSE and put(p,x+u,z+v,c)
+        left={(u,v):c for v,row in enumerate(rows) for u,c in enumerate(row) if c not in LOOSE}
+        while left:  # one bed or heap: letters side by side
+            bed=[min(left)]; add=lambda q:[put(p,x+u,z+v,left.pop((u,v))) for u,v in q]
+            for u,v in bed: bed+=[c for c in((u+1,v),(u-1,v),(u,v+1),(u,v-1)) if c in left and c not in bed]
+            piece(add,bed)
+        for f,u,v,*a in things: piece(FN[f],p,x+u,z+v,*a)
     def small(k,n,x,z,w,d):
         """Little beds and piles with a step between them, so a building takes away only the ones it reaches."""
         across=[(0,w)] if w<4 else [(0,w//2),(w//2+1,w-w//2-1)]; deep=[(0,d)] if d<4 else [(0,2),(3,d-3)]
@@ -240,6 +248,7 @@ def yard(name,run,post,gate,paving,front,back,near,side,verge,wild):
     lo=min(y for _,y,_ in B)  # the files count from the lowest row
     open(f'pk/{name}.run','w').write(''.join(f'{x} {y-lo} {z} minecraft:{v}\n' for (x,y,z),v in order))
     open(f'pk/{name}.marks','w').write(''.join(f'{x} {y-lo} {z} {l}\n' for (x,y,z),l in L.items()))
+    open(f'pk/{name}.pieces','w').write(''.join(f'{x} {y-lo} {z} {n}\n' for (x,y,z),n in P.items() if (x,y,z) in B))
     G={'x':[(a,a+w-1) for _,_,a,w in xs],'z':[(a,a+w-1) for _,_,a,w in zs],'y':[],'floors':[],'below':1-lo}
     open(f'pk/{name}.grow','w').write(repr(G)+'\n'); print(name,X,'x',Z,'gate at',gx,len(B),'blocks')
 def gate_leaves(p,gx,z):

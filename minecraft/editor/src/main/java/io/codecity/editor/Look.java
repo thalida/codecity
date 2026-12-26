@@ -54,6 +54,10 @@ final class Look {
   static int color(List<String> labels, String label) {
     int n = labels.indexOf(label);
     if (n < 0) n = labels.size() + FROM_THE_FILE.indexOf(label);
+    return wheel(n);
+  }
+
+  private static int wheel(int n) {
     return 0xFF000000 | Mth.hsvToRgb((n * .618034f + .08f) % 1f, .7f, 1f);
   }
 
@@ -74,6 +78,16 @@ final class Look {
                     GizmoStyle.stroke(color(labels, label), 3));
             });
     full.forEach((label, spots) -> outline(spots, color(labels, label), 3));
+  }
+
+  /** Every thing in a yard in a color of its own. */
+  static void pieces(Workshop.Place place, Building yard) {
+    Map<Integer, Set<BlockPos>> all = new java.util.HashMap<>();
+    for (BlockPos p : yard.blocks().keySet())
+      yard.piece(p)
+          .ifPresent(
+              n -> all.computeIfAbsent(n, k -> new HashSet<>()).add(p.offset(place.at())));
+    all.forEach((n, spots) -> outline(spots, wheel(n), 3));
   }
 
   static void box(Workshop.Place place) {

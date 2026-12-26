@@ -69,10 +69,12 @@ def rail(p,x,z,post,lit,hedge=False):
     elif post: p(x,1,z,'polished_deepslate'); p(x,2,z,'polished_deepslate_wall'); p(x,3,z,GOLD if lit else 'polished_deepslate_slab[type=bottom]')
     else: p(x,1,z,'polished_deepslate_slab[type=bottom]' if 0 else 'polished_deepslate_wall') if 0 else p(x,1,z,'iron_bars')
 def yard(name,ground,things,front,gatecolor,tube,hedge=False):
-    B={}
+    B={}; P={}; now=[None,0]  # the piece being drawn, and how many there are
     def p(x,y,z,v):
         if v is None: B.pop((x,y,z),None)
         else: B[x,y,z]=v
+        if now[0]: P[x,y,z]=now[0]
+    def add(thing,*at): now[1]+=1; now[0]=now[1]; thing(p,*at); now[0]=None
     x=SIDE; xs=[]
     for s in 'LR':
         for i,w in enumerate(W): xs.append((x,w)); x+=w
@@ -93,13 +95,13 @@ def yard(name,ground,things,front,gatecolor,tube,hedge=False):
         for z,d,q in[(z,d,things) for z,d in zs]+[(Z-4,3,front),(1,3,things)]:
             k+=1; f=fit(q,w,d if q is things and d<6 and z not in(1,Z-4) else 4,k)
             if f:
-                a,c=SIZE[f]; at=x+(w-1-a)//2+(w==1)*0; f(p,max(x,at),z+max(0,(3-c)//2 if d==3 and z in(1,Z-4) else 0),k)
+                a,c=SIZE[f]; at=x+(w-1-a)//2+(w==1)*0; add(f,max(x,at),z+max(0,(3-c)//2 if d==3 and z in(1,Z-4) else 0),k)
                 # what room is left in a stretch takes something small, a step away
-                if w-1-a>=2 and w>3: g=fit(things,2,2,k+1); g and all((x+w-2+i,1,z+j) not in B for i in(-1,0) for j in(-1,0,1)) and g(p,x+w-2,z,k+1)
+                if w-1-a>=2 and w>3: g=fit(things,2,2,k+1); g and all((x+w-2+i,1,z+j) not in B for i in(-1,0) for j in(-1,0,1)) and add(g,x+w-2,z,k+1)
     # along both sides one small thing a stretch, close to the rail
     for x in(2,X-3):
         for i,(z,d) in enumerate(zs):
-            if d>2: f=[g for g in things if SIZE[g]==(1,1)]; f=f[(i+x)%len(f)]; f(p,x if x==2 else x,z+d//2,i)
+            if d>2: f=[g for g in things if SIZE[g]==(1,1)]; f=f[(i+x)%len(f)]; add(f,x,z+d//2,i)
     # rail with a post in every stretch, and lamps at the corners
     px={x+w//2 for x,w in xs if w>2}|{0,X-1}; pz={z+d//2 for z,d in zs if d>2}|{0,Z-1}
     for x in range(X):
@@ -116,6 +118,7 @@ def yard(name,ground,things,front,gatecolor,tube,hedge=False):
     import neon; import os; os.makedirs('pk',exist_ok=True)
     open(f'pk/{name}.run','w').write(''.join(f'{x} {y-lo} {z} minecraft:{v}\n' for (x,y,z),v in sorted(B.items(),key=lambda e:(late(e[1]),e[0][1]))))
     open(f'pk/{name}.marks','w').write(''.join(f'{x} {y-lo} {z} {l}\n' for (x,y,z),l in neon.marks(B,yard=True).items()))
+    open(f'pk/{name}.pieces','w').write(''.join(f'{x} {y-lo} {z} {n}\n' for (x,y,z),n in P.items() if (x,y,z) in B))
     open(f'pk/{name}.grow','w').write(repr({'x':[(a,a+w-1) for a,w in xs],'z':[(a,a+w-1) for a,w in zs],'y':[],'floors':[],'below':1-lo})+'\n'); print(name,X,'x',Z,'gate at',gx,len(B))
 # ---- the grounds
 def board(x,z,X,Z,gx,xs,zs):

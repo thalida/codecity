@@ -43,7 +43,13 @@ BY = {
     "oxeye_daisy": "flowers",
     "peony": "tall flowers",
     "rose_bush": "tall flowers",
-    "water": "pool",
+    "wheat": "crops",
+    "carrots": "crops",
+    "beetroots": "crops",
+    "farmland": "tilled soil",
+    "decorated_pot": "garden pot",
+    "potted_red_tulip": "garden pot",
+    "water_cauldron": "pool",
     "lantern": "lamp",
     "dark_oak_fence_gate": "gate",
     "dark_oak_trapdoor": "bench end",
@@ -82,7 +88,10 @@ ROWS = {
     "flowering hedge": worn("flowering_azalea_leaves", ("azalea_leaves", 60), ("pale_oak_leaves", 40), gone=(("pale_oak_leaves", 30), ("mangrove_roots", 35), ("air", 35))),
     "tall flowers": worn(None, ("tall_grass", 45), ("large_fern", 55), gone=(("dead_bush", 60), ("air", 40))),
     "flowers": worn(None, ("short_grass", 45), ("fern", 30), ("dead_bush", 25), gone=(("dead_bush", 60), ("air", 40))),
-    "pool": {100: ["mud"]},
+    "crops": {100: [("dead_bush", 50), ("air", 50)]},
+    "tilled soil": {100: ["coarse_dirt"]},
+    "garden pot": {100: [("decorated_pot", 45), ("air", 55)]},
+    "pool": {100: ["cauldron"]},
     "lamp": {100: ["air"]},
     "gate": {100: [("dark_oak_fence_gate", 50), ("air", 50)]},
     "bench end": {100: [("dark_oak_trapdoor", 40), ("air", 60)]},
@@ -120,10 +129,10 @@ COPPER = worn(
 )
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 50), ("waxed_weathered_lightning_rod", 50), gone=(("waxed_oxidized_lightning_rod", 100),))
 PALETTES = {
-    "Pale stone": look(stone("polished_calcite", "calcite", "tuff"), stone("polished_calcite_bricks", "calcite", "tuff_bricks"), GREY, SLATE, RODS),
+    "Marble": look(stone("polished_calcite", "calcite", "tuff"), stone("polished_calcite_bricks", "calcite", "tuff_bricks"), GREY, SLATE, RODS),
     "Sandstone": look(stone("smooth_sandstone", "sandstone", "cobblestone"), stone("sandstone", "smooth_sandstone", "mossy_cobblestone"), stone("polished_tuff", "tuff_bricks", "tuff"), COPPER, RODS),
 }
-LABELS = list(PALETTES["Pale stone"]["blocks"])
+LABELS = list(PALETTES["Marble"]["blocks"])
 
 
 def marks(blocks):
@@ -138,8 +147,8 @@ def grown(src, most=None, yard=False):
     return about | ({"most floors": most} if most else {}) | ({"yard": True} if yard else {})
 
 
-MOST = {"terrace": 8, "porch_house": 6, "station": 8, "glass_house": 4, "glass_house_low": 1}
-NAMES = ("terrace", "porch_house", "station", "clock_tower", "corner_block", "glass_house", "glass_house_low")
+MOST = {"terrace": 8, "porch_house": 6, "station": 8, "glass_house": 4, "glass_house_two": 2, "glass_house_low": 1}
+NAMES = ("terrace", "porch_house", "station", "clock_tower", "corner_block", "glass_house", "glass_house_two", "glass_house_low")
 YARDS = ("railing_yard", "wall_yard", "garden_yard")
 if all(os.path.exists(f"pk/{n}.grow") for n in (*NAMES, *YARDS)):
     BUILDINGS = {n: (n, grown(n, MOST.get(n))) for n in NAMES} | {n: (n, grown(n, yard=True)) for n in YARDS}

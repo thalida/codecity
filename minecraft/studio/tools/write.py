@@ -79,10 +79,18 @@ def lit(B,M,about):
             k=max(room,key=lambda k:(k in dark,reach(k),k)); t=top(k); at=k if clear(up(t)) else t
             bulb(at,'room lamp'); gone=shine(at)|{at,k}; dark-=gone; seen-=gone
     return [sum(l==w for l in M.values()) for w in DIMS]
+def whole(src,pieces,about):
+    """A thing that reaches out of the part that repeats would be torn when the yard grows."""
+    for n in set(pieces.values()):
+        at=[k for k,v in pieces.items() if v==n]
+        for i,way in((0,'across'),(2,'back')):
+            a,b=min(k[i] for k in at),max(k[i] for k in at); l=about.get(way,[])
+            for f,t in zip(l[::2],l[1::2]): assert f<=a and b<=t or b<f or a>t,(src,'piece',n,way,(a,b),'reaches out of',(f,t))
 def building(src,about,version):
     rows=[l.rstrip('\n').split(' ',3) for l in open(f'pk/{src}.run')]; B={tuple(map(int,r[:3])):r[3] for r in rows}
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
     assert all(min(k[i] for k in B)==0 for i in range(3)),(src,'does not start at its lowest corner')
+    pieces={tuple(map(int,l.split()[:3])):int(l.split()[3]) for l in open(f'pk/{src}.pieces')} if about.get('yard') else {}; whole(src,pieces,about)
     if not about.get('yard'): print('  lamps in rooms and windows',src,*lit(B,M,about))
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):
@@ -92,7 +100,7 @@ def building(src,about,version):
     missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'wall color','window'}; assert not missing,(src,missing)
     below=eval(open(f'pk/{src}.grow').read())['below']  # the building's marker stands on the street
     return {'size':[max(k[i] for k in B)+1 for i in range(3)],'palette':states,'blocks':blocks,
-        'entities':[marker((0,below,0),{'building':about})]+[marker(k,{'label':M[k]}) for k in sorted(M,key=order)],'DataVersion':version}
+        'entities':[marker((0,below,0),{'building':about})]+[marker(k,{**({'label':M[k]} if k in M else {}),**({'piece':pieces[k]} if k in pieces else {})}) for k in sorted({*M,*pieces},key=order)],'DataVersion':version}
 def choices(l):
     even=[c if isinstance(c,tuple) else (c,None) for c in l]; left=100-sum(p or 0 for _,p in even); n=sum(p is None for _,p in even)
     out=[{'block':b,'percent':p if p is not None else left//n} for b,p in even]; assert sum(c['percent'] for c in out)==100,l; return out

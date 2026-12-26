@@ -34,7 +34,7 @@ def front_door(F, u):
 
 def terrace(kinds, floors, deep=16):
     b, T = B(), 4 * floors
-    W, Z = sum(HALF if k == "half" else HOME for k in kinds) + 1, deep - 1
+    W, Z = sum(HALF if k == "half" else HOME for k in kinds) + 2, deep - 1
     b.box(0, -1, 0, W - 1, -1, Z, FOOT)
     F, K, R, L = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
     for s in (R, L):
@@ -46,7 +46,7 @@ def terrace(kinds, floors, deep=16):
     top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0, 0.5, 1, 1.5), rail=False)
     u = 0
     for kind in (*kinds, "end"):
-        chimney(b, u - (kind == "end"), 4, T + 1, top + 6, 2, 3)
+        chimney(b, u, 4, T + 1, top + 6, 2, 3)
         if kind == "end":
             break
         for q in range(0, T, 4):

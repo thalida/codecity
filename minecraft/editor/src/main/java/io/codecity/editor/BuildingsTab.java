@@ -28,6 +28,7 @@ final class BuildingsTab extends EditorScreen.Tab {
 
   private static Workshop.Name open;
   private static boolean showsLabels = true;
+  private static boolean showsPieces;
 
   private final Set<BlockPos> picked = new LinkedHashSet<>();
   /** Blocks this drag has already added, so passing over one twice doesn't matter. */
@@ -100,6 +101,7 @@ final class BuildingsTab extends EditorScreen.Tab {
     Look.box(place());
     Look.growth(place(), b);
     if (showsLabels) Look.labels(level, place(), b, ui.draft().labels());
+    if (showsPieces && b.isYard()) Look.pieces(place(), b);
     picked.forEach(p -> Look.picked(level, p));
   }
 
@@ -116,6 +118,10 @@ final class BuildingsTab extends EditorScreen.Tab {
     ui.button(
         showsLabels ? "Hide labels" : "Show labels", ui.middle() + 8, EditorScreen.TOP + 8, 74,
         Ui.Style.PLAIN, () -> showsLabels = !showsLabels);
+    if (building().isYard())
+      ui.button(
+          showsPieces ? "Hide pieces" : "Show pieces", ui.middle() + 86, EditorScreen.TOP + 8, 74,
+          Ui.Style.PLAIN, () -> showsPieces = !showsPieces);
     if (picked.isEmpty()) about();
     else blocks();
   }
@@ -172,7 +178,9 @@ final class BuildingsTab extends EditorScreen.Tab {
     y += 22;
     if (b.isYard())
       y = ui.lines(
-              "Goes around the building on every plot. Its gate lines up with the building's door.",
+              "Goes around the building on every plot. Its gate lines up with the building's door. "
+                  + "Pick all of a bench or a bed to make it one piece: a building that needs the "
+                  + "room leaves out whole pieces.",
               x, y, in, Look.HINT) + 4;
     Vec3i s = b.size();
     ui.steps("Width", y, s.getX(), 1, by -> change(o -> o.resized(0, 0, by, 0, 0)));
@@ -289,6 +297,9 @@ final class BuildingsTab extends EditorScreen.Tab {
       kinds.add(mc.level.getBlockState(p).getBlock());
       has.add(b.label(p.subtract(foot)));
     }
+    Set<OptionalInt> pieces =
+        picked.stream().map(p -> b.piece(p.subtract(foot))).collect(Collectors.toSet());
+    boolean one = pieces.size() == 1 && !pieces.contains(OptionalInt.empty());
     int y = ui.panel("");
     Block first = kinds.iterator().next();
     Pictures.block(ui.g, first, x, EditorScreen.TOP + 7);
@@ -298,6 +309,12 @@ final class BuildingsTab extends EditorScreen.Tab {
     ui.text(EditorScreen.count(picked.size(), "block"), x + 21, EditorScreen.TOP + 17, Look.QUIET);
     y += 4;
     ui.button("Pick every one like this", x, y, w, Ui.Style.PLAIN, () -> alike(kinds));
+    if (b.isYard()) {
+      y += 22;
+      ui.button(
+          "This is one piece", x, y, w, one ? Ui.Style.ON : Ui.Style.PLAIN,
+          () -> piece(!one));
+    }
     y = ui.heading("Repeat this part to grow", x, y + 26);
     int third = (w - 8) / 3;
     for (Way way : Way.values()) {
@@ -385,6 +402,11 @@ final class BuildingsTab extends EditorScreen.Tab {
   private void label(String l) {
     List<BlockPos> spots = List.copyOf(picked);
     ui.onServer(w -> w.label(spots, l));
+  }
+
+  private void piece(boolean one) {
+    List<BlockPos> spots = List.copyOf(picked);
+    ui.onServer(w -> w.piece(spots, one));
   }
 
   private void change(UnaryOperator<Building> by) {

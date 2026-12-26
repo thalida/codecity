@@ -23,13 +23,19 @@ def clock(floors, wide=9, base=3, h=5):
     S = stage(b, wide, 0, low)
     for s in S:
         for q in range(0, low, 4):
-            for u in range(2, s.n - 2, 4):
-                s.window(u, q, 3, 0, 2) if q == 0 else s.window(u, q)
+            for u in range(3, s.n - 3, 4):
+                if q == 0:
+                    s.window(u - 1, q, 3, 0, 3), s.box(u - 1, u + 1, 1, 1, 0, 0, WALL)
+                else:
+                    s.hooded(u, q) if q == 4 else s.window(u, q)
+            for u in range(1, s.n, 4):
+                s.box(u, u, 1, low - 2, 0, 0, QUOIN)
+            q and band(s, 0, s.n - 1, q)
         for u in range(0, s.n, 2):
             s.p(u, low + 2, 0, "polished_calcite_wall")
         s.box(0, s.n - 1, low, low + 1, 0, 0, TRIM), cornice(s, 0, s.n - 1, low - 1), s.box(0, s.n - 1, low + 3, low + 3, 0, 0, sl(TRIM))
     b.box(1 - wide, low, 1 - wide, wide - 1, low, wide - 1, SLATE)
-    portal(S[0], wide - 1, 2, 1)
+    portal(S[0], wide, 1, 1)
     S = stage(b, h, low, T)
     for s in S:
         m = h

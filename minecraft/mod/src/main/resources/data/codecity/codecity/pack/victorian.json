@@ -18,6 +18,9 @@
     "flowering hedge",
     "tall flowers",
     "flowers",
+    "crops",
+    "tilled soil",
+    "garden pot",
     "pool",
     "lamp",
     "gate",
@@ -32,7 +35,7 @@
   ],
   "around": 2,
   "palettes": {
-    "Pale stone": {
+    "Marble": {
       "often": 1,
       "patch": 3,
       "blocks": {
@@ -528,10 +531,42 @@
             }
           ]
         },
+        "crops": {
+          "100": [
+            {
+              "block": "dead_bush",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "tilled soil": {
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ]
+        },
+        "garden pot": {
+          "100": [
+            {
+              "block": "decorated_pot",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
         "pool": {
           "100": [
             {
-              "block": "mud",
+              "block": "cauldron",
               "percent": 100
             }
           ]
@@ -1936,10 +1971,42 @@
             }
           ]
         },
+        "crops": {
+          "100": [
+            {
+              "block": "dead_bush",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "tilled soil": {
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ]
+        },
+        "garden pot": {
+          "100": [
+            {
+              "block": "decorated_pot",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
         "pool": {
           "100": [
             {
-              "block": "mud",
+              "block": "cauldron",
               "percent": 100
             }
           ]

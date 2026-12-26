@@ -380,6 +380,40 @@ public final class WorkshopGameTest {
     t.succeed();
   }
 
+  private static Map<BlockPos, CompoundTag> piece(
+      Map<BlockPos, BlockState> drawn, int number, Block... of) {
+    Map<BlockPos, CompoundTag> out = new HashMap<>();
+    drawn.forEach(
+        (p, s) -> {
+          if (!List.of(of).contains(s.getBlock())) return;
+          CompoundTag mark = new CompoundTag();
+          mark.putInt(Building.PIECE, number);
+          out.put(p, mark);
+        });
+    return out;
+  }
+
+  @GameTest
+  public void blocksOfAYardBecomeOnePieceAndKeepTheirLabel(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    BlockPos foot = m.at(m.w, HOUSE);
+    BlockPos one = BlockPos.ZERO;
+    BlockPos other = new BlockPos(WIDE - 1, 0, 0);
+    m.w.label(List.of(foot.offset(one)), "trim");
+    m.w.piece(List.of(foot.offset(one)), true);
+    m.w.piece(List.of(foot.offset(other)), true);
+    Building b = m.pack(m.w).buildings().get(HOUSE);
+    t.assertTrue(b.piece(one).isPresent() && b.piece(other).isPresent(), "not marked");
+    t.assertTrue(!b.piece(one).equals(b.piece(other)), "two pieces share a number");
+    m.w.label(List.of(foot.offset(one)), "");
+    b = m.pack(m.w).buildings().get(HOUSE);
+    t.assertTrue(b.label(one).isEmpty() && b.piece(one).isPresent(), "the label took it along");
+    m.w.piece(List.of(foot.offset(one)), false);
+    b = m.pack(m.w).buildings().get(HOUSE);
+    t.assertTrue(b.piece(one).isEmpty(), "still a piece");
+    t.succeed();
+  }
+
   @GameTest
   public void whatTheBuildingWouldCutIsLeftOutOfTheYard(GameTestHelper t) throws IOException {
     Made m = make(t);
@@ -398,14 +432,21 @@ public final class WorkshopGameTest {
       drawn.put(new BlockPos(plot / 2, 0, z), Blocks.PODZOL.defaultBlockState());
       drawn.put(new BlockPos(plot / 2, 1, z), Blocks.HAY_BLOCK.defaultBlockState());
     }
+    // this one touches the bed, but nothing is in its way
+    drawn.put(new BlockPos(plot / 2 + 1, 1, plot - 2), Blocks.PUMPKIN.defaultBlockState());
     drawn.put(new BlockPos(plot / 2, 1, 1), Blocks.MELON.defaultBlockState());
+    Map<BlockPos, CompoundTag> pieces = piece(drawn, 1, Blocks.HAY_BLOCK, Blocks.PODZOL);
+    pieces.putAll(piece(drawn, 2, Blocks.PUMPKIN));
     Building yard =
-        new Building(new Vec3i(plot, 2, plot), 1, drawn, Map.of(), new CompoundTag())
+        new Building(new Vec3i(plot, 2, plot), 1, drawn, pieces, new CompoundTag())
             .asYard(true);
     m.w.change(m.id, s -> s.with("beds", yard));
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
     BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND + 1);
     t.assertTrue(world(t).getBlockState(at.offset(plot / 2, 0, 1)).is(Blocks.MELON), "no melon");
+    t.assertTrue(
+        world(t).getBlockState(at.offset(plot / 2 + 1, 0, plot - 2)).is(Blocks.PUMPKIN),
+        "what only touches the bed went with it");
     for (int z = 0; z < plot; z++)
       t.assertTrue(
           !world(t).getBlockState(at.offset(plot / 2, 0, z)).is(Blocks.HAY_BLOCK), "hay at " + z);
@@ -475,7 +516,8 @@ public final class WorkshopGameTest {
     for (int y = 1; y < 4; y++)
       drawn.put(new BlockPos(2, y, plot - 1), Blocks.PUMPKIN.defaultBlockState());
     Building yard =
-        new Building(new Vec3i(plot, 4, plot), 1, drawn, Map.of(), new CompoundTag())
+        new Building(
+                new Vec3i(plot, 4, plot), 1, drawn, piece(drawn, 1, Blocks.MELON), new CompoundTag())
             .asYard(true);
     m.w.change(m.id, s -> s.with("beam", yard));
     m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");

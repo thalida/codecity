@@ -17,12 +17,11 @@ def block(across, back, floors):
                     s.window(u + 1, q, 3, 0, 4)
                     s.box(u + 1, u + 4, 1, 1, 0, 0, WALL)
                 elif q in (0, 4, T - 4) or q % 16 == 12:
-                    s.window(u + 1, q), s.window(u + 4, q)
+                    s.pair(u + 1, q)
                 elif q % 8 == 0:
-                    s.hooded(u + 1, q), s.hooded(u + 4, q)
+                    s.hooded(u + 1, q, 0, 4)
                 else:
-                    s.window(u + 1, q), s.window(u + 4, q)
-                    s.box(u + 1, u + 4, q, q, 1, 1, sl(TRIM, "top"))
+                    s.pair(u + 1, q)
         for u in range(0, s.n, 6):
             pier(s, u, 0, 3) if shop else None
         s.box(0, s.n - 1, 4, 4, 0, 0, TRIM), cornice(s, 0, s.n - 1, 3) if shop else band(s, 0, s.n - 1, 4)
@@ -50,8 +49,8 @@ def block(across, back, floors):
     drum(b, cx, cz, r, T + 5, T + 5, TRIM), drum(b, cx, cz, r + 1, T + 6, T + 6, TRIM, TRIM)
     crowned(b, cx, cz, r, T + 7)
     portal(S[0], 2, 2, 1)
-    for x in (3, W - 13):
-        chimney(b, x, 3, T + 6, T + 13, 2, 3)
+    for x in (3, W - 12):
+        chimney(b, x, 2, T + 1, T + 13, 2, 3)
     return b
 
 

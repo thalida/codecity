@@ -33,11 +33,12 @@ def villa(wide, floors, deep=19):
     for s in S:
         for q in range(0, T, 4):
             for u in range(3, s.n - 3, 5):
-                s.window(u, q, 3, 0, 2)
+                s.framed(u, q, 2, q > 4)
         for q in range(8, T, 4):
             band(s, 0, s.n - 1, q)
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, wide - 1, 0, Z, T + 1, (0, 0.5, 1.5, 2.5))
+    round_dormer(F, 3, T + 1, 0, 4)
     # posts along the edge, a low rail between them and a lace row under the roof
     step = {(x, Z + OUT) for x in range(2, 5)}
     posts = set()
@@ -62,7 +63,7 @@ def villa(wide, floors, deep=19):
             if edge:
                 b.p(cx + x, q, cz + z, FOOT if q == 0 else TRIM)
                 flat = r in (abs(x), abs(z))
-                if flat and (x == 0 or z == 0 or q == T):
+                if flat and (min(abs(x), abs(z)) < 2 or q == T):
                     b.box(cx + x, q + 1, cz + z, cx + x, q + h - 1, cz + z, GLASS), b.p(cx + x, q + h, cz + z, STAIN)
     b.box(cx - r + 1, 1, cz - r + 1, wide - 2, T - 1, Z - 1, None)
     for q in range(4, T, 4):

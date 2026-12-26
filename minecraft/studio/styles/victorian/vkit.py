@@ -62,6 +62,16 @@ class Side:
         s.box(u - 1, u + w, q + 3, q + 3, o + 1, o + 1, sl(TRIM))
         s.box(u, u + w - 1, q, q, o + 1, o + 1, sl(TRIM, "top"))
 
+    def framed(s, u, q, w=2, sill=True):
+        """A tall window with a pale post on each side and a ledge under it."""
+        s.box(u - 1, u + w, q + 1, q + 3, 0, 0, TRIM), s.window(u, q, 3, 0, w)
+        s.box(u - 1, u + w, q, q, 1, 1, sl(TRIM, "top")) if sill else None
+
+    def pair(s, u, q):
+        """Two tall windows joined by a pale panel, four wide, on one ledge."""
+        s.window(u, q), s.window(u + 3, q), s.box(u + 1, u + 2, q + 1, q + 3, 0, 0, TRIM)
+        s.box(u, u + 3, q, q, 1, 1, sl(TRIM, "top"))
+
     def door(s, u, y, o=0, v="dark_oak_door", hinge="left"):
         for i, half in enumerate(("lower", "upper")):
             s.p(u, y + i, o, f"{v}[facing=in,half={half},hinge={hinge}]")
@@ -136,11 +146,9 @@ def spire(b, cx, cz, y, radii, v, tip=3):
 
 
 def chimney(b, x, z, y0, y1, w=2, d=4, pots=True):
-    """Brick, a pale band, a wider crown, and a row of clay pots."""
+    """Brick, a pale band, and a row of clay pots."""
     b.box(x, y0, z, x + w - 1, y1, z + d - 1, BRICK)
     ring(b, x, x + w - 1, z, z + d - 1, y1 - 3, TRIM)
-    for s in sides(b, x, x + w - 1, z, z + d - 1):
-        s.box(0, s.n - 1, y1, y1, 1, 1, sl("brick", "top"))
     if pots:
         b.box(x, y1 + 1, z, x + w - 1, y1 + 1, z + d - 1, "flower_pot")
 

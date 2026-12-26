@@ -27,29 +27,32 @@ def glass(ribs, floors, r=8):
                 elif rib and (not end or z % 4 == 0):
                     v = RIB
                 else:
-                    v = WALL if abs(z) < 2 and y > up else PALE
+                    v = RIB if abs(z) == r // 2 and y > up else PALE
                 b.p(x, y, r + z, v)
         b.p(x, up + h(0) + 1, r, IRON)
     for s in sides(b, 0, W - 1, 0, Z):
         s.box(0, s.n - 1, 3, 3, 1, 1, sl(TRIM, "top"))
     m, R = W // 2, 6
-    top = up + h(0) + 3
+    top = up + h(0) + 1
     for y in range(up + 1, top + 1):
         for x, z, rim in disc(R):
             if y > up + h(z) or not rim:
                 post = 0 in (x, z) or abs(x) == abs(z)
                 b.p(m + x, y, r + z, (RIB if post else PALE) if rim else None)
-    drum(b, m, r, R, top, top, WALL, "air"), drum(b, m, r, R + 1, top + 1, top + 1, TRIM, "air")
-    for i in range(R + 1):
-        here = max(0, 1 - (i / (R + 0.5)) ** 2) ** 0.5 * R
-        above = max(0, 1 - ((i + 1) / (R + 0.5)) ** 2) ** 0.5 * R
-        inner = {(x, z) for x, z, rim in disc(above) if not rim} if i < R else set()
+    drum(b, m, r, R, top, top, WALL)
+    inner = {(x, z) for x, z, rim in disc(R) if not rim}
+    for x, z, _ in disc(R + 1):
+        b.p(m + x, top + 1, r + z, None if (x, z) in inner else TRIM)
+    for i in range(R):
+        here = max(0, 1 - (i / (R - 0.5)) ** 2) ** 0.5 * R
+        above = max(0, 1 - ((i + 1) / (R - 0.5)) ** 2) ** 0.5 * R
+        inner = {(x, z) for x, z, rim in disc(above) if not rim} if i < R - 1 else set()
         for x, z, rim in disc(here):
             if rim or (x, z) not in inner:
-                b.p(m + x, top + 2 + i, r + z, RIB if 0 in (x, z) or abs(x) == abs(z) else PALE if i < 4 else WALL)
+                b.p(m + x, top + 2 + i, r + z, RIB if 0 in (x, z) or abs(x) == abs(z) else PALE if i < R - 1 else RIB)
             else:
                 b.p(m + x, top + 2 + i, r + z, None)
-    b.p(m, top + R + 3, r, "polished_calcite_wall"), b.box(m, top + R + 4, r, m, top + R + 6, r, "lightning_rod[facing=up]")
+    b.p(m, top + R + 2, r, "polished_calcite_wall"), b.box(m, top + R + 3, r, m, top + R + 4, r, "lightning_rod[facing=up]")
     # the porch: stone, in the file's color, with a round top
     F = Side(b, "south", Z, 0, W - 1)
     F.box(m - 3, m + 3, 0, 4, 0, 3, WALL), F.box(m - 2, m + 2, 1, 4, -1, 2, None), F.box(m - 3, m + 3, 0, 0, 1, 3, FOOT)

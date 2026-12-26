@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
@@ -505,6 +506,25 @@ public final class Workshop {
 
   /** Labels blocks, or with an empty label makes them always stay the block they are. */
   void label(Collection<BlockPos> spots, String label) {
+    mark(
+        spots,
+        (b, mark) -> {
+          if (label.isEmpty()) mark.remove(Building.LABEL);
+          else mark.putString(Building.LABEL, label);
+        });
+  }
+
+  /** Makes blocks of a yard one thing, or says they belong to nothing. */
+  void piece(Collection<BlockPos> spots, boolean one) {
+    mark(
+        spots,
+        (b, mark) -> {
+          if (one) mark.putInt(Building.PIECE, b.nextPiece());
+          else mark.remove(Building.PIECE);
+        });
+  }
+
+  private void mark(Collection<BlockPos> spots, BiConsumer<Building, CompoundTag> says) {
     look();
     Map<Name, List<BlockPos>> byBuilding = new HashMap<>();
     for (BlockPos p : spots) {
@@ -514,19 +534,17 @@ public final class Workshop {
     }
     byBuilding.forEach(
         (n, own) ->
-            change(n.pack, s -> s.with(n.building, labeled(s.buildings().get(n.building), own, label))));
+            change(n.pack, s -> s.with(n.building, marked(s.buildings().get(n.building), own, says))));
   }
 
-  private static Building labeled(Building t, List<BlockPos> spots, String label) {
+  private static Building marked(
+      Building t, List<BlockPos> spots, BiConsumer<Building, CompoundTag> says) {
     Map<BlockPos, CompoundTag> marks = new HashMap<>(t.marks());
     for (BlockPos spot : spots) {
-      if (label.isEmpty()) {
-        marks.remove(spot);
-        continue;
-      }
       CompoundTag mark = marks.containsKey(spot) ? marks.get(spot).copy() : new CompoundTag();
-      mark.putString(Building.LABEL, label);
-      marks.put(spot, mark);
+      says.accept(t, mark);
+      if (mark.isEmpty()) marks.remove(spot);
+      else marks.put(spot, mark);
     }
     return new Building(t.size(), t.ground(), t.blocks(), marks, t.about());
   }

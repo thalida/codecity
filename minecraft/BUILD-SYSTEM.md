@@ -61,8 +61,11 @@ A pack is whole buildings, labels and palettes.
    gate and its roof, goes on columns and rows that don't repeat.
    The gateway is found by its fence gates, open or shut. A yard with only an arch gets its way in at
    the middle of the plot, wherever the door is.
-   Leave a step of open ground between the gate, each bed and each bush: whatever touches is one thing,
-   and is left out whole when the building reaches any of it.
+   Mark everything that belongs together as one piece: a bench, or a whole scene of a bench, a lamp
+   and a flower bed. The building goes down first, and a piece is only placed where all of it fits.
+   Anywhere else stays plain ground. The ground, the paths and the fence belong to no piece. Keep a
+   piece inside one stretch that repeats, and put the best ones along the street and in the corners,
+   where a building seldom reaches.
    You build in empty space, up and down from a floor that only shows where the street is. Nothing is
    filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
    the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A

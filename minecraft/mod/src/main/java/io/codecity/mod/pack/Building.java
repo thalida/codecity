@@ -56,6 +56,9 @@ public record Building(
     CompoundTag about) {
   public static final String LABEL = "label";
 
+  /** Blocks of a yard with the same number are one thing, like a bench. */
+  public static final String PIECE = "piece";
+
   /** Which way a part repeats. The names are also what it's saved under. */
   public enum Way {
     ACROSS,
@@ -115,6 +118,19 @@ public record Building(
   public String label(BlockPos p) {
     CompoundTag mark = marks.get(p);
     return mark == null ? "" : mark.getStringOr(LABEL, "");
+  }
+
+  /** Which of a yard's things the block is part of. The ground and the fence are part of none. */
+  public OptionalInt piece(BlockPos spot) {
+    CompoundTag mark = marks.get(spot);
+    return mark == null || !mark.contains(PIECE)
+        ? OptionalInt.empty()
+        : OptionalInt.of(mark.getIntOr(PIECE, 0));
+  }
+
+  /** A number no thing in the yard has yet. */
+  public int nextPiece() {
+    return 1 + marks.values().stream().mapToInt(m -> m.getIntOr(PIECE, 0)).max().orElse(0);
   }
 
   public boolean uses(String label) {
