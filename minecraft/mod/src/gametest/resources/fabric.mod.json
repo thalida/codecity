@@ -9,7 +9,8 @@
     "fabric-gametest": [
       "io.codecity.mod.CityWorldsGameTest",
       "io.codecity.mod.TravelGameTest",
-      "io.codecity.mod.SampleGameTest"
+      "io.codecity.mod.SampleGameTest",
+      "io.codecity.mod.pack.BuilderGameTest"
     ],
     "fabric-client-gametest": ["io.codecity.mod.LookAround"]
   },

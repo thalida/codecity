@@ -3,10 +3,12 @@ package io.codecity.mod.pack;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
@@ -14,6 +16,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -36,6 +41,12 @@ public final class Builder {
                           FAMILIES.putIfAbsent(b, f);
                         }));
     BlockFamilies.getAllFamilies().forEach(f -> FAMILIES.put(f.getBaseBlock(), f));
+    // The lists leave some blocks out, like smooth stone's slab.
+    for (Block b : BuiltInRegistries.BLOCK) {
+      if (b instanceof SlabBlock) FORMS.putIfAbsent(b, BlockFamily.Variant.SLAB);
+      if (b instanceof StairBlock) FORMS.putIfAbsent(b, BlockFamily.Variant.STAIRS);
+      if (b instanceof WallBlock) FORMS.putIfAbsent(b, BlockFamily.Variant.WALL);
+    }
   }
 
   private final HolderGetter<Block> all;
@@ -107,8 +118,17 @@ public final class Builder {
     if (form != null && !full(placed.getBlock()) && form != FORMS.get(wanted)) {
       BlockFamily family = FAMILIES.get(wanted);
       to = family == null ? null : family.get(form);
+      if (to == null) to = byName(wanted, form);
     }
     return to == null ? placed : to.withPropertiesOf(placed);
+  }
+
+  /** A material's form by its name in the game, or null if it has none. */
+  private static Block byName(Block material, BlockFamily.Variant form) {
+    Identifier id = BuiltInRegistries.BLOCK.getKey(material);
+    return BuiltInRegistries.BLOCK
+        .getOptional(id.withSuffix("_" + form.name().toLowerCase(Locale.ROOT)))
+        .orElse(null);
   }
 
   private static boolean full(Block b) {
