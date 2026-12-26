@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "codecity-grow",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["io.codecity.studio.GrowPlots"] },
+  "depends": { "codecity": "*" }
+}

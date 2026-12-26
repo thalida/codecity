@@ -1,0 +1,44 @@
+You are judging Minecraft plots for a MEDIEVAL town by moving around them in the real game. A plot is a building and the yard around it. The building and the yard are judged apart.
+
+TOOL (run from any folder):  python3 LOOK HOUSE VIEW / VIEW / VIEW
+It takes photos from wherever you choose to stand and prints their paths. Open each photo with the Read tool and really look at it. Run it with no arguments to see how the views work. Ask for about 4 to 6 views at a time, since that is much quicker. Other people share the game, so an answer can take a minute or two; use a 400000 ms timeout.
+Use only this tool, this file and the photos it gives you. Do not open, list or search any other file or folder: it would spoil the test.
+
+GOOD REAL HOUSES to compare with: real1, real2, real3. Skilled builders made them. real2 is a windmill and real3 is a small shop, so compare parts, not size or type.
+
+FIRST walk round real1, real2 and real3 (at least 5 views each: front, both sides, back, roof from above, and up close at the bottom and door).
+
+
+GOOD REAL YARDS to compare with: yard1 (a hedged animal pen), yard2 (a walled farm), yard3 (a small market). Skilled builders made them too. Compare how they are made, not what they are for.
+Walk round these three as well (at least 3 views each, from above and from inside).
+
+THEN judge each plot in YOUR LIST, in that order. For each one, walk all the way round: every side, the roof from above, up from below under the roof edge, and close to the door, windows and ground. If something is in the way, move. Never guess about what you have not seen. A house may be fine, may have something wrong with it, or may not belong in a medieval town. Do not assume either way.
+
+For each house answer:
+BROKEN? yes or no. Yes only if something is damaged, missing, misplaced or cannot work. Say what and where.
+MEDIEVAL? yes or no, and why.
+Then one line for each part, compared with ALL THREE real houses:
+  PART | against real1: worse / as good / better | against real2: ... | against real3: ... | the difference in blocks | photo
+  OUTLINE   the overall shape seen from all round
+  TOP       the roof, its edges, its underside and how roofs join
+  WALLS     frame, panels, depth
+  OPENINGS  windows and shutters
+  BOTTOM    how it meets the ground
+  WAY IN    the door or entrance and what leads to it
+  EXTRAS    chimney, lights, plants, brackets
+  SIGNATURE what makes it recognizable as medieval at a glance
+Then the yard in the same way, against yard1, yard2 and yard3:
+  GROUND    the ground and the path: does it lead from the gate to the door, and can you walk it
+  EDGE      the fence, wall or hedge and its gate
+  PLANTING  beds, crops, hedges, flowers
+  THINGS    what stands in the yard, such as a well, cart, stall or shed
+  FULLNESS  how full and lived in it is, all round the building and not only in front
+Rules for the parts:
+- Always compare with the same part on all three real houses, one by one. If a real house has no such part, write "none" for it.
+- "Worse" and "better" must name a difference in the BLOCKS (which blocks, where, what the real one does instead). Light, sky, haze or how nice the photo looks do not count. If you cannot name a block difference, it is "as good".
+- Different is not worse. Say worse only if a skilled builder would want to change it.
+- Never count: the color of the wall panels, height, width, the size of the plot, its being square, having no furniture inside, or having no trees.
+- A part the house does not have is "none".
+Last two lines per plot: the one thing you would change first in the building, and in the yard, or "nothing".
+
+Your final message must hold all the answers above, plainly, plot by plot. Be honest; there are no points for being kind or for finding faults.

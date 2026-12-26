@@ -182,6 +182,35 @@ mc-look repo="thalida/codecity": (_mc ":mod:runClientGameTest" ("-Plook=" + repo
 # Edit the Minecraft tile packs in this project, in the game. Never part of what ships.
 mc-editor: (_mc ":editor:runClient")
 
+# Draw a Minecraft building style and write its pack into the mod. See minecraft/studio/README.md.
+mc-pack-draw style:
+    @cd minecraft/studio && python3 tools/pack.py {{style}}
+
+# Grow every size of a pack, new and ruined, and list what is broken.
+mc-pack-check style:
+    @cd minecraft/studio && python3 tools/grow.py {{style}} every
+
+# Grow plots to look at: NAME=building,yard,floors,plot,age,color,palette
+mc-pack-grow style +plots:
+    @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
+
+# Open the real game by day or night with grown plots standing in it: NAME=PLOT
+mc-photo-open time +plots:
+    @cd minecraft/studio && python3 tools/games.py open {{time}} {{plots}}
+
+# Take a picture of a plot in the open game.
+mc-photo-look name *view:
+    @cd minecraft/studio && python3 tools/look.py {{name}} {{view}}
+
+# Take several pictures and lay them out side by side: "NAME:VIEW"
+[positional-arguments]
+mc-photo-sheet out columns +shots:
+    @cd minecraft/studio && python3 tools/sheet.py "$@"
+
+# Close the games that `just mc-photo-open` opened.
+mc-photo-close:
+    @cd minecraft/studio && python3 tools/games.py close
+
 # Run the Minecraft mod on a development server.
 mc-server: (_mc ":mod:runServer")
 

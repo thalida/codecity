@@ -45,6 +45,9 @@ with `just mc-editor`, which opens a world where every building stands as real
 blocks. Save writes the changed ones back; anything unsaved is kept for next
 time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works.
 
+The two packs so far were drawn by the scripts in [studio/](studio/README.md),
+which also check every size and take pictures in the real game.
+
 A building is an ordinary Minecraft structure of ordinary blocks. Marker entities
 in it say the rest: one tells what repeats and where floors start, and one in a
 block's spot gives that block its label.

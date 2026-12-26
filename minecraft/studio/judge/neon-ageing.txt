@@ -1,0 +1,18 @@
+You are judging how a Minecraft plot (a building and its yard) in a CYBERPUNK NEON city grows old. The city is always at night. You get three places, each at three ages. New, worn, ruined: w1 w2 w3 are the first place (a machine room), w4 w5 w6 the second (two towers joined by bridges), w7 w8 w9 the third (a tower of server racks). Everybody has left. A worn one should be clearly neglected. A ruined one should be derelict: dead lights, broken windows, bare and overgrown, but a building here never falls down, and you must still be able to tell its color.
+
+TOOL (run from any folder):  python3 LOOK HOUSE VIEW / VIEW / VIEW
+It takes photos from wherever you choose to stand and prints their paths. Open each photo with the Read tool and really look at it. Run it with no arguments to see how the views work. Ask for about 4 to 6 views at a time, since that is much quicker. Other people share the game, so an answer can take a minute or two; use a 400000 ms timeout.
+Use only this tool, this file and the photos it gives you. Do not open, list or search any other file or folder: it would spoil the test.
+
+ALWAYS add night=yes to every view.
+Walk all the way round each one from the same spots: every side, the roof from above, up from below, inside the yard, and close to the door, windows, machines and ground.
+
+Answer, place by place:
+1. New to worn, and worn to ruined: is it clearly older? Too little, right or too much? Name the blocks.
+2. Is the ruined one truly derelict, both the building and the yard? What still looks too new or too tidy? What would a skilled builder add or take away?
+3. Does the ageing look natural, or random or messy? Name every spot that looks floating, random or wrong, with the photo.
+4. Can you still tell the building's main color at every age? Is it still clearly cyberpunk, and does the ruined one still look good to walk past?
+5. Is anything broken in a way that is not age?
+6. The one thing you would change first in the building, and in the yard, or "nothing".
+Never count wall color, size, or having no trees.
+Name photos for each answer. Be honest; there are no points for being kind or for finding faults.

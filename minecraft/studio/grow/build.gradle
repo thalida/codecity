@@ -1,0 +1,34 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+evaluationDependsOn(':mod')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    implementation project(':mod')
+    implementation project(':core')
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'codecity-grow'
+        enableGameTests = true
+        enableClientGameTests = false
+        eula = false
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += '-Xlint:-classfile'
+}
+
+tasks.named('runGameTest') {
+    ['packs', 'pack', 'jobs'].each {
+        systemProperty "studio.$it", providers.gradleProperty(it).getOrElse('')
+    }
+    doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
+}

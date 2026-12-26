@@ -1,0 +1,45 @@
+# The pack studio
+
+Tools for drawing building packs, checking them, and looking at them in the real
+game. None of it ships with the mod. [BUILD-SYSTEM.md](../BUILD-SYSTEM.md) says
+what a good pack needs; this says how to run things.
+
+You need JDK 25, Python 3 and ffmpeg. Everything the tools write goes in
+`studio/build`, which git ignores.
+
+## Drawing a pack
+
+```sh
+just mc-pack-draw neon      # draw styles/neon and write its pack into the mod
+just mc-pack-check neon     # grow every size a file can have, new and ruined
+```
+
+`styles/<style>/` draws the buildings and yards as blocks and labels, and
+`<style>.py` there holds the palettes. Drawing replaces the whole pack, so bring
+changes made in the editor back into the style first, or they are lost.
+
+The check looks for rooms with no light, blocks that touch nothing, a building
+with no door, and sizes that no building fits. It can't say whether a building
+looks good. Check one pack at a time: two at once trip over each other.
+
+## Looking at it in the game
+
+```sh
+# NAME=building,yard,floors,plot,age,color,palette
+just mc-pack-grow neon a=crates,board_yard,5,36,0,orange,Chrome b=crates,board_yard,5,36,100,orange,Chrome
+just mc-photo-open night new=a ruined=b     # or day; wait for "night ready"
+just mc-photo-look new turn=30 far=36 up=10 aim=9 night=yes
+just mc-photo-sheet build/pair.png 2 "new:turn=30 night=yes" "ruined:turn=30 night=yes"
+just mc-photo-close
+```
+
+`python3 minecraft/studio/tools/look.py` with nothing after it explains the views.
+Day and night can be open together. Pictures land in `studio/build/walk/pic`.
+
+`tools/loose.py` and `tools/standing.py` say more about one grown plot: pieces
+touching nothing, and how much of a building still stands when it is ruined.
+
+## Reviewing
+
+`judge/` has the sheets that reviewers follow. Real builds to compare with are
+other people's work: keep them in `studio/build` and never commit them.

@@ -1,0 +1,17 @@
+You are judging how a Minecraft plot (a house and its yard) in a medieval town grows old. YOUR FIVE PLOTS are the same place at five ages, in order: 1 is new, 5 has been left alone the longest. The people have moved out. By the last one it should be derelict: bare, dead and ruined, but a house here never falls down.
+
+TOOL (run from any folder):  python3 LOOK HOUSE VIEW / VIEW / VIEW
+It takes photos from wherever you choose to stand and prints their paths. Open each photo with the Read tool and really look at it. Run it with no arguments to see how the views work. Ask for about 4 to 6 views at a time, since that is much quicker. Other people share the game, so an answer can take a minute or two; use a 400000 ms timeout.
+Use only this tool, this file and the photos it gives you. Do not open, list or search any other file or folder: it would spoil the test.
+
+Walk all the way round all five from the same spots: every side, the roof from above, up from below, inside the yard, and close to the door, windows, chimney and ground.
+
+Answer:
+1. For each step (1 to 2, 2 to 3, 3 to 4, 4 to 5): is it clearly older than the one before? Too little, right or too much? Name the blocks.
+2. Is number 5 truly derelict, both the house and the yard? What still looks too new or too tidy? What would a skilled builder add or take away?
+3. Does the ageing look natural, or random or messy? Name every spot that looks floating, random or wrong, with the photo.
+4. Is it still clearly a medieval house at every age, and does the ruined one still look good to walk past?
+5. Is anything broken in a way that is not age?
+6. The one thing you would change first in the house, and in the yard, or "nothing".
+Lanterns stay lit on purpose. Never count wall color, size, or having no trees.
+Name photos for each answer. Be honest; there are no points for being kind or for finding faults.
