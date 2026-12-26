@@ -52,10 +52,11 @@ def fan(y, x, z, k):
 
 
 def bench(y, x, z, k):
-    """A long pale seat between two planters."""
+    """A long pale seat between two planters, or two lamps."""
     y.box(x + 1, x + 2, 1, 1, z, z, st("birch", "north"))
     for i in (0, 3):
-        y.p(x + i, 1, z, TRIM), y.p(x + i, 2, z, BLOOM if k % 2 else LEAF)
+        y.p(x + i, 1, z, TRIM), y.p(x + i, 2, z, LAMP if k % 2 else BLOOM)
+        k % 2 and y.p(x + i, 3, z, sl(TIP))
 
 
 def drum(y, x, z, k):
@@ -74,12 +75,9 @@ def loungers(y, x, z, k):
     y.p(x, 1, z + 1, sl("birch")), y.p(x + 2, 1, z + 1, sl("birch"))
 
 
-def pylon(y, x, z, k):
-    """A lamp that steps in to its light, or every other time a planter."""
-    if k % 2:
-        y.p(x, 1, z, TRIM), y.p(x, 2, z, BLOOM)
-        return
-    y.p(x, 1, z, TRIM), y.p(x, 2, z, LAMP), y.p(x, 3, z, sl(TIP))
+def urn(y, x, z, k):
+    """One planter: repeated side by side it still reads as a planter."""
+    y.p(x, 1, z, TRIM), y.p(x, 2, z, BLOOM if k % 2 else LEAF)
 
 
 def tubs(y, x, z, k):
@@ -96,7 +94,7 @@ def wide_bed(y, x, z, k):
 
 
 SIZE = {pool: (5, 3), cascade: (5, 3), stepped_hedge: (5, 2), fan: (5, 3), bench: (4, 1), drum: (3, 3), loungers: (3, 2)}
-SIZE |= {pylon: (1, 1), tubs: (3, 1), short_bed: (2, 2), wide_bed: (4, 2)}
+SIZE |= {urn: (1, 1), tubs: (3, 1), short_bed: (2, 2), wide_bed: (4, 2)}
 
 # ---- what stands round a yard
 
@@ -131,7 +129,8 @@ def yard(name, edge, scenes, lawn, walk):
         return lawn(x, z) if off is None or off > 2 else "polished_tuff" if off == 2 else walk(off, z)
 
     blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, stripes)
-    write(name, blocks, BY, across, back, pieces=pieces)
+    lights = [(x, y, z) for (x, y, z), v in blocks.items() if v == LAMP and z == max(k[2] for k in blocks)]
+    write(name, blocks, BY, across, back, pieces=pieces, ways=lights)
 
 
 if __name__ == "__main__":
@@ -139,6 +138,6 @@ if __name__ == "__main__":
     plain = lambda off, z: "smooth_stone"  # noqa: E731
     keyed = lambda off, z: DARK if (off + z) % 2 else "smooth_quartz"  # noqa: E731
     paved = lambda x, z: DARK if (x + z) % 6 == 0 or (x - z) % 6 == 0 else "smooth_stone"  # noqa: E731
-    yard("pool_yard", banded, [pool, loungers, bench, drum, pylon, wide_bed], grass, plain)
-    yard("court_yard", tiled, [cascade, bench, drum, tubs, pylon], paved, plain)
-    yard("lawn_yard", clipped, [stepped_hedge, fan, wide_bed, short_bed, bench, pylon], grass, keyed)
+    yard("pool_yard", banded, [pool, loungers, bench, drum, urn, wide_bed], grass, plain)
+    yard("court_yard", tiled, [cascade, bench, drum, tubs, urn], paved, plain)
+    yard("lawn_yard", clipped, [stepped_hedge, fan, wide_bed, short_bed, bench, urn], grass, keyed)

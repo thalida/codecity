@@ -18,7 +18,9 @@ def corner(floors):
             for u in range(s.n):
                 x, _, z = s.at(u, 0, 0)
                 if (x, z) in plan and (x, z) not in curve and u not in SOLID[s.way]:
-                    window(s, u, q, 1, 2)
+                    window(s, u, q, 1, 2), s.p(u, q + 1, 1, sl(TRIM, "top"))  # a second thin line under the glass
+                elif (x, z) in plan and (x, z) not in curve and 1 < u < s.n - 2 and not (s.way == "south" and u > 14):
+                    s.box(u, u, q + 2, q + 3, 0, 0, PANEL), s.p(u, q + 1, 1, sl(TRIM, "top"))  # dark between, so it reads as one band
         put(b, curve, q + 2, q + 3, "glass")
     put(b, around(plan), T, T, sl(TRIM, "top")), deck(b, plan, T)
     roof_house(b, 5, 17, 2, 12, T)
@@ -26,9 +28,12 @@ def corner(floors):
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):
         F.box(19, 20, 1 if o > 0 else T if o < 0 else 1, top, o, o, TRIM), F.box(19, 20, top + 1, top + 1, o, o, sl(TIP))
     F.box(19, 20, 0, 0, 1, 2, FOOT)
+    for y in range(7, T + 4, 2):  # bars through the fin
+        F.p(18, y, 1, sl(TIP)), F.p(21, y, 1, sl(TIP))
     F.box(15, 18, 1, 3, 0, 0, TRIM), F.door(16, 1), F.door(17, 1, hinge="right")
     F.box(16, 17, 3, 3, 0, 0, STAIN), F.box(16, 17, 3, 3, -1, -1, LAMP)
-    F.box(14, 18, 4, 4, 1, 2, TRIM), F.box(15, 18, 4, 4, 3, 3, TRIM)
-    F.box(14, 18, 5, 5, 2, 2, sl(TIP)), F.box(15, 18, 5, 5, 3, 3, sl(TIP))
+    F.box(15, 18, 4, 4, 1, 2, TRIM), F.box(15, 18, 4, 4, 3, 3, TRIM)
+    F.box(15, 18, 5, 5, 2, 2, sl(TIP)), F.box(15, 18, 5, 5, 3, 3, sl(TIP))
     F.box(15, 18, 0, 0, 1, 1, FOOT), F.box(15, 18, 0, 0, 2, 2, st(FOOT, "in"))
+    lamps(F, (15, 18), 3, 3), tub(F, 14, 2)
     return b

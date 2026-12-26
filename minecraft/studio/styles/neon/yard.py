@@ -60,13 +60,19 @@ def holo(p,x,z,k): # 3x3: a window of colored light over a plate, its title bar 
     t=['magenta_stained_glass','lime_stained_glass','light_blue_stained_glass'][k%3]; box(p,x,x+2,3,5,z+1,z+1,g); box(p,x,x+2,6,6,z+1,z+1,t); p(x+1,4,z+1,t); p(x,4,z+1,t)
 def bench(p,x,z,k): # 3x1
     for u in range(3): p(x+u,1,z,st('smooth_quartz' if 0 else 'polished_deepslate','north'))
+def crates_row(p,x,z,k,n): # boxes and barrels waiting along the rail, some stacked
+    for v in range(n): p(x,1,z+v,['barrel[facing=up]','orange_concrete','white_concrete','light_blue_concrete'][(v+k)%4]); (v+k)%3==0 and p(x,2,z+v,'barrel[facing=south]')
+def battery_row(p,x,z,k,n): # a long battery, its charge in lit bars
+    for v in range(n): p(x,1,z+v,'polished_deepslate'); p(x,2,z+v,LIME if v<=k%3 else 'black_concrete'); p(x,3,z+v,sl('smooth_stone'))
+def planter_row(p,x,z,k,n):
+    for v in range(n): p(x,1,z+v,'polished_deepslate' if v!=1 else [LIME,PINK,LIT][k%3]); p(x,2,z+v,BLOOM if (v+k)%3==0 else LEAF)
 SIZE={chip:(5,4),chip_small:(3,3),caps:(3,1),resistor:(5,1),sink:(3,3),coil:(1,1),lamp:(1,1),bollard:(1,1),bin_:(1,1),packages:(3,3),stack:(2,2),container:(5,3),lifter:(5,2),charger:(1,1),vending:(2,1),planter:(3,2),planter_wide:(5,2),planter_one:(1,1),glowbed:(4,3),pool:(4,4),holo:(3,3),bench:(3,1)}
 def rail(p,x,z,post,lit,hedge=False):
     """Bars between dark posts. Only the corners carry a light, so the gate and the building stay the brightest."""
     if hedge and not post: p(x,1,z,BLOOM if roll(x,z)%5==0 else LEAF)
     elif post: p(x,1,z,'polished_deepslate'); p(x,2,z,'polished_deepslate_wall'); p(x,3,z,GOLD if lit else 'polished_deepslate_slab[type=bottom]')
     else: p(x,1,z,'polished_deepslate_slab[type=bottom]' if 0 else 'polished_deepslate_wall') if 0 else p(x,1,z,'iron_bars')
-def yard(name,ground,things,front,gatecolor,tube,hedge=False):
+def yard(name,ground,things,front,gatecolor,tube,row,hedge=False):
     B={}; P={}; now=[None,0]  # the piece being drawn, and how many there are
     def p(x,y,z,v):
         if v is None: B.pop((x,y,z),None)
@@ -96,10 +102,10 @@ def yard(name,ground,things,front,gatecolor,tube,hedge=False):
                 a,c=SIZE[f]; at=x+(w-1-a)//2+(w==1)*0; add(f,max(x,at),z+max(0,(3-c)//2 if d==3 and z in(1,Z-4) else 0),k)
                 # what room is left in a stretch takes something small, a step away
                 if w-1-a>=2 and w>3: g=fit(things,2,2,k+1); g and all((x+w-2+i,1,z+j) not in B for i in(-1,0) for j in(-1,0,1)) and add(g,x+w-2,z,k+1)
-    # along both sides one small thing a stretch, close to the rail
-    for x in(2,X-3):
+    # along both sides a row one block wide against the rail: a building always leaves that much free
+    for x in(1,X-2):
         for i,(z,d) in enumerate(zs):
-            if d>2: f=[g for g in things if SIZE[g]==(1,1)]; f=f[(i+x)%len(f)]; add(f,x,z+d//2,i)
+            if d>2: add(row,x,z,i+x,min(d-1,3))
     # rail with a post in every stretch, and lamps at the corners
     px={x+w//2 for x,w in xs if w>2}|{0,X-1}; pz={z+d//2 for z,d in zs if d>2}|{0,Z-1}
     for x in range(X):
@@ -139,6 +145,6 @@ def garden(x,z,X,Z,gx,xs,zs):
     lines={a+w-1 for a,w in xs if w>2}; rows={a+d-1 for a,d in zs if d>2}|{4,Z-5}
     return 'smooth_stone' if x in lines or z in rows or x in(1,X-2) else 'warped_nylium' if (x//3+z//2)%4==0 else 'moss_block'
 if __name__=='__main__':
-    yard('yn',board,[chip,chip_small,sink,caps,resistor,coil,bollard,stack],[chip_small,resistor,caps,sink,lamp,vending],WALL,LIME)
-    yard('ym',bays,[container,packages,lifter,stack,charger,bin_,bollard,vending],[packages,stack,vending,lamp],WALL,GOLD)
-    yard('yg',garden,[pool,glowbed,holo,planter_wide,planter,planter_one,bollard,bench],[planter_wide,holo,planter,bench,lamp],WALL,PINK,hedge=True)
+    yard('yn',board,[chip,chip_small,sink,caps,resistor,coil,bollard,stack],[chip_small,resistor,caps,sink,lamp,vending],WALL,LIME,battery_row)
+    yard('ym',bays,[container,packages,lifter,stack,charger,bin_,bollard,vending],[packages,stack,vending,lamp],WALL,GOLD,crates_row)
+    yard('yg',garden,[pool,glowbed,holo,planter_wide,planter,planter_one,bollard,bench],[planter_wide,holo,planter,bench,lamp],WALL,PINK,planter_row,hedge=True)

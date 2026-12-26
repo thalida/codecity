@@ -17,6 +17,7 @@
     "pool",
     "basin",
     "garden light",
+    "door light",
     "pot",
     "trim",
     "metal",
@@ -456,6 +457,18 @@
             {
               "block": "gray_concrete",
               "percent": 100
+            }
+          ]
+        },
+        "door light": {
+          "100": [
+            {
+              "block": "lantern",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -1732,6 +1745,18 @@
             {
               "block": "gray_concrete",
               "percent": 100
+            }
+          ]
+        },
+        "door light": {
+          "100": [
+            {
+              "block": "lantern",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },

@@ -18,6 +18,7 @@ ROOF = "polished_andesite"
 FLOOR = "birch_planks"
 RAIL = "iron_bars"
 LAMP = "sea_lantern"
+LEAF = "azalea_leaves[persistent=true]"
 NEAR = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -87,16 +88,38 @@ def brow(s, u, q, w=3):
     s.box(u - 1, u + w, q + 4, q + 4, 1, 1, sl(TRIM, "top"))
 
 
-def entrance(s, m, o=0, wide=3):
-    """A door with glass each side in a pale frame, under a flat canopy with a copper edge, up two steps."""
+def lamps(s, spots, y, o):
+    """Lanterns hung under a canopy."""
+    for u in spots:
+        s.p(u, y, o, "lantern[hanging=true]")
+
+
+def tub(s, u, o):
+    """A clipped ball in a pale tub, beside a door."""
+    s.p(u, 0, o, TRIM), s.p(u, 1, o, LEAF)
+
+
+def piers(s, spots, y1):
+    """Slim uprights between the windows, copper on their tops, so each window sits in a frame."""
+    for u in spots:
+        s.box(u, u, 1, y1, 1, 1, WALL), s.p(u, 0, 1, FOOT), s.p(u, y1 + 1, 1, sl(TIP))
+
+
+def entrance(s, m, o=0, wide=3, row=False):
+    """A door with glass each side in a pale frame, or a row of three doors on a big building, under a lit canopy
+    with a copper edge, up two steps."""
     s.box(m - 2, m + 2, 1, 4, o, o, TRIM), s.box(m - 1, m + 1, 1, 2, o, o, "glass")
     s.box(m - 1, m + 1, 3, 3, o, o, STAIN), s.box(m - 1, m + 1, 3, 3, o - 1, o - 1, LAMP)
     s.box(m - 1, m + 1, 1, 2, o - 1, o - 1, None)
-    s.door(m, 1, o)
+    for u in (m - 1, m, m + 1) if row else (m,):
+        s.door(u, 1, o)
     s.box(m - 2, m + 2, 0, 0, o + 1, o + 1, FOOT), s.box(m - 1, m + 1, 0, 0, o + 2, o + 2, st(FOOT, "in"))
     s.box(m - wide, m + wide, 4, 4, o + 1, o + 1, TRIM)
     s.box(m - wide + 1, m + wide - 1, 4, 4, o + 2, o + 2, TRIM)
     s.box(m - wide, m + wide, 5, 5, o + 1, o + 1, sl(TIP)), s.box(m - wide + 1, m + wide - 1, 5, 5, o + 2, o + 2, sl(TIP))
+    lamps(s, (m - 2, m + 2), 3, o + 2)
+    for u in (m - 3, m + 3):
+        tub(s, u, o + 2)
 
 
 def roof_house(b, x0, x1, z0, z1, y, h=3):

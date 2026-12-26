@@ -3,7 +3,7 @@
 from dkit import *  # noqa: F403
 
 
-def tall_middle(b, s, m, T, half=5, top=6, door=True):
+def tall_middle(b, s, m, T, half=5, top=6, row=False):
     """The stepped middle: broad shoulders, then a narrower part, then three lines of glass between fins."""
     for h, up, out in ((half, top - 4, 1), (half - 2, top - 2, 1), (half - 4, top, 1)):
         s.box(m - h, m + h, T + 1, T + up, -2, out, WALL), s.box(m - h, m + h, T + up + 1, T + up + 1, -2, out, sl(TIP))
@@ -13,7 +13,9 @@ def tall_middle(b, s, m, T, half=5, top=6, door=True):
         s.box(u, u, T, T + 3, 0, 0, WALL)
     for u, up in ((m - 3, 0), (m - 1, 3), (m + 1, 3), (m + 3, 0)):
         s.box(u, u, 5, T + top - 5 + up, 2, 2, TRIM), s.p(u, T + top - 4 + up, 2, sl(TIP))
-    entrance(s, m, 1, half - 1) if door else None
+    for u, up in ((m - 3, top - 2), (m - 1, top), (m + 1, top), (m + 3, top - 2)):  # the same lines down its back
+        s.box(u, u, T + 1, T + up, -2, -2, TRIM)
+    entrance(s, m, 1, half - 1, row)
 
 
 def stepped(floors):
@@ -28,6 +30,8 @@ def stepped(floors):
             for u in spots:
                 window(s, u, q), (brow(s, u, q) if q < T - 4 else None)
     put(b, around(plan), T, T, sl(TRIM, "top"))
+    for s, spots in zip(S, ((1, 5, 23, 27), (1, 5, 9, 12, 16, 19, 23, 27), (1, 5, 9, 13, 14, 18), (2, 6, 7, 11, 15, 19))):
+        piers(s, spots, T + 1)
     tall_middle(b, S[0], m, T)
     roof_house(b, m - 4, m + 4, 3, 12, T)
     return b

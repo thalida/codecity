@@ -57,7 +57,8 @@ def labels_of(blocks, by):
     return {k: by[base(v)] for k, v in blocks.items() if base(v) in by}
 
 
-def write(name, blocks, by, x=(), z=(), y=(), floors=(), pieces=None):
+def write(name, blocks, by, x=(), z=(), y=(), floors=(), pieces=None, ways=()):
+    """ways are the spots people come in at, where that isn't a door or a gate."""
     lo = [min(k[i] for k in blocks) for i in range(3)]
     at = {tuple(k[i] - lo[i] for i in range(3)): v for k, v in blocks.items()}
     rows = sorted(at.items(), key=lambda e: (late(e[1]), e[0][1]))
@@ -66,6 +67,8 @@ def write(name, blocks, by, x=(), z=(), y=(), floors=(), pieces=None):
         f.writelines("%d %d %d minecraft:%s\n" % (*k, v) for k, v in rows)
     with open(f"pk/{name}.marks", "w") as f:
         f.writelines("%d %d %d %s\n" % (*k, v) for k, v in labels_of(at, by).items())
+    with open(f"pk/{name}.ways", "w") as f:
+        f.writelines("%d %d %d\n" % tuple(k[i] - lo[i] for i in range(3)) for k in ways)
     if pieces is not None:
         with open(f"pk/{name}.pieces", "w") as f:
             f.writelines("%d %d %d %d\n" % (*(k[i] - lo[i] for i in range(3)), n) for k, n in pieces.items())

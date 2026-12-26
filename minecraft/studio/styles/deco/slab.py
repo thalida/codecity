@@ -17,7 +17,7 @@ def crest(s, u0, u1, y):
 def slab(low, floors):
     """low counts the floors of the wings."""
     b, T, L = B(), 4 * floors, 4 * low
-    W, D, A = 27, 21, 6
+    W, D, A = 31, 21, 6
     wings, middle = {(x, z) for x in range(W) for z in range(2, D - 2)}, {(x, z) for x in range(A, W - A) for z in range(D)}
     hollow(b, wings | middle, 0, L), hollow(b, middle, L, T)
     put(b, {(x, z) for x, z in wings - middle}, L, L, ROOF)
@@ -28,7 +28,7 @@ def slab(low, floors):
             s.p(u, L, 0, TRIM), s.p(u, L + 1, 0, WALL)
             s.p(u, L + 2, 0, sl(TIP)) if u % 2 == 0 else None
         for u in spots:
-            window(s, u, 0, 1), strip(s, u, 5, L - 2 if u != 1 else L - 3, 0, tipped)
+            window(s, u, 0, 1), strip(s, u, 5, L - 1, 0, tipped)
             s.p(u, 4, 0, TRIM)
         for u in (v for v in range(0, s.n, 2) if s.way in ("east", "west") or v < A or v > W - A - 1):
             s.box(u, u, 5, L, 1, 1, WALL), s.p(u, L + 1, 1, sl(TIP)), s.box(u, u, 0, 4, 1, 1, FOOT), s.p(u, 4, 1, TRIM)
@@ -37,8 +37,7 @@ def slab(low, floors):
         first, n = 5 if front else L + 1, s.n
         a, c = 3, n - 4  # the lines of glass run between these
         for u in range(a + 1, c, 2):
-            edge = min(u - a, c - u) <= 1
-            strip(s, u, first, T - 3 if edge else T - 1, 0, tipped)
+            strip(s, u, first, T - 1, 0, tipped)
             window(s, u, 0, 1) if front else None
         for u in range(a, c + 1, 2):
             s.box(u, u, first if front else L + 2, T, 1, 1, WALL)
@@ -56,6 +55,6 @@ def slab(low, floors):
     F.box(m - 2, m + 2, 5, 7, 0, 1, TRIM), F.box(m - 1, m + 1, 5, 7, 0, 1, None)
     for u in (m - 1, m, m + 1):
         window(F, u, 4, 1)
-    F.box(m - 2, m + 2, 8, 8, 1, 1, TIP), entrance(F, m)
+    F.box(m - 2, m + 2, 8, 8, 1, 1, TIP), entrance(F, m, row=True)
     roof_house(b, A + 3, W - A - 4, 5, D - 6, T, 4)
     return b

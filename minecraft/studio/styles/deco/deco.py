@@ -36,6 +36,7 @@ BY = {
     "water_cauldron": "basin",
     "sea_lantern": "garden light",
     "potted_allium": "pot",
+    "lantern": "door light",
 }
 STEEL = worn("polished_deepslate", ("polished_deepslate", 68), ("deepslate_bricks", 32), gone=(("polished_deepslate", 22), ("deepslate_bricks", 33), ("cobbled_deepslate", 45)))
 ROWS = {
@@ -55,6 +56,7 @@ ROWS = {
     "pool": {100: ["mud"]},
     "basin": {100: ["cauldron"]},
     "garden light": {50: [("sea_lantern", 60), ("light_gray_concrete", 40)], 100: ["gray_concrete"]},
+    "door light": {100: [("lantern", 35), ("air", 65)]},
     "pot": {100: [("flower_pot", 50), ("air", 50)]},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")

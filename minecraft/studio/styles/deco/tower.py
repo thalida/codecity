@@ -17,9 +17,8 @@ def tower(tops):
         for s in sides(b, c[0], c[1], c[0], c[1]):
             for u in range(s.n):
                 off = abs(u - half)
-                last = T - 1 if off < 6 or part else T - 3
                 if off % 3 < 2 and off < half - 1:  # a bay of glass, then a pier
-                    strip(s, u, max(low, 4) + 1, last, 0, lambda q: TIP if q % 12 == 0 else WALL)
+                    strip(s, u, max(low, 4) + 1, T - 1, 0, lambda q: TIP if q % 12 == 0 else WALL)
                     window(s, u, 0, 1) if part == 0 else None
                 elif 0 < off < half:
                     s.box(u, u, low + (5 if part == 0 else 1), T, 1, 1, WALL)
@@ -46,5 +45,5 @@ def tower(tops):
     F.box(m - 2, m + 2, 5, 11, 0, 1, TRIM)
     for q in (4, 8):
         window(F, m - 1, q, 3), F.box(m - 1, m + 1, q + 1, q + 3, 1, 1, None)
-    F.box(m - 1, m + 1, 8, 8, 0, 1, TIP), F.box(m - 1, m + 1, 12, 12, 0, 1, TRIM), entrance(F, m, 0)
+    F.box(m - 1, m + 1, 8, 8, 0, 1, TIP), F.box(m - 1, m + 1, 12, 12, 0, 1, TRIM), entrance(F, m, 0, row=True)
     return b

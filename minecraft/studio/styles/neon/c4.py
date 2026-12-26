@@ -51,9 +51,9 @@ def stack(f):
             for z in range(8,z1+3): b.p(21,y,z,'iron_bars[north=true,south=true]')
             b.p(19,y,z1+1,'barrel[facing=up]'); b.p(19,y,9,'azalea'); b.p(20,y,9,'flowering_azalea') if 0 else None
     # street door in the left pile, framed in light, under its own little roof
-    F=Side(b,'south',z1-1,0,9); clear(F,1,8,1,2); F.box(1,8,1,2,0,0,EDGE); F.box(3,3,1,1,0,0,WALL); F.box(6,6,1,1,0,0,WALL); F.box(3,3,2,2,0,0,GOLD); F.box(6,6,2,2,0,0,GOLD); F.box(4,5,1,2,0,0,None); F.box(4,5,0,0,0,0,FR); F.box(3,6,3,3,0,0,GOLD)
+    F=Side(b,'south',z1-1,0,9); clear(F,1,8,1,2); F.box(1,8,1,2,0,0,EDGE); F.box(2,2,1,2,0,0,WALL); F.box(7,7,1,2,0,0,WALL); F.box(3,3,1,2,0,0,GOLD); F.box(6,6,1,2,0,0,GOLD); F.box(4,5,1,2,0,0,None); F.box(4,5,0,0,0,0,FR); F.box(3,6,3,3,0,0,GOLD)
     F.p(4,1,-1,'birch_door[facing=in,half=lower,hinge=left]'); F.p(4,2,-1,'birch_door[facing=in,half=upper,hinge=left]'); F.p(5,1,-1,'birch_door[facing=in,half=lower,hinge=right]'); F.p(5,2,-1,'birch_door[facing=in,half=upper,hinge=right]')
-    F.box(4,5,0,0,1,1,st(EDGE,'in')); F.box(2,7,3,3,1,3,FR); F.box(2,7,3,3,4,4,WALL)
+    F.box(4,5,0,0,1,1,st(EDGE,'in')); F.box(2,7,3,3,1,1,FR); F.box(2,7,3,3,2,2,WALL)
     for u in(1,8): F.box(u,u,0,2,1,1,'waxed_exposed_cut_copper')
     # outside stair up the left wall, turning at each floor
     for i in range(f-1):

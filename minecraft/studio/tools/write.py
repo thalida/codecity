@@ -98,6 +98,7 @@ def building(src,about,version,light=True):
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
     pieces={tuple(map(int,l.split()[:3])):int(l.split()[3]) for l in open(f'pk/{src}.pieces')} if about.get('yard') else {}; whole(src,pieces,about)
+    ways={tuple(map(int,l.split())) for l in open(f'pk/{src}.ways')} if os.path.exists(f'pk/{src}.ways') else set()
     if light and not about.get('yard'): print('  lamps in rooms and windows',src,*lit(B,M,about))
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):
@@ -109,7 +110,7 @@ def building(src,about,version,light=True):
     # a drawing may be wider than its blocks: empty room beside them moves the building on its plot
     size=[max(max(k[i] for k in B)+1,n) for i,n in enumerate(grow.get('size',(0,0,0)))]
     return {'size':size,'palette':states,'blocks':blocks,
-        'entities':[marker((0,below,0),{'building':about})]+[marker(k,{**({'label':M[k]} if k in M else {}),**({'piece':pieces[k]} if k in pieces else {})}) for k in sorted({*M,*pieces},key=order)],'DataVersion':version}
+        'entities':[marker((0,below,0),{'building':about})]+[marker(k,{**({'label':M[k]} if k in M else {}),**({'piece':pieces[k]} if k in pieces else {}),**({'way in':True} if k in ways else {})}) for k in sorted({*M,*pieces,*ways},key=order)],'DataVersion':version}
 def choices(l):
     even=[c if isinstance(c,tuple) else (c,None) for c in l]; left=100-sum(p or 0 for _,p in even); n=sum(p is None for _,p in even)
     out=[{'block':b,'percent':p if p is not None else left//n} for b,p in even]; assert sum(c['percent'] for c in out)==100,l; return out

@@ -66,9 +66,9 @@ def branch(f,w=10,D=14):
     b.box(X-3,T+1,0,X-1,T+3,1,'waxed_cut_copper'); b.box(X-3,T+4,0,X-1,T+4,1,sl(EDGE))
     # ---- street: the door in the branch, and its line painted on under the bridges to the main tower
     m=5; wide_in(F,m,0,3,LIT); F.box(0,w-1,4,4,1,3,FR); F.box(0,w-1,4,4,4,4,WALL);
-    b.box(w+3,-1,-1,w+3,-1,z1+2,WALL); b.box(w+3,-1,8,x2+2,-1,8,WALL)
+    b.box(w+3,-1,8,w+3,-1,z1+2,WALL); b.box(m+1,-1,z1+2,w+3,-1,z1+2,WALL); b.box(w+3,-1,8,x2+2,-1,8,WALL)
     # and a second door where that line ends, into the lit hall between the legs
     W=Side(b,'west',x2+3,4,D-5); q=next(u for u in range(W.n) if W.at(u,1,0)[2]==8); way_in(W,q,0,3,'works'); W.p(q,0,1,st(EDGE,'in')); W.p(q,0,-1,EDGE)
-    for z in(2,8,14): b.p(w+3,-1,z,LIT)
+    for z in(8,14): b.p(w+3,-1,z,LIT)
     return b
 if __name__=='__main__': write(branch(5),'nb5'); write(branch(10),'nb10')
