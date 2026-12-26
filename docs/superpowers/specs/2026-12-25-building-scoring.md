@@ -19,14 +19,14 @@ recognizable at a glance. The real builds say what each one looks like in that s
 The yard is scored on its own, next to real yards and not real houses. Its parts are the same for
 every style too: ground and path, edge and gate, planting, things standing in it, and how full it is.
 
-| Style | Top | Openings | Bottom | Signature | Hard to judge |
-| --- | --- | --- | --- | --- | --- |
-| Medieval | steep, curved roof | small, deep | heavy stone | crooked timber, jetties | roof joins |
-| Victorian | mansard or ornate gable | tall, framed, bays | raised, steps | trim and bay windows | too much trim |
-| Art deco | stepped crown | tall strips | grand entrance | upright lines, symmetry | repeats are correct |
-| Contemporary | flat, terraces | large glass | open or set back | clean slabs | plain is correct |
-| Neon | roof machinery, signs | lit strips | busy street front | light at night | must be judged at night too |
-| Mushroom | round cap | few, tucked in | grows from ground | reads as a mushroom | few real builds |
+| Style        | Top                     | Openings           | Bottom            | Signature               | Hard to judge               |
+| ------------ | ----------------------- | ------------------ | ----------------- | ----------------------- | --------------------------- |
+| Medieval     | steep, curved roof      | small, deep        | heavy stone       | crooked timber, jetties | roof joins                  |
+| Victorian    | mansard or ornate gable | tall, framed, bays | raised, steps     | trim and bay windows    | too much trim               |
+| Art deco     | stepped crown           | tall strips        | grand entrance    | upright lines, symmetry | repeats are correct         |
+| Contemporary | flat, terraces          | large glass        | open or set back  | clean slabs             | plain is correct            |
+| Neon         | roof machinery, signs   | lit strips         | busy street front | light at night          | must be judged at night too |
+| Mushroom     | round cap               | few, tucked in     | grows from ground | reads as a mushroom     | few real builds             |
 
 The table is a first guess until each style's real builds are collected.
 
@@ -59,6 +59,7 @@ Reviewers are the same kind of AI and can share a blind spot, so agreement alone
 Before and after from the same spots, without saying which is newer. Keep it only if a part got better
 and none got worse. If a part stays worse after a fix, redesign that part instead of nudging it.
 Once every part is as good, stop changing it.
+At most two rounds a style: see "When to stop" in `minecraft/BUILD-SYSTEM.md`.
 
 ## 7. Does the style hold together?
 
@@ -131,11 +132,11 @@ yet crossed out real builds they dislike.
 
 Six new reviewers, each comparing 8 parts with 3 real houses. All six caught every hidden test.
 
-| House | Better | As good | Worse |
-| --- | --- | --- | --- |
-| First house | 57 | 81 | 6 |
-| Hall | 55 | 81 | 8 |
-| Tower | 43 | 83 | 18 |
+| House       | Better | As good | Worse |
+| ----------- | ------ | ------- | ----- |
+| First house | 57     | 81      | 6     |
+| Hall        | 55     | 81      | 8     |
+| Tower       | 43     | 83      | 18    |
 
 - **Failed:** the tower's way in, worse than two or more real houses for 3 of 6 reviewers. The porch
   brackets hid the door.
@@ -148,12 +149,12 @@ Six new reviewers, each comparing 8 parts with 3 real houses. All six caught eve
 
 Four new reviewers. All four caught every hidden test.
 
-| House | Better | As good | Worse |
-| --- | --- | --- | --- |
-| First house | 39 | 56 | 1 |
-| Hall | 38 | 55 | 3 |
-| Tower | 35 | 55 | 6 |
-| Townhouse | 33 | 58 | 5 |
+| House       | Better | As good | Worse |
+| ----------- | ------ | ------- | ----- |
+| First house | 39     | 56      | 1     |
+| Hall        | 38     | 55      | 3     |
+| Tower       | 35     | 55      | 6     |
+| Townhouse   | 33     | 58      | 5     |
 
 - **Failed:** the tower's windows, worse than two or more real houses for 2 of 4 reviewers. They had
   been moved level with the wall after the third try, which made them flat.

@@ -176,11 +176,26 @@ scores it.
 7. Real scores are reported, bad ones too. Nothing is called good before it has passed.
 8. Thalida sees finished buildings after they pass, and approves everything before it goes in the mod.
 
+## When to stop
+
+A style gets at most two rounds of reviewers.
+
+1. **Done** when no part needs work, every size has a building, nothing floats, and I see nothing
+   plainly broken. That can be after the first round.
+2. After that, only plainly broken things are fixed: a gap, a floating block, something that vanishes.
+   Each fix is looked at once in the game. It does not start another round.
+3. Smaller notes go on a list for later. They don't hold the style up.
+4. If a part still needs work after round two, stop there too. Show Thalida the building and name the
+   weak part.
+5. Then send the finished set and start the next style. The blind sheet comes once, when all the
+   styles are built.
+
 ## Check at every step
 
 - [ ] Would a neon pack use this change as it is?
 - [ ] Is there a new number, name or special case in the code that describes a look?
 - [ ] Is this the simplest way, and does the next build need it?
+- [ ] Is this style already done? Then stop and start the next one.
 - [ ] Did I use the real game and real blocks?
 - [ ] Is every block name in the buildings and palettes one the game has? A made-up one leaves a gap.
 - [ ] Did I test it, and look at the whole result, on the plots and floors files really have?
