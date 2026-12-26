@@ -73,7 +73,9 @@ A pack is whole buildings, labels and palettes.
    filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
    the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A
    basement only counts as a floor if you say a floor starts there.
-5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and 100. The new block keeps the old one's form: stairs stay stairs, facing the same way. Its patch
+5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and 100. The new block keeps the old one's form: stairs stay stairs, facing the same way. If the new block has
+   no such form, the old one stays, so give stairs, slabs and walls a label of their own when a mix holds
+   blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
@@ -137,7 +139,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 
 The same list for every building in every style. Each line is about the building's own era:
 not "is this a good roof" but "is this a good roof for that era", next to real builds of it. Go through
-it on full-size pictures of all sides, new, halfway and fully weathered. Fix what fails before anyone
+it on full-size pictures of all sides, new, halfway and fully weathered, in every palette and in a few
+file colors. Fix what fails before anyone
 scores it.
 
 - [ ] **Shape:** the outline is one that era would build at this size, and is interesting without any
