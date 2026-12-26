@@ -21,7 +21,7 @@ def court(floors):
         put(b, curve, q + 2, q + 3, "glass")
         for u in (5, 6, 7, 9, 23, 25, 26, 27):
             window(F, u, q, 1)
-        for s, spots in ((S[1], (3, 7, 11, 15, 19, 23, 27)), (S[2], (6, 10, 14, 19)), (S[3], (3, 8, 12, 16))):
+        for s, spots in ((S[1], (3, 7, 11, 15, 19, 23, 27)), (S[2], (7, 11, 15, 19)), (S[3], (3, 7, 11, 15))):
             for u in spots:
                 window(s, u, q, 3)
         for x, s in ((m - 6, Side(b, "east", m - 6, D - IN, D - 1)), (m + 6, Side(b, "west", m + 6, D - IN, D - 1))):
