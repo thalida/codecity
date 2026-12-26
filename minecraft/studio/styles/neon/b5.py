@@ -58,6 +58,10 @@ def branch(f,w=10,D=14):
     shell(b,x2+1,X-1,3,D+3,T+1,T+5,EDGE); P=[Side(b,'south',D+3,x2+1,X-1),Side(b,'east',X-1,3,D+3),Side(b,'west',x2+1,3,D+3),Side(b,'north',3,x2+1,X-1)]
     for s in P: pane(s,1,s.n-2,T+2,T+4); s.box(0,s.n-1,T+5,T+5,0,1,WALL); [s.box(u,u,T+2,T+4,0,0,EDGE) for u in range(4,s.n-2,4)]
     b.box(x2+2,T+1,D+1,X-2,T+1,D+2,LIT); b.box(x2+1,T+6,3,X-1,T+6,D+3,sl(EDGE))
+    # the sign over the street: a branch leaving its line and coming back, lit on both faces
+    sx,sz=x2+2,D+1; b.box(sx,T+7,sz,sx+5,T+7,sz,EDGE)
+    for j,r in enumerate(('OO....','LL....','LL..PP','LLPPPP','LL....','OO....')):
+        for i,c in enumerate(r): b.p(sx+i,T+13-j,sz,{'O':LIT,'L':LIME,'P':PINK}.get(c))
     b.box(x2+2,T+1,0,x2+2,T+12,0,'polished_deepslate_wall'); b.p(x2+2,T+13,0,'redstone_block'); b.p(x2+2,T+14,0,'waxed_lightning_rod[facing=up]')
     b.box(X-3,T+1,0,X-1,T+3,1,'waxed_cut_copper'); b.box(X-3,T+4,0,X-1,T+4,1,sl(EDGE))
     # ---- street: the door in the branch, and its line painted on under the bridges to the main tower

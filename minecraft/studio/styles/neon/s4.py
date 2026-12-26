@@ -37,7 +37,7 @@ def screen(f,wide=3,deep=1):
         F.box(u0,u1,1,3,0,0,g); F.box(u0,u1,1,3,-1,-1,l)
         for u in range(u0+1,u1,3): F.box(u,u,1,2,-1,-1,'waxed_copper_bulb[lit=true]' if u%2 else 'lodestone')
         F.box(u0,u1,4,4,1,1,WALL); F.box(u0,u1,4,4,2,2,sl('smooth_stone'))
-    F.box(m-2,m+2,1,4,0,1,EDGE); F.box(m-1,m+1,1,3,0,1,LIME); F.box(m,m,1,2,0,1,None); F.p(m,1,-1,'warped_door[facing=in,half=lower]'); F.p(m,2,-1,'warped_door[facing=in,half=upper]'); F.p(m,3,-1,EDGE); F.p(m,0,1,EDGE); F.p(m,0,2,st(EDGE,'in')); F.box(m-3,m+3,5,5,0,3,FR); way_in(F,m,1,3,'glass',-1)
+    F.box(m-2,m+2,1,4,0,1,EDGE); F.box(m-1,m+1,1,3,0,1,LIME); F.box(m,m,1,2,0,1,None); F.p(m,1,-1,'warped_door[facing=in,half=lower]'); F.p(m,2,-1,'warped_door[facing=in,half=upper]'); F.p(m,3,-1,EDGE); F.p(m,0,1,EDGE); F.box(m-1,m+1,0,0,2,2,st(EDGE,'in')); F.box(m-3,m+3,5,5,0,3,FR); way_in(F,m,1,3,'glass',-1)
     # ---- sides and back: rooms, ducts, fans, and a zigzag stair down the back
     
     # street level: shutters and lit shop windows by turns, each under its own awning

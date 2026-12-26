@@ -89,6 +89,7 @@ def shop(floors=2,xs=(0,1),deep=1):
     for u in(0,12): b.box(X0+u,T+1,z-3,X0+u,T+7,z,FR)
     b.box(X0,T+1,z-3,X0+12,T+1,z,EDGE); b.box(X0,T+8,z-3,X0+12,T+8,z,sl('polished_deepslate')); S.box(0,12,T+7,T+7,1,1,sl('smooth_stone','top'))
     for u in(1,7): S.fan(u,T+2); S.box(u+1,u+3,T+3,T+5,0,0,PINK)
+    for x,way in((X0-1,'west'),(X0+13,'east')): b.box(x,T+3,z-2,x,T+5,z-1,td('iron',way,'bottom','true'))
     N=Side(b,'north',z-3,X0,X0+12)
     for u in(1,5,9): N.box(u,u+2,T+3,T+5,1,1,td('iron','out','bottom','true'))
     # ---- roof things

@@ -27,15 +27,13 @@ def bollard(p,x,z,k): p(x,1,z,'polished_deepslate_wall'); p(x,2,z,[LIME,LIT][k%2
 def bin_(p,x,z,k): p(x,1,z,'cauldron')
 def packages(p,x,z,k): # 3x3 on a pallet
     box(p,x,x+2,1,1,z,z+2,sl('bamboo','bottom')); a,c=[('orange_concrete','white_concrete'),('barrel[facing=up]','light_blue_concrete'),('magenta_concrete','barrel[facing=south]')][k%3]
-    box(p,x,x+2,1,1,z,z+2,'bamboo_planks'); box(p,x,x+1,2,2,z,z+1,a); p(x+2,2,z,c); p(x,3,z,c); p(x+2,2,z+2,c)
+    box(p,x,x+2,1,1,z,z+2,'bamboo_planks'); box(p,x,x+1,2,2,z,z+1,a); p(x+2,2,z,c); p(x,3,z,c); p(x+2,2,z+2,c); p(x,4,z,td('bamboo','south','bottom','false'))
 def stack(p,x,z,k): # 2x2
     box(p,x,x+1,1,1,z,z+1,'barrel[facing=up]'); p(x,2,z,['yellow_concrete','orange_concrete','lime_concrete'][k%3]); p(x+1,2,z,'white_concrete'); p(x,3,z,'barrel[facing=south]')
 def container(p,x,z,k): # 5x3: ribbed, doors at one end
     c=['orange_concrete','magenta_concrete','light_blue_concrete'][k%3]
-    box(p,x,x+4,1,3,z,z+2,c)
-    for u in range(1,4,2): box(p,x+u,x+u,2,2,z+2,z+2,td('iron','south','bottom','true')) if 0 else None
-    for u in(0,4): box(p,x+u,x+u,1,3,z,z+2,'gray_concrete')
-    box(p,x+1,x+3,3,3,z,z+2,'gray_concrete'); box(p,x+1,x+3,2,2,z+2,z+2,'black_concrete'); p(x+2,2,z+2,GOLD)
+    for u in range(5): box(p,x+u,x+u,1,2,z,z+2,c if u%2 else c.replace('concrete','terracotta'))
+    box(p,x,x+4,3,3,z,z+2,sl('smooth_stone'))
 def lifter(p,x,z,k): # 5x2: a small forklift with a package on its forks
     box(p,x+1,x+2,1,1,z,z+1,'yellow_concrete'); box(p,x+1,x+1,2,2,z,z+1,'black_concrete'); p(x+2,2,z,st('polished_deepslate','west')); p(x+2,2,z+1,st('polished_deepslate','west'))
     box(p,x+3,x+3,1,3,z,z+1,'iron_bars[north=true,south=true]'); box(p,x+4,x+4,1,1,z,z+1,sl('smooth_stone')); p(x,1,z,'polished_deepslate'); p(x,1,z+1,'polished_deepslate'); p(x+1,3,z,sl('polished_deepslate')); p(x+1,3,z+1,sl('polished_deepslate')); p(x,2,z,'redstone_torch')
@@ -77,7 +75,7 @@ def yard(name,ground,things,front,gatecolor,tube,hedge=False):
     def add(thing,*at): now[1]+=1; now[0]=now[1]; thing(p,*at); now[0]=None
     x=SIDE; xs=[]
     for s in 'LR':
-        for i,w in enumerate(W): xs.append((x,w)); x+=w
+        for w in(W if s=='L' else W[::-1]): xs.append((x,w)); x+=w  # small things beside the gate, so the door stays in view
         if s=='L': gx=x+3; x+=7
     X=x+SIDE; z=NEAR; zs=[]
     for s in 'BF':
@@ -142,5 +140,5 @@ def garden(x,z,X,Z,gx,xs,zs):
     return 'smooth_stone' if x in lines or z in rows or x in(1,X-2) else 'warped_nylium' if (x//3+z//2)%4==0 else 'moss_block'
 if __name__=='__main__':
     yard('yn',board,[chip,chip_small,sink,caps,resistor,coil,bollard,stack],[chip_small,resistor,caps,sink,lamp,vending],WALL,LIME)
-    yard('ym',bays,[container,packages,lifter,stack,charger,bin_,bollard,vending],[container,packages,stack,vending,lamp],WALL,GOLD)
+    yard('ym',bays,[container,packages,lifter,stack,charger,bin_,bollard,vending],[packages,stack,vending,lamp],WALL,GOLD)
     yard('yg',garden,[pool,glowbed,holo,planter_wide,planter,planter_one,bollard,bench],[planter_wide,holo,planter,bench,lamp],WALL,PINK,hedge=True)
