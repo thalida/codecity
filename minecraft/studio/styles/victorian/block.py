@@ -1,0 +1,59 @@
+"""The corner block: shop windows below, a bowed roof with round dormers, a domed round corner."""
+
+from vkit import *  # noqa: F403
+
+
+def block(across, back, floors):
+    """across and back count bays of six."""
+    b, T = B(), 4 * floors
+    W, Z = 6 * across + 1, 6 * back
+    b.box(0, -1, 0, W - 1, -1, Z, FOOT)
+    S = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
+    for s in S:
+        shop = s.way in ("south", "east")
+        for u in range(1, s.n - 5, 6):
+            for q in range(0, T, 4):
+                if q == 0 and shop:
+                    s.window(u + 1, q, 3, 0, 4)
+                    s.box(u + 1, u + 4, 1, 1, 0, 0, WALL)
+                elif q in (0, 4, T - 4):
+                    s.window(u + 1, q), s.window(u + 4, q)
+                elif q % 8 == 0:
+                    s.hooded(u + 1, q), s.hooded(u + 4, q)
+                else:
+                    s.window(u + 1, q), s.window(u + 4, q)
+                    s.p(u + 1, q, 1, sl(TRIM, "top")), s.p(u + 4, q, 1, sl(TRIM, "top"))
+        for u in range(0, s.n, 6):
+            pier(s, u, 0, 3) if shop else None
+        s.box(0, s.n - 1, 4, 4, 0, 0, TRIM), cornice(s, 0, s.n - 1, 3) if shop else band(s, 0, s.n - 1, 4)
+        if T > 16:
+            s.box(0, s.n - 1, T - 4, T - 4, 0, 0, TRIM), band(s, 0, s.n - 1, T - 4)
+        s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
+    bowed(b, 0, W - 1, 0, Z, T + 1)
+    for s in S:
+        for u in range(1, s.n - 5, 6):
+            round_dormer(s, u + 2, T + 1, 0, 4)
+    r, cx, cz = 5, W - 4, Z - 3
+    drum(b, cx, cz, r, 0, T + 6)
+    b.box(cx - r + 1, 1, cz - r + 1, W - 2, T - 1, Z - 1, None)
+    for q in range(4, T, 4):
+        b.box(cx - r + 1, q, cz - r + 1, W - 2, q, Z - 1, FLOOR)
+    outside = [(x, z) for x, z, rim in disc(r) if rim and (cx + x > W - 1 or cz + z > Z)]
+    for x, z in outside:
+        b.p(cx + x, 0, cz + z, FOOT)
+        for q in range(0, T + 4, 4):
+            tall = q in (0, T)
+            if (x, z) in ((r, 0), (0, r)) or abs(x) == abs(z) or tall and r in (x, z):
+                b.box(cx + x, q + 1, cz + z, cx + x, q + 2, cz + z, GLASS), b.p(cx + x, q + 3, cz + z, STAIN)
+            if q in (4, T - 4, T) or q and q % 8 == 0:
+                b.p(cx + x, q, cz + z, TRIM)
+    drum(b, cx, cz, r, T + 5, T + 5, TRIM), drum(b, cx, cz, r + 1, T + 6, T + 6, TRIM, TRIM)
+    crowned(b, cx, cz, r, T + 7)
+    portal(S[0], 6 * (across // 2 - 1) + 3 if across > 2 else 3, 2, 1)
+    for x in (3, W - 13):
+        chimney(b, x, 5, T + 6, T + 13, 2, 3)
+    return b
+
+
+if __name__ == "__main__":
+    save(block(4, 3, 6), "vb1"), save(block(6, 5, 14), "vb2")

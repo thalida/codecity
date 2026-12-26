@@ -6,6 +6,13 @@ POST = "polished_calcite_wall"
 OUT = 4  # how deep the porch is
 
 
+def lace(b, x, z, rim, porch):
+    """A carved board hanging under the edge of the porch roof."""
+    for way, back, i, j in (("south", "north", 0, 1), ("north", "south", 0, -1), ("east", "west", 1, 0), ("west", "east", -1, 0)):
+        if (x + i, z + j) not in porch:
+            return b.p(x, 3, z, f"pale_oak_trapdoor[facing={back},half=top,open=true]")
+
+
 def villa(wide, floors, deep=19):
     b, T, Z = B(), 4 * floors, deep - 1
     cx, cz, r = wide - 2, Z - 1, 4
@@ -25,8 +32,8 @@ def villa(wide, floors, deep=19):
     F = S[0]
     for s in S:
         for q in range(0, T, 4):
-            for u in range(3, s.n - 3, 4):
-                s.window(u, q) if q == 0 else s.hooded(u, q) if q % 8 == 4 else s.window(u, q)
+            for u in range(3, s.n - 3, 5):
+                s.window(u, q, 3, 0, 2) if q in (0, T - 4) else s.hooded(u, q, 0, 2)
         for q in range(8, T, 4):
             band(s, 0, s.n - 1, q)
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
@@ -40,7 +47,7 @@ def villa(wide, floors, deep=19):
         if post and far:
             b.box(x, 1, z, x, 3, z, POST)
         else:
-            b.p(x, 1, z, "pale_oak_fence"), b.p(x, 3, z, "pale_oak_trapdoor[facing=south,half=top,open=false]")
+            b.p(x, 1, z, "pale_oak_fence"), lace(b, x, z, rim, porch)
     for x, z in step:
         b.p(x, 0, z + 1, st("stone_brick", "north")), b.p(x, 0, z, FOOT)
     F.box(6, 8, 1, 3, 0, 0, TRIM), F.door(7, 1), F.p(7, 3, 0, STAIN), F.p(7, 3, -1, LAMP)
@@ -61,8 +68,8 @@ def villa(wide, floors, deep=19):
     for y, o, v in ((T + 5, r, TRIM), (T + 6, r + 1, TRIM)):
         for x, z, edge in disc(o):
             b.p(cx + x, y, cz + z, v)
-    bell(b, cx, cz, r + 0.6, T + 7)
-    chimney(b, 4, 4, T + 1, top + 6, 3, 2), chimney(b, wide - 9, 4, T + 1, top + 6, 3, 2)
+    crowned(b, cx, cz, r, T + 7)
+    chimney(b, 4, 4, T + 1, top + 5, 2, 2), chimney(b, wide - 9, 4, T + 1, top + 5, 2, 2)
     return b
 
 

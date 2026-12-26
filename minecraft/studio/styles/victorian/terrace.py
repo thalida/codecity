@@ -40,7 +40,7 @@ def terrace(kinds, floors, deep=16):
     for s in (R, L):
         for q in range(0, T, 4):
             for z in (3, *range(8, Z - 5, 4), Z - 3):
-                s.hooded(z, q)
+                s.hooded(z, q) if q < T - 4 else s.window(z, q)
     for s in (F, K, R, L):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), cornice(s, 0, s.n - 1, T - 1)
     top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0, 0.5, 1, 1.5), rail=False)
@@ -50,12 +50,13 @@ def terrace(kinds, floors, deep=16):
         if kind == "end":
             break
         for q in range(0, T, 4):
-            K.hooded(W - 1 - u - 3, q, 0, 1)
+            top_floor = q == T - 4
+            (K.window if top_floor else K.hooded)(W - 1 - u - 3, q, *((3, 0) if top_floor else (0, 1)))
             if kind == "half":
-                F.window(u + 2, q, 3, 0, 2) if q == 0 else F.hooded(u + 2, q, 0, 2)
+                F.window(u + 2, q, 3, 0, 2) if q == 0 or top_floor else F.hooded(u + 2, q, 0, 2)
                 continue
-            K.hooded(W - 1 - u - 7, q), bay(F, u + 1, q)
-            F.hooded(u + 8, q) if q > 4 else F.window(u + 8, q, 3) if q else None
+            (K.window if top_floor else K.hooded)(W - 1 - u - 7, q), bay(F, u + 1, q)
+            F.hooded(u + 8, q) if 4 < q < T - 4 else F.window(u + 8, q, 3) if q else None
         if kind == "half":
             round_dormer(F, u + 2, T + 1)
         else:

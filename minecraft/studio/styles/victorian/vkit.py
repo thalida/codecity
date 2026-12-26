@@ -163,18 +163,26 @@ def slope(b, x0, x1, z0, z1, y, rows, steep=2, ends=True):
     return (rows - 1) // steep
 
 
-BELL = (1.0, 1.0, 0.98, 0.93, 0.85, 0.72, 0.52, 0.34, 0.26)
-
-
-def bell(b, cx, cz, r, y, tip=3):
-    """A dome that draws in to a small neck at the top."""
-    spire(b, cx, cz, y, [r * k for k in BELL], SLATE, tip)
-
-
 def dome(b, cx, cz, r, y, v=SLATE, tall=1.0, tip=1):
     n = int(r * tall)
     spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.5)) ** 2) ** 0.5 * r for i in range(n + 1)], v, tip)
     return y + n
+
+
+def crowned(b, cx, cz, r, y):
+    """A full round dome with a little glass turret on top."""
+    n = r + 1
+    spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.7)) ** 2) ** 0.5 * (r + 0.4) for i in range(n)], SLATE, 0)
+    top = y + n
+    b.box(cx - 1, top, cz - 1, cx + 1, top, cz + 1, TRIM)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            b.box(cx + i, top + 1, cz + j, cx + i, top + 2, cz + j, "polished_calcite_wall" if i and j else GLASS)
+    b.p(cx, top + 1, cz, LAMP), b.p(cx, top + 2, cz, LAMP)
+    for w in sides(b, cx - 1, cx + 1, cz - 1, cz + 1):
+        w.box(0, 2, top + 3, top + 3, 0, 0, sl(SLATE_))
+    b.p(cx, top + 3, cz, SLATE), b.p(cx, top + 4, cz, "polished_calcite_wall")
+    b.box(cx, top + 5, cz, cx, top + 6, cz, "lightning_rod[facing=up]")
 
 
 def bowed(b, x0, x1, z0, z1, y, rows=(0, 0, 0.5, 1, 1.5, 2.5, 3.5), rail=True):
@@ -222,6 +230,24 @@ def shaped(s, u0, y, o=0, deep=3):
     s.box(u0 + 2, u0 + 3, y + 7, y + 7, o, o, TRIM), s.box(u0 + 2, u0 + 3, y + 8, y + 8, o, o, sl(TRIM))
     s.box(u0 + 2, u0 + 3, y + 1, y + 3, o, o, GLASS), s.box(u0 + 2, u0 + 3, y + 4, y + 4, o, o, STAIN)
     s.box(u0 + 1, u0 + 4, y + 5, y + 5, o + 1, o + 1, sl(TRIM)), s.box(u0 + 2, u0 + 3, y, y, o + 1, o + 1, sl(TRIM, "top"))
+
+
+def pier(s, u, y0, y1, o=1):
+    """A flat stone pier up a wall, on a wider foot."""
+    s.box(u, u, y0 + 1, y1, o, o, QUOIN), s.p(u, y0, o, FOOT)
+
+
+def portal(s, u, wide=2, o=1):
+    """A front door under a round stone arch. u is the left leaf; a wide one has two leaves."""
+    a, c = u - 1, u + wide
+    s.box(a, c, 1, 4, 0, o, TRIM), s.box(u, c - 1, 1, 3, 0, o, None)
+    s.p(u, 3, o, st(TRIM, "left", "top")), s.p(c - 1, 3, o, st(TRIM, "right", "top"))
+    if wide == 1:
+        s.p(u, 3, o, None)
+    s.door(u, 1), s.door(c - 1, 1, hinge="right") if wide > 1 else None
+    s.box(u, c - 1, 3, 3, 0, 0, STAIN), s.box(u, c - 1, 3, 3, -1, -1, LAMP)
+    s.box(a, c, 5, 5, o, o, sl(TRIM)), s.box(a, c, 0, 0, o, o, FOOT)
+    s.box(u, c - 1, 0, 0, o + 1, o + 1, st("stone_brick", "in"))
 
 
 def save(b, name):
