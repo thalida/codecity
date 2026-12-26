@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Pre-push gate: run the same checks CI runs before allowing a push to origin.
+# Pre-push gate: run the checks CI runs on the folders this push changes.
 # Bypass with: git push --no-verify
 #
 # What runs, side by side (none of them needs another's result):
-#   - Python tests (api/) — pytest
-#   - Python lint + format — ruff check, ruff format --check
-#   - Python comment cap — api/, bin/, scripts/
-#   - Python types (api/) — pyright, strict
-#   - Frontend tests (app/) — vitest
-#   - Frontend lint + typecheck (app/)
-#   - Formatting — prettier --check (whole repo, from the root)
-#   - Generated TS types still match the Pydantic models
+#   - api/, bin/, scripts/: pytest, ruff, comment cap, pyright (strict)
+#   - app/: vitest, eslint, typecheck
+#   - api/ or app/: generated TS types still match the Pydantic models
+#   - minecraft/: its own tests
+#   - minecraft/ or app/: the settings and layouts the mod copies still match
+#   - always: prettier --check (whole repo, from the root)
+#   - all of it when this gate or something it runs on changes
 #
 # Most of it runs in containers, so the gate doesn't depend on whatever the host
 # happens to have installed. The exception is the Python comment cap, which is
@@ -54,6 +53,19 @@ check() {
     NAMES+=("$name")
     PIDS+=($!)
 }
+
+# What GitHub doesn't have yet: since the branch's last push, or since main when
+# it is new there. Git names both ends on stdin.
+CHANGED=
+while read -r _ local_sha _ remote_sha; do
+    case $local_sha in *[!0]*) ;; *) continue ;; esac
+    git cat-file -e "$remote_sha^{commit}" 2>/dev/null \
+        || remote_sha=$(git merge-base origin/main "$local_sha")
+    CHANGED+=$(git diff --name-only --no-renames "$remote_sha" "$local_sha")$'\n'
+done
+SHARED='bin/git-hooks/|docker-compose\.test\.yml$|\.env$|justfile$|Dockerfile$'
+touched() { grep -qE "^($SHARED|$1)" <<<"$CHANGED"; }
+
 COMPOSE=(docker compose -f docker-compose.test.yml run --rm --label "$LABEL=$$")
 
 # app/'s comment cap runs over what this push changes, not the whole tree: that
@@ -63,19 +75,31 @@ CHANGED_APP=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- 'app
     | grep -E '\.(js|mjs|cjs|ts|tsx|css)$' | sed 's|^app/||' | tr '\n' ' ' || true)
 
 echo "[pre-push] running quality gate on $PWD"
-check pytest "${COMPOSE[@]}" pytest
-check ruff "${COMPOSE[@]}" ruff
-check comments uv run python bin/check-comments.py api bin scripts
-check pyright "${COMPOSE[@]}" pyright
-check vitest "${COMPOSE[@]}" vitest
-# Same command `just lint` runs, so the gate and the recipe can't diverge.
-check eslint+typecheck "${COMPOSE[@]}" vitest \
-    sh -c "npm run lint && npm run typecheck \
-        && { [ -z '$CHANGED_APP' ] || npx eslint $CHANGED_APP; }"
+if touched 'api/|bin/|scripts/|pyproject\.toml$|uv\.lock$'; then
+    check pytest "${COMPOSE[@]}" pytest
+    check ruff "${COMPOSE[@]}" ruff
+    check comments uv run python bin/check-comments.py api bin scripts
+    check pyright "${COMPOSE[@]}" pyright
+fi
+if touched 'app/'; then
+    check vitest "${COMPOSE[@]}" vitest
+    # Same command `just lint` runs, so the gate and the recipe can't diverge.
+    check eslint+typecheck "${COMPOSE[@]}" vitest \
+        sh -c "npm run lint && npm run typecheck \
+            && { [ -z '$CHANGED_APP' ] || npx eslint $CHANGED_APP; }"
+fi
+# uv writes the schema on the host, the container regenerates and diffs it.
+if touched 'api/|app/|scripts/|uv\.lock$'; then
+    check generated-types just check-types-fresh
+fi
+if touched 'minecraft/'; then
+    check minecraft just test-mc
+fi
+if touched 'minecraft/|app/'; then
+    check minecraft-export just mc-export-check
+fi
 # Its own container: the app-scoped vitest service can't see the root config.
 check prettier "${COMPOSE[@]}" prettier
-# uv writes the schema on the host, the container regenerates and diffs it.
-check generated-types just check-types-fresh
 
 # A stalled download would otherwise hold the push open with nothing to show.
 LIMIT=${PRE_PUSH_TIMEOUT:-600}
