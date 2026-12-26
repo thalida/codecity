@@ -128,6 +128,25 @@ https://www.youtube.com/watch?v=yDf2aYI6k58 frames 0:51, 2:34, 9:26, 12:51, 16:1
 - Front made of joined strips, white, orange, red and purple, with a full-height light tube on the corner:
   https://www.youtube.com/watch?v=5K9OXb32srY frame 5:32.
 
+### N21. Night City tour (shaders, dark) https://www.youtube.com/watch?v=YQ_dukCVL_U
+Frames 0:51, 3:07, 5:23, 5:57, 7:39.
+- Paving with a white lit line set into it, and yellow and black slanted stripes at the edge of a drop (5:23).
+- Lamp posts are dark walls 6 to 8 high with a white lit box on a short arm (0:51), the same post again and again along a street.
+- Two short fat towers of red and white upright stripes among brown and gray ones (5:57): one strong color is enough to find them.
+
+### N22. Cyber apartment (part 1) https://www.youtube.com/watch?v=tzTF4SvD4JM
+Frames 0:49, 12:13, 15:28, 20:21, 23:36.
+- White frame first, one upright at each corner and a beam at every floor, then purple glass over glowstone, then black ledges in front.
+- The black and purple bands are cut to different lengths and stepped at their ends, so no two floors match, but the white frame keeps it tidy.
+
+## The real place behind the look
+
+### R1. Kowloon Walled City (documentary) https://www.youtube.com/watch?v=4YuNvIfM-YA
+Frames 7:14, 9:28, 10:35, 15:02.
+- Narrow buildings pressed together, each its own height, so the top edge is a row of uneven steps.
+- Every balcony is closed in differently: cage, boards, faded blue, green or pink panel, washing. The floor lines still run level.
+- Street: signs reach out over the road above head height, stacked in several rows; crates, cardboard and barrels against the wall.
+
 ## Parts, from idea videos (plain Minecraft)
 
 | Part | How it is built | Seen at |
@@ -146,3 +165,8 @@ https://www.youtube.com/watch?v=yDf2aYI6k58 frames 0:51, 2:34, 9:26, 12:51, 16:1
 | Rubbish | Brown trapdoors and carpets as cardboard, cobweb scraps, old sofa, cart, bins | [5:13](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=313), [6:09](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=369) |
 | Food stall | Striped awning 5 or 6 wide, counter, stools | [10:53](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=653) |
 | Vending machine | Copper box 4 wide with a lit middle and pictures | [11:50](https://www.youtube.com/watch?v=XWnkm2pLXzk&t=710) |
+| Fan | Round, 5 or 7 wide, stairs for the ring and trapdoors for blades; two sizes side by side joined by a pipe | [0:48](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=48), [2:24](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=144) |
+| Smoke stack | Gray column in red and white bands, with a walkway of bars and lights round it near the top | [11:58](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=718), [19:57](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=1197) |
+| Rooftop hut | Dark stone box 5 wide with a barred window and orange pipes over its corners | [5:35](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=335) |
+| Dish and mast group | White dish of stairs next to 3 or 4 thin red and white masts of different heights, red light on each tip | [15:10](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=910), [23:09](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=1389) |
+| Wall picture | Small picture on a gray patch with ragged edges, light behind it | [13:34](https://www.youtube.com/watch?v=DOv-BvZtu4g&t=814) |
