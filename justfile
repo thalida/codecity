@@ -187,11 +187,11 @@ mc-pack-draw style:
     @cd minecraft/studio && python3 tools/pack.py {{style}}
 
 # Grow every size of a pack, new and ruined, and list what is broken.
-mc-pack-check style:
+mc-pack-check style: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} every
 
 # Grow plots to look at: NAME=building,yard,floors,plot,age,color,palette
-mc-pack-grow style +plots:
+mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
 
 # Open the real game by day or night with grown plots standing in it: NAME=PLOT

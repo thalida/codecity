@@ -70,10 +70,10 @@ class Side:
         s.box(u - 1, u + w, q, q, 1, 1, sl(TRIM, "top")) if sill else None
 
     def pair(s, u, q):
-        """A window four wide between two slim columns, on one ledge."""
-        s.window(u, q, 3, 0, 4), s.box(u, u + 3, q, q, 1, 1, sl(TRIM, "top"))
-        s.box(u + 1, u + 2, q + 3, q + 3, 1, 1, sl(TRIM, "top"))
-        for i in (u, u + 3):
+        """A window four wide with a slim column on each side of the glass, on one ledge."""
+        s.window(u, q, 3, 0, 4), s.box(u - 1, u + 4, q, q, 1, 1, sl(TRIM, "top"))
+        s.box(u, u + 3, q + 3, q + 3, 1, 1, sl(TRIM, "top"))
+        for i in (u - 1, u + 4):
             s.box(i, i, q + 1, q + 2, 1, 1, "polished_calcite_wall"), s.p(i, q + 3, 1, st(TRIM, "in", "top"))
 
     def door(s, u, y, o=0, v="dark_oak_door", hinge="left"):
@@ -228,21 +228,20 @@ def round_dormer(s, u, y, o=0, deep=3):
     s.box(u, u + 1, y + 5, y + 5, o, o, sl(TRIM))
 
 
-def shaped(s, u0, y, o=0, deep=3):
-    """A curved gable six wide: broad shoulders, a round head, a pale edge, a tall window."""
-    rows = ((0, 5), (0, 5), (0, 5), (0, 5), (1, 4), (1, 4), (1, 4), (2, 3))
+def shaped(s, u0, y, o=0, deep=3, h=4):
+    """A curved gable six wide: broad shoulders h rows tall, a round head, a pale edge, a window."""
+    rows = ((0, 5),) * h + ((1, 4), (1, 4), (1, 4), (2, 3))
     for i, (a, c) in enumerate(rows):
         s.box(u0 + a, u0 + c, y + i, y + i, o, o, WALL)
         s.box(u0 + a, u0 + c, y + i, y + i, o - deep, o - 1, SLATE)
-        s.box(u0 + 2, u0 + 3, y + i, y + i, o - deep, o - 1, None) if i < 5 else None
+        s.box(u0 + 2, u0 + 3, y + i, y + i, o - deep + 1, o - 1, None) if i <= h else None
     for a, half in ((0, "right"), (5, "left")):
-        s.box(u0 + a, u0 + a, y, y + 2, o, o, TRIM), s.p(u0 + a, y + 3, o, TRIM)
-        s.p(u0 + a, y + 4, o, st(TRIM, half))
+        s.box(u0 + a, u0 + a, y, y + h - 1, o, o, TRIM), s.p(u0 + a, y + h, o, st(TRIM, half))
     for a, half in ((1, "right"), (4, "left")):
-        s.box(u0 + a, u0 + a, y + 5, y + 5, o, o, TRIM), s.p(u0 + a, y + 6, o, st(TRIM, half))
-    s.box(u0 + 2, u0 + 3, y + 7, y + 7, o, o, TRIM), s.box(u0 + 2, u0 + 3, y + 8, y + 8, o, o, sl(TRIM))
-    s.box(u0 + 2, u0 + 3, y + 1, y + 3, o, o, GLASS), s.box(u0 + 2, u0 + 3, y + 4, y + 4, o, o, STAIN)
-    s.box(u0 + 1, u0 + 4, y + 5, y + 5, o + 1, o + 1, sl(TRIM)), s.box(u0 + 2, u0 + 3, y, y, o + 1, o + 1, sl(TRIM, "top"))
+        s.box(u0 + a, u0 + a, y + h + 1, y + h + 1, o, o, TRIM), s.p(u0 + a, y + h + 2, o, st(TRIM, half))
+    s.box(u0 + 2, u0 + 3, y + h + 3, y + h + 3, o, o, TRIM), s.box(u0 + 2, u0 + 3, y + h + 4, y + h + 4, o, o, sl(TRIM))
+    s.box(u0 + 2, u0 + 3, y + 1, y + h - 1, o, o, GLASS), s.box(u0 + 2, u0 + 3, y + h, y + h, o, o, STAIN)
+    s.box(u0 + 1, u0 + 4, y + h + 1, y + h + 1, o + 1, o + 1, sl(TRIM)), s.box(u0 + 2, u0 + 3, y, y, o + 1, o + 1, sl(TRIM, "top"))
 
 
 def pier(s, u, y0, y1, o=1):

@@ -1,5 +1,5 @@
 """games.py open day|night NAME=PLOT ... [add] : opens a game with these plots of build/plots standing in it, and keeps it open for look.py.
-The last word `add` leaves the other game open. `games.py close` closes both."""
+The last word `add` leaves the other game open and only reopens this one. `games.py close` closes both."""
 import fcntl,json,os,subprocess,sys,time
 from common import BUILD,MINECRAFT,java_home
 S=f'{BUILD}/'; os.makedirs(S+'walk',exist_ok=True)
@@ -33,11 +33,11 @@ def pick(night=False):
         if ok:=[r for r in ('req2' if night else 'req',) if ready(r)]: return min(ok,key=lambda r:sum(f.endswith('.req') for f in os.listdir(f'{S}walk/{r}')))
         time.sleep(.3)
     sys.exit('no game got ready')
-def close():
-    for r in GAMES:
+def close(which=GAMES):
+    for r in which:
         if running(r): open(f'{S}walk/{r}/stop','w').close()
     for _ in range(200):
-        if not any(map(running,GAMES)): return
+        if not any(map(running,which)): return
         time.sleep(.2)
     sys.exit('a game did not close')
 if __name__=='__main__':
@@ -48,10 +48,10 @@ if __name__=='__main__':
     if gone:=[k for k in at if not os.path.exists(f'{S}plots/{k}.txt')]: sys.exit(f'not grown yet: {gone}')  # the game would crash on them
     beside='add' in sys.argv; old={}
     if beside:
+        close(which)
         stands=''.join(open(f'{S}walk/{jobs}.jobs').read() for r,(_,jobs) in GAMES.items() if r not in which and running(r))
         old={a:v for a,v in json.load(open(S+'walk/houses.json')).items() if f'/{v[0]}.txt ' in stands}  # a closed game's names are free
         assert not set(old)&set(names),'names already used'
-        assert not running(which[0]),'that game is already open'
     else: close()
     json.dump({**old,**{a:[k,at[k]] for a,k in names.items()}},open(S+'walk/houses.new','w')); os.replace(S+'walk/houses.new',S+'walk/houses.json')
     extra=open(S+'walk/extra.txt').read().split('\n') if os.path.exists(S+'walk/extra.txt') else []  # commands to run once everything stands

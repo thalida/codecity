@@ -25,7 +25,7 @@ def house(floors, between=4, deep=20):
         for q in range(4, T, 4):
             s.box(0, s.n - 1, q, q, 0, 0, TRIM)
         s.box(0, s.n - 1, T, T, 0, 0, TRIM), band(s, 0, s.n - 1, T)
-    top = bowed(b, 0, W - 1, 0, Z, T + 1, ROOF if floors > 1 else ROOF[:-1])
+    top = bowed(b, 0, W - 1, 0, Z, T + 1, ROOF)
     for s in (R, L):
         round_dormer(s, 9, T + 1, 0, 4)
     for u in (2, W - 8):
@@ -34,7 +34,7 @@ def house(floors, between=4, deep=20):
         for i, o in (*ROOM, *PANES, *POSTS):
             if o:
                 F.p(u + i, T, o, TRIM), F.p(u + i, T + 1, o, sl(SLATE_) if o > 1 else SLATE)
-        round_dormer(F, u + 2, T + 1, 0, 4) if floors > 1 else shaped(F, u, T + 1, 0, 5)  # a low house needs a skyline
+        round_dormer(F, u + 2, T + 1, 0, 4) if floors > 1 else shaped(F, u, T + 1, 0, 5, 2)  # a low house needs a skyline
     round_dormer(K, m - 1, T + 1, 0, 4)
     F.box(m - 2, m + 2, 0, 0, 1, 2, FOOT), F.box(m - 1, m + 1, 0, 0, 3, 3, st("stone_brick", "in"))
     for u in (m - 2, m + 2):

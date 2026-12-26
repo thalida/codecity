@@ -46,9 +46,13 @@ def block(across, back, floors):
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, "glass")
             elif {x, z} == {r - 1, r - 3}:
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, QUOIN)
+            elif 0 < q < T and 1 in (abs(x), abs(z)):  # a post on each side of a narrow window
+                b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, TRIM)
             if q in (4, T - 4, T) or q and q % 8 == 0:
                 b.p(cx + x, q, cz + z, TRIM)
+    roof = {k: v for k, v in b.d.items() if k[1] == T + 6 and (k[0] - cx) ** 2 + (k[2] - cz) ** 2 > (r + 0.35) ** 2}
     drum(b, cx, cz, r, T + 5, T + 5, TRIM), drum(b, cx, cz, r + 1, T + 6, T + 6, TRIM, TRIM)
+    b.d.update(roof)  # the ledge stops where the main roof begins
     crowned(b, cx, cz, r, T + 7)
     portal(S[0], 8, 2, 1, cap=False)
     for x in (3, W - 12):

@@ -15,7 +15,8 @@ def arched(s, u, q):
 def storey(s, u, q):
     """What sets a floor apart, so a tall one isn't the same all the way up: a balcony, a stone frame, or neither."""
     if q % 12 == 0:
-        s.box(u - 1, u + 3, q, q, 0, 1, TRIM), s.box(u - 1, u + 3, q + 1, q + 1, 1, 1, IRON)
+        s.box(u - 1, u + 3, q, q, 0, 2, TRIM), s.box(u - 1, u + 3, q + 1, q + 1, 2, 2, IRON)
+        s.p(u - 1, q + 1, 1, IRON), s.p(u + 3, q + 1, 1, IRON)
     elif q % 12 == 4:
         s.framed(u, q, 3)
 
@@ -53,6 +54,7 @@ def flats(across, back, floors):
     for u in (0, W - 6):
         for q in range(0, T, 4):
             bay(F, u, q)
+        F.p(u, 3, 0, QUOIN), F.p(u + 5, 3, 0, QUOIN)
         for i, o in (*ROOM, *PANES, *POSTS):
             if o:
                 F.p(u + i, T, o, TRIM), F.p(u + i, T + 1, o, "polished_calcite_wall" if o > 1 else TRIM)

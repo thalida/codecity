@@ -36,7 +36,7 @@ def front_door(F, u):
 
 def terrace(kinds, floors, deep=16):
     b, T = B(), 4 * floors
-    W, Z = sum(HALF if k == "half" else HOME for k in kinds) + 2, deep - 1
+    W, Z = sum(HALF if k == "half" else HOME for k in kinds) + 3, deep - 1
     b.box(0, -1, 0, W - 1, -1, Z, FOOT)
     F, K, R, L = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
     for s in (R, L):
@@ -52,13 +52,17 @@ def terrace(kinds, floors, deep=16):
         round_dormer(s, 9, T + 1)
     u = 0
     for kind in (*kinds, "end"):
-        chimney(b, u, 4, T + 1, top + 6, 2, 3)
+        chimney(b, W - 2 if kind == "end" else u, 4, T + 1, top + 6, 2, 3)
         if kind == "end":
             break
+        # a path past every door keeps the way to each one free of the yard's things
+        lane, step = (u if u else HOME - 3, u + (HALF if kind == "half" else HOME) - 1), u + 7
+        for a, c, o in ((*lane, 5), (*lane, 4), *(() if kind == "half" else ((step, step + 2, 3),))):
+            F.box(a, c, -1, -1, o, o, "smooth_stone")
+            b.d.update({F.at(i, y, o): "air" for i in range(a, c + 1) for y in range(3)})
         for q in range(0, T, 4):
-            for x in (4,) if kind == "half" else (3, 7):
-                K.window(W - 1 - u - x, q, 3, 0, 2)
-                q and K.box(W - 1 - u - x, W - u - x, q, q, 1, 1, sl(TRIM, "top"))
+            for x in (3,) if kind == "half" else (3, 7):
+                K.framed(W - 1 - u - x, q, 2, q > 0)
             if kind == "half":
                 F.framed(u + 2, q, 2, q > 0)
                 continue
@@ -68,9 +72,6 @@ def terrace(kinds, floors, deep=16):
             round_dormer(F, u + 2, T + 1)
         else:
             front_door(F, u + 8), round_dormer(K, W - 6 - u, T + 1)
-            for o in (3, 4, 5):  # keeps the way to every door free of the yard's things
-                F.box(u + 7, u + 9, -1, -1, o, o, "smooth_stone")
-                b.d.update({F.at(i, y, o): "air" for i in range(u + 7, u + 10) for y in range(3)})
             for i, o in (*ROOM, *PANES, *POSTS):
                 o and F.p(u + 1 + i, T, o, TRIM)
             for i, o in (*PANES, *POSTS):

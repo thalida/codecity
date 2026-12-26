@@ -60,9 +60,9 @@ def villa(wide, floors, deep=19):
     F.box(1, 5, 1, 3, 0, 0, TRIM), F.box(2, 4, 1, 2, 0, 0, "glass"), F.door(3, 1)
     F.box(2, 4, 3, 3, 0, 0, STAIN), F.box(2, 4, 3, 3, -1, -1, LAMP)
     for o, side, face in ((OUT, TRIM, WALL), (OUT - 1, SLATE_, SLATE)):  # a small gable marks the way in
-        for y, half in ((5, 2), (6, 1)):
+        for y, half in ((5, 1),):
             F.p(3 - half, y, o, st(side, "right")), F.p(3 + half, y, o, st(side, "left"))
-            F.box(4 - half, 2 + half, y, y, o, o, face if y == 5 else side)
+            F.box(4 - half, 2 + half, y, y, o, o, face)
     for x in (1, 5):  # low walls beside the steps
         F.p(x, 0, OUT + 1, FOOT), F.p(x, 1, OUT + 1, sl(TRIM))
     # the tower: tall panes all round, a pale ring at every floor
