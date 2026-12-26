@@ -96,7 +96,7 @@ def unit(b, x, z, y, w=3, d=3, h=2):
 def funnel(b, x, z, y, h, way="south"):
     """An air pipe that bends at its top and opens like a horn."""
     dz = 1 if way == "south" else -1
-    b.box(x, y, z, x, y + h - 1, z, FRAME), b.p(x, y + h, z, st("smooth_quartz", way, "bottom"))
+    b.box(x, y, z, x, y + h - 1, z, PANEL), b.p(x, y + h, z, st(PANEL, way, "bottom"))
     b.p(x, y + h, z + dz, DARK)
 
 

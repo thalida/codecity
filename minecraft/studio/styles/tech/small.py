@@ -20,17 +20,30 @@ def glass_house(n):
         ceiling(b, 2, W - 3, 2, D - 3, 4)
     for y in (T, T + 1):
         ring(b, 0, W - 1, 0, D - 1, y, WALL)
+        for x in (0, W - 1):  # pale behind the pipes, so they stand out from the edge
+            b.box(x, y, D - 6, x, y, D - 2, PANEL)
     for x, z in posts(W, D, 6):
         b.box(x, T, z, x, T + 2, z, FRAME)
     unit(b, 8, 8, T + 1)  # in the bay that repeats, so a wide roof has more of them
     # the roof: a lantern of glass, one long pipe, a unit
     b.box(14, T + 1, 13, 22, T + 2, 16, WALL), b.box(15, T, 14, 21, T + 2, 15, None), b.box(15, T + 2, 14, 21, T + 2, 15, GLASS)
-    duct(b, [(x, T + 1, 4) for x in range(4, W - 5)], lambda x, y, z: x % 6 == 0), unit(b, W - 5, 3, T + 1), unit(b, 1, 3, T + 1)
-    funnel(b, 4, 14, T + 1, 3), funnel(b, 6, 14, T + 1, 2)
+    duct(b, [(x, T + 1, 4) for x in range(4, W - 5)], lambda x, y, z: x % 6 == 0), unit(b, 1, 3, T + 1)
+    machine_room(b, W - 7, 1, T + 1)
+    funnel(b, 3, 14, T + 1, 5), funnel(b, 5, 14, T + 1, 4), funnel(b, 3, 16, T + 1, 3)
     risers(b, W - 1, -1, (14, 16), T), risers(b, 0, 1, (14, 16), T)
     F = Side(b, "south", D - 5 if n > 1 else D - 3, 0, W - 1)
     entrance(F, 14, 4 if n > 1 else 2)
     return b
+
+
+def machine_room(b, x, z, y, w=6, d=5, h=5):
+    """A tall room for machines on a roof: a steel frame, slotted walls, a line of color, a mast."""
+    b.box(x, y, z, x + w - 1, y + h - 1, z + d - 1, WALL), b.box(x + 1, y, z + 1, x + w - 2, y + h - 1, z + d - 2, None)
+    for s in sides(b, x, x + w - 1, z, z + d - 1):
+        for u in (0, s.n - 1):
+            s.box(u, u, y, y + h - 1, 0, 0, FRAME)
+        s.box(1, s.n - 2, y + 1, y + h - 3, 0, 0, DARK), s.box(1, s.n - 2, y + 1, y + h - 3, 1, 1, td("iron", "out", "top", "true"))
+    b.box(x, y + h, z, x + w - 1, y + h, z + d - 1, sl(BEAM)), b.p(x + 2, y + h, z + 2, FRAME), b.box(x + 2, y + h + 1, z + 2, x + 2, y + h + 5, z + 2, RAIL)
 
 
 RISE = (0, 1, 2, 3, 3, 3, 2, 1)
@@ -81,7 +94,7 @@ def mast_hall(n):
         ends = s.way in ("east", "west")
         bars(s, (u for u in range(1, s.n) if u % (3 if ends else 4) == (0 if ends else 3)), 1, T - 1)
         for q in range(4, T, 4):
-            s.box(0, s.n - 1, q, q, 1, 1, sl(WALL, "top"))
+            s.box(-1, s.n, q, q, 1, 1, sl(WALL, "top"))
     b.box(0, T, 0, W - 1, T, D - 1, BEAM), ring(b, 0, W - 1, 0, D - 1, T, WALL)
     for x in range(4, W, 8):
         b.box(x, T + 1, 0, x, T + 1, D - 1, FRAME)

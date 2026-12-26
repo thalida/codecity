@@ -119,11 +119,11 @@ def gates(y, gate, z):
     y.box(gate - 2, gate + 2, 4, 4, z, z, WALL), y.p(gate, 4, z, LAMP)
 
 
-def yard(name, edge, scenes, lawn, walk):
+def yard(name, edge, scenes, lawn, walk, wild=None):
     def ground(off, x, z):
         return lawn(x, z) if off is None or off > 2 else LINE if off == 2 else walk(off, z)
 
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, bed, slim=True)
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, bed, wild, slim=True)
     front = max(z for _, _, z in blocks)
     ways = [(x, y, z) for (x, y, z), v in blocks.items() if v == LAMP and z == front]
     write(name, blocks, BY, across, back, pieces=pieces, ways=ways)
@@ -135,5 +135,5 @@ if __name__ == "__main__":
     grass = lambda x, z: "grass_block"  # noqa: E731
     court = lambda x, z: BEAM if (x // 3 + z // 3) % 2 else PATH  # noqa: E731
     yard("plaza_yard", low_wall, [pool, shelter, seat, planter, small_bed, tub], paved, plain)
-    yard("lawn_yard", hedge, [rack, cooler, wide_bed, funnels, seat, small_bed, tub], grass, plain)
+    yard("lawn_yard", hedge, [rack, cooler, wide_bed, funnels, seat, small_bed, tub], grass, plain, "white_tulip")
     yard("service_yard", fence, [tank, funnels, cooler, planter, small_bed, tub], court, plain)
