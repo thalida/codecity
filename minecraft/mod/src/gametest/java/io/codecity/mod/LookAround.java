@@ -83,6 +83,10 @@ public final class LookAround implements FabricClientGameTest {
         maps(game, world);
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("card")) {
+        cards(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("speed")) {
         speed(game, world);
         return;
@@ -159,10 +163,10 @@ public final class LookAround implements FabricClientGameTest {
     Packs packs = Packs.read(server.getResourceManager(), blocks);
     List<CityBuilding> files = city.buildings().stream().filter(b -> !b.lot()).toList();
     Eras eras =
-        new Eras(city.buildings().stream().map(CityBuilding::created).toList(), packs.ages());
+        new Eras(city.buildings().stream().map(b -> b.facts().created()).toList(), packs.ages());
     var byStyle =
         files.stream()
-            .collect(Collectors.groupingBy(b -> eras.style(b.created()), TreeMap::new,
+            .collect(Collectors.groupingBy(b -> eras.style(b.facts().created()), TreeMap::new,
                 Collectors.toList()));
     byStyle.forEach((k, v) -> CodeCityMod.LOG.info("LOOK style {} has {} files", k, v.size()));
 
@@ -204,6 +208,37 @@ public final class LookAround implements FabricClientGameTest {
     double z = i.doorZ() + (across ? 5 * out : 14);
     double yaw = Math.toDegrees(Math.atan2(x - i.doorX(), i.doorZ() - z));
     fly(game, world, x, 2, z, (int) yaw, -12);
+  }
+
+  /** The card about a file, seen from the front, one side and the back of its building. */
+  private static void cards(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    CityBuilding b = world.getServer().computeOnServer(LookAround::seen).fronts.getFirst();
+    CityIcons.Icon file =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .filter(i -> i.path().equals(b.path()))
+                    .findFirst()
+                    .orElseThrow());
+    BlockRect r = b.base();
+    double midX = (r.minX() + r.maxX()) / 2.0;
+    double midZ = (r.minZ() + r.maxZ()) / 2.0;
+    double far = (r.maxX() - r.minX()) / 2.0 + 12;
+    double front = Math.toDegrees(Math.atan2(file.doorZ() - midZ, file.doorX() - midX));
+    String[] from = {"front", "side", "back"};
+    for (int i = 0; i < from.length; i++) {
+      double way = Math.toRadians(front + 90 * i);
+      double x = midX + far * Math.cos(way);
+      double z = midZ + far * Math.sin(way);
+      int yaw = (int) Math.round(Math.toDegrees(Math.atan2(x - midX, midZ - z)));
+      fly(game, world, x, b.height() + 6, z, yaw, 20);
+      shoot(game, "card-" + from[i]);
+      CityIcons.Icon seen = game.computeOnClient(FileCard::lookedAt);
+      String path = seen == null ? "nothing" : seen.path();
+      CodeCityMod.LOG.info("LOOK card from the {}: {}", from[i], path);
+      if (!path.equals(b.path())) throw new AssertionError("Not a card for " + b.path());
+    }
   }
 
   /** How long pictures take, standing at the front of each style and then flying up the street. */

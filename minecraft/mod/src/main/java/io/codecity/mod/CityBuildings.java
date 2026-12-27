@@ -66,7 +66,7 @@ final class CityBuildings {
 
   private void plan(CityBuilding b, Eras eras, Packs packs) {
     long file = number(b.path());
-    BuildingPack pack = packs.pack(eras.style(b.created()), file);
+    BuildingPack pack = packs.pack(eras.style(b.facts().created()), file);
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);

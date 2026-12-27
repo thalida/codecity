@@ -2,9 +2,12 @@ package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.city.FileFacts;
+import io.codecity.core.render.BlockRect;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,14 +19,48 @@ import net.minecraft.world.phys.Vec3;
 /** Tells a player's game which icons and street names float in the city they're in. */
 public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street> streets)
     implements CustomPacketPayload {
+  private static final StreamCodec<ByteBuf, BlockRect> BASE =
+      StreamCodec.composite(
+          ByteBufCodecs.VAR_INT, BlockRect::minX,
+          ByteBufCodecs.VAR_INT, BlockRect::minZ,
+          ByteBufCodecs.VAR_INT, BlockRect::maxX,
+          ByteBufCodecs.VAR_INT, BlockRect::maxZ,
+          BlockRect::new);
+  private static final StreamCodec<ByteBuf, FileFacts> FACTS =
+      StreamCodec.composite(
+          known(ByteBufCodecs.VAR_INT), FileFacts::lines,
+          known(ByteBufCodecs.VAR_LONG), FileFacts::size,
+          known(ByteBufCodecs.VAR_INT), FileFacts::wide,
+          known(ByteBufCodecs.VAR_INT), FileFacts::high,
+          known(ByteBufCodecs.VAR_LONG), FileFacts::created,
+          known(ByteBufCodecs.VAR_LONG), FileFacts::edited,
+          FileFacts::new);
+
+  /** Something that is null when nobody knows it. */
+  private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
+    return ByteBufCodecs.optional(is).map(o -> o.orElse(null), Optional::ofNullable);
+  }
+
   /**
-   * One building's icon, color and file name. The place is right over its upper part.
+   * One building and its file. The place is right over its upper part.
    *
+   * @param name the icon's
+   * @param path the file's, from the top of the repo
    * @param doorX where its front door meets the street, on the ground
+   * @param base its plot
    */
   public record Icon(
-      float x, float y, float z, String name, String color, String file, float doorX, float doorY,
-      float doorZ) {
+      float x, float y, float z, String name, String color, String path, float doorX, float doorY,
+      float doorZ, BlockRect base, FileFacts facts) {
+    String file() {
+      return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    /** Empty at the top of the repo. */
+    String folder() {
+      return path.substring(0, Math.max(0, path.lastIndexOf('/')));
+    }
+
     static final StreamCodec<ByteBuf, Icon> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.FLOAT, Icon::x,
@@ -31,10 +68,12 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
             ByteBufCodecs.FLOAT, Icon::z,
             ByteBufCodecs.STRING_UTF8, Icon::name,
             ByteBufCodecs.STRING_UTF8, Icon::color,
-            ByteBufCodecs.STRING_UTF8, Icon::file,
+            ByteBufCodecs.STRING_UTF8, Icon::path,
             ByteBufCodecs.FLOAT, Icon::doorX,
             ByteBufCodecs.FLOAT, Icon::doorY,
             ByteBufCodecs.FLOAT, Icon::doorZ,
+            BASE, Icon::base,
+            FACTS, Icon::facts,
             Icon::new);
   }
 
@@ -109,10 +148,12 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
         (float) top.z,
         b.icon(),
         b.color(),
-        b.path().substring(b.path().lastIndexOf('/') + 1),
+        b.path(),
         (float) door.x,
         (float) door.y,
-        (float) door.z);
+        (float) door.z,
+        b.base(),
+        b.facts());
   }
 
   @Override

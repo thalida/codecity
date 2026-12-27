@@ -104,6 +104,16 @@ public final class SettingsLoader {
         most);
   }
 
+  /** How many blocks away a building can be to show its file's card. 0 is never. */
+  public static double fileCardDistance() {
+    boolean shown = value(world, "FILE_CARD", "SHOWN").getAsBoolean();
+    return shown ? number(world, "FILE_CARD", "DISTANCE") : 0;
+  }
+
+  public static boolean fileCardPointsToDoor() {
+    return value(world, "FILE_CARD", "DOOR").getAsBoolean();
+  }
+
   /** From 0, no badge behind an icon, to 1, one nothing shows through. */
   public static double badgeDarkness() {
     return number(world, "FILE_ICONS", "BADGE");

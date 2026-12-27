@@ -82,7 +82,7 @@ public record Packs(List<Ages> ages, List<List<BuildingPack>> styles) {
 
   /** Which of these styles each file and folder of a city gets. */
   public Eras eras(City city) {
-    return new Eras(city.buildings().stream().map(CityBuilding::created).toList(), ages);
+    return new Eras(city.buildings().stream().map(b -> b.facts().created()).toList(), ages);
   }
 
   /** The pack for a file in this style. Packs for the same ages share its files evenly. */

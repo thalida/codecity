@@ -144,10 +144,10 @@ final class CityStreets {
     long seed = CityBuildings.number(b.path());
     Ground most = new Ground(plot, plot, b.age(), seed);
     if (look.cover())
-      drawing(Use.PLOT, most, b.created(), packs, eras)
+      drawing(Use.PLOT, most, b.facts().created(), packs, eras)
           .ifPresent(d -> add(new Piece(p, Use.PLOT, d.pack, d.name, most, door.plot())));
     if (!look.doorways()) return;
-    Drawing d = drawing(Use.DOORWAY, most, b.created(), packs, eras).orElse(null);
+    Drawing d = drawing(Use.DOORWAY, most, b.facts().created(), packs, eras).orElse(null);
     if (d == null) return;
     int deep = door.before() + d.pack.ownDepth(d.name);
     // Its middle goes in front of the door, which is seldom in the middle of the plot.

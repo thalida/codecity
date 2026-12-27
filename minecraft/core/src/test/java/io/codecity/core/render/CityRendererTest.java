@@ -9,6 +9,7 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityFactoryTest;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
@@ -45,7 +46,8 @@ class CityRendererTest {
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
-    return new CityBuilding("f", base, height, door, "orange", 100, null, "document", height == 0);
+    return new CityBuilding(
+        "f", base, height, door, "orange", 100, "document", height == 0, FileFacts.UNKNOWN);
   }
 
   /** Draws every chunk touching the area, checking each stays inside itself and paints once. */

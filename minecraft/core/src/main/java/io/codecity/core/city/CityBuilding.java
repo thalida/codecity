@@ -8,7 +8,6 @@ import io.codecity.core.render.BlockRect;
  *
  * @param color one of {@link BuildingColors#families}
  * @param age how long since the last edit, from 0 (just now) towards 100
- * @param created the day the file was first saved, counted from 1970, or null if nobody knows
  */
 public record CityBuilding(
     String path,
@@ -17,9 +16,9 @@ public record CityBuilding(
     Facing door,
     String color,
     double age,
-    Long created,
     String icon,
-    boolean lot) {
+    boolean lot,
+    FileFacts facts) {
 
   /** The walls of the plain box that stands in when no pack has a building for a file. */
   public String wall() {

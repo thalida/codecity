@@ -1,0 +1,74 @@
+package io.codecity.core.city;
+
+import io.codecity.core.scan.FileNode;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * What a file's card says about it. Anything null is not known, or means nothing for this file.
+ *
+ * @param wide how many pixels across a picture or video is
+ * @param created the day the file was first saved, counted from 1970
+ * @param edited the day of its last edit
+ */
+public record FileFacts(
+    Integer lines, Long size, Integer wide, Integer high, Long created, Long edited) {
+  public static final FileFacts UNKNOWN = new FileFacts(null, null, null, null, null, null);
+
+  private static final long KB = 1024;
+  private static final long MB = KB * KB;
+  private static final DateTimeFormatter DATE =
+      DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
+
+  static FileFacts of(FileNode f) {
+    boolean picture = f.mediaWidth() != null && f.mediaHeight() != null;
+    return new FileFacts(
+        f.binary() || f.isMedia() ? null : f.lines(),
+        f.size(),
+        picture ? f.mediaWidth() : null,
+        picture ? f.mediaHeight() : null,
+        BuildingColors.day(f.created()),
+        BuildingColors.day(f.modified()));
+  }
+
+  /** How much is in it, worded as in the web app. */
+  public List<String> contents() {
+    List<String> out = new ArrayList<>();
+    if (wide != null && high != null) out.add(wide + "×" + high);
+    if (lines != null)
+      out.add(String.format(Locale.ENGLISH, "%,d line%s", lines, lines == 1 ? "" : "s"));
+    out.add(size == null ? "size unknown" : bytes(size));
+    return out;
+  }
+
+  public List<String> dates() {
+    List<String> out = new ArrayList<>();
+    if (edited != null) out.add("Edited " + DATE.format(LocalDate.ofEpochDay(edited)));
+    if (created != null) out.add("Created " + DATE.format(LocalDate.ofEpochDay(created)));
+    return out;
+  }
+
+  /** How long ago it was created, in its largest whole unit, or null if nobody knows. */
+  public String age(LocalDate today) {
+    if (created == null) return null;
+    Period p = Period.between(LocalDate.ofEpochDay(created), today);
+    if (p.getYears() > 0) return old(p.getYears(), "year");
+    if (p.getMonths() > 0) return old(p.getMonths(), "month");
+    return p.getDays() > 0 ? old(p.getDays(), "day") : "new today";
+  }
+
+  private static String old(int n, String unit) {
+    return n + " " + unit + (n == 1 ? "" : "s") + " old";
+  }
+
+  private static String bytes(long n) {
+    if (n < KB) return n + " B";
+    boolean small = n < MB;
+    double shown = (double) n / (small ? KB : MB);
+    return String.format(Locale.ENGLISH, "%.1f %s", shown, small ? "KB" : "MB");
+  }
+}

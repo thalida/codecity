@@ -1,0 +1,52 @@
+package io.codecity.core.city;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import io.codecity.core.scan.FileNode;
+import io.codecity.core.scan.MediaKind;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class FileFactsTest {
+  private static FileFacts file(Long size, Integer lines, MediaKind kind, Integer wide) {
+    return FileFacts.of(
+        new FileNode(
+            "a.b", "x/a.b", ".b", size, lines, kind != null, "2024-03-01T10:00:00Z", null, kind,
+            wide, wide));
+  }
+
+  @Test
+  void aTextFileSaysHowLongItIs() {
+    assertEquals(List.of("1,234 lines", "4.5 KB"), file(4608L, 1234, null, null).contents());
+    assertEquals(List.of("1 line", "7 B"), file(7L, 1, null, null).contents());
+  }
+
+  @Test
+  void aPictureSaysHowBigItIsAndNeverCountsLines() {
+    assertEquals(
+        List.of("64×64", "2.0 MB"), file(2L << 20, 0, MediaKind.IMAGE, 64).contents());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "2027-03-01, 3 years old", "2027-02-28, 2 years old", "2025-03-01, 1 year old",
+    "2024-10-05, 7 months old", "2024-03-02, 1 day old", "2024-03-01, new today",
+    // A clock that is behind.
+    "2024-02-01, new today"
+  })
+  void itsAgeCountsFromTheDayItWasCreated(LocalDate today, String age) {
+    assertEquals(age, file(1L, 1, null, null).age(today));
+  }
+
+  @Test
+  void whatNobodyKnowsIsNeverAZero() {
+    assertEquals(List.of("size unknown"), file(null, null, null, null).contents());
+    assertEquals(List.of("Created Mar 1, 2024"), file(1L, 1, null, null).dates());
+    assertEquals(List.of(), FileFacts.UNKNOWN.dates());
+    assertNull(FileFacts.UNKNOWN.age(LocalDate.EPOCH));
+  }
+}

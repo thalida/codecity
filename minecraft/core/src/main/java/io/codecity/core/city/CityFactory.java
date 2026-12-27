@@ -61,9 +61,9 @@ public final class CityFactory {
               turned(b.door()),
               BuildingColors.color(b.file().extension(), palette),
               100 * (1 - BuildingColors.recency(b.file().modified(), scanned, palette.halfLifeDays())),
-              BuildingColors.day(b.file().created()),
               FileIcons.of(b.file()),
-              b.floors() == 0);
+              b.floors() == 0,
+              FileFacts.of(b.file()));
       buildings.add(built);
       bounds = bounds.union(built.base());
     }

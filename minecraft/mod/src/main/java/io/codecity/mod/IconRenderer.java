@@ -29,7 +29,7 @@ import org.joml.Vector3f;
 /** Floats each file's icon and name above its building and at its door, facing whoever looks. */
 @Environment(EnvType.CLIENT)
 public final class IconRenderer {
-  private static final Identifier SHEET = CodeCityMod.id("textures/file-icons.png");
+  static final Identifier SHEET = CodeCityMod.id("textures/file-icons.png");
   /** How often the sheet is halved, so faraway icons don't shimmer. */
   private static final int HALVINGS = 4;
 
@@ -100,7 +100,7 @@ public final class IconRenderer {
     }
   }
 
-  private static int color(CityIcons.Icon icon) {
+  static int color(CityIcons.Icon icon) {
     int own = ARGB.opaque(BuildingColors.ofIcon(icon.color()));
     return ARGB.srgbLerp((float) SettingsLoader.iconColor(), WHITE, own);
   }

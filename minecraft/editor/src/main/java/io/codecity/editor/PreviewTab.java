@@ -1,11 +1,14 @@
 package io.codecity.editor;
 
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityIcons;
+import io.codecity.mod.FileCard;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
@@ -38,6 +41,10 @@ final class PreviewTab extends EditorScreen.Tab {
   /** Which light was asked for in which pack, until another one is opened. */
   private static Lit lit;
 
+  /** What the card says about a made-up file. */
+  private static final FileFacts FACTS =
+      new FileFacts(120, 4096L, null, null, 19_000L, 20_000L);
+
   private record Lit(String pack, boolean night) {}
 
   private final WorldView world;
@@ -68,8 +75,10 @@ final class PreviewTab extends EditorScreen.Tab {
     String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
     return List.of(
         new CityIcons.Icon(
-            (float) top.x, (float) top.y, (float) top.z, name, color, name + ".example",
-            (float) door.x, (float) door.y, (float) door.z));
+            (float) top.x, (float) top.y, (float) top.z, name, color,
+            "src/app/" + name + ".example",
+            (float) door.x, (float) door.y, (float) door.z, new BlockRect(0, 0, plot, plot),
+            FACTS));
   }
 
   /** Over the street's own entrance, or out on the narrowest street in front of a plot. */
@@ -177,6 +186,17 @@ final class PreviewTab extends EditorScreen.Tab {
     y = ui.heading("Light", x + 7, y + 38);
     ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
     choices();
+    card();
+  }
+
+  /** The one someone sees when they look at this building. */
+  private void card() {
+    if (SettingsLoader.fileCardDistance() == 0) return;
+    int room = ui.width - ui.middle() - EditorScreen.SIDE;
+    for (CityIcons.Icon i : icon())
+      FileCard.draw(
+          ui.g, i, new FileCard.Door(90, false), ui.middle() + room / 2, EditorScreen.TOP + 6,
+          room - 12);
   }
 
   /** Only a building has its file's color. */

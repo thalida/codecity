@@ -78,6 +78,29 @@
       "step": 1
     }
   },
+  "FILE_CARD": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show file card",
+      "tip": "Shows a card about the file whose building you look at: its name, folder, length, size and dates."
+    },
+    "DISTANCE": {
+      "kind": "slider",
+      "default": 96,
+      "label": "File card distance",
+      "tip": "How many blocks away a building can be to show its card.",
+      "min": 8,
+      "max": 256,
+      "step": 8
+    },
+    "DOOR": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Point to the front door",
+      "tip": "Adds a line to the card with an arrow that turns towards the building's front door as you move."
+    }
+  },
   "FILE_ICONS": {
     "SHOWN": {
       "kind": "toggle",
@@ -240,7 +263,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Mark front doors",
-      "tip": "Lays a path with a lamp on each side from every front door onto its street, in the file's color."
+      "tip": "Lays a path with a lamp on each side from every front door onto its street."
     },
     "PLOTS": {
       "kind": "toggle",

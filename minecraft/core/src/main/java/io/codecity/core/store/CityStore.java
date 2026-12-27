@@ -49,7 +49,7 @@ public final class CityStore {
   private record Index(int next, List<Entry> cities) {}
 
   /** Raise when a saved {@link City} can no longer be read as one. */
-  private static final int FORMAT = 1;
+  private static final int FORMAT = 2;
 
   private record SavedCity(int format, City city) {}
 

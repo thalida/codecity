@@ -22,6 +22,7 @@ just mc-look owner/repo     # tour a city in the real game and save pictures
 just mc-look owner/repo map # only the two views of its map
 just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
+just mc-look owner/repo card # only the card about one file, from three sides
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
 just mc-export              # refresh what the tests compare against
@@ -96,6 +97,11 @@ sends each player where the icons of their city go (`CityIcons`), and
 `colour-families.json`. The file's name goes under its icon, and both show
 again, smaller, where the way to its door meets the street. They aren't blocks
 or entities, so nothing about them is saved.
+
+**The card** at the top of the screen is about the file whose building you look at.
+`FileCard` finds it from the block in the middle of the screen, and `FileFacts`
+words it. Its arrow turns towards the front door as you move. The `FILE_CARD`
+settings turn it off or change how far it reaches.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, its first file the style, and

@@ -19,8 +19,8 @@ public record FolderFacts(double age, Long created) {
 
     private void add(CityBuilding b) {
       age = Math.min(age, b.age());
-      if (b.created() != null)
-        created = created == null ? b.created() : Long.valueOf(Math.min(created, b.created()));
+      Long own = b.facts().created();
+      if (own != null) created = created == null ? own : Long.valueOf(Math.min(created, own));
     }
 
     private FolderFacts facts() {

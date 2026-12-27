@@ -319,6 +319,8 @@ public class CityWorldsGameTest {
       helper.assertValueEqual(icon.color(), city.buildings().get(i).color(), "color");
       helper.assertTrue(
           city.buildings().get(i).path().endsWith(icon.file()), "Not its name: " + icon);
+      helper.assertValueEqual(icon.base(), base, "plot");
+      helper.assertValueEqual(icon.facts(), city.buildings().get(i).facts(), "facts");
       if (!city.buildings().get(i).lot())
         helper.assertTrue(byItsDoor(level, base, icon), "No door by " + icon);
       if (!city.buildings().get(i).lot())
