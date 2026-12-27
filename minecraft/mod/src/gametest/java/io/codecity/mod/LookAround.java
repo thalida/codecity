@@ -58,6 +58,7 @@ public final class LookAround implements FabricClientGameTest {
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
       shoot(game, "1-plaza");
+      walk(game);
 
       Seen seen = world.getServer().computeOnServer(LookAround::seen);
       City city = seen.city;
@@ -178,6 +179,17 @@ public final class LookAround implements FabricClientGameTest {
               p.teleportTo(p.level(), x, y, z, Set.of(), yaw, pitch, true);
             });
     game.waitTicks(5);
+  }
+
+  /** The sky has to keep still against the city, wherever in a step the pictures are taken. */
+  private static void walk(ClientGameTestContext game) {
+    game.getInput().holdKey(o -> o.keyUp);
+    game.waitTicks(20);
+    for (int i = 1; i <= 4; i++) {
+      game.waitTicks(3);
+      game.takeScreenshot(TestScreenshotOptions.of("look-walk-" + i).withSize(1600, 1000));
+    }
+    game.getInput().releaseKey(o -> o.keyUp);
   }
 
   private static int chunks(ClientGameTestContext game) {
