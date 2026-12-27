@@ -137,6 +137,15 @@ class PaletteTest {
   }
 
   @Test
+  void aLabelCanNameTheFilesOwnWall() {
+    PackDraft pack = pack();
+    pack.setBlocks("One", Rows.LABELS, "frame", 0, List.of(new Choice(Palette.WALL, 100)));
+    assertEquals(1, share(pack, 0, "frame", "red wall"));
+    pack.setBlocks("One", Rows.WALLS, "red", 0, List.of(new Choice(Palette.WALL, 100)));
+    assertEquals(1, share(pack, 0, "frame", Palette.WALL));
+  }
+
+  @Test
   void saysNothingAboutLabelsItDoesNotHave() {
     assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 7, 1, 2, 3));
   }

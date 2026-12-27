@@ -64,9 +64,9 @@ PALETTES = {
         "pale_oak_fence",
     ),
     "Sandstone": palette(
-        stone("smooth_sandstone", "sandstone", "white_terracotta"),
+        stone("smooth_sandstone", "sandstone", "end_stone_bricks"),
         worn("sandstone_wall", ("sandstone_wall", 75), ("end_stone_brick_wall", 25), gone=(("sandstone_wall", 45), ("end_stone_brick_wall", 55))),
-        stone("sandstone", "smooth_sandstone", "white_terracotta"),
+        stone("sandstone", "smooth_sandstone", "end_stone_bricks"),
         stone("polished_tuff", "tuff_bricks", "tuff"),
         COPPER,
         RODS,

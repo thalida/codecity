@@ -5,10 +5,12 @@ import io.codecity.core.pack.Shape.Grown;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -20,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -85,7 +88,26 @@ public final class Builder {
                           name -> named(name).map(wanted -> with(like(placed, wanted), name)))
                       .orElse(placed));
         });
+    dropLoose(b, spots, palette, out);
     return out;
+  }
+
+  /** What comes with age goes again if what it held on to is gone, or was left out of this size. */
+  private static void dropLoose(
+      Building b, Map<BlockPos, BlockPos> from, Palette palette, Map<BlockPos, BlockState> out) {
+    Set<BlockPos> loose = new HashSet<>();
+    Deque<BlockPos> held = new ArrayDeque<>();
+    out.forEach(
+        (p, s) -> {
+          if (s.isAir() || s.is(Blocks.LIGHT)) return;
+          if (p.getY() > b.ground() && palette.comesWithAge(b.label(from.get(p)))) loose.add(p);
+          else held.add(p);
+        });
+    while (!held.isEmpty()) {
+      BlockPos p = held.remove();
+      for (Direction d : Direction.values()) if (loose.remove(p.relative(d))) held.add(p.relative(d));
+    }
+    loose.forEach(out::remove);
   }
 
   /** Where each block goes, and the spot in the building as it was built that it comes from. */

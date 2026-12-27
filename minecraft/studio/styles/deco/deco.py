@@ -29,7 +29,7 @@ ROWS = {
     "door light": {100: [("lantern", 35), ("air", 65)]},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
-SAND = stone("smooth_sandstone", "sandstone", "white_terracotta")
+SAND = stone("smooth_sandstone", "sandstone", "end_stone_bricks")
 GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 42), ("dark_prismarine", 40), ("air", 18)))
 MAST = worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),))
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))

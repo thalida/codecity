@@ -1,5 +1,6 @@
 package io.codecity.editor;
 
+import io.codecity.core.pack.Palette;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -116,5 +117,11 @@ final class BlockPicker implements EditorScreen.PopUp {
     ui.endScroll(top + (i + ACROSS - 1) / ACROSS * CELL);
     String says = i == 0 ? "No block is called that" : search.isBlank() ? open.name : "";
     ui.text(says, x + 8, y + h - 15, Look.QUIET);
+    ui.button(
+        Pictures.name(Palette.WALL), x + w - 138, y + h - 20, 130, Ui.Style.PLAIN,
+        () -> {
+          ui.close();
+          then.accept(Palette.WALL);
+        });
   }
 }

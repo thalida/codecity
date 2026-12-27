@@ -13,7 +13,7 @@ import java.util.Optional;
 
 /** What the labels on one building turn into: one palette, for one file's color and age. */
 public final class Palette {
-  /** The labels a file fills in through its color. */
+  /** The labels a file fills in through its color. Any other label may name the wall as a block. */
   public static final String WALL = "wall color";
 
   public static final String WINDOW = "window";
@@ -66,6 +66,12 @@ public final class Palette {
     rows.put(label, ages);
   }
 
+  /** Whether there is nothing here on a new building, only once it has aged. */
+  public boolean comesWithAge(String label) {
+    List<Choice> brandNew = rows.getOrDefault(label, List.of(List.of())).getFirst();
+    return !brandNew.isEmpty() && brandNew.stream().allMatch(c -> c.block().equals("air"));
+  }
+
   /** Whether a label says itself how many blocks change together. */
   public boolean hasOwnPatch(String label) {
     return patches.containsKey(label);
@@ -91,7 +97,10 @@ public final class Palette {
     double left = part(spot, 2) * all;
     for (Choice c : choices) {
       left -= c.percent();
-      if (left < 0) return Optional.of(c.block());
+      if (left >= 0) continue;
+      return c.block().equals(WALL) && !label.equals(WALL)
+          ? block(WALL, file, x, y, z)
+          : Optional.of(c.block());
     }
     return Optional.empty();
   }

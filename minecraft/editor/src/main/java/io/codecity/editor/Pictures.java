@@ -1,5 +1,6 @@
 package io.codecity.editor;
 
+import io.codecity.core.pack.Palette;
 import io.codecity.mod.pack.Building;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,10 +27,12 @@ final class Pictures {
   private Pictures() {}
 
   static Block block(String name) {
+    if (name.equals(Palette.WALL)) return block("cyan_concrete");
     return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.split("\\[")[0]));
   }
 
   static String name(String block) {
+    if (block.equals(Palette.WALL)) return "The file's wall color";
     return name(block(block)) + (isLight(block) ? " " + brightness(block) : "");
   }
 

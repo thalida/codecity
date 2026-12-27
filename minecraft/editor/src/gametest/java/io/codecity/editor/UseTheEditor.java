@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -175,7 +176,14 @@ public final class UseTheEditor implements FabricClientGameTest {
     row("stone", "stone bricks", "Stone Bricks");
     row("roof", "deepslate tiles", "Deepslate Tiles");
     add("roof", 100, "cobbled deepslate", "Cobbled Deepslate");
+    click("Cobbled Deepslate");
+    film(6);
+    fill("Label patch size", "1");
+    enter();
     look("14-blocks");
+    check(
+        ask(s -> s.draft().patch(s.draft().palettes().getFirst(), "roof").equals(Optional.of(1))),
+        "a label can have its own patch size");
     click("Wall colors");
     add("red", 0, "red terracotta", "Red Terracotta");
     look("15-walls");

@@ -74,16 +74,16 @@ PALETTES['Timber']=like('Slate',
  worn_roof={0:[SP],50:[(SP,60),(DO,40)],100:[('air',75),(DO,25)]},
  rafters={0:[SP],50:[(SP,60),(DO,40)],100:[(DO,100)]},
  roof_valley={0:[SP],50:[(SP,45),(DO,55)],100:[(SP,15),(DO,85)]},
- stone_foot={0:[MU],50:[(MU,65),('coarse_dirt',35)],100:[(MU,45),('coarse_dirt',55)]},
- damp_stone={0:[MU],50:[(MU,75),('coarse_dirt',25)],100:[(MU,45),('coarse_dirt',55)]},
- stone={0:[MU],50:[(MU,90),('coarse_dirt',10)],100:[(MU,70),('coarse_dirt',30)]},
- rubble={0:[(MU,70),(PM,30)],50:[(MU,60),(PM,25),('coarse_dirt',15)],100:[(MU,50),(PM,10),('coarse_dirt',40)]},
- damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),('coarse_dirt',35)],100:[(MU,30),(PM,10),('coarse_dirt',60)]},
- rubble_steps={0:[MU],50:[(MU,85),('coarse_dirt',15)],100:[(MU,60),('coarse_dirt',40)]},
- damp_rubble_steps={0:[MU],50:[(MU,65),('coarse_dirt',35)],100:[(MU,40),('coarse_dirt',60)]},
+ stone_foot={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,45),('granite',55)]},
+ damp_stone={0:[MU],50:[(MU,75),('granite',25)],100:[(MU,45),('granite',55)]},
+ stone={0:[MU],50:[(MU,90),('granite',10)],100:[(MU,70),('granite',30)]},
+ rubble={0:[(MU,70),(PM,30)],50:[(MU,60),(PM,25),('granite',15)],100:[(MU,50),(PM,10),('granite',40)]},
+ damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),('granite',35)],100:[(MU,30),(PM,10),('granite',60)]},
+ rubble_steps={0:[MU],50:[(MU,85),('granite',15)],100:[(MU,60),('granite',40)]},
+ damp_rubble_steps={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,40),('granite',60)]},
  carved_stone={0:[DO]},
  bars={0:['dark_oak_fence'],100:[('dark_oak_fence',45),('air',55)]},
- fallen_stones={0:['air'],100:[(MU,50),('coarse_dirt',50)]})
+ fallen_stones={0:['air'],100:[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.

@@ -106,9 +106,13 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.
    That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
    shows its file's color.
-   A worn block stays close to the new one's color: sandstone wears to white terracotta, never to
+   A worn block stays close to the new one's color: sandstone wears to end stone bricks, never to
    gray stone, and a wall only to blocks of its own hue (`WORN` in `styles/shared/packing.py`).
-   Cobwebs gather in corners under roofs and ledges, more with every age.
+   Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
+   building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
+   the ground, clear of windows and doors, and stone, brick and wood right around them turn
+   mossy. Only a little of both by 50, then more and more. The mod leaves out anything that came
+   with age and has nothing to hold on to.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every
    building, whatever its style, so a pack never has to draw one. The file color on
