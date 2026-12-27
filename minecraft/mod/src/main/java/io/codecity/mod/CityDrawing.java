@@ -29,7 +29,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
           plain, city.name());
     CityRenderer ground =
         new CityRenderer(
-            city, SettingsLoader.worldHalo(), SettingsLoader.hills(), b -> !buildings.has(b));
+            city, SettingsLoader.worldHalo(), SettingsLoader.plains(), b -> !buildings.has(b));
     return new CityDrawing(city, ground, buildings);
   }
 

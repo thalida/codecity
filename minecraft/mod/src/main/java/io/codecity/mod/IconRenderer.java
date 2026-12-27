@@ -4,9 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,7 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Floats each file's icon above its building, always facing whoever looks. */
+/** Floats each file's icon and name above its building and at its door, facing whoever looks. */
 @Environment(EnvType.CLIENT)
 public final class IconRenderer {
   private static final Identifier SHEET = CodeCityMod.id("textures/file-icons.png");
@@ -70,24 +72,44 @@ public final class IconRenderer {
   }
 
   private static void draw(LevelSubmitContext frame) {
-    double size = SettingsLoader.iconSize();
-    if (size == 0) return;
-    var camera = frame.levelState().cameraRenderState;
-    double rise = SettingsLoader.iconHeight() + size / 2;
     List<CityIcons.Icon> all = new ArrayList<>(inCity());
     all.addAll(more.get());
-    var shown =
-        Nearest.of(
-            all,
-            i -> new Vec3(i.x(), i.y() + rise, i.z()),
-            i -> true,
-            camera.pos,
-            SettingsLoader.mostIcons());
-    if (shown.isEmpty()) return;
+    if (all.isEmpty()) return;
+    draw(frame, all, SettingsLoader.roofLabels(), i -> new Vec3(i.x(), i.y(), i.z()));
+    draw(frame, all, SettingsLoader.doorLabels(), i -> new Vec3(i.doorX(), i.doorY(), i.doorZ()));
+  }
 
+  /** Icons with their file's name under them, over the places given. */
+  private static void draw(
+      LevelSubmitContext frame, List<CityIcons.Icon> all, FileLabels as,
+      Function<CityIcons.Icon, Vec3> place) {
+    Vec3 eye = frame.levelState().cameraRenderState.pos;
+    double middle = as.height() + as.nameSize() + as.iconSize() / 2;
+    if (as.iconSize() > 0) {
+      var shown =
+          Nearest.of(all, i -> place.apply(i).add(0, middle, 0), i -> true, eye, as.mostIcons());
+      if (!shown.isEmpty()) icons(frame, shown, (float) as.iconSize() / 2);
+    }
+    if (as.nameSize() == 0) return;
+    int outline = SettingsLoader.streetNameOutline();
+    double low = as.height() + as.nameSize() / 2;
+    for (Nearest<CityIcons.Icon> n :
+        Nearest.of(all, i -> place.apply(i).add(0, low, 0), i -> true, eye, as.mostNames())) {
+      String name = n.what().file();
+      double height = FloatingText.height(name, as.nameSize(), as.nameRoom());
+      FloatingText.draw(frame, n.at(), name, height, color(n.what()), outline, n.clear());
+    }
+  }
+
+  private static int color(CityIcons.Icon icon) {
+    int own = ARGB.opaque(BuildingColors.ofIcon(icon.color()));
+    return ARGB.srgbLerp((float) SettingsLoader.iconColor(), WHITE, own);
+  }
+
+  private static void icons(
+      LevelSubmitContext frame, List<Nearest<CityIcons.Icon>> shown, float half) {
+    var camera = frame.levelState().cameraRenderState;
     double badge = SettingsLoader.badgeDarkness();
-    float colored = (float) SettingsLoader.iconColor();
-    float half = (float) size / 2;
     Vector3f right = camera.orientation.transform(new Vector3f(half, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, half, 0));
     frame
@@ -101,10 +123,8 @@ public final class IconRenderer {
                   square(
                       out, pose, n.at(), FileIcons.BADGE, WHITE, n.clear() * badge, right, up);
                 Vector3f nearer = new Vector3f(n.at()).mul(1 - IN_FRONT);
-                int own = ARGB.opaque(BuildingColors.ofIcon(n.what().color()));
-                int color = ARGB.srgbLerp(colored, WHITE, own);
                 FileIcons.Spot icon = FileIcons.spot(n.what().name());
-                square(out, pose, nearer, icon, color, n.clear(), right, up);
+                square(out, pose, nearer, icon, color(n.what()), n.clear(), right, up);
               }
             });
   }

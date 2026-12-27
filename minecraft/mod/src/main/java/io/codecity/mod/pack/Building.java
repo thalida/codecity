@@ -31,6 +31,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -115,6 +116,16 @@ public record Building(
 
   public boolean uses(String label) {
     return marks.values().stream().anyMatch(m -> m.getStringOr(LABEL, "").equals(label));
+  }
+
+  /** How far from the left its front door is: the door nearest the street, if it has any. */
+  public OptionalInt door() {
+    return blocks.entrySet().stream()
+        .filter(e -> e.getValue().getBlock() instanceof DoorBlock)
+        .map(Map.Entry::getKey)
+        .max(Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparingInt(p -> -p.getY()))
+        .map(p -> OptionalInt.of(p.getX()))
+        .orElseGet(OptionalInt::empty);
   }
 
   /** The lowest row of each floor, from the ground up. */

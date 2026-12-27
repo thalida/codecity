@@ -16,6 +16,13 @@ public record BlockRect(int minX, int minZ, int maxX, int maxZ) {
         Math.max(maxX, o.maxX), Math.max(maxZ, o.maxZ));
   }
 
+  /** How many blocks away a spot is, or 0 if it is covered. */
+  public double distance(int x, int z) {
+    double dx = Math.max(0, Math.max(minX - x, x - maxX + 1));
+    double dz = Math.max(0, Math.max(minZ - z, z - maxZ + 1));
+    return Math.sqrt(dx * dx + dz * dz);
+  }
+
   public boolean overlaps(BlockRect o) {
     return minX < o.maxX && maxX > o.minX && minZ < o.maxZ && maxZ > o.minZ;
   }

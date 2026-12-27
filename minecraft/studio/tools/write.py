@@ -30,6 +30,7 @@ PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern',
 DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{0:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
+    'boards':{'patch':1,0:['air'],50:[('spruce_wall_sign',20),('air',80)],100:[('spruce_wall_sign',60),('dark_oak_wall_sign',25),('air',15)]},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
 def windows(B,M):
@@ -72,6 +73,13 @@ WEBS=5  # cobwebs for every 100 places against the outside, so a bigger building
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""
     return (int.from_bytes(hashlib.md5(repr(k).encode()).digest()[:4],'big')+1)/2**32
+STANDS=('_wall','_fence','_rod','flower_pot','potted_','lantern','candle')
+def footing(B):
+    """Fills in the half slab under anything that stands on it, which would leave it floating half a block up."""
+    stands=lambda v:any(v.split('[')[0].endswith(t) or t=='potted_' and t in v for t in STANDS) and 'hanging=true' not in v and 'facing=down' not in v
+    low=[k for k,v in B.items() if '_slab' in v and 'type=top' not in v and 'type=double' not in v and stands(B.get((k[0],k[1]+1,k[2]),''))]
+    for k in low: B[k]=B[k].split('[')[0]+'[type=double]'
+    return len(low),'footings'
 DOWN,UP=.22,.3  # how much of the roof edge and of the ground beside the walls has a bush creeping from it
 def bushes(B,M,out,street):
     """Bushes for old age, creeping down from the roof and up from the ground in clumps, clear of windows and doors."""
@@ -102,6 +110,29 @@ def bushes(B,M,out,street):
         if M.get(k)=='wall color' and not any(p in B[k] for p in PARTIAL): M[k]='mossy wall'; green+=1
         elif (l:=M.get(k)) in MOSS and k in B and (l in SHAPED or not any(p in B[k] for p in PARTIAL)): M[k]='mossy '+l; green+=1
     return len(new),'leaves',green,'mossy'
+BOARDED=.3  # how many of the windows get boarded over in the end
+def boards(B,M,out,street):
+    """Rows of signs across some windows for old age, nailed to the wall on either side, so they still hold once the glass is gone."""
+    empty=lambda c:B.get(c,'minecraft:air')=='minecraft:air' and c in out
+    solid=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and not any(p in B[c] for p in PARTIAL)
+    doors={(k[0]+a,k[1]+b,k[2]+c) for k,v in B.items() if '_door[' in v for a in range(-2,3) for b in(-1,0,1) for c in range(-2,3)}
+    new={}
+    for facing,(dx,dz) in dict(east=(1,0),west=(-1,0),south=(0,1),north=(0,-1)).items():
+        along=lambda c,i:(c[0]+(i if dz else 0),c[1],c[2]+(i if dx else 0)); behind=lambda c:(c[0]-dx,c[1],c[2]-dz)
+        left={(x+dx,y,z+dz) for (x,y,z),l in M.items() if l=='window' and y>=street and empty((x+dx,y,z+dz))}-doors
+        while left:
+            first=min(left); pane=[first]; left.discard(first)
+            for c in pane:
+                for o in(along(c,1),along(c,-1),(c[0],c[1]+1,c[2]),(c[0],c[1]-1,c[2])):
+                    if o in left: left.discard(o); pane.append(o)
+            for c in pane:  # a wall of glass is boarded over in places
+                spot=first if len(pane)<=20 else (c[0]//4,c[1]//4,c[2]//4)
+                if scattered((spot,facing,'boards'))>=BOARDED: continue
+                new[c]=facing
+                for i in(1,-1):
+                    if empty(e:=along(c,i)) and e not in doors and solid(behind(e)): new.setdefault(e,facing)
+    for k,facing in new.items(): B[k]=f'minecraft:spruce_wall_sign[facing={facing}]'; M[k]='boards'
+    return len(new),'boards'
 def webs(B,M,out,street):
     """Cobwebs for old age: anywhere on the outside but a doorway, and most of all in corners and under ledges."""
     rows=[r for p in PALETTES.values() for k in('blocks','walls') for r in p.get(k,{}).items()]
@@ -123,7 +154,7 @@ def building(src,about,version):
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
     grow=eval(open(f'pk/{src}.grow').read()); below=grow['below']  # the building's marker stands on the street
-    said,out=windows(B,M); print('  drew',src,*said,*bushes(B,M,out,below),*webs(B,M,out,below))
+    low=footing(B); said,out=windows(B,M); print('  drew',src,*low,*said,*boards(B,M,out,below),*bushes(B,M,out,below),*webs(B,M,out,below))
     assert set(M)<=set(B),(src,'has labels on spots without a block')
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):

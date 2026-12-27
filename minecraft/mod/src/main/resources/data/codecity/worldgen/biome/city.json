@@ -32,7 +32,12 @@
     [],
     [],
     [],
-    ["minecraft:patch_tall_grass_2", "minecraft:flower_plains", "minecraft:patch_grass_plain"]
+    [
+      "minecraft:patch_tall_grass_2",
+      "minecraft:patch_bush",
+      "minecraft:flower_plains",
+      "minecraft:patch_grass_plain"
+    ]
   ],
   "has_precipitation": false,
   "temperature": 0.8

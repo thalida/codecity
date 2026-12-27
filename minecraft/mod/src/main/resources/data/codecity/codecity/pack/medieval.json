@@ -695,6 +695,7 @@
           ]
         },
         "boards": {
+          "patch": 1,
           "0": [
             {
               "block": "air",
@@ -703,18 +704,26 @@
           ],
           "50": [
             {
-              "block": "spruce_trapdoor",
-              "percent": 100
+              "block": "spruce_wall_sign",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 80
             }
           ],
           "100": [
             {
-              "block": "spruce_trapdoor",
-              "percent": 50
+              "block": "spruce_wall_sign",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_wall_sign",
+              "percent": 25
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 15
             }
           ]
         },
@@ -2659,6 +2668,7 @@
           ]
         },
         "boards": {
+          "patch": 1,
           "0": [
             {
               "block": "air",
@@ -2667,18 +2677,26 @@
           ],
           "50": [
             {
-              "block": "spruce_trapdoor",
-              "percent": 100
+              "block": "spruce_wall_sign",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 80
             }
           ],
           "100": [
             {
-              "block": "spruce_trapdoor",
-              "percent": 50
+              "block": "spruce_wall_sign",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_wall_sign",
+              "percent": 25
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 15
             }
           ]
         },
@@ -4523,6 +4541,7 @@
           ]
         },
         "boards": {
+          "patch": 1,
           "0": [
             {
               "block": "air",
@@ -4531,18 +4550,26 @@
           ],
           "50": [
             {
-              "block": "spruce_trapdoor",
-              "percent": 100
+              "block": "spruce_wall_sign",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 80
             }
           ],
           "100": [
             {
-              "block": "spruce_trapdoor",
-              "percent": 50
+              "block": "spruce_wall_sign",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_wall_sign",
+              "percent": 25
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 15
             }
           ]
         },

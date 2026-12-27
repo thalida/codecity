@@ -25,7 +25,7 @@ public record CityMap(BlockRect land, List<Area> areas, List<Street> streets) {
 
   /** Buildings are in their icon's color, and everything else in the color of its block. */
   public static CityMap of(City city, ToIntFunction<String> colorOf) {
-    BlockRect land = CityRenderer.level(city);
+    BlockRect land = CityRenderer.land(city);
     List<Area> areas = new ArrayList<>();
     areas.add(new Area(land, colorOf.applyAsInt(CityRenderer.GRASS)));
     areas.add(new Area(city.plaza(), colorOf.applyAsInt(CityRenderer.PLAZA)));

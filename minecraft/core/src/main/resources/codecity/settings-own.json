@@ -34,6 +34,59 @@
       "step": 1
     }
   },
+  "DOOR_LABELS": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show door labels",
+      "tip": "Floats a small icon and the file's name where the way to each front door meets the street."
+    },
+    "ICON_SIZE": {
+      "kind": "slider",
+      "default": 1.25,
+      "label": "Door icon size",
+      "tip": "How wide the icon by a door is, in blocks.",
+      "min": 0.25,
+      "max": 6,
+      "step": 0.25
+    },
+    "NAME_SIZE": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Door name size",
+      "tip": "How tall the file name by a door is, in blocks.",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1
+    },
+    "ROOM": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Door name room",
+      "tip": "How wide the file name by a door can get, in blocks. A longer one is made smaller.",
+      "min": 1,
+      "max": 24,
+      "step": 1
+    },
+    "HEIGHT": {
+      "kind": "slider",
+      "default": 2.5,
+      "label": "Door label height",
+      "tip": "How far above the street the label by a door floats, in blocks.",
+      "min": 0,
+      "max": 12,
+      "step": 0.5
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 16,
+      "label": "Door labels at once",
+      "tip": "The most door labels shown at once. The nearest ones show, and fade as you walk away.",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    }
+  },
   "FILE_ICONS": {
     "SHOWN": {
       "kind": "toggle",
@@ -43,7 +96,7 @@
     },
     "SIZE": {
       "kind": "slider",
-      "default": 14,
+      "default": 8,
       "label": "Icon size",
       "tip": "How wide an icon is, in blocks.",
       "min": 1,
@@ -87,6 +140,41 @@
       "step": 5
     }
   },
+  "FILE_NAMES": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show file names",
+      "tip": "Floats each file's name under its icon, above its building."
+    },
+    "SIZE": {
+      "kind": "slider",
+      "default": 2,
+      "label": "File name size",
+      "tip": "How tall a file name above a building is, in blocks.",
+      "min": 0.5,
+      "max": 8,
+      "step": 0.5
+    },
+    "ROOM": {
+      "kind": "slider",
+      "default": 24,
+      "label": "File name room",
+      "tip": "How wide a file name can get, in blocks. A longer one is made smaller.",
+      "min": 4,
+      "max": 64,
+      "step": 1
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 16,
+      "label": "File names at once",
+      "tip": "The most file names shown at once. The nearest ones show, and fade as you walk away.",
+      "min": 1,
+      "max": 200,
+      "step": 1
+    }
+  },
   "NIGHT": {
     "BRIGHTNESS": {
       "kind": "slider",
@@ -103,9 +191,27 @@
       "kind": "slider",
       "default": 10,
       "label": "Hill height",
-      "tip": "How high the hills around the city go, in blocks. The lowest dips between them are ponds. At 0 the land is flat.",
+      "tip": "How high the hills in and around the city go, in blocks. At 0 the land is flat.",
       "min": 0,
       "max": 40,
+      "step": 1
+    },
+    "LEVEL": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Level ground",
+      "tip": "How many blocks around every street and building stay level with it.",
+      "min": 0,
+      "max": 64,
+      "step": 1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 32,
+      "label": "Hill distance",
+      "tip": "How many blocks past the level ground the hills take to reach their full height. Lower makes them steeper.",
+      "min": 8,
+      "max": 200,
       "step": 1
     }
   },

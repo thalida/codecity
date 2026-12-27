@@ -10,31 +10,40 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
 import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Packs;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** What the packs build for one city's files, each made when a chunk under it is first drawn. */
 final class CityBuildings {
   /** The street's surface is at 0, and a pack counts from the first block on top of it. */
   private static final int STREET = 1;
 
-  /** What was picked for a file, and how high it gets above the street. */
-  private record Plan(BuildingPack pack, Wanted file, String building, int top) {}
+  /**
+   * What was picked for a file, and how high it gets above the street.
+   *
+   * @param door how far along its front the door is, from the left
+   */
+  private record Plan(BuildingPack pack, Wanted file, String building, int top, double door) {}
 
   /** A block and where it goes in the city. */
   record Spot(BlockPos at, BlockState state) {}
 
   private final Map<String, Plan> plans = new HashMap<>();
+  private final Map<Building, OptionalInt> doors = new IdentityHashMap<>();
   private final LoadingCache<CityBuilding, Map<Long, List<Spot>>> made;
 
   CityBuildings(City city, Packs packs, Builder builder) {
@@ -58,7 +67,13 @@ final class CityBuildings {
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
     pack.pick(wanted)
-        .ifPresent(n -> plans.put(b.path(), new Plan(pack, wanted, n, pack.top(wanted, n))));
+        .ifPresent(
+            n -> {
+              OptionalInt built =
+                  doors.computeIfAbsent(pack.buildings().get(n), Building::door);
+              double door = pack.door(wanted, n, built).orElse(plot / 2.0);
+              plans.put(b.path(), new Plan(pack, wanted, n, pack.top(wanted, n), door));
+            });
   }
 
   /** A number for a path that is the same on every computer (64-bit FNV-1a). */
@@ -75,6 +90,21 @@ final class CityBuildings {
   /** The first free height over the whole building. */
   int top(CityBuilding b) {
     return has(b) ? STREET + plans.get(b.path()).top : b.height() + 1;
+  }
+
+  /** Where the way to the front door leaves the plot, on top of the street. */
+  Vec3 door(CityBuilding b) {
+    BlockRect r = b.base();
+    double wide = r.maxX() - r.minX();
+    double deep = r.maxZ() - r.minZ();
+    boolean across = b.door() == Facing.NORTH || b.door() == Facing.SOUTH;
+    double along = has(b) ? plans.get(b.path()).door : (across ? wide : deep) / 2;
+    return switch (b.door()) {
+      case SOUTH -> new Vec3(r.minX() + along, STREET, r.maxZ());
+      case WEST -> new Vec3(r.minX(), STREET, r.minZ() + along);
+      case NORTH -> new Vec3(r.maxX() - along, STREET, r.minZ());
+      case EAST -> new Vec3(r.maxX(), STREET, r.maxZ() - along);
+    };
   }
 
   /** What this building puts in one chunk. */

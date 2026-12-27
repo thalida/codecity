@@ -3,6 +3,7 @@ package io.codecity.editor;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.settings.LayoutSettings;
+import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.pack.BuildingPack.Wanted;
@@ -57,7 +58,8 @@ final class PreviewTab extends EditorScreen.Tab {
     return List.of(
         new CityIcons.Icon(
             (float) plot.getCenter().x, (float) building.maxY, (float) plot.getCenter().z, name,
-            color));
+            color, name + ".example", (float) plot.getCenter().x, (float) plot.minY + 1,
+            (float) plot.minZ));
   }
 
   /** Out on the narrowest street, in front of the plot. */
@@ -74,8 +76,9 @@ final class PreviewTab extends EditorScreen.Tab {
   @Override
   WorldView world() {
     if (made() == null) return null;
-    double size = SettingsLoader.iconSize();
-    double icon = size == 0 ? 0 : SettingsLoader.iconHeight() + size;
+    FileLabels label = SettingsLoader.roofLabels();
+    double tall = label.iconSize() + label.nameSize();
+    double icon = tall == 0 ? 0 : label.height() + tall;
     world.show(Look.around(made().plot()).expandTowards(0, icon, 0));
     return world;
   }

@@ -1,42 +1,44 @@
 package io.codecity.core.render;
 
-/** The natural ground around a city: level with its streets beside it, and rolling farther out. */
-final class Plains {
-  /** How far from the city its hills take to reach their full height. */
-  private static final double RISE = 96;
+import java.util.Collection;
 
+/** The natural ground in and around a city: level beside what is built, and rolling farther out. */
+public final class Plains {
   private static final double WIDE = 90;
   private static final double SMALL = 28;
 
-  private final BlockRect flat;
   private final long seed;
-  private final int hills;
-  private final int water;
+  private final Land land;
 
   /**
-   * @param flat the ground that is level
-   * @param hills how far the highest hills and lowest dips are from it, in blocks
+   * @param hills how far the highest hills and lowest dips are from the streets, in blocks
+   * @param level how many blocks around anything built stay level
+   * @param rise how many blocks after that the hills take to reach their full height
    */
-  Plains(BlockRect flat, long seed, int hills) {
-    this.flat = flat;
+  public record Land(int hills, int level, int rise) {
+    /** How far from anything built the land is still held down by it. */
+    int reach() {
+      return level + rise;
+    }
+  }
+
+  Plains(long seed, Land land) {
     this.seed = seed;
-    this.hills = hills;
-    this.water = -(int) Math.ceil(hills * 0.4);
+    this.land = land;
   }
 
-  /** The top block of the ground here, where the city's streets are at 0. */
-  int height(int x, int z) {
-    double dx = Math.max(0, Math.max(flat.minX() - x, x - flat.maxX() + 1));
-    double dz = Math.max(0, Math.max(flat.minZ() - z, z - flat.maxZ() + 1));
-    double far = smooth(Math.min(1, Math.sqrt(dx * dx + dz * dz) / RISE));
-    if (far == 0 || hills == 0) return 0;
+  /**
+   * The top block of the ground here, where the city's streets are at 0.
+   *
+   * @param built what the ground has to be level with
+   */
+  int height(int x, int z, Collection<BlockRect> built) {
+    double near = land.reach();
+    for (BlockRect r : built) near = Math.min(near, r.distance(x, z));
+    double far = smooth(Math.max(0, near - land.level) / Math.max(1, land.rise));
+    if (far == 0 || land.hills == 0) return 0;
     double wave = 0.75 * noise(x / WIDE, z / WIDE, 1) + 0.25 * noise(x / SMALL, z / SMALL, 2);
-    return (int) Math.round(hills * far * wave);
-  }
-
-  /** Dips lower than this fill with water up to it. */
-  int water() {
-    return water;
+    return (int) Math.round(land.hills * far * wave);
   }
 
   /** From -1 to 1, changing slowly from one spot to the next. */

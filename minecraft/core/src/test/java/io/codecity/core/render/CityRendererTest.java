@@ -12,16 +12,19 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class CityRendererTest {
   private static final int HALO = 6;
-  private static final int HILLS = 10;
+  private static final Plains.Land LAND = new Plains.Land(10, 2, 32);
 
   /** Everything lower is stone, too much of it to keep for a whole city. */
   private static final int DEEP = -12;
@@ -68,17 +71,17 @@ class CityRendererTest {
   }
 
   private static Map<Pos, String> draw(City c) {
-    return draw(new CityRenderer(c, HALO, HILLS, b -> true), c.bounds().grow(80));
+    return draw(new CityRenderer(c, HALO, LAND, b -> true), c.bounds().grow(80));
   }
 
   @Test
   void sameAnswerEveryTime() {
     City c = CityFactoryTest.city("edge-files");
-    CityRenderer one = new CityRenderer(c, HALO, HILLS, b -> true);
+    CityRenderer one = new CityRenderer(c, HALO, LAND, b -> true);
     Map<Pos, String> first = draw(one, c.bounds());
     draw(one, new BlockRect(0, 0, 16, 16));
     assertEquals(first, draw(one, c.bounds()));
-    assertEquals(first, draw(new CityRenderer(c, HALO, HILLS, b -> true), c.bounds()));
+    assertEquals(first, draw(new CityRenderer(c, HALO, LAND, b -> true), c.bounds()));
   }
 
   @Test
@@ -86,7 +89,7 @@ class CityRendererTest {
     for (String name : List.of("one-file", "edge-files", "names", "weighted-200")) {
       City c = CityFactoryTest.city(name);
       Map<Pos, String> blocks = draw(c);
-      CityRenderer r = new CityRenderer(c, HALO, HILLS, b -> true);
+      CityRenderer r = new CityRenderer(c, HALO, LAND, b -> true);
       assertTrue(r.palette().containsAll(blocks.values()), name);
       for (CityBuilding b : c.buildings()) {
         Pos corner = new Pos(b.base().minX(), 1, b.base().minZ());
@@ -191,50 +194,67 @@ class CityRendererTest {
   @Test
   void withoutAHaloNothingIsPaved() {
     City c = CityFactoryTest.city("edge-files");
-    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, HILLS, b -> true), c.bounds());
+    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, LAND, b -> true), c.bounds());
     assertFalse(blocks.containsValue("minecraft:black_concrete"));
   }
 
   @Test
-  void theCityStandsOnLevelGround() {
+  void everythingBuiltStandsOnLevelGround() {
     City c = CityFactoryTest.city("edge-files");
     Map<Pos, String> blocks = draw(c);
-    BlockRect level = CityRenderer.level(c);
-    for (int x = level.minX(); x < level.maxX(); x++)
-      for (int z = level.minZ(); z < level.maxZ(); z++) {
-        String top = blocks.get(new Pos(x, 0, z));
-        assertFalse(top == null || top.equals("minecraft:water"), x + "," + z + " is " + top);
-      }
+    List<BlockRect> built = new ArrayList<>(List.of(c.plaza()));
+    c.streets().forEach(s -> built.add(s.base()));
+    c.buildings().forEach(b -> built.add(b.base()));
+    for (BlockRect r : built)
+      for (int x = r.minX() - LAND.level(); x < r.maxX() + LAND.level(); x++)
+        for (int z = r.minZ() - LAND.level(); z < r.maxZ() + LAND.level(); z++) {
+          String top = blocks.get(new Pos(x, 0, z));
+          assertTrue(top != null, "Nothing at " + x + "," + z);
+        }
   }
 
   @Test
   void hillsRiseWithoutACliff() {
-    BlockRect level = new BlockRect(-50, -50, 50, 50);
-    Plains plains = new Plains(level, 7, HILLS);
+    // Two buildings with a wide gap, where the land rolls too.
+    List<BlockRect> built =
+        List.of(new BlockRect(-150, -50, -60, 50), new BlockRect(60, -50, 150, 50));
+    Plains plains = new Plains(7, LAND);
+    Set<Integer> between = new HashSet<>();
     int low = 0;
     int high = 0;
     for (int x = -600; x < 600; x++)
       for (int z = -600; z < 600; z++) {
-        int here = plains.height(x, z);
-        if (level.contains(x, z)) assertEquals(0, here);
-        assertTrue(Math.abs(here - plains.height(x + 1, z)) <= 1);
-        assertTrue(Math.abs(here - plains.height(x, z + 1)) <= 1);
+        int here = plains.height(x, z, built);
+        if (built.get(0).contains(x, z) || built.get(1).contains(x, z)) assertEquals(0, here);
+        if (Math.abs(x) < 60 && Math.abs(z) < 50) between.add(here);
+        assertTrue(Math.abs(here - plains.height(x + 1, z, built)) <= 1);
+        assertTrue(Math.abs(here - plains.height(x, z + 1, built)) <= 1);
         low = Math.min(low, here);
         high = Math.max(high, here);
       }
-    assertTrue(low < plains.water(), "no ponds: " + low);
-    assertTrue(high > HILLS / 2 && high <= HILLS, "hills " + high);
+    assertTrue(between.size() > 2, "flat between buildings: " + between);
+    assertTrue(low < -LAND.hills() / 2, "no dips: " + low);
+    assertTrue(high > LAND.hills() / 2 && high <= LAND.hills(), "hills " + high);
+  }
+
+  @Test
+  void theLandIsAllGrassWithNoLakes() {
+    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, LAND, b -> true);
+    Map<Pos, String> blocks = draw(r, new BlockRect(-600, 200, 600, 1000));
+    assertEquals(
+        Set.of("minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:bedrock"),
+        new HashSet<>(blocks.values()));
   }
 
   @Test
   void theLandNeverEnds() {
-    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, HILLS, b -> true);
+    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, LAND, b -> true);
     assertFalse(draw(r, new BlockRect(29_000_000, 0, 29_000_016, 16)).isEmpty());
   }
 
   @Test
   void everyBlockIsNamespaced() {
-    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, HILLS, b -> true);
+    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, LAND, b -> true);
     assertFalse(r.palette().isEmpty());
     for (String block : r.palette()) assertTrue(block.startsWith("minecraft:"), block);
   }

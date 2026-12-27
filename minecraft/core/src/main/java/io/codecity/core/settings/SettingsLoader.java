@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
+import io.codecity.core.render.Plains;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -80,6 +81,31 @@ public final class SettingsLoader {
     return number(world, "FILE_ICONS", "HEIGHT");
   }
 
+  /** The icons and names above roofs. */
+  public static FileLabels roofLabels() {
+    boolean named = value(world, "FILE_NAMES", "SHOWN").getAsBoolean();
+    return new FileLabels(
+        iconHeight(),
+        iconSize(),
+        (int) number(world, "FILE_ICONS", "MOST"),
+        named ? number(world, "FILE_NAMES", "SIZE") : 0,
+        number(world, "FILE_NAMES", "ROOM"),
+        (int) number(world, "FILE_NAMES", "MOST"));
+  }
+
+  /** The smaller ones where the way to each front door meets the street. */
+  public static FileLabels doorLabels() {
+    boolean shown = value(world, "DOOR_LABELS", "SHOWN").getAsBoolean();
+    int most = (int) number(world, "DOOR_LABELS", "MOST");
+    return new FileLabels(
+        number(world, "DOOR_LABELS", "HEIGHT"),
+        shown ? number(world, "DOOR_LABELS", "ICON_SIZE") : 0,
+        most,
+        shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0,
+        number(world, "DOOR_LABELS", "ROOM"),
+        most);
+  }
+
   /** From 0, no badge behind an icon, to 1, one nothing shows through. */
   public static double badgeDarkness() {
     return number(world, "FILE_ICONS", "BADGE");
@@ -96,14 +122,17 @@ public final class SettingsLoader {
     return on ? BlockGrid.edge(number(world, "FOOTPRINT", "HALO_WIDTH")) : 0;
   }
 
-  /** How far the city's level ground goes past it, as a share of the city's longest side. */
+  /** How far the city's land goes past it on its map, as a share of the city's longest side. */
   public static double worldGround() {
     return number(world, "WORLD", "GROUND_BUFFER_PERCENT") / 100;
   }
 
-  /** How high the hills around a city are, in blocks. */
-  public static int hills() {
-    return (int) number(world, "PLAINS", "HILLS");
+  /** The hills in and around a city. */
+  public static Plains.Land plains() {
+    return new Plains.Land(
+        (int) number(world, "PLAINS", "HILLS"),
+        (int) number(world, "PLAINS", "LEVEL"),
+        (int) number(world, "PLAINS", "RISE"));
   }
 
   public static FogSettings worldFog() {
@@ -114,11 +143,6 @@ public final class SettingsLoader {
 
   private static int rgb(JsonElement color) {
     return Integer.parseInt(color.getAsString().substring(1), 16);
-  }
-
-  /** How many icons show at once, the nearest first. */
-  public static int mostIcons() {
-    return (int) number(world, "FILE_ICONS", "MOST");
   }
 
   /** How many street names show at once, the nearest first. */

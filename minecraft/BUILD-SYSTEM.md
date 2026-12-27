@@ -111,8 +111,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
    building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
    the ground, clear of windows and doors, and stone, brick and wood right around them turn
-   mossy. Only a little of both by 50, then more and more. The mod leaves out anything that came
-   with age and has nothing to hold on to.
+   mossy. Only a little of both by 50, then more and more. Rows of signs board over some of the
+   windows (`BOARDED`). The mod leaves out anything that came with age and has nothing to hold on
+   to.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every
    building, whatever its style, so a pack never has to draw one. The file color on

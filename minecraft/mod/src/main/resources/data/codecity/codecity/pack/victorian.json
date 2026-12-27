@@ -17,6 +17,7 @@
     "window light",
     "window back",
     "cobweb",
+    "boards",
     "creeping bush",
     "bush tips",
     "mossy chimney",
@@ -469,6 +470,39 @@
             {
               "block": "cobweb",
               "percent": 100
+            }
+          ]
+        },
+        "boards": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_wall_sign",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 80
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_wall_sign",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_wall_sign",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 15
             }
           ]
         },
@@ -1801,6 +1835,39 @@
             {
               "block": "cobweb",
               "percent": 100
+            }
+          ]
+        },
+        "boards": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_wall_sign",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 80
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_wall_sign",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_wall_sign",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 15
             }
           ]
         },

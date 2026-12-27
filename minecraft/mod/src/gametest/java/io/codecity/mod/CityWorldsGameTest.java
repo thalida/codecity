@@ -5,6 +5,7 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import io.netty.buffer.ByteBuf;
@@ -28,10 +29,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -113,8 +116,9 @@ public class CityWorldsGameTest {
         for (int i = 0; i < 256; i++) {
           for (int y = -10; y <= tallest + 2; y++) {
             pos.set(cx * 16 + i % 16, y, cz * 16 + i / 16);
-            Block actual = chunk.getBlockState(pos).getBlock();
             Block wanted = expected.getOrDefault(pos, Blocks.AIR);
+            if (wanted == Blocks.AIR && grew(chunk, pos)) continue;
+            Block actual = chunk.getBlockState(pos).getBlock();
             if (actual != wanted) helper.fail("At " + pos + ": " + actual + ", not " + wanted);
             if (actual != Blocks.AIR) seen++;
           }
@@ -199,6 +203,7 @@ public class CityWorldsGameTest {
         expected.forEach(
             (p, s) -> {
               Block now = level.getBlockState(p).getBlock();
+              if (s.isAir() && grew(level, p)) return;
               if (now != s.getBlock()) changed.merge(s.getBlock() + " to " + now, 1, Integer::sum);
               else if (s.hasBlockEntity() && level.getBlockEntity(p) == null)
                 changed.merge(s.getBlock() + " has nothing in it", 1, Integer::sum);
@@ -242,7 +247,8 @@ public class CityWorldsGameTest {
   public void everyPaletteBlockExists(GameTestHelper helper) throws IOException {
     Set<String> names =
         new HashSet<>(
-            new CityRenderer(TestCities.build("palette", "edge-files"), 6, 10, b -> true)
+            new CityRenderer(
+                    TestCities.build("palette", "edge-files"), 6, SettingsLoader.plains(), b -> true)
                 .palette());
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -296,6 +302,10 @@ public class CityWorldsGameTest {
       helper.assertFalse(empty(level, base, top - 1), "Nothing just under " + icon);
       helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
       helper.assertValueEqual(icon.color(), city.buildings().get(i).color(), "color");
+      helper.assertTrue(
+          city.buildings().get(i).path().endsWith(icon.file()), "Not its name: " + icon);
+      if (!city.buildings().get(i).lot())
+        helper.assertTrue(byItsDoor(level, base, icon), "No door by " + icon);
     }
     helper.assertValueEqual(sent.streets().size(), city.streets().size(), "street names");
     for (CityIcons.Street s : sent.streets()) {
@@ -326,8 +336,33 @@ public class CityWorldsGameTest {
     helper.succeed();
   }
 
+  /** Whether a building's own door is straight in from its label, and nothing nearer the street. */
+  private static boolean byItsDoor(ServerLevel level, BlockRect r, CityIcons.Icon icon) {
+    BlockPos nearest = null;
+    double least = Double.MAX_VALUE;
+    boolean across = icon.doorX() > r.minX() && icon.doorX() < r.maxX();
+    for (BlockPos p :
+        BlockPos.betweenClosed(r.minX(), 1, r.minZ(), r.maxX() - 1, 12, r.maxZ() - 1)) {
+      if (!(level.getBlockState(p).getBlock() instanceof DoorBlock)) continue;
+      double in =
+          Math.abs(across ? p.getZ() + 0.5 - icon.doorZ() : p.getX() + 0.5 - icon.doorX());
+      if (in < least) {
+        least = in;
+        nearest = p.immutable();
+      }
+    }
+    if (nearest == null) return false;
+    double off = across ? nearest.getX() + 0.5 - icon.doorX() : nearest.getZ() + 0.5 - icon.doorZ();
+    return Math.abs(off) <= 2;
+  }
+
   private static boolean empty(ServerLevel level, BlockRect r, int y) {
     return BlockPos.betweenClosedStream(r.minX(), y, r.minZ(), r.maxX() - 1, y, r.maxZ() - 1)
-        .allMatch(p -> level.getBlockState(p).isAir());
+        .allMatch(p -> level.getBlockState(p).isAir() || grew(level, p));
+  }
+
+  /** Whether grass, a flower or another wild plant has come up here. */
+  private static boolean grew(BlockGetter level, BlockPos p) {
+    return level.getBlockState(p).getBlock() instanceof VegetationBlock;
   }
 }

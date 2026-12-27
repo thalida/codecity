@@ -54,21 +54,40 @@ class WorldSettingsTest {
   @Test
   void iconsAreMinecraftsOwnSettings() {
     assertTrue(SettingsLoader.iconSize() > 0);
-    settings.set(field("SIZE"), 12);
-    settings.set(field("HEIGHT"), 3);
+    settings.set(field("FILE_ICONS", "SIZE"), 12);
+    settings.set(field("FILE_ICONS", "HEIGHT"), 3);
     settings.set(field("BADGE"), 0.5);
     settings.use();
     assertEquals(12, SettingsLoader.iconSize());
     assertEquals(3, SettingsLoader.iconHeight());
     assertEquals(0.5, SettingsLoader.badgeDarkness());
     settings.set(field("COLOR"), 0.25);
-    settings.set(field("MOST"), 15);
+    settings.set(field("FILE_ICONS", "MOST"), 15);
     settings.use();
     assertEquals(0.25, SettingsLoader.iconColor());
-    assertEquals(15, SettingsLoader.mostIcons());
-    settings.set(field("SHOWN"), false);
+    assertEquals(15, SettingsLoader.roofLabels().mostIcons());
+    settings.set(field("FILE_ICONS", "SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.iconSize());
+  }
+
+  @Test
+  void fileNamesAndDoorLabelsHaveTheirOwnSettings() {
+    settings.set(field("FILE_NAMES", "MOST"), 9);
+    settings.set(field("DOOR_LABELS", "MOST"), 5);
+    settings.use();
+    assertEquals(9, SettingsLoader.roofLabels().mostNames());
+    assertEquals(40, SettingsLoader.roofLabels().mostIcons());
+    assertEquals(5, SettingsLoader.doorLabels().mostNames());
+    settings.set(field("FILE_NAMES", "SHOWN"), false);
+    settings.use();
+    assertEquals(0, SettingsLoader.roofLabels().nameSize());
+    assertTrue(SettingsLoader.roofLabels().iconSize() > 0);
+    assertTrue(SettingsLoader.doorLabels().nameSize() > 0);
+    settings.set(field("DOOR_LABELS", "SHOWN"), false);
+    settings.use();
+    assertEquals(0, SettingsLoader.doorLabels().nameSize());
+    assertEquals(0, SettingsLoader.doorLabels().iconSize());
   }
 
   @Test
@@ -87,7 +106,7 @@ class WorldSettingsTest {
     settings.set(field("LABEL_STROKE"), "#102030");
     settings.use();
     assertEquals(70, SettingsLoader.mostStreetNames());
-    assertEquals(40, SettingsLoader.mostIcons());
+    assertEquals(40, SettingsLoader.roofLabels().mostIcons());
     assertEquals(0x102030, SettingsLoader.streetNameOutline());
     settings.set(field("STREET_NAMES", "SHOWN"), false);
     settings.use();

@@ -12,8 +12,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -72,6 +75,19 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public int top(Wanted w, String name) {
     Building b = buildings.get(name);
     return b.shape().on(w.plot, w.floors, w.file).orElseThrow().y().length - b.ground();
+  }
+
+  /**
+   * How far from the plot's left the door's middle is once the building has grown.
+   *
+   * @param built where the door is on the building as it was built
+   */
+  public OptionalDouble door(Wanted w, String name, OptionalInt built) {
+    int[] x = buildings.get(name).shape().on(w.plot, w.floors, w.file).orElseThrow().x();
+    return IntStream.range(0, x.length)
+        .filter(i -> built.isPresent() && x[i] == built.getAsInt())
+        .mapToDouble(i -> (w.plot - x.length) / 2 + i + 0.5)
+        .findFirst();
   }
 
   /** The palette a file gets, or empty if the pack has none. */
@@ -138,6 +154,4 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     }
     return out;
   }
-
-
 }
