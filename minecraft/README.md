@@ -20,6 +20,7 @@ just mc-client              # play it
 just mc-editor              # change the building packs in the game
 just mc-look owner/repo     # tour a city in the real game and save pictures
 just mc-look owner/repo map # only the two views of its map
+just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
 just mc-export              # refresh what the tests compare against

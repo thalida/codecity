@@ -13,9 +13,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +41,7 @@ public class TravelGameTest {
 
   /** How far a player is from where people arrive, if that is on the plaza. */
   private static double fromPlaza(TestPlayer player) {
-    Vec3 arrival = CityTravel.arrival(player.level());
+    Vec3 arrival = CityTravel.arrival(player.level()).at();
     BlockRect plaza =
         worlds(player).city(player.level().dimension()).orElseThrow().city().plaza();
     check(plaza.contains((int) Math.floor(arrival.x), (int) Math.floor(arrival.z)), "Off it");
@@ -66,11 +66,19 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               check(fromPlaza(player) < 0.01, "At " + player.position());
-              check(player.getYRot() == -90, "Facing " + player.getYRot());
+              // The main street starts where the plaza ends, so it's ahead at the far side.
+              Vec3 ahead = player.position().add(player.getLookAngle().scale(30));
+              check(onMainStreet(player, ahead), "Looks at " + ahead);
               check(!player.level().getBlockState(player.blockPosition().below()).isAir(), "Air");
               player.leave();
             })
         .thenSucceed();
+  }
+
+  private static boolean onMainStreet(TestPlayer player, Vec3 at) {
+    return worlds(player).city(player.level().dimension()).orElseThrow().city().streets().stream()
+        .anyMatch(
+            s -> s.root() && s.base().contains((int) Math.floor(at.x), (int) Math.floor(at.z)));
   }
 
   private static int maps(TestPlayer player) {

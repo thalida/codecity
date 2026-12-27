@@ -3,6 +3,7 @@ package io.codecity.mod.pack;
 import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.pack.Shape.Grown;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -57,6 +58,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /** How many blocks stay free on each side: what the pack asks for, or none if nothing fits then. */
   private int free(Wanted w) {
+    if (!SettingsLoader.yards()) return 0;
     return beside(w, draft.leastAround()).isEmpty() ? 0 : draft.leastAround();
   }
 
@@ -98,7 +100,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Building b = buildings.get(name);
     Grown grown = b.shape().on(w.plot, free(w), w.floors, w.file).orElseThrow();
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
-    Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), (w.plot - size.getZ()) / 2);
+    int behind = w.plot - size.getZ();
+    Vec3i at =
+        new Vec3i(
+            (w.plot - size.getX()) / 2, -b.ground(),
+            SettingsLoader.yards() ? behind / 2 : behind);
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
     // Found in the building as it was built, since a palette may take the door away with age.
@@ -114,7 +120,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Map<String, Grown> yards = new TreeMap<>();
     buildings.forEach(
         (n, y) -> {
-          if (y.isYard())
+          if (y.isYard() && SettingsLoader.yards())
             y.shape()
                 .over(w.plot, w.file, y.gate(), door)
                 .ifPresent(g -> yards.put(n, g));

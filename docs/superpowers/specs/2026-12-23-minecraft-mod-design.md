@@ -189,7 +189,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 - **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
 - **Jumping** puts you on the street in front of the building's door, facing it, or beside a tree. The book then offers **Return to where I was (call)**.
 
-**The map** shows the city from above, north up, drawn from the layout. All of it is visible straight away, with no need to explore first.
+**The map** shows the city from above, north up, drawn from the layout. The main street runs north from the plaza, so it goes up on the map (Thalida, 2026-12-27). All of it is visible straight away, with no need to explore first.
 
 - Streets are dark, buildings use their file-type colour, trees are green, and the island's edge is visible.
 - Markers show you and the way you face, the plaza, other players in the city, and the last thing you chose with **Show on map**, with its name.

@@ -2,9 +2,11 @@ package io.codecity.core.city;
 
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.CityLayout;
+import io.codecity.core.layout.Facing;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.layout.PlacedBuilding;
 import io.codecity.core.layout.PlacedStreet;
+import io.codecity.core.layout.Rect;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
@@ -22,7 +24,10 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Lays a scan out, colours it and turns it into blocks. */
+/**
+ * Lays a scan out, colours it and turns it into blocks. The layout's main street runs east; the
+ * city's runs north, so it goes up on a map.
+ */
 public final class CityFactory {
   /** Building goes one call deeper per folder, and some repos nest hundreds deep. */
   public static final long STACK_BYTES = 64L * 1024 * 1024;
@@ -38,10 +43,10 @@ public final class CityFactory {
     CityLayout layout = LayoutEngine.layout(m, settings, start);
     BlockRect plaza =
         new BlockRect(
-            BlockGrid.edge(-start.depth()),
             BlockGrid.edge(-start.width() / 2),
             0,
-            BlockGrid.edge(start.width() / 2));
+            BlockGrid.edge(start.width() / 2),
+            BlockGrid.edge(start.depth()));
     List<FileNode> files = layout.buildings().stream().map(PlacedBuilding::file).toList();
     Instant scanned = scannedAt(m, files);
     BlockRect bounds = plaza;
@@ -51,9 +56,9 @@ public final class CityFactory {
       CityBuilding built =
           new CityBuilding(
               b.file().path(),
-              BlockGrid.of(b.rect()),
+              BlockGrid.of(turned(b.rect())),
               b.floors() * BlockGrid.BLOCKS_PER_FLOOR,
-              b.door(),
+              turned(b.door()),
               BuildingColors.color(b.file().extension(), palette),
               100 * (1 - BuildingColors.recency(b.file().modified(), scanned, palette.halfLifeDays())),
               BuildingColors.day(b.file().created()),
@@ -70,8 +75,8 @@ public final class CityFactory {
           new CityStreet(
               s.dir().path(),
               s.dir().name(),
-              BlockGrid.of(s.rect()),
-              s.axis(),
+              BlockGrid.of(turned(s.rect())),
+              s.axis().other(),
               depths.get(s.dir()),
               s.root());
       streets.add(built);
@@ -85,6 +90,19 @@ public final class CityFactory {
         List.copyOf(streets),
         plaza,
         bounds);
+  }
+
+  private static Rect turned(Rect r) {
+    return new Rect(r.y(), -r.x(), r.d(), r.w());
+  }
+
+  private static Facing turned(Facing door) {
+    return switch (door) {
+      case NORTH -> Facing.WEST;
+      case WEST -> Facing.SOUTH;
+      case SOUTH -> Facing.EAST;
+      case EAST -> Facing.NORTH;
+    };
   }
 
   /** The scan's own date, or the newest edit, so an old scan doesn't fade by itself. */

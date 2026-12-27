@@ -135,6 +135,11 @@ public final class SettingsLoader {
     return rgb(value(world, "STREETS", "LABEL_STROKE"));
   }
 
+  /** Without yards, buildings stand right at the street. */
+  public static boolean yards() {
+    return value(world, "YARDS", "SHOWN").getAsBoolean();
+  }
+
   public static boolean givesMap() {
     return value(world, "CITY_MAP", "SHOWN").getAsBoolean();
   }

@@ -22,7 +22,8 @@ public record StreetSign(CityStreet street, double x, double z) {
     double midX = (r.minX() + r.maxX()) / 2.0;
     double midZ = (r.minZ() + r.maxZ()) / 2.0;
     boolean along = s.axis() == Axis.X;
-    double end = along ? r.minX() : r.minZ();
+    // The main street runs north, or east in cities from before it did.
+    double end = along ? r.minX() : r.maxZ();
     if (parent != null) {
       // Streets start in the middle of their parent, so the opening is at its edge.
       BlockRect road = parent.base();

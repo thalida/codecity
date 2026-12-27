@@ -1,8 +1,10 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.City;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.layout.Axis;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.TravelStore.Place;
@@ -33,6 +35,10 @@ public final class CityTravel {
   /** How far in from the plaza's back edge players arrive, leaving room for what's behind them. */
   private static final double FROM_BACK = 4.5;
   private static final float EAST = -90;
+  private static final float NORTH = 180;
+
+  /** Where people arrive, and which way they look. */
+  record Arrival(Vec3 at, float yaw) {}
   private static final double FALLEN_BELOW = -100;
 
   private CityTravel() {}
@@ -133,18 +139,25 @@ public final class CityTravel {
           .travel()
           .setHome(player.getUUID(), here(player));
     }
-    move(player, city, arrival(city), EAST, 0);
+    Arrival start = arrival(city);
+    move(player, city, start.at, start.yaw, 0);
   }
 
   /** On the plaza, looking down the main street. A city too damaged to read has nothing there. */
-  static Vec3 arrival(ServerLevel city) {
-    double back =
-        CodeCityMod.services(city.getServer())
-            .cities()
-            .city(CityWorlds.number(city.dimension()))
-            .map(c -> c.plaza().minX())
-            .orElse(0);
-    return new Vec3(back + FROM_BACK, 1, 0.5);
+  static Arrival arrival(ServerLevel city) {
+    return CodeCityMod.services(city.getServer())
+        .cities()
+        .city(CityWorlds.number(city.dimension()))
+        .map(CityTravel::arrival)
+        .orElse(new Arrival(new Vec3(0.5, 1, FROM_BACK), NORTH));
+  }
+
+  private static Arrival arrival(City city) {
+    // Cities saved before the main street ran north still have theirs running east.
+    boolean east = city.streets().stream().anyMatch(s -> s.root() && s.axis() == Axis.X);
+    return east
+        ? new Arrival(new Vec3(city.plaza().minX() + FROM_BACK, 1, 0.5), EAST)
+        : new Arrival(new Vec3(0.5, 1, city.plaza().maxZ() - FROM_BACK), NORTH);
   }
 
   private static Place here(ServerPlayer p) {
@@ -216,7 +229,8 @@ public final class CityTravel {
       showCity(player, services);
       // Back to the plaza, long before the void would hurt them.
       if (player.getY() < FALLEN_BELOW && inCity(player)) {
-        move(player, player.level(), arrival(player.level()), EAST, 0);
+        Arrival start = arrival(player.level());
+        move(player, player.level(), start.at, start.yaw, 0);
       }
     }
   }

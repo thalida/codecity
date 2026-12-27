@@ -66,7 +66,8 @@ public final class LookAround implements FabricClientGameTest {
         return;
       }
       shoot(game, "1-plaza");
-      walk(game);
+      boolean brief = System.getProperty("codecity.look.only", "").equals("streets");
+      if (!brief) walk(game);
 
       Seen seen = world.getServer().computeOnServer(LookAround::seen);
       City city = seen.city;
@@ -81,7 +82,7 @@ public final class LookAround implements FabricClientGameTest {
       double wide = Math.max(b.maxX() - b.minX(), b.maxZ() - b.minZ());
       double up = Math.min(wide * 0.75, 250);
 
-      fly(game, world, -40, 40, 60, -75, 25);
+      fly(game, world, 0.5, 22, 40, 180, 15);
       shoot(game, "2-main-street");
       fly(game, world, midX, up, midZ, -90, 90);
       shoot(game, "3-from-above");
@@ -98,6 +99,7 @@ public final class LookAround implements FabricClientGameTest {
       double z = sign.z() - (along ? 4 : 36 * way);
       fly(game, world, x, 3, z, along ? -90 * way : 90 - 90 * way, 0);
       shoot(game, "4-crossing");
+      if (brief) return;
 
       double slowest = 0;
       for (int i = 0; i <= 40; i++) {

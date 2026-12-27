@@ -53,10 +53,12 @@ public class CityFactoryTest {
             SettingsLoader.worldLayout(),
             new StartArea(100, 112),
             SettingsLoader.paletteDefaults());
-    assertEquals(new BlockRect(-28, -12, 0, 13), c.plaza());
+    assertEquals(new BlockRect(-12, 0, 13, 28), c.plaza());
     BlockRect main =
         c.streets().stream().filter(CityStreet::root).findFirst().orElseThrow().base();
-    assertEquals(main.minZ() + main.maxZ(), c.plaza().minZ() + c.plaza().maxZ(), "off center");
+    assertEquals(main.minX() + main.maxX(), c.plaza().minX() + c.plaza().maxX(), "off center");
+    assertEquals(0, main.maxZ(), "it runs north from the plaza");
+    assertTrue(main.minZ() < 0);
   }
 
   @Test
@@ -136,7 +138,7 @@ public class CityFactoryTest {
   @FieldSource("CASES")
   void nothingStandsOnThePlaza(String name) {
     City c = city(name);
-    assertEquals(new BlockRect(-56, -24, 0, 24), c.plaza());
+    assertEquals(new BlockRect(-24, 0, 24, 56), c.plaza());
     c.buildings().forEach(b -> assertFalse(b.base().overlaps(c.plaza()), b.path()));
     c.streets().forEach(s -> assertFalse(s.base().overlaps(c.plaza()), s.path()));
   }
@@ -165,6 +167,23 @@ public class CityFactoryTest {
     for (CityBuilding b : city(Fixtures.manifest(name), SettingsLoader.worldLayout()).buildings()) {
       BlockRect r = b.base();
       assertEquals(r.maxX() - r.minX(), r.maxZ() - r.minZ(), b.path());
+    }
+  }
+
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void everyDoorIsOnItsStreet(String name) {
+    City c = city(Fixtures.manifest(name), SettingsLoader.worldLayout());
+    for (CityBuilding b : c.buildings()) {
+      BlockRect r = b.base();
+      BlockRect step =
+          switch (b.door()) {
+            case NORTH -> new BlockRect(r.minX(), r.minZ() - 1, r.maxX(), r.minZ());
+            case SOUTH -> new BlockRect(r.minX(), r.maxZ(), r.maxX(), r.maxZ() + 1);
+            case WEST -> new BlockRect(r.minX() - 1, r.minZ(), r.minX(), r.maxZ());
+            case EAST -> new BlockRect(r.maxX(), r.minZ(), r.maxX() + 1, r.maxZ());
+          };
+      assertTrue(c.streets().stream().anyMatch(s -> s.base().overlaps(step)), b.path());
     }
   }
 
