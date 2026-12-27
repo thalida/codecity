@@ -30,6 +30,7 @@ class Side:
     def __init__(s, b, way, plane, a, z):
         s.b, s.way, s.plane, s.a, s.z, s.n = b, way, plane, a, z, z - a + 1
         right = RIGHT[way]
+        s.turns = [True, True]  # whether a ledge runs on round the left and the right corner
         s.f = {"out": way, "in": OPPOSITE[way], "right": right, "left": OPPOSITE[right]}
 
     def at(s, u, y, o):
@@ -106,15 +107,20 @@ def shell(b, x0, x1, z0, z1, y0, y1, wall=WALL, corner=None):
     return around
 
 
+def reach(s, u0, u1, o):
+    """How far a ledge standing o out reaches, so two walls' ledges meet at a corner with no notch."""
+    return u0 - o * (u0 == 0 and s.turns[0]), u1 + o * (u1 == s.n - 1 and s.turns[1])
+
+
 def cornice(s, u0, u1, y, o=1):
     """A ledge on carved supports: the heavy one goes under a roof."""
-    s.box(u0, u1, y, y, o, o, st(TRIM, "in", "top"))
-    s.box(u0, u1, y + 1, y + 1, o, o, TRIM)
-    s.box(u0, u1, y + 1, y + 1, o + 1, o + 1, sl(TRIM, "top"))
+    a, c = reach(s, u0, u1, o)
+    s.box(a, c, y, y, o, o, st(TRIM, "in", "top")), s.box(a, c, y + 1, y + 1, o, o, TRIM)
+    s.box(*reach(s, u0, u1, o + 1), y + 1, y + 1, o + 1, o + 1, sl(TRIM, "top"))
 
 
 def band(s, u0, u1, y, o=1):
-    s.box(u0, u1, y, y, o, o, sl(TRIM, "top"))
+    s.box(*reach(s, u0, u1, o), y, y, o, o, sl(TRIM, "top"))
 
 
 def balcony(s, u0, u1, q):
@@ -157,8 +163,10 @@ def spire(b, cx, cz, y, radii, v, tip=3):
 
 
 def chimney(b, x, z, y0, y1, w=2, d=4, pots=True):
-    """Brick, a pale band, and a row of clay pots."""
-    b.box(x, y0, z, x + w - 1, y1, z + d - 1, BRICK)
+    """Brick, a pale band, and a row of clay pots. It stands on the roof, so no brick shows through a dormer."""
+    for i in range(x, x + w):
+        for j in range(z, z + d):
+            b.box(i, max((y for y in range(y0, y1) if (i, y, j) in b.d), default=y0), j, i, y1, j, BRICK)
     ring(b, x, x + w - 1, z, z + d - 1, y1 - 3, TRIM)
     if pots:
         b.box(x, y1 + 1, z, x + w - 1, y1 + 1, z + d - 1, "flower_pot")
@@ -224,7 +232,11 @@ def bowed(b, x0, x1, z0, z1, y, rows=(0, 0, 0.5, 1, 1.5, 2.5, 3.5), rail=True):
 
 def round_dormer(s, u, y, o=0, deep=3):
     """A round topped window standing out of a roof, two panes wide."""
+    spots = [(i, y + 3, j) for i in (u, u + 1) for j in range(o - deep, o)]
+    deck = [k for k in spots if s.at(*k) in s.b.d and s.b.d.get(s.at(k[0], y + 4, k[2]), IRON) == IRON]
     s.box(u - 1, u + 2, y, y + 3, o - deep, o, SLATE), s.box(u, u + 1, y, y + 3, o - deep, o - 1, None)
+    for k in deck:  # a flat roof this low runs on over the dormer's room
+        s.p(*k, SLATE)
     for i, half in ((u - 1, "right"), (u + 2, "left")):
         s.box(i, i, y, y + 2, o, o, TRIM), s.p(i, y + 3, o, st(TRIM, half))
         for j in range(o - deep, o):  # only outside the roof: a stair inside it would leave a hole

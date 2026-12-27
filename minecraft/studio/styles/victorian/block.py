@@ -20,6 +20,7 @@ def block(across, back, floors):
     W, Z = 6 * across + 1, 6 * back
     b.box(0, -1, 0, W - 1, -1, Z, FOOT)
     S = shell(b, 0, W - 1, 0, Z, 0, T, corner=QUOIN)
+    S[0].turns[1] = S[2].turns[0] = False  # the tower stands on this corner
     for s in S:
         shop = s.way in ("south", "east")
         for u in range(1, s.n - 5, 6):
@@ -52,12 +53,12 @@ def block(across, back, floors):
     for x, z in outside:
         b.p(cx + x, 0, cz + z, FOOT)
         for q in range(0, T + 4, 4):
-            tall = q in (0, T)
+            tall = q == T
             if (x, z) in ((r, 0), (0, r)) or x > 0 and z > 0 and abs(x - z) <= 1 or tall and r in (x, z):
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, "glass")
             elif {x, z} == {r - 1, r - 3}:
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, QUOIN)
-            elif 0 < q < T and 1 in (abs(x), abs(z)):  # a post on each side of a narrow window
+            elif q < T and 1 in (abs(x), abs(z)):  # a post on each side of a narrow window
                 b.box(cx + x, q + 1, cz + z, cx + x, q + 3, cz + z, TRIM)
             if q in (4, T - 4, T) or q and q % 8 == 0:
                 b.p(cx + x, q, cz + z, TRIM)

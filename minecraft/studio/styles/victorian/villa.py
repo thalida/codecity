@@ -31,6 +31,7 @@ def villa(wide, floors, deep=19):
         (x, z) in rim or (x, z) in second or by_tower or b.p(x, 5, z, sl(SLATE_))
     S = shell(b, 0, wide - 1, 0, Z, 0, T, corner=QUOIN)
     F = S[0]
+    S[0].turns[1] = S[2].turns[0] = False  # the tower stands on this corner
     for s in S:
         for q in range(0, T, 4):
             for u in range(3, s.n - 3, 5):

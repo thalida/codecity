@@ -19,10 +19,10 @@ for y in(1,2,3):
     for z in(7,): p(15,y,z,LOG)
 bx(4,11,3,15); bx(4,3,3,15); bz(4,3,4,10); bz(4,15,4,10)
 bend(b,'south',11,3,8,13); bend(b,'north',3,3,4,8); bend(b,'east',15,3,4,6); bend(b,'east',15,3,8,10)
-# ---------- the door, deep under the eave between two stone piers
-p(5,1,10,'spruce_door[facing=north,half=lower]'); p(5,2,10,'spruce_door[facing=north,half=upper]'); p(5,3,10,STONE); p(5,3,11,st(BM,'north','top'))
-for x in(4,6):
-    for y in(1,2,3): p(x,y,10,STONE); p(x,y,11,STONE) if y<3 else p(x,y,11,st(STB,'west' if x==4 else 'east','top'))
+# ---------- the door, in a timber frame like the windows beside it, up wide steps
+p(5,1,10,'spruce_door[facing=north,half=lower]'); p(5,2,10,'spruce_door[facing=north,half=upper]'); p(5,3,10,log(LOG,'x')); p(5,3,11,st(BM,'north','top'))
+for x in(4,6): p(x,3,11,st(BM,'west' if x==4 else 'east','top'))
+for x in(3,7): p(x,0,12,STONE); p(x,0,13,STONE); p(x,1,12,leaf('flowering_azalea') if x==3 else 'lantern[hanging=false]')
 for x in(4,5,6): p(x,0,12,STONE); p(x,0,13,st(STB,'north'))
 p(7,3,12,'lantern[hanging=true]')
 # ---------- windows

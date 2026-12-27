@@ -79,8 +79,10 @@ def seat_and_urns(y, x, z, k):
 
 
 def box_tree(y, x, z, k):
-    """A clipped ball in a stone tub."""
-    y.box(x, x + 1, 1, 1, z, z + 1, CAP), y.box(x, x + 1, 2, 3, z, z + 1, LEAF)
+    """Low clipped box in a wide stone tub, in flower at two corners: any higher and it hides a window."""
+    for i in (0, 1):
+        for j in (0, 1):
+            y.p(x + i, 1, z + j, CAP), y.p(x + i, 2, z + j, BLOOM if i == j else LEAF)
 
 
 def three_urns(y, x, z, k):
@@ -154,5 +156,5 @@ if __name__ == "__main__":
     grass = lambda x, z: "grass_block"  # noqa: E731
     paved = lambda x, z: "gravel" if x % 6 == 0 or z % 6 == 0 else "smooth_stone"  # noqa: E731
     yard("railing_yard", railing, [fountain, seat_and_urns, box_tree, three_urns, urn], paved)
-    yard("wall_yard", low_wall, [frame, vegetables, potting, pots, urn], grass, "oxeye_daisy")
+    yard("wall_yard", low_wall, [frame, vegetables, potting, small_bed, pots, urn], grass, "oxeye_daisy")
     yard("garden_yard", hedge, [arbour, dial_bed, seat_and_urns, rose_bed, clipped, small_bed, urn], grass, "white_tulip")
