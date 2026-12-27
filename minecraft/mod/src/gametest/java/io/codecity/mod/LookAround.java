@@ -1,15 +1,25 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.city.CityBuilding;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
+import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Packs;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -49,14 +59,8 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
       shoot(game, "1-plaza");
 
-      City city =
-          world
-              .getServer()
-              .computeOnServer(
-                  s -> {
-                    var cities = CodeCityMod.services(s).cities();
-                    return cities.city(cities.list().getFirst().number()).orElseThrow();
-                  });
+      Seen seen = world.getServer().computeOnServer(LookAround::seen);
+      City city = seen.city;
       BlockRect b = city.bounds();
       CodeCityMod.LOG.info(
           "LOOK {} buildings, {} streets, {}", city.buildings().size(), city.streets().size(), b);
@@ -72,8 +76,7 @@ public final class LookAround implements FabricClientGameTest {
       shoot(game, "2-main-street");
       fly(game, world, midX, up, midZ, -90, 90);
       shoot(game, "3-from-above");
-      fly(game, world, b.minX() - 40, up * 0.6, b.minZ() - 40, -45, 35);
-      shoot(game, "4-corner");
+      for (int i = 0; i < seen.fronts.size(); i++) front(game, world, seen.fronts.get(i), i + 1);
 
       double slowest = 0;
       for (int i = 0; i <= 40; i++) {
@@ -92,6 +95,59 @@ public final class LookAround implements FabricClientGameTest {
       save = world.getWorldSave();
     }
     reopen(save);
+  }
+
+  /**
+   * @param fronts one building of each style, oldest first
+   */
+  private record Seen(City city, List<CityBuilding> fronts) {}
+
+  private static Seen seen(MinecraftServer server) {
+    City city =
+        CodeCityMod.services(server)
+            .worlds()
+            .city(player(server).level().dimension())
+            .orElseThrow()
+            .city();
+    var blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
+    Packs packs = Packs.read(server.getResourceManager(), blocks);
+    List<CityBuilding> files = city.buildings().stream().filter(b -> !b.lot()).toList();
+    Eras eras =
+        new Eras(city.buildings().stream().map(CityBuilding::created).toList(), packs.ages());
+    var byStyle =
+        files.stream()
+            .collect(Collectors.groupingBy(b -> eras.style(b.created()), TreeMap::new,
+                Collectors.toList()));
+    byStyle.forEach((k, v) -> CodeCityMod.LOG.info("LOOK style {} has {} files", k, v.size()));
+
+    CityDrawing fresh = CityDrawing.of(city, packs, new Builder(blocks));
+    long start = System.nanoTime();
+    List<CityBuilding> some = files.subList(0, Math.min(60, files.size()));
+    for (CityBuilding b : some) fresh.buildings().in(b, 0, 0);
+    long each = (System.nanoTime() - start) / 1_000_000 / Math.max(1, some.size());
+    CodeCityMod.LOG.info("LOOK a building takes {} ms to make", each);
+    return new Seen(
+        city,
+        byStyle.values().stream()
+            .map(v -> v.stream().min(Comparator.comparingInt(b -> Math.abs(b.height() - 24))))
+            .map(Optional::orElseThrow)
+            .toList());
+  }
+
+  /** From over the road, looking at the side its door is on. */
+  private static void front(
+      ClientGameTestContext game, TestSingleplayerContext world, CityBuilding b, int number) {
+    BlockRect r = b.base();
+    double x = (r.minX() + r.maxX()) / 2.0;
+    double z = (r.minZ() + r.maxZ()) / 2.0;
+    double away = (r.maxX() - r.minX()) / 2.0 + 26;
+    switch (b.door()) {
+      case NORTH -> fly(game, world, x, 14, z - away, 0, 5);
+      case SOUTH -> fly(game, world, x, 14, z + away, 180, 5);
+      case WEST -> fly(game, world, x - away, 14, z, -90, 5);
+      case EAST -> fly(game, world, x + away, 14, z, 90, 5);
+    }
+    shoot(game, "front-" + number);
   }
 
   /** A player who quits in a city must come back to it. */
