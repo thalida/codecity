@@ -40,6 +40,8 @@ public final class CityTravel {
   /** Where people arrive, and which way they look. */
   record Arrival(Vec3 at, float yaw) {}
   private static final double FALLEN_BELOW = -100;
+  /** In ticks. */
+  private static final int EXPLORES_EVERY = 5;
 
   private CityTravel() {}
 
@@ -227,6 +229,7 @@ public final class CityTravel {
       // Checked here because there are many ways out: dying, commands, other mods' portals.
       services.travel().setInCity(player.getUUID(), inCity(player));
       showCity(player, services);
+      if (server.getTickCount() % EXPLORES_EVERY == 0) explore(player, services);
       // Back to the plaza, long before the void would hurt them.
       if (player.getY() < FALLEN_BELOW && inCity(player)) {
         Arrival start = arrival(player.level());
@@ -235,10 +238,24 @@ public final class CityTravel {
     }
   }
 
+  /** Fills in the map around the player. */
+  private static void explore(ServerPlayer player, CodeCityMod.Services services) {
+    if (!inCity(player)) return;
+    ResourceKey<Level> world = player.level().dimension();
+    List<Long> found =
+        services
+            .explored()
+            .visit(
+                player.getUUID(), CityWorlds.number(world), player.getX(), player.getZ(),
+                SettingsLoader.mapReveal());
+    if (!found.isEmpty()) send(player, new ExploredSent(world, found, true));
+  }
+
   /** Gives the player's game the city's icons and map, once each time they come to it. */
   private static void showCity(ServerPlayer player, CodeCityMod.Services services) {
     ResourceKey<Level> world = player.level().dimension();
     if (world == services.shown().put(player.getUUID(), world) || !inCity(player)) return;
+    int number = CityWorlds.number(world);
     CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool())
         .thenAccept(
             found ->
@@ -254,6 +271,8 @@ public final class CityTravel {
                             if (p.level().dimension() != world) return;
                             send(p, icons);
                             send(p, map);
+                            var seen = services.explored().squares(p.getUUID(), number);
+                            send(p, new ExploredSent(world, seen, false));
                             CityMaps.save(p, map, picture);
                             if (SettingsLoader.givesMap())
                               CityMaps.give(p, map.id(), city.city().name());

@@ -34,6 +34,16 @@ public record MapView(double x, double z, double blocks, double size) {
     return new MapView((r.minX() + r.maxX()) / 2.0, (r.minZ() + r.maxZ()) / 2.0, across, size);
   }
 
+  /** Part of the way to another view, from 0 to 1. Every step in or out looks as big as the last. */
+  public MapView towards(MapView o, double by) {
+    if (by <= 0) return this;
+    if (by >= 1) return o;
+    double across = blocks * Math.pow(o.blocks / blocks, by);
+    // The middle keeps up with the zoom, or it would rush past while still close.
+    double moved = Math.abs(o.blocks - blocks) < 1 ? by : (across - blocks) / (o.blocks - blocks);
+    return new MapView(x + (o.x - x) * moved, z + (o.z - z) * moved, across, size);
+  }
+
   public double x(double blockX) {
     return ((blockX - x) / blocks + 0.5) * size;
   }

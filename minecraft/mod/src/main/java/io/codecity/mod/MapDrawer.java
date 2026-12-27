@@ -1,14 +1,17 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.CityMap;
+import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.ToDoubleFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -18,38 +21,72 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.phys.Vec3;
 
-/** Draws a city's map in place of its small picture: sharp, with street names, and following you. */
+/** Draws a city's map in place of its small picture: a page that fills in where you have been. */
 @Environment(EnvType.CLIENT)
 public final class MapDrawer {
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
-  private static final int SIZE = MapRenderer.WIDTH;
+  private static final Identifier PAGE =
+      Identifier.withDefaultNamespace("textures/map/map_background.png");
+  private static final Identifier YOU =
+      Identifier.withDefaultNamespace("textures/map/decorations/player.png");
+  private static final FileIcons.Spot WHOLE = new FileIcons.Spot(0, 0, 1, 1);
 
-  /** Minecraft's own step between what lies over what on a map. */
-  private static final float STEP = -0.01f;
+  /** The game's page reaches this far past a map that is held, but not past one in a frame. */
+  private static final int PAST = 7;
+  /** What the page keeps free around the city, for its border and name. */
+  private static final double MARGIN = 7;
+  private static final double SIZE = MapRenderer.WIDTH - 2 * MARGIN;
 
-  private static final int ARROW = 0xFFFFFFFF;
-  private static final int ARROW_EDGE = 0xFF000000;
+  private static final String PART = "The map";
+  private static final double TITLE = 5;
+  private static final double COMPASS = 7;
+  private static final double GEM = 6;
+  /** Over every roof, for a map in a frame, where nothing may show through walls. */
+  private static final float OVER_ALL = -24;
+
+  private static final double RISES_IN = 0.9;
+  private static final double ZOOMS_IN = 0.45;
 
   private static final Map<MapId, CityMapSent> CITIES = new HashMap<>();
+  private static final Map<ResourceKey<Level>, Explored> EXPLORED = new HashMap<>();
+  private static final Map<Long, Double> FOUND = new HashMap<>();
   private static boolean whole;
+  private static double turned = Double.NEGATIVE_INFINITY;
 
   private MapDrawer() {}
 
   static void start() {
     ClientPlayNetworking.registerGlobalReceiver(
         CityMapSent.TYPE, (map, context) -> CITIES.put(map.id(), map));
+    ClientPlayNetworking.registerGlobalReceiver(
+        ExploredSent.TYPE,
+        (sent, context) -> {
+          EXPLORED.computeIfAbsent(sent.world(), w -> new Explored()).add(sent.squares());
+          if (!sent.now()) return;
+          FOUND.values().removeIf(at -> now() - at > RISES_IN);
+          sent.squares().forEach(s -> FOUND.put(s, now()));
+        });
     // Another world's cities have the same numbers.
-    ClientPlayConnectionEvents.DISCONNECT.register((connection, mc) -> CITIES.clear());
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (connection, mc) -> {
+          CITIES.clear();
+          EXPLORED.clear();
+          FOUND.clear();
+        });
     UseItemCallback.EVENT.register(
         (player, level, hand) -> {
           MapId id = player.getItemInHand(hand).get(DataComponents.MAP_ID);
@@ -57,97 +94,202 @@ public final class MapDrawer {
           CityMapSent city = CITIES.get(id);
           if (city == null || city.world() != level.dimension()) return InteractionResult.PASS;
           whole = !whole;
+          turned = now();
+          player.playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
           return InteractionResult.SUCCESS;
         });
+  }
+
+  private static double now() {
+    return Util.getMillis() / 1000.0;
   }
 
   /** Draws the map, if it's of a city this game knows. Those in frames always show all of it. */
   public static boolean draw(
       MapId id, PoseStack pose, SubmitNodeCollector out, boolean inFrame) {
     CityMapSent city = id == null ? null : CITIES.get(id);
-    Minecraft mc = Minecraft.getInstance();
-    if (city == null || mc.player == null) return false;
-    boolean here = mc.player.level().dimension() == city.world();
-    var you = mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-    MapView view =
-        whole || inFrame || !here
-            ? MapView.whole(city.map(), SIZE)
-            : new MapView(you.x, you.z, SettingsLoader.mapDistance(), SIZE);
-
-    List<CityMap.Area> areas = city.map().areas();
-    // The plains go on past the city's own ground.
-    int plains = ARGB.opaque(areas.getFirst().color());
-    out.submitCustomGeometry(
-        pose,
-        RenderTypes.text(WHITE),
-        (at, to) -> {
-          box(to, at, new MapView.Box(0, 0, SIZE, SIZE), STEP, plains);
-          for (int i = 0; i < areas.size(); i++) {
-            CityMap.Area a = areas.get(i);
-            // The land is first and under all the rest, which don't overlap in different colors.
-            float z = (i == 0 ? 2 : 3) * STEP;
-            view.of(a.at()).ifPresent(b -> box(to, at, b, z, ARGB.opaque(a.color())));
+    if (city == null || Minecraft.getInstance().player == null) return false;
+    boolean[] drawn = {false};
+    Safely.run(
+        PART,
+        () -> {
+          pose.pushPose();
+          try {
+            draw(city, pose, out, inFrame);
+            drawn[0] = true;
+          } finally {
+            pose.popPose();
           }
-          if (!here || inFrame) return;
-          double x = Math.clamp(view.x(you.x), 0, SIZE);
-          double y = Math.clamp(view.y(you.z), 0, SIZE);
-          double size = SettingsLoader.mapMarkerSize();
-          arrow(to, at, x, y, mc.player.getYRot(), size * 1.4, 5 * STEP, ARROW_EDGE);
-          arrow(to, at, x, y, mc.player.getYRot(), size, 6 * STEP, ARROW);
         });
-    names(city.map(), view, pose, out);
-    return true;
+    return drawn[0];
   }
 
-  private static void names(
-      CityMap map, MapView view, PoseStack pose, SubmitNodeCollector out) {
+  private static void draw(
+      CityMapSent sent, PoseStack pose, SubmitNodeCollector out, boolean inFrame) {
+    Minecraft mc = Minecraft.getInstance();
+    CityMap city = sent.map();
+    boolean here = mc.player.level().dimension() == sent.world();
+    Vec3 you = mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+    MapView view = inFrame || !here ? MapView.whole(city, SIZE) : held(city, you);
+    Explored explored =
+        SettingsLoader.mapReveal() == 0
+            ? Explored.EVERYTHING
+            : EXPLORED.getOrDefault(sent.world(), new Explored());
+    double now = now();
+    double tall = SettingsLoader.mapTallness();
+    ToDoubleFunction<CityMap.House> up =
+        h -> explored.has(h.x(), h.z()) ? risen(h, now) : 0;
+
+    page(pose, out, inFrame);
+    pose.translate(MARGIN, MARGIN, 0);
+    Consumer<Drawing> add =
+        d ->
+            out.order(d.order)
+                .submitCustomGeometry(
+                    pose, d.type,
+                    // The game calls this later, past the reach of what called this.
+                    (at, to) ->
+                        Safely.run(
+                            PART,
+                            () ->
+                                d.what.accept(
+                                    new MapPage(at, to, city, view, explored, up, now))));
+    add.accept(
+        new Drawing(
+            0, RenderTypes.text(WHITE),
+            p -> {
+              p.ground();
+              p.houses(tall);
+              p.border(6 * MapPage.STEP);
+            }));
+    double icon = SettingsLoader.mapIconSize();
+    if (icon > 0)
+      add.accept(
+          new Drawing(1, RenderTypes.text(IconRenderer.SHEET), p -> p.icons(icon, tall)));
+
+    // In your hand these show through roofs. On a wall they would show through walls too.
+    float over = inFrame ? OVER_ALL : 7 * MapPage.STEP;
+    List<MapView.Name> names = names(city, view);
+    double high = SettingsLoader.mapNameSize();
+    RenderType onTop = inFrame ? RenderTypes.text(WHITE) : RenderTypes.textSeeThrough(WHITE);
+    add.accept(
+        new Drawing(
+            2, onTop,
+            p -> names.forEach(n -> p.plate(n, scaled(high) * width(n.text()), high, over))));
+    names.forEach(n -> name(n, scaled(high), pose, out, inFrame, over + MapPage.STEP));
+    add.accept(
+        new Drawing(
+            4, onTop,
+            p -> {
+              p.gem(GEM, over + MapPage.STEP);
+              p.compass(SIZE - COMPASS - 1, SIZE - COMPASS - 1, COMPASS, over);
+            }));
+    if (here && !inFrame)
+      add.accept(
+          new Drawing(
+              5, RenderTypes.textSeeThrough(YOU),
+              p ->
+                  p.picture(
+                      WHOLE, Math.clamp(view.x(you.x), 0, SIZE), Math.clamp(view.y(you.z), 0, SIZE),
+                      SettingsLoader.mapMarkerSize() / 2, over + 2 * MapPage.STEP, 0xFFFFFFFF,
+                      mc.player.getYRot() + 180)));
+    title(city, explored, pose, out);
+  }
+
+  private record Drawing(int order, RenderType type, Consumer<MapPage> what) {}
+
+  /** Around you or all of it, gliding from one to the other. */
+  private static MapView held(CityMap city, Vec3 you) {
+    MapView all = MapView.whole(city, SIZE);
+    MapView near = new MapView(you.x, you.z, SettingsLoader.mapDistance(), SIZE);
+    double done = smooth(Math.clamp((now() - turned) / ZOOMS_IN, 0, 1));
+    return near.towards(all, whole ? done : 1 - done);
+  }
+
+  private static double smooth(double x) {
+    return x * x * (3 - 2 * x);
+  }
+
+  /** Buildings you have just come near spring up, a little too far at first. */
+  private static double risen(CityMap.House h, double now) {
+    Double found = FOUND.get(Explored.square(h.x(), h.z()));
+    double t = found == null ? 1 : Math.clamp((now - found) / RISES_IN, 0.01, 1);
+    double left = t - 1;
+    return t == 1 ? 1 : 1 + 2.7 * left * left * left + 1.7 * left * left;
+  }
+
+  /** Counting a big city's files takes too long to do for every picture. */
+  private record Share(CityMap city, Explored explored, int size, double share) {}
+
+  private static Share share = new Share(null, null, 0, 0);
+
+  private static double share(CityMap city, Explored explored) {
+    if (share.city != city || share.explored != explored || share.size != explored.size())
+      share = new Share(city, explored, explored.size(), explored.share(city));
+    return share.share;
+  }
+
+  /** The game's own page, as bright as the rest of the map. */
+  private static void page(PoseStack pose, SubmitNodeCollector out, boolean inFrame) {
+    int whole = MapRenderer.WIDTH;
+    float edge = inFrame ? (float) PAST / (whole + 2 * PAST) : 0;
+    double half = whole / 2.0 + (inFrame ? 0 : PAST);
+    FileIcons.Spot part = new FileIcons.Spot(edge, edge, 1 - edge, 1 - edge);
+    out.submitCustomGeometry(
+        pose, RenderTypes.text(PAGE),
+        (at, to) ->
+            new MapPage(at, to, null, null, null, null, 0)
+                .picture(
+                    part, whole / 2.0, whole / 2.0, half, MapPage.STEP, 0xFFFFFFFF, 0));
+  }
+
+  private static List<MapView.Name> names(CityMap city, MapView view) {
     double height = SettingsLoader.mapNameSize();
-    if (height == 0) return;
+    return height == 0
+        ? List.of()
+        : view.names(city.streets(), height, s -> width(s) * scaled(height));
+  }
+
+  private static int width(String text) {
+    return Minecraft.getInstance().font.width(text);
+  }
+
+  private static double scaled(double height) {
+    return height / Minecraft.getInstance().font.lineHeight;
+  }
+
+  private static void name(
+      MapView.Name n, double size, PoseStack pose, SubmitNodeCollector out, boolean inFrame,
+      float z) {
+    pose.pushPose();
+    pose.translate((float) n.x(), (float) n.y(), z);
+    if (n.turned()) pose.rotateDegrees(Axis.ZP, -90);
+    var as = inFrame ? Font.DisplayMode.POLYGON_OFFSET : Font.DisplayMode.SEE_THROUGH;
+    write(pose, out, n.text(), size, as);
+    pose.popPose();
+  }
+
+  /** The city's name and how much of it you have found, under the city. */
+  private static void title(
+      CityMap city, Explored explored, PoseStack pose, SubmitNodeCollector out) {
     Font font = Minecraft.getInstance().font;
-    float size = (float) height / font.lineHeight;
-    int fill = ARGB.opaque(SettingsLoader.streetNameColor());
-    int outline = ARGB.opaque(SettingsLoader.streetNameOutline());
-    for (MapView.Name n : view.names(map.streets(), height, s -> font.width(s) * size)) {
-      FormattedCharSequence text = Component.literal(n.text()).getVisualOrderText();
-      pose.pushPose();
-      pose.translate((float) n.x(), (float) n.y(), 4 * STEP);
-      if (n.turned()) pose.rotateDegrees(Axis.ZP, -90);
-      pose.scale(size, size, -1);
-      out.order(1)
-          .submitText(
-              pose, -font.width(text) / 2f, -font.lineHeight / 2f, text, false,
-              Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, fill, 0, outline);
-      pose.popPose();
-    }
+    long found = (long) (share(city, explored) * 100);
+    String text = city.name() + (found == 100 ? "" : "  " + found + "% explored");
+    double size = Math.min(TITLE / font.lineHeight, SIZE / font.width(text));
+    pose.pushPose();
+    pose.translate(SIZE / 2, SIZE + MARGIN / 2 + 0.6, 6 * MapPage.STEP);
+    write(pose, out, text, size, Font.DisplayMode.POLYGON_OFFSET);
+    pose.popPose();
   }
 
-  private static void box(
-      VertexConsumer to, PoseStack.Pose at, MapView.Box b, float z, int color) {
-    corner(to, at, b.left(), b.bottom(), z, color);
-    corner(to, at, b.right(), b.bottom(), z, color);
-    corner(to, at, b.right(), b.top(), z, color);
-    corner(to, at, b.left(), b.top(), z, color);
-  }
-
-  /** Points the way you face: south, which is down, at 0, and turning clockwise from there. */
-  private static void arrow(
-      VertexConsumer to, PoseStack.Pose at, double x, double y, float yaw, double size, float z,
-      int color) {
-    double turn = Math.toRadians(yaw);
-    double ahead = size / 2;
-    double upX = -Math.sin(turn) * ahead;
-    double upY = Math.cos(turn) * ahead;
-    corner(to, at, x + upX, y + upY, z, color);
-    corner(to, at, x - upX + upY * 0.7, y - upY - upX * 0.7, z, color);
-    corner(to, at, x - upX * 0.5, y - upY * 0.5, z, color);
-    corner(to, at, x - upX - upY * 0.7, y - upY + upX * 0.7, z, color);
-  }
-
-  private static void corner(
-      VertexConsumer to, PoseStack.Pose at, double x, double y, float z, int color) {
-    to.addVertex(at, (float) x, (float) y, z)
-        .setColor(color)
-        .setUv(0.5f, 0.5f)
-        .setLight(LightCoordsUtil.FULL_BRIGHT);
+  private static void write(
+      PoseStack pose, SubmitNodeCollector out, String text, double size, Font.DisplayMode as) {
+    Font font = Minecraft.getInstance().font;
+    var line = Component.literal(text).getVisualOrderText();
+    pose.scale((float) size, (float) size, -1);
+    out.order(3)
+        .submitText(
+            pose, -font.width(line) / 2f, -font.lineHeight / 2f, line, false, as,
+            LightCoordsUtil.FULL_BRIGHT, MapPage.INK, 0, 0);
   }
 }

@@ -313,6 +313,21 @@ public final class SettingsLoader {
     return number(world, "CITY_MAP", "MARKER_SIZE");
   }
 
+  /** How high buildings stand up from the map. They lie flat at 0. */
+  public static double mapTallness() {
+    return number(world, "CITY_MAP", "TALLNESS");
+  }
+
+  /** The most an icon on a roof measures, where the map is 128. None show at 0. */
+  public static double mapIconSize() {
+    return number(world, "CITY_MAP", "ICON_SIZE");
+  }
+
+  /** How many blocks around you the map fills in. All of it always shows at 0. */
+  public static double mapReveal() {
+    return number(world, "CITY_MAP", "REVEAL");
+  }
+
   /** From 0, where only lamps light a city, to 1. */
   public static double nightBrightness() {
     return number(world, "NIGHT", "BRIGHTNESS");

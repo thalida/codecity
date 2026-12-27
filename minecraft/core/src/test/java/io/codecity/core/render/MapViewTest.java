@@ -16,7 +16,7 @@ class MapViewTest {
   private static final double SIZE = 128;
 
   private static CityMap map(City city) {
-    return CityMap.of(city, String::hashCode);
+    return CityMap.of(city, b -> new CityMap.Door(b.door(), 0, 0));
   }
 
   private static CityMap.Street street(String name, int minX, int minZ, int maxX, int maxZ) {
@@ -49,6 +49,21 @@ class MapViewTest {
     assertTrue(view.x(110) > 64);
     assertTrue(view.y(190) < 64);
     assertEquals(SIZE, view.x(350));
+  }
+
+  @Test
+  void zoomingOutGoesFromOneViewToTheOther() {
+    MapView near = new MapView(100, 200, 300, SIZE);
+    MapView all = new MapView(-900, 50, 4000, SIZE);
+    assertEquals(near, near.towards(all, 0));
+    assertEquals(all, near.towards(all, 1));
+    double last = near.blocks();
+    for (double by = 0.1; by < 1; by += 0.1) {
+      MapView now = near.towards(all, by);
+      assertTrue(now.blocks() > last && now.blocks() < all.blocks());
+      assertTrue(now.x() < near.x() && now.x() > all.x());
+      last = now.blocks();
+    }
   }
 
   @Test

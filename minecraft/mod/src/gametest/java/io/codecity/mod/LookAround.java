@@ -66,7 +66,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("streets", "roads", "gem", "life", "pictures").contains(System.getProperty("codecity.look.only", ""));
+        Set.of("map", "streets", "roads", "gem", "life", "pictures").contains(System.getProperty("codecity.look.only", ""));
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
@@ -426,10 +426,38 @@ public final class LookAround implements FabricClientGameTest {
               p.setGameMode(GameType.CREATIVE);
               p.teleportTo(p.level(), sign.x, 1, sign.z, Set.of(), -45, 60, true);
             });
+    game.waitTicks(20);
+    shoot(game, "map-first");
+    // A walk along the street and past others, for the map to fill in.
+    List<Vec3> walk = world.getServer().computeOnServer(s -> walk(city(s), sign));
+    for (Vec3 at : walk) {
+      world
+          .getServer()
+          .runOnServer(
+              s ->
+                  player(s)
+                      .teleportTo(
+                          player(s).level(), at.x, at.y, at.z, Set.of(), -45, 60, true));
+      game.waitTicks(6);
+    }
     shoot(game, "map-around");
     game.getInput().pressKey(o -> o.keyUse);
     game.waitTicks(20);
     shoot(game, "map-whole");
+  }
+
+  /** The nearest street entrances, ending where it began. */
+  private static List<Vec3> walk(City city, Vec3 from) {
+    List<Vec3> spots = new ArrayList<>();
+    for (StreetPlan p : StreetPlan.of(city)) {
+      Turned road = new Turned(p.road(), p.entrance());
+      for (int in = 0; in < road.deep(); in += 60)
+        spots.add(road.place(road.wide() / 2.0, 1, road.deep() - in - 0.5));
+    }
+    spots.sort(Comparator.comparingDouble(from::distanceToSqr));
+    List<Vec3> walk = new ArrayList<>(spots.subList(0, Math.min(25, spots.size())));
+    walk.add(from);
+    return walk;
   }
 
   private static int slot(Minecraft mc) {

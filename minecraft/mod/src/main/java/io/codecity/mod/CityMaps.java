@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -14,12 +13,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Each city's map, an ordinary Minecraft map with the whole city on it, so it still shows in an item
@@ -38,16 +36,18 @@ final class CityMaps {
 
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
     return new CityMapSent(
-        world, id(world), CityMap.of(drawing.city(), b -> color(CityDrawing.state(b))));
-  }
-
-  private static int color(BlockState block) {
-    return block.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col;
+        world, id(world),
+        CityMap.of(
+            drawing.city(),
+            b -> {
+              Vec3 at = drawing.buildings().door(b);
+              return new CityMap.Door(b.door(), (float) at.x, (float) at.z);
+            }));
   }
 
   /** The city's picture in the colors a Minecraft map has. Slow for a big city. */
   static byte[] picture(CityMap map) {
-    int[] dots = map.picture(SIZE, map.areas().getFirst().color());
+    int[] dots = map.picture(SIZE, CityMap.GRASS);
     byte[] colors = new byte[dots.length];
     for (int i = 0; i < dots.length; i++)
       colors[i] = NEAREST.computeIfAbsent(dots[i], CityMaps::nearest);
@@ -102,7 +102,7 @@ final class CityMaps {
         DataComponents.LORE,
         new ItemLore(
             List.of(
-                Component.literal("Right-click in the city for all of it, or just around you")
+                Component.literal("Fills in as you walk. Right-click for all of it")
                     .withStyle(ChatFormatting.GRAY))));
     inventory.add(map);
   }

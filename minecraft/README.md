@@ -19,7 +19,7 @@ just test-mc                # every test, including those inside a real server
 just mc-client              # play it
 just mc-editor              # change the building packs in the game
 just mc-look owner/repo     # tour a city in the real game and save pictures
-just mc-look owner/repo map # only the two views of its map
+just mc-look owner/repo map # only its map, before and after a walk
 just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
 just mc-look owner/repo life # only fireflies on its newest street and fog on its oldest
@@ -106,6 +106,12 @@ these are blocks or entities, so nothing about them is saved.
 **The gem** from the web app hangs over the plaza, with a light going up from inside it that
 shows from anywhere in the city (`GemRenderer`). CodeCity's own `GEM` settings say how it
 looks and moves; `START_GEM` has its height and its light.
+
+**The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
+It starts as a sketch and fills in where a player has been, with each file's icon on its roof and an
+arrow at its door. The server remembers that for each player (`ExploredStore`), in the save's
+`codecity/explored`. Right-click switches between the city around you and all of it. The `CITY_MAP`
+settings change how it looks and how far around you it fills in.
 
 **The card** at the top of the screen is about the file whose building you look at, or the folder whose
 street you are on or whose sign you look at.

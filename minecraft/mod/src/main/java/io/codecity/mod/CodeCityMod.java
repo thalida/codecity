@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.store.CityStore;
+import io.codecity.core.store.ExploredStore;
 import io.codecity.core.store.TravelStore;
 import java.net.URI;
 import java.nio.file.Path;
@@ -20,6 +21,7 @@ import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -40,6 +42,7 @@ public final class CodeCityMod implements ModInitializer {
       MinecraftServer server,
       CityStore cities,
       TravelStore travel,
+      ExploredStore explored,
       CityLoader loader,
       CityWorlds worlds,
       Set<UUID> stranded,
@@ -65,13 +68,18 @@ public final class CodeCityMod implements ModInitializer {
         .registerLarge(CityIcons.TYPE, CityIcons.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityMapSent.TYPE, CityMapSent.CODEC, CityIcons.MOST_BYTES);
+    PayloadTypeRegistry.clientboundPlay()
+        .registerLarge(ExploredSent.TYPE, ExploredSent.CODEC, CityIcons.MOST_BYTES);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
     ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openAll());
     ServerLifecycleEvents.SERVER_STOPPING.register(
         server -> {
           services(server).loader().close();
           services(server).cities().close();
+          services(server).explored().save();
         });
+    ServerLifecycleEvents.AFTER_SAVE.register(
+        (server, flush, force) -> services(server).explored().save());
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
     ServerTickEvents.END_SERVER_TICK.register(CityTravel::tick);
     // A city's world refuses these anyway. This stops each player's game from guessing otherwise.
@@ -79,7 +87,12 @@ public final class CodeCityMod implements ModInitializer {
         (player, level, hand, at, side) ->
             CityWorlds.isCity(level.dimension()) ? InteractionResult.FAIL : InteractionResult.PASS);
     ItemEvents.USE_ON.register(
-        use -> CityWorlds.isCity(use.getLevel().dimension()) ? InteractionResult.FAIL : null);
+        use ->
+            // A map only turns its page, whatever it points at.
+            CityWorlds.isCity(use.getLevel().dimension())
+                    && !use.getItemInHand().has(DataComponents.MAP_ID)
+                ? InteractionResult.FAIL
+                : null);
     ServerPlayConnectionEvents.JOIN.register(
         (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
     CommandRegistrationCallback.EVENT.register(
@@ -99,6 +112,7 @@ public final class CodeCityMod implements ModInitializer {
         server,
         cities,
         new TravelStore(dir),
+        new ExploredStore(dir),
         new CityLoader(codeCity(), LOADS_AT_ONCE),
         new CityWorlds(server, cities),
         new HashSet<>(),
