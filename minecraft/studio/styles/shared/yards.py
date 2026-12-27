@@ -35,11 +35,11 @@ def fits(things, size, w, d, k):
     return ok[k % min(2, len(ok))] if ok else None
 
 
-def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=()):
+def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=(), middle=None):
     """ground(off, x, z) paves a spot, off being how far it is from the way in, or None beside it; edge(yard, x,
     z, post) stands round it; gates(yard, x, z) is the way in; swap(scene, street) can trade a scene for another.
     slim names scenes one block deep for behind the building; they and the side borders then stand in single rows,
-    so a narrow strip still keeps one."""
+    so a narrow strip still keeps one. middle is a scene for the spot behind the building, in line with the way in."""
     y, xs, zs, at = Yard(), [], [], SIDE
     for half in range(2):
         for w in WIDE:
@@ -67,6 +67,7 @@ def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=()
             scene = swap(scene, z >= Z // 2) if swap else scene
             if scene:
                 y.add(scene, x + (w - 1 - size[scene][0]) // 2 if w > 1 else x, z, k)
+    middle and y.add(middle, gate - size[middle][0] // 2, 1, 0)
     for x in (1, X - 3):  # a border down both sides
         for i, (z, d) in enumerate(zs):
             for j in range(2 if slim and d > 2 else 0):

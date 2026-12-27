@@ -46,12 +46,13 @@ def block(across, back, floors):
                 round_dormer(s, u + 2, T + 1, 0, 4)
     r, cx, cz = 5, W - 4, Z - 3
     drum(b, cx, cz, r, 0, T + 6)
+    for x, z, rim in disc(r):  # the dark base runs on round the tower, up to where it meets both fronts
+        rim and (cx + x >= W - 1 or cz + z >= Z) and b.p(cx + x, 0, cz + z, FOOT)
     b.box(cx - r + 1, 1, cz - r + 1, W - 2, T - 1, Z - 1, None)
     for q in range(4, T, 4):
         b.box(cx - r + 1, q, cz - r + 1, W - 2, q, Z - 1, FLOOR)
     outside = [(x, z) for x, z, rim in disc(r) if rim and (cx + x > W - 1 or cz + z > Z)]
     for x, z in outside:
-        b.p(cx + x, 0, cz + z, FOOT)
         for q in range(0, T + 4, 4):
             tall = q == T
             if (x, z) in ((r, 0), (0, r)) or x > 0 and z > 0 and abs(x - z) <= 1 or tall and r in (x, z):

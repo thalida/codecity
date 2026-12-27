@@ -2,8 +2,19 @@
 
 from dkit import *  # noqa: F403
 
-# Wall only at the ends and right behind an upright, so the glass reads as one band.
-SOLID = {"south": {*range(15, 22), 26}, "west": {0, 1, 5, 10}, "east": {0, 1, 5, 10, 15, 19, 20}, "north": {0, 1, 6, 13, 20, 25, 26}}
+# Wall only at the ends and behind the fin and the towers, so the glass reads as one band.
+SOLID = {"south": {*range(15, 22), 26}, "west": {0, 1}, "east": {0, 1, *range(4, 10), 19, 20}, "north": {0, 1, *range(6, 13), 25, 26}}
+
+
+def tower(s, u, T):
+    """Three tall ribs with lines of glass from floor to floor between them, the middle one standing highest."""
+    s.box(u, u + 4, T, T + 2, 0, 0, TRIM), s.box(u, u + 4, T + 3, T + 3, 0, 0, sl(TIP))
+    for i in (1, 3):
+        strip(s, u + i, 1, T - 1), s.box(u + i, u + i, 0, T, 1, 1, None)
+    for i in (0, 2, 4):
+        top = T + 4 if i == 2 else T + 2
+        s.p(u + i, 0, 1, FOOT), s.box(u + i, u + i, 1, top, 1, 1, TRIM), s.p(u + i, top + 1, 1, sl(TIP))
+    s.box(u + 2, u + 2, T + 3, T + 4, 0, 0, TRIM), s.p(u + 2, T + 5, 0, sl(TIP))
 
 
 def corner(floors):
@@ -20,16 +31,13 @@ def corner(floors):
                 x, _, z = s.at(u, 0, 0)
                 if (x, z) in plan and (x, z) not in curve and u not in SOLID[s.way]:
                     window(s, u, q, 1, 2)
-                    (s.way, u) == ("south", 14) or s.p(u, q + 1, 1, sl(TRIM, "top"))  # a second thin line, up to the canopy
-                elif (x, z) in plan and (x, z) not in curve and 1 < u < s.n - 2 and not (s.way == "south" and u > 14):
-                    s.box(u, u, q + 2, q + 3, 0, 0, TRIM), s.p(u, q + 1, 1, sl(TRIM, "top"))
+                    if s.way != "south" or q or u < 14:  # a second thin line, clear of the tub by the door
+                        s.p(u, q + 1, 1, sl(TRIM, "top"))
         put(b, curve, q + 2, q + 3, "glass")
     put(b, around(plan), T, T, sl(TRIM, "top")), deck(b, plan, T)
     roof_house(b, 3, 17, 3, 15, T)
     F = S[0]
-    for s, spots in ((S[1], (6, 13, 20)), (S[2], (5, 10, 15)), (S[3], (5, 10))):  # slim pale uprights
-        for u in spots:
-            s.box(u, u, 1, T + 2, 1, 1, TRIM), s.p(u, 0, 1, FOOT), s.p(u, T + 3, 1, sl(TIP))
+    tower(S[1], 7, T), tower(S[2], 5, T)
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):
         F.box(19, 20, 1 if o > 0 else T if o < 0 else 1, top, o, o, TRIM), F.box(19, 20, top + 1, top + 1, o, o, sl(TIP))
     F.box(19, 20, 0, 0, 1, 2, FOOT)

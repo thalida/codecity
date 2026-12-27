@@ -8,7 +8,7 @@ from villa import villa
 
 BY_FOUR = [[4 * i for i in range(n)] for n in range(10)]
 SRC = {
-    "terrace": (terrace(("gable", "half", "dormer"), 4, 20), [(10, 14), (15, 24)], [(7, 11)], [(6, 9), (10, 13)], BY_FOUR[4], 8),
+    "terrace": (terrace(("gable", "half", "gable"), 4, 20), [(10, 14), (15, 24)], [(7, 11)], [(6, 9), (10, 13)], BY_FOUR[4], 8),
     "porch_house": (villa(23, 4, 23), [(6, 10), (11, 15)], [(6, 10), (11, 15)], [(7, 10), (11, 14)], BY_FOUR[4], 6),
     "corner_block": (block(5, 5, 7), [(1, 6), (11, 16)], [(6, 11), (12, 17)], [(8, 11), (12, 15), (16, 19), (20, 23)], BY_FOUR[7], None),
     "bay_house": (house(4), [(8, 11), (17, 20)], [(7, 11)], [(6, 9), (10, 13)], BY_FOUR[4], 6),
