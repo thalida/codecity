@@ -26,11 +26,21 @@ final class Pictures {
   private Pictures() {}
 
   static Block block(String name) {
-    return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
+    return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.split("\\[")[0]));
   }
 
   static String name(String block) {
-    return name(block(block));
+    return name(block(block)) + (isLight(block) ? " " + brightness(block) : "");
+  }
+
+  static boolean isLight(String block) {
+    return block(block) == Blocks.LIGHT;
+  }
+
+  /** How bright a palette's invisible light is, from 0 to 15. It is brightest if it doesn't say. */
+  static int brightness(String light) {
+    int at = light.indexOf('=');
+    return at < 0 ? 15 : Ui.number(light.substring(at + 1).replace("]", ""));
   }
 
   /** Air is how a palette says that nothing goes there. */

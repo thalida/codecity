@@ -23,12 +23,12 @@ def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
-BACK='minecraft:ochre_froglight'
+LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concrete'
 BAY=4  # a wall of glass lights up in bays this big, a smaller window as one
-# What is right behind the glass. A whole window changes at once: bright, then a dim purple glow, then black.
-DIMS={l:{50:['crying_obsidian'],100:['black_concrete']} for l in('window light','next window light')}
+# Invisible lights between the glass and its black backing. They fade window by window until the oldest are out.
+DIMS={**{l:{0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']} for l in('window light','next window light')},'window back':{0:['black_concrete']}}
 def windows(B,M):
-    """All glass in the file's color with something solid right behind it, and no other light inside."""
+    """All glass in the file's color, an invisible light behind it and black behind that, and no other light inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
     side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
     unseen=lambda c:B.get(c,'').startswith('minecraft:light['); air=lambda c:c not in B or unseen(c)
@@ -56,7 +56,8 @@ def windows(B,M):
     # The way in stays open, two blocks deep and as high as the door.
     way={(k[0]+d*a,k[1],k[2]+d*c) for k,v in B.items() if '_door[' in v for d in(1,2) for a,_,c in SIDES if a or c}
     back-=way
-    for k in back: B[k]=BACK; M[k]='window light'
+    for k in back: B[k]=LIGHT; M[k]='window light'
+    for c in {c for k in back for c in side(k) if near(c) and c not in B and c not in out and c not in way}: B[c]=BACK; M[c]='window back'
     todo=set(back)
     while todo:
         w={todo.pop()}; q=list(w)

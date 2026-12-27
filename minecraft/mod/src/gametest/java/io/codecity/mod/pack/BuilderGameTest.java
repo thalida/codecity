@@ -28,4 +28,15 @@ public class BuilderGameTest {
     t.assertTrue(slab == Blocks.SMOOTH_STONE_SLAB, "smooth stone has a slab of its own");
     t.succeed();
   }
+
+  @GameTest
+  public void aPackCanSayHowBrightALightIs(GameTestHelper t) {
+    for (int level = 0; level <= 15; level++) {
+      int is =
+          Builder.with(Blocks.LIGHT.defaultBlockState(), "light[level=" + level + "]")
+              .getLightEmission();
+      t.assertTrue(is == level, "asked for " + level + ", got " + is);
+    }
+    t.succeed();
+  }
 }

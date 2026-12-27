@@ -221,6 +221,12 @@ final class PalettesTab extends EditorScreen.Tab {
                 in, c.rows, c.row, c.age, by.apply(d.blocks(in, c.rows, c.row, c.age))));
   }
 
+  private static List<Choice> with(List<Choice> old, int index, String block) {
+    List<Choice> next = new ArrayList<>(old);
+    next.set(index, new Choice(block, old.get(index).percent()));
+    return next;
+  }
+
   private void block(PackDraft d) {
     Cell c = picked;
     List<Choice> all = choices(d);
@@ -244,20 +250,24 @@ final class PalettesTab extends EditorScreen.Tab {
           });
       y = ui.lines("The others share the rest.", x, y + 22, w, Look.HINT) + 8;
     }
+    if (Pictures.isLight(now.block())) {
+      y = ui.heading("Brightness", x, y);
+      int bright = Pictures.brightness(now.block());
+      ui.field(
+          "Brightness", x, y, w, String.valueOf(bright), "", null,
+          s -> {
+            String to = "light[level=" + Math.clamp(Ui.number(s), 0, 15) + "]";
+            choices(c, old -> with(old, c.index, to));
+          });
+      y = ui.lines("An invisible light, from 0 to 15.", x, y + 22, w, Look.HINT) + 8;
+    }
     ui.button(
         "Change block", x, y, w, Ui.Style.PLAIN,
         () ->
             ui.show(
                 new BlockPicker(
                     ui,
-                    b ->
-                        choices(
-                            c,
-                            old -> {
-                              List<Choice> next = new ArrayList<>(old);
-                              next.set(c.index, new Choice(b, old.get(c.index).percent()));
-                              return next;
-                            }))));
+                    b -> choices(c, old -> with(old, c.index, b)))));
     ui.button(
         "Remove", x, y + 22, w, Ui.Style.BAD,
         () -> {

@@ -37,7 +37,8 @@
     "door",
     "second door",
     "window light",
-    "next window light"
+    "next window light",
+    "window back"
   ],
   "ages": {
     "from": 90,
@@ -853,27 +854,63 @@
           ]
         },
         "window light": {
+          "0": [
+            {
+              "block": "light[level=15]",
+              "percent": 100
+            }
+          ],
           "50": [
             {
-              "block": "crying_obsidian",
-              "percent": 100
+              "block": "light[level=11]",
+              "percent": 30
+            },
+            {
+              "block": "light[level=8]",
+              "percent": 40
+            },
+            {
+              "block": "light[level=5]",
+              "percent": 30
             }
           ],
           "100": [
             {
-              "block": "black_concrete",
+              "block": "air",
               "percent": 100
             }
           ]
         },
         "next window light": {
-          "50": [
+          "0": [
             {
-              "block": "crying_obsidian",
+              "block": "light[level=15]",
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "light[level=11]",
+              "percent": 30
+            },
+            {
+              "block": "light[level=8]",
+              "percent": 40
+            },
+            {
+              "block": "light[level=5]",
+              "percent": 30
+            }
+          ],
           "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "window back": {
+          "0": [
             {
               "block": "black_concrete",
               "percent": 100
@@ -2133,27 +2170,63 @@
           ]
         },
         "window light": {
+          "0": [
+            {
+              "block": "light[level=15]",
+              "percent": 100
+            }
+          ],
           "50": [
             {
-              "block": "crying_obsidian",
-              "percent": 100
+              "block": "light[level=11]",
+              "percent": 30
+            },
+            {
+              "block": "light[level=8]",
+              "percent": 40
+            },
+            {
+              "block": "light[level=5]",
+              "percent": 30
             }
           ],
           "100": [
             {
-              "block": "black_concrete",
+              "block": "air",
               "percent": 100
             }
           ]
         },
         "next window light": {
-          "50": [
+          "0": [
             {
-              "block": "crying_obsidian",
+              "block": "light[level=15]",
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "light[level=11]",
+              "percent": 30
+            },
+            {
+              "block": "light[level=8]",
+              "percent": 40
+            },
+            {
+              "block": "light[level=5]",
+              "percent": 30
+            }
+          ],
           "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "window back": {
+          "0": [
             {
               "block": "black_concrete",
               "percent": 100
@@ -3293,27 +3366,63 @@
           ]
         },
         "window light": {
+          "0": [
+            {
+              "block": "light[level=15]",
+              "percent": 100
+            }
+          ],
           "50": [
             {
-              "block": "crying_obsidian",
-              "percent": 100
+              "block": "light[level=11]",
+              "percent": 30
+            },
+            {
+              "block": "light[level=8]",
+              "percent": 40
+            },
+            {
+              "block": "light[level=5]",
+              "percent": 30
             }
           ],
           "100": [
             {
-              "block": "black_concrete",
+              "block": "air",
               "percent": 100
             }
           ]
         },
         "next window light": {
-          "50": [
+          "0": [
             {
-              "block": "crying_obsidian",
+              "block": "light[level=15]",
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "light[level=11]",
+              "percent": 30
+            },
+            {
+              "block": "light[level=8]",
+              "percent": 40
+            },
+            {
+              "block": "light[level=5]",
+              "percent": 30
+            }
+          ],
           "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "window back": {
+          "0": [
             {
               "block": "black_concrete",
               "percent": 100

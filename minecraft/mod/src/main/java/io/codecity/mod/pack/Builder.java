@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Property;
 
 /** Turns a building from a pack into the blocks of one file's building. */
 public final class Builder {
@@ -80,8 +81,8 @@ public final class Builder {
                   ? placed
                   : palette
                       .block(label, file, spot.getX(), spot.getY(), spot.getZ())
-                      .flatMap(this::named)
-                      .map(wanted -> like(placed, wanted))
+                      .flatMap(
+                          name -> named(name).map(wanted -> with(like(placed, wanted), name)))
                       .orElse(placed));
         });
     return out;
@@ -132,9 +133,26 @@ public final class Builder {
   }
 
   private Optional<Block> named(String name) {
-    return Optional.ofNullable(Identifier.tryParse(name))
+    return Optional.ofNullable(Identifier.tryParse(name.split("\\[")[0]))
         .flatMap(id -> all.get(ResourceKey.create(Registries.BLOCK, id)))
         .map(h -> h.value());
+  }
+
+  /** What a pack says after a block's name, such as light[level=9]. */
+  static BlockState with(BlockState s, String name) {
+    int from = name.indexOf('[');
+    if (from < 0) return s;
+    for (String said : name.substring(from + 1).replace("]", "").split(",")) {
+      String[] parts = said.split("=", 2);
+      Property<?> p = s.getBlock().getStateDefinition().getProperty(parts[0]);
+      if (p != null && parts.length == 2) s = set(s, p, parts[1]);
+    }
+    return s;
+  }
+
+  private static <T extends Comparable<T>> BlockState set(
+      BlockState s, Property<T> p, String to) {
+    return p.getValue(to).map(v -> s.setValue(p, v)).orElse(s);
   }
 
   /**

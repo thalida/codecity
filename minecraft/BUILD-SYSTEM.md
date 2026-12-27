@@ -96,10 +96,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   with a froglight right behind it. A whole window changes at once as the file ages: bright when
-   new, the dim glow of crying obsidian by the middle, and black when oldest. Rooms have no lamps of their own.
-   `tools/write.py` does this for every style, and each palette says what the lights turn into.
-   Monsters can't appear in a city, lit or not.
+   with the game's invisible light behind it and a black wall behind that. The light fades window by
+   window as the file ages, until the oldest are out. Rooms have no lamps of their own.
+   `tools/write.py` does this for every style, and each palette says how bright the light is at each
+   age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
    clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.
    That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
