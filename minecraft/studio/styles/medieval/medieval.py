@@ -54,9 +54,9 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'pond':{100:['mud']},
  'path':{'patch':3,0:[('dirt_path',70),('gravel',15),('coarse_dirt',15)],50:[('dirt_path',35),('gravel',20),('coarse_dirt',30),('moss_block',15)],100:[('dirt_path',20),('gravel',20),('coarse_dirt',30),('moss_block',30)]},
  'path edge':{'patch':2,0:[('dirt_path',35),('coarse_dirt',35),('grass_block',30)],50:[('dirt_path',10),('coarse_dirt',35),('grass_block',55)],100:[('coarse_dirt',35),('grass_block',65)]},
- 'road':{'patch':3,0:[('stone',25),(CO,45),(AN,30)],50:[('stone',10),(CO,35),(AN,20),('gravel',5),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
- 'road edge':{0:[SB],50:[(SB,55),(CB,25),(MB,20)],100:[(SB,15),(CB,35),(MB,50)]},
- 'road middle':{0:['polished_andesite'],50:[('polished_andesite',50),(AN,30),(MC,20)],100:[('polished_andesite',15),(AN,30),(MC,55)]},
+ 'road':{'patch':3,0:[('packed_mud',10),(CO,55),(AN,25),('gravel',10)],50:[('packed_mud',5),(CO,35),(AN,15),('gravel',10),(MC,25),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
+ 'road edge':{'patch':1,0:[(SB,45),(CO,55)],50:[(SB,25),(CO,30),(CB,25),(MB,20)],100:[(SB,10),(CO,10),(CB,30),(MB,50)]},
+ 'road middle':{'patch':1,0:[(SB,45),(CO,30),(AN,25)],50:[(SB,25),(CO,20),(AN,15),(CB,25),(MC,15)],100:[(SB,10),(CO,10),(AN,10),(CB,25),(MC,45)]},
  # Moss blocks are part of the road itself, and moss carpet lies over and around them. They share a patch size and moss comes
  # last in each list, so both come up in the same spots. The leaves between the carpet let the lower moss show.
  'road moss':{'patch':3,0:['air'],50:[('air',80),('moss_carpet',20)],100:[('air',50),('moss_carpet',50)]},
@@ -69,7 +69,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'beam':{0:['stripped_spruce_log'],50:[('stripped_spruce_log',50),('spruce_log',50)],100:[('spruce_log',40),('dark_oak_log',60)]},
  'pillar':{0:[SB],50:[(SB,65),(CB,15),(MB,20)],100:[(SB,15),(CB,40),(MB,45)]},
  'street lamp':{'patch':1,0:['lantern'],50:[('lantern',70),('air',30)],100:[('lantern',15),('air',85)]},
- 'door path':{'patch':1,0:['polished_andesite'],50:[('polished_andesite',60),(AN,40)],100:[('polished_andesite',20),(AN,35),(MC,45)]},
+ 'door path':{'patch':1,0:[(SB,60),(CO,40)],50:[(SB,30),(CO,30),(CB,20),(MC,20)],100:[(SB,10),(CO,15),(CB,25),(MC,50)]},
  'door lamp':{'patch':1,0:['lantern'],50:[('lantern',65),('air',35)],100:['air']},
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
  # a ruin keeps its color, but the plaster drops off: holes between the timbers
@@ -108,12 +108,6 @@ PALETTES['Timber']=like('Slate',
  bars={0:['dark_oak_fence'],100:[('dark_oak_fence',45),('air',55)]},
  fallen_stones={0:['air'],100:[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
-
-# Streets carry a softer color than walls: terracotta where it keeps its hue, else the closest block that is duller or darker.
-# One block for each color, since two mixed on the ground read as two colors.
-TRIM={c:c+'_terracotta' for c in COLORS}|{'cyan':'warped_planks','light_blue':'cyan_concrete','blue':'blue_concrete','purple':'blue_terracotta','magenta':'purpur_block','pink':'magenta_terracotta'}
-for P in PALETTES.values():
-    P['trims']={c:{0:[b],100:[(b,60),(AN,25),(MC,15)]} for c,b in TRIM.items()}
 
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.
 WEAR=['pumpkin','lantern','polished_andesite','stone','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',

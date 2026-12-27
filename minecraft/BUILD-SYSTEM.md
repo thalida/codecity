@@ -105,11 +105,13 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 5. What stands on a street is left out where a side street or a door needs the room.
 6. A street is never in the way: you can walk in through the middle of every entrance, and up to
    every door. A test walks all of them.
-7. Color on a street is `trim color`, not `wall color`: a whole wall's concrete is too loud on the
-   ground (Thalida). Each palette has a trim block for every file color, muted but still that hue.
+7. Streets, entrances and door paths have no file or folder color (Thalida). Color belongs to the
+   buildings, so a street only has its style's own materials.
 8. Overgrowth has levels (Thalida): moss blocks take the place of some paving, level with it, and moss
    carpet lies over and around them. Fallen leaves gather everywhere, a few on new streets and a lot
    on old ones, thicker along the edges than in the middle.
+9. You can tell the era from the street alone, next to the other four (Thalida). Medieval is rough,
+   uneven stone and mud, with nothing polished. Compare all five side by side before one is done.
 
 ## Buildings
 

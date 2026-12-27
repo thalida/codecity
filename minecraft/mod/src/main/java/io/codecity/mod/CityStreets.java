@@ -66,19 +66,17 @@ final class CityStreets {
             .build(CacheLoader.from(this::make));
     List<StreetPlan> plans = StreetPlan.of(city);
     if (plans.isEmpty()) return;
-    // The main street is the first one, and the only one that leaves no other.
-    String color = plans.getFirst().facts().color();
     Eras eras = packs.ages().isEmpty() ? null : packs.eras(city);
     List<Piece> crossings = new ArrayList<>();
     for (StreetPlan p : plans) {
       Turned road = new Turned(p.road(), p.entrance());
-      Piece piece = eras == null ? null : piece(p, Use.STREET, road, color, packs, eras);
+      Piece piece = eras == null ? null : piece(p, Use.STREET, road, packs, eras);
       entrances.add(new Entrance(p, top(piece, road)));
       if (piece == null) continue;
       add(piece);
       for (StreetPlan side : p.leaving()) {
         Turned before = new Turned(p.before(side), p.entrance());
-        Piece crossing = piece(p, Use.CROSSING, before, color, packs, eras);
+        Piece crossing = piece(p, Use.CROSSING, before, packs, eras);
         if (crossing != null) crossings.add(crossing);
       }
     }
@@ -101,13 +99,11 @@ final class CityStreets {
         chunks.computeIfAbsent(ChunkPos.pack(cx, cz), k -> new ArrayList<>()).add(p);
   }
 
-  private Piece piece(
-      StreetPlan p, Use use, Turned at, String mainColor, Packs packs, Eras eras) {
+  private Piece piece(StreetPlan p, Use use, Turned at, Packs packs, Eras eras) {
     if (at.wide() <= 0 || at.deep() <= 0) return null;
     FolderFacts f = p.facts();
     long seed = CityBuildings.number(p.street().path());
-    String color = look.colors() ? f.color() : mainColor;
-    Ground ground = new Ground(at.wide(), at.deep(), color, f.age() * look.wear(), seed);
+    Ground ground = new Ground(at.wide(), at.deep(), f.age() * look.wear(), seed);
     return drawing(use, ground, f.created(), packs, eras)
         .map(d -> new Piece(p, use, d.pack, d.name, ground, at))
         .orElse(null);
@@ -146,7 +142,7 @@ final class CityStreets {
     List<BlockRect> clear = doors.computeIfAbsent(p.street().path(), k -> new ArrayList<>());
     clear.add(door.plot().part(at - WAY_OUT, plot, 2 * WAY_OUT + 1, 2 * WAY_OUT).at());
     long seed = CityBuildings.number(b.path());
-    Ground most = new Ground(plot, plot, b.color(), b.age(), seed);
+    Ground most = new Ground(plot, plot, b.age(), seed);
     if (look.cover())
       drawing(Use.PLOT, most, b.created(), packs, eras)
           .ifPresent(d -> add(new Piece(p, Use.PLOT, d.pack, d.name, most, door.plot())));
@@ -161,7 +157,7 @@ final class CityStreets {
     clear.add(ground.part((plot - wide) / 2, 0, wide, deep).at());
     add(
         new Piece(
-            p, Use.DOORWAY, d.pack, d.name, new Ground(plot, deep, b.color(), b.age(), seed),
+            p, Use.DOORWAY, d.pack, d.name, new Ground(plot, deep, b.age(), seed),
             ground));
   }
 

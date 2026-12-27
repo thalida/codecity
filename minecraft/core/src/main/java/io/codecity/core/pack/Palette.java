@@ -18,9 +18,6 @@ public final class Palette {
 
   public static final String WINDOW = "window";
 
-  /** For where a whole wall's color would be too much, such as along a street. */
-  public static final String TRIM = "trim color";
-
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
   private final double age;
@@ -31,26 +28,23 @@ public final class Palette {
    */
   public Palette(PackDraft pack, String name, String color, double age) {
     this(color, age, pack.patch(name));
-    for (String label : pack.rows(name, Rows.LABELS)) {
-      read(pack, name, Rows.LABELS, label, label);
-      pack.patch(name, label).ifPresent(size -> patches.put(label, size));
-    }
+    labels(pack, name);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
-    // Without any of its own, trim is the color of the walls.
-    rows.put(TRIM, rows.get(WALL));
-    read(pack, name, Rows.TRIMS, color, TRIM);
+  }
+
+  private Palette(double age, int patch) {
+    this.age = age;
+    this.patch = patch;
   }
 
   private Palette(String color, double age, int patch) {
-    this.age = age;
-    this.patch = patch;
+    this(age, patch);
     rows.put(
         WALL,
         Arrays.stream(ColorStep.values())
             .map(step -> List.of(new Choice(BuildingColors.ofFamily(color, step), 100)))
             .toList());
-    rows.put(TRIM, rows.get(WALL));
   }
 
   /** Only the file's color, for a pack without palettes. */
@@ -58,10 +52,24 @@ public final class Palette {
     return new Palette(color, age, 1);
   }
 
+  /** For what belongs to no single file, such as a street, so has no file color. */
+  public static Palette uncolored(PackDraft pack, Optional<String> name, double age) {
+    Palette p = new Palette(age, name.map(pack::patch).orElse(1));
+    name.ifPresent(n -> p.labels(pack, n));
+    return p;
+  }
+
+  private void labels(PackDraft pack, String name) {
+    for (String label : pack.rows(name, Rows.LABELS)) {
+      read(pack, name, Rows.LABELS, label, label);
+      pack.patch(name, label).ifPresent(size -> patches.put(label, size));
+    }
+  }
+
   private void read(PackDraft pack, String name, Rows kind, String row, String label) {
     if (!pack.rows(name, kind).contains(row)) return;
     List<List<Choice>> ages = new ArrayList<>();
-    // Walls and trim already have a color, so an age the pack leaves out still has its hue.
+    // Walls already have the plain file color, so an age the pack leaves out still has its hue.
     List<List<Choice>> plain = rows.get(label);
     List<Choice> before = List.of();
     for (int a : PackDraft.AGES) {

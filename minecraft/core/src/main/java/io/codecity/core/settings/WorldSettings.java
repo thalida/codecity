@@ -44,7 +44,6 @@ public final class WorldSettings {
           new Field("STREETS", "LABEL_FILL"),
           new Field("STREETS", "LABEL_STROKE"),
           new Field("STREET_LOOK", "WEAR"),
-          new Field("STREET_LOOK", "COLORS"),
           new Field("STREET_LOOK", "LAMP_ROOM"),
           new Field("STREET_LOOK", "DOORWAYS"),
           new Field("STREET_LOOK", "PLOTS"),

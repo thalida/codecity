@@ -33,8 +33,7 @@ public final class PackDraft {
   public enum Rows {
     LABELS("blocks"),
     WALLS("walls"),
-    WINDOWS("windows"),
-    TRIMS("trims");
+    WINDOWS("windows");
 
     private final String key;
 

@@ -98,8 +98,8 @@ again, smaller, where the way to its door meets the street. They aren't blocks
 or entities, so nothing about them is saved.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
-(`FolderFacts`): how much is inside sets the width, its first file the style, its
-latest edit the wear, and its most common file type the color. `StreetPlan` says
+(`FolderFacts`): how much is inside sets the width, its first file the style, and
+its latest edit the wear. They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style
 that has some.

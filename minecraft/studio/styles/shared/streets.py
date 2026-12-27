@@ -1,6 +1,9 @@
 """Draws the pieces a style lays on its streets. x runs across the road, z from its open end to its
 entrance, and y is 0 at the ground. The middle column repeats, so a road can have any width."""
 
+GRASS = ("grass_block",)
+LEAF = "leaf_litter[segment_amount="
+
 
 class Road:
     def __init__(self, wide, deep, use="street"):
@@ -44,3 +47,100 @@ class Road:
             if spans:
                 out[key] = ints(v for s in sorted(spans) for v in s)
         return out
+
+
+def paved(wide, stretch, entrance, ground, edge, rounded=0):
+    """A road that repeats a stretch with lamps, then single rows to fit. ground(off, near) says each
+    spot's block, by how far it is from the side and from the entrance."""
+    r = Road(wide, 2 + stretch + 1 + entrance)
+    r.back = [(2, 1 + stretch), (2 + stretch, 2 + stretch)]
+
+    def of(x, z):
+        off = min(x, wide - 1 - x)
+        if z + off < rounded:
+            return GRASS
+        if z + off == rounded or z == 0:
+            return edge
+        return ground(off, r.deep - 1 - z)
+
+    r.ground(of)
+    return r
+
+
+def square(ground, edge):
+    """Where another road joins. ground(a, b) counts from the nearest sides, up to 4 in the middle."""
+    r = Road(9, 9, "crossing")
+    r.back = [(4, 4)]
+    r.ground(lambda x, z: edge if x in (0, 8) or z in (0, 8) else ground(min(x, 8 - x), min(z, 8 - z)))
+    r.cover()
+    return r
+
+
+def doorway(path, side, foot, lamp):
+    """The first row is the way over the plot, the other two lie on the road."""
+    r = Road(5, 3, "doorway")
+    r.across, r.back = [], [(0, 0)]
+    for z in range(3):
+        for x in (1, 2, 3):
+            r.put(x, 0, z, *path)
+    for z in (1, 2):
+        r.both(0, 0, z, *side)
+    r.both(0, 1, 1, *foot)
+    r.both(0, 2, 1, *lamp)
+    return r
+
+
+def plot():
+    """The ground a building leaves free. It stays grass until moss gets into it."""
+    r = Road(9, 9, "plot")
+    r.across = r.back = [(1, 7), (8, 8)]
+    r.ground(lambda x, z: ("grass_block", "plot ground"))
+    r.cover(edge=r.wide)
+    return r
+
+
+def pieces(*drawings):
+    return {f.__name__: f for f in drawings}
+
+
+def overgrown(much=1.0):
+    """How what gathers on a street comes up with age. Less of `much` is a street kept cleaner."""
+
+    def leaves(new, half, old):
+        rows = {}
+        for age, (few, some, many) in ((0, (new, 0, 0)), (50, (half // 3, half // 3, half // 3)), (100, (0, old // 3, old - old // 3))):
+            few, some, many = (round(n * much) for n in (few, some, many))
+            found = [(LEAF + n, p) for n, p in (("1]", few), ("2]", some), ("4]", many)) if p]
+            rows[age] = [("air", 100 - few - some - many), *found]
+        return {"patch": 1, **rows}
+
+    def moss(half, old):
+        half, old = round(half * much), round(old * much)
+        return {"patch": 3, 0: ["air"], 50: [("air", 100 - half), ("moss_carpet", half)], 100: [("air", 100 - old), ("moss_carpet", old)]}
+
+    return {
+        "road moss": moss(20, 50),
+        "edge moss": moss(35, 70),
+        "road leaves": leaves(16, 45, 75),
+        "edge leaves": leaves(40, 75, 92),
+        "plot ground": {
+            "patch": 3,
+            0: ["air"],
+            50: [("air", 75), ("coarse_dirt", 10), ("moss_block", 15)],
+            100: [("air", 40), ("coarse_dirt", 20), ("moss_block", 40)],
+        },
+    }
+
+
+def mossy(new, half, old, moss=1.0):
+    """A road block's ageing. Moss blocks are part of the road, level with it, and come up in the same
+    patches as the carpet over them."""
+
+    def with_moss(blocks, share):
+        share = round(share * moss)
+        left = 100 - share
+        out = [(b, p * left // 100) for b, p in blocks]
+        out[0] = (out[0][0], out[0][1] + left - sum(p for _, p in out))
+        return [*out, ("moss_block", share)] if share else out
+
+    return {"patch": 3, 0: new, 50: with_moss(half, 10), 100: with_moss(old, 30)}

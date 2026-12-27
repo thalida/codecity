@@ -31,8 +31,8 @@ class StreetPlanTest {
                 file("a/b/two", "blue", 30, null),
                 file("a/b/three", "blue", 60, 10L),
                 file("top", "red", 90, 5L)));
-    assertEquals(new FolderFacts("blue", 30, 10L), facts.get("a/b"));
-    assertEquals(new FolderFacts("blue", 30, 10L), facts.get("a"));
+    assertEquals(new FolderFacts(30, 10L), facts.get("a/b"));
+    assertEquals(new FolderFacts(30, 10L), facts.get("a"));
     assertEquals(30, facts.get(".").age());
     assertEquals(5L, facts.get(".").created());
   }

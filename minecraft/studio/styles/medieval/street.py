@@ -1,13 +1,13 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import Road
+from streets import Road, paved as road, pieces, plot, square
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
 PAVED = ("cobblestone", "road")
 EDGE = ("stone_bricks", "road edge")
-FINE = ("polished_andesite", "road middle")
-COLOR = ("cyan_concrete", "trim color")
+FLAGS = ("stone_bricks", "road middle")
+CARVED = ("chiseled_stone_bricks", "carved stone")
 GRASS = ("grass_block",)
 FOOT = ("cobblestone_wall", "post foot")
 POST = ("spruce_fence", "post")
@@ -38,10 +38,10 @@ def lamp(r, x, z, inward):
     r.put(x + inward, 3, z, *HANGS)
 
 
-def stud(near, of=PAVED):
-    """Colored stones along a road, with plain ones between them. The row right behind an entrance is
+def stud(near):
+    """Flagstones along a road, with cobbles between them. The row right behind an entrance is
     the one that repeats alone, so it has to be a plain one: `near` counts from there."""
-    return COLOR if near % 2 else of
+    return FLAGS if near % 2 else PAVED
 
 
 def lane():
@@ -65,31 +65,13 @@ def lane():
     return r
 
 
-def paved(wide, stretch, entrance, ground):
-    """A road that ends rounded, then repeats a stretch with lamps, then single rows to fit."""
-    r = Road(wide, 2 + stretch + 1 + entrance)
-    r.back = [(2, 1 + stretch), (2 + stretch, 2 + stretch)]
-    last = wide - 1
-
-    def of(x, z):
-        off = min(x, last - x)
-        if z + off < 2:
-            return GRASS
-        if z + off == 2 or z == 0:
-            return EDGE
-        return ground(off, r.deep - 1 - z)
-
-    r.ground(of)
-    return r
-
-
 def street():
     def ground(off, near):
         if near == 0:
-            return COLOR if off in (1, 2) else EDGE
+            return FLAGS if off in (1, 2) else EDGE
         return EDGE if off == 0 else PAVED
 
-    r = paved(7, 14, 3, ground)
+    r = road(7, 14, 3, ground, EDGE, 2)
     lamp(r, 0, 8, 1)
     for x, inward in ((0, 1), (6, -1)):
         lamp(r, x, r.deep - 1, inward)
@@ -103,7 +85,7 @@ def main_street():
             return EDGE
         return EDGE if off == 0 else stud(near - 3) if off == 1 else PAVED
 
-    r = paved(9, 10, 3, ground)
+    r = road(9, 10, 3, ground, EDGE, 2)
     lamp(r, 0, 6, 1)
     z = r.deep - 1
     for y in (1, 2):
@@ -132,7 +114,7 @@ def arch(r, thick, rows, high):
         r.both(thick + 1, high, z, *PILLAR)
     middle = r.wide // 2
     for z in (back, front):
-        r.put(middle, high, z, *COLOR)
+        r.put(middle, high, z, *CARVED)
     return front, back
 
 
@@ -140,9 +122,9 @@ def high_street():
     def ground(off, near):
         if off == 0 or near == 0:
             return EDGE
-        return stud(near - 4) if off == 1 else FINE if off >= 4 else PAVED
+        return stud(near - 4) if off == 1 else FLAGS if off >= 4 else PAVED
 
-    r = paved(11, 10, 4, ground)
+    r = road(11, 10, 4, ground, EDGE, 2)
     lamp(r, 0, 6, 1)
     lamp(r, 10, 6, -1)
     front, back = arch(r, 2, 2, 6)
@@ -153,7 +135,7 @@ def high_street():
         for y in (3, 4):
             r.both(0 if z == back else 1, y, z, *PILLAR)
     for y in (3, 4):
-        r.both(1, y, front, *COLOR)
+        r.both(1, y, front, *CARVED)
     r.both(3, 5, front, *HANGS)
     r.cover()
     return r
@@ -163,9 +145,9 @@ def avenue():
     def ground(off, near):
         if off == 0 or near == 0:
             return EDGE
-        return stud(near - 5) if off == 1 else stud(near - 5, FINE) if off == 6 else FINE if off == 7 else PAVED
+        return stud(near - 5) if off == 1 else FLAGS if off >= 6 else PAVED
 
-    r = paved(15, 12, 5, ground)
+    r = road(15, 12, 5, ground, EDGE, 2)
     lamp(r, 0, 7, 1)
     lamp(r, 14, 7, -1)
     for z in (6, 7, 8):  # a planter in the middle, with room to walk on either side
@@ -175,7 +157,7 @@ def avenue():
     front, back = arch(r, 3, 3, 8)
     for y in (3, 4, 5, 6):
         for z in (front, back):
-            r.both(1, y, z, *COLOR)
+            r.both(1, y, z, *CARVED)
     for x in range(15):
         off = min(x, 14 - x)
         r.put(x, 9, front - 1, *PILLAR)
@@ -196,20 +178,10 @@ def avenue():
 
 
 def crossing():
-    r = Road(9, 9, "crossing")
-    r.back = [(4, 4)]
+    def ground(a, b):
+        return FLAGS if a + b > 4 and min(a, b) > 1 else PAVED
 
-    def ground(x, z):
-        a, b = min(x, 8 - x), min(z, 8 - z)
-        if min(a, b) == 0:
-            return EDGE
-        far = (4 - a) + (4 - b)
-        # The outline is left open where it repeats, or it would be one long line.
-        return COLOR if far == 3 and min(a, b) > 1 else FINE if far < 4 and min(a, b) > 1 else PAVED
-
-    r.ground(ground)
-    r.cover()
-    return r
+    return square(ground, EDGE)
 
 
 def doorway():
@@ -218,21 +190,12 @@ def doorway():
     r.across, r.back = [], [(0, 0)]
     for z in range(3):
         for x in (1, 2, 3):
-            r.put(x, 0, z, "polished_andesite", "door path")
+            r.put(x, 0, z, "stone_bricks", "door path")
     for z in (1, 2):
-        r.both(0, 0, z, *COLOR)
+        r.both(0, 0, z, *EDGE)
     r.both(0, 1, 1, *FOOT)
     r.both(0, 2, 1, "lantern", "door lamp")
     return r
 
 
-def plot():
-    """The ground a building leaves free. It stays grass until moss gets into it."""
-    r = Road(9, 9, "plot")
-    r.across = r.back = [(1, 7), (8, 8)]
-    r.ground(lambda x, z: ("grass_block", "plot ground"))
-    r.cover(edge=r.wide)
-    return r
-
-
-PIECES = {f.__name__: f for f in (lane, street, main_street, high_street, avenue, crossing, doorway, plot)}
+PIECES = pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot)

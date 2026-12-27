@@ -227,12 +227,6 @@
       "max": 1,
       "step": 0.05
     },
-    "COLORS": {
-      "kind": "toggle",
-      "default": true,
-      "label": "Color streets by file type",
-      "tip": "Gives each street's trim the color most files in its folder have. Off, every street has the main street's color."
-    },
     "LAMP_ROOM": {
       "kind": "slider",
       "default": 8,

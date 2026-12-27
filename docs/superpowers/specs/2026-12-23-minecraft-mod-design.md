@@ -459,7 +459,7 @@ Binary files and media keep their CodeCity shapes, and empty files are vacant lo
 
 **Added for Minecraft (call):** crossings at junctions, a path from the road to each door, and street furniture that grows with width.
 
-**What a folder says about its street** (Thalida, 2026-12-27), counting everything below it: how much is inside sets the width and how grand it is, its first file the style, its latest edit the wear, and its most common file type the color of its trim. Bigger entrances go with wider streets, from two low posts to a gate. Every front door has a path in its file's color with a lantern on each side, so you can tell the front from the back.
+**What a folder says about its street** (Thalida, 2026-12-27), counting everything below it: how much is inside sets the width and how grand it is, its first file the style, and its latest edit the wear. Streets have no file or folder color. Bigger entrances go with wider streets, from two low posts to a gate. Every front door has a stone path with a lantern on each side, so you can tell the front from the back.
 
 | Era          | Lamps and furniture                 | Road edge                   |
 | ------------ | ----------------------------------- | --------------------------- |

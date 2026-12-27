@@ -171,10 +171,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * A piece of ground to cover.
    *
    * @param wide from side to side, seen from its front
-   * @param color the main one of what it belongs to
    * @param seed a number of its own, so it always looks the same
    */
-  public record Ground(int wide, int deep, String color, double age, long seed) {}
+  public record Ground(int wide, int deep, double age, long seed) {}
 
   /**
    * What covers a piece of ground, counted from its left corner at the back, as in {@link Made}.
@@ -220,7 +219,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
     Building b = buildings.get(name);
     Grown grown = slices(b, g).orElseThrow();
-    Palette paint = paint(palette.or(() -> palette(g.seed)), g.color, g.age);
+    Palette paint = Palette.uncolored(draft, palette.or(() -> palette(g.seed)), g.age);
     BlockPos at =
         new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
     Map<BlockPos, BlockState> blocks = new HashMap<>();
@@ -269,7 +268,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public Entrance entrance(String name) {
     Building b = buildings.get(name);
     int from = b.repeats(Way.BACK).stream().mapToInt(s -> s.to() + 1).max().orElse(0);
-    Palette any = paint(draft.palettes().stream().findFirst(), PackDraft.FILE_COLORS.getFirst(), 0);
+    Palette any = Palette.uncolored(draft, draft.palettes().stream().findFirst(), 0);
     int high = 0;
     double top = 0;
     for (BlockPos p : b.blocks().keySet()) {

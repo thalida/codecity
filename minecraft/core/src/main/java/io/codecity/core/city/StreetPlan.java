@@ -22,8 +22,7 @@ import java.util.Map;
 public record StreetPlan(
     CityStreet street, CityStreet from, BlockRect road, Facing entrance, FolderFacts facts,
     List<StreetPlan> leaving) {
-  private static final FolderFacts EMPTY =
-      new FolderFacts(BuildingColors.families().getFirst(), 0, null);
+  private static final FolderFacts EMPTY = new FolderFacts(0, null);
 
   /** Every street, each after the one it leaves. */
   public static List<StreetPlan> of(City city) {

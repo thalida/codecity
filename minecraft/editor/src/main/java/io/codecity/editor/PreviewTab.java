@@ -129,7 +129,7 @@ final class PreviewTab extends EditorScreen.Tab {
     Asked now =
         new Asked(
             s, use, new Wanted(plot, floors, color, age, file),
-            new BuildingPack.Ground(wide, deep, color, age, file), building, palette);
+            new BuildingPack.Ground(wide, deep, age, file), building, palette);
     if (now.equals(asked)) return;
     asked = now;
     String id = ui.packId();
@@ -172,7 +172,16 @@ final class PreviewTab extends EditorScreen.Tab {
       y = number("Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
     }
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
-    y = ui.heading("Color", x + 7, y + 4);
+    if (use == Use.BUILDING) y = colors(x, y + 4, w);
+    ui.button("Another one like this", x + 6, y + 8, w - 12, Ui.Style.GO, () -> file++);
+    y = ui.heading("Light", x + 7, y + 38);
+    ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
+    choices();
+  }
+
+  /** Only a building has its file's color. */
+  private int colors(int x, int top, int w) {
+    int y = ui.heading("Color", x + 7, top);
     int at = x + 6;
     for (String c : PackDraft.FILE_COLORS) {
       if (at + 20 > x + w) {
@@ -185,10 +194,7 @@ final class PreviewTab extends EditorScreen.Tab {
       ui.spot(at, y, 20, 20, c, () -> color = c);
       at += 24;
     }
-    ui.button("Another one like this", x + 6, y + 32, w - 12, Ui.Style.GO, () -> file++);
-    y = ui.heading("Light", x + 7, y + 62);
-    ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
-    choices();
+    return y + 24;
   }
 
   private int number(String says, int now, int least, int most, IntConsumer to, int x, int y) {

@@ -415,7 +415,7 @@ public final class WorkshopGameTest {
             .withRepeats(Way.ACROSS, List.of(new Span(2, 2)))
             .withRepeats(Way.BACK, List.of(new Span(1, 1)));
     m.w.change(m.id, s -> s.with("road", road));
-    m.w.preview(m.id, Use.STREET, new BuildingPack.Ground(9, 20, "red", 0, 7), "", "");
+    m.w.preview(m.id, Use.STREET, new BuildingPack.Ground(9, 20, 0, 7), "", "");
     Workshop.Preview p = m.w.shown().preview();
     t.assertTrue(p.building().equals("road"), "got " + p);
     t.assertTrue(p.plot().size().equals(new Vec3i(9, 2, 20)), "got " + p.plot());

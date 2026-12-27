@@ -163,7 +163,6 @@ public final class SettingsLoader {
     String group = "STREET_LOOK";
     return new StreetLook(
         number(world, group, "WEAR"),
-        value(world, group, "COLORS").getAsBoolean(),
         (int) number(world, group, "LAMP_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean());
