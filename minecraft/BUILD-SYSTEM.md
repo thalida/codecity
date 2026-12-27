@@ -116,7 +116,7 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
     medieval, sealed boxes and vending machines for neon. A small structure used as `thing` is
     all it takes, with its back to the edge of the road.
 11. You can tell the era from the street alone, next to the other four (Thalida). Medieval is rough,
-   uneven stone and mud, with nothing polished. Compare all five side by side before one is done.
+    uneven stone and mud, with nothing polished. Compare all five side by side before one is done.
 
 ## Buildings
 
