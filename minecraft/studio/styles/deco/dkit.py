@@ -79,6 +79,17 @@ def strip(s, u, y0, y1, o=0, panel=lambda q: PANEL):
             s.p(u, y, o - 1, LAMP if y % 4 == 3 or y == y1 else None)
 
 
+def ribbed(s, u, T):
+    """Three tall ribs with lines of glass from floor to floor between them, the middle one standing highest."""
+    s.box(u, u + 4, T, T + 2, 0, 0, TRIM), s.box(u, u + 4, T + 3, T + 3, 0, 0, sl(TIP))
+    for i in (1, 3):
+        strip(s, u + i, 1, T - 1), s.box(u + i, u + i, 0, T, 1, 1, None)
+    for i in (0, 2, 4):
+        top = T + 4 if i == 2 else T + 2
+        s.p(u + i, 0, 1, FOOT), s.box(u + i, u + i, 1, top, 1, 1, TRIM), s.p(u + i, top + 1, 1, sl(TIP))
+    s.box(u + 2, u + 2, T + 3, T + 4, 0, 0, TRIM), s.p(u + 2, T + 5, 0, sl(TIP))
+
+
 def window(s, u, q, w=3, h=3, o=0):
     s.box(u, u + w - 1, q + 4 - h, q + 2, o, o, GLASS)
     s.box(u, u + w - 1, q + 3, q + 3, o, o, STAIN), s.box(u, u + w - 1, q + 3, q + 3, o - 1, o - 1, LAMP)

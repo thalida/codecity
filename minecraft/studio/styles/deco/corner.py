@@ -6,15 +6,12 @@ from dkit import *  # noqa: F403
 SOLID = {"south": {*range(15, 22), 26}, "west": {0, 1}, "east": {0, 1, *range(4, 10), 19, 20}, "north": {0, 1, *range(6, 13), 25, 26}}
 
 
-def tower(s, u, T):
-    """Three tall ribs with lines of glass from floor to floor between them, the middle one standing highest."""
-    s.box(u, u + 4, T, T + 2, 0, 0, TRIM), s.box(u, u + 4, T + 3, T + 3, 0, 0, sl(TIP))
-    for i in (1, 3):
-        strip(s, u + i, 1, T - 1), s.box(u + i, u + i, 0, T, 1, 1, None)
-    for i in (0, 2, 4):
-        top = T + 4 if i == 2 else T + 2
-        s.p(u + i, 0, 1, FOOT), s.box(u + i, u + i, 1, top, 1, 1, TRIM), s.p(u + i, top + 1, 1, sl(TIP))
-    s.box(u + 2, u + 2, T + 3, T + 4, 0, 0, TRIM), s.p(u + 2, T + 5, 0, sl(TIP))
+def stair_window(s, u, T):
+    """Over the door the stair shows: a tall window two wide between two ribs, from the canopy to the roof."""
+    for i in (1, 2):
+        strip(s, u + i, 6, T - 1), s.box(u + i, u + i, 6, T, 1, 1, None)
+    for i in (0, 3):
+        s.box(u + i, u + i, 5, T + 1, 1, 1, TRIM), s.p(u + i, T + 2, 1, sl(TIP))
 
 
 def corner(floors):
@@ -22,6 +19,7 @@ def corner(floors):
     plan = rounded(W, D, 7, "a")
     hollow(b, plan, 0, T)
     S = sides(b, 0, W - 1, 0, D - 1)
+    solid = SOLID if floors == 1 else SOLID | {"west": {*range(6)}}  # a long left side gets a tower too
     curve = {(x, z) for x, z in rim(plan) if x < 7 and z >= D - 7}
     for q in range(0, T, 4):
         put(b, rim(plan), q, q, TRIM if q else FOOT)
@@ -29,7 +27,7 @@ def corner(floors):
         for s in S:
             for u in range(s.n):
                 x, _, z = s.at(u, 0, 0)
-                if (x, z) in plan and (x, z) not in curve and u not in SOLID[s.way]:
+                if (x, z) in plan and (x, z) not in curve and u not in solid[s.way]:
                     window(s, u, q, 1, 2)
                     if s.way != "south" or q or u < 14:  # a second thin line, clear of the tub by the door
                         s.p(u, q + 1, 1, sl(TRIM, "top"))
@@ -37,7 +35,9 @@ def corner(floors):
     put(b, around(plan), T, T, sl(TRIM, "top")), deck(b, plan, T)
     roof_house(b, 3, 17, 3, 15, T)
     F = S[0]
-    tower(S[1], 7, T), tower(S[2], 5, T)
+    ribbed(S[1], 7, T), ribbed(S[2], 5, T)
+    if floors > 1:
+        ribbed(S[3], 1, T), stair_window(F, 15, T)
     for o, top in ((2, T + 3), (1, T + 5), (0, T + 7), (-1, T + 7), (-2, T + 5)):
         F.box(19, 20, 1 if o > 0 else T if o < 0 else 1, top, o, o, TRIM), F.box(19, 20, top + 1, top + 1, o, o, sl(TIP))
     F.box(19, 20, 0, 0, 1, 2, FOOT)
