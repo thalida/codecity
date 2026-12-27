@@ -1873,7 +1873,7 @@
           ],
           "100": [
             {
-              "block": "cave_vines_plant[berries=false]",
+              "block": "pale_hanging_moss",
               "percent": 60
             },
             {
@@ -2107,11 +2107,15 @@
           "50": [
             {
               "block": "azalea_leaves[persistent=true]",
-              "percent": 28
+              "percent": 16
             },
             {
               "block": "flowering_azalea_leaves[persistent=true]",
-              "percent": 8
+              "percent": 4
+            },
+            {
+              "block": "pale_oak_leaves[persistent=true]",
+              "percent": 16
             },
             {
               "block": "air",
@@ -2120,12 +2124,12 @@
           ],
           "100": [
             {
-              "block": "azalea_leaves[persistent=true]",
-              "percent": 42
+              "block": "pale_oak_leaves[persistent=true]",
+              "percent": 41
             },
             {
               "block": "air",
-              "percent": 58
+              "percent": 59
             }
           ]
         },
@@ -5281,7 +5285,7 @@
           ],
           "100": [
             {
-              "block": "cave_vines_plant[berries=false]",
+              "block": "pale_hanging_moss",
               "percent": 60
             },
             {
@@ -5515,11 +5519,15 @@
           "50": [
             {
               "block": "azalea_leaves[persistent=true]",
-              "percent": 28
+              "percent": 16
             },
             {
               "block": "flowering_azalea_leaves[persistent=true]",
-              "percent": 8
+              "percent": 4
+            },
+            {
+              "block": "pale_oak_leaves[persistent=true]",
+              "percent": 16
             },
             {
               "block": "air",
@@ -5528,12 +5536,12 @@
           ],
           "100": [
             {
-              "block": "azalea_leaves[persistent=true]",
-              "percent": 42
+              "block": "pale_oak_leaves[persistent=true]",
+              "percent": 41
             },
             {
               "block": "air",
-              "percent": 58
+              "percent": 59
             }
           ]
         },
@@ -8589,7 +8597,7 @@
           ],
           "100": [
             {
-              "block": "cave_vines_plant[berries=false]",
+              "block": "pale_hanging_moss",
               "percent": 60
             },
             {
@@ -8823,11 +8831,15 @@
           "50": [
             {
               "block": "azalea_leaves[persistent=true]",
-              "percent": 28
+              "percent": 16
             },
             {
               "block": "flowering_azalea_leaves[persistent=true]",
-              "percent": 8
+              "percent": 4
+            },
+            {
+              "block": "pale_oak_leaves[persistent=true]",
+              "percent": 16
             },
             {
               "block": "air",
@@ -8836,12 +8848,12 @@
           ],
           "100": [
             {
-              "block": "azalea_leaves[persistent=true]",
-              "percent": 42
+              "block": "pale_oak_leaves[persistent=true]",
+              "percent": 41
             },
             {
               "block": "air",
-              "percent": 58
+              "percent": 59
             }
           ]
         },

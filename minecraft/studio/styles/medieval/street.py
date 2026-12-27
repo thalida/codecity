@@ -557,7 +557,7 @@ ROWS = {
     "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "small crystals": {100: ["small_amethyst_bud"]},
     "hanging flower": {100: ["air"]},
-    "glow vines": {"patch": 3, 0: [("cave_vines_plant[berries=true]", 60), ("air", 40)], 50: [("cave_vines_plant[berries=true]", 35), ("cave_vines_plant[berries=false]", 25), ("air", 40)], 100: [("cave_vines_plant[berries=false]", 60), ("air", 40)]},
+    "glow vines": {"patch": 3, 0: [("cave_vines_plant[berries=true]", 60), ("air", 40)], 50: [("cave_vines_plant[berries=true]", 35), ("cave_vines_plant[berries=false]", 25), ("air", 40)], 100: [("pale_hanging_moss", 60), ("air", 40)]},
     "glow lichen": {"patch": 2, 0: [("glow_lichen", 35), ("air", 65)], 50: [("glow_lichen", 45), ("air", 55)], 100: [("glow_lichen", 60), ("air", 40)]},
     "mushrooms": {"patch": 1, 0: [("brown_mushroom", 35), ("red_mushroom", 30), ("air", 35)]},
     "wayside plants": {
@@ -569,7 +569,12 @@ ROWS = {
     "wild crystal": {"patch": 3, 0: [("amethyst_block", 40), ("stone_bricks", 60)], 100: [("amethyst_block", 20), ("tuff", 20), ("mossy_stone_bricks", 60)]},
     "wild crystal tip": {"patch": 3, 0: [("amethyst_cluster", 40), ("air", 60)], 50: [("large_amethyst_bud", 40), ("air", 60)], 100: [("medium_amethyst_bud", 40), ("air", 60)]},
     "wild small crystals": {"patch": 3, 0: [("medium_amethyst_bud", 40), ("air", 60)], 100: [("small_amethyst_bud", 40), ("air", 60)]},
-    "climbing leaves": {"patch": 5, 0: [("azalea_leaves[persistent=true]", 19), ("flowering_azalea_leaves[persistent=true]", 14), ("air", 67)], 50: [("azalea_leaves[persistent=true]", 28), ("flowering_azalea_leaves[persistent=true]", 8), ("air", 64)], 100: [("azalea_leaves[persistent=true]", 42), ("air", 58)]},
+    "climbing leaves": {
+        "patch": 5,
+        0: [("azalea_leaves[persistent=true]", 19), ("flowering_azalea_leaves[persistent=true]", 14), ("air", 67)],
+        50: [("azalea_leaves[persistent=true]", 16), ("flowering_azalea_leaves[persistent=true]", 4), ("pale_oak_leaves[persistent=true]", 16), ("air", 64)],
+        100: [("pale_oak_leaves[persistent=true]", 41), ("air", 59)],
+    },
     "flower soil": {},
     "flowers": {"patch": 1, 0: [("poppy", 25), ("open_eyeblossom", 30), ("allium", 20), ("cornflower", 25)], 50: [("poppy", 25), ("open_eyeblossom", 25), ("fern", 50)], 100: ["fern"]},
     "chain": {},
