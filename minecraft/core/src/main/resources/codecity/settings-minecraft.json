@@ -2,7 +2,8 @@
   "BUILDING_DIMENSIONS": {
     "MIN_WIDTH": 112,
     "MAX_WIDTH": 192,
-    "MAX_FLOORS": 32
+    "MAX_FLOORS": 32,
+    "DISTANCE_FROM_ROAD": 0
   },
   "STREET_LAYOUT": {
     "BUILDING_GAP": 0
