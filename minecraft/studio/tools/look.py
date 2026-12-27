@@ -12,7 +12,7 @@ if len(sys.argv)<2: sys.exit(__doc__)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import views
 H=json.load(open(S+'houses.json'));k=sys.argv[1]
 if k not in H: sys.exit('no such house')
-import games;R=games.pick(H[k][2],'night=yes' in ' '.join(sys.argv))
+import games;R=games.pick(H[k][2],'night=yes' in ' '.join(sys.argv),f'build {games.S}plots/{H[k][0]}.txt {H[k][1]} 0')
 n,B=views.load(H[k][0]);X=H[k][1];cell=lambda p: tuple(math.floor(v) for v in p);todo=[]
 print(f'house is {n[0]} wide, {n[2]} deep, {n[1]} high')
 for num,part in enumerate(' '.join(sys.argv[2:]).split('/')):

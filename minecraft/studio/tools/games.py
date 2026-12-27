@@ -27,9 +27,12 @@ def keep(which):
         fcntl.flock(l,fcntl.LOCK_EX)
         for r in which:
             if not running(r): print('reopening',GAMES[r][0],file=sys.stderr); start(r)
-def pick(home,night=False):
-    """The game to photograph a house in: night is the city's night, with its own light and sky, and by day it is the one the house stands in."""
-    r='req2' if night else 'req' if home=='req2' else home; keep([r])
+def pick(home,night=False,stands=None):
+    """The game to photograph a house in: night is the city's night, with its own light and sky, and by day it is the one the house stands in.
+    stands: the house's line in a game's list; a game without it has something else in that spot."""
+    r='req2' if night else 'req' if home=='req2' else home
+    if stands and stands not in open(f'{S}walk/{GAMES[r][1]}.jobs').read().split('\n'): r=home
+    keep([r])
     for _ in range(1600):
         if ready(r): return r
         time.sleep(.3)
