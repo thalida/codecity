@@ -78,7 +78,20 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
   }
 
   /**
-   * The names over one street's entrance.
+   * @param y right on top of it
+   * @param age of its folder's latest edit, from 0 (just now) towards 100
+   */
+  public record Road(BlockRect base, float y, float age) {
+    static final StreamCodec<ByteBuf, Road> CODEC =
+        StreamCodec.composite(
+            BASE, Road::base,
+            ByteBufCodecs.FLOAT, Road::y,
+            ByteBufCodecs.FLOAT, Road::age,
+            Road::new);
+  }
+
+  /**
+   * One street, and the names over its entrance.
    *
    * @param y the top of the entrance
    * @param width how wide the street is
@@ -87,7 +100,8 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
    * @param way the direction out, as an angle around the vertical
    */
   public record Street(
-      float x, float y, float z, float width, String name, String out, float way) {
+      float x, float y, float z, float width, String name, String out, float way,
+      Road road) {
     /** What is ahead of someone here. */
     String seenFrom(Vec3 eye) {
       return (eye.x - x) * Math.sin(way) + (eye.z - z) * Math.cos(way) < 0 ? out : name;
@@ -102,6 +116,7 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
             ByteBufCodecs.STRING_UTF8, Street::name,
             ByteBufCodecs.STRING_UTF8, Street::out,
             ByteBufCodecs.FLOAT, Street::way,
+            Road.CODEC, Street::road,
             Street::new);
   }
 
@@ -136,7 +151,9 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
         };
     return new Street(
         (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(), own.name(),
-        (from == null ? own : from).name(), (float) way);
+        (from == null ? own : from).name(), (float) way,
+        new Road(
+            e.street().road(), CityBuildings.STREET, (float) e.street().facts().age()));
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

@@ -114,6 +114,35 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "DOOR").getAsBoolean();
   }
 
+  /** How many fireflies fly over every 100 blocks of the newest streets. */
+  public static double fireflies() {
+    return number(world, "STREET_LIFE", "FIREFLIES");
+  }
+
+  /** Times the size the game gives them. */
+  public static double fireflySize() {
+    return number(world, "STREET_LIFE", "FIREFLY_SIZE");
+  }
+
+  public static int fireflyColor() {
+    return rgb(value(world, "STREET_LIFE", "FIREFLY_COLOR"));
+  }
+
+  /** From 0, mist in the color of the fog, to 1, white mist. */
+  public static double mistPaleness() {
+    return number(world, "STREET_LIFE", "MIST_PALE");
+  }
+
+  /** How many puffs of mist lie on every 100 blocks of the oldest streets. */
+  public static double mist() {
+    return number(world, "STREET_LIFE", "MIST");
+  }
+
+  /** From 0, mist nobody sees, to 1, mist nothing shows through. */
+  public static double mistStrength() {
+    return number(world, "STREET_LIFE", "MIST_STRENGTH");
+  }
+
   /** From 0, no badge behind an icon, to 1, one nothing shows through. */
   public static double badgeDarkness() {
     return number(world, "FILE_ICONS", "BADGE");

@@ -65,7 +65,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("streets", "roads").contains(System.getProperty("codecity.look.only", ""));
+        Set.of("streets", "roads", "life").contains(System.getProperty("codecity.look.only", ""));
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
@@ -77,6 +77,10 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
       if (System.getProperty("codecity.look.only", "").equals("roads")) {
         roads(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("life")) {
+        life(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
@@ -301,6 +305,23 @@ public final class LookAround implements FabricClientGameTest {
           road(game, world, old, width + "-old", -12, 0, 3, 5);
           road(game, world, old, width + "-old-along", 10, 0, 4, 20);
         });
+  }
+
+  /** The street edited last and the one left alone the longest, once both have come alive. */
+  private static void life(ClientGameTestContext game, TestSingleplayerContext world) {
+    City city = world.getServer().computeOnServer(LookAround::city);
+    List<StreetPlan> plans =
+        StreetPlan.of(city).stream()
+            .filter(p -> p.from() != null && length(p) > 60)
+            .sorted(Comparator.comparingDouble(p -> p.facts().age()))
+            .toList();
+    for (StreetPlan p : List.of(plans.getFirst(), plans.getLast())) {
+      String name = "life-" + Math.round(p.facts().age());
+      CodeCityMod.LOG.info("LOOK {}: {}", name, p.street().path());
+      road(game, world, p, name + "-arriving", 6, 0, 3, 5);
+      game.waitTicks(MistParticle.LASTS);
+      road(game, world, p, name, 6, 0, 3, 5);
+    }
   }
 
   private static int length(StreetPlan p) {

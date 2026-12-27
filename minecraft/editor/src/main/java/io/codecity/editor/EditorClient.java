@@ -1,6 +1,7 @@
 package io.codecity.editor;
 
 import io.codecity.mod.CityIcons;
+import io.codecity.mod.CityLife;
 import io.codecity.mod.IconRenderer;
 import io.codecity.mod.StreetNameRenderer;
 import io.codecity.mod.pack.Building;
@@ -69,6 +70,7 @@ public final class EditorClient implements ClientModInitializer {
     Night.showWhen(EditorClient::atNight);
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
+    CityLife.alsoOn(EditorClient::street);
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath("codecity-editor", "bar"), EditorClient::bar);
   }

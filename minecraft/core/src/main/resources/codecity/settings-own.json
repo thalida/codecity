@@ -240,6 +240,59 @@
       "step": 1
     }
   },
+  "STREET_LIFE": {
+    "FIREFLIES": {
+      "kind": "slider",
+      "default": 16,
+      "label": "Street fireflies",
+      "tip": "How many fireflies fly over every 100 blocks of the city's most recently edited streets. Streets edited longer ago have fewer. 0 is none.",
+      "min": 0,
+      "max": 40,
+      "step": 1
+    },
+    "FIREFLY_SIZE": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Firefly size",
+      "tip": "How big each firefly is. 1 is the game's own size.",
+      "min": 0.5,
+      "max": 8,
+      "step": 0.25
+    },
+    "FIREFLY_COLOR": {
+      "kind": "color",
+      "default": "#ffe08a",
+      "label": "Firefly color",
+      "tip": "The color of the fireflies over streets."
+    },
+    "MIST": {
+      "kind": "slider",
+      "default": 24,
+      "label": "Street mist",
+      "tip": "How many puffs of mist lie on every 100 blocks of the city's most forgotten streets. Streets edited later have less. 0 is none.",
+      "min": 0,
+      "max": 80,
+      "step": 1
+    },
+    "MIST_STRENGTH": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Mist strength",
+      "tip": "How well you see the mist.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
+    },
+    "MIST_PALE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Mist paleness",
+      "tip": "0 gives the mist the color of the fog, and 1 makes it white.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
   "STREET_LOOK": {
     "WEAR": {
       "kind": "slider",

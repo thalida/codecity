@@ -13,5 +13,6 @@ public final class CodeCityModClient implements ClientModInitializer {
     StreetNameRenderer.start();
     MapDrawer.start();
     FileCard.start();
+    CityLife.start();
   }
 }

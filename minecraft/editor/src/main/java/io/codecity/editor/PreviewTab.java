@@ -89,14 +89,22 @@ final class PreviewTab extends EditorScreen.Tab {
       Vec3 top = made().top();
       return List.of(
           new CityIcons.Street(
-              (float) top.x, (float) top.y, (float) top.z, wide, "src", "app", 0));
+              (float) top.x, (float) top.y, (float) top.z, wide, "src", "app", 0,
+              road(plot.minX, plot.minZ, plot.maxX, plot.maxZ, plot.minY)));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
     return List.of(
         new CityIcons.Street(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
-            width, "src", "src", 0));
+            width, "src", "src", 0,
+            road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width, plot.minY)));
+  }
+
+  private static CityIcons.Road road(
+      double minX, double minZ, double maxX, double maxZ, double y) {
+    BlockRect at = new BlockRect((int) minX, (int) minZ, (int) maxX, (int) maxZ);
+    return new CityIcons.Road(at, (float) y + 1, age);
   }
 
   @Override
