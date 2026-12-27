@@ -89,9 +89,12 @@ Settings only Minecraft has, such as how big the file icons are, are described i
 
 **File icons** are the web app's own. `just mc-export` copies its table of which
 file gets which icon, and draws every icon onto one sheet in shades of gray,
-`mod/src/main/resources/assets/codecity/textures/file-icons.png`. The server sends
-each player where the icons of their city go (`CityIcons`), and `IconRenderer`
-draws each in its building's color, the `icon` one in `colour-families.json`. They aren't blocks or entities, so nothing about them is saved.
+`mod/src/main/resources/assets/codecity/textures/file-icons.png`. The server
+sends each player where the icons of their city go (`CityIcons`), and
+`IconRenderer` draws each in its building's color, the `icon` one in
+`colour-families.json`. The file's name goes under its icon, and both show
+again, smaller, where the way to its door meets the street. They aren't blocks
+or entities, so nothing about them is saved.
 
 ## Why it is the way it is
 

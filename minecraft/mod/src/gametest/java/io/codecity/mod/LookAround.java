@@ -6,6 +6,7 @@ import io.codecity.core.city.StreetSign;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
+import io.codecity.core.layout.Facing;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.mod.pack.Builder;
@@ -53,8 +54,9 @@ public final class LookAround implements FabricClientGameTest {
 
   @Override
   public void runTest(ClientGameTestContext game) {
+    boolean brief = System.getProperty("codecity.look.only", "").equals("streets");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
-    game.runOnClient(mc -> mc.options.renderDistance().set(24));
+    game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 12 : 24));
     TestWorldSave save;
     try (TestSingleplayerContext world = game.worldBuilder().create()) {
       long start = System.nanoTime();
@@ -66,7 +68,6 @@ public final class LookAround implements FabricClientGameTest {
         return;
       }
       shoot(game, "1-plaza");
-      boolean brief = System.getProperty("codecity.look.only", "").equals("streets");
       if (!brief) walk(game);
 
       Seen seen = world.getServer().computeOnServer(LookAround::seen);
@@ -168,19 +169,26 @@ public final class LookAround implements FabricClientGameTest {
             .toList());
   }
 
-  /** From over the road, looking at the side its door is on. */
+  /** The side its door is on. */
   private static void front(
       ClientGameTestContext game, TestSingleplayerContext world, CityBuilding b, int number) {
+    // From down the street at eye height, since there's another building right across it.
     BlockRect r = b.base();
-    double x = (r.minX() + r.maxX()) / 2.0;
-    double z = (r.minZ() + r.maxZ()) / 2.0;
-    double away = (r.maxX() - r.minX()) / 2.0 + 26;
-    switch (b.door()) {
-      case NORTH -> fly(game, world, x, 14, z - away, 0, 5);
-      case SOUTH -> fly(game, world, x, 14, z + away, 180, 5);
-      case WEST -> fly(game, world, x - away, 14, z, -90, 5);
-      case EAST -> fly(game, world, x + away, 14, z, 90, 5);
-    }
+    float midX = (r.minX() + r.maxX()) / 2f;
+    float midZ = (r.minZ() + r.maxZ()) / 2f;
+    CityIcons.Icon i =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .filter(n -> n.x() == midX && n.z() == midZ)
+                    .findFirst()
+                    .orElseThrow());
+    int out = b.door() == Facing.SOUTH || b.door() == Facing.EAST ? 1 : -1;
+    boolean across = b.door() == Facing.NORTH || b.door() == Facing.SOUTH;
+    double x = i.doorX() + (across ? 14 : 5 * out);
+    double z = i.doorZ() + (across ? 5 * out : 14);
+    double yaw = Math.toDegrees(Math.atan2(x - i.doorX(), i.doorZ() - z));
+    fly(game, world, x, 2, z, (int) yaw, -12);
     shoot(game, "front-" + number);
   }
 

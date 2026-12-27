@@ -506,6 +506,8 @@ CodeCity draws every tree with the same smooth round crown. The mod keeps its po
 
 ### 4.8 Signs
 
+**Decided 2026-12-27:** a file's name floats under its icon, once over the roof and once, smaller, where the way to its door meets the street. Only the nearest show. This takes the place of the building plaque.
+
 What signs say follows CodeCity's hover text, so the two always agree. Long paths lose their middle, never the file name.
 
 | Sign                                                         | Shows                                                                             | Right-click for                                                                                                    |
@@ -631,39 +633,13 @@ Each extra has its own switch (section 10.1). Turning off extras, weathering and
 - **Empty files** are vacant lots instead of thin slabs, and **binary files** have a door and an inside (section 4.9).
 - **Selecting** doesn't exist here, so there is no rainbow line, no outline, and no fading of the rest of the city. You walk up to a building and read its sign, or jump to it.
 
-### 4.15 The island
+### 4.15 The land
 
-The whole city stands on one floating island with open night sky all around and below it.
+The island was dropped (Thalida's decision, 2026-12-27). Every city stands on plains that go on for ever: low hills, tall grass, flowers and bushes, with no water, no trees and no structures. A tree in a city always means a commit.
 
-**From CodeCity**
-
-- **Outline:** 32 uneven sides, stretched to match the city's own length and width, and always big enough to hold every building.
-- **Top:** flat, dark green (`#18341f`), with soft lighter and darker patches about 64 blocks across.
-- **Edge:** a band of slightly lighter green round the rim, then rock.
-- **Underside:** blue-grey rock narrowing in five uneven, angled steps to a single point.
-
-| Repo     | City             | Island top          |
-| -------- | ---------------- | ------------------- |
-| 13 files | 150 × 155 blocks | About 230 × 235     |
-| codecity | 1,660 × 1,410    | About 2,500 × 2,100 |
-
-**Walking outward** from the city, you cross a grassy clearing, thick forest that thins as you go, and then the open rim.
-
-**Added for Minecraft (call)**
-
-- Grass, flowers, bushes, ferns and mossy boulders between the trees. The forest floor is mossier under ancient trees and more open among saplings.
-- Hanging roots and vines under the rim, and glowing crystals in the rock in the gem's eight colours, so the underside looks good at night.
-- A few thin waterfalls off the edge.
-- A railed lookout on the rim at the far end of the main street, for seeing the edge and the sky. Jump to a folder lists it.
-- The top stays flat. Hills would put buildings and streets at the wrong heights.
-
-**Falling off** puts you back on the plaza, unhurt.
-
-**Depth.** An island keeps CodeCity's full depth if that is 96 blocks or less, which covers cities up to about 160 blocks across. Bigger ones are flattened underneath. You can't see most of a large island's underside in Minecraft anyway, because of how far the game draws.
-
-**When the city changes size,** the island grows or shrinks with it at the next update. Its outline is recalculated, so rim, trees and waterfalls can move. Anyone standing where the ground disappears is moved to safety first.
-
-**Natural gaps** don't change the island's shape. The city on top of it shows them.
+- The ground is level beside anything built and rises gently farther out, so hills also roll through the open spaces inside the city.
+- Hill height, how much ground stays level and how far the hills take to rise are settings (`PLAINS`).
+- Where this file still mentions an island, its rim or its waterfalls, this section replaces it. Yards are gone too: buildings stand right at the street, with grass around them.
 
 ### 4.16 Walls, windows, doors and roofs
 
