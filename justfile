@@ -173,6 +173,10 @@ mc-client: (_mc ":mod:runClient")
 # Make the pack file that the Modrinth app imports, in minecraft/mod/build/modpack.
 mc-pack: (_mc ":mod:modpack")
 
+# Build the mod and put it in a profile of the Modrinth app on this Mac. Quit the game first.
+mc-update profile="CodeCity": mc-pack
+    @minecraft/update-modrinth.sh "{{profile}}"
+
 # Open the pack editor, click the buttons named, and save a picture after each.
 mc-editor-look clicks="Settings": (_mc ":editor:runClientGameTest" ("-Pclick=" + quote(clicks)))
 
