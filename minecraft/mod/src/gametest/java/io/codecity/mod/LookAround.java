@@ -11,17 +11,21 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Packs;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +39,10 @@ import net.minecraft.world.level.GameType;
  */
 public final class LookAround implements FabricClientGameTest {
   private static final int WAIT_TICKS = 20 * 180;
+  /** What the game's own slider calls Unlimited. */
+  private static final int UNLIMITED = 260;
+  /** When each picture was drawn. Only touched by the game's own thread. */
+  private static final List<Long> drawn = new ArrayList<>();
 
   private static ServerPlayer player(MinecraftServer server) {
     return server.getPlayerList().getPlayers().getFirst();
@@ -56,6 +64,7 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief = System.getProperty("codecity.look.only", "").equals("streets");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
+    LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 12 : 24));
     TestWorldSave save;
     try (TestSingleplayerContext world = game.worldBuilder().create()) {
@@ -65,6 +74,10 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
       if (System.getProperty("codecity.look.only", "").equals("map")) {
         maps(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("speed")) {
+        speed(game, world);
         return;
       }
       shoot(game, "1-plaza");
@@ -172,6 +185,12 @@ public final class LookAround implements FabricClientGameTest {
   /** The side its door is on. */
   private static void front(
       ClientGameTestContext game, TestSingleplayerContext world, CityBuilding b, int number) {
+    stand(game, world, b);
+    shoot(game, "front-" + number);
+  }
+
+  private static void stand(
+      ClientGameTestContext game, TestSingleplayerContext world, CityBuilding b) {
     // From down the street at eye height, since there's another building right across it.
     BlockRect r = b.base();
     float midX = (r.minX() + r.maxX()) / 2f;
@@ -189,7 +208,46 @@ public final class LookAround implements FabricClientGameTest {
     double z = i.doorZ() + (across ? 5 * out : 14);
     double yaw = Math.toDegrees(Math.atan2(x - i.doorX(), i.doorZ() - z));
     fly(game, world, x, 2, z, (int) yaw, -12);
-    shoot(game, "front-" + number);
+  }
+
+  /** How long pictures take, standing at the front of each style and then flying up the street. */
+  private static void speed(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(16);
+          mc.options.enableVsync().set(false);
+          mc.options.framerateLimit().set(UNLIMITED);
+          mc.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+        });
+    game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    for (CityBuilding b : world.getServer().computeOnServer(LookAround::seen).fronts) {
+      stand(game, world, b);
+      game.waitTicks(200);
+      timed(game, world, b.path(), () -> game.waitTicks(100));
+    }
+    timed(
+        game, world, "flying up the main street",
+        () -> {
+          for (int i = 0; i < 100; i++) fly(game, world, 0.5, 12, 20 - 4 * i, 180, 10);
+        });
+  }
+
+  private static void timed(
+      ClientGameTestContext game, TestSingleplayerContext world, String what, Runnable doing) {
+    game.runOnClient(mc -> drawn.clear());
+    doing.run();
+    long[] at = game.computeOnClient(mc -> drawn.stream().mapToLong(n -> n).toArray());
+    double[] each =
+        IntStream.range(1, at.length).mapToDouble(i -> (at[i] - at[i - 1]) / 1e6).sorted().toArray();
+    double step = world.getServer().computeOnServer(s -> s.getAverageTickTimeNanos() / 1e6);
+    CodeCityMod.LOG.info(
+        "LOOK speed {}: a picture takes {} ms, 1 in 100 over {} ms, the longest {} ms; a step {} ms",
+        what, tenths(each[each.length / 2]), tenths(each[each.length * 99 / 100]),
+        tenths(each[each.length - 1]), tenths(step));
+  }
+
+  private static double tenths(double n) {
+    return Math.round(n * 10) / 10.0;
   }
 
   /** Both views of the map, held up at the biggest crossing. */

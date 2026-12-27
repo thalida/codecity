@@ -34,7 +34,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -200,12 +203,17 @@ public class CityWorldsGameTest {
       for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
         Map<BlockPos, BlockState> expected = new HashMap<>();
         drawing.draw(cx, cz, expected::put);
+        for (BlockEntity live : level.getChunk(cx, cz).getBlockEntities().values())
+          if (live instanceof SignBlockEntity)
+            changed.merge("a blank sign is live", 1, Integer::sum);
         expected.forEach(
             (p, s) -> {
               Block now = level.getBlockState(p).getBlock();
               if (s.isAir() && grew(level, p)) return;
               if (now != s.getBlock()) changed.merge(s.getBlock() + " to " + now, 1, Integer::sum);
-              else if (s.hasBlockEntity() && level.getBlockEntity(p) == null)
+              else if (s.hasBlockEntity()
+                  && !(s.getBlock() instanceof SignBlock)
+                  && level.getBlockEntity(p) == null)
                 changed.merge(s.getBlock() + " has nothing in it", 1, Integer::sum);
             });
       }

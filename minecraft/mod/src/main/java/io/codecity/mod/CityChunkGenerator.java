@@ -19,6 +19,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -73,8 +74,9 @@ final class CityChunkGenerator extends ChunkGenerator {
     chunk.setBlockState(at, state);
     if (joins(state.getBlock())) chunk.markPosForPostProcessing(at);
     chunk.removeBlockEntity(at);
-    if (!state.hasBlockEntity()) return;
-    // How the game itself notes, while a chunk is being made, that a chest or sign goes here.
+    // A sign that says nothing works as a plain block, and live ones cost time in every frame.
+    if (!state.hasBlockEntity() || state.getBlock() instanceof SignBlock) return;
+    // How the game itself notes, while a chunk is being made, that a chest or barrel goes here.
     CompoundTag tag = new CompoundTag();
     tag.putString("id", "DUMMY");
     tag.putInt("x", at.getX());

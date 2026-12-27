@@ -20,7 +20,7 @@
     "ENABLED": false
   },
   "STREETS": {
-    "LABEL_HEIGHT_FRAC": 0.25
+    "LABEL_HEIGHT_FRAC": 0.15
   },
   "STREET_TIERS": {
     "TIERS": [

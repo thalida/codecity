@@ -161,6 +161,11 @@ public final class SettingsLoader {
     return number(world, "STREETS", "LABEL_HEIGHT_FRAC");
   }
 
+  /** How wide a street's name can get, as a share of how wide the street is. */
+  public static double streetNameRoom() {
+    return number(world, "STREET_NAMES", "ROOM");
+  }
+
   public static int streetNameColor() {
     return rgb(value(world, "STREETS", "LABEL_FILL"));
   }

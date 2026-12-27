@@ -2,6 +2,7 @@
 grow.py STYLE NAME=building,floors,plot,age,color,palette ...  grows these plots into build/plots
 A seventh value is a file number from the check: that exact plot, with the palette the pack picks for it."""
 
+import os
 import re
 import sys
 
@@ -10,6 +11,7 @@ from common import BUILD, MINECRAFT, PLOTS, SHIPPED, java_home, run
 if len(sys.argv) < 3:
     sys.exit(__doc__)
 style, *asked = sys.argv[1:]
+os.nice(19)  # A check of every size keeps several cores busy for minutes, maybe while someone plays.
 BUILD.mkdir(exist_ok=True)
 PLOTS.mkdir(exist_ok=True)
 jobs = "every"

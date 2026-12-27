@@ -40,6 +40,7 @@ public final class WorldSettings {
           new Field("DOOR_LABELS", "MOST"),
           new Field("STREET_NAMES", "SHOWN"),
           new Field("STREET_NAMES", "HEIGHT"),
+          new Field("STREET_NAMES", "ROOM"),
           new Field("STREET_NAMES", "MOST"),
           new Field("STREETS", "LABEL_HEIGHT_FRAC"),
           new Field("STREETS", "LABEL_FILL"),

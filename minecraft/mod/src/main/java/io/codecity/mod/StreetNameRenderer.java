@@ -32,7 +32,9 @@ public final class StreetNameRenderer {
   /** How tall a name is, in blocks. A long one is smaller, so it stays over its own street. */
   public static double height(CityIcons.Street s) {
     return FloatingText.height(
-        s.name(), s.width() * SettingsLoader.streetNameSize(), s.width());
+        s.name(),
+        s.width() * SettingsLoader.streetNameSize(),
+        s.width() * SettingsLoader.streetNameRoom());
   }
 
   private static Vec3 middle(CityIcons.Street s) {
