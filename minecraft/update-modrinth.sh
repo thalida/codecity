@@ -9,7 +9,8 @@ packs=(mod/build/modpack/codecity-*.mrpack)
 [[ ${#packs[@]} == 1 ]] || { echo "Expected one pack, found: ${packs[*]}"; exit 1; }
 name="$(basename "${packs[0]}" .mrpack).jar"
 [[ -d "$mods" ]] || { echo "No profile called $profile"; exit 1; }
-if ps ax -o command | grep -q "[M]odrinthApp/meta/java_versions"; then
+# Not grep -q: it stops reading early, and pipefail then takes a running game for none.
+if ps ax -o command | grep "[M]odrinthApp/meta/java_versions" > /dev/null; then
   echo "GAME RUNNING, not swapped"
   exit 2
 fi
