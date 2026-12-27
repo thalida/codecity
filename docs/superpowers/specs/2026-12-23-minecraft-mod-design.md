@@ -239,28 +239,28 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 
 ### 4.3 What maps directly
 
-| CodeCity rule                                                                       | In Minecraft                                                                                                         |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Folder → street, wider with more descendants                                        | Same position and width (section 4.6)                                                                                |
-| Lines → floors, bytes → width                                                       | Same                                                                                                                 |
-| Extension → hue                                                                     | Hue family (section 4.4)                                                                                             |
-| Last edited → vivid to dim (90-day half-life)                                       | Vivid, muted or faded blocks (section 4.4)                                                                           |
-| Last edited → more missing windows                                                  | Same fractions (25%, up to 75%)                                                                                      |
-| Last edited → fewer lit windows (exponent 2)                                        | Same fraction, using light-giving blocks behind glass                                                                |
-| Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files                                         |
-| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | More worn stone and timber the older the file. Not streaks on the wall, whose blocks show the last edit              |
-| Floor lines, windows, door                                                          | Same rules (section 4.16)                                                                                            |
-| Roof border in the colour before ageing                                             | Roof edges are trimmed in roof block, wood or stone, picked per building from the style. They don't carry the color  |
-| Slight lean on old buildings                                                        | Left out (Thalida's decision): blocks can't lean                                                                     |
-| File-type icon on the roof                                                          | The same icon on a painting by the door                                                                              |
-| Empty file → flat slab                                                              | A vacant lot with a sign, no building (section 4.9)                                                                  |
-| Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                             |
-| Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                   |
-| Near-black ground slab reaching 24 units past every building and street             | Off in Minecraft, where yards mark the plots. `FOOTPRINT` turns it on: 6 blocks of dark paving, with grass beyond |
-| Commit → tree; author → firefly                                                     | Section 4.7                                                                                                          |
-| Floating island                                                                     | Section 4.15                                                                                                         |
-| Gem, repo name, sky, haze                                                           | Section 4.11                                                                                                         |
-| Rainbow line and outline on what you selected                                       | Left out: you walk up to things instead of selecting them                                                            |
+| CodeCity rule                                                                       | In Minecraft                                                                                                        |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Folder → street, wider with more descendants                                        | Same position and width (section 4.6)                                                                               |
+| Lines → floors, bytes → width                                                       | Same                                                                                                                |
+| Extension → hue                                                                     | Hue family (section 4.4)                                                                                            |
+| Last edited → vivid to dim (90-day half-life)                                       | Vivid, muted or faded blocks (section 4.4)                                                                          |
+| Last edited → more missing windows                                                  | Same fractions (25%, up to 75%)                                                                                     |
+| Last edited → fewer lit windows (exponent 2)                                        | Same fraction, using light-giving blocks behind glass                                                               |
+| Lit windows glow in the building's own colour, turning amber as the file gets older | Same: light behind glass tinted in the building's hue, amber for older files                                        |
+| Creation date → vertical grime streaks from the roof (up to 55% of bands)           | More worn stone and timber the older the file. Not streaks on the wall, whose blocks show the last edit             |
+| Floor lines, windows, door                                                          | Same rules (section 4.16)                                                                                           |
+| Roof border in the colour before ageing                                             | Roof edges are trimmed in roof block, wood or stone, picked per building from the style. They don't carry the color |
+| Slight lean on old buildings                                                        | Left out (Thalida's decision): blocks can't lean                                                                    |
+| File-type icon on the roof                                                          | The same icon on a painting by the door                                                                             |
+| Empty file → flat slab                                                              | A vacant lot with a sign, no building (section 4.9)                                                                 |
+| Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                            |
+| Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                  |
+| Near-black ground slab reaching 24 units past every building and street             | Off in Minecraft, where yards mark the plots. `FOOTPRINT` turns it on: 6 blocks of dark paving, with grass beyond   |
+| Commit → tree; author → firefly                                                     | Section 4.7                                                                                                         |
+| Floating island                                                                     | Section 4.15                                                                                                        |
+| Gem, repo name, sky, haze                                                           | Section 4.11                                                                                                        |
+| Rainbow line and outline on what you selected                                       | Left out: you walk up to things instead of selecting them                                                           |
 
 ### 4.4 Colours
 

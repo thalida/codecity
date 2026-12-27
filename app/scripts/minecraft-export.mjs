@@ -21,7 +21,16 @@ const coveragePath = resolve(repo, 'minecraft/settings-coverage.json');
 const PLAZA = { width: 192, depth: 224 };
 // Every icon has a square of this many pixels in one sheet, with room around it.
 // An icon takes its building's color, so a dark badge goes behind it. It's in the last slot.
-const ICON = { slot: 128, margin: 6, padding: 14, corner: 24, badge: '#0d0b14', across: 16, darkest: 0.45, sameShade: 0.05 };
+const ICON = {
+  slot: 128,
+  margin: 6,
+  padding: 14,
+  corner: 24,
+  badge: '#0d0b14',
+  across: 16,
+  darkest: 0.45,
+  sameShade: 0.05,
+};
 // How far a color may be off, since each kind of computer smooths edges its own way.
 const SAME_COLOR = 40;
 const COVERAGE = new Set(['same', 'adapted', 'built-in', 'left-out']);
