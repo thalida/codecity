@@ -62,5 +62,31 @@
       "max": 1,
       "step": 0.05
     }
+  },
+  "STREET_NAMES": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show street names",
+      "tip": "Floats each street's name where it meets the street it branches off."
+    },
+    "HEIGHT": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Name height",
+      "tip": "How far above the ground a street name floats, in blocks.",
+      "min": 0,
+      "max": 32,
+      "step": 1
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 500,
+      "label": "Names at once",
+      "tip": "The most street names shown at once, counting only those in view. The nearest ones show, and fade as you walk away.",
+      "min": 10,
+      "max": 1000,
+      "step": 10
+    }
   }
 }

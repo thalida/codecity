@@ -6,7 +6,6 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -31,18 +30,13 @@ public final class IconRenderer {
   private static final Identifier SHEET = CodeCityMod.id("textures/file-icons.png");
   /** How often the sheet is halved, so faraway icons don't shimmer. */
   private static final int HALVINGS = 4;
-  private static final int CHUNK = 16;
-  /** A share of how far away the last icon is. */
-  private static final double FADES_OVER = 0.1;
 
   /** How much nearer an icon is than its badge, so the badge is always the one behind. */
   private static final float IN_FRONT = 0.002f;
 
   private static final int WHITE = 0xFFFFFFFF;
 
-  private record Placed(Vector3f at, FileIcons.Spot spot, int color, double away) {}
-
-  private static CityIcons city = new CityIcons(Level.OVERWORLD, List.of());
+  private static CityIcons city = new CityIcons(Level.OVERWORLD, List.of(), List.of());
   private static Supplier<List<CityIcons.Icon>> more = List::of;
 
   private IconRenderer() {}
@@ -63,25 +57,33 @@ public final class IconRenderer {
 
   /** What the city the player is in has, empty until its server has said so. */
   static List<CityIcons.Icon> inCity() {
+    return isHere() ? city.icons() : List.of();
+  }
+
+  static List<CityIcons.Street> streets() {
+    return isHere() ? city.streets() : List.of();
+  }
+
+  private static boolean isHere() {
     Level level = Minecraft.getInstance().level;
-    return level != null && level.dimension() == city.world() ? city.icons() : List.of();
+    return level != null && level.dimension() == city.world();
   }
 
   private static void draw(LevelSubmitContext frame) {
     double size = SettingsLoader.iconSize();
     if (size == 0) return;
     var camera = frame.levelState().cameraRenderState;
-    double limit = Minecraft.getInstance().options.getEffectiveRenderDistance() * CHUNK;
     double rise = SettingsLoader.iconHeight() + size / 2;
-    List<Placed> seen = new ArrayList<>();
-    place(inCity(), camera.pos, rise, limit, seen);
-    place(more.get(), camera.pos, rise, limit, seen);
-    if (seen.isEmpty()) return;
-    // With too many, the first one left out marks where icons end, so they fade towards it.
-    int most = SettingsLoader.mostIcons();
-    seen.sort(Comparator.comparingDouble(Placed::away));
-    double end = seen.size() > most ? seen.get(most).away : limit;
-    List<Placed> shown = seen.subList(0, Math.min(most, seen.size()));
+    List<CityIcons.Icon> all = new ArrayList<>(inCity());
+    all.addAll(more.get());
+    var shown =
+        Nearest.of(
+            all,
+            i -> new Vec3(i.x(), i.y() + rise, i.z()),
+            i -> true,
+            camera.pos,
+            SettingsLoader.mostIcons());
+    if (shown.isEmpty()) return;
 
     double badge = SettingsLoader.badgeDarkness();
     float colored = (float) SettingsLoader.iconColor();
@@ -94,34 +96,17 @@ public final class IconRenderer {
             frame.poseStack(),
             RenderTypes.text(SHEET),
             (pose, out) -> {
-              // Farthest first, so a near badge darkens what is behind it.
-              for (Placed p : shown.reversed()) {
-                double clear = Math.min(1, (end - p.away) / (end * FADES_OVER));
+              for (Nearest<CityIcons.Icon> n : shown) {
                 if (badge > 0)
-                  square(out, pose, p.at, FileIcons.BADGE, WHITE, clear * badge, right, up);
-                Vector3f nearer = new Vector3f(p.at).mul(1 - IN_FRONT);
-                int color = ARGB.srgbLerp(colored, WHITE, p.color);
-                square(out, pose, nearer, p.spot, color, clear, right, up);
+                  square(
+                      out, pose, n.at(), FileIcons.BADGE, WHITE, n.clear() * badge, right, up);
+                Vector3f nearer = new Vector3f(n.at()).mul(1 - IN_FRONT);
+                int own = ARGB.opaque(BuildingColors.ofIcon(n.what().color()));
+                int color = ARGB.srgbLerp(colored, WHITE, own);
+                FileIcons.Spot icon = FileIcons.spot(n.what().name());
+                square(out, pose, nearer, icon, color, n.clear(), right, up);
               }
             });
-  }
-
-  private static void place(
-      List<CityIcons.Icon> icons, Vec3 eye, double rise, double limit, List<Placed> out) {
-    for (CityIcons.Icon icon : icons) {
-      double x = icon.x() - eye.x;
-      double y = icon.y() + rise - eye.y;
-      double z = icon.z() - eye.z;
-      // The way the game's own fog measures it, so an icon goes when its building does.
-      double away = Math.max(Math.hypot(x, z), Math.abs(y));
-      if (away >= limit) continue;
-      out.add(
-          new Placed(
-              new Vector3f((float) x, (float) y, (float) z),
-              FileIcons.spot(icon.name()),
-              ARGB.opaque(BuildingColors.ofIcon(icon.color())),
-              away));
-    }
   }
 
   private static void square(

@@ -297,6 +297,12 @@ public class CityWorldsGameTest {
       helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
       helper.assertValueEqual(icon.color(), city.buildings().get(i).color(), "color");
     }
+    helper.assertValueEqual(sent.streets().size(), city.streets().size(), "street names");
+    for (CityIcons.Street s : sent.streets()) {
+      BlockPos ground = BlockPos.containing(s.x(), s.y() - 1, s.z());
+      helper.assertFalse(level.getBlockState(ground).isAir(), "Nothing under " + s);
+      helper.assertTrue(level.getBlockState(ground.above()).isAir(), "Inside something: " + s);
+    }
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);
     helper.assertValueEqual(CityIcons.CODEC.decode(wire), sent, "what arrived");

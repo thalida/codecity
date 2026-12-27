@@ -112,8 +112,8 @@ class CityRendererTest {
 
   @Test
   void parentRoadWinsAtJunctions() {
-    CityStreet main = new CityStreet(".", new BlockRect(0, -10, 200, 10), Axis.X, 0, true);
-    CityStreet side = new CityStreet("a", new BlockRect(50, -4, 58, 100), Axis.Y, 1, false);
+    CityStreet main = street(".", new BlockRect(0, -10, 200, 10), Axis.X, 0);
+    CityStreet side = street("a", new BlockRect(50, -4, 58, 100), Axis.Y, 1);
     Map<Pos, String> blocks = draw(city(List.of(), List.of(side, main)));
     for (int x = 0; x < 200; x++) {
       for (int z = -10; z < 10; z++) {
@@ -127,7 +127,7 @@ class CityRendererTest {
   @ParameterizedTest
   @CsvSource({"8,4", "12,8", "20,12", "24,14", "32,20", "9,5", "21,13"})
   void sidewalkWidths(int width, int road) {
-    CityStreet s = new CityStreet(".", new BlockRect(0, 40, 64, 40 + width), Axis.X, 0, true);
+    CityStreet s = street(".", new BlockRect(0, 40, 64, 40 + width), Axis.X, 0);
     Map<Pos, String> blocks = draw(city(List.of(), List.of(s)));
     int side = (width - road) / 2;
     for (int i = 0; i < width; i++) {
@@ -219,5 +219,9 @@ class CityRendererTest {
     CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, b -> true);
     assertFalse(r.palette().isEmpty());
     for (String block : r.palette()) assertTrue(block.startsWith("minecraft:"), block);
+  }
+
+  private static CityStreet street(String path, BlockRect base, Axis axis, int depth) {
+    return new CityStreet(path, path, base, axis, depth, depth == 0, 0, 0);
   }
 }

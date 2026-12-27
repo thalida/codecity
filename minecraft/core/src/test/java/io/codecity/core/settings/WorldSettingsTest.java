@@ -16,6 +16,10 @@ class WorldSettingsTest {
 
   private final WorldSettings settings = WorldSettings.read("{}");
 
+  private static Field field(String group, String key) {
+    return new Field(group, key);
+  }
+
   private static Field field(String key) {
     return WorldSettings.fields().stream()
         .filter(f -> f.key().equals(key))
@@ -75,6 +79,26 @@ class WorldSettingsTest {
     settings.use();
     assertEquals(0.4, SettingsLoader.nightBrightness());
     assertEquals(new FogSettings(0x102030, 0.7), SettingsLoader.worldFog());
+  }
+
+  @Test
+  void streetNamesHaveTheirOwnLimit() {
+    settings.set(field("STREET_NAMES", "MOST"), 70);
+    settings.set(field("LABEL_STROKE"), "#102030");
+    settings.use();
+    assertEquals(70, SettingsLoader.mostStreetNames());
+    assertEquals(40, SettingsLoader.mostIcons());
+    assertEquals(0x102030, SettingsLoader.streetNameOutline());
+    settings.set(field("STREET_NAMES", "SHOWN"), false);
+    settings.use();
+    assertEquals(0, SettingsLoader.mostStreetNames());
+  }
+
+  /** Whatever the web app writes, the editor has to be able to show it and take it back. */
+  @Test
+  void everyColorCanBeTypedBackIn() {
+    for (Field f : WorldSettings.fields())
+      if (f.kind().equals("color")) settings.set(f, f.start().getAsString());
   }
 
   @Test

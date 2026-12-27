@@ -15,5 +15,8 @@
   },
   "FOOTPRINT": {
     "ENABLED": false
+  },
+  "STREETS": {
+    "LABEL_HEIGHT_FRAC": 0.2
   }
 }

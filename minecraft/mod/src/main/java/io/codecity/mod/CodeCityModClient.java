@@ -10,5 +10,6 @@ public final class CodeCityModClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     IconRenderer.start();
+    StreetNameRenderer.start();
   }
 }

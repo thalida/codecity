@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * Reads the settings that `just mc-export` copies out of the web app, the ones only Minecraft has,
@@ -20,6 +23,8 @@ import java.util.Map;
 public final class SettingsLoader {
   /** The web app rounds widths to a tenth of a unit. */
   private static final double WEB_STEPS = 10;
+
+  private static final Pattern RGBA = Pattern.compile("rgba\\((\\d+), (\\d+), (\\d+),");
 
   private static final JsonObject DEFAULTS = everySetting();
 
@@ -97,6 +102,30 @@ public final class SettingsLoader {
     return (int) number(world, "FILE_ICONS", "MOST");
   }
 
+  /** How many street names show at once, the nearest first. */
+  public static int mostStreetNames() {
+    boolean shown = value(world, "STREET_NAMES", "SHOWN").getAsBoolean();
+    return shown ? (int) number(world, "STREET_NAMES", "MOST") : 0;
+  }
+
+  /** Blocks between a street and its name. */
+  public static double streetNameHeight() {
+    return number(world, "STREET_NAMES", "HEIGHT");
+  }
+
+  /** How tall a street's name is, as a share of how wide the street is. */
+  public static double streetNameSize() {
+    return number(world, "STREETS", "LABEL_HEIGHT_FRAC");
+  }
+
+  public static int streetNameColor() {
+    return rgb(value(world, "STREETS", "LABEL_FILL"));
+  }
+
+  public static int streetNameOutline() {
+    return rgb(value(world, "STREETS", "LABEL_STROKE"));
+  }
+
   /** From 0, where only lamps light a city, to 1. */
   public static double nightBrightness() {
     return number(world, "NIGHT", "BRIGHTNESS");
@@ -109,7 +138,19 @@ public final class SettingsLoader {
         throw new IllegalStateException("The web app has a " + group.getKey() + " too");
       all.add(group.getKey(), group.getValue());
     }
+    for (String group : all.keySet())
+      for (var field : all.getAsJsonObject(group).entrySet()) solid(field.getValue());
     return all;
+  }
+
+  /** The web app writes see-through colors as rgba(), which the editor and the game can't take. */
+  private static void solid(JsonElement field) {
+    JsonObject about = field.getAsJsonObject();
+    if (!about.get("kind").getAsString().equals("color")) return;
+    Matcher see = RGBA.matcher(about.get("default").getAsString());
+    if (!see.lookingAt()) return;
+    int[] parts = IntStream.rangeClosed(1, 3).map(i -> Integer.parseInt(see.group(i))).toArray();
+    about.addProperty("default", "#%02x%02x%02x".formatted(parts[0], parts[1], parts[2]));
   }
 
   static JsonObject minecraft() {

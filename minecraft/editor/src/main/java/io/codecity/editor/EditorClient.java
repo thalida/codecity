@@ -2,6 +2,7 @@ package io.codecity.editor;
 
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.IconRenderer;
+import io.codecity.mod.StreetNameRenderer;
 import io.codecity.mod.pack.Building;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -67,6 +68,7 @@ public final class EditorClient implements ClientModInitializer {
     ClientTickEvents.END_CLIENT_TICK.register(EditorClient::tick);
     Night.showWhen(EditorClient::atNight);
     IconRenderer.alsoShow(EditorClient::icon);
+    StreetNameRenderer.alsoShow(EditorClient::street);
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath("codecity-editor", "bar"), EditorClient::bar);
   }
@@ -81,9 +83,17 @@ public final class EditorClient implements ClientModInitializer {
 
   /** Over the preview's building, as over a file's building in a city. */
   private static List<CityIcons.Icon> icon() {
-    if (!(Minecraft.getInstance().gui.screen() instanceof EditorScreen s)) return List.of();
-    if (EditorScreen.shown().packs().isEmpty()) return List.of();
-    return s.tab() == s.preview || s.tab() == s.settings ? s.preview.icon() : List.of();
+    return previewing() instanceof PreviewTab p ? p.icon() : List.of();
+  }
+
+  private static List<CityIcons.Street> street() {
+    return previewing() instanceof PreviewTab p ? p.street() : List.of();
+  }
+
+  private static PreviewTab previewing() {
+    if (!(Minecraft.getInstance().gui.screen() instanceof EditorScreen s)) return null;
+    if (EditorScreen.shown().packs().isEmpty()) return null;
+    return s.tab() == s.preview || s.tab() == s.settings ? s.preview : null;
   }
 
   static void open(Minecraft mc, Screen from) {

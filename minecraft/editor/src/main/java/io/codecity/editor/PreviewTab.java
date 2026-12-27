@@ -60,6 +60,17 @@ final class PreviewTab extends EditorScreen.Tab {
             color));
   }
 
+  /** Out on the narrowest street, in front of the plot. */
+  List<CityIcons.Street> street() {
+    if (made() == null) return List.of();
+    AABB plot = Look.around(made().plot());
+    float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
+    return List.of(
+        new CityIcons.Street(
+            (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.minZ - width / 2,
+            width, "src"));
+  }
+
   @Override
   WorldView world() {
     if (made() == null) return null;

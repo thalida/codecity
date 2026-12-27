@@ -448,7 +448,8 @@ Binary files and media keep their CodeCity shapes, and empty files are vacant lo
 
 - The repo's top folder is the main street. Each subfolder is a side street that branches off at a right angle, and its own subfolders branch off that.
 - Files and subfolders run along the street in alphabetical order, starting from the gem. Each takes whichever side of the road has space sooner, so names run A to Z down both sides.
-- Every building faces its street, 2 blocks back from the sidewalk.
+- Every building faces its street, right beside the sidewalk. `DISTANCE_FROM_ROAD` moves it back.
+- Each street's name floats low over the end where it meets its parent, always facing you. As many show as are in view, up to a setting.
 - The road past the gem stays empty for one gem-width before the first building, so the gem and plaza always have open space.
 
 **How a street looks, from CodeCity:** a flat end where it joins its parent and a rounded open end (the main street is rounded at both), a road surface that takes 60% of the width, and two colours, dark blue-grey road and lighter sidewalk.

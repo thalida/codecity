@@ -275,7 +275,8 @@ public final class LayoutEngine {
     return List.copyOf(out);
   }
 
-  private static String parentPath(String path) {
+  /** The folder a folder is in. A whole repo's own is the root. */
+  public static String parentPath(String path) {
     int slash = path.lastIndexOf('/');
     return slash >= 0 ? path.substring(0, slash) : ROOT_PATH;
   }
