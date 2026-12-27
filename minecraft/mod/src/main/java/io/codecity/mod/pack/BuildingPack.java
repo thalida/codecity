@@ -22,9 +22,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** The buildings and palettes of one pack, and which of them a file gets. */
 public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
+  /** The upper part of a building is one in this many of its rows. */
+  private static final int UPPER = 3;
+
   /**
    * What CodeCity knows about a file.
    *
@@ -88,6 +92,31 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         .filter(i -> built.isPresent() && x[i] == built.getAsInt())
         .mapToDouble(i -> (w.plot - x.length) / 2 + i + 0.5)
         .findFirst();
+  }
+
+  /**
+   * Where on the plot the upper part of the grown building has its middle, so what floats over a
+   * tower is over the tower, even one that stands to the side.
+   */
+  public Vec3 peak(Wanted w, String name, Building.Bulk bulk) {
+    Grown g = buildings.get(name).shape().on(w.plot, w.floors, w.file).orElseThrow();
+    int from = g.y().length - Math.ceilDiv(g.y().length, UPPER);
+    double x = middle(g.x(), g.y(), from, bulk.across()) + (w.plot - g.x().length) / 2;
+    double z = middle(g.z(), g.y(), from, bulk.deep()) + w.plot - g.z().length;
+    return new Vec3(x, top(w, name), z);
+  }
+
+  /** The middle of what is filled along one side, from a row up. */
+  private static double middle(int[] along, int[] up, int from, int[][] filled) {
+    double sum = 0;
+    double all = 0;
+    for (int y = from; y < up.length; y++)
+      for (int i = 0; i < along.length; i++) {
+        int here = filled[up[y]][along[i]];
+        sum += here * (i + 0.5);
+        all += here;
+      }
+    return all == 0 ? along.length / 2.0 : sum / all;
   }
 
   /** The palette a file gets, or empty if the pack has none. */

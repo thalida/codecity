@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.function.IntConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** What a file would get from this pack, built for real, for any file worth trying. */
 final class PreviewTab extends EditorScreen.Tab {
@@ -52,14 +53,13 @@ final class PreviewTab extends EditorScreen.Tab {
   /** Of a file type that has this color, and another one for another file. */
   List<CityIcons.Icon> icon() {
     if (made() == null) return List.of();
-    AABB plot = Look.around(made().plot());
-    AABB building = Look.around(made().place());
+    Vec3 top = made().top();
+    Vec3 door = made().door();
     String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
     return List.of(
         new CityIcons.Icon(
-            (float) plot.getCenter().x, (float) building.maxY, (float) plot.getCenter().z, name,
-            color, name + ".example", (float) plot.getCenter().x, (float) plot.minY + 1,
-            (float) plot.minZ));
+            (float) top.x, (float) top.y, (float) top.z, name, color, name + ".example",
+            (float) door.x, (float) door.y, (float) door.z));
   }
 
   /** Out on the narrowest street, in front of the plot. */
@@ -69,7 +69,7 @@ final class PreviewTab extends EditorScreen.Tab {
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
     return List.of(
         new CityIcons.Street(
-            (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.minZ - width / 2,
+            (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
             width, "src"));
   }
 

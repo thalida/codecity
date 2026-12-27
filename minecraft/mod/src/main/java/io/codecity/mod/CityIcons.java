@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street> streets)
     implements CustomPacketPayload {
   /**
-   * One building's icon, color and file name. The place is over its middle, at its top.
+   * One building's icon, color and file name. The place is right over its upper part.
    *
    * @param doorX where its front door meets the street, on the ground
    */
@@ -75,11 +75,12 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {
+    Vec3 top = buildings.top(b);
     Vec3 door = buildings.door(b);
     return new Icon(
-        (b.base().minX() + b.base().maxX()) / 2f,
-        buildings.top(b),
-        (b.base().minZ() + b.base().maxZ()) / 2f,
+        (float) top.x,
+        (float) top.y,
+        (float) top.z,
         b.icon(),
         b.color(),
         b.path().substring(b.path().lastIndexOf('/') + 1),

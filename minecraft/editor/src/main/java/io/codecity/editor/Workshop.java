@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Every building of every pack in the project, standing in one world as real blocks. The world is where
@@ -87,8 +88,14 @@ public final class Workshop {
     }
   }
 
-  /** A building as a file would get it, on that file's plot. */
-  record Preview(Place place, Place plot, String building, String palette) {}
+  /**
+   * A building as a file would get it, on that file's plot, with its front to the south.
+   *
+   * @param top right over the building, where its icon goes
+   * @param door where the way to its door leaves the plot
+   */
+  record Preview(
+      Place place, Place plot, String building, String palette, Vec3 top, Vec3 door) {}
 
   /** What the menus and outlines show, safe to read while the world changes. */
   record Shown(
@@ -295,7 +302,14 @@ public final class Workshop {
           Place plot = new Place(at.above(deep), size);
           put(m.blocks(), new Place(at, size));
           Place place = new Place(at.offset(m.at()), m.size());
-          preview = new Preview(place, plot, m.building(), m.palette());
+          Building b = from.buildings().get(m.building());
+          Vec3 corner = Vec3.atLowerCornerOf(at);
+          double along = from.door(wanted, m.building(), b.door()).orElse(wanted.plot() / 2.0);
+          preview =
+              new Preview(
+                  place, plot, m.building(), m.palette(),
+                  corner.add(from.peak(wanted, m.building(), b.bulk())),
+                  corner.add(along, 0, wanted.plot()));
         });
     show();
   }

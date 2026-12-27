@@ -108,7 +108,8 @@ public class CityWorldsGameTest {
         city.buildings().stream().allMatch(b -> b.lot() || drawing.buildings().has(b)),
         "A file has no building");
     BlockRect area = city.bounds();
-    int tallest = city.buildings().stream().mapToInt(b -> drawing.buildings().top(b)).max().orElseThrow();
+    double tallest =
+        city.buildings().stream().mapToDouble(b -> drawing.buildings().top(b).y).max().orElseThrow();
     int seen = 0;
     BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++) {
@@ -314,6 +315,8 @@ public class CityWorldsGameTest {
           city.buildings().get(i).path().endsWith(icon.file()), "Not its name: " + icon);
       if (!city.buildings().get(i).lot())
         helper.assertTrue(byItsDoor(level, base, icon), "No door by " + icon);
+      if (!city.buildings().get(i).lot())
+        helper.assertTrue(overItsTop(level, base, icon), "Off to the side: " + icon);
     }
     helper.assertValueEqual(sent.streets().size(), city.streets().size(), "street names");
     for (CityIcons.Street s : sent.streets()) {
@@ -342,6 +345,25 @@ public class CityWorldsGameTest {
     helper.assertTrue(colors.size() > 4, "Only has the colors " + colors);
     helper.assertFalse(colors.contains((byte) 0), "Has holes");
     helper.succeed();
+  }
+
+  /** Whether the building's upper part reaches to every side of the spot under its icon. */
+  private static boolean overItsTop(ServerLevel level, BlockRect r, CityIcons.Icon icon) {
+    int top = (int) icon.y() - 1;
+    boolean west = false;
+    boolean east = false;
+    boolean north = false;
+    boolean south = false;
+    for (BlockPos p :
+        BlockPos.betweenClosed(
+            r.minX(), top - top / 3, r.minZ(), r.maxX() - 1, top, r.maxZ() - 1)) {
+      if (level.getBlockState(p).isAir()) continue;
+      west |= p.getX() <= icon.x();
+      east |= p.getX() + 1 >= icon.x();
+      north |= p.getZ() <= icon.z();
+      south |= p.getZ() + 1 >= icon.z();
+    }
+    return west && east && north && south;
   }
 
   /** Whether a building's own door is straight in from its label, and nothing nearer the street. */

@@ -30,6 +30,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -116,6 +117,22 @@ public record Building(
 
   public boolean uses(String label) {
     return marks.values().stream().anyMatch(m -> m.getStringOr(LABEL, "").equals(label));
+  }
+
+  /**
+   * How many blocks each row holds, by how far from the left and by how far from the back.
+   */
+  public record Bulk(int[][] across, int[][] deep) {}
+
+  public Bulk bulk() {
+    Bulk out = new Bulk(new int[size.getY()][size.getX()], new int[size.getY()][size.getZ()]);
+    blocks.forEach(
+        (p, s) -> {
+          if (s.isAir() || s.is(Blocks.LIGHT)) return;
+          out.across[p.getY()][p.getX()]++;
+          out.deep[p.getY()][p.getZ()]++;
+        });
+    return out;
   }
 
   /** How far from the left its front door is: the door nearest the street, if it has any. */

@@ -193,13 +193,11 @@ public final class LookAround implements FabricClientGameTest {
       ClientGameTestContext game, TestSingleplayerContext world, CityBuilding b) {
     // From down the street at eye height, since there's another building right across it.
     BlockRect r = b.base();
-    float midX = (r.minX() + r.maxX()) / 2f;
-    float midZ = (r.minZ() + r.maxZ()) / 2f;
     CityIcons.Icon i =
         game.computeOnClient(
             mc ->
                 IconRenderer.inCity().stream()
-                    .filter(n -> n.x() == midX && n.z() == midZ)
+                    .filter(n -> r.contains((int) Math.floor(n.x()), (int) Math.floor(n.z())))
                     .findFirst()
                     .orElseThrow());
     int out = b.door() == Facing.SOUTH || b.door() == Facing.EAST ? 1 : -1;

@@ -33,17 +33,22 @@ final class CityBuildings {
   private static final int STREET = 1;
 
   /**
-   * What was picked for a file, and how high it gets above the street.
+   * What was picked for a file.
    *
+   * @param peak the middle of its upper part on the plot, and how high it gets above the street
    * @param door how far along its front the door is, from the left
    */
-  private record Plan(BuildingPack pack, Wanted file, String building, int top, double door) {}
+  private record Plan(
+      BuildingPack pack, Wanted file, String building, Vec3 peak, double door) {}
+
+  /** What the labels need to know about a building, before it has grown. */
+  private record Marks(OptionalInt door, Building.Bulk bulk) {}
 
   /** A block and where it goes in the city. */
   record Spot(BlockPos at, BlockState state) {}
 
   private final Map<String, Plan> plans = new HashMap<>();
-  private final Map<Building, OptionalInt> doors = new IdentityHashMap<>();
+  private final Map<Building, Marks> marks = new IdentityHashMap<>();
   private final LoadingCache<CityBuilding, Map<Long, List<Spot>>> made;
 
   CityBuildings(City city, Packs packs, Builder builder) {
@@ -63,16 +68,18 @@ final class CityBuildings {
   private void plan(CityBuilding b, Eras eras, Packs packs) {
     long file = number(b.path());
     BuildingPack pack = packs.pack(eras.style(b.created()), file);
-    int plot = Math.min(b.base().maxX() - b.base().minX(), b.base().maxZ() - b.base().minZ());
+    int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
     pack.pick(wanted)
         .ifPresent(
             n -> {
-              OptionalInt built =
-                  doors.computeIfAbsent(pack.buildings().get(n), Building::door);
-              double door = pack.door(wanted, n, built).orElse(plot / 2.0);
-              plans.put(b.path(), new Plan(pack, wanted, n, pack.top(wanted, n), door));
+              Marks m =
+                  marks.computeIfAbsent(
+                      pack.buildings().get(n), s -> new Marks(s.door(), s.bulk()));
+              double door = pack.door(wanted, n, m.door).orElse(plot / 2.0);
+              Vec3 peak = pack.peak(wanted, n, m.bulk);
+              plans.put(b.path(), new Plan(pack, wanted, n, peak, door));
             });
   }
 
@@ -87,24 +94,36 @@ final class CityBuildings {
     return plans.containsKey(b.path());
   }
 
-  /** The first free height over the whole building. */
-  int top(CityBuilding b) {
-    return has(b) ? STREET + plans.get(b.path()).top : b.height() + 1;
+  /** Right over the building: the middle of its upper part, at the first free height. */
+  Vec3 top(CityBuilding b) {
+    BlockRect r = b.base();
+    if (!has(b))
+      return new Vec3((r.minX() + r.maxX()) / 2.0, b.height() + 1, (r.minZ() + r.maxZ()) / 2.0);
+    Vec3 peak = plans.get(b.path()).peak;
+    return onPlot(b, peak.x, STREET + peak.y, peak.z);
   }
 
   /** Where the way to the front door leaves the plot, on top of the street. */
   Vec3 door(CityBuilding b) {
-    BlockRect r = b.base();
-    double wide = r.maxX() - r.minX();
-    double deep = r.maxZ() - r.minZ();
-    boolean across = b.door() == Facing.NORTH || b.door() == Facing.SOUTH;
-    double along = has(b) ? plans.get(b.path()).door : (across ? wide : deep) / 2;
-    return switch (b.door()) {
-      case SOUTH -> new Vec3(r.minX() + along, STREET, r.maxZ());
-      case WEST -> new Vec3(r.minX(), STREET, r.minZ() + along);
-      case NORTH -> new Vec3(r.maxX() - along, STREET, r.minZ());
-      case EAST -> new Vec3(r.maxX(), STREET, r.maxZ() - along);
-    };
+    int plot = plot(b);
+    return onPlot(b, has(b) ? plans.get(b.path()).door : plot / 2.0, STREET, plot);
+  }
+
+  private static int plot(CityBuilding b) {
+    return Math.min(b.base().maxX() - b.base().minX(), b.base().maxZ() - b.base().minZ());
+  }
+
+  /** A place counted from its plot's left corner at the back, turned to where that is in the city. */
+  private static Vec3 onPlot(CityBuilding b, double x, double y, double z) {
+    int plot = plot(b);
+    Vec3 to =
+        switch (turn(b.door())) {
+          case NONE -> new Vec3(x, y, z);
+          case CLOCKWISE_90 -> new Vec3(plot - z, y, x);
+          case CLOCKWISE_180 -> new Vec3(plot - x, y, plot - z);
+          case COUNTERCLOCKWISE_90 -> new Vec3(z, y, plot - x);
+        };
+    return to.add(b.base().minX(), 0, b.base().minZ());
   }
 
   /** What this building puts in one chunk. */
