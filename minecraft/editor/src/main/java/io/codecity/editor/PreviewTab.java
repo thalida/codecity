@@ -6,6 +6,8 @@ import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityIcons;
+import io.codecity.mod.pack.Building.Use;
+import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,10 +20,18 @@ import net.minecraft.world.phys.Vec3;
 /** What a file would get from this pack, built for real, for any file worth trying. */
 final class PreviewTab extends EditorScreen.Tab {
   /** What was asked for, so it's only built again when that changes. */
-  private record Asked(PackState pack, Wanted file, String building, String palette) {}
+  private record Asked(
+      PackState pack, Use use, Wanted file, BuildingPack.Ground ground, String building, String palette) {}
+
+  private static final int LONGEST = 64;
+  /** Long enough to see what repeats along a street. */
+  private static final int USUAL = 32;
 
   private static int plot;
   private static int floors;
+  private static Use use = Use.BUILDING;
+  private static int wide;
+  private static int deep = USUAL;
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
   private static long file;
@@ -52,7 +62,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** Of a file type that has this color, and another one for another file. */
   List<CityIcons.Icon> icon() {
-    if (made() == null) return List.of();
+    if (made() == null || made().use() != Use.BUILDING) return List.of();
     Vec3 top = made().top();
     Vec3 door = made().door();
     String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
@@ -62,20 +72,31 @@ final class PreviewTab extends EditorScreen.Tab {
             (float) door.x, (float) door.y, (float) door.z));
   }
 
-  /** Out on the narrowest street, in front of the plot. */
+  /** Over the street's own entrance, or out on the narrowest street in front of a plot. */
   List<CityIcons.Street> street() {
     if (made() == null) return List.of();
     AABB plot = Look.around(made().plot());
+    if (made().use() == Use.STREET) {
+      Vec3 top = made().top();
+      return List.of(
+          new CityIcons.Street(
+              (float) top.x, (float) top.y, (float) top.z, wide, "src", "app", 0));
+    }
+    if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
     return List.of(
         new CityIcons.Street(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
-            width, "src"));
+            width, "src", "src", 0));
   }
 
   @Override
   WorldView world() {
     if (made() == null) return null;
+    if (made().use() != Use.BUILDING) {
+      world.show(Look.around(made().plot()));
+      return world;
+    }
     FileLabels label = SettingsLoader.roofLabels();
     double tall = label.iconSize() + label.nameSize();
     double icon = tall == 0 ? 0 : label.height() + tall;
@@ -101,11 +122,22 @@ final class PreviewTab extends EditorScreen.Tab {
     PackState s = ui.state();
     if (!s.buildings().containsKey(building)) building = "";
     if (!ui.draft().palettes().contains(palette)) palette = "";
-    Asked now = new Asked(s, new Wanted(plot, floors, color, age, file), building, palette);
+    if (wide == 0) wide = Look.blocks(sizes.tiers().getFirst().width());
+    wide = Math.clamp(wide, 1, LONGEST);
+    deep = Math.clamp(deep, 1, LONGEST);
+    if (!building.isEmpty() && s.buildings().get(building).use() != use) building = "";
+    Asked now =
+        new Asked(
+            s, use, new Wanted(plot, floors, color, age, file),
+            new BuildingPack.Ground(wide, deep, color, age, file), building, palette);
     if (now.equals(asked)) return;
     asked = now;
     String id = ui.packId();
-    ui.onServer(w -> w.preview(id, now.file, now.building, now.palette));
+    ui.onServer(
+        w -> {
+          if (now.use == Use.BUILDING) w.preview(id, now.file, now.building, now.palette);
+          else w.preview(id, now.use, now.ground, now.building, now.palette);
+        });
   }
 
   @Override
@@ -121,12 +153,24 @@ final class PreviewTab extends EditorScreen.Tab {
     if (made() == null) {
       ui.box(ui.middle(), top, ui.width - ui.middle() - EditorScreen.SIDE, ui.height, Look.MIDDLE);
       ui.lines(
-          "No building in this pack fits this file.", ui.middle() + 16, top + 16, 260, Look.TEXT);
+          "Nothing in this pack fits this size.", ui.middle() + 16, top + 16, 260, Look.TEXT);
     }
-    ui.text("The file", x + 7, top + 10, 0xFFFFFFFF);
-    int y = top + 26;
-    y = number("Floors", floors, sizes.minFloors(), sizes.maxFloors(), n -> floors = n, x + 6, y);
-    y = number("Plot width", plot, smallest, largest, n -> plot = n, x + 6, y);
+    int half = (w - 16) / 2;
+    int y = top + 6;
+    for (Use u : Use.values()) {
+      int i = u.ordinal();
+      ui.button(
+          u.title(), x + 6 + i % 2 * (half + 4), y + i / 2 * 22, half,
+          u == use ? Ui.Style.ON : Ui.Style.PLAIN, () -> use = u);
+    }
+    y += (Use.values().length + 1) / 2 * 22 + 6;
+    if (use == Use.BUILDING) {
+      y = number("Floors", floors, sizes.minFloors(), sizes.maxFloors(), n -> floors = n, x + 6, y);
+      y = number("Plot width", plot, smallest, largest, n -> plot = n, x + 6, y);
+    } else {
+      y = number("Width", wide, 1, LONGEST, n -> wide = n, x + 6, y);
+      y = number("Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
+    }
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
     y = ui.heading("Color", x + 7, y + 4);
     int at = x + 6;
@@ -141,7 +185,7 @@ final class PreviewTab extends EditorScreen.Tab {
       ui.spot(at, y, 20, 20, c, () -> color = c);
       at += 24;
     }
-    ui.button("Another file like this", x + 6, y + 32, w - 12, Ui.Style.GO, () -> file++);
+    ui.button("Another one like this", x + 6, y + 32, w - 12, Ui.Style.GO, () -> file++);
     y = ui.heading("Light", x + 7, y + 62);
     ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
     choices();
@@ -166,14 +210,20 @@ final class PreviewTab extends EditorScreen.Tab {
   private void choices() {
     int x = ui.width - EditorScreen.SIDE + EditorScreen.PAD;
     int w = EditorScreen.SIDE - 2 * EditorScreen.PAD;
-    int y = ui.heading("Building", x, ui.panel("What it gets"));
+    int y = ui.heading(use.title(), x, ui.panel("What it gets"));
     var made = Optional.ofNullable(made());
     List<EditorScreen.Option> buildings = new ArrayList<>();
     buildings.add(new EditorScreen.Option("Let CodeCity pick", 0, () -> building = ""));
-    for (String b : ui.state().buildings().keySet())
-      buildings.add(new EditorScreen.Option(Workshop.title(b), 0, () -> building = b));
+    ui.state()
+        .buildings()
+        .forEach(
+            (name, b) -> {
+              if (b.use() == use)
+                buildings.add(
+                    new EditorScreen.Option(Workshop.title(name), 0, () -> building = name));
+            });
     String got = made.map(m -> Workshop.title(m.building())).orElse("None fits");
-    ui.button(got, x, y, w, Ui.Style.PLAIN, () -> ui.choose("Building", buildings));
+    ui.button(got, x, y, w, Ui.Style.PLAIN, () -> ui.choose(use.title(), buildings));
     if (building.isEmpty()) ui.text("Picked by CodeCity", x, y + 22, Look.HINT);
     y = ui.heading("Palette", x, y + 40);
     List<EditorScreen.Option> palettes = new ArrayList<>();

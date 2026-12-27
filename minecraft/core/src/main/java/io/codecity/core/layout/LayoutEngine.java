@@ -25,7 +25,8 @@ import java.util.Map;
 public final class LayoutEngine {
   // Empty space past the gem, in gem diameters. Fixed in the web app too.
   private static final double GEM_CLEARANCE = 1.0;
-  private static final String ROOT_PATH = ".";
+  /** The path of the folder everything is in. */
+  public static final String ROOT_PATH = ".";
 
   /** How far a folder's street runs, and how far its contents spread either side. */
   private record Reach(double along, double perp) {}

@@ -1,0 +1,261 @@
+package io.codecity.mod;
+
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import io.codecity.core.city.City;
+import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.FolderFacts;
+import io.codecity.core.city.StreetPlan;
+import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.pack.Eras;
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.StreetLook;
+import io.codecity.mod.CityBuildings.Spot;
+import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Building.Use;
+import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Ground;
+import io.codecity.mod.pack.BuildingPack.Laid;
+import io.codecity.mod.pack.Packs;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** What the packs lay on one city's streets, each piece made when a chunk under it is drawn. */
+final class CityStreets {
+  /** How many blocks to each side of a door stay free, and half as far as they go onto the road. */
+  private static final int WAY_OUT = 1;
+  /** As high as something can be and still be walked over, in blocks. */
+  private static final double STEP = 0.1;
+
+  /** A drawing and the ground it covers. */
+  private record Piece(
+      StreetPlan street, Use use, BuildingPack pack, String name, Ground ground, Turned at) {}
+
+  /** Where a street's name floats: over the middle of its entrance. */
+  record Entrance(StreetPlan street, Vec3 top) {}
+
+  private final Builder builder;
+  private final StreetLook look = SettingsLoader.streetLook();
+  private final List<Entrance> entrances = new ArrayList<>();
+  /** The road in front of each street's doors, where nothing may stand. */
+  private final Map<String, List<BlockRect>> doors = new HashMap<>();
+  private final Map<Long, List<Piece>> chunks = new HashMap<>();
+  private final LoadingCache<Piece, Map<Long, List<Spot>>> made;
+
+  CityStreets(City city, Packs packs, Builder builder, CityBuildings buildings) {
+    this.builder = builder;
+    made =
+        CacheBuilder.newBuilder()
+            .expireAfterAccess(Duration.ofMinutes(1))
+            .softValues()
+            .build(CacheLoader.from(this::make));
+    List<StreetPlan> plans = StreetPlan.of(city);
+    if (plans.isEmpty()) return;
+    // The main street is the first one, and the only one that leaves no other.
+    String color = plans.getFirst().facts().color();
+    Eras eras = packs.ages().isEmpty() ? null : packs.eras(city);
+    List<Piece> crossings = new ArrayList<>();
+    for (StreetPlan p : plans) {
+      Turned road = new Turned(p.road(), p.entrance());
+      Piece piece = eras == null ? null : piece(p, Use.STREET, road, color, packs, eras);
+      entrances.add(new Entrance(p, top(piece, road)));
+      if (piece == null) continue;
+      add(piece);
+      for (StreetPlan side : p.leaving()) {
+        Turned before = new Turned(p.before(side), p.entrance());
+        Piece crossing = piece(p, Use.CROSSING, before, color, packs, eras);
+        if (crossing != null) crossings.add(crossing);
+      }
+    }
+    // Later pieces cover earlier ones, so the widest crossing is the one you see.
+    crossings.sort(Comparator.comparingInt(c -> c.at.deep()));
+    crossings.forEach(this::add);
+    if (eras == null) return;
+    Map<String, StreetPlan> byPath = new HashMap<>();
+    plans.forEach(p -> byPath.put(p.street().path(), p));
+    for (CityBuilding b : city.buildings()) {
+      StreetPlan p = byPath.get(LayoutEngine.parentPath(b.path()));
+      if (p != null) doorway(p, b, buildings, packs, eras);
+    }
+  }
+
+  private void add(Piece p) {
+    BlockRect r = p.at.at();
+    for (int cx = r.minX() >> 4; cx <= (r.maxX() - 1) >> 4; cx++)
+      for (int cz = r.minZ() >> 4; cz <= (r.maxZ() - 1) >> 4; cz++)
+        chunks.computeIfAbsent(ChunkPos.pack(cx, cz), k -> new ArrayList<>()).add(p);
+  }
+
+  private Piece piece(
+      StreetPlan p, Use use, Turned at, String mainColor, Packs packs, Eras eras) {
+    if (at.wide() <= 0 || at.deep() <= 0) return null;
+    FolderFacts f = p.facts();
+    long seed = CityBuildings.number(p.street().path());
+    String color = look.colors() ? f.color() : mainColor;
+    Ground ground = new Ground(at.wide(), at.deep(), color, f.age() * look.wear(), seed);
+    return drawing(use, ground, f.created(), packs, eras)
+        .map(d -> new Piece(p, use, d.pack, d.name, ground, at))
+        .orElse(null);
+  }
+
+  private record Drawing(BuildingPack pack, String name) {}
+
+  /** From its own style, or else the nearest one that has a drawing for it. */
+  private static Optional<Drawing> drawing(
+      Use use, Ground ground, Long created, Packs packs, Eras eras) {
+    int own = eras.style(created);
+    int all = packs.ages().size();
+    for (int far = 0; far < all; far++)
+      for (int style : new int[] {own + far, own - far}) {
+        if (style < 0 || style >= all) continue;
+        BuildingPack pack = packs.pack(style, ground.seed());
+        Optional<String> name = pack.piece(use, ground);
+        if (name.isPresent()) return Optional.of(new Drawing(pack, name.get()));
+      }
+    return Optional.empty();
+  }
+
+  private static Vec3 top(Piece p, Turned road) {
+    BuildingPack.Entrance e =
+        p == null ? new BuildingPack.Entrance(0, 0, 0) : p.pack.entrance(p.name);
+    return road.place(road.wide() / 2.0, CityBuildings.STREET + e.high(), road.deep() - e.top());
+  }
+
+  /** The way from a building's door out onto its street. */
+  private void doorway(
+      StreetPlan p, CityBuilding b, CityBuildings buildings, Packs packs, Eras eras) {
+    CityBuildings.Door door = buildings.frontDoor(b).orElse(null);
+    if (door == null) return;
+    int plot = door.plot().wide();
+    int at = (int) Math.floor(door.along());
+    List<BlockRect> clear = doors.computeIfAbsent(p.street().path(), k -> new ArrayList<>());
+    clear.add(door.plot().part(at - WAY_OUT, plot, 2 * WAY_OUT + 1, 2 * WAY_OUT).at());
+    long seed = CityBuildings.number(b.path());
+    Ground most = new Ground(plot, plot, b.color(), b.age(), seed);
+    if (look.cover())
+      drawing(Use.PLOT, most, b.created(), packs, eras)
+          .ifPresent(d -> add(new Piece(p, Use.PLOT, d.pack, d.name, most, door.plot())));
+    if (!look.doorways()) return;
+    Drawing d = drawing(Use.DOORWAY, most, b.created(), packs, eras).orElse(null);
+    if (d == null) return;
+    int deep = door.before() + d.pack.ownDepth(d.name);
+    // Its middle goes in front of the door, which is seldom in the middle of the plot.
+    int aside = at - (plot - 1) / 2;
+    Turned ground = door.plot().part(aside, plot - door.before(), plot, deep);
+    int wide = d.pack.buildings().get(d.name).size().getX();
+    clear.add(ground.part((plot - wide) / 2, 0, wide, deep).at());
+    add(
+        new Piece(
+            p, Use.DOORWAY, d.pack, d.name, new Ground(plot, deep, b.color(), b.age(), seed),
+            ground));
+  }
+
+  List<Entrance> entrances() {
+    return entrances;
+  }
+
+  /** What there is of the streets in one chunk, in the order it's put there. */
+  List<Spot> in(int chunkX, int chunkZ) {
+    long chunk = ChunkPos.pack(chunkX, chunkZ);
+    List<Spot> out = new ArrayList<>();
+    for (Piece p : chunks.getOrDefault(chunk, List.of()))
+      out.addAll(made.getUnchecked(p).getOrDefault(chunk, List.of()));
+    return out;
+  }
+
+  private Map<Long, List<Spot>> make(Piece p) {
+    Laid laid = p.pack.lay(p.name, p.ground, Optional.empty(), builder);
+    Set<BlockPos> gone = new HashSet<>();
+    double last = Double.NEGATIVE_INFINITY;
+    int entrance = p.use == Use.STREET ? p.pack.entrance(p.name).deep() : 0;
+    int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack.ownDepth(p.name) : 0;
+    record Stands(Set<BlockPos> blocks, int near, int far) {}
+    List<Stands> all =
+        laid.standing().stream()
+            .map(
+                s -> {
+                  var z = s.stream().mapToInt(b -> p.ground.deep() - b.getZ()).summaryStatistics();
+                  return new Stands(s, z.getMin(), z.getMax());
+                })
+            .sorted(Comparator.comparingInt(Stands::near))
+            .toList();
+    for (Stands s : all) {
+      if (p.use == Use.STREET && s.near <= entrance) {
+        last = Math.max(last, s.far);
+        continue;
+      }
+      boolean lies = s.blocks.size() == 1;
+      // Things across the road from each other are as far along it, and stay a pair.
+      boolean close =
+          p.use == Use.STREET && !lies && s.near != last && s.near - last < look.lampRoom();
+      if (close || s.blocks.stream()
+              .anyMatch(b -> stops(laid.blocks().get(b)) && inTheWay(p, p.at.place(b)))) {
+        gone.addAll(s.blocks);
+      } else if (!lies) last = s.near;
+    }
+    Map<Long, List<Spot>> out = new HashMap<>();
+    laid.blocks()
+        .forEach(
+            (from, state) -> {
+              if (gone.contains(from)) return;
+              BlockPos to = p.at.place(from).above(CityBuildings.STREET);
+              // On the plot there is only a path: whatever stands there belongs to the building.
+              if (from.getY() >= 0 && from.getZ() < own) return;
+              BlockState turned = state.rotate(p.at.turn());
+              out.computeIfAbsent(
+                      ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new ArrayList<>())
+                  .add(new Spot(to, turned));
+            });
+    return out;
+  }
+
+  /** Leaves and flat moss are only something to walk over. */
+  private static boolean stops(BlockState s) {
+    if (s == null) return false;
+    var shape = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    return !shape.isEmpty() && shape.max(Direction.Axis.Y) > STEP;
+  }
+
+  /** Whether something standing here would block a door or the way into another street. */
+  private boolean inTheWay(Piece p, BlockPos at) {
+    int half = p.street.street().width() / 2;
+    for (StreetPlan side : p.street.leaving())
+      if (p.street.before(side).contains(at.getX(), at.getZ())
+          && side.road().distance(at.getX(), at.getZ()) <= half) return true;
+    if (p.use == Use.DOORWAY) {
+      Turned road = new Turned(p.street.road(), p.street.entrance());
+      return near(road, at);
+    }
+    return doors.getOrDefault(p.street.street().path(), List.of()).stream()
+        .anyMatch(d -> d.contains(at.getX(), at.getZ()));
+  }
+
+  private boolean near(Turned road, BlockPos at) {
+    return chunks
+        .getOrDefault(ChunkPos.pack(at.getX() >> 4, at.getZ() >> 4), List.of())
+        .stream()
+        .filter(o -> o.use == Use.STREET && o.at.equals(road))
+        .anyMatch(
+            o -> {
+              int deep = Math.min(o.pack.entrance(o.name).deep(), road.deep());
+              return road.part(0, road.deep() - deep, road.wide(), deep)
+                  .at()
+                  .contains(at.getX(), at.getZ());
+            });
+  }
+}

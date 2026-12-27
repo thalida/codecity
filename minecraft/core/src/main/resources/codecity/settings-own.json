@@ -217,39 +217,42 @@
       "step": 1
     }
   },
-  "SIGN_POSTS": {
-    "SHOWN": {
+  "STREET_LOOK": {
+    "WEAR": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Street wear",
+      "tip": "How much a street cracks and grows over when nothing in its folder has changed for long. At 0 every street looks new.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "COLORS": {
       "kind": "toggle",
       "default": true,
-      "label": "Show sign posts",
-      "tip": "Puts a post on the corner where one street leaves another, with a sign for each."
+      "label": "Color streets by file type",
+      "tip": "Gives each street's trim the color most files in its folder have. Off, every street has the main street's color."
     },
-    "HEIGHT": {
+    "LAMP_ROOM": {
       "kind": "slider",
-      "default": 4,
-      "label": "Post height",
-      "tip": "How tall a sign post is, in blocks. Its signs hang from the top block.",
-      "min": 2,
-      "max": 12,
+      "default": 8,
+      "label": "Room between lamps",
+      "tip": "The fewest blocks from one street lamp to the next. Raise it for fewer lamps.",
+      "min": 0,
+      "max": 64,
       "step": 1
     },
-    "POST": {
-      "kind": "block",
-      "default": "dark_oak_fence",
-      "label": "Post block",
-      "tip": "What a sign post is made of."
+    "DOORWAYS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Mark front doors",
+      "tip": "Lays a path with a lamp on each side from every front door onto its street, in the file's color."
     },
-    "SIGN": {
-      "kind": "block",
-      "default": "dark_oak_wall_hanging_sign",
-      "label": "Sign block",
-      "tip": "Which sign has the names. Pick a wall hanging sign, so it can hold on to the post."
-    },
-    "LIGHT": {
-      "kind": "block",
-      "default": "lantern",
-      "label": "Post light",
-      "tip": "What stands on top of a sign post. Pick air for nothing."
+    "PLOTS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Leaves and moss around buildings",
+      "tip": "Lets fallen leaves and moss gather on the ground around each building, thicker the longer its file goes without a change."
     }
   },
   "STREET_NAMES": {
@@ -257,13 +260,13 @@
       "kind": "toggle",
       "default": true,
       "label": "Show street names",
-      "tip": "Floats each street's name where it meets the street it branches off."
+      "tip": "Floats a name over every street's entrance: the street ahead of you, whichever way you walk through."
     },
     "HEIGHT": {
       "kind": "slider",
-      "default": 5,
+      "default": 1,
       "label": "Name height",
-      "tip": "How far above the ground a street name floats, in blocks.",
+      "tip": "How far above its street's entrance a name floats, in blocks.",
       "min": 0,
       "max": 32,
       "step": 1

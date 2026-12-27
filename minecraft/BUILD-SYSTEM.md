@@ -92,6 +92,25 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 10. CodeCity's own settings, such as the sky and the sizes of buildings and streets, have their own
     screen. Every setting that changes something in Minecraft is on it.
 
+## Streets
+
+1. A pack also holds pieces of street. Each says what it is used for: a **street**, the paved square
+   of a **crossing**, a **doorway**, which is the way from a front door onto the road, or a **plot**,
+   the ground a building leaves free.
+2. They are drawn and repeat like buildings, with the front to the south. A street's front is its
+   entrance, and only what comes before the entrance repeats, so it is always whole.
+3. A street gets the widest drawing that fits its width, so the narrowest width a drawing can have is
+   where it starts being used. The folder size for each width is a CodeCity setting.
+4. Have a column and a row that repeat alone, so any width and length is covered.
+5. What stands on a street is left out where a side street or a door needs the room.
+6. A street is never in the way: you can walk in through the middle of every entrance, and up to
+   every door. A test walks all of them.
+7. Color on a street is `trim color`, not `wall color`: a whole wall's concrete is too loud on the
+   ground (Thalida). Each palette has a trim block for every file color, muted but still that hue.
+8. Overgrowth has levels (Thalida): moss blocks take the place of some paving, level with it, and moss
+   carpet lies over and around them. Fallen leaves gather everywhere, a few on new streets and a lot
+   on old ones, thicker along the edges than in the middle.
+
 ## Buildings
 
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental

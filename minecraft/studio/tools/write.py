@@ -2,6 +2,7 @@
 import gzip,hashlib,multiprocessing,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,AGES=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','AGES'))
+ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 # ---- the few tag kinds a building needs
 Ints=look.Ints
 def tag(v):
@@ -156,16 +157,22 @@ def building(src,about,version):
     grow=eval(open(f'pk/{src}.grow').read()); below=grow['below']  # the building's marker stands on the street
     low=footing(B); said,out=windows(B,M); print('  drew',src,*low,*said,*boards(B,M,out,below),*bushes(B,M,out,below),*webs(B,M,out,below))
     assert set(M)<=set(B),(src,'has labels on spots without a block')
+    missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'mossy '+l for l in MOSS}-{'wall color','window','mossy wall'}; assert not missing,(src,missing)
+    # a drawing may be wider than its blocks: empty room beside them moves the building on its plot
+    size=[max(max(k[i] for k in B)+1,n) for i,n in enumerate(grow.get('size',(0,0,0)))]
+    return saved(B,M,size,below,about,version)
+def saved(B,M,size,below,about,version):
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):
         if B[k] not in pal: pal.append(B[k])
         blocks.append({'pos':list(k),'state':pal.index(B[k])})
-    states=[state(s) for s in pal]
-    missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'mossy '+l for l in MOSS}-{'wall color','window','mossy wall'}; assert not missing,(src,missing)
-    # a drawing may be wider than its blocks: empty room beside them moves the building on its plot
-    size=[max(max(k[i] for k in B)+1,n) for i,n in enumerate(grow.get('size',(0,0,0)))]
-    return {'size':size,'palette':states,'blocks':blocks,
+    return {'size':size,'palette':[state(s) for s in pal],'blocks':blocks,
         'entities':[marker((0,below,0),{'building':about})]+[marker(k,{'label':M[k]}) for k in sorted(M,key=order)],'DataVersion':version}
+def road(draw,version):
+    """A piece of street. It is saved as it's drawn: it has no inside, and says itself what comes with age."""
+    r=draw(); assert not (gone:={l for l in r.marks.values()}-set(ROADS)-set(LABELS)-{'wall color','trim color'}),gone
+    size=[max(max(k[i] for k in r.blocks)+1,n) for i,n in enumerate((r.wide,1,r.deep))]
+    return saved(r.blocks,r.marks,size,1,r.about(Ints),version)
 def shares(l):
     even=[c if isinstance(c,tuple) else (c,None) for c in l]; left=100-sum(p or 0 for _,p in even); n=sum(p is None for _,p in even)
     out=[(b,p if p is not None else left//n) for b,p in even]; assert sum(p for _,p in out)==100,l; return out
@@ -190,17 +197,19 @@ SHAPED={l for l,rows in MOSS.items() if all('mossy_' in r[100][-1][0] for r in r
 # The file's own wall, going mossy beside a bush.
 OVERGROWN={0:['wall color'],50:[('wall color',85),('mossy_stone_bricks',15)],100:[('wall color',45),('moss_block',20),('mossy_cobblestone',20),('mossy_stone_bricks',15)]}
 def main(version):
-    pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall'],'ages':dict(zip(('from','to'),AGES)) if AGES else None,'palettes':{}}
+    pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'ages':dict(zip(('from','to'),AGES)) if AGES else None,'palettes':{}}
     if not AGES: del pack['ages']
     for i,p in enumerate(PALETTES.values()): p['blocks'].update({**DIMS,**{'mossy '+l:rows[i] for l,rows in MOSS.items()},'mossy wall':OVERGROWN})
-    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**{k:{row:{str(a):c if a=='patch' else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows') if k in p}}
+    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**{k:{row:{str(a):c if a=='patch' else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows','trims') if k in p}}
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}')
     open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building
         for said in all_cores.starmap(one,[(name,src,about,version) for name,(src,about) in BUILDINGS.items()],1): print(said)
+    for name,draw in STREETS.items(): save(name,road(draw,version)); print(name,'street piece')
+def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0))
 def one(name,src,about,version):
-    d=building(src,about,version); open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0))
+    d=building(src,about,version); save(name,d)
     return f"{name} {d['size']} {len(d['blocks'])} blocks {len(d['entities'])-1} labels {about}"
 if __name__=='__main__':
     main(int(os.environ['DATA_VERSION']))

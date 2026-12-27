@@ -4,6 +4,7 @@ import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building.Way;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -161,7 +162,15 @@ final class BuildingsTab extends EditorScreen.Tab {
     int in = w - 4;
     y = ui.heading("Name", x, from);
     ui.field("Building name", x, y, in, Workshop.title(n), "", null, this::rename);
-    y += 24;
+    y = ui.heading("Used for", x, y + 24);
+    int half = (in - 4) / 2;
+    for (Use use : Use.values()) {
+      int at = use.ordinal();
+      ui.button(
+          use.title(), x + at % 2 * (half + 4), y + at / 2 * 22, half,
+          b.use() == use ? Ui.Style.ON : Ui.Style.PLAIN, () -> change(o -> o.withUse(use)));
+    }
+    y += (Use.values().length + 1) / 2 * 22 + 6;
     Vec3i s = b.size();
     ui.steps("Width", y, s.getX(), 1, by -> change(o -> o.resized(0, 0, by, 0, 0)));
     ui.steps("Height", y + 20, s.getY(), 1, by -> change(o -> o.resized(0, 0, 0, 0, by)));
@@ -180,15 +189,7 @@ final class BuildingsTab extends EditorScreen.Tab {
             ? "Pick blocks to say what repeats."
             : "Parts right next to each other take turns, so a building isn't all copies.";
     y = ui.lines(hint, x, y, in, Look.HINT) + 4;
-    y = floors(b, x, y, in);
-    y = ui.heading("Most floors", x, y);
-    ui.field(
-        "Most floors", x, y, in, b.most().isEmpty() ? "" : "" + b.most().getAsInt(), "any", null,
-        t -> {
-          OptionalInt to = t.isBlank() ? OptionalInt.empty() : OptionalInt.of(Ui.number(t));
-          change(o -> o.withMost(to));
-        });
-    y += 26;
+    if (b.use() == Use.BUILDING) y = heights(b, x, y, in);
     y = ui.heading("Frequency", x, y);
     ui.field(
         "Building frequency", x, y, in, "" + b.frequency(), "", null,
@@ -204,6 +205,19 @@ final class BuildingsTab extends EditorScreen.Tab {
             ui.ask(
                 "Delete " + Workshop.title(n) + "?", "You can undo this.",
                 () -> ui.edit(p -> p.with(n, null))));
+  }
+
+  /** Only a building has floors: a piece of street is always as high as it was built. */
+  private int heights(Building b, int x, int y, int in) {
+    y = floors(b, x, y, in);
+    y = ui.heading("Most floors", x, y);
+    ui.field(
+        "Most floors", x, y, in, b.most().isEmpty() ? "" : "" + b.most().getAsInt(), "any", null,
+        t -> {
+          OptionalInt to = t.isBlank() ? OptionalInt.empty() : OptionalInt.of(Ui.number(t));
+          change(o -> o.withMost(to));
+        });
+    return y + 26;
   }
 
   private int floors(Building b, int x, int y, int in) {

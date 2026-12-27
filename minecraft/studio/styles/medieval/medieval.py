@@ -14,6 +14,10 @@ def g(src,often=1,most=None):
 BUILDINGS={'hut':('o',g('o',most=3)),'cottage':('g',g('g')),'townhouse':('h',g('h',most=6)),'hall':('k',g('k',most=5)),
  'tower':('t',g('t')),'tall_tower':('u',g('u',most=14)),
  'great_tower':('w',g('w')),'manor':('l',g('l',most=7))}
+import street
+STREETS=street.PIECES
+ROAD_LABELS=['path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp']
+LEAF='leaf_litter[segment_amount='
 AGES=(90,100)  # which file ages use the pack
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 COLORS=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
@@ -48,6 +52,25 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'chimney hay':{0:['hay_block'],50:['cobblestone']},
  'loose hay':{50:[('hay_block',60),('air',40)],100:['air']},
  'pond':{100:['mud']},
+ 'path':{'patch':3,0:[('dirt_path',70),('gravel',15),('coarse_dirt',15)],50:[('dirt_path',35),('gravel',20),('coarse_dirt',30),('moss_block',15)],100:[('dirt_path',20),('gravel',20),('coarse_dirt',30),('moss_block',30)]},
+ 'path edge':{'patch':2,0:[('dirt_path',35),('coarse_dirt',35),('grass_block',30)],50:[('dirt_path',10),('coarse_dirt',35),('grass_block',55)],100:[('coarse_dirt',35),('grass_block',65)]},
+ 'road':{'patch':3,0:[('stone',25),(CO,45),(AN,30)],50:[('stone',10),(CO,35),(AN,20),('gravel',5),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
+ 'road edge':{0:[SB],50:[(SB,55),(CB,25),(MB,20)],100:[(SB,15),(CB,35),(MB,50)]},
+ 'road middle':{0:['polished_andesite'],50:[('polished_andesite',50),(AN,30),(MC,20)],100:[('polished_andesite',15),(AN,30),(MC,55)]},
+ # Moss blocks are part of the road itself, and moss carpet lies over and around them. They share a patch size and moss comes
+ # last in each list, so both come up in the same spots. The leaves between the carpet let the lower moss show.
+ 'road moss':{'patch':3,0:['air'],50:[('air',80),('moss_carpet',20)],100:[('air',50),('moss_carpet',50)]},
+ 'edge moss':{'patch':3,0:['air'],50:[('air',65),('moss_carpet',35)],100:[('air',30),('moss_carpet',70)]},
+ 'road leaves':{'patch':1,0:[('air',84),(LEAF+'1]',10),(LEAF+'2]',6)],50:[('air',55),(LEAF+'1]',15),(LEAF+'2]',15),(LEAF+'3]',15)],100:[('air',25),(LEAF+'2]',20),(LEAF+'3]',25),(LEAF+'4]',30)]},
+ 'edge leaves':{'patch':1,0:[('air',55),(LEAF+'1]',20),(LEAF+'2]',15),(LEAF+'3]',10)],50:[('air',25),(LEAF+'2]',25),(LEAF+'3]',25),(LEAF+'4]',25)],100:[('air',8),(LEAF+'3]',32),(LEAF+'4]',60)]},
+ 'plot ground':{'patch':3,0:['air'],50:[('air',75),('coarse_dirt',10),('moss_block',15)],100:[('air',40),('coarse_dirt',20),('moss_block',40)]},
+ 'post foot':{0:[CO],50:[(CO,50),(MC,50)],100:[MC]},
+ 'post':{0:['spruce_fence'],50:[('spruce_fence',50),('dark_oak_fence',50)],100:['dark_oak_fence']},
+ 'beam':{0:['stripped_spruce_log'],50:[('stripped_spruce_log',50),('spruce_log',50)],100:[('spruce_log',40),('dark_oak_log',60)]},
+ 'pillar':{0:[SB],50:[(SB,65),(CB,15),(MB,20)],100:[(SB,15),(CB,40),(MB,45)]},
+ 'street lamp':{'patch':1,0:['lantern'],50:[('lantern',70),('air',30)],100:[('lantern',15),('air',85)]},
+ 'door path':{'patch':1,0:['polished_andesite'],50:[('polished_andesite',60),(AN,40)],100:[('polished_andesite',20),(AN,35),(MC,45)]},
+ 'door lamp':{'patch':1,0:['lantern'],50:[('lantern',65),('air',35)],100:['air']},
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
  # a ruin keeps its color, but the plaster drops off: holes between the timbers
  'walls':{c:{100:[(c+'_wool',35),(WORN[c],35),('air',30)] if WORN[c]!=c+'_wool' else [(c+'_wool',70),('air',30)]} for c in COLORS},
@@ -86,15 +109,22 @@ PALETTES['Timber']=like('Slate',
  fallen_stones={0:['air'],100:[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 
+# Streets carry a softer color than walls: terracotta where it keeps its hue, else the closest block that is duller or darker.
+# One block for each color, since two mixed on the ground read as two colors.
+TRIM={c:c+'_terracotta' for c in COLORS}|{'cyan':'warped_planks','light_blue':'cyan_concrete','blue':'blue_concrete','purple':'blue_terracotta','magenta':'purpur_block','pink':'magenta_terracotta'}
+for P in PALETTES.values():
+    P['trims']={c:{0:[b],100:[(b,60),(AN,25),(MC,15)]} for c,b in TRIM.items()}
+
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.
-WEAR=['pumpkin','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','grass_block','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
- TL,BR,SB,CO,AN,CD,CB,'dark_oak_log','dark_oak_planks','stripped_dark_oak_log',MB,MC,'gray_wool','podzol','coarse_dirt','mud','mud_bricks','leaf_litter','pale_oak_leaves','mangrove_roots','short_dry_grass','tall_dry_grass','dead_bush','cobweb','air']
+WEAR=['pumpkin','lantern','polished_andesite','stone','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
+ TL,BR,SB,CO,AN,CD,CB,'gravel','dark_oak_log','dark_oak_planks','stripped_dark_oak_log',MB,MC,'gray_wool','podzol','coarse_dirt','grass_block','moss_carpet','moss_block','mud','mud_bricks','leaf_litter','pale_oak_leaves','mangrove_roots','short_dry_grass','tall_dry_grass','dead_bush','cobweb','air']
 def wear(v):
     n=v[0]
     if n in WEAR: return WEAR.index(n)
     return WEAR.index(n.rsplit('_',1)[1])
 for P in PALETTES.values():
     for rows in [P['blocks'],*P['walls'].values(),*P['windows'].values()]:
-        for ages in (rows.values() if rows is P['blocks'] else [rows]):
+        for label,ages in (rows.items() if rows is P['blocks'] else [('',rows)]):
+            if label.endswith((' moss',' leaves')) or label=='plot ground': continue  # there, nothing comes before something
             for a,l in ages.items():
-                if len(l)>1: ages[a]=sorted(l,key=wear)
+                if a!='patch' and len(l)>1: ages[a]=sorted(l,key=wear)

@@ -5,7 +5,6 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.layout.Facing;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
@@ -20,29 +19,30 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** What the packs build for one city's files, each made when a chunk under it is first drawn. */
 final class CityBuildings {
   /** The street's surface is at 0, and a pack counts from the first block on top of it. */
-  private static final int STREET = 1;
+  static final int STREET = 1;
 
   /**
    * What was picked for a file.
    *
    * @param peak the middle of its upper part on the plot, and how high it gets above the street
    * @param door how far along its front the door is, from the left
+   * @param before how many blocks of the plot are in front of it
    */
   private record Plan(
-      BuildingPack pack, Wanted file, String building, Vec3 peak, double door) {}
+      BuildingPack pack, Wanted file, String building, Vec3 peak, double door, int before) {}
 
   /** What the labels need to know about a building, before it has grown. */
-  private record Marks(OptionalInt door, Building.Bulk bulk) {}
+  private record Marks(OptionalInt door, OptionalInt deep, Building.Bulk bulk) {}
 
   /** A block and where it goes in the city. */
   record Spot(BlockPos at, BlockState state) {}
@@ -53,8 +53,7 @@ final class CityBuildings {
 
   CityBuildings(City city, Packs packs, Builder builder) {
     if (!packs.ages().isEmpty()) {
-      Eras eras =
-          new Eras(city.buildings().stream().map(CityBuilding::created).toList(), packs.ages());
+      Eras eras = packs.eras(city);
       for (CityBuilding b : city.buildings()) if (!b.lot()) plan(b, eras, packs);
     }
     // A chunk needs a building once, and the ones beside it ask at about the same time.
@@ -76,15 +75,16 @@ final class CityBuildings {
             n -> {
               Marks m =
                   marks.computeIfAbsent(
-                      pack.buildings().get(n), s -> new Marks(s.door(), s.bulk()));
+                      pack.buildings().get(n), s -> new Marks(s.door(), s.doorDeep(), s.bulk()));
               double door = pack.door(wanted, n, m.door).orElse(plot / 2.0);
               Vec3 peak = pack.peak(wanted, n, m.bulk);
-              plans.put(b.path(), new Plan(pack, wanted, n, peak, door));
+              int before = pack.beforeDoor(wanted, n, m.deep);
+              plans.put(b.path(), new Plan(pack, wanted, n, peak, door, before));
             });
   }
 
   /** A number for a path that is the same on every computer (64-bit FNV-1a). */
-  private static long number(String path) {
+  static long number(String path) {
     long n = 0xcbf29ce484222325L;
     for (int i = 0; i < path.length(); i++) n = (n ^ path.charAt(i)) * 0x100000001b3L;
     return n;
@@ -100,30 +100,35 @@ final class CityBuildings {
     if (!has(b))
       return new Vec3((r.minX() + r.maxX()) / 2.0, b.height() + 1, (r.minZ() + r.maxZ()) / 2.0);
     Vec3 peak = plans.get(b.path()).peak;
-    return onPlot(b, peak.x, STREET + peak.y, peak.z);
+    return turned(b).place(peak.x, STREET + peak.y, peak.z);
   }
 
   /** Where the way to the front door leaves the plot, on top of the street. */
   Vec3 door(CityBuilding b) {
     int plot = plot(b);
-    return onPlot(b, has(b) ? plans.get(b.path()).door : plot / 2.0, STREET, plot);
+    return turned(b).place(has(b) ? plans.get(b.path()).door : plot / 2.0, STREET, plot);
   }
 
   private static int plot(CityBuilding b) {
     return Math.min(b.base().maxX() - b.base().minX(), b.base().maxZ() - b.base().minZ());
   }
 
-  /** A place counted from its plot's left corner at the back, turned to where that is in the city. */
-  private static Vec3 onPlot(CityBuilding b, double x, double y, double z) {
+  private static Turned turned(CityBuilding b) {
+    BlockRect r = b.base();
     int plot = plot(b);
-    Vec3 to =
-        switch (turn(b.door())) {
-          case NONE -> new Vec3(x, y, z);
-          case CLOCKWISE_90 -> new Vec3(plot - z, y, x);
-          case CLOCKWISE_180 -> new Vec3(plot - x, y, plot - z);
-          case COUNTERCLOCKWISE_90 -> new Vec3(z, y, plot - x);
-        };
-    return to.add(b.base().minX(), 0, b.base().minZ());
+    return new Turned(
+        new BlockRect(r.minX(), r.minZ(), r.minX() + plot, r.minZ() + plot), b.door());
+  }
+
+  /**
+   * @param along how far it is from the left of the plot
+   * @param before how many blocks of the plot are in front of it
+   */
+  record Door(BuildingPack pack, Turned plot, double along, int before) {}
+
+  Optional<Door> frontDoor(CityBuilding b) {
+    return Optional.ofNullable(plans.get(b.path()))
+        .map(p -> new Door(p.pack, turned(b), p.door, p.before));
   }
 
   /** What this building puts in one chunk. */
@@ -134,39 +139,18 @@ final class CityBuildings {
 
   private Map<Long, List<Spot>> make(CityBuilding b, Builder builder) {
     Plan p = plans.get(b.path());
-    BlockRect base = b.base();
-    int last = p.file.plot() - 1;
-    Rotation turn = turn(b.door());
+    Turned plot = turned(b);
     Map<Long, List<Spot>> out = new HashMap<>();
     p.pack
         .make(p.file, p.building, p.pack.palette(p.file), builder)
         .blocks()
         .forEach(
             (at, state) -> {
-              int x = at.getX();
-              int z = at.getZ();
-              BlockPos to =
-                  switch (turn) {
-                    case NONE -> new BlockPos(x, at.getY(), z);
-                    case CLOCKWISE_90 -> new BlockPos(last - z, at.getY(), x);
-                    case CLOCKWISE_180 -> new BlockPos(last - x, at.getY(), last - z);
-                    case COUNTERCLOCKWISE_90 -> new BlockPos(z, at.getY(), last - x);
-                  };
-              to = to.offset(base.minX(), STREET, base.minZ());
+              BlockPos to = plot.place(at).above(STREET);
               out.computeIfAbsent(
                       ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new ArrayList<>())
-                  .add(new Spot(to, state.rotate(turn)));
+                  .add(new Spot(to, state.rotate(plot.turn())));
             });
     return out;
-  }
-
-  /** Every building in a pack has its front to the south. */
-  private static Rotation turn(Facing door) {
-    return switch (door) {
-      case SOUTH -> Rotation.NONE;
-      case WEST -> Rotation.CLOCKWISE_90;
-      case NORTH -> Rotation.CLOCKWISE_180;
-      case EAST -> Rotation.COUNTERCLOCKWISE_90;
-    };
   }
 }

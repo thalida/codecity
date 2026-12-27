@@ -1,10 +1,15 @@
 package io.codecity.mod.pack;
 
 import io.codecity.core.pack.Choose;
+import io.codecity.core.pack.Grow;
+import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
+import io.codecity.mod.pack.Building.Use;
+import io.codecity.mod.pack.Building.Way;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -63,10 +68,12 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   private TreeMap<String, Integer> beside(Wanted w) {
     TreeMap<String, Integer> out = new TreeMap<>();
     buildings.forEach(
-        (name, b) ->
-            b.shape()
-                .on(w.plot, w.floors, w.file)
-                .ifPresent(g -> out.put(name, g.beside(w.plot))));
+        (name, b) -> {
+          if (b.use() != Use.BUILDING) return;
+          b.shape()
+              .on(w.plot, w.floors, w.file)
+              .ifPresent(g -> out.put(name, g.beside(w.plot)));
+        });
     return out;
   }
 
@@ -79,6 +86,17 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public int top(Wanted w, String name) {
     Building b = buildings.get(name);
     return b.shape().on(w.plot, w.floors, w.file).orElseThrow().y().length - b.ground();
+  }
+
+  /** How many blocks of the plot are in front of the door nearest the street. */
+  public int beforeDoor(Wanted w, String name, OptionalInt built) {
+    Building b = buildings.get(name);
+    int[] z = b.shape().on(w.plot, w.floors, w.file).orElseThrow().z();
+    return IntStream.range(0, z.length)
+        .filter(i -> built.isPresent() && z[i] == built.getAsInt())
+        .map(i -> z.length - 1 - i)
+        .min()
+        .orElse(0);
   }
 
   /**
@@ -121,15 +139,22 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /** The palette a file gets, or empty if the pack has none. */
   public Optional<String> palette(Wanted w) {
-    return Choose.one(draft.palettes(), draft::frequency, w.file, 2);
+    return palette(w.file);
+  }
+
+  public Optional<String> palette(long file) {
+    return Choose.one(draft.palettes(), draft::frequency, file, 2);
+  }
+
+  private Palette paint(Optional<String> palette, String color, double age) {
+    return palette
+        .map(p -> new Palette(draft, p, color, age))
+        .orElseGet(() -> Palette.plain(color, age));
   }
 
   /** One of the fitting buildings, in a palette of choice. Without one, only the file's color. */
   public Made make(Wanted w, String name, Optional<String> palette, Builder builder) {
-    Palette paint =
-        palette
-            .map(p -> new Palette(draft, p, w.color, w.age))
-            .orElseGet(() -> Palette.plain(w.color, w.age));
+    Palette paint = paint(palette, w.color, w.age);
     Building b = buildings.get(name);
     Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
@@ -140,6 +165,136 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
     dropHanging(blocks, built);
     return new Made(name, palette.orElse(""), at, size, blocks);
+  }
+
+  /**
+   * A piece of ground to cover.
+   *
+   * @param wide from side to side, seen from its front
+   * @param color the main one of what it belongs to
+   * @param seed a number of its own, so it always looks the same
+   */
+  public record Ground(int wide, int deep, String color, double age, long seed) {}
+
+  /**
+   * What covers a piece of ground, counted from its left corner at the back, as in {@link Made}.
+   *
+   * @param standing everything above the ground, by what stands on its own
+   */
+  public record Laid(Map<BlockPos, BlockState> blocks, List<Set<BlockPos>> standing) {}
+
+  /** The drawing for a piece of ground: of the ones that fit it, one of the widest. */
+  public Optional<String> piece(Use use, Ground g) {
+    TreeMap<Integer, List<String>> byWidth = new TreeMap<>();
+    new TreeMap<>(buildings)
+        .forEach(
+            (name, b) -> {
+              if (b.use() != use || b.frequency() == 0 || slices(b, g).isEmpty()) return;
+              int least = least(b.size().getX(), b.repeats(Way.ACROSS));
+              byWidth.computeIfAbsent(least, k -> new ArrayList<>()).add(name);
+            });
+    if (byWidth.isEmpty()) return Optional.empty();
+    return Choose.one(
+        byWidth.lastEntry().getValue(), n -> buildings.get(n).frequency(), g.seed, 1);
+  }
+
+  /** Whether this drawing can have the size of the ground. */
+  public boolean covers(String name, Ground g) {
+    return slices(buildings.get(name), g).isPresent();
+  }
+
+  private static int least(int size, List<Span> repeats) {
+    return size - repeats.stream().mapToInt(s -> s.to() - s.from() + 1).sum();
+  }
+
+  /** Its height stays as it was drawn. */
+  private static Optional<Grown> slices(Building b, Ground g) {
+    var x = Grow.across(b.size().getX(), b.repeats(Way.ACROSS), g.wide, g.seed);
+    var z = Grow.across(b.size().getZ(), b.repeats(Way.BACK), g.deep, g.seed);
+    if (x.isEmpty() || z.isEmpty()) return Optional.empty();
+    int[] y = IntStream.range(0, b.size().getY()).toArray();
+    return Optional.of(new Grown(x.get(), y, z.get()));
+  }
+
+  /** A drawing that {@link #piece} found, laid from the front of the ground. */
+  public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
+    Building b = buildings.get(name);
+    Grown grown = slices(b, g).orElseThrow();
+    Palette paint = paint(palette.or(() -> palette(g.seed)), g.color, g.age);
+    BlockPos at =
+        new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
+    Map<BlockPos, BlockState> blocks = new HashMap<>();
+    builder.build(b, grown, paint, g.seed).forEach((p, s) -> blocks.put(p.offset(at), s));
+    // Where the road itself wears away, the plain ground under it shows, not a hole.
+    blocks.entrySet().removeIf(e -> e.getKey().getY() < 0 && e.getValue().isAir());
+    Map<BlockPos, BlockState> above = above(blocks);
+    dropHanging(above, above(asBuilt(b, grown, at)));
+    blocks.putAll(above);
+    Set<BlockPos> own = new HashSet<>();
+    List<Set<BlockPos>> standing = new ArrayList<>();
+    Builder.grow(b, grown)
+        .forEach(
+            (to, from) -> {
+              BlockPos p = to.offset(at);
+              if (p.getY() < 0) return;
+              // What comes with age only lies there, so it never joins two things together.
+              if (paint.comesWithAge(b.label(from))) standing.add(Set.of(p));
+              else own.add(p);
+            });
+    while (!own.isEmpty()) standing.add(together(own));
+    return new Laid(blocks, standing);
+  }
+
+  private static Map<BlockPos, BlockState> above(Map<BlockPos, BlockState> blocks) {
+    Map<BlockPos, BlockState> out = new HashMap<>(blocks);
+    out.keySet().removeIf(p -> p.getY() < 0);
+    return out;
+  }
+
+  /** How many rows of a drawing are there whatever the room. */
+  public int ownDepth(String name) {
+    Building b = buildings.get(name);
+    return least(b.size().getZ(), b.repeats(Way.BACK));
+  }
+
+  /**
+   * The front of a road, before anything repeats.
+   *
+   * @param deep how many rows it has
+   * @param high how far it reaches above the ground
+   * @param top how far from the front its highest part is
+   */
+  public record Entrance(int deep, int high, double top) {}
+
+  public Entrance entrance(String name) {
+    Building b = buildings.get(name);
+    int from = b.repeats(Way.BACK).stream().mapToInt(s -> s.to() + 1).max().orElse(0);
+    Palette any = paint(draft.palettes().stream().findFirst(), PackDraft.FILE_COLORS.getFirst(), 0);
+    int high = 0;
+    double top = 0;
+    for (BlockPos p : b.blocks().keySet()) {
+      int up = p.getY() + 1 - b.ground();
+      if (p.getZ() < from || up <= high || any.comesWithAge(b.label(p))) continue;
+      high = up;
+      top = b.size().getZ() - p.getZ() - 0.5;
+    }
+    return new Entrance(b.size().getZ() - from, high, top);
+  }
+
+  /** Takes out one block and all that touches it, one after the other. */
+  private static Set<BlockPos> together(Set<BlockPos> from) {
+    BlockPos first = from.iterator().next();
+    Set<BlockPos> out = new HashSet<>(Set.of(first));
+    Deque<BlockPos> next = new ArrayDeque<>(out);
+    from.remove(first);
+    while (!next.isEmpty()) {
+      BlockPos p = next.remove();
+      for (Direction d : Direction.values()) {
+        BlockPos to = p.relative(d);
+        if (from.remove(to) && out.add(to)) next.add(to);
+      }
+    }
+    return out;
   }
 
   /** The building at its size with its own blocks, before a palette or age changes any. */

@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
@@ -66,6 +67,24 @@ public record Building(
     }
   }
 
+  /** What a drawing is for. */
+  public enum Use {
+    BUILDING,
+    /** A road as long as it has to be, with its entrance at the front. */
+    STREET,
+    /** The middle of a road where another one leaves it. */
+    CROSSING,
+    /** Where a front door meets the road, which is the frontmost part. */
+    DOORWAY,
+    /** The ground of a plot, wherever its building leaves it free. */
+    PLOT;
+
+    public String title() {
+      return name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT);
+    }
+  }
+
+  private static final String USE = "use";
   private static final String BUILDING = "building";
   private static final String FLOORS = "floors";
   private static final String FREQUENCY = "frequency";
@@ -137,12 +156,19 @@ public record Building(
 
   /** How far from the left its front door is: the door nearest the street, if it has any. */
   public OptionalInt door() {
+    return frontDoor().map(p -> OptionalInt.of(p.getX())).orElseGet(OptionalInt::empty);
+  }
+
+  /** How far from the back that door is. */
+  public OptionalInt doorDeep() {
+    return frontDoor().map(p -> OptionalInt.of(p.getZ())).orElseGet(OptionalInt::empty);
+  }
+
+  private Optional<BlockPos> frontDoor() {
     return blocks.entrySet().stream()
         .filter(e -> e.getValue().getBlock() instanceof DoorBlock)
         .map(Map.Entry::getKey)
-        .max(Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparingInt(p -> -p.getY()))
-        .map(p -> OptionalInt.of(p.getX()))
-        .orElseGet(OptionalInt::empty);
+        .max(Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparingInt(p -> -p.getY()));
   }
 
   /** The lowest row of each floor, from the ground up. */
@@ -170,6 +196,16 @@ public record Building(
     return new Building(next, rows, moved(blocks, up, next), moved(marks, up, next), about)
         .withRepeats(Way.UP, moved(repeats(Way.UP), by, next.getY()))
         .withFloors(floors().stream().map(f -> f + by).filter(f -> f >= 0).toList());
+  }
+
+  public Use use() {
+    return Use.valueOf(about.getStringOr(USE, Use.BUILDING.name()).toUpperCase(Locale.ROOT));
+  }
+
+  public Building withUse(Use use) {
+    return says(
+        USE,
+        use == Use.BUILDING ? null : StringTag.valueOf(use.name().toLowerCase(Locale.ROOT)));
   }
 
   /** The most floors it still looks right with, if it can't grow for ever. */

@@ -29,11 +29,12 @@ public final class PackDraft {
   private static final String NIGHT = "night";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-  /** The three kinds of rows in a palette. Walls and windows have one for each file color. */
+  /** The kinds of rows in a palette. All but the labels have one for each file color. */
   public enum Rows {
     LABELS("blocks"),
     WALLS("walls"),
-    WINDOWS("windows");
+    WINDOWS("windows"),
+    TRIMS("trims");
 
     private final String key;
 

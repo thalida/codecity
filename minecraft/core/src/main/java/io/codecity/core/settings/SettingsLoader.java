@@ -149,7 +149,7 @@ public final class SettingsLoader {
     return shown ? (int) number(world, "STREET_NAMES", "MOST") : 0;
   }
 
-  /** Blocks between a street and its name. */
+  /** Blocks between the top of a street's entrance and its name. */
   public static double streetNameHeight() {
     return number(world, "STREET_NAMES", "HEIGHT");
   }
@@ -159,14 +159,14 @@ public final class SettingsLoader {
     return number(world, "STREETS", "LABEL_HEIGHT_FRAC");
   }
 
-  public static SignPostSettings signPosts() {
-    String group = "SIGN_POSTS";
-    boolean shown = value(world, group, "SHOWN").getAsBoolean();
-    return new SignPostSettings(
-        shown ? (int) number(world, group, "HEIGHT") : 0,
-        value(world, group, "POST").getAsString(),
-        value(world, group, "SIGN").getAsString(),
-        value(world, group, "LIGHT").getAsString());
+  public static StreetLook streetLook() {
+    String group = "STREET_LOOK";
+    return new StreetLook(
+        number(world, group, "WEAR"),
+        value(world, group, "COLORS").getAsBoolean(),
+        (int) number(world, group, "LAMP_ROOM"),
+        value(world, group, "DOORWAYS").getAsBoolean(),
+        value(world, group, "PLOTS").getAsBoolean());
   }
 
   /** How wide a street's name can get, as a share of how wide the street is. */

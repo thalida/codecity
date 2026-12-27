@@ -1,7 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.StreetSign;
+import io.codecity.core.city.CityStreet;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,8 +38,22 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
             Icon::new);
   }
 
-  /** One street's name, on the ground where it goes, and how wide the street is. */
-  public record Street(float x, float y, float z, float width, String name) {
+  /**
+   * The names over one street's entrance.
+   *
+   * @param y the top of the entrance
+   * @param width how wide the street is
+   * @param name the street's own, seen on the way in
+   * @param out the one it leaves, seen on the way out
+   * @param way the direction out, as an angle around the vertical
+   */
+  public record Street(
+      float x, float y, float z, float width, String name, String out, float way) {
+    /** What is ahead of someone here. */
+    String seenFrom(Vec3 eye) {
+      return (eye.x - x) * Math.sin(way) + (eye.z - z) * Math.cos(way) < 0 ? out : name;
+    }
+
     static final StreamCodec<ByteBuf, Street> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.FLOAT, Street::x,
@@ -47,6 +61,8 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
             ByteBufCodecs.FLOAT, Street::z,
             ByteBufCodecs.FLOAT, Street::width,
             ByteBufCodecs.STRING_UTF8, Street::name,
+            ByteBufCodecs.STRING_UTF8, Street::out,
+            ByteBufCodecs.FLOAT, Street::way,
             Street::new);
   }
 
@@ -66,12 +82,22 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
         drawing.city().buildings().stream()
             .map(b -> icon(b, drawing.buildings()))
             .toList(),
-        StreetSign.of(drawing.city()).stream()
-            .map(
-                s ->
-                    new Street(
-                        (float) s.x(), 1, (float) s.z(), s.street().width(), s.street().name()))
-            .toList());
+        drawing.streets().entrances().stream().map(CityIcons::street).toList());
+  }
+
+  private static Street street(CityStreets.Entrance e) {
+    CityStreet own = e.street().street();
+    CityStreet from = e.street().from();
+    double way =
+        switch (e.street().entrance()) {
+          case SOUTH -> 0;
+          case EAST -> Math.PI / 2;
+          case NORTH -> Math.PI;
+          case WEST -> -Math.PI / 2;
+        };
+    return new Street(
+        (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(), own.name(),
+        (from == null ? own : from).name(), (float) way);
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

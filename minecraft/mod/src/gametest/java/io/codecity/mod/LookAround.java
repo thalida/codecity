@@ -2,19 +2,19 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.SignPost;
-import io.codecity.core.city.StreetSign;
+import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
-import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Packs;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
@@ -33,6 +33,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Visits a real repo's city in the real game and takes pictures of it, for a person to look at. Run
@@ -63,18 +64,19 @@ public final class LookAround implements FabricClientGameTest {
 
   @Override
   public void runTest(ClientGameTestContext game) {
-    boolean brief = System.getProperty("codecity.look.only", "").equals("streets");
+    boolean brief =
+        Set.of("streets", "roads").contains(System.getProperty("codecity.look.only", ""));
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
-    game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 12 : 24));
+    game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
     TestWorldSave save;
     try (TestSingleplayerContext world = game.worldBuilder().create()) {
       long start = System.nanoTime();
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
-      if (System.getProperty("codecity.look.only", "").equals("signs")) {
-        posts(game, world);
+      if (System.getProperty("codecity.look.only", "").equals("roads")) {
+        roads(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
@@ -108,16 +110,7 @@ public final class LookAround implements FabricClientGameTest {
       for (int i = 0; i < seen.fronts.size(); i++) front(game, world, seen.fronts.get(i), i + 1);
 
       // At a big crossing, looking down the side street from across its parent.
-      StreetSign sign = crossing(city);
-      BlockRect on = sign.street().base();
-      boolean along = sign.street().axis() == Axis.X;
-      boolean ahead =
-          along ? on.minX() + on.maxX() > 2 * sign.x() : on.minZ() + on.maxZ() > 2 * sign.z();
-      int way = ahead ? 1 : -1;
-      double x = sign.x() - (along ? 36 * way : 4);
-      double z = sign.z() - (along ? 4 : 36 * way);
-      fly(game, world, x, 3, z, along ? -90 * way : 90 - 90 * way, 0);
-      shoot(game, "4-crossing");
+      road(game, world, crossing(city), "crossing", -36, 0, 3, 0);
       if (brief) return;
 
       double slowest = 0;
@@ -153,10 +146,10 @@ public final class LookAround implements FabricClientGameTest {
   }
 
   /** Where the widest street off the main one leaves it. */
-  private static StreetSign crossing(City city) {
-    return StreetSign.of(city).stream()
-        .filter(c -> c.street().depth() == 1)
-        .max(Comparator.comparingInt(c -> c.street().width()))
+  private static StreetPlan crossing(City city) {
+    return StreetPlan.of(city).stream()
+        .filter(p -> p.street().depth() == 1)
+        .max(Comparator.comparingInt(p -> p.street().width()))
         .orElseThrow();
   }
 
@@ -253,38 +246,66 @@ public final class LookAround implements FabricClientGameTest {
     return Math.round(n * 10) / 10.0;
   }
 
-  /** The post at the biggest crossing, from both of its streets, up close and from down the way. */
-  private static void posts(ClientGameTestContext game, TestSingleplayerContext world) {
+  /** A street of each width, new and old: its entrance from both sides, along it, and a door. */
+  private static void roads(ClientGameTestContext game, TestSingleplayerContext world) {
     City city = world.getServer().computeOnServer(LookAround::city);
-    StreetSign at = crossing(city);
-    SignPost post =
-        SignPost.of(city).stream()
-            .min(Comparator.comparingDouble(p -> Math.hypot(p.x() - at.x(), p.z() - at.z())))
-            .orElseThrow();
-    int number = 1;
-    for (SignPost.Arm arm : List.of(post.side(), post.main()))
-      for (int far : new int[] {4, 12}) {
-        // Its sign hangs over the other street, and is read from up or down that one.
-        double x = post.x() + 0.5 + 2 * arm.dx() + far * Math.abs(arm.dz());
-        double z = post.z() + 0.5 + 2 * arm.dz() + far * Math.abs(arm.dx());
-        double yaw = Math.toDegrees(Math.atan2(x - post.x() - 0.5, post.z() + 0.5 - z));
-        fly(game, world, x, 1, z, (int) yaw, -10);
-        shoot(game, "post-" + number++);
-      }
+    Map<Integer, List<StreetPlan>> byWidth =
+        StreetPlan.of(city).stream()
+            .filter(p -> p.from() != null && length(p) > 40)
+            .collect(Collectors.groupingBy(p -> p.street().width(), TreeMap::new,
+                Collectors.toList()));
+    Comparator<StreetPlan> byAge = Comparator.comparingDouble(p -> p.facts().age());
+    byWidth.forEach(
+        (width, plans) -> {
+          StreetPlan fresh = Collections.min(plans, byAge);
+          StreetPlan old = Collections.max(plans, byAge);
+          CodeCityMod.LOG.info("LOOK {} wide: {} then {}", width, fresh.street(), old.street());
+          road(game, world, fresh, width + "-new", -14, 0, 3, 0);
+          road(game, world, fresh, width + "-new-out", 14, 180, 3, 0);
+          road(game, world, fresh, width + "-new-up", -8, 0, 30, 55);
+          road(game, world, old, width + "-old", -12, 0, 3, 5);
+          road(game, world, old, width + "-old-along", 10, 0, 4, 20);
+        });
+  }
+
+  private static int length(StreetPlan p) {
+    return new Turned(p.road(), p.entrance()).deep();
+  }
+
+  /**
+   * @param in how far past the entrance to stand, or before it
+   * @param turn 0 to look in, or 180 to look out
+   */
+  private static void road(
+      ClientGameTestContext game, TestSingleplayerContext world, StreetPlan p, String name, int in,
+      int turn, int up, int down) {
+    Turned road = new Turned(p.road(), p.entrance());
+    Vec3 at = road.place(road.wide() / 2.0, up, road.deep() - in);
+    int yaw =
+        switch (p.entrance()) {
+          case SOUTH -> 180;
+          case WEST -> -90;
+          case NORTH -> 0;
+          case EAST -> 90;
+        };
+    fly(game, world, at.x, at.y, at.z, yaw + turn, down);
+    shoot(game, "road-" + name);
   }
 
   /** Both views of the map, held up at the biggest crossing. */
   private static void maps(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> slot(mc) >= 0);
     game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
-    StreetSign sign = world.getServer().computeOnServer(s -> crossing(city(s)));
+    StreetPlan side = world.getServer().computeOnServer(s -> crossing(city(s)));
+    Turned road = new Turned(side.road(), side.entrance());
+    Vec3 sign = road.place(road.wide() / 2.0, 1, road.deep());
     world
         .getServer()
         .runOnServer(
             s -> {
               ServerPlayer p = player(s);
               p.setGameMode(GameType.CREATIVE);
-              p.teleportTo(p.level(), sign.x(), 1, sign.z(), Set.of(), -45, 60, true);
+              p.teleportTo(p.level(), sign.x, 1, sign.z, Set.of(), -45, 60, true);
             });
     shoot(game, "map-around");
     game.getInput().pressKey(o -> o.keyUse);
@@ -348,7 +369,7 @@ public final class LookAround implements FabricClientGameTest {
     int before = -1;
     for (int now = chunks(game); now != before; now = chunks(game)) {
       before = now;
-      game.waitTicks(100);
+      game.waitTicks(40);
     }
     game.takeScreenshot(TestScreenshotOptions.of("look-" + name).withSize(1600, 1000));
   }

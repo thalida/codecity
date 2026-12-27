@@ -18,6 +18,9 @@ public final class Palette {
 
   public static final String WINDOW = "window";
 
+  /** For where a whole wall's color would be too much, such as along a street. */
+  public static final String TRIM = "trim color";
+
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
   private final double age;
@@ -34,6 +37,9 @@ public final class Palette {
     }
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
+    // Without any of its own, trim is the color of the walls.
+    rows.put(TRIM, rows.get(WALL));
+    read(pack, name, Rows.TRIMS, color, TRIM);
   }
 
   private Palette(String color, double age, int patch) {
@@ -44,6 +50,7 @@ public final class Palette {
         Arrays.stream(ColorStep.values())
             .map(step -> List.of(new Choice(BuildingColors.ofFamily(color, step), 100)))
             .toList());
+    rows.put(TRIM, rows.get(WALL));
   }
 
   /** Only the file's color, for a pack without palettes. */
@@ -54,7 +61,7 @@ public final class Palette {
   private void read(PackDraft pack, String name, Rows kind, String row, String label) {
     if (!pack.rows(name, kind).contains(row)) return;
     List<List<Choice>> ages = new ArrayList<>();
-    // Walls already have the plain file color, so an age the pack leaves out still has its hue.
+    // Walls and trim already have a color, so an age the pack leaves out still has its hue.
     List<List<Choice>> plain = rows.get(label);
     List<Choice> before = List.of();
     for (int a : PackDraft.AGES) {
@@ -66,10 +73,10 @@ public final class Palette {
     rows.put(label, ages);
   }
 
-  /** Whether there is nothing here on a new building, only once it has aged. */
+  /** Whether a new building can go without it, because it gathers there with age. */
   public boolean comesWithAge(String label) {
     List<Choice> brandNew = rows.getOrDefault(label, List.of(List.of())).getFirst();
-    return !brandNew.isEmpty() && brandNew.stream().allMatch(c -> c.block().equals("air"));
+    return brandNew.stream().anyMatch(c -> c.block().equals("air"));
   }
 
   /** Whether a label says itself how many blocks change together. */

@@ -68,10 +68,7 @@ final class CityChunkGenerator extends ChunkGenerator {
     int z = chunk.getPos().z();
     city.get()
         .ifPresent(
-            c -> {
-              c.draw(x, z, (at, state) -> put(chunk, at, state));
-              c.signs().texts(x, z).forEach(chunk::setBlockEntityNbt);
-            });
+            c -> c.draw(x, z, (at, state) -> put(chunk, at, state)));
     return CompletableFuture.completedFuture(chunk);
   }
 

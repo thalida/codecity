@@ -43,11 +43,11 @@ public final class WorldSettings {
           new Field("STREETS", "LABEL_HEIGHT_FRAC"),
           new Field("STREETS", "LABEL_FILL"),
           new Field("STREETS", "LABEL_STROKE"),
-          new Field("SIGN_POSTS", "SHOWN"),
-          new Field("SIGN_POSTS", "HEIGHT"),
-          new Field("SIGN_POSTS", "POST"),
-          new Field("SIGN_POSTS", "SIGN"),
-          new Field("SIGN_POSTS", "LIGHT"),
+          new Field("STREET_LOOK", "WEAR"),
+          new Field("STREET_LOOK", "COLORS"),
+          new Field("STREET_LOOK", "LAMP_ROOM"),
+          new Field("STREET_LOOK", "DOORWAYS"),
+          new Field("STREET_LOOK", "PLOTS"),
           new Field("CITY_MAP", "SHOWN"),
           new Field("CITY_MAP", "DISTANCE"),
           new Field("CITY_MAP", "NAME_SIZE"),
@@ -197,6 +197,22 @@ public final class WorldSettings {
     JsonArray tiers = value(f).getAsJsonArray().deepCopy();
     tiers.get(tier).getAsJsonObject().add("width", number(width));
     set(f, tiers);
+  }
+
+  /** How many items a folder needs for one of the widths, between the steps beside it. */
+  public void setStart(Field f, int tier, double items) {
+    JsonArray tiers = value(f).getAsJsonArray().deepCopy();
+    double least = tier == 0 ? 0 : start(tiers, tier - 1) + 1;
+    double most =
+        tier == 0 ? 0 : tier + 1 < tiers.size() ? start(tiers, tier + 1) - 1 : Integer.MAX_VALUE;
+    if (!(items >= least && items <= most))
+      throw new IllegalArgumentException("each width has to start above the one before it");
+    tiers.get(tier).getAsJsonObject().addProperty("min_descendants", (int) items);
+    set(f, tiers);
+  }
+
+  private static double start(JsonArray tiers, int tier) {
+    return tiers.get(tier).getAsJsonObject().get("min_descendants").getAsDouble();
   }
 
   private void set(Field f, JsonElement value) {

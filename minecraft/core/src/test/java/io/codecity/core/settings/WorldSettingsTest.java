@@ -174,4 +174,21 @@ class WorldSettingsTest {
     assertEquals(52, SettingsLoader.worldLayout().tiers().get(1).width());
     assertEquals(narrowest, SettingsLoader.worldLayout().tiers().getFirst().width());
   }
+
+  @Test
+  void theFolderSizeEachStreetWidthStartsAtCanChange() {
+    Field streets = field("TIERS");
+    settings.use();
+    var before = SettingsLoader.worldLayout().tiers();
+    int next = before.get(2).minDescendants();
+    settings.setStart(streets, 1, next - 1);
+    settings.use();
+    assertEquals(next - 1, SettingsLoader.worldLayout().tiers().get(1).minDescendants());
+    assertThrows(
+        IllegalArgumentException.class, () -> settings.setStart(streets, 1, next),
+        "two widths would start at the same size");
+    assertThrows(
+        IllegalArgumentException.class, () -> settings.setStart(streets, 0, 1),
+        "the smallest folders would have no street");
+  }
 }

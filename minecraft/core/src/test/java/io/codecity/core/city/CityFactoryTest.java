@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
 import io.codecity.core.client.RepoAddress;
-import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.Manifest;
@@ -66,30 +65,6 @@ public class CityFactoryTest {
     City c = city("edge-files");
     assertEquals("c", building(c, "root/unmeasured.c").icon());
     assertEquals("image", building(c, "root/photo.png").icon());
-  }
-
-  /** Not over its parent, where the name of the street across from it could be in the way. */
-  @ParameterizedTest
-  @FieldSource("CASES")
-  void aStreetsNameIsWhereItLeavesItsParent(String name) {
-    City c = city(name);
-    Map<String, CityStreet> byPath = new HashMap<>();
-    c.streets().forEach(s -> byPath.put(s.path(), s));
-    for (StreetSign sign : StreetSign.of(c)) {
-      CityStreet s = sign.street();
-      BlockRect at = around(sign, 1);
-      assertTrue(at.overlaps(s.base()), s.path());
-      if (s.root()) continue;
-      CityStreet parent = byPath.get(LayoutEngine.parentPath(s.path()));
-      assertTrue(at.overlaps(parent.base()), s.path());
-      assertFalse(around(sign, 0).overlaps(parent.base()), s.path());
-    }
-  }
-
-  private static BlockRect around(StreetSign s, int blocks) {
-    int x = (int) Math.floor(s.x());
-    int z = (int) Math.floor(s.z());
-    return new BlockRect(x, z, x, z).grow(blocks);
   }
 
   @ParameterizedTest

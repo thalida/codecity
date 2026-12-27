@@ -21,7 +21,7 @@ just mc-editor              # change the building packs in the game
 just mc-look owner/repo     # tour a city in the real game and save pictures
 just mc-look owner/repo map # only the two views of its map
 just mc-look owner/repo streets # only from the plaza, the streets and above
-just mc-look owner/repo signs # only a sign post, up close and from down the street
+just mc-look owner/repo roads # only a new and an old street of every width
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
 just mc-export              # refresh what the tests compare against
@@ -96,6 +96,13 @@ sends each player where the icons of their city go (`CityIcons`), and
 `colour-families.json`. The file's name goes under its icon, and both show
 again, smaller, where the way to its door meets the street. They aren't blocks
 or entities, so nothing about them is saved.
+
+**Streets** follow the same rules as buildings, with a folder in place of a file
+(`FolderFacts`): how much is inside sets the width, its first file the style, its
+latest edit the wear, and its most common file type the color. `StreetPlan` says
+where each road starts and what leaves it, and `CityStreets` lays the packs'
+drawings there. A style with no street drawings uses those of the nearest style
+that has some.
 
 ## Why it is the way it is
 

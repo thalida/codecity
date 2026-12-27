@@ -4,6 +4,7 @@ import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.BuildingPack.Wanted;
@@ -91,11 +92,11 @@ public final class Workshop {
   /**
    * A building as a file would get it, on that file's plot, with its front to the south.
    *
-   * @param top right over the building, where its icon goes
+   * @param top right over the building or a street's entrance, where its icon or name goes
    * @param door where the way to its door leaves the plot
    */
   record Preview(
-      Place place, Place plot, String building, String palette, Vec3 top, Vec3 door) {}
+      Use use, Place place, Place plot, String building, String palette, Vec3 top, Vec3 door) {}
 
   /** What the menus and outlines show, safe to read while the world changes. */
   record Shown(
@@ -307,9 +308,41 @@ public final class Workshop {
           double along = from.door(wanted, m.building(), b.door()).orElse(wanted.plot() / 2.0);
           preview =
               new Preview(
-                  place, plot, m.building(), m.palette(),
+                  Use.BUILDING, place, plot, m.building(), m.palette(),
                   corner.add(from.peak(wanted, m.building(), b.bulk())),
                   corner.add(along, 0, wanted.plot()));
+        });
+    show();
+  }
+
+  /** The same for a piece of a street. */
+  void preview(String pack, Use use, BuildingPack.Ground ground, String piece, String palette) {
+    if (preview != null) clear(preview.plot);
+    preview = null;
+    BuildingPack from = packs.get(pack).now.made();
+    Optional<String> own =
+        palette.isEmpty() ? from.palette(ground.seed()) : Optional.of(palette);
+    Optional<String> name =
+        piece.isEmpty()
+            ? from.piece(use, ground)
+            : Optional.of(piece).filter(n -> from.covers(n, ground));
+    name.ifPresent(
+        n -> {
+          var blocks = from.lay(n, ground, own, builder).blocks();
+          var rows = blocks.keySet().stream().mapToInt(Vec3i::getY).summaryStatistics();
+          int deep = Math.min(0, rows.getMin());
+          Vec3i size = new Vec3i(ground.wide(), rows.getMax() + 1 - deep, ground.deep());
+          BlockPos at = new BlockPos(-AISLE - ground.wide(), GROUND + 1, -ROW_WIDTH);
+          Place all = new Place(at.above(deep), size);
+          put(blocks, new Place(at, size));
+          var entrance = from.entrance(n);
+          Vec3 corner = Vec3.atLowerCornerOf(at);
+          double middle = ground.wide() / 2.0;
+          preview =
+              new Preview(
+                  use, all, all, n, own.orElse(""),
+                  corner.add(middle, entrance.high(), ground.deep() - entrance.top()),
+                  corner.add(middle, 0, ground.deep()));
         });
     show();
   }

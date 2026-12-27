@@ -38,7 +38,7 @@ final class Look {
   private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
 
   /** One entry in the list of what fills a spot, which CodeCity knows and no palette does. */
-  static final List<String> FROM_THE_FILE = List.of(Palette.WALL, Palette.WINDOW);
+  static final List<String> FROM_THE_FILE = List.of(Palette.WALL, Palette.WINDOW, Palette.TRIM);
 
   /** The color of each way a building can grow. */
   static final Map<Building.Way, Integer> WAYS =

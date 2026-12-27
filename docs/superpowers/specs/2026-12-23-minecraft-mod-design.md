@@ -452,14 +452,14 @@ Binary files and media keep their CodeCity shapes, and empty files are vacant lo
 - The repo's top folder is the main street. Each subfolder is a side street that branches off at a right angle, and its own subfolders branch off that.
 - Files and subfolders run along the street in alphabetical order, starting from the gem. Each takes whichever side of the road has space sooner, so names run A to Z down both sides.
 - Every building faces its street, right beside the road. `DISTANCE_FROM_ROAD` moves it back.
-- Each street's name floats low over the end where it meets its parent, always facing you and no wider than the street. As many show as are in view, up to a setting.
+- A name floats over every street's entrance, always facing you and no wider than the street. It says which street is ahead: its own on the way in, its parent's on the way out. As many show as are in view, up to a setting.
 - The road past the gem stays empty for one gem-width before the first building, so the gem and plaza always have open space.
 
 **How a street looks:** a flat end where it joins its parent and a rounded open end (the main street is rounded at both), from CodeCity. There are no sidewalks: the whole street is the path (Thalida's decision). Streets are also narrower than CodeCity's, through its own `TIERS` setting: 5, 7, 9, 11 and 15 blocks, wider for folders that hold more.
 
 **Added for Minecraft (call):** crossings at junctions, a path from the road to each door, and street furniture that grows with width.
 
-**Natural gaps:** a street wears the style of the era most of its files came from, counting files in its subfolders. Ties go to the older era.
+**What a folder says about its street** (Thalida, 2026-12-27), counting everything below it: how much is inside sets the width and how grand it is, its first file the style, its latest edit the wear, and its most common file type the color of its trim. Bigger entrances go with wider streets, from two low posts to a gate. Every front door has a path in its file's color with a lantern on each side, so you can tell the front from the back.
 
 | Era          | Lamps and furniture                 | Road edge                   |
 | ------------ | ----------------------------------- | --------------------------- |

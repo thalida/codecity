@@ -109,7 +109,12 @@ final class SettingsTab extends EditorScreen.Tab {
           String says = from == 0 ? "Smallest folders" : "From " + from + " items";
           double width = step.get("width").getAsDouble();
           y = ui.heading(says, x, y);
-          y = number(says, width, 4, x, y, w, (s, n) -> s.setWidth(f, tier, n));
+          if (tier > 0) {
+            ui.text("Items in the folder", x, y, Look.QUIET);
+            y = number(says + " start", from, 1, x, y + 11, w, (s, n) -> s.setStart(f, tier, n));
+          }
+          ui.text("Width", x, y, Look.QUIET);
+          y = number(says, width, 4, x, y + 11, w, (s, n) -> s.setWidth(f, tier, n));
         }
         y += 4;
       }

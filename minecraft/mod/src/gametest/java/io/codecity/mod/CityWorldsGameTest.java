@@ -1,7 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
-import io.codecity.core.city.SignPost;
+import io.codecity.core.city.StreetPlan;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
@@ -20,13 +20,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.phys.Vec3;
 
 public class CityWorldsGameTest {
   private static MinecraftServer server(GameTestHelper helper) {
@@ -325,9 +326,11 @@ public class CityWorldsGameTest {
     }
     helper.assertValueEqual(sent.streets().size(), city.streets().size(), "street names");
     for (CityIcons.Street s : sent.streets()) {
-      BlockPos ground = BlockPos.containing(s.x(), s.y() - 1, s.z());
-      helper.assertFalse(level.getBlockState(ground).isAir(), "Nothing under " + s);
-      helper.assertTrue(level.getBlockState(ground.above()).isAir(), "Inside something: " + s);
+      BlockPos top = BlockPos.containing(s.x(), s.y(), s.z());
+      helper.assertTrue(level.getBlockState(top).isAir(), "Inside something: " + s);
+      helper.assertTrue(
+          s.out().equals(s.seenFrom(ahead(s, -5))) && s.name().equals(s.seenFrom(ahead(s, 5))),
+          "Doesn't name the street ahead: " + s);
     }
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);
@@ -336,28 +339,67 @@ public class CityWorldsGameTest {
     helper.succeed();
   }
 
+  /** A place on the way out of a street, or with a number under 0, still on it. */
+  private static Vec3 ahead(CityIcons.Street s, int blocks) {
+    return new Vec3(
+        s.x() + blocks * Math.sin(s.way()), s.y(), s.z() + blocks * Math.cos(s.way()));
+  }
+
   @GameTest
-  public void signPostsNameTheirStreets(GameTestHelper helper) {
-    CityStore.Entry entry = TestCities.save(server(helper), "posts", "nested-600");
+  public void youCanWalkIntoEveryStreetAndUpToEveryDoor(GameTestHelper helper) {
+    CityStore.Entry entry = TestCities.save(server(helper), "walk", "nested-600");
     ServerLevel level = worlds(helper).open(entry);
-    City city = worlds(helper).city(level.dimension()).orElseThrow().city();
-    int height = SettingsLoader.signPosts().height();
-    List<SignPost> posts = SignPost.of(city);
-    helper.assertFalse(posts.isEmpty(), "No posts");
-    for (SignPost p : posts)
-      for (SignPost.Arm arm : List.of(p.side(), p.main())) {
-        BlockPos at = new BlockPos(p.x() + arm.dx(), height, p.z() + arm.dz());
-        if (!(level.getBlockEntity(at) instanceof SignBlockEntity sign))
-          throw helper.assertionException("No sign for " + arm);
-        for (SignTextSlot side : SignTextSlot.values()) {
-          String says =
-              sign.getText(side).getMessages(false).stream()
-                  .map(Component::getString)
-                  .collect(Collectors.joining());
-          helper.assertValueEqual(says, arm.name(), "sign");
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    for (StreetPlan p : StreetPlan.of(drawing.city())) {
+      Turned road = new Turned(p.road(), p.entrance());
+      for (int in = -2; in < Math.min(40, road.deep()); in++) {
+        if (p.from() == null && in < 0) continue;
+        Vec3 at = road.place(road.wide() / 2.0, 1, road.deep() - in - 0.5);
+        for (int x = 0; x < road.wide(); x++) {
+          BlockPos ground = BlockPos.containing(road.place(x + 0.5, 0, road.deep() - in - 0.5));
+          helper.assertFalse(level.getBlockState(ground).isAir(), "A hole in " + p.street());
         }
+        // Further in there may be something in the middle to walk around.
+        if (in >= 8) continue;
+        for (double aside : new double[] {-1, 0, 1})
+          assertClear(
+              helper, level, road.place(road.wide() / 2.0 + aside, 1, road.deep() - in - 0.5),
+              p.street().path() + " " + at);
       }
+    }
+    for (CityBuilding b : drawing.city().buildings()) {
+      if (b.lot()) continue;
+      Vec3 out = Vec3.atLowerCornerOf(turnedOut(b));
+      Vec3 door = drawing.buildings().door(b);
+      for (double far : new double[] {0.5, 1.5})
+        assertClear(helper, level, door.add(out.scale(far)), "door " + door + " of " + b);
+    }
     helper.succeed();
+  }
+
+  private static Vec3i turnedOut(CityBuilding b) {
+    return switch (b.door()) {
+      case NORTH -> new Vec3i(0, 0, -1);
+      case SOUTH -> new Vec3i(0, 0, 1);
+      case WEST -> new Vec3i(-1, 0, 0);
+      case EAST -> new Vec3i(1, 0, 0);
+    };
+  }
+
+  private static void assertClear(
+      GameTestHelper helper, ServerLevel level, Vec3 at, String what) {
+    BlockPos foot = BlockPos.containing(at);
+    for (BlockPos p : List.of(foot, foot.above())) {
+      var shape = level.getBlockState(p).getCollisionShape(level, p);
+      // Moss is something to step on, not to climb.
+      helper.assertTrue(
+          shape.isEmpty() || shape.max(Direction.Axis.Y) < 0.1,
+          "In the way at " + what + ": " + level.getBlockState(p) + " under "
+              + level.getBlockState(p.above()) + " " + p);
+    }
+    helper.assertFalse(
+        level.getBlockState(foot.below()).getCollisionShape(level, foot.below()).isEmpty(),
+        "Nothing to walk on at " + what);
   }
 
   @GameTest

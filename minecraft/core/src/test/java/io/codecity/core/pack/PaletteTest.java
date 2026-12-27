@@ -149,4 +149,15 @@ class PaletteTest {
   void saysNothingAboutLabelsItDoesNotHave() {
     assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 7, 1, 2, 3));
   }
+
+  @Test
+  void trimIsTheWallColorUntilItHasItsOwn() {
+    PackDraft pack = pack();
+    assertEquals(
+        new Palette(pack, "One", "red", 0).block(Palette.WALL, 7, 1, 2, 3),
+        new Palette(pack, "One", "red", 0).block(Palette.TRIM, 7, 1, 2, 3));
+    pack.setBlocks("One", Rows.TRIMS, "red", 0, List.of(new Choice("bricks", 100)));
+    assertEquals(1, share(pack, 0, Palette.TRIM, "bricks"));
+    assertEquals(0, share(pack, 0, Palette.WALL, "bricks"));
+  }
 }

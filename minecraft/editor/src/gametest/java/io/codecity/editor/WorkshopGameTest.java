@@ -1,12 +1,14 @@
 package io.codecity.editor;
 
 import io.codecity.core.pack.Grow.Span;
-import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
-import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building.Way;
+import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -395,6 +397,32 @@ public final class WorkshopGameTest {
       seen.add(lower);
     }
     t.assertTrue(seen.size() == 2, "some doors should stay and some go");
+    t.succeed();
+  }
+
+  @GameTest
+  public void aStreetIsShownAtTheSizeAskedFor(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    Map<BlockPos, BlockState> drawn = new HashMap<>();
+    for (int x = 0; x < 5; x++)
+      for (int z = 0; z < 3; z++)
+        drawn.put(new BlockPos(x, 0, z), Blocks.GRAVEL.defaultBlockState());
+    BlockState lamp = Blocks.GLOWSTONE.defaultBlockState();
+    drawn.put(new BlockPos(0, 1, 2), lamp);
+    Building road =
+        new Building(new Vec3i(5, 2, 3), 1, drawn, Map.of(), new CompoundTag())
+            .withUse(Use.STREET)
+            .withRepeats(Way.ACROSS, List.of(new Span(2, 2)))
+            .withRepeats(Way.BACK, List.of(new Span(1, 1)));
+    m.w.change(m.id, s -> s.with("road", road));
+    m.w.preview(m.id, Use.STREET, new BuildingPack.Ground(9, 20, "red", 0, 7), "", "");
+    Workshop.Preview p = m.w.shown().preview();
+    t.assertTrue(p.building().equals("road"), "got " + p);
+    t.assertTrue(p.plot().size().equals(new Vec3i(9, 2, 20)), "got " + p.plot());
+    t.assertTrue(count(m, Blocks.GRAVEL) == 9 * 20, "it covers all of the ground");
+    t.assertTrue(count(m, Blocks.GLOWSTONE) == 1, "its entrance is there once");
+    m.w.preview(m.id, new Wanted(5, 1, "red", 0, 7), "road", "");
+    t.assertTrue(m.w.shown().preview() == null, "a street is never a file's building");
     t.succeed();
   }
 

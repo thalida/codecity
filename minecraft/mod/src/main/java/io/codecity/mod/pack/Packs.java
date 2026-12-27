@@ -1,6 +1,9 @@
 package io.codecity.mod.pack;
 
+import io.codecity.core.city.City;
+import io.codecity.core.city.CityBuilding;
 import io.codecity.core.pack.Choose;
+import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.PackDraft.Ages;
 import java.io.IOException;
@@ -75,6 +78,11 @@ public record Packs(List<Ages> ages, List<List<BuildingPack>> styles) {
       }
     }
     return new BuildingPack(buildings, draft);
+  }
+
+  /** Which of these styles each file and folder of a city gets. */
+  public Eras eras(City city) {
+    return new Eras(city.buildings().stream().map(CityBuilding::created).toList(), ages);
   }
 
   /** The pack for a file in this style. Packs for the same ages share its files evenly. */
