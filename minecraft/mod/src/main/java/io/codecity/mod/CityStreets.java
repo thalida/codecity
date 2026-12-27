@@ -41,16 +41,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** What the packs lay on one city's streets, each piece made when a chunk under it is drawn. */
 final class CityStreets {
-  /** How many blocks to each side of a door stay free, and half as far as they go onto the road. */
-  private static final int WAY_OUT = 1;
   /** As high as something can be and still be walked over, in blocks. */
   private static final double STEP = 0.1;
-  /** How many blocks behind the start of a street stay free, so the way in is easy to see. */
-  private static final int WAY_IN = 8;
-  /** How many spots are tried for one thing beside the road. */
-  private static final int TRIES = 4;
-  /** How many blocks stay free on both sides of it along the road. */
-  private static final int BESIDE = 2;
 
   /** A drawing and the ground it covers. */
   private record Piece(
@@ -177,8 +169,9 @@ final class CityStreets {
     if (door == null) return;
     int plot = door.plot().wide();
     int at = (int) Math.floor(door.along());
+    int room = look.doorRoom();
     List<BlockRect> clear = doors.computeIfAbsent(p.street().path(), k -> new ArrayList<>());
-    clear.add(door.plot().part(at - WAY_OUT, plot, 2 * WAY_OUT + 1, 2 * WAY_OUT).at());
+    clear.add(door.plot().part(at - room, plot, 2 * room + 1, 2 * room).at());
     long seed = CityBuildings.number(b.path());
     Ground most = new Ground(plot, plot, b.age(), seed);
     if (look.cover())
@@ -299,8 +292,9 @@ final class CityStreets {
   private void things(
       Piece p, Map<BlockPos, BlockState> road, int entrance, Map<Long, List<Spot>> out) {
     int room = look.thingsRoom();
+    int beside = look.thingsBeside();
     int inner = p.ground.wide() - 2;
-    int length = p.ground.deep() - Math.max(entrance, WAY_IN);
+    int length = p.ground.deep() - Math.max(entrance, look.entranceRoom());
     if (room <= 0) return;
     Set<BlockPos> taken = new HashSet<>();
     road.forEach(
@@ -309,7 +303,7 @@ final class CityStreets {
         });
     Optional<String> palette = p.pack.palette(p.ground.seed());
     for (int slot = 0; slot < length / room; slot++)
-      for (int go = 0; go < TRIES; go++) {
+      for (int go = 0; go < look.thingsTries(); go++) {
         long seed = CityBuildings.number(path(p.street) + "/" + slot + "/" + go);
         String name = p.pack.thing(inner / 2, seed).orElse(null);
         if (name == null) return;
@@ -321,7 +315,7 @@ final class CityStreets {
         Predicate<BlockPos> full =
             at -> taken.contains(at) || road.containsKey(at.below()) && inTheWay(p, p.at.place(at));
         if (BlockPos.betweenClosedStream(
-                x - 1, 0, z - BESIDE, x + size.getZ(), 0, z + size.getX() - 1 + BESIDE)
+                x - 1, 0, z - beside, x + size.getZ(), 0, z + size.getX() - 1 + beside)
             .anyMatch(full)) continue;
         Turned at = p.at.part(x, z, size.getZ(), size.getX()).from(left);
         Ground ground = new Ground(size.getX(), size.getZ(), p.ground.age(), seed);

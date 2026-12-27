@@ -419,6 +419,42 @@
       "max": 64,
       "step": 1
     },
+    "THINGS_BESIDE": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Space beside things",
+      "tip": "How many blocks stay free on both sides of a bench, cart or barrel beside a street.",
+      "min": 0,
+      "max": 16,
+      "step": 1
+    },
+    "THINGS_TRIES": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Tries for each thing",
+      "tip": "How many spots are tried for each bench, cart or barrel. Raise it to fill more of the places where doors and lamps leave little room.",
+      "min": 1,
+      "max": 16,
+      "step": 1
+    },
+    "ENTRANCE_ROOM": {
+      "kind": "slider",
+      "default": 8,
+      "label": "Clear space at entrances",
+      "tip": "How many blocks behind the start of a street stay free of benches, carts and barrels, so the way in is easy to see.",
+      "min": 0,
+      "max": 64,
+      "step": 1
+    },
+    "DOOR_ROOM": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Clear space at doors",
+      "tip": "How many blocks to each side of a front door stay free of lamps and things.",
+      "min": 0,
+      "max": 8,
+      "step": 1
+    },
     "DOORWAYS": {
       "kind": "toggle",
       "default": true,

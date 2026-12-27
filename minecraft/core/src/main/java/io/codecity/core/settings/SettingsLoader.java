@@ -241,6 +241,10 @@ public final class SettingsLoader {
         number(world, group, "WEAR"),
         (int) number(world, group, "LAMP_ROOM"),
         (int) number(world, group, "THINGS_ROOM"),
+        (int) number(world, group, "THINGS_BESIDE"),
+        (int) number(world, group, "THINGS_TRIES"),
+        (int) number(world, group, "ENTRANCE_ROOM"),
+        (int) number(world, group, "DOOR_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean());
   }
