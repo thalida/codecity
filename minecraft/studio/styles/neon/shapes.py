@@ -4,7 +4,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 with contextlib.redirect_stdout(io.StringIO()):
     import nkit; real=nkit.write; nkit.write=lambda *a,**k:None
     import importlib.util as U
-    def load(n):  # by path: the medieval folder has files of the same names
+    def load(n):
         q=U.spec_from_file_location('neon_'+n,HERE+n+'.py'); k=U.module_from_spec(q); q.loader.exec_module(k); return k
     m,c,p=map(load,('m4','c4','p4')); sys.modules['p4']=p; b5=load('b5'); s,t=map(load,('s4','t4'))
 F4=lambda n:[4*i for i in range(n)]

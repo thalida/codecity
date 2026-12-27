@@ -1,6 +1,6 @@
 """nkit.py : what every neon building is drawn with. Front is +z; a Side draws on one wall as if you stood in front of it."""
 import sys,os,re
-HERE=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.insert(0,HERE+'../medieval')
+HERE=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.append(HERE+'../shared')
 from kit import B,st,sl,td,log
 WALL='cyan_concrete'; FR='gray_concrete'; EDGE='polished_deepslate'; BASE='deepslate_tiles'; PLAIN='light_gray_concrete'; SIGN='black_concrete'
 PANE='light_blue_stained_glass'; DARK='gray_stained_glass'; CU='waxed_cut_copper'; PIPE='waxed_copper_block'; BOX='smooth_stone'; LIT='sea_lantern'

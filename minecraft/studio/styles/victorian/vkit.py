@@ -4,7 +4,6 @@ in front of it: u runs left to right, o is how far out of the wall."""
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../medieval"))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 from kit import B, sl, st, td  # noqa: E402,F401
 from packing import late  # noqa: E402
@@ -163,13 +162,14 @@ def spire(b, cx, cz, y, radii, v, tip=3):
 
 
 def chimney(b, x, z, y0, y1, w=2, d=4, pots=True):
-    """Brick, a pale band, and a row of clay pots. It stands on the roof, so no brick shows through a dormer."""
+    """Brick, a pale band, and a row of clay pots around a fire. It stands on the roof, so no brick shows through a dormer."""
     for i in range(x, x + w):
         for j in range(z, z + d):
             b.box(i, max((y for y in range(y0, y1) if (i, y, j) in b.d), default=y0), j, i, y1, j, BRICK)
     ring(b, x, x + w - 1, z, z + d - 1, y1 - 3, TRIM)
     if pots:
         b.box(x, y1 + 1, z, x + w - 1, y1 + 1, z + d - 1, "flower_pot")
+        b.p(x, y1 + 1, z + d // 2, "campfire[lit=true,signal_fire=true]")
 
 
 def ring(b, x0, x1, z0, z1, y, v):

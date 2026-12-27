@@ -1,4 +1,5 @@
 """Drafting helpers: they only write block lists to place by hand-made design files."""
+import os,sys; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared'))
 from kit import *
 STONE,STB='stone_bricks','stone_brick'; LOG,BM='dark_oak_log','dark_oak'; WALL='white_wool'
 RF,RFP='spruce','spruce_planks'; ED,EDP='cobbled_deepslate','cobbled_deepslate'; FL='oak_planks'; PANE='glass_pane'; SH='spruce'

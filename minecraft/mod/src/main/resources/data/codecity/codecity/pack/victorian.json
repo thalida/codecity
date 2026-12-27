@@ -3,6 +3,7 @@
   "labels": [
     "chimney",
     "chimney pot",
+    "chimney fire",
     "rail",
     "porch floor",
     "path",
@@ -106,6 +107,20 @@
             {
               "block": "air",
               "percent": 70
+            }
+          ]
+        },
+        "chimney fire": {
+          "0": [
+            {
+              "block": "campfire",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -1958,6 +1973,20 @@
             {
               "block": "air",
               "percent": 70
+            }
+          ]
+        },
+        "chimney fire": {
+          "0": [
+            {
+              "block": "campfire",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
