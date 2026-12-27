@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -249,6 +250,19 @@ final class PalettesTab extends EditorScreen.Tab {
             choices(c, old -> PackDraft.withPercent(old, c.index, to));
           });
       y = ui.lines("The others share the rest.", x, y + 22, w, Look.HINT) + 8;
+    }
+    if (c.rows == Rows.LABELS) {
+      y = ui.heading("Patch size for " + c.row, x, y);
+      String in = open;
+      ui.field(
+          "Label patch size", x, y, w, d.patch(in, c.row).map(String::valueOf).orElse(""),
+          String.valueOf(d.patch(in)), null,
+          s -> {
+            Optional<Integer> to =
+                s.isBlank() ? Optional.empty() : Optional.of(Ui.number(s));
+            edit(n -> n.setPatch(in, c.row, to));
+          });
+      y = ui.lines("1 is each on its own. Empty goes by the palette.", x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {
       y = ui.heading("Brightness", x, y);

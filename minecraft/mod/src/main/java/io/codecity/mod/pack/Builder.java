@@ -69,7 +69,7 @@ public final class Builder {
       Building b, Grown grown, Palette palette, long file) {
     Map<BlockPos, BlockState> out = new HashMap<>();
     Map<BlockPos, BlockPos> spots = grow(b, grown);
-    Map<BlockPos, BlockPos> lamps = lamps(b, spots);
+    Map<BlockPos, BlockPos> lamps = lamps(b, spots, palette);
     spots.forEach(
         (to, from) -> {
           BlockState placed = b.blocks().get(from);
@@ -100,12 +100,18 @@ public final class Builder {
     return out;
   }
 
-  /** One spot for each lamp: glowing blocks that touch and share a label go out together. */
-  private static Map<BlockPos, BlockPos> lamps(Building b, Map<BlockPos, BlockPos> grown) {
+  /**
+   * One spot for each lamp: glowing blocks that touch and share a label go out together, unless the
+   * label has its own patch size.
+   */
+  private static Map<BlockPos, BlockPos> lamps(
+      Building b, Map<BlockPos, BlockPos> grown, Palette palette) {
     Map<BlockPos, String> glows = new HashMap<>();
     grown.forEach(
         (to, from) -> {
-          if (b.blocks().get(from).getLightEmission() > 0) glows.put(to, b.label(from));
+          String label = b.label(from);
+          if (b.blocks().get(from).getLightEmission() > 0 && !palette.hasOwnPatch(label))
+            glows.put(to, label);
         });
     Map<BlockPos, BlockPos> out = new HashMap<>();
     // In order, so a lamp has the same spot on every computer.

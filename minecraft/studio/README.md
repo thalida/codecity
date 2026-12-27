@@ -26,11 +26,13 @@ looks good. Check one pack at a time: two at once trip over each other.
 ## Windows
 
 `tools/write.py` makes all glass the file's color, puts the game's invisible
-light behind it and a black wall behind that, the same way in every style. It
-takes out any other light inside. It adds three labels: `window light` and
-`next window light` (for walls of glass, which light up in bays), and
-`window back`. Each palette says how bright the light is at each age, such as
-`light[level=8]`. The editor has a Brightness box for it.
+light right behind it and fills everything else inside with black, the same way
+in every style. It also finds corners for cobwebs under roofs and ledges. It
+adds three labels: `window light`, `window back` (the black you see through a
+window) and `cobweb`. Each palette says how bright the light is and how many
+cobwebs there are at each age, such as `light[level=8]`. The editor has a
+Brightness box for the light. A label can have its own patch size there too: 1
+lets every light fade on its own.
 
 ## Looking at it in the game
 

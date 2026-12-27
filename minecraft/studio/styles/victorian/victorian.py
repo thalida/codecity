@@ -33,8 +33,8 @@ ROWS = {
     "chimney": worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
     "chimney pot": worn("flower_pot", ("flower_pot", 100), gone=(("flower_pot", 30), ("air", 70))),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),
-    "porch floor": worn("spruce_planks", ("spruce_planks", 80), ("mangrove_planks", 20), gone=(("spruce_planks", 45), ("mud_bricks", 30), ("coarse_dirt", 25))),
-    "path": worn("smooth_stone", ("smooth_stone", 62), ("andesite", 23), ("mossy_cobblestone", 15), gone=(("andesite", 28), ("cobblestone", 24), ("mossy_cobblestone", 28), ("coarse_dirt", 20))),
+    "porch floor": worn("spruce_planks", ("spruce_planks", 75), ("dark_oak_planks", 25), gone=(("spruce_planks", 45), ("dark_oak_planks", 30), ("coarse_dirt", 25))),
+    "path": worn("smooth_stone", ("smooth_stone", 65), ("andesite", 35), gone=(("smooth_stone", 15), ("andesite", 50), ("cobblestone", 35))),
     "lamp": {100: ["air"]},
 }
 
@@ -52,21 +52,21 @@ COPPER = worn(
     ("waxed_oxidized_cut_copper", 60),
     gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 18), ("air", 16)),
 )
-RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 50), ("waxed_weathered_lightning_rod", 50), gone=(("waxed_oxidized_lightning_rod", 100),))
+RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
 PALETTES = {
     "Marble": palette(
-        stone("polished_calcite", "calcite", "tuff"),
-        stone("polished_calcite_wall", "diorite_wall", "tuff_wall"),
-        stone("polished_calcite_bricks", "calcite", "tuff_bricks"),
+        stone("polished_calcite", "calcite", "diorite"),
+        stone("polished_calcite_wall", "diorite_wall", "andesite_wall"),
+        stone("polished_calcite_bricks", "calcite", "diorite"),
         GREY,
         SLATE,
         RODS,
         "pale_oak_fence",
     ),
     "Sandstone": palette(
-        stone("smooth_sandstone", "sandstone", "cobblestone"),
-        stone("sandstone_wall", "granite_wall", "cobblestone_wall"),
-        stone("sandstone", "smooth_sandstone", "mossy_cobblestone"),
+        stone("smooth_sandstone", "sandstone", "white_terracotta"),
+        worn("sandstone_wall", ("sandstone_wall", 75), ("end_stone_brick_wall", 25), gone=(("sandstone_wall", 45), ("end_stone_brick_wall", 55))),
+        stone("sandstone", "smooth_sandstone", "white_terracotta"),
         stone("polished_tuff", "tuff_bricks", "tuff"),
         COPPER,
         RODS,

@@ -198,6 +198,25 @@ public final class PackDraft {
         });
   }
 
+  /** The patch size of one label's own, or nothing if it goes by its palette's. */
+  public Optional<Integer> patch(String palette, String label) {
+    JsonObject rows = shownRows(palette, Rows.LABELS);
+    if (!rows.has(label) || !rows.getAsJsonObject(label).has(PATCH)) return Optional.empty();
+    return Optional.of(rows.getAsJsonObject(label).get(PATCH).getAsInt());
+  }
+
+  public void setPatch(String palette, String label, Optional<Integer> blocks) {
+    change(
+        next -> {
+          if (blocks.orElse(1) < 1)
+            throw new IllegalArgumentException("a patch is at least 1 block");
+          requireKnown(rows(palette, Rows.LABELS), label);
+          JsonObject row = child(rowsOf(next, palette, Rows.LABELS), label);
+          row.remove(PATCH);
+          blocks.ifPresent(n -> row.addProperty(PATCH, n));
+        });
+  }
+
   public List<String> rows(String palette, Rows rows) {
     if (rows != Rows.LABELS) return FILE_COLORS;
     return List.copyOf(shownRows(palette, rows).keySet());

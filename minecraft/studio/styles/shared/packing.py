@@ -4,6 +4,9 @@ import os
 from pathlib import Path
 
 HUES = "red orange yellow green lime cyan light_blue blue purple magenta pink".split()
+# What each file color's walls wear into: the closest block to its own hue. Terracotta where it is
+# close, wool where terracotta would turn gray or brown.
+WORN = {c: f"{c}_{'terracotta' if c in ('red', 'orange', 'yellow', 'green', 'pink') else 'wool'}" for c in HUES}
 FORMS = ("_slab", "_stairs", "_wall")
 LATE = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
 
@@ -31,8 +34,8 @@ def look(rows, often=1):
     blocks = {k: {a: c for a, c in ages.items() if c != [None]} for k, ages in rows.items()}
     walls = {
         c: {
-            50: [(f"{c}_concrete", 74), (f"{c}_terracotta", 26)],
-            100: [(f"{c}_concrete", 46), (f"{c}_terracotta", 26), ("mud_bricks", 10), ("air", 18)],
+            50: [(f"{c}_concrete", 70), (WORN[c], 30)],
+            100: [(f"{c}_concrete", 30), (WORN[c], 52), ("air", 18)],
         }
         for c in HUES
     }

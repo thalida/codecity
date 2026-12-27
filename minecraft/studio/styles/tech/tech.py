@@ -23,7 +23,7 @@ BY = {
 ROWS = {
     "beam": stone("smooth_stone", "stone", "cobblestone"),
     "panel": worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 30), ("andesite", 45), ("air", 25))),
-    "slats": worn("gray_concrete", ("gray_concrete", 100), gone=(("gray_concrete", 60), ("gray_terracotta", 40))),
+    "slats": worn("gray_concrete", ("gray_concrete", 100), gone=(("gray_concrete", 55), ("deepslate_tiles", 45))),
     "foot": stone("polished_tuff", "tuff", "cobblestone"),
     "stair": stone("polished_andesite", "andesite", "cobblestone"),
     "rail": worn("iron_bars", ("iron_bars", 80), ("air", 20), gone=(("iron_bars", 40), ("air", 60))),
@@ -36,9 +36,9 @@ def palette(frame, pipe):
     return look({**ROWS, "frame": frame})
 
 
-# Steel dulls and then rusts; the white paint of the other one flakes to bare stone.
-STEEL = worn("iron_block", ("iron_block", 58), ("light_gray_concrete", 27), ("andesite", 15), gone=(("iron_block", 22), ("andesite", 38), ("brown_terracotta", 40)))
-WHITE = worn("smooth_quartz", ("smooth_quartz", 62), ("polished_diorite", 38), gone=(("polished_diorite", 34), ("diorite", 36), ("brown_terracotta", 30)))
+# Steel dulls and the white paint of the other one flakes, both to pale stone.
+STEEL = worn("iron_block", ("iron_block", 62), ("polished_diorite", 38), gone=(("iron_block", 22), ("polished_diorite", 40), ("andesite", 38)))
+WHITE = worn("smooth_quartz", ("smooth_quartz", 62), ("polished_diorite", 38), gone=(("smooth_quartz", 20), ("polished_diorite", 38), ("diorite", 42)))
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
 PALETTES = {"Steel": palette(STEEL, QUARTZ), "White": palette(WHITE, QUARTZ)}
 LABELS = list(PALETTES["Steel"]["blocks"])

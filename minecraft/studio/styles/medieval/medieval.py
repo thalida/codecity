@@ -1,5 +1,6 @@
 """The medieval pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
-import os
+import os,sys
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN
 class Ints(list): pass
 LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
 def g(src,often=1,most=None):
@@ -20,12 +21,12 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'frame':{0:['spruce_log'],50:[('spruce_log',60),('dark_oak_log',40)],100:[('dark_oak_log',65),('spruce_log',20),('stripped_dark_oak_log',15)]},
  'beams':{0:['dark_oak_planks']},
  'roof edge':{0:['spruce_planks'],50:[('spruce_planks',80),('dark_oak_planks',20)],100:[('dark_oak_planks',65),('spruce_planks',35)]},
- 'roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[(TL,20),(BR,25),(CD,40),(MC,15)]},
+ 'roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[(TL,20),(BR,25),(CD,55)]},
  'worn roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('air',75),(CD,25)]},
  'rafters':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('dark_oak_planks',75),(CD,25)]},
  'loose trim':{100:['air']},'loose beam':{0:['dark_oak_planks'],100:['air']},'carved stone':{0:['chiseled_stone_bricks']},
  'roof boards':{0:['dark_oak_planks'],100:[('air',55),('dark_oak_planks',45)]},
- 'roof valley':{0:[TL],50:[(BR,40),(CD,35),(MC,25)],100:[(BR,20),(CD,35),(MC,45)]},
+ 'roof valley':{0:[TL],50:[(BR,50),(CD,50)],100:[(BR,25),(CD,75)]},
  'stone foot':{0:[SB],50:[(SB,35),(MB,35),(MC,30)],100:[(CB,30),(MB,35),(MC,35)]},
  'damp stone':{0:[SB],50:[(SB,50),(MB,50)],100:[(CB,40),(MB,60)]},
  'stone':{0:[SB],50:[(SB,70),(CB,20),(MB,10)],100:[(SB,20),(CB,45),(MB,35)]},
@@ -39,7 +40,6 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'fallen stones':{0:['air'],100:[('cobbled_deepslate',50),('mossy_cobblestone',50)]},
  'bars':{100:[('iron_bars',45),('air',55)]},
  'moss':{0:['air'],50:['moss_carpet']},
- 'cobweb':{0:['air'],50:['cobweb']},
  'boards':{0:['air'],50:['spruce_trapdoor'],100:[('spruce_trapdoor',50),('air',50)]},
  'loose board':{0:['air'],50:['spruce_trapdoor'],100:['air']},
  'shutters':{0:['spruce_trapdoor'],100:[('spruce_trapdoor',35),('air',65)]},
@@ -49,8 +49,8 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'loose hay':{50:[('hay_block',60),('air',40)],100:['air']},
  'pond':{100:['mud']},
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
- # a ruin keeps its color, but the plaster drops off: bare clay and holes between the timbers
- 'walls':{c:{100:[(c+'_wool',36),(c+'_terracotta',20),('mud_bricks',14),('air',30)]} for c in COLORS},
+ # a ruin keeps its color, but the plaster drops off: holes between the timbers
+ 'walls':{c:{100:[(c+'_wool',35),(WORN[c],35),('air',30)] if WORN[c]!=c+'_wool' else [(c+'_wool',70),('air',30)]} for c in COLORS},
  'windows':{c:{0:[c+'_stained_glass'],100:[(c+'_stained_glass',65),('air',35)]} for c in COLORS}}}
 
 # The other two looks real medieval builds share: brick roofs over light timber, and wood shingles over mud brick. Only what differs from slate is said.
@@ -62,11 +62,11 @@ PALETTES['Brick']=like('Slate',
  frame={0:['stripped_spruce_log'],50:[('stripped_spruce_log',55),('spruce_log',45)],100:[('spruce_log',60),('stripped_spruce_log',10),('dark_oak_log',30)]},
  beams={0:[SP],50:[(SP,75),(DO,25)],100:[(DO,65),(SP,35)]},
  loose_beam={0:[SP],100:['air']},
- roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(BK,25),('granite',20),(MU,35),(MC,20)]},
+ roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(BK,30),('granite',25),(MU,45)]},
  worn_roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[('air',75),(MU,25)]},
  rafters={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(DO,75),(MU,25)]},
- roof_valley={0:[BK],50:[(BK,40),(MU,35),(MC,25)],100:[(BK,15),(MU,40),(MC,45)]},
- fallen_stones={0:['air'],100:[(MU,60),(MC,40)]})
+ roof_valley={0:[BK],50:[(BK,50),(MU,50)],100:[(BK,20),(MU,80)]},
+ fallen_stones={0:['air'],100:[(MU,60),('granite',40)]})
 PALETTES['Timber']=like('Slate',
  frame={0:['dark_oak_log'],100:[('dark_oak_log',65),('stripped_dark_oak_log',35)]},
  roof_edge={0:[DO]},
@@ -74,16 +74,16 @@ PALETTES['Timber']=like('Slate',
  worn_roof={0:[SP],50:[(SP,60),(DO,40)],100:[('air',75),(DO,25)]},
  rafters={0:[SP],50:[(SP,60),(DO,40)],100:[(DO,100)]},
  roof_valley={0:[SP],50:[(SP,45),(DO,55)],100:[(SP,15),(DO,85)]},
- stone_foot={0:[MU],50:[(MU,65),(MC,35)],100:[(MU,45),(MC,55)]},
- damp_stone={0:[MU],50:[(MU,75),(MC,25)],100:[(MU,45),(MC,55)]},
- stone={0:[MU],50:[(MU,90),(MC,10)],100:[(MU,70),(MC,30)]},
- rubble={0:[(MU,70),(PM,30)],50:[(MU,60),(PM,25),(MC,15)],100:[(MU,50),(PM,10),(MC,40)]},
- damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),(MC,35)],100:[(MU,30),(PM,10),(MC,60)]},
- rubble_steps={0:[MU],50:[(MU,85),(MC,15)],100:[(MU,60),(MC,40)]},
- damp_rubble_steps={0:[MU],50:[(MU,65),(MC,35)],100:[(MU,40),(MC,60)]},
+ stone_foot={0:[MU],50:[(MU,65),('coarse_dirt',35)],100:[(MU,45),('coarse_dirt',55)]},
+ damp_stone={0:[MU],50:[(MU,75),('coarse_dirt',25)],100:[(MU,45),('coarse_dirt',55)]},
+ stone={0:[MU],50:[(MU,90),('coarse_dirt',10)],100:[(MU,70),('coarse_dirt',30)]},
+ rubble={0:[(MU,70),(PM,30)],50:[(MU,60),(PM,25),('coarse_dirt',15)],100:[(MU,50),(PM,10),('coarse_dirt',40)]},
+ damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),('coarse_dirt',35)],100:[(MU,30),(PM,10),('coarse_dirt',60)]},
+ rubble_steps={0:[MU],50:[(MU,85),('coarse_dirt',15)],100:[(MU,60),('coarse_dirt',40)]},
+ damp_rubble_steps={0:[MU],50:[(MU,65),('coarse_dirt',35)],100:[(MU,40),('coarse_dirt',60)]},
  carved_stone={0:[DO]},
  bars={0:['dark_oak_fence'],100:[('dark_oak_fence',45),('air',55)]},
- fallen_stones={0:['air'],100:[(MU,50),(MC,50)]})
+ fallen_stones={0:['air'],100:[(MU,50),('coarse_dirt',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.

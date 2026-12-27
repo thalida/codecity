@@ -25,11 +25,11 @@ ROWS = {
     "panel": stone("polished_blackstone", "polished_blackstone_bricks", "blackstone"),
     "roof": stone("polished_andesite", "andesite", "cobblestone"),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),
-    "hedge": worn("azalea_leaves", ("azalea_leaves", 55), ("pale_oak_leaves", 45), gone=(("pale_oak_leaves", 35), ("mangrove_roots", 35), ("air", 30))),
+    "hedge": worn("azalea_leaves", ("azalea_leaves", 70), ("spruce_leaves", 30), gone=(("spruce_leaves", 50), ("mangrove_roots", 20), ("air", 30))),
     "door light": {100: [("lantern", 35), ("air", 65)]},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
-SAND = stone("smooth_sandstone", "sandstone", "cobblestone")
+SAND = stone("smooth_sandstone", "sandstone", "white_terracotta")
 GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 42), ("dark_prismarine", 40), ("air", 18)))
 MAST = worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),))
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))

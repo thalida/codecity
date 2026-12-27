@@ -116,6 +116,15 @@ class PaletteTest {
   }
 
   @Test
+  void aLabelsOwnPatchSizeWinsOverItsPalettes() {
+    PackDraft pack = patches(6);
+    pack.setPatch("One", "frame", Optional.of(1));
+    assertEquals(together(patches(1), 75), together(pack, 75));
+    pack.setPatch("One", "frame", Optional.empty());
+    assertEquals(together(patches(6), 75), together(pack, 75));
+  }
+
+  @Test
   void patchesKeepThePercentsAndTheAging() {
     assertEquals(.7, share(patches(3), 0, "frame", "a"), .05);
     assertEquals(.5, share(patches(3), 75, "frame", "old"), .05);

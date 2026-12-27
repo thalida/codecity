@@ -19,6 +19,7 @@ public final class Palette {
   public static final String WINDOW = "window";
 
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
+  private final Map<String, Integer> patches = new HashMap<>();
   private final double age;
   private final int patch;
 
@@ -27,7 +28,10 @@ public final class Palette {
    */
   public Palette(PackDraft pack, String name, String color, double age) {
     this(color, age, pack.patch(name));
-    for (String label : pack.rows(name, Rows.LABELS)) read(pack, name, Rows.LABELS, label, label);
+    for (String label : pack.rows(name, Rows.LABELS)) {
+      read(pack, name, Rows.LABELS, label, label);
+      pack.patch(name, label).ifPresent(size -> patches.put(label, size));
+    }
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
   }
@@ -62,6 +66,11 @@ public final class Palette {
     rows.put(label, ages);
   }
 
+  /** Whether a label says itself how many blocks change together. */
+  public boolean hasOwnPatch(String label) {
+    return patches.containsKey(label);
+  }
+
   /**
    * The block for one spot of a file's building, or empty if this palette doesn't say. The same spot
    * always gives the same block, and changes once, with its patch, as the file ages.
@@ -69,7 +78,7 @@ public final class Palette {
   public Optional<String> block(String label, long file, int x, int y, int z) {
     List<List<Choice>> ages = rows.get(label);
     if (ages == null) return Optional.empty();
-    long spot = patchAt(file, x, y, z);
+    long spot = patchAt(patches.getOrDefault(label, patch), file, x, y, z);
     double turn = part(spot, 1);
     int at = 0;
     for (int i = 1; i < PackDraft.AGES.size(); i++) {
@@ -91,7 +100,7 @@ public final class Palette {
    * The patch a spot is in. Every cube of the patch size has one middle, somewhere inside it, and a
    * spot joins the nearest one, so patches come out uneven but never overlap.
    */
-  private long patchAt(long file, int x, int y, int z) {
+  private static long patchAt(int patch, long file, int x, int y, int z) {
     if (patch == 1) return spot(file, x, y, z);
     long nearest = 0;
     double least = Double.MAX_VALUE;

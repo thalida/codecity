@@ -60,6 +60,7 @@ A pack is whole buildings, labels and palettes.
    no such form, the old one stays, so give stairs, slabs and walls a label of their own when a mix holds
    blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
+   A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
    List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
@@ -96,14 +97,18 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   with the game's invisible light behind it and a black wall behind that. The light fades window by
-   window as the file ages, until the oldest are out. Rooms have no lamps of their own.
+   with the game's invisible light right behind it. Everything else inside is solid black, so a hole
+   in an old wall shows black too. Each light fades on its own as the file ages, until the oldest are
+   out.
    `tools/write.py` does this for every style, and each palette says how bright the light is at each
    age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
    clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.
    That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
    shows its file's color.
+   A worn block stays close to the new one's color: sandstone wears to white terracotta, never to
+   gray stone, and a wall only to blocks of its own hue (`WORN` in `styles/shared/packing.py`).
+   Cobwebs gather in corners under roofs and ledges, more with every age.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every
    building, whatever its style, so a pack never has to draw one. The file color on
@@ -212,9 +217,6 @@ three reviewers finds worse than most real houses; red is two or more.
       repeats? One that ends halfway through gets sliced into fins.
 - [ ] When it is wide, are the piers and windows still evenly spaced? Repeat a whole bay with its pier,
       never a part of one.
-- [ ] Do the windows show a room, not a row of lamps? Look at the middle floors, up close.
-- [ ] Is there a lamp in every floor, in the parts that always stay too? Otherwise small versions are
-      dark inside.
 - [ ] Did I judge how it meets the street and the buildings next to it?
 - [ ] Did I study real builds of this part before designing it?
 - [ ] Does anything on the building already mean something in CodeCity? A tree is a commit, so no trees.
