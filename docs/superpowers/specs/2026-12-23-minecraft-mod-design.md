@@ -998,7 +998,7 @@ A city's world is made on its first visit and opened again whenever the server s
 
 **Thalida approves everything first.** Anything a player sees or uses is made as a small sample to try in Modrinth, changed until Thalida says yes, and only then built into the full mod. This covers buildings, trees, signs, the gem, the island, the sky and light, portals, the guidebook, the map and the menus. Behind-the-scenes work, such as saving and bug fixes, doesn't wait.
 
-**Research comes before each sample (Thalida's request).** For buildings, roads, trees and everything else a player sees, first study good builds and tutorials: how they are constructed and which blocks they use. Thalida approves the examples, rules and blocks, and only then is the sample built. Designs take inspiration and never copy. Building outsides come first ([research](../research/2026-12-23-minecraft-buildings/README.md)), the road is next.
+**Research comes before each sample (Thalida's request).** For buildings, roads, trees and everything else a player sees, first study good builds and tutorials: how they are constructed and which blocks they use. Thalida approves the examples, rules and blocks, and only then is the sample built. Designs take inspiration and never copy. Building outsides come first, the road is next. The research itself is kept outside the repo.
 
 1. The reserved start area in CodeCity's layout (done). Then the scan client, the Java layout and matching tests. No Minecraft yet.
 2. City worlds and one plain city: streets, sized and coloured buildings.

@@ -1,7 +1,7 @@
 """games.py open day|day2|night NAME=PLOT ... [add] : opens a game with these plots of build/plots standing in it, and keeps it open for look.py.
 day2 is a second game by day, to share the work out over two. Never open all three.
 The last word `add` leaves the other game open and only reopens this one. `games.py close` closes both."""
-import fcntl,json,os,subprocess,sys,time
+import fcntl,json,os,shutil,subprocess,sys,time
 from common import BUILD,MINECRAFT,java_home
 S=f'{BUILD}/'; os.makedirs(S+'walk',exist_ok=True)
 GAMES={'req':('day','serve'),'req2':('night','serve2'),'req3':('day2','serve3')}
@@ -56,7 +56,7 @@ if __name__=='__main__':
         stands=''.join(open(f'{S}walk/{jobs}.jobs').read() for r,(_,jobs) in GAMES.items() if r not in which and running(r))
         old={a:v for a,v in json.load(open(S+'walk/houses.json')).items() if f'/{v[0]}.txt ' in stands}  # a closed game's names are free
         assert not set(old)&set(names),'names already used'
-    else: close()
+    else: close(); shutil.rmtree(S+'walk/pic',ignore_errors=True)  # nobody else is looking, and they pile up fast
     json.dump({**old,**{a:[k,at[k],which[0]] for a,k in names.items()}},open(S+'walk/houses.new','w')); os.replace(S+'walk/houses.new',S+'walk/houses.json')
     extra=open(S+'walk/extra.txt').read().split('\n') if os.path.exists(S+'walk/extra.txt') else []  # commands to run once everything stands
     for r,(_,jobs) in GAMES.items():

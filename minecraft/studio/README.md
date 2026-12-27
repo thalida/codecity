@@ -44,7 +44,8 @@ just mc-photo-close
 
 `python3 minecraft/studio/tools/look.py` with nothing after it explains the views.
 Day and night can be open together, and so can `day` and `day2`, to share a lot of plots by
-day (put `add` last to leave the open one alone). Pictures land in `studio/build/walk/pic`.
+day (put `add` last to leave the open one alone). Pictures land in `studio/build/walk/pic`, which
+is emptied by the next open without `add`, so copy out any worth keeping.
 
 Before drawing details, put a new style's shapes beside the other styles' in one plain
 material. `just mc-photo-plain new ruined` makes `new-plain` and `ruined-plain` to open
