@@ -12,6 +12,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.Packs;
@@ -88,6 +89,10 @@ public final class LookAround implements FabricClientGameTest {
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
     TestWorldSave save;
     try (TestSingleplayerContext world = game.worldBuilder().create()) {
+      if (System.getProperty("codecity.look.only", "").startsWith("gates")) {
+        gates(game, world);
+        return;
+      }
       long start = System.nanoTime();
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
@@ -314,7 +319,7 @@ public final class LookAround implements FabricClientGameTest {
     return Math.round(n * 10) / 10.0;
   }
 
-  /** The entrances of every size side by side, for each style, new and old, high above the city. */
+  /** The entrances of every size side by side, for each style, new, worn and old, high above the city. */
   private static void arches(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
     List<String> sizes = List.of("lane", "street", "main_street", "high_street", "avenue");
@@ -322,11 +327,11 @@ public final class LookAround implements FabricClientGameTest {
     String one = System.getProperty("codecity.look.only", "").replaceAll("\\D", "");
     for (int style = 0; style < styles; style++) {
       if (!one.isEmpty() && style != Integer.parseInt(one)) continue;
-      for (int age : new int[] {0, 100}) {
+      for (int age : new int[] {0, 50, 100}) {
         int row = style;
         int back = 40;
         int[] ends = world.getServer().computeOnServer(s -> stand(s, row, sizes, age, back));
-        String name = "arches-" + style + (age == 0 ? "-new" : "-old");
+        String name = "arches-" + style + (age == 0 ? "-new" : age == 50 ? "-worn" : "-old");
         fly(game, world, ends[4] / 2.0, HIGH + 9, back + 40, 180, 2);
         shoot(game, name + "-all");
         if (one.isEmpty()) continue;
@@ -338,6 +343,37 @@ public final class LookAround implements FabricClientGameTest {
           fly(game, world, middle + off * 0.55, HIGH + 2 + wide / 5.0, back + off, 152, -10);
           shoot(game, name + "-" + (i + 1));
         }
+      }
+    }
+  }
+
+  /** By day: four streets of each size side by side, new, worn and old, to see how they vary. */
+  private static void gates(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("time set noon");
+    int style =
+        Integer.parseInt(System.getProperty("codecity.look.only", "").replaceAll("\\D", ""));
+    int back = 40;
+    List<List<String>> bySize =
+        world.getServer()
+            .computeOnServer(
+                s ->
+                    packs(s).styles().get(style).getFirst().buildings().entrySet().stream()
+                        .filter(e -> e.getValue().use() == Use.STREET)
+                        .collect(
+                            Collectors.groupingBy(
+                                e -> e.getValue().size().getX(),
+                                TreeMap::new,
+                                Collectors.mapping(Map.Entry::getKey, Collectors.toList())))
+                        .values().stream().map(names -> names.stream().sorted().toList()).toList());
+    for (int size = 0; size < bySize.size(); size++) {
+      List<String> names = bySize.get(size);
+      List<String> four =
+          IntStream.range(0, 4).mapToObj(i -> names.get(i % names.size())).toList();
+      for (int age : new int[] {0, 50, 100}) {
+        int[] ends = world.getServer().computeOnServer(s -> stand(s, style, four, age, back));
+        fly(game, world, ends[3] / 2.0, HIGH + 4 + size, back + ends[3] * 0.5, 180, -3);
+        shoot(game, "gates-" + style + "-" + (size + 1) + "-" + age);
       }
     }
   }

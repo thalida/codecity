@@ -69,6 +69,11 @@ Day and night can be open together, and so can `day` and `day2`, to share a lot 
 day (put `add` last to leave the open one alone). Pictures land in `studio/build/walk/pic`, which
 is emptied by the next open without `add`, so copy out any worth keeping.
 
+`python3 minecraft/studio/tools/gates.py medieval` stands a style's five gates in plots `gate-1` to
+`gate-5`, straight from its `street.py`, with everything that may grow on them. To see what the pack
+makes of them, `just mc-look thalida/codecity gates-0` takes pictures by day of four streets of each width,
+new, worn and old, for the first era.
+
 Before drawing details, put a new style's shapes beside the other styles' in one plain
 material. `just mc-photo-plain new ruined` makes `new-plain` and `ruined-plain` to open
 the same way.

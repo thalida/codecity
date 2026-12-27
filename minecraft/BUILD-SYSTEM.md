@@ -117,11 +117,17 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
     all it takes, with its back to the edge of the road.
 11. You can tell the era from the street alone, next to the other four (Thalida). Medieval is rough,
     uneven stone and mud, with nothing polished. Compare all five side by side before one is done.
-12. Every path has a gate or arch, small on a lane and grand on an avenue (Thalida). It has real depth:
-    three rows or more, with feet that flare, beams and eaves that stick out, lit windows set back,
-    and lanterns on the outside. Never one flat row. `just mc-look thalida/codecity arches-0` takes
-    pictures of the first era's, one by one.
+12. Every path has a gate or arch, small on a lane and grand on an avenue (Thalida). Follow real builds
+    of the same width, and put yours next to them. Each width is one even step up in height from the
+    last. Leave out what sticks out for no reason, such as lone stairs under a window (Thalida).
 13. Every path has lamps. They dim as the road gets old, and never disappear (Thalida).
+14. No two gates are alike (Thalida). Draw every spot where something may grow, under a label whose
+    choices include `air`, and the palette rolls it anew for each street. A patch size makes it grow
+    in clumps, and labels with the same patch size and shares come and go together, like a crystal and
+    the stone it grows from. A style can also hold several gates of one width; the city mixes them by
+    their frequency.
+15. The city has one story (Thalida): it began magical and grew into a glowing future. Every era's gates
+    and paths have some of that magic in its own form, from wild crystals and glow berries to neon.
 
 ## Buildings
 

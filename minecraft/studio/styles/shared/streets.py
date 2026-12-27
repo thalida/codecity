@@ -52,6 +52,31 @@ class Road:
             else:
                 self.put(x, 1, z, "moss_carpet", side + " moss")
 
+    def flipped(self):
+        """The same road seen in a mirror, for a gate whose sides differ."""
+        r = Road(self.wide, self.deep, self.use)
+        r.often, r.across, r.back = self.often, self.across, self.back
+        for (x, y, z), block in self.blocks.items():
+            r.put(self.wide - 1 - x, y, z, mirrored(block).removeprefix("minecraft:"), self.marks.get((x, y, z)))
+        return r
+
+    def plant(self, *spots):
+        """Plants set into the road, each in its own soil so it can grow there."""
+        for x, z, soil, plant in spots:
+            self.put(x, 0, z, *soil)
+            self.put(x, 1, z, *plant)
+
+    def lift(self, y, by, zs):
+        """Makes what stands in these rows taller: from y up it moves up, over copies of the layer below."""
+        old = {c: (b, self.marks.get(c)) for c, b in self.blocks.items() if c[1] >= y - 1 and c[2] in zs}
+        for c in old:
+            if c[1] >= y:
+                del self.blocks[c]
+                self.marks.pop(c, None)
+        for (x, at, z), (block, label) in old.items():
+            for to in range(y, y + by) if at == y - 1 else [at + by]:
+                self.put(x, to, z, block.removeprefix("minecraft:"), label)
+
     def curb(self, block, ends=True):
         """A raised edge along both sides, and around the open end, for whatever is not there yet."""
         for x in range(self.wide):

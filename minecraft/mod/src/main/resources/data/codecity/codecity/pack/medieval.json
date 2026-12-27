@@ -77,15 +77,26 @@
     "door lamp",
     "street lamp",
     "door lamp",
-    "chain",
     "curb",
     "gate stone",
     "gate foot",
-    "plaster",
-    "beam wood",
     "gate window",
     "bracket",
-    "roof tiles",
+    "crystal",
+    "crystal tip",
+    "small crystals",
+    "hanging flower",
+    "glow vines",
+    "glow lichen",
+    "mushrooms",
+    "wayside plants",
+    "wild crystal",
+    "wild crystal tip",
+    "wild small crystals",
+    "climbing leaves",
+    "flower soil",
+    "flowers",
+    "chain",
     "barrel",
     "bin",
     "hay",
@@ -1601,7 +1612,6 @@
             }
           ]
         },
-        "chain": {},
         "curb": {
           "patch": 2,
           "0": [
@@ -1752,57 +1762,6 @@
             }
           ]
         },
-        "plaster": {
-          "patch": 2,
-          "0": [
-            {
-              "block": "white_terracotta",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "white_terracotta",
-              "percent": 75
-            },
-            {
-              "block": "packed_mud",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "white_terracotta",
-              "percent": 45
-            },
-            {
-              "block": "packed_mud",
-              "percent": 40
-            },
-            {
-              "block": "air",
-              "percent": 15
-            }
-          ]
-        },
-        "beam wood": {
-          "50": [
-            {
-              "block": "spruce_slab",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_slab",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_slab",
-              "percent": 100
-            }
-          ]
-        },
         "gate window": {
           "patch": 1,
           "50": [
@@ -1840,29 +1799,379 @@
             }
           ]
         },
-        "roof tiles": {
-          "patch": 2,
+        "crystal": {
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 50
+            },
+            {
+              "block": "tuff",
+              "percent": 50
+            }
+          ]
+        },
+        "crystal tip": {
           "50": [
             {
-              "block": "deepslate_tiles",
+              "block": "amethyst_cluster",
+              "percent": 50
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
+        "small crystals": {
+          "100": [
+            {
+              "block": "small_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
+        "hanging flower": {
+          "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "glow vines": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cave_vines_plant[berries=true]",
               "percent": 60
             },
             {
-              "block": "cobbled_deepslate",
+              "block": "air",
+              "percent": 40
+            }
+          ],
+          "50": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 35
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 25
+            },
+            {
+              "block": "air",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "deepslate_tiles",
-              "percent": 25
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 60
             },
             {
-              "block": "cobbled_deepslate",
-              "percent": 75
+              "block": "air",
+              "percent": 40
             }
           ]
         },
+        "glow lichen": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "glow_lichen",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
+            }
+          ],
+          "50": [
+            {
+              "block": "glow_lichen",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ],
+          "100": [
+            {
+              "block": "glow_lichen",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "mushrooms": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "brown_mushroom",
+              "percent": 35
+            },
+            {
+              "block": "red_mushroom",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 35
+            }
+          ]
+        },
+        "wayside plants": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pink_petals[flower_amount=3]",
+              "percent": 20
+            },
+            {
+              "block": "wildflowers[flower_amount=4]",
+              "percent": 15
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 20
+            },
+            {
+              "block": "medium_amethyst_bud[facing=up]",
+              "percent": 10
+            },
+            {
+              "block": "flowering_azalea",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ],
+          "50": [
+            {
+              "block": "pink_petals[flower_amount=2]",
+              "percent": 15
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 10
+            },
+            {
+              "block": "fern",
+              "percent": 20
+            },
+            {
+              "block": "azalea",
+              "percent": 15
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 40
+            },
+            {
+              "block": "azalea",
+              "percent": 15
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "wild crystal": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "amethyst_block",
+              "percent": 40
+            },
+            {
+              "block": "stone_bricks",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 20
+            },
+            {
+              "block": "tuff",
+              "percent": 20
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 60
+            }
+          ]
+        },
+        "wild crystal tip": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "50": [
+            {
+              "block": "large_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "wild small crystals": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "small_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "climbing leaves": {
+          "patch": 5,
+          "0": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 19
+            },
+            {
+              "block": "flowering_azalea_leaves[persistent=true]",
+              "percent": 14
+            },
+            {
+              "block": "air",
+              "percent": 67
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 28
+            },
+            {
+              "block": "flowering_azalea_leaves[persistent=true]",
+              "percent": 8
+            },
+            {
+              "block": "air",
+              "percent": 64
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 42
+            },
+            {
+              "block": "air",
+              "percent": 58
+            }
+          ]
+        },
+        "flower soil": {},
+        "flowers": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "poppy",
+              "percent": 25
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 30
+            },
+            {
+              "block": "allium",
+              "percent": 20
+            },
+            {
+              "block": "cornflower",
+              "percent": 25
+            }
+          ],
+          "50": [
+            {
+              "block": "poppy",
+              "percent": 25
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 25
+            },
+            {
+              "block": "fern",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 100
+            }
+          ]
+        },
+        "chain": {},
         "barrel": {
           "patch": 1,
           "100": [
@@ -4711,7 +5020,6 @@
             }
           ]
         },
-        "chain": {},
         "curb": {
           "patch": 2,
           "0": [
@@ -4862,57 +5170,6 @@
             }
           ]
         },
-        "plaster": {
-          "patch": 2,
-          "0": [
-            {
-              "block": "white_terracotta",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "white_terracotta",
-              "percent": 75
-            },
-            {
-              "block": "packed_mud",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "white_terracotta",
-              "percent": 45
-            },
-            {
-              "block": "packed_mud",
-              "percent": 40
-            },
-            {
-              "block": "air",
-              "percent": 15
-            }
-          ]
-        },
-        "beam wood": {
-          "50": [
-            {
-              "block": "spruce_slab",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_slab",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_slab",
-              "percent": 100
-            }
-          ]
-        },
         "gate window": {
           "patch": 1,
           "50": [
@@ -4950,29 +5207,379 @@
             }
           ]
         },
-        "roof tiles": {
-          "patch": 2,
+        "crystal": {
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 50
+            },
+            {
+              "block": "tuff",
+              "percent": 50
+            }
+          ]
+        },
+        "crystal tip": {
           "50": [
             {
-              "block": "deepslate_tiles",
+              "block": "amethyst_cluster",
+              "percent": 50
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
+        "small crystals": {
+          "100": [
+            {
+              "block": "small_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
+        "hanging flower": {
+          "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "glow vines": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cave_vines_plant[berries=true]",
               "percent": 60
             },
             {
-              "block": "cobbled_deepslate",
+              "block": "air",
+              "percent": 40
+            }
+          ],
+          "50": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 35
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 25
+            },
+            {
+              "block": "air",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "deepslate_tiles",
-              "percent": 25
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 60
             },
             {
-              "block": "cobbled_deepslate",
-              "percent": 75
+              "block": "air",
+              "percent": 40
             }
           ]
         },
+        "glow lichen": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "glow_lichen",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
+            }
+          ],
+          "50": [
+            {
+              "block": "glow_lichen",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ],
+          "100": [
+            {
+              "block": "glow_lichen",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "mushrooms": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "brown_mushroom",
+              "percent": 35
+            },
+            {
+              "block": "red_mushroom",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 35
+            }
+          ]
+        },
+        "wayside plants": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pink_petals[flower_amount=3]",
+              "percent": 20
+            },
+            {
+              "block": "wildflowers[flower_amount=4]",
+              "percent": 15
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 20
+            },
+            {
+              "block": "medium_amethyst_bud[facing=up]",
+              "percent": 10
+            },
+            {
+              "block": "flowering_azalea",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ],
+          "50": [
+            {
+              "block": "pink_petals[flower_amount=2]",
+              "percent": 15
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 10
+            },
+            {
+              "block": "fern",
+              "percent": 20
+            },
+            {
+              "block": "azalea",
+              "percent": 15
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 40
+            },
+            {
+              "block": "azalea",
+              "percent": 15
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "wild crystal": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "amethyst_block",
+              "percent": 40
+            },
+            {
+              "block": "stone_bricks",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 20
+            },
+            {
+              "block": "tuff",
+              "percent": 20
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 60
+            }
+          ]
+        },
+        "wild crystal tip": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "50": [
+            {
+              "block": "large_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "wild small crystals": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "small_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "climbing leaves": {
+          "patch": 5,
+          "0": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 19
+            },
+            {
+              "block": "flowering_azalea_leaves[persistent=true]",
+              "percent": 14
+            },
+            {
+              "block": "air",
+              "percent": 67
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 28
+            },
+            {
+              "block": "flowering_azalea_leaves[persistent=true]",
+              "percent": 8
+            },
+            {
+              "block": "air",
+              "percent": 64
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 42
+            },
+            {
+              "block": "air",
+              "percent": 58
+            }
+          ]
+        },
+        "flower soil": {},
+        "flowers": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "poppy",
+              "percent": 25
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 30
+            },
+            {
+              "block": "allium",
+              "percent": 20
+            },
+            {
+              "block": "cornflower",
+              "percent": 25
+            }
+          ],
+          "50": [
+            {
+              "block": "poppy",
+              "percent": 25
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 25
+            },
+            {
+              "block": "fern",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 100
+            }
+          ]
+        },
+        "chain": {},
         "barrel": {
           "patch": 1,
           "100": [
@@ -7721,7 +8328,6 @@
             }
           ]
         },
-        "chain": {},
         "curb": {
           "patch": 2,
           "0": [
@@ -7872,57 +8478,6 @@
             }
           ]
         },
-        "plaster": {
-          "patch": 2,
-          "0": [
-            {
-              "block": "white_terracotta",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "white_terracotta",
-              "percent": 75
-            },
-            {
-              "block": "packed_mud",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "white_terracotta",
-              "percent": 45
-            },
-            {
-              "block": "packed_mud",
-              "percent": 40
-            },
-            {
-              "block": "air",
-              "percent": 15
-            }
-          ]
-        },
-        "beam wood": {
-          "50": [
-            {
-              "block": "spruce_slab",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_slab",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_slab",
-              "percent": 100
-            }
-          ]
-        },
         "gate window": {
           "patch": 1,
           "50": [
@@ -7960,29 +8515,379 @@
             }
           ]
         },
-        "roof tiles": {
-          "patch": 2,
+        "crystal": {
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 50
+            },
+            {
+              "block": "tuff",
+              "percent": 50
+            }
+          ]
+        },
+        "crystal tip": {
           "50": [
             {
-              "block": "deepslate_tiles",
+              "block": "amethyst_cluster",
+              "percent": 50
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
+        "small crystals": {
+          "100": [
+            {
+              "block": "small_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
+        "hanging flower": {
+          "100": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ]
+        },
+        "glow vines": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cave_vines_plant[berries=true]",
               "percent": 60
             },
             {
-              "block": "cobbled_deepslate",
+              "block": "air",
+              "percent": 40
+            }
+          ],
+          "50": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 35
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 25
+            },
+            {
+              "block": "air",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "deepslate_tiles",
-              "percent": 25
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 60
             },
             {
-              "block": "cobbled_deepslate",
-              "percent": 75
+              "block": "air",
+              "percent": 40
             }
           ]
         },
+        "glow lichen": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "glow_lichen",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 65
+            }
+          ],
+          "50": [
+            {
+              "block": "glow_lichen",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ],
+          "100": [
+            {
+              "block": "glow_lichen",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "mushrooms": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "brown_mushroom",
+              "percent": 35
+            },
+            {
+              "block": "red_mushroom",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 35
+            }
+          ]
+        },
+        "wayside plants": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pink_petals[flower_amount=3]",
+              "percent": 20
+            },
+            {
+              "block": "wildflowers[flower_amount=4]",
+              "percent": 15
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 20
+            },
+            {
+              "block": "medium_amethyst_bud[facing=up]",
+              "percent": 10
+            },
+            {
+              "block": "flowering_azalea",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ],
+          "50": [
+            {
+              "block": "pink_petals[flower_amount=2]",
+              "percent": 15
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 10
+            },
+            {
+              "block": "fern",
+              "percent": 20
+            },
+            {
+              "block": "azalea",
+              "percent": 15
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 40
+            },
+            {
+              "block": "azalea",
+              "percent": 15
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "wild crystal": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "amethyst_block",
+              "percent": 40
+            },
+            {
+              "block": "stone_bricks",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 20
+            },
+            {
+              "block": "tuff",
+              "percent": 20
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 60
+            }
+          ]
+        },
+        "wild crystal tip": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "50": [
+            {
+              "block": "large_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "wild small crystals": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "small_amethyst_bud",
+              "percent": 40
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ]
+        },
+        "climbing leaves": {
+          "patch": 5,
+          "0": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 19
+            },
+            {
+              "block": "flowering_azalea_leaves[persistent=true]",
+              "percent": 14
+            },
+            {
+              "block": "air",
+              "percent": 67
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 28
+            },
+            {
+              "block": "flowering_azalea_leaves[persistent=true]",
+              "percent": 8
+            },
+            {
+              "block": "air",
+              "percent": 64
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves[persistent=true]",
+              "percent": 42
+            },
+            {
+              "block": "air",
+              "percent": 58
+            }
+          ]
+        },
+        "flower soil": {},
+        "flowers": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "poppy",
+              "percent": 25
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 30
+            },
+            {
+              "block": "allium",
+              "percent": 20
+            },
+            {
+              "block": "cornflower",
+              "percent": 25
+            }
+          ],
+          "50": [
+            {
+              "block": "poppy",
+              "percent": 25
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 25
+            },
+            {
+              "block": "fern",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 100
+            }
+          ]
+        },
+        "chain": {},
         "barrel": {
           "patch": 1,
           "100": [
