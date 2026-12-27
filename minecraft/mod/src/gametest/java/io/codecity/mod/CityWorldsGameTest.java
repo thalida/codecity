@@ -101,7 +101,7 @@ public class CityWorldsGameTest {
     helper.assertTrue(
         city.buildings().stream().allMatch(b -> b.lot() || drawing.buildings().has(b)),
         "A file has no building");
-    BlockRect area = city.bounds().grow(80);
+    BlockRect area = city.bounds();
     int tallest = city.buildings().stream().mapToInt(b -> drawing.buildings().top(b)).max().orElseThrow();
     int seen = 0;
     BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -242,7 +242,7 @@ public class CityWorldsGameTest {
   public void everyPaletteBlockExists(GameTestHelper helper) throws IOException {
     Set<String> names =
         new HashSet<>(
-            new CityRenderer(TestCities.build("palette", "edge-files"), 6, b -> true)
+            new CityRenderer(TestCities.build("palette", "edge-files"), 6, 10, b -> true)
                 .palette());
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);

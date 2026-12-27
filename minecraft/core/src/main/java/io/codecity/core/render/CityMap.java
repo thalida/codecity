@@ -13,7 +13,7 @@ import java.util.function.ToIntFunction;
 /**
  * A city seen from above: areas of one color, lowest first, and its streets' names.
  *
- * @param land all the ground there is. Past it is the void.
+ * @param land the city's own ground. Past it are the plains.
  */
 public record CityMap(BlockRect land, List<Area> areas, List<Street> streets) {
   public record Area(BlockRect at, int color) {}
@@ -25,7 +25,7 @@ public record CityMap(BlockRect land, List<Area> areas, List<Street> streets) {
 
   /** Buildings are in their icon's color, and everything else in the color of its block. */
   public static CityMap of(City city, ToIntFunction<String> colorOf) {
-    BlockRect land = CityRenderer.platform(city);
+    BlockRect land = CityRenderer.level(city);
     List<Area> areas = new ArrayList<>();
     areas.add(new Area(land, colorOf.applyAsInt(CityRenderer.GRASS)));
     areas.add(new Area(city.plaza(), colorOf.applyAsInt(CityRenderer.PLAZA)));

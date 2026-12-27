@@ -21,6 +21,11 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class CityRendererTest {
   private static final int HALO = 6;
+  private static final int HILLS = 10;
+
+  /** Everything lower is stone, too much of it to keep for a whole city. */
+  private static final int DEEP = -12;
+
   private static final BlockRect PLAZA = new BlockRect(-56, -24, 0, 24);
   private static final String WALL = "minecraft:orange_terracotta";
   private static final String TRIM = "minecraft:orange_concrete";
@@ -53,7 +58,8 @@ class CityRendererTest {
             (x, y, z, block) -> {
               assertEquals(chunkX, x >> 4);
               assertEquals(chunkZ, z >> 4);
-              assertTrue(y >= -7 && y <= 895, "y " + y);
+              assertTrue(y >= CityRenderer.BOTTOM && y <= 895, "y " + y);
+              if (y < DEEP && y > CityRenderer.BOTTOM) return;
               assertNull(out.put(new Pos(x, y, z), block), "painted twice");
             });
       }
@@ -62,17 +68,17 @@ class CityRendererTest {
   }
 
   private static Map<Pos, String> draw(City c) {
-    return draw(new CityRenderer(c, HALO, b -> true), c.bounds().grow(80));
+    return draw(new CityRenderer(c, HALO, HILLS, b -> true), c.bounds().grow(80));
   }
 
   @Test
   void sameAnswerEveryTime() {
     City c = CityFactoryTest.city("edge-files");
-    CityRenderer one = new CityRenderer(c, HALO, b -> true);
+    CityRenderer one = new CityRenderer(c, HALO, HILLS, b -> true);
     Map<Pos, String> first = draw(one, c.bounds());
     draw(one, new BlockRect(0, 0, 16, 16));
     assertEquals(first, draw(one, c.bounds()));
-    assertEquals(first, draw(new CityRenderer(c, HALO, b -> true), c.bounds()));
+    assertEquals(first, draw(new CityRenderer(c, HALO, HILLS, b -> true), c.bounds()));
   }
 
   @Test
@@ -80,7 +86,7 @@ class CityRendererTest {
     for (String name : List.of("one-file", "edge-files", "names", "weighted-200")) {
       City c = CityFactoryTest.city(name);
       Map<Pos, String> blocks = draw(c);
-      CityRenderer r = new CityRenderer(c, HALO, b -> true);
+      CityRenderer r = new CityRenderer(c, HALO, HILLS, b -> true);
       assertTrue(r.palette().containsAll(blocks.values()), name);
       for (CityBuilding b : c.buildings()) {
         Pos corner = new Pos(b.base().minX(), 1, b.base().minZ());
@@ -166,7 +172,7 @@ class CityRendererTest {
   void lotsHaveNoWalls() {
     BlockRect base = new BlockRect(100, 100, 106, 106);
     Map<Pos, String> blocks = draw(city(List.of(building(base, 0, Facing.WEST)), List.of()));
-    assertTrue(blocks.keySet().stream().noneMatch(p -> p.y() > 0));
+    for (int y = 1; y < 12; y++) assertNull(blocks.get(new Pos(103, y, 103)));
     assertEquals("minecraft:coarse_dirt", blocks.get(new Pos(103, 0, 103)));
   }
 
@@ -178,29 +184,57 @@ class CityRendererTest {
     assertEquals("minecraft:black_concrete", blocks.get(new Pos(-62, 0, 0)));
     assertEquals("minecraft:grass_block", blocks.get(new Pos(-63, 0, 0)));
     assertEquals("minecraft:dirt", blocks.get(new Pos(-56, -3, 0)));
-    assertEquals("minecraft:stone", blocks.get(new Pos(-120, -7, 0)));
-    assertNull(blocks.get(new Pos(-121, 0, 0)));
+    assertEquals("minecraft:stone", blocks.get(new Pos(-56, -4, 0)));
+    assertEquals("minecraft:bedrock", blocks.get(new Pos(-56, CityRenderer.BOTTOM, 0)));
   }
 
   @Test
   void withoutAHaloNothingIsPaved() {
     City c = CityFactoryTest.city("edge-files");
-    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, b -> true), c.bounds());
+    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, HILLS, b -> true), c.bounds());
     assertFalse(blocks.containsValue("minecraft:black_concrete"));
   }
 
   @Test
-  void emptyOutsideTheCity() {
-    City c = city(List.of(), List.of());
-    CityRenderer r = new CityRenderer(c, HALO, b -> true);
-    assertTrue(draw(r, new BlockRect(64, 0, 80, 16)).isEmpty());
-    assertTrue(draw(r, new BlockRect(29_000_000, 0, 29_000_016, 16)).isEmpty());
-    assertFalse(draw(r, new BlockRect(48, 0, 64, 16)).isEmpty());
+  void theCityStandsOnLevelGround() {
+    City c = CityFactoryTest.city("edge-files");
+    Map<Pos, String> blocks = draw(c);
+    BlockRect level = CityRenderer.level(c);
+    for (int x = level.minX(); x < level.maxX(); x++)
+      for (int z = level.minZ(); z < level.maxZ(); z++) {
+        String top = blocks.get(new Pos(x, 0, z));
+        assertFalse(top == null || top.equals("minecraft:water"), x + "," + z + " is " + top);
+      }
+  }
+
+  @Test
+  void hillsRiseWithoutACliff() {
+    BlockRect level = new BlockRect(-50, -50, 50, 50);
+    Plains plains = new Plains(level, 7, HILLS);
+    int low = 0;
+    int high = 0;
+    for (int x = -600; x < 600; x++)
+      for (int z = -600; z < 600; z++) {
+        int here = plains.height(x, z);
+        if (level.contains(x, z)) assertEquals(0, here);
+        assertTrue(Math.abs(here - plains.height(x + 1, z)) <= 1);
+        assertTrue(Math.abs(here - plains.height(x, z + 1)) <= 1);
+        low = Math.min(low, here);
+        high = Math.max(high, here);
+      }
+    assertTrue(low < plains.water(), "no ponds: " + low);
+    assertTrue(high > HILLS / 2 && high <= HILLS, "hills " + high);
+  }
+
+  @Test
+  void theLandNeverEnds() {
+    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, HILLS, b -> true);
+    assertFalse(draw(r, new BlockRect(29_000_000, 0, 29_000_016, 16)).isEmpty());
   }
 
   @Test
   void everyBlockIsNamespaced() {
-    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, b -> true);
+    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, HILLS, b -> true);
     assertFalse(r.palette().isEmpty());
     for (String block : r.palette()) assertTrue(block.startsWith("minecraft:"), block);
   }

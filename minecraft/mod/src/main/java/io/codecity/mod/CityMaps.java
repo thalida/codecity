@@ -1,7 +1,6 @@
 package io.codecity.mod;
 
 import io.codecity.core.render.CityMap;
-import io.codecity.core.settings.SettingsLoader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +47,7 @@ final class CityMaps {
 
   /** The city's picture in the colors a Minecraft map has. Slow for a big city. */
   static byte[] picture(CityMap map) {
-    int[] dots = map.picture(SIZE, SettingsLoader.worldSky().color());
+    int[] dots = map.picture(SIZE, map.areas().getFirst().color());
     byte[] colors = new byte[dots.length];
     for (int i = 0; i < dots.length; i++)
       colors[i] = NEAREST.computeIfAbsent(dots[i], CityMaps::nearest);

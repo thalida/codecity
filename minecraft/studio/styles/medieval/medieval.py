@@ -51,7 +51,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
  # a ruin keeps its color, but the plaster drops off: bare clay and holes between the timbers
  'walls':{c:{100:[(c+'_wool',36),(c+'_terracotta',20),('mud_bricks',14),('air',30)]} for c in COLORS},
- 'windows':{c:{100:[(c+'_stained_glass',65),('air',35)]} for c in COLORS}}}
+ 'windows':{c:{0:[c+'_stained_glass'],100:[(c+'_stained_glass',65),('air',35)]} for c in COLORS}}}
 
 # The other two looks real medieval builds share: brick roofs over light timber, and wood shingles over mud brick. Only what differs from slate is said.
 BK,MU,PM='bricks','mud_bricks','packed_mud'; SP,DO='spruce_planks','dark_oak_planks'

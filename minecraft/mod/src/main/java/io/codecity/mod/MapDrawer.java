@@ -74,13 +74,14 @@ public final class MapDrawer {
             ? MapView.whole(city.map(), SIZE)
             : new MapView(you.x, you.z, SettingsLoader.mapDistance(), SIZE);
 
-    int empty = ARGB.opaque(SettingsLoader.worldSky().color());
     List<CityMap.Area> areas = city.map().areas();
+    // The plains go on past the city's own ground.
+    int plains = ARGB.opaque(areas.getFirst().color());
     out.submitCustomGeometry(
         pose,
         RenderTypes.text(WHITE),
         (at, to) -> {
-          box(to, at, new MapView.Box(0, 0, SIZE, SIZE), STEP, empty);
+          box(to, at, new MapView.Box(0, 0, SIZE, SIZE), STEP, plains);
           for (int i = 0; i < areas.size(); i++) {
             CityMap.Area a = areas.get(i);
             // The land is first and under all the rest, which don't overlap in different colors.

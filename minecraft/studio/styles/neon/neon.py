@@ -60,7 +60,7 @@ def g(src,often=1,most=None):
 if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks')):
     BUILDINGS={'machine_room':('shop',g('shop',most=2)),'plant':('plant',g('plant',most=8)),'plant_tall':('plant_tall',g('plant_tall',most=14)),'crates':('crates',g('crates',most=9)),'crates_even':('crates_even',g('crates_even',most=8)),
      'branch':('branch',g('branch',most=14)),'screen':('screen',g('screen',most=20)),'racks':('racks',g('racks')),'racks_slim':('racks_slim',g('racks_slim'))}
-def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',74),(c+'_terracotta',26)),100:C((c+'_concrete',48),(c+'_terracotta',22),('waxed_weathered_copper_grate',7),('air',23))} for c in HUES},'windows':{c:{100:C((c+'_stained_glass',65),('air',35))} for c in HUES}}
+def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',74),(c+'_terracotta',26)),100:C((c+'_concrete',48),(c+'_terracotta',22),('waxed_weathered_copper_grate',7),('air',23))} for c in HUES},'windows':{c:{0:[c+'_stained_glass'],100:C((c+'_stained_glass',65),('air',35))} for c in HUES}}
 COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','pink light':'white light','warm light':'green light'}
 def cool(k,to):
     """One label taking on another's blocks, new and old."""

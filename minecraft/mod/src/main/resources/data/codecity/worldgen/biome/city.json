@@ -18,11 +18,22 @@
     }
   },
   "carvers": [],
-  "downfall": 0.5,
+  "downfall": 0.4,
   "effects": {
     "water_color": "#3f76e4"
   },
-  "features": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["minecraft:patch_tall_grass_2", "minecraft:flower_plains", "minecraft:patch_grass_plain"]
+  ],
   "has_precipitation": false,
-  "temperature": 0.5
+  "temperature": 0.8
 }

@@ -96,6 +96,16 @@ public final class SettingsLoader {
     return on ? BlockGrid.edge(number(world, "FOOTPRINT", "HALO_WIDTH")) : 0;
   }
 
+  /** How far the city's level ground goes past it, as a share of the city's longest side. */
+  public static double worldGround() {
+    return number(world, "WORLD", "GROUND_BUFFER_PERCENT") / 100;
+  }
+
+  /** How high the hills around a city are, in blocks. */
+  public static int hills() {
+    return (int) number(world, "PLAINS", "HILLS");
+  }
+
   public static FogSettings worldFog() {
     boolean on = value(world, "SCENE", "FOG_ENABLED").getAsBoolean();
     return new FogSettings(

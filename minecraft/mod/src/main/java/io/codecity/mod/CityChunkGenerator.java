@@ -13,8 +13,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Block;
@@ -67,6 +69,15 @@ final class CityChunkGenerator extends ChunkGenerator {
     int z = chunk.getPos().z();
     city.get().ifPresent(c -> c.draw(x, z, (at, state) -> put(chunk, at, state)));
     return CompletableFuture.completedFuture(chunk);
+  }
+
+  /** Grass and flowers, but none on the city's own ground. */
+  @Override
+  public void applyBiomeDecoration(
+      WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+    ChunkPos at = chunk.getPos();
+    if (city.get().filter(c -> c.ground().wild(at.x(), at.z())).isPresent())
+      super.applyBiomeDecoration(level, chunk, structures);
   }
 
   private static void put(ChunkAccess chunk, BlockPos at, BlockState state) {

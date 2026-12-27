@@ -23,10 +23,10 @@ def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
-BACK='minecraft:sea_lantern'; LINING='minecraft:black_concrete'
+BACK='minecraft:waxed_copper_bulb[lit=true]'; LINING='minecraft:black_concrete'
 BAY=4  # a wall of glass lights up in bays this big, a smaller window as one
-# What is right behind the glass. A window is lit or dark as a whole, and fewer are lit the older the file.
-DIMS={l:{50:[('sea_lantern',60),('black_concrete',40)],100:[('sea_lantern',20),('black_concrete',80)]} for l in('window light','next window light')}
+# What is right behind the glass. A whole window dims together, stage by stage, until the oldest are all out.
+DIMS={l:{50:[('waxed_exposed_copper_bulb',35),('waxed_weathered_copper_bulb',40),('waxed_oxidized_copper_bulb',25)],100:['black_concrete']} for l in('window light','next window light')}
 def windows(B,M):
     """All glass in the file's color with something solid right behind it, and no other light inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]

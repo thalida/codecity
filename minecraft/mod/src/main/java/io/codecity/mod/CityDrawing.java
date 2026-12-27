@@ -28,7 +28,8 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
       CodeCityMod.LOG.warn("{} buildings in {} are plain boxes: no pack has one that fits",
           plain, city.name());
     CityRenderer ground =
-        new CityRenderer(city, SettingsLoader.worldHalo(), b -> !buildings.has(b));
+        new CityRenderer(
+            city, SettingsLoader.worldHalo(), SettingsLoader.hills(), b -> !buildings.has(b));
     return new CityDrawing(city, ground, buildings);
   }
 

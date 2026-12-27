@@ -47,6 +47,8 @@ public final class WorldSettings {
           new Field("SCENE", "FOG_ENABLED"),
           new Field("SCENE", "FOG_COLOR"),
           new Field("SCENE", "FOG_INTENSITY"),
+          new Field("WORLD", "GROUND_BUFFER_PERCENT"),
+          new Field("PLAINS", "HILLS"),
           new Field("FOOTPRINT", "ENABLED"),
           new Field("FOOTPRINT", "HALO_WIDTH"),
           new Field("BUILDING_DIMENSIONS", "MIN_FLOORS"),

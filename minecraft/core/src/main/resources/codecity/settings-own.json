@@ -98,6 +98,17 @@
       "step": 0.05
     }
   },
+  "PLAINS": {
+    "HILLS": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Hill height",
+      "tip": "How high the hills around the city go, in blocks. The lowest dips between them are ponds. At 0 the land is flat.",
+      "min": 0,
+      "max": 40,
+      "step": 1
+    }
+  },
   "PLAZA": {
     "WIDTH": {
       "kind": "slider",
