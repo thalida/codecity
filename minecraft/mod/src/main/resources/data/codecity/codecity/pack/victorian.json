@@ -413,21 +413,13 @@
         "window light": {
           "50": [
             {
-              "block": "ochre_froglight",
-              "percent": 45
-            },
-            {
-              "block": "end_stone",
-              "percent": 30
-            },
-            {
-              "block": "light_gray_concrete",
-              "percent": 25
+              "block": "tinted_glass",
+              "percent": 100
             }
           ],
           "100": [
             {
-              "block": "tinted_glass",
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -435,21 +427,13 @@
         "next window light": {
           "50": [
             {
-              "block": "ochre_froglight",
-              "percent": 45
-            },
-            {
-              "block": "end_stone",
-              "percent": 30
-            },
-            {
-              "block": "light_gray_concrete",
-              "percent": 25
+              "block": "tinted_glass",
+              "percent": 100
             }
           ],
           "100": [
             {
-              "block": "tinted_glass",
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -1375,21 +1359,13 @@
         "window light": {
           "50": [
             {
-              "block": "ochre_froglight",
-              "percent": 45
-            },
-            {
-              "block": "end_stone",
-              "percent": 30
-            },
-            {
-              "block": "light_gray_concrete",
-              "percent": 25
+              "block": "tinted_glass",
+              "percent": 100
             }
           ],
           "100": [
             {
-              "block": "tinted_glass",
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -1397,21 +1373,13 @@
         "next window light": {
           "50": [
             {
-              "block": "ochre_froglight",
-              "percent": 45
-            },
-            {
-              "block": "end_stone",
-              "percent": 30
-            },
-            {
-              "block": "light_gray_concrete",
-              "percent": 25
+              "block": "tinted_glass",
+              "percent": 100
             }
           ],
           "100": [
             {
-              "block": "tinted_glass",
+              "block": "black_concrete",
               "percent": 100
             }
           ]

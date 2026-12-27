@@ -96,8 +96,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   with a froglight right behind it. A whole window changes at once as the file ages: lit, then out
-   with a pale block behind it, then gray, and dark when oldest. Rooms have no lamps of their own.
+   with a froglight right behind it. A whole window changes at once as the file ages: lit when new,
+   tinted glass by the middle, and black when oldest. Rooms have no lamps of their own.
    `tools/write.py` does this for every style, and each palette says what the lights turn into.
    Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
