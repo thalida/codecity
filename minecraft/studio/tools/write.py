@@ -25,8 +25,8 @@ SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
 BACK='minecraft:ochre_froglight'
 BAY=4  # a wall of glass lights up in bays this big, a smaller window as one
-# What is right behind the glass. A whole window changes at once: lit, then tinted glass, then black.
-DIMS={l:{50:['tinted_glass'],100:['black_concrete']} for l in('window light','next window light')}
+# What is right behind the glass. A whole window changes at once: bright, then a dim purple glow, then black.
+DIMS={l:{50:['crying_obsidian'],100:['black_concrete']} for l in('window light','next window light')}
 def windows(B,M):
     """All glass in the file's color with something solid right behind it, and no other light inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]

@@ -277,7 +277,7 @@
         "window light": {
           "50": [
             {
-              "block": "tinted_glass",
+              "block": "crying_obsidian",
               "percent": 100
             }
           ],
@@ -291,7 +291,7 @@
         "next window light": {
           "50": [
             {
-              "block": "tinted_glass",
+              "block": "crying_obsidian",
               "percent": 100
             }
           ],
@@ -1095,7 +1095,7 @@
         "window light": {
           "50": [
             {
-              "block": "tinted_glass",
+              "block": "crying_obsidian",
               "percent": 100
             }
           ],
@@ -1109,7 +1109,7 @@
         "next window light": {
           "50": [
             {
-              "block": "tinted_glass",
+              "block": "crying_obsidian",
               "percent": 100
             }
           ],
