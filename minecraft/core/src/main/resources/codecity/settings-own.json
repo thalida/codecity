@@ -2,7 +2,7 @@
   "CITY_MAP": {
     "SHOWN": {
       "kind": "toggle",
-      "default": true,
+      "default": false,
       "label": "Give a map",
       "tip": "Puts a map of the city in your inventory when you arrive, unless you already carry one."
     },

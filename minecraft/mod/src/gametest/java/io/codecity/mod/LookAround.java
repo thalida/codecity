@@ -294,6 +294,11 @@ public final class LookAround implements FabricClientGameTest {
 
   /** Both views of the map, held up at the biggest crossing. */
   private static void maps(ClientGameTestContext game, TestSingleplayerContext world) {
+    // A visit may be set to give none.
+    world
+        .getServer()
+        .runOnServer(
+            s -> CityMaps.give(player(s), CityMaps.id(player(s).level().dimension()), "city"));
     game.waitFor(mc -> slot(mc) >= 0);
     game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
     StreetPlan side = world.getServer().computeOnServer(s -> crossing(city(s)));

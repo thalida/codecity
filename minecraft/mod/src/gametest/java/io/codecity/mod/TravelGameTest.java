@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.brigadier.CommandDispatcher;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.TravelStore;
 import java.util.Set;
 import java.util.UUID;
@@ -88,26 +89,26 @@ public class TravelGameTest {
     return maps;
   }
 
+  /** Until the city has drawn its map, there is nothing to give. */
+  private static boolean mapped(TestPlayer player) {
+    return inCity(player)
+        && player.level().getMapData(CityMaps.id(player.level().dimension())) != null;
+  }
+
   @GameTest(maxTicks = 400)
-  public void visitingGivesOneMapOfTheCity(GameTestHelper helper) {
+  public void aVisitGivesAMapOnlyIfItIsSetTo(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
-    String repo = repo("mapped");
-    player.run("codecity visit test/" + repo);
+    player.run("codecity visit test/" + repo("mapped"));
     helper
         .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(maps(player) == 1, "No map"))
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
         .thenExecute(
             () -> {
+              int given = SettingsLoader.givesMap() ? 1 : 0;
+              check(maps(player) == given, "Has " + maps(player));
               MapId id = CityMaps.id(player.level().dimension());
-              check(player.level().getMapData(id) != null, "Nothing on it");
-              CityTravel.goHome(player);
-            })
-        .thenIdle(5)
-        .thenExecute(() -> player.run("codecity visit test/" + repo))
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not back"))
-        .thenIdle(40)
-        .thenExecute(
-            () -> {
+              CityMaps.give(player, id, "mapped");
+              CityMaps.give(player, id, "mapped");
               check(maps(player) == 1, "Has " + maps(player));
               player.leave();
             })
@@ -122,9 +123,11 @@ public class TravelGameTest {
     player.run("codecity visit test/" + repo("full"));
     helper
         .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(player.wasTold("No room"), "Not told"))
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
         .thenExecute(
             () -> {
+              CityMaps.give(player, CityMaps.id(player.level().dimension()), "full");
+              check(player.wasTold("No room"), "Not told");
               check(maps(player) == 0, "Got one anyway");
               player.leave();
             })
