@@ -63,7 +63,9 @@ final class CityStreets {
         CacheBuilder.newBuilder()
             .expireAfterAccess(Duration.ofMinutes(1))
             .softValues()
-            .build(CacheLoader.from(this::make));
+            .build(
+                CacheLoader.from(
+                    p -> Safely.make("the street " + path(p.street), () -> make(p), Map.of())));
     List<StreetPlan> plans = StreetPlan.of(city);
     if (plans.isEmpty()) return;
     Eras eras = packs.ages().isEmpty() ? null : packs.eras(city);
@@ -71,7 +73,9 @@ final class CityStreets {
     for (StreetPlan p : plans) {
       Turned road = new Turned(p.road(), p.entrance());
       Piece piece = eras == null ? null : piece(p, Use.STREET, road, packs, eras);
-      entrances.add(new Entrance(p, top(piece, road)));
+      Vec3 plain = top(null, road);
+      Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
+      entrances.add(new Entrance(p, top));
       if (piece == null) continue;
       add(piece);
       for (StreetPlan side : p.leaving()) {
@@ -88,8 +92,19 @@ final class CityStreets {
     plans.forEach(p -> byPath.put(p.street().path(), p));
     for (CityBuilding b : city.buildings()) {
       StreetPlan p = byPath.get(LayoutEngine.parentPath(b.path()));
-      if (p != null) doorway(p, b, buildings, packs, eras);
+      if (p != null)
+        Safely.make(
+            "the way in for " + b.path(),
+            () -> {
+              doorway(p, b, buildings, packs, eras);
+              return null;
+            },
+            null);
     }
+  }
+
+  private static String path(StreetPlan p) {
+    return p.street().path();
   }
 
   private void add(Piece p) {
@@ -104,9 +119,13 @@ final class CityStreets {
     FolderFacts f = p.facts();
     long seed = CityBuildings.number(p.street().path());
     Ground ground = new Ground(at.wide(), at.deep(), f.age() * look.wear(), seed);
-    return drawing(use, ground, f.created(), packs, eras)
-        .map(d -> new Piece(p, use, d.pack, d.name, ground, at))
-        .orElse(null);
+    return Safely.make(
+        "the street " + path(p),
+        () ->
+            drawing(use, ground, f.created(), packs, eras)
+                .map(d -> new Piece(p, use, d.pack, d.name, ground, at))
+                .orElse(null),
+        null);
   }
 
   private record Drawing(BuildingPack pack, String name) {}

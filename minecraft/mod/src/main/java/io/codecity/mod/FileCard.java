@@ -57,12 +57,16 @@ public final class FileCard {
     }
   }
 
+  private static final String PART = "The file card";
+
   private FileCard() {}
 
   static void start() {
-    ClientTickEvents.END_CLIENT_TICK.register(mc -> seen = lookedAt(mc));
+    ClientTickEvents.END_CLIENT_TICK.register(
+        mc -> Safely.run(PART, () -> seen = lookedAt(mc)));
     HudElementRegistry.attachElementAfter(
-        VanillaHudElements.CROSSHAIR, CodeCityMod.id("file_card"), FileCard::draw);
+        VanillaHudElements.CROSSHAIR, CodeCityMod.id("file_card"),
+        g -> Safely.run(PART, () -> draw(g)));
   }
 
   /** The file whose plot holds the block in the middle of the screen, or null. */

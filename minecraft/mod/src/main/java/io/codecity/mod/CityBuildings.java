@@ -54,24 +54,33 @@ final class CityBuildings {
   CityBuildings(City city, Packs packs, Builder builder) {
     if (!packs.ages().isEmpty()) {
       Eras eras = packs.eras(city);
-      for (CityBuilding b : city.buildings()) if (!b.lot()) plan(b, eras, packs);
+      for (CityBuilding b : city.buildings()) {
+        if (b.lot()) continue;
+        Plan plan = Safely.make("a building for " + b.path(), () -> plan(b, eras, packs), null);
+        if (plan != null) plans.put(b.path(), plan);
+      }
     }
     // A chunk needs a building once, and the ones beside it ask at about the same time.
     made =
         CacheBuilder.newBuilder()
             .expireAfterAccess(Duration.ofMinutes(1))
             .softValues()
-            .build(CacheLoader.from(b -> make(b, builder)));
+            .build(
+                CacheLoader.from(
+                    b ->
+                        Safely.make(
+                            "the building for " + b.path(), () -> make(b, builder), Map.of())));
   }
 
-  private void plan(CityBuilding b, Eras eras, Packs packs) {
+  /** Null if no pack has one, and it gets a plain box. */
+  private Plan plan(CityBuilding b, Eras eras, Packs packs) {
     long file = number(b.path());
     BuildingPack pack = packs.pack(eras.style(b.facts().created()), file);
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
-    pack.pick(wanted)
-        .ifPresent(
+    return pack.pick(wanted)
+        .map(
             n -> {
               Marks m =
                   marks.computeIfAbsent(
@@ -79,8 +88,9 @@ final class CityBuildings {
               double door = pack.door(wanted, n, m.door).orElse(plot / 2.0);
               Vec3 peak = pack.peak(wanted, n, m.bulk);
               int before = pack.beforeDoor(wanted, n, m.deep);
-              plans.put(b.path(), new Plan(pack, wanted, n, peak, door, before));
-            });
+              return new Plan(pack, wanted, n, peak, door, before);
+            })
+        .orElse(null);
   }
 
   /** A number for a path that is the same on every computer (64-bit FNV-1a). */

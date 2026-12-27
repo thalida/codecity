@@ -1,0 +1,123 @@
+package io.codecity.mod;
+
+import io.codecity.core.city.City;
+import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.Building.Use;
+import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.Packs;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+
+public class CityBuildingsGameTest {
+  private static final int WIDEST = 48;
+  private static final int TALLEST = 32;
+
+  private static Packs packs(GameTestHelper t) {
+    return Packs.read(
+        t.getLevel().getServer().getResourceManager(),
+        t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK));
+  }
+
+  /** What laying out a city asks of each building, at every size it can have. */
+  @GameTest
+  public void everyBuildingCanBePlanned(GameTestHelper t) {
+    Packs packs = packs(t);
+    t.assertTrue(!packs.styles().isEmpty(), "no packs");
+    for (List<BuildingPack> style : packs.styles())
+      for (BuildingPack pack : style)
+        pack.buildings()
+            .forEach(
+                (name, b) -> {
+                  if (b.use() != Use.BUILDING) return;
+                  int fits = 0;
+                  Building.Bulk bulk = b.bulk();
+                  for (int plot = 1; plot <= WIDEST; plot++)
+                    for (int floors = 1; floors <= TALLEST; floors++) {
+                      Wanted w = new Wanted(plot, floors, "red", 0, 0);
+                      if (b.shape().on(plot, floors, 0).isEmpty()) continue;
+                      pack.door(w, name, b.door());
+                      pack.beforeDoor(w, name, b.doorDeep());
+                      pack.peak(w, name, bulk);
+                      fits++;
+                    }
+                  t.assertTrue(fits > 0, pack.draft().name() + " " + name + " never fits");
+                });
+    t.succeed();
+  }
+
+  @GameTest
+  public void aCityOfBrokenBuildingsStillGetsDrawn(GameTestHelper t) {
+    Packs good = packs(t);
+    Packs bad =
+        new Packs(
+            good.ages(),
+            good.styles().stream()
+                .map(s -> s.stream().map(CityBuildingsGameTest::broken).toList())
+                .toList());
+    City city = TestCities.build("broken", "weighted-200");
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    CityDrawing drawing = CityDrawing.of(city, bad, new Builder(blocks));
+    t.assertTrue(
+        city.buildings().stream().noneMatch(drawing.buildings()::has), "the buildings aren't bad");
+    t.assertTrue(drawn(drawing) > 0, "nothing was drawn");
+    t.succeed();
+  }
+
+  /** Without a builder, everything a pack draws fails when its chunk is made. */
+  @GameTest
+  public void aCityWhoseDrawingsAllFailStillHasItsGround(GameTestHelper t) {
+    int before = Safely.failures();
+    City city = TestCities.build("unmade", "one-file");
+    t.assertTrue(drawn(CityDrawing.of(city, packs(t), null)) > 0, "nothing was drawn");
+    t.assertTrue(Safely.failures() > before, "nothing failed");
+    t.succeed();
+  }
+
+  /** Failures are left out of a city quietly, so this looks for any. */
+  @GameTest
+  public void nothingInOurCitiesFails(GameTestHelper t) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    for (String repo : List.of("one-file", "edge-files", "weighted-200")) {
+      int before = Safely.failures();
+      drawn(CityDrawing.of(TestCities.build("whole", repo), packs(t), new Builder(blocks)));
+      t.assertTrue(Safely.failures() == before, "something in " + repo + " failed: see the log");
+    }
+    t.succeed();
+  }
+
+  /** How many blocks the whole city has. */
+  private static int drawn(CityDrawing drawing) {
+    int[] out = {0};
+    Set<Long> chunks = new HashSet<>();
+    for (var b : drawing.city().buildings())
+      for (int x = b.base().minX() - 16; x < b.base().maxX() + 32; x += 16)
+        for (int z = b.base().minZ() - 16; z < b.base().maxZ() + 32; z += 16)
+          if (chunks.add(ChunkPos.pack(x >> 4, z >> 4)))
+            drawing.draw(x >> 4, z >> 4, (at, state) -> out[0]++);
+    return out[0];
+  }
+
+  private static BuildingPack broken(BuildingPack pack) {
+    Map<String, Building> out = new TreeMap<>();
+    pack.buildings()
+        .forEach(
+            (name, b) -> {
+              var blocks = new LinkedHashMap<>(b.blocks());
+              blocks.put(new BlockPos(-1, 0, 0), Blocks.STONE.defaultBlockState());
+              out.put(name, new Building(b.size(), b.ground(), blocks, b.marks(), b.about()));
+            });
+    return new BuildingPack(out, pack.draft());
+  }
+}

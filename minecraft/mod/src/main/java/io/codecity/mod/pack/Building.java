@@ -299,6 +299,7 @@ public record Building(
     return read(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()), all);
   }
 
+  /** Leaves out whatever is past the building's edges. */
   public static Building read(CompoundTag nbt, HolderGetter<Block> all) throws IOException {
     List<BlockState> palette =
         nbt.getListOrEmpty("palette").stream()
@@ -323,7 +324,9 @@ public record Building(
       } else marks.put(at, data);
     }
     if (about == null) throw new IOException("Not a building");
-    return new Building(spot(nbt.getListOrEmpty("size")), ground, blocks, marks, about);
+    Vec3i size = spot(nbt.getListOrEmpty("size"));
+    return new Building(
+        size, ground, moved(blocks, BlockPos.ZERO, size), moved(marks, BlockPos.ZERO, size), about);
   }
 
   public void write(Path file) throws IOException {

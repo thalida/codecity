@@ -21,7 +21,8 @@ public final class StreetNameRenderer {
   private StreetNameRenderer() {}
 
   static void start() {
-    LevelRenderEvents.COLLECT_SUBMITS.register(StreetNameRenderer::draw);
+    LevelRenderEvents.COLLECT_SUBMITS.register(
+        at -> Safely.run("Street names", () -> draw(at)));
   }
 
   /** Shows names in more places than cities. */

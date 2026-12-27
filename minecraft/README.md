@@ -105,6 +105,11 @@ or entities, so nothing about them is saved.
 words it. Its arrow turns towards the front door as you move. The `FILE_CARD`
 settings turn it off or change how far it reaches.
 
+**One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
+buildings, streets and chunks are made through `Safely`: what fails is left out and logged. What
+runs every frame turns itself off instead. Tests look for these failures, since players won't see
+them.
+
 **Pictures** hang on all four sides of picture files' buildings, and CodeCity's pattern of the
 bytes on other binary files'. Each player's game asks codecity.io for the ones nearby
 (`PictureRenderer`), sending only the repo's address and branch and the file's path.

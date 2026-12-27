@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public final class PictureRenderer {
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
+  private static final String PART = "Pictures on buildings";
   private static final int AT_ONCE = 4;
   /** Kept for this many times as many buildings as show one, so walking back is quick. */
   private static final int KEPT = 3;
@@ -95,8 +96,8 @@ public final class PictureRenderer {
 
   static void start() {
     server = CodeCityMod.codeCity();
-    ClientTickEvents.END_CLIENT_TICK.register(PictureRenderer::tick);
-    LevelRenderEvents.COLLECT_SUBMITS.register(PictureRenderer::draw);
+    ClientTickEvents.END_CLIENT_TICK.register(mc -> Safely.run(PART, () -> tick(mc)));
+    LevelRenderEvents.COLLECT_SUBMITS.register(at -> Safely.run(PART, () -> draw(at)));
   }
 
   /** Shows pictures in more places than cities. */

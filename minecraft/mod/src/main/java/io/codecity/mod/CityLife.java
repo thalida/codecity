@@ -58,7 +58,8 @@ public final class CityLife {
             sprites ->
                 (type, level, x, y, z, xd, yd, zd, random) ->
                     new MistParticle(level, x, y, z, sprites.get(random)));
-    ClientTickEvents.END_CLIENT_TICK.register(CityLife::tick);
+    ClientTickEvents.END_CLIENT_TICK.register(
+        mc -> Safely.run("Street life", () -> tick(mc)));
   }
 
   /** Shows them in more places than cities. */

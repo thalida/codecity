@@ -115,7 +115,8 @@ def bushes(B,M,out,street):
 BOARDED=.3  # how many of the windows get boarded over in the end
 def boards(B,M,out,street):
     """Rows of signs across some windows for old age, nailed to the wall on either side, so they still hold once the glass is gone."""
-    empty=lambda c:B.get(c,'minecraft:air')=='minecraft:air' and c in out
+    size=[max(k[i] for k in B) for i in range(3)]
+    empty=lambda c:B.get(c,'minecraft:air')=='minecraft:air' and c in out and 0<=c[0]<=size[0] and 0<=c[2]<=size[2]
     solid=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and not any(p in B[c] for p in PARTIAL)
     doors={(k[0]+a,k[1]+b,k[2]+c) for k,v in B.items() if '_door[' in v for a in range(-2,3) for b in(-1,0,1) for c in range(-2,3)}
     new={}
@@ -164,6 +165,7 @@ def building(src,about,version):
     size=[max(max(k[i] for k in B)+1,n) for i,n in enumerate(grow.get('size',(0,0,0)))]
     return saved(B,M,size,below,about,version)
 def saved(B,M,size,below,about,version):
+    past=[k for k in (*B,*M) if any(not 0<=c<n for c,n in zip(k,size))]; assert not past,('blocks past the edge',past[:5])
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):
         if B[k] not in pal: pal.append(B[k])

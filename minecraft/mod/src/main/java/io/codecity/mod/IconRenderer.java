@@ -50,7 +50,8 @@ public final class IconRenderer {
             mc.getTextureManager()
                 .registerProvider(SHEET, new TextureProviderMipped2d(HALVINGS)));
     ClientPlayNetworking.registerGlobalReceiver(CityIcons.TYPE, (icons, context) -> city = icons);
-    LevelRenderEvents.COLLECT_SUBMITS.register(IconRenderer::draw);
+    LevelRenderEvents.COLLECT_SUBMITS.register(
+        at -> Safely.run("File names and icons", () -> draw(at)));
   }
 
   /** Shows icons in more places than cities. */
