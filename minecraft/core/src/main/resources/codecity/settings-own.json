@@ -291,6 +291,33 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "HUM": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Street hum",
+      "tip": "How loud the city's most recently edited streets hum. 0 is silent.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "CREAKS": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Creaks and drips",
+      "tip": "How loud the city's most forgotten streets creak and drip. 0 is silent.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "CREAKS_EVERY": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Seconds between creaks",
+      "tip": "How many seconds apart creaks and drips are on the most forgotten streets, on average. Streets edited later have fewer.",
+      "min": 1,
+      "max": 60,
+      "step": 1
     }
   },
   "STREET_LOOK": {

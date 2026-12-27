@@ -114,7 +114,8 @@ can't read webp or video, so those show their bytes, and svg files show nothing.
 
 **Fireflies** fly over the folders edited most recently, and **mist** lies on the ones left
 alone the longest. `CityLife` ranks a city's streets against each other, so every city has
-both. The `STREET_LIFE` settings set how many there are and how they look.
+both. The newest streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the
+sounds in `sounds.json`). The `STREET_LIFE` settings set how much of each there is.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, its first file the style, and

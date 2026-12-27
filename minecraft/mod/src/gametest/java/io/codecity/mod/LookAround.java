@@ -356,6 +356,9 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK {}: {}", name, p.street().path());
       road(game, world, p, name + "-arriving", 6, 0, 3, 5);
       game.waitTicks(MistParticle.LASTS);
+      CodeCityMod.LOG.info(
+          "LOOK hum {}, {} creaks", game.computeOnClient(mc -> StreetSounds.humming()),
+          game.computeOnClient(mc -> StreetSounds.creaks()));
       road(game, world, p, name, 6, 0, 3, 5);
     }
   }

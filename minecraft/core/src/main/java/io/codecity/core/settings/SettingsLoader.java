@@ -220,6 +220,21 @@ public final class SettingsLoader {
     return rgb(value(world, "STREETS", "LABEL_STROKE"));
   }
 
+  /** How loud the newest streets are, from 0 to 1. */
+  public static double streetHum() {
+    return number(world, "STREET_LIFE", "HUM");
+  }
+
+  /** How loud the most forgotten streets are, from 0 to 1. */
+  public static double streetCreaks() {
+    return number(world, "STREET_LIFE", "CREAKS");
+  }
+
+  /** Seconds, on average. */
+  public static double streetCreaksEvery() {
+    return number(world, "STREET_LIFE", "CREAKS_EVERY");
+  }
+
   public static PictureSettings pictures() {
     String own = "PICTURES";
     String web = "BUILDINGS";

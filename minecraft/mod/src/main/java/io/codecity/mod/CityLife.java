@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.Ranks;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -21,7 +22,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-/** Fireflies over streets whose folder was edited lately, and mist on ones left alone. */
+/** Brings streets to life: the newest have fireflies and hum, forgotten ones mist and creaks. */
 @Environment(EnvType.CLIENT)
 public final class CityLife {
   /** Nobody makes them out from farther away. */
@@ -40,6 +41,13 @@ public final class CityLife {
   private static List<CityIcons.Street> city = List.of();
   /** From 0, its newest street, to 1, its most forgotten one. */
   private static double[] ranks = {};
+
+  /**
+   * A street, and how it compares with the others.
+   *
+   * @param old from -1, the newest, to 1, the most forgotten
+   */
+  record Living(CityIcons.Road road, double old) {}
 
   private CityLife() {}
 
@@ -60,21 +68,25 @@ public final class CityLife {
 
   private static void tick(Minecraft mc) {
     if (mc.level == null || mc.isPaused()) return;
-    if (mc.options.particles().get() == ParticleStatus.MINIMAL) return;
     Vec3 eye = mc.gameRenderer.mainCamera().position();
     if (city != IconRenderer.streets()) {
       city = IconRenderer.streets();
       ranks = Ranks.of(city.stream().mapToDouble(s -> s.road().age()).toArray());
     }
-    for (int i = 0; i < ranks.length; i++) on(mc, eye, city.get(i).road(), ranks[i]);
-    for (CityIcons.Street s : more.get()) on(mc, eye, s.road(), s.road().age() / OLDEST);
+    List<Living> streets = new ArrayList<>();
+    for (int i = 0; i < ranks.length; i++)
+      streets.add(new Living(city.get(i).road(), 2 * ranks[i] - 1));
+    for (CityIcons.Street s : more.get())
+      streets.add(new Living(s.road(), 2 * s.road().age() / OLDEST - 1));
+    StreetSounds.tick(mc, eye, streets);
+    if (mc.options.particles().get() == ParticleStatus.MINIMAL) return;
+    for (Living s : streets) on(mc, eye, s.road(), s.old());
   }
 
   /** Newer streets have fireflies, fewer the older they are, and from halfway on there's mist. */
-  private static void on(Minecraft mc, Vec3 eye, CityIcons.Road road, double rank) {
+  private static void on(Minecraft mc, Vec3 eye, CityIcons.Road road, double old) {
     double fireflies = SettingsLoader.fireflies() / PER_BLOCKS / FIREFLY_LASTS;
     double mist = SettingsLoader.mist() / PER_BLOCKS / MistParticle.LASTS;
-    double old = 2 * rank - 1;
     if (old < 0) over(mc, road, eye, ParticleTypes.FIREFLY, -old * fireflies, FIREFLIES_UP_TO);
     else over(mc, road, eye, CodeCityMod.MIST, old * mist, MIST_UP_TO);
   }

@@ -1,0 +1,47 @@
+{
+  "street.hum": {
+    "subtitle": "subtitles.codecity.street.hum",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1,
+        "weight": 1
+      }
+    ]
+  },
+  "street.old": {
+    "subtitle": "subtitles.codecity.street.old",
+    "sounds": [
+      {
+        "name": "minecraft:block.pointed_dripstone.drip_water",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:block.wooden_door.open",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.5,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:block.wooden_trapdoor.close",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.5,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:block.hanging_sign.step",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6,
+        "weight": 2
+      }
+    ]
+  }
+}
