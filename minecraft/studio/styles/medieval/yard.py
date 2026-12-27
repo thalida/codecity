@@ -84,7 +84,7 @@ def stall(p,x,z):  # 5 wide, 4 deep: a counter to the street under a striped awn
         for v in range(4): p(x+u,4,z+v,c,('torn ' if 0<u<4 and 0<v<3 else '')+('light cloth' if u%2 else 'dark cloth'))
 def woodshed(p,x,z,w=5):  # logs in the dry under a sloping roof, open to the yard
     for u in range(w):
-        p(x+u,3,z,'spruce_slab[type=top]','roof edge'); p(x+u,3,z+1,'spruce_slab[type=top]','roof edge'); p(x+u,3,z+2,'spruce_slab[type=bottom]','roof edge')
+        p(x+u,3,z,'spruce_planks','roof edge'); p(x+u,3,z+1,'spruce_slab[type=top]','roof edge'); p(x+u,3,z+2,'spruce_slab[type=bottom]','roof edge')
         for y in(1,2): p(x+u,y,z,'spruce_log[axis=z]' if 0<u<w-1 else 'dark_oak_log[axis=y]')
     for u in(0,w-1):
         for y in(1,2): p(x+u,y,z+2,'spruce_fence')
@@ -105,13 +105,13 @@ def coop(p,x,z):  # 4 wide, 3 deep: a hen house on legs, with a ramp
     for u in range(4):
         for v in(0,1): p(x+u,2,z+v,'spruce_planks'); p(x+u,1,z+v,'spruce_fence' if u in(0,3) else 'hay_block[axis=x]' if v==0 else 'air')
     for u in(1,2): p(x+u,2,z+1,'spruce_trapdoor[facing=south,half=bottom,open=true]')
-    for u in range(4): p(x+u,3,z,'spruce_slab[type=top]','roof edge'); p(x+u,3,z+1,'spruce_slab[type=bottom]','roof edge')
+    for u in range(4): p(x+u,3,z,'spruce_planks','roof edge'); p(x+u,3,z+1,'spruce_slab[type=bottom]','roof edge')
 def awning(p,x,z,w=4):  # poles and a plank roof with leaves over it, things kept under it
     for u in(0,w-1):
         for v in(0,2):
             for y in(1,2): p(x+u,y,z+v,'spruce_fence')
     for u in range(w):
-        for v in range(3): p(x+u,3,z+v,'spruce_slab[type=top]','roof edge')
+        for v in range(3): p(x+u,3,z+v,'spruce_planks' if u in(0,w-1) and v in(0,2) else 'spruce_slab[type=top]','roof edge')
     p(x,4,z,AZ,'hedge'); p(x+1,4,z,FL,'plants'); p(x,4,z+1,AZ,'hedge')
     p(x+1,1,z+1,'barrel[facing=up]'); p(x+1,1,z,'barrel[facing=south]'); p(x+1,2,z,'barrel[facing=up]'); p(x+2,1,z,'composter[level=4]'); p(x+2,1,z+1,'hay_block[axis=x]','loose hay')
 FN=dict(well=well,cart=cart,stall=stall,woodshed=woodshed,arbor=arbor,hives=hives,bench=bench,coop=coop,awning=awning)

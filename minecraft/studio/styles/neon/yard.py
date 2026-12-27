@@ -26,7 +26,7 @@ def lamp(p,x,z,k): # 1x1
 def bollard(p,x,z,k): p(x,1,z,'polished_deepslate_wall'); p(x,2,z,[LIME,LIT][k%2])
 def bin_(p,x,z,k): p(x,1,z,'cauldron')
 def packages(p,x,z,k): # 3x3: one kind of box in a square stack, strapped to a pallet
-    a=['orange_concrete','barrel[facing=up]','light_blue_concrete'][k%3]; box(p,x,x+2,1,1,z,z+2,sl('bamboo_planks'.replace('_planks',''),'top')); box(p,x,x+2,2,2,z,z+2,a); box(p,x,x+2,3,3,z,z+1,a); box(p,x+1,x+1,2,2,z,z+2,'white_concrete'); box(p,x+1,x+1,3,3,z,z+1,'white_concrete')
+    a=['orange_concrete','barrel[facing=up]','light_blue_concrete'][k%3]; box(p,x,x+2,1,1,z,z+2,'bamboo_planks'); box(p,x,x+2,2,2,z,z+2,a); box(p,x,x+2,3,3,z,z+1,a); box(p,x+1,x+1,2,2,z,z+2,'white_concrete'); box(p,x+1,x+1,3,3,z,z+1,'white_concrete')
 def van(p,x,z,k): # 5x3: a small truck, its cab and lights toward the right
     c=['orange_concrete','light_blue_concrete','magenta_concrete'][k%3]
     for u in range(5): box(p,x+u,x+u,1,1,z,z+2,'black_concrete' if u in(1,3) else sl('polished_deepslate','top'))
@@ -68,6 +68,13 @@ def holo(p,x,z,k): # 3x3: a window of colored light over a plate, its title bar 
 def bench(p,x,z,k): # 3x1
     for u in range(3): p(x+u,1,z,st('smooth_quartz' if 0 else 'polished_deepslate','north'))
 def crates_row(p,x,z,k,n): # boxes and barrels waiting along the rail, some stacked
+    if k%3==1 and n>2:  # by turns with a narrow container
+        c=['orange','magenta','light_blue'][k//3%3]
+        for v in range(n): box(p,x,x,1,2,z+v,z+v,c+('_concrete' if v%2 else '_terracotta')); p(x,3,z+v,sl('smooth_stone'))
+        return
+    if k%3==2 and n>2:  # and with chargers, a cable box between them
+        for v in range(n): charger(p,x,z+v,k//3) if v%2==0 else p(x,1,z+v,'smooth_stone')
+        return
     for v in range(n): p(x,1,z+v,['barrel[facing=up]','orange_concrete','white_concrete','light_blue_concrete'][(v+k)%4]); (v+k)%3==0 and p(x,2,z+v,'barrel[facing=south]')
 def battery_row(p,x,z,k,n): # a long battery, its charge in lit bars
     if k%2:  # by turns with coils on a board edge

@@ -57,7 +57,7 @@ def branch(f,w=10,D=14):
     for x,z in((0,z0),(w-1,z0),(0,z1),(w-1,z1)): b.box(x,TA+2,z,x,TA+3,z,'polished_deepslate_wall'); b.p(x,TA+4,z,GOLD)
     shell(b,x2+1,X-1,3,D+3,T+1,T+5,EDGE); P=[Side(b,'south',D+3,x2+1,X-1),Side(b,'east',X-1,3,D+3),Side(b,'west',x2+1,3,D+3),Side(b,'north',3,x2+1,X-1)]
     for s in P: pane(s,1,s.n-2,T+2,T+4); s.box(0,s.n-1,T+5,T+5,0,1,WALL); [s.box(u,u,T+2,T+4,0,0,EDGE) for u in range(4,s.n-2,4)]
-    b.box(x2+2,T+1,D+1,X-2,T+1,D+2,LIT); b.box(x2+1,T+6,3,X-1,T+6,D+3,sl(EDGE))
+    b.box(x2+2,T+1,D+1,X-2,T+1,D+2,LIT); b.box(x2+1,T+6,3,X-1,T+6,D+3,EDGE)
     # the sign over the street: a branch leaving its line and coming back, lit on both faces
     sx,sz=x2+2,D+1; b.box(sx-1,T+7,sz,sx+6,T+7,sz,EDGE)
     for j,r in enumerate(('OOO....','OOO.OOO','.L..OOO','.L...P.','.LPPPP.','.L.....','OOO....','OOO....')):
