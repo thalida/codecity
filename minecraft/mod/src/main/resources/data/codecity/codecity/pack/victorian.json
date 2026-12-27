@@ -42,6 +42,17 @@
     "flower bed",
     "door path",
     "door lamp",
+    "curb",
+    "crate",
+    "books",
+    "trunk",
+    "bench",
+    "wheel",
+    "box foot",
+    "post box",
+    "coal",
+    "awning",
+    "red awning",
     "road moss",
     "edge moss",
     "road leaves",
@@ -706,6 +717,168 @@
             }
           ]
         },
+        "curb": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "smooth_stone_slab",
+              "percent": 60
+            },
+            {
+              "block": "andesite_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone_slab",
+              "percent": 15
+            },
+            {
+              "block": "andesite_slab",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone_slab",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "crate": {
+          "patch": 1,
+          "100": [
+            {
+              "block": "chest",
+              "percent": 70
+            },
+            {
+              "block": "air",
+              "percent": 30
+            }
+          ]
+        },
+        "books": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "bookshelf",
+              "percent": 75
+            },
+            {
+              "block": "chiseled_bookshelf",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "bookshelf",
+              "percent": 25
+            },
+            {
+              "block": "chiseled_bookshelf",
+              "percent": 75
+            }
+          ]
+        },
+        "trunk": {
+          "50": [
+            {
+              "block": "spruce_planks",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bench": {},
+        "wheel": {},
+        "box foot": {
+          "100": [
+            {
+              "block": "polished_blackstone_bricks",
+              "percent": 100
+            }
+          ]
+        },
+        "post box": {
+          "50": [
+            {
+              "block": "red_concrete",
+              "percent": 60
+            },
+            {
+              "block": "red_terracotta",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "red_terracotta",
+              "percent": 100
+            }
+          ]
+        },
+        "coal": {
+          "patch": 1,
+          "100": [
+            {
+              "block": "coal_block",
+              "percent": 70
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
+        "awning": {
+          "50": [
+            {
+              "block": "light_gray_wool",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_wool",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "red awning": {
+          "50": [
+            {
+              "block": "red_wool",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "red_wool",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
         "road moss": {
           "patch": 3,
           "0": [
@@ -953,9 +1126,26 @@
           ]
         },
         "window back": {
+          "patch": 3,
           "0": [
             {
               "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -2564,6 +2754,168 @@
             }
           ]
         },
+        "curb": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "smooth_stone_slab",
+              "percent": 60
+            },
+            {
+              "block": "andesite_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone_slab",
+              "percent": 15
+            },
+            {
+              "block": "andesite_slab",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone_slab",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "crate": {
+          "patch": 1,
+          "100": [
+            {
+              "block": "chest",
+              "percent": 70
+            },
+            {
+              "block": "air",
+              "percent": 30
+            }
+          ]
+        },
+        "books": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "bookshelf",
+              "percent": 75
+            },
+            {
+              "block": "chiseled_bookshelf",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "bookshelf",
+              "percent": 25
+            },
+            {
+              "block": "chiseled_bookshelf",
+              "percent": 75
+            }
+          ]
+        },
+        "trunk": {
+          "50": [
+            {
+              "block": "spruce_planks",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bench": {},
+        "wheel": {},
+        "box foot": {
+          "100": [
+            {
+              "block": "polished_blackstone_bricks",
+              "percent": 100
+            }
+          ]
+        },
+        "post box": {
+          "50": [
+            {
+              "block": "red_concrete",
+              "percent": 60
+            },
+            {
+              "block": "red_terracotta",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "red_terracotta",
+              "percent": 100
+            }
+          ]
+        },
+        "coal": {
+          "patch": 1,
+          "100": [
+            {
+              "block": "coal_block",
+              "percent": 70
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
+        "awning": {
+          "50": [
+            {
+              "block": "light_gray_wool",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_wool",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
+        "red awning": {
+          "50": [
+            {
+              "block": "red_wool",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "red_wool",
+              "percent": 60
+            },
+            {
+              "block": "air",
+              "percent": 40
+            }
+          ]
+        },
         "road moss": {
           "patch": 3,
           "0": [
@@ -2811,9 +3163,26 @@
           ]
         },
         "window back": {
+          "patch": 3,
           "0": [
             {
               "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
               "percent": 100
             }
           ]

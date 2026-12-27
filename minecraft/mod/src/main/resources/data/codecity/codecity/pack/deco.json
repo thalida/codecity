@@ -30,6 +30,12 @@
     "flower bed",
     "door path",
     "door lamp",
+    "curb",
+    "luggage",
+    "jar",
+    "box glass",
+    "brass",
+    "wood",
     "road moss",
     "edge moss",
     "road leaves",
@@ -503,6 +509,85 @@
             }
           ]
         },
+        "curb": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 70
+            },
+            {
+              "block": "polished_blackstone_brick_slab",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 25
+            },
+            {
+              "block": "polished_blackstone_brick_slab",
+              "percent": 30
+            },
+            {
+              "block": "blackstone_slab",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "luggage": {},
+        "jar": {
+          "100": [
+            {
+              "block": "decorated_pot",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "box glass": {
+          "100": [
+            {
+              "block": "yellow_stained_glass",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "brass": {
+          "50": [
+            {
+              "block": "waxed_cut_copper",
+              "percent": 40
+            },
+            {
+              "block": "waxed_exposed_cut_copper",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_exposed_cut_copper",
+              "percent": 40
+            },
+            {
+              "block": "waxed_weathered_cut_copper",
+              "percent": 60
+            }
+          ]
+        },
+        "wood": {},
         "road moss": {
           "patch": 3,
           "0": [
@@ -782,9 +867,26 @@
           ]
         },
         "window back": {
+          "patch": 3,
           "0": [
             {
               "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -2049,6 +2151,85 @@
             }
           ]
         },
+        "curb": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 70
+            },
+            {
+              "block": "polished_blackstone_brick_slab",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 25
+            },
+            {
+              "block": "polished_blackstone_brick_slab",
+              "percent": 30
+            },
+            {
+              "block": "blackstone_slab",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
+        "luggage": {},
+        "jar": {
+          "100": [
+            {
+              "block": "decorated_pot",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "box glass": {
+          "100": [
+            {
+              "block": "yellow_stained_glass",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "brass": {
+          "50": [
+            {
+              "block": "waxed_cut_copper",
+              "percent": 40
+            },
+            {
+              "block": "waxed_exposed_cut_copper",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_exposed_cut_copper",
+              "percent": 40
+            },
+            {
+              "block": "waxed_weathered_cut_copper",
+              "percent": 60
+            }
+          ]
+        },
+        "wood": {},
         "road moss": {
           "patch": 3,
           "0": [
@@ -2328,9 +2509,26 @@
           ]
         },
         "window back": {
+          "patch": 3,
           "0": [
             {
               "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
               "percent": 100
             }
           ]

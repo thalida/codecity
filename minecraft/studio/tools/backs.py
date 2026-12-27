@@ -1,6 +1,7 @@
 """Makes a drawing's back plain and its sides a little plainer, so its front is easy to tell. A style's
 PLAIN says how: leave out `off`, turn `flat` into plain wall, and `posts` too but for level lines and
-corners, make windows `small` and close what is left with one of `fill`. The front never changes."""
+corners, make windows `small` and close what is left with one of `fill`. A `front` only loses its `off`,
+and only from row `above` up, so the way in keeps all it has."""
 
 from collections import Counter
 
@@ -70,20 +71,28 @@ def sheets(spots, along):
         yield group
 
 
+def clear(blocks, marks, spots, off, behind):
+    """Takes away small things that something holds, unless something else stands on them."""
+    for k in sorted(spots):
+        if marks.get(k) in off and not full(blocks, k) and (not air(blocks, moved(k, behind)) or not air(blocks, moved(k, (0, -1, 0)))):
+            above = moved(k, (0, 1, 0))
+            if air(blocks, above) or above in spots and marks.get(above) in off:
+                del blocks[k], marks[k]
+
+
 def plain(blocks, marks, rules):
     wall = Counter(blocks[k] for k, m in marks.items() if m == WALL and full(blocks, k)).most_common(1)
     if not wall:
         return 0, "plainer"
     front, before = seen(blocks, (0, 0, 1)), dict(blocks)
     last = max(k[2] for k in blocks)
+    if rule := rules.get("front"):
+        spots = {k for k in blocks if k[1] >= rule["above"] and not air(blocks, moved(k, (0, 0, -1)))}
+        clear(blocks, marks, spots, rule["off"], (0, 0, -1))
     for out, rule in (((0, 0, -1), rules["back"]), ((-1, 0, 0), rules["side"]), ((1, 0, 0), rules["side"])):
         along, behind = 0 if out[2] else 2, moved((0, 0, 0), out, -1)
         spots = {k for k in seen(blocks, out) - front if along == 0 or k[2] <= last - CORNER}
-        for k in sorted(spots):
-            if marks.get(k) in rule.get("off", ()) and not full(blocks, k) and (not air(blocks, moved(k, behind)) or not air(blocks, moved(k, (0, -1, 0)))):
-                above = moved(k, (0, 1, 0))
-                if air(blocks, above) or above in spots and marks.get(above) in rule["off"]:
-                    del blocks[k], marks[k]
+        clear(blocks, marks, spots, rule.get("off", ()), behind)
         spots = {k for k in seen(blocks, out) - front if along == 0 or k[2] <= last - CORNER}
         windows = [k for k in spots if glass(blocks, marks, k)]
         # Eaves and whatever else is over the highest window stay as drawn.

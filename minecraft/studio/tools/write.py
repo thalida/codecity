@@ -1,5 +1,5 @@
 """write.py OUT : writes a style's pack files (labels, palettes, buildings) the way the editor saves them, from pk/."""
-import gzip,hashlib,multiprocessing,struct,json,sys,os,shutil
+import heapq,gzip,hashlib,multiprocessing,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,AGES=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','AGES'))
 from backs import plain
@@ -28,8 +28,8 @@ GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's co
 LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concrete'
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
-# Invisible lights between the glass and the white behind it. Each fades on its own until the oldest are out.
-DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{0:['white_concrete']},
+# Invisible lights between the glass and what is behind it, and both go dark window by window, until the oldest are black.
+DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{'patch':3,0:['white_concrete'],50:[('light_gray_concrete',65),('gray_concrete',35)],100:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
     'boards':{'patch':1,0:['air'],50:[('spruce_wall_sign',20),('air',80)],100:[('spruce_wall_sign',60),('dark_oak_wall_sign',25),('air',15)]},
@@ -82,7 +82,7 @@ def footing(B):
     low=[k for k,v in B.items() if '_slab' in v and 'type=top' not in v and 'type=double' not in v and stands(B.get((k[0],k[1]+1,k[2]),''))]
     for k in low: B[k]=B[k].split('[')[0]+'[type=double]'
     return len(low),'footings'
-DOWN,UP=.22,.3  # how much of the roof edge and of the ground beside the walls has a bush creeping from it
+DOWN,UP=.14,.2  # how much of the roof edge and of the ground beside the walls has a bush creeping from it
 def bushes(B,M,out,street):
     """Bushes for old age, creeping down from the roof and up from the ground in clumps, clear of windows and doors."""
     leaf='minecraft:azalea_leaves[persistent=true]'; size=[max(k[i] for k in B) for i in range(3)]
@@ -112,6 +112,39 @@ def bushes(B,M,out,street):
         if M.get(k)=='wall color' and not any(p in B[k] for p in PARTIAL): M[k]='mossy wall'; green+=1
         elif (l:=M.get(k)) in MOSS and k in B and (l in SHAPED or not any(p in B[k] for p in PARTIAL)): M[k]='mossy '+l; green+=1
     return len(new),'leaves',green,'mossy'
+GROWS,FAR=(.42,.2),(2.5,9)  # how many stretches of the ground and of ledges something grows from, and how far it gets
+def growth(B,M,out,street):
+    """Moss and leaves for old age, spreading over the walls from damp places: up from the ground, and down from ledges and the edges of roofs.
+    It finds its own way along the wall, slower where that is dry, with leaves where it is oldest and only mossy stone at its tips."""
+    size=[max(k[i] for k in B) for i in range(3)]; full=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and not any(p in B[c] for p in PARTIAL)
+    doors={(k[0]+a,k[1]+b,k[2]+c) for k,v in B.items() if '_door[' in v for a in range(-2,3) for b in(-1,0,1,2) for c in range(-3,4)}
+    ring=lambda k:[(k[0]+a,k[1]+b,k[2]+c) for a,b,c in SIDES]
+    skin={k for k in B if k[1]>=street and full(k) and M.get(k)!='window' and any(c in out and c not in B for c in ring(k))}
+    near=[(a,b,c) for a in(-1,0,1) for b in(-1,0,1) for c in(-1,0,1) if 0<abs(a)+abs(b)+abs(c)<3]; starts={}
+    for k in skin:
+        low=k[1]<=street+1; above=(k[0],k[1]+1,k[2])
+        if low or above in out and above not in B:
+            cell=(low,*(v//6 for v in k)); starts[cell]=min(starts.get(cell,k),k,key=lambda c:scattered((c,'start')))
+    new=0; green=0
+    for cell,s in sorted(starts.items()):
+        low=cell[0]
+        if scattered((cell,'grows'))>GROWS[not low]: continue
+        far=FAR[0]+(FAR[1]-FAR[0])*scattered((s,'far'))**2; cost={}; todo=[(0,s)]
+        while todo:
+            spent,k=heapq.heappop(todo)
+            if k in cost: continue
+            cost[k]=spent
+            for a,b,c in near:
+                to=(k[0]+a,k[1]+b,k[2]+c); step=(1.3 if b>0 else .9) if low else (.7 if b<0 else 3 if b>0 else 1.2)
+                if to in skin and to not in cost and (then:=spent+step*(.6+scattered((to,'dry'))))<=far: heapq.heappush(todo,(then,to))
+        for k,spent in cost.items():
+            l=M.get(k); to='mossy wall' if l=='wall color' else 'mossy '+l if l in MOSS else None
+            if to: M[k]=to; green+=1
+            if spent>far*.55: continue
+            for c in ring(k):
+                if c in B or c not in out or c in doors or c[1]<street or not all(0<=c[i]<=size[i] for i in(0,2)) or any(M.get(o)=='window' for o in ring(c)): continue
+                B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*.25 else 'bush tips'; new+=1
+    return new,'leaves',green,'mossy, of',len(skin)
 BOARDED=.3  # how many of the windows get boarded over in the end
 def boards(B,M,out,street):
     """Rows of signs across some windows for old age, nailed to the wall on either side, so they still hold once the glass is gone."""
@@ -137,14 +170,16 @@ def boards(B,M,out,street):
     for k,facing in new.items(): B[k]=f'minecraft:spruce_wall_sign[facing={facing}]'; M[k]='boards'
     return len(new),'boards'
 def webs(B,M,out,street):
-    """Cobwebs for old age: anywhere on the outside but a doorway, and most of all in corners and under ledges."""
+    """Cobwebs for old age: on the outside, clear of doorways, and most of all in corners and under ledges."""
     rows=[r for p in PALETTES.values() for k in('blocks','walls') for r in p.get(k,{}).items()]
-    goes={l for l,ages in rows if any('air' in str(c) for a,c in ages.items() if a!='patch')}|{'wall color','window'}
+    goes={l for l,ages in rows if any('air' in str(c) for a,c in ages.items() if a!='patch')}|{'window','window light'}|({'wall color'} if any('air' in str(c) for p in PALETTES.values() for r in p.get('walls',{}).values() for a,c in r.items() if a!='patch') else set())
+    # A web hangs on something whole that never falls away, or it would end up in the air.
+    solid=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and M.get(c) not in goes and not any(p in B[c] for p in PARTIAL)
     holds=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and (M.get(c)=='window' or not any(p in B[c] for p in PARTIAL if p not in('stairs','slab')))
     size=[max(k[i] for k in B) for i in range(3)]; spots=[]
     for k in out:
         x,y,z=k; near=[(x+a,y+b,z+c) for a,b,c in SIDES]
-        if k in B or y<street or not(0<=x<=size[0] and 0<=z<=size[2]) or any('_door[' in B.get(c,'') for c in near): continue
+        if k in B or y<street or not(0<=x<=size[0] and 0<=z<=size[2]) or any('_door[' in B.get(c,'') for c in near) or not any(map(solid,near)): continue
         walls=sum(any(holds((x+a*i,y,z+c*i)) for i in(1,-1)) for a,c in((1,0),(0,1)))
         above=holds((x,y+1,z)) and M.get((x,y+1,z)) not in goes; below=holds((x,y-1,z))
         # Whole bunches come first, a few spots short of full, so there is clear wall between them.
@@ -158,7 +193,7 @@ def building(src,about,version):
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
     grow=eval(open(f'pk/{src}.grow').read()); below=grow['below']  # the building's marker stands on the street
     said=plain(B,M,look.PLAIN) if hasattr(look,'PLAIN') else ()
-    low=(*said,*footing(B)); said,out=windows(B,M); print('  drew',src,*low,*said,*boards(B,M,out,below),*bushes(B,M,out,below),*webs(B,M,out,below))
+    low=(*said,*footing(B)); said,out=windows(B,M); print('  drew',src,*low,*said,*boards(B,M,out,below),*bushes(B,M,out,below),*growth(B,M,out,below),*webs(B,M,out,below))
     assert set(M)<=set(B),(src,'has labels on spots without a block')
     missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'mossy '+l for l in MOSS}-{'wall color','window','mossy wall'}; assert not missing,(src,missing)
     # a drawing may be wider than its blocks: empty room beside them moves the building on its plot

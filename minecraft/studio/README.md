@@ -26,8 +26,9 @@ looks good. Check one pack at a time: two at once trip over each other.
 ## Windows
 
 `tools/write.py` makes all glass the file's color, puts the game's invisible
-light right behind it and fills everything else inside with black, the same way
-in every style. It also adds cobwebs and creeping bushes for old age. Its labels are
+light right behind it, backs that with white that fades to black as the file ages, and
+fills everything else inside with black, the same way in every style. It also adds
+cobwebs, moss and creeping bushes for old age. Its labels are
 `window light`, `window back` (what you see through a window), `cobweb`,
 `boards`, `creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says how bright the light is and how many
 cobwebs there are at each age, such as `light[level=8]`. The editor has a

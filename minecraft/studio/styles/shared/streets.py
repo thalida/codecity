@@ -8,7 +8,7 @@ LEAF = "leaf_litter[segment_amount="
 class Road:
     def __init__(self, wide, deep, use="street"):
         self.wide, self.deep, self.use = wide, deep, use
-        self.blocks, self.marks = {}, {}
+        self.blocks, self.marks, self.often = {}, {}, 1
         self.across, self.back = [(wide // 2, wide // 2)], []
 
     def put(self, x, y, z, block, label=None):
@@ -41,15 +41,26 @@ class Road:
             else:
                 self.put(x, 1, z, "moss_carpet", side + " moss")
 
+    def curb(self, block, ends=True):
+        """A raised edge along both sides, and around the open end, for whatever is not there yet."""
+        for x in range(self.wide):
+            for z in range(self.deep):
+                sides = [(x - 1, z), (x + 1, z), (x, z - 1)] if ends else [(x - 1, z), (x + 1, z)]
+                road = lambda c: (c[0], 0, c[1]) in self.blocks and self.blocks[c[0], 0, c[1]] != "minecraft:" + GRASS[0]
+                if road((x, z)) and not all(map(road, sides)) and (x, 1, z) not in self.blocks:
+                    self.put(x, 1, z, *block)
+
     def about(self, ints):
         out = {"use": self.use}
+        if self.often != 1:
+            out["frequency"] = self.often
         for key, spans in (("across", self.across), ("back", self.back)):
             if spans:
                 out[key] = ints(v for s in sorted(spans) for v in s)
         return out
 
 
-def paved(wide, stretch, entrance, ground, edge, rounded=0):
+def paved(wide, stretch, entrance, ground, edge, curb, rounded=0):
     """A road that repeats a stretch with lamps, then single rows to fit. ground(off, near) says each
     spot's block, by how far it is from the side and from the entrance."""
     r = Road(wide, 2 + stretch + 1 + entrance)
@@ -64,14 +75,16 @@ def paved(wide, stretch, entrance, ground, edge, rounded=0):
         return ground(off, r.deep - 1 - z)
 
     r.ground(of)
+    r.curb(curb)
     return r
 
 
-def square(ground, edge):
+def square(ground, edge, curb):
     """Where another road joins. ground(a, b) counts from the nearest sides, up to 4 in the middle."""
     r = Road(9, 9, "crossing")
     r.back = [(4, 4)]
     r.ground(lambda x, z: edge if x in (0, 8) or z in (0, 8) else ground(min(x, 8 - x), min(z, 8 - z)))
+    r.curb(curb, ends=False)
     r.cover()
     return r
 
@@ -97,6 +110,26 @@ def plot():
     r.ground(lambda x, z: ("grass_block", "plot ground"))
     r.cover(edge=r.wide)
     return r
+
+
+def thing(wide, deep, blocks, often=1):
+    """Something that stands along a road. blocks says what is where: x runs along the road, y is 1 on
+    the ground, and z counts from the edge of the road, which it has its back to."""
+    r = Road(wide, deep, "thing")
+    r.across, r.often = [], often
+    for at, block in blocks.items():
+        r.put(*at, *block)
+    return r
+
+
+def seat(wood, end):
+    """A bench with its back to the edge of the road."""
+    return {
+        (0, 1, 0): end,
+        (1, 1, 0): (wood[0] + "_stairs[facing=north,half=bottom]", wood[1]),
+        (2, 1, 0): (wood[0] + "_stairs[facing=north,half=bottom]", wood[1]),
+        (3, 1, 0): end,
+    }
 
 
 def pieces(*drawings):

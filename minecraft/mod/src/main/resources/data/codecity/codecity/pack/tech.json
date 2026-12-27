@@ -33,6 +33,9 @@
     "flower bed",
     "door path",
     "door lamp",
+    "parcel",
+    "screen",
+    "curb",
     "road moss",
     "edge moss",
     "road leaves",
@@ -518,6 +521,50 @@
             }
           ]
         },
+        "parcel": {},
+        "screen": {
+          "100": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "curb": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "smooth_quartz_slab",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz_slab",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite_slab",
+              "percent": 30
+            },
+            {
+              "block": "diorite_slab",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
         "road moss": {
           "patch": 3,
           "0": [
@@ -765,9 +812,26 @@
           ]
         },
         "window back": {
+          "patch": 3,
           "0": [
             {
               "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -2077,6 +2141,50 @@
             }
           ]
         },
+        "parcel": {},
+        "screen": {
+          "100": [
+            {
+              "block": "light_blue_stained_glass",
+              "percent": 50
+            },
+            {
+              "block": "air",
+              "percent": 50
+            }
+          ]
+        },
+        "curb": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "smooth_quartz_slab",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz_slab",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite_slab",
+              "percent": 30
+            },
+            {
+              "block": "diorite_slab",
+              "percent": 35
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ]
+        },
         "road moss": {
           "patch": 3,
           "0": [
@@ -2324,9 +2432,26 @@
           ]
         },
         "window back": {
+          "patch": 3,
           "0": [
             {
               "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
               "percent": 100
             }
           ]

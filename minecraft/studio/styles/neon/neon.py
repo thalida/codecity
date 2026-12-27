@@ -29,11 +29,11 @@ R={'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:C(('se
  'panel':{50:C(('light_gray_concrete',60),('light_gray_terracotta',15),('andesite',25)),100:C(('andesite',45),('tuff',35),('cobblestone',20))},
  'frame':{50:C(('gray_concrete',80),('tuff',20)),100:C(('gray_concrete',50),('tuff',28),(CS,17),('air',5))},
  'dark panel':{100:C(('black_concrete',80),('gray_concrete',20))},
- 'stone':{50:C((ST,65),(CS,35)),100:C((ST,15),(CS,85))},
- 'base':{50:C((TI,65),('cracked_deepslate_tiles',35)),100:C((TI,15),('cracked_deepslate_tiles',35),(CS,50))},
+ 'stone':{0:['gray_concrete'],50:C(('gray_concrete',65),(CS,35)),100:C(('gray_concrete',15),(CS,85))},
+ 'base':{0:['black_concrete'],50:C(('black_concrete',65),('cracked_deepslate_tiles',35)),100:C(('black_concrete',15),('cracked_deepslate_tiles',35),(CS,50))},
  'ledge':{50:C(('smooth_stone',65),('andesite',35)),100:C(('smooth_stone',8),('andesite',38),('cobblestone',38),('air',16))},
- 'copper joint':{50:C(('waxed_copper_block',45),('waxed_exposed_copper',55)),100:C(('waxed_exposed_copper',55),('waxed_weathered_copper',45))},
- 'copper trim':{0:['waxed_cut_copper'],50:C(('waxed_cut_copper',45),('waxed_exposed_cut_copper',55)),100:C(('waxed_exposed_cut_copper',55),('waxed_weathered_cut_copper',45))},
+ 'copper joint':{0:['smooth_stone'],50:C(('smooth_stone',45),('andesite',55)),100:C(('andesite',55),('cobblestone',45))},
+ 'copper trim':{0:['gray_concrete'],50:C(('gray_concrete',70),('tuff',30)),100:C(('gray_concrete',30),('tuff',40),(CS,30))},
  'pipe':{50:C(('waxed_lightning_rod',45),('waxed_exposed_lightning_rod',55)),100:C(('waxed_exposed_lightning_rod',55),('waxed_weathered_lightning_rod',45))},
  'copper lamp':{50:C(('waxed_copper_bulb',45),('waxed_exposed_copper_bulb',55)),100:['waxed_exposed_copper_grate']},
  'copper grate':{50:['waxed_exposed_copper_grate'],100:['waxed_weathered_copper_grate']},
@@ -73,6 +73,7 @@ for p in PALETTES.values(): p['blocks'].update(street.rows(p['blocks']))
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {
+    "front": {"off": ("vent", "switch", "cloth", "shade", "light tube", "lamp", "potted plant", "pot plants"), "above": 6},
     "back": {"off": ("grille", "bars", "vent", "switch", "cloth", "light tube", "shade", "shine"), "flat": ("pink light", "warm light", "green light", "white paint", "copper trim"), "small": True, "fill": ("wall color", "stone", "dark panel")},
     "side": {"off": ("grille", "vent", "cloth", "switch", "shade")},
 }

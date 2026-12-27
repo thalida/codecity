@@ -14,7 +14,8 @@ A file's color, size and height come from CodeCity. The ranges behind them are t
 so change those when buildings need wider plots or other lowest and highest floors, instead of
 squeezing a design to fit. The web app's settings stay as they are. Everything else may change.
 
-- **Size:** a file's plot is square, 28 to 48 blocks wide. Buildings stay inside it.
+- **Size:** a file's plot is square, 28 to 34 blocks wide. Buildings stay inside it. Cities
+  made before plots got narrower have some up to 48, so a pack still has to fill those.
 - **Floors:** a file has 1 to 32 floors. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
@@ -110,7 +111,11 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 8. Overgrowth has levels (Thalida): moss blocks take the place of some paving, level with it, and moss
    carpet lies over and around them. Fallen leaves gather everywhere, a few on new streets and a lot
    on old ones, thicker along the edges than in the middle.
-9. You can tell the era from the street alone, next to the other four (Thalida). Medieval is rough,
+9. A curb edges every street, open where a door or another street meets it (Thalida).
+10. Things stand beside the road, each one something its era had (Thalida): carts and hay for
+    medieval, sealed boxes and vending machines for neon. A small structure used as `thing` is
+    all it takes, with its back to the edge of the road.
+11. You can tell the era from the street alone, next to the other four (Thalida). Medieval is rough,
    uneven stone and mud, with nothing polished. Compare all five side by side before one is done.
 
 ## Buildings
@@ -132,7 +137,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
    building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
    the ground, clear of windows and doors, and stone, brick and wood right around them turn
-   mossy. Only a little of both by 50, then more and more. Rows of signs board over some of the
+   mossy. Moss also spreads over the walls (`GROWS` and `FAR`), but only from damp places: up from the
+   ground, and down from ledges and roof edges. Most walls stay clear, so the file color still shows
+   (Thalida). Only a little of all of it by 50, then more and more. Rows of signs board over some of the
    windows (`BOARDED`). The mod leaves out anything that came with age and has nothing to hold on
    to.
 4. Original designs, never copies of someone's build.
