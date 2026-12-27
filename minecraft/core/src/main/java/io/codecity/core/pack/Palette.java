@@ -35,11 +35,10 @@ public final class Palette {
   private Palette(String color, double age, int patch) {
     this.age = age;
     this.patch = patch;
-    int family = PackDraft.FILE_COLORS.indexOf(color);
     rows.put(
         WALL,
         Arrays.stream(ColorStep.values())
-            .map(step -> List.of(new Choice(BuildingColors.ofFamily(family, step), 100)))
+            .map(step -> List.of(new Choice(BuildingColors.ofFamily(color, step), 100)))
             .toList());
   }
 

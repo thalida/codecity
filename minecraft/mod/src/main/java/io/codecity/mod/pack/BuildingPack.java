@@ -73,10 +73,15 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return out;
   }
 
-  /** The file's building, or empty if the pack has none that fits. */
-  public Optional<Made> make(Wanted w, Builder builder) {
-    return Choose.one(fitting(w), n -> buildings.get(n).frequency(), w.file, 1)
-        .map(n -> make(w, n, palette(w), builder));
+  /** The name of the file's building, or empty if the pack has none that fits. */
+  public Optional<String> pick(Wanted w) {
+    return Choose.one(fitting(w), n -> buildings.get(n).frequency(), w.file, 1);
+  }
+
+  /** How many rows a fitting building reaches above the street. */
+  public int top(Wanted w, String name) {
+    Building b = buildings.get(name);
+    return b.shape().on(w.plot, free(w), w.floors, w.file).orElseThrow().y().length - b.ground();
   }
 
   /** The palette a file gets, or empty if the pack has none. */

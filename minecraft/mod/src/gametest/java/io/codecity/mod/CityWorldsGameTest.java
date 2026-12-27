@@ -1,6 +1,8 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.city.CityBuilding;
+import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.store.CityStore;
@@ -14,6 +16,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -26,6 +30,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 
@@ -89,32 +95,115 @@ public class CityWorldsGameTest {
   public void cityAppearsInItsWorld(GameTestHelper helper) {
     ServerLevel level =
         worlds(helper).open(TestCities.save(server(helper), "appears", "edge-files"));
-    City city = TestCities.build("appears", "edge-files");
-    CityRenderer renderer = new CityRenderer(city, CityWorlds.PAVING);
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    City city = drawing.city();
+    helper.assertTrue(
+        city.buildings().stream().allMatch(b -> b.lot() || drawing.buildings().has(b)),
+        "A file has no building");
     BlockRect area = city.bounds().grow(80);
-    int tallest = city.buildings().stream().mapToInt(b -> b.height()).max().orElseThrow();
+    int tallest = city.buildings().stream().mapToInt(b -> drawing.buildings().top(b)).max().orElseThrow();
     int seen = 0;
     BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++) {
       for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
-        Map<BlockPos, String> expected = new HashMap<>();
-        renderer.renderChunk(cx, cz, (x, y, z, b) -> expected.put(new BlockPos(x, y, z), b));
+        Map<BlockPos, Block> expected = new HashMap<>();
+        drawing.draw(cx, cz, (at, state) -> expected.put(at, state.getBlock()));
         ChunkAccess chunk = level.getChunk(cx, cz);
         for (int i = 0; i < 256; i++) {
           for (int y = -10; y <= tallest + 2; y++) {
             pos.set(cx * 16 + i % 16, y, cz * 16 + i / 16);
             Block actual = chunk.getBlockState(pos).getBlock();
-            String name = BuiltInRegistries.BLOCK.getKey(actual).toString();
-            if (!name.equals(expected.getOrDefault(pos, "minecraft:air"))) {
-              helper.fail("At " + pos + ": " + name + ", not " + expected.get(pos));
-            }
-            if (!name.equals("minecraft:air")) seen++;
+            Block wanted = expected.getOrDefault(pos, Blocks.AIR);
+            if (actual != wanted) helper.fail("At " + pos + ": " + actual + ", not " + wanted);
+            if (actual != Blocks.AIR) seen++;
           }
         }
       }
     }
     helper.assertTrue(seen > 10_000, "Only " + seen + " blocks");
     helper.succeed();
+  }
+
+  @GameTest(maxTicks = 1200)
+  public void frontDoorsFaceTheStreet(GameTestHelper helper) {
+    ServerLevel level = worlds(helper).open(TestCities.save(server(helper), "doors", "edge-files"));
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    Set<Facing> sides = new HashSet<>();
+    for (CityBuilding b : drawing.city().buildings()) {
+      if (b.lot()) continue;
+      BlockRect r = b.base();
+      // How far a spot is from the plot's edge on the street's side.
+      ToIntFunction<BlockPos> in =
+          p ->
+              switch (b.door()) {
+                case NORTH -> p.getZ() - r.minZ();
+                case SOUTH -> r.maxZ() - 1 - p.getZ();
+                case WEST -> p.getX() - r.minX();
+                case EAST -> r.maxX() - 1 - p.getX();
+              };
+      int nearest = Integer.MAX_VALUE;
+      for (int cx = r.minX() >> 4; cx <= (r.maxX() - 1) >> 4; cx++)
+        for (int cz = r.minZ() >> 4; cz <= (r.maxZ() - 1) >> 4; cz++)
+          for (var spot : drawing.buildings().in(b, cx, cz)) {
+            helper.assertTrue(r.contains(spot.at().getX(), spot.at().getZ()), "Off its plot");
+            if (spot.state().getBlock() instanceof DoorBlock)
+              nearest = Math.min(nearest, in.applyAsInt(spot.at()));
+          }
+      // A ruin may have lost its door.
+      if (nearest == Integer.MAX_VALUE) continue;
+      sides.add(b.door());
+      int plot = r.maxX() - r.minX();
+      helper.assertTrue(nearest < plot / 2, b.path() + "'s door is " + nearest + " in");
+    }
+    helper.assertTrue(sides.size() > 1, "Only looked at doors facing " + sides);
+    helper.succeed();
+  }
+
+  /** Blocks join up, and any that can't stay put drop, once a chunk is live. */
+  @GameTest(maxTicks = 40_000)
+  public void nothingDropsOnceTheCityIsLive(GameTestHelper helper) {
+    ServerLevel level = worlds(helper).open(TestCities.save(server(helper), "live", "edge-files"));
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    BlockRect area =
+        drawing.city().buildings().stream()
+            .filter(b -> !b.lot())
+            .limit(6)
+            .map(CityBuilding::base)
+            .reduce(BlockRect::union)
+            .orElseThrow();
+    for (int cx = (area.minX() >> 4) - 1; cx <= (area.maxX() >> 4) + 1; cx++)
+      for (int cz = (area.minZ() >> 4) - 1; cz <= (area.maxZ() >> 4) + 1; cz++)
+        level.setChunkForced(cx, cz, true);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> {
+              for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++)
+                for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++)
+                  helper.assertTrue(
+                      level.isPositionEntityTicking(new BlockPos(cx * 16, 1, cz * 16)), "Not live");
+            })
+        .thenIdle(40)
+        .thenExecute(() -> checkStayed(helper, level, drawing, area))
+        .thenSucceed();
+  }
+
+  private static void checkStayed(
+      GameTestHelper helper, ServerLevel level, CityDrawing drawing, BlockRect area) {
+    Map<String, Integer> changed = new TreeMap<>();
+    for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++)
+      for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
+        Map<BlockPos, BlockState> expected = new HashMap<>();
+        drawing.draw(cx, cz, expected::put);
+        expected.forEach(
+            (p, s) -> {
+              Block now = level.getBlockState(p).getBlock();
+              if (now != s.getBlock()) changed.merge(s.getBlock() + " to " + now, 1, Integer::sum);
+              else if (s.hasBlockEntity() && level.getBlockEntity(p) == null)
+                changed.merge(s.getBlock() + " has nothing in it", 1, Integer::sum);
+            });
+      }
+    helper.assertTrue(changed.isEmpty(), "Changed: " + changed);
   }
 
   @GameTest
@@ -152,7 +241,7 @@ public class CityWorldsGameTest {
   public void everyPaletteBlockExists(GameTestHelper helper) throws IOException {
     Set<String> names =
         new HashSet<>(
-            new CityRenderer(TestCities.build("palette", "edge-files"), CityWorlds.PAVING)
+            new CityRenderer(TestCities.build("palette", "edge-files"), CityWorlds.PAVING, b -> true)
                 .palette());
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -183,14 +272,16 @@ public class CityWorldsGameTest {
   public void iconsReachThePlayersGameWhole(GameTestHelper helper) {
     CityStore.Entry entry = TestCities.save(server(helper), "icons", "edge-files");
     ServerLevel level = worlds(helper).open(entry);
-    City city = worlds(helper).city(level.dimension()).orElseThrow();
-    CityIcons sent = CityIcons.of(level.dimension(), city);
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    City city = drawing.city();
+    CityIcons sent = CityIcons.of(level.dimension(), drawing);
     helper.assertValueEqual(sent.icons().size(), city.buildings().size(), "icons");
     for (int i = 0; i < sent.icons().size(); i++) {
       CityIcons.Icon icon = sent.icons().get(i);
-      BlockPos roof = BlockPos.containing(icon.x(), icon.y() - 1, icon.z());
-      helper.assertFalse(level.getBlockState(roof).isAir(), "Nothing under " + icon);
-      helper.assertTrue(level.getBlockState(roof.above()).isAir(), "Inside something: " + icon);
+      BlockRect base = city.buildings().get(i).base();
+      int top = (int) icon.y();
+      helper.assertTrue(empty(level, base, top), "Inside something: " + icon);
+      helper.assertFalse(empty(level, base, top - 1), "Nothing just under " + icon);
       helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
     }
     ByteBuf wire = Unpooled.buffer();
@@ -198,5 +289,10 @@ public class CityWorldsGameTest {
     helper.assertValueEqual(CityIcons.CODEC.decode(wire), sent, "what arrived");
     helper.assertTrue(worlds(helper).city(Level.OVERWORLD).isEmpty(), "A city in the overworld");
     helper.succeed();
+  }
+
+  private static boolean empty(ServerLevel level, BlockRect r, int y) {
+    return BlockPos.betweenClosedStream(r.minX(), y, r.minZ(), r.maxX() - 1, y, r.maxZ() - 1)
+        .allMatch(p -> level.getBlockState(p).isAir());
   }
 }

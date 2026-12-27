@@ -1,6 +1,6 @@
 package io.codecity.core.city;
 
-/** How bright a building is painted, from how recently its burst of work was. */
+/** How bright a building is painted, from how recently its file was edited. */
 public enum ColorStep {
   VIVID("concrete"),
   MUTED("wool"),

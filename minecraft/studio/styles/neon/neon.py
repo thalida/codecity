@@ -1,7 +1,7 @@
 """The neon pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,re
 class Ints(list): pass
-HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True}; AROUND=2; AGES=None
+HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True}; AROUND=2; AGES=(0,10)
 # a block's label says what it is; each palette says what that becomes
 ACC=['magenta','orange','lime','yellow','light_blue','red','white']; GL=['light_blue','yellow','orange','magenta','lime','pink','gray','purple']
 BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'white light','ochre_froglight':'warm light','verdant_froglight':'green light','pearlescent_froglight':'pink light','light':'shine','shroomlight':'ground light',

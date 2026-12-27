@@ -6,7 +6,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 from packing import Ints, every, look, stone, worn  # noqa: E402,F401
 
-MORE, AROUND, AGES = {}, 2, None
+MORE, AROUND, AGES = {}, 2, (37, 63)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",

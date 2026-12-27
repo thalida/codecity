@@ -48,7 +48,7 @@ class SettingsLoaderTest {
     JsonObject broken = SettingsLoader.defaults();
     broken.getAsJsonObject("STREET_LAYOUT").remove("BUILDING_GAP");
     Exception e =
-        assertThrows(IllegalStateException.class, () -> SettingsLoader.layout(broken));
+        assertThrows(IllegalStateException.class, () -> SettingsLoader.worldLayout(broken));
     assertTrue(e.getMessage().contains("STREET_LAYOUT.BUILDING_GAP"), e.getMessage());
   }
 }

@@ -39,7 +39,7 @@ class CityRendererTest {
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
-    return new CityBuilding("f", base, height, door, WALL, TRIM, "document", height == 0);
+    return new CityBuilding("f", base, height, door, "orange", 100, null, "document", height == 0);
   }
 
   /** Draws every chunk touching the area, checking each stays inside itself and paints once. */
@@ -64,17 +64,17 @@ class CityRendererTest {
   }
 
   private static Map<Pos, String> draw(City c) {
-    return draw(new CityRenderer(c, HALO), c.bounds().grow(80));
+    return draw(new CityRenderer(c, HALO, b -> true), c.bounds().grow(80));
   }
 
   @Test
   void sameAnswerEveryTime() {
     City c = CityFactoryTest.city("edge-files");
-    CityRenderer one = new CityRenderer(c, HALO);
+    CityRenderer one = new CityRenderer(c, HALO, b -> true);
     Map<Pos, String> first = draw(one, c.bounds());
     draw(one, new BlockRect(0, 0, 16, 16));
     assertEquals(first, draw(one, c.bounds()));
-    assertEquals(first, draw(new CityRenderer(c, HALO), c.bounds()));
+    assertEquals(first, draw(new CityRenderer(c, HALO, b -> true), c.bounds()));
   }
 
   @Test
@@ -82,7 +82,7 @@ class CityRendererTest {
     for (String name : List.of("one-file", "edge-files", "names", "weighted-200")) {
       City c = CityFactoryTest.city(name);
       Map<Pos, String> blocks = draw(c);
-      CityRenderer r = new CityRenderer(c, HALO);
+      CityRenderer r = new CityRenderer(c, HALO, b -> true);
       assertTrue(r.palette().containsAll(blocks.values()), name);
       for (CityBuilding b : c.buildings()) {
         Pos corner = new Pos(b.base().minX(), 1, b.base().minZ());
@@ -201,7 +201,7 @@ class CityRendererTest {
   @Test
   void emptyOutsideTheCity() {
     City c = city(List.of(), List.of());
-    CityRenderer r = new CityRenderer(c, HALO);
+    CityRenderer r = new CityRenderer(c, HALO, b -> true);
     assertTrue(draw(r, new BlockRect(64, 0, 80, 16)).isEmpty());
     assertTrue(draw(r, new BlockRect(29_000_000, 0, 29_000_016, 16)).isEmpty());
     assertFalse(draw(r, new BlockRect(48, 0, 64, 16)).isEmpty());
@@ -209,7 +209,7 @@ class CityRendererTest {
 
   @Test
   void everyBlockIsNamespaced() {
-    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO);
+    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, b -> true);
     assertFalse(r.palette().isEmpty());
     for (String block : r.palette()) assertTrue(block.startsWith("minecraft:"), block);
   }

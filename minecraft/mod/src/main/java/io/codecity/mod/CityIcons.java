@@ -1,6 +1,5 @@
 package io.codecity.mod;
 
-import io.codecity.core.city.City;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 /** Tells a player's game which icon floats above each building of the city they're in. */
 public record CityIcons(ResourceKey<Level> world, List<Icon> icons) implements CustomPacketPayload {
-  /** One building's icon. The place is the middle of its roof. */
+  /** One building's icon. The place is over its middle, at its top. */
   public record Icon(float x, float y, float z, String name) {
     static final StreamCodec<ByteBuf, Icon> CODEC =
         StreamCodec.composite(
@@ -33,15 +32,15 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons) implements C
   /** Sent in parts, and room for a few million files. */
   static final int MOST_BYTES = 1 << 27;
 
-  static CityIcons of(ResourceKey<Level> world, City city) {
+  static CityIcons of(ResourceKey<Level> world, CityDrawing drawing) {
     return new CityIcons(
         world,
-        city.buildings().stream()
+        drawing.city().buildings().stream()
             .map(
                 b ->
                     new Icon(
                         (b.base().minX() + b.base().maxX()) / 2f,
-                        b.height() + 1,
+                        drawing.buildings().top(b),
                         (b.base().minZ() + b.base().maxZ()) / 2f,
                         b.icon()))
             .toList());

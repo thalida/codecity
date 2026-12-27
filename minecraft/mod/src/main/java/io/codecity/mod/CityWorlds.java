@@ -1,23 +1,19 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
-import io.codecity.core.render.ChunkRenderer;
-import io.codecity.core.render.CityRenderer;
 import io.codecity.core.store.CityStore;
-import io.codecity.core.style.SampleStreet;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Comparator;
+import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Packs;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -25,15 +21,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
-import net.minecraft.world.level.storage.LevelStorageSource;
 
-/**
- * Gives every saved city its own world, {@code codecity:city/<number>}, and the street for trying
- * out building styles another, {@code codecity:sample}.
- */
+/** Gives every saved city its own world, {@code codecity:city/<number>}. */
 public final class CityWorlds {
   // Must match data/codecity/dimension_type/city.json.
   static final int MIN_Y = -128;
@@ -47,15 +41,18 @@ public final class CityWorlds {
       ResourceKey.create(Registries.DIMENSION_TYPE, CITY);
   private static final ResourceKey<Biome> BIOME = ResourceKey.create(Registries.BIOME, CITY);
 
-  static final ResourceKey<Level> SAMPLE =
-      ResourceKey.create(Registries.DIMENSION, CodeCityMod.id("sample"));
-
   private final MinecraftServer server;
   private final CityStore cities;
+  private final Packs packs;
+  private final Builder builder;
+  private final Map<Integer, Supplier<Optional<CityDrawing>>> drawings = new ConcurrentHashMap<>();
 
   CityWorlds(MinecraftServer server, CityStore cities) {
     this.server = server;
     this.cities = cities;
+    HolderGetter<Block> blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
+    packs = Packs.read(server.getResourceManager(), blocks);
+    builder = new Builder(blocks);
   }
 
   static ResourceKey<Level> key(int number) {
@@ -64,8 +61,7 @@ public final class CityWorlds {
 
   public static boolean isCity(ResourceKey<Level> world) {
     Identifier id = world.identifier();
-    return world == SAMPLE
-        || id.getNamespace().equals(CodeCityMod.ID) && id.getPath().startsWith(PATH);
+    return id.getNamespace().equals(CodeCityMod.ID) && id.getPath().startsWith(PATH);
   }
 
   /**
@@ -77,32 +73,17 @@ public final class CityWorlds {
   }
 
   public ServerLevel open(CityStore.Entry entry) {
-    return open(key(entry.number()), renderer(entry.number()));
+    return open(key(entry.number()), drawing(entry.number()));
   }
 
   /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */
-  Optional<City> city(ResourceKey<Level> world) {
-    if (world == SAMPLE) return Optional.of(SampleStreet.city());
+  Optional<CityDrawing> city(ResourceKey<Level> world) {
     if (!isCity(world)) return Optional.empty();
-    return cities.city(Integer.parseInt(world.identifier().getPath().substring(PATH.length())));
-  }
-
-  ServerLevel openSample() {
-    return open(SAMPLE, () -> Optional.of(SampleStreet.renderer()));
-  }
-
-  /** Deletes the sample street, so a new version of the mod never shows the last one's. */
-  static void clearSample(LevelStorageSource.LevelStorageAccess storage) throws IOException {
-    Path dir = storage.getDimensionPath(SAMPLE);
-    if (!Files.exists(dir)) return;
-    try (Stream<Path> found = Files.walk(dir)) {
-      for (Path p : found.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
-    }
+    return drawing(Integer.parseInt(world.identifier().getPath().substring(PATH.length()))).get();
   }
 
   /** The world, made the way Minecraft makes its own extra dimensions if it isn't open. */
-  private ServerLevel open(
-      ResourceKey<Level> key, Supplier<? extends Optional<? extends ChunkRenderer>> renderer) {
+  private ServerLevel open(ResourceKey<Level> key, Supplier<Optional<CityDrawing>> city) {
     if (!server.isSameThread()) throw new IllegalStateException("Not on the server's thread");
     ServerLevel open = server.getLevel(key);
     if (open != null) return open;
@@ -115,10 +96,15 @@ public final class CityWorlds {
             access.codecity$storage(),
             new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
             key,
-            new LevelStem(
-                holder(TYPE), new CityChunkGenerator(holder(BIOME), renderer)),
+            new LevelStem(holder(TYPE), new CityChunkGenerator(holder(BIOME), city)),
             List.of(),
-            false);
+            false) {
+          /** Without the slow changes, like grass spreading, that would undo how a file looks. */
+          @Override
+          public void tickChunk(LevelChunk chunk, int tickSpeed) {
+            super.tickChunk(chunk, 0);
+          }
+        };
     level.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());
     server.getPlayerList().addWorldborderListener(level);
 
@@ -134,22 +120,22 @@ public final class CityWorlds {
     return server.registryAccess().getOrThrow(key);
   }
 
-  /** The saved city's renderer, made on first use and again whenever the city changes. */
-  private Supplier<Optional<CityRenderer>> renderer(int number) {
-    return new Supplier<>() {
-      private City drawn;
-      private CityRenderer renderer;
+  /** The saved city's drawing, made on first use and again whenever the city changes. */
+  private Supplier<Optional<CityDrawing>> drawing(int number) {
+    return drawings.computeIfAbsent(
+        number,
+        n ->
+            new Supplier<>() {
+              private CityDrawing drawn;
 
-      @Override
-      public synchronized Optional<CityRenderer> get() {
-        Optional<City> city = cities.city(number);
-        if (city.isEmpty()) return Optional.empty();
-        if (city.get() != drawn) {
-          renderer = new CityRenderer(city.get(), PAVING);
-          drawn = city.get();
-        }
-        return Optional.of(renderer);
-      }
-    };
+              @Override
+              public synchronized Optional<CityDrawing> get() {
+                Optional<City> city = cities.city(n);
+                if (city.isEmpty()) return Optional.empty();
+                if (drawn == null || city.get() != drawn.city())
+                  drawn = CityDrawing.of(city.get(), packs, builder);
+                return Optional.of(drawn);
+              }
+            });
   }
 }

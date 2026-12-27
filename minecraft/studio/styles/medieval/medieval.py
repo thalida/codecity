@@ -15,7 +15,7 @@ BUILDINGS={'hut':('o',g('o',most=3)),'cottage':('g',g('g')),'townhouse':('h',g('
  'tower':('t',g('t')),'tall_tower':('u',g('u',most=14)),
  'great_tower':('w',g('w')),'manor':('l',g('l',most=7)),
  'stone_wall_yard':('ya',g('ya',yard='ya')),'hedge_yard':('yb',g('yb',yard='yb')),'fence_yard':('yc',g('yc',yard='yc'))}
-AROUND=2; AGES=None  # which file ages use the pack
+AROUND=2; AGES=(90,100)  # which file ages use the pack
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 COLORS=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
 PALETTES={'Slate':{'patch':4,'blocks':{

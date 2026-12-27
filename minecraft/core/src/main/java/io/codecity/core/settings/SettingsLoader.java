@@ -3,6 +3,7 @@ package io.codecity.core.settings;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.codecity.core.render.BlockGrid;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -17,6 +18,9 @@ import java.util.Map;
  * what's set differently in Minecraft, and the Minecraft color of each file type.
  */
 public final class SettingsLoader {
+  /** The web app rounds widths to a tenth of a unit. */
+  private static final double WEB_STEPS = 10;
+
   private static final JsonObject DEFAULTS = everySetting();
 
   private static volatile JsonObject world = withChanges(minecraft());
@@ -24,12 +28,17 @@ public final class SettingsLoader {
   private SettingsLoader() {}
 
   public static LayoutSettings layoutDefaults() {
-    return layout(defaults());
+    return layout(defaults(), WEB_STEPS);
   }
 
   /** What cities are laid out with: the web app's settings, and what Minecraft does differently. */
   public static LayoutSettings worldLayout() {
-    return layout(world);
+    return worldLayout(world);
+  }
+
+  /** Plots are whole blocks wide, so a building and its yard fill them to the edge. */
+  static LayoutSettings worldLayout(JsonObject all) {
+    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK);
   }
 
   public static PaletteSettings worldPalette() {
@@ -120,7 +129,7 @@ public final class SettingsLoader {
     }
   }
 
-  static LayoutSettings layout(JsonObject all) {
+  private static LayoutSettings layout(JsonObject all, double stepsPerUnit) {
     String dims = "BUILDING_DIMENSIONS";
     String streets = "STREET_LAYOUT";
     List<LayoutSettings.Tier> tiers = new ArrayList<>();
@@ -138,6 +147,7 @@ public final class SettingsLoader {
         number(all, dims, "EMPTY_SLAB_FLOORS"),
         number(all, dims, "MIN_WIDTH"),
         number(all, dims, "MAX_WIDTH"),
+        stepsPerUnit,
         number(all, dims, "FULL_WIDTH_KB"),
         number(all, dims, "DISTANCE_FROM_ROAD"),
         number(all, dims, "DATA_HEIGHT_RATIO"),

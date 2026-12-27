@@ -5,12 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import io.codecity.core.Fixtures;
-import io.codecity.core.scan.FileNode;
 import io.codecity.core.settings.PaletteSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,19 +18,6 @@ import org.junit.jupiter.api.Test;
 class BuildingColorsTest {
   private static final PaletteSettings P = SettingsLoader.paletteDefaults();
   private static final Instant NOW = Instant.parse("2026-12-23T12:00:00Z");
-
-  private static FileNode edited(String ext, String modified) {
-    return new FileNode(
-        "f", "r/f" + ext + modified, ext, 1L, 1, false, null, modified, null, null, null);
-  }
-
-  private static FileNode editedDaysAgo(long days) {
-    return edited(".py", NOW.minus(days, ChronoUnit.DAYS).toString());
-  }
-
-  private static BuildingColors colors(List<FileNode> files) {
-    return new BuildingColors(files, NOW, P);
-  }
 
   @Test
   void knownHues() {
@@ -85,18 +70,14 @@ class BuildingColorsTest {
 
   @Test
   void aFileTypeCanBeAnotherHueButNeverOneWithoutColor() {
-    assertEquals("minecraft:pink_concrete", python("pink"));
+    assertEquals("pink", python("pink"));
     for (String dull : List.of("white", "light_gray", "gray", "black", "brown", "pnik"))
-      assertEquals("minecraft:yellow_concrete", python(dull), dull);
+      assertEquals("yellow", python(dull), dull);
   }
 
   private static String python(String color) {
-    PaletteSettings own =
-        new PaletteSettings(90, P.hueByExtension(), Map.of(".py", color));
-    FileNode file = editedDaysAgo(0);
-    BuildingColors c = new BuildingColors(List.of(file), NOW, own);
-    assertEquals(c.vivid(file), c.wall(file));
-    return c.wall(file);
+    PaletteSettings own = new PaletteSettings(90, P.hueByExtension(), Map.of(".py", color));
+    return BuildingColors.color(".py", own);
   }
 
   @Test
@@ -118,42 +99,11 @@ class BuildingColorsTest {
   }
 
   @Test
-  void sameBurstSameStep() {
-    // On their own these two fall either side of the muted-to-faded line.
-    double line = 0.25;
-    long justMuted = 268;
-    long justFaded = 272;
-    assertEquals(true, 1 / (1 + justMuted / 90.0) > line && 1 / (1 + justFaded / 90.0) < line);
-    FileNode a = editedDaysAgo(justMuted);
-    FileNode b = editedDaysAgo(justFaded);
-    BuildingColors c = colors(List.of(a, b, editedDaysAgo(2)));
-    assertEquals(c.step(a), c.step(b));
-  }
-
-  @Test
-  void stepsFollowTheGroupAverage() {
+  void stepsFollowTheAge() {
     assertEquals(ColorStep.VIVID, ColorStep.of(0.6));
     assertEquals(ColorStep.MUTED, ColorStep.of(0.59));
     assertEquals(ColorStep.MUTED, ColorStep.of(0.25));
     assertEquals(ColorStep.FADED, ColorStep.of(0.24));
-
-    List<FileNode> files = new ArrayList<>();
-    for (int i = 0; i < 9; i++) files.add(editedDaysAgo(0));
-    FileNode old = editedDaysAgo(4_000);
-    files.add(old);
-    BuildingColors c = colors(files);
-    assertEquals(ColorStep.VIVID, c.step(files.getFirst()));
-    assertEquals(ColorStep.FADED, c.step(old));
-    assertEquals("minecraft:yellow_concrete", c.wall(files.getFirst()));
-    assertEquals("minecraft:yellow_terracotta", c.wall(old));
-    assertEquals("minecraft:yellow_concrete", c.vivid(old));
-  }
-
-  @Test
-  void missingDateIsMuted() {
-    FileNode undated = edited(".py", null);
-    assertEquals(ColorStep.MUTED, colors(List.of(undated, editedDaysAgo(0))).step(undated));
-    assertEquals(ColorStep.MUTED, colors(List.of(undated)).step(undated));
   }
 
   @Test

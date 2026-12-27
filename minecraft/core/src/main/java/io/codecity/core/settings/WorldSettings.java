@@ -161,7 +161,7 @@ public final class WorldSettings {
     if (value.equals(f.start())) group.remove(f.key);
     else group.add(f.key, value);
     if (group.isEmpty()) next.remove(f.group);
-    LayoutSettings sizes = SettingsLoader.layout(SettingsLoader.withChanges(next));
+    LayoutSettings sizes = SettingsLoader.worldLayout(SettingsLoader.withChanges(next));
     if (sizes.minFloors() > sizes.maxFloors() || sizes.minWidth() > sizes.maxWidth())
       throw new IllegalArgumentException("the smallest can't be over the largest");
     before.push(changes);

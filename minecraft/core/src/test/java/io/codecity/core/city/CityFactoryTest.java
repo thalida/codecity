@@ -117,6 +117,15 @@ public class CityFactoryTest {
     assertTrue(Math.abs(b.height() - width) <= 2, b.height() + " tall, " + width + " wide");
   }
 
+  @ParameterizedTest
+  @FieldSource("CASES")
+  void plotsAreSquareInMinecraft(String name) {
+    for (CityBuilding b : city(Fixtures.manifest(name), SettingsLoader.worldLayout()).buildings()) {
+      BlockRect r = b.base();
+      assertEquals(r.maxX() - r.minX(), r.maxZ() - r.minZ(), b.path());
+    }
+  }
+
   @Test
   void emptyFilesAreLots() {
     City c = city("edge-files");

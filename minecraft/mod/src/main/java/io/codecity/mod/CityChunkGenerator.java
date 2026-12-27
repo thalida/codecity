@@ -1,29 +1,23 @@
 package io.codecity.mod;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.codecity.core.render.ChunkRenderer;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -37,7 +31,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
-/** Fills a city's new chunks with whatever the renderer says belongs there. */
+/** Fills a city's new chunks with whatever its drawing says belongs there. */
 final class CityChunkGenerator extends ChunkGenerator {
   // Minecraft needs a registered codec to name the generator, but never saves one of these.
   static final MapCodec<CityChunkGenerator> CODEC =
@@ -46,16 +40,14 @@ final class CityChunkGenerator extends ChunkGenerator {
               i.group(Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome))
                   .apply(i, biome -> new CityChunkGenerator(biome, Optional::empty)));
 
-  private static final Map<String, BlockState> STATES = new ConcurrentHashMap<>();
-
   private final Holder<Biome> biome;
-  private final Supplier<? extends Optional<? extends ChunkRenderer>> renderer;
+  private final Supplier<Optional<CityDrawing>> city;
 
   CityChunkGenerator(
-      Holder<Biome> biome, Supplier<? extends Optional<? extends ChunkRenderer>> renderer) {
+      Holder<Biome> biome, Supplier<Optional<CityDrawing>> city) {
     super(new FixedBiomeSource(biome));
     this.biome = biome;
-    this.renderer = renderer;
+    this.city = city;
   }
 
   @Override
@@ -71,20 +63,24 @@ final class CityChunkGenerator extends ChunkGenerator {
       StructureManager structures,
       WorldGenRegion region,
       Set<Holder<Biome>> biomes) {
-    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-    renderer
-        .get()
-        .ifPresent(
-            r ->
-                r.renderChunk(
-                    chunk.getPos().x(),
-                    chunk.getPos().z(),
-                    (x, y, z, block) -> {
-                      BlockState state = state(block);
-                      chunk.setBlockState(pos.set(x, y, z), state);
-                      if (joins(state.getBlock())) chunk.markPosForPostProcessing(pos);
-                    }));
+    int x = chunk.getPos().x();
+    int z = chunk.getPos().z();
+    city.get().ifPresent(c -> c.draw(x, z, (at, state) -> put(chunk, at, state)));
     return CompletableFuture.completedFuture(chunk);
+  }
+
+  private static void put(ChunkAccess chunk, BlockPos at, BlockState state) {
+    chunk.setBlockState(at, state);
+    if (joins(state.getBlock())) chunk.markPosForPostProcessing(at);
+    chunk.removeBlockEntity(at);
+    if (!state.hasBlockEntity()) return;
+    // How the game itself notes, while a chunk is being made, that a chest or sign goes here.
+    CompoundTag tag = new CompoundTag();
+    tag.putString("id", "DUMMY");
+    tag.putInt("x", at.getX());
+    tag.putInt("y", at.getY());
+    tag.putInt("z", at.getZ());
+    chunk.setBlockEntityNbt(tag);
   }
 
   /** Blocks whose shape depends on what's beside them, which Minecraft works out later. */
@@ -92,28 +88,6 @@ final class CityChunkGenerator extends ChunkGenerator {
     return block instanceof CrossCollisionBlock
         || block instanceof WallBlock
         || block instanceof StairBlock;
-  }
-
-  private static BlockState state(String name) {
-    return STATES.computeIfAbsent(
-        name,
-        n ->
-            parse(n)
-                .orElseGet(
-                    () -> {
-                      CodeCityMod.LOG.error("No block called {}; using stone", n);
-                      return Blocks.STONE.defaultBlockState();
-                    }));
-  }
-
-  /** Reads names like {@code minecraft:oak_stairs[facing=north]}. */
-  static Optional<BlockState> parse(String name) {
-    try {
-      return Optional.of(
-          BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, name, false).blockState());
-    } catch (CommandSyntaxException e) {
-      return Optional.empty();
-    }
   }
 
   @Override

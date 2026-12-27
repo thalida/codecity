@@ -40,7 +40,7 @@ public final class CityFactory {
       RepoAddress repo, Manifest m, LayoutSettings settings, PaletteSettings palette) {
     CityLayout layout = LayoutEngine.layout(m, settings, StartArea.PLAZA);
     List<FileNode> files = layout.buildings().stream().map(PlacedBuilding::file).toList();
-    BuildingColors colors = new BuildingColors(files, scannedAt(m, files), palette);
+    Instant scanned = scannedAt(m, files);
     BlockRect bounds = PLAZA;
 
     List<CityBuilding> buildings = new ArrayList<>(files.size());
@@ -51,8 +51,9 @@ public final class CityFactory {
               BlockGrid.of(b.rect()),
               b.floors() * BlockGrid.BLOCKS_PER_FLOOR,
               b.door(),
-              colors.wall(b.file()),
-              colors.vivid(b.file()),
+              BuildingColors.color(b.file().extension(), palette),
+              100 * (1 - BuildingColors.recency(b.file().modified(), scanned, palette.halfLifeDays())),
+              BuildingColors.day(b.file().created()),
               FileIcons.of(b.file()),
               b.floors() == 0);
       buildings.add(built);

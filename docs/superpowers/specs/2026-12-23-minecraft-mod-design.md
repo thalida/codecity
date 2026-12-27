@@ -399,11 +399,7 @@ The style file holds what isn't one tile's business: building shapes, features a
 
 **The file's icon floats above its building** (Thalida, 2026-12-25). You have to be able to tell a Python file from any other yellow one: in every style, new or old, from the street and from above. Color can't do that alone, so it is only the first hint from far away. The mod draws CodeCity's own icons, always facing you, and fades them out in the distance. How big they are is a setting. Nothing is stored in the world: the server tells each player's game where the icons go.
 
-**Any age can have any style.** The code only knows ages, oldest to newest. `codecity/eras.json` lists which style fills each one, so medieval is just the set in the oldest place. A pack can:
-
-- replace `eras.json` to put another style in any place;
-- add tiles to a style from another pack, by using that style's folder name;
-- add a whole style. It needs only a name, a floor block and a lamp block, one ground tile, one middle tile and one roof. Everything else is optional.
+**Any age can have any style.** A pack says which file ages it is for, from 0 (the project's latest burst of work) to 100 (its first), in the editor. The code names no style. Two packs with the same ages share those files evenly.
 
 A tile that differs from another only in where it may go is a variant of that tile, not a copy.
 

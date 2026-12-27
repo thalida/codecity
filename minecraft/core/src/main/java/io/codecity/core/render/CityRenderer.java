@@ -12,9 +12,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.LongConsumer;
+import java.util.function.Predicate;
 
-/** Decides which block goes where. Any chunk can be asked for, in any order, from any thread. */
-public final class CityRenderer implements ChunkRenderer {
+/**
+ * Decides which block goes where on the ground, and draws a plain box for any building that has
+ * nothing better. Any chunk can be asked for, in any order, from any thread.
+ */
+public final class CityRenderer {
   private static final String ROAD = "minecraft:gray_concrete";
   private static final String SIDEWALK = "minecraft:cyan_terracotta";
   private static final String PLAZA = "minecraft:smooth_stone";
@@ -40,13 +44,18 @@ public final class CityRenderer implements ChunkRenderer {
 
   private final City city;
   private final int halo;
+  private final Predicate<CityBuilding> box;
   private final BlockRect platform;
   private final Map<Long, Contents> chunks = new HashMap<>();
   private final Set<String> palette;
 
-  public CityRenderer(City city, int haloBlocks) {
+  /**
+   * @param box which buildings are drawn as plain boxes
+   */
+  public CityRenderer(City city, int haloBlocks, Predicate<CityBuilding> box) {
     this.city = city;
     this.halo = haloBlocks;
+    this.box = box;
     this.platform = city.bounds().grow(PLATFORM_MARGIN);
 
     Set<String> blocks =
@@ -83,7 +92,11 @@ public final class CityRenderer implements ChunkRenderer {
     return palette;
   }
 
-  @Override
+  /** The buildings that stand on a chunk, or whose paving reaches it. */
+  public List<CityBuilding> near(int chunkX, int chunkZ) {
+    return List.copyOf(chunks.getOrDefault(key(chunkX, chunkZ), NOTHING).buildings);
+  }
+
   public void renderChunk(int chunkX, int chunkZ, BlockSink out) {
     int x0 = chunkX * CHUNK;
     int z0 = chunkZ * CHUNK;
@@ -92,7 +105,7 @@ public final class CityRenderer implements ChunkRenderer {
     Contents here = chunks.getOrDefault(key(chunkX, chunkZ), NOTHING);
     ground(chunk, here, out);
     for (CityBuilding b : here.buildings) {
-      if (!b.lot() && b.base().overlaps(chunk)) building(b, chunk, out);
+      if (!b.lot() && b.base().overlaps(chunk) && box.test(b)) building(b, chunk, out);
     }
   }
 

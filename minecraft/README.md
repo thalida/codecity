@@ -33,7 +33,6 @@ In the game, operators can use:
 | Command                           | Does                                           |
 | --------------------------------- | ---------------------------------------------- |
 | `/codecity visit <repo> [branch]` | Builds the repo's city if needed and enters it |
-| `/codecity sample`                | Opens a street showing every building style    |
 | `/codecity home`                  | Back to where you came from (anyone can)       |
 | `/codecity list`                  | Names the cities in this save (anyone can)     |
 
@@ -45,40 +44,25 @@ with `just mc-editor`, which opens a world where every building stands as real
 blocks. Save writes the changed ones back; anything unsaved is kept for next
 time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works.
 
-The two packs so far were drawn by the scripts in [studio/](studio/README.md),
+The packs were drawn by the scripts in [studio/](studio/README.md),
 which also check every size and take pictures in the real game.
 
 A building is an ordinary Minecraft structure of ordinary blocks. Marker entities
 in it say the rest: one tells what repeats and where floors start, and one in a
 block's spot gives that block its label.
 
-`mod/src/main/java/io/codecity/mod/pack/` turns a pack and a file into blocks.
-Cities don't use it yet: only the editor's Preview does.
+`mod/src/main/java/io/codecity/mod/pack/` turns a pack and a file into blocks, for
+the editor's Preview and for real cities alike.
 
-## The kit of parts
+**Which pack a file gets** goes by when it was created. `Eras` groups files made in
+one burst of work, and gives each burst the pack whose **File ages** it falls in:
+100 is the project's first burst and 0 its latest. The ages are in each pack, so a
+new one joins in by having some, and one without isn't used. How worn a building is
+goes by the last edit instead, so an old style can still look new.
 
-A building is stacked from one-floor parts drawn as text, one file per style in
-`core/src/main/resources/codecity/kit/`. Change a file, run `just test-mc`, and
-look at the result with `/codecity sample`. That street is rebuilt each time the
-server starts, and the game names each building so it's easy to say which one
-needs work. Real cities keep plain boxes until its look is approved.
-
-- **`sections`**: a floor of one window's width, 4 across and 4 tall, top row
-  first. `wall` is the wall itself and `outside` is what sticks out from it by one
-  block; a space there means nothing. Narrower windows leave out columns, and the
-  right half of a wall is mirrored. A `CORNER` is 1 across.
-- **`keys`**: which role each letter stands for. `wall`, `vivid` and `pane` come
-  from the file: its type's colour, that colour at its brightest, and its windows.
-- **`trims`**: sets of blocks for the roles. Each building uses one set, picked by
-  its path. **`blocks`** holds the roles that are the same for every set.
-- A role is one block name, or four: pristine, lived-in, worn and abandoned.
-  Blocks separated by `|` are mixed. `{out}`, `{in}`, `{left}` and `{right}` become
-  compass directions for whichever side the part is on.
-- **`roofs`**: which shapes from `Roofs.java` the style picks from. Name one twice
-  to make it more common.
-
-Copper must be a `waxed_` block, or it would keep changing colour, and leaves must
-be `persistent=true`, or they would decay.
+A file no pack can build for stands as a plain box, and the log says how many do.
+A city that a world already has isn't rebuilt when a pack changes: to see it, visit
+the repo from a new world.
 
 ## Staying the same as the web app
 

@@ -18,7 +18,8 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Floors:** a file has 1 to 32 floors. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
-- **Age:** decides which pack is used (medieval is the oldest) and how weathered the building is.
+- **Created:** decides which pack is used, by the **File ages** set in each pack.
+- **Last edit:** decides how weathered the building is.
 - **The front**, with its one main door, faces the street.
 
 ## The code

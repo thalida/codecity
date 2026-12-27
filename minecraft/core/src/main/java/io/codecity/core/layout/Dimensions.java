@@ -29,7 +29,7 @@ public final class Dimensions {
       }
       h = floors * s.floorHeight();
     }
-    double w = Math.round(width * 10) / 10.0;
+    double w = Math.round(width * s.stepsPerUnit()) / s.stepsPerUnit();
     return new BuildingSize(w, w, Math.round(h * 10) / 10.0, floors);
   }
 
