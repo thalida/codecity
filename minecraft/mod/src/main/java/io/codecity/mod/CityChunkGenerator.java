@@ -66,7 +66,12 @@ final class CityChunkGenerator extends ChunkGenerator {
       Set<Holder<Biome>> biomes) {
     int x = chunk.getPos().x();
     int z = chunk.getPos().z();
-    city.get().ifPresent(c -> c.draw(x, z, (at, state) -> put(chunk, at, state)));
+    city.get()
+        .ifPresent(
+            c -> {
+              c.draw(x, z, (at, state) -> put(chunk, at, state));
+              c.signs().texts(x, z).forEach(chunk::setBlockEntityNbt);
+            });
     return CompletableFuture.completedFuture(chunk);
   }
 

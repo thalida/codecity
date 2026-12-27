@@ -161,6 +161,16 @@ public final class SettingsLoader {
     return number(world, "STREETS", "LABEL_HEIGHT_FRAC");
   }
 
+  public static SignPostSettings signPosts() {
+    String group = "SIGN_POSTS";
+    boolean shown = value(world, group, "SHOWN").getAsBoolean();
+    return new SignPostSettings(
+        shown ? (int) number(world, group, "HEIGHT") : 0,
+        value(world, group, "POST").getAsString(),
+        value(world, group, "SIGN").getAsString(),
+        value(world, group, "LIGHT").getAsString());
+  }
+
   /** How wide a street's name can get, as a share of how wide the street is. */
   public static double streetNameRoom() {
     return number(world, "STREET_NAMES", "ROOM");

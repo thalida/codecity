@@ -45,6 +45,11 @@ public final class WorldSettings {
           new Field("STREETS", "LABEL_HEIGHT_FRAC"),
           new Field("STREETS", "LABEL_FILL"),
           new Field("STREETS", "LABEL_STROKE"),
+          new Field("SIGN_POSTS", "SHOWN"),
+          new Field("SIGN_POSTS", "HEIGHT"),
+          new Field("SIGN_POSTS", "POST"),
+          new Field("SIGN_POSTS", "SIGN"),
+          new Field("SIGN_POSTS", "LIGHT"),
           new Field("CITY_MAP", "SHOWN"),
           new Field("CITY_MAP", "DISTANCE"),
           new Field("CITY_MAP", "NAME_SIZE"),
@@ -179,6 +184,13 @@ public final class WorldSettings {
     if (!color.matches("#[0-9a-fA-F]{6}"))
       throw new IllegalArgumentException("a color looks like #0f0821");
     set(f, new JsonPrimitive(color));
+  }
+
+  /** A block, by the name Minecraft has for it. */
+  public void setBlock(Field f, String block) {
+    if (block.contains(" "))
+      throw new IllegalArgumentException("only a building has a wall color of its own");
+    set(f, new JsonPrimitive(block));
   }
 
   /** How wide a street is once its folder holds enough, for one of the steps. */

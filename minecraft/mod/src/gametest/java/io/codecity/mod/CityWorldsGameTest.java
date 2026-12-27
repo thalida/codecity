@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.city.SignPost;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
@@ -14,15 +15,18 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -38,6 +42,7 @@ import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -205,7 +210,7 @@ public class CityWorldsGameTest {
         Map<BlockPos, BlockState> expected = new HashMap<>();
         drawing.draw(cx, cz, expected::put);
         for (BlockEntity live : level.getChunk(cx, cz).getBlockEntities().values())
-          if (live instanceof SignBlockEntity)
+          if (live instanceof SignBlockEntity s && !s.getText(SignTextSlot.FRONT).hasMessage(false))
             changed.merge("a blank sign is live", 1, Integer::sum);
         expected.forEach(
             (p, s) -> {
@@ -328,6 +333,30 @@ public class CityWorldsGameTest {
     CityIcons.CODEC.encode(wire, sent);
     helper.assertValueEqual(CityIcons.CODEC.decode(wire), sent, "what arrived");
     helper.assertTrue(worlds(helper).city(Level.OVERWORLD).isEmpty(), "A city in the overworld");
+    helper.succeed();
+  }
+
+  @GameTest
+  public void signPostsNameTheirStreets(GameTestHelper helper) {
+    CityStore.Entry entry = TestCities.save(server(helper), "posts", "nested-600");
+    ServerLevel level = worlds(helper).open(entry);
+    City city = worlds(helper).city(level.dimension()).orElseThrow().city();
+    int height = SettingsLoader.signPosts().height();
+    List<SignPost> posts = SignPost.of(city);
+    helper.assertFalse(posts.isEmpty(), "No posts");
+    for (SignPost p : posts)
+      for (SignPost.Arm arm : List.of(p.side(), p.main())) {
+        BlockPos at = new BlockPos(p.x() + arm.dx(), height, p.z() + arm.dz());
+        if (!(level.getBlockEntity(at) instanceof SignBlockEntity sign))
+          throw helper.assertionException("No sign for " + arm);
+        for (SignTextSlot side : SignTextSlot.values()) {
+          String says =
+              sign.getText(side).getMessages(false).stream()
+                  .map(Component::getString)
+                  .collect(Collectors.joining());
+          helper.assertValueEqual(says, arm.name(), "sign");
+        }
+      }
     helper.succeed();
   }
 

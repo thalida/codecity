@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.SignPost;
 import io.codecity.core.city.StreetSign;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
@@ -72,6 +73,10 @@ public final class LookAround implements FabricClientGameTest {
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
+      if (System.getProperty("codecity.look.only", "").equals("signs")) {
+        posts(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
         maps(game, world);
         return;
@@ -246,6 +251,26 @@ public final class LookAround implements FabricClientGameTest {
 
   private static double tenths(double n) {
     return Math.round(n * 10) / 10.0;
+  }
+
+  /** The post at the biggest crossing, from both of its streets, up close and from down the way. */
+  private static void posts(ClientGameTestContext game, TestSingleplayerContext world) {
+    City city = world.getServer().computeOnServer(LookAround::city);
+    StreetSign at = crossing(city);
+    SignPost post =
+        SignPost.of(city).stream()
+            .min(Comparator.comparingDouble(p -> Math.hypot(p.x() - at.x(), p.z() - at.z())))
+            .orElseThrow();
+    int number = 1;
+    for (SignPost.Arm arm : List.of(post.side(), post.main()))
+      for (int far : new int[] {4, 12}) {
+        // Its sign hangs over the other street, and is read from up or down that one.
+        double x = post.x() + 0.5 + 2 * arm.dx() + far * Math.abs(arm.dz());
+        double z = post.z() + 0.5 + 2 * arm.dz() + far * Math.abs(arm.dx());
+        double yaw = Math.toDegrees(Math.atan2(x - post.x() - 0.5, post.z() + 0.5 - z));
+        fly(game, world, x, 1, z, (int) yaw, -10);
+        shoot(game, "post-" + number++);
+      }
   }
 
   /** Both views of the map, held up at the biggest crossing. */

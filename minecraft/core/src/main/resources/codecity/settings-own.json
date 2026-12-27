@@ -235,6 +235,41 @@
       "step": 1
     }
   },
+  "SIGN_POSTS": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show sign posts",
+      "tip": "Puts a post on the corner where one street leaves another, with a sign for each."
+    },
+    "HEIGHT": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Post height",
+      "tip": "How tall a sign post is, in blocks. Its signs hang from the top block.",
+      "min": 2,
+      "max": 12,
+      "step": 1
+    },
+    "POST": {
+      "kind": "block",
+      "default": "dark_oak_fence",
+      "label": "Post block",
+      "tip": "What a sign post is made of."
+    },
+    "SIGN": {
+      "kind": "block",
+      "default": "dark_oak_wall_hanging_sign",
+      "label": "Sign block",
+      "tip": "Which sign has the names. Pick a wall hanging sign, so it can hold on to the post."
+    },
+    "LIGHT": {
+      "kind": "block",
+      "default": "lantern",
+      "label": "Post light",
+      "tip": "What stands on top of a sign post. Pick air for nothing."
+    }
+  },
   "STREET_NAMES": {
     "SHOWN": {
       "kind": "toggle",
@@ -244,7 +279,7 @@
     },
     "HEIGHT": {
       "kind": "slider",
-      "default": 3,
+      "default": 5,
       "label": "Name height",
       "tip": "How far above the ground a street name floats, in blocks.",
       "min": 0,

@@ -65,6 +65,7 @@ final class SettingsTab extends EditorScreen.Tab {
     return switch (f.kind()) {
       case "toggle" -> value.getAsBoolean() ? "On" : "Off";
       case "tierWidths" -> EditorScreen.count(value.getAsJsonArray().size(), "width");
+      case "block" -> Pictures.name(value.getAsString());
       default -> value.getAsString();
     };
   }
@@ -91,6 +92,12 @@ final class SettingsTab extends EditorScreen.Tab {
         ui.field(
             f.title(), x + 22, y, w - 22, value.getAsString(), "", null,
             to -> change(s -> s.set(f, to)));
+        y += 26;
+      }
+      case "block" -> {
+        ui.button(
+            Pictures.name(value.getAsString()), x, y, w, Ui.Style.PLAIN,
+            () -> ui.show(new BlockPicker(ui, to -> change(s -> s.setBlock(f, to)))));
         y += 26;
       }
       case "tierWidths" -> {

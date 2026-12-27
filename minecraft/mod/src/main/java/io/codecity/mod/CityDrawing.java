@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** A city as blocks: its streets and ground, and the packs' buildings standing on them. */
-record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
+record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, SignPosts signs) {
   private static final Map<String, BlockState> STATES = new ConcurrentHashMap<>();
 
   static CityDrawing of(City city, Packs packs, Builder builder) {
@@ -30,7 +30,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
     CityRenderer ground =
         new CityRenderer(
             city, SettingsLoader.worldHalo(), SettingsLoader.plains(), b -> !buildings.has(b));
-    return new CityDrawing(city, ground, buildings);
+    return new CityDrawing(city, ground, buildings, new SignPosts(city));
   }
 
   /** Called for any chunk, from any thread. The last block given for a spot is the one it gets. */
@@ -39,6 +39,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
         chunkX, chunkZ, (x, y, z, block) -> out.accept(new BlockPos(x, y, z), state(block)));
     for (CityBuilding b : ground.near(chunkX, chunkZ))
       buildings.in(b, chunkX, chunkZ).forEach(s -> out.accept(s.at(), s.state()));
+    signs.draw(chunkX, chunkZ, out);
   }
 
   static BlockState state(String name) {
