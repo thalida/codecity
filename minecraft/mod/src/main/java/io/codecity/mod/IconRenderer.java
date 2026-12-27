@@ -95,9 +95,8 @@ public final class IconRenderer {
     double low = as.height() + as.nameSize() / 2;
     for (Nearest<CityIcons.Icon> n :
         Nearest.of(all, i -> place.apply(i).add(0, low, 0), i -> true, eye, as.mostNames())) {
-      String name = n.what().file();
-      double height = FloatingText.height(name, as.nameSize(), as.nameRoom());
-      FloatingText.draw(frame, n.at(), name, height, color(n.what()), outline, n.clear());
+      FloatingText.draw(
+          frame, n.at(), n.what().file(), as.nameSize(), color(n.what()), outline, n.clear());
     }
   }
 

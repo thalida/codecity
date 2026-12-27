@@ -89,7 +89,6 @@ public final class SettingsLoader {
         iconSize(),
         (int) number(world, "FILE_ICONS", "MOST"),
         named ? number(world, "FILE_NAMES", "SIZE") : 0,
-        number(world, "FILE_NAMES", "ROOM"),
         (int) number(world, "FILE_NAMES", "MOST"));
   }
 
@@ -102,7 +101,6 @@ public final class SettingsLoader {
         shown ? number(world, "DOOR_LABELS", "ICON_SIZE") : 0,
         most,
         shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0,
-        number(world, "DOOR_LABELS", "ROOM"),
         most);
   }
 

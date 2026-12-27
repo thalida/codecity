@@ -59,15 +59,6 @@
       "max": 2,
       "step": 0.05
     },
-    "ROOM": {
-      "kind": "slider",
-      "default": 6,
-      "label": "Door name room",
-      "tip": "How wide the file name by a door can get, in blocks. A longer one is made smaller.",
-      "min": 1,
-      "max": 24,
-      "step": 1
-    },
     "HEIGHT": {
       "kind": "slider",
       "default": 2.5,
@@ -145,7 +136,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Show file names",
-      "tip": "Floats each file's name under its icon, above its building."
+      "tip": "Floats each file's whole name under its icon, above its building."
     },
     "SIZE": {
       "kind": "slider",
@@ -155,15 +146,6 @@
       "min": 0.5,
       "max": 8,
       "step": 0.25
-    },
-    "ROOM": {
-      "kind": "slider",
-      "default": 24,
-      "label": "File name room",
-      "tip": "How wide a file name can get, in blocks. A longer one is made smaller.",
-      "min": 4,
-      "max": 64,
-      "step": 1
     },
     "MOST": {
       "kind": "slider",
