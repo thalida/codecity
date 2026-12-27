@@ -436,6 +436,7 @@ public final class SettingsLoader {
         streetMargin,
         number(all, streets, "ROOT_END_PAD"),
         number(all, streets, "PARENT_JOIN_PAD"),
+        value(all, streets, "END_BUFFER").getAsBoolean(),
         number(all, "GEM_SIZING", "RADIUS_AS_STREET_FRAC"),
         number(all, "GEM_SIZING", "MIN_RADIUS"),
         List.copyOf(tiers));

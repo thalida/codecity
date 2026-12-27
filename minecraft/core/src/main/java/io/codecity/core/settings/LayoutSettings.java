@@ -25,6 +25,7 @@ public record LayoutSettings(
     double streetMargin,
     double rootEndPad,
     double parentJoinPad,
+    boolean endBuffer,
     double gemRadiusFrac,
     double gemMinRadius,
     List<Tier> tiers) {

@@ -1,0 +1,48 @@
+package io.codecity.core.layout;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.codecity.core.Fixtures;
+import io.codecity.core.settings.SettingsLoader;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Without the end buffer, a street stops at the far side of the last thing on it. */
+class StreetEndTest {
+  @ParameterizedTest
+  @ValueSource(strings = {"edge-files", "weighted-200", "nested-600"})
+  void everyStreetStopsWithItsLastThing(String name) {
+    CityLayout city =
+        LayoutEngine.layout(
+            Fixtures.manifest(name), SettingsLoader.worldLayout(), SettingsLoader.worldPlaza());
+    assertFalse(city.streets().isEmpty());
+    for (PlacedStreet s : city.streets()) {
+      if (s.dir().children().isEmpty()) continue;
+      List<Rect> on = new ArrayList<>();
+      for (PlacedBuilding b : city.buildings())
+        if (isIn(b.file().path(), s)) on.add(b.rect());
+      for (PlacedStreet o : city.streets())
+        if (!o.root() && isIn(o.dir().path(), s)) on.add(o.rect());
+      double low = end(s, s.rect(), -1);
+      double high = end(s, s.rect(), 1);
+      assertTrue(
+          on.stream()
+              .anyMatch(
+                  r ->
+                      Math.abs(end(s, r, -1) - low) < 1e-6
+                          || Math.abs(end(s, r, 1) - high) < 1e-6),
+          s.dir().path());
+    }
+  }
+
+  private static boolean isIn(String path, PlacedStreet s) {
+    return s.dir().path().equals(LayoutEngine.parentPath(path));
+  }
+
+  private static double end(PlacedStreet s, Rect r, int way) {
+    return s.axis() == Axis.X ? r.x() + way * r.w() / 2 : r.y() + way * r.d() / 2;
+  }
+}

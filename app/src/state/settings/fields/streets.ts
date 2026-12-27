@@ -189,6 +189,13 @@ const STREET_LAYOUT_FIELDS = {
     label: 'Parent join pad',
     tip: 'Extra clear space where a child street meets its parent. Beyond ~50 world units streets balloon noticeably.',
   },
+  END_BUFFER: {
+    route: ChangeRoute.Rebuild,
+    kind: FieldKind.ToggleField,
+    default: true,
+    label: 'Street end buffer',
+    tip: 'Runs each street on a little past its last building or side street. When off, the street stops right there.',
+  },
 } satisfies FieldMap;
 
 export const STREET_LAYOUT = settingSignal('STREET_LAYOUT', STREET_LAYOUT_FIELDS);

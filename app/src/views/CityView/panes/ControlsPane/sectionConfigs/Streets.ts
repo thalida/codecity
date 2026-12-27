@@ -23,6 +23,7 @@ export const STREETS_SECTION: SectionNode = {
         field(STREET_LAYOUT, 'STREET_GAP'),
         field(STREET_LAYOUT, 'ROOT_END_PAD'),
         field(STREET_LAYOUT, 'PARENT_JOIN_PAD'),
+        field(STREET_LAYOUT, 'END_BUFFER'),
       ],
     },
     {

@@ -219,7 +219,8 @@
     "BUILDING_GAP": "same",
     "STREET_GAP": "same",
     "ROOT_END_PAD": "same",
-    "PARENT_JOIN_PAD": "same"
+    "PARENT_JOIN_PAD": "same",
+    "END_BUFFER": "same"
   },
   "TREES": {
     "ENABLED": "same",

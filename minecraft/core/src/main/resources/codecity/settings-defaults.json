@@ -1681,6 +1681,12 @@
       "min": 0,
       "max": 50,
       "step": 1
+    },
+    "END_BUFFER": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Street end buffer",
+      "tip": "Runs each street on a little past its last building or side street. When off, the street stops right there."
     }
   },
   "TREES": {

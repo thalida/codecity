@@ -140,6 +140,7 @@ public final class WorldSettings {
           new Field("STREET_SPACE", "AROUND"),
           new Field("STREET_LAYOUT", "ROOT_END_PAD"),
           new Field("STREET_LAYOUT", "PARENT_JOIN_PAD"),
+          new Field("STREET_LAYOUT", "END_BUFFER"),
           new Field("STREET_TIERS", "TIERS"),
           new Field("PLAZA", "WIDTH"),
           new Field("PLAZA", "DEPTH"));

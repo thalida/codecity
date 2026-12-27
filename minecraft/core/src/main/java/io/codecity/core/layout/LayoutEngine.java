@@ -79,12 +79,17 @@ public final class LayoutEngine {
     double openEnd = width / 2 + s.distanceFromRoad();
     if (parentWidth > 0) {
       double join = parentWidth / 2 + s.parentJoinPad();
-      return new Pads(join, Math.max(join, openEnd));
+      return new Pads(join, end(Math.max(join, openEnd)));
     }
     double end = Math.max(s.rootEndPad(), openEnd);
     double gemRadius = Math.max(width * s.gemRadiusFrac(), s.gemMinRadius());
     double gemClearance = gemRadius * 2 * GEM_CLEARANCE;
-    return new Pads(Math.max(end, width * (0.5 + s.gemRadiusFrac()) + gemClearance), end);
+    return new Pads(Math.max(end, width * (0.5 + s.gemRadiusFrac()) + gemClearance), end(end));
+  }
+
+  /** How far a street runs on past the last thing on it. */
+  private double end(double clear) {
+    return s.endBuffer() ? clear : 0;
   }
 
   /** An upper bound on a folder's size, found before anything is placed. */

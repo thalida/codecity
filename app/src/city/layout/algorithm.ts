@@ -73,14 +73,13 @@ export function estimateDirReaches(
   const myStreetWidth = _streetWidthForDir(dir);
   const openEndPad = myStreetWidth / 2 + distFromRoad;
   const joinEndBaseline = parentStreetWidth ? parentStreetWidth / 2 + parentJoinPad : rootEndPad;
-  const endPad = parentStreetWidth
-    ? Math.max(joinEndBaseline, openEndPad)
-    : Math.max(rootEndPad, openEndPad);
+  const endClearance = Math.max(joinEndBaseline, openEndPad);
+  const endPad = streetLayout.END_BUFFER ? endClearance : 0;
   const gemRadius = Math.max(myStreetWidth * gemRadiusFrac, gemSizing.MIN_RADIUS);
   const gemDiameter = gemRadius * 2;
   const gemClearance = gemDiameter * GEM_CLEARANCE_AS_GEM_WIDTH_FRAC;
   const originPad = !parentStreetWidth
-    ? Math.max(endPad, myStreetWidth * (0.5 + gemRadiusFrac) + gemClearance)
+    ? Math.max(endClearance, myStreetWidth * (0.5 + gemRadiusFrac) + gemClearance)
     : joinEndBaseline;
 
   const children = ((dir.children || []) as TreeLike[])
@@ -273,9 +272,8 @@ function _layoutDir(
   const myStreetWidth = _streetWidthForDir(dir);
   const openEndPad = myStreetWidth / 2 + distFromRoad;
   const joinEndBaseline = parentStreetWidth ? parentStreetWidth / 2 + parentJoinPad : rootEndPad;
-  const endPad = parentStreetWidth
-    ? Math.max(joinEndBaseline, openEndPad)
-    : Math.max(rootEndPad, openEndPad);
+  const endClearance = Math.max(joinEndBaseline, openEndPad);
+  const endPad = streetLayout.END_BUFFER ? endClearance : 0;
   const gemSizing = GEM_SIZING.value;
   const gemRadiusFrac = gemSizing.RADIUS_AS_STREET_FRAC;
   // Off the gem's own diameter, so the dead space scales with it. Same
@@ -284,7 +282,7 @@ function _layoutDir(
   const gemDiameter = gemRadius * 2;
   const gemClearance = gemDiameter * GEM_CLEARANCE_AS_GEM_WIDTH_FRAC;
   const originPad = !parentStreetWidth
-    ? Math.max(endPad, myStreetWidth * (0.5 + gemRadiusFrac) + gemClearance)
+    ? Math.max(endClearance, myStreetWidth * (0.5 + gemRadiusFrac) + gemClearance)
     : joinEndBaseline;
 
   // Pre-seed the parent's street body so children clear its perp footprint.

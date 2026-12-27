@@ -6,6 +6,7 @@ import { BuildingOrient, NodeKind, StreetAxis } from '@/types';
 import type { BuildingDimensionsConfig } from '@/state/settings/fields/buildings';
 import type { RepoStats, CityLayout } from '@/types';
 import { EMPTY_REPO_STATS } from '../../_helpers/manifestFixtures';
+import { STREET_LAYOUT } from '@/state/settings/fields/streets';
 import type { StreetTier } from '@/state/settings/fields/streets';
 import {
   assertNoOverlap,
@@ -410,6 +411,16 @@ describe('layoutCity', () => {
   it('produces 3 file buildings for the test tree', () => {
     const layout = layoutCity({ tree: TEST_TREE });
     expect(layout.buildings.length).toBe(3);
+  });
+
+  it('only shortens the streets, each by its open end, when they have no end buffer', () => {
+    const before = STREET_LAYOUT.value;
+    const buffered = layoutCity({ tree: TEST_TREE });
+    STREET_LAYOUT.value = { ...before, END_BUFFER: false };
+    const flush = layoutCity({ tree: TEST_TREE });
+    STREET_LAYOUT.value = before;
+    expect(flush.streets.length).toBe(buffered.streets.length);
+    flush.streets.forEach((s, i) => expect(s.length).toBeLessThan(buffered.streets[i].length));
   });
 
   it('every building carries the file node it was built from', () => {

@@ -6,7 +6,8 @@
     "DISTANCE_FROM_ROAD": 0
   },
   "STREET_LAYOUT": {
-    "BUILDING_GAP": 0
+    "BUILDING_GAP": 0,
+    "END_BUFFER": false
   },
   "SCENE": {
     "AURORA_INTENSITY": 0.044,
