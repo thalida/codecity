@@ -202,11 +202,11 @@ scores it.
 
 ## When to stop
 
-Keep fixing and scoring until the grid is mostly green and only very minor touches are left.
+Keep fixing and scoring until a style's grid has no reds and at most one yellow. Yellow is a part one of
+three reviewers finds worse than most real houses; red is two or more.
 
-1. **Done** when almost every part is green, meaning no more than one reviewer finds it worse than most
-   real houses, nobody finds anything broken, every size has a building, and what is left on the list
-   is tiny. Reviewers must have scored the version that ships.
+1. **Done** when the grid meets that bar, nobody finds anything broken or glaringly wrong, every size has
+   a building, and what is left on the list is tiny. Reviewers must have scored the version that ships.
 2. After any fix that changes how a building looks, new reviewers score it again. Someone who has seen
    an earlier version doesn't.
 3. Each round, look at every complaint in the game first. Fix the ones a skilled builder would, as one
