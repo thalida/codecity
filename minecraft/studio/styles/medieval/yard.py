@@ -61,10 +61,9 @@ def little_roof(p,x,y,z,w):
 def well(p,x,z):  # 5 wide, 3 deep: a stone ring round real water, two posts and a small roof
     for u in(1,2,3):
         for v in(0,1,2): p(x+u,0,z+v,'cobblestone','paving')
-    p(x+2,-1,z+1,'cobblestone'); p(x+2,0,z+1,'water','pond')
-    for u,v in((1,0),(3,0),(1,2),(3,2)): p(x+u,1,z+v,'cobblestone_slab[type=bottom]','damp rubble')
-    for v,f in((0,'south'),(2,'north')): p(x+2,1,z+v,f'cobblestone_stairs[facing={f},half=bottom]','damp rubble')
-    for u in(1,3): p(x+u,1,z+1,'cobblestone','damp rubble'); p(x+u,2,z+1,'spruce_fence'); p(x+u,3,z+1,'spruce_fence')
+        for v in(0,1,2): (u,v)==(2,1) or p(x+u,1,z+v,'cobblestone','damp rubble')
+    p(x+2,1,z+1,'water','pond')
+    for u in(1,3): p(x+u,2,z+1,'spruce_fence'); p(x+u,3,z+1,'spruce_fence')
     little_roof(p,x,4,z+1,5)
     p(x+2,3,z+1,'lantern[hanging=true]')
 def cart(p,x,z):  # 5 wide, 3 deep, tipped on its handles
