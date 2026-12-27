@@ -96,7 +96,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   with more of that color a block behind it. Copper bulbs hidden beside each window light it, or
+   with a pale block behind it, so a window is a lighter shade of that color than the wall it is in.
+   That block goes dark with age too. Copper bulbs hidden beside each window light it, or
    right behind it in the few places with nowhere to hide one. They dim as the file ages, stage by
    stage, until the oldest are all out. Rooms have no lamps, and dark walls stand round every light,
    so a hole in an old building shows a plain dark inside. `tools/write.py` does this for every

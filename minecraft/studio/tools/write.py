@@ -23,11 +23,13 @@ def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
-BULB='minecraft:waxed_copper_bulb[lit=true]'; DARK='minecraft:black_concrete'
+BULB='minecraft:waxed_copper_bulb[lit=true]'; DARK='minecraft:black_concrete'; BRIGHT='minecraft:white_concrete'
 # What lights the windows: it dims stage by stage, until the oldest are all out.
-DIMS={'window light':{50:[('waxed_exposed_copper_bulb',35),('waxed_weathered_copper_bulb',40),('waxed_oxidized_copper_bulb',25)],100:['black_concrete']},'dark inside':{0:['black_concrete']}}
+DIMS={'window light':{50:[('waxed_exposed_copper_bulb',35),('waxed_weathered_copper_bulb',40),('waxed_oxidized_copper_bulb',25)],100:['black_concrete']},'dark inside':{0:['black_concrete']},
+ # Pale, so through the glass it is a lighter shade of the file's color and a window stands out from its wall.
+ 'window back':{0:['white_concrete'],50:[('white_concrete',30),('light_gray_concrete',70)],100:['black_concrete']}}
 def windows(B,M):
-    """All glass in the file's color with more of that color a block behind it, lit from beside where nobody sees it."""
+    """All glass in the file's color with a pale block behind it, lit from beside where nobody sees it."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
     add=lambda k,d,n=1:tuple(a+n*b for a,b in zip(k,d)); side=lambda k:[add(k,d) for d in SIDES]
     near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3)); glow=lambda k:any(g in B.get(k,'') for g in GLOWS) and 'campfire' not in B[k]
@@ -52,14 +54,13 @@ def windows(B,M):
         walls=[c for c in side(k) if c in B and not glow(c) and not pane(c) and '[' not in B[c]]
         B.pop(k); M.pop(k,None)
         if k not in gap and len(walls)>1: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
-    wall='minecraft:cyan_wool' if any('cyan_wool' in v for v in B.values()) else 'minecraft:cyan_concrete'
     hidden=set(); backs={add(k,d) for k,d in gap.items()}  # what a window looks straight at
     for k,d in gap.items():
         for e in SIDES:
             c=add(k,e); front=add(c,d,-1)
             if e in(d,add((0,0,0),d,-1)) or c in gap or c in backs or c in way or c in out or seen(c) or pane(c) or '[' in B.get(c,''): continue
             if front in B and not pane(front): hidden.add(c)
-    for c in {c for k in gap for c in side(k) if near(c) and c not in gap and c not in out and c not in way and c not in B}: B[c]=wall; M[c]='wall color'
+    for c in {c for k in gap for c in side(k) if near(c) and c not in gap and c not in out and c not in way and c not in B}: B[c]=BRIGHT; M[c]='window back'
     for c in hidden: B[c]=BULB; M[c]='window light'
     lit=set(); q=[(k,0) for k in hidden]
     for k,n in q:
@@ -67,7 +68,7 @@ def windows(B,M):
             if c in gap and c not in lit and n<8: lit.add(c); q.append((c,n+1))
     for k in set(gap)-lit:  # nowhere beside it to hide one, so the light is the back itself
         c=add(k,gap[k])
-        if M.get(c)=='wall color' and c not in out: B[c]=BULB; M[c]='window light'
+        if M.get(c)=='window back': B[c]=BULB; M[c]='window light'
     # Dark walls round every light, so none of it shows through a hole.
     dark={c for k in list(B) if glow(k) for c in side(k) if near(c) and c not in B and c not in out and c not in gap and c not in way}
     for k in dark: B[k]=DARK; M[k]='dark inside'

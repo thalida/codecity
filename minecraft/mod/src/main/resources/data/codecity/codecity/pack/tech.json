@@ -11,7 +11,8 @@
     "garden light",
     "frame",
     "window light",
-    "dark inside"
+    "dark inside",
+    "window back"
   ],
   "ages": {
     "from": 11,
@@ -308,6 +309,30 @@
         },
         "dark inside": {
           "0": [
+            {
+              "block": "black_concrete",
+              "percent": 100
+            }
+          ]
+        },
+        "window back": {
+          "0": [
+            {
+              "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_concrete",
+              "percent": 30
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            }
+          ],
+          "100": [
             {
               "block": "black_concrete",
               "percent": 100
@@ -1134,6 +1159,30 @@
         },
         "dark inside": {
           "0": [
+            {
+              "block": "black_concrete",
+              "percent": 100
+            }
+          ]
+        },
+        "window back": {
+          "0": [
+            {
+              "block": "white_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_concrete",
+              "percent": 30
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            }
+          ],
+          "100": [
             {
               "block": "black_concrete",
               "percent": 100
