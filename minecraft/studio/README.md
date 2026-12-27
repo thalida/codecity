@@ -25,11 +25,11 @@ looks good. Check one pack at a time: two at once trip over each other.
 
 ## Windows
 
-`tools/write.py` makes all glass the file's color with a pale block behind it,
-lit by copper bulbs hidden beside it, the same way in every style. It takes out
-any other light inside. It adds two labels, `window back` and `window light`,
-which go dark with age, and each palette has a row for both.
-All of it is ordinary blocks in the saved buildings, so the editor can move or
+`tools/write.py` makes all glass the file's color and puts a froglight right
+behind it, the same way in every style. It takes out any other light inside. It
+adds two labels, `window light` and `next window light` (for walls of glass,
+which light up in bays), and each palette says what they turn into with age. All
+of it is ordinary blocks in the saved buildings, so the editor can move or
 change them.
 
 ## Looking at it in the game

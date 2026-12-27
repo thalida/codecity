@@ -23,33 +23,24 @@ def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
-BULB='minecraft:waxed_copper_bulb[lit=true]'; BRIGHT='minecraft:white_concrete'
-# What lights the windows: it dims stage by stage, until the oldest are all out.
-DIMS={'window light':{50:[('waxed_exposed_copper_bulb',35),('waxed_weathered_copper_bulb',40),('waxed_oxidized_copper_bulb',25)],100:['tinted_glass']},
- # Pale, so through the glass it is a lighter shade of the file's color and a window stands out from its wall.
- 'window back':{0:['white_concrete'],50:[('white_concrete',30),('light_gray_concrete',70)],100:['tinted_glass']}}
+BACK='minecraft:ochre_froglight'
+BAY=4  # a wall of glass lights up in bays this big, a smaller window as one
+# What is right behind the glass. A whole window changes at once: bright, a deeper glow, dull, and dark when oldest.
+DIMS={l:{50:[('ochre_froglight',20),('shroomlight',45),('yellow_terracotta',35)],100:['tinted_glass']} for l in('window light','next window light')}
 def windows(B,M):
-    """All glass in the file's color with a pale block behind it, lit from beside where nobody sees it."""
+    """All glass in the file's color with something solid right behind it, and no other light inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
-    add=lambda k,d,n=1:tuple(a+n*b for a,b in zip(k,d)); side=lambda k:[add(k,d) for d in SIDES]
-    near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3)); glow=lambda k:any(g in B.get(k,'') for g in GLOWS) and 'campfire' not in B[k]
-    air=lambda c:c not in B or B[c].startswith('minecraft:light[')
+    side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
+    unseen=lambda c:B.get(c,'').startswith('minecraft:light['); air=lambda c:c not in B or unseen(c)
     out={tuple(lo)}; q=[tuple(lo)]
     for k in q:
         for c in side(k):
             if near(c) and air(c) and c not in out: out.add(c); q.append(c)
     for k,v in B.items():
         if 'glass' in v or M.get(k)=='window': B[k]=f'minecraft:{GLASS}'+('' if v.endswith('glass') else '_pane'); M[k]='window'
-    pane=lambda k:M.get(k)=='window'; seen=lambda k:any(c in out for c in side(k))
-    # The way in stays open, two blocks deep and as high as the door.
-    way={add(k,d,n) for k,v in B.items() if '_door[' in v for n in(1,2) for d in SIDES if not d[1]}
-    # The gap right behind each pane, and which way is in.
-    gap={}
-    for k in list(B):
-        if not pane(k): continue
-        for d in SIDES:
-            c=add(k,d)
-            if add(k,d,-1) in out and near(c) and c not in out and c not in way and (air(c) or glow(c)): gap.setdefault(c,d)
+    panes=[k for k in B if M.get(k)=='window']
+    glows=[k for k,v in B.items() if any(g in v for g in GLOWS) and 'campfire' not in v]
+    back={c for k in panes if any(o in out for o in side(k)) for c in side(k) if near(c) and c not in out and (air(c) or c in glows)}
     # A lamp with something on every side of it and above is inside, even if an opening lets you look in.
     solid=[k for k in B if not air(k)]; rows=[{},{},{}]
     for k in solid:
@@ -57,26 +48,22 @@ def windows(B,M):
     def inside(k):
         ends=[rows[i].get(k[:i]+k[i+1:],[]) for i in range(3)]
         return max(ends[1],default=k[1])>k[1] and all(min(e,default=k[i])<k[i]<max(e,default=k[i]) for i,e in enumerate(ends) if i!=1)
-    for k in [k for k in B if glow(k) and (k in gap or not seen(k) or inside(k))]:  # one set in a floor becomes more floor
-        walls=[c for c in side(k) if c in B and not glow(c) and not pane(c) and '[' not in B[c]]
+    for k in glows:  # a lamp nobody sees from outside goes, and one set in a floor becomes more floor
+        if k in back or any(c in out for c in side(k)) and not inside(k): continue
+        walls=[c for c in side(k) if c in B and c not in glows and M.get(c)!='window' and '[' not in B[c]]
         B.pop(k); M.pop(k,None)
-        if k not in gap and len(walls)>1: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
-    hidden=set(); backs={add(k,d) for k,d in gap.items()}  # what a window looks straight at
-    for k,d in gap.items():
-        for e in SIDES:
-            c=add(k,e); front=add(c,d,-1)
-            if e in(d,add((0,0,0),d,-1)) or c in gap or c in backs or c in way or c in out or seen(c) or pane(c) or '[' in B.get(c,''): continue
-            if front in B and not pane(front): hidden.add(c)
-    for c in {c for k in gap for c in side(k) if near(c) and c not in gap and c not in out and c not in way and c not in B}: B[c]=BRIGHT; M[c]='window back'
-    for c in hidden: B[c]=BULB; M[c]='window light'
-    lit=set(); q=[(k,0) for k in hidden]
-    for k,n in q:
-        for c in side(k):
-            if c in gap and c not in lit and n<8: lit.add(c); q.append((c,n+1))
-    for k in set(gap)-lit:  # nowhere beside it to hide one, so the light is the back itself
-        c=add(k,gap[k])
-        if M.get(c)=='window back': B[c]=BULB; M[c]='window light'
-    return [len(gap),'gaps',len(hidden),'lights',len(set(gap)-lit),'unlit']
+        if len(walls)>1: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
+    # The way in stays open, two blocks deep and as high as the door.
+    way={(k[0]+d*a,k[1],k[2]+d*c) for k,v in B.items() if '_door[' in v for d in(1,2) for a,_,c in SIDES if a or c}
+    back-=way
+    for k in back: B[k]=BACK; M[k]='window light'
+    todo=set(back)
+    while todo:
+        w={todo.pop()}; q=list(w)
+        for k in q: new=[c for c in side(k) if c in todo]; todo-=set(new); w|=set(new); q+=new
+        if max(max(k[i] for k in w)-min(k[i] for k in w) for i in range(3))>BAY+1:
+            for k in w: M[k]=('window light','next window light')[sum(i//BAY for i in k)%2]
+    return [len(panes),len(back)]
 def building(src,about,version):
     rows=[l.rstrip('\n').split(' ',3) for l in open(f'pk/{src}.run')]; B={tuple(map(int,r[:3])):r[3] for r in rows}
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}

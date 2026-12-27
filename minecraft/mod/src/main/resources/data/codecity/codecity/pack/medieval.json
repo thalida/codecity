@@ -37,7 +37,7 @@
     "door",
     "second door",
     "window light",
-    "window back"
+    "next window light"
   ],
   "ages": {
     "from": 90,
@@ -855,16 +855,16 @@
         "window light": {
           "50": [
             {
-              "block": "waxed_exposed_copper_bulb",
+              "block": "ochre_froglight",
+              "percent": 20
+            },
+            {
+              "block": "shroomlight",
+              "percent": 45
+            },
+            {
+              "block": "yellow_terracotta",
               "percent": 35
-            },
-            {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 40
-            },
-            {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 25
             }
           ],
           "100": [
@@ -874,21 +874,19 @@
             }
           ]
         },
-        "window back": {
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
+        "next window light": {
           "50": [
             {
-              "block": "white_concrete",
-              "percent": 30
+              "block": "ochre_froglight",
+              "percent": 20
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 70
+              "block": "shroomlight",
+              "percent": 45
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 35
             }
           ],
           "100": [
@@ -2153,16 +2151,16 @@
         "window light": {
           "50": [
             {
-              "block": "waxed_exposed_copper_bulb",
+              "block": "ochre_froglight",
+              "percent": 20
+            },
+            {
+              "block": "shroomlight",
+              "percent": 45
+            },
+            {
+              "block": "yellow_terracotta",
               "percent": 35
-            },
-            {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 40
-            },
-            {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 25
             }
           ],
           "100": [
@@ -2172,21 +2170,19 @@
             }
           ]
         },
-        "window back": {
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
+        "next window light": {
           "50": [
             {
-              "block": "white_concrete",
-              "percent": 30
+              "block": "ochre_froglight",
+              "percent": 20
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 70
+              "block": "shroomlight",
+              "percent": 45
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 35
             }
           ],
           "100": [
@@ -3331,16 +3327,16 @@
         "window light": {
           "50": [
             {
-              "block": "waxed_exposed_copper_bulb",
+              "block": "ochre_froglight",
+              "percent": 20
+            },
+            {
+              "block": "shroomlight",
+              "percent": 45
+            },
+            {
+              "block": "yellow_terracotta",
               "percent": 35
-            },
-            {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 40
-            },
-            {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 25
             }
           ],
           "100": [
@@ -3350,21 +3346,19 @@
             }
           ]
         },
-        "window back": {
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
+        "next window light": {
           "50": [
             {
-              "block": "white_concrete",
-              "percent": 30
+              "block": "ochre_froglight",
+              "percent": 20
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 70
+              "block": "shroomlight",
+              "percent": 45
+            },
+            {
+              "block": "yellow_terracotta",
+              "percent": 35
             }
           ],
           "100": [
