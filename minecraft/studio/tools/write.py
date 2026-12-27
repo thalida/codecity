@@ -23,11 +23,11 @@ def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
-BULB='minecraft:waxed_copper_bulb[lit=true]'; DARK='minecraft:black_concrete'; BRIGHT='minecraft:white_concrete'
+BULB='minecraft:waxed_copper_bulb[lit=true]'; BRIGHT='minecraft:white_concrete'
 # What lights the windows: it dims stage by stage, until the oldest are all out.
-DIMS={'window light':{50:[('waxed_exposed_copper_bulb',35),('waxed_weathered_copper_bulb',40),('waxed_oxidized_copper_bulb',25)],100:['black_concrete']},'dark inside':{0:['black_concrete']},
+DIMS={'window light':{50:[('waxed_exposed_copper_bulb',35),('waxed_weathered_copper_bulb',40),('waxed_oxidized_copper_bulb',25)],100:['tinted_glass']},
  # Pale, so through the glass it is a lighter shade of the file's color and a window stands out from its wall.
- 'window back':{0:['white_concrete'],50:[('white_concrete',30),('light_gray_concrete',70)],100:['black_concrete']}}
+ 'window back':{0:['white_concrete'],50:[('white_concrete',30),('light_gray_concrete',70)],100:['tinted_glass']}}
 def windows(B,M):
     """All glass in the file's color with a pale block behind it, lit from beside where nobody sees it."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
@@ -50,7 +50,14 @@ def windows(B,M):
         for d in SIDES:
             c=add(k,d)
             if add(k,d,-1) in out and near(c) and c not in out and c not in way and (air(c) or glow(c)): gap.setdefault(c,d)
-    for k in [k for k in B if glow(k) and (k in gap or not seen(k))]:  # one set in a floor becomes more floor
+    # A lamp with something on every side of it and above is inside, even if an opening lets you look in.
+    solid=[k for k in B if not air(k)]; rows=[{},{},{}]
+    for k in solid:
+        for i in range(3): rows[i].setdefault(k[:i]+k[i+1:],[]).append(k[i])
+    def inside(k):
+        ends=[rows[i].get(k[:i]+k[i+1:],[]) for i in range(3)]
+        return max(ends[1],default=k[1])>k[1] and all(min(e,default=k[i])<k[i]<max(e,default=k[i]) for i,e in enumerate(ends) if i!=1)
+    for k in [k for k in B if glow(k) and (k in gap or not seen(k) or inside(k))]:  # one set in a floor becomes more floor
         walls=[c for c in side(k) if c in B and not glow(c) and not pane(c) and '[' not in B[c]]
         B.pop(k); M.pop(k,None)
         if k not in gap and len(walls)>1: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
@@ -69,9 +76,6 @@ def windows(B,M):
     for k in set(gap)-lit:  # nowhere beside it to hide one, so the light is the back itself
         c=add(k,gap[k])
         if M.get(c)=='window back': B[c]=BULB; M[c]='window light'
-    # Dark walls round every light, so none of it shows through a hole.
-    dark={c for k in list(B) if glow(k) for c in side(k) if near(c) and c not in B and c not in out and c not in gap and c not in way}
-    for k in dark: B[k]=DARK; M[k]='dark inside'
     return [len(gap),'gaps',len(hidden),'lights',len(set(gap)-lit),'unlit']
 def building(src,about,version):
     rows=[l.rstrip('\n').split(' ',3) for l in open(f'pk/{src}.run')]; B={tuple(map(int,r[:3])):r[3] for r in rows}

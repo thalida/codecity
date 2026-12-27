@@ -99,8 +99,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    with a pale block behind it, so a window is a lighter shade of that color than the wall it is in.
    That block goes dark with age too. Copper bulbs hidden beside each window light it, or
    right behind it in the few places with nowhere to hide one. They dim as the file ages, stage by
-   stage, until the oldest are all out. Rooms have no lamps, and dark walls stand round every light,
-   so a hole in an old building shows a plain dark inside. `tools/write.py` does this for every
+   stage, until the oldest are all out. Rooms have no lamps, so a hole in an old building shows
+   an empty, unlit inside. `tools/write.py` does this for every
    style, and each palette says how the lights dim. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
    clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.

@@ -15,7 +15,6 @@
     "dome",
     "finial",
     "window light",
-    "dark inside",
     "window back"
   ],
   "ages": {
@@ -428,15 +427,7 @@
           ],
           "100": [
             {
-              "block": "black_concrete",
-              "percent": 100
-            }
-          ]
-        },
-        "dark inside": {
-          "0": [
-            {
-              "block": "black_concrete",
+              "block": "tinted_glass",
               "percent": 100
             }
           ]
@@ -460,7 +451,7 @@
           ],
           "100": [
             {
-              "block": "black_concrete",
+              "block": "tinted_glass",
               "percent": 100
             }
           ]
@@ -1400,15 +1391,7 @@
           ],
           "100": [
             {
-              "block": "black_concrete",
-              "percent": 100
-            }
-          ]
-        },
-        "dark inside": {
-          "0": [
-            {
-              "block": "black_concrete",
+              "block": "tinted_glass",
               "percent": 100
             }
           ]
@@ -1432,7 +1415,7 @@
           ],
           "100": [
             {
-              "block": "black_concrete",
+              "block": "tinted_glass",
               "percent": 100
             }
           ]
