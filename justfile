@@ -211,6 +211,10 @@ mc-photo-sheet out columns +shots:
 mc-photo-street out +names:
     @cd minecraft/studio && python3 tools/street.py {{out}} {{names}}
 
+# List the parts of grown plots that rest on nothing, to look at before scoring.
+mc-pack-loose +names:
+    @cd minecraft/studio && python3 tools/loose.py {{names}}
+
 # Copy grown plots as NAME-plain, all in one material, to compare shapes without color.
 mc-photo-plain +names:
     @cd minecraft/studio && python3 tools/plain.py {{names}}
