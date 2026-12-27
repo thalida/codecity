@@ -4,6 +4,7 @@ import os
 import sys
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
+import street  # noqa: E402
 from packing import Ints, every, look, stone, worn  # noqa: E402,F401
 
 MORE, AGES = {}, (11, 36)
@@ -45,3 +46,8 @@ LABELS = list(PALETTES["Steel"]["blocks"])
 MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "mast_hall": 6, "served": 16, "drums": 24}
 NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", "served", "drums", "crossed")
 BUILDINGS = every(NAMES, MOST)
+
+STREETS = street.PIECES
+ROAD_LABELS = street.LABELS
+for p in PALETTES.values():
+    p["blocks"].update(street.rows(p["blocks"]))

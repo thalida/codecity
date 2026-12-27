@@ -21,7 +21,24 @@
     "mossy slats",
     "mossy foot",
     "mossy stair",
-    "mossy wall"
+    "mossy wall",
+    "road",
+    "road line",
+    "road edge",
+    "ground light",
+    "lamp post",
+    "lamp arm",
+    "street lamp",
+    "gate glass",
+    "flower bed",
+    "door path",
+    "door lamp",
+    "road moss",
+    "edge moss",
+    "road leaves",
+    "edge leaves",
+    "plot ground",
+    "gate"
   ],
   "ages": {
     "from": 11,
@@ -259,6 +276,434 @@
           ]
         },
         "frame": {
+          "0": [
+            {
+              "block": "iron_block",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "iron_block",
+              "percent": 62
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 38
+            }
+          ],
+          "100": [
+            {
+              "block": "iron_block",
+              "percent": 22
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            },
+            {
+              "block": "andesite",
+              "percent": 38
+            }
+          ]
+        },
+        "road": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "andesite",
+              "percent": 27
+            },
+            {
+              "block": "moss_block",
+              "percent": 8
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 27
+            },
+            {
+              "block": "andesite",
+              "percent": 49
+            },
+            {
+              "block": "moss_block",
+              "percent": 24
+            }
+          ]
+        },
+        "road line": {
+          "50": [
+            {
+              "block": "smooth_stone",
+              "percent": 65
+            },
+            {
+              "block": "stone",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone",
+              "percent": 20
+            },
+            {
+              "block": "stone",
+              "percent": 35
+            },
+            {
+              "block": "cobblestone",
+              "percent": 45
+            }
+          ]
+        },
+        "road edge": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 35
+            },
+            {
+              "block": "diorite",
+              "percent": 45
+            }
+          ]
+        },
+        "ground light": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 10
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 90
+            }
+          ]
+        },
+        "lamp post": {},
+        "lamp arm": {},
+        "street lamp": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 10
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 90
+            }
+          ]
+        },
+        "gate glass": {
+          "50": [
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 85
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "flower bed": {},
+        "door path": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 35
+            },
+            {
+              "block": "diorite",
+              "percent": 45
+            }
+          ]
+        },
+        "door lamp": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 10
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 90
+            }
+          ]
+        },
+        "road moss": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 86
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 14
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 65
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 35
+            }
+          ]
+        },
+        "edge moss": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 76
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 24
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 51
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 49
+            }
+          ]
+        },
+        "road leaves": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 89
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 11
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 70
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 10
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 10
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 47
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 18
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 35
+            }
+          ]
+        },
+        "edge leaves": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 72
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 28
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 46
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 18
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 18
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 18
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 36
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 21
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 43
+            }
+          ]
+        },
+        "plot ground": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 75
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 10
+            },
+            {
+              "block": "moss_block",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 40
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 20
+            },
+            {
+              "block": "moss_block",
+              "percent": 40
+            }
+          ]
+        },
+        "gate": {
           "0": [
             {
               "block": "iron_block",
@@ -1390,6 +1835,434 @@
           ]
         },
         "frame": {
+          "0": [
+            {
+              "block": "smooth_quartz",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 62
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 38
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 38
+            },
+            {
+              "block": "diorite",
+              "percent": 42
+            }
+          ]
+        },
+        "road": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 65
+            },
+            {
+              "block": "andesite",
+              "percent": 27
+            },
+            {
+              "block": "moss_block",
+              "percent": 8
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 27
+            },
+            {
+              "block": "andesite",
+              "percent": 49
+            },
+            {
+              "block": "moss_block",
+              "percent": 24
+            }
+          ]
+        },
+        "road line": {
+          "50": [
+            {
+              "block": "smooth_stone",
+              "percent": 65
+            },
+            {
+              "block": "stone",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone",
+              "percent": 20
+            },
+            {
+              "block": "stone",
+              "percent": 35
+            },
+            {
+              "block": "cobblestone",
+              "percent": 45
+            }
+          ]
+        },
+        "road edge": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 35
+            },
+            {
+              "block": "diorite",
+              "percent": 45
+            }
+          ]
+        },
+        "ground light": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 10
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 90
+            }
+          ]
+        },
+        "lamp post": {},
+        "lamp arm": {},
+        "street lamp": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 10
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 90
+            }
+          ]
+        },
+        "gate glass": {
+          "50": [
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 85
+            },
+            {
+              "block": "air",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_stained_glass",
+              "percent": 45
+            },
+            {
+              "block": "air",
+              "percent": 55
+            }
+          ]
+        },
+        "flower bed": {},
+        "door path": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 35
+            },
+            {
+              "block": "diorite",
+              "percent": 45
+            }
+          ]
+        },
+        "door lamp": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 10
+            },
+            {
+              "block": "light_gray_concrete",
+              "percent": 90
+            }
+          ]
+        },
+        "road moss": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 86
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 14
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 65
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 35
+            }
+          ]
+        },
+        "edge moss": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 76
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 24
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 51
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 49
+            }
+          ]
+        },
+        "road leaves": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 89
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 11
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 70
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 10
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 10
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 47
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 18
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 35
+            }
+          ]
+        },
+        "edge leaves": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 72
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 28
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 46
+            },
+            {
+              "block": "leaf_litter[segment_amount=1]",
+              "percent": 18
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 18
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 18
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 36
+            },
+            {
+              "block": "leaf_litter[segment_amount=2]",
+              "percent": 21
+            },
+            {
+              "block": "leaf_litter[segment_amount=4]",
+              "percent": 43
+            }
+          ]
+        },
+        "plot ground": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 75
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 10
+            },
+            {
+              "block": "moss_block",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 40
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 20
+            },
+            {
+              "block": "moss_block",
+              "percent": 40
+            }
+          ]
+        },
+        "gate": {
           "0": [
             {
               "block": "smooth_quartz",
