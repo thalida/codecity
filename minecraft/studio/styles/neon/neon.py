@@ -70,3 +70,9 @@ VERDIGRIS={0:['waxed_oxidized_cut_copper'],50:C(('waxed_oxidized_cut_copper',70)
 PALETTES={'Chrome':like(),'Glacier':like(copper_trim=VERDIGRIS,vent={0:['waxed_oxidized_copper_trapdoor'],100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}
 STREETS=street.PIECES; ROAD_LABELS=street.LABELS
 for p in PALETTES.values(): p['blocks'].update(street.rows(p['blocks']))
+
+# The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
+PLAIN = {
+    "back": {"off": ("grille", "bars", "vent", "switch", "cloth", "light tube", "shade", "shine"), "flat": ("pink light", "warm light", "green light", "white paint", "copper trim"), "small": True, "fill": ("wall color", "stone", "dark panel")},
+    "side": {"off": ("grille", "vent", "cloth", "switch", "shade")},
+}
