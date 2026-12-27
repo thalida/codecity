@@ -79,10 +79,15 @@ def villa(wide, floors, deep=19):
                 if flat and (min(abs(x), abs(z)) < 2 or q == T):
                     b.box(cx + x, q + 1, cz + z, cx + x, q + h - 1, cz + z, GLASS), b.p(cx + x, q + h, cz + z, STAIN)
                     if min(abs(x), abs(z)):  # a pane would leave a slit where the wall turns
-                        b.box(cx + x, q + 1, cz + z, cx + x, q + h, cz + z, "glass")
+                        b.box(cx + x, q + 1, cz + z, cx + x, q + h - 1, cz + z, "glass")
+                        b.p(cx + x, q + h, cz + z, TRIM if min(abs(x), abs(z)) == 1 or q < T else QUOIN)  # an arched head
     b.box(cx - r + 1, 1, cz - r + 1, wide - 2, T - 1, Z - 1, None)
     for q in range(4, T, 4):
         b.box(cx - r + 1, q, cz - r + 1, wide - 2, q, Z - 1, FLOOR)
+    for q in range(0, T + 4, 4):  # a lamp behind every colored pane
+        for i, j in ((r - 1, 0), (1 - r, 0), (0, r - 1), (0, 1 - r)):
+            if b.d.get((cx + i + (i > 0) - (i < 0), q + (4 if q == T else 3), cz + j + (j > 0) - (j < 0))) == STAIN:
+                b.p(cx + i, q + (4 if q == T else 3), cz + j, LAMP)
     for y, o, v in ((T + 5, r, TRIM), (T + 6, r + 1, TRIM)):
         for x, z, edge in disc(o):
             b.p(cx + x, y, cz + z, v)

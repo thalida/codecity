@@ -66,6 +66,11 @@ def block(across, back, floors):
     roof = {k: v for k, v in b.d.items() if k[1] == T + 6 and (k[0] - cx) ** 2 + (k[2] - cz) ** 2 > (r + 0.35) ** 2}
     drum(b, cx, cz, r, T + 5, T + 5, TRIM), drum(b, cx, cz, r + 1, T + 6, T + 6, TRIM, TRIM)
     b.d.update(roof)  # the ledge stops where the main roof begins
+    for x, z, _ in disc(r + 1):  # and none of it shows through the slates
+        for q in (T + 5, T + 6):
+            at = (cx + x, q, cz + z)
+            if cx + x < W - 1 and cz + z < Z and b.d.get(at) == TRIM:
+                b.p(*at, SLATE)
     crowned(b, cx, cz, r, T + 7)
     for h, v in ((0, FOOT), *((h, "polished_calcite_wall") for h in range(1, T + 4))):  # a slim shaft up the tower's corner
         b.p(cx + r - 1, h, cz + r - 1, TRIM if h and h % 4 == 0 else v)
