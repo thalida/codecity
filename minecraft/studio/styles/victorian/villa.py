@@ -49,7 +49,8 @@ def villa(wide, floors, deep=19):
     for x, z in rim - step:
         far = abs(x - cx) ** 2 + (z - cz) ** 2 >= (r + 2) ** 2
         turn = (x - cx) * (z - cz) == 0 or abs(x - cx) == abs(z - cz) if x > wide - 2 and z > Z - 2 else False
-        post = turn or (z in (-OUT, Z + OUT) and x % 5 == 0) or (x in (-OUT, wide + OUT - 1) and z % 5 == 1)
+        corner = x in (-OUT, wide + OUT - 1) and z in (-OUT, Z + OUT)
+        post = turn or corner or (z in (-OUT, Z + OUT) and x % 5 == 0) or (x in (-OUT, wide + OUT - 1) and z % 5 == 1)
         b.p(x, 1, z, IRON)
         if post and far:
             posts.add((x, z)), b.box(x, 1, z, x, 3, z, POST)
