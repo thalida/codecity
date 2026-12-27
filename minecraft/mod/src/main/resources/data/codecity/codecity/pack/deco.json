@@ -11,7 +11,7 @@
     "foot",
     "mast",
     "window light",
-    "next window light"
+    "dark inside"
   ],
   "ages": {
     "from": 37,
@@ -296,22 +296,8 @@
             }
           ]
         },
-        "next window light": {
-          "50": [
-            {
-              "block": "waxed_exposed_copper_bulb",
-              "percent": 35
-            },
-            {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 40
-            },
-            {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 25
-            }
-          ],
-          "100": [
+        "dark inside": {
+          "0": [
             {
               "block": "black_concrete",
               "percent": 100
@@ -1130,22 +1116,8 @@
             }
           ]
         },
-        "next window light": {
-          "50": [
-            {
-              "block": "waxed_exposed_copper_bulb",
-              "percent": 35
-            },
-            {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 40
-            },
-            {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 25
-            }
-          ],
-          "100": [
+        "dark inside": {
+          "0": [
             {
               "block": "black_concrete",
               "percent": 100
