@@ -107,5 +107,7 @@ def mast_hall(n):
         for z in range(3, D - 3, 3):
             b.p(x, T + 2, z, sl(BEAM))
     unit(b, 17, 3, T + 1), unit(b, 17, D - 6, T + 1), funnel(b, 6, 4, T + 1, 3), funnel(b, 6, D - 5, T + 1, 3)
+    for x, way in ((0, 1), (W - 1, -1)):  # air pipes up the long sides, clear of the bay that repeats
+        risers(b, x, way, (4, 6), T), risers(b, x, way, (14, 16), T)
     entrance(Side(b, "south", D - 4, 0, W - 1), 17, 3)
     return b

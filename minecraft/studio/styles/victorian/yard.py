@@ -114,7 +114,17 @@ def pots(y, x, z, k):
     y.p(x, 1, z, "decorated_pot"), y.p(x + 1, 1, z, "barrel[facing=up]"), y.p(x + 1, 2, z, "potted_red_tulip")
 
 
+def long_row(y, x, z, k):
+    """Flowers between two urns, one block deep."""
+    urn(y, x, z, k), urn(y, x + 4, z, k), flowers(y, x + 1, z, k, 3, 1)
+
+
+def short_row(y, x, z, k):
+    flowers(y, x, z, k, 3, 1)
+
+
 SIZE = {arbour: (5, 2), dial_bed: (5, 3), rose_bed: (4, 2), clipped: (3, 3), small_bed: (2, 2), urn: (1, 1)}
+SIZE |= {long_row: (5, 1), short_row: (3, 1)}
 SIZE |= {fountain: (5, 3), seat_and_urns: (4, 1), box_tree: (2, 2), three_urns: (3, 1)}
 SIZE |= {frame: (5, 3), vegetables: (4, 3), potting: (4, 1), pots: (2, 1)}
 
@@ -143,18 +153,18 @@ def gates(y, gate, z):
         y.p(x, 1, z, "dark_oak_fence_gate[facing=south,open=true]")
 
 
-def yard(name, edge, scenes, lawn, wild=None):
+def yard(name, edge, scenes, narrow, lawn, wild=None):
     ground = lambda off, x, z: lawn(x, z) if off is None or off > 2 else "gravel" if off == 2 else "smooth_stone"  # noqa: E731
     # Towards the street things stay low, so every door shows from the gate, and vegetables stay behind the house.
     front = {vegetables: rose_bed, box_tree: small_bed, clipped: small_bed, arbour: dial_bed}
     show = lambda scene, street: front.get(scene, scene) if street else scene  # noqa: E731
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, flowers, wild, show, True)
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, flowers, wild, show, narrow)
     write(name, blocks, BY, across, back, pieces=pieces)
 
 
 if __name__ == "__main__":
     grass = lambda x, z: "grass_block"  # noqa: E731
     paved = lambda x, z: "gravel" if x % 6 == 0 or z % 6 == 0 else "smooth_stone"  # noqa: E731
-    yard("railing_yard", railing, [fountain, seat_and_urns, box_tree, three_urns, urn], paved)
-    yard("wall_yard", low_wall, [frame, vegetables, potting, small_bed, pots, urn], grass, "oxeye_daisy")
-    yard("garden_yard", hedge, [arbour, dial_bed, seat_and_urns, rose_bed, clipped, small_bed, urn], grass, "white_tulip")
+    yard("railing_yard", railing, [fountain, seat_and_urns, box_tree, three_urns, urn], [long_row, seat_and_urns, three_urns, urn], paved)
+    yard("wall_yard", low_wall, [frame, vegetables, potting, small_bed, pots, urn], [long_row, potting, short_row, pots, urn], grass, "oxeye_daisy")
+    yard("garden_yard", hedge, [arbour, dial_bed, seat_and_urns, rose_bed, clipped, small_bed, urn], [long_row, seat_and_urns, short_row, urn], grass, "white_tulip")

@@ -35,10 +35,11 @@ def fits(things, size, w, d, k):
     return ok[k % min(2, len(ok))] if ok else None
 
 
-def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=False):
+def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=()):
     """ground(off, x, z) paves a spot, off being how far it is from the way in, or None beside it; edge(yard, x,
     z, post) stands round it; gates(yard, x, z) is the way in; swap(scene, street) can trade a scene for another.
-    slim draws the side borders as two single rows, so a narrow strip still keeps one."""
+    slim names scenes one block deep for behind the building; they and the side borders then stand in single rows,
+    so a narrow strip still keeps one."""
     y, xs, zs, at = Yard(), [], [], SIDE
     for half in range(2):
         for w in WIDE:
@@ -59,10 +60,10 @@ def lay(ground, edge, gates, scenes, size, border, wild=None, swap=None, slim=Fa
             y.p(x, 0, z, ground(abs(x - gate) if z >= Z // 2 else None, x, z))
     # The best places are the two rows along the street and along the back. Further in, half is left as lawn.
     for i, (x, w) in enumerate(xs):
-        rows = [(Z - 4, 3, i), (1, 3, i + 1)] + [(z, d, i + j) for j, (z, d) in enumerate(zs) if (i + j) % 2 or z in (zs[0][0], zs[-2][0])]
+        behind = [(1, 2, i + 1), (3, 2, i)] if slim else [(1, 4, i + 1)]
+        rows = [(Z - 4, 4, i)] + behind + [(z, d, i + j) for j, (z, d) in enumerate(zs) if (i + j) % 2 or z in (zs[0][0], zs[-2][0])]
         for z, d, k in rows:
-            # behind the building a slim yard has only what is flat enough for a narrow strip
-            scene = fits(scenes, size, w, 3 if slim and z == 1 else 4 if z in (1, Z - 4) else d, k)
+            scene = fits(slim if slim and z < NEAR else scenes, size, w, d, k)
             scene = swap(scene, z >= Z // 2) if swap else scene
             if scene:
                 y.add(scene, x + (w - 1 - size[scene][0]) // 2 if w > 1 else x, z, k)

@@ -93,8 +93,17 @@ def wide_bed(y, x, z, k):
     stripes(y, x, z, k, 4, 2)
 
 
+def long_row(y, x, z, k):
+    """Flowers between two planters, one block deep."""
+    urn(y, x, z, 1), urn(y, x + 4, z, 1), stripes(y, x + 1, z, k, 3, 1)
+
+
+def short_row(y, x, z, k):
+    stripes(y, x, z, k, 3, 1)
+
+
 SIZE = {pool: (5, 3), cascade: (5, 3), stepped_hedge: (5, 2), fan: (5, 3), bench: (4, 1), drum: (3, 3), loungers: (3, 2)}
-SIZE |= {urn: (1, 1), tubs: (3, 1), short_bed: (2, 2), wide_bed: (4, 2)}
+SIZE |= {urn: (1, 1), tubs: (3, 1), short_bed: (2, 2), wide_bed: (4, 2), long_row: (5, 1), short_row: (3, 1)}
 
 # ---- what stands round a yard
 
@@ -128,7 +137,7 @@ def yard(name, edge, scenes, lawn, walk):
     def ground(off, x, z):
         return lawn(x, z) if off is None or off > 2 else "polished_tuff" if off == 2 else walk(off, z)
 
-    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, stripes, slim=True)
+    blocks, across, back, pieces = lay(ground, edge, gates, scenes, SIZE, stripes, slim=[long_row, bench, short_row, urn])
     lights = [(x, y, z) for (x, y, z), v in blocks.items() if v == LAMP and z == max(k[2] for k in blocks)]
     write(name, blocks, BY, across, back, pieces=pieces, ways=lights)
 
