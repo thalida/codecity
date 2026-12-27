@@ -25,6 +25,8 @@ import java.util.stream.IntStream;
 public final class SettingsLoader {
   /** The web app rounds widths to a tenth of a unit. */
   private static final double WEB_STEPS = 10;
+  /** How many colors the web app has for its sides. */
+  private static final int GEM_COLORS = 8;
 
   private static final Pattern RGBA = Pattern.compile("rgba\\((\\d+), (\\d+), (\\d+),");
 
@@ -68,6 +70,36 @@ public final class SettingsLoader {
     return new StartArea(
         number(world, "PLAZA", "WIDTH") * BlockGrid.UNITS_PER_BLOCK,
         number(world, "PLAZA", "DEPTH") * BlockGrid.UNITS_PER_BLOCK);
+  }
+
+  /** The gem at the start of a city. */
+  public static GemLook gem() {
+    String store = "GEM";
+    boolean glows = value(world, store, "GLOW_ENABLED").getAsBoolean();
+    double bright = glows ? number(world, store, "GLOW_EMISSION") : 0;
+    boolean cycles = value(world, store, "GLOW_ANIMATE_COLORS").getAsBoolean();
+    boolean beam = value(world, "START_GEM", "BEAM").getAsBoolean();
+    return new GemLook(
+        value(world, store, "SIDES").getAsInt(),
+        number(world, "GEM_SIZING", "RADIUS_AS_STREET_FRAC"),
+        number(world, "GEM_SIZING", "MIN_RADIUS") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, "START_GEM", "HEIGHT"),
+        IntStream.rangeClosed(1, GEM_COLORS)
+            .mapToObj(i -> rgb(value(world, store, "FACE_" + i)))
+            .toList(),
+        rgb(value(world, store, "EDGE_COLOR")),
+        number(world, store, "BODY_OPACITY"),
+        number(world, store, "ROTATION_SPEED"),
+        number(world, store, "BOB_FREQUENCY"),
+        number(world, store, "BOB_AMPLITUDE_FRAC"),
+        new GemLook.Halo(
+            number(world, store, "GLOW_INNER_SCALE"),
+            number(world, store, "GLOW_INNER_OPACITY") * bright),
+        new GemLook.Halo(
+            number(world, store, "GLOW_OUTER_SCALE"),
+            number(world, store, "GLOW_OUTER_OPACITY") * bright),
+        cycles ? number(world, store, "GLOW_CYCLE_PERIOD_SECONDS") : 0,
+        beam ? number(world, "START_GEM", "BEAM_WIDTH") : 0);
   }
 
   /** How wide the icons above buildings are, in blocks. None show at 0. */
@@ -128,19 +160,24 @@ public final class SettingsLoader {
     return rgb(value(world, "STREET_LIFE", "FIREFLY_COLOR"));
   }
 
-  /** From 0, mist in the color of the fog, to 1, white mist. */
-  public static double mistPaleness() {
-    return number(world, "STREET_LIFE", "MIST_PALE");
+  /** The share of a city's streets that have fireflies. */
+  public static double fireflyStreets() {
+    return number(world, "STREET_LIFE", "FIREFLY_STREETS") / 100;
   }
 
-  /** How many puffs of mist lie on every 100 blocks of the oldest streets. */
-  public static double mist() {
-    return number(world, "STREET_LIFE", "MIST");
+  /** From 0, no fog on forgotten streets, to 1, as thick as it gets. */
+  public static double streetFog() {
+    return number(world, "STREET_LIFE", "FOG");
   }
 
-  /** From 0, mist nobody sees, to 1, mist nothing shows through. */
-  public static double mistStrength() {
-    return number(world, "STREET_LIFE", "MIST_STRENGTH");
+  /** The share of a city's streets that have fog. */
+  public static double foggyStreets() {
+    return number(world, "STREET_LIFE", "FOG_STREETS") / 100;
+  }
+
+  /** From 0, fog on streets in the color of the city's, to 1, white fog. */
+  public static double streetFogPaleness() {
+    return number(world, "STREET_LIFE", "FOG_PALE");
   }
 
   /** From 0, no badge behind an icon, to 1, one nothing shows through. */
@@ -203,6 +240,7 @@ public final class SettingsLoader {
     return new StreetLook(
         number(world, group, "WEAR"),
         (int) number(world, group, "LAMP_ROOM"),
+        (int) number(world, group, "THINGS_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean());
   }
@@ -210,6 +248,11 @@ public final class SettingsLoader {
   /** How wide a street's name can get, as a share of how wide the street is. */
   public static double streetNameRoom() {
     return number(world, "STREET_NAMES", "ROOM");
+  }
+
+  /** How tall the folder in front of a street's name is, as a share of the name. */
+  public static double streetSymbol() {
+    return number(world, "STREET_NAMES", "SYMBOL");
   }
 
   public static int streetNameColor() {

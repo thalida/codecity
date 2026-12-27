@@ -1,8 +1,8 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
-import io.codecity.core.city.StreetPlan;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
@@ -15,8 +15,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -32,8 +32,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -46,6 +51,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class CityWorldsGameTest {
@@ -94,12 +100,46 @@ public class CityWorldsGameTest {
     helper.succeed();
   }
 
+  /** Past the city's own refusal to change. */
+  private static void put(ServerLevel level, BlockPos at, Block block) {
+    level.getChunkAt(at).setBlockState(at, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+  }
+
+  @GameTest
+  public void nobodyChangesACity(GameTestHelper helper) {
+    MinecraftServer server = server(helper);
+    ServerLevel level = worlds(helper).open(TestCities.save(server, "kept", "one-file"));
+    BlockPos ground = BlockPos.containing(CityTravel.arrival(level).at()).below();
+    BlockState before = level.getBlockState(ground);
+    BlockState above = level.getBlockState(ground.above());
+    helper.assertFalse(before.isAir(), "Nothing there");
+    TestPlayer player = TestPlayer.join(server);
+    player.setGameMode(GameType.CREATIVE);
+    player.teleportTo(
+        level, ground.getX() + 0.5, ground.getY() + 1, ground.getZ() + 0.5, Set.of(), 0, 0, true);
+
+    player.gameMode.destroyBlock(ground);
+    helper.assertValueEqual(level.getBlockState(ground), before, "after breaking it");
+    BlockHitResult top =
+        new BlockHitResult(Vec3.atCenterOf(ground), Direction.UP, ground, false);
+    for (Item item : List.of(Items.STONE, Items.FLINT_AND_STEEL, Items.LAVA_BUCKET, Items.TNT))
+      player.gameMode.useItemOn(
+          player, level, new ItemStack(item), InteractionHand.MAIN_HAND, top);
+    helper.assertValueEqual(level.getBlockState(ground.above()), above, "after building on it");
+    level.explode(
+        null, ground.getX(), ground.getY() + 1, ground.getZ(), 8, true,
+        Level.ExplosionInteraction.TNT);
+    helper.assertValueEqual(level.getBlockState(ground), before, "after blowing it up");
+    player.leave();
+    helper.succeed();
+  }
+
   @GameTest
   public void citiesAreSeparate(GameTestHelper helper) {
     ServerLevel a = worlds(helper).open(TestCities.save(server(helper), "sep-a", "one-file"));
     ServerLevel b = worlds(helper).open(TestCities.save(server(helper), "sep-b", "one-file"));
     BlockPos pos = new BlockPos(-20, 5, 0);
-    a.setBlockAndUpdate(pos, Blocks.GOLD_BLOCK.defaultBlockState());
+    put(a, pos, Blocks.GOLD_BLOCK);
     helper.assertTrue(b.getBlockState(pos).isAir(), "One city changed another");
     helper.succeed();
   }
@@ -234,8 +274,8 @@ public class CityWorldsGameTest {
     ServerLevel before = worlds(helper).open(entry);
     BlockPos near = new BlockPos(-20, 5, 0);
     BlockPos far = new BlockPos(20_000_000, 5, -20_000_000);
-    before.setBlockAndUpdate(near, Blocks.GOLD_BLOCK.defaultBlockState());
-    before.setBlockAndUpdate(far, Blocks.DIAMOND_BLOCK.defaultBlockState());
+    put(before, near, Blocks.GOLD_BLOCK);
+    put(before, far, Blocks.DIAMOND_BLOCK);
     close(server, before);
     helper.assertTrue(server.getLevel(before.dimension()) == null, "Still open");
 

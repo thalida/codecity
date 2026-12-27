@@ -43,13 +43,16 @@ public record FileFacts(
   public List<String> contents() {
     List<String> out = new ArrayList<>();
     if (wide != null && high != null) out.add(wide + "×" + high);
-    if (lines != null)
-      out.add(String.format(Locale.ENGLISH, "%,d line%s", lines, lines == 1 ? "" : "s"));
+    if (lines != null) out.add(count(lines, "line"));
     out.add(size == null ? "size unknown" : bytes(size));
     return out;
   }
 
   public List<String> dates() {
+    return dates(edited, created);
+  }
+
+  static List<String> dates(Long edited, Long created) {
     List<String> out = new ArrayList<>();
     if (edited != null) out.add("Edited " + DATE.format(LocalDate.ofEpochDay(edited)));
     if (created != null) out.add("Created " + DATE.format(LocalDate.ofEpochDay(created)));
@@ -58,6 +61,10 @@ public record FileFacts(
 
   /** How long ago it was created, in its largest whole unit, or null if nobody knows. */
   public String age(LocalDate today) {
+    return age(created, today);
+  }
+
+  static String age(Long created, LocalDate today) {
     if (created == null) return null;
     Period p = Period.between(LocalDate.ofEpochDay(created), today);
     if (p.getYears() > 0) return old(p.getYears(), "year");
@@ -65,8 +72,12 @@ public record FileFacts(
     return p.getDays() > 0 ? old(p.getDays(), "day") : "new today";
   }
 
+  static String count(int n, String what) {
+    return String.format(Locale.ENGLISH, "%,d %s%s", n, what, n == 1 ? "" : "s");
+  }
+
   private static String old(int n, String unit) {
-    return n + " " + unit + (n == 1 ? "" : "s") + " old";
+    return count(n, unit) + " old";
   }
 
   private static String bytes(long n) {

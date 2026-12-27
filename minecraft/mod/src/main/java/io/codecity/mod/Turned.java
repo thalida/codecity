@@ -47,6 +47,18 @@ record Turned(BlockRect at, Facing front) {
     return BlockPos.containing(place(p.getX() + 0.5, p.getY(), p.getZ() + 0.5));
   }
 
+  /** The same ground, seen from its left or right side: what was that side is now the back. */
+  Turned from(boolean left) {
+    Facing in =
+        switch (front) {
+          case SOUTH -> left ? Facing.EAST : Facing.WEST;
+          case WEST -> left ? Facing.SOUTH : Facing.NORTH;
+          case NORTH -> left ? Facing.WEST : Facing.EAST;
+          case EAST -> left ? Facing.NORTH : Facing.SOUTH;
+        };
+    return new Turned(at, in);
+  }
+
   /** A part of this, or beside it, with the same front. */
   Turned part(int x, int z, int wide, int deep) {
     Vec3 a = place(x, 0, z);

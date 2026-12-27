@@ -9,6 +9,7 @@ import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Eras;
+import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
@@ -28,8 +29,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +44,12 @@ final class CityStreets {
   private static final int WAY_OUT = 1;
   /** As high as something can be and still be walked over, in blocks. */
   private static final double STEP = 0.1;
+  /** How many blocks behind the start of a street stay free, so the way in is easy to see. */
+  private static final int WAY_IN = 8;
+  /** How many spots are tried for one thing beside the road. */
+  private static final int TRIES = 4;
+  /** How many blocks stay free on both sides of it along the road. */
+  private static final int BESIDE = 2;
 
   /** A drawing and the ground it covers. */
   private record Piece(
@@ -223,20 +232,82 @@ final class CityStreets {
         gone.addAll(s.blocks);
       } else if (!lies) last = s.near;
     }
+    Map<BlockPos, BlockState> blocks = laid.blocks();
+    if (p.use == Use.STREET) mend(blocks, gone, p);
+    blocks.keySet().removeAll(gone);
     Map<Long, List<Spot>> out = new HashMap<>();
-    laid.blocks()
-        .forEach(
+    if (p.use == Use.STREET) things(p, blocks, entrance, out);
+    blocks.forEach(
             (from, state) -> {
-              if (gone.contains(from)) return;
               BlockPos to = p.at.place(from).above(CityBuildings.STREET);
               // On the plot there is only a path: whatever stands there belongs to the building.
-              if (from.getY() >= 0 && from.getZ() < own) return;
-              BlockState turned = state.rotate(p.at.turn());
-              out.computeIfAbsent(
-                      ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new ArrayList<>())
-                  .add(new Spot(to, turned));
+              if (from.getY() < 0 || from.getZ() >= own) put(out, to, state.rotate(p.at.turn()));
             });
     return out;
+  }
+
+  private static void put(Map<Long, List<Spot>> out, BlockPos to, BlockState state) {
+    out.computeIfAbsent(ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new ArrayList<>())
+        .add(new Spot(to, state));
+  }
+
+  /** Where a lamp was left out, the curb it stood in goes on. */
+  private void mend(Map<BlockPos, BlockState> blocks, Set<BlockPos> gone, Piece p) {
+    for (BlockPos g : List.copyOf(gone)) {
+      BlockState beside = blocks.get(g.north());
+      if (g.getY() != 0 || gone.contains(g.north()) || gone.contains(g.south())) continue;
+      if (!curb(beside) || !curb(blocks.get(g.south())) || inTheWay(p, p.at.place(g))) continue;
+      blocks.put(g, beside);
+      gone.remove(g);
+    }
+  }
+
+  private static boolean curb(BlockState s) {
+    return s != null && stops(s) && BuildingPack.low(s);
+  }
+
+  /** Stands things along both sides, clear of doors, lamps and other streets, with room to walk. */
+  private void things(
+      Piece p, Map<BlockPos, BlockState> road, int entrance, Map<Long, List<Spot>> out) {
+    int room = look.thingsRoom();
+    int inner = p.ground.wide() - 2;
+    int length = p.ground.deep() - Math.max(entrance, WAY_IN);
+    if (room <= 0) return;
+    Set<BlockPos> taken = new HashSet<>();
+    road.forEach(
+        (at, s) -> {
+          if (at.getY() >= 0 && stops(s) && !curb(s)) taken.add(at.atY(0));
+        });
+    Optional<String> palette = p.pack.palette(p.ground.seed());
+    for (int slot = 0; slot < length / room; slot++)
+      for (int go = 0; go < TRIES; go++) {
+        long seed = CityBuildings.number(path(p.street) + "/" + slot + "/" + go);
+        String name = p.pack.thing(inner / 2, seed).orElse(null);
+        if (name == null) return;
+        Vec3i size = p.pack.buildings().get(name).size();
+        boolean left = Palette.part(seed, 2) < 0.5;
+        int x = left ? 1 : 1 + inner - size.getZ();
+        int z = slot * room + (int) (Palette.part(seed, 3) * room);
+        if (z + size.getX() > length) continue;
+        Predicate<BlockPos> full =
+            at -> taken.contains(at) || road.containsKey(at.below()) && inTheWay(p, p.at.place(at));
+        if (BlockPos.betweenClosedStream(
+                x - 1, 0, z - BESIDE, x + size.getZ(), 0, z + size.getX() - 1 + BESIDE)
+            .anyMatch(full)) continue;
+        Turned at = p.at.part(x, z, size.getZ(), size.getX()).from(left);
+        Ground ground = new Ground(size.getX(), size.getZ(), p.ground.age(), seed);
+        p.pack
+            .lay(name, ground, palette, builder)
+            .blocks()
+            .forEach(
+                (from, state) -> {
+                  BlockPos to = at.place(from).above(CityBuildings.STREET);
+                  if (!state.isAir()) put(out, to, state.rotate(at.turn()));
+                });
+        BlockPos.betweenClosed(x, 0, z, x + size.getZ() - 1, 0, z + size.getX() - 1)
+            .forEach(b -> taken.add(b.immutable()));
+        break;
+      }
   }
 
   /** Leaves and flat moss are only something to walk over. */

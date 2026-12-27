@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.codecity.core.Fixtures;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class StreetPlanTest {
   private static CityBuilding file(String path, String color, double age, Long created) {
     return new CityBuilding(
         path, new BlockRect(0, 0, 1, 1), 4, Facing.SOUTH, color, age, "x", false,
-        new FileFacts(null, null, null, null, created, null, Picture.NONE));
+        new FileFacts(null, null, null, null, created, created, Picture.NONE));
   }
 
   @Test
@@ -32,10 +33,23 @@ class StreetPlanTest {
                 file("a/b/two", "blue", 30, null),
                 file("a/b/three", "blue", 60, 10L),
                 file("top", "red", 90, 5L)));
-    assertEquals(new FolderFacts(30, 10L), facts.get("a/b"));
-    assertEquals(new FolderFacts(30, 10L), facts.get("a"));
+    assertEquals(new FolderFacts(30, 10L, 10L, 2, 0), facts.get("a/b"));
+    assertEquals(new FolderFacts(30, 10L, 20L, 3, 1), facts.get("a"));
     assertEquals(30, facts.get(".").age());
     assertEquals(5L, facts.get(".").created());
+    assertEquals(4, facts.get(".").files());
+    assertEquals(2, facts.get(".").folders());
+  }
+
+  @Test
+  void aCardSaysWhatIsInAFolder() {
+    FolderFacts f = new FolderFacts(30, 10L, 20L, 1200, 1);
+    assertEquals(List.of("1,200 files", "1 folder"), f.contents());
+    assertEquals(List.of("Edited Jan 21, 1970", "Created Jan 11, 1970"), f.dates());
+    assertEquals("1 year old", f.age(LocalDate.of(1971, 2, 1)));
+    // One without files looks like the folder it's in, but has nothing to say about its dates.
+    assertEquals(List.of("0 files"), f.empty().contents());
+    assertEquals(List.of(), f.empty().dates());
   }
 
   @ParameterizedTest

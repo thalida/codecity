@@ -66,7 +66,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("streets", "roads", "life", "pictures").contains(System.getProperty("codecity.look.only", ""));
+        Set.of("streets", "roads", "gem", "life", "pictures").contains(System.getProperty("codecity.look.only", ""));
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
@@ -78,6 +78,10 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
       if (System.getProperty("codecity.look.only", "").equals("roads")) {
         roads(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("gem")) {
+        gem(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("life")) {
@@ -243,7 +247,7 @@ public final class LookAround implements FabricClientGameTest {
       int yaw = (int) Math.round(Math.toDegrees(Math.atan2(x - midX, midZ - z)));
       fly(game, world, x, b.height() + 6, z, yaw, 20);
       shoot(game, "card-" + from[i]);
-      CityIcons.Icon seen = game.computeOnClient(FileCard::lookedAt);
+      CityIcons.Icon seen = game.computeOnClient(mc -> FileCard.file());
       String path = seen == null ? "nothing" : seen.path();
       CodeCityMod.LOG.info("LOOK card from the {}: {}", from[i], path);
       if (!path.equals(b.path())) throw new AssertionError("Not a card for " + b.path());
@@ -312,6 +316,21 @@ public final class LookAround implements FabricClientGameTest {
         });
   }
 
+  /** On the way in, from under it, from down the main street and from the far side of the city. */
+  private static void gem(ClientGameTestContext game, TestSingleplayerContext world) {
+    BlockRect all = world.getServer().computeOnServer(LookAround::city).bounds();
+    game.waitTicks(100);
+    shoot(game, "gem-arriving");
+    fly(game, world, 0.5, 3, 40, 180, -15);
+    shoot(game, "gem-behind");
+    fly(game, world, 0.5, 5, -60, 0, -10);
+    shoot(game, "gem-from-street");
+    fly(game, world, all.maxX(), 90, all.minZ(), 0, 10);
+    double away = Math.toDegrees(Math.atan2(all.maxX(), 14 - all.minZ()));
+    fly(game, world, all.maxX(), 90, all.minZ(), (float) away, 5);
+    shoot(game, "gem-from-afar");
+  }
+
   /** The front and one side of a building with each kind of picture. */
   private static void pictures(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
@@ -355,9 +374,9 @@ public final class LookAround implements FabricClientGameTest {
       String name = "life-" + Math.round(p.facts().age());
       CodeCityMod.LOG.info("LOOK {}: {}", name, p.street().path());
       road(game, world, p, name + "-arriving", 6, 0, 3, 5);
-      game.waitTicks(MistParticle.LASTS);
+      game.waitTicks(300);
       CodeCityMod.LOG.info(
-          "LOOK hum {}, {} creaks", game.computeOnClient(mc -> StreetSounds.humming()),
+          "LOOK fog {}, hum {}, {} creaks", game.computeOnClient(mc -> CityLife.fog()), game.computeOnClient(mc -> StreetSounds.humming()),
           game.computeOnClient(mc -> StreetSounds.creaks()));
       road(game, world, p, name, 6, 0, 3, 5);
     }

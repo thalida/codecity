@@ -22,10 +22,12 @@ just mc-look owner/repo     # tour a city in the real game and save pictures
 just mc-look owner/repo map # only the two views of its map
 just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
-just mc-look owner/repo life # only fireflies on its newest street and mist on its oldest
+just mc-look owner/repo life # only fireflies on its newest street and fog on its oldest
+just mc-look owner/repo gem # only the gem at the start, from near and far
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
 just mc-look owner/repo card # only the card about one file, from three sides
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
+just mc-update              # put the mod in the Modrinth app on this Mac
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
 just mc-export              # refresh what the tests compare against
 just mc-export-check        # fail if that is out of date
@@ -96,13 +98,19 @@ file gets which icon, and draws every icon onto one sheet in shades of gray,
 `mod/src/main/resources/assets/codecity/textures/file-icons.png`. The server
 sends each player where the icons of their city go (`CityIcons`), and
 `IconRenderer` draws each in its building's color, the `icon` one in
-`colour-families.json`. The file's name goes under its icon, and both show
-again, smaller, where the way to its door meets the street. They aren't blocks
-or entities, so nothing about them is saved.
+`colour-families.json`. The file's icon and name show again, smaller, where the
+way to its door meets the street, and a street's name hangs over its entrance
+beside a folder. Names over roofs are off, and `FILE_NAMES` turns them on. None of
+these are blocks or entities, so nothing about them is saved.
 
-**The card** at the top of the screen is about the file whose building you look at.
+**The gem** from the web app hangs over the plaza, with a light going up from inside it that
+shows from anywhere in the city (`GemRenderer`). CodeCity's own `GEM` settings say how it
+looks and moves; `START_GEM` has its height and its light.
+
+**The card** at the top of the screen is about the file whose building you look at, or the folder whose
+street you are on or whose sign you look at.
 `FileCard` finds it from the block in the middle of the screen, and `FileFacts`
-words it. Its arrow turns towards the front door as you move. The `FILE_CARD`
+words it. Its arrow turns towards the front door as you move, and goes away once you face it. The `FILE_CARD`
 settings turn it off or change how far it reaches.
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
@@ -117,7 +125,7 @@ bytes on other binary files'. Each player's game asks codecity.io for the ones n
 can't read webp or video, so those show their bytes, and svg files show nothing. The
 `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
-**Fireflies** fly over the folders edited most recently, and **mist** lies on the ones left
+**Fireflies** fly over the folders edited most recently, and **fog** lies on the ones left
 alone the longest. `CityLife` ranks a city's streets against each other, so every city has
 both. The newest streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the
 sounds in `sounds.json`). The `STREET_LIFE` settings set how much of each there is.
@@ -127,7 +135,11 @@ sounds in `sounds.json`). The `STREET_LIFE` settings set how much of each there 
 its latest edit the wear. They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style
-that has some.
+that has some. The drawings bring their own curbs, and `CityStreets` leaves those open at doors
+and where streets meet. It also puts a style's `thing` pieces, like carts or parcel lockers,
+beside its roads, clear of doors and with room to walk.
+
+**Nobody can change a city,** in any game mode: `CityWorlds` and `CodeCityMod` refuse it.
 
 ## Why it is the way it is
 

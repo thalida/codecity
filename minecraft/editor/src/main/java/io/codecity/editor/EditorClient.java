@@ -2,6 +2,7 @@ package io.codecity.editor;
 
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
+import io.codecity.mod.GemRenderer;
 import io.codecity.mod.IconRenderer;
 import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.StreetNameRenderer;
@@ -71,6 +72,7 @@ public final class EditorClient implements ClientModInitializer {
     Night.showWhen(EditorClient::atNight);
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
+    GemRenderer.alsoShow(EditorClient::gem);
     CityLife.alsoOn(EditorClient::street);
     PictureRenderer.alsoShow(EditorClient::pictures);
     HudElementRegistry.addLast(
@@ -92,6 +94,10 @@ public final class EditorClient implements ClientModInitializer {
 
   private static List<CityIcons.Street> street() {
     return previewing() instanceof PreviewTab p ? p.street() : List.of();
+  }
+
+  private static List<CityIcons.Gem> gem() {
+    return previewing() instanceof PreviewTab p ? p.gem() : List.of();
   }
 
   private static PictureRenderer.More pictures() {

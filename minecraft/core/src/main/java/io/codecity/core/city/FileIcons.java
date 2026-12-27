@@ -21,6 +21,8 @@ public final class FileIcons {
   private static final Map<String, String> BY_EXTENSION = icons("extensions");
   private static final String FILE = TABLE.get("file").getAsString();
   private static final String DATA = TABLE.get("data").getAsString();
+  /** The one for a folder. */
+  public static final String FOLDER = TABLE.get("folder").getAsString();
   private static final Map<String, Spot> SHEET = sheet();
   /** The dark badge that goes behind every icon. */
   public static final Spot BADGE = slot(names().size());

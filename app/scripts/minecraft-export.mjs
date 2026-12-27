@@ -178,12 +178,13 @@ function names() {
 }
 
 function iconTable() {
-  const { NAME_ICON, EXT_ICON, GENERIC_FILE, GENERIC_BINARY } = iconMap;
+  const { NAME_ICON, EXT_ICON, GENERIC_FILE, GENERIC_BINARY, GENERIC_FOLDER } = iconMap;
   const used = [
     ...Object.values(NAME_ICON),
     ...Object.values(EXT_ICON),
     GENERIC_FILE,
     GENERIC_BINARY,
+    GENERIC_FOLDER,
   ];
   const sheet = [...new Set(used)].sort();
   return {
@@ -194,6 +195,7 @@ function iconTable() {
     extensions: EXT_ICON,
     file: GENERIC_FILE,
     data: GENERIC_BINARY,
+    folder: GENERIC_FOLDER,
   };
 }
 

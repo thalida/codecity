@@ -12,16 +12,25 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.particles.ExplosionParticleInfo;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -105,6 +114,23 @@ public final class CityWorlds {
           @Override
           public void tickChunk(LevelChunk chunk, int tickSpeed) {
             super.tickChunk(chunk, 0);
+          }
+
+          /** Whoever or whatever asks: doors may open, but nothing is broken or built. */
+          @Override
+          public boolean setBlock(BlockPos at, BlockState state, int flags, int more) {
+            return state.is(getBlockState(at).getBlock()) && super.setBlock(at, state, flags, more);
+          }
+
+          @Override
+          public void explode(
+              Entity by, DamageSource how, ExplosionDamageCalculator damage, double x, double y,
+              double z, float size, boolean fire, ExplosionInteraction blocks, ParticleOptions small,
+              ParticleOptions large, WeightedList<ExplosionParticleInfo> dust,
+              Holder<SoundEvent> sound) {
+            super.explode(
+                by, how, damage, x, y, z, size, false, ExplosionInteraction.NONE, small, large, dust,
+                sound);
           }
         };
     level.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());

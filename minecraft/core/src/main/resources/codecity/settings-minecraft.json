@@ -1,7 +1,7 @@
 {
   "BUILDING_DIMENSIONS": {
     "MIN_WIDTH": 112,
-    "MAX_WIDTH": 192,
+    "MAX_WIDTH": 136,
     "MAX_FLOORS": 32,
     "DISTANCE_FROM_ROAD": 0
   },
@@ -45,6 +45,14 @@
         "width": 60
       }
     ]
+  },
+  "GEM": {
+    "GLOW_INNER_SCALE": 6,
+    "GLOW_OUTER_SCALE": 12,
+    "GLOW_EMISSION": 2
+  },
+  "GEM_SIZING": {
+    "RADIUS_AS_STREET_FRAC": 0.25
   },
   "BUILDINGS": {
     "MEDIA_SIDE_MARGIN_FRAC": 0.25,

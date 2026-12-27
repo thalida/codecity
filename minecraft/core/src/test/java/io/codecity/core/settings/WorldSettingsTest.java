@@ -73,15 +73,15 @@ class WorldSettingsTest {
 
   @Test
   void fileNamesAndDoorLabelsHaveTheirOwnSettings() {
+    assertEquals(0, SettingsLoader.roofLabels().nameSize());
+    settings.set(field("FILE_NAMES", "SHOWN"), true);
     settings.set(field("FILE_NAMES", "MOST"), 9);
     settings.set(field("DOOR_LABELS", "MOST"), 5);
     settings.use();
     assertEquals(9, SettingsLoader.roofLabels().mostNames());
     assertEquals(40, SettingsLoader.roofLabels().mostIcons());
     assertEquals(5, SettingsLoader.doorLabels().mostNames());
-    settings.set(field("FILE_NAMES", "SHOWN"), false);
-    settings.use();
-    assertEquals(0, SettingsLoader.roofLabels().nameSize());
+    assertTrue(SettingsLoader.roofLabels().nameSize() > 0);
     assertTrue(SettingsLoader.roofLabels().iconSize() > 0);
     assertTrue(SettingsLoader.doorLabels().nameSize() > 0);
     settings.set(field("DOOR_LABELS", "SHOWN"), false);
@@ -111,6 +111,24 @@ class WorldSettingsTest {
     settings.set(field("STREET_NAMES", "SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.mostStreetNames());
+  }
+
+  @Test
+  void theGemLightsUpInTheColorsOfItsSides() {
+    GemLook gem = SettingsLoader.gem();
+    assertEquals(gem.faces().getFirst(), gem.light(0, 0));
+    assertEquals(gem.faces().get(4), gem.light(0, 0.5));
+    settings.choose(field("SIDES"), "20");
+    settings.set(field("GLOW_ANIMATE_COLORS"), false);
+    settings.set(field("GLOW_ENABLED"), false);
+    settings.set(field("START_GEM", "BEAM"), false);
+    settings.use();
+    gem = SettingsLoader.gem();
+    assertEquals(20, gem.sides());
+    assertEquals(gem.edges(), gem.light(3, 0.5));
+    assertEquals(0, gem.inner().strength());
+    assertEquals(0, gem.beam());
+    assertThrows(IllegalArgumentException.class, () -> settings.choose(field("SIDES"), "7"));
   }
 
   /** Whatever the web app writes, the editor has to be able to show it and take it back. */

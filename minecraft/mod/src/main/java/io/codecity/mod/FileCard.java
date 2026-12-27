@@ -12,87 +12,159 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A card at the top of the screen about the file whose building someone looks at. */
+/**
+ * A card at the top of the screen about the file whose building someone looks at, or else the
+ * folder whose street they're on.
+ */
 @Environment(EnvType.CLIENT)
 public final class FileCard {
-  private static final int BACK = 0xD0100C1C;
   private static final int WHITE = 0xFFFFFFFF;
   private static final int QUIET = 0xFFB8B2C8;
   private static final int PAD = 6;
   private static final int ICON = 24;
   private static final int LINE = 11;
-  private static final int EDGE = 2;
-  /** Sets the line about the door apart from what is about the file. */
+  /** Sets the last line apart from what is about the file. */
   private static final int GAP = 6;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
+  /** A door this close is one you're at, whichever way you look. */
+  private static final double AT_DOOR = 5;
+  /** How far aside a door can be and still be right ahead, in degrees. */
+  private static final double AHEAD = 25;
 
   private static final String BETWEEN = "  ·  ";
+  private static final String PART = "The card";
 
   private static CityIcons.Icon seen;
+  private static CityIcons.Street on;
   private static List<CityIcons.Icon> seenIn = List.of();
 
   /** A line on the card. */
   private record Line(String says, int color) {}
 
   /**
+   * What a card says.
+   *
+   * @param last a line set apart at the bottom, or null
+   * @param door where that line's arrow points, or null for no arrow
+   */
+  private record Says(
+      String icon, int color, String name, List<Line> lines, Line last, Door door) {}
+
+  /**
    * The way to a front door.
    *
    * @param turn how far to turn clockwise to face it, in degrees
    * @param hidden whether the building itself is in the way
+   * @param away in blocks
    */
-  public record Door(double turn, boolean hidden) {
+  public record Door(double turn, boolean hidden, double away) {
     private String says() {
       return hidden ? "Front door on another side" : "Front door";
     }
-  }
 
-  private static final String PART = "The file card";
+    /** Nobody needs to be told where it is. */
+    boolean found() {
+      return !hidden && (away < AT_DOOR || Math.abs(turn) < AHEAD);
+    }
+  }
 
   private FileCard() {}
 
   static void start() {
-    ClientTickEvents.END_CLIENT_TICK.register(
-        mc -> Safely.run(PART, () -> seen = lookedAt(mc)));
+    ClientTickEvents.END_CLIENT_TICK.register(mc -> Safely.run(PART, () -> look(mc)));
     HudElementRegistry.attachElementAfter(
         VanillaHudElements.CROSSHAIR, CodeCityMod.id("file_card"),
         g -> Safely.run(PART, () -> draw(g)));
   }
 
-  /** The file whose plot holds the block in the middle of the screen, or null. */
-  static CityIcons.Icon lookedAt(Minecraft mc) {
+  private static void look(Minecraft mc) {
+    List<CityIcons.Icon> city = IconRenderer.inCity();
+    if (city != seenIn) seen = null;
+    seenIn = city;
     double most = SettingsLoader.fileCardDistance();
     Entity eye = mc.getCameraEntity();
-    List<CityIcons.Icon> city = IconRenderer.inCity();
-    boolean same = city == seenIn;
-    seenIn = city;
-    if (most == 0 || eye == null || city.isEmpty()) return null;
+    if (most == 0 || eye == null || city.isEmpty()) {
+      seen = null;
+      on = null;
+      return;
+    }
     HitResult hit = eye.pick(most, 1, false);
-    if (hit.getType() != HitResult.Type.BLOCK) return null;
-    var at = ((BlockHitResult) hit).getBlockPos();
+    BlockPos at =
+        hit.getType() == HitResult.Type.BLOCK ? ((BlockHitResult) hit).getBlockPos() : null;
+    seen = at == null ? null : file(city, at);
+    on = street(eye.getEyePosition(1), hit.getLocation(), at);
+    if (on != null && seen != null) {
+      // Whichever is nearer, and a street's name hangs in front of the buildings on it.
+      if (isSign(on, eye.getEyePosition(1), hit.getLocation())) seen = null;
+      else on = null;
+    }
+  }
+
+  /** The file whose plot holds the block in the middle of the screen, or null. */
+  static CityIcons.Icon file() {
+    return seen;
+  }
+
+  /** The folder whose entrance someone looks at or whose street they're on, or null. */
+  static CityIcons.Street street() {
+    return on;
+  }
+
+  private static CityIcons.Icon file(List<CityIcons.Icon> city, BlockPos at) {
     // Mostly the same one as a moment ago, and a city can have very many.
-    if (same && seen != null && seen.base().contains(at.getX(), at.getZ())) return seen;
-    for (CityIcons.Icon i : city)
-      if (i.base().contains(at.getX(), at.getZ())) return i;
+    if (seen != null && seen.base().contains(at.getX(), at.getZ())) return seen;
+    for (CityIcons.Icon i : city) if (i.base().contains(at.getX(), at.getZ())) return i;
     return null;
   }
 
+  private static CityIcons.Street street(Vec3 eye, Vec3 to, BlockPos at) {
+    CityIcons.Street under = null;
+    for (CityIcons.Street s : IconRenderer.streets()) {
+      if (isSign(s, eye, to) || at != null && isEntrance(s, at)) return s;
+      boolean over = s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z));
+      if (over && eye.y < s.y() + s.width()) under = s;
+    }
+    return under;
+  }
+
+  private static boolean isSign(CityIcons.Street s, Vec3 eye, Vec3 to) {
+    return StreetNameRenderer.sign(s, eye).clip(eye, to).isPresent();
+  }
+
+  /** Whether a block is part of what stands at the start of a street, not the ground there. */
+  private static boolean isEntrance(CityIcons.Street s, BlockPos at) {
+    double away = Math.max(Math.abs(at.getX() + 0.5 - s.x()), Math.abs(at.getZ() + 0.5 - s.z()));
+    return at.getY() > s.ground()
+        && at.getY() <= s.y()
+        && away <= s.width() / 2
+        && s.road().contains(at.getX(), at.getZ());
+  }
+
   private static void draw(GuiGraphicsExtractor g) {
-    Minecraft mc = Minecraft.getInstance();
-    Entity eye = mc.getCameraEntity();
-    if (seen == null || eye == null) return;
-    Door door = toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1));
-    draw(g, seen, door, g.guiWidth() / 2, PAD, g.guiWidth() - 2 * PAD);
+    Entity eye = Minecraft.getInstance().getCameraEntity();
+    if (eye == null) return;
+    int middle = g.guiWidth() / 2;
+    int room = g.guiWidth() - 2 * PAD;
+    if (seen != null)
+      draw(g, seen, toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), middle, PAD, room);
+    else if (on != null) draw(g, on, middle, PAD, room);
   }
 
   /** Where its front door is from here. */
@@ -102,55 +174,98 @@ public final class FileCard {
     AABB plot = new AABB(r.minX(), eye.y - 1, r.minZ(), r.maxX(), eye.y + 1, r.maxZ());
     return new Door(
         Heading.turn(door.x - eye.x, door.z - eye.z, yaw),
-        plot.deflate(1, 0, 1).clip(eye, door).isPresent());
+        plot.deflate(1, 0, 1).clip(eye, door).isPresent(),
+        eye.distanceTo(door));
   }
 
   /**
-   * Draws a card, made smaller if it's wider than its room.
+   * Draws a file's card, made smaller if it's wider than its room.
    *
    * @param middle where its middle goes
    */
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int middle, int top, int room) {
+    boolean points = SettingsLoader.fileCardPointsToDoor() && !door.found();
+    LocalDate today = LocalDate.now();
+    draw(
+        g,
+        new Says(
+            file.name(), IconRenderer.color(file), file.file(),
+            lines(
+                file.folder(), file.facts().contents(), file.facts().age(today),
+                file.facts().dates()),
+            points ? new Line(door.says(), WHITE) : null, points ? door : null),
+        middle, top, room);
+  }
+
+  /** Draws a folder's card. */
+  public static void draw(
+      GuiGraphicsExtractor g, CityIcons.Street s, int middle, int top, int room) {
+    CityLife.Living living = CityLife.living(s);
+    Line last = null;
+    if (living.fireflies() > 0 && SettingsLoader.fireflies() > 0)
+      last =
+          new Line(
+              "Fireflies: edited more recently than most",
+              ARGB.opaque(SettingsLoader.fireflyColor()));
+    else if (living.fog() > 0 && SettingsLoader.streetFog() > 0)
+      last = new Line("Fog: left alone longer than most", QUIET);
+    int slash = s.path().lastIndexOf('/');
+    String in = s.path().substring(0, Math.max(0, slash));
+    draw(
+        g,
+        new Says(
+            FileIcons.FOLDER, WHITE, s.name(),
+            lines(
+                in, s.facts().contents(), s.facts().age(LocalDate.now()), s.facts().dates()),
+            last, null),
+        middle, top, room);
+  }
+
+  private static void draw(GuiGraphicsExtractor g, Says says, int middle, int top, int room) {
     Font font = Minecraft.getInstance().font;
-    List<Line> lines = lines(file);
-    boolean points = SettingsLoader.fileCardPointsToDoor();
-    int arrow = 0;
-    if (points) {
-      lines.add(new Line(door.says(), WHITE));
-      arrow = font.width(door.says()) + PAD;
+    FormattedCharSequence name =
+        Component.literal(says.name).withStyle(ChatFormatting.BOLD).getVisualOrderText();
+    int arrow = says.door == null ? 0 : font.width(says.last.says) + PAD;
+    int text = Math.max(font.width(name), arrow + LINE);
+    for (Line l : says.lines) text = Math.max(text, font.width(l.says));
+    int count = 1 + says.lines.size();
+    int high = count * LINE - (LINE - font.lineHeight);
+    if (says.last != null) {
+      text = Math.max(text, font.width(says.last.says));
+      high += GAP + LINE;
     }
-    int text = lines.stream().mapToInt(l -> font.width(l.says)).max().orElse(0);
-    text = Math.max(text, arrow + LINE);
-    int wide = EDGE + PAD + ICON + PAD + text + PAD;
-    int high = 2 * PAD + lines.size() * LINE - (LINE - font.lineHeight) + (points ? GAP : 0);
-    float size = Math.min(1, (float) room / wide);
-    int color = IconRenderer.color(file);
+    high = Math.max(high, ICON);
+    int wide = ICON + PAD + text;
+    // The game draws a tooltip's frame around what is inside it.
+    int frame = TooltipRenderUtil.PADDING_LEFT + 1;
+    float size = Math.min(1, (float) room / (wide + 2 * frame));
     g.pose().pushMatrix();
-    g.pose().translate(middle - wide * size / 2, top);
+    g.pose().translate(middle - wide * size / 2, top + frame * size);
     g.pose().scale(size, size);
-    g.fill(0, 0, wide, high, BACK);
-    g.fill(0, 0, EDGE, high, color);
-    icon(g, file, EDGE + PAD, PAD, color);
-    int y = PAD;
-    for (Line l : lines) {
-      if (points && l == lines.getLast()) y += GAP;
-      g.text(font, l.says, EDGE + PAD + ICON + PAD, y, l.color, false);
+    TooltipRenderUtil.extractTooltipBackground(g, 0, 0, wide, high, null);
+    icon(g, says.icon, says.color);
+    int x = ICON + PAD;
+    g.text(font, name, x, 0, WHITE, true);
+    int y = LINE;
+    for (Line l : says.lines) {
+      g.text(font, l.says, x, y, l.color, true);
       y += LINE;
     }
-    if (points) arrow(g, door, EDGE + PAD + ICON + PAD + arrow + LINE / 2, y - LINE / 2 - 2);
+    if (says.last != null) {
+      y += GAP;
+      g.text(font, says.last.says, x, y, says.last.color, true);
+    }
+    if (says.door != null) arrow(g, says.door, x + arrow + LINE / 2, y + LINE / 2 - 2);
     g.pose().popMatrix();
   }
 
-  private static List<Line> lines(CityIcons.Icon file) {
+  private static List<Line> lines(String in, List<String> contents, String age, List<String> dates) {
     List<Line> out = new ArrayList<>();
-    out.add(new Line(file.file(), IconRenderer.color(file)));
-    if (!file.folder().isEmpty()) out.add(new Line(file.folder(), QUIET));
-    List<String> about = new ArrayList<>(file.facts().contents());
-    String age = file.facts().age(LocalDate.now());
+    if (!in.isEmpty()) out.add(new Line(in, QUIET));
+    List<String> about = new ArrayList<>(contents);
     if (age != null) about.add(age);
     out.add(new Line(String.join(BETWEEN, about), WHITE));
-    List<String> dates = file.facts().dates();
     if (!dates.isEmpty()) out.add(new Line(String.join(BETWEEN, dates), QUIET));
     return out;
   }
@@ -165,12 +280,12 @@ public final class FileCard {
     g.pose().popMatrix();
   }
 
-  private static void icon(GuiGraphicsExtractor g, CityIcons.Icon file, int x, int y, int color) {
-    FileIcons.Spot s = FileIcons.spot(file.name());
+  private static void icon(GuiGraphicsExtractor g, String name, int color) {
+    FileIcons.Spot s = FileIcons.spot(name);
     int sheetWide = Math.round(CELL / (s.right() - s.left()));
     int sheetHigh = Math.round(CELL / (s.bottom() - s.top()));
     g.blit(
-        GuiPipeline.TEXTURED, IconRenderer.SHEET, x, y, s.left() * sheetWide, s.top() * sheetHigh,
+        GuiPipeline.TEXTURED, IconRenderer.SHEET, 0, 0, s.left() * sheetWide, s.top() * sheetHigh,
         ICON, ICON, CELL, CELL, sheetWide, sheetHigh, color);
   }
 }

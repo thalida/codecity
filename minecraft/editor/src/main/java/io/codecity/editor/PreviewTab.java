@@ -2,11 +2,12 @@ package io.codecity.editor;
 
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.FileLabels;
+import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.FileCard;
@@ -52,6 +53,7 @@ final class PreviewTab extends EditorScreen.Tab {
   /** The repo the pictures to try are from, and where they are in it. */
   private static final String REPO = "thalida/codecity";
 
+  private static final String FOLDER = "app/src";
   private static final String IMAGE = ".github/readme/gem.png";
   private static final String BYTES = ".github/readme/demo.mp4";
 
@@ -111,21 +113,37 @@ final class PreviewTab extends EditorScreen.Tab {
       return List.of(
           new CityIcons.Street(
               (float) top.x, (float) top.y, (float) top.z, wide, "src", "app", 0,
-              road(plot.minX, plot.minZ, plot.maxX, plot.maxZ, plot.minY)));
+              FOLDER, road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
+              folder()));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
     return List.of(
         new CityIcons.Street(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
-            width, "src", "src", 0,
-            road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width, plot.minY)));
+            width, "src", "src", 0, FOLDER,
+            road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
+            folder()));
   }
 
-  private static CityIcons.Road road(
-      double minX, double minZ, double maxX, double maxZ, double y) {
-    BlockRect at = new BlockRect((int) minX, (int) minZ, (int) maxX, (int) maxZ);
-    return new CityIcons.Road(at, (float) y + 1, age);
+  /** Behind the start of the widest street, as it is for a big city's main street. */
+  List<CityIcons.Gem> gem() {
+    if (made() == null || made().use() != Use.STREET) return List.of();
+    float widest = Look.blocks(SettingsLoader.worldLayout().tiers().getLast().width());
+    if (wide < widest) return List.of();
+    AABB plot = Look.around(made().plot());
+    return List.of(
+        new CityIcons.Gem(
+            (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + widest,
+            widest));
+  }
+
+  private static BlockRect road(double minX, double minZ, double maxX, double maxZ) {
+    return new BlockRect((int) minX, (int) minZ, (int) maxX, (int) maxZ);
+  }
+
+  private static FolderFacts folder() {
+    return new FolderFacts(age, facts().created(), facts().edited(), 24, 3);
   }
 
   @Override
@@ -227,8 +245,12 @@ final class PreviewTab extends EditorScreen.Tab {
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(
-          ui.g, i, new FileCard.Door(90, false), ui.middle() + room / 2, EditorScreen.TOP + 6,
+          ui.g, i, new FileCard.Door(90, false, room), ui.middle() + room / 2, EditorScreen.TOP + 6,
           room - 12);
+    if (made() != null && made().use() == Use.STREET)
+      for (CityIcons.Street i : street())
+        FileCard.draw(
+            ui.g, i, ui.middle() + room / 2, EditorScreen.TOP + 6, room - 12);
   }
 
   /** What kind of file it is, for what hangs on its walls. */

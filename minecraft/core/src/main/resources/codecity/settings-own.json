@@ -39,16 +39,16 @@
       "kind": "toggle",
       "default": true,
       "label": "Show door labels",
-      "tip": "Floats a small icon and the file's name where the way to each front door meets the street."
+      "tip": "Floats the file's icon and name where the way to each front door meets the street."
     },
     "ICON_SIZE": {
       "kind": "slider",
-      "default": 0.75,
+      "default": 0.4,
       "label": "Door icon size",
-      "tip": "How wide the icon by a door is, in blocks.",
-      "min": 0.25,
+      "tip": "How wide the icon in front of the name by a door is, in blocks. At 0 there is none.",
+      "min": 0,
       "max": 6,
-      "step": 0.25
+      "step": 0.05
     },
     "NAME_SIZE": {
       "kind": "slider",
@@ -82,14 +82,14 @@
     "SHOWN": {
       "kind": "toggle",
       "default": true,
-      "label": "Show file card",
-      "tip": "Shows a card about the file whose building you look at: its name, folder, length, size and dates."
+      "label": "Show cards",
+      "tip": "Shows a card about the file whose building you look at, or the folder whose street you're on: its name, what is in it and its dates."
     },
     "DISTANCE": {
       "kind": "slider",
       "default": 96,
-      "label": "File card distance",
-      "tip": "How many blocks away a building can be to show its card.",
+      "label": "Card distance",
+      "tip": "How many blocks away a building or a street's entrance can be to show its card.",
       "min": 8,
       "max": 256,
       "step": 8
@@ -98,7 +98,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Point to the front door",
-      "tip": "Adds a line to the card with an arrow that turns towards the building's front door as you move."
+      "tip": "Adds a line to a building's card with an arrow that turns towards its front door as you move. It goes away when the door is right ahead."
     }
   },
   "FILE_ICONS": {
@@ -128,7 +128,7 @@
     },
     "BADGE": {
       "kind": "slider",
-      "default": 0.65,
+      "default": 0.8,
       "label": "Badge darkness",
       "tip": "How dark the badge behind each icon is. At 0 there is none, and at 1 nothing shows through it.",
       "min": 0,
@@ -157,9 +157,9 @@
   "FILE_NAMES": {
     "SHOWN": {
       "kind": "toggle",
-      "default": true,
+      "default": false,
       "label": "Show file names",
-      "tip": "Floats each file's whole name under its icon, above its building."
+      "tip": "Floats each file's whole name under its icon, above its building. The name by its door shows either way."
     },
     "SIZE": {
       "kind": "slider",
@@ -240,15 +240,50 @@
       "step": 1
     }
   },
+  "START_GEM": {
+    "HEIGHT": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Gem height",
+      "tip": "How high the gem hangs over the start of the city, as a share of the main street's width.",
+      "min": 0.25,
+      "max": 3,
+      "step": 0.05
+    },
+    "BEAM": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Beam of light",
+      "tip": "A beacon's light going up from the gem, so the start of the city can be found from anywhere in it."
+    },
+    "BEAM_WIDTH": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Beam width",
+      "tip": "How wide the light going up from the gem is, in blocks.",
+      "min": 0.25,
+      "max": 8,
+      "step": 0.25
+    }
+  },
   "STREET_LIFE": {
     "FIREFLIES": {
       "kind": "slider",
-      "default": 16,
+      "default": 2,
       "label": "Street fireflies",
-      "tip": "How many fireflies fly over every 100 blocks of the city's most recently edited streets. Streets edited longer ago have fewer. 0 is none.",
+      "tip": "How many fireflies fly over every 100 blocks of the city's most recently edited streets. 0 is none.",
       "min": 0,
-      "max": 40,
-      "step": 1
+      "max": 20,
+      "step": 0.5
+    },
+    "FIREFLY_STREETS": {
+      "kind": "slider",
+      "default": 20,
+      "label": "Streets with fireflies",
+      "tip": "How many of a city's streets have fireflies, in percent. The most recently edited ones do.",
+      "min": 0,
+      "max": 100,
+      "step": 5
     },
     "FIREFLY_SIZE": {
       "kind": "slider",
@@ -265,29 +300,29 @@
       "label": "Firefly color",
       "tip": "The color of the fireflies over streets."
     },
-    "MIST": {
-      "kind": "slider",
-      "default": 24,
-      "label": "Street mist",
-      "tip": "How many puffs of mist lie on every 100 blocks of the city's most forgotten streets. Streets edited later have less. 0 is none.",
-      "min": 0,
-      "max": 80,
-      "step": 1
-    },
-    "MIST_STRENGTH": {
+    "FOG": {
       "kind": "slider",
       "default": 0.5,
-      "label": "Mist strength",
-      "tip": "How well you see the mist.",
-      "min": 0.05,
+      "label": "Street fog",
+      "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
+      "min": 0,
       "max": 1,
       "step": 0.05
     },
-    "MIST_PALE": {
+    "FOG_STREETS": {
       "kind": "slider",
-      "default": 0.5,
-      "label": "Mist paleness",
-      "tip": "0 gives the mist the color of the fog, and 1 makes it white.",
+      "default": 20,
+      "label": "Streets with fog",
+      "tip": "How many of a city's streets have fog, in percent. The ones left alone the longest do.",
+      "min": 0,
+      "max": 100,
+      "step": 5
+    },
+    "FOG_PALE": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Street fog paleness",
+      "tip": "0 gives the fog on streets the color of the city's fog, and 1 makes it white.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -339,6 +374,15 @@
       "max": 64,
       "step": 1
     },
+    "THINGS_ROOM": {
+      "kind": "slider",
+      "default": 9,
+      "label": "Room between things",
+      "tip": "About how many blocks from one bench, cart or barrel beside a street to the next. Lower it for busier streets. At 0 there are none.",
+      "min": 0,
+      "max": 64,
+      "step": 1
+    },
     "DOORWAYS": {
       "kind": "toggle",
       "default": true,
@@ -385,6 +429,15 @@
       "min": 10,
       "max": 1000,
       "step": 10
+    },
+    "SYMBOL": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Folder symbol",
+      "tip": "How tall the folder in front of a street's name is, next to the name itself. At 0 there is none.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
     }
   },
   "STREET_SPACE": {

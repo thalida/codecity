@@ -151,7 +151,7 @@ public final class Palette {
   }
 
   /** A steady number from 0 up to 1. */
-  static double part(long spot, int which) {
+  public static double part(long spot, int which) {
     long v = spot * 0x9E3779B97F4A7C15L + which * 0xD1B54A32D192ED03L;
     v = (v ^ (v >>> 30)) * 0xBF58476D1CE4E5B9L;
     v = (v ^ (v >>> 27)) * 0x94D049BB133111EBL;

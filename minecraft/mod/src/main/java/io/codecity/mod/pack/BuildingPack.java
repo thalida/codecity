@@ -25,6 +25,7 @@ import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +34,8 @@ import net.minecraft.world.phys.Vec3;
 public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   /** The upper part of a building is one in this many of its rows. */
   private static final int UPPER = 3;
+  /** As high as you walk up without a jump, in blocks. */
+  private static final double STEP = 0.5;
 
   /**
    * What CodeCity knows about a file.
@@ -197,6 +200,17 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
         byWidth.lastEntry().getValue(), n -> buildings.get(n).frequency(), g.seed, 1);
   }
 
+  /** One of the things to stand beside a road, no deeper than there is room for. */
+  public Optional<String> thing(int deep, long seed) {
+    List<String> fit =
+        buildings.entrySet().stream()
+            .filter(e -> e.getValue().use() == Use.THING && e.getValue().size().getZ() <= deep)
+            .map(Map.Entry::getKey)
+            .sorted()
+            .toList();
+    return Choose.one(fit, n -> buildings.get(n).frequency(), seed, 1);
+  }
+
   /** Whether this drawing can have the size of the ground. */
   public boolean covers(String name, Ground g) {
     return slices(buildings.get(name), g).isPresent();
@@ -236,12 +250,20 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
             (to, from) -> {
               BlockPos p = to.offset(at);
               if (p.getY() < 0) return;
-              // What comes with age only lies there, so it never joins two things together.
-              if (paint.comesWithAge(b.label(from))) standing.add(Set.of(p));
+              // What comes with age only lies there, and a curb runs on past everything, so
+              // neither joins two things together.
+              if (paint.comesWithAge(b.label(from)) || p.getY() == 0 && low(b.blocks().get(from)))
+                standing.add(Set.of(p));
               else own.add(p);
             });
     while (!own.isEmpty()) standing.add(together(own));
     return new Laid(blocks, standing);
+  }
+
+  /** Whether you can walk up onto it without a jump. */
+  public static boolean low(BlockState s) {
+    var shape = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    return !s.isAir() && (shape.isEmpty() || shape.max(Direction.Axis.Y) <= STEP);
   }
 
   private static Map<BlockPos, BlockState> above(Map<BlockPos, BlockState> blocks) {

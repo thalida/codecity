@@ -43,25 +43,55 @@ public final class WorldSettings {
           new Field("FILE_CARD", "DISTANCE"),
           new Field("FILE_CARD", "DOOR"),
           new Field("STREET_LIFE", "FIREFLIES"),
+          new Field("STREET_LIFE", "FIREFLY_STREETS"),
           new Field("STREET_LIFE", "FIREFLY_SIZE"),
           new Field("STREET_LIFE", "FIREFLY_COLOR"),
-          new Field("STREET_LIFE", "MIST"),
-          new Field("STREET_LIFE", "MIST_STRENGTH"),
-          new Field("STREET_LIFE", "MIST_PALE"),
+          new Field("STREET_LIFE", "FOG"),
+          new Field("STREET_LIFE", "FOG_STREETS"),
+          new Field("STREET_LIFE", "FOG_PALE"),
           new Field("STREET_LIFE", "HUM"),
           new Field("STREET_LIFE", "CREAKS"),
           new Field("STREET_LIFE", "CREAKS_EVERY"),
           new Field("STREET_NAMES", "SHOWN"),
           new Field("STREET_NAMES", "HEIGHT"),
           new Field("STREET_NAMES", "ROOM"),
+          new Field("STREET_NAMES", "SYMBOL"),
           new Field("STREET_NAMES", "MOST"),
           new Field("STREETS", "LABEL_HEIGHT_FRAC"),
           new Field("STREETS", "LABEL_FILL"),
           new Field("STREETS", "LABEL_STROKE"),
           new Field("STREET_LOOK", "WEAR"),
           new Field("STREET_LOOK", "LAMP_ROOM"),
+          new Field("STREET_LOOK", "THINGS_ROOM"),
           new Field("STREET_LOOK", "DOORWAYS"),
           new Field("STREET_LOOK", "PLOTS"),
+          new Field("GEM", "SIDES"),
+          new Field("GEM", "EDGE_COLOR"),
+          new Field("GEM", "BODY_OPACITY"),
+          new Field("GEM", "FACE_1"),
+          new Field("GEM", "FACE_2"),
+          new Field("GEM", "FACE_3"),
+          new Field("GEM", "FACE_4"),
+          new Field("GEM", "FACE_5"),
+          new Field("GEM", "FACE_6"),
+          new Field("GEM", "FACE_7"),
+          new Field("GEM", "FACE_8"),
+          new Field("GEM", "GLOW_ENABLED"),
+          new Field("GEM", "GLOW_INNER_SCALE"),
+          new Field("GEM", "GLOW_INNER_OPACITY"),
+          new Field("GEM", "GLOW_OUTER_SCALE"),
+          new Field("GEM", "GLOW_OUTER_OPACITY"),
+          new Field("GEM", "GLOW_EMISSION"),
+          new Field("GEM", "GLOW_ANIMATE_COLORS"),
+          new Field("GEM", "GLOW_CYCLE_PERIOD_SECONDS"),
+          new Field("GEM", "ROTATION_SPEED"),
+          new Field("GEM", "BOB_FREQUENCY"),
+          new Field("GEM", "BOB_AMPLITUDE_FRAC"),
+          new Field("GEM_SIZING", "RADIUS_AS_STREET_FRAC"),
+          new Field("GEM_SIZING", "MIN_RADIUS"),
+          new Field("START_GEM", "HEIGHT"),
+          new Field("START_GEM", "BEAM"),
+          new Field("START_GEM", "BEAM_WIDTH"),
           new Field("PICTURES", "MOST"),
           new Field("PICTURES", "FRAME"),
           new Field("PICTURES", "UNEVEN"),
@@ -133,8 +163,17 @@ public final class WorldSettings {
       return words(group);
     }
 
+    /** What it does. The web app only leaves that out where the name says it. */
     public String tip() {
+      if (!about().has("tip")) return title() + "'s " + kind() + ".";
       return about().get("tip").getAsString().replaceAll(BLOOM, "");
+    }
+
+    /** What there is to choose from, for one that isn't a number or a color. */
+    public List<String> options() {
+      return about().getAsJsonArray("options").asList().stream()
+          .map(o -> o.getAsJsonObject().get("value").getAsString())
+          .toList();
     }
 
     public String kind() {
@@ -212,6 +251,12 @@ public final class WorldSettings {
     if (!color.matches("#[0-9a-fA-F]{6}"))
       throw new IllegalArgumentException("a color looks like #0f0821");
     set(f, new JsonPrimitive(color));
+  }
+
+  public void choose(Field f, String option) {
+    if (!f.options().contains(option))
+      throw new IllegalArgumentException("it can be " + String.join(", ", f.options()));
+    set(f, new JsonPrimitive(option));
   }
 
   /** A block, by the name Minecraft has for it. */

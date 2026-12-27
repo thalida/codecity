@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 /** Takes players into cities and home again. */
 public final class CityTravel {
   /** How far in from the plaza's back edge players arrive, leaving room for what's behind them. */
-  private static final double FROM_BACK = 4.5;
+  private static final double FROM_BACK = 2.5;
   private static final float EAST = -90;
   private static final float NORTH = 180;
 

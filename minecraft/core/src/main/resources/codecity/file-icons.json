@@ -26,6 +26,7 @@
     "erlang",
     "eslint",
     "exe",
+    "folder",
     "font",
     "fsharp",
     "git",
@@ -314,5 +315,6 @@
     ".patch": "diff"
   },
   "file": "document",
-  "data": "hex"
+  "data": "hex",
+  "folder": "folder"
 }

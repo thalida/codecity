@@ -94,6 +94,18 @@ final class SettingsTab extends EditorScreen.Tab {
             () -> change(s -> s.set(f, false)));
         y += 26;
       }
+      case "select" -> {
+        var options = f.options();
+        int each = (w + 4) / options.size();
+        for (int i = 0; i < options.size(); i++) {
+          String option = options.get(i);
+          boolean on = option.equals(value.getAsString());
+          ui.button(
+              option, x + i * each, y, each - 4, on ? Ui.Style.ON : Ui.Style.PLAIN,
+              () -> change(s -> s.choose(f, option)));
+        }
+        y += 26;
+      }
       case "color" -> {
         ui.box(x, y, 18, 18, 0xFF000000 | Integer.parseInt(value.getAsString().substring(1), 16));
         ui.field(

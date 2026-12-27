@@ -1,8 +1,10 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.render.BlockRect;
 import io.netty.buffer.ByteBuf;
@@ -24,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
  * @param branch null for the repo's usual one
  */
 public record CityIcons(
-    ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets)
+    ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets,
+    Gem gem)
     implements CustomPacketPayload {
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
@@ -43,6 +46,15 @@ public record CityIcons(
           known(ByteBufCodecs.VAR_LONG), FileFacts::edited,
           ByteBufCodecs.idMapper(i -> Picture.values()[i], Picture::ordinal), FileFacts::picture,
           FileFacts::new);
+
+  private static final StreamCodec<ByteBuf, FolderFacts> FOLDER_FACTS =
+      StreamCodec.composite(
+          ByteBufCodecs.DOUBLE, FolderFacts::age,
+          known(ByteBufCodecs.VAR_LONG), FolderFacts::created,
+          known(ByteBufCodecs.VAR_LONG), FolderFacts::edited,
+          ByteBufCodecs.VAR_INT, FolderFacts::files,
+          ByteBufCodecs.VAR_INT, FolderFacts::folders,
+          FolderFacts::new);
 
   /** Something that is null when nobody knows it. */
   private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
@@ -86,19 +98,6 @@ public record CityIcons(
   }
 
   /**
-   * @param y right on top of it
-   * @param age of its folder's latest edit, from 0 (just now) towards 100
-   */
-  public record Road(BlockRect base, float y, float age) {
-    static final StreamCodec<ByteBuf, Road> CODEC =
-        StreamCodec.composite(
-            BASE, Road::base,
-            ByteBufCodecs.FLOAT, Road::y,
-            ByteBufCodecs.FLOAT, Road::age,
-            Road::new);
-  }
-
-  /**
    * One street, and the names over its entrance.
    *
    * @param y the top of the entrance
@@ -106,10 +105,13 @@ public record CityIcons(
    * @param name the street's own, seen on the way in
    * @param out the one it leaves, seen on the way out
    * @param way the direction out, as an angle around the vertical
+   * @param path its folder's, from the top of the repo
+   * @param road its ground
+   * @param ground right on top of its road
    */
   public record Street(
       float x, float y, float z, float width, String name, String out, float way,
-      Road road) {
+      String path, BlockRect road, float ground, FolderFacts facts) {
     /** What is ahead of someone here. */
     String seenFrom(Vec3 eye) {
       return (eye.x - x) * Math.sin(way) + (eye.z - z) * Math.cos(way) < 0 ? out : name;
@@ -124,8 +126,27 @@ public record CityIcons(
             ByteBufCodecs.STRING_UTF8, Street::name,
             ByteBufCodecs.STRING_UTF8, Street::out,
             ByteBufCodecs.FLOAT, Street::way,
-            Road.CODEC, Street::road,
+            ByteBufCodecs.STRING_UTF8, Street::path,
+            BASE, Street::road,
+            ByteBufCodecs.FLOAT, Street::ground,
+            FOLDER_FACTS, Street::facts,
             Street::new);
+  }
+
+  /**
+   * Where the city's gem hangs.
+   *
+   * @param y the ground under it
+   * @param street how wide the main street is
+   */
+  public record Gem(float x, float y, float z, float street) {
+    static final StreamCodec<ByteBuf, Gem> CODEC =
+        StreamCodec.composite(
+            ByteBufCodecs.FLOAT, Gem::x,
+            ByteBufCodecs.FLOAT, Gem::y,
+            ByteBufCodecs.FLOAT, Gem::z,
+            ByteBufCodecs.FLOAT, Gem::street,
+            Gem::new);
   }
 
   static final Type<CityIcons> TYPE = new Type<>(CodeCityMod.id("icons"));
@@ -136,6 +157,7 @@ public record CityIcons(
           known(ByteBufCodecs.STRING_UTF8), CityIcons::branch,
           ByteBufCodecs.collection(ArrayList::new, Icon.CODEC), CityIcons::icons,
           ByteBufCodecs.collection(ArrayList::new, Street.CODEC), CityIcons::streets,
+          Gem.CODEC, CityIcons::gem,
           CityIcons::new);
   /** Sent in parts, and room for a few million files. */
   static final int MOST_BYTES = 1 << 27;
@@ -148,7 +170,21 @@ public record CityIcons(
         drawing.city().buildings().stream()
             .map(b -> icon(b, drawing.buildings()))
             .toList(),
-        drawing.streets().entrances().stream().map(CityIcons::street).toList());
+        drawing.streets().entrances().stream().map(CityIcons::street).toList(),
+        gem(drawing.city()));
+  }
+
+  /** In the middle of the plaza. */
+  private static Gem gem(City city) {
+    BlockRect on = city.plaza();
+    int wide =
+        city.streets().stream()
+            .filter(CityStreet::root)
+            .mapToInt(CityStreet::width)
+            .max()
+            .orElse(0);
+    return new Gem(
+        (on.minX() + on.maxX()) / 2f, CityBuildings.STREET, (on.minZ() + on.maxZ()) / 2f, wide);
   }
 
   private static Street street(CityStreets.Entrance e) {
@@ -164,8 +200,7 @@ public record CityIcons(
     return new Street(
         (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(), own.name(),
         (from == null ? own : from).name(), (float) way,
-        new Road(
-            e.street().road(), CityBuildings.STREET, (float) e.street().facts().age()));
+        own.path(), e.street().road(), CityBuildings.STREET, e.street().facts());
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

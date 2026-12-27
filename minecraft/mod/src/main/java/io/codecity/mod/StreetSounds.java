@@ -68,13 +68,11 @@ final class StreetSounds {
     double every = SettingsLoader.streetCreaksEvery() * TICKS;
     float loud = (float) SettingsLoader.streetCreaks();
     for (CityLife.Living s : streets) {
-      BlockRect r = s.road().base();
-      double x = Math.clamp(eye.x, r.minX(), r.maxX());
-      double z = Math.clamp(eye.z, r.minZ(), r.maxZ());
-      double away = eye.distanceTo(new Vec3(x, s.road().y(), z));
+      double away = s.away(eye);
       if (away >= HEARD_FROM) continue;
-      if (s.old() < 0) loudest = Math.max(loudest, -s.old() * (1 - away / HEARD_FROM));
-      else if (loud > 0 && random.nextDouble() * every < s.old()) creak(mc, eye, s, loud, random);
+      double old = 2 * s.rank() - 1;
+      if (old < 0) loudest = Math.max(loudest, -old * (1 - away / HEARD_FROM));
+      else if (loud > 0 && random.nextDouble() * every < old) creak(mc, eye, s, loud, random);
     }
     hum(mc, (float) (loudest * SettingsLoader.streetHum()));
   }
@@ -91,14 +89,14 @@ final class StreetSounds {
   /** Somewhere on the street near the player. */
   private static void creak(
       Minecraft mc, Vec3 eye, CityLife.Living s, float loud, RandomSource random) {
-    BlockRect r = s.road().base();
+    BlockRect r = s.street().road();
     double x = near(eye.x, r.minX(), r.maxX(), random);
     double z = near(eye.z, r.minZ(), r.maxZ(), random);
     float pitch = Mth.randomBetween(random, 0.8f, 1.1f);
     mc.getSoundManager()
         .play(
             new SimpleSoundInstance(
-                CREAK, SoundSource.AMBIENT, loud, pitch, random, x, s.road().y() + 1, z));
+                CREAK, SoundSource.AMBIENT, loud, pitch, random, x, s.street().ground() + 1, z));
     creaks++;
   }
 

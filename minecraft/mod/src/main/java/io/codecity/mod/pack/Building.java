@@ -77,7 +77,9 @@ public record Building(
     /** Where a front door meets the road, which is the frontmost part. */
     DOORWAY,
     /** The ground of a plot, wherever its building leaves it free. */
-    PLOT;
+    PLOT,
+    /** Something beside a road, as big as it is drawn, with its back to the edge. */
+    THING;
 
     public String title() {
       return name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT);

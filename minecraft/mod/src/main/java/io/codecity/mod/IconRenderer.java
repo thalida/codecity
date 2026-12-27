@@ -8,7 +8,6 @@ import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Floats each file's icon and name above its building and at its door, facing whoever looks. */
+/** Floats each file's icon above its building, and its icon and name at its door. */
 @Environment(EnvType.CLIENT)
 public final class IconRenderer {
   static final Identifier SHEET = CodeCityMod.id("textures/file-icons.png");
@@ -39,7 +38,8 @@ public final class IconRenderer {
   private static final int WHITE = 0xFFFFFFFF;
 
   private static CityIcons city =
-      new CityIcons(Level.OVERWORLD, "", null, List.of(), List.of());
+      new CityIcons(
+          Level.OVERWORLD, "", null, List.of(), List.of(), new CityIcons.Gem(0, 0, 0, 0));
   private static Supplier<List<CityIcons.Icon>> more = List::of;
 
   private IconRenderer() {}
@@ -82,29 +82,43 @@ public final class IconRenderer {
     List<CityIcons.Icon> all = new ArrayList<>(inCity());
     all.addAll(more.get());
     if (all.isEmpty()) return;
-    draw(frame, all, SettingsLoader.roofLabels(), i -> new Vec3(i.x(), i.y(), i.z()));
-    draw(frame, all, SettingsLoader.doorLabels(), i -> new Vec3(i.doorX(), i.doorY(), i.doorZ()));
+    roofs(frame, all, SettingsLoader.roofLabels());
+    doors(frame, all, SettingsLoader.doorLabels());
   }
 
-  /** Icons with their file's name under them, over the places given. */
-  private static void draw(
-      LevelSubmitContext frame, List<CityIcons.Icon> all, FileLabels as,
-      Function<CityIcons.Icon, Vec3> place) {
+  /** An icon over each building, with the file's name under it if that is on. */
+  private static void roofs(LevelSubmitContext frame, List<CityIcons.Icon> all, FileLabels as) {
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double middle = as.height() + as.nameSize() + as.iconSize() / 2;
     if (as.iconSize() > 0) {
       var shown =
-          Nearest.of(all, i -> place.apply(i).add(0, middle, 0), i -> true, eye, as.mostIcons());
+          Nearest.of(
+              all, i -> new Vec3(i.x(), i.y() + middle, i.z()), i -> true, eye, as.mostIcons());
       if (!shown.isEmpty()) icons(frame, shown, (float) as.iconSize() / 2);
     }
     if (as.nameSize() == 0) return;
-    int outline = SettingsLoader.streetNameOutline();
     double low = as.height() + as.nameSize() / 2;
     for (Nearest<CityIcons.Icon> n :
-        Nearest.of(all, i -> place.apply(i).add(0, low, 0), i -> true, eye, as.mostNames())) {
-      FloatingText.draw(
-          frame, n.at(), n.what().file(), as.nameSize(), color(n.what()), outline, n.clear());
-    }
+        Nearest.of(all, i -> new Vec3(i.x(), i.y() + low, i.z()), i -> true, eye, as.mostNames()))
+      named(n.what(), 0, as.nameSize()).draw(frame, n.at(), n.clear());
+  }
+
+  /** The icon and name of each file where the way to its door meets the street. */
+  private static void doors(LevelSubmitContext frame, List<CityIcons.Icon> all, FileLabels as) {
+    if (as.nameSize() == 0) return;
+    Vec3 eye = frame.levelState().cameraRenderState.pos;
+    double up = as.height() + as.nameSize() / 2;
+    for (Nearest<CityIcons.Icon> n :
+        Nearest.of(
+            all, i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ()), i -> true, eye,
+            as.mostNames()))
+      named(n.what(), as.iconSize(), as.nameSize()).draw(frame, n.at(), n.clear());
+  }
+
+  private static FloatingLabel named(CityIcons.Icon i, double iconSize, double size) {
+    int color = color(i);
+    int outline = SettingsLoader.streetNameOutline();
+    return new FloatingLabel(i.name(), color, iconSize, i.file(), size, color, outline);
   }
 
   static int color(CityIcons.Icon icon) {

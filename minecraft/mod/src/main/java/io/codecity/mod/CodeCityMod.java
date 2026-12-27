@@ -15,15 +15,16 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -33,8 +34,6 @@ public final class CodeCityMod implements ModInitializer {
   static final String ID = "codecity";
   static final Logger LOG = LoggerFactory.getLogger("CodeCity");
   private static final int LOADS_AT_ONCE = 2;
-
-  static final SimpleParticleType MIST = FabricParticleTypes.simple();
 
   /** Everything that lives as long as one server does. */
   public record Services(
@@ -62,7 +61,6 @@ public final class CodeCityMod implements ModInitializer {
   @Override
   public void onInitialize() {
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
-    Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("mist"), MIST);
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityIcons.TYPE, CityIcons.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
@@ -76,6 +74,12 @@ public final class CodeCityMod implements ModInitializer {
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
     ServerTickEvents.END_SERVER_TICK.register(CityTravel::tick);
+    // A city's world refuses these anyway. This stops each player's game from guessing otherwise.
+    AttackBlockCallback.EVENT.register(
+        (player, level, hand, at, side) ->
+            CityWorlds.isCity(level.dimension()) ? InteractionResult.FAIL : InteractionResult.PASS);
+    ItemEvents.USE_ON.register(
+        use -> CityWorlds.isCity(use.getLevel().dimension()) ? InteractionResult.FAIL : null);
     ServerPlayConnectionEvents.JOIN.register(
         (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
     CommandRegistrationCallback.EVENT.register(
