@@ -50,7 +50,12 @@ final class SettingsTab extends EditorScreen.Tab {
       group = f.groupTitle();
       String value = says(f);
       int side = ui.getFont().width(value);
-      ui.line(x + 6, y, w - 14, ROW - 1, f.equals(open), f.title(), () -> open = f);
+      ui.line(
+          x + 6, y, w - 14, ROW - 1, f.equals(open), f.title(),
+          () -> {
+            open = f;
+            ui.scrollBack("setting");
+          });
       int color = settings().isChanged(f) ? Look.YELLOW : Look.HINT;
       ui.text(f.title(), x + 13, y + 5, w - 34 - side, Look.TEXT);
       ui.text(value, x + w - 13 - side, y + 5, color);
@@ -72,8 +77,10 @@ final class SettingsTab extends EditorScreen.Tab {
 
   private void panel(Field f) {
     int x = ui.width - EditorScreen.SIDE + EditorScreen.PAD;
-    int w = EditorScreen.SIDE - 2 * EditorScreen.PAD;
-    int y = ui.lines(f.tip(), x, ui.panel(f.title()), w, Look.QUIET) + 8;
+    int w = EditorScreen.SIDE - 2 * EditorScreen.PAD - 4;
+    int top = ui.panel(f.title());
+    int start = ui.scroll("setting", x, top, w + 4, ui.bottom() - top);
+    int y = ui.lines(f.tip(), x, start, w, Look.QUIET) + 8;
     var value = settings().value(f);
     switch (f.kind()) {
       case "toggle" -> {
@@ -125,6 +132,7 @@ final class SettingsTab extends EditorScreen.Tab {
       ui.button(
           "Back to the usual", x, y, w, Ui.Style.PLAIN,
           () -> change(s -> s.reset(f)));
+    ui.endScroll(y + 24);
   }
 
   private interface Setter {

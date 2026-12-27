@@ -42,6 +42,11 @@ def noPacks = tasks.register('noPacks') {
     doLast {
         delete testPacks
         mkdir testPacks
+        // Clicking around by hand is for looking at the real ones, so it gets a copy of them.
+        if (project.hasProperty('click')) copy {
+            from packs
+            into testPacks
+        }
         copy {
             from settings
             into testSettings.get().asFile.parentFile
