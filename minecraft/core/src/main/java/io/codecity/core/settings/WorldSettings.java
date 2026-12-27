@@ -60,7 +60,6 @@ public final class WorldSettings {
           new Field("BUILDINGS", "HALF_LIFE_DAYS"),
           new Field("STREET_LAYOUT", "BUILDING_GAP"),
           new Field("STREET_LAYOUT", "STREET_GAP"),
-          new Field("YARDS", "SHOWN"),
           new Field("STREET_SPACE", "AROUND"),
           new Field("STREET_LAYOUT", "ROOT_END_PAD"),
           new Field("STREET_LAYOUT", "PARENT_JOIN_PAD"),

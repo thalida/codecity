@@ -190,7 +190,7 @@ mc-pack-draw style:
 mc-pack-check style: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} every
 
-# Grow plots to look at: NAME=building,yard,floors,plot,age,color,palette[,file number from the check]
+# Grow plots to look at: NAME=building,floors,plot,age,color,palette[,file number from the check]
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
 

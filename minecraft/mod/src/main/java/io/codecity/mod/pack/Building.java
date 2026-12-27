@@ -15,12 +15,10 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntArrayTag;
@@ -33,8 +31,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -57,11 +53,6 @@ public record Building(
     CompoundTag about) {
   public static final String LABEL = "label";
 
-  /** Blocks of a yard with the same number are one thing, like a bench. */
-  public static final String PIECE = "piece";
-
-  public static final String WAY_IN = "way in";
-
   /** Which way a part repeats. The names are also what it's saved under. */
   public enum Way {
     ACROSS,
@@ -76,7 +67,6 @@ public record Building(
   private static final String BUILDING = "building";
   private static final String FLOORS = "floors";
   private static final String FREQUENCY = "frequency";
-  private static final String YARD = "yard";
   private static final String MOST = "most floors";
   private static final String MARKER = "minecraft:marker";
   private static final Comparator<Vec3i> ORDER =
@@ -123,25 +113,6 @@ public record Building(
     return mark == null ? "" : mark.getStringOr(LABEL, "");
   }
 
-  /** Which of a yard's things the block is part of. The ground and the fence are part of none. */
-  public OptionalInt piece(BlockPos spot) {
-    CompoundTag mark = marks.get(spot);
-    return mark == null || !mark.contains(PIECE)
-        ? OptionalInt.empty()
-        : OptionalInt.of(mark.getIntOr(PIECE, 0));
-  }
-
-  /** Whether people come in here, for a way in that isn't a door or a gate. */
-  public boolean isWayIn(BlockPos spot) {
-    CompoundTag mark = marks.get(spot);
-    return mark != null && mark.getBooleanOr(WAY_IN, false);
-  }
-
-  /** A number no thing in the yard has yet. */
-  public int nextPiece() {
-    return 1 + marks.values().stream().mapToInt(m -> m.getIntOr(PIECE, 0)).max().orElse(0);
-  }
-
   public boolean uses(String label) {
     return marks.values().stream().anyMatch(m -> m.getStringOr(LABEL, "").equals(label));
   }
@@ -163,15 +134,6 @@ public record Building(
     return about.getIntOr(FREQUENCY, 1);
   }
 
-  /** Whether it goes around the building on every plot, instead of being one. */
-  public boolean isYard() {
-    return about.getBooleanOr(YARD, false);
-  }
-
-  public Building asYard(boolean yard) {
-    return says(YARD, yard ? ByteTag.valueOf(true) : null);
-  }
-
   /** Goes this many rows below the street, with everything above it staying where it is. */
   public Building dug(int rows) {
     int by = rows - ground;
@@ -180,43 +142,6 @@ public record Building(
     return new Building(next, rows, moved(blocks, up, next), moved(marks, up, next), about)
         .withRepeats(Way.UP, moved(repeats(Way.UP), by, next.getY()))
         .withFloors(floors().stream().map(f -> f + by).filter(f -> f >= 0).toList());
-  }
-
-  /** The column of the way in: the marked spots, or else the front door. */
-  static OptionalInt door(Set<BlockPos> marked, Map<BlockPos, BlockState> blocks) {
-    List<Integer> row = front(marked.isEmpty() ? of(blocks, DoorBlock.class) : marked);
-    if (row.isEmpty()) return OptionalInt.empty();
-    int last = 0;
-    while (last + 1 < row.size() && row.get(last + 1) == row.get(last) + 1) last++;
-    return OptionalInt.of((row.getFirst() + row.get(last)) / 2);
-  }
-
-  /** The middle column of a yard's way in: the marked spots, or else its gates, open or shut. */
-  OptionalInt gate() {
-    Set<BlockPos> marked =
-        marks.keySet().stream().filter(this::isWayIn).collect(Collectors.toSet());
-    List<Integer> row = front(marked.isEmpty() ? of(blocks, FenceGateBlock.class) : marked);
-    return row.isEmpty()
-        ? OptionalInt.empty()
-        : OptionalInt.of((row.getFirst() + row.getLast()) / 2);
-  }
-
-  private static Set<BlockPos> of(Map<BlockPos, BlockState> blocks, Class<? extends Block> kind) {
-    return blocks.entrySet().stream()
-        .filter(e -> kind.isInstance(e.getValue().getBlock()))
-        .map(Map.Entry::getKey)
-        .collect(Collectors.toSet());
-  }
-
-  /** The columns of the spots nearest the street, and lowest there. */
-  private static List<Integer> front(Set<BlockPos> spots) {
-    int z = spots.stream().mapToInt(Vec3i::getZ).max().orElse(0);
-    int y = spots.stream().filter(p -> p.getZ() == z).mapToInt(Vec3i::getY).min().orElse(0);
-    return spots.stream()
-        .filter(p -> p.getZ() == z && p.getY() == y)
-        .map(Vec3i::getX)
-        .sorted()
-        .toList();
   }
 
   /** The most floors it still looks right with, if it can't grow for ever. */

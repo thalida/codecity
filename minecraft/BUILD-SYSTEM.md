@@ -44,37 +44,18 @@ A pack is whole buildings, labels and palettes.
    right next to each other are versions of one another: CodeCity mixes them, a different mix for
    every file and never the same one twice in a row. So build a few versions of a floor or a stretch
    of wall instead of one. Parts marked apart, like a left and a right wing, grow together and get
-   the same versions, so a building stays as even as it was built. Ground left over is yard.
+   the same versions, so a building stays as even as it was built. Any room left over is behind the building:
+   its front always stands right at the street.
 3. **To pick one**, CodeCity takes the buildings that can have exactly the file's floors and fill its
    plot from side to side, by their frequency. The pack says how many blocks may stay empty beside a
-   building. If nothing fills the plot, it takes what comes closest. It also says how many blocks stay
-   free on each side, so a fence or a hedge can go all the way around. A building may also say the
+   building. If nothing fills the plot, it takes what comes closest. A building may also say the
    most floors it still looks right with. Its fewest are what is left without the repeats. Every size a file can have needs at least one building, so
    check them all: 28 to 48 blocks and 1 to 32 floors.
-4. **A yard** shows how big the plot is. It is built like a building and marked "Yard": a fence, a
-   gate, a path, whatever suits the style. It grows to cover the whole plot, the middle of its gateway
-   lines up with the building's front door, and it stays out of wherever the building stands. A bed
-   or a woodpile the building would cut into is left out whole, so keep things in it small and apart.
-   The ground next to it carries on there, and on under the building, though never what the fence
-   stands on. Whatever hung on a piece that is
-   left out goes with it. A building can bring its own ground, like a path to its door, and nothing
-   from the yard stands on that. A yard should fill every plot
-   exactly, so give it a repeat that is one block wide. Anything there should be only one of, like a
-   gate and its roof, goes on columns and rows that don't repeat.
-   The way in is found by its door and by the yard's fence gates. If either is something else, like an
-   arch or a hatch, mark those blocks "This is the way in".
-   Mark everything that belongs together as one piece: a bench, or a whole scene of a bench, a lamp
-   and a flower bed. The building goes down first, and a piece is only placed where all of it fits.
-   Anywhere else stays plain ground. The ground, the paths and the fence belong to no piece. Keep a
-   piece inside one stretch that repeats, and put the best ones along the street and in the corners,
-   where a building seldom reaches.
-   The ground may rise and sink: a bank, a terrace or a hollow stays wherever there is room. Make a
-   hollow or a pond one piece, so a building never ends up over half of it. The building always
-   starts at the street, with its own basement or stilts if it has any. It doesn't follow the yard.
-   You build in empty space, up and down from a floor that only shows where the street is. Nothing is
-   filled in for you: a yard has every block of its plot in it, grass and soil too. What is built below
-   the street is a path, a garden bed, a pond or a basement, and the room above it is dug out. A
-   basement only counts as a floor if you say a floor starts there.
+4. **There are no yards** (Thalida, 2026-12-27): buildings stand next to each other along the street,
+   with plain grass around them. A building can bring its own ground, like a path to its door. What is
+   built below the street replaces the ground there: a path, a flower bed or a basement, and the room
+   above it is dug out. A basement only counts as a floor if you say a floor starts there. The last
+   version with yards is commit `03962ee2`.
 5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and 100. The new block keeps the old one's form: stairs stay stairs, facing the same way. If the new block has
    no such form, the old one stays, so give stairs, slabs and walls a label of their own when a mix holds
    blocks without them. The patch
@@ -83,10 +64,8 @@ A pack is whole buildings, labels and palettes.
    label with nothing for an age keeps what it had at the age before.
    List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
    other order lets it look newer again. Something two blocks tall, like a door, changes whole.
-   When age takes away what held a piece up, that piece goes too. Give paving a label of its own that
-   never becomes nothing, or old yards get holes with things standing over them. A thin mast, post or
-   chain needs a core that never becomes nothing either, or everything above it goes with one gap. The way
-   in still leads to the front door's place after age has taken the door.
+   When age takes away what held a piece up, that piece goes too. A thin mast, post or
+   chain needs a core that never becomes nothing either, or everything above it goes with one gap.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
    building needs some blocks labeled "wall color".
@@ -120,9 +99,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    Every style lights them with copper bulbs, which dim as the building ages but never go out. Glowing
    blocks behind a window are bulbs too, so windows dim with it. A building named in its style's
    `OWN_LIGHT` keeps exactly the light it was drawn with.
-3. Weathering is gradual and follows the last edit, for the building and its yard alike. 50 is
-   clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber, a dead and barren
-   yard. That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
+3. Weathering is gradual and follows the last edit. 50 is
+   clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.
+   That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
    shows its file's color.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every
@@ -161,7 +140,6 @@ scores it.
 - [ ] **Every file color:** grow one plot per palette in all 11 file colors and look at them side by
       side. Big trim, roofs and edges stay neutral (white, cream, gray, black, wood, slate), because a
       colorful one clashes with some walls. Strong color belongs in small accents.
-- [ ] **Ground at 100:** a label that also paves a yard never turns into nothing.
 - [ ] **Detail:** it suits the era, one main feature stands out, and calm parts stay calm.
 - [ ] **File type:** among mixed files, icon and color tell you its type from the street and from
       above, new and fully weathered.
@@ -185,8 +163,8 @@ scores it.
    half a block over a slab roof is easy to miss in a picture. Then stand four of each building side
    by side (`just mc-photo-street`). A city repeats them all, so each has to be an everyday building,
    not a landmark there would only be one of.
-3. Fresh reviewers move around whole plots in the real game, at a spread of the sizes files really
-   have. They compare every part with the same part on three real houses and three real yards: worse,
+3. Fresh reviewers move around buildings in the real game, at a spread of the sizes files really
+   have. They compare every part with the same part on three real houses: worse,
    as good or better. "Worse" must name a difference in the blocks. A few plots have planted faults,
    and a reviewer who misses them isn't counted. A part needs work when half or more of the counted
    reviewers find it worse than at least two of the three. Before anything is changed, look at it in
@@ -236,8 +214,8 @@ three reviewers finds worse than most real houses; red is two or more.
 - [ ] Do the windows show a room, not a row of lamps? Look at the middle floors, up close.
 - [ ] Is there a lamp in every floor, in the parts that always stay too? Otherwise small versions are
       dark inside.
-- [ ] Did I judge the whole plot: path, gate, fence, garden and the ground around it?
+- [ ] Did I judge how it meets the street and the buildings next to it?
 - [ ] Did I study real builds of this part before designing it?
-- [ ] Does anything in a yard already mean something in CodeCity? A tree is a commit, so no trees.
+- [ ] Does anything on the building already mean something in CodeCity? A tree is a commit, so no trees.
 - [ ] Did I leave the old medieval builds alone?
 - [ ] Have I said plainly what changed, what isn't done and what I couldn't check?

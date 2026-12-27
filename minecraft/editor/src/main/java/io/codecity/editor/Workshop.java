@@ -88,7 +88,7 @@ public final class Workshop {
   }
 
   /** A building as a file would get it, on that file's plot. */
-  record Preview(Place place, Place plot, String building, String yard, String palette) {}
+  record Preview(Place place, Place plot, String building, String palette) {}
 
   /** What the menus and outlines show, safe to read while the world changes. */
   record Shown(
@@ -295,7 +295,7 @@ public final class Workshop {
           Place plot = new Place(at.above(deep), size);
           put(m.blocks(), new Place(at, size));
           Place place = new Place(at.offset(m.at()), m.size());
-          preview = new Preview(place, plot, m.building(), m.yard(), m.palette());
+          preview = new Preview(place, plot, m.building(), m.palette());
         });
     show();
   }
@@ -512,25 +512,6 @@ public final class Workshop {
         (b, mark) -> {
           if (label.isEmpty()) mark.remove(Building.LABEL);
           else mark.putString(Building.LABEL, label);
-        });
-  }
-
-  /** Makes blocks of a yard one thing, or says they belong to nothing. */
-  void piece(Collection<BlockPos> spots, boolean one) {
-    mark(
-        spots,
-        (b, mark) -> {
-          if (one) mark.putInt(Building.PIECE, b.nextPiece());
-          else mark.remove(Building.PIECE);
-        });
-  }
-
-  void wayIn(Collection<BlockPos> spots, boolean in) {
-    mark(
-        spots,
-        (b, mark) -> {
-          if (in) mark.putBoolean(Building.WAY_IN, true);
-          else mark.remove(Building.WAY_IN);
         });
   }
 

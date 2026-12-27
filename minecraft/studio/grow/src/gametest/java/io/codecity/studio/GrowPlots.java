@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Grows plots with the mod's own code, without opening a window. Jobs are a file of lines
- * `FILE|building|yard|floors|plot|age|color|palette`, or `every` to check all sizes there are, new and ruined.
+ * `FILE|building|floors|plot|age|color|palette`, or `every` to check all sizes there are, new and ruined.
  */
 public class GrowPlots {
   private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -50,22 +50,21 @@ public class GrowPlots {
     else
       for (String job : Files.readAllLines(Path.of(jobs))) {
         String[] j = job.split("\\|");
-        // With a file number the pack picks the yard and palette, just as it does in the check.
-        long number = j.length > 8 ? Long.parseLong(j[8]) : 7;
+        // With a file number the pack picks the palette, just as it does in the check.
+        long number = j.length > 7 ? Long.parseLong(j[7]) : 7;
         Wanted file =
             new Wanted(
-                Integer.parseInt(j[4]), Integer.parseInt(j[3]), j[6], Integer.parseInt(j[5]),
+                Integer.parseInt(j[3]), Integer.parseInt(j[2]), j[5], Integer.parseInt(j[4]),
                 number);
-        BuildingPack one = j.length > 8 ? pack : onlyYard(pack, j[2]);
-        Optional<String> palette = j.length > 8 ? pack.palette(file) : Optional.of(j[7]);
-        if (!one.fitting(file).contains(j[1])) {
+        Optional<String> palette = j.length > 7 ? pack.palette(file) : Optional.of(j[6]);
+        if (!pack.fitting(file).contains(j[1])) {
           bad.add(job + " does not fit");
           continue;
         }
-        Made made = one.make(file, j[1], palette, builder);
+        Made made = pack.make(file, j[1], palette, builder);
         save(t.getLevel(), made, file.plot(), Path.of(j[0]));
         Wanted young = new Wanted(file.plot(), file.floors(), file.color(), 0, file.file());
-        Made built = file.age() == 0 ? made : one.make(young, j[1], palette, builder);
+        Made built = file.age() == 0 ? made : pack.make(young, j[1], palette, builder);
         Check.plot(made, built).forEach(b -> bad.add(job + ": " + b));
       }
     long notes = bad.stream().filter(b -> b.contains(": look, ")).count();
@@ -86,12 +85,6 @@ public class GrowPlots {
     }
     String json = Files.readString(from.resolve("codecity/pack").resolve(id + ".json"));
     return new BuildingPack(all, PackDraft.read(json));
-  }
-
-  private static BuildingPack onlyYard(BuildingPack pack, String yard) {
-    Map<String, Building> left = new TreeMap<>(pack.buildings());
-    left.entrySet().removeIf(e -> e.getValue().isYard() && !e.getKey().equals(yard));
-    return new BuildingPack(left, pack.draft());
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */

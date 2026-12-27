@@ -66,7 +66,6 @@ for h in 'ghtkuvowl':
             B[k]='cobweb' if l=='cobweb' else 'azalea_leaves[persistent=true]'
         if B[k].startswith('chiseled'): l='carved stone'
         if l=='flush window': l='window'
-        if k[1]<0: l='paving'
         if l in('stone','rubble') and k[1]<LOW: l='damp stone' if l=='stone' else 'damp rubble'
         if l=='loose window' and 'trapdoor' not in B[k]: l='window'
         if l=='window' and 'bars' in B[k]: l='bars'

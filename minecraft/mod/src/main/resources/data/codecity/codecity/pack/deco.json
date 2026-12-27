@@ -6,19 +6,8 @@
     "panel",
     "roof",
     "rail",
-    "path",
-    "path edge",
-    "path pattern",
-    "lawn",
-    "soil",
     "hedge",
-    "flowering hedge",
-    "flowers",
-    "pool",
-    "basin",
-    "garden light",
     "door light",
-    "pot",
     "trim",
     "metal",
     "foot",
@@ -26,7 +15,10 @@
     "room lamp",
     "window lamp"
   ],
-  "around": 2,
+  "ages": {
+    "from": 37,
+    "to": 63
+  },
   "palettes": {
     "Seaside": {
       "often": 1,
@@ -180,162 +172,6 @@
             }
           ]
         },
-        "path": {
-          "0": [
-            {
-              "block": "smooth_stone",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "smooth_stone",
-              "percent": 62
-            },
-            {
-              "block": "andesite",
-              "percent": 23
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 15
-            }
-          ],
-          "100": [
-            {
-              "block": "andesite",
-              "percent": 28
-            },
-            {
-              "block": "cobblestone",
-              "percent": 24
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 28
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 20
-            }
-          ]
-        },
-        "path edge": {
-          "0": [
-            {
-              "block": "polished_tuff",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_tuff",
-              "percent": 60
-            },
-            {
-              "block": "tuff",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "tuff",
-              "percent": 50
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 50
-            }
-          ]
-        },
-        "path pattern": {
-          "0": [
-            {
-              "block": "polished_blackstone_bricks",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_blackstone_bricks",
-              "percent": 60
-            },
-            {
-              "block": "cracked_polished_blackstone_bricks",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "cracked_polished_blackstone_bricks",
-              "percent": 40
-            },
-            {
-              "block": "blackstone",
-              "percent": 35
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 25
-            }
-          ]
-        },
-        "lawn": {
-          "0": [
-            {
-              "block": "grass_block",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "grass_block",
-              "percent": 72
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 28
-            }
-          ],
-          "100": [
-            {
-              "block": "coarse_dirt",
-              "percent": 55
-            },
-            {
-              "block": "podzol",
-              "percent": 30
-            },
-            {
-              "block": "grass_block",
-              "percent": 15
-            }
-          ]
-        },
-        "soil": {
-          "0": [
-            {
-              "block": "podzol",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "podzol",
-              "percent": 60
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "coarse_dirt",
-              "percent": 100
-            }
-          ]
-        },
         "hedge": {
           "0": [
             {
@@ -368,98 +204,6 @@
             }
           ]
         },
-        "flowering hedge": {
-          "0": [
-            {
-              "block": "flowering_azalea_leaves",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "azalea_leaves",
-              "percent": 60
-            },
-            {
-              "block": "pale_oak_leaves",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "pale_oak_leaves",
-              "percent": 30
-            },
-            {
-              "block": "mangrove_roots",
-              "percent": 35
-            },
-            {
-              "block": "air",
-              "percent": 35
-            }
-          ]
-        },
-        "flowers": {
-          "50": [
-            {
-              "block": "short_grass",
-              "percent": 45
-            },
-            {
-              "block": "fern",
-              "percent": 30
-            },
-            {
-              "block": "dead_bush",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "dead_bush",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "pool": {
-          "100": [
-            {
-              "block": "mud",
-              "percent": 100
-            }
-          ]
-        },
-        "basin": {
-          "100": [
-            {
-              "block": "cauldron",
-              "percent": 100
-            }
-          ]
-        },
-        "garden light": {
-          "50": [
-            {
-              "block": "sea_lantern",
-              "percent": 60
-            },
-            {
-              "block": "light_gray_concrete",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "gray_concrete",
-              "percent": 100
-            }
-          ]
-        },
         "door light": {
           "100": [
             {
@@ -469,18 +213,6 @@
             {
               "block": "air",
               "percent": 65
-            }
-          ]
-        },
-        "pot": {
-          "100": [
-            {
-              "block": "flower_pot",
-              "percent": 50
-            },
-            {
-              "block": "air",
-              "percent": 50
             }
           ]
         },
@@ -1468,162 +1200,6 @@
             }
           ]
         },
-        "path": {
-          "0": [
-            {
-              "block": "smooth_stone",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "smooth_stone",
-              "percent": 62
-            },
-            {
-              "block": "andesite",
-              "percent": 23
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 15
-            }
-          ],
-          "100": [
-            {
-              "block": "andesite",
-              "percent": 28
-            },
-            {
-              "block": "cobblestone",
-              "percent": 24
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 28
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 20
-            }
-          ]
-        },
-        "path edge": {
-          "0": [
-            {
-              "block": "polished_tuff",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_tuff",
-              "percent": 60
-            },
-            {
-              "block": "tuff",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "tuff",
-              "percent": 50
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 50
-            }
-          ]
-        },
-        "path pattern": {
-          "0": [
-            {
-              "block": "polished_blackstone_bricks",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_blackstone_bricks",
-              "percent": 60
-            },
-            {
-              "block": "cracked_polished_blackstone_bricks",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "cracked_polished_blackstone_bricks",
-              "percent": 40
-            },
-            {
-              "block": "blackstone",
-              "percent": 35
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 25
-            }
-          ]
-        },
-        "lawn": {
-          "0": [
-            {
-              "block": "grass_block",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "grass_block",
-              "percent": 72
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 28
-            }
-          ],
-          "100": [
-            {
-              "block": "coarse_dirt",
-              "percent": 55
-            },
-            {
-              "block": "podzol",
-              "percent": 30
-            },
-            {
-              "block": "grass_block",
-              "percent": 15
-            }
-          ]
-        },
-        "soil": {
-          "0": [
-            {
-              "block": "podzol",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "podzol",
-              "percent": 60
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "coarse_dirt",
-              "percent": 100
-            }
-          ]
-        },
         "hedge": {
           "0": [
             {
@@ -1656,98 +1232,6 @@
             }
           ]
         },
-        "flowering hedge": {
-          "0": [
-            {
-              "block": "flowering_azalea_leaves",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "azalea_leaves",
-              "percent": 60
-            },
-            {
-              "block": "pale_oak_leaves",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "pale_oak_leaves",
-              "percent": 30
-            },
-            {
-              "block": "mangrove_roots",
-              "percent": 35
-            },
-            {
-              "block": "air",
-              "percent": 35
-            }
-          ]
-        },
-        "flowers": {
-          "50": [
-            {
-              "block": "short_grass",
-              "percent": 45
-            },
-            {
-              "block": "fern",
-              "percent": 30
-            },
-            {
-              "block": "dead_bush",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "dead_bush",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "pool": {
-          "100": [
-            {
-              "block": "mud",
-              "percent": 100
-            }
-          ]
-        },
-        "basin": {
-          "100": [
-            {
-              "block": "cauldron",
-              "percent": 100
-            }
-          ]
-        },
-        "garden light": {
-          "50": [
-            {
-              "block": "sea_lantern",
-              "percent": 60
-            },
-            {
-              "block": "light_gray_concrete",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "gray_concrete",
-              "percent": 100
-            }
-          ]
-        },
         "door light": {
           "100": [
             {
@@ -1757,18 +1241,6 @@
             {
               "block": "air",
               "percent": 65
-            }
-          ]
-        },
-        "pot": {
-          "100": [
-            {
-              "block": "flower_pot",
-              "percent": 50
-            },
-            {
-              "block": "air",
-              "percent": 50
             }
           ]
         },
@@ -2604,9 +2076,5 @@
         }
       }
     }
-  },
-  "ages": {
-    "from": 37,
-    "to": 63
   }
 }

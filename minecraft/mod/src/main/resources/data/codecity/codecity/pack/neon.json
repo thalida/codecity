@@ -6,7 +6,6 @@
     "warm light",
     "green light",
     "pink light",
-    "ground light",
     "shine",
     "panel",
     "frame",
@@ -14,7 +13,6 @@
     "stone",
     "base",
     "ledge",
-    "board",
     "copper joint",
     "copper trim",
     "pipe",
@@ -27,20 +25,11 @@
     "smoke",
     "beacon",
     "beacon block",
-    "plants",
     "pot plants",
     "potted plant",
-    "moss ground",
-    "glow ground",
-    "glow plants",
     "crate",
-    "pallet",
-    "pool",
     "lamp",
     "switch",
-    "gate",
-    "road",
-    "path",
     "light tube",
     "machine",
     "cloth",
@@ -60,11 +49,13 @@
     "pink glass",
     "gray glass",
     "purple glass",
-    "hologram",
     "room lamp",
     "window lamp"
   ],
-  "around": 2,
+  "ages": {
+    "from": 0,
+    "to": 10
+  },
   "palettes": {
     "Chrome": {
       "often": 1,
@@ -155,14 +146,6 @@
             {
               "block": "gray_concrete",
               "percent": 92
-            }
-          ]
-        },
-        "ground light": {
-          "100": [
-            {
-              "block": "mud",
-              "percent": 100
             }
           ]
         },
@@ -343,32 +326,6 @@
             {
               "block": "air",
               "percent": 16
-            }
-          ]
-        },
-        "board": {
-          "50": [
-            {
-              "block": "dark_prismarine",
-              "percent": 78
-            },
-            {
-              "block": "moss_block",
-              "percent": 22
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_prismarine",
-              "percent": 22
-            },
-            {
-              "block": "moss_block",
-              "percent": 45
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 33
             }
           ]
         },
@@ -596,36 +553,6 @@
             }
           ]
         },
-        "plants": {
-          "50": [
-            {
-              "block": "azalea_leaves",
-              "percent": 55
-            },
-            {
-              "block": "pale_oak_leaves",
-              "percent": 45
-            }
-          ],
-          "100": [
-            {
-              "block": "azalea_leaves",
-              "percent": 30
-            },
-            {
-              "block": "pale_oak_leaves",
-              "percent": 30
-            },
-            {
-              "block": "mangrove_roots",
-              "percent": 20
-            },
-            {
-              "block": "air",
-              "percent": 20
-            }
-          ]
-        },
         "pot plants": {
           "50": [
             {
@@ -654,66 +581,6 @@
             }
           ]
         },
-        "moss ground": {
-          "50": [
-            {
-              "block": "moss_block",
-              "percent": 70
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "moss_block",
-              "percent": 40
-            },
-            {
-              "block": "podzol",
-              "percent": 25
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 35
-            }
-          ]
-        },
-        "glow ground": {
-          "50": [
-            {
-              "block": "warped_nylium",
-              "percent": 60
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "coarse_dirt",
-              "percent": 100
-            }
-          ]
-        },
-        "glow plants": {
-          "100": [
-            {
-              "block": "fern",
-              "percent": 40
-            },
-            {
-              "block": "short_grass",
-              "percent": 30
-            },
-            {
-              "block": "dead_bush",
-              "percent": 30
-            }
-          ]
-        },
         "crate": {
           "100": [
             {
@@ -730,28 +597,6 @@
             }
           ]
         },
-        "pallet": {
-          "50": [
-            {
-              "block": "spruce_planks",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
-        "pool": {
-          "100": [
-            {
-              "block": "mud",
-              "percent": 100
-            }
-          ]
-        },
         "lamp": {
           "100": [
             {
@@ -765,82 +610,6 @@
             {
               "block": "air",
               "percent": 100
-            }
-          ]
-        },
-        "gate": {
-          "100": [
-            {
-              "block": "warped_fence_gate",
-              "percent": 50
-            },
-            {
-              "block": "air",
-              "percent": 50
-            }
-          ]
-        },
-        "road": {
-          "50": [
-            {
-              "block": "gray_concrete",
-              "percent": 72
-            },
-            {
-              "block": "tuff",
-              "percent": 28
-            }
-          ],
-          "100": [
-            {
-              "block": "gray_concrete",
-              "percent": 30
-            },
-            {
-              "block": "tuff",
-              "percent": 30
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 22
-            },
-            {
-              "block": "moss_block",
-              "percent": 18
-            }
-          ]
-        },
-        "path": {
-          "50": [
-            {
-              "block": "smooth_stone",
-              "percent": 60
-            },
-            {
-              "block": "andesite",
-              "percent": 25
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 15
-            }
-          ],
-          "100": [
-            {
-              "block": "andesite",
-              "percent": 30
-            },
-            {
-              "block": "cobblestone",
-              "percent": 25
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 25
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 20
             }
           ]
         },
@@ -1263,14 +1032,6 @@
             {
               "block": "air",
               "percent": 35
-            }
-          ]
-        },
-        "hologram": {
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -2094,14 +1855,6 @@
             }
           ]
         },
-        "ground light": {
-          "100": [
-            {
-              "block": "mud",
-              "percent": 100
-            }
-          ]
-        },
         "shine": {
           "50": [
             {
@@ -2279,32 +2032,6 @@
             {
               "block": "air",
               "percent": 16
-            }
-          ]
-        },
-        "board": {
-          "50": [
-            {
-              "block": "dark_prismarine",
-              "percent": 78
-            },
-            {
-              "block": "moss_block",
-              "percent": 22
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_prismarine",
-              "percent": 22
-            },
-            {
-              "block": "moss_block",
-              "percent": 45
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 33
             }
           ]
         },
@@ -2524,36 +2251,6 @@
             }
           ]
         },
-        "plants": {
-          "50": [
-            {
-              "block": "azalea_leaves",
-              "percent": 55
-            },
-            {
-              "block": "pale_oak_leaves",
-              "percent": 45
-            }
-          ],
-          "100": [
-            {
-              "block": "azalea_leaves",
-              "percent": 30
-            },
-            {
-              "block": "pale_oak_leaves",
-              "percent": 30
-            },
-            {
-              "block": "mangrove_roots",
-              "percent": 20
-            },
-            {
-              "block": "air",
-              "percent": 20
-            }
-          ]
-        },
         "pot plants": {
           "50": [
             {
@@ -2582,66 +2279,6 @@
             }
           ]
         },
-        "moss ground": {
-          "50": [
-            {
-              "block": "moss_block",
-              "percent": 70
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "moss_block",
-              "percent": 40
-            },
-            {
-              "block": "podzol",
-              "percent": 25
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 35
-            }
-          ]
-        },
-        "glow ground": {
-          "50": [
-            {
-              "block": "warped_nylium",
-              "percent": 60
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "coarse_dirt",
-              "percent": 100
-            }
-          ]
-        },
-        "glow plants": {
-          "100": [
-            {
-              "block": "fern",
-              "percent": 40
-            },
-            {
-              "block": "short_grass",
-              "percent": 30
-            },
-            {
-              "block": "dead_bush",
-              "percent": 30
-            }
-          ]
-        },
         "crate": {
           "100": [
             {
@@ -2658,28 +2295,6 @@
             }
           ]
         },
-        "pallet": {
-          "50": [
-            {
-              "block": "spruce_planks",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
-        "pool": {
-          "100": [
-            {
-              "block": "mud",
-              "percent": 100
-            }
-          ]
-        },
         "lamp": {
           "100": [
             {
@@ -2693,82 +2308,6 @@
             {
               "block": "air",
               "percent": 100
-            }
-          ]
-        },
-        "gate": {
-          "100": [
-            {
-              "block": "warped_fence_gate",
-              "percent": 50
-            },
-            {
-              "block": "air",
-              "percent": 50
-            }
-          ]
-        },
-        "road": {
-          "50": [
-            {
-              "block": "gray_concrete",
-              "percent": 72
-            },
-            {
-              "block": "tuff",
-              "percent": 28
-            }
-          ],
-          "100": [
-            {
-              "block": "gray_concrete",
-              "percent": 30
-            },
-            {
-              "block": "tuff",
-              "percent": 30
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 22
-            },
-            {
-              "block": "moss_block",
-              "percent": 18
-            }
-          ]
-        },
-        "path": {
-          "50": [
-            {
-              "block": "smooth_stone",
-              "percent": 60
-            },
-            {
-              "block": "andesite",
-              "percent": 25
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 15
-            }
-          ],
-          "100": [
-            {
-              "block": "andesite",
-              "percent": 30
-            },
-            {
-              "block": "cobblestone",
-              "percent": 25
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 25
-            },
-            {
-              "block": "coarse_dirt",
-              "percent": 20
             }
           ]
         },
@@ -3245,14 +2784,6 @@
             {
               "block": "air",
               "percent": 35
-            }
-          ]
-        },
-        "hologram": {
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -3972,9 +3503,5 @@
         }
       }
     }
-  },
-  "ages": {
-    "from": 0,
-    "to": 10
   }
 }

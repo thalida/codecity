@@ -14,21 +14,20 @@ BUILD = STUDIO / "build"
 PLOTS = BUILD / "plots"
 SHIPPED = MINECRAFT / "mod/src/main/resources/data/codecity"
 STYLES = {
-    # Styles drawn by other scripts than pack.py and yard.py, in order. Each writes into build/STYLE/.
+    # Styles drawn by other scripts than pack.py, in order. Each writes into build/STYLE/.
     "medieval": [
         *([f"{h}.py"] for h in "oghktuvwl"),
         ["skin.py", *"oghktuvwl"],
-        ["yard.py"],
         ["pack.py", *"oghktuvwl"],
     ],
 }
 
 
 def scripts(style):
-    """Every other style is drawn by its pack.py and yard.py."""
+    """Every other style is drawn by its pack.py."""
     if not (STUDIO / "styles" / style).is_dir():
         sys.exit(f"no style called {style} in {STUDIO / 'styles'}")
-    return STYLES.get(style, [["pack.py"], ["yard.py"]])
+    return STYLES.get(style, [["pack.py"]])
 
 
 def java_home():

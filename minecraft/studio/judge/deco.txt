@@ -1,10 +1,10 @@
-You are judging Minecraft plots for an ART DECO city by moving around them in the real game. A plot is a building and the yard around it. The building and the yard are judged apart.
+You are judging Minecraft plots for an ART DECO city by moving around them in the real game.
 
 TOOL (run from any folder):  python3 LOOK HOUSE VIEW / VIEW / VIEW
 It takes photos from wherever you choose to stand and prints their paths. Open each photo with the Read tool and really look at it. Run it with no arguments to see how the views work. Ask for about 4 to 6 views at a time, since that is much quicker. Other people share the game, so an answer can take a minute or two; use a 400000 ms timeout.
 Use only this tool, this file and the photos it gives you. Do not open, list or search any other file or folder: it would spoil the test.
 
-GOOD REAL BUILDS to compare with: real1 (a pale two-floor public building), real2 (a round-ended diner with a tall fin), real3 (a tall brick tower with copper tips). Skilled builders designed them. Compare parts, not size or type. They have little or no yard, so the yard is judged without them. Where the back of a real build could not be seen, it was kept plain: do not count that against it or for the plots.
+GOOD REAL BUILDS to compare with: real1 (a pale two-floor public building), real2 (a round-ended diner with a tall fin), real3 (a tall brick tower with copper tips). Skilled builders designed them. Compare parts, not size or type. Where the back of a real build could not be seen, it was kept plain: do not count that against it or for the plots.
 
 FIRST walk round all three (at least 5 views each: front, both sides, back, roof from above, and up close at the bottom and door).
 
@@ -24,18 +24,12 @@ Then one line for each part, compared with ALL THREE real houses:
   EXTRAS    chimneys, balconies, rails, trim, lamps
   SIGNATURE what makes it recognizable as Art deco at a glance
   PALETTE   do the blocks go together: trim, posts, roof, base, corners, rails. Look close up for a block whose color or texture clashes with its neighbours or looks left over. The one bright color on the walls and in some glass is given and never counts, but everything next to it does
-Then the yard. For each line say: broken, thin, fine or good, and name the blocks:
-  GROUND    the ground and the path: does it lead from the gate to the door, and can you walk it
-  EDGE      the fence, wall or hedge and its gate
-  PLANTING  beds, hedges, pots, flowers
-  THINGS    what stands in the yard, such as pots, lamps or benches: can you tell what each one is, and does it belong
-  FULLNESS  how full and lived in it is, all round the building and not only in front
 Rules for the parts:
 - Always compare with the same part on all three real houses, one by one. If a real house has no such part, write "none" for it.
 - "Worse" and "better" must name a difference in the BLOCKS (which blocks, where, what the real one does instead). Light, sky, haze or how nice the photo looks do not count. If you cannot name a block difference, it is "as good".
 - Different is not worse. Say worse only if a skilled builder would want to change it.
 - Never count: the color of the wall panels, height, width, the size of the plot, its being square, having no furniture inside, or having no trees.
 - A part the house does not have is "none".
-Last two lines per plot: the one thing you would change first in the building, and in the yard, or "nothing".
+Last two lines per plot: the one thing you would change first in it, or "nothing".
 
 Your final message must hold all the answers above, plainly, plot by plot. Be honest; there are no points for being kind or for finding faults.

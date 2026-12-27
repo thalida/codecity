@@ -80,16 +80,6 @@ final class Look {
     full.forEach((label, spots) -> outline(spots, color(labels, label), 3));
   }
 
-  /** Every thing in a yard in a color of its own. */
-  static void pieces(Workshop.Place place, Building yard) {
-    Map<Integer, Set<BlockPos>> all = new java.util.HashMap<>();
-    for (BlockPos p : yard.blocks().keySet())
-      yard.piece(p)
-          .ifPresent(
-              n -> all.computeIfAbsent(n, k -> new HashSet<>()).add(p.offset(place.at())));
-    all.forEach((n, spots) -> outline(spots, wheel(n), 3));
-  }
-
   static void box(Workshop.Place place) {
     Gizmos.cuboid(around(place).inflate(.04), GizmoStyle.stroke(0x99FFFFFF, 2));
   }

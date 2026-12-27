@@ -325,402 +325,6 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
-  public void aYardFillsThePlotAndItsGateMeetsTheDoor(GameTestHelper t) throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    Map<BlockPos, BlockState> ring = new HashMap<>();
-    BlockState fence = Blocks.SPRUCE_FENCE.defaultBlockState();
-    for (int i = 0; i < WIDE; i++)
-      for (int j = 0; j < WIDE; j++) {
-        boolean edge = i == 0 || j == 0 || i == WIDE - 1 || j == WIDE - 1;
-        ring.put(new BlockPos(i, 0, j), edge ? fence : Blocks.GRAVEL.defaultBlockState());
-      }
-    ring.put(new BlockPos(2, 0, WIDE - 1), Blocks.SPRUCE_FENCE_GATE.defaultBlockState());
-    Building yard =
-        new Building(new Vec3i(WIDE, 1, WIDE), 0, ring, Map.of(), new CompoundTag())
-            .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
-            .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
-            .asYard(true);
-    BlockPos foot = m.at(m.w, HOUSE);
-    m.set(foot.offset(1, 1, WIDE - 1), Blocks.OAK_DOOR);
-    for (int z = 1; z < WIDE - 1; z++)
-      for (int x = 0; x < WIDE; x += WIDE - 1) m.set(foot.offset(x, 0, z), Blocks.OAK_PLANKS);
-    m.w.look();
-    m.w.change(m.id, s -> s.with("fence", yard));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
-    Workshop.Preview p = m.w.shown().preview();
-    t.assertTrue(p.building().equals(HOUSE) && p.yard().equals("fence"), "got " + p);
-    int front = plot - 1;
-    int gate = -1;
-    int door = -1;
-    for (int x = 0; x < plot; x++) {
-      BlockPos street = p.plot().at().offset(x, 0, front);
-      t.assertTrue(!world(t).getBlockState(street).isAir(), "nothing at the edge at " + x);
-      if (world(t).getBlockState(street).is(Blocks.SPRUCE_FENCE_GATE)) gate = x;
-      for (int z = 0; z < plot; z++) {
-        BlockState at = world(t).getBlockState(p.plot().at().offset(x, 1, z));
-        if (at.is(Blocks.OAK_DOOR)) door = x;
-      }
-    }
-    t.assertTrue(gate >= 0 && gate == door, "gate at " + gate + ", door at " + door);
-    for (BlockPos at : p.place().box())
-      t.assertTrue(!world(t).getBlockState(at).is(Blocks.GRAVEL), "the yard is in the building");
-
-    // A palette may take the door away with age. The way in still leads to where it was.
-    m.w.label(List.of(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1)), "trim");
-    List<Choice> gone = List.of(new Choice("air", 100));
-    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 0, gone)));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "Dark");
-    BlockPos corner = m.w.shown().preview().plot().at();
-    t.assertTrue(
-        world(t).getBlockState(corner.offset(gate, 0, front)).is(Blocks.SPRUCE_FENCE_GATE),
-        "the gate moved when the door went");
-    for (BlockPos at : m.w.shown().preview().place().box())
-      t.assertTrue(!world(t).getBlockState(at).is(Blocks.OAK_DOOR), "the door is still there");
-    t.succeed();
-  }
-
-  private static Map<BlockPos, CompoundTag> piece(
-      Map<BlockPos, BlockState> drawn, int number, Block... of) {
-    Map<BlockPos, CompoundTag> out = new HashMap<>();
-    drawn.forEach(
-        (p, s) -> {
-          if (!List.of(of).contains(s.getBlock())) return;
-          CompoundTag mark = new CompoundTag();
-          mark.putInt(Building.PIECE, number);
-          out.put(p, mark);
-        });
-    return out;
-  }
-
-  @GameTest
-  public void blocksOfAYardBecomeOnePieceAndKeepTheirLabel(GameTestHelper t) throws IOException {
-    Made m = make(t);
-    BlockPos foot = m.at(m.w, HOUSE);
-    BlockPos one = BlockPos.ZERO;
-    BlockPos other = new BlockPos(WIDE - 1, 0, 0);
-    m.w.label(List.of(foot.offset(one)), "trim");
-    m.w.piece(List.of(foot.offset(one)), true);
-    m.w.piece(List.of(foot.offset(other)), true);
-    Building b = m.pack(m.w).buildings().get(HOUSE);
-    t.assertTrue(b.piece(one).isPresent() && b.piece(other).isPresent(), "not marked");
-    t.assertTrue(!b.piece(one).equals(b.piece(other)), "two pieces share a number");
-    m.w.label(List.of(foot.offset(one)), "");
-    b = m.pack(m.w).buildings().get(HOUSE);
-    t.assertTrue(b.label(one).isEmpty() && b.piece(one).isPresent(), "the label took it along");
-    m.w.piece(List.of(foot.offset(one)), false);
-    b = m.pack(m.w).buildings().get(HOUSE);
-    t.assertTrue(b.piece(one).isEmpty(), "still a piece");
-    t.succeed();
-  }
-
-  @GameTest
-  public void whatTheBuildingWouldCutIsLeftOutOfTheYard(GameTestHelper t) throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    m.set(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1), Blocks.OAK_DOOR);
-    m.w.look();
-    // the house stands in the middle: one bed runs into it from the front, one stays clear behind it
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++) {
-        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
-        if (x == 0 || z == 0 || x == plot - 1 || z == plot - 1)
-          drawn.put(new BlockPos(x, 1, z), Blocks.OAK_FENCE.defaultBlockState());
-      }
-    for (int z = plot / 2; z < plot - 1; z++) {
-      drawn.put(new BlockPos(plot / 2, 0, z), Blocks.PODZOL.defaultBlockState());
-      drawn.put(new BlockPos(plot / 2, 1, z), Blocks.HAY_BLOCK.defaultBlockState());
-    }
-    // this one touches the bed, but nothing is in its way
-    drawn.put(new BlockPos(plot / 2 + 1, 1, plot - 2), Blocks.PUMPKIN.defaultBlockState());
-    drawn.put(new BlockPos(plot / 2, 1, 1), Blocks.MELON.defaultBlockState());
-    Map<BlockPos, CompoundTag> pieces = piece(drawn, 1, Blocks.HAY_BLOCK, Blocks.PODZOL);
-    pieces.putAll(piece(drawn, 2, Blocks.PUMPKIN));
-    Building yard =
-        new Building(new Vec3i(plot, 2, plot), 1, drawn, pieces, new CompoundTag())
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("beds", yard));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
-    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND + 1);
-    t.assertTrue(world(t).getBlockState(at.offset(plot / 2, 0, 1)).is(Blocks.MELON), "no melon");
-    t.assertTrue(
-        world(t).getBlockState(at.offset(plot / 2 + 1, 0, plot - 2)).is(Blocks.PUMPKIN),
-        "what only touches the bed went with it");
-    for (int z = 0; z < plot; z++)
-      t.assertTrue(
-          !world(t).getBlockState(at.offset(plot / 2, 0, z)).is(Blocks.HAY_BLOCK), "hay at " + z);
-    t.assertTrue(
-        world(t).getBlockState(at.offset(plot / 2, 0, plot - 1)).is(Blocks.OAK_FENCE), "no fence");
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++)
-        t.assertTrue(
-            world(t).getBlockState(at.offset(x, -1, z)).is(Blocks.MOSS_BLOCK),
-            "the ground is wrong at " + x + " " + z);
-    t.succeed();
-  }
-
-  @GameTest
-  public void aYardMayRiseAndSink(GameTestHelper t) throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    int deep = 3;
-    int high = 4;
-    // a bank along the back that runs into the building, and a hollow in a front corner
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++) {
-        boolean hollow = x < 3 && z > plot - 4;
-        int top = z < plot / 2 ? deep + high : hollow ? 1 : deep;
-        for (int y = 0; y < Math.max(top, deep); y++)
-          drawn.put(
-              new BlockPos(x, y, z),
-              (y < top ? Blocks.MOSS_BLOCK : Blocks.AIR).defaultBlockState());
-      }
-    Building yard =
-        new Building(new Vec3i(plot, deep + high, plot), deep, drawn, Map.of(), new CompoundTag())
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("banks", yard));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
-    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
-    for (int x = 0; x < plot; x++)
-      t.assertTrue(
-          world(t).getBlockState(at.offset(x, high, 0)).is(Blocks.MOSS_BLOCK), "no bank at " + x);
-    BlockPos hollow = at.offset(1, 0, plot - 2);
-    t.assertTrue(world(t).getBlockState(hollow).isAir(), "the hollow is filled in");
-    t.assertTrue(world(t).getBlockState(hollow.below()).isAir(), "the hollow is too shallow");
-    t.assertTrue(
-        world(t).getBlockState(hollow.below(2)).is(Blocks.MOSS_BLOCK), "the hollow has no floor");
-    t.succeed();
-  }
-
-  /**
-   * A closed box of planks with this many rows below the street, on a plot where a hill or a pit
-   * takes up all of the middle.
-   */
-  private static BlockPos boxOn(GameTestHelper t, int below, int from, int to)
-      throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    int wide = 7;
-    Map<BlockPos, BlockState> box = new HashMap<>();
-    for (BlockPos p : BlockPos.betweenClosed(0, 0, 0, wide - 1, 4, wide - 1)) {
-      boolean shell =
-          p.getX() % (wide - 1) == 0 || p.getZ() % (wide - 1) == 0 || p.getY() % 4 == 0;
-      // what is dug out below the street is kept as air, the way the editor saves it
-      if (shell || p.getY() < below)
-        box.put(p.immutable(), (shell ? Blocks.OAK_PLANKS : Blocks.AIR).defaultBlockState());
-    }
-    Building house =
-        new Building(new Vec3i(wide, 5, wide), below, box, Map.of(), new CompoundTag())
-            .withFloors(List.of(1));
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++) {
-        boolean middle = Math.min(x, z) > 3 && Math.max(x, z) < plot - 4;
-        for (int y = 0; y < 8 + Math.max(0, to); y++) {
-          boolean soil = y < 8 ? !(middle && y >= 8 + from) : middle && y < 8 + to;
-          if (soil || y < 8)
-            drawn.put(
-                new BlockPos(x, y, z),
-                (soil ? Blocks.MOSS_BLOCK : Blocks.AIR).defaultBlockState());
-        }
-      }
-    Building yard =
-        new Building(
-                new Vec3i(plot, 8 + Math.max(0, to), plot), 8, drawn, Map.of(), new CompoundTag())
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("box", house).with("land", yard));
-    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "box", "");
-    Workshop.Preview p = m.w.shown().preview();
-    t.assertTrue(p != null && p.yard().equals("land"), "got " + p);
-    BlockPos at = p.plot().at().atY(Workshop.GROUND + 1).offset(plot / 2, 0, plot / 2);
-    int planks = 0;
-    for (BlockPos b : p.plot().box()) if (world(t).getBlockState(b).is(Blocks.OAK_PLANKS)) planks++;
-    long whole = box.values().stream().filter(s -> s.is(Blocks.OAK_PLANKS)).count();
-    t.assertTrue(planks == whole, planks + " planks of " + whole);
-    for (int y = 1; y < 4; y++)
-      t.assertTrue(
-          world(t).getBlockState(at.above(y - below)).isAir(), "the room is filled at " + y);
-    return at;
-  }
-
-  @GameTest
-  public void groundThatWearsAwayShowsTheYardBelow(GameTestHelper t) throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    BlockPos step = m.at(m.w, HOUSE).offset(2, -1, WIDE);
-    m.set(step, Blocks.PACKED_MUD);
-    m.w.look();
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++)
-        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
-    Building yard =
-        new Building(new Vec3i(plot, 1, plot), 1, drawn, Map.of(), new CompoundTag()).asYard(true);
-    m.w.change(m.id, s -> s.with("lawn", yard));
-    m.w.label(List.of(m.at(m.w, HOUSE).offset(2, 0, WIDE)), "trim");
-    List<Choice> gone = List.of(new Choice("air", 100));
-    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 100, gone)));
-    for (int age : new int[] {0, 100}) {
-      m.w.preview(m.id, new Wanted(plot, 2, "red", age, 7), "", "Dark");
-      BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
-      int mud = 0;
-      for (int x = 0; x < plot; x++)
-        for (int z = 0; z < plot; z++) {
-          BlockState ground = world(t).getBlockState(at.offset(x, 0, z));
-          if (ground.is(Blocks.PACKED_MUD)) mud++;
-          else t.assertTrue(ground.is(Blocks.MOSS_BLOCK), "a hole at " + x + " " + z + ", age " + age);
-        }
-      t.assertTrue(mud > 0 == (age == 0), mud + " spots of its own ground at age " + age);
-    }
-    t.succeed();
-  }
-
-  @GameTest
-  public void anyBlockCanBeTheWayIn(GameTestHelper t) throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    // no door and no gate: a hatch left of the middle of the house, and a lamp in the hedge
-    m.set(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1), Blocks.OAK_TRAPDOOR);
-    m.w.look();
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < 3; x++)
-      for (int z = 0; z < 2; z++) drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
-    BlockPos lamp = new BlockPos(1, 0, 1);
-    drawn.put(lamp, Blocks.GLOWSTONE.defaultBlockState());
-    CompoundTag in = new CompoundTag();
-    in.putBoolean(Building.WAY_IN, true);
-    Building yard =
-        new Building(new Vec3i(3, 1, 2), 1, drawn, Map.of(lamp, in), new CompoundTag())
-            .withRepeats(Way.ACROSS, List.of(new Span(0, 0), new Span(2, 2)))
-            .withRepeats(Way.BACK, List.of(new Span(0, 0)))
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("hedge", yard));
-    m.w.wayIn(List.of(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1)), true);
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
-    Workshop.Preview p = m.w.shown().preview();
-    BlockPos corner = p.plot().at().atY(Workshop.GROUND);
-    List<Integer> hatches = new ArrayList<>();
-    List<Integer> lamps = new ArrayList<>();
-    for (int x = 0; x < plot; x++) {
-      if (world(t).getBlockState(corner.offset(x, 0, plot - 1)).is(Blocks.GLOWSTONE)) lamps.add(x);
-      for (int z = 0; z < plot; z++)
-        if (world(t).getBlockState(corner.offset(x, 2, z)).is(Blocks.OAK_TRAPDOOR)) hatches.add(x);
-    }
-    t.assertTrue(!hatches.contains(plot / 2), "it needs a way in that isn't in the middle");
-    t.assertTrue(lamps.equals(hatches), "way in at " + hatches + ", the yard's at " + lamps);
-    t.succeed();
-  }
-
-  @GameTest
-  public void aHouseMayFloatOverAPit(GameTestHelper t) throws IOException {
-    BlockPos at = boxOn(t, -3, -4, 0);
-    for (int y = -4; y < 3; y++)
-      t.assertTrue(world(t).getBlockState(at.above(y)).isAir(), "something is under it at " + y);
-    t.assertTrue(world(t).getBlockState(at.above(-5)).is(Blocks.MOSS_BLOCK), "the pit is bottomless");
-    t.succeed();
-  }
-
-  @GameTest
-  public void aHouseMayBeDugIntoAHill(GameTestHelper t) throws IOException {
-    BlockPos at = boxOn(t, 0, 0, 7);
-    for (int y = 5; y < 7; y++)
-      t.assertTrue(
-          world(t).getBlockState(at.above(y)).is(Blocks.MOSS_BLOCK), "no hill on the roof at " + y);
-    t.succeed();
-  }
-
-  @GameTest
-  public void aHouseMayFloatInsideAHill(GameTestHelper t) throws IOException {
-    BlockPos at = boxOn(t, -2, 0, 9);
-    t.assertTrue(world(t).getBlockState(at.above(1)).is(Blocks.MOSS_BLOCK), "no soil under it");
-    t.assertTrue(world(t).getBlockState(at.above(8)).is(Blocks.MOSS_BLOCK), "no soil over it");
-    t.succeed();
-  }
-
-  @GameTest
-  public void aHouseMayBeUnderTheStreet(GameTestHelper t) throws IOException {
-    BlockPos at = boxOn(t, 5, 0, 0);
-    t.assertTrue(world(t).getBlockState(at.below()).is(Blocks.OAK_PLANKS), "no roof at the street");
-    t.succeed();
-  }
-
-  @GameTest
-  public void nothingFromTheYardStandsOnTheBuildingsOwnGround(GameTestHelper t)
-      throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    BlockPos house = m.at(m.w, HOUSE);
-    for (int z = WIDE; z < WIDE + 2; z++) m.set(house.offset(2, -1, z), Blocks.PACKED_MUD);
-    m.w.look();
-    // every other spot has something of its own, so one of two spots in a row always does
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++) {
-        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
-        if ((x + z) % 2 == 0)
-          drawn.put(new BlockPos(x, 1, z), Blocks.MELON.defaultBlockState());
-      }
-    Building yard =
-        new Building(new Vec3i(plot, 2, plot), 1, drawn, Map.of(), new CompoundTag())
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("melons", yard));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
-    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
-    int path = 0;
-    int melons = 0;
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++) {
-        boolean melon = world(t).getBlockState(at.offset(x, 1, z)).is(Blocks.MELON);
-        if (melon) melons++;
-        if (!world(t).getBlockState(at.offset(x, 0, z)).is(Blocks.PACKED_MUD)) continue;
-        path++;
-        t.assertTrue(!melon, "a melon stands on the path at " + x + " " + z);
-      }
-    t.assertTrue(path > 0, "no path at all");
-    t.assertTrue(melons > 0, "no melons at all");
-    t.succeed();
-  }
-
-  @GameTest
-  public void nothingOnTheEdgeIsLeftHangingFromALeftOutPiece(GameTestHelper t)
-      throws IOException {
-    Made m = make(t);
-    int plot = 21;
-    Map<BlockPos, BlockState> drawn = new HashMap<>();
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++)
-        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
-    // a beam on one post, from over the edge right into the building
-    int middle = plot / 2;
-    for (int y = 1; y < 3; y++)
-      drawn.put(new BlockPos(middle, y, plot - 2), Blocks.MELON.defaultBlockState());
-    for (int z = middle; z < plot; z++)
-      drawn.put(new BlockPos(middle, 3, z), Blocks.MELON.defaultBlockState());
-    // and a post that stands on the edge by itself
-    for (int y = 1; y < 4; y++)
-      drawn.put(new BlockPos(2, y, plot - 1), Blocks.PUMPKIN.defaultBlockState());
-    Building yard =
-        new Building(
-                new Vec3i(plot, 4, plot), 1, drawn, piece(drawn, 1, Blocks.MELON), new CompoundTag())
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("beam", yard));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
-    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
-    int post = 0;
-    for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++)
-        for (int y = 1; y < 4; y++) {
-          BlockState s = world(t).getBlockState(at.offset(x, y, z));
-          t.assertTrue(!s.is(Blocks.MELON), "part of the beam is left at " + x + " " + y + " " + z);
-          if (s.is(Blocks.PUMPKIN)) post++;
-        }
-    t.assertTrue(post == 3, "the post on the edge should stay, found " + post);
-    t.succeed();
-  }
-
-  @GameTest
   public void whatAgeLeavesHangingGoesToo(GameTestHelper t) throws IOException {
     Made m = make(t);
     BlockPos foot = m.at(m.w, HOUSE);
@@ -749,6 +353,18 @@ public final class WorkshopGameTest {
   }
 
   @GameTest
+  public void aBuildingStandsRightAtTheStreet(GameTestHelper t) throws IOException {
+    Made m = make(t);
+    int plot = 21;
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    Workshop.Preview p = m.w.shown().preview();
+    int deep = p.place().size().getZ();
+    t.assertTrue(deep < plot, "it needs a building that is less deep than its plot");
+    t.assertTrue(p.place().at().getZ() - p.plot().at().getZ() == plot - deep, "got " + p);
+    t.succeed();
+  }
+
+  @GameTest
   public void bothHalvesOfADoorChangeTogether(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;
@@ -757,33 +373,27 @@ public final class WorkshopGameTest {
     CompoundTag frame = new CompoundTag();
     frame.putString(Building.LABEL, "frame");
     for (int x = 0; x < plot; x++)
-      for (int z = 0; z < plot; z++) {
-        drawn.put(new BlockPos(x, 0, z), Blocks.MOSS_BLOCK.defaultBlockState());
-        if ((x + z) % 2 == 0) continue;
-        BlockState door = Blocks.OAK_DOOR.defaultBlockState();
-        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
-          BlockPos p = new BlockPos(x, half == DoubleBlockHalf.LOWER ? 1 : 2, z);
-          drawn.put(p, door.setValue(DoorBlock.HALF, half));
-          labels.put(p, frame);
-        }
+      for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+        BlockPos p = new BlockPos(x, half == DoubleBlockHalf.LOWER ? 0 : 1, 0);
+        drawn.put(p, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, half));
+        labels.put(p, frame);
       }
-    Building yard =
-        new Building(new Vec3i(plot, 3, plot), 1, drawn, labels, new CompoundTag())
-            .asYard(true);
+    Building doors =
+        new Building(new Vec3i(plot, 2, 1), 0, drawn, labels, new CompoundTag())
+            .withFloors(List.of(0));
     List<Choice> either = List.of(new Choice("birch_door", 50), new Choice("air", 50));
     m.w.change(
         m.id,
-        s -> s.with("doors", yard).edit(d -> d.setBlocks("Dark", Rows.LABELS, "frame", 0, either)));
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "Dark");
-    BlockPos at = m.w.shown().preview().plot().at().atY(Workshop.GROUND);
+        s -> s.with("doors", doors).edit(d -> d.setBlocks("Dark", Rows.LABELS, "frame", 0, either)));
+    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "doors", "Dark");
+    BlockPos at = m.w.shown().preview().place().at();
     Set<Boolean> seen = new HashSet<>();
-    for (int z : new int[] {0, plot - 1})
-      for (int x = 1 - z % 2; x < plot; x += 2) {
-        boolean lower = world(t).getBlockState(at.offset(x, 1, z)).is(Blocks.BIRCH_DOOR);
-        boolean upper = world(t).getBlockState(at.offset(x, 2, z)).is(Blocks.BIRCH_DOOR);
-        t.assertTrue(lower == upper, "half a door at " + x + " " + z);
-        seen.add(lower);
-      }
+    for (int x = 0; x < plot; x++) {
+      boolean lower = world(t).getBlockState(at.offset(x, 0, 0)).is(Blocks.BIRCH_DOOR);
+      boolean upper = world(t).getBlockState(at.offset(x, 1, 0)).is(Blocks.BIRCH_DOOR);
+      t.assertTrue(lower == upper, "half a door at " + x);
+      seen.add(lower);
+    }
     t.assertTrue(seen.size() == 2, "some doors should stay and some go");
     t.succeed();
   }
@@ -792,43 +402,37 @@ public final class WorkshopGameTest {
   public void rowsBelowTheStreetReplaceTheGround(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;
-    m.set(m.at(m.w, HOUSE).offset(1, 1, WIDE - 1), Blocks.OAK_DOOR);
-    m.w.look();
     BlockState path = Blocks.PACKED_MUD.defaultBlockState();
     Map<BlockPos, BlockState> strip = new HashMap<>();
     for (int z = 0; z < WIDE; z++) strip.put(new BlockPos(2, 0, z), path);
-    for (int x : new int[] {0, 4})
-      strip.put(new BlockPos(x, 1, WIDE - 1), Blocks.SPRUCE_FENCE_GATE.defaultBlockState());
-    Building yard =
+    strip.put(new BlockPos(2, 1, 0), Blocks.OAK_PLANKS.defaultBlockState());
+    Building drawn =
         new Building(new Vec3i(WIDE, 2, WIDE), 1, strip, Map.of(), new CompoundTag())
-            .withRepeats(Way.ACROSS, List.of(new Span(1, 1), new Span(3, 3)))
-            .withRepeats(Way.BACK, List.of(new Span(1, 1), new Span(3, 3)))
-            .asYard(true);
-    m.w.change(m.id, s -> s.with("path", yard));
+            .withFloors(List.of(1));
+    m.w.change(m.id, s -> s.with("path", drawn));
     BlockPos at = m.at(m.w, "path");
     t.assertTrue(at.getY() == Workshop.GROUND, "stands at " + at);
     m.stands(m.w);
     m.w.look();
     t.assertTrue(
-        m.pack(m.w).buildings().get("path").blocks().equals(yard.blocks()),
+        m.pack(m.w).buildings().get("path").blocks().equals(drawn.blocks()),
         "the ground around it became part of it");
     m.w.change(m.id, s -> s.with("path", null));
     t.assertTrue(world(t).getBlockState(at.offset(2, 0, 0)).is(Ground.BLOCK), "left a hole");
-    m.w.change(m.id, s -> s.with("path", yard));
+    m.w.change(m.id, s -> s.with("path", drawn));
 
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "path", "");
     Workshop.Preview p = m.w.shown().preview();
-    int door = 1;
+    BlockPos corner = p.plot().at().atY(Workshop.GROUND);
+    int middle = plot / 2;
     for (int x = 0; x < plot; x++)
       t.assertTrue(
-          world(t).getBlockState(p.plot().at().atY(Workshop.GROUND).offset(x, 0, plot - 1))
-              .is(x == door ? Blocks.PACKED_MUD : Ground.BLOCK),
+          world(t).getBlockState(corner.offset(x, 0, plot - 1))
+              .is(x == middle ? Blocks.PACKED_MUD : Ground.BLOCK),
           "the ground is wrong at " + x);
-    t.assertTrue(p.place().at().getY() == Workshop.GROUND + 1, "the house sank too");
-    m.w.preview(m.id, new Wanted(WIDE - 2, 1, "red", 0, 7), "", "");
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), HOUSE, "");
     t.assertTrue(
-        world(t).getBlockState(p.plot().at().atY(Workshop.GROUND).offset(door, 0, plot - 1))
-            .is(Ground.BLOCK),
+        world(t).getBlockState(corner.offset(middle, 0, plot - 1)).is(Ground.BLOCK),
         "the last path is still there");
     t.succeed();
   }

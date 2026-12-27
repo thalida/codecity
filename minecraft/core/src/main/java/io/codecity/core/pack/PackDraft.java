@@ -26,7 +26,6 @@ public final class PackDraft {
   private static final String FREQUENCY = "often";
   private static final String PATCH = "patch";
   private static final String BESIDE = "beside";
-  private static final String AROUND = "around";
   private static final String NIGHT = "night";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -346,15 +345,6 @@ public final class PackDraft {
 
   public void setMostBeside(Optional<Integer> blocks) {
     setBlocks(BESIDE, blocks);
-  }
-
-  /** The blocks of plot that stay free on each side of a building, so its yard can go around it. */
-  public int leastAround() {
-    return pack.has(AROUND) ? pack.get(AROUND).getAsInt() : 0;
-  }
-
-  public void setLeastAround(int blocks) {
-    setBlocks(AROUND, blocks == 0 ? Optional.empty() : Optional.of(blocks));
   }
 
   /** Whether it's compared with real builds at night, for eras that are mostly shown that way. */

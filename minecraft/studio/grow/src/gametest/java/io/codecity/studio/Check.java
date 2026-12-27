@@ -36,8 +36,6 @@ final class Check {
     if (made == built && blocks.values().stream().noneMatch(s -> s.getBlock() instanceof DoorBlock))
       out.add("look, no door");
     blocks.values().removeIf(s -> s.is(Blocks.LIGHT));
-    long bare = made.yard().isEmpty() ? 0 : bare(blocks.keySet());
-    if (bare > 0) out.add("look, " + bare + " spots of the plot have no ground");
     Set<BlockPos> loose = loose(blocks);
     Map<BlockPos, BlockState> young = new HashMap<>(built.blocks());
     young.values().removeIf(s -> s.isAir() || s.is(Blocks.LIGHT));
@@ -58,15 +56,8 @@ final class Check {
     return out;
   }
 
-  private static long bare(Set<BlockPos> blocks) {
-    BoundingBox plot = BoundingBox.encapsulatingPositions(blocks).orElseThrow();
-    long all = (long) plot.getXSpan() * plot.getZSpan();
-    return all - blocks.stream().filter(p -> p.getY() <= 0).map(p -> p.atY(0)).distinct().count();
-  }
-
   /** Where something could stand that is shut off from outside and gets no light. */
   private static Set<BlockPos> dark(Made made, Map<BlockPos, BlockState> blocks) {
-    // The way out of a corner by the wall can lead through the yard, so all of the plot counts.
     BoundingBox plot = BoundingBox.encapsulatingPositions(blocks.keySet()).orElseThrow();
     BlockPos low = new BlockPos(plot.minX() - 1, plot.minY(), plot.minZ() - 1);
     BlockPos high = new BlockPos(plot.maxX() + 1, plot.maxY() + 1, plot.maxZ() + 1);

@@ -39,9 +39,6 @@ class ShapeTest {
   void neverStandsOnAPlotThatIsTooSmall() {
     assertTrue(ANY.on(17, 3, 1).isPresent(), "it can leave out the column that repeats");
     assertTrue(ANY.on(16, 3, 1).isEmpty());
-    assertEquals(17, ANY.on(21, 2, 3, 1).orElseThrow().x().length,
-        "2 blocks stay free on each side");
-    assertTrue(ANY.on(20, 2, 3, 1).isEmpty());
   }
 
   @Test
@@ -77,18 +74,5 @@ class ShapeTest {
     Shape none =
         new Shape(9, 9, 9, List.of(), List.of(), List.of(), List.of(), OptionalInt.empty());
     assertTrue(none.on(18, 1, 1).isEmpty());
-  }
-
-  @Test
-  void aYardFillsItsPlotFromWhicheverPartRepeats() {
-    for (Span repeats : List.of(new Span(0, 0), new Span(2, 2))) {
-      Shape yard =
-          new Shape(
-              3, 1, 3, List.of(), List.of(repeats), List.of(repeats), List.of(),
-              OptionalInt.empty());
-      var g = yard.over(10, 7, OptionalInt.empty(), OptionalInt.empty()).orElseThrow();
-      assertTrue(IntStream.of(g.x()).noneMatch(i -> i < 0), "a gap across at " + repeats);
-      assertTrue(IntStream.of(g.z()).noneMatch(i -> i < 0), "a gap behind at " + repeats);
-    }
   }
 }

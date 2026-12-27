@@ -55,7 +55,7 @@ def terrace(kinds, floors, deep=16):
         chimney(b, W - 2 if kind == "end" else u, 4, T + 1, top + 6, 2, 3)
         if kind == "end":
             break
-        # a path past every door keeps the way to each one free of the yard's things
+        # a path past every door
         lane, step = (u if u else HOME - 3, u + (HALF if kind == "half" else HOME) - 1), u + 7
         for a, c, o in ((*lane, 5), (*lane, 4), *(() if kind == "half" else ((step, step + 2, 3),))):
             F.box(a, c, -1, -1, o, o, "smooth_stone")

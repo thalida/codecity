@@ -57,8 +57,7 @@ def labels_of(blocks, by):
     return {k: by[base(v)] for k, v in blocks.items() if base(v) in by}
 
 
-def write(name, blocks, by, x=(), z=(), y=(), floors=(), pieces=None, ways=()):
-    """ways are the spots people come in at, where that isn't a door or a gate."""
+def write(name, blocks, by, x=(), z=(), y=(), floors=()):
     lo = [min(k[i] for k in blocks) for i in range(3)]
     at = {tuple(k[i] - lo[i] for i in range(3)): v for k, v in blocks.items()}
     rows = sorted(at.items(), key=lambda e: (late(e[1]), e[0][1]))
@@ -67,11 +66,6 @@ def write(name, blocks, by, x=(), z=(), y=(), floors=(), pieces=None, ways=()):
         f.writelines("%d %d %d minecraft:%s\n" % (*k, v) for k, v in rows)
     with open(f"pk/{name}.marks", "w") as f:
         f.writelines("%d %d %d %s\n" % (*k, v) for k, v in labels_of(at, by).items())
-    with open(f"pk/{name}.ways", "w") as f:
-        f.writelines("%d %d %d\n" % tuple(k[i] - lo[i] for i in range(3)) for k in ways)
-    if pieces is not None:
-        with open(f"pk/{name}.pieces", "w") as f:
-            f.writelines("%d %d %d %d\n" % (*(k[i] - lo[i] for i in range(3)), n) for k, n in pieces.items())
     moved = lambda parts, i: [(a - lo[i], c - lo[i]) for a, c in parts]  # noqa: E731
     grow = {"x": moved(x, 0), "z": moved(z, 2), "y": moved(y, 1), "floors": [f - lo[1] for f in floors], "below": -lo[1]}
     with open(f"pk/{name}.grow", "w") as f:
@@ -79,15 +73,15 @@ def write(name, blocks, by, x=(), z=(), y=(), floors=(), pieces=None, ways=()):
     print(name, len(at))
 
 
-def grown(src, most=None, yard=False):
+def grown(src, most=None):
     g = eval(Path(f"pk/{src}.grow").read_text())
     about = {"floors": Ints(g["floors"])} if g["floors"] else {}
     about |= {k: Ints(v for part in sorted(g[a]) for v in part) for k, a in (("across", "x"), ("back", "z"), ("up", "y")) if g[a]}
-    return about | ({"most floors": most} if most else {}) | ({"yard": True} if yard else {})
+    return about | ({"most floors": most} if most else {})
 
 
-def every(names, yards, most):
-    """All of a style's buildings and yards, once each has been drawn."""
-    if not all(os.path.exists(f"pk/{n}.grow") for n in (*names, *yards)):
+def every(names, most):
+    """All of a style's buildings, once each has been drawn."""
+    if not all(os.path.exists(f"pk/{n}.grow") for n in names):
         return {}
-    return {n: (n, grown(n, most.get(n))) for n in names} | {n: (n, grown(n, yard=True)) for n in yards}
+    return {n: (n, grown(n, most.get(n))) for n in names}

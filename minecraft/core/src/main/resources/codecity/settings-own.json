@@ -154,13 +154,5 @@
       "max": 32,
       "step": 1
     }
-  },
-  "YARDS": {
-    "SHOWN": {
-      "kind": "toggle",
-      "default": true,
-      "label": "Show yards",
-      "tip": "Gives every building its yard. Without yards, buildings fill the width of their plots and stand right at the street."
-    }
   }
 }

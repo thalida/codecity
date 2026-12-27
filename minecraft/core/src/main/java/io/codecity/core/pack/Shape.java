@@ -2,11 +2,9 @@ package io.codecity.core.pack;
 
 import io.codecity.core.pack.Grow.Span;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.stream.IntStream;
 
 /**
  * How big a building is as drawn, and how it may grow.
@@ -38,40 +36,12 @@ public record Shape(
 
   /** This building on a file's square plot, or empty if it can't be. */
   public Optional<Grown> on(int plot, int wanted, long file) {
-    return on(plot, 0, wanted, file);
-  }
-
-  /** The same, with this many blocks of the plot left free on each side. */
-  public Optional<Grown> on(int plot, int free, int wanted, long file) {
     if (wanted > most.orElse(wanted)) return Optional.empty();
-    Optional<int[]> x = Grow.across(wide, across, plot - 2 * free, file);
+    Optional<int[]> x = Grow.across(wide, across, plot, file);
     Optional<int[]> y = Grow.up(tall, floors, up, wanted, file);
-    Optional<int[]> z = Grow.across(deep, back, plot - 2 * free, file);
+    Optional<int[]> z = Grow.across(deep, back, plot, file);
     if (x.isEmpty() || y.isEmpty() || z.isEmpty()) return Optional.empty();
     return Optional.of(new Grown(x.get(), y.get(), z.get()));
-  }
-
-  /**
-   * This yard over a whole plot, or empty if it can't be.
-   *
-   * @param gate the column with its gate, and where that has to go; in the middle without one
-   */
-  public Optional<Grown> over(int plot, long file, OptionalInt gate, OptionalInt door) {
-    Optional<int[]> middle = filled(wide, across, plot, file);
-    Optional<int[]> x =
-        gate.isEmpty() || door.isEmpty()
-            ? middle
-            : Grow.around(wide, across, plot, file, gate.getAsInt(), door.getAsInt()).or(() -> middle);
-    Optional<int[]> z = filled(deep, back, plot, file);
-    if (x.isEmpty() || z.isEmpty()) return Optional.empty();
-    return Optional.of(new Grown(x.get(), IntStream.range(0, tall).toArray(), z.get()));
-  }
-
-  /** Keeps the middle in the middle, unless only repeating more on one side fills the plot. */
-  private static Optional<int[]> filled(int size, List<Span> repeats, int plot, long file) {
-    Optional<int[]> even = Grow.around(size, repeats, plot, file, size / 2, plot / 2);
-    if (even.isPresent() && Arrays.stream(even.get()).noneMatch(i -> i < 0)) return even;
-    return Grow.across(size, repeats, plot, file).filter(all -> all.length == plot).or(() -> even);
   }
 
   /** Every number of floors it can have, up to a highest one, as runs without a gap. */

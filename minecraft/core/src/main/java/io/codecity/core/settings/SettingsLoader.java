@@ -42,7 +42,7 @@ public final class SettingsLoader {
     return worldLayout(world);
   }
 
-  /** Plots are whole blocks wide, so a building and its yard fill them to the edge. */
+  /** Plots are whole blocks wide, so a building fills them to the edge. */
   static LayoutSettings worldLayout(JsonObject all) {
     double margin = number(all, "STREET_SPACE", "AROUND") * BlockGrid.UNITS_PER_BLOCK;
     return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin);
@@ -133,11 +133,6 @@ public final class SettingsLoader {
 
   public static int streetNameOutline() {
     return rgb(value(world, "STREETS", "LABEL_STROKE"));
-  }
-
-  /** Without yards, buildings stand right at the street. */
-  public static boolean yards() {
-    return value(world, "YARDS", "SHOWN").getAsBoolean();
   }
 
   public static boolean givesMap() {
