@@ -83,3 +83,9 @@ STREETS = street.PIECES
 ROAD_LABELS = street.LABELS
 for p in PALETTES.values():
     p["blocks"].update(street.rows(p["blocks"]))
+
+# The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
+PLAIN = {
+    "back": {"off": ("trim", "rail", "post", "lamp"), "flat": ("trim", "corner stone"), "small": True},
+    "side": {"off": ("trim",)},
+}
