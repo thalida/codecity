@@ -1,6 +1,6 @@
 """The neon pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,re,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN; import street
 class Ints(list): pass
 HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True}; AGES=(0,10)
 # a block's label says what it is; each palette says what that becomes
@@ -68,3 +68,5 @@ def cool(k,to):
     new=next(b for b,l in BY.items() if l==to); return {0:[new],**R[to]}
 VERDIGRIS={0:['waxed_oxidized_cut_copper'],50:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',30)),100:C(('waxed_oxidized_cut_copper',40),('dark_prismarine',60))}  # it paves yards too, so it never falls away
 PALETTES={'Chrome':like(),'Glacier':like(copper_trim=VERDIGRIS,vent={0:['waxed_oxidized_copper_trapdoor'],100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}
+STREETS=street.PIECES; ROAD_LABELS=street.LABELS
+for p in PALETTES.values(): p['blocks'].update(street.rows(p['blocks']))
