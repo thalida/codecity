@@ -162,6 +162,10 @@ def gable(s,far,c,legs,ends,base,R,kind):
         box(s,(c-1,c,c+1),base-1) if 0 else None
         for u in(c-1,c,c+1): out(s,u,base+1,None)
     else: pane(s,c,base-1); shut(s,c-1,base-1); shut(s,c+1,base-1)
+    for u in range(ends[0]+1,ends[1]):  # a strip of timber inside the edge, over the slates' cut ends
+        v=u+(1 if u<c else -1); q,e=at(s,u,0,s[1]),at(s,v,0,s[1])
+        for y in range(max(base+1,seen(u,s[1])),R.top(q[0],q[2])):
+            if c not in(u,v) and (e[0],y,e[2]) not in b.d: out(s,v,y,BP)
 for x in(1,9):
     for z in range(1,ZE+1):
         for y in range(A2+1,R.seen[(x,z)]): p(x,y,z,WALL)
@@ -179,7 +183,7 @@ class Turn:
     def __init__(s,sign,line): s.g,s.l=sign,line; s.t={'south':'east' if sign>0 else 'west','north':'west' if sign>0 else 'east','east':'south','west':'north'}
     def at(s,u,o): return (s.l+s.g*o,u)
     def p(s,u,y,o,v): x,z=s.at(u,o); p(x,y,z,re.sub(r'facing=(\w+)',lambda m:'facing='+s.t[m[1]],v) if v else v)
-for g,u in((1,28),(-1,28),(-1,8)):  # the last one is there at every size, on the side without the tower
+for g,u in((1,27),(-1,27),(1,34),(-1,34),(-1,8)):  # the first two repeat with their stretch, the rest are there at every size
     T=Turn(g,5); dormer(T,lambda u,o:R.top(*T.at(u,o)),u,1,4,A2+7)
 dormer(b,Q.top,30,5,7,A+6)
 # ---------- the stair tower: stone all the way up, a timber room on top, a pointed roof
