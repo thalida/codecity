@@ -60,6 +60,8 @@ public final class CodeCityMod implements ModInitializer {
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityIcons.TYPE, CityIcons.CODEC, CityIcons.MOST_BYTES);
+    PayloadTypeRegistry.clientboundPlay()
+        .registerLarge(CityMapSent.TYPE, CityMapSent.CODEC, CityIcons.MOST_BYTES);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
     ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openAll());
     ServerLifecycleEvents.SERVER_STOPPING.register(

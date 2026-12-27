@@ -21,6 +21,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.GameType;
 
 /**
  * Visits a real repo's city in the real game and takes pictures of it, for a person to look at. Run
- * with `just mc-look owner/repo`.
+ * with `just mc-look owner/repo`, or `just mc-look owner/repo map` for only the city's map.
  */
 public final class LookAround implements FabricClientGameTest {
   private static final int WAIT_TICKS = 20 * 180;
@@ -59,6 +61,10 @@ public final class LookAround implements FabricClientGameTest {
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
+      if (System.getProperty("codecity.look.only", "").equals("map")) {
+        maps(game, world);
+        return;
+      }
       shoot(game, "1-plaza");
       walk(game);
 
@@ -82,11 +88,7 @@ public final class LookAround implements FabricClientGameTest {
       for (int i = 0; i < seen.fronts.size(); i++) front(game, world, seen.fronts.get(i), i + 1);
 
       // At a big crossing, looking down the side street from across its parent.
-      StreetSign sign =
-          StreetSign.of(city).stream()
-              .filter(c -> c.street().depth() == 1)
-              .max(Comparator.comparingInt(c -> c.street().width()))
-              .orElseThrow();
+      StreetSign sign = crossing(city);
       BlockRect on = sign.street().base();
       boolean along = sign.street().axis() == Axis.X;
       boolean ahead =
@@ -121,13 +123,24 @@ public final class LookAround implements FabricClientGameTest {
    */
   private record Seen(City city, List<CityBuilding> fronts) {}
 
+  private static City city(MinecraftServer server) {
+    return CodeCityMod.services(server)
+        .worlds()
+        .city(player(server).level().dimension())
+        .orElseThrow()
+        .city();
+  }
+
+  /** Where the widest street off the main one leaves it. */
+  private static StreetSign crossing(City city) {
+    return StreetSign.of(city).stream()
+        .filter(c -> c.street().depth() == 1)
+        .max(Comparator.comparingInt(c -> c.street().width()))
+        .orElseThrow();
+  }
+
   private static Seen seen(MinecraftServer server) {
-    City city =
-        CodeCityMod.services(server)
-            .worlds()
-            .city(player(server).level().dimension())
-            .orElseThrow()
-            .city();
+    City city = city(server);
     var blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
     Packs packs = Packs.read(server.getResourceManager(), blocks);
     List<CityBuilding> files = city.buildings().stream().filter(b -> !b.lot()).toList();
@@ -167,6 +180,31 @@ public final class LookAround implements FabricClientGameTest {
       case EAST -> fly(game, world, x + away, 14, z, 90, 5);
     }
     shoot(game, "front-" + number);
+  }
+
+  /** Both views of the map, held up at the biggest crossing. */
+  private static void maps(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> slot(mc) >= 0);
+    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+    StreetSign sign = world.getServer().computeOnServer(s -> crossing(city(s)));
+    world
+        .getServer()
+        .runOnServer(
+            s -> {
+              ServerPlayer p = player(s);
+              p.setGameMode(GameType.CREATIVE);
+              p.teleportTo(p.level(), sign.x(), 1, sign.z(), Set.of(), -45, 60, true);
+            });
+    shoot(game, "map-around");
+    game.getInput().pressKey(o -> o.keyUse);
+    game.waitTicks(20);
+    shoot(game, "map-whole");
+  }
+
+  private static int slot(Minecraft mc) {
+    for (int i = 0; i < 9; i++)
+      if (mc.player.getInventory().getItem(i).has(DataComponents.MAP_ID)) return i;
+    return -1;
   }
 
   /** A player who quits in a city must come back to it. */

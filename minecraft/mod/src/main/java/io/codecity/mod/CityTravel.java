@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.TravelStore.Place;
 import java.io.IOException;
@@ -16,6 +17,7 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -211,7 +213,7 @@ public final class CityTravel {
       if (services.stranded().remove(player.getUUID())) sendHome(player);
       // Checked here because there are many ways out: dying, commands, other mods' portals.
       services.travel().setInCity(player.getUUID(), inCity(player));
-      showIcons(player, services);
+      showCity(player, services);
       // Back to the plaza, long before the void would hurt them.
       if (player.getY() < FALLEN_BELOW && inCity(player)) {
         move(player, player.level(), arrival(player.level()), EAST, 0);
@@ -219,8 +221,8 @@ public final class CityTravel {
     }
   }
 
-  /** Tells the player's game about the city's icons, once each time they come to it. */
-  private static void showIcons(ServerPlayer player, CodeCityMod.Services services) {
+  /** Gives the player's game the city's icons and map, once each time they come to it. */
+  private static void showCity(ServerPlayer player, CodeCityMod.Services services) {
     ResourceKey<Level> world = player.level().dimension();
     if (world == services.shown().put(player.getUUID(), world) || !inCity(player)) return;
     CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool())
@@ -229,19 +231,29 @@ public final class CityTravel {
                 found.ifPresent(
                     city -> {
                       CityIcons icons = CityIcons.of(world, city);
-                      withPlayer(services.server(), player.getUUID(), p -> send(p, icons));
+                      CityMapSent map = CityMaps.of(world, city);
+                      byte[] picture = CityMaps.picture(map.map());
+                      withPlayer(
+                          services.server(),
+                          player.getUUID(),
+                          p -> {
+                            if (p.level().dimension() != world) return;
+                            send(p, icons);
+                            send(p, map);
+                            CityMaps.save(p, map, picture);
+                            if (SettingsLoader.givesMap())
+                              CityMaps.give(p, map.id(), city.city().name());
+                          });
                     }))
         .exceptionally(
             e -> {
-              CodeCityMod.LOG.error("No icons for {}", world.identifier(), e);
+              CodeCityMod.LOG.error("No icons or map for {}", world.identifier(), e);
               return null;
             });
   }
 
-  private static void send(ServerPlayer player, CityIcons icons) {
-    boolean here = player.level().dimension() == icons.world();
-    if (here && ServerPlayNetworking.canSend(player, CityIcons.TYPE))
-      ServerPlayNetworking.send(player, icons);
+  private static void send(ServerPlayer player, CustomPacketPayload news) {
+    if (ServerPlayNetworking.canSend(player, news.type())) ServerPlayNetworking.send(player, news);
   }
 
   private static boolean inCity(ServerPlayer player) {

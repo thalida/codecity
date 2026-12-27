@@ -40,7 +40,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
       buildings.in(b, chunkX, chunkZ).forEach(s -> out.accept(s.at(), s.state()));
   }
 
-  private static BlockState state(String name) {
+  static BlockState state(String name) {
     return STATES.computeIfAbsent(
         name,
         n ->

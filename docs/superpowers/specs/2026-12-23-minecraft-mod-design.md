@@ -231,9 +231,12 @@ Players change these settings **in the game**, through menus (section 10). A Cod
 | Building width               | 16–128   | 4–32 blocks |
 | Street width                 | 32–128   | 8–32 blocks |
 | Gap between buildings        | 8        | none        |
+| Gap around a whole street    | none     | 8 blocks    |
 | Commit tree height           | 32–128   | 8–32 blocks |
 
 Measured on real repos: codecity is 772 buildings over about 1,660 × 1,410 blocks, and its tallest tower is 200 blocks. A 13-file repo is about 150 × 155 blocks.
+
+The gap around a whole street is Minecraft's own setting **(Thalida's idea)**. With no gap between buildings, a side street could end up touching a road it doesn't join, so a side street and everything along it keep this distance from the rest of the city.
 
 Rounding is applied to each shape's _edges_, never to its size, so shapes that don't overlap in CodeCity can't overlap in Minecraft.
 

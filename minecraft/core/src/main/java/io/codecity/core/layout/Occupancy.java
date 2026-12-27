@@ -17,9 +17,18 @@ final class Occupancy {
     STREET
   }
 
-  /** A parentBody keeps children off a street without counting as their neighbour. */
+  /**
+   * A parentBody keeps children off a street without counting as their neighbour. A sideStreet
+   * entry is a side street or anything along it.
+   */
   record Entry(
-      double minX, double minY, double maxX, double maxY, Kind kind, boolean parentBody) {}
+      double minX,
+      double minY,
+      double maxX,
+      double maxY,
+      Kind kind,
+      boolean parentBody,
+      boolean sideStreet) {}
 
   private Node root = new Node(true);
 

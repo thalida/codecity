@@ -61,7 +61,7 @@ public final class LayoutEngine {
     if (reserved != null) {
       // A parentBody, so buildings keep the building gap from it, not the street gap.
       double half = reserved.width() / 2;
-      occupancy.insert(new Entry(-reserved.depth(), -half, 0, half, Kind.STREET, true));
+      occupancy.insert(new Entry(-reserved.depth(), -half, 0, half, Kind.STREET, true, false));
     }
     estimateReach(manifest.tree(), 0);
     Part city = new Part();
@@ -98,6 +98,7 @@ public final class LayoutEngine {
       double along;
       double perp;
       double gap;
+      double parentGap = s.buildingGap();
       switch (child) {
         case FileNode f -> {
           BuildingSize size = Dimensions.of(f, manifest.lines(), manifest.bytes(), s);
@@ -109,12 +110,13 @@ public final class LayoutEngine {
           Reach sub = estimateReach(d, width);
           along = 2 * sub.perp;
           perp = sub.along;
-          gap = s.streetGap();
+          gap = Math.max(s.streetGap(), s.streetMargin());
+          parentGap = Math.max(parentGap, s.streetMargin());
         }
       }
       int side = farEdge[0] <= farEdge[1] ? 0 : 1;
       if (farEdge[side] == Double.NEGATIVE_INFINITY) {
-        double clearOfParent = parentWidth / 2 + along / 2 + s.buildingGap();
+        double clearOfParent = parentWidth / 2 + along / 2 + parentGap;
         farEdge[side] = Math.max(pads.start, clearOfParent) + along / 2;
       } else {
         farEdge[side] = farEdge[side] + Math.max(previousGap[side], gap) + along;
@@ -146,8 +148,8 @@ public final class LayoutEngine {
       double reach = parentReach + 1;
       occupancy.insert(
           alongX
-              ? new Entry(-half, -reach, half, reach, Kind.STREET, true)
-              : new Entry(-reach, -half, reach, half, Kind.STREET, true));
+              ? new Entry(-half, -reach, half, reach, Kind.STREET, true, false)
+              : new Entry(-reach, -half, reach, half, Kind.STREET, true, false));
     }
 
     double[] priorStems = {pads.start, pads.start};
@@ -169,7 +171,7 @@ public final class LayoutEngine {
           PlacedBuilding b =
               new PlacedBuilding(
                   f, local.x(), local.y(), local.w(), local.d(), size.h(), size.floors(), door);
-          commit(b, axis, placed, occupancy, out);
+          commit(b, axis, placed, false, occupancy, out);
           halfAlong = size.w() / 2;
         }
         case DirNode d -> {
@@ -179,8 +181,8 @@ public final class LayoutEngine {
           part.streets.forEach(x -> rects.add(x.rect()));
           part.buildings.forEach(x -> rects.add(x.rect()));
           placed = place(rects, axis, priorStems, pads, Kind.STREET, occupancy);
-          for (PlacedStreet x : part.streets) commit(x, axis, placed, occupancy, out);
-          for (PlacedBuilding x : part.buildings) commit(x, axis, placed, occupancy, out);
+          for (PlacedStreet x : part.streets) commit(x, axis, placed, true, occupancy, out);
+          for (PlacedBuilding x : part.buildings) commit(x, axis, placed, true, occupancy, out);
           halfAlong = Dimensions.streetWidth(d, s) / 2;
         }
       }
@@ -200,19 +202,19 @@ public final class LayoutEngine {
             dir == manifest.tree(),
             JoinEnd.NONE);
     out.streets.add(own);
-    occupancy.insert(entry(own.rect(), Kind.STREET));
+    occupancy.insert(entry(own.rect(), Kind.STREET, false));
   }
 
   private Placement place(
       List<Rect> rects, Axis axis, double[] priorStems, Pads pads, Kind kind, Occupancy occupancy) {
     return StemSolver.place(
         new Request(
-            rects, axis, 0, 0, priorStems, pads.start, s.buildingGap(), s.streetGap(), kind,
-            occupancy));
+            rects, axis, 0, 0, priorStems, pads.start, s.buildingGap(), s.streetGap(),
+            s.streetMargin(), kind, occupancy));
   }
 
   private static void commit(
-      PlacedBuilding b, Axis axis, Placement p, Occupancy occupancy, Part out) {
+      PlacedBuilding b, Axis axis, Placement p, boolean side, Occupancy occupancy, Part out) {
     boolean flipX = StemSolver.flipX(axis, p.side(), p.mirror());
     boolean flipY = StemSolver.flipY(axis, p.side(), p.mirror());
     PlacedBuilding moved =
@@ -226,11 +228,11 @@ public final class LayoutEngine {
             b.floors(),
             b.door().flip(flipX, flipY));
     out.buildings.add(moved);
-    occupancy.insert(entry(moved.rect(), Kind.BUILDING));
+    occupancy.insert(entry(moved.rect(), Kind.BUILDING, side));
   }
 
   private static void commit(
-      PlacedStreet s, Axis axis, Placement p, Occupancy occupancy, Part out) {
+      PlacedStreet s, Axis axis, Placement p, boolean side, Occupancy occupancy, Part out) {
     boolean flipX = StemSolver.flipX(axis, p.side(), p.mirror());
     boolean flipY = StemSolver.flipY(axis, p.side(), p.mirror());
     PlacedStreet moved =
@@ -244,12 +246,13 @@ public final class LayoutEngine {
             s.root(),
             s.join());
     out.streets.add(moved);
-    occupancy.insert(entry(moved.rect(), Kind.STREET));
+    occupancy.insert(entry(moved.rect(), Kind.STREET, side));
   }
 
-  private static Entry entry(Rect r, Kind kind) {
+  private static Entry entry(Rect r, Kind kind, boolean side) {
     return new Entry(
-        r.x() - r.w() / 2, r.y() - r.d() / 2, r.x() + r.w() / 2, r.y() + r.d() / 2, kind, false);
+        r.x() - r.w() / 2, r.y() - r.d() / 2, r.x() + r.w() / 2, r.y() + r.d() / 2, kind, false,
+        side);
   }
 
   /** Finds which end of each side street sits on its parent's centre line. */

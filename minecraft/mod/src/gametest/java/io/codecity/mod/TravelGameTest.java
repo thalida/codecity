@@ -8,11 +8,15 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
 
 public class TravelGameTest {
@@ -64,6 +68,56 @@ public class TravelGameTest {
               check(fromPlaza(player) < 0.01, "At " + player.position());
               check(player.getYRot() == -90, "Facing " + player.getYRot());
               check(!player.level().getBlockState(player.blockPosition().below()).isAir(), "Air");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  private static int maps(TestPlayer player) {
+    int maps = 0;
+    for (ItemStack s : player.getInventory())
+      if (s.has(DataComponents.MAP_ID)) maps += s.getCount();
+    return maps;
+  }
+
+  @GameTest(maxTicks = 400)
+  public void visitingGivesOneMapOfTheCity(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    String repo = repo("mapped");
+    player.run("codecity visit test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(maps(player) == 1, "No map"))
+        .thenExecute(
+            () -> {
+              MapId id = CityMaps.id(player.level().dimension());
+              check(player.level().getMapData(id) != null, "Nothing on it");
+              CityTravel.goHome(player);
+            })
+        .thenIdle(5)
+        .thenExecute(() -> player.run("codecity visit test/" + repo))
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not back"))
+        .thenIdle(40)
+        .thenExecute(
+            () -> {
+              check(maps(player) == 1, "Has " + maps(player));
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void aFullInventoryKeepsWhatItHas(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    while (player.getInventory().getFreeSlot() >= 0)
+      player.getInventory().add(new ItemStack(Items.DIRT, 64));
+    player.run("codecity visit test/" + repo("full"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(player.wasTold("No room"), "Not told"))
+        .thenExecute(
+            () -> {
+              check(maps(player) == 0, "Got one anyway");
               player.leave();
             })
         .thenSucceed();

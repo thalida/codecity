@@ -177,7 +177,7 @@ mc-pack: (_mc ":mod:modpack")
 mc-editor-look clicks="Settings": (_mc ":editor:runClientGameTest" ("-Pclick=" + quote(clicks)))
 
 # Tour a repo's city in the real game and save pictures of it to look at.
-mc-look repo="thalida/codecity": (_mc ":mod:runClientGameTest" ("-Plook=" + repo))
+mc-look repo="thalida/codecity" only="": (_mc ":mod:runClientGameTest" ("-Plook=" + repo) ("-Ponly=" + only))
 
 # Edit the Minecraft tile packs in this project, in the game. Never part of what ships.
 mc-editor: (_mc ":editor:runClient")

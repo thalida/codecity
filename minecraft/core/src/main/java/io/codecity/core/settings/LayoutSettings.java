@@ -5,6 +5,7 @@ import java.util.List;
 /**
  * CodeCity's sizing and spacing settings, in CodeCity units.
  *
+ * @param streetMargin empty ground around a side street and everything along it; the web app has none
  * @param stepsPerUnit how finely widths are rounded: 10 is to a tenth of a unit
  */
 public record LayoutSettings(
@@ -21,6 +22,7 @@ public record LayoutSettings(
     double dataHeightRatio,
     double buildingGap,
     double streetGap,
+    double streetMargin,
     double rootEndPad,
     double parentJoinPad,
     double gemRadiusFrac,

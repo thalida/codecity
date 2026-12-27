@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class OccupancyTest {
   private static Entry box(double x, double y, double w, double d) {
-    return new Entry(x - w / 2, y - d / 2, x + w / 2, y + d / 2, Kind.BUILDING, false);
+    return new Entry(x - w / 2, y - d / 2, x + w / 2, y + d / 2, Kind.BUILDING, false, false);
   }
 
   private static List<Entry> hits(Occupancy o, double x1, double y1, double x2, double y2) {
@@ -62,7 +62,7 @@ class OccupancyTest {
     Occupancy o = new Occupancy();
     List<Entry> all = new ArrayList<>();
     // One endless strip, like the one that keeps children off their parent street.
-    all.add(new Entry(-1e9, -16, 1e9, 16, Kind.STREET, true));
+    all.add(new Entry(-1e9, -16, 1e9, 16, Kind.STREET, true, false));
     while (all.size() < 2_000) {
       all.add(box(
           rng.nextInt(4_000) - 2_000, rng.nextInt(4_000) - 2_000,

@@ -20,12 +20,12 @@ class StemSolverTest {
   private final Occupancy occupancy = new Occupancy();
 
   private void street(double minX, double minY, double maxX, double maxY) {
-    occupancy.insert(new Entry(minX, minY, maxX, maxY, Kind.STREET, false));
+    occupancy.insert(new Entry(minX, minY, maxX, maxY, Kind.STREET, false, false));
   }
 
   private Request request(List<Rect> rects, double prior0, double prior1, double originPad) {
     return new Request(
-        rects, Axis.X, 0, 0, new double[] {prior0, prior1}, originPad, 8, 8, Kind.BUILDING,
+        rects, Axis.X, 0, 0, new double[] {prior0, prior1}, originPad, 8, 8, 0, Kind.BUILDING,
         occupancy);
   }
 
@@ -147,10 +147,10 @@ class StemSolverTest {
     void parentBodyUsesBuildingGap() {
       for (boolean parentBody : new boolean[] {true, false}) {
         Occupancy o = new Occupancy();
-        o.insert(new Entry(0, 8, 20, 12, Kind.STREET, parentBody));
+        o.insert(new Entry(0, 8, 20, 12, Kind.STREET, parentBody, false));
         Request r =
             new Request(
-                CENTRED, Axis.X, 0, 0, new double[] {0, 0}, 0, 8, 32, Kind.BUILDING, o);
+                CENTRED, Axis.X, 0, 0, new double[] {0, 0}, 0, 8, 32, 0, Kind.BUILDING, o);
         assertEquals(parentBody ? 30 : 54, StemSolver.smallestStem(r, 1, false));
       }
     }

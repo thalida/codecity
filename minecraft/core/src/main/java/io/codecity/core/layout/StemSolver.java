@@ -27,6 +27,7 @@ final class StemSolver {
       double originPad,
       double buildingGap,
       double streetGap,
+      double streetMargin,
       Occupancy.Kind childKind,
       Occupancy occupancy) {}
 
@@ -92,7 +93,8 @@ final class StemSolver {
     boolean alongX = r.parentAxis == Axis.X;
     double placingGap = r.childKind == Occupancy.Kind.STREET ? r.streetGap : r.buildingGap;
     double baseline = Math.max(r.priorStems[side], r.originPad);
-    double maxSeparation = Math.max(r.buildingGap, r.streetGap);
+    double maxSeparation = Math.max(Math.max(r.buildingGap, r.streetGap), r.streetMargin);
+    double centre = alongX ? r.originY : r.originX;
 
     Intervals blocked = new Intervals();
     for (Rect rect : r.childRects) {
@@ -103,16 +105,29 @@ final class StemSolver {
       double maxY = f.y() + f.d() / 2 + r.originY;
       double alongMin = alongX ? minX : minY;
       double alongMax = alongX ? maxX : maxY;
+      double across0 = alongX ? minY : minX;
+      double across1 = alongX ? maxY : maxX;
+      // Side streets facing each other across the parent may meet, so stop at its middle.
+      double wide0 =
+          across0 - (across0 < centre ? r.streetMargin : Math.min(across0 - centre, r.streetMargin));
+      double wide1 =
+          across1 + (across1 > centre ? r.streetMargin : Math.min(centre - across1, r.streetMargin));
       // Anything ending behind the floor can't block, so don't fetch it.
       double from = alongMin + baseline - maxSeparation - 1;
       r.occupancy.query(
-          alongX ? from : minX,
-          alongX ? minY : from,
-          alongX ? Double.POSITIVE_INFINITY : maxX,
-          alongX ? maxY : Double.POSITIVE_INFINITY,
+          alongX ? from : wide0,
+          alongX ? wide0 : from,
+          alongX ? Double.POSITIVE_INFINITY : wide1,
+          alongX ? wide1 : Double.POSITIVE_INFINITY,
           e -> {
+            boolean margin = r.childKind == Occupancy.Kind.STREET || e.sideStreet();
+            double e0 = alongX ? e.minY() : e.minX();
+            double e1 = alongX ? e.maxY() : e.maxX();
+            boolean inLine = e0 < across1 - EPS && e1 > across0 + EPS;
+            if (!inLine && !margin) return;
             double gap = e.kind() == Occupancy.Kind.STREET ? r.streetGap : r.buildingGap;
             double separation = e.parentBody() ? r.buildingGap : Math.max(placingGap, gap);
+            if (margin) separation = Math.max(separation, r.streetMargin);
             double lower = (alongX ? e.minX() : e.minY()) - alongMax - separation;
             double upper = (alongX ? e.maxX() : e.maxY()) - alongMin + separation;
             if (upper > lower) blocked.add(lower, upper);

@@ -310,6 +310,22 @@ public class CityWorldsGameTest {
     helper.succeed();
   }
 
+  @GameTest
+  public void theMapReachesThePlayersGameWhole(GameTestHelper helper) {
+    CityStore.Entry entry = TestCities.save(server(helper), "map", "edge-files");
+    ServerLevel level = worlds(helper).open(entry);
+    CityMapSent sent =
+        CityMaps.of(level.dimension(), worlds(helper).city(level.dimension()).orElseThrow());
+    ByteBuf wire = Unpooled.buffer();
+    CityMapSent.CODEC.encode(wire, sent);
+    helper.assertValueEqual(CityMapSent.CODEC.decode(wire), sent, "what arrived");
+    Set<Byte> colors = new HashSet<>();
+    for (byte b : CityMaps.picture(sent.map())) colors.add(b);
+    helper.assertTrue(colors.size() > 4, "Only has the colors " + colors);
+    helper.assertFalse(colors.contains((byte) 0), "Has holes");
+    helper.succeed();
+  }
+
   private static boolean empty(ServerLevel level, BlockRect r, int y) {
     return BlockPos.betweenClosedStream(r.minX(), y, r.minZ(), r.maxX() - 1, y, r.maxZ() - 1)
         .allMatch(p -> level.getBlockState(p).isAir());

@@ -1,0 +1,53 @@
+package io.codecity.mod;
+
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityMap;
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.maps.MapId;
+
+/** Gives a player's game what it needs to draw a city's map sharply, and to move it along. */
+public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
+    implements CustomPacketPayload {
+  private static final StreamCodec<ByteBuf, BlockRect> RECT =
+      StreamCodec.composite(
+          ByteBufCodecs.INT, BlockRect::minX,
+          ByteBufCodecs.INT, BlockRect::minZ,
+          ByteBufCodecs.INT, BlockRect::maxX,
+          ByteBufCodecs.INT, BlockRect::maxZ,
+          BlockRect::new);
+  private static final StreamCodec<ByteBuf, CityMap.Area> AREA =
+      StreamCodec.composite(
+          RECT, CityMap.Area::at, ByteBufCodecs.INT, CityMap.Area::color, CityMap.Area::new);
+  private static final StreamCodec<ByteBuf, CityMap.Street> STREET =
+      StreamCodec.composite(
+          RECT, CityMap.Street::at,
+          ByteBufCodecs.BOOL, CityMap.Street::along,
+          ByteBufCodecs.STRING_UTF8, CityMap.Street::name,
+          CityMap.Street::new);
+  private static final StreamCodec<ByteBuf, CityMap> MAP =
+      StreamCodec.composite(
+          RECT, CityMap::land,
+          ByteBufCodecs.collection(ArrayList::new, AREA), CityMap::areas,
+          ByteBufCodecs.collection(ArrayList::new, STREET), CityMap::streets,
+          CityMap::new);
+
+  static final Type<CityMapSent> TYPE = new Type<>(CodeCityMod.id("map"));
+  static final StreamCodec<ByteBuf, CityMapSent> CODEC =
+      StreamCodec.composite(
+          ResourceKey.streamCodec(Registries.DIMENSION), CityMapSent::world,
+          MapId.STREAM_CODEC, CityMapSent::id,
+          MAP, CityMapSent::map,
+          CityMapSent::new);
+
+  @Override
+  public Type<CityMapSent> type() {
+    return TYPE;
+  }
+}

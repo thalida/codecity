@@ -34,7 +34,7 @@ public final class SettingsLoader {
   private SettingsLoader() {}
 
   public static LayoutSettings layoutDefaults() {
-    return layout(defaults(), WEB_STEPS);
+    return layout(defaults(), WEB_STEPS, 0);
   }
 
   /** What cities are laid out with: the web app's settings, and what Minecraft does differently. */
@@ -44,7 +44,8 @@ public final class SettingsLoader {
 
   /** Plots are whole blocks wide, so a building and its yard fill them to the edge. */
   static LayoutSettings worldLayout(JsonObject all) {
-    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK);
+    double margin = number(all, "STREET_SPACE", "AROUND") * BlockGrid.UNITS_PER_BLOCK;
+    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin);
   }
 
   public static PaletteSettings worldPalette() {
@@ -134,6 +135,24 @@ public final class SettingsLoader {
     return rgb(value(world, "STREETS", "LABEL_STROKE"));
   }
 
+  public static boolean givesMap() {
+    return value(world, "CITY_MAP", "SHOWN").getAsBoolean();
+  }
+
+  /** How many blocks across the map around a player is. */
+  public static double mapDistance() {
+    return number(world, "CITY_MAP", "DISTANCE");
+  }
+
+  /** How tall street names on a map are, where the map is 128. None show at 0. */
+  public static double mapNameSize() {
+    return number(world, "CITY_MAP", "NAME_SIZE");
+  }
+
+  public static double mapMarkerSize() {
+    return number(world, "CITY_MAP", "MARKER_SIZE");
+  }
+
   /** From 0, where only lamps light a city, to 1. */
   public static double nightBrightness() {
     return number(world, "NIGHT", "BRIGHTNESS");
@@ -209,7 +228,8 @@ public final class SettingsLoader {
     }
   }
 
-  private static LayoutSettings layout(JsonObject all, double stepsPerUnit) {
+  private static LayoutSettings layout(
+      JsonObject all, double stepsPerUnit, double streetMargin) {
     String dims = "BUILDING_DIMENSIONS";
     String streets = "STREET_LAYOUT";
     List<LayoutSettings.Tier> tiers = new ArrayList<>();
@@ -233,6 +253,7 @@ public final class SettingsLoader {
         number(all, dims, "DATA_HEIGHT_RATIO"),
         number(all, streets, "BUILDING_GAP"),
         number(all, streets, "STREET_GAP"),
+        streetMargin,
         number(all, streets, "ROOT_END_PAD"),
         number(all, streets, "PARENT_JOIN_PAD"),
         number(all, "GEM_SIZING", "RADIUS_AS_STREET_FRAC"),

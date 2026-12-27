@@ -1,0 +1,105 @@
+package io.codecity.core.render;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.codecity.core.city.BuildingColors;
+import io.codecity.core.city.City;
+import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityFactoryTest;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class MapViewTest {
+  private static final int VOID = -1;
+  private static final double SIZE = 128;
+
+  private static CityMap map(City city) {
+    return CityMap.of(city, String::hashCode);
+  }
+
+  private static CityMap.Street street(String name, int minX, int minZ, int maxX, int maxZ) {
+    BlockRect r = new BlockRect(minX, minZ, maxX, maxZ);
+    return new CityMap.Street(r, maxX - minX > maxZ - minZ, name);
+  }
+
+  private static double width(String name) {
+    return name.length() * 3;
+  }
+
+  @Test
+  void theWholeCityIsOnItsPicture() {
+    City city = CityFactoryTest.city("weighted-200");
+    int[] dots = map(city).picture(512, VOID);
+    MapView view = MapView.whole(map(city), 512);
+    for (CityBuilding b : city.buildings()) {
+      if (b.lot()) continue;
+      int x = (int) view.x((b.base().minX() + b.base().maxX()) / 2.0);
+      int y = (int) view.y((b.base().minZ() + b.base().maxZ()) / 2.0);
+      assertEquals(BuildingColors.ofIcon(b.color()), dots[y * 512 + x], b.path());
+    }
+  }
+
+  @Test
+  void northIsUpAndEastIsRight() {
+    MapView view = new MapView(100, 200, 500, SIZE);
+    assertEquals(64, view.x(100));
+    assertEquals(64, view.y(200));
+    assertTrue(view.x(110) > 64);
+    assertTrue(view.y(190) < 64);
+    assertEquals(SIZE, view.x(350));
+  }
+
+  @Test
+  void whatIsOffTheMapIsCutAtItsEdge() {
+    MapView view = new MapView(0, 0, 128, SIZE);
+    assertEquals(
+        new MapView.Box(0, 54, 74, 64), view.of(new BlockRect(-900, -10, 10, 0)).orElseThrow());
+    assertTrue(view.of(new BlockRect(64, 0, 80, 10)).isEmpty());
+  }
+
+  @Test
+  void namesFitTheirStreetsAndNeverTouch() {
+    CityMap city = map(CityFactoryTest.city("weighted-2000"));
+    for (MapView view :
+        List.of(MapView.whole(city, SIZE), new MapView(100, 0, 500, SIZE))) {
+      List<MapView.Name> names = view.names(city.streets(), 5, MapViewTest::width);
+      assertFalse(names.isEmpty());
+      for (MapView.Name a : names) {
+        MapView.Box box = box(a);
+        assertTrue(box.left() >= 0 && box.right() <= SIZE, a.toString());
+        assertTrue(box.top() >= 0 && box.bottom() <= SIZE, a.toString());
+        for (MapView.Name b : names) {
+          MapView.Box other = box(b);
+          boolean apart =
+              box.right() <= other.left() || other.right() <= box.left()
+                  || box.bottom() <= other.top() || other.bottom() <= box.top();
+          assertTrue(a == b || apart, a + " touches " + b);
+        }
+      }
+    }
+  }
+
+  private static MapView.Box box(MapView.Name n) {
+    double wide = (n.turned() ? 5 : width(n.text())) / 2;
+    double tall = (n.turned() ? width(n.text()) : 5) / 2;
+    return new MapView.Box(n.x() - wide, n.y() - tall, n.x() + wide, n.y() + tall);
+  }
+
+  @Test
+  void theWiderStreetKeepsItsNameWhereTwoCross() {
+    MapView view = new MapView(0, 0, 128, SIZE);
+    CityMap.Street side = street("side", -2, -10, 3, 10);
+    CityMap.Street main = street("main", -60, -7, 60, 8);
+    List<MapView.Name> names = view.names(List.of(side, main), 5, MapViewTest::width);
+    assertEquals(List.of("main"), names.stream().map(MapView.Name::text).toList());
+  }
+
+  @Test
+  void aNameTooLongForItsStreetIsLeftOut() {
+    MapView view = new MapView(0, 0, 128, SIZE);
+    CityMap.Street lane = street("components", 0, 0, 20, 5);
+    assertTrue(view.names(List.of(lane), 5, MapViewTest::width).isEmpty());
+  }
+}

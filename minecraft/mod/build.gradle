@@ -70,6 +70,7 @@ tasks.named('runGameTest') {
 // The real server, and whichever repo `just mc-look` was given.
 tasks.named('runClientGameTest') {
     jvmArgs "-Dcodecity.look=${providers.gradleProperty('look').getOrElse('thalida/codecity')}"
+    jvmArgs "-Dcodecity.look.only=${providers.gradleProperty('only').getOrElse('')}"
 }
 
 // One file the Modrinth app imports to set up the whole game: Minecraft, Fabric and both mods.

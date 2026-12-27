@@ -17,11 +17,11 @@ import java.util.function.Predicate;
  * nothing better. Any chunk can be asked for, in any order, from any thread.
  */
 public final class CityRenderer {
-  private static final String ROAD = "minecraft:gray_concrete";
-  private static final String PLAZA = "minecraft:smooth_stone";
-  private static final String LOT = "minecraft:coarse_dirt";
+  static final String ROAD = "minecraft:gray_concrete";
+  static final String PLAZA = "minecraft:smooth_stone";
+  static final String LOT = "minecraft:coarse_dirt";
   private static final String PAVING = "minecraft:black_concrete";
-  private static final String GRASS = "minecraft:grass_block";
+  static final String GRASS = "minecraft:grass_block";
   private static final String DIRT = "minecraft:dirt";
   private static final String STONE = "minecraft:stone";
 
@@ -53,7 +53,7 @@ public final class CityRenderer {
     this.city = city;
     this.halo = haloBlocks;
     this.box = box;
-    this.platform = city.bounds().grow(PLATFORM_MARGIN);
+    this.platform = platform(city);
 
     Set<String> blocks =
         new TreeSet<>(List.of(ROAD, PLAZA, LOT, PAVING, GRASS, DIRT, STONE));
@@ -66,6 +66,10 @@ public final class CityRenderer {
       forEachChunk(s.base().grow(halo), key -> contents(key).streets.add(s));
     }
     this.palette = Set.copyOf(blocks);
+  }
+
+  static BlockRect platform(City city) {
+    return city.bounds().grow(PLATFORM_MARGIN);
   }
 
   private Contents contents(long key) {

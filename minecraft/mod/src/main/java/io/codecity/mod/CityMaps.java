@@ -1,0 +1,110 @@
+package io.codecity.mod;
+
+import io.codecity.core.render.CityMap;
+import io.codecity.core.settings.SettingsLoader;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+
+/**
+ * Each city's map, an ordinary Minecraft map with the whole city on it, so it still shows in an item
+ * frame or far from the city.
+ */
+final class CityMaps {
+  private static final int SIZE = 128;
+  private static final Map<Integer, Byte> NEAREST = new ConcurrentHashMap<>();
+
+  private CityMaps() {}
+
+  /** Counted down from the top, far from the numbers a world gives its own maps. */
+  static MapId id(ResourceKey<Level> world) {
+    return new MapId(Integer.MAX_VALUE - CityWorlds.number(world));
+  }
+
+  static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
+    return new CityMapSent(
+        world, id(world), CityMap.of(drawing.city(), b -> color(CityDrawing.state(b))));
+  }
+
+  private static int color(BlockState block) {
+    return block.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col;
+  }
+
+  /** The city's picture in the colors a Minecraft map has. Slow for a big city. */
+  static byte[] picture(CityMap map) {
+    int[] dots = map.picture(SIZE, SettingsLoader.worldSky().color());
+    byte[] colors = new byte[dots.length];
+    for (int i = 0; i < dots.length; i++)
+      colors[i] = NEAREST.computeIfAbsent(dots[i], CityMaps::nearest);
+    return colors;
+  }
+
+  private static byte nearest(int rgb) {
+    byte best = 0;
+    long least = Long.MAX_VALUE;
+    for (int id = 1; id < 64; id++) {
+      MapColor color = MapColor.byId(id);
+      if (color == MapColor.NONE) continue;
+      for (MapColor.Brightness b : MapColor.Brightness.values()) {
+        long off = 0;
+        int has = color.calculateARGBColor(b);
+        for (int shift = 0; shift <= 16; shift += 8) {
+          long d = (rgb >> shift & 255) - (has >> shift & 255);
+          off += d * d;
+        }
+        if (off >= least) continue;
+        least = off;
+        best = color.getPackedId(b);
+      }
+    }
+    return best;
+  }
+
+  /** Every map of the city, wherever it is, shows this picture from now on. */
+  static void save(ServerPlayer player, CityMapSent map, byte[] picture) {
+    MapItemSavedData saved = player.level().getMapData(map.id());
+    if (saved != null && Arrays.equals(saved.colors, picture)) return;
+    MapItemSavedData fresh =
+        MapItemSavedData.createFresh(0, 0, (byte) 0, false, false, map.world()).locked();
+    fresh.colors = picture;
+    fresh.setDirty();
+    player.level().setMapData(map.id(), fresh);
+  }
+
+  /** Puts a map in an empty slot, unless the player already carries one of this city. */
+  static void give(ServerPlayer player, MapId id, String city) {
+    var inventory = player.getInventory();
+    if (inventory.contains(s -> id.equals(s.get(DataComponents.MAP_ID)))) return;
+    if (inventory.getFreeSlot() < 0) {
+      player.sendSystemMessage(
+          Component.literal("No room for the city's map. Empty a slot and visit again"));
+      return;
+    }
+    ItemStack map = new ItemStack(Items.FILLED_MAP);
+    map.set(DataComponents.MAP_ID, id);
+    map.set(DataComponents.ITEM_NAME, Component.literal("Map of " + city));
+    map.set(
+        DataComponents.LORE,
+        new ItemLore(
+            List.of(
+                Component.literal("Right-click in the city for all of it, or just around you")
+                    .withStyle(ChatFormatting.GRAY))));
+    inventory.add(map);
+  }
+}

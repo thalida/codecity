@@ -11,5 +11,6 @@ public final class CodeCityModClient implements ClientModInitializer {
   public void onInitializeClient() {
     IconRenderer.start();
     StreetNameRenderer.start();
+    MapDrawer.start();
   }
 }
