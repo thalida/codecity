@@ -1,5 +1,8 @@
 package io.codecity.mod;
 
+import static java.time.temporal.ChronoUnit.DAYS;
+
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactory;
@@ -11,9 +14,10 @@ import io.codecity.core.store.CityStore;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import net.minecraft.server.MinecraftServer;
 
-/** Cities built from core's own test repos. */
+/** Cities built from core's own test repos, whose files get dates if they have none. */
 final class TestCities {
   private TestCities() {}
 
@@ -32,10 +36,26 @@ final class TestCities {
 
   static String manifest(String parityCase) {
     var in = TestCities.class.getResourceAsStream("/parity/" + parityCase + ".json");
-    return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
-        .getAsJsonObject()
-        .get("manifest")
-        .toString();
+    JsonObject manifest =
+        JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+            .getAsJsonObject()
+            .getAsJsonObject("manifest");
+    date(manifest.getAsJsonObject("tree"), 0);
+    return manifest.toString();
+  }
+
+  /** Spreads the files over ten years, a folder's own ones together, for every style and age. */
+  private static void date(JsonObject item, long folder) {
+    long own = CityBuildings.number(item.get("path").getAsString());
+    if (!item.has("children")) {
+      if (item.has("created")) return;
+      Instant from = Instant.parse("2015-01-01T00:00:00Z");
+      Instant made = from.plus(Math.floorMod(folder, 3650) + Math.floorMod(own, 30), DAYS);
+      item.addProperty("created", made.toString());
+      item.addProperty("modified", made.plus(Math.floorMod(own / 7, 700), DAYS).toString());
+      return;
+    }
+    item.getAsJsonArray("children").forEach(c -> date(c.getAsJsonObject(), own));
   }
 
   static CityStore.Entry save(MinecraftServer server, String repo, String parityCase) {

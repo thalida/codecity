@@ -65,6 +65,8 @@ jar {
 // A kept world still holds blocks from the last run's city sizes.
 tasks.named('runGameTest') {
     doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
+    // Only the tests whose names match, with -Ptest=, for a quick answer while working.
+    providers.gradleProperty('test').orNull?.with { jvmArgs "-Dfabric-api.gametest.filter=$it" }
 }
 
 // The real server, and whichever repo `just mc-look` was given.

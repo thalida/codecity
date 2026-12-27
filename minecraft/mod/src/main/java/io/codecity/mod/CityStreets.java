@@ -19,6 +19,7 @@ import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack.Laid;
+import io.codecity.mod.pack.Held;
 import io.codecity.mod.pack.Packs;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -55,6 +56,13 @@ final class CityStreets {
   private record Piece(
       StreetPlan street, Use use, BuildingPack pack, String name, Ground ground, Turned at) {}
 
+  /** What a piece comes to in each chunk: the ground with what lies on it, and what stands there. */
+  private record Done(Map<Long, List<Spot>> ground, Map<Long, List<Spot>> stands) {
+    private Done() {
+      this(new HashMap<>(), new HashMap<>());
+    }
+  }
+
   /** Where a street's name floats: over the middle of its entrance. */
   record Entrance(StreetPlan street, Vec3 top) {}
 
@@ -64,17 +72,19 @@ final class CityStreets {
   /** The road in front of each street's doors, where nothing may stand. */
   private final Map<String, List<BlockRect>> doors = new HashMap<>();
   private final Map<Long, List<Piece>> chunks = new HashMap<>();
-  private final LoadingCache<Piece, Map<Long, List<Spot>>> made;
+  private final LoadingCache<Piece, Done> made;
 
   CityStreets(City city, Packs packs, Builder builder, CityBuildings buildings) {
     this.builder = builder;
     made =
         CacheBuilder.newBuilder()
+            // By which piece it is: comparing two would go through every block of their packs.
+            .weakKeys()
             .expireAfterAccess(Duration.ofMinutes(1))
             .softValues()
             .build(
                 CacheLoader.from(
-                    p -> Safely.make("the street " + path(p.street), () -> make(p), Map.of())));
+                    p -> Safely.make("the street " + path(p.street), () -> make(p), new Done())));
     List<StreetPlan> plans = StreetPlan.of(city);
     if (plans.isEmpty()) return;
     Eras eras = packs.ages().isEmpty() ? null : packs.eras(city);
@@ -197,12 +207,25 @@ final class CityStreets {
   List<Spot> in(int chunkX, int chunkZ) {
     long chunk = ChunkPos.pack(chunkX, chunkZ);
     List<Spot> out = new ArrayList<>();
-    for (Piece p : chunks.getOrDefault(chunk, List.of()))
-      out.addAll(made.getUnchecked(p).getOrDefault(chunk, List.of()));
+    List<Spot> stands = new ArrayList<>();
+    for (Piece p : chunks.getOrDefault(chunk, List.of())) {
+      Done d = made.getUnchecked(p);
+      out.addAll(d.ground.getOrDefault(chunk, List.of()));
+      stands.addAll(d.stands.getOrDefault(chunk, List.of()));
+    }
+    // Last, or the ground of a road that crosses here would take away what a thing stands on.
+    out.addAll(stands);
     return out;
   }
 
-  private Map<Long, List<Spot>> make(Piece p) {
+  /** All of the streets, in the order they are put in the world. */
+  List<Spot> all() {
+    return chunks.keySet().stream()
+        .flatMap(c -> in(ChunkPos.getX(c), ChunkPos.getZ(c)).stream())
+        .toList();
+  }
+
+  private Done make(Piece p) {
     Laid laid = p.pack.lay(p.name, p.ground, Optional.empty(), builder);
     Set<BlockPos> gone = new HashSet<>();
     double last = Double.NEGATIVE_INFINITY;
@@ -234,15 +257,21 @@ final class CityStreets {
     }
     Map<BlockPos, BlockState> blocks = laid.blocks();
     if (p.use == Use.STREET) mend(blocks, gone, p);
+    // On the plot there is only a path: whatever stands there belongs to the building.
+    blocks.keySet().stream().filter(b -> b.getY() >= 0 && b.getZ() < own).forEach(gone::add);
+    Map<BlockPos, BlockState> whole = Map.copyOf(blocks);
     blocks.keySet().removeAll(gone);
-    Map<Long, List<Spot>> out = new HashMap<>();
-    if (p.use == Use.STREET) things(p, blocks, entrance, out);
+    Held.drop(blocks, whole);
+    Set<BlockPos> stands = new HashSet<>();
+    all.stream().filter(s -> s.blocks.size() > 1).forEach(s -> stands.addAll(s.blocks));
+    Done out = new Done();
     blocks.forEach(
-            (from, state) -> {
-              BlockPos to = p.at.place(from).above(CityBuildings.STREET);
-              // On the plot there is only a path: whatever stands there belongs to the building.
-              if (from.getY() < 0 || from.getZ() >= own) put(out, to, state.rotate(p.at.turn()));
-            });
+        (from, state) -> {
+          boolean up = stands.contains(from) && !state.isAir();
+          BlockPos to = p.at.place(from).above(CityBuildings.STREET);
+          put(up ? out.stands : out.ground, to, state.rotate(p.at.turn()));
+        });
+    if (p.use == Use.STREET) things(p, blocks, entrance, out.stands);
     return out;
   }
 

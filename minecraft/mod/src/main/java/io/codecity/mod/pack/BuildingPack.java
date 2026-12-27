@@ -26,7 +26,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -166,7 +165,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
     Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
-    dropHanging(blocks, built);
+    Held.drop(blocks, built);
     return new Made(name, palette.orElse(""), at, size, blocks);
   }
 
@@ -241,7 +240,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     // Where the road itself wears away, the plain ground under it shows, not a hole.
     blocks.entrySet().removeIf(e -> e.getKey().getY() < 0 && e.getValue().isAir());
     Map<BlockPos, BlockState> above = above(blocks);
-    dropHanging(above, above(asBuilt(b, grown, at)));
+    Held.drop(above, above(asBuilt(b, grown, at)));
     blocks.putAll(above);
     Set<BlockPos> own = new HashSet<>();
     List<Set<BlockPos>> standing = new ArrayList<>();
@@ -322,41 +321,6 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   private static Map<BlockPos, BlockState> asBuilt(Building b, Grown grown, Vec3i at) {
     Map<BlockPos, BlockState> out = new HashMap<>();
     Builder.grow(b, grown).forEach((to, from) -> out.put(to.offset(at), b.blocks().get(from)));
-    return out;
-  }
-
-  /** Takes away what was held up as built, once what held it is gone. */
-  private static void dropHanging(
-      Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> built) {
-    Set<BlockPos> left = solid(blocks);
-    Set<BlockPos> hanging = held(solid(built));
-    hanging.retainAll(left);
-    hanging.removeAll(held(left));
-    hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
-  }
-
-  /** Where there is something to stand on. Invisible light carries nothing. */
-  private static Set<BlockPos> solid(Map<BlockPos, BlockState> blocks) {
-    Set<BlockPos> out = new HashSet<>();
-    blocks.forEach(
-        (p, s) -> {
-          if (!s.isAir() && !s.is(Blocks.LIGHT)) out.add(p);
-        });
-    return out;
-  }
-
-  /** The blocks that something carries, down to the ones on the ground. */
-  private static Set<BlockPos> held(Set<BlockPos> blocks) {
-    Set<BlockPos> out = new HashSet<>();
-    Deque<BlockPos> next = new ArrayDeque<>();
-    for (BlockPos p : blocks) if (p.getY() == 0 && out.add(p)) next.add(p);
-    while (!next.isEmpty()) {
-      BlockPos p = next.remove();
-      for (Direction d : Direction.values()) {
-        BlockPos to = p.relative(d);
-        if (blocks.contains(to) && out.add(to)) next.add(to);
-      }
-    }
     return out;
   }
 }

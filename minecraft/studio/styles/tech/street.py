@@ -10,8 +10,7 @@ SPOT = ("sea_lantern", "ground light")
 STEEL = ("iron_block", "gate")
 GLASS = ("light_gray_stained_glass", "gate glass")
 POST = ("iron_bars", "lamp post")
-ARM = ("smooth_quartz_slab[type=top]", "lamp arm")
-ARM_LOW = ("smooth_quartz_slab[type=bottom]", "lamp arm")
+ARM = ("smooth_quartz_slab[type=bottom]", "lamp arm")
 LAMP = ("sea_lantern", "street lamp")
 
 
@@ -139,7 +138,7 @@ def lights():
 
 def charger():
     """A post to charge at, with a lit face."""
-    return thing(2, 1, {(0, 1, 0): BOX, (0, 2, 0): LAMP, (0, 3, 0): ARM_LOW, (1, 1, 0): POST}, 2)
+    return thing(2, 1, {(0, 1, 0): BOX, (0, 2, 0): LAMP, (0, 3, 0): ARM, (1, 1, 0): POST}, 2)
 
 
 def bikes():

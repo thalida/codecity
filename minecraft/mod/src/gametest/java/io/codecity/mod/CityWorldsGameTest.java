@@ -9,10 +9,12 @@ import io.codecity.core.render.CityRenderer;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
+import io.codecity.mod.pack.Held;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -416,6 +418,31 @@ public class CityWorldsGameTest {
       for (double far : new double[] {0.5, 1.5})
         assertClear(helper, level, door.add(out.scale(far)), "door " + door + " of " + b);
     }
+    helper.succeed();
+  }
+
+  @GameTest
+  public void nothingFloatsOnAStreet(GameTestHelper helper) {
+    CityStore.Entry entry = TestCities.save(server(helper), "held", "nested-600");
+    ServerLevel level = worlds(helper).open(entry);
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    Map<BlockPos, BlockState> blocks = new HashMap<>();
+    drawing.streets().all().forEach(s -> blocks.put(s.at(), s.state()));
+    Set<BlockPos> held =
+        Held.up(
+            blocks,
+            p -> p.getY() < CityBuildings.STREET
+                || p.getY() == CityBuildings.STREET && Held.stands(blocks.get(p)));
+    Map<Block, List<BlockPos>> loose = new HashMap<>();
+    blocks.forEach(
+        (p, s) -> {
+          if (Held.solid(s) && !held.contains(p))
+            loose.computeIfAbsent(s.getBlock(), k -> new ArrayList<>()).add(p);
+        });
+    StringBuilder what = new StringBuilder();
+    loose.forEach((b, at) -> what.append(at.size()).append(" ").append(b).append(" ")
+        .append(at.getFirst()).append("; "));
+    helper.assertTrue(loose.isEmpty(), "Floating: " + what);
     helper.succeed();
   }
 
