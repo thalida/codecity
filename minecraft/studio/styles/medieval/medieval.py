@@ -122,3 +122,9 @@ for P in PALETTES.values():
             if label.endswith((' moss',' leaves')) or label=='plot ground': continue  # there, nothing comes before something
             for a,l in ages.items():
                 if a!='patch' and len(l)>1: ages[a]=sorted(l,key=wear)
+
+# The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
+PLAIN = {
+    "back": {"off": ("shutters", "loose shutter", "plants", "overgrowth"), "posts": ("frame",), "small": True, "fill": ("wall color", "stone", "rubble", "damp stone", "damp rubble")},
+    "side": {"off": ("shutters", "loose shutter", "plants")},
+}
