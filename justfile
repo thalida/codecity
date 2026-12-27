@@ -194,6 +194,10 @@ mc-pack-check style: (mc-pack-draw style)
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
 
+# Draw shipped drawings flat, without the game: OUT.png STYLE/NAME ...
+mc-pack-flat out +names:
+    @cd minecraft/studio && python3 tools/flat.py {{out}} {{names}}
+
 # Open the real game by day or night with grown plots standing in it: NAME=PLOT
 mc-photo-open time +plots:
     @cd minecraft/studio && python3 tools/games.py open {{time}} {{plots}}

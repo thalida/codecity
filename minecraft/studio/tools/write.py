@@ -2,6 +2,7 @@
 import gzip,hashlib,multiprocessing,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,AGES=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','AGES'))
+from backs import plain
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 # ---- the few tag kinds a building needs
 Ints=look.Ints
@@ -155,7 +156,8 @@ def building(src,about,version):
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
     grow=eval(open(f'pk/{src}.grow').read()); below=grow['below']  # the building's marker stands on the street
-    low=footing(B); said,out=windows(B,M); print('  drew',src,*low,*said,*boards(B,M,out,below),*bushes(B,M,out,below),*webs(B,M,out,below))
+    said=plain(B,M,look.PLAIN) if hasattr(look,'PLAIN') else ()
+    low=(*said,*footing(B)); said,out=windows(B,M); print('  drew',src,*low,*said,*boards(B,M,out,below),*bushes(B,M,out,below),*webs(B,M,out,below))
     assert set(M)<=set(B),(src,'has labels on spots without a block')
     missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'mossy '+l for l in MOSS}-{'wall color','window','mossy wall'}; assert not missing,(src,missing)
     # a drawing may be wider than its blocks: empty room beside them moves the building on its plot

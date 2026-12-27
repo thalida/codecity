@@ -140,6 +140,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    building, whatever its style, so a pack never has to draw one. The file color on
    the walls is the first hint from far away: keep it easy to see, new and old. Leave
    the air above the roof free.
+6. **You can always tell which side the front is.** The back is plain wall with small windows and the
+   sides are a little plainer than the front (`PLAIN` in the style, `tools/backs.py`).
 
 ## Medieval
 

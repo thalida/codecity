@@ -34,6 +34,24 @@ cobwebs there are at each age, such as `light[level=8]`. The editor has a
 Brightness box for the light. A label can have its own patch size there too: 1
 lets every light fade on its own.
 
+## Backs and sides
+
+`tools/backs.py` makes a building's back plain and its sides a little plainer, so you can tell
+where the front is. The front stays as drawn. Each style says how in `PLAIN` in its `<style>.py`:
+`off` is trim to leave out, `flat` turns into plain wall, `posts` does too except in level lines and at
+the corners, and `small` shrinks the windows, closing
+what is left with one of `fill`. A style without `PLAIN` keeps its walls as drawn.
+
+## Looking at it without the game
+
+```sh
+just mc-pack-flat build/flat.png neon/plant victorian/avenue
+```
+
+This draws shipped drawings as flat pictures in seconds: the front, right side and back of a building,
+or the entrance and ground of a street. It is good for shapes and plain or busy walls. Judge how a
+building looks only in the game.
+
 ## Looking at it in the game
 
 ```sh
