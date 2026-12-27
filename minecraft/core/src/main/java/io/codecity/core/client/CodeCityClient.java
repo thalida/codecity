@@ -3,6 +3,7 @@ package io.codecity.core.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import io.codecity.core.city.Picture;
 import io.codecity.core.client.LoadException.Reason;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.ManifestFormatException;
@@ -17,10 +18,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** Asks a CodeCity server to scan a repo. Sends only the repo's address and branch. */
+/** Asks a CodeCity server about a repo. Sends only its address and branch, and a file's path. */
 public final class CodeCityClient implements ScanSource {
   public static final URI DEFAULT_SERVER = URI.create("https://codecity.io");
   private static final String USER_AGENT = "codecity-minecraft";
@@ -60,12 +62,8 @@ public final class CodeCityClient implements ScanSource {
   @Override
   public Scan fetch(RepoAddress repo, Consumer<ScanProgress> onProgress)
       throws LoadException, InterruptedException {
-    String query = "?src=" + URLEncoder.encode(repo.url(), StandardCharsets.UTF_8);
-    if (repo.branch() != null) {
-      query += "&branch=" + URLEncoder.encode(repo.branch(), StandardCharsets.UTF_8);
-    }
     HttpRequest request =
-        HttpRequest.newBuilder(URI.create(server + "/api/manifest" + query))
+        HttpRequest.newBuilder(URI.create(server + "/api/manifest" + query(repo)))
             .timeout(idleTimeout)
             .header("User-Agent", USER_AGENT)
             .header("Accept", "text/event-stream")
@@ -83,6 +81,42 @@ public final class CodeCityClient implements ScanSource {
       if (Thread.interrupted()) throw new InterruptedException();
       throw unreachable(e);
     }
+  }
+
+  /**
+   * The file of a file's picture, or nothing while the server is still getting it. The server only
+   * has the files of repos it scanned lately, and says NOT_FOUND for others.
+   */
+  public Optional<byte[]> picture(RepoAddress repo, String path, Picture kind)
+      throws LoadException, InterruptedException {
+    String from = kind == Picture.IMAGE ? "/api/file" : "/api/fingerprint";
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create(server + from + query(repo) + "&path=" + encoded(path)))
+            .timeout(idleTimeout)
+            .header("User-Agent", USER_AGENT)
+            .build();
+    try (ReplyStream body = new ReplyStream(idleTimeout, maxBytes)) {
+      int status = http.send(request, headers -> body).statusCode();
+      if (status == 202) return Optional.empty();
+      if (status == 404)
+        throw new LoadException(Reason.NOT_FOUND, "CodeCity doesn't have that file");
+      if (status != 200) throw badResponse(null);
+      return Optional.of(body.readAllBytes());
+    } catch (ReplyStream.TooLargeException e) {
+      throw new LoadException(Reason.TOO_LARGE, "That file is too large", e);
+    } catch (IOException e) {
+      if (Thread.interrupted()) throw new InterruptedException();
+      throw unreachable(e);
+    }
+  }
+
+  private static String query(RepoAddress repo) {
+    String src = "?src=" + encoded(repo.url());
+    return repo.branch() == null ? src : src + "&branch=" + encoded(repo.branch());
+  }
+
+  private static String encoded(String text) {
+    return URLEncoder.encode(text, StandardCharsets.UTF_8);
   }
 
   private static Scan read(SseReader events, Consumer<ScanProgress> onProgress)

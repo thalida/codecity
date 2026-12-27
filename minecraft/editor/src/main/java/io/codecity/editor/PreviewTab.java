@@ -2,6 +2,7 @@ package io.codecity.editor;
 
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.city.Picture;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.LayoutSettings;
@@ -9,6 +10,7 @@ import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.FileCard;
+import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
@@ -38,12 +40,20 @@ final class PreviewTab extends EditorScreen.Tab {
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
   private static long file;
+  private static Picture picture = Picture.NONE;
   /** Which light was asked for in which pack, until another one is opened. */
   private static Lit lit;
 
   /** What the card says about a made-up file. */
-  private static final FileFacts FACTS =
-      new FileFacts(120, 4096L, null, null, 19_000L, 20_000L);
+  private static FileFacts facts() {
+    return new FileFacts(120, 4096L, null, null, 19_000L, 20_000L, picture);
+  }
+
+  /** The repo the pictures to try are from, and where they are in it. */
+  private static final String REPO = "thalida/codecity";
+
+  private static final String IMAGE = ".github/readme/gem.png";
+  private static final String BYTES = ".github/readme/demo.mp4";
 
   private record Lit(String pack, boolean night) {}
 
@@ -73,12 +83,23 @@ final class PreviewTab extends EditorScreen.Tab {
     Vec3 top = made().top();
     Vec3 door = made().door();
     String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
+    AABB on = Look.around(made().plot());
+    String path =
+        switch (picture) {
+          case NONE -> "src/app/" + name + ".example";
+          case IMAGE -> IMAGE;
+          case BYTES -> BYTES;
+        };
     return List.of(
         new CityIcons.Icon(
             (float) top.x, (float) top.y, (float) top.z, name, color,
-            "src/app/" + name + ".example",
-            (float) door.x, (float) door.y, (float) door.z, new BlockRect(0, 0, plot, plot),
-            FACTS));
+            path,
+            (float) door.x, (float) door.y, (float) door.z,
+            new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts()));
+  }
+
+  PictureRenderer.More pictures() {
+    return new PictureRenderer.More(REPO, icon());
   }
 
   /** Over the street's own entrance, or out on the narrowest street in front of a plot. */
@@ -189,7 +210,10 @@ final class PreviewTab extends EditorScreen.Tab {
       y = number("Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
     }
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
-    if (use == Use.BUILDING) y = colors(x, y + 4, w);
+    if (use == Use.BUILDING) {
+      y = colors(x, y + 4, w);
+      y = pictures(x + 6, y + 4, w - 12);
+    }
     ui.button("Another one like this", x + 6, y + 8, w - 12, Ui.Style.GO, () -> file++);
     y = ui.heading("Light", x + 7, y + 38);
     ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
@@ -205,6 +229,24 @@ final class PreviewTab extends EditorScreen.Tab {
       FileCard.draw(
           ui.g, i, new FileCard.Door(90, false), ui.middle() + room / 2, EditorScreen.TOP + 6,
           room - 12);
+  }
+
+  /** What kind of file it is, for what hangs on its walls. */
+  private int pictures(int x, int top, int w) {
+    int y = ui.heading("On its walls", x + 1, top);
+    int third = (w - 8) / 3;
+    for (Picture p : Picture.values()) {
+      String says =
+          switch (p) {
+            case NONE -> "Nothing";
+            case IMAGE -> "Picture";
+            case BYTES -> "Bytes";
+          };
+      ui.button(
+          says, x + p.ordinal() * (third + 4), y, third, p == picture ? Ui.Style.ON : Ui.Style.PLAIN,
+          () -> picture = p);
+    }
+    return y + 22;
   }
 
   /** Only a building has its file's color. */

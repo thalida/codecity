@@ -19,6 +19,9 @@ import java.util.Locale;
  * back to the start isn't kept, so it follows the web app from then on.
  */
 public final class WorldSettings {
+  /** What the web app says about an effect Minecraft doesn't have. */
+  private static final String BLOOM = " Requires Bloom enabled[^.]*\\.";
+
   /** The settings that change something in Minecraft today. */
   private static final List<Field> FIELDS =
       List.of(
@@ -56,6 +59,17 @@ public final class WorldSettings {
           new Field("STREET_LOOK", "LAMP_ROOM"),
           new Field("STREET_LOOK", "DOORWAYS"),
           new Field("STREET_LOOK", "PLOTS"),
+          new Field("PICTURES", "MOST"),
+          new Field("PICTURES", "FRAME"),
+          new Field("PICTURES", "UNEVEN"),
+          new Field("BUILDINGS", "MEDIA_ENABLED"),
+          new Field("BUILDINGS", "MEDIA_SIDE_MARGIN_FRAC"),
+          new Field("BUILDINGS", "MEDIA_BOTTOM_OFFSET_FLOORS"),
+          new Field("BUILDINGS", "MEDIA_PLACEHOLDER_COLOR"),
+          new Field("BUILDINGS", "MEDIA_EMISSION"),
+          new Field("BUILDINGS", "DATA_ENABLED"),
+          new Field("BUILDINGS", "DATA_COLOR"),
+          new Field("BUILDINGS", "DATA_EMISSION"),
           new Field("CITY_MAP", "SHOWN"),
           new Field("CITY_MAP", "DISTANCE"),
           new Field("CITY_MAP", "NAME_SIZE"),
@@ -104,7 +118,12 @@ public final class WorldSettings {
     /** Its own name, unless that only makes sense under the web app's heading. */
     public String title() {
       String label = about().get("label").getAsString();
-      return label.contains(" ") ? label : words(key);
+      boolean clear = label.contains(" ") && FIELDS.stream().noneMatch(f -> isNamesake(f, label));
+      return clear ? label : words(key);
+    }
+
+    private boolean isNamesake(Field other, String label) {
+      return !other.equals(this) && other.about().get("label").getAsString().equals(label);
     }
 
     public String groupTitle() {
@@ -112,7 +131,7 @@ public final class WorldSettings {
     }
 
     public String tip() {
-      return about().get("tip").getAsString();
+      return about().get("tip").getAsString().replaceAll(BLOOM, "");
     }
 
     public String kind() {

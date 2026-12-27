@@ -82,18 +82,20 @@ public final class CodeCityMod implements ModInitializer {
         (dispatcher, registries, environment) -> CodeCityCommands.register(dispatcher));
   }
 
+  static CodeCityClient codeCity() {
+    // For trying a CodeCity server running on your own computer.
+    String server = System.getProperty("codecity.server", CodeCityClient.DEFAULT_SERVER.toString());
+    return CodeCityClient.connectingTo(URI.create(server));
+  }
+
   private static Services start(MinecraftServer server) {
     Path dir = server.getWorldPath(LevelResource.ROOT).resolve(ID);
     CityStore cities = new CityStore(dir);
-    // For trying a CodeCity server running on your own computer.
-    URI codeCity =
-        URI.create(
-            System.getProperty("codecity.server", CodeCityClient.DEFAULT_SERVER.toString()));
     return new Services(
         server,
         cities,
         new TravelStore(dir),
-        new CityLoader(CodeCityClient.connectingTo(codeCity), LOADS_AT_ONCE),
+        new CityLoader(codeCity(), LOADS_AT_ONCE),
         new CityWorlds(server, cities),
         new HashSet<>(),
         new HashMap<>());

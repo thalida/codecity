@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
@@ -65,7 +66,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("streets", "roads", "life").contains(System.getProperty("codecity.look.only", ""));
+        Set.of("streets", "roads", "life", "pictures").contains(System.getProperty("codecity.look.only", ""));
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
@@ -81,6 +82,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("life")) {
         life(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("pictures")) {
+        pictures(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
@@ -305,6 +310,37 @@ public final class LookAround implements FabricClientGameTest {
           road(game, world, old, width + "-old", -12, 0, 3, 5);
           road(game, world, old, width + "-old-along", 10, 0, 4, 20);
         });
+  }
+
+  /** The front and one side of a building with each kind of picture. */
+  private static void pictures(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    for (Picture kind : List.of(Picture.IMAGE, Picture.BYTES)) {
+      List<CityIcons.Icon> some =
+          game.computeOnClient(
+              mc ->
+                  IconRenderer.inCity().stream()
+                      .filter(i -> i.facts().picture() == kind)
+                      .limit(3)
+                      .toList());
+      for (int n = 0; n < some.size(); n++) {
+        CityIcons.Icon i = some.get(n);
+        BlockRect r = i.base();
+        double midX = (r.minX() + r.maxX()) / 2.0;
+        double midZ = (r.minZ() + r.maxZ()) / 2.0;
+        double front = Math.atan2(i.doorZ() - midZ, i.doorX() - midX) + Math.toRadians(35);
+        double far = (r.maxX() - r.minX()) / 2.0 + 24;
+        double x = midX + far * Math.cos(front);
+        double z = midZ + far * Math.sin(front);
+        int yaw = (int) Math.round(Math.toDegrees(Math.atan2(x - midX, midZ - z)));
+        fly(game, world, x, i.y() / 2 + 4, z, yaw, 10);
+        game.waitTicks(WAIT_TICKS / 40);
+        CodeCityMod.LOG.info(
+            "LOOK {} {}: {}, {} hang nearby", kind, i.path(), i.facts().contents(),
+            game.computeOnClient(mc -> PictureRenderer.shown()));
+        shoot(game, "picture-" + kind + n);
+      }
+    }
   }
 
   /** The street edited last and the one left alone the longest, once both have come alive. */

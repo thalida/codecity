@@ -220,6 +220,23 @@ public final class SettingsLoader {
     return rgb(value(world, "STREETS", "LABEL_STROKE"));
   }
 
+  public static PictureSettings pictures() {
+    String own = "PICTURES";
+    String web = "BUILDINGS";
+    return new PictureSettings(
+        value(world, web, "MEDIA_ENABLED").getAsBoolean(),
+        value(world, web, "DATA_ENABLED").getAsBoolean(),
+        number(world, web, "MEDIA_SIDE_MARGIN_FRAC"),
+        number(world, web, "MEDIA_BOTTOM_OFFSET_FLOORS"),
+        rgb(value(world, web, "MEDIA_PLACEHOLDER_COLOR")),
+        rgb(value(world, web, "DATA_COLOR")),
+        Math.min(1, number(world, web, "MEDIA_EMISSION")),
+        Math.min(1, number(world, web, "DATA_EMISSION")),
+        (int) number(world, own, "MOST"),
+        number(world, own, "FRAME"),
+        number(world, own, "UNEVEN"));
+  }
+
   public static boolean givesMap() {
     return value(world, "CITY_MAP", "SHOWN").getAsBoolean();
   }

@@ -3,6 +3,7 @@ package io.codecity.editor;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
 import io.codecity.mod.IconRenderer;
+import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.StreetNameRenderer;
 import io.codecity.mod.pack.Building;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -71,6 +72,7 @@ public final class EditorClient implements ClientModInitializer {
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
     CityLife.alsoOn(EditorClient::street);
+    PictureRenderer.alsoShow(EditorClient::pictures);
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath("codecity-editor", "bar"), EditorClient::bar);
   }
@@ -90,6 +92,12 @@ public final class EditorClient implements ClientModInitializer {
 
   private static List<CityIcons.Street> street() {
     return previewing() instanceof PreviewTab p ? p.street() : List.of();
+  }
+
+  private static PictureRenderer.More pictures() {
+    return previewing() instanceof PreviewTab p
+        ? p.pictures()
+        : new PictureRenderer.More("", List.of());
   }
 
   private static PreviewTab previewing() {

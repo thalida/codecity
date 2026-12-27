@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.city.Picture;
 import io.codecity.core.render.BlockRect;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -16,8 +17,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Tells a player's game which icons and street names float in the city they're in. */
-public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street> streets)
+/**
+ * Tells a player's game which icons and street names float in the city they're in.
+ *
+ * @param repo where its files are from
+ * @param branch null for the repo's usual one
+ */
+public record CityIcons(
+    ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets)
     implements CustomPacketPayload {
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
@@ -34,6 +41,7 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
           known(ByteBufCodecs.VAR_INT), FileFacts::high,
           known(ByteBufCodecs.VAR_LONG), FileFacts::created,
           known(ByteBufCodecs.VAR_LONG), FileFacts::edited,
+          ByteBufCodecs.idMapper(i -> Picture.values()[i], Picture::ordinal), FileFacts::picture,
           FileFacts::new);
 
   /** Something that is null when nobody knows it. */
@@ -124,6 +132,8 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
   static final StreamCodec<ByteBuf, CityIcons> CODEC =
       StreamCodec.composite(
           ResourceKey.streamCodec(Registries.DIMENSION), CityIcons::world,
+          ByteBufCodecs.STRING_UTF8, CityIcons::repo,
+          known(ByteBufCodecs.STRING_UTF8), CityIcons::branch,
           ByteBufCodecs.collection(ArrayList::new, Icon.CODEC), CityIcons::icons,
           ByteBufCodecs.collection(ArrayList::new, Street.CODEC), CityIcons::streets,
           CityIcons::new);
@@ -133,6 +143,8 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
   static CityIcons of(ResourceKey<Level> world, CityDrawing drawing) {
     return new CityIcons(
         world,
+        drawing.city().repo().url(),
+        drawing.city().repo().branch(),
         drawing.city().buildings().stream()
             .map(b -> icon(b, drawing.buildings()))
             .toList(),

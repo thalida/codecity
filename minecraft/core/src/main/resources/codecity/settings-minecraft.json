@@ -45,5 +45,9 @@
         "width": 60
       }
     ]
+  },
+  "BUILDINGS": {
+    "MEDIA_SIDE_MARGIN_FRAC": 0.25,
+    "MEDIA_EMISSION": 1
   }
 }

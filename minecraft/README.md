@@ -23,6 +23,7 @@ just mc-look owner/repo map # only the two views of its map
 just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
 just mc-look owner/repo life # only fireflies on its newest street and mist on its oldest
+just mc-look owner/repo pictures # only a few buildings with a picture on their walls
 just mc-look owner/repo card # only the card about one file, from three sides
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
@@ -103,6 +104,13 @@ or entities, so nothing about them is saved.
 `FileCard` finds it from the block in the middle of the screen, and `FileFacts`
 words it. Its arrow turns towards the front door as you move. The `FILE_CARD`
 settings turn it off or change how far it reaches.
+
+**Pictures** hang on all four sides of picture files' buildings, and CodeCity's pattern of the
+bytes on other binary files'. Each player's game asks codecity.io for the ones nearby
+(`PictureRenderer`), sending only the repo's address and branch and the file's path.
+`PictureWalls` reads the blocks for the flattest free part of each side, so any pack works. Java
+can't read webp or video, so those show their bytes, and svg files show nothing. The
+`PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
 **Fireflies** fly over the folders edited most recently, and **mist** lies on the ones left
 alone the longest. `CityLife` ranks a city's streets against each other, so every city has

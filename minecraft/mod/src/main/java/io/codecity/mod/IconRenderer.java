@@ -38,7 +38,8 @@ public final class IconRenderer {
 
   private static final int WHITE = 0xFFFFFFFF;
 
-  private static CityIcons city = new CityIcons(Level.OVERWORLD, List.of(), List.of());
+  private static CityIcons city =
+      new CityIcons(Level.OVERWORLD, "", null, List.of(), List.of());
   private static Supplier<List<CityIcons.Icon>> more = List::of;
 
   private IconRenderer() {}
@@ -60,6 +61,11 @@ public final class IconRenderer {
   /** What the city the player is in has, empty until its server has said so. */
   static List<CityIcons.Icon> inCity() {
     return isHere() ? city.icons() : List.of();
+  }
+
+  /** The city the player is in, or null. */
+  static CityIcons here() {
+    return isHere() ? city : null;
   }
 
   static List<CityIcons.Street> streets() {

@@ -14,5 +14,6 @@ public final class CodeCityModClient implements ClientModInitializer {
     MapDrawer.start();
     FileCard.start();
     CityLife.start();
+    PictureRenderer.start();
   }
 }

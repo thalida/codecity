@@ -370,5 +370,34 @@
       "max": 32,
       "step": 1
     }
+  },
+  "PICTURES": {
+    "MOST": {
+      "kind": "slider",
+      "default": 24,
+      "label": "How many pictures",
+      "tip": "How many buildings show their picture at once, the nearest first.",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "FRAME": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Picture frame",
+      "tip": "How many blocks the board reaches around a picture. 0 is no frame.",
+      "min": 0,
+      "max": 2,
+      "step": 0.25
+    },
+    "UNEVEN": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Uneven walls",
+      "tip": "How many blocks the wall may be behind a picture, on average. Lower keeps pictures to flat walls and makes some smaller.",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.5
+    }
   }
 }

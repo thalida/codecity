@@ -14,10 +14,13 @@ import java.util.Locale;
  * @param wide how many pixels across a picture or video is
  * @param created the day the file was first saved, counted from 1970
  * @param edited the day of its last edit
+ * @param picture what hangs on its building, never null
  */
 public record FileFacts(
-    Integer lines, Long size, Integer wide, Integer high, Long created, Long edited) {
-  public static final FileFacts UNKNOWN = new FileFacts(null, null, null, null, null, null);
+    Integer lines, Long size, Integer wide, Integer high, Long created, Long edited,
+    Picture picture) {
+  public static final FileFacts UNKNOWN =
+      new FileFacts(null, null, null, null, null, null, Picture.NONE);
 
   private static final long KB = 1024;
   private static final long MB = KB * KB;
@@ -32,7 +35,8 @@ public record FileFacts(
         picture ? f.mediaWidth() : null,
         picture ? f.mediaHeight() : null,
         BuildingColors.day(f.created()),
-        BuildingColors.day(f.modified()));
+        BuildingColors.day(f.modified()),
+        Picture.of(f));
   }
 
   /** How much is in it, worded as in the web app. */
