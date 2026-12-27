@@ -12,4 +12,14 @@ public record City(
     List<CityBuilding> buildings,
     List<CityStreet> streets,
     BlockRect plaza,
-    BlockRect bounds) {}
+    BlockRect bounds) {
+  /** Cities saved before streets had names get them from their folders. */
+  public City withStreetNames() {
+    if (streets.stream().noneMatch(s -> s.name() == null)) return this;
+    List<CityStreet> named =
+        streets.stream()
+            .map(s -> s.named(s.root() ? name : s.path().substring(s.path().lastIndexOf('/') + 1)))
+            .toList();
+    return new City(name, repo, contentSignature, buildings, named, plaza, bounds);
+  }
+}

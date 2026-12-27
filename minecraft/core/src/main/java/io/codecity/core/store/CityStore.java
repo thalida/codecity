@@ -211,7 +211,7 @@ public final class CityStore {
           || city.bounds() == null) {
         throw new JsonParseException("Something is missing");
       }
-      return city;
+      return city.withStreetNames();
     }
   }
 

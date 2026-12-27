@@ -56,19 +56,20 @@ public class CityFactoryTest {
     City c = city(name);
     Map<String, CityStreet> byPath = new HashMap<>();
     c.streets().forEach(s -> byPath.put(s.path(), s));
-    for (CityStreet s : c.streets()) {
-      BlockRect at = around(s, 1);
+    for (StreetSign sign : StreetSign.of(c)) {
+      CityStreet s = sign.street();
+      BlockRect at = around(sign, 1);
       assertTrue(at.overlaps(s.base()), s.path());
       if (s.root()) continue;
       CityStreet parent = byPath.get(LayoutEngine.parentPath(s.path()));
       assertTrue(at.overlaps(parent.base()), s.path());
-      assertFalse(around(s, 0).overlaps(parent.base()), s.path());
+      assertFalse(around(sign, 0).overlaps(parent.base()), s.path());
     }
   }
 
-  private static BlockRect around(CityStreet s, int blocks) {
-    int x = (int) Math.floor(s.nameX());
-    int z = (int) Math.floor(s.nameZ());
+  private static BlockRect around(StreetSign s, int blocks) {
+    int x = (int) Math.floor(s.x());
+    int z = (int) Math.floor(s.z());
     return new BlockRect(x, z, x, z).grow(blocks);
   }
 

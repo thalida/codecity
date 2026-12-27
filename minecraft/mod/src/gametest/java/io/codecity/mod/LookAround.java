@@ -2,7 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.CityStreet;
+import io.codecity.core.city.StreetSign;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
@@ -82,19 +82,18 @@ public final class LookAround implements FabricClientGameTest {
       for (int i = 0; i < seen.fronts.size(); i++) front(game, world, seen.fronts.get(i), i + 1);
 
       // At a big crossing, looking down the side street from across its parent.
-      CityStreet side =
-          city.streets().stream()
-              .filter(c -> c.depth() == 1)
-              .max(Comparator.comparingInt(CityStreet::width))
+      StreetSign sign =
+          StreetSign.of(city).stream()
+              .filter(c -> c.street().depth() == 1)
+              .max(Comparator.comparingInt(c -> c.street().width()))
               .orElseThrow();
-      boolean along = side.axis() == Axis.X;
-      BlockRect on = side.base();
+      BlockRect on = sign.street().base();
+      boolean along = sign.street().axis() == Axis.X;
       boolean ahead =
-          along ? on.maxX() - side.nameX() > side.nameX() - on.minX()
-              : on.maxZ() - side.nameZ() > side.nameZ() - on.minZ();
+          along ? on.minX() + on.maxX() > 2 * sign.x() : on.minZ() + on.maxZ() > 2 * sign.z();
       int way = ahead ? 1 : -1;
-      double x = side.nameX() - (along ? 36 * way : 4);
-      double z = side.nameZ() - (along ? 4 : 36 * way);
+      double x = sign.x() - (along ? 36 * way : 4);
+      double z = sign.z() - (along ? 4 : 36 * way);
       fly(game, world, x, 3, z, along ? -90 * way : 90 - 90 * way, 0);
       shoot(game, "4-crossing");
 

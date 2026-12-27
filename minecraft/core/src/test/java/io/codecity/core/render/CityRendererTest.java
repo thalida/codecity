@@ -222,6 +222,6 @@ class CityRendererTest {
   }
 
   private static CityStreet street(String path, BlockRect base, Axis axis, int depth) {
-    return new CityStreet(path, path, base, axis, depth, depth == 0, 0, 0);
+    return new CityStreet(path, path, base, axis, depth, depth == 0);
   }
 }

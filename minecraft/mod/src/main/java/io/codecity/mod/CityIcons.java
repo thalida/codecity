@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.StreetSign;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,10 +61,11 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons, List<Street>
                         b.icon(),
                         b.color()))
             .toList(),
-        drawing.city().streets().stream()
+        StreetSign.of(drawing.city()).stream()
             .map(
                 s ->
-                    new Street((float) s.nameX(), 1, (float) s.nameZ(), s.width(), s.name()))
+                    new Street(
+                        (float) s.x(), 1, (float) s.z(), s.street().width(), s.street().name()))
             .toList());
   }
 
