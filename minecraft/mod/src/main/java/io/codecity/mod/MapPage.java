@@ -326,15 +326,6 @@ record MapPage(
         ARGB.scaleRGB(b, 0.7f));
   }
 
-  /** What a street's name is written on. */
-  void plate(MapView.Name n, double wide, double high, float z) {
-    double x = (n.turned() ? high : wide + 1) / 2;
-    double y = (n.turned() ? wide + 1 : high) / 2;
-    MapView.Box b = new MapView.Box(n.x() - x, n.y() - y, n.x() + x, n.y() + y);
-    flat(grow(b, 0.3), z, SKETCH);
-    flat(b, z, PAPER);
-  }
-
   /** A star that points north, in ink on paper. */
   void compass(double x, double y, double size, float z) {
     for (int i = 0; i < 4; i++) {

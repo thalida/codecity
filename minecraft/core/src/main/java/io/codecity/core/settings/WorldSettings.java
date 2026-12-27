@@ -105,6 +105,7 @@ public final class WorldSettings {
           new Field("BUILDINGS", "DATA_EMISSION"),
           new Field("CITY_MAP", "SHOWN"),
           new Field("CITY_MAP", "DISTANCE"),
+          new Field("CITY_MAP", "HEIGHT_ZOOM"),
           new Field("CITY_MAP", "NAME_SIZE"),
           new Field("CITY_MAP", "MARKER_SIZE"),
           new Field("CITY_MAP", "TALLNESS"),

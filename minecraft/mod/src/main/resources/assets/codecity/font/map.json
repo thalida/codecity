@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:map/decorations/player.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": ["\ue000"]
+    }
+  ]
+}

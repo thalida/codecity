@@ -25,9 +25,11 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
@@ -41,9 +43,11 @@ public final class MapDrawer {
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
   private static final Identifier PAGE =
       Identifier.withDefaultNamespace("textures/map/map_background.png");
-  private static final Identifier YOU =
-      Identifier.withDefaultNamespace("textures/map/decorations/player.png");
-  private static final FileIcons.Spot WHOLE = new FileIcons.Spot(0, 0, 1, 1);
+  private static final FormattedCharSequence YOU =
+      Component.literal("\ue000")
+          .withStyle(s -> s.withFont(new FontDescription.Resource(CodeCityMod.id("map"))))
+          .getVisualOrderText();
+  private static final float YOU_SIZE = 8;
 
   /** The game's page reaches this far past a map that is held, but not past one in a frame. */
   private static final int PAST = 7;
@@ -53,6 +57,8 @@ public final class MapDrawer {
 
   private static final String PART = "The map";
   private static final double TITLE = 5;
+  /** A street name that would be smaller than this is left out until you are closer. */
+  private static final double READABLE = 1.5;
   private static final double COMPASS = 7;
   private static final double GEM = 6;
   /** Over every roof, for a map in a frame, where nothing may show through walls. */
@@ -169,14 +175,8 @@ public final class MapDrawer {
 
     // In your hand these show through roofs. On a wall they would show through walls too.
     float over = inFrame ? OVER_ALL : 7 * MapPage.STEP;
-    List<MapView.Name> names = names(city, view);
-    double high = SettingsLoader.mapNameSize();
     RenderType onTop = inFrame ? RenderTypes.text(WHITE) : RenderTypes.textSeeThrough(WHITE);
-    add.accept(
-        new Drawing(
-            2, onTop,
-            p -> names.forEach(n -> p.plate(n, scaled(high) * width(n.text()), high, over))));
-    names.forEach(n -> name(n, scaled(high), pose, out, inFrame, over + MapPage.STEP));
+    names(city, view).forEach(n -> name(n, pose, out, inFrame, over + MapPage.STEP));
     add.accept(
         new Drawing(
             4, onTop,
@@ -184,24 +184,20 @@ public final class MapDrawer {
               p.gem(GEM, over + MapPage.STEP);
               p.compass(SIZE - COMPASS - 1, SIZE - COMPASS - 1, COMPASS, over);
             }));
-    if (here && !inFrame)
-      add.accept(
-          new Drawing(
-              5, RenderTypes.textSeeThrough(YOU),
-              p ->
-                  p.picture(
-                      WHOLE, Math.clamp(view.x(you.x), 0, SIZE), Math.clamp(view.y(you.z), 0, SIZE),
-                      SettingsLoader.mapMarkerSize() / 2, over + 2 * MapPage.STEP, 0xFFFFFFFF,
-                      mc.player.getYRot() + 180)));
+    if (here && !inFrame) you(pose, out, view, you, mc.player.getYRot());
     title(city, explored, pose, out);
   }
 
   private record Drawing(int order, RenderType type, Consumer<MapPage> what) {}
 
-  /** Around you or all of it, gliding from one to the other. */
+  /** Around you, wider the higher you are, or all of it, gliding from one to the other. */
   private static MapView held(CityMap city, Vec3 you) {
     MapView all = MapView.whole(city, SIZE);
-    MapView near = new MapView(you.x, you.z, SettingsLoader.mapDistance(), SIZE);
+    double across = SettingsLoader.mapDistance();
+    double up = Math.max(0, you.y - CityBuildings.STREET);
+    MapView near =
+        new MapView(you.x, you.z, across, SIZE)
+            .out(across + up * SettingsLoader.mapHeightZoom(), all);
     double done = smooth(Math.clamp((now() - turned) / ZOOMS_IN, 0, 1));
     return near.towards(all, whole ? done : 1 - done);
   }
@@ -247,7 +243,7 @@ public final class MapDrawer {
     double height = SettingsLoader.mapNameSize();
     return height == 0
         ? List.of()
-        : view.names(city.streets(), height, s -> width(s) * scaled(height));
+        : view.names(city.streets(), height, READABLE, s -> width(s) * scaled(1));
   }
 
   private static int width(String text) {
@@ -259,13 +255,29 @@ public final class MapDrawer {
   }
 
   private static void name(
-      MapView.Name n, double size, PoseStack pose, SubmitNodeCollector out, boolean inFrame,
-      float z) {
+      MapView.Name n, PoseStack pose, SubmitNodeCollector out, boolean inFrame, float z) {
     pose.pushPose();
     pose.translate((float) n.x(), (float) n.y(), z);
     if (n.turned()) pose.rotateDegrees(Axis.ZP, -90);
     var as = inFrame ? Font.DisplayMode.POLYGON_OFFSET : Font.DisplayMode.SEE_THROUGH;
-    write(pose, out, n.text(), size, as);
+    write(pose, out, n.text(), scaled(n.high()), as);
+    pose.popPose();
+  }
+
+  /** The game's own arrow, as a letter: text that shows through goes over all but later text. */
+  private static void you(
+      PoseStack pose, SubmitNodeCollector out, MapView view, Vec3 you, float way) {
+    float size = (float) SettingsLoader.mapMarkerSize() / YOU_SIZE;
+    pose.pushPose();
+    pose.translate(
+        (float) Math.clamp(view.x(you.x), 0, SIZE), (float) Math.clamp(view.y(you.z), 0, SIZE),
+        9 * MapPage.STEP);
+    pose.rotateDegrees(Axis.ZP, way + 180);
+    pose.scale(size, size, -1);
+    out.order(5)
+        .submitText(
+            pose, -YOU_SIZE / 2, -YOU_SIZE / 2, YOU, false, Font.DisplayMode.SEE_THROUGH,
+            LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
     pose.popPose();
   }
 

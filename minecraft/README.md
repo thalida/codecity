@@ -108,10 +108,10 @@ shows from anywhere in the city (`GemRenderer`). CodeCity's own `GEM` settings s
 looks and moves; `START_GEM` has its height and its light.
 
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
-It starts as a sketch and fills in where a player has been, with each file's icon on its roof and an
-arrow at its door. The server remembers that for each player (`ExploredStore`), in the save's
-`codecity/explored`. Right-click switches between the city around you and all of it. The `CITY_MAP`
-settings change how it looks and how far around you it fills in.
+Each file's icon is on its roof, with an arrow at its door. Right-click switches between the city
+around you and all of it, and flying higher shows more. The `CITY_MAP` settings change how it looks. With `REVEAL` above 0 it
+starts as a sketch instead and fills in where a player has been, which the server remembers for each
+player (`ExploredStore`) in the save's `codecity/explored`.
 
 **The card** at the top of the screen is about the file whose building you look at, or the folder whose
 street you are on or whose sign you look at.

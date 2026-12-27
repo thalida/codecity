@@ -323,6 +323,11 @@ public final class SettingsLoader {
     return number(world, "CITY_MAP", "ICON_SIZE");
   }
 
+  /** How many more blocks the map shows for every block you are up. */
+  public static double mapHeightZoom() {
+    return number(world, "CITY_MAP", "HEIGHT_ZOOM");
+  }
+
   /** How many blocks around you the map fills in. All of it always shows at 0. */
   public static double mapReveal() {
     return number(world, "CITY_MAP", "REVEAL");

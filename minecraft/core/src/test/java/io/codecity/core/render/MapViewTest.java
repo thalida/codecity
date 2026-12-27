@@ -25,7 +25,7 @@ class MapViewTest {
   }
 
   private static double width(String name) {
-    return name.length() * 3;
+    return name.length() * 0.6;
   }
 
   @Test
@@ -79,7 +79,7 @@ class MapViewTest {
     CityMap city = map(CityFactoryTest.city("weighted-2000"));
     for (MapView view :
         List.of(MapView.whole(city, SIZE), new MapView(100, 0, 500, SIZE))) {
-      List<MapView.Name> names = view.names(city.streets(), 5, MapViewTest::width);
+      List<MapView.Name> names = view.names(city.streets(), 5, 0, MapViewTest::width);
       assertFalse(names.isEmpty());
       for (MapView.Name a : names) {
         MapView.Box box = box(a);
@@ -97,8 +97,8 @@ class MapViewTest {
   }
 
   private static MapView.Box box(MapView.Name n) {
-    double wide = (n.turned() ? 5 : width(n.text())) / 2;
-    double tall = (n.turned() ? width(n.text()) : 5) / 2;
+    double wide = (n.turned() ? n.high() : width(n.text()) * n.high()) / 2;
+    double tall = (n.turned() ? width(n.text()) * n.high() : n.high()) / 2;
     return new MapView.Box(n.x() - wide, n.y() - tall, n.x() + wide, n.y() + tall);
   }
 
@@ -107,7 +107,7 @@ class MapViewTest {
     MapView view = new MapView(0, 0, 128, SIZE);
     CityMap.Street side = street("side", -2, -10, 3, 10);
     CityMap.Street main = street("main", -60, -7, 60, 8);
-    List<MapView.Name> names = view.names(List.of(side, main), 5, MapViewTest::width);
+    List<MapView.Name> names = view.names(List.of(side, main), 5, 0, MapViewTest::width);
     assertEquals(List.of("main"), names.stream().map(MapView.Name::text).toList());
   }
 
@@ -115,6 +115,30 @@ class MapViewTest {
   void aNameTooLongForItsStreetIsLeftOut() {
     MapView view = new MapView(0, 0, 128, SIZE);
     CityMap.Street lane = street("components", 0, 0, 20, 5);
-    assertTrue(view.names(List.of(lane), 5, MapViewTest::width).isEmpty());
+    assertTrue(view.names(List.of(lane), 5, 0, MapViewTest::width).isEmpty());
+  }
+
+  @Test
+  void aNameStaysInsideItsStreetOrIsLeftOut() {
+    CityMap.Street lane = street("a", -60, -4, 60, 4);
+    double road = 8 / 128.0 * SIZE;
+    MapView view = new MapView(0, 0, 128, SIZE);
+    MapView.Name name = view.names(List.of(lane), 2 * road, 0, MapViewTest::width).getFirst();
+    assertTrue(name.high() < road && name.high() > road / 2);
+    assertTrue(view.names(List.of(lane), 2 * road, road, MapViewTest::width).isEmpty());
+  }
+
+  @Test
+  void flyingUpShowsMoreAndNeverLosesYou() {
+    MapView near = new MapView(900, -700, 300, SIZE);
+    MapView all = new MapView(0, 0, 2000, SIZE);
+    assertEquals(near, near.out(300, all));
+    assertEquals(all, near.out(9000, all));
+    for (double across = 300; across <= 2000; across += 100) {
+      MapView now = near.out(across, all);
+      assertEquals(across, now.blocks(), 1e-6);
+      assertTrue(now.x(900) >= 0 && now.x(900) <= SIZE);
+      assertTrue(now.y(-700) >= 0 && now.y(-700) <= SIZE);
+    }
   }
 }
