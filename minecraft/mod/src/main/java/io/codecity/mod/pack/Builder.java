@@ -2,11 +2,15 @@ package io.codecity.mod.pack;
 
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -62,22 +67,23 @@ public final class Builder {
   public Map<BlockPos, BlockState> build(
       Building b, Grown grown, Palette palette, long file) {
     Map<BlockPos, BlockState> out = new HashMap<>();
-    grow(b, grown)
-        .forEach(
-            (to, from) -> {
-              BlockState placed = b.blocks().get(from);
-              String label = b.label(from);
-              BlockPos spot = foot(to, placed);
-              out.put(
-                  to,
-                  label.isEmpty()
-                      ? placed
-                      : palette
-                          .block(label, file, spot.getX(), spot.getY(), spot.getZ())
-                          .flatMap(this::named)
-                          .map(wanted -> like(placed, wanted))
-                          .orElse(placed));
-            });
+    Map<BlockPos, BlockPos> spots = grow(b, grown);
+    Map<BlockPos, BlockPos> lamps = lamps(b, spots);
+    spots.forEach(
+        (to, from) -> {
+          BlockState placed = b.blocks().get(from);
+          String label = b.label(from);
+          BlockPos spot = lamps.getOrDefault(to, foot(to, placed));
+          out.put(
+              to,
+              label.isEmpty()
+                  ? placed
+                  : palette
+                      .block(label, file, spot.getX(), spot.getY(), spot.getZ())
+                      .flatMap(this::named)
+                      .map(wanted -> like(placed, wanted))
+                      .orElse(placed));
+        });
     return out;
   }
 
@@ -90,6 +96,30 @@ public final class Builder {
           BlockPos from = new BlockPos(grown.x()[x], grown.y()[y], grown.z()[z]);
           if (b.blocks().containsKey(from)) out.put(new BlockPos(x, y, z), from);
         }
+    return out;
+  }
+
+  /** One spot for each lamp: glowing blocks that touch and share a label go out together. */
+  private static Map<BlockPos, BlockPos> lamps(Building b, Map<BlockPos, BlockPos> grown) {
+    Map<BlockPos, String> glows = new HashMap<>();
+    grown.forEach(
+        (to, from) -> {
+          if (b.blocks().get(from).getLightEmission() > 0) glows.put(to, b.label(from));
+        });
+    Map<BlockPos, BlockPos> out = new HashMap<>();
+    // In order, so a lamp has the same spot on every computer.
+    for (BlockPos first : glows.keySet().stream().sorted().toList()) {
+      if (out.putIfAbsent(first, first) != null) continue;
+      Deque<BlockPos> next = new ArrayDeque<>(List.of(first));
+      while (!next.isEmpty()) {
+        BlockPos p = next.remove();
+        for (Direction d : Direction.values()) {
+          BlockPos to = p.relative(d);
+          if (glows.get(p).equals(glows.get(to)) && out.putIfAbsent(to, first) == null)
+            next.add(to);
+        }
+      }
+    }
     return out;
   }
 
@@ -113,6 +143,8 @@ public final class Builder {
    */
   static BlockState like(BlockState placed, Block wanted) {
     if (wanted.defaultBlockState().isAir()) return wanted.defaultBlockState();
+    if (placed.getBlock() instanceof IronBarsBlock && !(wanted instanceof IronBarsBlock))
+      return pane(wanted).map(p -> p.withPropertiesOf(placed)).orElse(placed);
     Block to = wanted;
     BlockFamily.Variant form = FORMS.get(placed.getBlock());
     if (form != null && !full(placed.getBlock()) && form != FORMS.get(wanted)) {
@@ -121,6 +153,11 @@ public final class Builder {
       if (to == null) to = byName(wanted, form);
     }
     return to == null ? placed : to.withPropertiesOf(placed);
+  }
+
+  private static Optional<Block> pane(Block material) {
+    Identifier id = BuiltInRegistries.BLOCK.getKey(material);
+    return BuiltInRegistries.BLOCK.getOptional(id.withSuffix("_pane"));
   }
 
   /** A material's form by its name in the game, or null if it has none. */

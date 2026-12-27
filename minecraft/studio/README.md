@@ -19,16 +19,17 @@ just mc-pack-check neon     # grow every size a file can have, new and ruined
 changes made in the editor back into the style first, or they are lost.
 `styles/shared/` holds what every style can use: labels, ageing rows and writing the files. A new style brings only its own blocks and shapes.
 
-The check looks for rooms with no light, blocks that touch nothing, a building
+The check looks for blocks that touch nothing, a building
 with no door, and sizes that no building fits. It can't say whether a building
 looks good. Check one pack at a time: two at once trip over each other.
 
-## Lamps
+## Windows
 
-`tools/write.py` lights every room with copper bulbs, the same way in every
-style. It adds two labels, `room lamp` and `window lamp`, and each palette says
-how they dim with age. The lamps are ordinary blocks in the saved buildings, so
-the editor can move or change them.
+`tools/write.py` makes all glass the file's color and puts a light right behind
+it, the same way in every style, and takes out any other light inside. It adds
+two labels, `window light` and `next window light` (for walls of glass, which
+light up in bays), and each palette says how they go out with age. All of it is
+ordinary blocks in the saved buildings, so the editor can move or change them.
 
 ## Looking at it in the game
 

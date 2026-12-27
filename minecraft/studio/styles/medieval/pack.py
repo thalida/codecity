@@ -14,7 +14,7 @@ def backs(B):
             if n not in out and all(a<=n[i]<=z for i,(a,z) in enumerate(box)) and not(n in B and airy(B[n]) and 'oak_trapdoor[' not in B[n]) and n not in B: out.add(n); q.append(n)
     return sorted({(x-a,y,z-c) for (x,y,z),v in B.items() if v.startswith('dark_oak_stairs') and 'half=top' in v for a,c in((1,0),(-1,0),(0,1),(0,-1)) if (x+a,y,z+c) in out and (x-a,y,z-c) not in out and (x-a,y,z-c) not in B})
 EXTRA={'overgrowth','climbing weeds','fallen stones','moss','cobweb','boards','loose board'}  # not there when new
-FALLS={'worn roof','roof boards','wall color','window','loose window','shutters','loose shutter','bars'}
+FALLS={'worn roof','roof boards','wall color','window','shutters','loose shutter','bars'}
 def steady(B,L):
     """Whatever falls off a ruin, nothing may be left hanging: keeps just enough roof to hold up the rest, and lets go of small things that hang on a wall."""
     import heapq
@@ -47,8 +47,8 @@ def steady(B,L):
         alone=[k for k in solid if L.get(k) in keep and not any(m in solid and L.get(m) not in FALLS for m in near(k))]
         if not alone: break
         for k in alone: L[k]=keep[L[k]]; n[0]+=1
-    for k,l in list(L.items()):  # a board or a shut window in a hole would hang there by itself
-        if l in('boards','loose window') and not any(m in solid and L.get(m) not in FALLS for m in near(k)): L[k]='loose board' if l=='boards' else 'window'
+    for k,l in list(L.items()):  # a board in a hole would hang there by itself
+        if l=='boards' and not any(m in solid and L.get(m) not in FALLS for m in near(k)): L[k]='loose board'
     for k,v in B.items():
         if v=='water': L[k]='pond'
         if v.startswith('hay_block') and k not in L and L.get(near(k)[2],'loose hay')=='loose hay' and (near(k)[2] not in B or L.get(near(k)[2])=='loose hay'): L[k]='loose hay'
@@ -67,7 +67,6 @@ for h in 'ghtkuvowl':
         if B[k].startswith('chiseled'): l='carved stone'
         if l=='flush window': l='window'
         if l in('stone','rubble') and k[1]<LOW: l='damp stone' if l=='stone' else 'damp rubble'
-        if l=='loose window' and 'trapdoor' not in B[k]: l='window'
         if l=='window' and 'bars' in B[k]: l='bars'
         if l in('rubble','damp rubble') and ('[' in B[k] or '_wall' in B[k]): l+=' steps'  # a mix may hold blocks without these forms
         if l: L[k]=l

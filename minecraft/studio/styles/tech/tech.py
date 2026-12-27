@@ -10,7 +10,6 @@ MORE, AGES = {}, (11, 36)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
-    "light_blue_stained_glass": "glass",
     "iron_block": "frame",
     "smooth_stone": "beam",
     "light_gray_concrete": "panel",
@@ -22,7 +21,6 @@ BY = {
     "sea_lantern": "garden light",
 }
 ROWS = {
-    "glass": worn("light_blue_stained_glass", ("light_blue_stained_glass", 62), ("light_gray_stained_glass", 38), gone=(("light_blue_stained_glass", 20), ("light_gray_stained_glass", 25), ("air", 55))),
     "beam": stone("smooth_stone", "stone", "cobblestone"),
     "panel": worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 30), ("andesite", 45), ("air", 25))),
     "slats": worn("gray_concrete", ("gray_concrete", 100), gone=(("gray_concrete", 60), ("gray_terracotta", 40))),

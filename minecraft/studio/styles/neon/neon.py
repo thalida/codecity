@@ -10,7 +10,7 @@ BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'wh
  'iron_trapdoor':'grille','iron_bars':'bars','waxed_copper_trapdoor':'vent','warped_trapdoor':'shade','campfire':'smoke','redstone_torch':'beacon','redstone_block':'beacon block',
  'azalea':'pot plants','potted_azalea_bush':'potted plant','potted_flowering_azalea_bush':'potted plant',
  'barrel':'crate','lantern':'lamp','soul_lantern':'lamp','lever':'switch','end_rod':'light tube','blast_furnace':'machine'}
-BY.update({c+'_concrete':c+' paint' for c in ACC}); BY.update({c+'_stained_glass':c.replace('_',' ')+' glass' for c in GL}); BY.update({c+'_wall_banner':'cloth' for c in('magenta','yellow','light_blue')})
+BY.update({c+'_concrete':c+' paint' for c in ACC}); BY.update({c+'_wall_banner':'cloth' for c in('magenta','yellow','light_blue')})
 BY={k:v.replace('_',' ') for k,v in BY.items()}
 def base(v):
     n=v.split('[')[0]
@@ -43,7 +43,6 @@ R={'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:C(('se
  'crate':{100:C(('barrel',40),('spruce_planks',25),('air',35))},
  'lamp':{100:['air']},'switch':{100:['air']},'light tube':{100:['waxed_weathered_lightning_rod']},'machine':{100:['dispenser']},'cloth':{100:['air']},'green copper':{100:C(('waxed_oxidized_cut_copper',66),('air',34))}}
 for c in ACC: R[c.replace('_',' ')+' paint']={50:C((c+'_concrete',70),(SOLID[c],30)),100:C((c+'_concrete',20),(SOLID[c],55),('gray_terracotta' if c!='white' else 'andesite',25))}
-for c in GL: R[c.replace('_',' ')+' glass']={50:C((c+'_stained_glass',70),('gray_stained_glass',30)) if c!='gray' else ['gray_stained_glass'],100:C(('gray_stained_glass',45),('iron_bars',20),('air',35))}
 LABELS=[k for k in R]
 HUES=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
 def marks(B):
@@ -61,11 +60,10 @@ def g(src,often=1,most=None):
 if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks')):
     BUILDINGS={'machine_room':('shop',g('shop',most=2)),'plant':('plant',g('plant',most=8)),'plant_tall':('plant_tall',g('plant_tall',most=14)),'crates':('crates',g('crates',most=9)),'crates_even':('crates_even',g('crates_even',most=8)),
      'branch':('branch',g('branch',most=14)),'screen':('screen',g('screen',most=20)),'racks':('racks',g('racks')),'racks_slim':('racks_slim',g('racks_slim'))}
-def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',74),(c+'_terracotta',26)),100:C((c+'_concrete',48),(c+'_terracotta',22),('waxed_weathered_copper_grate',7),('air',23))} for c in HUES},'windows':{c:{0:[c+'_stained_glass'],50:C((c+'_stained_glass',66),('gray_stained_glass',34)),100:C((c+'_stained_glass',22),('gray_stained_glass',28),('air',50))} for c in HUES}}
-COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','magenta glass':'light blue glass','pink glass':'lime glass','orange glass':'lime glass','yellow glass':'light blue glass','pink light':'white light','warm light':'green light'}
+def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',74),(c+'_terracotta',26)),100:C((c+'_concrete',48),(c+'_terracotta',22),('waxed_weathered_copper_grate',7),('air',23))} for c in HUES},'windows':{c:{100:C((c+'_stained_glass',65),('air',35))} for c in HUES}}
+COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','pink light':'white light','warm light':'green light'}
 def cool(k,to):
     """One label taking on another's blocks, new and old."""
     new=next(b for b,l in BY.items() if l==to); return {0:[new],**R[to]}
-CYAN={0:['cyan_stained_glass'],50:C(('cyan_stained_glass',70),('gray_stained_glass',30)),100:R['light blue glass'][100]}
 VERDIGRIS={0:['waxed_oxidized_cut_copper'],50:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',30)),100:C(('waxed_oxidized_cut_copper',40),('dark_prismarine',60))}  # it paves yards too, so it never falls away
-PALETTES={'Chrome':like(),'Glacier':like(purple_glass=CYAN,copper_trim=VERDIGRIS,vent={0:['waxed_oxidized_copper_trapdoor'],100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}
+PALETTES={'Chrome':like(),'Glacier':like(copper_trim=VERDIGRIS,vent={0:['waxed_oxidized_copper_trapdoor'],100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}

@@ -1,10 +1,9 @@
 """write.py OUT : writes a style's pack files (labels, palettes, buildings) the way the editor saves them, from pk/."""
-import gzip,heapq,multiprocessing,struct,json,sys,os,shutil
+import gzip,multiprocessing,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,AGES=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','AGES'))
 # ---- the few tag kinds a building needs
 Ints=look.Ints
-OWN_LIGHT=getattr(look,'OWN_LIGHT',())  # buildings that keep the light they were drawn with
 def tag(v):
     if isinstance(v,bool): return 1,struct.pack('>b',v)
     if isinstance(v,int): return 3,struct.pack('>i',v)
@@ -22,76 +21,50 @@ def state(s):
     return d
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
-OPEN=('pane','bars','leaves','cobweb','trapdoor','lantern','fence','slab','stairs','door','rod','carpet','glass','chain',':light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
-BULB='minecraft:waxed_copper_bulb[lit=true,powered=false]'
-# Copper bulbs give less light as they weather: 15, 12, 8, 4. A room keeps enough at every age that nothing can spawn.
-DIMS={'room lamp':{50:['waxed_exposed_copper_bulb'],100:['waxed_weathered_copper_bulb']},
- 'window lamp':{50:['waxed_weathered_copper_bulb'],100:['waxed_oxidized_copper_bulb']}}
-REACH=5  # two short of where the dimmest room lamp ends, since a building grows
-def lit(B,M,about):
-    """Lights every room with copper bulbs: in place of whatever glowed there, and wherever something could stand in the dark."""
+GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
+BACK='minecraft:sea_lantern'; LINING='minecraft:black_concrete'
+BAY=4  # a wall of glass lights up in bays this big, a smaller window as one
+# What is right behind the glass. A window is lit or dark as a whole, and fewer are lit the older the file.
+DIMS={l:{50:[('sea_lantern',60),('black_concrete',40)],100:[('sea_lantern',20),('black_concrete',80)]} for l in('window light','next window light')}
+def windows(B,M):
+    """All glass in the file's color with something solid right behind it, and no other light inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
     side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
     unseen=lambda c:B.get(c,'').startswith('minecraft:light['); air=lambda c:c not in B or unseen(c)
-    clear=lambda c:c not in B or any(n in B[c] for n in OPEN); up=lambda k,n=1:(k[0],k[1]+n,k[2]); out={tuple(lo)}; q=[tuple(lo)]
+    out={tuple(lo)}; q=[tuple(lo)]
     for k in q:
         for c in side(k):
             if near(c) and air(c) and c not in out: out.add(c); q.append(c)
-    def bulb(k,l): B[k]=BULB; M[k]=l
-    glass=lambda k:any('glass' in B.get(tuple(a+b for a,b in zip(k,d)),'') and air(tuple(a+2*b for a,b in zip(k,d))) for d in SIDES)  # right behind a pane
-    for k in [k for k in B if unseen(k) and k not in out]: del B[k]; M.pop(k,None)
-    for k in {c for k in B for c in side(k) if c not in B and near(c) and all(n in B for n in side(c))}:  # a hole of one block is no room
-        walls=[c for c in side(k) if not clear(c)]
-        if walls: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
-    thin=lambda c:c in B and clear(c) and 'glass' not in B[c]; shows=lambda k:any(c in out or thin(c) and any(d in out for d in side(c)) for c in side(k))  # part of the outside, even behind a grille
-    lamps=[k for k,v in B.items() if any(g in v for g in GLOWS) and 'campfire' not in v]
-    glows=[k for k in lamps if not any(c in out for c in side(k)) and (glass(k) or not shows(k))]
-    row={k for k in lamps if glass(k)}
-    for k in glows:  # a window's end can show from the side too, and has to match the rest of it
-        if glass(k): glows.extend(c for c in side(k) if c in row and c not in glows)
-    for k in glows:
-        if 'lantern[' in B[k] and 'sea_' not in B[k] and not glass(k): del B[k]; M.pop(k,None); glows[glows.index(k)]=None
-    for k in filter(None,glows): bulb(k,'window lamp' if glass(k) else 'room lamp') if glass(k) or any(c not in B for c in side(k)) else None
-    marked=[[(a,b) for a,b in zip(l[::2],l[1::2])] for l in(about.get(w,[]) for w in('across','up','back'))]
-    part=lambda k:[next((p for p in ps if p[0]<=v<=p[1]),None) for v,ps in zip(k,marked)]
-    stays=lambda lamp,k:all(p in(None,q) for p,q in zip(part(lamp),part(k)))  # a small building leaves marked parts out, and their lamps with them
-    def shine(lamp):
-        far={lamp:0}; todo=[(0,lamp)]
-        while todo:
-            d,k=heapq.heappop(todo)
-            for c in side(k):
-                n=d+1+(part(c)!=part(lamp))  # a marked part can repeat, and is longer then
-                if n<=REACH and near(c) and n<far.get(c,99) and clear(c): far[c]=n; heapq.heappush(todo,(n,c))
-        return {k for k in far if stays(lamp,k)}
-    bright=set().union(*(shine(k) for k in B if M.get(k)=='room lamp'))
-    # sealed gaps too low to stand in count as well: age can take away the block above
-    dark={up(k) for k in B if up(k) not in B and up(k) not in out and near(up(k))}-bright
-    while dark:
-        room=[min(dark)]; seen=set(room); score={}  # one floor of one room
-        for k in room:
-            for c in side(k):
-                if c in dark and c not in seen: seen.add(c); room.append(c)
-        while seen:  # the lamp that reaches most of what is left, so few are needed, and none against a window if it can be helped
-            def top(k):
-                while up(k) not in B and near(k): k=up(k)
-                return k
-            def reach(k): r=REACH-top(k)[1]+k[1]; return sum((c:=(k[0]+i,k[1],k[2]+j)) in seen and stays(k,c) for i in range(-r,r+1) for j in range(abs(i)-r,r-abs(i)+1))
-            for k in room:
-                if k not in score: score[k]=reach(k)
-            k=max(room,key=lambda k:(k in dark,not glass(top(k)),score[k],k)); t=top(k); at=t
-            # nothing to hang from, or it would hang in a part a small building leaves out: set into the floor
-            if clear(up(t)) or not stays(t,k) and stays(up(k,-1),k): at=k if clear(up(k,-1)) else up(k,-1)
-            bulb(at,'room lamp'); gone=shine(at)|{at,k}; dark-=gone; seen-=gone
-            near_gone={(c[0]+i,c[2]+j) for c in gone for i in range(-REACH,REACH+1) for j in range(abs(i)-REACH,REACH-abs(i)+1)}
-            for k in room:  # only what is near a new lamp counts differently now
-                if (k[0],k[2]) in near_gone: score.pop(k,None)
-    return [sum(l==w for l in M.values()) for w in DIMS]
-def building(src,about,version,light=True):
+    for k,v in B.items():
+        if 'glass' in v or M.get(k)=='window': B[k]=f'minecraft:{GLASS}'+('' if v.endswith('glass') else '_pane'); M[k]='window'
+    panes=[k for k in B if M.get(k)=='window']
+    glows=[k for k,v in B.items() if any(g in v for g in GLOWS) and 'campfire' not in v]
+    back={c for k in panes if any(o in out for o in side(k)) for c in side(k) if near(c) and c not in out and (air(c) or c in glows)}
+    for k in glows:  # a lamp nobody sees from outside goes, and one set in a floor becomes more floor
+        if k in back or any(c in out for c in side(k)): continue
+        walls=[c for c in side(k) if c in B and c not in glows and M.get(c)!='window' and '[' not in B[c]]
+        B.pop(k); M.pop(k,None)
+        if len(walls)>1: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})
+    # The way in stays open, two blocks deep and as high as the door.
+    way={(k[0]+d*a,k[1],k[2]+d*c) for k,v in B.items() if '_door[' in v for d in(1,2) for a,_,c in SIDES if a or c}
+    back-=way
+    for k in back: B[k]=BACK; M[k]='window light'
+    todo=set(back)
+    while todo:
+        w={todo.pop()}; q=list(w)
+        for k in q: new=[c for c in side(k) if c in todo]; todo-=set(new); w|=set(new); q+=new
+        if max(max(k[i] for k in w)-min(k[i] for k in w) for i in range(3))>BAY+1:
+            for k in w: M[k]=('window light','next window light')[sum(i//BAY for i in k)%2]
+    # Dark walls behind every light, so none of it shows through a hole.
+    dark={c for k,v in B.items() if any(g in v for g in GLOWS) and 'campfire' not in v for c in side(k) if near(c) and c not in out and air(c)}-way
+    for k in dark: B[k]=LINING; M.pop(k,None)
+    return [len(panes),len(back),len(dark)]
+def building(src,about,version):
     rows=[l.rstrip('\n').split(' ',3) for l in open(f'pk/{src}.run')]; B={tuple(map(int,r[:3])):r[3] for r in rows}
     M={tuple(map(int,(r:=l.rstrip('\n').split(' ',3))[:3])):r[3] for l in open(f'pk/{src}.marks')}
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
-    if light: print('  lamps in rooms and windows',src,*lit(B,M,about))
+    print('  windows and what is behind them',src,*windows(B,M))
     order=lambda k:(k[1],k[2],k[0]); pal=[]; blocks=[]
     for k in sorted(B,key=order):
         if B[k] not in pal: pal.append(B[k])
@@ -117,7 +90,7 @@ def main(version):
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building
         for said in all_cores.starmap(one,[(name,src,about,version) for name,(src,about) in BUILDINGS.items()],1): print(said)
 def one(name,src,about,version):
-    d=building(src,about,version,name not in OWN_LIGHT); open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0))
+    d=building(src,about,version); open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0))
     return f"{name} {d['size']} {len(d['blocks'])} blocks {len(d['entities'])-1} labels {about}"
 if __name__=='__main__':
     main(int(os.environ['DATA_VERSION']))

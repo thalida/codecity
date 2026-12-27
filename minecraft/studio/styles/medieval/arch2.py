@@ -146,7 +146,7 @@ def finish(b,Rs,name):
     for (x,y,z),v in b.d.items():
         n=v.split('[')[0]
         l=('frame' if n==LOG else 'beams' if n in('dark_oak_stairs','dark_oak_slab','dark_oak_planks') else 'wall color' if n==WALL
-           else 'flush window' if n==PANE and (x,y,z) in getattr(b,'flush',()) else 'loose window' if n==PANE and (x*7+z*5)%4==0 else 'window' if n==PANE
+           else 'flush window' if n==PANE and (x,y,z) in getattr(b,'flush',()) else 'window' if n==PANE
            else 'stone foot' if n.startswith('stone_brick') and y==0 else 'stone' if n.startswith('stone_brick') or n.startswith('chiseled')
            else 'door stone' if n.startswith(TR) else 'rubble' if n.startswith('cobblestone') or n in('stone','andesite') else 'roof valley' if (x,y,z) in val and n.startswith(RF) else 'roof' if n in('spruce_stairs','spruce_planks','spruce_slab')
            else 'roof edge' if n.startswith(ED) else 'overgrowth' if n=='spruce_leaves' else 'planter' if n=='oak_leaves' else 'plants' if n.endswith('leaves') else 'cobweb' if n=='cobweb' else 'shutters' if n=='spruce_trapdoor' else None)

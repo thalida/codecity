@@ -10,8 +10,6 @@ MORE, AGES = {}, (37, 63)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
-    "glass_pane": "clear glass",
-    "glass": "corner glass",
     "smooth_quartz": "trim",
     "waxed_oxidized_cut_copper": "metal",
     "polished_blackstone": "panel",
@@ -24,8 +22,6 @@ BY = {
 }
 STEEL = worn("polished_deepslate", ("polished_deepslate", 68), ("deepslate_bricks", 32), gone=(("polished_deepslate", 22), ("deepslate_bricks", 33), ("cobbled_deepslate", 45)))
 ROWS = {
-    "clear glass": worn("glass_pane", ("glass_pane", 70), ("light_gray_stained_glass_pane", 30), gone=(("light_gray_stained_glass_pane", 35), ("air", 65))),
-    "corner glass": worn("glass", ("glass", 70), ("light_gray_stained_glass", 30), gone=(("light_gray_stained_glass", 35), ("air", 65))),
     "panel": stone("polished_blackstone", "polished_blackstone_bricks", "blackstone"),
     "roof": stone("polished_andesite", "andesite", "cobblestone"),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),

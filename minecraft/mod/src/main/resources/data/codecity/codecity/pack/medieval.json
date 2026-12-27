@@ -30,15 +30,14 @@
     "loose board",
     "shutters",
     "loose shutter",
-    "loose window",
     "chimney fire",
     "chimney hay",
     "loose hay",
     "pond",
     "door",
     "second door",
-    "room lamp",
-    "window lamp"
+    "window light",
+    "next window light"
   ],
   "ages": {
     "from": 90,
@@ -777,24 +776,6 @@
             }
           ]
         },
-        "loose window": {
-          "50": [
-            {
-              "block": "spruce_trapdoor",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_trapdoor",
-              "percent": 40
-            },
-            {
-              "block": "air",
-              "percent": 60
-            }
-          ]
-        },
         "chimney fire": {
           "0": [
             {
@@ -871,31 +852,47 @@
             }
           ]
         },
-        "room lamp": {
+        "window light": {
           "50": [
             {
-              "block": "waxed_exposed_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 20
+            },
+            {
+              "block": "black_concrete",
+              "percent": 80
             }
           ]
         },
-        "window lamp": {
+        "next window light": {
           "50": [
             {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 20
+            },
+            {
+              "block": "black_concrete",
+              "percent": 80
             }
           ]
         }
@@ -1126,88 +1123,132 @@
         "red": {
           "100": [
             {
+              "block": "red_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "orange": {
           "100": [
             {
+              "block": "orange_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "yellow": {
           "100": [
             {
+              "block": "yellow_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "green": {
           "100": [
             {
+              "block": "green_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "lime": {
           "100": [
             {
+              "block": "lime_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "cyan": {
           "100": [
             {
+              "block": "cyan_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "light_blue": {
           "100": [
             {
+              "block": "light_blue_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "blue": {
           "100": [
             {
+              "block": "blue_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "purple": {
           "100": [
             {
+              "block": "purple_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "magenta": {
           "100": [
             {
+              "block": "magenta_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "pink": {
           "100": [
             {
+              "block": "pink_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         }
@@ -1965,24 +2006,6 @@
             }
           ]
         },
-        "loose window": {
-          "50": [
-            {
-              "block": "spruce_trapdoor",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_trapdoor",
-              "percent": 40
-            },
-            {
-              "block": "air",
-              "percent": 60
-            }
-          ]
-        },
         "chimney fire": {
           "0": [
             {
@@ -2059,31 +2082,47 @@
             }
           ]
         },
-        "room lamp": {
+        "window light": {
           "50": [
             {
-              "block": "waxed_exposed_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 20
+            },
+            {
+              "block": "black_concrete",
+              "percent": 80
             }
           ]
         },
-        "window lamp": {
+        "next window light": {
           "50": [
             {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 20
+            },
+            {
+              "block": "black_concrete",
+              "percent": 80
             }
           ]
         }
@@ -2314,88 +2353,132 @@
         "red": {
           "100": [
             {
+              "block": "red_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "orange": {
           "100": [
             {
+              "block": "orange_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "yellow": {
           "100": [
             {
+              "block": "yellow_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "green": {
           "100": [
             {
+              "block": "green_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "lime": {
           "100": [
             {
+              "block": "lime_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "cyan": {
           "100": [
             {
+              "block": "cyan_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "light_blue": {
           "100": [
             {
+              "block": "light_blue_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "blue": {
           "100": [
             {
+              "block": "blue_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "purple": {
           "100": [
             {
+              "block": "purple_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "magenta": {
           "100": [
             {
+              "block": "magenta_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "pink": {
           "100": [
             {
+              "block": "pink_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         }
@@ -3033,24 +3116,6 @@
             }
           ]
         },
-        "loose window": {
-          "50": [
-            {
-              "block": "spruce_trapdoor",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_trapdoor",
-              "percent": 40
-            },
-            {
-              "block": "air",
-              "percent": 60
-            }
-          ]
-        },
         "chimney fire": {
           "0": [
             {
@@ -3127,31 +3192,47 @@
             }
           ]
         },
-        "room lamp": {
+        "window light": {
           "50": [
             {
-              "block": "waxed_exposed_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 20
+            },
+            {
+              "block": "black_concrete",
+              "percent": 80
             }
           ]
         },
-        "window lamp": {
+        "next window light": {
           "50": [
             {
-              "block": "waxed_weathered_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 60
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "waxed_oxidized_copper_bulb",
-              "percent": 100
+              "block": "sea_lantern",
+              "percent": 20
+            },
+            {
+              "block": "black_concrete",
+              "percent": 80
             }
           ]
         }
@@ -3382,88 +3463,132 @@
         "red": {
           "100": [
             {
+              "block": "red_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "orange": {
           "100": [
             {
+              "block": "orange_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "yellow": {
           "100": [
             {
+              "block": "yellow_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "green": {
           "100": [
             {
+              "block": "green_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "lime": {
           "100": [
             {
+              "block": "lime_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "cyan": {
           "100": [
             {
+              "block": "cyan_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "light_blue": {
           "100": [
             {
+              "block": "light_blue_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "blue": {
           "100": [
             {
+              "block": "blue_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "purple": {
           "100": [
             {
+              "block": "purple_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "magenta": {
           "100": [
             {
+              "block": "magenta_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         },
         "pink": {
           "100": [
             {
+              "block": "pink_stained_glass",
+              "percent": 65
+            },
+            {
               "block": "air",
-              "percent": 100
+              "percent": 35
             }
           ]
         }

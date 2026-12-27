@@ -1,7 +1,7 @@
 """The medieval pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os
 class Ints(list): pass
-LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','loose window','chimney fire','chimney hay','loose hay','pond','door','second door']
+LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
 def g(src,often=1,most=None):
     """A building whose repeats and floors come from its design."""
     G=eval(open(f'pk/{src}.grow').read()); d={'floors':Ints(G['floors'])} if G['floors'] else {}
@@ -44,7 +44,6 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'loose board':{0:['air'],50:['spruce_trapdoor'],100:['air']},
  'shutters':{0:['spruce_trapdoor'],100:[('spruce_trapdoor',35),('air',65)]},
  'loose shutter':{0:['spruce_trapdoor'],50:['air']},
- 'loose window':{50:['spruce_trapdoor'],100:[('spruce_trapdoor',40),('air',60)]},
  'chimney fire':{0:['campfire'],50:['air']},
  'chimney hay':{0:['hay_block'],50:['cobblestone']},
  'loose hay':{50:[('hay_block',60),('air',40)],100:['air']},
@@ -52,7 +51,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
  # a ruin keeps its color, but the plaster drops off: bare clay and holes between the timbers
  'walls':{c:{100:[(c+'_wool',36),(c+'_terracotta',20),('mud_bricks',14),('air',30)]} for c in COLORS},
- 'windows':{c:{100:['air']} for c in COLORS}}}
+ 'windows':{c:{100:[(c+'_stained_glass',65),('air',35)]} for c in COLORS}}}
 
 # The other two looks real medieval builds share: brick roofs over light timber, and wood shingles over mud brick. Only what differs from slate is said.
 BK,MU,PM='bricks','mud_bricks','packed_mud'; SP,DO='spruce_planks','dark_oak_planks'
@@ -88,7 +87,7 @@ PALETTES['Timber']=like('Slate',
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.
-WEAR=['pumpkin','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','grass_block','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
+WEAR=['pumpkin','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','grass_block','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
  TL,BR,SB,CO,AN,CD,CB,'dark_oak_log','dark_oak_planks','stripped_dark_oak_log',MB,MC,'gray_wool','podzol','coarse_dirt','mud','mud_bricks','leaf_litter','pale_oak_leaves','mangrove_roots','short_dry_grass','tall_dry_grass','dead_bush','cobweb','air']
 def wear(v):
     n=v[0]

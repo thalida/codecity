@@ -10,8 +10,6 @@ MORE, AGES = {}, (64, 89)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
-    "glass_pane": "clear glass",
-    "glass": "round glass",
     "polished_calcite": "trim",
     "polished_calcite_wall": "post",
     "polished_calcite_bricks": "corner stone",
@@ -32,8 +30,6 @@ BY = {
 
 
 ROWS = {
-    "clear glass": worn("glass_pane", ("glass_pane", 70), ("light_gray_stained_glass_pane", 30), gone=(("light_gray_stained_glass_pane", 35), ("air", 65))),
-    "round glass": worn("glass", ("glass", 70), ("light_gray_stained_glass", 30), gone=(("light_gray_stained_glass", 35), ("air", 65))),
     "chimney": worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
     "chimney pot": worn("flower_pot", ("flower_pot", 100), gone=(("flower_pot", 30), ("air", 70))),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),

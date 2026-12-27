@@ -36,14 +36,7 @@ def look(rows, often=1):
         }
         for c in HUES
     }
-    windows = {
-        c: {
-            0: [f"{c}_stained_glass_pane"],
-            50: [(f"{c}_stained_glass_pane", 70), ("light_gray_stained_glass_pane", 30)],
-            100: [(f"{c}_stained_glass_pane", 25), ("light_gray_stained_glass_pane", 20), ("air", 55)],
-        }
-        for c in HUES
-    }
+    windows = {c: {100: [(f"{c}_stained_glass", 65), ("air", 35)]} for c in HUES}
     return {"patch": 3, "often": often, "blocks": blocks, "walls": walls, "windows": windows}
 
 
