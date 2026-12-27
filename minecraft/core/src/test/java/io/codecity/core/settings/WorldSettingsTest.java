@@ -148,9 +148,11 @@ class WorldSettingsTest {
   @Test
   void eachStreetWidthCanChange() {
     Field streets = field("TIERS");
+    settings.use();
+    double narrowest = SettingsLoader.worldLayout().tiers().getFirst().width();
     settings.setWidth(streets, 1, 52);
     settings.use();
     assertEquals(52, SettingsLoader.worldLayout().tiers().get(1).width());
-    assertEquals(32, SettingsLoader.worldLayout().tiers().getFirst().width());
+    assertEquals(narrowest, SettingsLoader.worldLayout().tiers().getFirst().width());
   }
 }

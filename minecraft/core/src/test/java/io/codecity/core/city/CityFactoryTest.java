@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.codecity.core.Fixtures;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.settings.LayoutSettings;
@@ -35,11 +36,27 @@ public class CityFactoryTest {
         new RepoAddress("https://github.com/a/b", null),
         m,
         settings,
+        Fixtures.START,
         SettingsLoader.paletteDefaults());
   }
 
   private static CityBuilding building(City c, String path) {
     return c.buildings().stream().filter(b -> b.path().equals(path)).findFirst().orElseThrow();
+  }
+
+  @Test
+  void thePlazaIsAsBigAsItsSettings() {
+    City c =
+        CityFactory.build(
+            new RepoAddress("https://github.com/a/b", null),
+            Fixtures.manifest("weighted-200"),
+            SettingsLoader.worldLayout(),
+            new StartArea(100, 112),
+            SettingsLoader.paletteDefaults());
+    assertEquals(new BlockRect(-28, -12, 0, 13), c.plaza());
+    BlockRect main =
+        c.streets().stream().filter(CityStreet::root).findFirst().orElseThrow().base();
+    assertEquals(main.minZ() + main.maxZ(), c.plaza().minZ() + c.plaza().maxZ(), "off center");
   }
 
   @Test
@@ -117,7 +134,7 @@ public class CityFactoryTest {
 
   @ParameterizedTest
   @FieldSource("CASES")
-  void plazaIsFixed(String name) {
+  void nothingStandsOnThePlaza(String name) {
     City c = city(name);
     assertEquals(new BlockRect(-56, -24, 0, 24), c.plaza());
     c.buildings().forEach(b -> assertFalse(b.base().overlaps(c.plaza()), b.path()));

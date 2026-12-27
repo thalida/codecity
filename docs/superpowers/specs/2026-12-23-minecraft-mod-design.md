@@ -102,10 +102,10 @@ You step in, wait the usual moment, and appear on the **plaza**, a forecourt beh
    └────────────────────┘
 ```
 
-**Size.** The plaza is one fixed build, the same in every city: an open paved area behind the gem, **48 blocks wide and 56 deep**, with no gardens. Players can't change its size (Thalida's decision). That size was chosen for the view:
+**Size.** The plaza is the same in every city: an open paved area behind the gem, **25 blocks wide and 28 deep**, with no gardens. Players can't change its size, but the editor can.
 
-- **Width:** the widest main street is 32 blocks, which leaves 8 open on each side so it doesn't feel closed in.
-- **Depth:** in the largest cities the gem is 32 blocks across and its top is 48 blocks up. From 56 blocks back you see all of it when you arrive, without looking up.
+- **Width:** the widest main street is 15 blocks, which leaves 5 open on each side so it doesn't feel closed in.
+- **Depth:** about twice the width of the widest gem, so you see all of it when you arrive.
 
 **The city never overlaps it (Thalida's request).** The space is reserved before anything is placed, so streets and buildings are laid out around it, using the same check that already stops buildings overlapping each other. The plaza is therefore always its full size and never moves.
 
@@ -448,32 +448,24 @@ Binary files and media keep their CodeCity shapes, and empty files are vacant lo
 
 - The repo's top folder is the main street. Each subfolder is a side street that branches off at a right angle, and its own subfolders branch off that.
 - Files and subfolders run along the street in alphabetical order, starting from the gem. Each takes whichever side of the road has space sooner, so names run A to Z down both sides.
-- Every building faces its street, right beside the sidewalk. `DISTANCE_FROM_ROAD` moves it back.
-- Each street's name floats low over the end where it meets its parent, always facing you. As many show as are in view, up to a setting.
+- Every building faces its street, right beside the road. `DISTANCE_FROM_ROAD` moves it back.
+- Each street's name floats low over the end where it meets its parent, always facing you and no wider than the street. As many show as are in view, up to a setting.
 - The road past the gem stays empty for one gem-width before the first building, so the gem and plaza always have open space.
 
-**How a street looks, from CodeCity:** a flat end where it joins its parent and a rounded open end (the main street is rounded at both), a road surface that takes 60% of the width, and two colours, dark blue-grey road and lighter sidewalk.
+**How a street looks:** a flat end where it joins its parent and a rounded open end (the main street is rounded at both), from CodeCity. There are no sidewalks: the whole street is the path (Thalida's decision). Streets are also narrower than CodeCity's, through its own `TIERS` setting: 5, 7, 9, 11 and 15 blocks, wider for folders that hold more.
 
-| Street width | Sidewalk, road, sidewalk |
-| ------------ | ------------------------ |
-| 8 blocks     | 2 + 4 + 2                |
-| 12           | 2 + 8 + 2                |
-| 20           | 4 + 12 + 4               |
-| 24           | 5 + 14 + 5               |
-| 32           | 6 + 20 + 6               |
-
-**Added for Minecraft (call):** raised kerbs, crossings at junctions, a path from the sidewalk to each door, and street furniture that grows with width. An 8-block lane gets a few lamps. A 32-block avenue gets lamps, benches, planters and a row of small street planting.
+**Added for Minecraft (call):** crossings at junctions, a path from the road to each door, and street furniture that grows with width.
 
 **Natural gaps:** a street wears the style of the era most of its files came from, counting files in its subfolders. Ties go to the older era.
 
-| Era          | Lamps and furniture                 | Sidewalk detail             |
+| Era          | Lamps and furniture                 | Road edge                   |
 | ------------ | ----------------------------------- | --------------------------- |
 | Victorian    | Iron gas-style lamps, iron benches  | Cobble gutters, stone kerbs |
 | Art deco     | Tall tiered lamps, stone planters   | Geometric inlays            |
 | Mid-century  | Plain globe lamps, concrete benches | Plain slabs in a grid       |
 | Contemporary | Slim light strips, timber benches   | Smooth paving, flush kerbs  |
 
-The road and sidewalk keep CodeCity's colours in every era; only the detail changes. Street trees are knee-high planting, never full trees, because in CodeCity a tree always means a commit.
+The road keeps CodeCity's colour in every era; only the detail changes. Street trees are knee-high planting, never full trees, because in CodeCity a tree always means a commit.
 
 ### 4.7 Trees and fireflies
 
@@ -1055,7 +1047,7 @@ Checked against every folder in `app/src/city/`, including what no setting contr
 | Folder                                 | What it draws or does                                                                                                | Where it is here                                                                        |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `components/buildings`                 | Walls, windows, doors, roofs, icons, colours, ageing, pictures, binary patterns, growing in, hover ghost and outline | 4.3–4.5, 4.9, 4.16; growing in is 5.2; hover effects left out                           |
-| `components/streets`                   | Sidewalks, roads, rounded ends, road names, hover tints                                                              | 4.6, 4.8; hover tints left out                                                          |
+| `components/streets`                   | Roads, rounded ends, road names, hover tints                                                                         | 4.6, 4.8; hover tints left out                                                          |
 | `components/trees`                     | Trees and where they stand, hover outline                                                                            | 4.7; outline left out                                                                   |
 | `components/fireflies`                 | Orbs, orbits, rings, author colours                                                                                  | 4.7                                                                                     |
 | `components/gem`                       | Gem, white edges, two halos, spin, bob, colour cycle                                                                 | 4.11                                                                                    |

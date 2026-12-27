@@ -74,10 +74,14 @@ public final class CityWorlds {
     return open(key(entry.number()), drawing(entry.number()));
   }
 
+  static int number(ResourceKey<Level> world) {
+    return Integer.parseInt(world.identifier().getPath().substring(PATH.length()));
+  }
+
   /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */
   Optional<CityDrawing> city(ResourceKey<Level> world) {
     if (!isCity(world)) return Optional.empty();
-    return drawing(Integer.parseInt(world.identifier().getPath().substring(PATH.length()))).get();
+    return drawing(number(world)).get();
   }
 
   /** The world, made the way Minecraft makes its own extra dimensions if it isn't open. */

@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Takes players into cities and home again. */
 public final class CityTravel {
-  /** On the plaza, looking down the main street. */
-  private static final Vec3 ARRIVAL = new Vec3(-51.5, 1, 0.5);
+  /** How far in from the plaza's back edge players arrive, leaving room for what's behind them. */
+  private static final double FROM_BACK = 4.5;
   private static final float EAST = -90;
   private static final double FALLEN_BELOW = -100;
 
@@ -131,7 +131,18 @@ public final class CityTravel {
           .travel()
           .setHome(player.getUUID(), here(player));
     }
-    move(player, city, ARRIVAL, EAST, 0);
+    move(player, city, arrival(city), EAST, 0);
+  }
+
+  /** On the plaza, looking down the main street. A city too damaged to read has nothing there. */
+  static Vec3 arrival(ServerLevel city) {
+    double back =
+        CodeCityMod.services(city.getServer())
+            .cities()
+            .city(CityWorlds.number(city.dimension()))
+            .map(c -> c.plaza().minX())
+            .orElse(0);
+    return new Vec3(back + FROM_BACK, 1, 0.5);
   }
 
   private static Place here(ServerPlayer p) {
@@ -203,7 +214,7 @@ public final class CityTravel {
       showIcons(player, services);
       // Back to the plaza, long before the void would hurt them.
       if (player.getY() < FALLEN_BELOW && inCity(player)) {
-        move(player, player.level(), ARRIVAL, EAST, 0);
+        move(player, player.level(), arrival(player.level()), EAST, 0);
       }
     }
   }

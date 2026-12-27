@@ -23,6 +23,7 @@ final class TestCities {
           RepoAddress.parse("test/" + repo, null),
           ManifestParser.parse(new StringReader(manifest(parityCase))),
           SettingsLoader.worldLayout(),
+          SettingsLoader.worldPlaza(),
           SettingsLoader.paletteDefaults());
     } catch (Exception e) {
       throw new IllegalStateException(e);

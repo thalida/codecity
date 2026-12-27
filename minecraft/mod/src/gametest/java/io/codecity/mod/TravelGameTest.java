@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import com.mojang.brigadier.CommandDispatcher;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.store.TravelStore;
 import java.util.Set;
 import java.util.UUID;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class TravelGameTest {
-  private static final Vec3 PLAZA = new Vec3(-51.5, 1, 0.5);
 
   private static MinecraftServer server(GameTestHelper helper) {
     return helper.getLevel().getServer();
@@ -35,6 +35,19 @@ public class TravelGameTest {
     return CodeCityMod.services(server).cities().find(address).isPresent();
   }
 
+  /** How far a player is from where people arrive, if that is on the plaza. */
+  private static double fromPlaza(TestPlayer player) {
+    Vec3 arrival = CityTravel.arrival(player.level());
+    BlockRect plaza =
+        worlds(player).city(player.level().dimension()).orElseThrow().city().plaza();
+    check(plaza.contains((int) Math.floor(arrival.x), (int) Math.floor(arrival.z)), "Off it");
+    return player.position().distanceTo(arrival);
+  }
+
+  private static CityWorlds worlds(TestPlayer player) {
+    return CodeCityMod.services(player.level().getServer()).worlds();
+  }
+
   private static void check(boolean ok, String otherwise) {
     if (!ok) throw new IllegalStateException(otherwise);
   }
@@ -48,7 +61,7 @@ public class TravelGameTest {
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
         .thenExecute(
             () -> {
-              check(player.position().distanceTo(PLAZA) < 0.01, "At " + player.position());
+              check(fromPlaza(player) < 0.01, "At " + player.position());
               check(player.getYRot() == -90, "Facing " + player.getYRot());
               check(!player.level().getBlockState(player.blockPosition().below()).isAir(), "Air");
               player.leave();
@@ -159,7 +172,7 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               check(inCity(player), "Left the city");
-              check(player.position().distanceTo(PLAZA) < 0.5, "At " + player.position());
+              check(fromPlaza(player) < 0.5, "At " + player.position());
               check(player.fallDistance < 5, "Still falling");
               check(player.getHealth() == health[0], "Hurt");
               player.leave();

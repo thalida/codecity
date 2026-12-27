@@ -2,6 +2,7 @@ package io.codecity.core;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.codecity.core.layout.StartArea;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.ManifestParser;
 import java.io.IOException;
@@ -15,6 +16,9 @@ import java.util.List;
 public final class Fixtures {
   public static final List<String> CASES =
       List.of("one-file", "edge-files", "names", "weighted-200", "nested-600", "weighted-2000");
+
+  /** The start area the TypeScript source kept empty for them. */
+  public static final StartArea START = new StartArea(192, 224);
 
   private Fixtures() {}
 

@@ -17,6 +17,30 @@
     "ENABLED": false
   },
   "STREETS": {
-    "LABEL_HEIGHT_FRAC": 0.2
+    "LABEL_HEIGHT_FRAC": 0.25
+  },
+  "STREET_TIERS": {
+    "TIERS": [
+      {
+        "min_descendants": 0,
+        "width": 20
+      },
+      {
+        "min_descendants": 4,
+        "width": 28
+      },
+      {
+        "min_descendants": 8,
+        "width": 36
+      },
+      {
+        "min_descendants": 16,
+        "width": 44
+      },
+      {
+        "min_descendants": 32,
+        "width": 60
+      }
+    ]
   }
 }

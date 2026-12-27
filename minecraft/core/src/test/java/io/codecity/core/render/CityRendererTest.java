@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class CityRendererTest {
@@ -26,7 +25,6 @@ class CityRendererTest {
   private static final String WALL = "minecraft:orange_terracotta";
   private static final String TRIM = "minecraft:orange_concrete";
   private static final String ROAD = "minecraft:gray_concrete";
-  private static final String SIDEWALK = "minecraft:cyan_terracotta";
 
   private record Pos(int x, int y, int z) {}
 
@@ -111,29 +109,15 @@ class CityRendererTest {
   }
 
   @Test
-  void parentRoadWinsAtJunctions() {
+  void theWholeStreetIsRoad() {
     CityStreet main = street(".", new BlockRect(0, -10, 200, 10), Axis.X, 0);
-    CityStreet side = street("a", new BlockRect(50, -4, 58, 100), Axis.Y, 1);
+    CityStreet side = street("a", new BlockRect(50, 0, 55, 100), Axis.Y, 1);
     Map<Pos, String> blocks = draw(city(List.of(), List.of(side, main)));
-    for (int x = 0; x < 200; x++) {
-      for (int z = -10; z < 10; z++) {
-        assertEquals(z >= -6 && z < 6 ? ROAD : SIDEWALK, blocks.get(new Pos(x, 0, z)));
-      }
-    }
-    assertEquals(ROAD, blocks.get(new Pos(54, 0, 50)));
-    assertEquals(SIDEWALK, blocks.get(new Pos(50, 0, 50)));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"8,4", "12,8", "20,12", "24,14", "32,20", "9,5", "21,13"})
-  void sidewalkWidths(int width, int road) {
-    CityStreet s = street(".", new BlockRect(0, 40, 64, 40 + width), Axis.X, 0);
-    Map<Pos, String> blocks = draw(city(List.of(), List.of(s)));
-    int side = (width - road) / 2;
-    for (int i = 0; i < width; i++) {
-      boolean onRoad = i >= side && i < side + road;
-      assertEquals(onRoad ? ROAD : SIDEWALK, blocks.get(new Pos(30, 0, 40 + i)), "row " + i);
-    }
+    for (CityStreet s : List.of(main, side))
+      for (int x = s.base().minX(); x < s.base().maxX(); x++)
+        for (int z = s.base().minZ(); z < s.base().maxZ(); z++)
+          assertEquals(ROAD, blocks.get(new Pos(x, 0, z)));
+    assertEquals("minecraft:black_concrete", blocks.get(new Pos(49, 0, 50)));
   }
 
   @ParameterizedTest

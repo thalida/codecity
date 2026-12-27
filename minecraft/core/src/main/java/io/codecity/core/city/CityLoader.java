@@ -150,7 +150,9 @@ public final class CityLoader implements AutoCloseable {
     CodeCityClient.Scan scan = source.fetch(job.repo, p -> job.say(describe(p)));
     long scanned = System.nanoTime();
     job.say("Laying out streets…");
-    City city = CityFactory.build(job.repo, scan.manifest(), settings, palette);
+    City city = 
+        CityFactory.build(
+            job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette);
     checkFits(city.bounds());
     LOG.log(
         Level.INFO,

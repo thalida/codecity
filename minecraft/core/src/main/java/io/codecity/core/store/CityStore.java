@@ -225,6 +225,7 @@ public final class CityStore {
                     repo(entry),
                     ManifestParser.parseReply(in),
                     SettingsLoader.worldLayout(),
+                    SettingsLoader.worldPlaza(),
                     SettingsLoader.worldPalette());
               }
             });

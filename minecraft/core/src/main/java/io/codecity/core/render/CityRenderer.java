@@ -3,9 +3,7 @@ package io.codecity.core.render;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
-import io.codecity.core.layout.Axis;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +18,6 @@ import java.util.function.Predicate;
  */
 public final class CityRenderer {
   private static final String ROAD = "minecraft:gray_concrete";
-  private static final String SIDEWALK = "minecraft:cyan_terracotta";
   private static final String PLAZA = "minecraft:smooth_stone";
   private static final String LOT = "minecraft:coarse_dirt";
   private static final String PAVING = "minecraft:black_concrete";
@@ -31,13 +28,12 @@ public final class CityRenderer {
   private static final int PLATFORM_MARGIN = 64;
   private static final int DIRT_BOTTOM = -3;
   private static final int STONE_BOTTOM = -7;
-  private static final double ROAD_SHARE = 0.6;
   private static final int DOOR_HEIGHT = 3;
   private static final int MAX_DOOR_WIDTH = 6;
   private static final double WIDTH_PER_DOOR_BLOCK = 5;
   private static final int CHUNK = 16;
 
-  /** What touches one chunk, counting the paving around it. Streets are deepest folder first. */
+  /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
 
   private static final Contents NOTHING = new Contents(List.of(), List.of());
@@ -60,15 +56,13 @@ public final class CityRenderer {
     this.platform = city.bounds().grow(PLATFORM_MARGIN);
 
     Set<String> blocks =
-        new TreeSet<>(List.of(ROAD, SIDEWALK, PLAZA, LOT, PAVING, GRASS, DIRT, STONE));
+        new TreeSet<>(List.of(ROAD, PLAZA, LOT, PAVING, GRASS, DIRT, STONE));
     for (CityBuilding b : city.buildings()) {
       forEachChunk(b.base().grow(halo), key -> contents(key).buildings.add(b));
       blocks.add(b.wall());
       blocks.add(b.trim());
     }
-    List<CityStreet> deepestFirst = new ArrayList<>(city.streets());
-    deepestFirst.sort(Comparator.comparingInt(CityStreet::depth).reversed());
-    for (CityStreet s : deepestFirst) {
+    for (CityStreet s : city.streets()) {
       forEachChunk(s.base().grow(halo), key -> contents(key).streets.add(s));
     }
     this.palette = Set.copyOf(blocks);
@@ -120,10 +114,7 @@ public final class CityRenderer {
       for (CityBuilding b : here.buildings) fill(top, chunk, b.base().grow(halo), PAVING);
     }
     fill(top, chunk, city.plaza(), PLAZA);
-    for (CityStreet s : here.streets) {
-      fill(top, chunk, s.base(), SIDEWALK);
-      fill(top, chunk, road(s), ROAD);
-    }
+    for (CityStreet s : here.streets) fill(top, chunk, s.base(), ROAD);
     for (CityBuilding b : here.buildings) if (b.lot()) fill(top, chunk, b.base(), LOT);
 
     for (int i = 0; i < top.length; i++) {
@@ -143,17 +134,6 @@ public final class CityRenderer {
         top[(z - chunk.minZ()) * CHUNK + x - chunk.minX()] = block;
       }
     }
-  }
-
-  private static BlockRect road(CityStreet s) {
-    BlockRect b = s.base();
-    boolean alongX = s.axis() == Axis.X;
-    int width = alongX ? b.maxZ() - b.minZ() : b.maxX() - b.minX();
-    // Taken off both sides alike, so the road is always centred.
-    int side = (int) Math.ceil(width * (1 - ROAD_SHARE) / 2 - 0.5);
-    return alongX
-        ? new BlockRect(b.minX(), b.minZ() + side, b.maxX(), b.maxZ() - side)
-        : new BlockRect(b.minX() + side, b.minZ(), b.maxX() - side, b.maxZ());
   }
 
   private static void building(CityBuilding b, BlockRect chunk, BlockSink out) {

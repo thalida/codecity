@@ -3,6 +3,7 @@ package io.codecity.core.settings;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import java.io.IOException;
 import java.io.InputStream;
@@ -58,6 +59,13 @@ public final class SettingsLoader {
         rgb(value(world, scene, "SKY_COLOR")),
         stars ? number(world, scene, "STARS_DENSITY") : 0,
         aurora ? number(world, scene, "AURORA_INTENSITY") : 0);
+  }
+
+  /** The room behind the main street that the plaza gets. */
+  public static StartArea worldPlaza() {
+    return new StartArea(
+        number(world, "PLAZA", "WIDTH") * BlockGrid.UNITS_PER_BLOCK,
+        number(world, "PLAZA", "DEPTH") * BlockGrid.UNITS_PER_BLOCK);
   }
 
   /** How wide the icons above buildings are, in blocks. None show at 0. */

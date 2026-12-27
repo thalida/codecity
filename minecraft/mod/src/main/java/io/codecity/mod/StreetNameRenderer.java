@@ -34,9 +34,11 @@ public final class StreetNameRenderer {
     more = there;
   }
 
-  /** How tall a name is, in blocks. */
+  /** How tall a name is, in blocks. A long one is smaller, so it stays over its own street. */
   public static double height(CityIcons.Street s) {
-    return s.width() * SettingsLoader.streetNameSize();
+    Font font = Minecraft.getInstance().font;
+    double fits = (double) s.width() * font.lineHeight / font.width(s.name());
+    return Math.min(s.width() * SettingsLoader.streetNameSize(), fits);
   }
 
   private static Vec3 middle(CityIcons.Street s) {

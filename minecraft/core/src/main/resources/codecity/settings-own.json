@@ -63,6 +63,26 @@
       "step": 0.05
     }
   },
+  "PLAZA": {
+    "WIDTH": {
+      "kind": "slider",
+      "default": 25,
+      "label": "Plaza width",
+      "tip": "How wide the open space you arrive on is, in blocks.",
+      "min": 15,
+      "max": 64,
+      "step": 1
+    },
+    "DEPTH": {
+      "kind": "slider",
+      "default": 28,
+      "label": "Plaza depth",
+      "tip": "How far back from the start of the main street you arrive, in blocks. More of the city is in view from farther back.",
+      "min": 12,
+      "max": 64,
+      "step": 1
+    }
+  },
   "STREET_NAMES": {
     "SHOWN": {
       "kind": "toggle",

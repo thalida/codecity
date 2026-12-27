@@ -159,6 +159,7 @@ class CityStoreTest {
             repo(name),
             ManifestParser.parseReply(new StringReader(reply)),
             SettingsLoader.worldLayout(),
+            SettingsLoader.worldPlaza(),
             SettingsLoader.paletteDefaults());
     return new CityLoader.Loaded(city, reply.getBytes(StandardCharsets.UTF_8));
   }

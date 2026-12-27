@@ -24,24 +24,27 @@ import java.util.Map;
 
 /** Lays a scan out, colours it and turns it into blocks. */
 public final class CityFactory {
-  private static final BlockRect PLAZA =
-      new BlockRect(
-          -BlockGrid.edge(StartArea.PLAZA.depth()),
-          -BlockGrid.edge(StartArea.PLAZA.width() / 2),
-          0,
-          BlockGrid.edge(StartArea.PLAZA.width() / 2));
-
   /** Building goes one call deeper per folder, and some repos nest hundreds deep. */
   public static final long STACK_BYTES = 64L * 1024 * 1024;
 
   private CityFactory() {}
 
+  /**
+   * @param start the room the plaza gets
+   */
   public static City build(
-      RepoAddress repo, Manifest m, LayoutSettings settings, PaletteSettings palette) {
-    CityLayout layout = LayoutEngine.layout(m, settings, StartArea.PLAZA);
+      RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
+      PaletteSettings palette) {
+    CityLayout layout = LayoutEngine.layout(m, settings, start);
+    BlockRect plaza =
+        new BlockRect(
+            BlockGrid.edge(-start.depth()),
+            BlockGrid.edge(-start.width() / 2),
+            0,
+            BlockGrid.edge(start.width() / 2));
     List<FileNode> files = layout.buildings().stream().map(PlacedBuilding::file).toList();
     Instant scanned = scannedAt(m, files);
-    BlockRect bounds = PLAZA;
+    BlockRect bounds = plaza;
 
     List<CityBuilding> buildings = new ArrayList<>(files.size());
     for (PlacedBuilding b : layout.buildings()) {
@@ -80,7 +83,7 @@ public final class CityFactory {
         m.contentSignature(),
         List.copyOf(buildings),
         List.copyOf(streets),
-        PLAZA,
+        plaza,
         bounds);
   }
 

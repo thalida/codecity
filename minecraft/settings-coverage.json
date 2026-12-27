@@ -200,7 +200,7 @@
   },
   "STREETS": {
     "ASPHALT_COLOR": "adapted",
-    "SIDEWALK_DEFAULT": "adapted",
+    "SIDEWALK_DEFAULT": "left-out",
     "SIDEWALK_HOVER": "left-out",
     "SIDEWALK_SELECTED": "left-out",
     "LABEL_FILL": "same",
