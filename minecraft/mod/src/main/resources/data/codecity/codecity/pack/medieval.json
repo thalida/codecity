@@ -1593,7 +1593,7 @@
         "window back": {
           "0": [
             {
-              "block": "black_concrete",
+              "block": "white_concrete",
               "percent": 100
             }
           ]
@@ -4255,7 +4255,7 @@
         "window back": {
           "0": [
             {
-              "block": "black_concrete",
+              "block": "white_concrete",
               "percent": 100
             }
           ]
@@ -6817,7 +6817,7 @@
         "window back": {
           "0": [
             {
-              "block": "black_concrete",
+              "block": "white_concrete",
               "percent": 100
             }
           ]

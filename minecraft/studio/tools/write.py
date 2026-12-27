@@ -28,8 +28,8 @@ GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's co
 LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concrete'
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
-# Invisible lights between the glass and the black inside. Each fades on its own until the oldest are out.
-DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{0:['black_concrete']},
+# Invisible lights between the glass and the white behind it. Each fades on its own until the oldest are out.
+DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{0:['white_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
     'boards':{'patch':1,0:['air'],50:[('spruce_wall_sign',20),('air',80)],100:[('spruce_wall_sign',60),('dark_oak_wall_sign',25),('air',15)]},
