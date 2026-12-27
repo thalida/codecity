@@ -57,18 +57,44 @@ class WorldSettingsTest {
     assertEquals(12, SettingsLoader.iconSize());
     assertEquals(3, SettingsLoader.iconHeight());
     assertEquals(0.5, SettingsLoader.badgeDarkness());
+    settings.set(field("COLOR"), 0.25);
+    settings.set(field("MOST"), 15);
+    settings.use();
+    assertEquals(0.25, SettingsLoader.iconColor());
+    assertEquals(15, SettingsLoader.mostIcons());
     settings.set(field("SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.iconSize());
   }
 
   @Test
+  void theNightAndItsFogCanBeSet() {
+    settings.set(field("BRIGHTNESS"), 0.4);
+    settings.set(field("FOG_COLOR"), "#102030");
+    settings.set(field("FOG_INTENSITY"), 0.7);
+    settings.use();
+    assertEquals(0.4, SettingsLoader.nightBrightness());
+    assertEquals(new FogSettings(0x102030, 0.7), SettingsLoader.worldFog());
+  }
+
+  @Test
+  void theDarkGroundIsMeasuredInBlocks() {
+    assertEquals(0, SettingsLoader.worldHalo());
+    settings.set(field("ENABLED"), true);
+    settings.set(field("HALO_WIDTH"), 32);
+    settings.use();
+    assertEquals(8, SettingsLoader.worldHalo());
+  }
+
+  @Test
   void whatIsTurnedOffIsGone() {
     settings.set(field("AURORA_ENABLED"), false);
     settings.set(field("STARS_ENABLED"), false);
+    settings.set(field("FOG_ENABLED"), false);
     settings.use();
     assertEquals(0, SettingsLoader.worldSky().aurora());
     assertEquals(0, SettingsLoader.worldSky().stars());
+    assertEquals(0, SettingsLoader.worldFog().strength());
   }
 
   @Test

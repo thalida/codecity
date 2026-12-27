@@ -199,6 +199,13 @@ class CityRendererTest {
   }
 
   @Test
+  void withoutAHaloNothingIsPaved() {
+    City c = CityFactoryTest.city("edge-files");
+    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, b -> true), c.bounds());
+    assertFalse(blocks.containsValue("minecraft:black_concrete"));
+  }
+
+  @Test
   void emptyOutsideTheCity() {
     City c = city(List.of(), List.of());
     CityRenderer r = new CityRenderer(c, HALO, b -> true);

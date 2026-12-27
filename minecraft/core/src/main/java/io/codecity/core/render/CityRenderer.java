@@ -50,6 +50,7 @@ public final class CityRenderer {
   private final Set<String> palette;
 
   /**
+   * @param haloBlocks how far dark ground reaches past everything, or 0 for none
    * @param box which buildings are drawn as plain boxes
    */
   public CityRenderer(City city, int haloBlocks, Predicate<CityBuilding> box) {
@@ -113,9 +114,11 @@ public final class CityRenderer {
     // Painted lowest layer first, so the last to claim a block keeps it.
     String[] top = new String[CHUNK * CHUNK];
     fill(top, chunk, platform, GRASS);
-    fill(top, chunk, city.plaza().grow(halo), PAVING);
-    for (CityStreet s : here.streets) fill(top, chunk, s.base().grow(halo), PAVING);
-    for (CityBuilding b : here.buildings) fill(top, chunk, b.base().grow(halo), PAVING);
+    if (halo > 0) {
+      fill(top, chunk, city.plaza().grow(halo), PAVING);
+      for (CityStreet s : here.streets) fill(top, chunk, s.base().grow(halo), PAVING);
+      for (CityBuilding b : here.buildings) fill(top, chunk, b.base().grow(halo), PAVING);
+    }
     fill(top, chunk, city.plaza(), PLAZA);
     for (CityStreet s : here.streets) {
       fill(top, chunk, s.base(), SIDEWALK);

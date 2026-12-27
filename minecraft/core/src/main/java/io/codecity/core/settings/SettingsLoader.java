@@ -50,7 +50,7 @@ public final class SettingsLoader {
     boolean stars = value(world, scene, "STARS_ENABLED").getAsBoolean();
     boolean aurora = value(world, scene, "AURORA_ENABLED").getAsBoolean();
     return new SkySettings(
-        Integer.parseInt(value(world, scene, "SKY_COLOR").getAsString().substring(1), 16),
+        rgb(value(world, scene, "SKY_COLOR")),
         stars ? number(world, scene, "STARS_DENSITY") : 0,
         aurora ? number(world, scene, "AURORA_INTENSITY") : 0);
   }
@@ -69,6 +69,37 @@ public final class SettingsLoader {
   /** From 0, no badge behind an icon, to 1, one nothing shows through. */
   public static double badgeDarkness() {
     return number(world, "FILE_ICONS", "BADGE");
+  }
+
+  /** From 0, every icon white, to 1, each in its building's color. */
+  public static double iconColor() {
+    return number(world, "FILE_ICONS", "COLOR");
+  }
+
+  /** How far the dark ground reaches past streets and plots, in blocks. 0 is none at all. */
+  public static int worldHalo() {
+    boolean on = value(world, "FOOTPRINT", "ENABLED").getAsBoolean();
+    return on ? BlockGrid.edge(number(world, "FOOTPRINT", "HALO_WIDTH")) : 0;
+  }
+
+  public static FogSettings worldFog() {
+    boolean on = value(world, "SCENE", "FOG_ENABLED").getAsBoolean();
+    return new FogSettings(
+        rgb(value(world, "SCENE", "FOG_COLOR")), on ? number(world, "SCENE", "FOG_INTENSITY") : 0);
+  }
+
+  private static int rgb(JsonElement color) {
+    return Integer.parseInt(color.getAsString().substring(1), 16);
+  }
+
+  /** How many icons show at once, the nearest first. */
+  public static int mostIcons() {
+    return (int) number(world, "FILE_ICONS", "MOST");
+  }
+
+  /** From 0, where only lamps light a city, to 1. */
+  public static double nightBrightness() {
+    return number(world, "NIGHT", "BRIGHTNESS");
   }
 
   private static JsonObject everySetting() {

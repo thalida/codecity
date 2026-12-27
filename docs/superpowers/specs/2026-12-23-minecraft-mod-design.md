@@ -256,7 +256,7 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 | Empty file → flat slab                                                              | A vacant lot with a sign, no building (section 4.9)                                                                  |
 | Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                             |
 | Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                   |
-| Near-black ground slab reaching 24 units past every building and street             | Dark paving 6 blocks out, with rounded outer corners. The ground between buildings is paving; grass starts beyond it |
+| Near-black ground slab reaching 24 units past every building and street             | Off in Minecraft, where yards mark the plots. `FOOTPRINT` turns it on: 6 blocks of dark paving, with grass beyond |
 | Commit → tree; author → firefly                                                     | Section 4.7                                                                                                          |
 | Floating island                                                                     | Section 4.15                                                                                                         |
 | Gem, repo name, sky, haze                                                           | Section 4.11                                                                                                         |
@@ -651,7 +651,7 @@ The whole city stands on one floating island with open night sky all around and 
 | 13 files | 150 × 155 blocks | About 230 × 235     |
 | codecity | 1,660 × 1,410    | About 2,500 × 2,100 |
 
-**Walking outward** from the city, you cross dark paving, a grassy clearing, thick forest that thins as you go, and then the open rim.
+**Walking outward** from the city, you cross a grassy clearing, thick forest that thins as you go, and then the open rim.
 
 **Added for Minecraft (call)**
 

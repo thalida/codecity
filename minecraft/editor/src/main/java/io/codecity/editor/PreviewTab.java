@@ -56,7 +56,8 @@ final class PreviewTab extends EditorScreen.Tab {
     String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
     return List.of(
         new CityIcons.Icon(
-            (float) plot.getCenter().x, (float) building.maxY, (float) plot.getCenter().z, name));
+            (float) plot.getCenter().x, (float) building.maxY, (float) plot.getCenter().z, name,
+            color));
   }
 
   @Override

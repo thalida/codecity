@@ -27,6 +27,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -241,7 +242,7 @@ public class CityWorldsGameTest {
   public void everyPaletteBlockExists(GameTestHelper helper) throws IOException {
     Set<String> names =
         new HashSet<>(
-            new CityRenderer(TestCities.build("palette", "edge-files"), CityWorlds.PAVING, b -> true)
+            new CityRenderer(TestCities.build("palette", "edge-files"), 6, b -> true)
                 .palette());
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -269,6 +270,17 @@ public class CityWorldsGameTest {
   }
 
   @GameTest
+  public void noMobsSpawnInACity(GameTestHelper helper) {
+    ServerLevel level = worlds(helper).open(TestCities.save(server(helper), "mobs", "edge-files"));
+    var generator = level.getChunkSource().getGenerator();
+    for (MobCategory kind : MobCategory.values()) {
+      var mobs = generator.getMobsAt(level, level.structureManager(), kind, BlockPos.ZERO);
+      helper.assertTrue(mobs.isEmpty(), "Spawns " + kind);
+    }
+    helper.succeed();
+  }
+
+  @GameTest
   public void iconsReachThePlayersGameWhole(GameTestHelper helper) {
     CityStore.Entry entry = TestCities.save(server(helper), "icons", "edge-files");
     ServerLevel level = worlds(helper).open(entry);
@@ -283,6 +295,7 @@ public class CityWorldsGameTest {
       helper.assertTrue(empty(level, base, top), "Inside something: " + icon);
       helper.assertFalse(empty(level, base, top - 1), "Nothing just under " + icon);
       helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
+      helper.assertValueEqual(icon.color(), city.buildings().get(i).color(), "color");
     }
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);

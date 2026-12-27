@@ -20,8 +20,8 @@ const coveragePath = resolve(repo, 'minecraft/settings-coverage.json');
 // The mod's plaza, 48 x 56 blocks at 4 units a block.
 const PLAZA = { width: 192, depth: 224 };
 // Every icon has a square of this many pixels in one sheet, with room around it.
-// An icon is often its building's own color, so a dark badge goes behind it. It's in the last slot.
-const ICON = { slot: 128, margin: 6, padding: 14, corner: 24, badge: '#0d0b14', across: 16 };
+// An icon takes its building's color, so a dark badge goes behind it. It's in the last slot.
+const ICON = { slot: 128, margin: 6, padding: 14, corner: 24, badge: '#0d0b14', across: 16, darkest: 0.45, sameShade: 0.05 };
 // How far a color may be off, since each kind of computer smooths edges its own way.
 const SAME_COLOR = 40;
 const COVERAGE = new Set(['same', 'adapted', 'built-in', 'left-out']);
@@ -188,6 +188,22 @@ function iconTable() {
   };
 }
 
+// Turns an icon gray, its lightest color white, so the mod can give it any color.
+function shade(data) {
+  const lights = [];
+  for (let i = 0; i < data.length; i += 4) {
+    lights.push((0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255);
+  }
+  const solid = lights.filter((_, p) => data[p * 4 + 3] === 255).sort((a, b) => a - b);
+  const [low, high] = [solid[0], solid.at(-1)];
+  // An icon of one color still has tiny differences, which must not become shades.
+  const several = high - low > ICON.sameShade;
+  for (const [p, light] of lights.entries()) {
+    const share = several ? Math.min(1, Math.max(0, (light - low) / (high - low))) : 1;
+    data.fill(255 * (ICON.darkest + (1 - ICON.darkest) * share), p * 4, p * 4 + 3);
+  }
+}
+
 async function iconSheet({ sheet: names, across, down }) {
   const { slot, margin, padding, corner, badge } = ICON;
   const badgeSize = slot - 2 * margin;
@@ -204,6 +220,9 @@ async function iconSheet({ sheet: names, across, down }) {
     const image = await loadImage(Buffer.from(svg.outerHTML));
     const [x, y] = place(i);
     ctx.drawImage(image, x + padding, y + padding, size, size);
+    const area = ctx.getImageData(x + padding, y + padding, size, size);
+    shade(area.data);
+    ctx.putImageData(area, x + padding, y + padding);
   }
   ctx.fillStyle = badge;
   ctx.beginPath();

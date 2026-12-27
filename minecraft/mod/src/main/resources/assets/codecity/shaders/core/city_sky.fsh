@@ -10,10 +10,12 @@
 layout(location = 0) in vec3 dir;
 layout(location = 0) out vec4 fragColor;
 
-// CitySky puts CodeCity's settings where Minecraft has a color and an offset.
+// CitySky puts CodeCity's settings where Minecraft has a color, an offset and a texture's matrix.
 #define uSkyColor linear(ColorModulator.rgb)
 #define uAuroraIntensity ColorModulator.a
 #define uStarDensity ModelOffset.x
+#define uFogColor TextureMat[0].rgb
+#define uFogStrength TextureMat[0].a
 
 const float uStarSize = 0.15;
 const float uStarBrightness = 1.2;
@@ -133,4 +135,14 @@ vec3 aces(vec3 c) {
   c = I * (c / 0.6); c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081);
   c = clamp(O * c, 0.0, 1.0); return mix(pow(c, vec3(0.41666)) * 1.055 - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308))));
 }
-void main() { fragColor = vec4(aces(codecitySky(normalize(dir))), 1.0); }
+
+// The city fades into the fog's color, so the sky starts in it and clears higher up.
+vec3 hazy(vec3 c, float up) {
+  if (uFogStrength <= 0.0) return c;
+  return mix(c, uFogColor, exp(-max(up, 0.0) / (uFogStrength * 0.25)));
+}
+
+void main() {
+  vec3 d = normalize(dir);
+  fragColor = vec4(hazy(aces(codecitySky(d)), d.y), 1.0);
+}

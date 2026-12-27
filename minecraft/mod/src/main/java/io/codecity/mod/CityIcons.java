@@ -12,14 +12,15 @@ import net.minecraft.world.level.Level;
 
 /** Tells a player's game which icon floats above each building of the city they're in. */
 public record CityIcons(ResourceKey<Level> world, List<Icon> icons) implements CustomPacketPayload {
-  /** One building's icon. The place is over its middle, at its top. */
-  public record Icon(float x, float y, float z, String name) {
+  /** One building's icon and color. The place is over its middle, at its top. */
+  public record Icon(float x, float y, float z, String name, String color) {
     static final StreamCodec<ByteBuf, Icon> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.FLOAT, Icon::x,
             ByteBufCodecs.FLOAT, Icon::y,
             ByteBufCodecs.FLOAT, Icon::z,
             ByteBufCodecs.STRING_UTF8, Icon::name,
+            ByteBufCodecs.STRING_UTF8, Icon::color,
             Icon::new);
   }
 
@@ -42,7 +43,8 @@ public record CityIcons(ResourceKey<Level> world, List<Icon> icons) implements C
                         (b.base().minX() + b.base().maxX()) / 2f,
                         drawing.buildings().top(b),
                         (b.base().minZ() + b.base().maxZ()) / 2f,
-                        b.icon()))
+                        b.icon(),
+                        b.color()))
             .toList());
   }
 

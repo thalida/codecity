@@ -8,7 +8,7 @@
     },
     "SIZE": {
       "kind": "slider",
-      "default": 18,
+      "default": 14,
       "label": "Icon size",
       "tip": "How wide an icon is, in blocks.",
       "min": 1,
@@ -29,6 +29,35 @@
       "default": 0.65,
       "label": "Badge darkness",
       "tip": "How dark the badge behind each icon is. At 0 there is none, and at 1 nothing shows through it.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "COLOR": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Icon color",
+      "tip": "How much of its building's color an icon has. At 0 every icon is white.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 40,
+      "label": "Icons at once",
+      "tip": "The most icons shown at once. The nearest ones show, and fade as you walk away.",
+      "min": 5,
+      "max": 500,
+      "step": 5
+    }
+  },
+  "NIGHT": {
+    "BRIGHTNESS": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Night brightness",
+      "tip": "How well you see a city where no lamp or window lights it. Lower makes the lights stand out.",
       "min": 0,
       "max": 1,
       "step": 0.05

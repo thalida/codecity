@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.render.CityRenderer;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Packs;
 import java.util.Map;
@@ -26,7 +27,8 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings) {
     if (plain > 0)
       CodeCityMod.LOG.warn("{} buildings in {} are plain boxes: no pack has one that fits",
           plain, city.name());
-    CityRenderer ground = new CityRenderer(city, CityWorlds.PAVING, b -> !buildings.has(b));
+    CityRenderer ground =
+        new CityRenderer(city, SettingsLoader.worldHalo(), b -> !buildings.has(b));
     return new CityDrawing(city, ground, buildings);
   }
 

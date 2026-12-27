@@ -79,6 +79,12 @@ public final class BuildingColors {
     return BLOCKS[NAMES.indexOf(family)][step.ordinal()];
   }
 
+  /** A family's color as RGB, light enough to read on an icon's dark badge. */
+  public static int ofIcon(String family) {
+    var about = FAMILIES.get(NAMES.indexOf(family)).getAsJsonObject();
+    return Integer.parseInt(about.get("icon").getAsString().substring(1), 16);
+  }
+
   static String block(int hue, ColorStep step) {
     return BLOCKS[family(hue)][step.ordinal()];
   }

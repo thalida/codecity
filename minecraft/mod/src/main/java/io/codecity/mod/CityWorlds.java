@@ -32,8 +32,6 @@ public final class CityWorlds {
   // Must match data/codecity/dimension_type/city.json.
   static final int MIN_Y = -128;
   static final int HEIGHT = 1024;
-  /** How far paving reaches past streets and buildings, in blocks. */
-  static final int PAVING = 6;
 
   private static final String PATH = "city/";
   private static final Identifier CITY = CodeCityMod.id("city");

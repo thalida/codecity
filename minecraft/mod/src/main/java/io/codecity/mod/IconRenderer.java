@@ -2,9 +2,11 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -17,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureProviderMipped2d;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -29,13 +32,15 @@ public final class IconRenderer {
   /** How often the sheet is halved, so faraway icons don't shimmer. */
   private static final int HALVINGS = 4;
   private static final int CHUNK = 16;
-  /** A share of how far away buildings show. */
+  /** A share of how far away the last icon is. */
   private static final double FADES_OVER = 0.1;
 
   /** How much nearer an icon is than its badge, so the badge is always the one behind. */
   private static final float IN_FRONT = 0.002f;
 
-  private record Placed(Vector3f at, FileIcons.Spot spot, double shown) {}
+  private static final int WHITE = 0xFFFFFFFF;
+
+  private record Placed(Vector3f at, FileIcons.Spot spot, int color, double away) {}
 
   private static CityIcons city = new CityIcons(Level.OVERWORLD, List.of());
   private static Supplier<List<CityIcons.Icon>> more = List::of;
@@ -72,8 +77,14 @@ public final class IconRenderer {
     place(inCity(), camera.pos, rise, limit, seen);
     place(more.get(), camera.pos, rise, limit, seen);
     if (seen.isEmpty()) return;
+    // With too many, the first one left out marks where icons end, so they fade towards it.
+    int most = SettingsLoader.mostIcons();
+    seen.sort(Comparator.comparingDouble(Placed::away));
+    double end = seen.size() > most ? seen.get(most).away : limit;
+    List<Placed> shown = seen.subList(0, Math.min(most, seen.size()));
 
     double badge = SettingsLoader.badgeDarkness();
+    float colored = (float) SettingsLoader.iconColor();
     float half = (float) size / 2;
     Vector3f right = camera.orientation.transform(new Vector3f(half, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, half, 0));
@@ -83,10 +94,14 @@ public final class IconRenderer {
             frame.poseStack(),
             RenderTypes.text(SHEET),
             (pose, out) -> {
-              for (Placed p : seen) {
-                if (badge > 0) square(out, pose, p.at, FileIcons.BADGE, p.shown * badge, right, up);
+              // Farthest first, so a near badge darkens what is behind it.
+              for (Placed p : shown.reversed()) {
+                double clear = Math.min(1, (end - p.away) / (end * FADES_OVER));
+                if (badge > 0)
+                  square(out, pose, p.at, FileIcons.BADGE, WHITE, clear * badge, right, up);
                 Vector3f nearer = new Vector3f(p.at).mul(1 - IN_FRONT);
-                square(out, pose, nearer, p.spot, p.shown, right, up);
+                int color = ARGB.srgbLerp(colored, WHITE, p.color);
+                square(out, pose, nearer, p.spot, color, clear, right, up);
               }
             });
   }
@@ -100,29 +115,29 @@ public final class IconRenderer {
       // The way the game's own fog measures it, so an icon goes when its building does.
       double away = Math.max(Math.hypot(x, z), Math.abs(y));
       if (away >= limit) continue;
-      double shown = Math.min(1, (limit - away) / (limit * FADES_OVER));
       out.add(
           new Placed(
               new Vector3f((float) x, (float) y, (float) z),
               FileIcons.spot(icon.name()),
-              shown));
+              ARGB.opaque(BuildingColors.ofIcon(icon.color())),
+              away));
     }
   }
 
   private static void square(
-      VertexConsumer out, PoseStack.Pose pose, Vector3f at, FileIcons.Spot s, double shown,
-      Vector3f right, Vector3f up) {
-    int alpha = (int) Math.round(255 * shown);
-    corner(out, pose, new Vector3f(at).sub(right).add(up), alpha, s.left(), s.top());
-    corner(out, pose, new Vector3f(at).sub(right).sub(up), alpha, s.left(), s.bottom());
-    corner(out, pose, new Vector3f(at).add(right).sub(up), alpha, s.right(), s.bottom());
-    corner(out, pose, new Vector3f(at).add(right).add(up), alpha, s.right(), s.top());
+      VertexConsumer out, PoseStack.Pose pose, Vector3f at, FileIcons.Spot s, int color,
+      double shown, Vector3f right, Vector3f up) {
+    int tint = ARGB.color((int) Math.round(255 * shown), color);
+    corner(out, pose, new Vector3f(at).sub(right).add(up), tint, s.left(), s.top());
+    corner(out, pose, new Vector3f(at).sub(right).sub(up), tint, s.left(), s.bottom());
+    corner(out, pose, new Vector3f(at).add(right).sub(up), tint, s.right(), s.bottom());
+    corner(out, pose, new Vector3f(at).add(right).add(up), tint, s.right(), s.top());
   }
 
   private static void corner(
-      VertexConsumer out, PoseStack.Pose pose, Vector3f at, int alpha, float u, float v) {
+      VertexConsumer out, PoseStack.Pose pose, Vector3f at, int color, float u, float v) {
     out.addVertex(pose, at.x, at.y, at.z)
-        .setColor(255, 255, 255, alpha)
+        .setColor(color)
         .setUv(u, v)
         .setLight(LightCoordsUtil.FULL_BRIGHT);
   }

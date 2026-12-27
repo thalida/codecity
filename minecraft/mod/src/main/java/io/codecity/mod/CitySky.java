@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import io.codecity.core.settings.FogSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.SkySettings;
 import java.util.function.Predicate;
@@ -53,13 +54,21 @@ public final class CitySky {
             ARGB.redFloat(sky.color()), ARGB.greenFloat(sky.color()), ARGB.blueFloat(sky.color()),
             (float) sky.aurora());
     Vector3f stars = new Vector3f((float) sky.stars(), 0, 0);
+    FogSettings fog = SettingsLoader.worldFog();
+    Matrix4f haze =
+        new Matrix4f()
+            .setColumn(
+                0,
+                new Vector4f(
+                    ARGB.redFloat(fog.color()), ARGB.greenFloat(fog.color()),
+                    ARGB.blueFloat(fog.color()), (float) fog.strength()));
     pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
     RenderSystem.bindDefaultUniforms(pass);
     pass.setUniform(
         "DynamicTransforms",
         RenderSystem.getDynamicUniforms()
             .writeTransform(
-                RenderSystem.getModelViewMatrixCopy(), colorAndAurora, stars, new Matrix4f()));
+                RenderSystem.getModelViewMatrixCopy(), colorAndAurora, stars, haze));
     pass.draw(3, 1, 0, 0);
   }
 }
