@@ -68,9 +68,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'post':{0:['spruce_fence'],50:[('spruce_fence',50),('dark_oak_fence',50)],100:['dark_oak_fence']},
  'beam':{0:['stripped_spruce_log'],50:[('stripped_spruce_log',50),('spruce_log',50)],100:[('spruce_log',40),('dark_oak_log',60)]},
  'pillar':{0:[SB],50:[(SB,65),(CB,15),(MB,20)],100:[(SB,15),(CB,40),(MB,45)]},
- 'street lamp':{'patch':1,0:['lantern'],50:[('lantern',70),('air',30)],100:[('lantern',15),('air',85)]},
  'door path':{'patch':1,0:[(SB,60),(CO,40)],50:[(SB,30),(CO,30),(CB,20),(MC,20)],100:[(SB,10),(CO,15),(CB,25),(MC,50)]},
- 'door lamp':{'patch':1,0:['lantern'],50:[('lantern',65),('air',35)],100:['air']},
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
  # a ruin keeps its color, but the plaster drops off: holes between the timbers
  'walls':{c:{100:[(c+'_wool',35),(WORN[c],35),('air',30)] if WORN[c]!=c+'_wool' else [(c+'_wool',70),('air',30)]} for c in COLORS},

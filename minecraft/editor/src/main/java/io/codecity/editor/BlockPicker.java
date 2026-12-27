@@ -111,7 +111,7 @@ final class BlockPicker implements EditorScreen.PopUp {
           cx, cy, CELL, CELL, name,
           () -> {
             ui.close();
-            then.accept(BuiltInRegistries.BLOCK.getKey(b).getPath());
+            then.accept(BuiltInRegistries.BLOCK.getKey(b).toShortString());
           });
     }
     ui.endScroll(top + (i + ACROSS - 1) / ACROSS * CELL);

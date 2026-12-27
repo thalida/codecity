@@ -1,6 +1,7 @@
 package io.codecity.editor;
 
 import io.codecity.core.pack.Palette;
+import io.codecity.mod.OldLantern;
 import io.codecity.mod.pack.Building;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +29,7 @@ final class Pictures {
 
   static Block block(String name) {
     if (name.equals(Palette.WALL)) return block("cyan_concrete");
-    return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.split("\\[")[0]));
+    return BuiltInRegistries.BLOCK.getValue(Identifier.parse(name.split("\\[")[0]));
   }
 
   static String name(String block) {
@@ -37,13 +38,13 @@ final class Pictures {
   }
 
   static boolean isLight(String block) {
-    return block(block) == Blocks.LIGHT;
+    return block(block) == Blocks.LIGHT || block(block) == OldLantern.BLOCK;
   }
 
-  /** How bright a palette's invisible light is, from 0 to 15. It is brightest if it doesn't say. */
+  /** How bright a palette's light is, from 0 to 15. */
   static int brightness(String light) {
     int at = light.indexOf('=');
-    return at < 0 ? 15 : Ui.number(light.substring(at + 1).replace("]", ""));
+    return at < 0 ? block(light).defaultBlockState().getLightEmission() : Ui.number(light.substring(at + 1).replace("]", ""));
   }
 
   /** Air is how a palette says that nothing goes there. */

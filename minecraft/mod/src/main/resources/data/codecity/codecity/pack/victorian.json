@@ -38,7 +38,9 @@
     "lamp post",
     "street lamp",
     "gate",
+    "gate roof",
     "gate iron",
+    "gate clock",
     "flower bed",
     "door path",
     "door lamp",
@@ -598,24 +600,38 @@
         "lamp post": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "lantern",
-              "percent": 70
+              "percent": 40
             },
             {
-              "block": "air",
-              "percent": 30
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
             }
           ],
           "100": [
             {
-              "block": "lantern",
-              "percent": 15
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
             },
             {
-              "block": "air",
-              "percent": 85
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
             }
           ]
         },
@@ -641,6 +657,28 @@
             }
           ]
         },
+        "gate roof": {
+          "50": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 70
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 35
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 65
+            }
+          ]
+        },
         "gate iron": {
           "100": [
             {
@@ -649,6 +687,43 @@
             },
             {
               "block": "air",
+              "percent": 35
+            }
+          ]
+        },
+        "gate clock": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "ochre_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "ochre_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "ochre_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
               "percent": 35
             }
           ]
@@ -700,20 +775,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "lantern",
-              "percent": 65
+              "percent": 40
             },
             {
-              "block": "air",
+              "block": "codecity:old_lantern[level=10]",
               "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
             }
           ],
           "100": [
             {
-              "block": "air",
-              "percent": 100
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
             }
           ]
         },
@@ -2635,24 +2728,38 @@
         "lamp post": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "lantern",
-              "percent": 70
+              "percent": 40
             },
             {
-              "block": "air",
-              "percent": 30
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
             }
           ],
           "100": [
             {
-              "block": "lantern",
-              "percent": 15
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
             },
             {
-              "block": "air",
-              "percent": 85
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
             }
           ]
         },
@@ -2678,6 +2785,28 @@
             }
           ]
         },
+        "gate roof": {
+          "50": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 70
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 35
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 65
+            }
+          ]
+        },
         "gate iron": {
           "100": [
             {
@@ -2686,6 +2815,43 @@
             },
             {
               "block": "air",
+              "percent": 35
+            }
+          ]
+        },
+        "gate clock": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "ochre_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "ochre_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "ochre_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
               "percent": 35
             }
           ]
@@ -2737,20 +2903,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "lantern",
-              "percent": 65
+              "percent": 40
             },
             {
-              "block": "air",
+              "block": "codecity:old_lantern[level=10]",
               "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
             }
           ],
           "100": [
             {
-              "block": "air",
-              "percent": 100
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
             }
           ]
         },

@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import Road, paved as road, pieces, plot, seat, square, thing
+from streets import LAMPS, Road, lanterns, paved as road, pieces, plot, seat, square, thing
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -14,9 +14,11 @@ FOOT = ("cobblestone_wall", "post foot")
 POST = ("spruce_fence", "post")
 HANGS = ("lantern[hanging=true]", "street lamp")
 STANDS = ("lantern", "street lamp")
-PILLAR = ("stone_bricks", "pillar")
+PILLAR = ("stone_bricks", "gate stone")
 FOOTING = ("cobblestone", "gate foot")
 TILES = ("deepslate_tiles", "roof tiles")
+LOG = ("stripped_spruce_log[axis=y]", "beam")
+PLASTER = ("white_terracotta", "plaster")
 
 
 def beam(axis):
@@ -28,8 +30,7 @@ def tile(facing):
 
 
 def stair(facing, half="bottom"):
-    return f"stone_brick_stairs[facing={facing},half={half}]", "pillar"
-
+    return f"stone_brick_stairs[facing={facing},half={half}]", "gate stone"
 
 
 def lamp(r, x, z, inward):
@@ -47,148 +48,295 @@ def stud(near):
     return FLAGS if near % 2 else PAVED
 
 
+def bracket(facing, half="top"):
+    return f"spruce_stairs[facing={facing},half={half}]", "bracket"
+
+
+def cobble(facing):
+    return f"cobblestone_stairs[facing={facing},half=bottom]", "gate foot"
+
+
+RIDGE = ("deepslate_tile_slab[type=bottom]", "roof tiles")
+SLIT = ("stone_brick_wall", "gate stone")
+GLOW = ("shroomlight", "gate window")
+BARS = ("iron_bars", "chain")
+TOP = ("stone_brick_slab[type=bottom]", "gate stone")
+
+
+def hung(r, x, y, z):
+    """A lantern on an arm that sticks out of a wall."""
+    r.both(x, y, z, *POST)
+    r.both(x, y - 1, z, *HANGS)
+
+
+def window(r, x, y, z, inside):
+    """A lit opening behind a wooden grille, so the light sits back in the wall."""
+    r.both(x, y, z, *POST)
+    r.both(x, y, z + inside, *GLOW)
+
+
+def hip(r, xs, zs, y):
+    """A steep roof with four sides, over a tower on each side of the road."""
+    x0, x1, z0, z1 = xs[0], xs[-1], zs[0], zs[-1]
+    while x0 <= x1 and z0 <= z1:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                side = "north" if z == z1 else "south" if z == z0 else "west" if x == x1 else "east"
+                rim = x in (x0, x1) or z in (z0, z1)
+                r.both(x, y, z, *(tile(side) if rim and x0 < x1 else TILES))
+        x0, x1, z0, z1 = x0 + 1, x1 - 1, z0 + 1, z1 - 1
+        y += 1
+        if x0 <= x1:
+            r.fill(range(x0, x1 + 1), [y], range(z0, z1 + 1), *TILES)
+            y += 1
+    middle = (xs[0] + xs[-1]) // 2, (zs[0] + zs[-1]) // 2
+    r.both(middle[0], y, middle[1], "deepslate_tile_wall", "roof tiles")
+    for up in (1, 2):
+        r.both(middle[0], y + up, middle[1], *POST)
+
+
+def tower(r, wide, back, front, high, lean):
+    """Stone up to `high`, then a wall-walk that sticks out, a timber room and its roof. The walk
+    leans over the road by `lean`."""
+    xs, zs = range(wide), range(back, front + 1)
+    out, along = range(wide + lean), range(back - 1, front + 2)
+    r.fill(xs, range(1, 3), zs, *FOOTING)
+    r.fill(xs, range(3, high + 1), zs, *PILLAR)
+    r.fill(xs, [1], [front + 1], *cobble("north"))
+    r.fill(xs, [1], [back - 1], *cobble("south"))
+    # A tall recess up the middle of the front, with a lit window at the back of it.
+    inner = range(1, wide - 1)
+    for z, behind in ((front, front - 1), (back, back + 1)):
+        for x in inner:
+            for y in range(3, high - 1):
+                r.blocks.pop((x, y, z))
+                r.blocks.pop((r.wide - 1 - x, y, z))
+                r.marks.pop((x, y, z))
+                r.marks.pop((r.wide - 1 - x, y, z))
+            r.both(x, 3, z, *TOP)
+            r.both(x, high - 3, behind, *GLOW)
+            r.both(x, high - 3, z, "spruce_fence", "post")
+            r.both(x, high - 4, z, *bracket("north" if z == front else "south"))
+        if len(inner) == 2:
+            r.both(1, high - 2, z, *stair("west", "top"))
+            r.both(2, high - 2, z, *stair("east", "top"))
+    y = high + 1
+    r.fill(xs, [y], zs, *PILLAR)
+    r.fill(out, [y], [along[-1]], *stair("north", "top"))
+    r.fill(out, [y], [along[0]], *stair("south", "top"))
+    if lean:
+        r.fill([out[-1]], [y], zs, *stair("west", "top"))
+    r.fill(out, [y + 1], along, *PILLAR)
+    for x in out:
+        for z in along:
+            if x == out[-1] and lean or z in (along[0], along[-1]):
+                r.both(x, y + 2, z, *(PILLAR if (x + z - along[-1]) % 2 == 0 else TOP))
+    for x in xs:
+        for z in zs:
+            corner = x in (0, xs[-1]) and z in (back, front)
+            if x in (0, xs[-1]) or z in (back, front):
+                r.fill([x], [y + 2, y + 3], [z], *(LOG if corner else PLASTER))
+    for x in inner:
+        window(r, x, y + 3, front, -1)
+        window(r, x, y + 3, back, 1)
+    hip(r, out, along, y + 4)
+
+
 def lane():
-    r = Road(5, 5)
-    end = r.deep - 1
-    r.back = [(1, 1)]
+    """A small roofed gate, two posts deep in the ground with a roof across them."""
+    def ground(off, near):
+        return VERGE if off == 0 or near == 0 else PATH
 
-    def ground(x, z):
-        side = x in (0, 4)
-        if z == end:
-            return EDGE if side else PAVED
-        if z == 0 and side:
-            return GRASS
-        return VERGE if side or z == 0 else PATH
-
-    r.ground(ground)
-    r.both(0, 1, end, *FOOT)
-    r.both(0, 2, end, *POST)
-    r.both(0, 3, end, *STANDS)
-    r.curb(CURB)
+    r = road(5, LAMPS, 5, ground, VERGE, CURB, 1)
+    for x, z in ((0, 5), (4, 13)):
+        r.put(x, 1, z, *FOOT)
+        r.put(x, 2, z, *POST)
+        r.put(x, 3, z, *STANDS)
+    front = r.deep - 1
+    m = front - 2
+    r.both(0, 1, m, *FOOTING)
+    r.fill([0], [2, 3, 4], [m], *LOG)
+    r.both(1, 4, m, *bracket("west"))
+    r.fill([0, 1, 2], [5], [m], *beam("x"))
+    for z, way in ((m + 1, "north"), (m - 1, "south")):
+        r.both(0, 1, z, *cobble(way))
+        r.both(0, 5, z, *beam("z"))
+        r.both(0, 4, z, *HANGS)
+        r.fill([0, 1, 2], [6], [z], *tile(way))
+        r.fill([0, 1, 2], [5], [2 * z - m], *tile(way))
+    r.fill([0, 1, 2], [6], [m], *TILES)
+    r.fill([0, 1, 2], [7], [m], *RIDGE)
     r.cover()
     return r
 
 
 def street():
+    """A timber porch on four posts, with a steep gable over the road."""
     def ground(off, near):
         if near == 0:
             return FLAGS if off in (1, 2) else EDGE
-        return EDGE if off == 0 else PAVED
+        return EDGE if off == 0 else stud(near - 6) if off == 1 else PAVED
 
-    r = road(7, 14, 3, ground, EDGE, CURB, 2)
-    lamp(r, 0, 8, 1)
-    for x, inward in ((0, 1), (6, -1)):
-        lamp(r, x, r.deep - 1, inward)
+    r = road(7, LAMPS, 6, ground, EDGE, CURB, 2)
+    lamp(r, 0, 5, 1)
+    lamp(r, 6, 13, -1)
+    front = r.deep - 1
+    back = front - 5
+    for z in (front - 1, back + 1):
+        r.both(0, 1, z, *FOOTING)
+        r.both(0, 2, z, *PILLAR)
+        r.fill([0], [3, 4], [z], *LOG)
+        r.both(1, 4, z, *bracket("west"))
+        r.fill([1, 2, 3], [5], [z], *beam("x"))
+        r.fill([1, 2, 3], [6], [z], *PLASTER)
+        r.fill([2, 3], [7, 8], [z], *PLASTER)
+        r.fill([3], [6, 7, 8, 9, 10], [z], *LOG)
+        window(r, 2, 7, z, -1 if z > back + 1 else 1)
+    r.both(0, 1, front, *cobble("north"))
+    r.both(0, 1, back, *cobble("south"))
+    r.fill([0], [1], [front - 2, front - 3], *FOOTING)
+    r.fill([0], [2], [front - 2, front - 3], *POST)
+    for z in range(back, front + 1):
+        r.both(0, 5, z, *beam("z"))
+        r.both(0, 6, z, *tile("east"))
+        r.both(1, 7, z, *TILES)
+        r.both(1, 8, z, *tile("east"))
+        r.both(2, 9, z, *TILES)
+        r.both(2, 10, z, *tile("east"))
+        r.both(3, 11, z, *TILES)
+    for z in (back, front):
+        r.both(0, 4, z, *HANGS)
+        r.both(3, 12, z, *POST)
     r.cover()
     return r
 
 
 def main_street():
+    """A stone gate with a timber hall behind the wall-walk on top of it."""
     def ground(off, near):
         if near == 0:
             return EDGE
-        return EDGE if off == 0 else stud(near - 3) if off == 1 else PAVED
+        return EDGE if off == 0 else stud(near - 6) if off == 1 else PAVED
 
-    r = road(9, 10, 3, ground, EDGE, CURB, 2)
-    lamp(r, 0, 6, 1)
-    z = r.deep - 1
-    for y in (1, 2):
-        r.both(0, y, z, *FOOT)
-    for y in (3, 4):
-        r.both(0, y, z, *POST)
-    for x in range(9):
-        r.put(x, 5, z, *beam("x"))
-    r.both(1, 4, z, "spruce_stairs[facing=west,half=top]", "beam", "spruce_stairs[facing=east,half=top]")
-    r.both(3, 4, z, *HANGS)
+    r = road(9, LAMPS, 6, ground, EDGE, CURB, 2)
+    lamp(r, 0, 5, 1)
+    lamp(r, 8, 13, -1)
+    front = r.deep - 1
+    back = front - 5
+    inside = range(back + 1, front)
+    r.fill([0], range(1, 7), inside, *PILLAR)
+    for z, way in ((front - 1, "north"), (back + 1, "south")):
+        r.fill([0, 1], [1, 2], [z], *FOOTING)
+        r.fill([0, 1], [3, 4, 5, 6], [z], *PILLAR)
+        r.both(2, 5, z, *stair("west", "top"))
+        r.both(2, 6, z, *PILLAR)
+        r.both(3, 6, z, *stair("west", "top"))
+        r.both(4, 6, z, *CARVED)
+    r.fill(range(5), [7], inside, *PILLAR)
+    r.fill([3, 4], [6], [front - 2], *BARS)
+    r.fill([2], [5, 6], [front - 2], *BARS)
+    for z, way in ((front, "north"), (back, "south")):
+        r.fill([0, 1], [1], [z], *cobble(way))
+        r.fill([1], [2, 3, 4, 5], [z], *LOG)
+        hung(r, 0, 5, z)
+        r.both(1, 6, z, *bracket(way))
+        r.fill(range(5), [7], [z], *stair(way, "top"))
+        r.both(1, 7, z, *beam("z"))
+        r.fill(range(5), [8], [z], *PILLAR)
+        for x in range(5):
+            r.both(x, 9, z, *(TOP if x % 2 else PILLAR))
+        inward = -1 if z == front else 1
+        for x in range(5):
+            r.fill([x], [8, 9, 10], [z + inward], *(PLASTER if x % 2 else LOG))
+        for x in (1, 3):
+            window(r, x, 10, z + inward, inward)
+        r.fill(range(5), [11], [z], *tile(way))
+        r.fill(range(5), [11], [z + inward], *TILES)
+        r.fill(range(5), [12], [z + inward], *tile(way))
+        r.fill(range(5), [12], [z + 2 * inward], *TILES)
+        r.fill(range(5), [13], [z + 2 * inward], *tile(way))
+        r.fill([0], [8, 9, 10, 11], [z + 2 * inward], *PLASTER)
     r.cover()
     return r
 
 
-def gate(r, back, front, thick, high, way):
-    """A town gate: two stone towers, a pointed way in between them, and a room of timber and
-    plaster over it under a steep roof. `high` is how far the stone goes, `way` how far the way in does."""
-    last, mid = r.wide - 1, r.wide // 2
-    rows = range(back, front + 1)
-    for z in rows:
-        for x in range(thick):
-            for y in range(1, high + 1):
-                r.both(x, y, z, *(FOOTING if y < 3 else PILLAR))
-        for x in range(thick, last - thick + 1):
-            # Steeper towards the middle, so the top comes to a point.
-            under = way - abs(x - mid)
-            for y in range(under + 1, high + 1):
-                r.put(x, y, z, *PILLAR)
-            if x != mid:
-                r.put(x, under, z, *stair("west" if x < mid else "east", "top"))
-    for z in (back, front):
-        r.put(mid, way + 1, z, *CARVED)
-        for y in (3, 4):  # slits to look out of
-            r.both(thick // 2, y, z, "stone_brick_wall", "pillar")
-    # The room sticks out over the road on both sides, on the ends of its beams.
-    floor, outer = high + 1, (back - 1, front + 1)
-    for z in outer:
-        for x in range(r.wide):
-            r.put(x, high, z, *(beam("z") if x % 2 == 0 else ("spruce_slab[type=top]", "beam wood")))
-    for z in range(back - 1, front + 2):
-        for x in range(r.wide):
-            side = x in (0, last)
-            if z not in outer and not side:
-                continue
-            post = x % 4 == mid % 4 or side and z in outer
-            for y in (floor, floor + 1, floor + 2):
-                window = y == floor + 1 and z in outer and x % 4 == (mid + 2) % 4
-                r.put(x, y, z, *(beam("y") if post else ("lantern", "gate window") if window else ("white_terracotta", "plaster")))
-    roof(r, back - 2, front + 2, floor + 3)
-
-
-def roof(r, back, front, up):
-    """Steep, with its ridge across the road and an end of timber and plaster on each side."""
-    y = up
-    while back < front:
-        for x in range(r.wide):
-            r.put(x, y, back, *tile("south"))
-            r.put(x, y, front, *tile("north"))
-            for z in (back + 1, front - 1):
-                if back + 1 < front - 1 or z == back + 1 and back + 1 == front - 1:
-                    r.put(x, y, z, *TILES)
-        for z in range(back + 2, front - 1):
-            for x in (0, r.wide - 1):
-                r.put(x, y, z, "white_terracotta", "plaster")
-        y, back, front = y + 1, back + 1, front - 1
-    if back == front:
-        for x in range(r.wide):
-            r.put(x, y, back, "deepslate_tile_slab[type=bottom]", "roof tiles")
-    r.both(0, y, back, "deepslate_tile_wall", "roof tiles")
-
-
 def high_street():
+    """Two slim towers with a covered walk between them."""
     def ground(off, near):
         if off == 0 or near == 0:
             return EDGE
-        return stud(near - 6) if off == 1 else FLAGS if off >= 4 else PAVED
+        return stud(near - 5) if off == 1 else FLAGS if off >= 4 else PAVED
 
-    r = road(11, 10, 6, ground, EDGE, CURB, 2)
-    lamp(r, 0, 6, 1)
-    lamp(r, 10, 6, -1)
-    gate(r, r.deep - 4, r.deep - 3, 2, 8, 7)
+    r = road(11, LAMPS, 5, ground, EDGE, CURB, 2)
+    lamp(r, 0, 5, 1)
+    lamp(r, 10, 13, -1)
+    front = r.deep - 1
+    m = front - 2
+    r.both(3, 6, m, *stair("west", "top"))
+    r.both(3, 7, m, *PILLAR)
+    r.both(4, 7, m, *stair("west", "top"))
+    r.both(5, 7, m, *CARVED)
+    span = [3, 4, 5]
+    r.fill(span, [8], [m], *PILLAR)
+    r.fill(span, [9], [m], *beam("x"))
+    for z, way in ((m + 1, "north"), (m - 1, "south")):
+        r.fill(span, [8], [z], *stair(way, "top"))
+        r.fill(span, [9], [z], "spruce_planks", "bracket")
+        r.fill(span, [10], [z], *POST)
+        r.fill(span, [11], [z], *tile(way))
+    r.fill(span, [11], [m], *TILES)
+    r.fill(span, [12], [m], *RIDGE)
+    tower(r, 3, m - 1, m + 1, 10, 0)
+    for z in (front, front - 4):
+        hung(r, 2, 6, z)
     r.cover()
     return r
 
 
 def avenue():
+    """The great gate: two broad towers, and a timber hall over a pointed arch."""
     def ground(off, near):
         if off == 0 or near == 0:
             return EDGE
         return stud(near - 7) if off == 1 else FLAGS if off >= 6 else PAVED
 
-    r = road(15, 12, 7, ground, EDGE, CURB, 2)
-    lamp(r, 0, 7, 1)
-    lamp(r, 14, 7, -1)
+    r = road(15, LAMPS, 7, ground, EDGE, CURB, 2)
+    lamp(r, 0, 5, 1)
+    lamp(r, 14, 13, -1)
     for z in (6, 7, 8):  # a planter in the middle, with room to walk on either side
         for x in (6, 7, 8):
             r.put(x, 0, z, "grass_block")
             r.put(x, 1, z, "flowering_azalea_leaves[persistent=true]", "plants")
-    gate(r, r.deep - 5, r.deep - 3, 3, 10, 9)
+    front = r.deep - 1
+    m = front - 3
+    span = [4, 5, 6, 7]
+    for z in (m - 1, m, m + 1):
+        r.both(4, 6, z, *stair("west", "top"))
+        r.both(4, 7, z, *PILLAR)
+        r.both(5, 7, z, *stair("west", "top"))
+        r.fill([4, 5], [8], [z], *PILLAR)
+        r.both(6, 8, z, *stair("west", "top"))
+        r.fill(span, [9], [z], *PILLAR)
+        r.fill(span, [10], [z], *beam("x"))
+    r.both(7, 8, m, *HANGS)
+    for z, way in ((m + 1, "north"), (m - 1, "south")):
+        out = 2 * z - m
+        r.both(7, 9, z, *CARVED)
+        for x in span:
+            r.fill([x], [11, 12], [z], *(LOG if x % 2 else PLASTER))
+            if x % 2 == 0:
+                window(r, x, 12, z, m - z)
+            else:
+                r.both(x, 10, out, *beam("z"))
+                r.both(x, 9, out, *bracket(way))
+        r.fill(span, [13], [out], *tile(way))
+        r.fill(span, [13], [z], *TILES)
+        r.fill(span, [14], [z], *tile(way))
+    r.fill(span, [14], [m], *TILES)
+    r.fill(span, [15], [m], *RIDGE)
+    tower(r, 4, m - 2, m + 2, 12, 1)
+    for z in (front, front - 6):
+        hung(r, 3, 6, z)
     r.cover()
     return r
 
@@ -280,16 +428,26 @@ PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossin
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
 ROWS = {
+    "street lamp": lanterns(),
+    "door lamp": lanterns(),
+    "chain": {},
     "curb": {
         "patch": 2,
         0: [(CO + "_slab", 65), (SB + "_slab", 35)],
         50: [(CO + "_slab", 40), (SB + "_slab", 20), ("mossy_" + CO + "_slab", 40)],
         100: [(CO + "_slab", 15), (SB + "_slab", 5), ("mossy_" + CO + "_slab", 60), ("air", 20)],
     },
+    "gate stone": {
+        "patch": 1,
+        0: [(SB + "s", 74), ("andesite", 14), (CO, 12)],
+        50: [(SB + "s", 50), ("cracked_" + SB + "s", 12), ("andesite", 10), (CO, 10), ("mossy_" + SB + "s", 18)],
+        100: [(SB + "s", 22), ("cracked_" + SB + "s", 18), ("andesite", 8), (CO, 12), ("mossy_" + SB + "s", 25), ("mossy_" + CO, 15)],
+    },
     "gate foot": {0: [(CO, 70), ("andesite", 30)], 50: [(CO, 45), ("andesite", 20), ("mossy_" + CO, 35)], 100: [(CO, 20), ("andesite", 10), ("mossy_" + CO, 70)]},
     "plaster": {"patch": 2, 0: ["white_terracotta"], 50: [("white_terracotta", 75), ("packed_mud", 25)], 100: [("white_terracotta", 45), ("packed_mud", 40), ("air", 15)]},
     "beam wood": {50: [("spruce_slab", 60), ("dark_oak_slab", 40)], 100: ["dark_oak_slab"]},
-    "gate window": {"patch": 1, 50: [("lantern", 60), ("air", 40)], 100: ["air"]},
+    "gate window": {"patch": 1, 50: [("shroomlight", 50), ("spruce_planks", 50)], 100: ["dark_oak_planks"]},
+    "bracket": {50: [("spruce_planks", 60), ("dark_oak_planks", 40)], 100: ["dark_oak_planks"]},
     "roof tiles": {"patch": 2, 50: [("deepslate_tiles", 60), ("cobbled_deepslate", 40)], 100: [("deepslate_tiles", 25), ("cobbled_deepslate", 75)]},
     "barrel": {"patch": 1, 100: [("barrel", 75), ("air", 25)]},
     "bin": {"patch": 1, 100: [("composter", 70), ("air", 30)]},

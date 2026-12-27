@@ -1,6 +1,6 @@
 """The Art deco streets: cream stone with black chevrons, stepped pylons, and tall square lamps."""
 
-from streets import Road, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
+from streets import LAMPS, Road, bulbs, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -12,6 +12,8 @@ GLOW = ("ochre_froglight", "street lamp")
 CAP = ("smooth_quartz_slab[type=bottom]", "gate")
 PYLON = ("smooth_quartz", "gate")
 FIN = ("waxed_oxidized_cut_copper", "gate trim")
+# What the gates are drawn with.
+KEY = {"K": FOOT, "P": PYLON, "F": FIN, "G": GLOW, "c": CAP}
 
 
 def lamp(r, x, z):
@@ -20,13 +22,6 @@ def lamp(r, x, z):
         r.put(x, y, z, *POST)
     r.put(x, 4, z, *GLOW)
     r.put(x, 5, z, *CAP)
-
-
-def steps(r, z, heights):
-    """Pylons that step up towards the sides, with a black foot. heights go from the side inwards."""
-    for x, high in enumerate(heights):
-        for y in range(1, high + 1):
-            r.both(x, y, z, *(FOOT if y == 1 else PYLON))
 
 
 def chevrons(entrance):
@@ -44,53 +39,77 @@ def chevrons(entrance):
 
 
 def lane():
-    r = Road(5, 5)
-    r.back = [(1, 1)]
-    r.ground(lambda x, z: BLACK if z == 4 else KERB if x in (0, 4) else CREAM)
-    r.both(0, 1, 4, *FOOT)
-    r.both(0, 2, 4, *GLOW)
-    r.both(0, 3, 4, *CAP)
-    r.curb(CURB)
+    r = paved(5, LAMPS, 1, lambda off, near: BLACK if near == 0 else KERB if off == 0 else CREAM, KERB, CURB)
+    for x, z in ((0, 5), (4, 13)):
+        r.put(x, 1, z, *FOOT)
+        r.put(x, 2, z, *GLOW)
+        r.put(x, 3, z, *CAP)
+    r.front(r.deep - 1, [
+        "  F  ",
+        "PPGPP",
+        "P   P",
+        "P   P",
+        "K   K",
+    ], KEY)
     r.cover()
     return r
 
 
 def street():
-    r = paved(7, 12, 3, chevrons(3), KERB, CURB)
-    lamp(r, 0, 7)
-    for x in (0, 6):
-        lamp(r, x, r.deep - 1)
+    r = paved(7, LAMPS, 3, chevrons(3), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 6, 13)
+    r.front(r.deep - 1, [
+        "   F   ",
+        "  PFP  ",
+        "PPPFPPP",
+        "PG   GP",
+        "P     P",
+        "P     P",
+        "K     K",
+    ], KEY)
     r.cover()
     return r
 
 
 def main_street():
-    r = paved(9, 12, 3, chevrons(3), KERB, CURB)
-    lamp(r, 0, 7)
-    z = r.deep - 1
-    steps(r, z, (6, 4))
-    r.both(1, 5, z, *GLOW)
-    r.both(0, 7, z, *CAP)
+    r = paved(9, LAMPS, 3, chevrons(3), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 8, 13)
+    r.front(r.deep - 1, [
+        "    F    ",
+        "   PFP   ",
+        "  PPFPP  ",
+        "PPPFFFPPP",
+        "FPG   GPF",
+        "FP     PF",
+        "FP     PF",
+        "FP     PF",
+        "KK     KK",
+    ], KEY)
     r.cover()
     return r
 
 
 def high_street():
-    r = paved(11, 12, 4, chevrons(4), KERB, CURB)
-    for x in (0, 10):
-        lamp(r, x, 7)
-    z = r.deep - 1
-    steps(r, z, (7, 6))
-    for x in range(2, 9):
-        r.put(x, 6, z, *PYLON)
-    for x in range(3, 8):
-        r.put(x, 7, z, *PYLON)
-    r.put(5, 8, z, *PYLON)
-    for y in (6, 7, 8):
-        r.put(5, y, z, *FIN)
-    for y in (3, 4, 5):
-        r.both(1, y, z, *FIN)
-    r.both(2, 5, z, *GLOW)
+    """Copper rays spread over the way in, like a rising sun."""
+    r = paved(11, LAMPS, 4, chevrons(4), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 10, 13)
+    for z in (r.deep - 1, r.deep - 2):
+        r.front(z, [
+            "     F     ",
+            "    PFP    ",
+            "   PPFPP   ",
+            " PFPPFPPFP ",
+            "PPPFPFPFPPP",
+            "PPPPFFFPPPP",
+            "FPG     GPF",
+            "FP       PF",
+            "FP       PF",
+            "FP       PF",
+            "KK       KK",
+        ], KEY)
     r.cover()
     return r
 
@@ -99,9 +118,9 @@ def avenue():
     def ground(off, near):
         return BLACK if off == 5 and near > 5 else CREAM if off >= 6 else chevrons(5)(off, near)
 
-    r = paved(15, 12, 5, ground, KERB, CURB)
-    for x in (0, 14):
-        lamp(r, x, 7)
+    r = paved(15, LAMPS, 5, ground, KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 14, 13)
     for z in (5, 6, 7, 8, 9):  # a clipped hedge in a low stone box, with room to walk on either side
         for x in (6, 7, 8):
             if z in (5, 9) or x != 7:
@@ -109,21 +128,30 @@ def avenue():
             else:
                 r.put(x, 0, z, "grass_block")
                 r.put(x, 1, z, "azalea_leaves[persistent=true]", "flower bed")
-    front, back = r.deep - 1, r.deep - 2
-    for z in (back, front):
-        steps(r, z, (8, 11, 9))
-        for y in range(3, 11):
-            r.both(1, y, z, *FIN)
-        for x in range(3, 12):
-            r.put(x, 8, z, *PYLON)
-        for x in range(4, 11):
-            r.put(x, 9, z, *PYLON)
-        for x in (6, 7, 8):
-            r.put(x, 10, z, *PYLON)
-        for y in range(8, 12):
-            r.put(7, y, z, *FIN)
-    r.both(1, 12, front, *GLOW)
-    r.both(4, 7, front, *GLOW)
+    for z in (r.deep - 1, r.deep - 2, r.deep - 3):
+        inner = z == r.deep - 2
+        r.front(z, [
+            "       F       ",
+            "      PFP      ",
+            " G   PPFPP   G ",
+            "PFP PPFFFPP PFP",
+            "PFPPPFPFPFPPPFP",
+            "PFPPFPPFPPFPPFP",
+            "PFPPPPPPPPPPPFP",
+            "PFPG       GPFP",
+            *["PFP         PFP"] * 5,
+            "KKK         KKK",
+        ] if not inner else [
+            "       P       ",
+            "      PPP      ",
+            " P   PPPPP   P ",
+            "PPP PPPPPPP PPP",
+            "PPPPPPPPPPPPPPP",
+            "PPPPPPPPPPPPPPP",
+            "PPPPPPPPPPPPPPP",
+            *["PPP         PPP"] * 6,
+            "KKK         KKK",
+        ], KEY)
     r.cover()
     return r
 
@@ -207,10 +235,10 @@ ROWS = {
     "road edge": {"patch": 1, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]},
     "lamp foot": {100: [("polished_blackstone", 50), ("polished_blackstone_bricks", 50)]},
     "lamp post": {},
-    "street lamp": {"patch": 1, 50: [("ochre_froglight", 60), ("smooth_sandstone", 40)], 100: [("ochre_froglight", 10), ("smooth_sandstone", 90)]},
+    "street lamp": bulbs("ochre_froglight"),
     "flower bed": {50: [("azalea_leaves", 70), ("spruce_leaves", 30)], 100: [("spruce_leaves", 50), ("mangrove_roots", 50)]},
     "door path": {"patch": 1, 50: CREAMS[0], 100: CREAMS[1]},
-    "door lamp": {"patch": 1, 50: [("ochre_froglight", 60), ("smooth_sandstone", 40)], 100: ["smooth_sandstone"]},
+    "door lamp": bulbs("ochre_froglight"),
     "curb": {
         "patch": 2,
         50: [("polished_blackstone_slab", 70), ("polished_blackstone_brick_slab", 30)],

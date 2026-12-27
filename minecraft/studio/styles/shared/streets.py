@@ -5,6 +5,10 @@ GRASS = ("grass_block",)
 LEAF = "leaf_litter[segment_amount="
 
 
+def mirrored(block):
+    return block.replace("=east", "=?").replace("=west", "=east").replace("=?", "=west")
+
+
 class Road:
     def __init__(self, wide, deep, use="street"):
         self.wide, self.deep, self.use = wide, deep, use
@@ -18,9 +22,16 @@ class Road:
             self.marks[x, y, z] = label
 
     def both(self, x, y, z, block, label=None, other=None):
-        """The same on the other side, with another block there if it has a direction."""
+        """The same on the other side, turned around if it has a direction."""
         self.put(x, y, z, block, label)
-        self.put(self.wide - 1 - x, y, z, other or block, label)
+        self.put(self.wide - 1 - x, y, z, other or mirrored(block), label)
+
+    def fill(self, xs, ys, zs, block, label=None):
+        """A box of one block, and the same on the other side."""
+        for x in xs:
+            for y in ys:
+                for z in zs:
+                    self.both(x, y, z, block, label)
 
     def ground(self, of):
         """of(x, z) says the block and label for each spot."""
@@ -50,6 +61,15 @@ class Road:
                 if road((x, z)) and not all(map(road, sides)) and (x, 1, z) not in self.blocks:
                     self.put(x, 1, z, *block)
 
+    def front(self, z, rows, key):
+        """What stands across the road, drawn the way it looks from the front: rows from the top down to
+        the ground, a letter for each block. The key says which block that is."""
+        for y, row in enumerate(reversed(rows), 1):
+            assert len(row) == self.wide, (row, self.wide)
+            for x, letter in enumerate(row):
+                if letter != " ":
+                    self.put(x, y, z, *key[letter])
+
     def about(self, ints):
         out = {"use": self.use}
         if self.often != 1:
@@ -58,6 +78,9 @@ class Road:
             if spans:
                 out[key] = ints(v for s in sorted(spans) for v in s)
         return out
+
+
+LAMPS = 16  # rows of a road that repeat, with a lamp on one side and halfway on the other
 
 
 def paved(wide, stretch, entrance, ground, edge, curb, rounded=0):
@@ -110,6 +133,18 @@ def plot():
     r.ground(lambda x, z: ("grass_block", "plot ground"))
     r.cover(edge=r.wide)
     return r
+
+
+def lanterns():
+    """A lantern burns lower as its road gets old, and some go out."""
+    old = "codecity:old_lantern[level="
+    return {"patch": 1, 0: ["lantern"], 50: [("lantern", 40), (old + "10]", 35), (old + "6]", 25)], 100: [(old + "6]", 30), (old + "3]", 30), (old + "0]", 40)]}
+
+
+def bulbs(new):
+    """The same for a block of light: copper bulbs dim as they weather, and some go out."""
+    weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
+    return {"patch": 1, 0: [new], 50: [(new, 60), (weathered, 40)], 100: [(new, 5), (weathered, 25), (oxidized + "true]", 35), (oxidized + "false]", 35)]}
 
 
 def thing(wide, deep, blocks, often=1):

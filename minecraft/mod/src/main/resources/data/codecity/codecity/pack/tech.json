@@ -29,6 +29,7 @@
     "lamp post",
     "lamp arm",
     "street lamp",
+    "gate rib",
     "gate glass",
     "flower bed",
     "door path",
@@ -402,24 +403,38 @@
         },
         "ground light": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
               "percent": 60
             },
             {
-              "block": "light_gray_concrete",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -427,24 +442,64 @@
         "lamp arm": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
               "percent": 60
             },
             {
-              "block": "light_gray_concrete",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
+            }
+          ]
+        },
+        "gate rib": {
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 35
+            },
+            {
+              "block": "diorite",
+              "percent": 45
             }
           ]
         },
@@ -500,24 +555,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
               "percent": 60
             },
             {
-              "block": "light_gray_concrete",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -2022,24 +2091,38 @@
         },
         "ground light": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
               "percent": 60
             },
             {
-              "block": "light_gray_concrete",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -2047,24 +2130,64 @@
         "lamp arm": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
               "percent": 60
             },
             {
-              "block": "light_gray_concrete",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
+            }
+          ]
+        },
+        "gate rib": {
+          "50": [
+            {
+              "block": "smooth_quartz",
+              "percent": 60
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_quartz",
+              "percent": 20
+            },
+            {
+              "block": "polished_diorite",
+              "percent": 35
+            },
+            {
+              "block": "diorite",
+              "percent": 45
             }
           ]
         },
@@ -2120,24 +2243,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
               "percent": 60
             },
             {
-              "block": "light_gray_concrete",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "light_gray_concrete",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },

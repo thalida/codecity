@@ -1,6 +1,6 @@
 """The Victorian streets: red brick between stone kerbs, iron gas lamps, and brick and stone gates."""
 
-from streets import Road, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
+from streets import LAMPS, Road, bulbs, doorway as door, lanterns, mossy, overgrown, paved, pieces, plot, seat, square, thing
 
 LANE = ("mud_bricks", "lane")
 BRICK = ("bricks", "road")
@@ -13,7 +13,21 @@ LAMP = ("lantern", "street lamp")
 HANGS = ("lantern[hanging=true]", "street lamp")
 PIER = ("bricks", "gate")
 STONE = ("polished_calcite", "gate trim")
-BARS = ("iron_bars[east=true,west=true]", "gate iron")
+
+
+def round_off(facing):
+    """Where a pale stone arch curves in from the brick."""
+    return f"polished_calcite_stairs[facing={facing},half=top]", "gate trim"
+
+
+# What the arches are drawn with.
+KEY = {
+    "W": FOOT, "|": IRON, "O": LAMP, "*": HANGS, "B": PIER, "S": STONE, "(": round_off("west"), ")": round_off("east"),
+    "c": ("ochre_froglight", "gate clock"),
+    "s": ("polished_calcite_slab[type=bottom]", "gate trim"), "T": ("deepslate_tiles", "gate roof"),
+    "/": ("deepslate_tile_stairs[facing=east,half=bottom]", "gate roof"),
+    "\\": ("deepslate_tile_stairs[facing=west,half=bottom]", "gate roof"),
+}
 
 
 def gas_lamp(r, x, z):
@@ -23,22 +37,27 @@ def gas_lamp(r, x, z):
     r.put(x, 4, z, *LAMP)
 
 
-def pier(r, xs, z, high):
-    """Brick with a band of stone at its foot and a stone cap."""
-    for x in xs:
-        for y in range(1, high):
-            r.both(x, y, z, *(STONE if y == 1 else PIER))
-        r.both(x, high, z, *STONE)
+def gate(r, deep, rows):
+    """A brick gate with a round arch of pale stone, as thick all the way through."""
+    for z in range(r.deep - deep, r.deep):
+        inside = r.deep - deep < z < r.deep - 1
+        r.front(z, [row.replace("*", " ") if inside else row for row in rows], KEY)
 
 
 def lane():
-    r = Road(5, 5)
-    r.back = [(1, 1)]
-    r.ground(lambda x, z: KERB if x in (0, 4) or z == 4 else LANE)
-    r.both(0, 1, 4, *PIER)
-    r.both(0, 2, 4, *STONE)
-    r.both(0, 3, 4, *LAMP)
-    r.curb(CURB)
+    r = paved(5, LAMPS, 2, lambda off, near: KERB if off == 0 or near == 0 else LANE, KERB, CURB)
+    for x, z in ((0, 5), (4, 13)):
+        r.put(x, 1, z, *FOOT)
+        r.put(x, 2, z, *IRON)
+        r.put(x, 3, z, *LAMP)
+    gate(r, 2, [
+        " /T\\ ",
+        "BSSSB",
+        "S(*)S",
+        "B   B",
+        "B   B",
+        "S   S",
+    ])
     r.cover()
     return r
 
@@ -48,44 +67,65 @@ def bricked(off, near):
 
 
 def street():
-    r = paved(7, 14, 3, bricked, KERB, CURB)
-    gas_lamp(r, 0, 8)
-    for x in (0, 6):
-        gas_lamp(r, x, r.deep - 1)
+    r = paved(7, LAMPS, 3, bricked, KERB, CURB)
+    gas_lamp(r, 0, 5)
+    gas_lamp(r, 6, 13)
+    gate(r, 3, [
+        "  /T\\  ",
+        "s/TTT\\s",
+        "BBSSSBB",
+        "BS(*)SB",
+        "B(   )B",
+        "B     B",
+        "B     B",
+        "S     S",
+    ])
     r.cover()
     return r
 
 
 def main_street():
-    r = paved(9, 10, 3, bricked, KERB, CURB)
-    gas_lamp(r, 0, 6)
-    z = r.deep - 1
-    pier(r, (0,), z, 4)
-    for x in range(9):
-        r.put(x, 5, z, *BARS)
-    for x in (3, 4, 5):
-        r.put(x, 6, z, *BARS)
-    r.put(4, 4, z, *HANGS)
+    r = paved(9, LAMPS, 3, bricked, KERB, CURB)
+    gas_lamp(r, 0, 5)
+    gas_lamp(r, 8, 13)
+    gate(r, 3, [
+        "   /T\\   ",
+        "  /TTT\\  ",
+        "O BScSB O",
+        "SSSSSSSSS",
+        "BBBSSSBBB",
+        "BBS(*)SBB",
+        "BB(   )BB",
+        "BB     BB",
+        "BB     BB",
+        "SS     SS",
+    ])
     r.cover()
     return r
 
 
 def high_street():
+    """Under a clock tower."""
     def ground(off, near):
         return SETT if off == 5 else bricked(off, near)
 
-    r = paved(11, 10, 4, ground, KERB, CURB)
-    for x in (0, 10):
-        gas_lamp(r, x, 6)
-    z = r.deep - 1
-    pier(r, (0, 1), z, 5)
-    r.both(0, 6, z, *LAMP)
-    for x in range(1, 10):
-        r.put(x, 6, z, *BARS)
-    for x in range(3, 8):
-        r.put(x, 7, z, *BARS)
-    r.put(5, 8, z, *BARS)
-    r.both(3, 5, z, *HANGS)
+    r = paved(11, LAMPS, 5, ground, KERB, CURB)
+    gas_lamp(r, 0, 5)
+    gas_lamp(r, 10, 13)
+    gate(r, 3, [
+        "    /T\\    ",
+        "   /TTT\\   ",
+        "   BSSSB   ",
+        "   BScSB   ",
+        " O BSSSB O ",
+        "SSSSSSSSSSS",
+        "BSBBSSSBBSB",
+        "BSBS(*)SBSB",
+        "BSB(   )BSB",
+        "BSB     BSB",
+        "BSB     BSB",
+        "SSS     SSS",
+    ])
     r.cover()
     return r
 
@@ -94,31 +134,29 @@ def avenue():
     def ground(off, near):
         return SETT if off == 5 else KERB if off >= 6 else bricked(off, near)
 
-    r = paved(15, 12, 5, ground, KERB, CURB)
-    for x in (0, 14):
-        gas_lamp(r, x, 7)
+    r = paved(15, LAMPS, 5, ground, KERB, CURB)
+    gas_lamp(r, 0, 5)
+    gas_lamp(r, 14, 13)
     for z in (6, 7, 8):  # a flower bed in the middle, with room to walk on either side
         for x in (6, 7, 8):
             r.put(x, 0, z, "grass_block")
             r.put(x, 1, z, "flowering_azalea_leaves[persistent=true]", "flower bed")
-    front, back = r.deep - 1, r.deep - 2
-    for z in (back, front):
-        pier(r, (0, 1, 2), z, 8)
-        for y in (3, 4, 5):
-            r.both(1, y, z, *STONE)
-        for x in range(3, 12):
-            r.put(x, 8, z, *(STONE if x == 7 else PIER))
-            r.put(x, 9, z, *STONE)
-        for x in (3, 4):
-            r.both(x, 7, z, *PIER)
-        r.both(3, 6, z, *PIER)
-        for x in (6, 7, 8):
-            r.put(x, 10, z, *PIER)
-        r.put(7, 11, z, *STONE)
-        r.both(1, 9, z, *PIER)
-    for x in (1, 13):
-        r.put(x, 10, front, *LAMP)
-    r.both(5, 7, front, *HANGS)
+    gate(r, 4, [
+        "      /T\\      ",
+        "     /TTT\\     ",
+        "    /TTTTT\\    ",
+        "    BBSSSBB    ",
+        "    BBScSBB    ",
+        " O  BBSSSBB  O ",
+        "SSSSSSSSSSSSSSS",
+        "BSBBBBSSSBBBBSB",
+        "BSBBSS(*)SSBBSB",
+        "BSBS(     )SBSB",
+        "BSB(       )BSB",
+        *["BSB         BSB"] * 3,
+        "BBB         BBB",
+        "SSS         SSS",
+    ])
     r.cover()
     return r
 
@@ -202,12 +240,14 @@ ROWS = {
     "road edge": {"patch": 1, 0: ["smooth_stone"], 50: [("smooth_stone", 60), ("andesite", 40)], 100: [("smooth_stone", 15), ("andesite", 45), ("mossy_cobblestone", 40)]},
     "lamp foot": {},
     "lamp post": {},
-    "street lamp": {"patch": 1, 50: [("lantern", 70), ("air", 30)], 100: [("lantern", 15), ("air", 85)]},
+    "street lamp": lanterns(),
     "gate": {50: [("bricks", 85), ("mud_bricks", 15)], 100: [("bricks", 50), ("mud_bricks", 50)]},
+    "gate roof": {50: [("deepslate_tiles", 70), ("cobbled_deepslate", 30)], 100: [("deepslate_tiles", 35), ("cobbled_deepslate", 65)]},
     "gate iron": {100: [("iron_bars", 65), ("air", 35)]},
+    "gate clock": bulbs("ochre_froglight"),
     "flower bed": {50: ["azalea_leaves"], 100: [("azalea_leaves", 40), ("mangrove_roots", 60)]},
     "door path": {"patch": 1, 50: [("bricks", 70), ("mud_bricks", 30)], 100: [("bricks", 35), ("mud_bricks", 35), ("moss_block", 30)]},
-    "door lamp": {"patch": 1, 50: [("lantern", 65), ("air", 35)], 100: ["air"]},
+    "door lamp": lanterns(),
     "curb": {
         "patch": 2,
         50: [("smooth_stone_slab", 60), ("andesite_slab", 40)],

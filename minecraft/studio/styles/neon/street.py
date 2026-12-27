@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 edged in light."""
 
-from streets import Road, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
+from streets import LAMPS, Road, bulbs, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -13,6 +13,8 @@ ARM = ("gray_concrete", "lamp arm")
 LAMP = ("sea_lantern", "street lamp")
 GATE = ("gray_concrete", "gate")
 TUBE = ("pearlescent_froglight", "gate light")
+# What the gates are drawn with.
+KEY = {"P": POST, "D": GATE, "T": TUBE, "L": LAMP}
 
 
 def lamp(r, x, z, inward):
@@ -53,37 +55,44 @@ def portal(r, z, thick, high):
 
 
 def lane():
-    r = Road(5, 5)
-    r.back = [(1, 1)]
-    r.ground(lambda x, z: KERB if x in (0, 4) or z == 4 else DARK)
-    r.both(0, 1, 4, *POST)
-    r.both(0, 2, 4, *LAMP)
-    r.curb(CURB)
+    r = paved(5, LAMPS, 1, lambda off, near: KERB if off == 0 or near == 0 else DARK, KERB, CURB)
+    for x, z in ((0, 5), (4, 13)):
+        r.put(x, 1, z, *POST)
+        r.put(x, 2, z, *LAMP)
+    r.front(r.deep - 1, ["DDDDD", "DTTTD", "P   P", "P   P", "P   P"], KEY)
     r.cover()
     return r
 
 
 def street():
-    r = paved(7, 12, 3, lit(7, 3), KERB, CURB)
-    lamp(r, 0, 7, 1)
-    for x, inward in ((0, 1), (6, -1)):
-        lamp(r, x, r.deep - 1, inward)
+    r = paved(7, LAMPS, 3, lit(7, 3), KERB, CURB)
+    lamp(r, 0, 5, 1)
+    lamp(r, 6, 13, -1)
+    r.front(r.deep - 1, [
+        "DDDDDDD",
+        "DTTTTTD",
+        "P     P",
+        "P     P",
+        "P     P",
+        "P     P",
+    ], KEY)
     r.cover()
     return r
 
 
 def main_street():
-    r = paved(9, 12, 3, lit(9, 3), KERB, CURB)
-    lamp(r, 0, 7, 1)
+    r = paved(9, LAMPS, 3, lit(9, 3), KERB, CURB)
+    lamp(r, 0, 5, 1)
+    lamp(r, 8, 13, -1)
     portal(r, r.deep - 1, 1, 6)
     r.cover()
     return r
 
 
 def high_street():
-    r = paved(11, 12, 4, lit(11, 4, middle=True), KERB, CURB)
-    for x, inward in ((0, 1), (10, -1)):
-        lamp(r, x, 7, inward)
+    r = paved(11, LAMPS, 4, lit(11, 4, middle=True), KERB, CURB)
+    lamp(r, 0, 5, 1)
+    lamp(r, 10, 13, -1)
     z = r.deep - 1
     portal(r, z, 2, 7)
     for x in range(1, 10):
@@ -93,9 +102,9 @@ def high_street():
 
 
 def avenue():
-    r = paved(15, 12, 5, lit(15, 5), KERB, CURB)
-    for x, inward in ((0, 1), (14, -1)):
-        lamp(r, x, 7, inward)
+    r = paved(15, LAMPS, 5, lit(15, 5), KERB, CURB)
+    lamp(r, 0, 5, 1)
+    lamp(r, 14, 13, -1)
     for z in range(5, 10):  # a dark block with light along its foot, with room to walk on either side
         for x in (6, 7, 8):
             r.put(x, 1, z, *(GATE if x == 7 else ("sea_lantern", "road light")))
@@ -194,11 +203,6 @@ THINGS = pieces(deliveries, pallet, terminals, machine, dock, cooler, bench, bar
 PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot)
 
 
-def dims(light, off):
-    """A light that goes out, one at a time."""
-    return {"patch": 1, 50: [(light, 55), (off, 45)], 100: [(light, 8), (off, 92)]}
-
-
 ROWS = {
     "road": mossy(
         [("polished_deepslate", 45), ("gray_concrete", 30), ("deepslate_tiles", 25)],
@@ -207,14 +211,14 @@ ROWS = {
         0.6,
     ),
     "road edge": {100: [("black_concrete", 70), ("cobbled_deepslate", 30)]},
-    "road light": dims("sea_lantern", "gray_concrete"),
+    "road light": bulbs("sea_lantern"),
     "road paint": {"patch": 1, 50: [("light_gray_concrete", 65), ("andesite", 35)], 100: [("light_gray_concrete", 20), ("andesite", 40), ("cobbled_deepslate", 40)]},
     "lamp post": {},
     "lamp arm": {},
-    "street lamp": dims("sea_lantern", "gray_concrete"),
+    "street lamp": bulbs("sea_lantern"),
     "flower bed": {50: [("azalea_leaves", 60), ("mangrove_roots", 40)], 100: [("mangrove_roots", 60), ("air", 40)]},
     "door path": {"patch": 1, 50: [("smooth_stone", 65), ("andesite", 35)], 100: [("smooth_stone", 20), ("andesite", 40), ("cobblestone", 40)]},
-    "door lamp": dims("sea_lantern", "gray_concrete"),
+    "door lamp": bulbs("sea_lantern"),
     "curb": {
         "patch": 2,
         50: [("polished_blackstone_slab", 65), ("cobbled_deepslate_slab", 35)],

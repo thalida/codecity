@@ -420,24 +420,38 @@
         "lamp post": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "ochre_froglight",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "ochre_froglight",
               "percent": 60
             },
             {
-              "block": "smooth_sandstone",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "ochre_froglight",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "smooth_sandstone",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -492,20 +506,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "ochre_froglight",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "ochre_froglight",
               "percent": 60
             },
             {
-              "block": "smooth_sandstone",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "smooth_sandstone",
-              "percent": 100
+              "block": "ochre_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -2062,24 +2094,38 @@
         "lamp post": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "ochre_froglight",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "ochre_froglight",
               "percent": 60
             },
             {
-              "block": "smooth_sandstone",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
               "block": "ochre_froglight",
-              "percent": 10
+              "percent": 5
             },
             {
-              "block": "smooth_sandstone",
-              "percent": 90
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -2134,20 +2180,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "ochre_froglight",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "ochre_froglight",
               "percent": 60
             },
             {
-              "block": "smooth_sandstone",
+              "block": "waxed_weathered_copper_bulb[lit=true]",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "smooth_sandstone",
-              "percent": 100
+              "block": "ochre_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },

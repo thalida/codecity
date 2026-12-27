@@ -270,10 +270,10 @@ final class PalettesTab extends EditorScreen.Tab {
       ui.field(
           "Brightness", x, y, w, String.valueOf(bright), "", null,
           s -> {
-            String to = "light[level=" + Math.clamp(Ui.number(s), 0, 15) + "]";
+            String to = now.block().split("\\[")[0] + "[level=" + Math.clamp(Ui.number(s), 0, 15) + "]";
             choices(c, old -> with(old, c.index, to));
           });
-      y = ui.lines("An invisible light, from 0 to 15.", x, y + 22, w, Look.HINT) + 8;
+      y = ui.lines("How much light it gives, from 0 to 15.", x, y + 22, w, Look.HINT) + 8;
     }
     ui.button(
         "Change block", x, y, w, Ui.Style.PLAIN,

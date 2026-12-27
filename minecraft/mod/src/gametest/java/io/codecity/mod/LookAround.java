@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.Picture;
@@ -10,10 +11,14 @@ import io.codecity.core.layout.Facing;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.mod.pack.Builder;
+import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.Packs;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,11 +34,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,6 +54,10 @@ public final class LookAround implements FabricClientGameTest {
   private static final int WAIT_TICKS = 20 * 180;
   /** What the game's own slider calls Unlimited. */
   private static final int UNLIMITED = 260;
+  /** Where the arches stand, clear of the hills. */
+  private static final int HIGH = 150;
+  /** How far they stand apart. */
+  private static final int GAP = 4;
   /** When each picture was drawn. Only touched by the game's own thread. */
   private static final List<Long> drawn = new ArrayList<>();
 
@@ -66,7 +80,9 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("map", "streets", "roads", "gem", "life", "pictures").contains(System.getProperty("codecity.look.only", ""));
+        Set.of("map", "streets", "roads", "gem", "life", "pictures")
+                .contains(System.getProperty("codecity.look.only", ""))
+            || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
@@ -76,6 +92,10 @@ public final class LookAround implements FabricClientGameTest {
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
+      if (System.getProperty("codecity.look.only", "").startsWith("arches")) {
+        arches(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("roads")) {
         roads(game, world);
         return;
@@ -292,6 +312,75 @@ public final class LookAround implements FabricClientGameTest {
 
   private static double tenths(double n) {
     return Math.round(n * 10) / 10.0;
+  }
+
+  /** The entrances of every size side by side, for each style, new and old, high above the city. */
+  private static void arches(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    List<String> sizes = List.of("lane", "street", "main_street", "high_street", "avenue");
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    String one = System.getProperty("codecity.look.only", "").replaceAll("\\D", "");
+    for (int style = 0; style < styles; style++) {
+      if (!one.isEmpty() && style != Integer.parseInt(one)) continue;
+      for (int age : new int[] {0, 100}) {
+        int row = style;
+        int back = 40;
+        int[] ends = world.getServer().computeOnServer(s -> stand(s, row, sizes, age, back));
+        String name = "arches-" + style + (age == 0 ? "-new" : "-old");
+        fly(game, world, ends[4] / 2.0, HIGH + 9, back + 40, 180, 2);
+        shoot(game, name + "-all");
+        if (one.isEmpty()) continue;
+        for (int i = 0; i < ends.length; i++) {
+          // From the front and a little to one side, further off for a bigger one.
+          int wide = i == 0 ? ends[0] : ends[i] - ends[i - 1] - GAP;
+          double off = 4 + wide;
+          double middle = ends[i] - wide / 2.0;
+          fly(game, world, middle + off * 0.55, HIGH + 2 + wide / 5.0, back + off, 152, -10);
+          shoot(game, name + "-" + (i + 1));
+        }
+      }
+    }
+  }
+
+  private static Packs packs(MinecraftServer server) {
+    return Packs.read(
+        server.getResourceManager(), server.registryAccess().lookupOrThrow(Registries.BLOCK));
+  }
+
+  /** Lays the start of a street of each size on a lawn, and says where each one ends. */
+  private static int[] stand(
+      MinecraftServer server, int style, List<String> sizes, double age, int back) {
+    ServerLevel level = player(server).level();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    int[] ends = new int[sizes.size()];
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    int x = 0;
+    for (int i = 0; i < sizes.size(); i++) {
+      Building piece = pack.buildings().get(sizes.get(i));
+      int wide = piece.size().getX();
+      int deep = piece.size().getZ();
+      Ground ground = new Ground(wide, deep, age, i);
+      BlockPos corner = new BlockPos(x, HIGH + 1, back - deep);
+      pack.lay(sizes.get(i), ground, Optional.empty(), builder)
+          .blocks()
+          .forEach((p, s) -> all.put(p.offset(corner), s));
+      x += wide + GAP;
+      ends[i] = x - GAP;
+    }
+    BlockPos low = new BlockPos(-12, HIGH, back - 30);
+    for (BlockPos p : BlockPos.betweenClosed(low, new BlockPos(x + 12, HIGH + 24, back + 30)))
+      put(level, p, (p.getY() == HIGH ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState());
+    all.forEach((p, s) -> put(level, p, s));
+    for (BlockPos p : all.keySet())
+      put(level, p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p));
+    return ends;
+  }
+
+  /** The game itself refuses to change a city's blocks. */
+  private static void put(ServerLevel level, BlockPos p, BlockState s) {
+    level.getChunkAt(p).setBlockState(p, s, 0);
+    level.getChunkSource().blockChanged(p);
   }
 
   /** A street of each width, new and old: its entrance from both sides, along it, and a door. */

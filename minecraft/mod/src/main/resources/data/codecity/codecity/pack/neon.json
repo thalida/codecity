@@ -914,24 +914,38 @@
         },
         "road light": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
-              "percent": 55
+              "percent": 60
             },
             {
-              "block": "gray_concrete",
-              "percent": 45
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 8
+              "percent": 5
             },
             {
-              "block": "gray_concrete",
-              "percent": 92
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -966,24 +980,38 @@
         "lamp arm": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
-              "percent": 55
+              "percent": 60
             },
             {
-              "block": "gray_concrete",
-              "percent": 45
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 8
+              "percent": 5
             },
             {
-              "block": "gray_concrete",
-              "percent": 92
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -1038,24 +1066,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
-              "percent": 55
+              "percent": 60
             },
             {
-              "block": "gray_concrete",
-              "percent": 45
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 8
+              "percent": 5
             },
             {
-              "block": "gray_concrete",
-              "percent": 92
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -3419,24 +3461,38 @@
         },
         "road light": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
-              "percent": 55
+              "percent": 60
             },
             {
-              "block": "gray_concrete",
-              "percent": 45
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 8
+              "percent": 5
             },
             {
-              "block": "gray_concrete",
-              "percent": 92
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -3471,24 +3527,38 @@
         "lamp arm": {},
         "street lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
-              "percent": 55
+              "percent": 60
             },
             {
-              "block": "gray_concrete",
-              "percent": 45
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 8
+              "percent": 5
             },
             {
-              "block": "gray_concrete",
-              "percent": 92
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -3543,24 +3613,38 @@
         },
         "door lamp": {
           "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "sea_lantern",
-              "percent": 55
+              "percent": 60
             },
             {
-              "block": "gray_concrete",
-              "percent": 45
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
             }
           ],
           "100": [
             {
               "block": "sea_lantern",
-              "percent": 8
+              "percent": 5
             },
             {
-              "block": "gray_concrete",
-              "percent": 92
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },

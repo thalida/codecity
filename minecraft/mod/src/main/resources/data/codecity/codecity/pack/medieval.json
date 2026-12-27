@@ -75,11 +75,16 @@
     "street lamp",
     "door path",
     "door lamp",
+    "street lamp",
+    "door lamp",
+    "chain",
     "curb",
+    "gate stone",
     "gate foot",
     "plaster",
     "beam wood",
     "gate window",
+    "bracket",
     "roof tiles",
     "barrel",
     "bin",
@@ -1451,35 +1456,6 @@
             }
           ]
         },
-        "street lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "lantern",
-              "percent": 15
-            },
-            {
-              "block": "air",
-              "percent": 85
-            }
-          ]
-        },
         "door path": {
           "patch": 1,
           "0": [
@@ -1529,31 +1505,6 @@
             }
           ]
         },
-        "door lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 65
-            },
-            {
-              "block": "air",
-              "percent": 35
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "door": {
           "100": [
             {
@@ -1576,6 +1527,81 @@
             }
           ]
         },
+        "street lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
+        "door lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
+        "chain": {},
         "curb": {
           "patch": 2,
           "0": [
@@ -1618,6 +1644,71 @@
             {
               "block": "air",
               "percent": 20
+            }
+          ]
+        },
+        "gate stone": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "stone_bricks",
+              "percent": 74
+            },
+            {
+              "block": "andesite",
+              "percent": 14
+            },
+            {
+              "block": "cobblestone",
+              "percent": 12
+            }
+          ],
+          "50": [
+            {
+              "block": "stone_bricks",
+              "percent": 50
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 12
+            },
+            {
+              "block": "andesite",
+              "percent": 10
+            },
+            {
+              "block": "cobblestone",
+              "percent": 10
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 18
+            }
+          ],
+          "100": [
+            {
+              "block": "stone_bricks",
+              "percent": 22
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 18
+            },
+            {
+              "block": "andesite",
+              "percent": 8
+            },
+            {
+              "block": "cobblestone",
+              "percent": 12
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 15
             }
           ]
         },
@@ -1716,17 +1807,35 @@
           "patch": 1,
           "50": [
             {
-              "block": "lantern",
+              "block": "shroomlight",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bracket": {
+          "50": [
+            {
+              "block": "spruce_planks",
               "percent": 60
             },
             {
-              "block": "air",
+              "block": "dark_oak_planks",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "air",
+              "block": "dark_oak_planks",
               "percent": 100
             }
           ]
@@ -4457,35 +4566,6 @@
             }
           ]
         },
-        "street lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "lantern",
-              "percent": 15
-            },
-            {
-              "block": "air",
-              "percent": 85
-            }
-          ]
-        },
         "door path": {
           "patch": 1,
           "0": [
@@ -4535,31 +4615,6 @@
             }
           ]
         },
-        "door lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 65
-            },
-            {
-              "block": "air",
-              "percent": 35
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "door": {
           "100": [
             {
@@ -4582,6 +4637,81 @@
             }
           ]
         },
+        "street lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
+        "door lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
+        "chain": {},
         "curb": {
           "patch": 2,
           "0": [
@@ -4624,6 +4754,71 @@
             {
               "block": "air",
               "percent": 20
+            }
+          ]
+        },
+        "gate stone": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "stone_bricks",
+              "percent": 74
+            },
+            {
+              "block": "andesite",
+              "percent": 14
+            },
+            {
+              "block": "cobblestone",
+              "percent": 12
+            }
+          ],
+          "50": [
+            {
+              "block": "stone_bricks",
+              "percent": 50
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 12
+            },
+            {
+              "block": "andesite",
+              "percent": 10
+            },
+            {
+              "block": "cobblestone",
+              "percent": 10
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 18
+            }
+          ],
+          "100": [
+            {
+              "block": "stone_bricks",
+              "percent": 22
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 18
+            },
+            {
+              "block": "andesite",
+              "percent": 8
+            },
+            {
+              "block": "cobblestone",
+              "percent": 12
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 15
             }
           ]
         },
@@ -4722,17 +4917,35 @@
           "patch": 1,
           "50": [
             {
-              "block": "lantern",
+              "block": "shroomlight",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bracket": {
+          "50": [
+            {
+              "block": "spruce_planks",
               "percent": 60
             },
             {
-              "block": "air",
+              "block": "dark_oak_planks",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "air",
+              "block": "dark_oak_planks",
               "percent": 100
             }
           ]
@@ -7363,35 +7576,6 @@
             }
           ]
         },
-        "street lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "lantern",
-              "percent": 15
-            },
-            {
-              "block": "air",
-              "percent": 85
-            }
-          ]
-        },
         "door path": {
           "patch": 1,
           "0": [
@@ -7441,31 +7625,6 @@
             }
           ]
         },
-        "door lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 65
-            },
-            {
-              "block": "air",
-              "percent": 35
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "door": {
           "100": [
             {
@@ -7488,6 +7647,81 @@
             }
           ]
         },
+        "street lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
+        "door lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
+        "chain": {},
         "curb": {
           "patch": 2,
           "0": [
@@ -7530,6 +7764,71 @@
             {
               "block": "air",
               "percent": 20
+            }
+          ]
+        },
+        "gate stone": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "stone_bricks",
+              "percent": 74
+            },
+            {
+              "block": "andesite",
+              "percent": 14
+            },
+            {
+              "block": "cobblestone",
+              "percent": 12
+            }
+          ],
+          "50": [
+            {
+              "block": "stone_bricks",
+              "percent": 50
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 12
+            },
+            {
+              "block": "andesite",
+              "percent": 10
+            },
+            {
+              "block": "cobblestone",
+              "percent": 10
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 18
+            }
+          ],
+          "100": [
+            {
+              "block": "stone_bricks",
+              "percent": 22
+            },
+            {
+              "block": "cracked_stone_bricks",
+              "percent": 18
+            },
+            {
+              "block": "andesite",
+              "percent": 8
+            },
+            {
+              "block": "cobblestone",
+              "percent": 12
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 25
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 15
             }
           ]
         },
@@ -7628,17 +7927,35 @@
           "patch": 1,
           "50": [
             {
-              "block": "lantern",
+              "block": "shroomlight",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bracket": {
+          "50": [
+            {
+              "block": "spruce_planks",
               "percent": 60
             },
             {
-              "block": "air",
+              "block": "dark_oak_planks",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "air",
+              "block": "dark_oak_planks",
               "percent": 100
             }
           ]
