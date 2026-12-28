@@ -126,6 +126,7 @@ public final class SettingsLoader {
         tallest * number(world, web, "HEIGHT_PCT") / 100,
         number(world, own, "WIDEST"),
         number(world, own, "FAR"),
+        number(world, own, "LOWEST"),
         value(world, own, "FOLLOWS").getAsBoolean() ? number(world, own, "HIGHEST") : 0,
         number(world, own, "FOLLOW_SPEED"),
         number(world, own, "DEPTH"),
@@ -171,7 +172,7 @@ public final class SettingsLoader {
         most);
   }
 
-  /** How long the label by a door may get, in fronts of its building. */
+  /** How long the label by a door may get, as a share of its building's front or its street. */
   public static double doorLabelRoom() {
     return number(world, "DOOR_LABELS", "ROOM");
   }

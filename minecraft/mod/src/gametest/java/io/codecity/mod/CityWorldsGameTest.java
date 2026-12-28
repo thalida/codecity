@@ -449,11 +449,21 @@ public class CityWorldsGameTest {
     CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     drawing.streets().all().forEach(s -> blocks.put(s.at(), s.state()));
-    Set<BlockPos> held =
-        Held.up(
-            blocks,
-            p -> p.getY() < CityBuildings.STREET
-                || p.getY() == CityBuildings.STREET && Held.stands(blocks.get(p)));
+    BlockRect main =
+        StreetPlan.of(drawing.city()).stream()
+            .filter(p -> p.from() == null).findFirst().orElseThrow().road();
+    Set<BlockPos> held = new HashSet<>();
+    int before;
+    do {
+      before = held.size();
+      Set<BlockPos> so = Set.copyOf(held);
+      held.addAll(
+          Held.up(
+              blocks,
+              p -> p.getY() < CityBuildings.STREET
+                  || p.getY() == CityBuildings.STREET && Held.stands(blocks.get(p))
+                  || isIn(main, p) && meetsAtAnEdge(p, so)));
+    } while (held.size() > before);
     Map<Block, List<BlockPos>> loose = new HashMap<>();
     blocks.forEach(
         (p, s) -> {
@@ -465,6 +475,16 @@ public class CityWorldsGameTest {
         .append(at.getFirst()).append("; "));
     helper.assertTrue(loose.isEmpty(), "Floating: " + what);
     helper.succeed();
+  }
+
+  private static boolean isIn(BlockRect r, BlockPos p) {
+    return p.getX() >= r.minX() && p.getX() < r.maxX() && p.getZ() >= r.minZ() && p.getZ() < r.maxZ();
+  }
+
+  /** The round frame of the main gate goes up in steps, whose blocks only share an edge. */
+  private static boolean meetsAtAnEdge(BlockPos p, Set<BlockPos> held) {
+    return BlockPos.betweenClosedStream(p.offset(-1, -1, -1), p.offset(1, 1, 1))
+        .anyMatch(o -> o.distManhattan(p) == 2 && held.contains(o));
   }
 
   private static Vec3i turnedOut(CityBuilding b) {

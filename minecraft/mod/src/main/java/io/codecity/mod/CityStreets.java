@@ -113,7 +113,7 @@ final class CityStreets {
       Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
       double out =
           Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
-      int style = eras == null ? 0 : eras.style(p.facts().created());
+      int style = eras == null ? 0 : eras.style(p.facts().average());
       Air air = eras == null ? Air.NONE : packs.pack(style, number(p)).draft().air();
       double era = (double) style / Math.max(1, packs.ages().size() - 1);
       entrances.add(new Entrance(p, top, out, air, style, era));
@@ -158,7 +158,7 @@ final class CityStreets {
     for (StreetPlan p : StreetPlan.of(city)) {
       Turned road = new Turned(p.road(), p.entrance());
       if (road.wide() <= 0 || road.deep() <= 0) continue;
-      drawing(kind(p), ground(p, road, look), p.facts().created(), packs, eras)
+      drawing(kind(p), ground(p, road, look), p.facts().average(), packs, eras)
           .ifPresent(d -> out.put(path(p), gate(road, d.pack.entrance(d.name)).at()));
     }
     return out;
@@ -174,7 +174,7 @@ final class CityStreets {
       // The street grows by the room its gate gets, so a short one mustn't rule a deep gate out.
       Ground longest =
           new Ground(p.street().width(), ROOM, p.facts().age() * look.wear(), number(p));
-      drawing(kind(p), longest, p.facts().created(), packs, eras)
+      drawing(kind(p), longest, p.facts().average(), packs, eras)
           .ifPresent(d -> out.put(path(p), d.pack.entrance(d.name).deep()));
     }
     return out;
@@ -218,7 +218,7 @@ final class CityStreets {
     return Safely.make(
         "the street " + path(p),
         () ->
-            drawing(use, ground, p.facts().created(), packs, eras)
+            drawing(use, ground, p.facts().average(), packs, eras)
                 .map(d -> new Piece(p, use, d, ground, at))
                 .orElse(null),
         null);

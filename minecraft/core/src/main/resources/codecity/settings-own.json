@@ -207,7 +207,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Longest door label",
-      "tip": "How long the label by a door may get, as a share of its building's front. A longer name loses its middle, so its start and ending stay.",
+      "tip": "How long the label by a door may get, as a share of its building's front or of the street, whichever is smaller. A longer name loses its middle, so its start and ending stay.",
       "min": 0.25,
       "max": 5,
       "step": 0.05
@@ -1050,6 +1050,15 @@
       "min": 50,
       "max": 1000,
       "step": 25
+    },
+    "LOWEST": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Lowest name",
+      "tip": "How many blocks over the gem the name stops when you look down the beam.",
+      "min": 0,
+      "max": 100,
+      "step": 1
     }
   },
   "CITY_TITLE": {

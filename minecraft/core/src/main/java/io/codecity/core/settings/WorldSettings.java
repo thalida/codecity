@@ -139,6 +139,7 @@ public final class WorldSettings {
           new Field("CITY_NAME", "FOLLOWS"),
           new Field("CITY_NAME", "FOLLOW_SPEED"),
           new Field("CITY_NAME", "HIGHEST"),
+          new Field("CITY_NAME", "LOWEST"),
           new Field("CITY_TITLE", "SHOWN"),
           new Field("CITY_TITLE", "SIZE"),
           new Field("CITY_TITLE", "ABOUT"),

@@ -39,7 +39,7 @@ final class CityName {
     BlockLetters letters = letters(gem.name());
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double aside = Math.hypot(gem.x() - eye.x, gem.z() - eye.z);
-    double high = height(gem, look, frame.levelState().cameraRenderState.xRot, eye, aside, now);
+    double high = height(gem, look, light, frame.levelState().cameraRenderState.xRot, eye, aside, now);
     double far = Math.hypot(aside, gem.y() + high - eye.y);
     double dot =
         look.size() / BlockLetters.TALL
@@ -65,14 +65,13 @@ final class CityName {
     pose.popPose();
   }
 
-  /** Where someone looks up the gem's beam, but never under its place over the gem. */
+  /** Where someone looks along the gem's beam. */
   private static double height(
-      CityIcons.Gem gem, NameLook look, float pitch, Vec3 eye, double aside, double now) {
-    double most = Math.max(look.up(), look.highest());
+      CityIcons.Gem gem, NameLook look, GemLook light, float pitch, Vec3 eye, double aside,
+      double now) {
     double looks = Math.min(STEEPEST, Math.toRadians(-pitch));
-    double wanted = eye.y + Math.tan(looks) * aside - gem.y() - look.size() / 2;
-    if (look.highest() == 0) wanted = look.up();
-    wanted = Math.clamp(wanted, look.up(), most);
+    double looked = eye.y + Math.tan(looks) * aside - gem.y();
+    double wanted = look.at(looked, light.top(gem.street()));
     if (!gem.equals(over)) up = wanted;
     else up += (wanted - up) * (1 - Math.exp(-look.follow() * Math.max(0, now - since)));
     over = gem;

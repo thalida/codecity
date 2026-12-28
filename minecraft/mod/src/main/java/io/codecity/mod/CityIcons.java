@@ -52,6 +52,7 @@ public record CityIcons(
       StreamCodec.composite(
           ByteBufCodecs.DOUBLE, FolderFacts::age,
           known(ByteBufCodecs.VAR_LONG), FolderFacts::created,
+          known(ByteBufCodecs.VAR_LONG), FolderFacts::average,
           known(ByteBufCodecs.VAR_LONG), FolderFacts::edited,
           ByteBufCodecs.VAR_INT, FolderFacts::files,
           ByteBufCodecs.VAR_INT, FolderFacts::folders,

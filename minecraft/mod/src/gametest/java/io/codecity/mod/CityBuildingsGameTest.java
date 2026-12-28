@@ -64,6 +64,33 @@ public class CityBuildingsGameTest {
     t.succeed();
   }
 
+  /** However worn, a street's paving goes on to where it meets another. */
+  @GameTest
+  public void everyStreetReachesTheOneItLeaves(GameTestHelper t) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    int paved = 0;
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (var tier : SettingsLoader.worldLayout().tiers())
+          for (int age = 0; age <= 100; age += 25)
+            for (int seed = 0; seed < 8; seed++) {
+              int wide = BlockGrid.edge(tier.width());
+              Ground road = new Ground(wide, 40, age, seed);
+              String name = pack.piece(Use.STREET, road).orElse(null);
+              if (name == null) continue;
+              var laid = pack.lay(name, road, Optional.empty(), new Builder(blocks)).blocks();
+              for (int x = 1; x < wide - 1; x++) {
+                var state = laid.get(new BlockPos(x, -1, road.deep() - 1));
+                String what = pack.draft().name() + " " + wide + " wide at age " + age;
+                t.assertTrue(
+                    state != null && !state.is(Blocks.GRASS_BLOCK), what + " starts with " + state);
+                paved++;
+              }
+            }
+    t.assertTrue(paved > 0, "no streets");
+    t.succeed();
+  }
+
   /** You can walk under it, and what holds the gem never cuts into it. */
   @GameTest
   public void everyMainGateHoldsTheGem(GameTestHelper t) {

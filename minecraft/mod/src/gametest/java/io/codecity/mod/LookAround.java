@@ -716,7 +716,7 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "gem-from-afar");
   }
 
-  /** The name of a street of each width, from outside, from inside and from the side. */
+  /** A street of each width from outside, from inside and from the side, and where it starts. */
   private static void names(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> !IconRenderer.streets().isEmpty(), WAIT_TICKS);
     List<CityIcons.Street> all = game.computeOnClient(mc -> IconRenderer.streets());
@@ -733,6 +733,10 @@ public final class LookAround implements FabricClientGameTest {
             s.z() + back * Math.cos(from), (float) Math.toDegrees(Math.PI - from), -10);
         shoot(game, "names-%02d-%03d".formatted((int) s.width(), turn));
       }
+      fly(
+          game, world, s.x() + 5 * Math.sin(s.way()), s.ground() + 7,
+          s.z() + 5 * Math.cos(s.way()), (float) Math.toDegrees(Math.PI - s.way()), 65);
+      shoot(game, "names-%02d-meets".formatted((int) s.width()));
     }
   }
 

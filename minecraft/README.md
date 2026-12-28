@@ -208,7 +208,7 @@ does it, with grass and flowers but no water, trees or animals. `Plains` brings 
 is built. The `PLAINS` settings change how much it rises and how soon.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
-(`FolderFacts`): how much is inside sets the width, its first file the style, and
+(`FolderFacts`): how much is inside sets the width, the average first day of its files the style, and
 its latest edit the wear. They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style

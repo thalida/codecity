@@ -37,6 +37,11 @@ public record GemLook(
     return Math.max(least, street * radius);
   }
 
+  /** How far the highest it ever gets is over the main gate. */
+  public double top(double street) {
+    return lift * street + radius(street) * (2 + bob);
+  }
+
   /** The color of its light at a moment, going through its sides' colors or that of its edges. */
   public int light(double seconds, double ahead) {
     if (cycle == 0) return edges;

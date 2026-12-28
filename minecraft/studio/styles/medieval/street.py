@@ -182,7 +182,7 @@ def pier(r, z, high):
 def lane():
     """A small stepped arch: slim legs on stone feet, under a curved strip of roof."""
     def ground(off, near):
-        return VERGE if off == 0 or near == 0 else PATH
+        return VERGE if off == 0 else PATH
 
     r = road(5, LAMPS, 3, ground, VERGE, CURB, 1)
     for x, z in ((0, 5), (4, 13)):

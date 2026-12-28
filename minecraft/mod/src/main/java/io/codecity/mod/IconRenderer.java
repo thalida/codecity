@@ -4,10 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.settings.FileLabels;
+import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -40,6 +44,8 @@ public final class IconRenderer {
 
   /** The last one a server told of, or null. */
   private static CityIcons city;
+  /** How wide its streets are, by their folder. */
+  private static Map<String, Float> widths = Map.of();
   private static Supplier<List<CityIcons.Icon>> more = List::of;
 
   private IconRenderer() {}
@@ -53,6 +59,8 @@ public final class IconRenderer {
         CityIcons.TYPE,
         (icons, context) -> {
           city = icons;
+          widths = new HashMap<>();
+          icons.streets().forEach(s -> widths.put(s.path(), s.width()));
           CityTitle.arrivedIn(icons);
           ArrivalShimmer.arrivedIn(icons);
         });
@@ -129,9 +137,12 @@ public final class IconRenderer {
     int color = lit(i);
     int outline = SettingsLoader.streetNameOutline();
     double front = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
-    double room = front * SettingsLoader.doorLabelRoom();
+    // It turns to whoever looks, so it has to fit across the street as well.
+    double street = widths.getOrDefault(LayoutEngine.parentPath(i.path()), (float) front);
+    HoverLook hover = SettingsLoader.hover();
+    double room = Math.min(front, street) * SettingsLoader.doorLabelRoom() / hover.size(1);
     String file = FloatingLabel.shortened(i.file(), iconSize, size, room);
-    double grown = SettingsLoader.hover().size(Hover.of(i));
+    double grown = hover.size(Hover.of(i));
     return new FloatingLabel(
         i.name(), color, iconSize * grown, file, size * grown, color, outline);
   }

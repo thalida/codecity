@@ -131,6 +131,21 @@ class WorldSettingsTest {
     assertThrows(IllegalArgumentException.class, () -> settings.choose(field("SIDES"), "7"));
   }
 
+  @Test
+  void theNameFollowsALookDownToTheGem() {
+    double gem = SettingsLoader.gem().top(15);
+    NameLook name = SettingsLoader.cityName();
+    assertTrue(gem > 2 * SettingsLoader.gem().radius(15));
+    assertEquals(gem + name.low(), name.at(-1000, gem));
+    assertEquals(name.highest(), name.at(1e9, gem));
+    double looked = (gem + name.highest()) / 2;
+    assertEquals(looked - name.size() / 2, name.at(looked, gem));
+    settings.set(field("CITY_NAME", "FOLLOWS"), false);
+    settings.use();
+    name = SettingsLoader.cityName();
+    assertEquals(name.up(), name.at(-1000, gem));
+  }
+
   /** Whatever the web app writes, the editor has to be able to show it and take it back. */
   @Test
   void everyColorCanBeTypedBackIn() {
