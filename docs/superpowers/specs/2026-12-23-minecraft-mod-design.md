@@ -16,7 +16,7 @@ It is for **wandering and exploring, with a basic understanding of the code**. Y
 - The city is recognisably _the same city_ as codecity.io shows for that repo.
 - CodeCity's existing rules and settings decide how things look. The mod adds Minecraft richness on top; it does not replace those rules.
 - It has the feel of a real, polished city: older files in Victorian buildings, newer ones in modern buildings.
-- Portals take you from the normal world to a repo and reliably home, and you can hop from repo to repo while you're there.
+- Portals take you from the normal world to a repo and reliably home.
 - Cities refresh when the repo changes, including with several players inside.
 - It runs from the Modrinth App on Windows, Mac and Linux, and friends can join without installing it.
 - It is safe to add to an existing world and alongside other mods.
@@ -122,7 +122,7 @@ An early trial on 72 test cities, before it was built, showed what it does to th
 
 CodeCity's gem size, street width and halo width settings still change the space around the gem as they do on the web.
 
-**The Home portal** takes each player to the exact spot where they left the normal world, even when several players step in together. It is always there and can't be changed or closed. Visiting another repo is done from the guidebook or the menu (section 3.5).
+**The Home portal** takes each player to the exact spot where they left the normal world, even when several players step in together. It is always there and can't be changed or closed.
 
 ### 3.4 Exploring
 
@@ -132,6 +132,8 @@ CodeCity's gem size, street width and halo width settings still change the space
 - Nothing can hurt you in a city: no monsters, hunger, fall damage or fighting between players, unless an operator turns them on (confirmed by Thalida). Falling off the island puts you back on the plaza. If something still kills you, such as a command, you keep your items and return to the plaza with Home intact.
 
 ### 3.5 Hopping between repos
+
+> **Portals between cities are dropped (Thalida, 2026-12-27).** You build portals in the normal world, and the start area has only a portal home and a way to get the guidebook. The rest of this section is out of date and not planned unless Thalida asks for it.
 
 You don't need a portal to go from one city to another. The guidebook's contents page and the CodeCity menu both have:
 
