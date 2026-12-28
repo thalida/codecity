@@ -848,7 +848,53 @@ public final class LookAround implements FabricClientGameTest {
     game.waitTicks(5);
     menu(game, "picked");
     game.getInput().pressKey(InputConstants.KEY_RETURN);
-    arrive(game, "again");
+    game.waitFor(LookAround::isThere, WAIT_TICKS);
+    // Left in the normal world, high up, which is where the game puts them back at first.
+    game.runOnClient(
+        mc ->
+            mc.getSingleplayerServer()
+                .execute(
+                    () -> {
+                      CityTravel.goHome(player(mc.getSingleplayerServer()));
+                      ServerPlayer p = player(mc.getSingleplayerServer());
+                      p.teleportTo(p.level(), 0.5, 250, 0.5, Set.of(), 0, 0, true);
+                    }));
+    game.waitFor(mc -> isElsewhere(mc) && mc.player.getY() > 200, WAIT_TICKS);
+    game.runOnClient(Minecraft::disconnectWithSavingScreen);
+    game.waitFor(mc -> mc.getSingleplayerServer() == null, WAIT_TICKS);
+    game.waitTicks(20);
+    int[] seen = {0, 0};
+    LevelRenderEvents.COLLECT_SUBMITS.register(
+        frame -> {
+          Minecraft mc = Minecraft.getInstance();
+          if (isElsewhere(mc)) seen[mc.gui.screen() == null ? 0 : 1]++;
+        });
+    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
+    game.getInput().typeChars(repo);
+    game.clickScreenButton("codecity.cities.visit");
+    game.waitFor(mc -> mc.gui.screen() instanceof ComingIn.Waiting, WAIT_TICKS);
+    menu(game, "waiting");
+    arrive(game, "from-the-air");
+    CodeCityMod.LOG.info(
+        "LOOK the old place showed in {} pictures, and was behind a screen in {}", seen[0], seen[1]);
+    if (seen[0] > 0) throw new AssertionError("the old place showed on the way in");
+
+    // One that isn't there never leaves the menus.
+    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
+    game.getInput().typeChars("nobody-here/no-such-repo-at-all");
+    game.clickScreenButton("codecity.cities.visit");
+    game.waitTicks(100);
+    menu(game, "no-such-repo");
+
+    // Changing their mind takes them back to the menus.
+    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
+    game.getInput().typeChars(repo);
+    game.clickScreenButton("codecity.cities.visit");
+    game.waitFor(mc -> mc.gui.screen() instanceof ComingIn.Waiting, WAIT_TICKS);
+    game.clickScreenButton("gui.cancel");
+    game.waitFor(mc -> mc.getSingleplayerServer() == null && mc.level == null, WAIT_TICKS);
+    game.waitTicks(40);
+    CodeCityMod.LOG.info("LOOK cancel went back to the menus");
     game.setScreen(TitleScreen::new);
   }
 
@@ -901,8 +947,20 @@ public final class LookAround implements FabricClientGameTest {
     game.takeScreenshot(TestScreenshotOptions.of("look-start-" + name).withSize(1600, 1000));
   }
 
+  /** Whether the way in is over, and not still in a city from before. */
+  private static boolean isThere(Minecraft mc) {
+    return mc.level != null && StartInCity.going() == null && !IconRenderer.inCity().isEmpty();
+  }
+
+  private static boolean isElsewhere(Minecraft mc) {
+    StartInCity.Going going = StartInCity.going();
+    return going == null
+        ? !CityWorlds.isCity(mc.level.dimension())
+        : mc.level.dimension() != going.to();
+  }
+
   private static void arrive(ClientGameTestContext game, String name) {
-    game.waitFor(mc -> mc.level != null && !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    game.waitFor(LookAround::isThere, WAIT_TICKS);
     game.waitTicks(60);
     shoot(game, "start-" + name);
     game.runOnClient(Minecraft::disconnectWithSavingScreen);

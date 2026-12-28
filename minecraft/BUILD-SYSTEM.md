@@ -120,6 +120,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    pack.
 2. They are drawn and repeat like buildings, with the front to the south. A street's front is its
    entrance, and only what comes before the entrance repeats, so it is always whole.
+   A street's arch is as high as its buildings call for (`STREET_LOOK.ARCH_LOW`, `ARCH_GROWS`): a
+   drawing says with `r.up` which rows of its legs it can go without, and where that isn't low
+   enough there is a low gate of its own (`low_gate`). The city's main gate always stays whole.
 3. A street gets the widest drawing that fits its width, so the narrowest width a drawing can have is
    where it starts being used. The folder size for each width is a CodeCity setting.
 4. Have a column and a row that repeat alone, so any width and length is covered.

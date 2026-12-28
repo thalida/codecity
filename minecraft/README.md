@@ -26,6 +26,7 @@ just mc-look owner/repo gates-0 # only the first era's gates by day, four of eac
 just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
 just mc-look owner/repo gem # only the gem at the start, from near and far
+just mc-look owner/repo arch-sizes # arches of each width with few and many buildings, in every era
 just mc-look owner/repo plaza # only the landing area and main gate in every era; plaza-sizes the narrower gates
 just mc-look owner/repo names # only the name of a street of each width, from three sides
 just mc-look owner/repo grown # only the oldest streets there can be, in every era
@@ -208,7 +209,7 @@ does it, with grass and flowers but no water, trees or animals. `Plains` brings 
 is built. The `PLAINS` settings change how much it rises and how soon.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
-(`FolderFacts`): how much is inside sets the width, the average first day of its files the style, and
+(`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`), and
 its latest edit the wear. They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style

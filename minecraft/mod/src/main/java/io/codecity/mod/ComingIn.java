@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * last were, and without this you would see that place, and fall if you had been flying there.
  */
 @Environment(EnvType.CLIENT)
-final class ComingIn {
+public final class ComingIn {
   private static Vec3 held;
 
   private ComingIn() {}
@@ -26,12 +26,16 @@ final class ComingIn {
     ClientPlayConnectionEvents.DISCONNECT.register((connection, mc) -> done());
   }
 
+  public static boolean isWaiting() {
+    return Minecraft.getInstance().gui.screen() instanceof Waiting;
+  }
+
   private static void tick(Minecraft mc) {
     StartInCity.Going going = StartInCity.going();
     if (going == null || mc.level == null || mc.player == null) return;
     if (mc.level.dimension() == going.to()) {
       done();
-      if (mc.gui.screen() instanceof Waiting) mc.gui.setScreen(null);
+      if (isWaiting()) mc.gui.setScreen(null);
       return;
     }
     if (held == null) held = mc.player.position();
