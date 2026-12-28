@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
@@ -116,16 +117,14 @@ public final class GemRenderer {
     GemShape shape = GemShape.sides(look.sides());
     int clear = (int) Math.round(255 * look.opacity());
     var out = frame.submitNodeCollector();
+    // A solid one hides the beam inside it and the light behind it.
     out.submitCustomGeometry(
-        frame.poseStack(), RenderTypes.debugQuads(),
+        frame.poseStack(), RenderTypes.beaconBeam(WHITE, clear < 255),
         (p, to) -> {
           for (int i = 0; i < shape.faces().size(); i++) {
             Vector3f[] f = shape.faces().get(i);
-            if (isBehind(p, f)) continue;
-            int color = ARGB.color(clear, look.faces().get(i % look.faces().size()));
-            // Drawn in fours, so the last corner is there twice.
-            for (Vector3f at : new Vector3f[] {f[0], f[1], f[2], f[2]})
-              to.addVertex(p, at).setColor(color);
+            if (!isBehind(p, f))
+              side(p, to, f, ARGB.color(clear, look.faces().get(i % look.faces().size())));
           }
         });
     float line =
@@ -145,7 +144,18 @@ public final class GemRenderer {
         });
   }
 
-  /** Light around the gem, the way the game puts a clear one around its beams. */
+  private static void side(PoseStack.Pose p, VertexConsumer to, Vector3f[] f, int color) {
+    // Drawn in fours, so the last corner is there twice.
+    for (Vector3f at : new Vector3f[] {f[0], f[1], f[2], f[2]})
+      to.addVertex(p, at)
+          .setColor(color)
+          .setUv(0, 0)
+          .setOverlay(OverlayTexture.NO_OVERLAY)
+          .setLight(LightCoordsUtil.FULL_BRIGHT)
+          .setNormal(p, 0, 1, 0);
+  }
+
+  /** Light around the gem, from its far sides alone so none of it lies over the gem. */
   private static void shell(
       LevelSubmitContext frame, GemLook look, GemLook.Halo halo, int color) {
     if (halo.strength() == 0) return;
@@ -159,16 +169,9 @@ public final class GemRenderer {
         .submitCustomGeometry(
             pose, RenderTypes.beaconBeam(WHITE, true),
             (p, to) -> {
-              for (Vector3f[] f : GemShape.sides(look.sides()).faces()) {
-                if (isBehind(p, f)) continue;
-                for (Vector3f at : new Vector3f[] {f[0], f[1], f[2], f[2]})
-                  to.addVertex(p, at)
-                      .setColor(light)
-                      .setUv(0, 0)
-                      .setOverlay(OverlayTexture.NO_OVERLAY)
-                      .setLight(LightCoordsUtil.FULL_BRIGHT)
-                      .setNormal(p, 0, 1, 0);
-              }
+              for (Vector3f[] f : GemShape.sides(look.sides()).faces())
+                // Turned around, since the game leaves out sides that face away.
+                if (isBehind(p, f)) side(p, to, new Vector3f[] {f[2], f[1], f[0]}, light);
             });
     pose.popPose();
   }
