@@ -1,6 +1,7 @@
 {
   "name": "Neon",
   "night": true,
+  "beside": 4,
   "air": [
     {
       "particle": "warped_spore",
