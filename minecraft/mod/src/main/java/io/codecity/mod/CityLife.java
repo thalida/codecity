@@ -96,7 +96,7 @@ public final class CityLife {
     more = there;
   }
 
-  /** How thick the fog of the streets around the player is, from 0 to 1. */
+  /** How thick the fog of the street the player is on is, from 0 to 1. */
   public static double fog() {
     return fog;
   }
@@ -180,10 +180,11 @@ public final class CityLife {
     shine(eye, reach);
     ArchSounds.tick(mc, streets);
     CityTouch.tick(mc, breath(eye).map(b -> b.street.street.air()));
-    double thickest = 0;
-    for (Living s : streets)
-      if (s.fog() > 0 && reach > 0)
-        thickest = Math.max(thickest, s.fog() * Math.max(0, 1 - s.away(eye) / reach));
+    // Only the street someone is on, or a forgotten one would fill a busy one beside it with fog.
+    double thickest =
+        reach == 0
+            ? 0
+            : breath(eye).map(b -> b.street.fog() * (1 - b.street.away(eye) / reach)).orElse(0.0);
     double ticks = SettingsLoader.streetFogFade() * SharedConstants.TICKS_PER_SECOND;
     fog = Mth.lerp(ticks == 0 ? 1 : 1 - Math.pow(DONE, 1 / ticks), fog, thickest * SettingsLoader.streetFog());
   }

@@ -187,7 +187,8 @@ public final class SettingsLoader {
         new HoverLook.Ring(
             number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
             number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT"),
-            number(world, own, "RING_RAINBOW"), number(world, own, "RING_TURN")),
+            number(world, own, "RING_RAINBOW"), number(world, own, "RING_TURN"),
+            number(world, own, "RING_FAR")),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
   }
@@ -208,6 +209,22 @@ public final class SettingsLoader {
   }
 
   /** Where a card goes in its room, from 0, all the way left, to 1, all the way right. */
+  public static double fileCardSize() {
+    return number(world, "FILE_CARD", "SIZE");
+  }
+
+  /** How wide an icon over a building is from the ground, as a share of from as high up as it. */
+  public static double iconOnStreet() {
+    return number(world, "FILE_ICONS", "STREET_SIZE") / number(world, "FILE_ICONS", "SIZE");
+  }
+
+  public static GroundName groundName() {
+    String own = "GROUND_NAME";
+    return new GroundName(
+        number(world, own, "SIZE"), number(world, own, "ROOM"), number(world, own, "AHEAD"),
+        number(world, own, "OFF"), number(world, own, "OPACITY"));
+  }
+
   public static double fileCardPlace() {
     return switch (value(world, "FILE_CARD", "PLACE").getAsString()) {
       case "left" -> 0;

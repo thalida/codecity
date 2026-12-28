@@ -25,7 +25,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
 
   static CityDrawing of(City city, Packs packs, Builder builder, HolderLookup.Provider game) {
     CityBuildings buildings = new CityBuildings(city, packs, builder, CityStreets.gates(city, packs));
-    long plain = city.buildings().stream().filter(b -> !b.lot() && !buildings.has(b)).count();
+    long plain = city.buildings().stream().filter(b -> !buildings.has(b)).count();
     if (plain > 0)
       CodeCityMod.LOG.warn("{} buildings in {} could not be made: no pack has one that fits",
           plain, city.name());

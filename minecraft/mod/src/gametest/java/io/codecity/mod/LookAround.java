@@ -110,6 +110,7 @@ public final class LookAround implements FabricClientGameTest {
               if (CityTouch.glowing() > 0) out.add("lights");
               if (CityTitle.isShown()) out.add("a title");
               if (Hover.isLit()) out.add("a glow");
+              if (GroundNameRenderer.shown() != null) out.add("a name on the ground");
               if (ArchSounds.isPlaying()) out.add("an arch's notes");
               if (GrassColor.isShown()) out.add("the grass");
               if (CitySky.isOver(mc.level)) out.add("the sky and fog");
@@ -399,6 +400,10 @@ public final class LookAround implements FabricClientGameTest {
       String path = seen == null ? "nothing" : seen.path();
       CodeCityMod.LOG.info("LOOK card from the {}: {}", from[i], path);
       if (!path.equals(b.path())) throw new AssertionError("Not a card for " + b.path());
+    }
+    for (int up : new int[] {40, 90}) {
+      fly(game, world, midX, b.height() + up, midZ, 0, 90);
+      shoot(game, "card-up-" + up);
     }
   }
 
@@ -776,7 +781,20 @@ public final class LookAround implements FabricClientGameTest {
           game, world, s.x() + 5 * Math.sin(s.way()), s.ground() + 7,
           s.z() + 5 * Math.cos(s.way()), (float) Math.toDegrees(Math.PI - s.way()), 65);
       shoot(game, "names-%02d-meets".formatted((int) s.width()));
+      double in = Math.min(length(s) / 2, 24);
+      double x = s.x() - in * Math.sin(s.way());
+      double z = s.z() - in * Math.cos(s.way());
+      float out = (float) Math.toDegrees(-s.way());
+      fly(game, world, x, s.ground(), z, out, 15);
+      shoot(game, "names-%02d-ground".formatted((int) s.width()));
+      fly(game, world, x, s.ground() + 45, z, out + 30, 55);
+      shoot(game, "names-%02d-sky".formatted((int) s.width()));
     }
+  }
+
+  private static double length(CityIcons.Street s) {
+    BlockRect r = s.road();
+    return Math.max(r.maxX() - r.minX(), r.maxZ() - r.minZ());
   }
 
   /** To where someone standing on the land would look from. */
@@ -1191,9 +1209,11 @@ public final class LookAround implements FabricClientGameTest {
             .filter(b -> b.facts().created() != null)
             .sorted(Comparator.comparing(b -> b.facts().created()))
             .toList();
-    List<CityBuilding> some =
-        new ArrayList<>(all.stream().filter(CityBuilding::lot).limit(2).toList());
     int spread = 4;
+    List<CityBuilding> lots = all.stream().filter(CityBuilding::lot).toList();
+    List<CityBuilding> some = new ArrayList<>();
+    for (int n = 0; n < Math.min(spread, lots.size()); n++)
+      some.add(lots.get(n * (lots.size() - 1) / (spread - 1)));
     for (int n = 0; n < spread; n++) some.add(all.get(n * (all.size() - 1) / (spread - 1)));
     for (int n = 0; n < some.size(); n++) {
       CityBuilding b = some.get(n);

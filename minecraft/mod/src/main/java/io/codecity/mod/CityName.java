@@ -25,6 +25,9 @@ final class CityName {
   /** From this steep, looking up counts as looking at the very top. */
   private static final double STEEPEST = Math.toRadians(89);
 
+  /** Right under it the name only comes this much nearer, or it would be inside whoever looks. */
+  private static final double NEAREST = 0.2;
+
   /** How far up it is now, and since when. */
   private static double up;
   private static double since;
@@ -45,6 +48,7 @@ final class CityName {
     // Nearer and just as much smaller looks the same, and the game draws nothing far away.
     double reach = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
     float nearer = (float) Math.min(1, reach / Math.max(1, far));
+    nearer *= (float) beforeBeam(light, dot * BlockLetters.TALL, aside);
     PoseStack pose = frame.poseStack();
     pose.pushPose();
     pose.scale(nearer, nearer, nearer);
@@ -60,6 +64,12 @@ final class CityName {
             pose, RenderTypes.debugQuads(),
             (p, to) -> new Drawing(p, to, letters, look, new LetterColors(letters, look, light, time)).all());
     pose.popPose();
+  }
+
+  /** How much nearer it has to be, and as much smaller, for the beam to pass behind its letters. */
+  private static double beforeBeam(GemLook light, double tall, double aside) {
+    double out = GemRenderer.beamReach(light, aside) + tall;
+    return Math.max(NEAREST, 1 - out / Math.max(1, aside));
   }
 
   private static double tall(NameLook look, BlockLetters letters, double away) {

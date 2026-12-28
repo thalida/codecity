@@ -8,7 +8,7 @@
     },
     "DISTANCE": {
       "kind": "slider",
-      "default": 300,
+      "default": 500,
       "label": "Map distance",
       "tip": "How many blocks across the map shows around you. Right-click with the map to see the whole city.",
       "min": 100,
@@ -71,7 +71,7 @@
     },
     "ICON_SIZE": {
       "kind": "slider",
-      "default": 5,
+      "default": 3.5,
       "label": "Map icon size",
       "tip": "How big the file icons on the map's roofs can get. The whole map is 128 tall. At 0 there are none.",
       "min": 0,
@@ -98,7 +98,7 @@
     },
     "FAR_ICON_SIZE": {
       "kind": "slider",
-      "default": 8,
+      "default": 6,
       "label": "Map icon size from above",
       "tip": "How wide file icons get as you fly up, or look at the whole city. The biggest buildings keep theirs, and none covers a street's name.",
       "min": 0,
@@ -262,6 +262,15 @@
       "label": "Point to the front door",
       "tip": "Adds a line to a building's card with an arrow that turns towards its front door as you move. It goes away when the door is right ahead."
     },
+    "SIZE": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Card size",
+      "tip": "How big cards are. 1 is as big as the game's own text.",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05
+    },
     "PLACE": {
       "kind": "select",
       "default": "right",
@@ -294,10 +303,19 @@
       "kind": "slider",
       "default": 6.5,
       "label": "Icon size",
-      "tip": "How wide an icon is, in blocks.",
+      "tip": "How wide an icon is once you are as high up as it, in blocks.",
       "min": 1,
       "max": 32,
       "step": 1
+    },
+    "STREET_SIZE": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Icon size from the street",
+      "tip": "How wide an icon is when you look up at it from the ground, in blocks. It grows to its full size as you fly up to it.",
+      "min": 0.5,
+      "max": 32,
+      "step": 0.5
     },
     "HEIGHT": {
       "kind": "slider",
@@ -608,7 +626,7 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.35,
+      "default": 0.15,
       "label": "Street fog",
       "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
       "min": 0,
@@ -872,7 +890,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Show street names",
-      "tip": "Floats a name over every street's entrance: the street ahead of you, whichever way you walk through."
+      "tip": "Floats a name over every street's entrance: the street ahead of you, whichever way you walk through. From above it is always the street's own."
     },
     "HEIGHT": {
       "kind": "slider",
@@ -918,6 +936,53 @@
       "min": 0,
       "max": 3,
       "step": 0.1
+    }
+  },
+  "GROUND_NAME": {
+    "SIZE": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Name on the ground",
+      "tip": "How tall the name of the street you're on is, in blocks. It lies on the road in front of you and moves along with you. At 0 there is none.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "ROOM": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Ground name room",
+      "tip": "How much of its street's width the name on the ground takes at most. From the sky its letters are at most this tall.",
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05
+    },
+    "AHEAD": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Ground name ahead",
+      "tip": "How many blocks in front of you the name on the ground lies.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+    },
+    "OFF": {
+      "kind": "slider",
+      "default": 24,
+      "label": "Ground name off the street",
+      "tip": "How many blocks from a street you still see its name on the ground.",
+      "min": 0,
+      "max": 200,
+      "step": 4
+    },
+    "OPACITY": {
+      "kind": "slider",
+      "default": 0.85,
+      "label": "Ground name opacity",
+      "tip": "How solid the name on the ground is. 1 lets nothing through.",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05
     }
   },
   "STREET_SPACE": {
@@ -1107,11 +1172,11 @@
     },
     "HIGHEST": {
       "kind": "slider",
-      "default": 300,
+      "default": 1000,
       "label": "Highest name",
       "tip": "How many blocks up the gem's beam the name goes at most.",
       "min": 50,
-      "max": 1000,
+      "max": 2000,
       "step": 25
     },
     "LOWEST": {
@@ -1212,7 +1277,7 @@
     },
     "RING": {
       "kind": "slider",
-      "default": 0.6,
+      "default": 0.9,
       "label": "Ring height",
       "tip": "How high the glow of the ring around the building you look at reaches, in blocks. At 0 there is no ring.",
       "min": 0,
@@ -1254,12 +1319,21 @@
     },
     "RING_LIGHT": {
       "kind": "slider",
-      "default": 0.5,
+      "default": 0.8,
       "label": "Ring strength",
       "tip": "How strong the ring is, from 0 to 1.",
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "RING_FAR": {
+      "kind": "slider",
+      "default": 20,
+      "label": "Ring grows from",
+      "tip": "From this many blocks away the ring gets bigger and stronger, so it can still be seen from the sky.",
+      "min": 4,
+      "max": 200,
+      "step": 2
     },
     "FADE": {
       "kind": "slider",

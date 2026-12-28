@@ -151,9 +151,14 @@ public record CityIcons(
   public record Street(
       float x, float y, float z, float width, float deep, String name, String out, float way,
       String path, BlockRect road, float ground, FolderFacts facts, Air air) {
-    /** What is ahead of someone here. */
+    /** What is ahead of someone here, or from above, where no way is ahead, what it is. */
     String seenFrom(Vec3 eye) {
-      return isIn(eye) ? out : name;
+      return isIn(eye) && !isOver(eye) ? out : name;
+    }
+
+    /** Whether someone is up over its entrance's top, or as high over a street without any. */
+    boolean isOver(Vec3 eye) {
+      return eye.y > Math.max(y, ground + width);
     }
 
     /** Whether someone is past its entrance. */

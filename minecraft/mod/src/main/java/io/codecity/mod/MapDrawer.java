@@ -47,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public final class MapDrawer {
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
-  private static final Identifier PAGE =
+  static final Identifier PAGE =
       Identifier.withDefaultNamespace("textures/map/map_background.png");
   private static final FormattedCharSequence YOU =
       Component.literal("\ue000")

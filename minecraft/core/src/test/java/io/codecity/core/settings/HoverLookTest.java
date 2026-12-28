@@ -8,6 +8,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class HoverLookTest {
+  @Test
+  void ringGrowsForSomeoneFarAwayOnly() {
+    HoverLook.Ring ring = SettingsLoader.hover().ring();
+    assertEquals(1, ring.grown(0));
+    assertEquals(ring.grown(200) / 200, ring.grown(400) / 400, 1e-9);
+  }
+
   private static final GemLook GEM = SettingsLoader.gem();
 
   @Test
@@ -21,7 +28,7 @@ class HoverLookTest {
 
   @Test
   void withoutARainbowItIsOneColor() {
-    HoverLook.Ring plain = new HoverLook.Ring(1, 0x123456, 1, 0, 0, 5);
+    HoverLook.Ring plain = new HoverLook.Ring(1, 0x123456, 1, 0, 0, 5, 20);
     for (double at = 0; at < 1; at += 0.1) assertEquals(0x123456, plain.at(at, 7, GEM));
   }
 }

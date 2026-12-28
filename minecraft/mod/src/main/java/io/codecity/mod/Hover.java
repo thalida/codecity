@@ -105,11 +105,13 @@ public final class Hover {
     float ground = (float) (file.doorY() + ring.lift() - eye.y);
     float[] x = {(float) (r.minX() - OUT - eye.x), (float) (r.maxX() + OUT - eye.x)};
     float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
-    double light = 255 * lit * ring.light();
+    double away = eye.distanceTo(new Vec3(file.x(), file.doorY(), file.z()));
+    double grown = ring.grown(away);
+    double light = 255 * lit * Math.min(1, ring.light() * grown);
     GemLook gem = SettingsLoader.gem();
-    float up = ground + FOOT;
-    float top = up + (float) ring.high();
-    float out = (float) ring.high() * FALLS;
+    float up = ground + FOOT * (float) grown;
+    float top = up + (float) (ring.high() * grown);
+    float out = (float) (ring.high() * grown) * FALLS;
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
@@ -141,8 +143,8 @@ public final class Hover {
                   float farB = n == PARTS - 1 ? 1 : 0;
                   float alongX = out * Math.signum(toX - fromX);
                   float alongZ = out * Math.signum(toZ - fromZ);
-                  at(p, to, ax, ground, az, glowA);
-                  at(p, to, bx, ground, bz, glowB);
+                  at(p, to, ax, ground, az, ARGB.color((int) light, first));
+                  at(p, to, bx, ground, bz, ARGB.color((int) light, next));
                   at(p, to, bx + sideX + farB * alongX, ground, bz + sideZ + farB * alongZ,
                       ARGB.color(0, next));
                   at(p, to, ax + sideX + farA * alongX, ground, az + sideZ + farA * alongZ,

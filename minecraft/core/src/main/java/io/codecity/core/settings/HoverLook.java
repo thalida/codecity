@@ -18,8 +18,14 @@ public record HoverLook(
    * @param lift how far over the ground it is, in blocks
    * @param rainbow how much of the gem's colors it has, from 0 to 1
    * @param turn how many seconds they take to go around it once; 0 is never
+   * @param far from this many blocks away it stays as big to the eye
    */
-  public record Ring(double high, int color, double light, double lift, double rainbow, double turn) {
+  public record Ring(double high, int color, double light, double lift, double rainbow, double turn, double far) {
+    /** How many times bigger and stronger it is this many blocks away. */
+    public double grown(double away) {
+      return Math.max(1, away / far);
+    }
+
     /** Its color this far along the way around it, from 0 to 1. */
     public int at(double along, double seconds, GemLook gem) {
       double moved = turn == 0 ? 0 : seconds / turn;

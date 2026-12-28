@@ -17,6 +17,11 @@ public record MapColors(int paper, int ink, int grass, int earth, int light) {
     return mix(grass, 0, 0.25);
   }
 
+  /** Writing that matters less. */
+  public int soft() {
+    return mix(ink, paper, 0.3);
+  }
+
   /** Lines around what nobody has been near. */
   public int sketch() {
     return mix(ink, paper, 0.55);

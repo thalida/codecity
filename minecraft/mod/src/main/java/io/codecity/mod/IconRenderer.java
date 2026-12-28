@@ -26,6 +26,8 @@ import net.minecraft.client.renderer.texture.TextureProviderMipped2d;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -109,7 +111,7 @@ public final class IconRenderer {
           Nearest.of(
               all, over(middle), i -> true, eye, as.mostIcons());
       shown = Hover.with(shown, CityIcons.Icon.class, over(middle), eye);
-      if (!shown.isEmpty()) icons(frame, shown, (float) as.iconSize() / 2);
+      if (!shown.isEmpty()) icons(frame, shown, (float) as.iconSize() / 2, eye.y);
     }
     if (as.nameSize() == 0) return;
     double low = as.height() + as.nameSize() / 2;
@@ -159,7 +161,7 @@ public final class IconRenderer {
   }
 
   private static void icons(
-      LevelSubmitContext frame, List<Nearest<CityIcons.Icon>> shown, float half) {
+      LevelSubmitContext frame, List<Nearest<CityIcons.Icon>> shown, float half, double eye) {
     var camera = frame.levelState().cameraRenderState;
     double badge = SettingsLoader.badgeDarkness();
     Vector3f across = camera.orientation.transform(new Vector3f(half, 0, 0));
@@ -171,7 +173,8 @@ public final class IconRenderer {
             RenderTypes.text(SHEET),
             (pose, out) -> {
               for (Nearest<CityIcons.Icon> n : shown) {
-                float grown = (float) SettingsLoader.hover().size(Hover.of(n.what()));
+                float grown =
+                    (float) (SettingsLoader.hover().size(Hover.of(n.what())) * risen(n.what(), eye + n.at().y, eye));
                 Vector3f right = new Vector3f(across).mul(grown);
                 Vector3f up = new Vector3f(upward).mul(grown);
                 if (badge > 0)
@@ -182,6 +185,13 @@ public final class IconRenderer {
                 square(out, pose, nearer, icon, lit(n.what()), n.clear(), right, up);
               }
             });
+  }
+
+  /** Smaller for someone on the ground, and all of its size once they are as high up as it is. */
+  private static double risen(CityIcons.Icon icon, double at, double eye) {
+    double ground = icon.doorY() + Player.DEFAULT_EYE_HEIGHT;
+    double high = Math.max(1, at - ground);
+    return Mth.lerp(Math.clamp((eye - ground) / high, 0, 1), SettingsLoader.iconOnStreet(), 1);
   }
 
   private static void square(

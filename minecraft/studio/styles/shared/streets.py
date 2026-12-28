@@ -437,20 +437,21 @@ def boulders(stone, slab, crown=None):
 
 def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
     """The plot of a file with nothing in it: the lowest stones of a house, roped off and waiting to be
-    built on. rope(way) is the rope along x or z. Margins and stones grow together, so it stays centered."""
-    r = Road(17, 17, "empty")
-    r.across = [(2, 2), (6, 6), (10, 10), (14, 14)]
-    r.back = [(2, 2), (8, 8), (14, 14)]
-    low, high = 4, 12
+    built on. rope(way) is the rope along x or z. Margins and stones grow together, so it stays centered.
+    It fits a plot from 9 blocks up: a file with nothing in it gets the smallest one there is."""
+    r = Road(13, 13, "empty")
+    r.across = r.back = [(1, 1), (4, 4), (8, 8), (11, 11)]
+    low, high = 2, 10
+    path_at = (5, 6, 7)
     for x in range(low, high + 1):
         for z in range(low, high + 1):
             r.put(x, 0, z, "coarse_dirt", "site ground")
             if x in (low, high) or z in (low, high):
                 r.put(x, 1, z, *stones)
     for z in range(high + 1, r.deep):
-        for x in (7, 8, 9):
+        for x in path_at:
             r.put(x, 0, z, *path)
-    for x in (7, 8, 9):
+    for x in path_at:
         r.put(x, 1, high, *step)
     corners = [(x, z) for x in (low, high) for z in (low, high)]
     for x, z in corners:
@@ -461,7 +462,7 @@ def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
         for at, way in (((i, low), "x"), ((low, i), "z"), ((high, i), "z")):
             if rope:
                 r.put(at[0], posts, at[1], *rope(way))
-    for x, y, z in ((8, 1, 6), (9, 1, 6), (8, 1, 7), (8, 2, 6)):
+    for x, y, z in ((6, 1, 5), (7, 1, 5), (6, 1, 6), (6, 2, 5)):
         r.put(x, y, z, *goods)
     return r
 

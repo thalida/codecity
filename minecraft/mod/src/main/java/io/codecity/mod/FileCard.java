@@ -1,11 +1,10 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.FileIcons;
-import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
+import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.SettingsLoader;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -13,16 +12,12 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -36,12 +31,15 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public final class FileCard {
   private static final int WHITE = 0xFFFFFFFF;
-  private static final int QUIET = 0xFFB8B2C8;
   private static final int PAD = 6;
-  private static final int ICON = 24;
+  private static final int ICON = 14;
   private static final int LINE = 11;
   /** Between its three parts: what it is, what is in it, and the way to its door. */
-  private static final int GAP = 6;
+  private static final int GAP = 4;
+  /** The game's map paper, how far in it is torn, and how far from its edge the writing starts. */
+  private static final int PAPER = 64;
+  private static final int TORN = 8;
+  private static final int EDGE = 9;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
   /** A door this close is one you're at, whichever way you look. */
@@ -60,17 +58,16 @@ public final class FileCard {
   private static List<CityIcons.Icon> seenIn = List.of();
 
   /** A line on the card. */
-  private record Line(String says, int color) {}
+  private record Line(String says, boolean quiet) {}
 
   /**
    * What a card says.
    *
-   * @param in the folder it's in, or its own path, and empty when the name says it all
    * @param last a line at the bottom, or null
    * @param door where that line's arrow points, or null for no arrow
    */
   private record Says(
-      String icon, int color, String name, String in, List<Line> lines, Line last, Door door) {}
+      String icon, int color, String name, List<Line> lines, Line last, Door door) {}
 
   /**
    * The way to a front door.
@@ -215,14 +212,13 @@ public final class FileCard {
       GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int left, int top, int room) {
     boolean points =
         door != null && SettingsLoader.fileCardPointsToDoor() && !door.found() && file.built();
-    Line last = points ? new Line(door.says(), WHITE) : null;
-    if (!file.built()) last = new Line("This building couldn't be made", WHITE);
-    LocalDate today = LocalDate.now();
+    Line last = points ? new Line(door.says(), false) : null;
+    if (!file.built()) last = new Line("This building couldn't be made", false);
     draw(
         g,
         new Says(
-            file.name(), IconRenderer.color(file), file.file(), file.folder(),
-            lines(file.facts().contents(), file.facts().age(today), file.facts().dates()),
+            file.name(), IconRenderer.color(file), file.file(),
+            lines(file.facts().contents(), file.facts().dates()),
             last, points ? door : null),
         left, top, room);
   }
@@ -234,84 +230,90 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            FileIcons.FOLDER, WHITE, s.name(), path(s),
-            lines(s.facts().contents(), s.facts().age(LocalDate.now()), s.facts().dates()),
-            fog ? new Line("Fog: left alone longer than most", QUIET) : null, null),
+            FileIcons.FOLDER, WHITE, s.name(), lines(s.facts().contents(), s.facts().dates()),
+            fog ? new Line("Fog: left alone longest", true) : null, null),
         left, top, room);
-  }
-
-  /** Its folder's full path, or nothing where that is just its name again. */
-  private static String path(CityIcons.Street s) {
-    boolean same = s.path().equals(LayoutEngine.ROOT_PATH) || s.path().equals(s.name());
-    return same ? "" : s.path();
   }
 
   private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
     Font font = Minecraft.getInstance().font;
-    FormattedCharSequence name =
-        Component.literal(says.name).withStyle(ChatFormatting.BOLD).getVisualOrderText();
+    MapColors colors = SettingsLoader.mapColors();
     int arrow = says.door == null ? 0 : font.width(says.last.says) + PAD;
-    int beside = ICON + PAD;
-    int wide = beside + Math.max(font.width(name), font.width(says.in));
+    int beside = ICON + GAP;
+    int wide = beside + font.width(says.name);
     for (Line l : says.lines) wide = Math.max(wide, font.width(l.says));
     int high = ICON + GAP + tall(says.lines.size(), font);
     if (says.last != null) {
       wide = Math.max(wide, font.width(says.last.says) + (says.door == null ? 0 : PAD + LINE));
       high += GAP + tall(1, font);
     }
-    // The game draws a tooltip's frame around what is inside it.
-    int frame = TooltipRenderUtil.PADDING_LEFT + 1;
-    float size = Math.min(1, (float) room / (wide + 2 * frame));
-    double free = room - (wide + 2 * frame) * size;
+    float size =
+        (float) Math.min(SettingsLoader.fileCardSize(), (double) room / (wide + 2 * EDGE));
+    double free = room - (wide + 2 * EDGE) * size;
     g.pose().pushMatrix();
     g.pose()
         .translate(
-            (float) (left + free * SettingsLoader.fileCardPlace() + frame * size),
-            top + frame * size);
+            (float) (left + free * SettingsLoader.fileCardPlace() + EDGE * size),
+            top + EDGE * size);
     g.pose().scale(size, size);
-    TooltipRenderUtil.extractTooltipBackground(g, 0, 0, wide, high, null);
-    icon(g, says.icon, says.color);
-    int y = (ICON - tall(says.in.isEmpty() ? 1 : 2, font)) / 2 + 1;
-    g.text(font, name, beside, y, WHITE, true);
-    if (!says.in.isEmpty()) g.text(font, says.in, beside, y + LINE, QUIET, true);
-    y = ICON + GAP;
+    paper(g, -EDGE, -EDGE, wide + 2 * EDGE, high + 2 * EDGE);
+    icon(g, FileIcons.BADGE, WHITE);
+    icon(g, FileIcons.spot(says.icon), says.color);
+    g.text(font, says.name, beside, (ICON - font.lineHeight) / 2 + 1, colors.ink(), false);
+    int y = ICON + GAP;
     for (Line l : says.lines) {
-      g.text(font, l.says, 0, y, l.color, true);
+      g.text(font, l.says, 0, y, l.quiet ? colors.soft() : colors.ink(), false);
       y += LINE;
     }
     if (says.last != null) {
       y += GAP - (LINE - font.lineHeight);
-      g.text(font, says.last.says, 0, y, says.last.color, true);
+      g.text(font, says.last.says, 0, y, says.last.quiet ? colors.soft() : colors.ink(), false);
     }
-    if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2);
+    if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2, colors.ink());
     g.pose().popMatrix();
+  }
+
+  /** The game's own map paper at any size: its torn edges repeat instead of stretching. */
+  private static void paper(GuiGraphicsExtractor g, int left, int top, int wide, int high) {
+    for (int[] y : parts(high))
+      for (int[] x : parts(wide))
+        g.blit(
+            GuiPipeline.TEXTURED, MapDrawer.PAGE, left + x[0], top + y[0], x[1], y[1], x[2], y[2],
+            PAPER, PAPER);
+  }
+
+  /** Where each part goes, where it comes from in the paper, and how long it is. */
+  private static List<int[]> parts(int length) {
+    List<int[]> out = new ArrayList<>();
+    out.add(new int[] {0, 0, TORN});
+    for (int at = TORN; at < length - TORN; at += PAPER - 2 * TORN)
+      out.add(new int[] {at, TORN, Math.min(PAPER - 2 * TORN, length - TORN - at)});
+    out.add(new int[] {length - TORN, PAPER - TORN, TORN});
+    return out;
   }
 
   private static int tall(int lines, Font font) {
     return lines * LINE - (LINE - font.lineHeight);
   }
 
-  private static List<Line> lines(List<String> contents, String age, List<String> dates) {
+  private static List<Line> lines(List<String> contents, List<String> dates) {
     List<Line> out = new ArrayList<>();
-    List<String> about = new ArrayList<>(contents);
-    if (age != null) about.add(age);
-    out.add(new Line(String.join(BETWEEN, about), WHITE));
-    if (!dates.isEmpty()) out.add(new Line(String.join(BETWEEN, dates), QUIET));
+    out.add(new Line(String.join(BETWEEN, contents), false));
+    dates.forEach(d -> out.add(new Line(d, true)));
     return out;
   }
 
   /** An arrowhead with a stem, around its middle. */
-  private static void arrow(GuiGraphicsExtractor g, Door door, int x, int y) {
+  private static void arrow(GuiGraphicsExtractor g, Door door, int x, int y, int color) {
     g.pose().pushMatrix();
     g.pose().translate(x, y);
     g.pose().rotate((float) Math.toRadians(door.turn));
-    for (int i = 0; i < 4; i++) g.fill(-i, i - 4, i + 1, i - 3, WHITE);
-    g.fill(0, 0, 1, 5, WHITE);
+    for (int i = 0; i < 4; i++) g.fill(-i, i - 4, i + 1, i - 3, color);
+    g.fill(0, 0, 1, 5, color);
     g.pose().popMatrix();
   }
 
-  private static void icon(GuiGraphicsExtractor g, String name, int color) {
-    FileIcons.Spot s = FileIcons.spot(name);
+  private static void icon(GuiGraphicsExtractor g, FileIcons.Spot s, int color) {
     int sheetWide = Math.round(CELL / (s.right() - s.left()));
     int sheetHigh = Math.round(CELL / (s.bottom() - s.top()));
     g.blit(

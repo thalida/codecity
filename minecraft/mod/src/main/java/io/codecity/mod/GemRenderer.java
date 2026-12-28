@@ -90,6 +90,11 @@ public final class GemRenderer {
     CityName.draw(frame, gem, look, now);
   }
 
+  /** How far its beam's light reaches to each side, for someone this far away. */
+  static double beamReach(GemLook look, double far) {
+    return look.beam() / 2 * Math.max(1, far / WIDENS) * GLOW;
+  }
+
   /** Fog hides the game's own beam from afar, so a plain one takes over there. */
   private static void beam(
       LevelSubmitContext frame, GemLook look, double now, double far, double reach) {
