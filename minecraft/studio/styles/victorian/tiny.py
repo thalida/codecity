@@ -16,7 +16,7 @@ def kiosk(floors):
         b.p(x, 0, z, FOOT)
         for q in range(0, T, 4):
             if q:
-                b.p(x, q, z, TRIM)
+                b.p(x, q, z, TRIM if z > 1 else WALL)
             b.box(x, q + 1, z, x, q + 3, z, QUOIN if abs(x) == abs(z) else WALL)
             if 0 in (x, z):
                 b.p(x, q + 2, z, "glass"), b.p(x, q + 3, z, STAIN)
@@ -41,11 +41,11 @@ def shop(floors, more, deep=12):
     ends = [8, *(a + 2 for a in bays)]
     for q in range(0, T, 4):
         for z in (2, 5):
-            L.framed(z, q, 1, False), R.framed(Z - z, q, 1, False)
+            L.capped(z, q), R.capped(Z - z, q)
         for u in ends:
             F.box(u, u, q + 1, q + 3, 0, 0, QUOIN)
         for x in (2, 6, *bays):
-            K.framed(W - 1 - x, q, 1, False)
+            K.capped(W - 1 - x, q)
         for u in (2, 6, *bays) if q else ():
             F.window(u, q, 3), F.p(u, q + 1, 0, WALL), F.p(u, q + 1, 1, sl(TRIM, "top"))
     F.box(0, 0, 1, T - 1, 0, 0, QUOIN)

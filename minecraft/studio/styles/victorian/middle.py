@@ -38,13 +38,13 @@ def cottage(floors, more, deep=16):
         F.window(2, q, 3, 0, 3), F.box(2, 4, q + 1, q + 1, 0, 0, WALL)
         F.box(1, 5, q, q, 1, 1, sl(TRIM, "top")) if q else None
         for z in (2, 5, 9):
-            L.framed(z, q, 1, False), R.framed(back - z, q, 1, False)
+            L.capped(z, q), R.capped(back - z, q)
         b.box(W - 1, q + 1, back, W - 1, q + 3, back, QUOIN)
-        K.framed(3, q, 1, False)
+        K.capped(3, q)
         for u in range(3, W - 6, 4):
             by = u == p + 3  # the bay with the porch
             by and q == 0 or G.framed(u, q, 1, q > 0 and not (by and q == 4))
-            H.framed(W - 7 - u, q, 1, False)
+            H.capped(W - 7 - u, q)
     for s in (G, H, K):
         s.box(0, s.n - 1, T, T, 0, 0, TRIM)
     for i, j in enumerate((0, 0.5, 1.5, 2.5, 3.5)):  # the wing's roof: from both long sides up to a flat top
@@ -54,6 +54,8 @@ def cottage(floors, more, deep=16):
             s.box(0, s.n - 1, T + 1 + i, T + 1 + i, -k - 1, -k - 1, SLATE)
         b.box(W - 1, T + 1 + i, k + 1, W - 1, T + 1 + i, back - k - 1, WALL)
     b.box(W - 1, T, 0, W - 1, T, back, TRIM)
+    for z in (3, 7):
+        R.capped(back - z, T)
     b.box(6, T + 5, 4, W - 1, T + 5, back - 4, SLATE)
     G.box(1, W - 7, T, T, 1, 1, sl(TRIM, "top"))
     for u in range(3, W - 6 if floors > 1 else W - 10, 4):

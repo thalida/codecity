@@ -15,10 +15,10 @@ def bay_tower(floors, more, deep=12):
     for q in range(0, T, 4):
         for u in (m + way * (5 + 3 * i) for i in range(more) for way in (-1, 1)):
             F.window(u, q, 3), F.p(u, q, 1, sl(TRIM, "top")) if q else None
-            K.framed(u, q, 1, False)
+            K.capped(u, q)
         for z in (2, 5):
-            R.framed(Z - z, q, 1, False), L.framed(z, q, 1, False)
-        K.framed(m, q, 1, False)
+            R.capped(Z - z, q), L.capped(z, q)
+        K.capped(m, q)
         if q % 12 == 8:
             for s in S:
                 s.box(0, s.n - 1, q, q, 0, 0, TRIM)
@@ -41,7 +41,6 @@ def bay_tower(floors, more, deep=12):
         b.p(m + x, tall + 1, Z + 3, st(COPPER, "north"))
     for x in (-2, 2):
         b.p(m + x, 0, Z + 1, FOOT), b.box(m + x, 1, Z + 1, m + x, 3, Z + 1, "polished_calcite_wall")
-        F.window(m + x, 0, 3)
     F.box(m - 1, m + 1, 1, 3, 0, 0, TRIM), F.door(m, 1), F.p(m, 3, 0, STAIN), F.p(m, 3, -1, LAMP)
     F.box(m - 1, m + 1, 0, 0, 1, 1, FOOT), F.box(m - 1, m + 1, 0, 0, 2, 2, st("stone_brick", "in"))
     for u in (m - 1, m + 1):
@@ -59,9 +58,9 @@ def galleries(floors, bays, deep=12):
         F.box(u, u, 1, T, 0, 0, QUOIN)
     for q in range(0, T, 4):
         for a in range(0, 4 * bays, 4):
-            F.window(a + 2, q, 3), K.framed(W - 3 - a, q, 1, False)
+            F.window(a + 2, q, 3), K.capped(W - 3 - a, q)
         for z in (2, 5):
-            R.framed(Z - z, q, 1, False), L.framed(z, q, 1, False)
+            R.capped(Z - z, q), L.capped(z, q)
         F.box(0, W - 1, q, q, 1, 2, FOOT if q == 0 else TRIM)
         glazed = q % 12 == 8
         for u in range(W):
