@@ -33,12 +33,7 @@
   ],
   "arrival": {
     "sound": "block.note_block.harp",
-    "notes": [
-      -5,
-      0,
-      4,
-      7
-    ],
+    "notes": [-5, 0, 4, 7],
     "apart": 0.22,
     "fades": 0.85,
     "loud": 0.3

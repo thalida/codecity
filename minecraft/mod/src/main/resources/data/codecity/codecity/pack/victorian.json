@@ -31,13 +31,7 @@
   ],
   "arrival": {
     "sound": "block.note_block.bell",
-    "notes": [
-      -12,
-      -8,
-      -5,
-      0,
-      -5
-    ],
+    "notes": [-12, -8, -5, 0, -5],
     "apart": 0.2,
     "fades": 0.85,
     "loud": 0.15
