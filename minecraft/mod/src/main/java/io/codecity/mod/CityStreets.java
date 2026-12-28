@@ -69,10 +69,11 @@ final class CityStreets {
    * The start of a street.
    *
    * @param top where its name floats: over the middle of its entrance
+   * @param out how far it sticks out from under its top, to either side
    * @param air what it does around whoever walks it
    * @param style which of the ages it is from
    */
-  record Entrance(StreetPlan street, Vec3 top, Air air, int style) {}
+  record Entrance(StreetPlan street, Vec3 top, double out, Air air, int style) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
@@ -102,9 +103,11 @@ final class CityStreets {
       Piece piece = eras == null ? null : piece(p, Use.STREET, road, packs, eras);
       Vec3 plain = top(null, road);
       Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
+      double out =
+          Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
       int style = eras == null ? 0 : eras.style(p.facts().created());
       Air air = eras == null ? Air.NONE : packs.pack(style, number(p)).draft().air();
-      entrances.add(new Entrance(p, top, air, style));
+      entrances.add(new Entrance(p, top, out, air, style));
       if (piece == null) continue;
       add(piece);
       for (StreetPlan side : p.leaving()) {
@@ -183,9 +186,12 @@ final class CityStreets {
     return Optional.empty();
   }
 
+  private static BuildingPack.Entrance measured(Piece p) {
+    return p == null ? new BuildingPack.Entrance(0, 0, 0, 0) : p.pack().entrance(p.name());
+  }
+
   private static Vec3 top(Piece p, Turned road) {
-    BuildingPack.Entrance e =
-        p == null ? new BuildingPack.Entrance(0, 0, 0) : p.pack().entrance(p.name());
+    BuildingPack.Entrance e = measured(p);
     return road.place(road.wide() / 2.0, CityBuildings.STREET + e.high(), road.deep() - e.top());
   }
 

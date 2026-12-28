@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.joml.Vector3f;
 
-/** The shapes the web app's gem can have, one block from the middle to every corner. */
+/** The shapes a gem can have, one block from the middle to every corner. */
 record GemShape(List<Vector3f[]> faces, List<Vector3f[]> edges) {
   private static final float GOLD = (float) ((1 + Math.sqrt(5)) / 2);
 
@@ -32,6 +32,16 @@ record GemShape(List<Vector3f[]> faces, List<Vector3f[]> edges) {
             {4, 9, 5}, {2, 4, 11}, {6, 2, 10}, {8, 6, 7}, {9, 8, 1}
           });
 
+  static final GemShape CUBE =
+      of(
+          new float[][] {
+            {-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1},
+            {-1, -1, 1}, {1, -1, 1}, {1, 1, 1}, {-1, 1, 1}
+          },
+          new int[][] {
+            {4, 5, 6, 7}, {1, 0, 3, 2}, {5, 1, 2, 6}, {0, 4, 7, 3}, {7, 6, 2, 3}, {0, 1, 5, 4}
+          });
+
   /** Any other number gets the usual one, as in the web app. */
   static GemShape sides(int sides) {
     return switch (sides) {
@@ -45,13 +55,14 @@ record GemShape(List<Vector3f[]> faces, List<Vector3f[]> edges) {
     List<Vector3f[]> faces = new ArrayList<>();
     List<Vector3f[]> edges = new ArrayList<>();
     for (int[] side : sides) {
-      Vector3f[] face = new Vector3f[3];
-      for (int i = 0; i < 3; i++) face[i] = new Vector3f(corners[side[i]]).normalize();
+      int n = side.length;
+      Vector3f[] face = new Vector3f[n];
+      for (int i = 0; i < n; i++) face[i] = new Vector3f(corners[side[i]]).normalize();
       faces.add(face);
       // Every edge is on two sides, once in each direction.
-      for (int i = 0; i < 3; i++)
-        if (side[i] < side[(i + 1) % 3])
-          edges.add(new Vector3f[] {face[i], face[(i + 1) % 3]});
+      for (int i = 0; i < n; i++)
+        if (side[i] < side[(i + 1) % n])
+          edges.add(new Vector3f[] {face[i], face[(i + 1) % n]});
     }
     return new GemShape(List.copyOf(faces), List.copyOf(edges));
   }

@@ -89,12 +89,17 @@ final class CityMaps {
     player.level().setMapData(map.id(), fresh);
   }
 
-  /** Takes every city's map from a player, who gets a new one on each visit. */
-  static void takeBack(ServerPlayer player) {
+  /**
+   * Takes cities' maps from a player, who gets a new one on each visit.
+   *
+   * @param but the one to leave, or null
+   */
+  static void takeBack(ServerPlayer player, MapId but) {
     var inventory = player.getInventory();
     for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
       MapId id = inventory.getItem(slot).get(DataComponents.MAP_ID);
-      if (id != null && id.id() > Integer.MAX_VALUE / 2) inventory.setItem(slot, ItemStack.EMPTY);
+      boolean city = id != null && id.id() > Integer.MAX_VALUE / 2;
+      if (city && !id.equals(but)) inventory.setItem(slot, ItemStack.EMPTY);
     }
   }
 

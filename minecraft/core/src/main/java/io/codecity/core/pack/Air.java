@@ -8,9 +8,10 @@ import java.util.List;
  * @param drifts what floats in the air
  * @param music the game's name for the music there, or empty for whatever plays anyway
  * @param touches what answers when someone comes close
+ * @param arrival what sounds as someone goes in through an entrance
  */
-public record Air(List<Drift> drifts, String music, List<Touch> touches) {
-  public static final Air NONE = new Air(List.of(), "", List.of());
+public record Air(List<Drift> drifts, String music, List<Touch> touches, Arrival arrival) {
+  public static final Air NONE = new Air(List.of(), "", List.of(), Arrival.NONE);
 
   /**
    * Blocks that answer when someone comes close.
@@ -18,8 +19,45 @@ public record Air(List<Drift> drifts, String music, List<Touch> touches) {
    * @param blocks their names, with commas between them. One that starts with # is a tag
    * @param sound the game's name for it, or empty
    * @param particle as in {@link Drift}, or empty
+   * @param loud from 0, silent, to 1
    */
-  public record Touch(String blocks, String sound, String particle) {}
+  public record Touch(String blocks, String sound, String particle, double loud) {
+    public Touch {
+      loudness(loud);
+    }
+  }
+
+  /**
+   * A few notes played one after the other.
+   *
+   * @param sound the game's name for it, or empty for none
+   * @param notes how many half steps each is above the sound itself, or below it
+   * @param apart how many seconds there are between two of them
+   * @param fades how loud each is next to the one before, from 0 to 1. Less than 1 is an echo
+   * @param loud how loud the first is, from 0 to 1
+   */
+  public record Arrival(
+      String sound, List<Integer> notes, double apart, double fades, double loud) {
+    public static final Arrival NONE = new Arrival("", List.of(0), 0.2, 1, 0.5);
+
+    /** How far the game can bend a sound either way. */
+    private static final int OCTAVE = 12;
+
+    public Arrival {
+      loudness(loud);
+      loudness(fades);
+      if (!(apart >= 0 && apart <= 5))
+        throw new IllegalArgumentException("notes can be 0 to 5 seconds apart");
+      if (notes.isEmpty()) throw new IllegalArgumentException("it needs a note, like 0");
+      for (int n : notes)
+        if (Math.abs(n) > OCTAVE)
+          throw new IllegalArgumentException("notes go from -12 to 12");
+    }
+  }
+
+  private static void loudness(double share) {
+    if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("it goes from 0 to 1");
+  }
 
   /**
    * One kind of particle in the air.

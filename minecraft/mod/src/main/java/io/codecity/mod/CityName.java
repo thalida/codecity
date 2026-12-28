@@ -23,10 +23,17 @@ final class CityName {
   private static final double SIDE = 0.6;
   private static final double BOTTOM = 0.5;
   private static final double TOP = 1;
-  /** Dots the light passing over is wide, and how much of its round it is out of sight. */
+  /** How many dots wide the light passing over is, and how long it takes from one end to the other. */
   private static final double GLEAM_WIDE = 5;
   private static final double GLEAM_SECONDS = 6;
 
+  /** From this steep, looking up counts as looking at the very top. */
+  private static final double STEEPEST = Math.toRadians(89);
+
+  /** How far up it is now, and since when. */
+  private static double up;
+  private static double since;
+  private static CityIcons.Gem over;
   private static BlockLetters last = new BlockLetters("", new boolean[1][0]);
 
   private CityName() {}
@@ -36,7 +43,9 @@ final class CityName {
     if (look.size() == 0 || look.opacity() == 0 || gem.name().isEmpty()) return;
     BlockLetters letters = letters(gem.name());
     Vec3 eye = frame.levelState().cameraRenderState.pos;
-    double far = Math.hypot(gem.x() - eye.x, gem.z() - eye.z);
+    double aside = Math.hypot(gem.x() - eye.x, gem.z() - eye.z);
+    double high = height(gem, look, frame.levelState().cameraRenderState.xRot, eye, aside, now);
+    double far = Math.hypot(aside, gem.y() + high - eye.y);
     double dot =
         look.size() / BlockLetters.TALL
             * Math.min(1, look.widest() * BlockLetters.TALL / letters.wide())
@@ -47,10 +56,12 @@ final class CityName {
     PoseStack pose = frame.poseStack();
     pose.pushPose();
     pose.scale(nearer, nearer, nearer);
-    pose.translate(gem.x() - eye.x, gem.y() + look.up() - eye.y, gem.z() - eye.z);
-    // Turned but never tilted, so it stands in the air like something built there.
+    pose.translate(gem.x() - eye.x, gem.y() + high - eye.y, gem.z() - eye.z);
     pose.rotateDegrees(
         Axis.YP, (float) Math.toDegrees(Math.atan2(eye.x - gem.x(), eye.z - gem.z())));
+    // Tilted to whoever looks, or from right under it only the bottoms of its letters would show.
+    pose.rotateDegrees(
+        Axis.XP, (float) Math.toDegrees(Math.atan2(gem.y() + high - eye.y, Math.max(aside, 0.01))));
     pose.scale((float) dot, (float) dot, (float) dot);
     pose.translate(-letters.wide() / 2.0, 0, 0);
     double time = now * look.speed();
@@ -60,6 +71,21 @@ final class CityName {
             pose, RenderTypes.debugQuads(),
             (p, to) -> new Drawing(p, to, letters, look, light, time).all());
     pose.popPose();
+  }
+
+  /** Where someone looks up the gem's beam, but never under its place over the gem. */
+  private static double height(
+      CityIcons.Gem gem, NameLook look, float pitch, Vec3 eye, double aside, double now) {
+    double most = Math.max(look.up(), look.highest());
+    double looks = Math.min(STEEPEST, Math.toRadians(-pitch));
+    double wanted = eye.y + Math.tan(looks) * aside - gem.y() - look.size() / 2;
+    if (look.highest() == 0) wanted = look.up();
+    wanted = Math.clamp(wanted, look.up(), most);
+    if (!gem.equals(over)) up = wanted;
+    else up += (wanted - up) * (1 - Math.exp(-look.follow() * Math.max(0, now - since)));
+    over = gem;
+    since = now;
+    return up;
   }
 
   private static BlockLetters letters(String name) {

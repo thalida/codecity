@@ -180,6 +180,38 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
+  @GameTest(maxTicks = 1200)
+  public void aCityIsLostOnceEveryoneLeft(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo("lost"));
+    ServerLevel[] first = new ServerLevel[1];
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
+        .thenExecute(
+            () -> {
+              first[0] = player.level();
+              player.run("codecity visit test/" + repo("next"));
+            })
+        .thenWaitUntil(
+            () ->
+                helper.assertTrue(
+                    inCity(player) && player.level() != first[0] && mapped(player), "Not there"))
+        .thenExecute(() -> check(maps(player) == 1, "Has " + maps(player)))
+        .thenWaitUntil(
+            () ->
+                helper.assertTrue(
+                    server(helper).getLevel(first[0].dimension()) == null
+                        && !Files.exists(folder(helper, first[0])),
+                    "The first city is still there"))
+        .thenExecute(
+            () -> {
+              check(server(helper).getLevel(player.level().dimension()) != null, "Lost this one");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
   private static Path folder(GameTestHelper helper, ServerLevel level) {
     return ((MinecraftServerAccessor) server(helper))
         .codecity$storage()

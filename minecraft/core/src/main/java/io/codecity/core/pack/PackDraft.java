@@ -33,8 +33,10 @@ public final class PackDraft {
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
   private static final String AIR = "air";
+  private static final String LOUD = "loud";
   private static final String MUSIC = "music";
   private static final String TOUCH = "touch";
+  private static final String ARRIVAL = "arrival";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The kinds of rows in a palette. All but the labels have one for each file color. */
@@ -450,9 +452,23 @@ public final class PackDraft {
     if (pack.has(TOUCH))
       for (JsonElement e : pack.getAsJsonArray(TOUCH)) {
         JsonObject t = e.getAsJsonObject();
-        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle")));
+        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle"), loud(t)));
       }
-    return new Air(List.copyOf(drifts), said(pack, MUSIC), List.copyOf(touches));
+    Air.Arrival arrival = Air.Arrival.NONE;
+    if (pack.has(ARRIVAL)) {
+      JsonObject a = pack.getAsJsonObject(ARRIVAL);
+      List<Integer> notes = new ArrayList<>();
+      a.getAsJsonArray("notes").forEach(n -> notes.add(n.getAsInt()));
+      arrival =
+          new Air.Arrival(
+              a.get("sound").getAsString(), List.copyOf(notes), a.get("apart").getAsDouble(),
+              a.get("fades").getAsDouble(), loud(a));
+    }
+    return new Air(List.copyOf(drifts), said(pack, MUSIC), List.copyOf(touches), arrival);
+  }
+
+  private static double loud(JsonObject in) {
+    return in.has(LOUD) ? in.get(LOUD).getAsDouble() : 1;
   }
 
   private static String said(JsonObject in, String key) {
@@ -465,6 +481,7 @@ public final class PackDraft {
           next.remove(AIR);
           next.remove(MUSIC);
           next.remove(TOUCH);
+          next.remove(ARRIVAL);
           JsonArray drifts = new JsonArray();
           for (Air.Drift d : air.drifts()) {
             for (double much : new double[] {d.fresh(), d.old()})
@@ -484,9 +501,21 @@ public final class PackDraft {
             touch.addProperty("blocks", t.blocks());
             if (!t.sound().isBlank()) touch.addProperty("sound", t.sound());
             if (!t.particle().isBlank()) touch.addProperty("particle", t.particle());
+            if (t.loud() != 1) touch.addProperty(LOUD, t.loud());
             touches.add(touch);
           }
           if (!touches.isEmpty()) next.add(TOUCH, touches);
+          Air.Arrival a = air.arrival();
+          if (a.sound().isBlank()) return;
+          JsonObject arrival = new JsonObject();
+          arrival.addProperty("sound", a.sound());
+          JsonArray notes = new JsonArray();
+          a.notes().forEach(notes::add);
+          arrival.add("notes", notes);
+          arrival.addProperty("apart", a.apart());
+          arrival.addProperty("fades", a.fades());
+          arrival.addProperty(LOUD, a.loud());
+          next.add(ARRIVAL, arrival);
         });
   }
 

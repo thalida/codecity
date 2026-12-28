@@ -185,6 +185,11 @@ public final class CityStore {
     return read.computeIfAbsent(number, this::readCity);
   }
 
+  /** Lets go of a city nobody needs for now. It is read again when somebody does. */
+  public void rest(int number) {
+    read.remove(number);
+  }
+
   public Optional<Entry> entry(int number) {
     return index.cities.stream().filter(e -> e.number == number).findFirst();
   }

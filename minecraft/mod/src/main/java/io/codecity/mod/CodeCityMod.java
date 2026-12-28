@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -26,6 +27,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
@@ -76,7 +78,7 @@ public final class CodeCityMod implements ModInitializer {
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(ExploredSent.TYPE, ExploredSent.CODEC, CityIcons.MOST_BYTES);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
-    ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openAll());
+    ServerLifecycleEvents.SERVER_STARTED.register(server -> services(server).worlds().openLeft());
     ServerLifecycleEvents.SERVER_STOPPING.register(
         server -> {
           services(server).loader().close();
@@ -102,6 +104,11 @@ public final class CodeCityMod implements ModInitializer {
                     && !use.getItemInHand().has(DataComponents.MAP_ID)
                 ? InteractionResult.FAIL
                 : null);
+    ServerEntityEvents.ENTITY_LOAD.register(
+        (entity, level) -> {
+          if (entity instanceof ServerPlayer)
+            services(level.getServer()).worlds().entered(level);
+        });
     ServerPlayConnectionEvents.JOIN.register(
         (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
     CommandRegistrationCallback.EVENT.register(

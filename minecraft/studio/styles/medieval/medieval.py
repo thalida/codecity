@@ -2,7 +2,7 @@
 import os,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,for_part
 class Ints(list): pass
-LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
+LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
 def g(src,often=1,most=None):
     """A building whose repeats and floors come from its design."""
     G=eval(open(f'pk/{src}.grow').read()); d={'floors':Ints(G['floors'])} if G['floors'] else {}
@@ -23,7 +23,8 @@ MORE={'air':[
     {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.36,0.24,0.13],"scale":0.9}', 'new': 0, 'old': 0.5},
-],'music':'music.overworld.old_growth_taiga', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "happy_villager"}, {"blocks": "cave_vines, cave_vines_plant, glow_lichen", "sound": "block.cave_vines.step", "particle": "glow"}]}
+],'music':'music.overworld.old_growth_taiga', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "happy_villager"}, {"blocks": "cave_vines, cave_vines_plant, glow_lichen", "sound": "block.note_block.harp", "loud": 0.4, "particle": "glow"}],
+ "arrival": {"sound": "block.note_block.harp", "notes": [-5, 0, 4, 7], "apart": 0.22, "fades": 0.85, "loud": 0.3}}
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 COLORS=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
 PALETTES={'Slate':{'patch':4,'blocks':{
@@ -49,8 +50,6 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'fallen stones':{0:['air'],100:[('cobbled_deepslate',50),('mossy_cobblestone',50)]},
  'bars':{100:[('iron_bars',75),('air',25)]},
  'moss':{0:['air'],50:['moss_carpet']},
- 'boards':{0:['air'],50:['spruce_trapdoor'],100:[('spruce_trapdoor',50),('air',50)]},
- 'loose board':{0:['air'],50:['spruce_trapdoor'],100:['air']},
  'shutters':{0:['spruce_trapdoor'],100:[('spruce_trapdoor',65),('air',35)]},
  'loose shutter':{0:['spruce_trapdoor'],50:['air']},
  'chimney fire':{0:['campfire'],50:['air']},

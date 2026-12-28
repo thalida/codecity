@@ -351,8 +351,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param deep how many rows it has
    * @param high how far it reaches above the ground
    * @param top how far from the front its highest part is
+   * @param out how far anything on its upper half sticks out from there, to either side
    */
-  public record Entrance(int deep, int high, double top) {}
+  public record Entrance(int deep, int high, double top, double out) {}
 
   public Entrance entrance(String name) {
     Building b = buildings.get(name);
@@ -366,7 +367,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       high = up;
       top = b.size().getZ() - p.getZ() - 0.5;
     }
-    return new Entrance(b.size().getZ() - from, high, top);
+    double out = 0;
+    for (BlockPos p : b.blocks().keySet())
+      if (p.getZ() >= from && 2 * (p.getY() + 1 - b.ground()) > high)
+        out = Math.max(out, Math.abs(b.size().getZ() - p.getZ() - 0.5 - top) + 0.5);
+    return new Entrance(b.size().getZ() - from, high, top, out);
   }
 
   /** Takes out one block and all that touches it, one after the other. */

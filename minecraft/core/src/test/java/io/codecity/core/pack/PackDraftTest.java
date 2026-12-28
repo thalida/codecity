@@ -133,10 +133,11 @@ class PackDraftTest {
   void aPackKeepsWhatFillsItsAir() {
     assertEquals(Air.NONE, pack.air());
     Air air = new Air(List.of(new Air.Drift("end_rod", 0.5, 2)), "music.end",
-            List.of(new Air.Touch("amethyst_cluster", "", "glow")));
+            List.of(new Air.Touch("amethyst_cluster", "", "glow", 0.4)),
+            new Air.Arrival("block.note_block.bell", List.of(-5, 0, 7), 0.2, 0.6, 0.5));
     pack.setAir(air);
     assertEquals(air, PackDraft.read(pack.write()).air());
-    Air tooMany = new Air(List.of(new Air.Drift("end_rod", 0, 101)), "", List.of());
+    Air tooMany = new Air(List.of(new Air.Drift("end_rod", 0, 101)), "", List.of(), Air.Arrival.NONE);
     assertThrows(IllegalArgumentException.class, () -> pack.setAir(tooMany));
     pack.setAir(Air.NONE);
     assertEquals(Air.NONE, PackDraft.read(pack.write()).air());

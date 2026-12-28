@@ -179,14 +179,14 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 └──────────────────────┘  └──────────────────────┘
 ```
 
-| Chapter                   | What it has                                                                                              | Clicking does                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Contents**              | The repo, branch, size and last update                                                                   | Opens any chapter; checks for updates (section 5.1); visits another repo; goes back, to the plaza or home |
-| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend  | Nothing, it's for reading                                                                                 |
-| **Folders**               | The top-level folders, with how many files each holds                                                    | Opens that folder: its subfolders, its files, **Go there** and **Show on map**                            |
-| **Landmarks**             | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there                                                                                           |
-| **History**               | A timeline of the eras and the quiet gaps between them (section 4.11)                                    | Shows an era's dates, then takes you to its oldest building                                               |
-| **People**                | The authors with the most commits, each in their firefly colour                                          | Takes you to their latest commit's tree                                                                   |
+| Chapter                   | What it has                                                                                              | Clicking does                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Contents**              | The repo, branch, size and last update                                                                   | Opens any chapter; visits another repo; goes back, to the plaza or home        |
+| **How to read this city** | What height, width, colour, grime, trees and fireflies mean, using the wording of CodeCity's own Legend  | Nothing, it's for reading                                                      |
+| **Folders**               | The top-level folders, with how many files each holds                                                    | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
+| **Landmarks**             | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there                                                                |
+| **History**               | A timeline of the eras and the quiet gaps between them (section 4.11)                                    | Shows an era's dates, then takes you to its oldest building                    |
+| **People**                | The authors with the most commits, each in their firefly colour                                          | Takes you to their latest commit's tree                                        |
 
 - **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
 - **Jumping** puts you on the street in front of the building's door, facing it, or beside a tree. The book then offers **Return to where I was (call)**.
@@ -200,7 +200,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 
 **You keep the map when you leave (Thalida's decision).** Carry it, hang it in an item frame, store it or give it away, like any Minecraft map.
 
-- **It stays live.** When anyone updates that city, every map of it changes too, wherever it is in that world. It never changes on its own, because cities don't.
+- **It stays live.** Every visit builds the city as it is now, and its map with it. The map stays in the city.
 - Outside the city it always shows the whole city, named after the repo, without player markers.
 - **Copies are fine (Thalida's decision).** Every map you're given is yours to keep. You get one each time you arrive, unless you're already carrying a map of that city **(call)**, and the guidebook stand gives you more.
 - If the city is deleted, its maps keep their last picture. If the mod is removed, they go blank.
@@ -211,7 +211,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 - They go only into empty slots and never move or replace your things. With no room, a message tells you where to get them later.
 - **The guidebook stand** on the plaza is a lectern: right-click it to get the book and map if you had no room, lost them or turned them off. **Get book and map** in the CodeCity menu does the same from anywhere in the city.
 - The book can't be dropped or put in chests. Maps can.
-- After the city updates, both show the new version the next time you open them.
+- When the city is built again, both show the new version the next time you open them.
 - Anyone can turn either one off for themselves, and change what the map shows, in **My settings** (section 10.1).
 
 ## 4. How a city looks
@@ -260,7 +260,7 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 | File-type icon on the roof                                                          | The same icon on a painting by the door                                                                             |
 | Empty file → flat slab                                                              | A vacant lot with a sign, no building (section 4.9)                                                                 |
 | Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                            |
-| Image or video → building shaped by its aspect ratio, picture on all four sides     | Same (section 4.9)                                                                                                  |
+| Image or video → building shaped by its aspect ratio, picture on all four sides     | Picture on the front only (section 4.9)                                                                             |
 | Near-black ground slab reaching 24 units past every building and street             | Off in Minecraft, where yards mark the plots. `FOOTPRINT` turns it on: 6 blocks of dark paving, with grass beyond   |
 | Commit → tree; author → firefly                                                     | Section 4.7                                                                                                         |
 | Floating island                                                                     | Section 4.15                                                                                                        |
@@ -277,7 +277,7 @@ A file type CodeCity has no colour for gets one worked out from its name, by Cod
 
 **Each hue goes to the closest Minecraft dye** (Thalida, 2026-12-24), as the eye sees it: 11 of the 16 dyes, since white, black, brown and the two grays have no strong hue of their own. Walls use only that dye's concrete, wool and terracotta, never another block. Cyan terracotta is almost gray, so the oldest cyan files look the most faded. Languages with similar hues, such as Python (52°) and JavaScript (45°), can look alike; the signs settle it. The mapping lives in `colour-families.json`, so it can be tuned without changing code.
 
-**Everything weathers gradually, by one system** (Thalida, 2026-12-24). Walls, roofs, stone, wood, windows, flowers, lanterns and cobwebs all follow one `weathering` list in the style's files (section 4.5). An abandoned building is simply the far end: no lit windows, all terracotta, the most cracks, moss and cobwebs, boarded and broken windows, small gaps in the walls. Nothing collapses.
+**Everything weathers gradually, by one system** (Thalida, 2026-12-24). Walls, roofs, stone, wood, windows, flowers, lanterns and cobwebs all follow one `weathering` list in the style's files (section 4.5). An abandoned building is simply the far end: no lit windows, all terracotta, the most cracks, moss and cobwebs, broken windows, small gaps in the walls. Nothing collapses.
 
 ### 4.5 Architecture: a city built over time
 
@@ -322,7 +322,7 @@ A project with few eras shows few styles. That is honest: a repo written in two 
 | Style: which set of pieces is used           | Creation date                                                     | Victorian through contemporary                                                                  |
 | Variant: which piece from that style's set   | Picked from the file's path, so it looks random but never changes | Two Victorians: one with bay windows and a gable roof, one with flat windows and a mansard roof |
 | Colour                                       | File type and last edit                                           | Yellow for Python, vivid or faded                                                               |
-| Weathering: a smooth scale, new to abandoned | Last edit, plus creation date for cracked stone                   | Clean trim and lit windows, up to cracks, boarded windows, moss and cobwebs                     |
+| Weathering: a smooth scale, new to abandoned | Last edit, plus creation date for cracked stone                   | Clean trim and lit windows, up to cracks, broken windows, moss and cobwebs                      |
 
 **Buildings are stacked from modular floors.** Every style has its own set of pieces:
 
@@ -398,7 +398,7 @@ The style file holds what isn't one tile's business: building shapes, features a
 - `spread` is the size of a patch, so blocks change in groups and not as single specks. `up_to` keeps an entry near the ground, such as moss.
 - Openings never show the lit inside, never sit on a roof's ridge or edge, and never let their dark backing show around a corner.
 - Vacant lots use the same `blocks` entries. Each fence section, bed, stall or well also has an old version, and turns to it at a moment of its own, so a plot goes bit by bit. It keeps the same things in the same places at every age.
-- Boarded windows are CodeCity's closed ones and broken windows its dark ones, so its counts stay exact.
+- No window is boarded over (Thalida, 2026-12-28).
 
 **Windows show how active a file is.** Tiles decide where windows are, how many there are and their shape. CodeCity decides what each one shows, from the file's last edit, with its own fractions: closed 25% rising to 75%, and lit falling away quickly. The style file's `windows` gives the blocks for `lit`, `dark` and `closed`; medieval uses amber glass over a light, dark glass, and shut wooden shutters. One window always stays unshut, because a building without any would read as a binary file.
 
@@ -524,7 +524,7 @@ Sign shapes match the building or street they belong to: painted boards, brass d
 
 ### 4.9 Media and binary buildings
 
-**Images and videos.** CodeCity gives these buildings the picture's proportions and hangs the picture on all four sides, one floor up so it clears the door. The mod does the same, and the era decides the kind of building:
+**Images and videos.** CodeCity gives these buildings the picture's proportions and hangs the picture on all four sides, one floor up so it clears the door. The mod hangs one on the front, clear of the door (Thalida, 2026-12-28), and the era decides the kind of building:
 
 | Era          | Media building                         | Binary building                   |
 | ------------ | -------------------------------------- | --------------------------------- |
@@ -652,7 +652,7 @@ These CodeCity rules apply to every ordinary and media building, whatever its st
 | **Windows across**  | One per 12 units of wall, from 1 to 8 a side, with a small margin at each corner                                                             | One per 3 blocks, from 1 to 8 a side                                                             |
 | **Windows up**      | One row per floor; none on the ground floor of the door side                                                                                 | Same                                                                                             |
 | **Window size**     | Half its bay wide, not quite half a floor tall                                                                                               | 1–2 blocks wide and 2 tall                                                                       |
-| **Missing windows** | Scattered, 25% rising to 75% the longer a file goes unedited                                                                                 | Bricked or boarded up to suit the style                                                          |
+| **Missing windows** | Scattered, 25% rising to 75% the longer a file goes unedited                                                                                 | Glass gone to suit the style, never boarded over                                                 |
 | **Lit windows**     | Scattered; nearly all when just edited, falling away quickly                                                                                 | Light behind clear or coloured glass                                                             |
 | **Unlit windows**   | Slightly darker than the wall                                                                                                                | Dark glass                                                                                       |
 | **Pattern**         | Different on each side and for each file, but never changes by itself                                                                        | Same, picked from the file's path                                                                |
@@ -995,7 +995,7 @@ Checked against every file in `app/src/state/settings/fields/`. **Same** means t
 | **Repo name**               | `ENABLED`, `HEIGHT_PCT`, `FONT_SIZE`, `OPACITY`, `TEXT_COLOR`, `BEAM_COLOR`                                                                                                                                           | –                                                                                                                                                                                                                                                                    | `ANIMATION_SPEED`                                                                                                                                                                                                               |
 | **Sky and haze**            | `SKY_COLOR`, `STARS_ENABLED`, `STARS_DENSITY`, `AURORA_ENABLED`, `AURORA_INTENSITY`, `FOG_ENABLED`, `FOG_COLOR`                                                                                                       | `FOG_INTENSITY` sets how near the haze begins                                                                                                                                                                                                                        | `FOG_HEIGHT_FRAC`                                                                                                                                                                                                               |
 | **Effects**                 | –                                                                                                                                                                                                                     | –                                                                                                                                                                                                                                                                    | Selection rainbow: `SPEED`, `SATURATION`, `LIGHTNESS`. Bloom: `ENABLED`, `STRENGTH`, `RADIUS`, `THRESHOLD`                                                                                                                      |
-| **Live updates**            | –                                                                                                                                                                                                                     | `ENABLED` and `POLL_SECONDS` are replaced by **Update this city** in the guidebook                                                                                                                                                                                   | –                                                                                                                                                                                                                               |
+| **Live updates**            | –                                                                                                                                                                                                                     | `ENABLED` and `POLL_SECONDS` are not needed: every visit builds the city again, and so does `/codecity rebuild`                                                                                                                                                      | –                                                                                                                                                                                                                               |
 | **Timeline**                | –                                                                                                                                                                                                                     | –                                                                                                                                                                                                                                                                    | `INDEX_WEIGHT`, and deleted-file ruins: `ENABLED`, `BUILDING_OPACITY`, `STUB_HEIGHT`, `DESATURATION`, `X_ENABLED`, `X_COLOR`, `X_WIDTH`, `ROAD_COLOR`, `SIDEWALK_COLOR`                                                         |
 | **Camera and landing page** | –                                                                                                                                                                                                                     | –                                                                                                                                                                                                                                                                    | `ELEVATION`, `AZIMUTH`, `DISTANCE`, `ROTATE_SPEED`; you are the camera                                                                                                                                                          |
 

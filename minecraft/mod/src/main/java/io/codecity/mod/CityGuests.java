@@ -111,7 +111,6 @@ public final class CityGuests {
     }
     Before was = player.removeAttached(BEFORE);
     if (was == null) return;
-    CityMaps.takeBack(player);
     player.removeAllEffects();
     // First, as some of these change how much health there can be.
     for (MobEffectInstance e : was.effects) player.addEffect(new MobEffectInstance(e));

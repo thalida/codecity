@@ -109,7 +109,7 @@
     },
     "ICON_SIZE": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.65,
       "label": "Door icon size",
       "tip": "How wide the icon in front of the name by a door is, in blocks. At 0 there is none.",
       "min": 0,
@@ -118,7 +118,7 @@
     },
     "NAME_SIZE": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.42,
       "label": "Door name size",
       "tip": "How tall the file name by a door is, in blocks.",
       "min": 0.1,
@@ -158,6 +158,15 @@
       "tip": "How many blocks away a building or a street's entrance can be to show its card.",
       "min": 8,
       "max": 256,
+      "step": 8
+    },
+    "FLYING": {
+      "kind": "slider",
+      "default": 256,
+      "label": "Card distance when flying",
+      "tip": "How many blocks away a building or a street can be to show its card while you fly.",
+      "min": 8,
+      "max": 512,
       "step": 8
     },
     "DELAY": {
@@ -205,7 +214,7 @@
     },
     "SIZE": {
       "kind": "slider",
-      "default": 5,
+      "default": 6.5,
       "label": "Icon size",
       "tip": "How wide an icon is, in blocks.",
       "min": 1,
@@ -291,7 +300,7 @@
       "kind": "slider",
       "default": 10,
       "label": "Hill height",
-      "tip": "How high the hills in and around the city go, in blocks. At 0 the land is flat.",
+      "tip": "How strongly the land rises and dips. 10 is as Minecraft's own plains do, and at 0 it is flat.",
       "min": 0,
       "max": 40,
       "step": 1
@@ -307,21 +316,21 @@
     },
     "RISE": {
       "kind": "slider",
-      "default": 32,
+      "default": 60,
       "label": "Hill distance",
-      "tip": "How many blocks past the level ground the hills take to reach their full height. Lower makes them steeper.",
+      "tip": "How many blocks past the level ground the land takes to get back to its own height. Lower makes it steeper.",
       "min": 8,
       "max": 200,
       "step": 1
     },
     "WIDTH": {
       "kind": "slider",
-      "default": 90,
+      "default": 1,
       "label": "Hill width",
-      "tip": "About how many blocks it is from one hill to the next. Lower makes more and smaller hills.",
-      "min": 20,
-      "max": 400,
-      "step": 5
+      "tip": "How wide the rises and dips are, next to those of Minecraft's own plains. Lower makes more and smaller ones.",
+      "min": 0.25,
+      "max": 4,
+      "step": 0.05
     }
   },
   "PLAZA": {
@@ -368,6 +377,53 @@
       "min": 0.25,
       "max": 8,
       "step": 0.25
+    },
+    "FORM": {
+      "kind": "select",
+      "default": "gem",
+      "label": "Gem form",
+      "tip": "What the gem is: a tesseract made of two gems, one made of two cubes, or the plain gem of the web app.",
+      "options": [
+        {
+          "value": "gem",
+          "label": "Gem tesseract"
+        },
+        {
+          "value": "cube",
+          "label": "Cube tesseract"
+        },
+        {
+          "value": "plain",
+          "label": "Plain gem"
+        }
+      ]
+    },
+    "TURN": {
+      "kind": "slider",
+      "default": 16,
+      "label": "Gem turns inside out in",
+      "tip": "How many seconds a tesseract takes to turn itself inside out once.",
+      "min": 2,
+      "max": 120,
+      "step": 1
+    },
+    "INSIDE": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Gem depth",
+      "tip": "How much smaller a tesseract's inner half is than its outer one.",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05
+    },
+    "CLEAR": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Gem glassiness",
+      "tip": "How solid the outer half of a tesseract is. At 0 only its inner half and its edges show.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
     }
   },
   "STREET_LIFE": {
@@ -448,6 +504,24 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "ARCH_SOUND": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Arch sounds",
+      "tip": "How loud the sound of going in under an arch is. What it plays, each style's pack says. 0 is silent.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ARCH_AGAIN": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Arches stay quiet for",
+      "tip": "How many seconds go by before the same arch sounds again, so stepping back and forth under it doesn't.",
+      "min": 0,
+      "max": 60,
+      "step": 1
     },
     "WAKE_REACH": {
       "kind": "slider",
@@ -587,12 +661,21 @@
     },
     "HEIGHT": {
       "kind": "slider",
-      "default": 1,
+      "default": 0.8,
       "label": "Name height",
-      "tip": "How far above its street's entrance a name floats, in blocks.",
+      "tip": "How high a street's name hangs, as a share of how tall its entrance is. 1 is level with the top.",
       "min": 0,
-      "max": 32,
-      "step": 1
+      "max": 2,
+      "step": 0.05
+    },
+    "FRONT": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Name in front",
+      "tip": "How many blocks in front of its entrance a street's name hangs, on whichever side you are.",
+      "min": 0,
+      "max": 8,
+      "step": 0.5
     },
     "ROOM": {
       "kind": "slider",
@@ -782,6 +865,62 @@
       "min": 50,
       "max": 2000,
       "step": 50
+    },
+    "FOLLOWS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Name follows your look",
+      "tip": "The city's name slides up the gem's beam to where you look, and back down."
+    },
+    "FOLLOW_SPEED": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Name follow speed",
+      "tip": "How quickly the name goes where you look. Lower floats more slowly behind.",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5
+    },
+    "HIGHEST": {
+      "kind": "slider",
+      "default": 300,
+      "label": "Highest name",
+      "tip": "How many blocks up the gem's beam the name goes at most.",
+      "min": 50,
+      "max": 1000,
+      "step": 25
+    }
+  },
+  "CITY_TITLE": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show the name on arrival",
+      "tip": "Writes the city's name across your screen as you arrive."
+    },
+    "ABOUT": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Line under the name",
+      "tip": "Says whose city it is, and how many files and folders it has."
+    },
+    "FADE": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Arrival name fades in",
+      "tip": "How many seconds the name takes to come and to go.",
+      "min": 0,
+      "max": 5,
+      "step": 0.25
+    },
+    "STAY": {
+      "kind": "slider",
+      "default": 3.5,
+      "label": "Arrival name stays",
+      "tip": "How many seconds the name stays.",
+      "min": 0.5,
+      "max": 15,
+      "step": 0.5
     }
   }
 }

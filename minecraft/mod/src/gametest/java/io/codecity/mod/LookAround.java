@@ -9,17 +9,19 @@ import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Facing;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
+import io.codecity.core.render.Plains;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.WorldSettings;
 import io.codecity.mod.pack.Builder;
-import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
-import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack.Ground;
+import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
@@ -90,6 +92,8 @@ public final class LookAround implements FabricClientGameTest {
               if (FileCard.file() != null || FileCard.street() != null) out.add("a card");
               if (StreetSounds.isHeard()) out.add("a hum");
               if (CityTouch.glowing() > 0) out.add("lights");
+              if (CityTitle.isShown()) out.add("a title");
+              if (ArchSounds.isPlaying()) out.add("an arch's notes");
               if (CitySky.isOver(mc.level)) out.add("the sky and fog");
               return out;
             });
@@ -108,7 +112,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("map", "streets", "roads", "gem", "life", "pictures", "plots", "empty")
+        Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots", "empty")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -141,6 +145,18 @@ public final class LookAround implements FabricClientGameTest {
         game.waitTicks(40);
         untouched(game, "after a visit");
         shoot(game, "gem-home");
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("names")) {
+        names(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("grown")) {
+        grown(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("land")) {
+        land(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("life")) {
@@ -250,7 +266,8 @@ public final class LookAround implements FabricClientGameTest {
                 Collectors.toList()));
     byStyle.forEach((k, v) -> CodeCityMod.LOG.info("LOOK style {} has {} files", k, v.size()));
 
-    CityDrawing fresh = CityDrawing.of(city, packs, new Builder(blocks));
+    CityDrawing fresh =
+        CityDrawing.of(city, packs, new Builder(blocks), server.registryAccess());
     long start = System.nanoTime();
     List<CityBuilding> some = files.subList(0, Math.min(60, files.size()));
     for (CityBuilding b : some) fresh.buildings().in(b, 0, 0);
@@ -376,7 +393,7 @@ public final class LookAround implements FabricClientGameTest {
   }
 
   private static void turnOff(ClientGameTestContext game, Set<String> parts) {
-    WorldSettings some = WorldSettings.read("{}");
+    WorldSettings some = WorldSettings.shipped();
     for (WorldSettings.Field f : WorldSettings.fields())
       if (parts.contains(f.group() + " " + f.key())) {
         if (f.kind().equals("toggle")) some.set(f, false);
@@ -414,7 +431,7 @@ public final class LookAround implements FabricClientGameTest {
       for (int age : new int[] {0, 50, 100}) {
         int row = style;
         int back = 40;
-        int[] ends = world.getServer().computeOnServer(s -> stand(s, row, sizes, age, back));
+        int[] ends = world.getServer().computeOnServer(s -> stand(s, row, sizes, age, back, 0));
         String name = "arches-" + style + (age == 0 ? "-new" : age == 50 ? "-worn" : "-old");
         fly(game, world, ends[4] / 2.0, HIGH + 9, back + 40, 180, 2);
         shoot(game, name + "-all");
@@ -455,10 +472,24 @@ public final class LookAround implements FabricClientGameTest {
       List<String> four =
           IntStream.range(0, 4).mapToObj(i -> names.get(i % names.size())).toList();
       for (int age : new int[] {0, 50, 100}) {
-        int[] ends = world.getServer().computeOnServer(s -> stand(s, style, four, age, back));
+        int[] ends = world.getServer().computeOnServer(s -> stand(s, style, four, age, back, 0));
         fly(game, world, ends[3] / 2.0, HIGH + 4 + size, back + ends[3] * 0.5, 180, -3);
         shoot(game, "gates-" + style + "-" + (size + 1) + "-" + age);
       }
+    }
+  }
+
+  /** Along the oldest street there can be in each era, a narrow one and a wide one. */
+  private static void grown(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    List<String> sizes = List.of("street", "high_street");
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      int[] ends = world.getServer().computeOnServer(s -> stand(s, row, sizes, 100, 0, 60));
+      fly(game, world, ends[1] / 2.0, HIGH + 10, -9, 180, 30);
+      shoot(game, "grown-" + style);
     }
   }
 
@@ -467,9 +498,9 @@ public final class LookAround implements FabricClientGameTest {
         server.getResourceManager(), server.registryAccess().lookupOrThrow(Registries.BLOCK));
   }
 
-  /** Lays the start of a street of each size on a lawn, and says where each one ends. */
+  /** Lays the start of streets on a lawn, at least that long, and says where each one ends. */
   private static int[] stand(
-      MinecraftServer server, int style, List<String> sizes, double age, int back) {
+      MinecraftServer server, int style, List<String> sizes, double age, int back, int least) {
     ServerLevel level = player(server).level();
     Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
     BuildingPack pack = packs(server).styles().get(style).getFirst();
@@ -479,7 +510,7 @@ public final class LookAround implements FabricClientGameTest {
     for (int i = 0; i < sizes.size(); i++) {
       Building piece = pack.buildings().get(sizes.get(i));
       int wide = piece.size().getX();
-      int deep = piece.size().getZ();
+      int deep = Math.max(least, piece.size().getZ());
       Ground ground = new Ground(wide, deep, age, i);
       BlockPos corner = new BlockPos(x, HIGH + 1, back - deep);
       pack.lay(sizes.get(i), ground, Optional.empty(), builder)
@@ -489,7 +520,7 @@ public final class LookAround implements FabricClientGameTest {
       ends[i] = x - GAP;
     }
     show(
-        level, all, new BlockPos(-12, HIGH, back - 30), new BlockPos(x + 12, HIGH + 24, back + 30));
+        level, all, new BlockPos(-12, HIGH, back - 30 - least), new BlockPos(x + 12 + least, HIGH + 24 + least, back + 30));
     return ends;
   }
 
@@ -524,8 +555,25 @@ public final class LookAround implements FabricClientGameTest {
   /** On the way in, from under it, from down the main street and from the far side of the city. */
   private static void gem(ClientGameTestContext game, TestSingleplayerContext world) {
     BlockRect all = world.getServer().computeOnServer(LookAround::city).bounds();
+    game.waitFor(mc -> CityTitle.isShown(), WAIT_TICKS);
+    game.waitTicks(35);
+    game.takeScreenshot(TestScreenshotOptions.of("look-gem-title").withSize(1600, 1000));
     game.waitTicks(100);
     shoot(game, "gem-arriving");
+    for (String form : List.of("plain", "gem", "cube")) {
+      game.runOnClient(mc -> gemForm(form));
+      for (int i = 0; i < 4; i++) {
+        fly(game, world, 0.5, 28, 26, 180, -15);
+        game.waitTicks(40);
+        shoot(game, "gem-form-" + form + "-" + i);
+      }
+    }
+    game.runOnClient(mc -> gemForm("gem"));
+    for (int up : new int[] {20, 50, 75}) {
+      fly(game, world, 0.5, 2, -30, 0, -up);
+      game.waitTicks(60);
+      shoot(game, "gem-look-up-" + up);
+    }
     fly(game, world, 0.5, 3, 40, 180, -15);
     shoot(game, "gem-behind");
     fly(game, world, 0.5, 5, -60, 0, -10);
@@ -539,6 +587,54 @@ public final class LookAround implements FabricClientGameTest {
     double away = Math.toDegrees(Math.atan2(all.maxX(), 14 - all.minZ()));
     fly(game, world, all.maxX(), 90, all.minZ(), (float) away, 5);
     shoot(game, "gem-from-afar");
+  }
+
+  /** The name of a street of each width, from outside, from inside and from the side. */
+  private static void names(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> !IconRenderer.streets().isEmpty(), WAIT_TICKS);
+    List<CityIcons.Street> all = game.computeOnClient(mc -> IconRenderer.streets());
+    Map<Float, CityIcons.Street> wide = new TreeMap<>();
+    all.stream()
+        .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
+        .forEach(s -> wide.putIfAbsent(s.width(), s));
+    for (CityIcons.Street s : wide.values()) {
+      double back = 8 + s.width();
+      for (int turn : new int[] {0, 50, 180}) {
+        double from = s.way() + Math.toRadians(turn);
+        fly(
+            game, world, s.x() + back * Math.sin(from), s.ground() + 1,
+            s.z() + back * Math.cos(from), (float) Math.toDegrees(Math.PI - from), -10);
+        shoot(game, "names-%02d-%03d".formatted((int) s.width(), turn));
+      }
+    }
+  }
+
+  /** The country around the city, from the ground, from the air and as numbers. */
+  private static void land(ClientGameTestContext game, TestSingleplayerContext world) {
+    BlockRect all = world.getServer().computeOnServer(LookAround::city).bounds();
+    var natural =
+        world.getServer().computeOnServer(
+            s -> CityLand.of(s.registryAccess(), city(s).name().hashCode()));
+    TreeMap<Integer, Integer> found = new TreeMap<>();
+    for (int cx = -40; cx < 40; cx++)
+      for (int cz = -40; cz < 40; cz++)
+        for (double h : natural.heights(cx, cz)) found.merge((int) h, 1, Integer::sum);
+    CodeCityMod.LOG.info("LOOK land heights {}", found);
+    double x = (all.minX() + all.maxX()) / 2.0;
+    fly(game, world, all.maxX() + 60, 12, x, -90, 5);
+    shoot(game, "land-out");
+    fly(game, world, all.minX() - 90, 14, all.minZ() / 2.0, -90, 8);
+    shoot(game, "land-to-city");
+    fly(game, world, all.maxX() + 40, 60, all.minZ() / 2.0, -90, 30);
+    shoot(game, "land-above");
+    fly(game, world, all.maxX() + 20, 110, all.maxZ() + 60, 135, 35);
+    shoot(game, "land-high");
+  }
+
+  private static void gemForm(String form) {
+    WorldSettings s = WorldSettings.shipped();
+    s.choose(new WorldSettings.Field("START_GEM", "FORM"), form);
+    s.use();
   }
 
   /** The front and one side of a building with each kind of picture. */
@@ -610,7 +706,8 @@ public final class LookAround implements FabricClientGameTest {
         City city =
             new City(
                 "failed", repo("a/b"), "", List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base);
-        CityRenderer r = new CityRenderer(city, 0, SettingsLoader.plains(), x -> true);
+        CityRenderer r = new CityRenderer(
+                city, 0, SettingsLoader.plains(), Plains.Shape.FLAT, x -> true);
         for (int cx = 0; cx <= plot >> 4; cx++)
           for (int cz = 0; cz <= plot >> 4; cz++)
             r.renderChunk(
@@ -714,6 +811,7 @@ public final class LookAround implements FabricClientGameTest {
           game.computeOnClient(mc -> StreetSounds.creaks()));
       road(game, world, p, name, 6, 0, 3, 5);
       int before = game.computeOnClient(mc -> CityTouch.answered());
+      int arches = game.computeOnClient(mc -> ArchSounds.heard());
       Turned road = new Turned(p.road(), p.entrance());
       int most = 0;
       for (int in = -4; in < road.deep(); in += 2) {
@@ -724,6 +822,9 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info(
           "LOOK {} blocks answered along it, and {} lights woke at once",
           game.computeOnClient(mc -> CityTouch.answered()) - before, most);
+      CodeCityMod.LOG.info(
+          "LOOK its arch sounded {} times",
+          game.computeOnClient(mc -> ArchSounds.heard()) - arches);
       if (most > 0) shoot(game, "life-" + n + "-walked");
     }
     CodeCityMod.LOG.info(

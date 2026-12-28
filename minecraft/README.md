@@ -26,6 +26,9 @@ just mc-look owner/repo gates-0 # only the first era's gates by day, four of eac
 just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
 just mc-look owner/repo gem # only the gem at the start, from near and far
+just mc-look owner/repo names # only the name of a street of each width, from three sides
+just mc-look owner/repo grown # only the oldest streets there can be, in every era
+just mc-look owner/repo land # only the country around the city
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
 just mc-look owner/repo plots # only the markers around a few plots
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
@@ -51,7 +54,8 @@ In the game, operators can use:
 
 A city never touches your own game. Everyone can fly there, and nothing hurts them
 or uses up what they carry. Health, hunger and effects go back to what they were
-when you leave, and the city's map stays behind.
+when you leave, and the city's map stays behind. Once the last person has left, the
+city's world is deleted. Only its layout and where everyone has been are kept.
 
 ## The building packs
 
@@ -115,12 +119,19 @@ sends each player where the icons of their city go (`CityIcons`), and
 `IconRenderer` draws each in its building's color, the `icon` one in
 `colour-families.json`. The file's icon and name show again, smaller, where the
 way to its door meets the street, and a street's name hangs over its entrance
-beside a folder. Names over roofs are off, and `FILE_NAMES` turns them on. None of
+beside a folder. It moves to whichever side of the arch you are on, in your own game
+only. The main street has none, as the city's name is right over it. Names over roofs are off, and `FILE_NAMES` turns them on. None of
 these are blocks or entities, so nothing about them is saved.
 
 **The gem** from the web app hangs over the plaza, with a light going up from inside it that
-shows from anywhere in the city (`GemRenderer`). CodeCity's own `GEM` settings say how it
-looks and moves; `START_GEM` has its height and its light.
+shows from anywhere in the city (`GemRenderer`). It is a tesseract (`Tesseract`): two gems joined
+through a fourth direction, turning inside out, with the outer one half see-through. `START_GEM`'s form makes it one of two cubes, or the
+web app's plain gem. CodeCity's own `GEM` settings say how it looks and moves; `START_GEM` has its
+height and its light.
+
+**The city's name** floats over the gem (`CityName`), and goes up and down the light to stay where
+you look. It also shows across the screen of whoever arrives (`CityTitle`), as one of the game's own
+titles. The `CITY_NAME` and `CITY_TITLE` settings change both.
 
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
 Each file's icon is on its roof, with an arrow at its door. Right-click switches between the city
@@ -136,7 +147,8 @@ turn them off or change how many there are. `studio/tools/markers.py` draws the 
 street you are on or whose sign you look at.
 `FileCard` finds it from the block in the middle of the screen, and `FileFacts`
 words it. Its arrow turns towards the front door as you move, and goes away once you face it. The `FILE_CARD`
-settings turn it off, move it to the left, middle or right, or change how far it reaches and how long
+settings turn it off, move it to the left, middle or right, or change how far it reaches, on foot and
+while flying, and how long
 you have to look at something before it shows.
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
@@ -144,22 +156,26 @@ buildings, streets and chunks are made through `Safely`: what fails is left out 
 runs every frame turns itself off instead. Tests look for these failures, since players won't see
 them.
 
-**Pictures** hang on all four sides of picture files' buildings, and CodeCity's pattern of the
+**Pictures** hang on the front of picture files' buildings, and CodeCity's pattern of the
 bytes on other binary files'. Each player's game asks codecity.io for the ones nearby
 (`PictureRenderer`), sending only the repo's address and branch and the file's path.
 Each hangs in a frame from the building's own pack, made of blocks (`Billboards`). A frame takes the
-largest free spot on its side, never one another frame needs, and a side without room gets none. The
+largest free spot on the front, clear of the door, and a front without room gets none. The
 game keeps where they are with each chunk (`CityPictures`). They are painted in large pixels, like the
 game's own paintings. Java can't read webp or video, so those show their bytes, and svg files show
 nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
-(`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`), and
-dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on the streets left alone
+(`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`),
+going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`), and dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on the streets left alone
 the longest. `CityLife` ranks a city's streets against each other, so every city has some. The newest
 streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
 for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
+
+**The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
+does it, with grass and flowers but no water, trees or animals. `Plains` brings it level with what
+is built. The `PLAINS` settings change how much it rises and how soon.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, its first file the style, and

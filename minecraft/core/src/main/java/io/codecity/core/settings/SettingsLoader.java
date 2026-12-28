@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -100,7 +101,11 @@ public final class SettingsLoader {
             number(world, store, "GLOW_OUTER_SCALE"),
             number(world, store, "GLOW_OUTER_OPACITY") * bright),
         cycles ? number(world, store, "GLOW_CYCLE_PERIOD_SECONDS") : 0,
-        beam ? number(world, "START_GEM", "BEAM_WIDTH") : 0);
+        beam ? number(world, "START_GEM", "BEAM_WIDTH") : 0,
+        GemLook.Form.valueOf(value(world, "START_GEM", "FORM").getAsString().toUpperCase(Locale.ROOT)),
+        number(world, "START_GEM", "TURN"),
+        number(world, "START_GEM", "INSIDE"),
+        number(world, "START_GEM", "CLEAR"));
   }
 
   /** The city's name over its gem. */
@@ -115,6 +120,8 @@ public final class SettingsLoader {
         tallest * number(world, web, "HEIGHT_PCT") / 100,
         number(world, own, "WIDEST"),
         number(world, own, "FAR"),
+        value(world, own, "FOLLOWS").getAsBoolean() ? number(world, own, "HIGHEST") : 0,
+        number(world, own, "FOLLOW_SPEED"),
         number(world, own, "DEPTH"),
         rgb(value(world, web, "TEXT_COLOR")),
         rgb(value(world, own, "EDGE_COLOR")),
@@ -159,9 +166,9 @@ public final class SettingsLoader {
   }
 
   /** How many blocks away a building can be to show its file's card. 0 is never. */
-  public static double fileCardDistance() {
+  public static double fileCardDistance(boolean flying) {
     boolean shown = value(world, "FILE_CARD", "SHOWN").getAsBoolean();
-    return shown ? number(world, "FILE_CARD", "DISTANCE") : 0;
+    return shown ? number(world, "FILE_CARD", flying ? "FLYING" : "DISTANCE") : 0;
   }
 
   /** For how many seconds someone has to look at one thing before its card shows. */
@@ -223,6 +230,16 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "WAKE_REACH");
   }
 
+  /** How loud arches are when someone goes in under them. */
+  public static double archLoudness() {
+    return number(world, "STREET_LIFE", "ARCH_SOUND");
+  }
+
+  /** How many seconds the same arch then stays quiet. */
+  public static double archAgain() {
+    return number(world, "STREET_LIFE", "ARCH_AGAIN");
+  }
+
   /** How much brighter a dim light gets, in the game's 15 steps. */
   public static double wakeRise() {
     return number(world, "STREET_LIFE", "WAKE_RISE");
@@ -278,13 +295,19 @@ public final class SettingsLoader {
     return number(world, "WORLD", "GROUND_BUFFER_PERCENT") / 100;
   }
 
-  /** The hills in and around a city. */
+  /** How level the land is around what is built. */
   public static Plains.Land plains() {
     return new Plains.Land(
-        (int) number(world, "PLAINS", "HILLS"),
         (int) number(world, "PLAINS", "LEVEL"),
-        (int) number(world, "PLAINS", "RISE"),
-        (int) number(world, "PLAINS", "WIDTH"));
+        (int) number(world, "PLAINS", "RISE"));
+  }
+
+  public static double plainsHills() {
+    return number(world, "PLAINS", "HILLS");
+  }
+
+  public static double plainsWidth() {
+    return number(world, "PLAINS", "WIDTH");
   }
 
   public static FogSettings worldFog() {
@@ -303,9 +326,14 @@ public final class SettingsLoader {
     return shown ? (int) number(world, "STREET_NAMES", "MOST") : 0;
   }
 
-  /** Blocks between the top of a street's entrance and its name. */
+  /** How high a street's name hangs, as a share of how tall its entrance is. */
   public static double streetNameHeight() {
     return number(world, "STREET_NAMES", "HEIGHT");
+  }
+
+  /** Blocks between a street's entrance and the name in front of it. */
+  public static double streetNameFront() {
+    return number(world, "STREET_NAMES", "FRONT");
   }
 
   /** How tall a street's name is, as a share of how wide the street is. */
@@ -376,6 +404,16 @@ public final class SettingsLoader {
         (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
         number(world, own, "UNEVEN"));
+  }
+
+  /** The city's name across the screen of whoever arrives. */
+  public static TitleLook title() {
+    String own = "CITY_TITLE";
+    return new TitleLook(
+        value(world, own, "SHOWN").getAsBoolean(),
+        value(world, own, "ABOUT").getAsBoolean(),
+        number(world, own, "FADE"),
+        number(world, own, "STAY"));
   }
 
   public static boolean citiesLetYouFly() {

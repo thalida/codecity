@@ -9,10 +9,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -64,6 +68,8 @@ public final class CityWorlds {
   private final Packs packs;
   private final Builder builder;
   private final Map<Integer, Supplier<Optional<CityDrawing>>> drawings = new ConcurrentHashMap<>();
+  /** The open worlds someone has been in, as one just opened is still waiting for its visitor. */
+  private final Set<ResourceKey<Level>> visited = new HashSet<>();
 
   CityWorlds(MinecraftServer server, CityStore cities) {
     this.server = server;
@@ -84,24 +90,24 @@ public final class CityWorlds {
   }
 
   /**
-   * Opens every saved city's world. Minecraft sends a returning player to the overworld if theirs
-   * isn't open yet, so this runs before anyone can join.
+   * Opens the worlds someone was still in when the game stopped, and deletes what else is left.
+   * Minecraft sends a returning player to the overworld if theirs isn't open yet, so this runs
+   * before anyone can join.
    */
-  void openAll() {
-    cities.list().forEach(this::open);
-    for (CityStore.Entry e : cities.list()) deleteOlder(e);
-  }
-
-  /** Any world of the city from before it was last built, such as after a crash. */
-  private void deleteOlder(CityStore.Entry city) {
-    Path now = folder(key(city));
-    String name = Integer.toString(city.number());
-    if (!Files.isDirectory(now.getParent())) return;
-    try (Stream<Path> all = Files.list(now.getParent())) {
-      all.filter(p -> p.getFileName().toString().matches(name + "(-\\d+)?") && !p.equals(now))
-          .forEach(CityWorlds::delete);
+  void openLeft() {
+    Set<Path> kept = new HashSet<>();
+    for (CityStore.Entry city : cities.list()) {
+      Path folder = folder(key(city));
+      if (!Files.isDirectory(folder)) continue;
+      open(city);
+      kept.add(folder);
+    }
+    Path all = folder(ResourceKey.create(Registries.DIMENSION, CodeCityMod.id(PATH + 0))).getParent();
+    if (!Files.isDirectory(all)) return;
+    try (Stream<Path> found = Files.list(all)) {
+      found.filter(p -> !kept.contains(p)).forEach(CityWorlds::delete);
     } catch (IOException e) {
-      CodeCityMod.LOG.warn("Can't look for older worlds of {}", city.name(), e);
+      CodeCityMod.LOG.warn("Can't look for old city worlds in {}", all, e);
     }
   }
 
@@ -127,12 +133,24 @@ public final class CityWorlds {
     return found;
   }
 
-  /** Closes and deletes the worlds of cities built again since, once nobody and nothing is there. */
-  void closeOlder() {
-    for (CityStore.Entry city : cities.list())
-      for (ServerLevel level : older(city))
-        if (level.players().isEmpty() && level.getChunkSource().getLoadedChunksCount() == 0)
-          close(level);
+  /** Someone came in, however short they stay and whichever way they came. */
+  void entered(ServerLevel level) {
+    if (isCity(level.dimension())) visited.add(level.dimension());
+  }
+
+  /** Closes and deletes every city's world once the last one there has left. */
+  void closeLeft() {
+    for (ServerLevel level : List.copyOf(levels())) {
+      ResourceKey<Level> key = level.dimension();
+      if (!isCity(key)) continue;
+      if (level.players().isEmpty()
+          && visited.contains(key)
+          && level.getChunkSource().getLoadedChunksCount() == 0) close(level);
+    }
+  }
+
+  private Collection<ServerLevel> levels() {
+    return ((MinecraftServerAccessor) server).codecity$levels().values();
   }
 
   private void close(ServerLevel level) {
@@ -147,8 +165,23 @@ public final class CityWorlds {
       CodeCityMod.LOG.warn("Can't close {}", level.dimension().identifier(), e);
       return;
     }
+    visited.remove(level.dimension());
+    int number = number(level.dimension());
+    if (levels().stream().noneMatch(l -> isCity(l.dimension()) && number(l.dimension()) == number)) {
+      drawings.remove(number);
+      cities.rest(number);
+    }
     Path folder = folder(level.dimension());
-    Util.ioPool().execute(() -> delete(folder));
+    if (!Files.isDirectory(folder)) return;
+    // Moved out of the way first, as the same city may open again before all of it is deleted.
+    Path gone = folder.resolveSibling("left-" + UUID.randomUUID());
+    try {
+      Files.move(folder, gone);
+    } catch (IOException e) {
+      CodeCityMod.LOG.warn("Can't move the old world {}", folder, e);
+      return;
+    }
+    Util.ioPool().execute(() -> delete(gone));
   }
 
   public ServerLevel open(CityStore.Entry entry) {
@@ -239,7 +272,7 @@ public final class CityWorlds {
                 Optional<City> city = cities.city(n);
                 if (city.isEmpty()) return Optional.empty();
                 if (drawn == null || city.get() != drawn.city())
-                  drawn = CityDrawing.of(city.get(), packs, builder);
+                  drawn = CityDrawing.of(city.get(), packs, builder, server.registryAccess());
                 return Optional.of(drawn);
               }
             });

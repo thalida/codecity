@@ -13,11 +13,22 @@ import java.util.List;
  * @param bobs how fast it goes up and down, in radians a second
  * @param bob how far it does, as a share of its radius
  * @param beam how wide the light going up from it is; 0 is none
+ * @param turn how long it takes to turn itself inside out once, in seconds
+ * @param inside how small its far half gets, from 0, as big as the near one, to 1, nearly nothing
+ * @param clear how solid the sides of a tesseract's outer half are, from 0 to 1
  */
 public record GemLook(
     int sides, double radius, double least, double lift, List<Integer> faces, int edges,
     double opacity,
-    double spin, double bobs, double bob, Halo inner, Halo outer, double cycle, double beam) {
+    double spin, double bobs, double bob, Halo inner, Halo outer, double cycle, double beam, Form form,
+    double turn, double inside, double clear) {
+  /** A tesseract made of two gems or of two cubes, or the plain gem of the web app. */
+  public enum Form {
+    GEM,
+    CUBE,
+    PLAIN
+  }
+
   /** A clear shell of light around it, as wide as this many of its radiuses. 0 strength is none. */
   public record Halo(double width, double strength) {}
 
@@ -34,6 +45,13 @@ public record GemLook(
     int from = faces.get((int) step % faces.size());
     int to = faces.get(((int) step + 1) % faces.size());
     return blend(from, to, step - Math.floor(step));
+  }
+
+  /** Its sides' colors one after the other, whether or not its light goes through them. */
+  public int across(double share) {
+    double step = Math.clamp(share, 0, 1) * (faces.size() - 1);
+    int from = (int) step;
+    return blend(faces.get(from), faces.get(Math.min(from + 1, faces.size() - 1)), step - from);
   }
 
   private static int blend(int from, int to, double by) {

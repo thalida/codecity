@@ -69,13 +69,25 @@ public record CityIcons(
           ByteBufCodecs.STRING_UTF8, Air.Touch::blocks,
           ByteBufCodecs.STRING_UTF8, Air.Touch::sound,
           ByteBufCodecs.STRING_UTF8, Air.Touch::particle,
+          ByteBufCodecs.DOUBLE, Air.Touch::loud,
           Air.Touch::new);
+
+  private static final StreamCodec<ByteBuf, Air.Arrival> ARRIVAL =
+      StreamCodec.composite(
+          ByteBufCodecs.STRING_UTF8, Air.Arrival::sound,
+          ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.VAR_INT),
+          a -> new ArrayList<>(a.notes()),
+          ByteBufCodecs.DOUBLE, Air.Arrival::apart,
+          ByteBufCodecs.DOUBLE, Air.Arrival::fades,
+          ByteBufCodecs.DOUBLE, Air.Arrival::loud,
+          Air.Arrival::new);
 
   private static final StreamCodec<ByteBuf, Air> AIR =
       StreamCodec.composite(
           ByteBufCodecs.collection(ArrayList::new, DRIFT), a -> new ArrayList<>(a.drifts()),
           ByteBufCodecs.STRING_UTF8, Air::music,
           ByteBufCodecs.collection(ArrayList::new, TOUCH), a -> new ArrayList<>(a.touches()),
+          ARRIVAL, Air::arrival,
           Air::new);
 
   /** Something that is null when nobody knows it. */
@@ -126,6 +138,7 @@ public record CityIcons(
    *
    * @param y the top of the entrance
    * @param width how wide the street is
+   * @param deep how far the entrance sticks out from under its top, to either side
    * @param name the street's own, seen on the way in
    * @param out the one it leaves, seen on the way out
    * @param way the direction out, as an angle around the vertical
@@ -135,11 +148,22 @@ public record CityIcons(
    * @param air what its style fills the air with
    */
   public record Street(
-      float x, float y, float z, float width, String name, String out, float way,
+      float x, float y, float z, float width, float deep, String name, String out, float way,
       String path, BlockRect road, float ground, FolderFacts facts, Air air) {
     /** What is ahead of someone here. */
     String seenFrom(Vec3 eye) {
-      return (eye.x - x) * Math.sin(way) + (eye.z - z) * Math.cos(way) < 0 ? out : name;
+      return isIn(eye) ? out : name;
+    }
+
+    /** Whether someone is past its entrance. */
+    boolean isIn(Vec3 at) {
+      return (at.x - x) * Math.sin(way) + (at.z - z) * Math.cos(way) < 0;
+    }
+
+    /** Whether someone here is under its entrance, or right in front of it or behind it. */
+    boolean isUnder(Vec3 at) {
+      double aside = (at.x - x) * Math.cos(way) - (at.z - z) * Math.sin(way);
+      return Math.abs(aside) <= width / 2 && at.y >= ground - 1 && at.y < y;
     }
 
     static final StreamCodec<ByteBuf, Street> CODEC =
@@ -148,6 +172,7 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Street::y,
             ByteBufCodecs.FLOAT, Street::z,
             ByteBufCodecs.FLOAT, Street::width,
+            ByteBufCodecs.FLOAT, Street::deep,
             ByteBufCodecs.STRING_UTF8, Street::name,
             ByteBufCodecs.STRING_UTF8, Street::out,
             ByteBufCodecs.FLOAT, Street::way,
@@ -227,7 +252,8 @@ public record CityIcons(
           case WEST -> -Math.PI / 2;
         };
     return new Street(
-        (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(), own.name(),
+        (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(),
+        (float) e.out(), own.name(),
         (from == null ? own : from).name(), (float) way,
         own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air());
   }

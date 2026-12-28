@@ -41,6 +41,7 @@ public final class WorldSettings {
           new Field("DOOR_LABELS", "MOST"),
           new Field("FILE_CARD", "SHOWN"),
           new Field("FILE_CARD", "DISTANCE"),
+          new Field("FILE_CARD", "FLYING"),
           new Field("FILE_CARD", "DELAY"),
           new Field("FILE_CARD", "DOOR"),
           new Field("FILE_CARD", "PLACE"),
@@ -56,6 +57,8 @@ public final class WorldSettings {
           new Field("STREET_LIFE", "FOG_SIGHT"),
           new Field("STREET_LIFE", "TOUCH_REACH"),
           new Field("STREET_LIFE", "TOUCH_SOUND"),
+          new Field("STREET_LIFE", "ARCH_SOUND"),
+          new Field("STREET_LIFE", "ARCH_AGAIN"),
           new Field("STREET_LIFE", "WAKE_REACH"),
           new Field("STREET_LIFE", "WAKE_RISE"),
           new Field("STREET_LIFE", "HUM"),
@@ -63,6 +66,7 @@ public final class WorldSettings {
           new Field("STREET_LIFE", "CREAKS_EVERY"),
           new Field("STREET_NAMES", "SHOWN"),
           new Field("STREET_NAMES", "HEIGHT"),
+          new Field("STREET_NAMES", "FRONT"),
           new Field("STREET_NAMES", "ROOM"),
           new Field("STREET_NAMES", "SYMBOL"),
           new Field("STREET_NAMES", "MOST"),
@@ -106,6 +110,10 @@ public final class WorldSettings {
           new Field("START_GEM", "HEIGHT"),
           new Field("START_GEM", "BEAM"),
           new Field("START_GEM", "BEAM_WIDTH"),
+          new Field("START_GEM", "FORM"),
+          new Field("START_GEM", "TURN"),
+          new Field("START_GEM", "INSIDE"),
+          new Field("START_GEM", "CLEAR"),
           new Field("REPO_LABEL", "ENABLED"),
           new Field("REPO_LABEL", "HEIGHT_PCT"),
           new Field("REPO_LABEL", "FONT_SIZE"),
@@ -118,6 +126,13 @@ public final class WorldSettings {
           new Field("CITY_NAME", "DEPTH"),
           new Field("CITY_NAME", "WIDEST"),
           new Field("CITY_NAME", "FAR"),
+          new Field("CITY_NAME", "FOLLOWS"),
+          new Field("CITY_NAME", "FOLLOW_SPEED"),
+          new Field("CITY_NAME", "HIGHEST"),
+          new Field("CITY_TITLE", "SHOWN"),
+          new Field("CITY_TITLE", "ABOUT"),
+          new Field("CITY_TITLE", "FADE"),
+          new Field("CITY_TITLE", "STAY"),
           new Field("PICTURES", "MOST"),
           new Field("PICTURES", "PIXELS"),
           new Field("PICTURES", "UNEVEN"),
@@ -244,6 +259,11 @@ public final class WorldSettings {
 
   private WorldSettings(JsonObject changes) {
     this.changes = changes;
+  }
+
+  /** What the mod comes with. */
+  public static WorldSettings shipped() {
+    return new WorldSettings(SettingsLoader.minecraft());
   }
 
   public static WorldSettings read(String json) {

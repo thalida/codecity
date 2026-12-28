@@ -295,7 +295,7 @@ public final class CityTravel {
 
   static void tick(MinecraftServer server) {
     CodeCityMod.Services services = CodeCityMod.services(server);
-    if (server.getTickCount() % CLOSES_EVERY == 0) services.worlds().closeOlder();
+    if (server.getTickCount() % CLOSES_EVERY == 0) services.worlds().closeLeft();
     for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
       if (player.isDeadOrDying()) continue;
       if (services.stranded().remove(player.getUUID())) sendHome(player);
@@ -330,7 +330,12 @@ public final class CityTravel {
   /** Gives the player's game the city's icons and map, once each time they come to it. */
   private static void showCity(ServerPlayer player, CodeCityMod.Services services) {
     ResourceKey<Level> world = player.level().dimension();
-    if (world == services.shown().put(player.getUUID(), world) || !inCity(player)) return;
+    if (world == services.shown().put(player.getUUID(), world)) return;
+    if (!inCity(player)) {
+      if (SettingsLoader.citiesAreApart()) CityMaps.takeBack(player, null);
+      return;
+    }
+    CityMaps.takeBack(player, CityMaps.id(world));
     int number = CityWorlds.number(world);
     CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool())
         .thenAccept(

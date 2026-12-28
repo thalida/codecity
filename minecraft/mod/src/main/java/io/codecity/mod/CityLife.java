@@ -146,6 +146,7 @@ public final class CityLife {
     // Any corner of the box the game fills, which is farther than its sides.
     double seen = reach + SEEN_FROM * Math.sqrt(3);
     near = streets.stream().filter(s -> s.away(eye) <= seen).map(CityLife::breath).toList();
+    ArchSounds.tick(mc, streets);
     CityTouch.tick(mc, breath(eye).map(b -> b.street.street.air()));
     double thickest = 0;
     for (Living s : streets)

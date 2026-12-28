@@ -103,8 +103,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    the picture is painted on the blocks labelled `picture`.
 2. Have a column and a row of the picture that repeat alone, so it fits a picture of any shape. The
    size it has without them is the smallest one it can be.
-3. Its back goes into the wall and the rest comes out, as far as the plot has room.
-4. It has its building's color, palette and age. The picture itself stays whole: its
+3. It hangs on the building's front only, clear of the door (Thalida). Where the front has little
+   room it gets smaller.
+4. Its back goes into the wall and the rest comes out, as far as the plot has room.
+5. It has its building's color, palette and age. The picture itself stays whole: its
    blocks only say how much light comes through it.
 
 ## Streets
@@ -128,6 +130,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 8. Overgrowth has levels (Thalida): moss blocks take the place of some paving, level with it, and moss
    carpet lies over and around them. Fallen leaves gather everywhere, a few on new streets and a lot
    on old ones, thicker along the edges than in the middle.
+   The path under it all stays easy to see and to walk (Thalida): `STREET_GROWTH` in
+   `tools/write.py` is how much of it every style gets, at every age.
 9. A curb edges every street, open where a door or another street meets it (Thalida).
 10. Things stand beside the road, each one something its era had (Thalida): carts and hay for
     medieval, sealed boxes and vending machines for neon. A small structure used as `thing` is
@@ -170,8 +174,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    the ground, clear of windows and doors, and stone, brick and wood right around them turn
    mossy. Moss also spreads over the walls (`GROWS` and `FAR`), but only from damp places: up from the
    ground, and down from ledges and roof edges. Most walls stay clear, so the file color still shows
-   (Thalida). Only a little of all of it by 50, then more and more. Rows of signs board over some of the
-   windows (`BOARDED`). The mod leaves out anything that came with age and has nothing to hold on
+   (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over
+   (Thalida). The mod leaves out anything that came with age and has nothing to hold on
    to.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every

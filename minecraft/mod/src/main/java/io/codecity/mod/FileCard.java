@@ -101,7 +101,8 @@ public final class FileCard {
 
   private static void look(Minecraft mc) {
     List<CityIcons.Icon> city = IconRenderer.inCity();
-    double most = SettingsLoader.fileCardDistance();
+    boolean flying = mc.player != null && mc.player.getAbilities().flying;
+    double most = SettingsLoader.fileCardDistance(flying);
     Entity eye = mc.getCameraEntity();
     if (city != seenIn || most == 0 || eye == null || city.isEmpty()) {
       seenIn = city;
@@ -162,8 +163,8 @@ public final class FileCard {
   private static boolean isSign(CityIcons.Street s, Vec3 eye, Vec3 to) {
     // Measuring a name is slow, and most of a city's streets are far past what someone looks at.
     double away = eye.distanceTo(new Vec3(s.x(), s.y(), s.z()));
-    return away - s.width() <= eye.distanceTo(to)
-        && StreetNameRenderer.sign(s, eye).clip(eye, to).isPresent();
+    return away - s.width() - s.deep() <= eye.distanceTo(to)
+        && StreetNameRenderer.isSeen(s, eye, to);
   }
 
   /** Whether a block is part of what stands at the start of a street, not the ground there. */

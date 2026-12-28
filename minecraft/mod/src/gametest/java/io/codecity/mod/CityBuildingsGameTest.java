@@ -70,7 +70,7 @@ public class CityBuildingsGameTest {
                 .toList());
     City city = TestCities.build("broken", "weighted-200");
     var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
-    CityDrawing drawing = CityDrawing.of(city, bad, new Builder(blocks));
+    CityDrawing drawing = CityDrawing.of(city, bad, new Builder(blocks), t.getLevel().registryAccess());
     t.assertTrue(
         city.buildings().stream().noneMatch(drawing.buildings()::has), "the buildings aren't bad");
     t.assertTrue(drawn(drawing) > 0, "nothing was drawn");
@@ -82,7 +82,7 @@ public class CityBuildingsGameTest {
   public void aCityWhoseDrawingsAllFailStillHasItsGround(GameTestHelper t) {
     int before = Safely.failures();
     City city = TestCities.build("unmade", "one-file");
-    t.assertTrue(drawn(CityDrawing.of(city, packs(t), null)) > 0, "nothing was drawn");
+    t.assertTrue(drawn(CityDrawing.of(city, packs(t), null, t.getLevel().registryAccess())) > 0, "nothing was drawn");
     t.assertTrue(Safely.failures() > before, "nothing failed");
     t.succeed();
   }
@@ -96,6 +96,7 @@ public class CityBuildingsGameTest {
         Air air = pack.draft().air();
         air.drifts().forEach(d -> AirNames.particle(d.particle()));
         if (!air.music().isBlank()) AirNames.sound(air.music());
+        if (!air.arrival().sound().isBlank()) AirNames.sound(air.arrival().sound());
         for (Air.Touch touch : air.touches()) {
           AirNames.blocks(touch.blocks());
           if (!touch.sound().isBlank()) AirNames.sound(touch.sound());
@@ -111,7 +112,7 @@ public class CityBuildingsGameTest {
   @GameTest
   public void everyAdvancementCanBeEarned(GameTestHelper t) {
     var city = TestCities.build("whole", "edge-files");
-    Discoveries there = Discoveries.of(CityDrawing.of(city, packs(t), null));
+    Discoveries there = Discoveries.of(CityDrawing.of(city, packs(t), null, t.getLevel().registryAccess()));
     var advancements = t.getLevel().getServer().getAdvancements();
     there.files()
         .forEach(
@@ -130,7 +131,10 @@ public class CityBuildingsGameTest {
     var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
     for (String repo : List.of("one-file", "edge-files", "weighted-200")) {
       int before = Safely.failures();
-      drawn(CityDrawing.of(TestCities.build("whole", repo), packs(t), new Builder(blocks)));
+      drawn(
+          CityDrawing.of(
+              TestCities.build("whole", repo), packs(t), new Builder(blocks),
+              t.getLevel().registryAccess()));
       t.assertTrue(Safely.failures() == before, "something in " + repo + " failed: see the log");
     }
     t.succeed();

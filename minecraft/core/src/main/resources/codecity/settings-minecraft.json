@@ -61,8 +61,8 @@
     "MEDIA_EMISSION": 1
   },
   "REPO_LABEL": {
-    "FONT_SIZE": 80,
-    "HEIGHT_PCT": 38,
+    "FONT_SIZE": 48,
+    "HEIGHT_PCT": 58,
     "OPACITY": 1
   }
 }

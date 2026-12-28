@@ -13,7 +13,7 @@ def backs(B):
             n=tuple(c[i]+d[i] for i in range(3))
             if n not in out and all(a<=n[i]<=z for i,(a,z) in enumerate(box)) and not(n in B and airy(B[n]) and 'oak_trapdoor[' not in B[n]) and n not in B: out.add(n); q.append(n)
     return sorted({(x-a,y,z-c) for (x,y,z),v in B.items() if v.startswith('dark_oak_stairs') and 'half=top' in v for a,c in((1,0),(-1,0),(0,1),(0,-1)) if (x+a,y,z+c) in out and (x-a,y,z-c) not in out and (x-a,y,z-c) not in B})
-EXTRA={'overgrowth','climbing weeds','fallen stones','moss','cobweb','boards','loose board'}  # not there when new
+EXTRA={'overgrowth','climbing weeds','fallen stones','moss','cobweb'}  # not there when new
 FALLS={'worn roof','roof boards','wall color','window','shutters','loose shutter','bars'}
 def steady(B,L):
     """Whatever falls off a ruin, nothing may be left hanging: keeps just enough roof to hold up the rest, and lets go of small things that hang on a wall."""
@@ -47,8 +47,6 @@ def steady(B,L):
         alone=[k for k in solid if L.get(k) in keep and not any(m in solid and L.get(m) not in FALLS for m in near(k))]
         if not alone: break
         for k in alone: L[k]=keep[L[k]]; n[0]+=1
-    for k,l in list(L.items()):  # a board in a hole would hang there by itself
-        if l=='boards' and not any(m in solid and L.get(m) not in FALLS for m in near(k)): L[k]='loose board'
     for k,v in B.items():
         if v=='water': L[k]='pond'
         if v.startswith('hay_block') and k not in L and L.get(near(k)[2],'loose hay')=='loose hay' and (near(k)[2] not in B or L.get(near(k)[2])=='loose hay'): L[k]='loose hay'
@@ -80,8 +78,8 @@ for h in 'ghtkuvowl':
                 if B.get(u)=='hay_block': L[u]='chimney hay'
             elif 'trapdoor' in B[k]: L[k]='loose shutter'
             else: print(h,'an old spot holds something else now',k,B[k])
-        elif k in B: continue
-        else: B[k]=v; L[k]='climbing weeds' if v.startswith('oak_leaves') else 'fallen stones' if v.startswith('cobblestone_slab') else 'moss' if 'moss' in v else 'overgrowth' if 'azalea' in v else 'boards'
+        elif k in B or 'trapdoor' in v: continue  # no window is boarded over
+        else: B[k]=v; L[k]='climbing weeds' if v.startswith('oak_leaves') else 'fallen stones' if v.startswith('cobblestone_slab') else 'moss' if 'moss' in v else 'overgrowth'
     # the open half of a corner piece in an outside wall gets wall behind it, or you look straight in
     for k in backs(B): B[k]=wall(L,B); L[k]='wall color'
     steady(B,L)

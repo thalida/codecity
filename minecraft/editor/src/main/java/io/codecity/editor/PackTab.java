@@ -6,6 +6,8 @@ import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** What the whole pack has in common, beside one of its buildings. */
 final class PackTab extends EditorScreen.Tab {
@@ -112,27 +114,77 @@ final class PackTab extends EditorScreen.Tab {
         s -> {
           if (!s.isBlank()) AirNames.sound(s.strip());
           Air now = ui.draft().air();
-          setAir(new Air(now.drifts(), s.strip(), now.touches()));
+          setAir(new Air(now.drifts(), s.strip(), now.touches(), now.arrival()));
         });
     String answers = "Blocks that answer as you walk by, their sound and particle";
     y = ui.lines(answers, x, y + 26, w, Look.QUIET) + 3;
     for (int i = 0; i <= air.touches().size(); i++) {
       int at = i;
-      Air.Touch t = i < air.touches().size() ? air.touches().get(i) : new Air.Touch("", "", "");
+      Air.Touch t = i < air.touches().size() ? air.touches().get(i) : new Air.Touch("", "", "", 1);
       ui.field(
           "Answering blocks " + (i + 1), x, y, w, t.blocks(), "add some, like amethyst_cluster",
-          null, s -> touch(at, new Air.Touch(s.strip(), t.sound(), t.particle())));
+          null, s -> touch(at, new Air.Touch(s.strip(), t.sound(), t.particle(), t.loud())));
       y += 22;
       if (t.blocks().isEmpty()) continue;
       ui.field(
           "Answering sound " + (i + 1), x, y, half, t.sound(), "no sound", null,
-          s -> touch(at, new Air.Touch(t.blocks(), s.strip(), t.particle())));
+          s -> touch(at, new Air.Touch(t.blocks(), s.strip(), t.particle(), t.loud())));
       ui.field(
           "Answering particle " + (i + 1), x + half + 4, y, half, t.particle(), "no particle", null,
-          s -> touch(at, new Air.Touch(t.blocks(), t.sound(), s.strip())));
+          s -> touch(at, new Air.Touch(t.blocks(), t.sound(), s.strip(), t.loud())));
+      y += 22;
+      ui.field(
+          "Answering loudness " + (i + 1), x, y, half, amount(t.loud()), "how loud, 0 to 1", null,
+          s -> touch(at, new Air.Touch(t.blocks(), t.sound(), t.particle(), Ui.decimal(s))));
       y += 28;
     }
-    return y;
+    return arrival(air.arrival(), x, y, w);
+  }
+
+  /** What plays on the way in under an arch. */
+  private int arrival(Air.Arrival a, int x, int top, int w) {
+    String says = "Sound of going in under an arch. Then its notes, 0 as it is and 12 the highest";
+    int y = ui.lines(says, x, top + 2, w, Look.QUIET) + 3;
+    ui.field(
+        "Arch sound", x, y, w, a.sound(), "none, or one like block.note_block.bell", null,
+        s -> {
+          if (!s.isBlank()) AirNames.sound(s.strip());
+          arrive(new Air.Arrival(s.strip(), a.notes(), a.apart(), a.fades(), a.loud()));
+        });
+    y += 22;
+    if (a.sound().isEmpty()) return y;
+    String notes = a.notes().stream().map(String::valueOf).collect(Collectors.joining(", "));
+    ui.field(
+        "Arch notes", x, y, w, notes, "notes, like 0, 4, 7", null,
+        s -> {
+          List<Integer> all = Stream.of(s.split(",")).map(n -> whole(n.strip())).toList();
+          arrive(new Air.Arrival(a.sound(), all, a.apart(), a.fades(), a.loud()));
+        });
+    String how = "Seconds between notes, how loud each is next to the last, and the first one's";
+    y = ui.lines(how, x, y + 26, w, Look.QUIET) + 3;
+    int third = (w - 8) / 3;
+    ui.field(
+        "Seconds between notes", x, y, third, amount(a.apart()), "0.2", null,
+        s -> arrive(new Air.Arrival(a.sound(), a.notes(), Ui.decimal(s), a.fades(), a.loud())));
+    ui.field(
+        "Notes fade by", x + third + 4, y, third, amount(a.fades()), "1", null,
+        s -> arrive(new Air.Arrival(a.sound(), a.notes(), a.apart(), Ui.decimal(s), a.loud())));
+    ui.field(
+        "Arch loudness", x + 2 * (third + 4), y, third, amount(a.loud()), "0.5", null,
+        s -> arrive(new Air.Arrival(a.sound(), a.notes(), a.apart(), a.fades(), Ui.decimal(s))));
+    return y + 28;
+  }
+
+  /** Unlike most numbers here, a note can be below 0. */
+  private static int whole(String s) {
+    double n = Ui.decimal(s);
+    if (n != Math.rint(n)) throw new IllegalArgumentException("notes are whole numbers");
+    return (int) n;
+  }
+
+  private void arrive(Air.Arrival a) {
+    Air air = ui.draft().air();
+    setAir(new Air(air.drifts(), air.music(), air.touches(), a));
   }
 
   /** One without a name goes. */
@@ -144,7 +196,7 @@ final class PackTab extends EditorScreen.Tab {
       AirNames.particle(d.particle());
       all.add(Math.min(at, all.size()), d);
     }
-    setAir(new Air(all, air.music(), air.touches()));
+    setAir(new Air(all, air.music(), air.touches(), air.arrival()));
   }
 
   /** One without blocks goes. */
@@ -158,7 +210,7 @@ final class PackTab extends EditorScreen.Tab {
       if (!t.particle().isEmpty()) AirNames.particle(t.particle());
       all.add(Math.min(at, all.size()), t);
     }
-    setAir(new Air(air.drifts(), air.music(), all));
+    setAir(new Air(air.drifts(), air.music(), all, air.arrival()));
   }
 
   private void setAir(Air air) {

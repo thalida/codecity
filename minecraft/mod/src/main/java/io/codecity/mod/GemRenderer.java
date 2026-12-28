@@ -5,6 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -20,6 +23,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /** CodeCity's gem over the start of the city, with a light going up that shows from anywhere. */
@@ -76,9 +80,12 @@ public final class GemRenderer {
     if (look.beam() > 0) beam(frame, look, now, far, reach);
     pose.rotateDegrees(Axis.YP, (float) Math.toDegrees(now * look.spin() % (2 * Math.PI)));
     pose.scale((float) radius, (float) radius, (float) radius);
-    body(frame, look);
-    shell(frame, look, look.inner(), look.light(now, 0));
-    shell(frame, look, look.outer(), look.light(now, 0.5));
+    if (look.form() == GemLook.Form.PLAIN) {
+      body(frame, look);
+      List<Vector3f> corners = shape(look).faces().stream().flatMap(Arrays::stream).toList();
+      shell(frame, corners, look.inner(), look.light(now, 0));
+      shell(frame, corners, look.outer(), look.light(now, 0.5));
+    } else tesseract(frame, look, Tesseract.of(shape(look), look, now), now);
     pose.popPose();
     CityName.draw(frame, gem, look, now);
   }
@@ -114,8 +121,80 @@ public final class GemRenderer {
             });
   }
 
+  private static GemShape shape(GemLook look) {
+    return look.form() == GemLook.Form.CUBE ? GemShape.CUBE : GemShape.sides(look.sides());
+  }
+
+  /** @param near from 0 for the far, inner half of a tesseract to 1 for the outer one around it */
+  private record Side(Vector3f[] at, int color, double near) {}
+
+  /** As solid and as colorful as the plain gem, but the half on the outside is stained glass. */
+  private static void tesseract(
+      LevelSubmitContext frame, GemLook look, Tesseract shape, double now) {
+    var corners = shape.corners();
+    double least = corners.stream().mapToDouble(Tesseract.Corner::near).min().orElseThrow();
+    double most = corners.stream().mapToDouble(Tesseract.Corner::near).max().orElseThrow();
+    List<Side> sides = new ArrayList<>();
+    for (int[] f : shape.faces()) {
+      double near = Arrays.stream(f).mapToDouble(i -> corners.get(i).near()).average().orElseThrow();
+      sides.add(
+          new Side(
+              Arrays.stream(f).mapToObj(i -> corners.get(i).at()).toArray(Vector3f[]::new),
+              look.faces().get(sides.size() % look.faces().size()),
+              (near - least) / Math.max(1e-6, most - least)));
+    }
+    // Clear sides don't hide what is drawn after them, so the light around it comes first.
+    List<Vector3f> outline = corners.stream().map(Tesseract.Corner::at).toList();
+    shell(frame, outline, look.outer(), look.light(now, 0.5));
+    shell(frame, outline, look.inner(), look.light(now, 0));
+    frame
+        .submitNodeCollector()
+        .submitCustomGeometry(
+            frame.poseStack(), RenderTypes.beaconBeam(WHITE, true),
+            (p, to) ->
+                sides.stream()
+                    .sorted(Comparator.comparingDouble((Side f) -> away(p, f.at())).reversed())
+                    .forEach(
+                        f -> {
+                          double solid = Math.max(0, 1 - 2 * f.near());
+                          double shown = look.clear() + (1 - look.clear()) * solid;
+                          int color = ARGB.color((int) Math.round(255 * shown), f.color());
+                          side(p, to, isBehind(p, f.at()) ? turned(f.at()) : f.at(), color);
+                          side(p, to, isBehind(p, f.at()) ? f.at() : turned(f.at()), color);
+                        }));
+    lines(
+        frame, look,
+        shape.edges().stream()
+            .map(e -> new Vector3f[] {corners.get(e[0]).at(), corners.get(e[1]).at()})
+            .toList());
+  }
+
+  /** How far the middle of a side is from the eye. */
+  private static double away(PoseStack.Pose p, Vector3f[] side) {
+    Vector3f middle = new Vector3f();
+    for (Vector3f at : side) middle.add(at);
+    return p.pose().transformPosition(middle.div(side.length)).length();
+  }
+
+  /** The same side seen from behind, since the game leaves out sides that face away. */
+  private static Vector3f[] turned(Vector3f[] side) {
+    return List.of(side).reversed().toArray(Vector3f[]::new);
+  }
+
+  private static void corner(PoseStack.Pose p, VertexConsumer to, Vector3f at, int color) {
+    lit(p, to.addVertex(p, at), color);
+  }
+
+  private static void lit(PoseStack.Pose p, VertexConsumer to, int color) {
+    to.setColor(color)
+        .setUv(0, 0)
+        .setOverlay(OverlayTexture.NO_OVERLAY)
+        .setLight(LightCoordsUtil.FULL_BRIGHT)
+        .setNormal(p, 0, 1, 0);
+  }
+
   private static void body(LevelSubmitContext frame, GemLook look) {
-    GemShape shape = GemShape.sides(look.sides());
+    GemShape shape = shape(look);
     int clear = (int) Math.round(255 * look.opacity());
     var out = frame.submitNodeCollector();
     // A solid one hides the beam inside it and the light behind it.
@@ -128,13 +207,17 @@ public final class GemRenderer {
               side(p, to, f, ARGB.color(clear, look.faces().get(i % look.faces().size())));
           }
         });
+    lines(frame, look, shape.edges());
+  }
+
+  private static void lines(LevelSubmitContext frame, GemLook look, List<Vector3f[]> edges) {
     float line =
         Minecraft.getInstance()
             .gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
-    out.submitCustomGeometry(
+    frame.submitNodeCollector().submitCustomGeometry(
         frame.poseStack(), RenderTypes.lines(),
         (p, to) -> {
-          for (Vector3f[] e : shape.edges()) {
+          for (Vector3f[] e : edges) {
             Vector3f along = new Vector3f(e[1]).sub(e[0]).normalize();
             for (Vector3f at : e)
               to.addVertex(p, at)
@@ -146,35 +229,76 @@ public final class GemRenderer {
   }
 
   private static void side(PoseStack.Pose p, VertexConsumer to, Vector3f[] f, int color) {
-    // Drawn in fours, so the last corner is there twice.
-    for (Vector3f at : new Vector3f[] {f[0], f[1], f[2], f[2]})
-      to.addVertex(p, at)
-          .setColor(color)
-          .setUv(0, 0)
-          .setOverlay(OverlayTexture.NO_OVERLAY)
-          .setLight(LightCoordsUtil.FULL_BRIGHT)
-          .setNormal(p, 0, 1, 0);
+    // Drawn in fours, so the last corner of three is there twice.
+    for (int i = 0; i < 4; i++) corner(p, to, f[Math.min(i, f.length - 1)], color);
   }
 
-  /** Light around the gem, from its far sides alone so none of it lies over the gem. */
+  /** One even light behind the gem, in its outline as it looks from here. */
   private static void shell(
-      LevelSubmitContext frame, GemLook look, GemLook.Halo halo, int color) {
+      LevelSubmitContext frame, List<Vector3f> corners, GemLook.Halo halo, int color) {
     if (halo.strength() == 0) return;
     int light = ARGB.color((int) Math.round(255 * Math.min(1, halo.strength())), color);
-    PoseStack pose = frame.poseStack();
-    pose.pushPose();
     float wide = (float) halo.width() / 2;
-    pose.scale(wide, wide, wide);
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
-            pose, RenderTypes.beaconBeam(WHITE, true),
+            frame.poseStack(), RenderTypes.beaconBeam(WHITE, true),
             (p, to) -> {
-              for (Vector3f[] f : GemShape.sides(look.sides()).faces())
-                // Turned around, since the game leaves out sides that face away.
-                if (isBehind(p, f)) side(p, to, new Vector3f[] {f[2], f[1], f[0]}, light);
+              Vector3f middle = p.pose().transformPosition(new Vector3f());
+              Vector3f ahead = new Vector3f(middle).normalize();
+              Vector3f right = new Vector3f(ahead).cross(0, 1, 0);
+              if (right.length() < 1e-3) right.set(1, 0, 0);
+              right.normalize();
+              Vector3f up = new Vector3f(right).cross(ahead);
+              List<Vector3f> places =
+                  corners.stream()
+                      .map(c -> p.pose().transformPosition(new Vector3f(c).mul(wide)))
+                      .toList();
+              // Behind all of it, and as much bigger, so it looks the same without covering any.
+              float back = (float) places.stream().mapToDouble(middle::distance).max().orElse(0);
+              Vector3f behind = new Vector3f(ahead).mul(middle.length() + back);
+              List<Vector2f> seen = new ArrayList<>();
+              for (Vector3f at : places) {
+                float deep = at.dot(ahead);
+                // Right beside it, some of its light would be behind the eye.
+                if (deep <= 0.1f) return;
+                at.mul(behind.length() / deep);
+                seen.add(new Vector2f(at.dot(right), at.dot(up)));
+              }
+              List<Vector3f> around =
+                  outline(seen).stream()
+                      .map(c -> new Vector3f(behind).fma(c.x, right).fma(c.y, up))
+                      .toList();
+              for (int i = 1; i + 1 < around.size(); i++)
+                for (int at : new int[] {0, i, i + 1, i + 1}) {
+                  Vector3f c = around.get(at);
+                  lit(p, to.addVertex(c.x, c.y, c.z), light);
+                }
             });
-    pose.popPose();
+  }
+
+  /** The points around the outside of these, counterclockwise. */
+  private static List<Vector2f> outline(List<Vector2f> points) {
+    List<Vector2f> sorted =
+        points.stream()
+            .distinct()
+            .sorted(Comparator.comparingDouble((Vector2f c) -> c.x).thenComparingDouble(c -> c.y))
+            .toList();
+    List<Vector2f> out = new ArrayList<>();
+    for (List<Vector2f> half : List.of(sorted, sorted.reversed())) {
+      int from = out.size();
+      for (Vector2f c : half) {
+        while (out.size() >= from + 2 && !turnsLeft(out.get(out.size() - 2), out.getLast(), c))
+          out.removeLast();
+        out.add(c);
+      }
+      out.removeLast();
+    }
+    return out;
+  }
+
+  private static boolean turnsLeft(Vector2f a, Vector2f b, Vector2f c) {
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0;
   }
 
   /** Whether a side faces away, so a clear gem never shows its own far sides through itself. */

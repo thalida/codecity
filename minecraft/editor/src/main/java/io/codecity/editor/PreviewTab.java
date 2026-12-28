@@ -118,7 +118,7 @@ final class PreviewTab extends EditorScreen.Tab {
       Vec3 top = made().top();
       return List.of(
           new CityIcons.Street(
-              (float) top.x, (float) top.y, (float) top.z, wide, "src", "app", 0,
+              (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(), "src", "app", 0,
               FOLDER, road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
               folder(), ui.draft().air()));
     }
@@ -127,7 +127,7 @@ final class PreviewTab extends EditorScreen.Tab {
     return List.of(
         new CityIcons.Street(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
-            width, "src", "src", 0, FOLDER,
+            width, 0, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
             folder(), ui.draft().air()));
   }
@@ -259,7 +259,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** The one someone sees when they look at this building. */
   private void card() {
-    if (SettingsLoader.fileCardDistance() == 0) return;
+    if (SettingsLoader.fileCardDistance(false) == 0) return;
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(

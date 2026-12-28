@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, CityStreets streets) {
   private static final Map<String, BlockState> STATES = new ConcurrentHashMap<>();
 
-  static CityDrawing of(City city, Packs packs, Builder builder) {
+  static CityDrawing of(City city, Packs packs, Builder builder, HolderLookup.Provider game) {
     CityBuildings buildings = new CityBuildings(city, packs, builder);
     long plain = city.buildings().stream().filter(b -> !b.lot() && !buildings.has(b)).count();
     if (plain > 0)
@@ -30,7 +31,8 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
           plain, city.name());
     CityRenderer ground =
         new CityRenderer(
-            city, SettingsLoader.worldHalo(), SettingsLoader.plains(), b -> !buildings.stands(b));
+            city, SettingsLoader.worldHalo(), SettingsLoader.plains(),
+            CityLand.of(game, city.name().hashCode()), b -> !buildings.stands(b));
     return new CityDrawing(city, ground, buildings, new CityStreets(city, packs, builder, buildings));
   }
 

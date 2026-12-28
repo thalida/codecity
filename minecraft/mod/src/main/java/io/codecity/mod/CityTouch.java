@@ -61,7 +61,7 @@ final class CityTouch {
 
   private record Answer(
       Predicate<BlockState> blocks, Optional<Holder<SoundEvent>> sound,
-      Optional<ParticleOptions> particle) {}
+      Optional<ParticleOptions> particle, double loud) {}
 
   /** An invisible light beside a dim one. */
   private static final class Glow {
@@ -93,7 +93,8 @@ final class CityTouch {
     return new Answer(
         AirNames.blocks(t.blocks()),
         t.sound().isBlank() ? Optional.empty() : Optional.of(AirNames.sound(t.sound())),
-        t.particle().isBlank() ? Optional.empty() : Optional.of(AirNames.particle(t.particle())));
+        t.particle().isBlank() ? Optional.empty() : Optional.of(AirNames.particle(t.particle())),
+        t.loud());
   }
 
   /** @param here what the street around the player does, or empty away from any */
@@ -142,7 +143,7 @@ final class CityTouch {
     RandomSource random = level.getRandom();
     // Always the same note for the same block, so a street has a tune of its own.
     int note = NOTES[Math.floorMod(Mth.murmurHash3Mixer(p.hashCode()), NOTES.length)];
-    float loud = (float) SettingsLoader.touchLoudness();
+    float loud = (float) (SettingsLoader.touchLoudness() * a.loud);
     Vec3 middle = Vec3.atCenterOf(p);
     if (aloud && loud > 0)
       a.sound.ifPresent(

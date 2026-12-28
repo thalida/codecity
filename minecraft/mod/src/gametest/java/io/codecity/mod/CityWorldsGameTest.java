@@ -6,6 +6,7 @@ import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
+import io.codecity.core.render.Plains;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
@@ -15,6 +16,8 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -290,14 +293,16 @@ public class CityWorldsGameTest {
   }
 
   @GameTest
-  public void savedCitiesOpenAtStartup(GameTestHelper helper) {
+  public void citiesSomeoneWasInOpenAtStartup(GameTestHelper helper) throws IOException {
     MinecraftServer server = server(helper);
     CityStore.Entry entry = TestCities.save(server, "startup", "one-file");
+    var storage = ((MinecraftServerAccessor) server).codecity$storage();
+    Path lost = storage.getDimensionPath(CityWorlds.key(entry)).resolveSibling("9999999-1");
     close(server, worlds(helper).open(entry));
-    worlds(helper).openAll();
-    for (CityStore.Entry e : CodeCityMod.services(server).cities().list()) {
-      helper.assertTrue(server.getLevel(CityWorlds.key(e)) != null, e.name());
-    }
+    Files.createDirectories(lost.resolve("data"));
+    worlds(helper).openLeft();
+    helper.assertTrue(server.getLevel(CityWorlds.key(entry)) != null, "Not open");
+    helper.assertTrue(!Files.exists(lost), "Kept the world of no city");
     helper.succeed();
   }
 
@@ -306,7 +311,8 @@ public class CityWorldsGameTest {
     Set<String> names =
         new HashSet<>(
             new CityRenderer(
-                    TestCities.build("palette", "edge-files"), 6, SettingsLoader.plains(), b -> true)
+                    TestCities.build("palette", "edge-files"), 6, SettingsLoader.plains(),
+                    Plains.Shape.FLAT, b -> true)
                 .palette());
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);

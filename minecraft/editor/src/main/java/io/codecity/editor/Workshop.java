@@ -98,10 +98,12 @@ public final class Workshop {
    * A building as a file would get it, on that file's plot, with its front to the south.
    *
    * @param top right over the building or a street's entrance, where its icon or name goes
+   * @param out how far a street's entrance sticks out from under that
    * @param door where the way to its door leaves the plot
    */
   record Preview(
-      Use use, Place place, Place plot, String building, String palette, Vec3 top, Vec3 door) {}
+      Use use, Place place, Place plot, String building, String palette, Vec3 top, double out,
+      Vec3 door) {}
 
   /**
    * The picture of a file to try, whose frames go in the walls.
@@ -350,7 +352,7 @@ public final class Workshop {
           preview =
               new Preview(
                   Use.BUILDING, place, plot, m.building(), m.palette(),
-                  corner.add(from.peak(wanted, m.building(), b.bulk())),
+                  corner.add(from.peak(wanted, m.building(), b.bulk())), 0,
                   corner.add(along, 0, wanted.plot()));
         });
     show();
@@ -382,6 +384,7 @@ public final class Workshop {
               new Preview(
                   use, all, all, n, own.orElse(""),
                   corner.add(middle, entrance.high(), ground.deep() - entrance.top()),
+                  entrance.out(),
                   corner.add(middle, 0, ground.deep()));
         });
     show();

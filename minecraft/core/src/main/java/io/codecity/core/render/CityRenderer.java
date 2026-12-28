@@ -5,10 +5,12 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.LongConsumer;
@@ -39,7 +41,7 @@ public final class CityRenderer {
 
   private static final int BARRIER_HEIGHT = 2;
   private static final int BARRIER_ROOM = 3;
-  private static final int CHUNK = 16;
+  static final int CHUNK = 16;
 
   /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
@@ -58,12 +60,14 @@ public final class CityRenderer {
    * @param haloBlocks how far dark ground reaches past everything, or 0 for none
    * @param box which buildings could not be made
    */
-  public CityRenderer(City city, int haloBlocks, Plains.Land land, Predicate<CityBuilding> box) {
+  public CityRenderer(
+      City city, int haloBlocks, Plains.Land land, Plains.Shape shape,
+      Predicate<CityBuilding> box) {
     this.city = city;
     this.halo = haloBlocks;
     this.box = box;
     this.reach = land.reach();
-    this.plains = new Plains(city.name().hashCode(), land);
+    this.plains = new Plains(land, shape);
 
     Set<String> blocks =
         new TreeSet<>(
@@ -148,12 +152,15 @@ public final class CityRenderer {
     for (CityBuilding b : here.buildings) if (b.lot() && box.test(b)) fill(top, chunk, b.base(), LOT);
 
     Set<BlockRect> built = built(chunk);
+    boolean open = Arrays.stream(top).anyMatch(Objects::isNull);
+    double[] natural =
+        open ? plains.natural(chunk.minX() / CHUNK, chunk.minZ() / CHUNK) : new double[top.length];
     for (int i = 0; i < top.length; i++) {
       int x = chunk.minX() + i % CHUNK;
       int z = chunk.minZ() + i / CHUNK;
       int height = 0;
       if (top[i] == null) {
-        height = plains.height(x, z, built);
+        height = plains.height(x, z, natural[i], built);
         top[i] = GRASS;
       }
       out.set(x, height, z, top[i]);
