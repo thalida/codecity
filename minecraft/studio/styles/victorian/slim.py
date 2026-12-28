@@ -73,7 +73,7 @@ def galleries(floors, bays, deep=12):
                 if u % 4 != 2:
                     F.p(u, q + 3, 2, st(TRIM, "left" if u % 4 == 1 else "right", "top"))
                 if u % 4 == 1 and q:
-                    F.box(u, u, q + 2, q + 3, 1, 1, BERRIES)
+                    F.p(u, q + 3, 1, BERRIES)
         for u in (0, W - 1) if q else ():
             gallery_glass(F, u, q, 1) if glazed else F.p(u, q + 1, 1, IRON)
     F.door(2, 1), F.p(2, 0, 2, st("stone_brick", "in")), F.p(2, 3, 1, "lantern[hanging=true]")
