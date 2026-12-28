@@ -28,9 +28,10 @@ public record CityMap(
    * @param height in blocks, or 0 for an empty file, which is only ground
    * @param color its icon's
    * @param age how long since the last edit, from 0 (just now) towards 100
+   * @param old its place among the city's files, from 0 for the newest to 100 for the oldest
    */
   public record House(
-      BlockRect at, int height, int color, String icon, double age) {
+      BlockRect at, int height, int color, String icon, double age, double old) {
     public double x() {
       return (at.minX() + at.maxX()) / 2.0;
     }
@@ -45,6 +46,7 @@ public record CityMap(
   }
 
   public static CityMap of(City city) {
+    double[] ages = city.buildings().stream().mapToDouble(b -> b.age()).sorted().toArray();
     return new CityMap(
         city.name(),
         CityRenderer.land(city),
@@ -57,8 +59,32 @@ public record CityMap(
                 b ->
                     new House(
                         b.base(), b.lot() ? 0 : Math.max(1, b.height()),
-                        BuildingColors.ofIcon(b.color()), b.icon(), b.age()))
+                        BuildingColors.ofIcon(b.color()), b.icon(), b.age(),
+                        old(ages, b.age())))
             .toList());
+  }
+
+  /** Files as old as each other share a place, and one in between never makes the rest look alike. */
+  static double old(double[] sorted, double age) {
+    double first = place(sorted, sorted[0]);
+    double last = place(sorted, sorted[sorted.length - 1]);
+    return first == last ? 0 : 100 * (place(sorted, age) - first) / (last - first);
+  }
+
+  private static double place(double[] sorted, double age) {
+    return (before(sorted, age) + before(sorted, Math.nextUp(age))) / 2.0;
+  }
+
+  /** How many are less than this. */
+  private static int before(double[] sorted, double age) {
+    int from = 0;
+    int to = sorted.length;
+    while (from < to) {
+      int middle = (from + to) / 2;
+      if (sorted[middle] < age) from = middle + 1;
+      else to = middle;
+    }
+    return from;
   }
 
   /** Where the main street begins, at the edge of the plaza. */

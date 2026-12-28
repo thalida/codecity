@@ -186,7 +186,8 @@ public final class SettingsLoader {
         number(world, own, "BRIGHT"),
         new HoverLook.Ring(
             number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
-            number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT")),
+            number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT"),
+            number(world, own, "RING_RAINBOW"), number(world, own, "RING_TURN")),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
   }
@@ -436,6 +437,7 @@ public final class SettingsLoader {
         (int) number(world, group, "LAMP_ROOM"),
         (int) number(world, group, "THINGS_ROOM"),
         (int) number(world, group, "THINGS_BESIDE"),
+        (int) number(world, group, "CLEAR_WAY"),
         (int) number(world, group, "THINGS_TRIES"),
         (int) number(world, group, "ENTRANCE_ROOM"),
         (int) number(world, group, "DOOR_ROOM"),
@@ -526,6 +528,15 @@ public final class SettingsLoader {
     return new MapColors(
         solidRgb(map, "PAPER"), solidRgb(map, "INK"), solidRgb(map, "GRASS"),
         solidRgb(map, "EARTH"), solidRgb(map, "LIGHT"));
+  }
+
+  /** How buildings on the map show their age, which ends at the web app's own dullest color. */
+  public static AgeFade mapAging() {
+    String b = "BUILDINGS";
+    return new AgeFade(
+        number(world, b, "SATURATION_MIN") / Math.max(1, number(world, b, "SATURATION_MAX")),
+        number(world, b, "LIGHTNESS_MIN") / Math.max(1, number(world, b, "LIGHTNESS_MAX")),
+        number(world, "CITY_MAP", "AGE_FADE"));
   }
 
   private static int solidRgb(String group, String key) {

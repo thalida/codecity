@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,6 +31,8 @@ public final class Hover {
   private static final float FOOT = 0.05f;
   private static final float FALLS = 0.8f;
   private static final double GLOW = 0.55;
+  /** Into how many parts each side of it goes, so its colors run smoothly. */
+  private static final int PARTS = 12;
 
   /** How lit each is, from 0 to 1. */
   private static final Map<Object, Double> LIT = new HashMap<>();
@@ -102,9 +106,7 @@ public final class Hover {
     float[] x = {(float) (r.minX() - OUT - eye.x), (float) (r.maxX() + OUT - eye.x)};
     float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
     double light = 255 * lit * ring.light();
-    int foot = ARGB.color((int) light, ring.color());
-    int glow = ARGB.color((int) (light * GLOW), ring.color());
-    int none = ARGB.color(0, ring.color());
+    GemLook gem = SettingsLoader.gem();
     float up = ground + FOOT;
     float top = up + (float) ring.high();
     float out = (float) ring.high() * FALLS;
@@ -114,31 +116,50 @@ public final class Hover {
             frame.poseStack(), RenderTypes.debugQuads(),
             (p, to) -> {
               for (int i = 0; i < 4; i++) {
-                float ax = x[i == 1 || i == 2 ? 1 : 0];
-                float az = z[i / 2];
-                float bx = x[i < 2 ? 1 : 0];
-                float bz = z[i == 1 || i == 2 ? 1 : 0];
-                wall(p, to, ax, az, bx, bz, ground, foot, up, foot);
-                wall(p, to, ax, az, bx, bz, up, glow, top, none);
-                float cx = x[0] + x[1];
-                float cz = z[0] + z[1];
-                at(p, to, ax, ground, az, glow);
-                at(p, to, bx, ground, bz, glow);
-                at(p, to, bx + out * Math.signum(2 * bx - cx), ground,
-                    bz + out * Math.signum(2 * bz - cz), none);
-                at(p, to, ax + out * Math.signum(2 * ax - cx), ground,
-                    az + out * Math.signum(2 * az - cz), none);
+                float fromX = x[i == 1 || i == 2 ? 1 : 0];
+                float fromZ = z[i / 2];
+                float toX = x[i < 2 ? 1 : 0];
+                float toZ = z[i == 1 || i == 2 ? 1 : 0];
+                // Only its corners reach out both ways, or its light would be narrower between them.
+                float sideX = i % 2 == 0 ? 0 : i == 1 ? out : -out;
+                float sideZ = i % 2 == 1 ? 0 : i == 0 ? -out : out;
+                for (int n = 0; n < PARTS; n++) {
+                  float a = (float) n / PARTS;
+                  float b = (n + 1f) / PARTS;
+                  float ax = Mth.lerp(a, fromX, toX);
+                  float az = Mth.lerp(a, fromZ, toZ);
+                  float bx = Mth.lerp(b, fromX, toX);
+                  float bz = Mth.lerp(b, fromZ, toZ);
+                  int first = ring.at((i + a) / 4, last, gem);
+                  int next = ring.at((i + b) / 4, last, gem);
+                  int glowA = ARGB.color((int) (light * GLOW), first);
+                  int glowB = ARGB.color((int) (light * GLOW), next);
+                  wall(p, to, ax, az, bx, bz, ground, up, ARGB.color((int) light, first),
+                      ARGB.color((int) light, next), 1);
+                  wall(p, to, ax, az, bx, bz, up, top, glowA, glowB, 0);
+                  float farA = n == 0 ? -1 : 0;
+                  float farB = n == PARTS - 1 ? 1 : 0;
+                  float alongX = out * Math.signum(toX - fromX);
+                  float alongZ = out * Math.signum(toZ - fromZ);
+                  at(p, to, ax, ground, az, glowA);
+                  at(p, to, bx, ground, bz, glowB);
+                  at(p, to, bx + sideX + farB * alongX, ground, bz + sideZ + farB * alongZ,
+                      ARGB.color(0, next));
+                  at(p, to, ax + sideX + farA * alongX, ground, az + sideZ + farA * alongZ,
+                      ARGB.color(0, first));
+                }
               }
             });
   }
 
+  /** @param stays how much of the light there still is at the top, from 0 to 1 */
   private static void wall(
       PoseStack.Pose p, VertexConsumer to, float ax, float az, float bx, float bz, float low,
-      int from, float high, int into) {
-    at(p, to, ax, low, az, from);
-    at(p, to, bx, low, bz, from);
-    at(p, to, bx, high, bz, into);
-    at(p, to, ax, high, az, into);
+      float high, int a, int b, int stays) {
+    at(p, to, ax, low, az, a);
+    at(p, to, bx, low, bz, b);
+    at(p, to, bx, high, bz, ARGB.color(ARGB.alpha(b) * stays, b));
+    at(p, to, ax, high, az, ARGB.color(ARGB.alpha(a) * stays, a));
   }
 
   private static void at(

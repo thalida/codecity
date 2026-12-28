@@ -60,6 +60,15 @@
       "max": 2,
       "step": 0.1
     },
+    "AGE_FADE": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Old buildings fade",
+      "tip": "How much duller and darker a building on the map is the longer its file was left alone, from the city's newest to its oldest. At 0 all are as bright.",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
     "ICON_SIZE": {
       "kind": "slider",
       "default": 5,
@@ -797,6 +806,15 @@
       "max": 16,
       "step": 1
     },
+    "CLEAR_WAY": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Room to walk",
+      "tip": "How many blocks of a street's width stay free of benches, carts and barrels. Streets too narrow for that have none.",
+      "min": 1,
+      "max": 9,
+      "step": 1
+    },
     "THINGS_TRIES": {
       "kind": "slider",
       "default": 4,
@@ -1020,7 +1038,7 @@
     },
     "TINT": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 0.25,
       "label": "Gem's colors in the name",
       "tip": "How much of the gem's colors the letters take. At 0 they keep the text color.",
       "min": 0,
@@ -1029,7 +1047,7 @@
     },
     "GLEAM": {
       "kind": "slider",
-      "default": 0.7,
+      "default": 0.25,
       "label": "Gleam on the name",
       "tip": "How bright the light passing over the letters is. 0 is none.",
       "min": 0,
@@ -1056,7 +1074,7 @@
     },
     "SCREEN": {
       "kind": "slider",
-      "default": 0.5,
+      "default": 0.2,
       "label": "Widest name up close",
       "tip": "How much of your screen the city's name fills at most. Up close it gets smaller until it fits.",
       "min": 0.1,
@@ -1194,7 +1212,7 @@
     },
     "RING": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.6,
       "label": "Ring height",
       "tip": "How high the glow of the ring around the building you look at reaches, in blocks. At 0 there is no ring.",
       "min": 0,
@@ -1215,6 +1233,24 @@
       "default": "#ffffff",
       "label": "Ring color",
       "tip": "The color of the ring, the same around every building."
+    },
+    "RING_RAINBOW": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Rainbow ring",
+      "tip": "How much of the gem's colors the ring has, running around it. At 0 it is all the ring color.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "RING_TURN": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Rainbow goes round in",
+      "tip": "How many seconds the ring's colors take to go around once. At 0 they stand still.",
+      "min": 0,
+      "max": 60,
+      "step": 1
     },
     "RING_LIGHT": {
       "kind": "slider",
@@ -1287,7 +1323,7 @@
   "WALKING": {
     "BIG_STREETS": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.15,
       "label": "Run faster on big streets",
       "tip": "How much faster you run on a city's widest streets. 1 is twice as fast. Narrower streets get less, and the narrowest none. Walking and flying stay as they are.",
       "min": 0,

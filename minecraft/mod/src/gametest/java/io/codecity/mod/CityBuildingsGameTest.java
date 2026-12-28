@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.city.StreetPlan;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.settings.GemLook;
@@ -16,6 +17,8 @@ import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
+import io.codecity.mod.pack.Turned;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,10 +32,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class CityBuildingsGameTest {
   private static final int WIDEST = 48;
   private static final int TALLEST = 32;
+  /** Deeper than what closes a street. */
+  private static final int END = 6;
 
   private static Packs packs(GameTestHelper t) {
     return Packs.read(
@@ -268,6 +274,50 @@ public class CityBuildingsGameTest {
               t.getLevel().registryAccess()));
       t.assertTrue(Safely.failures() == before, "something in " + repo + " failed: see the log");
     }
+    t.succeed();
+  }
+
+  /** Past its entrance and before its end, a street has room to walk and no bed without plants. */
+  @GameTest
+  public void everyStreetHasRoomToWalk(GameTestHelper t) {
+    StreetLook look = SettingsLoader.streetLook();
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    int rows = 0;
+    for (String repo : List.of("edge-files", "weighted-200")) {
+      City city = TestCities.build("whole", repo);
+      Packs packs = packs(t);
+      var gates = CityStreets.gates(city, packs);
+      var drawing =
+          CityDrawing.of(city, packs, new Builder(blocks), t.getLevel().registryAccess());
+      Map<BlockPos, BlockState> laid = new HashMap<>();
+      drawing.streets().all().forEach(s -> laid.put(s.at(), s.state()));
+      for (StreetPlan p : StreetPlan.of(city)) {
+        Turned road = new Turned(p.road(), p.entrance());
+        int gate = new Turned(gates.get(p.street().path()), p.entrance()).deep();
+        for (int z = END; z < road.deep() - gate; z++) {
+          int most = 0;
+          int free = 0;
+          for (int x = 1; x < road.wide() - 1; x++) {
+            BlockPos at = road.place(new BlockPos(x, CityBuildings.STREET, z));
+            var state = laid.get(at);
+            boolean clear = state == null || state.isAir() || BuildingPack.low(state);
+            free = clear ? free + 1 : 0;
+            most = Math.max(most, free);
+            boolean middle = Math.abs(x - road.wide() / 2) < road.wide() / 4;
+            var under = laid.get(at.below());
+            t.assertTrue(
+                !middle || under == null || !under.is(Blocks.GRASS_BLOCK)
+                    || state != null && !state.isAir(),
+                repo + " has bare soil in " + p.street().path() + " at " + at);
+          }
+          t.assertTrue(
+              most >= Math.min(look.clearWay(), road.wide() - 2),
+              repo + " has only " + most + " free in " + p.street().path() + " at row " + z);
+          rows++;
+        }
+      }
+    }
+    t.assertTrue(rows > 0, "no streets");
     t.succeed();
   }
 

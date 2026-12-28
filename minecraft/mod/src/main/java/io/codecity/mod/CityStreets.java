@@ -34,9 +34,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -394,13 +397,16 @@ final class CityStreets {
       // Things across the road from each other are as far along it, and stay a pair.
       boolean close =
           isRoad(p.use) && !lies && s.near != last && s.near - last < look.lampRoom();
-      if (close || s.blocks.stream()
+      if (close || isRoad(p.use) && narrows(p, laid.blocks(), s.blocks) || s.blocks.stream()
               .anyMatch(b -> stops(laid.blocks().get(b)) && inTheWay(p, p.at.place(b)))) {
         gone.addAll(s.blocks);
       } else if (!lies) last = s.near;
     }
     Map<BlockPos, BlockState> blocks = laid.blocks();
-    if (isRoad(p.use)) mend(blocks, gone, p);
+    if (isRoad(p.use)) {
+      mend(blocks, gone, p);
+      all.forEach(s -> repave(blocks, gone, s.blocks, s.far - s.near + 1));
+    }
     // On the plot there is only a path: whatever stands there belongs to the building.
     blocks.keySet().stream().filter(b -> b.getY() >= 0 && b.getZ() < own).forEach(gone::add);
     Set<BlockPos> meant = Held.loose(blocks);
@@ -437,6 +443,44 @@ final class CityStreets {
     }
   }
 
+  /** Whether this thing in the road leaves too little beside it to walk through. */
+  private boolean narrows(Piece p, Map<BlockPos, BlockState> blocks, Set<BlockPos> thing) {
+    int wide = p.ground.wide();
+    int wanted = Math.min(look.clearWay(), wide - 2);
+    for (BlockPos b : thing) {
+      if (b.getY() != 0 || b.getX() < 1 || b.getX() > wide - 2 || !stops(blocks.get(b))) continue;
+      int free = 0;
+      int most = 0;
+      for (int x = 1; x < wide - 1; x++) {
+        free = stops(blocks.get(new BlockPos(x, 0, b.getZ()))) ? 0 : free + 1;
+        most = Math.max(most, free);
+      }
+      if (most < wanted) return true;
+    }
+    return false;
+  }
+
+  /** Where a bed was left out, the paving goes on over its soil, as it is a bed's length away. */
+  private static void repave(
+      Map<BlockPos, BlockState> blocks, Set<BlockPos> gone, Set<BlockPos> bed, int length) {
+    Map<BlockPos, BlockState> paved = new HashMap<>();
+    for (BlockPos b : bed) {
+      BlockPos at = b.below();
+      if (b.getY() != 0 || !gone.contains(b) || !soil(blocks.get(at))) continue;
+      IntStream.range(length, length + ROOM)
+          .boxed()
+          .flatMap(far -> Stream.of(blocks.get(at.south(far)), blocks.get(at.north(far))))
+          .filter(s -> s != null && !s.isAir() && !soil(s))
+          .findFirst()
+          .ifPresent(s -> paved.put(at, s));
+    }
+    blocks.putAll(paved);
+  }
+
+  private static boolean soil(BlockState s) {
+    return s != null && s.is(BlockTags.SUBSTRATE_OVERWORLD);
+  }
+
   private static boolean curb(BlockState s) {
     return s != null && stops(s) && BuildingPack.low(s);
   }
@@ -457,7 +501,7 @@ final class CityStreets {
     for (int slot = 0; slot < length / room; slot++)
       for (int go = 0; go < look.thingsTries(); go++) {
         long seed = CityBuildings.number(path(p.street) + "/" + slot + "/" + go);
-        String name = p.pack().thing(inner / 2, seed).orElse(null);
+        String name = p.pack().thing(look.thingDeep(inner), seed).orElse(null);
         if (name == null) return;
         Vec3i size = p.pack().buildings().get(name).size();
         boolean left = Palette.part(seed, 2) < 0.5;

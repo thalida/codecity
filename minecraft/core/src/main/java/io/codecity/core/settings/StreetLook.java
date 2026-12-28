@@ -7,6 +7,7 @@ package io.codecity.core.settings;
  * @param lampRoom the fewest blocks from one lamp to the next
  * @param thingsRoom about how many blocks from one thing beside the road to the next; 0 is none
  * @param thingsBeside how many blocks stay free on both sides of a thing
+ * @param clearWay how many blocks of a street's width no thing ever stands on
  * @param thingsTries how many spots are tried for each thing
  * @param entranceRoom how many blocks behind a street's start stay free of things
  * @param doorRoom how many blocks to each side of a door stay free
@@ -19,9 +20,14 @@ package io.codecity.core.settings;
  * @param archGrows how many more it gets each time there are twice as many
  */
 public record StreetLook(
-    double wear, int lampRoom, int thingsRoom, int thingsBeside, int thingsTries, int entranceRoom,
-    int doorRoom, boolean doorways, boolean cover, boolean walls,
+    double wear, int lampRoom, int thingsRoom, int thingsBeside, int clearWay,
+    int thingsTries, int entranceRoom, int doorRoom, boolean doorways, boolean cover, boolean walls,
     boolean ends, double nearEras, double archLow, double archGrows) {
+  /** How deep a thing may be on each side of a road this wide between its curbs. */
+  public int thingDeep(int road) {
+    return Math.max(0, (road - clearWay) / 2);
+  }
+
   /** About how high the entrance is of a street with this many buildings, at any depth. */
   public int arch(int buildings) {
     return (int) Math.round(archLow + archGrows * Math.log(Math.max(1, buildings)) / Math.log(2));

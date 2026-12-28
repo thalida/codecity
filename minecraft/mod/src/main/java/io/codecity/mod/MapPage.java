@@ -7,6 +7,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
+import io.codecity.core.settings.AgeFade;
 import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
@@ -23,12 +24,13 @@ import net.minecraft.util.LightCoordsUtil;
  * and its buildings stand up from the page.
  *
  * @param up how far a house has risen, from 0 where nobody has been to 1
+ * @param fade how a building shows its age
  * @param quiet how much buildings fade into the ground, from 0 to 1
  */
 @Environment(EnvType.CLIENT)
 record MapPage(
     PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, Explored explored,
-    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors, double quiet) {
+    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors, AgeFade fade, double quiet) {
   /** Minecraft's own step between what lies over what on a map. */
   static final float STEP = -0.01f;
 
@@ -191,7 +193,7 @@ record MapPage(
       flat(b, 5 * STEP, colors.earth());
       return;
     }
-    int color = colors.quiet(ARGB.opaque(h.color()), quiet);
+    int color = own(h);
     if (wide < SMALL) {
       flat(b, 5 * STEP, color);
       return;
@@ -220,12 +222,17 @@ record MapPage(
     if (detail(wide) > 0) windows(h, b, high, detail(wide));
   }
 
+  /** A building's color for its file's type and age. */
+  private int own(CityMap.House h) {
+    return colors.quiet(fade.of(ARGB.opaque(h.color()), h.old()), quiet);
+  }
+
   /** The newer the last edit, the more windows are lit. */
   private void windows(CityMap.House h, MapView.Box b, double high, double shown) {
     int across = (int) Math.clamp((h.at().maxX() - h.at().minX()) / WINDOW, 1, MOST_WINDOWS);
     int floors =
         (int) Math.clamp(high * view.blocks() / view.size() * LEAN / WINDOW, 0, MOST_WINDOWS);
-    int wall = ARGB.scaleRGB(colors.quiet(ARGB.opaque(h.color()), quiet), 0.62f);
+    int wall = ARGB.scaleRGB(own(h), 0.62f);
     double room = (b.right() - b.left()) / across;
     for (int f = 0; f < floors; f++)
       for (int i = 0; i < across; i++) {
@@ -237,7 +244,7 @@ record MapPage(
         double top = (f + 0.8) / floors;
         double left = b.left() + (i + 0.28) * room;
         double right = b.left() + (i + 0.72) * room;
-        int glass = lit ? colors.light() : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f);
+        int glass = lit ? colors.light() : ARGB.scaleRGB(own(h), 0.3f);
         onWall(
             b, high, left, right, low, top,
             ARGB.srgbLerp((float) shown, wall, colors.quiet(glass, quiet)));

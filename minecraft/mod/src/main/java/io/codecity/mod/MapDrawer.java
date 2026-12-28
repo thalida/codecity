@@ -185,7 +185,8 @@ public final class MapDrawer {
                             PART,
                             () ->
                                 d.what.accept(
-                                    new MapPage(at, to, city, view, explored, up, now, SettingsLoader.mapColors(),
+                                    new MapPage(at, to, city, view, explored, up, now,
+                                        SettingsLoader.mapColors(), SettingsLoader.mapAging(),
                                         labels.quiet()))));
     add.accept(
         new Drawing(
@@ -288,7 +289,7 @@ public final class MapDrawer {
     out.submitCustomGeometry(
         pose, RenderTypes.text(PAGE),
         (at, to) ->
-            new MapPage(at, to, null, null, null, null, 0, null, 0)
+            new MapPage(at, to, null, null, null, null, 0, null, null, 0)
                 .picture(
                     part, whole / 2.0, whole / 2.0, half, MapPage.STEP, 0xFFFFFFFF, 0));
   }

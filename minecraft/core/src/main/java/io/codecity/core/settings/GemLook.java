@@ -45,7 +45,11 @@ public record GemLook(
   /** The color of its light at a moment, going through its sides' colors or that of its edges. */
   public int light(double seconds, double ahead) {
     if (cycle == 0) return edges;
-    double at = seconds / cycle + ahead;
+    return around(seconds / cycle + ahead);
+  }
+
+  /** Its sides' colors in a ring: every whole number is back at the first. */
+  public int around(double at) {
     double step = (at - Math.floor(at)) * faces.size();
     int from = faces.get((int) step % faces.size());
     int to = faces.get(((int) step + 1) % faces.size());
@@ -59,7 +63,7 @@ public record GemLook(
     return blend(faces.get(from), faces.get(Math.min(from + 1, faces.size() - 1)), step - from);
   }
 
-  private static int blend(int from, int to, double by) {
+  static int blend(int from, int to, double by) {
     int out = 0;
     for (int bit = 16; bit >= 0; bit -= 8) {
       int a = from >> bit & 255;
