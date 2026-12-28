@@ -82,8 +82,8 @@ block's spot gives that block its label.
 the editor's Preview and for real cities alike.
 
 **Which pack a file gets** goes by how many times it was edited, so a city is upgraded as
-people work on it: medieval, then Victorian at 3 edits, art deco at 5, high-tech at 8 and
-neon at 15. Each pack says how many edits a file needs for it, so a new one joins in by
+people work on it: medieval, then Victorian at 2 edits, art deco at 4, high-tech at 8 and
+neon at 16. Each pack says how many edits a file needs for it, so a new one joins in by
 having a number, and one without isn't used. A file only ever gets more edits, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
