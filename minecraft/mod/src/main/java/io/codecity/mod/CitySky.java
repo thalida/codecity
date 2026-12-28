@@ -6,10 +6,13 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.SkyChange;
 import io.codecity.core.settings.SkySettings;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
@@ -47,13 +50,24 @@ public final class CitySky {
     return where.test(level);
   }
 
+  /** The world's own clock, so everyone in a city sees the same sky. */
+  static double seconds() {
+    Minecraft mc = Minecraft.getInstance();
+    return mc.level == null
+        ? 0
+        : (mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))
+            / SharedConstants.TICKS_PER_SECOND;
+  }
+
   public static void draw(RenderPass pass) {
     SkySettings sky = SettingsLoader.worldSky();
+    SkyChange change = SettingsLoader.skyChange();
+    double now = seconds();
     Vector4f colorAndAurora =
         new Vector4f(
             ARGB.redFloat(sky.color()), ARGB.greenFloat(sky.color()), ARGB.blueFloat(sky.color()),
-            (float) sky.aurora());
-    Vector3f stars = new Vector3f((float) sky.stars(), 0, 0);
+            (float) (sky.aurora() * change.aurora(now)));
+    Vector3f stars = new Vector3f((float) sky.stars(), (float) change.stars(now), 0);
     Vector3fc fog = CityAir.color();
     Matrix4f haze =
         new Matrix4f()

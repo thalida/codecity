@@ -4,16 +4,20 @@
     "type": "minecraft:weighted",
     "entries": [
       {
-        "data": "minecraft:pale_moss_carpet",
-        "weight": 6
+        "data": "minecraft:open_eyeblossom",
+        "weight": 4
+      },
+      {
+        "data": "minecraft:allium",
+        "weight": 3
       },
       {
         "data": "minecraft:short_grass",
         "weight": 3
       },
       {
-        "data": "minecraft:open_eyeblossom",
-        "weight": 2
+        "data": "minecraft:brown_mushroom",
+        "weight": 1
       }
     ]
   }

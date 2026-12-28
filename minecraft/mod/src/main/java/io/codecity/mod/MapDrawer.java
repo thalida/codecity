@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -62,6 +63,17 @@ public final class MapDrawer {
   private static final double GEM = 6;
   /** Over every roof, for a map in a frame, where nothing may show through walls. */
   private static final float OVER_ALL = -24;
+
+  /** Where a face and what is worn over it are on a player's skin. */
+  private static final FileIcons.Spot FACE = new FileIcons.Spot(.125f, .125f, .25f, .25f);
+  private static final FileIcons.Spot HAT = new FileIcons.Spot(.625f, .125f, .75f, .25f);
+  private static final double HAT_SIZE = 1.12;
+  /** How high a friend's name is written. */
+  private static final double NAME = 5;
+
+  private static final int[][] AROUND = {
+    {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}
+  };
 
   private static final double RISES_IN = 0.9;
   private static final double ZOOMS_IN = 0.45;
@@ -196,6 +208,7 @@ public final class MapDrawer {
               p.gem(GEM, over + MapPage.STEP);
               p.compass(SIZE - COMPASS - 1, SIZE - COMPASS - 1, COMPASS, over);
             }));
+    if (here && !inFrame && SettingsLoader.mapShowsFriends()) friends(add, pose, out, view);
     if (here && !inFrame) you(pose, out, view, you, mc.player.getYRot());
     title(city, explored, pose, out);
   }
@@ -301,6 +314,29 @@ public final class MapDrawer {
     pose.popPose();
   }
 
+  /** Everyone else's face and name, at the page's edge if they are off it. */
+  private static void friends(
+      Consumer<Drawing> add, PoseStack pose, SubmitNodeCollector out, MapView view) {
+    double half = SettingsLoader.mapMarkerSize() / 2;
+    for (FriendsSent.Friend f : Friends.here()) {
+      double x = Math.clamp(view.x(f.x()), 0, SIZE);
+      double y = Math.clamp(view.y(f.z()), 0, SIZE);
+      PlayerInfo info = Minecraft.getInstance().getConnection().getPlayerInfo(f.id());
+      if (info != null)
+        add.accept(
+            new Drawing(
+                5, RenderTypes.textSeeThrough(info.getSkin().body().texturePath()),
+                p -> {
+                  p.picture(FACE, x, y, half, 9 * MapPage.STEP, 0xFFFFFFFF, 0);
+                  p.picture(HAT, x, y, half * HAT_SIZE, 10 * MapPage.STEP, 0xFFFFFFFF, 0);
+                }));
+      pose.pushPose();
+      pose.translate((float) x, (float) (y + half + NAME / 2), 9 * MapPage.STEP);
+      write(pose, out, f.name(), scaled(NAME), Font.DisplayMode.SEE_THROUGH);
+      pose.popPose();
+    }
+  }
+
   /** The game's own arrow, as a letter: text that shows through goes over all but later text. */
   private static void you(
       PoseStack pose, SubmitNodeCollector out, MapView view, Vec3 you, float way) {
@@ -336,10 +372,21 @@ public final class MapDrawer {
     Font font = Minecraft.getInstance().font;
     var line = Component.literal(text).getVisualOrderText();
     pose.scale((float) size, (float) size, -1);
-    out.order(3)
-        .submitText(
-            pose, -font.width(line) / 2f, -font.lineHeight / 2f, line, false, as,
-            LightCoordsUtil.FULL_BRIGHT, SettingsLoader.mapColors().ink(), 0,
-            SettingsLoader.mapColors().paper());
+    float x = -font.width(line) / 2f;
+    float y = -font.lineHeight / 2f;
+    int ink = SettingsLoader.mapColors().ink();
+    int paper = SettingsLoader.mapColors().paper();
+    if (as != Font.DisplayMode.SEE_THROUGH) {
+      out.order(3)
+          .submitText(pose, x, y, line, false, as, LightCoordsUtil.FULL_BRIGHT, ink, 0, paper);
+      return;
+    }
+    // The game's own outlined text never shows through, so roofs would cut into it.
+    for (int[] to : AROUND)
+      out.order(3)
+          .submitText(
+              pose, x + to[0], y + to[1], line, false, as, LightCoordsUtil.FULL_BRIGHT, paper, 0, 0);
+    out.order(4)
+        .submitText(pose, x, y, line, false, as, LightCoordsUtil.FULL_BRIGHT, ink, 0, 0);
   }
 }

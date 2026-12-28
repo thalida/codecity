@@ -50,7 +50,9 @@ public final class CodeCityMod implements ModInitializer {
       CityWorlds worlds,
       Set<UUID> stranded,
       Map<UUID, ResourceKey<Level>> shown,
-      Map<ResourceKey<Level>, Discoveries> discoveries) {}
+      Map<ResourceKey<Level>, Discoveries> discoveries,
+      CityBats bats,
+      Set<UUID> accompanied) {}
 
   private static volatile Services services;
 
@@ -109,9 +111,14 @@ public final class CodeCityMod implements ModInitializer {
         (entity, level) -> {
           if (entity instanceof ServerPlayer)
             services(level.getServer()).worlds().entered(level);
+          else services(level.getServer()).bats().loaded(entity);
         });
+    PayloadTypeRegistry.clientboundPlay().register(FriendsSent.TYPE, FriendsSent.CODEC);
     ServerPlayConnectionEvents.JOIN.register(
-        (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
+        (connection, sender, server) -> {
+          CityTravel.joined(connection.getPlayer());
+          StartInCity.joined(connection.getPlayer());
+        });
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> CodeCityCommands.register(dispatcher));
   }
@@ -135,6 +142,8 @@ public final class CodeCityMod implements ModInitializer {
         new CityWorlds(server, cities),
         new HashSet<>(),
         new HashMap<>(),
-        new HashMap<>());
+        new HashMap<>(),
+        new CityBats(),
+        new HashSet<>());
   }
 }

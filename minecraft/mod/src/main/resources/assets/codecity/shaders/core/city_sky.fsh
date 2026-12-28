@@ -14,6 +14,7 @@ layout(location = 0) out vec4 fragColor;
 #define uSkyColor linear(ColorModulator.rgb)
 #define uAuroraIntensity ColorModulator.a
 #define uStarDensity ModelOffset.x
+#define uStarGlow ModelOffset.y
 #define uFogColor TextureMat[0].rgb
 #define uFogStrength TextureMat[0].a
 
@@ -113,7 +114,7 @@ vec3 codecitySky(vec3 dir) {
         float phase = rnd.z;
         float br = hash13(seed + vec3(19.7, 4.3, 7.1));
         float baseBright = mix(0.08, 0.6, br * br);
-        float starAmt = uStarBrightness * circle * baseBright;
+        float starAmt = uStarBrightness * uStarGlow * circle * baseBright;
         {
           const float PHASE_SPEED_BIAS = 0.5;
           const float TAU = 6.2831853;

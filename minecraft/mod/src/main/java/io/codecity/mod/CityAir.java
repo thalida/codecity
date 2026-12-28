@@ -29,6 +29,7 @@ public final class CityAir {
     add(layers, level, EnvironmentAttributes.FOG_END_DISTANCE, was -> end());
     add(layers, level, EnvironmentAttributes.AMBIENT_LIGHT_COLOR,
         was -> new Vector3f(was).mul(brightness()));
+    add(layers, level, EnvironmentAttributes.BLOCK_LIGHT_TINT, CityLife::light);
     add(layers, level, EnvironmentAttributes.SKY_LIGHT_FACTOR, was -> was * brightness());
     layers.addPositionalLayer(
         EnvironmentAttributes.AMBIENT_PARTICLES,
@@ -54,7 +55,7 @@ public final class CityAir {
 
   /** How much fog there is as far as you can see: from 1 on, all of it is fog there. */
   static double strength() {
-    return SettingsLoader.worldFog().strength()
+    return SettingsLoader.worldFog().strength() * SettingsLoader.skyChange().fog(CitySky.seconds())
         + CityLife.fog() * sight() / SettingsLoader.streetFogSight();
   }
 

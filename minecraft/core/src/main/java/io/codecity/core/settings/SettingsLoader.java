@@ -323,6 +323,40 @@ public final class SettingsLoader {
         (int) number(world, "PLAINS", "RISE"));
   }
 
+  public static SkyChange skyChange() {
+    return new SkyChange(
+        number(world, "SKY_CHANGE", "AMOUNT"), number(world, "SKY_CHANGE", "MINUTES"));
+  }
+
+  /** How much of a street's own color its lamps' light has, from 0 to 1. */
+  public static double streetLight() {
+    return number(world, "STREET_LIFE", "LIGHT");
+  }
+
+  /** How many bats there are around one player at most. */
+  public static int mostBats() {
+    return (int) number(world, "BATS", "MOST");
+  }
+
+  /** How long ago a building was last edited to have one, from 0 (just now) to 100. */
+  public static double batsFrom() {
+    return number(world, "BATS", "FROM");
+  }
+
+  /** How much faster you walk on a city's widest street, where 1 is twice as fast. */
+  public static double bigStreetPace() {
+    return number(world, "WALKING", "BIG_STREETS");
+  }
+
+  public static boolean mapShowsFriends() {
+    return value(world, "CITY_MAP", "FRIENDS").getAsBoolean();
+  }
+
+  public static ArrivalGlow arrivalGlow() {
+    return new ArrivalGlow(
+        number(world, "ARRIVAL_GLOW", "STRENGTH"), number(world, "ARRIVAL_GLOW", "LASTS"));
+  }
+
   public static WildLook wild() {
     String own = "WILD";
     return new WildLook(
@@ -330,9 +364,10 @@ public final class SettingsLoader {
             "FLOWERS", number(world, own, "FLOWERS"),
             "GLOW", number(world, own, "GLOW"),
             "GRASS", number(world, own, "GRASS"),
-            "MOSS", number(world, own, "MOSS")),
+            "GLADES", number(world, own, "GLADES")),
         number(world, own, "CALM"),
-        number(world, own, "DRIFTS"));
+        number(world, own, "DRIFTS"),
+        number(world, own, "ERAS"));
   }
 
   /** The two colors a city's grass goes between. */

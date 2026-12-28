@@ -7,11 +7,18 @@ import java.util.List;
  *
  * @param drifts what floats in the air
  * @param music the game's name for the music there, or empty for whatever plays anyway
+ * @param light the color of its lamps' light, like #ffd88c, or empty for the game's own
  * @param touches what answers when someone comes close
  * @param arrival what sounds as someone goes in through an entrance
  */
-public record Air(List<Drift> drifts, String music, List<Touch> touches, Arrival arrival) {
-  public static final Air NONE = new Air(List.of(), "", List.of(), Arrival.NONE);
+public record Air(
+    List<Drift> drifts, String music, String light, List<Touch> touches, Arrival arrival) {
+  public static final Air NONE = new Air(List.of(), "", "", List.of(), Arrival.NONE);
+
+  public Air {
+    if (!light.matches("(#[0-9a-fA-F]{6})?"))
+      throw new IllegalArgumentException("a color looks like #ffd88c");
+  }
 
   /**
    * Blocks that answer when someone comes close.

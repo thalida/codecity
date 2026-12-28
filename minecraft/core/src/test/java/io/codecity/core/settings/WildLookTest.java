@@ -18,4 +18,13 @@ class WildLookTest {
     assertEquals(1, look.near(look.calm()));
     assertEquals(1, look.near(look.calm() * 10));
   }
+
+  @Test
+  void anotherErasPlantsStayAwayFromAStreet() {
+    WildLook look = SettingsLoader.wild();
+    assertEquals(0, look.strange(0));
+    assertEquals(1, look.strange(look.eras() * 2));
+    WildLook same = new WildLook(look.amounts(), look.calm(), look.drifts(), 0);
+    assertEquals(1, same.strange(0));
+  }
 }

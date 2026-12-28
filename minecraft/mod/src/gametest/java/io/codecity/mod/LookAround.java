@@ -18,10 +18,10 @@ import io.codecity.core.render.Plains;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.WorldSettings;
 import io.codecity.mod.pack.Builder;
-import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building;
-import io.codecity.mod.pack.BuildingPack.Ground;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -52,10 +53,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -97,6 +100,11 @@ public final class LookAround implements FabricClientGameTest {
               if (ArchSounds.isPlaying()) out.add("an arch's notes");
               if (GrassColor.isShown()) out.add("the grass");
               if (CitySky.isOver(mc.level)) out.add("the sky and fog");
+              if (ArrivalShimmer.isShown()) out.add("light on the screen");
+              if (!Friends.here().isEmpty()) out.add("friends on a map");
+              if (mc.player.getAttributeValue(Attributes.MOVEMENT_SPEED)
+                  != mc.player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED))
+                out.add("a faster walk");
               return out;
             });
     if (!found.isEmpty()) throw new AssertionError("In the normal world " + when + ": " + found);
@@ -114,7 +122,8 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots", "empty")
+        Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
+                    "empty", "extras")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -155,6 +164,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("grown")) {
         grown(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("extras")) {
+        extras(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("land")) {
@@ -615,6 +628,18 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
+  /** To where someone standing on the land would look from. */
+  private static void stroll(
+      ClientGameTestContext game, TestSingleplayerContext world, int x, int z, float yaw) {
+    int y =
+        world.getServer().computeOnServer(
+            s -> {
+              player(s).level().getChunk(x >> 4, z >> 4);
+              return player(s).level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            });
+    fly(game, world, x, y + 2, z, yaw, 14);
+  }
+
   /** The country around the city, from the ground, from the air and as numbers. */
   private static void land(ClientGameTestContext game, TestSingleplayerContext world) {
     BlockRect all = world.getServer().computeOnServer(LookAround::city).bounds();
@@ -635,10 +660,77 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "land-above");
     fly(game, world, all.maxX() + 20, 110, all.maxZ() + 60, 135, 35);
     shoot(game, "land-high");
-    fly(game, world, all.maxX() + 70, 4, all.minZ() / 2.0, -60, 12);
+    stroll(game, world, all.maxX() + 70, all.minZ() / 2, -60);
     shoot(game, "land-near");
-    fly(game, world, all.maxX() + 12, 4, all.maxZ() / 2.0, 90, 10);
+    stroll(game, world, all.maxX() + 12, all.maxZ() / 2, 90);
     shoot(game, "land-edge");
+  }
+
+  /** The light on arrival, each era's own light, bats, friends on the map, and the sky changing. */
+  private static void extras(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> ArrivalShimmer.isShown());
+    game.waitTicks(8);
+    game.takeScreenshot(TestScreenshotOptions.of("look-extras-arrival").withSize(1600, 1000));
+    City city = world.getServer().computeOnServer(LookAround::city);
+    List<CityIcons.Street> shown = game.computeOnClient(mc -> List.copyOf(IconRenderer.streets()));
+    Map<String, StreetPlan> eras = new TreeMap<>();
+    for (StreetPlan p : StreetPlan.of(city))
+      if (p.from() != null && length(p) > 60)
+        shown.stream()
+            .filter(s -> s.path().equals(p.street().path()))
+            .forEach(s -> eras.putIfAbsent(s.air().light(), p));
+    eras.forEach(
+        (light, p) -> {
+          road(game, world, p, "extras-light", 6, 0, 3, 5);
+          game.waitTicks(150);
+          road(game, world, p, "extras-light-" + light.replace("#", ""), 6, 0, 3, 5);
+        });
+    CityBuilding old =
+        city.buildings().stream()
+            .filter(b -> !b.lot())
+            .max(Comparator.comparingDouble(CityBuilding::age))
+            .orElseThrow();
+    fly(game, world, old.base().maxX() + 18, old.height() + 6, old.base().maxZ() + 18, 135, 10);
+    game.waitTicks(120);
+    List<String> bats =
+        world.getServer().computeOnServer(
+            s ->
+                CodeCityMod.services(s).bats().homes(player(s).level()).stream()
+                    .map(b -> b.path() + " " + Math.round(b.age()))
+                    .toList());
+    CodeCityMod.LOG.info("LOOK bats at {}", bats);
+    shoot(game, "extras-bats");
+    Vec3 at = game.computeOnClient(mc -> mc.player.position());
+    game.runOnClient(
+        mc ->
+            Friends.heard(
+                List.of(
+                    new FriendsSent.Friend(
+                        mc.player.getUUID(), "Alex", (float) at.x - 30, (float) at.z - 12),
+                    new FriendsSent.Friend(
+                        UUID.randomUUID(), "Sam", (float) at.x + 400, (float) at.z))));
+    world.getServer()
+        .runOnServer(
+            s -> {
+              CityMaps.give(player(s), CityMaps.id(player(s).level().dimension()), "city");
+              player(s).setGameMode(GameType.CREATIVE);
+            });
+    game.waitFor(mc -> slot(mc) >= 0);
+    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+    world.getServer()
+        .runOnServer(
+            s -> player(s).teleportTo(player(s).level(), at.x, 1, at.z, Set.of(), -45, 60, true));
+    game.waitTicks(20);
+    shoot(game, "extras-friends");
+    WorldSettings s = WorldSettings.shipped();
+    s.choose(new WorldSettings.Field("SKY_CHANGE", "MINUTES"), "1");
+    s.use();
+    fly(game, world, at.x, 60, at.z, 180, -25);
+    for (int n = 0; n < 4; n++) {
+      game.takeScreenshot(TestScreenshotOptions.of("look-extras-sky-" + n).withSize(1600, 1000));
+      game.waitTicks(300);
+    }
+    WorldSettings.shipped().use();
   }
 
   private static void gemForm(String form) {
@@ -910,7 +1002,17 @@ public final class LookAround implements FabricClientGameTest {
     }
     shoot(game, "map-around");
     for (int up : new int[] {25, 60, 140}) {
-      fly(game, world, sign.x, up, sign.z, -45, 60);
+      world
+          .getServer()
+          .runOnServer(
+              s -> {
+                ServerPlayer p = player(s);
+                p.setGameMode(GameType.CREATIVE);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.teleportTo(p.level(), sign.x, up, sign.z, Set.of(), -45, 60, true);
+              });
+      game.waitTicks(40);
       shoot(game, "map-up-" + up);
     }
     game.getInput().pressKey(o -> o.keyUse);

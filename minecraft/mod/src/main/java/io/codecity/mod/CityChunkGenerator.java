@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.codecity.core.render.BlockRect;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -51,6 +52,20 @@ final class CityChunkGenerator extends ChunkGenerator {
     super(new FixedBiomeSource(biome));
     this.biome = biome;
     this.city = city;
+  }
+
+  Optional<CityDrawing> drawing() {
+    return city.get();
+  }
+
+  /** The streets no farther than this from a chunk. */
+  List<CityStreets.Entrance> streets(int chunkX, int chunkZ, double reach) {
+    int x = (chunkX << 4) + 8;
+    int z = (chunkZ << 4) + 8;
+    return drawing().stream()
+        .flatMap(c -> c.streets().entrances().stream())
+        .filter(e -> e.street().street().base().distance(x, z) < reach + 12)
+        .toList();
   }
 
   /** Everything built near a chunk, for what grows around it. */

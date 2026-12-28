@@ -54,6 +54,7 @@ public final class IconRenderer {
         (icons, context) -> {
           city = icons;
           CityTitle.arrivedIn(icons);
+          ArrivalShimmer.arrivedIn(icons);
         });
     LevelRenderEvents.COLLECT_SUBMITS.register(
         at -> Safely.run("File names and icons", () -> draw(at)));

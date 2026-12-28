@@ -114,7 +114,14 @@ final class PackTab extends EditorScreen.Tab {
         s -> {
           if (!s.isBlank()) AirNames.sound(s.strip());
           Air now = ui.draft().air();
-          setAir(new Air(now.drifts(), s.strip(), now.touches(), now.arrival()));
+          setAir(new Air(now.drifts(), s.strip(), now.light(), now.touches(), now.arrival()));
+        });
+    y = ui.lines("Color of its lamps' light", x, y + 26, w, Look.QUIET) + 3;
+    ui.field(
+        "Lamp light", x, y, w, air.light(), "the game's own, #ffd88c", null,
+        s -> {
+          Air now = ui.draft().air();
+          setAir(new Air(now.drifts(), now.music(), s.strip(), now.touches(), now.arrival()));
         });
     String answers = "Blocks that answer as you walk by, their sound and particle";
     y = ui.lines(answers, x, y + 26, w, Look.QUIET) + 3;
@@ -184,7 +191,7 @@ final class PackTab extends EditorScreen.Tab {
 
   private void arrive(Air.Arrival a) {
     Air air = ui.draft().air();
-    setAir(new Air(air.drifts(), air.music(), air.touches(), a));
+    setAir(new Air(air.drifts(), air.music(), air.light(), air.touches(), a));
   }
 
   /** One without a name goes. */
@@ -196,7 +203,7 @@ final class PackTab extends EditorScreen.Tab {
       AirNames.particle(d.particle());
       all.add(Math.min(at, all.size()), d);
     }
-    setAir(new Air(all, air.music(), air.touches(), air.arrival()));
+    setAir(new Air(all, air.music(), air.light(), air.touches(), air.arrival()));
   }
 
   /** One without blocks goes. */
@@ -210,7 +217,7 @@ final class PackTab extends EditorScreen.Tab {
       if (!t.particle().isEmpty()) AirNames.particle(t.particle());
       all.add(Math.min(at, all.size()), t);
     }
-    setAir(new Air(air.drifts(), air.music(), all, air.arrival()));
+    setAir(new Air(air.drifts(), air.music(), air.light(), all, air.arrival()));
   }
 
   private void setAir(Air air) {

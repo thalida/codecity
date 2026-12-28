@@ -17,6 +17,7 @@
       "old": 0.4
     }
   ],
+  "light": "#ffe3a6",
   "music": "music.overworld.desert",
   "touch": [
     {
@@ -28,7 +29,12 @@
   ],
   "arrival": {
     "sound": "block.note_block.iron_xylophone",
-    "notes": [-5, -1, 2, 6],
+    "notes": [
+      -5,
+      -1,
+      2,
+      6
+    ],
     "apart": 0.1,
     "fades": 1,
     "loud": 0.3

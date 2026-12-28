@@ -72,8 +72,10 @@ final class CityStreets {
    * @param out how far it sticks out from under its top, to either side
    * @param air what it does around whoever walks it
    * @param style which of the ages it is from
+   * @param era the same from 0 for the oldest of them to 1 for the newest
    */
-  record Entrance(StreetPlan street, Vec3 top, double out, Air air, int style) {}
+  record Entrance(
+      StreetPlan street, Vec3 top, double out, Air air, int style, double era) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
@@ -109,7 +111,8 @@ final class CityStreets {
           Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
       int style = eras == null ? 0 : eras.style(p.facts().created());
       Air air = eras == null ? Air.NONE : packs.pack(style, number(p)).draft().air();
-      entrances.add(new Entrance(p, top, out, air, style));
+      double era = (double) style / Math.max(1, packs.ages().size() - 1);
+      entrances.add(new Entrance(p, top, out, air, style, era));
       if (piece == null) continue;
       add(piece);
       if (look.ends()) end(p, road, packs, eras);

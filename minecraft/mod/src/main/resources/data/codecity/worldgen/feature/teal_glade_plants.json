@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:nether_sprouts",
+        "weight": 8
+      },
+      {
+        "data": "minecraft:warped_roots",
+        "weight": 6
+      },
+      {
+        "data": "minecraft:warped_fungus",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,13 +1,14 @@
 {
-  "feature": "codecity:wild_moss",
+  "feature": "codecity:teal_glade",
   "placement": [
     {
       "type": "codecity:wild",
-      "what": "MOSS",
-      "count": 0.9,
+      "what": "GLADES",
+      "count": 1,
       "drift": 60,
       "share": 0.6,
-      "edge": 6
+      "edge": 6,
+      "from": 0.7
     },
     {
       "type": "minecraft:heightmap",

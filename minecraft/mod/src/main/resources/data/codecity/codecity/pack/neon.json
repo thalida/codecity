@@ -23,6 +23,7 @@
       "old": 0.4
     }
   ],
+  "light": "#b495ff",
   "music": "music.overworld.lush_caves",
   "touch": [
     {
@@ -34,7 +35,14 @@
   ],
   "arrival": {
     "sound": "block.note_block.chime",
-    "notes": [4, 11, 4, 11, 4, 11],
+    "notes": [
+      4,
+      11,
+      4,
+      11,
+      4,
+      11
+    ],
     "apart": 0.25,
     "fades": 0.65,
     "loud": 0.25

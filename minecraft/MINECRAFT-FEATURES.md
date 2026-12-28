@@ -12,24 +12,24 @@ there is nothing left to try. Update it when the mod or the game changes.
 | --- | --- | --- |
 | Dimensions, their height, light and rules | Uses | Each city is a world of its own |
 | Terrain noise | Uses | The hills around a city |
-| Biomes: plants, grass and leaf colors | Uses | One biome for the whole city. **Could:** one for each era |
-| Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | **Could:** the color of lamplight and shade in each era |
-| Timelines and world clocks: any of those, changing over time | Could | A city's night never changes now |
+| Biomes: plants, grass and leaf colors | Uses | One biome of our own, whose plants follow the era of the nearest street |
+| Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color |
+| Timelines and world clocks: any of those, changing over time | Uses | The aurora, stars and fog slowly rise and fade by the world's clock |
 | Weather | No | Rain hides the sky, and snow would cover the streets |
 | Carvers, ores, caves, rivers, villages | No | Nothing under a city, and no water |
 | Structure sets, jigsaw pieces, template pools | No | A file has to decide its building, not chance |
 | Structure files | Uses | Every building and street in a pack is one |
 | Structure processors: rot, swap or age blocks | No | A pack's palettes age buildings in finer steps |
-| World presets on the Create World screen | Could | Start a world straight in a city |
+| World presets on the Create World screen | Uses | The CodeCity world type starts in a city |
 | World border | No | A city can be any size |
 
 ## Things that move or can be touched
 
 | What the game has | In the mod | |
 | --- | --- | --- |
-| Block, item and text displays: any block, any size, turning and gliding | Could | Nothing on a building moves now |
+| Block, item and text displays: any block, any size, turning and gliding | No | Buildings stay still |
 | Interaction boxes | Could | Only where something needs a click |
-| Animals and other creatures | Could | None now, and nothing may spawn by chance |
+| Animals and other creatures | Uses | Bats at the buildings left alone the longest. No allays for now, and nothing spawns by chance |
 | Mannequins, armor stands, villagers | No | No people |
 | Minecarts, boats, mounts | No | You can fly, and a rail ride was not picked |
 | Paintings and item frames | Uses frames, for the map | The repo's own pictures hang as billboards |
@@ -44,21 +44,21 @@ there is nothing left to try. Update it when the mod or the game changes.
 | What the game has | In the mod | |
 | --- | --- | --- |
 | 120 kinds of particles | Uses | Each era has its own, set in its pack |
-| The trail particle, which flies to a place | Could | |
+| The trail particle, which flies to a place | Could | Leads to a file picked in the guidebook, once there is one |
 | Music, sound events, note sounds | Uses | |
 | Shaders for the sky | Uses | |
-| Effects over the whole screen | Could | |
+| Effects over the whole screen | Uses | Light washes over the screen on arrival |
 | Block sounds for footsteps | Uses | They come with the blocks |
 | Titles, the bar over the hotbar, boss bars | Uses a title of its own | The card says more than a boss bar can |
 | The locator bar and its own icons | Uses | The gem and the nearest folders |
-| Maps | Uses | Drawn by the mod. **Could:** show everyone in the city |
+| Maps | Uses | Drawn by the mod, with everyone in the city on them |
 | Fonts | Uses | The gem's name and the map's arrow |
 
 ## Telling and asking players
 
 | What the game has | In the mod | |
 | --- | --- | --- |
-| Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could | |
+| Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could | The portal's repo form and a list of files, with the portal and guidebook |
 | Written books and lecterns | Planned | The guidebook |
 | Advancements | Uses | |
 | Statistics, scoreboards, teams | No | A city is not a contest |
@@ -71,8 +71,8 @@ there is nothing left to try. Update it when the mod or the game changes.
 | What the game has | In the mod | |
 | --- | --- | --- |
 | Flying, no harm, no hunger | Uses | |
-| Step height | Could | Walk over curbs and plot markers without a jump |
-| Walking speed | Could | Long main streets |
+| Step height | No | Jumping stays yours |
+| Walking speed | Uses | Faster the wider the street |
 | Size, gravity, reach, camera distance | No | Being a giant is a joke that wears off, and flying does the same |
 | Game rules | No | They would change your own world too |
 

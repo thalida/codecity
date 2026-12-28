@@ -1,5 +1,9 @@
 {
   "block.codecity.old_lantern": "Old Lantern",
+  "generator.codecity.city": "CodeCity",
+  "codecity.start.title": "Which repo should this world start in?",
+  "codecity.start.repo": "Repo",
+  "codecity.start.hint": "owner/repo or its web address",
   "subtitles.codecity.street.hum": "Street hums",
   "subtitles.codecity.street.old": "Old street creaks",
   "advancements.codecity.city.title": "CodeCity",
