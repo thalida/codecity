@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Which style each street gets: the most common one of the files in its folder at any depth, pulled
- * towards those close to it. So a street is always from a time some of its files really are from.
+ * towards those close to it. So a street is always from an era some of its files really are in.
  */
 public final class StreetEras {
   /** Scores this close are the same. */
@@ -18,7 +18,7 @@ public final class StreetEras {
 
   private final Eras eras;
   private final double near;
-  private final Map<String, Long> days = new HashMap<>();
+  private final Map<String, Integer> edits = new HashMap<>();
 
   /**
    * @param near what a file counts for in a style next to its own, from 0, nothing, to 1, as much as
@@ -27,22 +27,22 @@ public final class StreetEras {
   public StreetEras(Collection<CityBuilding> files, Eras eras, double near) {
     this.eras = eras;
     this.near = near;
-    Map<String, List<Long>> inside = new HashMap<>();
+    Map<String, List<Integer>> inside = new HashMap<>();
     for (CityBuilding b : files) {
-      if (b.facts().created() == null) continue;
+      if (b.facts().edits() == null) continue;
       String at = b.path();
       do {
         at = LayoutEngine.parentPath(at);
-        inside.computeIfAbsent(at, k -> new ArrayList<>()).add(b.facts().created());
+        inside.computeIfAbsent(at, k -> new ArrayList<>()).add(b.facts().edits());
       } while (!at.equals(LayoutEngine.ROOT_PATH));
     }
-    inside.forEach((path, created) -> days.put(path, common(created)));
+    inside.forEach((path, counts) -> edits.put(path, common(counts)));
   }
 
-  /** The middle one of the days that are in the style with the highest score. */
-  private Long common(List<Long> created) {
-    Map<Integer, List<Long>> styles = new HashMap<>();
-    for (Long day : created) styles.computeIfAbsent(eras.style(day), k -> new ArrayList<>()).add(day);
+  /** The middle one of the counts that are in the style with the highest score. */
+  private int common(List<Integer> counts) {
+    Map<Integer, List<Integer>> styles = new HashMap<>();
+    for (Integer n : counts) styles.computeIfAbsent(eras.style(n), k -> new ArrayList<>()).add(n);
     int best = -1;
     double most = 0;
     for (int style : styles.keySet().stream().sorted().toList()) {
@@ -54,16 +54,16 @@ public final class StreetEras {
       best = style;
       most = score;
     }
-    List<Long> own = styles.get(best).stream().sorted().toList();
+    List<Integer> own = styles.get(best).stream().sorted().toList();
     return own.get(own.size() / 2);
   }
 
-  /** The day a street counts as made. One without files goes by the street it leaves. */
-  public Long day(String path) {
+  /** The edits a street goes by. One without files goes by the street it leaves. */
+  public Integer edits(String path) {
     String at = path;
-    while (!days.containsKey(at) && !at.equals(LayoutEngine.ROOT_PATH))
+    while (!edits.containsKey(at) && !at.equals(LayoutEngine.ROOT_PATH))
       at = LayoutEngine.parentPath(at);
-    return days.get(at);
+    return edits.get(at);
   }
 
   public Eras eras() {

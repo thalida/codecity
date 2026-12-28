@@ -77,7 +77,7 @@ final class CityStreets {
    * @param top where its name floats: over the middle of its entrance
    * @param out how far it sticks out from under its top, to either side
    * @param air what it does around whoever walks it
-   * @param style which of the ages it is from
+   * @param style which of the eras it is from
    * @param era the same from 0 for the oldest of them to 1 for the newest
    */
   record Entrance(
@@ -108,7 +108,7 @@ final class CityStreets {
                     p -> Safely.make("the street " + path(p.street), () -> make(p), new Done())));
     List<StreetPlan> plans = StreetPlan.of(city);
     if (plans.isEmpty()) return;
-    StreetEras times = packs.ages().isEmpty() ? null : times(city, packs);
+    StreetEras times = packs.isEmpty() ? null : times(city, packs);
     List<Piece> crossings = new ArrayList<>();
     for (StreetPlan p : plans) {
       Turned road = new Turned(p.road(), p.entrance());
@@ -117,9 +117,9 @@ final class CityStreets {
       Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
       double out =
           Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
-      int style = times == null ? 0 : times.eras().style(times.day(path(p)));
+      int style = times == null ? 0 : times.eras().style(times.edits(path(p)));
       Air air = times == null ? Air.NONE : packs.pack(style, number(p)).draft().air();
-      double era = (double) style / Math.max(1, packs.ages().size() - 1);
+      double era = (double) style / Math.max(1, packs.styles().size() - 1);
       entrances.add(new Entrance(p, top, out, air, style, era));
       if (piece == null) continue;
       if (p.from() == null) {
@@ -156,7 +156,7 @@ final class CityStreets {
 
   /** The ground each street's entrance stands on, by the street's path. */
   static Map<String, BlockRect> gates(City city, Packs packs) {
-    if (packs.ages().isEmpty()) return Map.of();
+    if (packs.isEmpty()) return Map.of();
     StreetEras times = times(city, packs);
     StreetLook look = SettingsLoader.streetLook();
     Map<String, BlockRect> out = new HashMap<>();
@@ -164,7 +164,7 @@ final class CityStreets {
       Turned road = new Turned(p.road(), p.entrance());
       if (road.wide() <= 0 || road.deep() <= 0) continue;
       Ground ground = ground(p, kind(p), road, look);
-      drawing(kind(p), ground, times.day(path(p)), packs, times.eras())
+      drawing(kind(p), ground, times.edits(path(p)), packs, times.eras())
           .ifPresent(
               d -> out.put(path(p), gate(road, d.pack.entrance(d.name, ground.high())).at()));
     }
@@ -173,7 +173,7 @@ final class CityStreets {
 
   /** How deep each street's entrance will be, in blocks, by the street's path. */
   static Map<String, Integer> gateDepths(City city, Packs packs) {
-    if (packs.ages().isEmpty()) return Map.of();
+    if (packs.isEmpty()) return Map.of();
     StreetEras times = times(city, packs);
     StreetLook look = SettingsLoader.streetLook();
     Map<String, Integer> out = new HashMap<>();
@@ -183,7 +183,7 @@ final class CityStreets {
           new Ground(
               p.street().width(), ROOM, p.facts().age() * look.wear(), number(p),
               high(p, kind(p), look));
-      drawing(kind(p), longest, times.day(path(p)), packs, times.eras())
+      drawing(kind(p), longest, times.edits(path(p)), packs, times.eras())
           .ifPresent(
               d -> out.put(path(p), d.pack.entrance(d.name, longest.high()).deep()));
     }
@@ -197,7 +197,7 @@ final class CityStreets {
 
   private static StreetEras times(City city, Packs packs) {
     return new StreetEras(
-        city.buildings(), packs.eras(city), SettingsLoader.streetLook().nearEras());
+        city.buildings(), packs.eras(), SettingsLoader.streetLook().nearEras());
   }
 
   private static Ground ground(StreetPlan p, Use use, Turned at, StreetLook look) {
@@ -239,7 +239,7 @@ final class CityStreets {
     return Safely.make(
         "the street " + path(p),
         () ->
-            drawing(use, ground, times.day(path(p)), packs, times.eras())
+            drawing(use, ground, times.edits(path(p)), packs, times.eras())
                 .map(d -> new Piece(p, use, d, ground, at))
                 .orElse(null),
         null);
@@ -260,9 +260,9 @@ final class CityStreets {
 
   /** From its own style, or else the nearest one that has a drawing for it. */
   private static Optional<Drawing> drawing(
-      Use use, Ground ground, Long created, Packs packs, Eras eras) {
-    int own = eras.style(created);
-    int all = packs.ages().size();
+      Use use, Ground ground, Integer edits, Packs packs, Eras eras) {
+    int own = eras.style(edits);
+    int all = packs.styles().size();
     for (int far = 0; far < all; far++)
       for (int style : new int[] {own + far, own - far}) {
         if (style < 0 || style >= all) continue;
@@ -272,7 +272,7 @@ final class CityStreets {
         if (name.isEmpty() && use == Use.MAIN) name = pack.piece(Use.STREET, ground);
         if (name.isPresent()) {
           // A street that borrows another style's drawing isn't at either end of that one.
-          double part = style == own ? eras.part(created) : 50;
+          double part = style == own ? eras.part(edits) : Eras.MIDDLE;
           return Optional.of(
               new Drawing(pack, name.get(), pack.palette(ground.seed(), part)));
         }
@@ -305,10 +305,10 @@ final class CityStreets {
     long seed = CityBuildings.number(b.path());
     Ground most = new Ground(plot, plot, b.age(), seed);
     if (look.cover())
-      drawing(Use.PLOT, most, b.facts().created(), packs, eras)
+      drawing(Use.PLOT, most, b.facts().edits(), packs, eras)
           .ifPresent(d -> add(new Piece(p, Use.PLOT, d, most, door.plot())));
     if (!look.doorways()) return;
-    Drawing d = drawing(Use.DOORWAY, most, b.facts().created(), packs, eras).orElse(null);
+    Drawing d = drawing(Use.DOORWAY, most, b.facts().edits(), packs, eras).orElse(null);
     if (d == null) return;
     int deep = door.before() + d.pack.ownDepth(d.name);
     // Its middle goes in front of the door, which is seldom in the middle of the plot.
@@ -325,7 +325,7 @@ final class CityStreets {
     Turned plot = CityBuildings.turned(b);
     Ground own =
         new Ground(plot.wide(), plot.deep(), b.age(), CityBuildings.number(b.path()));
-    drawing(Use.WALL, own, b.facts().created(), packs, eras)
+    drawing(Use.WALL, own, b.facts().edits(), packs, eras)
         .ifPresent(d -> add(new Piece(p, Use.WALL, d, own, plot)));
   }
 

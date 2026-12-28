@@ -7,7 +7,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True,'beside':4,'
     {'particle': 'glow', 'new': 0.06, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.8},
     {'particle': '{"type":"dust","color":[0.4,0.08,0.08],"scale":0.9}', 'new': 0, 'old': 0.4},
-],"light": "#b495ff", 'music':'music.overworld.lush_caves', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "glow"}], "arrival": {"sound": "block.note_block.chime", "notes": [4, 11, 4, 11, 4, 11], "apart": 0.25, "fades": 0.65, "loud": 0.25}}; AGES=(0,10)
+],"light": "#b495ff", 'music':'music.overworld.lush_caves', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "glow"}], "arrival": {"sound": "block.note_block.chime", "notes": [4, 11, 4, 11, 4, 11], "apart": 0.25, "fades": 0.65, "loud": 0.25}}; EDITS=15
 # a block's label says what it is; each palette says what that becomes
 ACC=['magenta','orange','lime','yellow','light_blue','red','white']; GL=['light_blue','yellow','orange','magenta','lime','pink','gray','purple']
 BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'white light','ochre_froglight':'warm light','verdant_froglight':'green light','pearlescent_froglight':'pink light','light':'shine',

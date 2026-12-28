@@ -52,7 +52,7 @@ class CityLoaderTest {
     List<TreeNode> list = new ArrayList<>();
     for (int i = 0; i < files; i++) {
       list.add(
-          new FileNode("f" + i, "f" + i, ".c", 9L, 9, false, null, null, null, null, null));
+          new FileNode("f" + i, "f" + i, ".c", 9L, 9, false, null, null, null, null, null, null));
     }
     DirNode root = new DirNode("r", ".", list, files, files);
     RangeStat one = new RangeStat(9, 9);

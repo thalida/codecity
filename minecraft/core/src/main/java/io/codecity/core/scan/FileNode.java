@@ -1,6 +1,6 @@
 package io.codecity.core.scan;
 
-/** A file. A null size, line count or date means "not known", never zero. */
+/** A file. A null size, line count, date or edit count means "not known", never zero. */
 public record FileNode(
     String name,
     String path,
@@ -10,6 +10,7 @@ public record FileNode(
     boolean binary,
     String created,
     String modified,
+    Integer edits,
     MediaKind mediaKind,
     Integer mediaWidth,
     Integer mediaHeight)

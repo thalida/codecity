@@ -13,7 +13,7 @@ AIR = [
     {'particle': 'ash', 'new': 0, 'old': 1},
     {'particle': '{"type":"dust","color":[0.3,0.2,0.14],"scale":1}', 'new': 0, 'old': 0.5},
 ]
-MORE, AGES = {"beside": 5, "air": AIR, "light": "#ffc978", "music": "music.overworld.cherry_grove", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "wax_off"}, {"blocks": "#minecraft:lanterns, codecity:old_lantern", "particle": "small_flame"}], "arrival": {"sound": "block.note_block.bell", "notes": [-12, -8, -5, 0, -5], "apart": 0.2, "fades": 0.85, "loud": 0.15}}, (64, 89)
+MORE, EDITS = {"beside": 5, "air": AIR, "light": "#ffc978", "music": "music.overworld.cherry_grove", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "wax_off"}, {"blocks": "#minecraft:lanterns, codecity:old_lantern", "particle": "small_flame"}], "arrival": {"sound": "block.note_block.bell", "notes": [-12, -8, -5, 0, -5], "apart": 0.2, "fades": 0.85, "loud": 0.15}}, 3
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",

@@ -50,18 +50,14 @@ final class PackTab extends EditorScreen.Tab {
     int y = ui.heading("Name", x, ui.scroll("about", x, top, w + 4, ui.bottom() - 30 - top));
     ui.field(
         "Pack name", x, y, w, d.name(), "", null, to -> ui.edit(s -> s.edit(n -> n.rename(to))));
-    y = ui.lines("File ages, from 0 (brand new) to 100 (oldest)", x, y + 26, w, Look.QUIET) + 3;
+    y = ui.lines("Edits a file needs to get this pack", x, y + 26, w, Look.QUIET) + 3;
     int half = (w - 20) / 2;
-    int from = d.ages().map(PackDraft.Ages::from).orElse(0);
-    int to = d.ages().map(PackDraft.Ages::to).orElse(100);
-    boolean set = d.ages().isPresent();
     ui.field(
-        "Youngest file age", x, y, half, set ? "" + from : "", "0", null,
-        s -> ages(Ui.number(s), to));
-    ui.text("to", x + half + 6, y + 5, Look.QUIET);
-    ui.field(
-        "Oldest file age", x + half + 20, y, half, set ? "" + to : "", "100", null,
-        s -> ages(from, Ui.number(s)));
+        "Edits needed", x, y, half, d.edits().map(String::valueOf).orElse(""), "not used", null,
+        s -> ui.edit(p -> p.edit(q -> q.setEdits(optional(s)))));
+    y = ui.lines(
+        "A file keeps it until it has enough edits for the next pack. New files have 0.", x, y + 24,
+        w, Look.HINT);
     y = ui.lines("Most empty blocks beside a building", x, y + 26, w, Look.QUIET) + 3;
     ui.field(
         "Empty blocks", x, y, half, d.mostBeside().map(String::valueOf).orElse(""), "any", null,
@@ -228,12 +224,12 @@ final class PackTab extends EditorScreen.Tab {
     return n == Math.rint(n) ? "" + (long) n : "" + n;
   }
 
-  private void ages(int from, int to) {
-    ui.edit(s -> s.edit(d -> d.setAges(from, to)));
+  private static Optional<Integer> optional(String s) {
+    return s.isBlank() ? Optional.empty() : Optional.of(Ui.number(s));
   }
 
   private void beside(String s) {
-    var most = s.isBlank() ? Optional.<Integer>empty() : Optional.of(Ui.number(s));
+    var most = optional(s);
     ui.edit(p -> p.edit(d -> d.setMostBeside(most)));
   }
 

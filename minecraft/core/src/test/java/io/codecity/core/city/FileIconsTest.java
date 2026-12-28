@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class FileIconsTest {
   private static FileNode file(String name, String extension, boolean binary, MediaKind media) {
     return new FileNode(
-        name, "root/" + name, extension, 1L, 1, binary, null, null, media, null, null);
+        name, "root/" + name, extension, 1L, 1, binary, null, null, null, media, null, null);
   }
 
   @Test

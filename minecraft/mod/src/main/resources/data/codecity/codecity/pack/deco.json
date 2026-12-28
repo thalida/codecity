@@ -120,10 +120,7 @@
     "board stone",
     "board light"
   ],
-  "ages": {
-    "from": 37,
-    "to": 63
-  },
+  "edits": 5,
   "palettes": {
     "Seaside": {
       "often": 1,

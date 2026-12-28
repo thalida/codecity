@@ -311,23 +311,24 @@ final class PalettesTab extends EditorScreen.Tab {
         });
     y = ui.lines(share(d.share(name)), x, y + 22, w, Look.HINT);
     y = ui.heading("Part of the era", x, y + 8);
-    PackDraft.Ages part = d.part(name);
+    PackDraft.Part part = d.part(name);
     int half = (w - 20) / 2;
     ui.field(
-        "Youngest part", x, y, half, "" + part.from(), "0", null,
+        "Last part", x, y, half, "" + part.from(), "0", null,
         s -> {
           int from = Ui.number(s);
           edit(n -> n.setPart(name, from, part.to()));
         });
     ui.text("to", x + half + 6, y + 5, Look.QUIET);
     ui.field(
-        "Oldest part", x + half + 20, y, half, "" + part.to(), "100", null,
+        "First part", x + half + 20, y, half, "" + part.to(), "100", null,
         s -> {
           int to = Ui.number(s);
           edit(n -> n.setPart(name, part.from(), to));
         });
     y = ui.lines(
-        "0 is this era's newest files, 100 its oldest. Use the ends to blend into the next era.",
+        "100 is files that just got to this era, 0 is files about to get to the next. Use the ends to"
+            + " blend into the eras around it.",
         x, y + 22, w, Look.HINT);
     y = ui.heading("Patch size", x, y + 8);
     ui.field(

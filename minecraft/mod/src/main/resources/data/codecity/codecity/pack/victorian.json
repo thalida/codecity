@@ -136,10 +136,7 @@
     "board frame",
     "board lamp"
   ],
-  "ages": {
-    "from": 64,
-    "to": 89
-  },
+  "edits": 3,
   "palettes": {
     "Marble": {
       "often": 1,

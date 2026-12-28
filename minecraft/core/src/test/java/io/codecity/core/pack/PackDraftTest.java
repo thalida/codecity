@@ -111,12 +111,13 @@ class PackDraftTest {
   }
 
   @Test
-  void aPackIsForARangeOfFileAges() {
-    assertTrue(pack.ages().isEmpty());
-    pack.setAges(80, 100);
-    assertEquals(new PackDraft.Ages(80, 100), pack.ages().orElseThrow());
-    assertThrows(IllegalArgumentException.class, () -> pack.setAges(90, 80));
-    assertThrows(IllegalArgumentException.class, () -> pack.setAges(0, 101));
+  void aPackSaysHowManyEditsAFileNeedsForIt() {
+    assertTrue(pack.edits().isEmpty());
+    pack.setEdits(Optional.of(8));
+    assertEquals(Optional.of(8), pack.edits());
+    assertThrows(IllegalArgumentException.class, () -> pack.setEdits(Optional.of(-1)));
+    pack.setEdits(Optional.empty());
+    assertTrue(pack.edits().isEmpty());
   }
 
   @Test
@@ -187,11 +188,11 @@ class PackDraftTest {
   @Test
   void aPaletteCanBeForOnePartOfTheEra() {
     pack.addPalette("Birch");
-    assertEquals(PackDraft.Ages.ALL, pack.part("Oak"));
+    assertEquals(PackDraft.Part.ALL, pack.part("Oak"));
     pack.setPart("Birch", 70, 100);
     pack.setPart("Oak", 0, 50);
     PackDraft read = PackDraft.read(pack.write());
-    assertEquals(new PackDraft.Ages(70, 100), read.part("Birch"));
+    assertEquals(new PackDraft.Part(70, 100), read.part("Birch"));
     assertEquals(List.of("Oak"), read.palettes(20));
     assertEquals(List.of("Birch"), read.palettes(85));
     assertEquals(read.palettes(), read.palettes(60));
@@ -234,10 +235,10 @@ class PackDraftTest {
   void savingAndOpeningKeepsEverythingIncludingWhatTheEditorDoesNotKnow() {
     pack.addRow("Oak", "wood");
     pack.setBlocks("Oak", Rows.LABELS, "wood", 0, MIXED);
-    pack.setAges(0, 40);
+    pack.setEdits(Optional.of(4));
     PackDraft opened = PackDraft.read(pack.write());
     assertEquals(MIXED, opened.blocks("Oak", Rows.LABELS, "wood", 0));
-    assertEquals(new PackDraft.Ages(0, 40), opened.ages().orElseThrow());
+    assertEquals(Optional.of(4), opened.edits());
     assertEquals(pack.write(), opened.write());
 
     PackDraft extra = PackDraft.read("{\"name\":\"A\",\"made by\":\"someone\"}");

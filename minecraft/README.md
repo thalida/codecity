@@ -81,17 +81,19 @@ block's spot gives that block its label.
 `mod/src/main/java/io/codecity/mod/pack/` turns a pack and a file into blocks, for
 the editor's Preview and for real cities alike.
 
-**Which pack a file gets** goes by when it was created. `Eras` groups files made in
-one burst of work, and gives each burst the pack whose **File ages** it falls in:
-100 is the project's first burst and 0 its latest. The ages are in each pack, so a
-new one joins in by having some, and one without isn't used. How worn a building is
-goes by the last edit instead, so an old style can still look new.
+**Which pack a file gets** goes by how many times it was edited, so a city is upgraded as
+people work on it: medieval, then Victorian at 3 edits, art deco at 5, high-tech at 8 and
+neon at 15. Each pack says how many edits a file needs for it, so a new one joins in by
+having a number, and one without isn't used. A file only ever gets more edits, so a
+building never goes back a style. CodeCity counts them, and keeps the count when a file
+is moved. How worn a building is goes by the last edit instead, so a neon tower nobody
+touches anymore still falls apart.
 
-**Eras blend at their ends.** Each palette has a **Part of the era**, from 0 (its newest
-files) to 100 (its oldest). The packs here have an Early and a Late palette that borrow
-one or two materials from the era next door, so the last medieval houses have some
-brick and the first Victorian ones stand on rough stone. Streets and gates do the same.
-Borrow little: every era should still be clear at a glance.
+**Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
+just got there) to 0 (files about to get to the next). The packs here have an Early and a
+Late palette that borrow one or two materials from the era next door, so the last medieval
+houses have some brick and the first Victorian ones stand on rough stone. Streets and
+gates do the same. Borrow little: every era should still be clear at a glance.
 
 A file no pack can build for stands as a plain box, and the log says how many do.
 A city that a world already has isn't rebuilt when a pack changes: to see it, visit

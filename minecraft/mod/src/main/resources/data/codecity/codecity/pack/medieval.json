@@ -195,10 +195,7 @@
     "board shelf",
     "board lamp"
   ],
-  "ages": {
-    "from": 90,
-    "to": 100
-  },
+  "edits": 0,
   "palettes": {
     "Slate": {
       "often": 1,

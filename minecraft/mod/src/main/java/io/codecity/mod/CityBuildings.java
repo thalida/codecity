@@ -87,8 +87,8 @@ final class CityBuildings {
 
   /** @param gates where each street's entrance stands, by the street's path */
   CityBuildings(City city, Packs packs, Builder builder, Map<String, BlockRect> gates) {
-    if (!packs.ages().isEmpty()) {
-      Eras eras = packs.eras(city);
+    if (!packs.isEmpty()) {
+      Eras eras = packs.eras();
       for (CityBuilding b : city.buildings()) {
         Plan plan =
             Safely.make(
@@ -113,10 +113,10 @@ final class CityBuildings {
   /** Null if no pack has a drawing for it, and it stays bare ground. */
   private Plan empty(CityBuilding b, Eras eras, Packs packs) {
     long file = number(b.path());
-    BuildingPack pack = packs.pack(eras.style(b.facts().created()), file);
+    BuildingPack pack = packs.pack(eras.style(b.facts().edits()), file);
     int plot = plot(b);
     Wanted wanted = new Wanted(plot, 0, b.color(), b.age(), file);
-    Optional<String> palette = pack.palette(file, eras.part(b.facts().created()));
+    Optional<String> palette = pack.palette(file, eras.part(b.facts().edits()));
     return pack.piece(Use.EMPTY, ground(wanted))
         .map(
             n -> {
@@ -135,11 +135,11 @@ final class CityBuildings {
   /** Null if no pack has one, and it gets a plain box. */
   private Plan plan(CityBuilding b, Eras eras, Packs packs, Map<String, BlockRect> gates) {
     long file = number(b.path());
-    BuildingPack pack = packs.pack(eras.style(b.facts().created()), file);
+    BuildingPack pack = packs.pack(eras.style(b.facts().edits()), file);
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
-    Optional<String> palette = pack.palette(file, eras.part(b.facts().created()));
+    Optional<String> palette = pack.palette(file, eras.part(b.facts().edits()));
     BlockRect gate = gates.get(LayoutEngine.parentPath(b.path()));
     ToIntFunction<Double> clear = door -> gate == null ? DOOR_ROOM : clear(b, gate, door);
     return pack.pick(

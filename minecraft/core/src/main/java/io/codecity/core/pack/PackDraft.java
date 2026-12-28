@@ -25,6 +25,7 @@ public final class PackDraft {
 
   private static final String FREQUENCY = "often";
   private static final String PART = "part";
+  private static final String EDITS = "edits";
   private static final String PATCH = "patch";
 
   /** A label's patch size when the whole building has the same block, one after another with age. */
@@ -56,10 +57,10 @@ public final class PackDraft {
   /** One of the blocks a label can turn into, and how often it does. */
   public record Choice(String block, int percent) {}
 
-  /** The file ages a pack is used for, both ends included. */
-  public record Ages(int from, int to) {
-    /** Every age there is. */
-    public static final Ages ALL = new Ages(0, 100);
+  /** A part of an era, both ends included. */
+  public record Part(int from, int to) {
+    /** The whole era. */
+    public static final Part ALL = new Part(0, 100);
   }
 
   private JsonObject pack;
@@ -198,14 +199,14 @@ public final class PackDraft {
   }
 
   /**
-   * The part of the era this palette is for, from 0 (its newest files) to 100 (its oldest). Two
+   * The part of the era this palette is for, from 0 (files about to leave it) to 100 (files that just got there). Two
    * styles meet when the last palettes of one share materials with the first of the next.
    */
-  public Ages part(String palette) {
+  public Part part(String palette) {
     JsonObject p = palette(palette);
-    if (!p.has(PART)) return Ages.ALL;
+    if (!p.has(PART)) return Part.ALL;
     JsonObject part = p.getAsJsonObject(PART);
-    return new Ages(part.get("from").getAsInt(), part.get("to").getAsInt());
+    return new Part(part.get("from").getAsInt(), part.get("to").getAsInt());
   }
 
   public void setPart(String palette, int from, int to) {
@@ -392,23 +393,18 @@ public final class PackDraft {
         });
   }
 
-  /** The file ages this pack is used for, or nothing if it isn't used yet. */
-  public Optional<Ages> ages() {
-    if (!pack.has("ages")) return Optional.empty();
-    JsonObject ages = pack.getAsJsonObject("ages");
-    return Optional.of(new Ages(ages.get("from").getAsInt(), ages.get("to").getAsInt()));
+  /** How many edits a file needs to get this pack, or nothing if it isn't used yet. */
+  public Optional<Integer> edits() {
+    return pack.has(EDITS) ? Optional.of(pack.get(EDITS).getAsInt()) : Optional.empty();
   }
 
-  public void setAges(int from, int to) {
-    change(
-        next -> {
-          next.add("ages", range(from, to));
-        });
+  public void setEdits(Optional<Integer> edits) {
+    setBlocks(EDITS, edits);
   }
 
   private static JsonObject range(int from, int to) {
     if (from < 0 || to > 100 || from > to) {
-      throw new IllegalArgumentException("ages can't go from " + from + " to " + to);
+      throw new IllegalArgumentException("a part can't go from " + from + " to " + to);
     }
     JsonObject range = new JsonObject();
     range.addProperty("from", from);

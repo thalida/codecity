@@ -201,7 +201,7 @@ public class CityBuildingsGameTest {
     Packs good = packs(t);
     Packs bad =
         new Packs(
-            good.ages(),
+            good.eras(),
             good.styles().stream()
                 .map(s -> s.stream().map(CityBuildingsGameTest::broken).toList())
                 .toList());

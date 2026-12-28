@@ -308,11 +308,10 @@ public final class LookAround implements FabricClientGameTest {
     var blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
     Packs packs = Packs.read(server.getResourceManager(), blocks);
     List<CityBuilding> files = city.buildings().stream().filter(b -> !b.lot()).toList();
-    Eras eras =
-        new Eras(city.buildings().stream().map(b -> b.facts().created()).toList(), packs.ages());
+    Eras eras = packs.eras();
     var byStyle =
         files.stream()
-            .collect(Collectors.groupingBy(b -> eras.style(b.facts().created()), TreeMap::new,
+            .collect(Collectors.groupingBy(b -> eras.style(b.facts().edits()), TreeMap::new,
                 Collectors.toList()));
     byStyle.forEach((k, v) -> CodeCityMod.LOG.info("LOOK style {} has {} files", k, v.size()));
 

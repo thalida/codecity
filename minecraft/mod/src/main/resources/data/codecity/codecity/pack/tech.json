@@ -116,10 +116,7 @@
     "board frame",
     "board light"
   ],
-  "ages": {
-    "from": 11,
-    "to": 36
-  },
+  "edits": 8,
   "palettes": {
     "Steel": {
       "often": 1,

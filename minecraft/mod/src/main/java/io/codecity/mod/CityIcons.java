@@ -45,6 +45,7 @@ public record CityIcons(
           known(ByteBufCodecs.VAR_INT), FileFacts::high,
           known(ByteBufCodecs.VAR_LONG), FileFacts::created,
           known(ByteBufCodecs.VAR_LONG), FileFacts::edited,
+          known(ByteBufCodecs.VAR_INT), FileFacts::edits,
           ByteBufCodecs.idMapper(i -> Picture.values()[i], Picture::ordinal), FileFacts::picture,
           FileFacts::new);
 

@@ -20,9 +20,9 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Floors:** a file has 1 to 32 floors, most of them 1 to 6. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
-- **Created:** decides which pack is used, by the **File ages** set in each pack. Where a file comes
-  among the others of its era then decides which palettes it can get, by each palette's **Part of
-  the era**.
+- **Edits:** how many times the file was changed decides which pack is used, by the **Edits a file
+  needs** set in each pack. How close it is to the next pack then decides which palettes it can get,
+  by each palette's **Part of the era**.
 - **Last edit:** decides how weathered the building is.
 - **The front**, with its one main door, faces the street.
 
