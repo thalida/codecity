@@ -46,7 +46,10 @@
     "road leaves",
     "edge leaves",
     "plot ground",
-    "gate"
+    "gate",
+    "picture",
+    "board frame",
+    "board light"
   ],
   "ages": {
     "from": 11,
@@ -894,6 +897,104 @@
             {
               "block": "andesite",
               "percent": 38
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 30
+            },
+            {
+              "block": "andesite",
+              "percent": 40
+            },
+            {
+              "block": "tuff",
+              "percent": 30
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "verdant_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "verdant_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "verdant_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -2624,6 +2725,104 @@
             {
               "block": "diorite",
               "percent": 42
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 30
+            },
+            {
+              "block": "andesite",
+              "percent": 40
+            },
+            {
+              "block": "tuff",
+              "percent": 30
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "verdant_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "verdant_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "verdant_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -4369,6 +4568,104 @@
             }
           ]
         },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 30
+            },
+            {
+              "block": "andesite",
+              "percent": 40
+            },
+            {
+              "block": "tuff",
+              "percent": 30
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "verdant_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "verdant_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "verdant_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
+            }
+          ]
+        },
         "window light": {
           "patch": 1,
           "0": [
@@ -6100,6 +6397,104 @@
             {
               "block": "andesite",
               "percent": 38
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 70
+            },
+            {
+              "block": "andesite",
+              "percent": 30
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 30
+            },
+            {
+              "block": "andesite",
+              "percent": 40
+            },
+            {
+              "block": "tuff",
+              "percent": 30
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "verdant_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "verdant_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "verdant_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },

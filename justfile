@@ -177,7 +177,7 @@ mc-pack: (_mc ":mod:modpack")
 mc-update profile="CodeCity": mc-pack
     @minecraft/update-modrinth.sh "{{profile}}"
 
-# Open the pack editor, click the buttons named, and save a picture after each.
+# Open the pack editor, click the buttons named (or fill in Floors=5), and save a picture after each.
 mc-editor-look clicks="Settings": (_mc ":editor:runClientGameTest" ("-Pclick=" + quote(clicks)))
 
 # Tour a repo's city in the real game and save pictures of it to look at.

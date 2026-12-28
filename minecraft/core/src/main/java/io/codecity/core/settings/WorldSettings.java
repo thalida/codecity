@@ -101,7 +101,7 @@ public final class WorldSettings {
           new Field("START_GEM", "BEAM"),
           new Field("START_GEM", "BEAM_WIDTH"),
           new Field("PICTURES", "MOST"),
-          new Field("PICTURES", "FRAME"),
+          new Field("PICTURES", "PIXELS"),
           new Field("PICTURES", "UNEVEN"),
           new Field("BUILDINGS", "MEDIA_ENABLED"),
           new Field("BUILDINGS", "MEDIA_SIDE_MARGIN_FRAC"),

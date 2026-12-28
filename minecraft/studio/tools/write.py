@@ -209,9 +209,9 @@ def saved(B,M,size,below,about,version):
         'entities':[marker((0,below,0),{'building':about})]+[marker(k,{'label':M[k]}) for k in sorted(M,key=order)],'DataVersion':version}
 def road(draw,version):
     """A piece of street. It is saved as it's drawn: it has no inside, and says itself what comes with age."""
-    r=draw(); assert not (gone:={l for l in r.marks.values()}-set(ROADS)-set(LABELS)),gone
+    r=draw(); assert not (gone:={l for l in r.marks.values()}-set(ROADS)-set(LABELS)-{'wall color','window'}),gone
     size=[max(max(k[i] for k in r.blocks)+1,n) for i,n in enumerate((r.wide,1,r.deep))]
-    return saved(r.blocks,r.marks,size,1,r.about(Ints),version)
+    return saved(r.blocks,r.marks,size,r.below,r.about(Ints),version)
 def shares(l):
     even=[c if isinstance(c,tuple) else (c,None) for c in l]; left=100-sum(p or 0 for _,p in even); n=sum(p is None for _,p in even)
     out=[(b,p if p is not None else left//n) for b,p in even]; assert sum(p for _,p in out)==100,l; return out

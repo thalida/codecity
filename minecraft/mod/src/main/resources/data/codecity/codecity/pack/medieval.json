@@ -105,7 +105,12 @@
     "wheel",
     "cloth",
     "dark cloth",
-    "goods"
+    "goods",
+    "picture",
+    "board beam",
+    "board post",
+    "board shelf",
+    "board lamp"
   ],
   "ages": {
     "from": 90,
@@ -2326,6 +2331,160 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_wool",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_wool",
+              "percent": 75
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "white_wool",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 55
+            }
+          ]
+        },
+        "board beam": {
+          "0": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 55
+            },
+            {
+              "block": "spruce_log",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 55
+            }
+          ]
+        },
+        "board post": {
+          "0": [
+            {
+              "block": "spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_log",
+              "percent": 65
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 25
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 75
+            }
+          ]
+        },
+        "board shelf": {
+          "0": [
+            {
+              "block": "spruce_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_planks",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_planks",
+              "percent": 15
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 65
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
             }
           ]
         },
@@ -5745,6 +5904,160 @@
             }
           ]
         },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_wool",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_wool",
+              "percent": 75
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "white_wool",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 55
+            }
+          ]
+        },
+        "board beam": {
+          "0": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 55
+            },
+            {
+              "block": "spruce_log",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 55
+            }
+          ]
+        },
+        "board post": {
+          "0": [
+            {
+              "block": "spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_log",
+              "percent": 65
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 25
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 75
+            }
+          ]
+        },
+        "board shelf": {
+          "0": [
+            {
+              "block": "spruce_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_planks",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_planks",
+              "percent": 15
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 65
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
         "window light": {
           "patch": 1,
           "0": [
@@ -9055,6 +9368,160 @@
             }
           ]
         },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_wool",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_wool",
+              "percent": 75
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "white_wool",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 55
+            }
+          ]
+        },
+        "board beam": {
+          "0": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 55
+            },
+            {
+              "block": "spruce_log",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 55
+            }
+          ]
+        },
+        "board post": {
+          "0": [
+            {
+              "block": "spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_log",
+              "percent": 65
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 25
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 75
+            }
+          ]
+        },
+        "board shelf": {
+          "0": [
+            {
+              "block": "spruce_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_planks",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_planks",
+              "percent": 15
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 65
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
         "window light": {
           "patch": 1,
           "0": [
@@ -12352,6 +12819,160 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_wool",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_wool",
+              "percent": 75
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "white_wool",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_wool",
+              "percent": 55
+            }
+          ]
+        },
+        "board beam": {
+          "0": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "stripped_spruce_log",
+              "percent": 55
+            },
+            {
+              "block": "spruce_log",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 55
+            }
+          ]
+        },
+        "board post": {
+          "0": [
+            {
+              "block": "spruce_log",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_log",
+              "percent": 65
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_log",
+              "percent": 25
+            },
+            {
+              "block": "dark_oak_log",
+              "percent": 75
+            }
+          ]
+        },
+        "board shelf": {
+          "0": [
+            {
+              "block": "spruce_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_planks",
+              "percent": 60
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_planks",
+              "percent": 15
+            },
+            {
+              "block": "dark_oak_planks",
+              "percent": 65
+            },
+            {
+              "block": "air",
+              "percent": 20
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
             }
           ]
         },

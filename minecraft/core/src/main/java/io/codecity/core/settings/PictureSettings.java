@@ -1,5 +1,7 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.city.Picture;
+
 /**
  * How the pictures on buildings look.
  *
@@ -11,7 +13,7 @@ package io.codecity.core.settings;
  * @param pattern the color of a byte pattern
  * @param imageLight from 0, black, to 1, as bright as the file
  * @param most how many buildings show theirs at once, the nearest first
- * @param frame how far the board reaches around it, in blocks
+ * @param pixels how many each block of a picture has along a side
  * @param uneven how many blocks the wall may be behind one, on average
  */
 public record PictureSettings(
@@ -24,5 +26,13 @@ public record PictureSettings(
     double imageLight,
     double patternLight,
     int most,
-    double frame,
-    double uneven) {}
+    int pixels,
+    double uneven) {
+  public boolean shows(Picture kind) {
+    return switch (kind) {
+      case NONE -> false;
+      case IMAGE -> images;
+      case BYTES -> bytes;
+    };
+  }
+}

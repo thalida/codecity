@@ -15,7 +15,8 @@ class Road:
     def __init__(self, wide, deep, use="street"):
         self.wide, self.deep, self.use = wide, deep, use
         self.blocks, self.marks, self.often = {}, {}, 1
-        self.across, self.back = [(wide // 2, wide // 2)], []
+        self.across, self.back, self.up = [(wide // 2, wide // 2)], [], []
+        self.below = 1  # rows that replace the ground
 
     def put(self, x, y, z, block, label=None):
         self.blocks[x, y, z] = "minecraft:" + block
@@ -106,7 +107,7 @@ class Road:
         out = {"use": self.use}
         if self.often != 1:
             out["frequency"] = self.often
-        for key, spans in (("across", self.across), ("back", self.back)):
+        for key, spans in (("across", self.across), ("back", self.back), ("up", self.up)):
             if spans:
                 out[key] = ints(v for s in sorted(spans) for v in s)
         return out
@@ -258,6 +259,23 @@ def thing(wide, deep, blocks, often=1):
     r.across, r.often = [], often
     for at, block in blocks.items():
         r.put(*at, *block)
+    return r
+
+
+def billboard(key, *layers):
+    """A frame for a picture, hung on a wall. Each layer is drawn as you see it, from the top row down, the
+    one against the wall first. The middle column and the middle row of the picture (P) repeat."""
+    r = Road(len(layers[0][0]), len(layers), "billboard")
+    r.below = 0
+    for z, rows in enumerate(layers):
+        assert len(rows) == len(layers[0]), (len(rows), len(layers[0]))
+        for y, row in enumerate(reversed(rows)):
+            assert len(row) == r.wide, (row, r.wide)
+            for x, letter in enumerate(row):
+                if letter != " ":
+                    r.put(x, y, z, *key[letter])
+    rows = sorted({y for (_, y, _), label in r.marks.items() if label == "picture"})
+    r.up = [(rows[len(rows) // 2],) * 2]
     return r
 
 

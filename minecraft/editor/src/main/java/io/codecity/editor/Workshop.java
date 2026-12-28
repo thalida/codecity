@@ -2,12 +2,16 @@ package io.codecity.editor;
 
 import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
+import io.codecity.mod.CityPictures;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.Hung;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -98,6 +102,13 @@ public final class Workshop {
    */
   record Preview(
       Use use, Place place, Place plot, String building, String palette, Vec3 top, Vec3 door) {}
+
+  /**
+   * The picture of a file to try, whose frames go in the walls.
+   *
+   * @param shape how tall it is, for each block it is wide
+   */
+  record OnWalls(String path, double shape) {}
 
   /** What the menus and outlines show, safe to read while the world changes. */
   record Shown(
@@ -283,10 +294,22 @@ public final class Workshop {
     }
   }
 
-  /** Builds what a file would get, next to the workshop. Empty choices are left to CodeCity. */
-  void preview(String pack, Wanted wanted, String building, String palette) {
-    if (preview != null) clear(preview.plot);
+  private void clearPreview() {
+    if (preview == null) return;
+    CityPictures.show(world, ground(preview.plot), List.of());
+    clear(preview.plot);
     preview = null;
+  }
+
+  private static BlockRect ground(Place p) {
+    return new BlockRect(
+        p.at.getX(), p.at.getZ(), p.at.getX() + p.size.getX(), p.at.getZ() + p.size.getZ());
+  }
+
+  /** Builds what a file would get, next to the workshop. Empty choices are left to CodeCity. */
+  void preview(
+      String pack, Wanted wanted, String building, String palette, Optional<OnWalls> picture) {
+    clearPreview();
     BuildingPack from = packs.get(pack).now.made();
     Optional<String> own = palette.isEmpty() ? from.palette(wanted) : Optional.of(palette);
     Optional<Made> made =
@@ -297,6 +320,12 @@ public final class Workshop {
             : from.fitting(wanted).contains(building)
                 ? Optional.of(from.make(wanted, building, own, builder))
                 : Optional.empty();
+    if (picture.isPresent())
+      made =
+          made.map(
+              m ->
+                  from.withPicture(
+                      m, wanted, own, builder, picture.get().shape, SettingsLoader.pictures()));
     made.ifPresent(
         m -> {
           var rows = m.blocks().keySet().stream().mapToInt(Vec3i::getY).summaryStatistics();
@@ -306,6 +335,14 @@ public final class Workshop {
           BlockPos at = new BlockPos(-AISLE - wanted.plot(), GROUND + 1, -ROW_WIDTH);
           Place plot = new Place(at.above(deep), size);
           put(m.blocks(), new Place(at, size));
+          picture.ifPresent(
+              p ->
+                  CityPictures.show(
+                      world, ground(plot),
+                      m.pictures().stream()
+                          .map(h -> new Hung(h.at().offset(at), h.out(), h.wide(), h.high()))
+                          .map(h -> new CityPictures.Of(p.path, h))
+                          .toList()));
           Place place = new Place(at.offset(m.at()), m.size());
           Building b = from.buildings().get(m.building());
           Vec3 corner = Vec3.atLowerCornerOf(at);
@@ -321,8 +358,7 @@ public final class Workshop {
 
   /** The same for a piece of a street. */
   void preview(String pack, Use use, BuildingPack.Ground ground, String piece, String palette) {
-    if (preview != null) clear(preview.plot);
-    preview = null;
+    clearPreview();
     BuildingPack from = packs.get(pack).now.made();
     Optional<String> own =
         palette.isEmpty() ? from.palette(ground.seed()) : Optional.of(palette);

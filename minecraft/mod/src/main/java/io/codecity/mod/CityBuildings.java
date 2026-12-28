@@ -8,11 +8,15 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.PictureSettings;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
+import io.codecity.mod.pack.Turned;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,9 +58,18 @@ final class CityBuildings {
   /** A block and where it goes in the city. */
   record Spot(BlockPos at, BlockState state) {}
 
+  /** What one chunk gets of a building. */
+  private record Part(List<Spot> blocks, List<CityPictures.Of> pictures) {
+    static final Part NOTHING = new Part(List.of(), List.of());
+
+    Part() {
+      this(new ArrayList<>(), new ArrayList<>());
+    }
+  }
+
   private final Map<String, Plan> plans = new HashMap<>();
   private final Map<Building, Marks> marks = new IdentityHashMap<>();
-  private final LoadingCache<CityBuilding, Map<Long, List<Spot>>> made;
+  private final LoadingCache<CityBuilding, Map<Long, Part>> made;
 
   CityBuildings(City city, Packs packs, Builder builder) {
     if (!packs.ages().isEmpty()) {
@@ -150,24 +164,40 @@ final class CityBuildings {
 
   /** What this building puts in one chunk. */
   List<Spot> in(CityBuilding b, int chunkX, int chunkZ) {
-    if (!has(b)) return List.of();
-    return made.getUnchecked(b).getOrDefault(ChunkPos.pack(chunkX, chunkZ), List.of());
+    return part(b, chunkX, chunkZ).blocks;
   }
 
-  private Map<Long, List<Spot>> make(CityBuilding b, Builder builder) {
+  /** The pictures it has in that chunk. */
+  List<CityPictures.Of> pictures(CityBuilding b, int chunkX, int chunkZ) {
+    return part(b, chunkX, chunkZ).pictures;
+  }
+
+  private Part part(CityBuilding b, int chunkX, int chunkZ) {
+    if (!has(b)) return Part.NOTHING;
+    return made.getUnchecked(b).getOrDefault(ChunkPos.pack(chunkX, chunkZ), Part.NOTHING);
+  }
+
+  private Map<Long, Part> make(CityBuilding b, Builder builder) {
     Plan p = plans.get(b.path());
     Turned plot = turned(b);
-    Map<Long, List<Spot>> out = new HashMap<>();
-    p.pack
-        .make(p.file, p.building, p.palette, builder)
-        .blocks()
+    Map<Long, Part> out = new HashMap<>();
+    Function<BlockPos, Part> at =
+        to -> out.computeIfAbsent(ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new Part());
+    var all = p.pack.make(p.file, p.building, p.palette, builder);
+    PictureSettings as = SettingsLoader.pictures();
+    if (as.shows(b.facts().picture()))
+      all = p.pack.withPicture(all, p.file, p.palette, builder, b.facts().shape(), as);
+    all.blocks()
         .forEach(
-            (at, state) -> {
-              BlockPos to = plot.place(at).above(STREET);
-              out.computeIfAbsent(
-                      ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new ArrayList<>())
-                  .add(new Spot(to, state.rotate(plot.turn())));
+            (from, state) -> {
+              BlockPos to = plot.place(from).above(STREET);
+              at.apply(to).blocks.add(new Spot(to, state.rotate(plot.turn())));
             });
+    for (Hung h : all.pictures()) {
+      BlockPos to = plot.place(h.at()).above(STREET);
+      Hung there = new Hung(to, plot.turn().rotate(h.out()), h.wide(), h.high());
+      at.apply(to).pictures.add(new CityPictures.Of(b.path(), there));
+    }
     return out;
   }
 }

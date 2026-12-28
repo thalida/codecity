@@ -41,7 +41,13 @@ lets every light fade on its own.
 where the front is. The front stays as drawn. Each style says how in `PLAIN` in its `<style>.py`:
 `off` is trim to leave out, `flat` turns into plain wall, `posts` does too except in level lines and at
 the corners, and `small` shrinks the windows, closing
-what is left with one of `fill`. A style without `PLAIN` keeps its walls as drawn.
+what is left with one of `fill`. A balcony with a `flat` floor goes completely, with all that stands on
+it. A style without `PLAIN` keeps its walls as drawn.
+
+## Billboards
+
+Each style's `boards.py` draws the frames pictures hang in, with `billboard` from
+`styles/shared/streets.py`: one layer at a time, as you would see it.
 
 ## Looking at it without the game
 

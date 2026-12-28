@@ -6,6 +6,7 @@ import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
+import io.codecity.core.settings.PictureSettings;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building.Way;
 import java.util.ArrayDeque;
@@ -27,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /** The buildings and palettes of one pack, and which of them a file gets. */
@@ -50,9 +52,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    *
    * @param at where on the plot the building stands
    * @param size of the building alone
+   * @param pictures the places on its walls for its file's picture
    */
   public record Made(
-      String building, String palette, Vec3i at, Vec3i size, Map<BlockPos, BlockState> blocks) {}
+      String building, String palette, Vec3i at, Vec3i size, Map<BlockPos, BlockState> blocks,
+      List<Hung> pictures) {}
 
   /**
    * Names of the buildings that can be this size and fill the plot from side to side, in a steady
@@ -170,13 +174,66 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
     Held.drop(blocks, meantToHang(b, grown, at, paint, false));
-    return new Made(name, palette.orElse(""), at, size, blocks);
+    return new Made(name, palette.orElse(""), at, size, blocks, List.of());
+  }
+
+  /**
+   * The same building with this pack's frames in its walls, wherever there is room.
+   *
+   * @param shape how tall the picture is, for each block it is wide
+   */
+  public Made withPicture(
+      Made made, Wanted w, Optional<String> palette, Builder builder, double shape,
+      PictureSettings as) {
+    return Billboards.on(this, made, w, palette, builder, shape, as);
+  }
+
+  /**
+   * What a frame needs around its picture.
+   *
+   * @param deep how many blocks it is from back to front
+   * @param beside how much wider than the picture it is
+   * @param over how much taller
+   */
+  record Frame(int deep, int beside, int over) {}
+
+  Frame frame(String name) {
+    Building b = buildings.get(name);
+    BoundingBox picture = picture(b.blocks().keySet().stream().filter(p -> covered(b, p)).toList());
+    return new Frame(
+        b.size().getZ(), b.size().getX() - picture.getXSpan(),
+        b.size().getY() - picture.getYSpan());
+  }
+
+  private static boolean covered(Building b, BlockPos p) {
+    return b.label(p).equals(Building.PICTURE);
+  }
+
+  private static BoundingBox picture(List<BlockPos> covers) {
+    return BoundingBox.encapsulatingPositions(covers).orElseThrow();
+  }
+
+  /** A frame's blocks from its lowest left corner at the back, and which the picture covers. */
+  record Framed(Map<BlockPos, BlockState> blocks, BoundingBox picture) {}
+
+  Framed frame(String name, Ground g, Wanted w, Optional<String> palette, Builder builder) {
+    Building b = buildings.get(name);
+    Grown grown = slices(b, g).orElseThrow();
+    List<BlockPos> covers = new ArrayList<>();
+    Builder.grow(b, grown)
+        .forEach(
+            (to, from) -> {
+              if (covered(b, from)) covers.add(to);
+            });
+    return new Framed(
+        builder.build(b, grown, paint(palette, w.color, w.age), w.file), picture(covers));
   }
 
   /**
    * A piece of ground to cover.
    *
    * @param wide from side to side, seen from its front
+   * @param deep from front to back, or how high a billboard is
    * @param seed a number of its own, so it always looks the same
    */
   public record Ground(int wide, int deep, double age, long seed) {}
@@ -223,9 +280,16 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return size - repeats.stream().mapToInt(s -> s.to() - s.from() + 1).sum();
   }
 
-  /** Its height stays as it was drawn. */
+  /** Its height stays as it was drawn. A billboard stands up, and has to be the exact size. */
   private static Optional<Grown> slices(Building b, Ground g) {
     var x = Grow.across(b.size().getX(), b.repeats(Way.ACROSS), g.wide, g.seed);
+    if (b.use() == Use.BILLBOARD) {
+      var up = Grow.across(b.size().getY(), b.repeats(Way.UP), g.deep, g.seed);
+      if (x.isEmpty() || up.isEmpty()) return Optional.empty();
+      if (x.get().length != g.wide || up.get().length != g.deep) return Optional.empty();
+      return Optional.of(
+          new Grown(x.get(), up.get(), IntStream.range(0, b.size().getZ()).toArray()));
+    }
     var z = Grow.across(b.size().getZ(), b.repeats(Way.BACK), g.deep, g.seed);
     if (x.isEmpty() || z.isEmpty()) return Optional.empty();
     int[] y = IntStream.range(0, b.size().getY()).toArray();

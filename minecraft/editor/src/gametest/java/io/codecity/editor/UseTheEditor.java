@@ -84,7 +84,9 @@ public final class UseTheEditor implements FabricClientGameTest {
   private void justThese() {
     int n = 0;
     for (String name : CLICKS.split(",")) {
-      click(name.strip());
+      String[] typed = name.strip().split("=", 2);
+      if (typed.length == 2) fill(typed[0], typed[1]);
+      else click(typed[0]);
       film(20);
       look("just-" + ++n);
     }

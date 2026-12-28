@@ -97,6 +97,16 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 10. CodeCity's own settings, such as the sky and the sizes of buildings and streets, have their own
     screen. Every setting that changes something in Minecraft is on it.
 
+## Billboards
+
+1. A **billboard** is a frame for a picture. It is drawn standing up with its front to the south, and
+   the picture is painted on the blocks labelled `picture`.
+2. Have a column and a row of the picture that repeat alone, so it fits a picture of any shape. The
+   size it has without them is the smallest one it can be.
+3. Its back goes into the wall and the rest comes out, as far as the plot has room.
+4. It has its building's color, palette and age. The picture itself stays whole: its
+   blocks only say how much light comes through it.
+
 ## Streets
 
 1. A pack also holds pieces of street. Each says what it is used for: a **street**, the paved square

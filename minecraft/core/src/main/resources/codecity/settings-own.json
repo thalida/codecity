@@ -553,14 +553,29 @@
       "max": 100,
       "step": 1
     },
-    "FRAME": {
-      "kind": "slider",
-      "default": 0.5,
-      "label": "Picture frame",
-      "tip": "How many blocks the board reaches around a picture. 0 is no frame.",
-      "min": 0,
-      "max": 2,
-      "step": 0.25
+    "PIXELS": {
+      "kind": "select",
+      "default": "16",
+      "label": "Picture pixels",
+      "tip": "How many pixels across each block of a picture has. Minecraft's own blocks and paintings have 16.",
+      "options": [
+        {
+          "value": "4",
+          "label": "4: chunky"
+        },
+        {
+          "value": "8",
+          "label": "8"
+        },
+        {
+          "value": "16",
+          "label": "16: like Minecraft"
+        },
+        {
+          "value": "32",
+          "label": "32: finer"
+        }
+      ]
     },
     "UNEVEN": {
       "kind": "slider",

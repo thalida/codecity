@@ -24,17 +24,15 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
- * A repo's picture as something the game can draw, squeezed into a square.
+ * A repo's picture, before it is painted in blocks.
  *
- * @param high how tall it is, for each of its own widths
  * @param pattern whether it's of a file's bytes, and see-through where there is nothing
  */
 @Environment(EnvType.CLIENT)
-record PictureFile(int[] pixels, double high, boolean pattern) {
-  /** A power of two, which the game can halve down to nothing. */
-  static final int SIZE = 256;
+record PictureFile(BufferedImage image, boolean pattern) {
+  /** Larger pictures are read with rows and columns left out, down to about this. */
+  private static final int ENOUGH = 1024;
 
-  private static final int HALVINGS = 5;
   /** So any pair of bytes in the file can still be made out. */
   private static final double FAINTEST = 0.2;
 
@@ -53,9 +51,9 @@ record PictureFile(int[] pixels, double high, boolean pattern) {
         int high = reader.getHeight(0);
         if ((long) wide * high > MOST_PIXELS) throw new IOException("Too many pixels");
         ImageReadParam some = reader.getDefaultReadParam();
-        int skip = Math.max(1, Math.min(wide, high) / (2 * SIZE));
+        int skip = Math.max(1, Math.min(wide, high) / ENOUGH);
         some.setSourceSubsampling(skip, skip, 0, 0);
-        return new PictureFile(squeezed(reader.read(0, some)), (double) high / wide, false);
+        return new PictureFile(reader.read(0, some), false);
       } catch (RuntimeException e) {
         throw new IOException("A damaged picture", e);
       } finally {
@@ -69,16 +67,19 @@ record PictureFile(int[] pixels, double high, boolean pattern) {
    * are all about as common as each other, which would be a plain sheet.
    */
   PictureFile asPattern() {
+    int wide = image.getWidth();
+    int high = image.getHeight();
+    int[] pixels = image.getRGB(0, 0, wide, high, null, 0, wide);
     int[] marks = Arrays.stream(pixels).map(ARGB::alpha).filter(a -> a > 0).sorted().toArray();
-    if (marks.length == 0) return new PictureFile(pixels, high, true);
+    if (marks.length == 0) return new PictureFile(image, true);
     int faint = marks[marks.length / 20];
     int strong = marks[marks.length - 1 - marks.length / 20];
-    return new PictureFile(
-        Arrays.stream(pixels)
-            .map(p -> ARGB.color((int) (255 * mark(ARGB.alpha(p), faint, strong)), p))
-            .toArray(),
-        high,
-        true);
+    BufferedImage out = new BufferedImage(wide, high, BufferedImage.TYPE_INT_ARGB);
+    for (int i = 0; i < pixels.length; i++)
+      out.setRGB(
+          i % wide, i / wide,
+          ARGB.color((int) (255 * mark(ARGB.alpha(pixels[i]), faint, strong)), 0xFFFFFF));
+    return new PictureFile(out, true);
   }
 
   private static double mark(int alpha, int faint, int strong) {
@@ -87,31 +88,54 @@ record PictureFile(int[] pixels, double high, boolean pattern) {
     return Mth.clampedLerp((double) (alpha - faint) / (strong - faint), FAINTEST, 1);
   }
 
-  private static int[] squeezed(BufferedImage image) {
-    BufferedImage out = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
-    Graphics2D g = out.createGraphics();
-    // Pixel art stays crisp, and anything larger gets smooth.
-    boolean small = image.getWidth() <= SIZE && image.getHeight() <= SIZE;
-    g.setRenderingHint(
-        RenderingHints.KEY_INTERPOLATION,
-        small
-            ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
-            : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-    g.drawImage(image, 0, 0, SIZE, SIZE, null);
-    g.dispose();
-    return out.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE);
-  }
-
-  /** Makes it again whenever the game reloads what it draws with. */
-  TextureProviderMipped2d texture() {
-    return new TextureProviderMipped2d(HALVINGS) {
+  /**
+   * Painted like the game's own paintings: a few large pixels on every block.
+   *
+   * @param wide how many blocks across it is
+   * @param pixels how many each block has along a side, a power of two
+   * @param behind the color under it
+   * @param marks the color of a pattern
+   */
+  TextureProviderMipped2d texture(int wide, int high, int pixels, int behind, int marks) {
+    int w = wide * pixels;
+    int[] painted = painted(w, high * pixels, behind, marks);
+    // The game halves it for the distance, down to one pixel for each block.
+    return new TextureProviderMipped2d(Integer.numberOfTrailingZeros(pixels)) {
       @Override
       public TextureContents prepareState(ResourceManager resources, Identifier id) {
-        NativeImage image = new NativeImage(SIZE, SIZE, false);
-        for (int i = 0; i < pixels.length; i++) image.setPixel(i % SIZE, i / SIZE, pixels[i]);
+        NativeImage out = new NativeImage(w, painted.length / w, false);
+        for (int i = 0; i < painted.length; i++) out.setPixel(i % w, i / w, painted[i]);
         return new TextureContents(
-            image, new TextureMetadataSection(false, true, MipmapStrategy.MEAN, 0));
+            out, new TextureMetadataSection(false, true, MipmapStrategy.MEAN, 0));
       }
     };
+  }
+
+  private int[] painted(int w, int h, int behind, int marks) {
+    BufferedImage small = image;
+    // By halves, since one big step would leave most of it out.
+    while (!pattern && small.getWidth() >= 2 * w && small.getHeight() >= 2 * h)
+      small = scaled(small, small.getWidth() / 2, small.getHeight() / 2, true);
+    boolean smooth = !pattern && small.getWidth() > w;
+    small = scaled(small, w, h, smooth);
+    int[] out = small.getRGB(0, 0, w, h, null, 0, w);
+    for (int i = 0; i < out.length; i++) {
+      int over = pattern ? ARGB.color(ARGB.alpha(out[i]), marks) : out[i];
+      out[i] = ARGB.alphaBlend(ARGB.opaque(behind), over);
+    }
+    return out;
+  }
+
+  private static BufferedImage scaled(BufferedImage from, int w, int h, boolean smooth) {
+    BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = out.createGraphics();
+    g.setRenderingHint(
+        RenderingHints.KEY_INTERPOLATION,
+        smooth
+            ? RenderingHints.VALUE_INTERPOLATION_BILINEAR
+            : RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+    g.drawImage(from, 0, 0, w, h, null);
+    g.dispose();
+    return out;
   }
 }

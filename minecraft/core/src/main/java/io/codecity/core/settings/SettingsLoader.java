@@ -317,7 +317,7 @@ public final class SettingsLoader {
         Math.min(1, number(world, web, "MEDIA_EMISSION")),
         Math.min(1, number(world, web, "DATA_EMISSION")),
         (int) number(world, own, "MOST"),
-        number(world, own, "FRAME"),
+        Integer.parseInt(value(world, own, "PIXELS").getAsString()),
         number(world, own, "UNEVEN"));
   }
 

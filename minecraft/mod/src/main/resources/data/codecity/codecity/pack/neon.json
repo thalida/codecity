@@ -92,7 +92,10 @@
     "edge leaves",
     "plot ground",
     "gate",
-    "gate light"
+    "gate light",
+    "picture",
+    "board frame",
+    "board light"
   ],
   "ages": {
     "from": 0,
@@ -1481,6 +1484,90 @@
             {
               "block": "gray_concrete",
               "percent": 92
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "black_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "black_concrete",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -4132,6 +4219,90 @@
             {
               "block": "gray_concrete",
               "percent": 92
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "black_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "black_concrete",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },
@@ -6817,6 +6988,90 @@
             {
               "block": "gray_concrete",
               "percent": 92
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "sea_lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "sea_lantern",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "sea_lantern",
+              "percent": 25
+            },
+            {
+              "block": "black_concrete",
+              "percent": 75
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "black_concrete",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "black_concrete",
+              "percent": 80
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 20
+            }
+          ]
+        },
+        "board light": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 60
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 5
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 25
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 35
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 35
             }
           ]
         },

@@ -55,6 +55,8 @@ public record Building(
     Map<BlockPos, CompoundTag> marks,
     CompoundTag about) {
   public static final String LABEL = "label";
+  /** The label of what a picture is painted on. */
+  public static final String PICTURE = "picture";
 
   /** Which way a part repeats. The names are also what it's saved under. */
   public enum Way {
@@ -79,7 +81,9 @@ public record Building(
     /** The ground of a plot, wherever its building leaves it free. */
     PLOT,
     /** Something beside a road, as big as it is drawn, with its back to the edge. */
-    THING;
+    THING,
+    /** A frame for a picture, set into a wall, with its front the way the wall faces. */
+    BILLBOARD;
 
     public String title() {
       return name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT);

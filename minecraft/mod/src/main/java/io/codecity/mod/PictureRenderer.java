@@ -7,14 +7,13 @@ import io.codecity.core.city.Picture;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
-import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
-import io.codecity.mod.PictureWalls.Side;
-import io.codecity.mod.PictureWalls.Spot;
+import io.codecity.mod.pack.Hung;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,18 +31,21 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Hangs picture files on the walls of their buildings, and the pattern of its bytes on any other
+ * Paints picture files on the frames of their buildings, and the pattern of its bytes on any other
  * binary file's. Each player's game gets them from CodeCity itself, for the buildings nearby.
  */
 @Environment(EnvType.CLIENT)
 public final class PictureRenderer {
-  private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
   private static final String PART = "Pictures on buildings";
   private static final int AT_ONCE = 4;
   /** Kept for this many times as many buildings as show one, so walking back is quick. */
@@ -52,28 +54,53 @@ public final class PictureRenderer {
   private static final int WAIT = 100;
 
   private static final int TRIES = 20;
-  private static final double SHAPED = 1;
-  /** How far a picture is in front of its board, in blocks. */
-  private static final double IN_FRONT = 0.02;
+  /** How far a picture is in front of its blocks, in blocks. */
+  private static final double IN_FRONT = 0.01;
 
   /** Buildings shown in more places than cities, whose blocks may change at any time. */
   public record More(String repo, List<CityIcons.Icon> icons) {}
 
-  private static final class Hung {
+  /**
+   * A place for a picture as the blocks there are now.
+   *
+   * @param light for each of its blocks, along each row from the lowest up, or none for a hole
+   */
+  private record Spot(Hung place, int[] light) {
+    static final int HOLE = -1;
+
+    static Spot of(Level level, Hung place) {
+      int[] light = new int[place.wide() * place.high()];
+      for (int i = 0; i < light.length; i++) {
+        BlockPos at = place.block(i % place.wide(), i / place.wide());
+        BlockState behind = level.getBlockState(at);
+        // A lit screen shines through its picture. Anything else needs a lamp nearby.
+        light[i] =
+            behind.isAir()
+                ? HOLE
+                : LightCoordsUtil.lightCoordsWithEmission(
+                    LightCoordsUtil.getLightCoords(level, at.relative(place.out())),
+                    behind.getLightEmission());
+      }
+      return new Spot(place, light);
+    }
+  }
+
+  /** What a picture was painted for: its size in blocks, and the settings then. */
+  private record Painted(int wide, int high, PictureSettings as) {}
+
+  private static final class Shown {
     final Identifier id;
     PictureFile file;
+    Painted painted;
     int tries;
     int wait;
     boolean asking;
-    /** What the places were found for. */
-    PictureSettings as;
+    /** When its blocks were last looked at. */
+    long looked = Long.MIN_VALUE;
 
-    double shape;
-    int side;
-    List<Spot> finding = new ArrayList<>();
     List<Spot> spots = List.of();
 
-    Hung(int number) {
+    Shown(int number) {
       id = CodeCityMod.id("picture/" + number);
     }
   }
@@ -82,7 +109,7 @@ public final class PictureRenderer {
       Executors.newFixedThreadPool(
           AT_ONCE, Thread.ofPlatform().daemon().name("codecity-pictures-", 0).factory());
 
-  private static final Map<CityIcons.Icon, Hung> hung = new HashMap<>();
+  private static final Map<CityIcons.Icon, Shown> hung = new HashMap<>();
   /** Repos the server was asked to get again, since it had put their files away. */
   private static final Set<RepoAddress> scanned = new HashSet<>();
 
@@ -107,15 +134,18 @@ public final class PictureRenderer {
 
   /** How many pictures near the player have loaded and hang on a wall. */
   static int shown() {
-    return (int) hung.values().stream().filter(h -> h.file != null && !h.spots.isEmpty()).count();
+    return (int)
+        hung.values().stream().filter(h -> h.painted != null && !h.spots.isEmpty()).count();
+  }
+
+  /** Where a file's picture hangs, once it has been painted. */
+  static List<Hung> of(CityIcons.Icon i) {
+    Shown h = hung.get(i);
+    return h == null || h.painted == null ? List.of() : h.spots.stream().map(Spot::place).toList();
   }
 
   private static boolean has(CityIcons.Icon i, PictureSettings as) {
-    return switch (i.facts().picture()) {
-      case NONE -> false;
-      case IMAGE -> as.images();
-      case BYTES -> as.bytes();
-    };
+    return as.shows(i.facts().picture());
   }
 
   private static List<Nearest<CityIcons.Icon>> near(
@@ -141,19 +171,26 @@ public final class PictureRenderer {
     kept.forEach(n -> keep.add(n.what()));
     if (!keep.containsAll(hung.keySet())) forget(mc, keep);
 
-    boolean looked = false;
-    for (var n : kept.subList(0, Math.min(as.most(), kept.size()))) {
-      Hung h = hung.computeIfAbsent(n.what(), i -> new Hung(made++));
-      load(mc, h, n.what(), here.repo(), here.branch());
-      boolean done = as.equals(h.as) && h.shape == shape(h) && h.side == 0;
-      if (!done && !looked) looked = look(mc, h, n.what(), as);
-    }
+    List<CityIcons.Icon> now = new ArrayList<>();
+    kept.subList(0, Math.min(as.most(), kept.size())).forEach(n -> now.add(n.what()));
+    for (CityIcons.Icon i : now) show(mc, i, here.repo(), here.branch(), as);
     for (CityIcons.Icon i : also.icons()) {
       if (!has(i, as)) continue;
-      Hung h = hung.computeIfAbsent(i, x -> new Hung(made++));
-      load(mc, h, i, also.repo(), null);
-      look(mc, h, i, as);
+      now.add(i);
+      show(mc, i, also.repo(), null, as);
     }
+    // One building each time, and the same ones again later, since light and blocks come late.
+    now.stream()
+        .min(Comparator.comparingLong(i -> hung.get(i).looked))
+        .ifPresent(i -> look(mc, hung.get(i), i));
+  }
+
+  private static void show(
+      Minecraft mc, CityIcons.Icon i, String repo, String branch, PictureSettings as) {
+    Shown h = hung.computeIfAbsent(i, x -> new Shown(made++));
+    if (h.spots.isEmpty()) return;
+    load(mc, h, i, repo, branch);
+    paint(mc, h, i, as);
   }
 
   private static void forget(Minecraft mc, Set<CityIcons.Icon> keep) {
@@ -161,44 +198,43 @@ public final class PictureRenderer {
         .removeIf(
             e -> {
               if (keep.contains(e.getKey())) return false;
-              if (e.getValue().file != null) mc.getTextureManager().release(e.getValue().id);
+              if (e.getValue().painted != null) mc.getTextureManager().release(e.getValue().id);
               e.getValue().tries = TRIES;
               return true;
             });
   }
 
-  private static double shape(Hung h) {
-    return h.file == null ? SHAPED : h.file.high();
+  private static void look(Minecraft mc, Shown h, CityIcons.Icon i) {
+    h.looked = mc.level.getGameTime();
+    h.spots =
+        CityPictures.of(mc.level, i.base(), i.path()).stream()
+            .map(p -> Spot.of(mc.level, p))
+            .toList();
   }
 
-  /** Reads one side of a building. False if its blocks aren't here yet. */
-  private static boolean look(Minecraft mc, Hung h, CityIcons.Icon i, PictureSettings as) {
-    if (h.file == null || !PictureWalls.isLoaded(mc.level, i.base())) return false;
-    if (!as.equals(h.as) || h.shape != shape(h)) {
-      h.as = as;
-      h.shape = shape(h);
-      h.side = 0;
-      h.finding.clear();
-    }
-    List<Side> sides = PictureWalls.sides(i.base(), i.doorY());
-    Side side = sides.get(h.side);
-    int tall = (int) Math.ceil(i.y() - i.doorY());
-    int bottom = (int) Math.round(as.bottom() * BlockGrid.BLOCKS_PER_FLOOR);
-    if (tall > 0)
-      PictureWalls.spot(
-              side, PictureWalls.depths(mc.level, side, tall), side.wide() * (1 - 2 * as.margin()),
-              h.shape, bottom, as.uneven())
-          .ifPresent(h.finding::add);
-    h.side = (h.side + 1) % sides.size();
-    if (h.side == 0) {
-      h.spots = List.copyOf(h.finding);
-      h.finding.clear();
-    }
-    return true;
+  /** Paints it for its largest place, again if that or a setting changes. */
+  private static void paint(Minecraft mc, Shown h, CityIcons.Icon i, PictureSettings as) {
+    if (h.file == null) return;
+    Hung most =
+        h.spots.stream()
+            .map(Spot::place)
+            .max(Comparator.comparingInt(p -> p.wide() * p.high()))
+            .orElseThrow();
+    Painted now = new Painted(most.wide(), most.high(), as);
+    if (now.equals(h.painted)) return;
+    boolean pattern = h.file.pattern();
+    if (h.painted != null) mc.getTextureManager().release(h.id);
+    h.painted = now;
+    mc.getTextureManager()
+        .registerProvider(
+            h.id,
+            h.file.texture(
+                most.wide(), most.high(), as.pixels(),
+                pattern ? BuildingColors.ofIcon(i.color()) : as.board(), as.pattern()));
   }
 
   private static void load(
-      Minecraft mc, Hung h, CityIcons.Icon i, String repo, String branch) {
+      Minecraft mc, Shown h, CityIcons.Icon i, String repo, String branch) {
     if (h.file != null || h.asking || h.tries >= TRIES || asked >= AT_ONCE) return;
     if (h.wait-- > 0) return;
     h.asking = true;
@@ -213,10 +249,7 @@ public final class PictureRenderer {
               if (failed != null) {
                 h.tries = TRIES;
                 CodeCityMod.LOG.warn("No picture for {}: {}", i.path(), failed.getMessage());
-              } else if (got.isPresent() && hung.get(i) == h) {
-                h.file = got.get();
-                mc.getTextureManager().registerProvider(h.id, h.file.texture());
-              }
+              } else got.ifPresent(file -> h.file = file);
             },
             mc);
   }
@@ -272,83 +305,52 @@ public final class PictureRenderer {
 
   private static void hang(
       LevelSubmitContext frame, CityIcons.Icon i, double clear, PictureSettings as, Vec3 eye) {
-    Hung h = hung.get(i);
-    if (h == null || h.file == null || h.spots.isEmpty()) return;
-    boolean image = !h.file.pattern();
-    int alpha = (int) Math.round(255 * clear);
-    int board = image ? as.board() : BuildingColors.ofIcon(i.color());
-    int tint = image ? 0xFFFFFFFF : ARGB.opaque(as.pattern());
-    int lit = ARGB.scaleRGB(tint, (float) (image ? as.imageLight() : as.patternLight()));
-    double thick = as.frame() / 2;
-    var out = frame.submitNodeCollector();
-    out.submitCustomGeometry(
-        frame.poseStack(), RenderTypes.text(WHITE),
-        (pose, to) -> {
-          int color = ARGB.color(alpha, board);
-          for (Spot s : h.spots) board(to, pose, s, as.frame(), thick, color, eye);
-        });
-    out.order(1)
+    Shown h = hung.get(i);
+    if (h == null || h.painted == null) return;
+    float bright = (float) (h.file.pattern() ? as.patternLight() : as.imageLight());
+    int least = LightCoordsUtil.pack(Math.round(LightEngine.MAX_LEVEL * bright), 0);
+    int color = ARGB.color((int) Math.round(255 * clear), 0xFFFFFF);
+    frame
+        .submitNodeCollector()
         .submitCustomGeometry(
             frame.poseStack(), RenderTypes.text(h.id),
             (pose, to) -> {
-              for (Spot s : h.spots) {
-                var p = s.place();
-                face(
-                    to, pose, s.side(), p.left(), p.bottom(), p.left() + p.wide(),
-                    p.bottom() + p.high(), p.depth() - thick - IN_FRONT,
-                    ARGB.color(alpha, lit), eye);
-              }
+              for (Spot s : h.spots) paint(to, pose, s, color, least, eye);
             });
   }
 
-  /** A slab with its back against the wall. */
-  private static void board(
-      VertexConsumer to, PoseStack.Pose pose, Spot s, double frame, double thick, int color,
-      Vec3 eye) {
-    var p = s.place();
-    Side at = s.side();
-    double l = p.left() - frame;
-    double r = p.left() + p.wide() + frame;
-    double b = p.bottom() - frame;
-    double t = p.bottom() + p.high() + frame;
-    double back = p.depth();
-    double front = back - thick;
-    face(to, pose, at, l, b, r, t, front, color, eye);
-    if (thick == 0) return;
-    int shade = ARGB.scaleRGB(color, 0.7f);
-    quad(
-        to, pose, shade, eye, at.at(l, t, back), at.at(l, b, back),
-        at.at(l, b, front), at.at(l, t, front));
-    quad(
-        to, pose, shade, eye, at.at(r, t, front), at.at(r, b, front),
-        at.at(r, b, back), at.at(r, t, back));
-    quad(
-        to, pose, shade, eye, at.at(l, t, back), at.at(l, t, front),
-        at.at(r, t, front), at.at(r, t, back));
-    quad(
-        to, pose, shade, eye, at.at(l, b, front), at.at(l, b, back),
-        at.at(r, b, back), at.at(r, b, front));
-  }
-
-  private static void face(
-      VertexConsumer to, PoseStack.Pose pose, Side at, double l, double b, double r, double t,
-      double depth, int color, Vec3 eye) {
-    quad(
-        to, pose, color, eye, at.at(l, t, depth), at.at(l, b, depth),
-        at.at(r, b, depth), at.at(r, t, depth));
-  }
-
-  /** From its upper left corner, down and around. */
-  private static void quad(
-      VertexConsumer to, PoseStack.Pose pose, int color, Vec3 eye, Vec3... corners) {
-    float[] u = {0, 0, 1, 1};
-    float[] v = {0, 1, 1, 0};
-    for (int i = 0; i < corners.length; i++) {
-      Vec3 at = corners[i].subtract(eye);
-      to.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
-          .setColor(color)
-          .setUv(u[i], v[i])
-          .setLight(LightCoordsUtil.FULL_BRIGHT);
+  /** Each block of it on its own, as bright as its place. */
+  private static void paint(
+      VertexConsumer to, PoseStack.Pose pose, Spot s, int color, int least, Vec3 eye) {
+    Hung p = s.place;
+    Vec3 out = p.out().getUnitVec3();
+    Vec3 right = p.out().getCounterClockWise().getUnitVec3();
+    Vec3 corner =
+        Vec3.atCenterOf(p.at())
+            .subtract(eye)
+            .add(out.scale(0.5 + IN_FRONT))
+            .subtract(right.scale(0.5));
+    float wide = p.wide();
+    float high = p.high();
+    for (int i = 0; i < s.light.length; i++) {
+      if (s.light[i] == Spot.HOLE) continue;
+      int along = i % p.wide();
+      int up = i / p.wide();
+      // From its upper left corner, down and around.
+      for (int[] c : new int[][] {{0, 1}, {0, 0}, {1, 0}, {1, 1}}) {
+        // A bit over its edges, or the blocks under it show there from the side.
+        double x = over(along + c[0], p.wide());
+        double y = over(up + c[1], p.high());
+        Vec3 at = corner.add(right.scale(x)).add(0, y - 0.5, 0);
+        to.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
+            .setColor(color)
+            .setUv((along + c[0]) / wide, 1 - (up + c[1]) / high)
+            .setLight(LightCoordsUtil.max(s.light[i], least));
+      }
     }
+  }
+
+  private static double over(int at, int size) {
+    return at == 0 ? -2 * IN_FRONT : at == size ? size + 2 * IN_FRONT : at;
   }
 }

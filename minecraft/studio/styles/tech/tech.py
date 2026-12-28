@@ -4,6 +4,7 @@ import os
 import sys
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
+import boards  # noqa: E402
 import street  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
@@ -65,10 +66,10 @@ MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "m
 NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", "served", "drums", "crossed")
 BUILDINGS = every(NAMES, MOST)
 
-STREETS = street.PIECES
-ROAD_LABELS = street.LABELS
+STREETS = street.PIECES | boards.PIECES
+ROAD_LABELS = [*street.LABELS, *boards.ROWS]
 for name, p in PALETTES.items():
-    p["blocks"].update({**street.rows(p["blocks"]), **street.PARTS.get(name, {})})
+    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS, **street.PARTS.get(name, {})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

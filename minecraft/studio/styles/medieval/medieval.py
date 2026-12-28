@@ -14,9 +14,9 @@ def g(src,often=1,most=None):
 BUILDINGS={'hut':('o',g('o',most=3)),'cottage':('g',g('g')),'townhouse':('h',g('h',most=6)),'hall':('k',g('k',most=5)),
  'tower':('t',g('t')),'tall_tower':('u',g('u',most=14)),
  'great_tower':('w',g('w')),'manor':('l',g('l',most=7))}
-import street
-STREETS=street.PIECES
-ROAD_LABELS=['path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]
+import boards,street
+STREETS=street.PIECES | boards.PIECES
+ROAD_LABELS=['path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='
 AGES=(90,100)  # which file ages use the pack
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
@@ -125,7 +125,7 @@ for P in PALETTES.values():
             for a,l in ages.items():
                 if a!='patch' and len(l)>1: ages[a]=sorted(l,key=wear)
 
-for k,P in PALETTES.items(): P['blocks'].update({**street.ROWS,**street.PARTS.get(k,{})})
+for k,P in PALETTES.items(): P['blocks'].update({**street.ROWS,**boards.ROWS,**street.PARTS.get(k,{})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

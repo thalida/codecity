@@ -1,6 +1,6 @@
 """The neon pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,re,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import street
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import boards,street
 class Ints(list): pass
 HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True}; AGES=(0,10)
 # a block's label says what it is; each palette says what that becomes
@@ -75,8 +75,8 @@ PALETTES={k:{**p,'part':(0,90)} for k,p in PALETTES.items()}
 PALETTES['Early']=for_part(PALETTES['Glacier'],EARLY,
  panel={0:['smooth_quartz'],50:C(('smooth_quartz',62),('polished_diorite',38)),100:C(('smooth_quartz',20),('polished_diorite',38),('diorite',42))},
  warm_light=cool('warm light','white light'),green_light=cool('green light','white light'))
-STREETS=street.PIECES; ROAD_LABELS=street.LABELS
-for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**street.PARTS.get(k,{})})
+STREETS=street.PIECES | boards.PIECES; ROAD_LABELS=[*street.LABELS, *boards.ROWS]
+for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**boards.ROWS,**street.PARTS.get(k,{})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

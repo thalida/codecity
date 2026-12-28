@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
@@ -337,11 +338,11 @@ public final class WorkshopGameTest {
     m.w.look();
     m.w.label(List.of(m.at(m.w, HOUSE).offset(1, 2, WIDE)), "trim");
     Wanted file = new Wanted(21, 2, "red", 0, 7);
-    m.w.preview(m.id, file, "", "Dark");
+    m.w.preview(m.id, file, "", "Dark", Optional.empty());
     t.assertTrue(count(m, Blocks.MELON) == 1, "the arm should hold it");
     List<Choice> gone = List.of(new Choice("air", 100));
     m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 0, gone)));
-    m.w.preview(m.id, file, "", "Dark");
+    m.w.preview(m.id, file, "", "Dark", Optional.empty());
     t.assertTrue(count(m, Blocks.MELON) == 0, "nothing holds it any more");
     t.assertTrue(count(m, Blocks.PUMPKIN) > 0, "it was built hanging, so it stays");
     t.succeed();
@@ -358,7 +359,7 @@ public final class WorkshopGameTest {
   public void aBuildingStandsRightAtTheStreet(GameTestHelper t) throws IOException {
     Made m = make(t);
     int plot = 21;
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "");
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), "", "", Optional.empty());
     Workshop.Preview p = m.w.shown().preview();
     int deep = p.place().size().getZ();
     t.assertTrue(deep < plot, "it needs a building that is less deep than its plot");
@@ -387,7 +388,7 @@ public final class WorkshopGameTest {
     m.w.change(
         m.id,
         s -> s.with("doors", doors).edit(d -> d.setBlocks("Dark", Rows.LABELS, "frame", 0, either)));
-    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "doors", "Dark");
+    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "doors", "Dark", Optional.empty());
     BlockPos at = m.w.shown().preview().place().at();
     Set<Boolean> seen = new HashSet<>();
     for (int x = 0; x < plot; x++) {
@@ -421,7 +422,7 @@ public final class WorkshopGameTest {
     t.assertTrue(p.plot().size().equals(new Vec3i(9, 2, 20)), "got " + p.plot());
     t.assertTrue(count(m, Blocks.GRAVEL) == 9 * 20, "it covers all of the ground");
     t.assertTrue(count(m, Blocks.GLOWSTONE) == 1, "its entrance is there once");
-    m.w.preview(m.id, new Wanted(5, 1, "red", 0, 7), "road", "");
+    m.w.preview(m.id, new Wanted(5, 1, "red", 0, 7), "road", "", Optional.empty());
     t.assertTrue(m.w.shown().preview() == null, "a street is never a file's building");
     t.succeed();
   }
@@ -449,7 +450,7 @@ public final class WorkshopGameTest {
     t.assertTrue(world(t).getBlockState(at.offset(2, 0, 0)).is(Ground.BLOCK), "left a hole");
     m.w.change(m.id, s -> s.with("path", drawn));
 
-    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "path", "");
+    m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "path", "", Optional.empty());
     Workshop.Preview p = m.w.shown().preview();
     BlockPos corner = p.plot().at().atY(Workshop.GROUND);
     int middle = plot / 2;
@@ -458,7 +459,7 @@ public final class WorkshopGameTest {
           world(t).getBlockState(corner.offset(x, 0, plot - 1))
               .is(x == middle ? Blocks.PACKED_MUD : Ground.BLOCK),
           "the ground is wrong at " + x);
-    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), HOUSE, "");
+    m.w.preview(m.id, new Wanted(plot, 2, "red", 0, 7), HOUSE, "", Optional.empty());
     t.assertTrue(
         world(t).getBlockState(corner.offset(middle, 0, plot - 1)).is(Ground.BLOCK),
         "the last path is still there");
@@ -490,7 +491,7 @@ public final class WorkshopGameTest {
     t.assertTrue(m.at(m.w, HOUSE).equals(at.below(deep)), "the house moved");
     m.stands(m.w);
 
-    m.w.preview(m.id, new Wanted(9, 2, "red", 0, 7), HOUSE, "");
+    m.w.preview(m.id, new Wanted(9, 2, "red", 0, 7), HOUSE, "", Optional.empty());
     Workshop.Place p = m.w.shown().preview().place();
     t.assertTrue(p.at().getY() == Workshop.GROUND + 1 - deep, "stands at " + p.at());
     t.assertTrue(world(t).getBlockState(p.at().offset(2, 0, 2)).is(Blocks.BRICKS), "no bottom");
@@ -506,7 +507,7 @@ public final class WorkshopGameTest {
   public void previewIsTheBuildingAFileGets(GameTestHelper t) throws IOException {
     Made m = make(t);
     PackState before = m.pack(m.w);
-    m.w.preview(m.id, new Wanted(9, 5, "red", 0, 7), "", "");
+    m.w.preview(m.id, new Wanted(9, 5, "red", 0, 7), "", "", Optional.empty());
     Workshop.Preview p = m.w.shown().preview();
     t.assertTrue(p != null && p.building().equals(HOUSE), "the shed has no floors to use");
     t.assertTrue(p.palette().equals("Dark"), "got no palette");
@@ -525,7 +526,7 @@ public final class WorkshopGameTest {
                 == Blocks.OAK_STAIRS.defaultBlockState().getValue(StairBlock.FACING),
         "stairs became " + roof);
     t.assertTrue(m.pack(m.w).equals(before), "looking changed the pack");
-    m.w.preview(m.id, new Wanted(WIDE - 2, 1, "red", 0, 7), "", "");
+    m.w.preview(m.id, new Wanted(WIDE - 2, 1, "red", 0, 7), "", "", Optional.empty());
     t.assertTrue(m.w.shown().preview() == null, "nothing here is this narrow");
     for (BlockPos at : p.place().box())
       t.assertTrue(world(t).getBlockState(at).isAir(), "the last one is still there");

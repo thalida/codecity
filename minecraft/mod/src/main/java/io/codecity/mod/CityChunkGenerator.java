@@ -69,7 +69,12 @@ final class CityChunkGenerator extends ChunkGenerator {
     Safely.make(
         "the part of a city at " + chunk.getPos(),
         () -> {
-          city.get().ifPresent(c -> c.draw(x, z, (at, state) -> put(chunk, at, state)));
+          city.get()
+              .ifPresent(
+                  c -> {
+                    c.draw(x, z, (at, state) -> put(chunk, at, state));
+                    CityPictures.put(chunk, c.pictures(x, z));
+                  });
           return null;
         },
         null);

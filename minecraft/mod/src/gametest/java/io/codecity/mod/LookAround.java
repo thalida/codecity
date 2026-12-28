@@ -15,7 +15,9 @@ import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Ground;
+import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
+import io.codecity.mod.pack.Turned;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -464,20 +466,24 @@ public final class LookAround implements FabricClientGameTest {
           game.computeOnClient(
               mc ->
                   IconRenderer.inCity().stream()
-                      .filter(i -> i.facts().picture() == kind)
-                      .limit(3)
+                      .filter(i -> i.facts().picture() == kind && i.facts().created() != null)
+                      .sorted(Comparator.comparing(i -> i.facts().created()))
                       .toList());
-      for (int n = 0; n < some.size(); n++) {
-        CityIcons.Icon i = some.get(n);
-        BlockRect r = i.base();
-        double midX = (r.minX() + r.maxX()) / 2.0;
-        double midZ = (r.minZ() + r.maxZ()) / 2.0;
-        double front = Math.atan2(i.doorZ() - midZ, i.doorX() - midX) + Math.toRadians(35);
-        double far = (r.maxX() - r.minX()) / 2.0 + 24;
-        double x = midX + far * Math.cos(front);
-        double z = midZ + far * Math.sin(front);
-        int yaw = (int) Math.round(Math.toDegrees(Math.atan2(x - midX, midZ - z)));
-        fly(game, world, x, i.y() / 2 + 4, z, yaw, 10);
+      // Spread over the time the repo has had, so every style comes by.
+      int shots = Math.min(5, some.size());
+      for (int n = 0; n < shots; n++) {
+        CityIcons.Icon i = some.get(n * (some.size() - 1) / Math.max(1, shots - 1));
+        fly(game, world, i.doorX(), i.y() + 6, i.doorZ(), 0, 40);
+        game.waitFor(mc -> !PictureRenderer.of(i).isEmpty(), WAIT_TICKS);
+        Hung on =
+            game.computeOnClient(
+                mc ->
+                    PictureRenderer.of(i).stream()
+                        .max(Comparator.comparingDouble(h -> towards(h, i)))
+                        .orElseThrow());
+        Vec3 middle = Vec3.atCenterOf(on.block(on.wide() / 2, on.high() / 2));
+        Vec3 from = middle.add(on.out().getUnitVec3().scale(0.6 * on.wide() + 6));
+        fly(game, world, from.x, from.y - 2, from.z, (int) on.out().getOpposite().toYRot(), 0);
         game.waitTicks(WAIT_TICKS / 40);
         CodeCityMod.LOG.info(
             "LOOK {} {}: {}, {} hang nearby", kind, i.path(), i.facts().contents(),
@@ -485,6 +491,13 @@ public final class LookAround implements FabricClientGameTest {
         shoot(game, "picture-" + kind + n);
       }
     }
+  }
+
+  /** How much it faces the way the building's front does, where there is room to look at it. */
+  private static double towards(Hung h, CityIcons.Icon i) {
+    BlockRect r = i.base();
+    return h.out().getStepX() * (i.doorX() - (r.minX() + r.maxX()) / 2.0)
+        + h.out().getStepZ() * (i.doorZ() - (r.minZ() + r.maxZ()) / 2.0);
   }
 
   /** The street edited last and the one left alone the longest, once both have come alive. */

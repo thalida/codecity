@@ -138,9 +138,11 @@ them.
 **Pictures** hang on all four sides of picture files' buildings, and CodeCity's pattern of the
 bytes on other binary files'. Each player's game asks codecity.io for the ones nearby
 (`PictureRenderer`), sending only the repo's address and branch and the file's path.
-`PictureWalls` reads the blocks for the flattest free part of each side, so any pack works. Java
-can't read webp or video, so those show their bytes, and svg files show nothing. The
-`PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
+Each hangs in a frame from the building's own pack, made of blocks (`Billboards`). A frame takes the
+largest free spot on its side, never one another frame needs, and a side without room gets none. The
+game keeps where they are with each chunk (`CityPictures`). They are painted in large pixels, like the
+game's own paintings. Java can't read webp or video, so those show their bytes, and svg files show
+nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
 **Fireflies** fly over the folders edited most recently, and **fog** lies on the ones left
 alone the longest. `CityLife` ranks a city's streets against each other, so every city has

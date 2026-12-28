@@ -73,7 +73,10 @@
     "road leaves",
     "edge leaves",
     "plot ground",
-    "gate trim"
+    "gate trim",
+    "picture",
+    "board frame",
+    "board lamp"
   ],
   "ages": {
     "from": 64,
@@ -1396,6 +1399,104 @@
             },
             {
               "block": "diorite",
+              "percent": 40
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_terracotta",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_terracotta",
+              "percent": 80
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "white_terracotta",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 55
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 80
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 38
+            },
+            {
+              "block": "air",
+              "percent": 12
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
               "percent": 40
             }
           ]
@@ -3726,6 +3827,104 @@
             },
             {
               "block": "end_stone_bricks",
+              "percent": 40
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_terracotta",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_terracotta",
+              "percent": 80
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "white_terracotta",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 55
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 80
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 38
+            },
+            {
+              "block": "air",
+              "percent": 12
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
               "percent": 40
             }
           ]
@@ -6077,6 +6276,104 @@
             }
           ]
         },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_terracotta",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_terracotta",
+              "percent": 80
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "white_terracotta",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 55
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 80
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 38
+            },
+            {
+              "block": "air",
+              "percent": 12
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
+              "percent": 40
+            }
+          ]
+        },
         "window light": {
           "patch": 1,
           "0": [
@@ -8401,6 +8698,104 @@
             },
             {
               "block": "diorite",
+              "percent": 40
+            }
+          ]
+        },
+        "picture": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "white_terracotta",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "white_terracotta",
+              "percent": 80
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "white_terracotta",
+              "percent": 45
+            },
+            {
+              "block": "light_gray_terracotta",
+              "percent": 55
+            }
+          ]
+        },
+        "board frame": {
+          "0": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 80
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 20
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 38
+            },
+            {
+              "block": "air",
+              "percent": 12
+            }
+          ]
+        },
+        "board lamp": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "lantern",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "lantern",
+              "percent": 40
+            },
+            {
+              "block": "codecity:old_lantern[level=10]",
+              "percent": 35
+            },
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "codecity:old_lantern[level=6]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=3]",
+              "percent": 30
+            },
+            {
+              "block": "codecity:old_lantern[level=0]",
               "percent": 40
             }
           ]

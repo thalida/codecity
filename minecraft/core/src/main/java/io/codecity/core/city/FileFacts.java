@@ -39,6 +39,13 @@ public record FileFacts(
         Picture.of(f));
   }
 
+  /** How tall what hangs on its building is, for each block it is wide. */
+  public double shape() {
+    return picture == Picture.IMAGE && wide != null && high != null
+        ? (double) high / Math.max(1, wide)
+        : 1;
+  }
+
   /** How much is in it, worded as in the web app. */
   public List<String> contents() {
     List<String> out = new ArrayList<>();

@@ -8,6 +8,7 @@ import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.LayoutSettings;
+import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.FileCard;
@@ -27,11 +28,14 @@ import net.minecraft.world.phys.Vec3;
 final class PreviewTab extends EditorScreen.Tab {
   /** What was asked for, so it's only built again when that changes. */
   private record Asked(
-      PackState pack, Use use, Wanted file, BuildingPack.Ground ground, String building, String palette) {}
+      PackState pack, Use use, Wanted file, BuildingPack.Ground ground, String building,
+      String palette, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
 
   private static final int LONGEST = 64;
   /** Long enough to see what repeats along a street. */
   private static final int USUAL = 32;
+
+  private static final int BOARD = 12;
 
   private static int plot;
   private static int floors;
@@ -86,18 +90,20 @@ final class PreviewTab extends EditorScreen.Tab {
     Vec3 door = made().door();
     String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
     AABB on = Look.around(made().plot());
-    String path =
-        switch (picture) {
-          case NONE -> "src/app/" + name + ".example";
-          case IMAGE -> IMAGE;
-          case BYTES -> BYTES;
-        };
     return List.of(
         new CityIcons.Icon(
             (float) top.x, (float) top.y, (float) top.z, name, color,
-            path,
+            path(name),
             (float) door.x, (float) door.y, (float) door.z,
             new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts()));
+  }
+
+  private static String path(String name) {
+    return switch (picture) {
+      case NONE -> "src/app/" + name + ".example";
+      case IMAGE -> IMAGE;
+      case BYTES -> BYTES;
+    };
   }
 
   PictureRenderer.More pictures() {
@@ -170,6 +176,12 @@ final class PreviewTab extends EditorScreen.Tab {
     if (made() != null) Look.box(made().plot());
   }
 
+  /** A billboard as long as a street, or as narrow as an alley, would be a strange first look. */
+  private static void use(Use now) {
+    if (now == Use.BILLBOARD && use != now) wide = deep = BOARD;
+    use = now;
+  }
+
   /** Builds what's asked for, inside the sizes CodeCity gives files now. */
   void ask() {
     LayoutSettings sizes = SettingsLoader.worldLayout();
@@ -182,16 +194,21 @@ final class PreviewTab extends EditorScreen.Tab {
     wide = Math.clamp(wide, 1, LONGEST);
     deep = Math.clamp(deep, 1, LONGEST);
     if (!building.isEmpty() && s.buildings().get(building).use() != use) building = "";
+    PictureSettings as = SettingsLoader.pictures();
     Asked now =
         new Asked(
             s, use, new Wanted(plot, floors, color, age, file),
-            new BuildingPack.Ground(wide, deep, age, file), building, palette);
+            new BuildingPack.Ground(wide, deep, age, file), building, palette,
+            Optional.of(new Workshop.OnWalls(path(""), facts().shape()))
+                .filter(p -> as.shows(picture)),
+            as);
     if (now.equals(asked)) return;
     asked = now;
     String id = ui.packId();
     ui.onServer(
         w -> {
-          if (now.use == Use.BUILDING) w.preview(id, now.file, now.building, now.palette);
+          if (now.use == Use.BUILDING)
+            w.preview(id, now.file, now.building, now.palette, now.picture);
           else w.preview(id, now.use, now.ground, now.building, now.palette);
         });
   }
@@ -217,7 +234,7 @@ final class PreviewTab extends EditorScreen.Tab {
       int i = u.ordinal();
       ui.button(
           u.title(), x + 6 + i % 2 * (half + 4), y + i / 2 * 22, half,
-          u == use ? Ui.Style.ON : Ui.Style.PLAIN, () -> use = u);
+          u == use ? Ui.Style.ON : Ui.Style.PLAIN, () -> use(u));
     }
     y += (Use.values().length + 1) / 2 * 22 + 6;
     if (use == Use.BUILDING) {
@@ -225,7 +242,7 @@ final class PreviewTab extends EditorScreen.Tab {
       y = number("Plot width", plot, smallest, largest, n -> plot = n, x + 6, y);
     } else {
       y = number("Width", wide, 1, LONGEST, n -> wide = n, x + 6, y);
-      y = number("Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
+      y = number(use == Use.BILLBOARD ? "Height" : "Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
     }
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
     if (use == Use.BUILDING) {

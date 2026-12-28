@@ -7,6 +7,7 @@ import io.codecity.core.render.CityRenderer;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Packs;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,6 +41,12 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
     streets.in(chunkX, chunkZ).forEach(s -> out.accept(s.at(), s.state()));
     for (CityBuilding b : ground.near(chunkX, chunkZ))
       buildings.in(b, chunkX, chunkZ).forEach(s -> out.accept(s.at(), s.state()));
+  }
+
+  List<CityPictures.Of> pictures(int chunkX, int chunkZ) {
+    return ground.near(chunkX, chunkZ).stream()
+        .flatMap(b -> buildings.pictures(b, chunkX, chunkZ).stream())
+        .toList();
   }
 
   static BlockState state(String name) {
