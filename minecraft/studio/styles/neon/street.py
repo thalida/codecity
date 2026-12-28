@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 with upturned ends, one line of light, and crystals grown into their holograms."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, boulders, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
+from streets import LAMPS, Road, bulbs, doorway as door, boulders, dead_end, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -139,6 +139,39 @@ def avenue():
     return r
 
 
+# The walls that close a street also have leaves in a bed at their foot.
+CLOSED = KEY | {"L": ("azalea_leaves[persistent=true]", "flower bed")}
+
+
+def lane_end():
+    """The gate's beam and its line of light, let into a low wall."""
+    return dead_end(5, ["s   s", "DDDDD", "DTTTD", "DDDDD"], CLOSED, ["s   s", "P   P", "Pt CP"])
+
+
+def street_end():
+    """The same hologram between two beams, now standing on a wall."""
+    return dead_end(7, ["s     s", "DDDDDDD", "PHHHHHP", "PTTTTTP", "DDDDDDD"], CLOSED, ["s     s", "P     P", "P     P", "PCt  tP"])
+
+
+def main_street_end():
+    """Crystals grown up against the wall, behind a sheet of hologram."""
+    back = ["s       s", "DDDDDDDDD", "PPPPCPPPP", "PPCPCPCPP", "PCCCCCCCP", "DDDDDDDDD"]
+    return dead_end(9, back, CLOSED, ["s       s", *["PHHHHHHHP"] * 3, "PTTTTTTTP"])
+
+
+def high_street_end():
+    """The gate's hologram and its crystal, half grown out of a wall with planted bays."""
+    back = ["     H     ", "    HCH    ", "s  HHCHH  s", "DDDDDDDDDDD", "PTTTTTTTTTP", *["DDDDDDDDDDD"] * 2]
+    return dead_end(11, back, CLOSED, ["s  s   s  s", "P  P   P  P", "PLLP t PLLP"])
+
+
+def avenue_end():
+    """The grove behind its hologram, between the same doubled legs."""
+    grove = ["PPPPCPPPP", "PCPPCPCPP", "CCPCCCCCP"]
+    back = ["s             s", "DD           DD", "DDDDDDDDDDDDDDD", *["PHP" + row + "PHP" for row in grove], "DDDDDDDDDDDDDDD"]
+    return dead_end(15, back, CLOSED, ["  s         s  ", *["  PHHHHHHHHHP  "] * 3, "LLPTTTTTTTTTPLL"])
+
+
 def crossing():
     """Zebra stripes on every side."""
 
@@ -192,7 +225,7 @@ def empty():
     return empty_plot(("smooth_stone", "door path"), ("pearlescent_froglight", "site stones"), ("polished_blackstone_slab[type=bottom]", "site step"), ("polished_blackstone", "site post"), ("polished_blackstone_slab[type=bottom]", "site cap"), None, ("amethyst_block", "site goods"), posts=1)
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 
 
 ROWS = {

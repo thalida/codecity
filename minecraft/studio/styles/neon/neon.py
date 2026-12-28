@@ -2,7 +2,7 @@
 import os,re,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import boards,street
 class Ints(list): pass
-HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True,'air':[
+HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True,'beside':4,'air':[
     {'particle': 'warped_spore', 'new': 0.3, 'old': 0},
     {'particle': 'glow', 'new': 0.06, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.8},
@@ -65,9 +65,13 @@ def g(src,often=1,most=None):
     if most: d['most floors']=most
     if often!=1: d['frequency']=often
     return d
-if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks')):
-    BUILDINGS={'glow_garden':('shop',g('shop',most=2)),'crystal_works':('plant',g('plant',most=8)),'crystal_works_tall':('plant_tall',g('plant_tall',most=14)),'stacks':('crates',g('crates',most=9)),'stacks_even':('crates_even',g('crates_even',most=8)),
-     'sky_bridges':('branch',g('branch',most=14)),'vine_wall':('screen',g('screen',most=20)),'towers':('racks',g('racks')),'towers_slim':('racks_slim',g('racks_slim'))}
+if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks','pod','slope','rounded','blade','garden','hall')):
+    # The big ones come up more often where both fit, so what is meant for small plots stays mostly there.
+    big=lambda src,most=None: (src,g(src,3,most))
+    BUILDINGS={'glow_garden':big('shop',2),'crystal_works':big('plant',8),'crystal_works_tall':big('plant_tall',14),'stacks':big('crates',9),'stacks_even':big('crates_even',8),
+     'sky_bridges':big('branch',14),'vine_wall':big('screen',20),'towers':big('racks'),'towers_slim':big('racks_slim'),
+     'pod':('pod',g('pod',most=3)),'glass_slope':('slope',g('slope',most=3)),'round_top':('rounded',g('rounded')),'blade':('blade',g('blade')),
+     'hanging_garden':('garden',g('garden',most=12)),'fin_hall':('hall',g('hall',most=4))}
 def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',70),(WORN[c],30)),100:C((c+'_concrete',30),(WORN[c],62),('air',8))} for c in HUES},'windows':{c:{0:[c+'_stained_glass'],100:C((c+'_stained_glass',86),('air',14))} for c in HUES}}
 COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','pink light':'white light','warm light':'green light'}
 def cool(k,to):
