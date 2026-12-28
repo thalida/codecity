@@ -29,7 +29,7 @@
     "@eslint/js": "^10.0.1",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
     "canvas": "^3.2.5",
@@ -57,7 +57,7 @@
     "marked": "^18.4.2",
     "preact": "^11.3.0",
     "rbush": "^4.0.1",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "three-mesh-bvh": "^0.10.1",
     "wouter-preact": "^3.13.0"
   }
