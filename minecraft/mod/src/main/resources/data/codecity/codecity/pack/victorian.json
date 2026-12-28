@@ -504,32 +504,28 @@
         "corner stone": {
           "0": [
             {
-              "block": "polished_calcite_bricks",
+              "block": "bricks",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 68
+              "block": "bricks",
+              "percent": 80
             },
             {
-              "block": "calcite",
-              "percent": 32
+              "block": "mud_bricks",
+              "percent": 20
             }
           ],
           "100": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 22
+              "block": "bricks",
+              "percent": 45
             },
             {
-              "block": "calcite",
-              "percent": 38
-            },
-            {
-              "block": "diorite",
-              "percent": 40
+              "block": "mud_bricks",
+              "percent": 55
             }
           ]
         },
@@ -2689,36 +2685,32 @@
         "mossy corner stone": {
           "0": [
             {
-              "block": "polished_calcite_bricks",
+              "block": "bricks",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 57
+              "block": "bricks",
+              "percent": 68
             },
             {
-              "block": "calcite",
-              "percent": 27
+              "block": "mud_bricks",
+              "percent": 17
             },
             {
               "block": "moss_block",
-              "percent": 16
+              "percent": 15
             }
           ],
           "100": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 9
+              "block": "bricks",
+              "percent": 20
             },
             {
-              "block": "calcite",
-              "percent": 17
-            },
-            {
-              "block": "diorite",
-              "percent": 18
+              "block": "mud_bricks",
+              "percent": 24
             },
             {
               "block": "moss_block",
@@ -3698,32 +3690,28 @@
         "corner stone": {
           "0": [
             {
-              "block": "sandstone",
+              "block": "bricks",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "sandstone",
-              "percent": 68
+              "block": "bricks",
+              "percent": 80
             },
             {
-              "block": "smooth_sandstone",
-              "percent": 32
+              "block": "mud_bricks",
+              "percent": 20
             }
           ],
           "100": [
             {
-              "block": "sandstone",
-              "percent": 22
+              "block": "bricks",
+              "percent": 45
             },
             {
-              "block": "smooth_sandstone",
-              "percent": 38
-            },
-            {
-              "block": "end_stone_bricks",
-              "percent": 40
+              "block": "mud_bricks",
+              "percent": 55
             }
           ]
         },
@@ -5879,36 +5867,32 @@
         "mossy corner stone": {
           "0": [
             {
-              "block": "sandstone",
+              "block": "bricks",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "sandstone",
-              "percent": 57
+              "block": "bricks",
+              "percent": 68
             },
             {
-              "block": "smooth_sandstone",
-              "percent": 27
+              "block": "mud_bricks",
+              "percent": 17
             },
             {
               "block": "moss_block",
-              "percent": 16
+              "percent": 15
             }
           ],
           "100": [
             {
-              "block": "sandstone",
-              "percent": 9
+              "block": "bricks",
+              "percent": 20
             },
             {
-              "block": "smooth_sandstone",
-              "percent": 17
-            },
-            {
-              "block": "end_stone_bricks",
-              "percent": 18
+              "block": "mud_bricks",
+              "percent": 24
             },
             {
               "block": "moss_block",
@@ -10095,32 +10079,28 @@
         "corner stone": {
           "0": [
             {
-              "block": "polished_calcite_bricks",
+              "block": "bricks",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 68
+              "block": "bricks",
+              "percent": 80
             },
             {
-              "block": "calcite",
-              "percent": 32
+              "block": "mud_bricks",
+              "percent": 20
             }
           ],
           "100": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 22
+              "block": "bricks",
+              "percent": 45
             },
             {
-              "block": "calcite",
-              "percent": 38
-            },
-            {
-              "block": "diorite",
-              "percent": 40
+              "block": "mud_bricks",
+              "percent": 55
             }
           ]
         },
@@ -12286,36 +12266,32 @@
         "mossy corner stone": {
           "0": [
             {
-              "block": "polished_calcite_bricks",
+              "block": "bricks",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 57
+              "block": "bricks",
+              "percent": 68
             },
             {
-              "block": "calcite",
-              "percent": 27
+              "block": "mud_bricks",
+              "percent": 17
             },
             {
               "block": "moss_block",
-              "percent": 16
+              "percent": 15
             }
           ],
           "100": [
             {
-              "block": "polished_calcite_bricks",
-              "percent": 9
+              "block": "bricks",
+              "percent": 20
             },
             {
-              "block": "calcite",
-              "percent": 17
-            },
-            {
-              "block": "diorite",
-              "percent": 18
+              "block": "mud_bricks",
+              "percent": 24
             },
             {
               "block": "moss_block",

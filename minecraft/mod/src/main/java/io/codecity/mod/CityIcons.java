@@ -141,8 +141,8 @@ public record CityIcons(
    * @param y the top of the entrance
    * @param width how wide the street is
    * @param deep how far the entrance sticks out from under its top, to either side
-   * @param name the street's own, seen on the way in
-   * @param out the one it leaves, seen on the way out
+   * @param name the street's own
+   * @param out the one it comes out on
    * @param way the direction out, as an angle around the vertical
    * @param path its folder's, from the top of the repo
    * @param road its ground
@@ -152,11 +152,6 @@ public record CityIcons(
   public record Street(
       float x, float y, float z, float width, float deep, String name, String out, float way,
       String path, BlockRect road, float ground, FolderFacts facts, Air air) {
-    /** What is ahead of someone here, or from above, where no way is ahead, what it is. */
-    String seenFrom(Vec3 eye) {
-      return isIn(eye) && !isOver(eye) ? out : name;
-    }
-
     /** Whether someone is up over its entrance's top, or as high over a street without any. */
     boolean isOver(Vec3 eye) {
       return eye.y > Math.max(y, ground + width);

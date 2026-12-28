@@ -56,6 +56,7 @@
     "mossy slats",
     "mossy foot",
     "mossy stair",
+    "mossy frame",
     "mossy wall",
     "gem pink",
     "gem orange",
@@ -367,27 +368,27 @@
         "frame": {
           "0": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 62
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 38
             }
           ],
           "100": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 40
             },
             {
@@ -1880,27 +1881,27 @@
         "gate": {
           "0": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 62
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 38
             }
           ],
           "100": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 40
             },
             {
@@ -2330,6 +2331,46 @@
             },
             {
               "block": "mossy_cobblestone",
+              "percent": 56
+            }
+          ]
+        },
+        "mossy frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 52
+            },
+            {
+              "block": "polished_andesite",
+              "percent": 32
+            },
+            {
+              "block": "moss_block",
+              "percent": 16
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 9
+            },
+            {
+              "block": "polished_andesite",
+              "percent": 18
+            },
+            {
+              "block": "andesite",
+              "percent": 17
+            },
+            {
+              "block": "moss_block",
               "percent": 56
             }
           ]
@@ -2860,7 +2901,7 @@
         }
       }
     },
-    "White": {
+    "Zinc": {
       "often": 1,
       "patch": 3,
       "part": {
@@ -3109,32 +3150,32 @@
         "frame": {
           "0": [
             {
-              "block": "smooth_quartz",
+              "block": "smooth_stone",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "smooth_quartz",
-              "percent": 62
+              "block": "smooth_stone",
+              "percent": 68
             },
             {
-              "block": "polished_diorite",
-              "percent": 38
+              "block": "stone",
+              "percent": 32
             }
           ],
           "100": [
             {
-              "block": "smooth_quartz",
-              "percent": 20
+              "block": "smooth_stone",
+              "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "stone",
               "percent": 38
             },
             {
-              "block": "diorite",
-              "percent": 42
+              "block": "andesite",
+              "percent": 40
             }
           ]
         },
@@ -4622,32 +4663,32 @@
         "gate": {
           "0": [
             {
-              "block": "smooth_quartz",
+              "block": "smooth_stone",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "smooth_quartz",
-              "percent": 62
+              "block": "smooth_stone",
+              "percent": 68
             },
             {
-              "block": "polished_diorite",
-              "percent": 38
+              "block": "stone",
+              "percent": 32
             }
           ],
           "100": [
             {
-              "block": "smooth_quartz",
-              "percent": 20
+              "block": "smooth_stone",
+              "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "stone",
               "percent": 38
             },
             {
-              "block": "diorite",
-              "percent": 42
+              "block": "andesite",
+              "percent": 40
             }
           ]
         },
@@ -5068,6 +5109,46 @@
             },
             {
               "block": "cobblestone",
+              "percent": 18
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 56
+            }
+          ]
+        },
+        "mossy frame": {
+          "0": [
+            {
+              "block": "smooth_stone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "smooth_stone",
+              "percent": 57
+            },
+            {
+              "block": "stone",
+              "percent": 27
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 16
+            }
+          ],
+          "100": [
+            {
+              "block": "smooth_stone",
+              "percent": 9
+            },
+            {
+              "block": "stone",
+              "percent": 17
+            },
+            {
+              "block": "andesite",
               "percent": 18
             },
             {
@@ -5857,27 +5938,27 @@
         "frame": {
           "0": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 62
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 38
             }
           ],
           "100": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 40
             },
             {
@@ -7376,27 +7457,27 @@
         "gate": {
           "0": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 62
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 38
             }
           ],
           "100": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 40
             },
             {
@@ -7826,6 +7907,46 @@
             },
             {
               "block": "mossy_cobblestone",
+              "percent": 56
+            }
+          ]
+        },
+        "mossy frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 52
+            },
+            {
+              "block": "polished_andesite",
+              "percent": 32
+            },
+            {
+              "block": "moss_block",
+              "percent": 16
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 9
+            },
+            {
+              "block": "polished_andesite",
+              "percent": 18
+            },
+            {
+              "block": "andesite",
+              "percent": 17
+            },
+            {
+              "block": "moss_block",
               "percent": 56
             }
           ]
@@ -8607,27 +8728,27 @@
         "frame": {
           "0": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 62
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 38
             }
           ],
           "100": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 40
             },
             {
@@ -10122,27 +10243,27 @@
         "gate": {
           "0": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 62
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 38
             }
           ],
           "100": [
             {
-              "block": "iron_block",
+              "block": "light_gray_concrete",
               "percent": 22
             },
             {
-              "block": "polished_diorite",
+              "block": "polished_andesite",
               "percent": 40
             },
             {
@@ -10568,6 +10689,46 @@
             },
             {
               "block": "mossy_cobblestone",
+              "percent": 56
+            }
+          ]
+        },
+        "mossy frame": {
+          "0": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 52
+            },
+            {
+              "block": "polished_andesite",
+              "percent": 32
+            },
+            {
+              "block": "moss_block",
+              "percent": 16
+            }
+          ],
+          "100": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 9
+            },
+            {
+              "block": "polished_andesite",
+              "percent": 18
+            },
+            {
+              "block": "andesite",
+              "percent": 17
+            },
+            {
+              "block": "moss_block",
               "percent": 56
             }
           ]

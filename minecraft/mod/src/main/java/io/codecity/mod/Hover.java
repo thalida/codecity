@@ -107,7 +107,7 @@ public final class Hover {
     float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
     double away = eye.distanceTo(new Vec3(file.x(), file.doorY(), file.z()));
     double grown = ring.grown(away);
-    double light = 255 * lit * Math.min(1, ring.light() * grown);
+    double light = 255 * lit * ring.strength(away);
     GemLook gem = SettingsLoader.gem();
     float up = ground + FOOT * (float) grown;
     float top = up + (float) (ring.high() * grown);

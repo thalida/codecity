@@ -45,6 +45,7 @@ SAND = stone("smooth_sandstone", "sandstone", "end_stone_bricks")
 GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 50), ("dark_prismarine", 42), ("air", 8)))
 MAST = worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),))
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
+BRONZE = worn("waxed_cut_copper", ("waxed_cut_copper", 45), ("waxed_exposed_cut_copper", 55), gone=(("waxed_exposed_cut_copper", 55), ("waxed_weathered_cut_copper", 37), ("air", 8)))
 BLACK = stone("polished_blackstone", "polished_blackstone_bricks", "blackstone")
 
 
@@ -52,7 +53,7 @@ def palette(trim, metal, foot, mast):
     return look({**ROWS, "trim": trim, "metal": metal, "foot": foot, "mast": mast})
 
 
-PALETTES = {"Seaside": palette(QUARTZ, GREEN, STEEL, MAST), "Onyx": palette(SAND, BLACK, BLACK, RODS)}
+PALETTES = {"Seaside": palette(QUARTZ, GREEN, STEEL, MAST), "Onyx": palette(SAND, BRONZE, BLACK, RODS)}
 PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
 # Brick between the windows, under copper that hasn't gone green yet.
 PALETTES["Early"] = for_part(

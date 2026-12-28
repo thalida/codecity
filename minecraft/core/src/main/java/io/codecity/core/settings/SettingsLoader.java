@@ -221,8 +221,9 @@ public final class SettingsLoader {
   public static GroundName groundName() {
     String own = "GROUND_NAME";
     return new GroundName(
-        number(world, own, "SIZE"), number(world, own, "ROOM"), number(world, own, "AHEAD"),
-        number(world, own, "OFF"), number(world, own, "OPACITY"));
+        number(world, own, "SIZE"), number(world, own, "ROOM"), number(world, own, "SCREEN"),
+        number(world, own, "AHEAD"), number(world, own, "BELOW"), number(world, own, "OFF"),
+        number(world, own, "OPACITY"));
   }
 
   public static double fileCardPlace() {
@@ -470,6 +471,11 @@ public final class SettingsLoader {
   /** How wide a street's name can get, as a share of how wide the street is. */
   public static double streetNameRoom() {
     return number(world, "STREET_NAMES", "ROOM");
+  }
+
+  /** How tall the name of the street ahead is, as a share of the one over it, or 0 for none. */
+  public static double crossingName() {
+    return number(world, "STREET_NAMES", "CROSSING");
   }
 
   /** How tall the folder in front of a street's name is, as a share of the name. */

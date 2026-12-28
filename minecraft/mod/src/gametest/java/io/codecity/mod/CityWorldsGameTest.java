@@ -392,20 +392,14 @@ public class CityWorldsGameTest {
       BlockPos top = BlockPos.containing(s.x(), s.y(), s.z());
       helper.assertTrue(level.getBlockState(top).isAir(), "Inside something: " + s);
       helper.assertTrue(
-          s.out().equals(s.seenFrom(ahead(s, -5))) && s.name().equals(s.seenFrom(ahead(s, 5))),
-          "Doesn't name the street ahead: " + s);
+          sent.streets().stream().anyMatch(o -> o.name().equals(s.out())),
+          "Doesn't come out on a street: " + s);
     }
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);
     helper.assertValueEqual(CityIcons.CODEC.decode(wire), sent, "what arrived");
     helper.assertTrue(worlds(helper).city(Level.OVERWORLD).isEmpty(), "A city in the overworld");
     helper.succeed();
-  }
-
-  /** A place on the way out of a street, or with a number under 0, still on it. */
-  private static Vec3 ahead(CityIcons.Street s, int blocks) {
-    return new Vec3(
-        s.x() + blocks * Math.sin(s.way()), s.y(), s.z() + blocks * Math.cos(s.way()));
   }
 
   @GameTest

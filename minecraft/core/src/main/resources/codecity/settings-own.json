@@ -264,9 +264,9 @@
     },
     "SIZE": {
       "kind": "slider",
-      "default": 0.75,
+      "default": 1,
       "label": "Card size",
-      "tip": "How big cards are. 1 is as big as the game's own text.",
+      "tip": "How big cards are. 1 is as big as the game's own text. It goes to the nearest size that keeps letters sharp on your screen.",
       "min": 0.5,
       "max": 2,
       "step": 0.05
@@ -890,7 +890,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Show street names",
-      "tip": "Floats a name over every street's entrance: the street ahead of you, whichever way you walk through. From above it is always the street's own."
+      "tip": "Floats a street's own name over its entrance, the same on both sides."
     },
     "HEIGHT": {
       "kind": "slider",
@@ -932,18 +932,27 @@
       "kind": "slider",
       "default": 1.2,
       "label": "Folder symbol",
-      "tip": "How tall the folder in front of a street's name is, next to the name itself. At 0 there is none.",
+      "tip": "How tall the folder in front of a street's name is, over its entrance and on the ground, next to the name itself. At 0 there is none.",
       "min": 0,
       "max": 3,
       "step": 0.1
+    },
+    "CROSSING": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Crossing street",
+      "tip": "How big the name of the street you're coming out on is, next to your own street's name over it. Its arrows show which ways it goes. At 0 there is none.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     }
   },
   "GROUND_NAME": {
     "SIZE": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 0.4,
       "label": "Name on the ground",
-      "tip": "How tall the name of the street you're on is, in blocks. It lies on the road in front of you and moves along with you. At 0 there is none.",
+      "tip": "How tall the name of the street you're on is, in blocks. It lies on the road in front of you and moves along with you, and goes away while you can read the same name over the entrance. At 0 there is none.",
       "min": 0,
       "max": 4,
       "step": 0.1
@@ -957,14 +966,32 @@
       "max": 1,
       "step": 0.05
     },
+    "SCREEN": {
+      "kind": "slider",
+      "default": 0.22,
+      "label": "Ground name on your screen",
+      "tip": "How much of your screen's width the name on the ground takes at most, on foot and from the sky.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
     "AHEAD": {
       "kind": "slider",
       "default": 4,
       "label": "Ground name ahead",
-      "tip": "How many blocks in front of you the name on the ground lies.",
+      "tip": "How many blocks in front of you the name on the ground lies at most.",
       "min": 0,
       "max": 20,
       "step": 0.5
+    },
+    "BELOW": {
+      "kind": "slider",
+      "default": 22,
+      "label": "Ground name under your look",
+      "tip": "How many degrees under the middle of your screen the name on the ground stays, so it is never on what you look at.",
+      "min": 0,
+      "max": 40,
+      "step": 1
     },
     "OFF": {
       "kind": "slider",
@@ -1277,7 +1304,7 @@
     },
     "RING": {
       "kind": "slider",
-      "default": 0.9,
+      "default": 0.7,
       "label": "Ring height",
       "tip": "How high the glow of the ring around the building you look at reaches, in blocks. At 0 there is no ring.",
       "min": 0,
@@ -1319,7 +1346,7 @@
     },
     "RING_LIGHT": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 0.55,
       "label": "Ring strength",
       "tip": "How strong the ring is, from 0 to 1.",
       "min": 0,

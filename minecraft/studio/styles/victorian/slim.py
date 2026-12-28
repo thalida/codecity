@@ -23,14 +23,14 @@ def bay_tower(floors, more, deep=12):
             for s in S:
                 s.box(0, s.n - 1, q, q, 0, 0, TRIM)
     for s in S:
-        s.box(0, 0, 1, 3, 0, 0, QUOIN), s.box(0, s.n - 1, T, T, 0, 0, TRIM)
+        s.box(0, 0, 1, T - 1, 0, 0, QUOIN), s.box(0, s.n - 1, T, T, 0, 0, TRIM)
     F.box(0, W - 1, T, T, 1, 1, sl(TRIM))
     top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0.5, 1), rail=False)
     chimney(b, m - 1, 0, T + 1, top + 6, 3, 1)
     for x, z, rim in disc(2):  # half a round tower, whole above the roof
         for y in range(4 if z > 0 else T + 1, tall + 1):
             cheek = abs(x) == 2 and abs(z) == 1
-            face = TRIM if y in (4, T, tall) or cheek else WALL if y % 4 < 2 else "glass" if y % 4 == 2 else STAIN
+            face = TRIM if y in (4, T, tall) else QUOIN if cheek else WALL if y % 4 < 2 else "glass" if y % 4 == 2 else STAIN
             b.p(m + x, y, Z + z, face if rim or y == 4 else FLOOR if y % 4 == 0 else None)
     for q in range(4, T, 4):  # the wall behind the bay is open to it
         F.box(m - 1, m + 1, q + 1, q + 3, 0, 0, None)
@@ -65,7 +65,7 @@ def galleries(floors, bays, deep=12):
         glazed = q % 12 == 8
         for u in range(W):
             if u % 4 == 0:
-                F.box(u, u, q + 1, q + 3, 2, 2, "polished_calcite_wall")
+                F.box(u, u, q + 1, q + 3, 2, 2, QUOIN if u in (0, W - 1) else "polished_calcite_wall")
             elif glazed:
                 gallery_glass(F, u, q, 2)
             else:
@@ -88,7 +88,7 @@ def galleries(floors, bays, deep=12):
             s.box(0, W - 1, T + 1 + i, T + 1 + i, -k - 1, -k - 1, SLATE)
     b.box(0, T + 4, 2, W - 1, T + 4, Z - 2, SLATE)
     for x in (0, W - 1):
-        b.box(x, T + 1, 0, x, T + 4, Z, WALL), b.box(x, T + 5, 0, x, T + 5, Z, sl(TRIM))
+        b.box(x, T + 1, 0, x, T + 4, Z, QUOIN), b.box(x, T + 5, 0, x, T + 5, Z, sl(TRIM))
         chimney(b, x, 1, T + 4, T + 8, 1, 3)
     for a in range(0, 4 * bays, 4):
         gablet(F, a + 2, T + 1)

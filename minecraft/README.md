@@ -22,6 +22,8 @@ just mc-look owner/repo     # tour a city in the real game and save pictures
 just mc-look owner/repo map # only its map, before and after a walk
 just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
+just mc-look owner/repo small # every small building of every era side by side
+just mc-look owner/repo houses # the same for bigger ones
 just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width at three ages
 just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part

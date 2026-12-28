@@ -500,7 +500,7 @@ def plot_marks_c():
 
 
 def empty():
-    return empty_plot(("dirt_path", "door path"), ("cobblestone_slab[type=bottom]", "site stones"), ("cobblestone_stairs[facing=north]", "site step"), ("spruce_fence", "site post"), ("lantern", "door lamp"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("spruce_log[axis=x]", "site goods"))
+    return empty_plot(("dirt_path", "door path"), ("cobblestone_slab[type=bottom]", "site stones"), ("cobblestone_stairs[facing=north]", "site step"), ("spruce_log", "site post"), ("lantern", "door lamp"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("spruce_log[axis=x]", "site goods"))
 
 
 FLOOR = gem_floor("concrete_powder")
@@ -637,7 +637,7 @@ ROWS = gem_rows("concrete_powder") | {
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
     "site stones": {"patch": 2, 0: ["cobblestone_slab"], 50: [("cobblestone_slab", 60), ("mossy_cobblestone_slab", 40)], 100: [("cobblestone_slab", 20), ("mossy_cobblestone_slab", 80)]},
     "site step": {"patch": 2, 0: ["cobblestone_stairs"], 50: [("cobblestone_stairs", 60), ("mossy_cobblestone_stairs", 40)], 100: [("cobblestone_stairs", 20), ("mossy_cobblestone_stairs", 80)]},
-    "site post": {"patch": 2, 0: ["spruce_fence"], 100: [("spruce_fence", 40), ("dark_oak_fence", 60)]},
+    "site post": {"patch": 2, 0: ["spruce_log"], 100: [("spruce_log", 40), ("dark_oak_log", 60)]},
     "site rope": {"patch": 2, 0: ["iron_chain"]},
     "site goods": {"patch": 2, 0: ["spruce_log"], 100: [("spruce_log", 40), ("dark_oak_log", 60)]},
     "street lamp": lanterns(),

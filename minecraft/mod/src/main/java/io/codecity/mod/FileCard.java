@@ -57,9 +57,6 @@ public final class FileCard {
   private static int ticks;
   private static List<CityIcons.Icon> seenIn = List.of();
 
-  /** A line on the card. */
-  private record Line(String says, boolean quiet) {}
-
   /**
    * What a card says.
    *
@@ -67,7 +64,7 @@ public final class FileCard {
    * @param door where that line's arrow points, or null for no arrow
    */
   private record Says(
-      String icon, int color, String name, List<Line> lines, Line last, Door door) {}
+      String icon, int color, String name, List<String> lines, String last, Door door) {}
 
   /**
    * The way to a front door.
@@ -212,8 +209,8 @@ public final class FileCard {
       GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int left, int top, int room) {
     boolean points =
         door != null && SettingsLoader.fileCardPointsToDoor() && !door.found() && file.built();
-    Line last = points ? new Line(door.says(), false) : null;
-    if (!file.built()) last = new Line("This building couldn't be made", false);
+    String last = points ? door.says() : null;
+    if (!file.built()) last = "This building couldn't be made";
     draw(
         g,
         new Says(
@@ -231,24 +228,23 @@ public final class FileCard {
         g,
         new Says(
             FileIcons.FOLDER, WHITE, s.name(), lines(s.facts().contents(), s.facts().dates()),
-            fog ? new Line("Fog: left alone longest", true) : null, null),
+            fog ? "Fog: left alone longest" : null, null),
         left, top, room);
   }
 
   private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
     Font font = Minecraft.getInstance().font;
     MapColors colors = SettingsLoader.mapColors();
-    int arrow = says.door == null ? 0 : font.width(says.last.says) + PAD;
+    int arrow = says.door == null ? 0 : font.width(says.last) + PAD;
     int beside = ICON + GAP;
     int wide = beside + font.width(says.name);
-    for (Line l : says.lines) wide = Math.max(wide, font.width(l.says));
+    for (String l : says.lines) wide = Math.max(wide, font.width(l));
     int high = ICON + GAP + tall(says.lines.size(), font);
     if (says.last != null) {
-      wide = Math.max(wide, font.width(says.last.says) + (says.door == null ? 0 : PAD + LINE));
+      wide = Math.max(wide, font.width(says.last) + (says.door == null ? 0 : PAD + LINE));
       high += GAP + tall(1, font);
     }
-    float size =
-        (float) Math.min(SettingsLoader.fileCardSize(), (double) room / (wide + 2 * EDGE));
+    float size = size((double) room / (wide + 2 * EDGE));
     double free = room - (wide + 2 * EDGE) * size;
     g.pose().pushMatrix();
     g.pose()
@@ -261,16 +257,24 @@ public final class FileCard {
     icon(g, FileIcons.spot(says.icon), says.color);
     g.text(font, says.name, beside, (ICON - font.lineHeight) / 2 + 1, colors.ink(), false);
     int y = ICON + GAP;
-    for (Line l : says.lines) {
-      g.text(font, l.says, 0, y, l.quiet ? colors.soft() : colors.ink(), false);
+    for (String l : says.lines) {
+      g.text(font, l, 0, y, colors.ink(), false);
       y += LINE;
     }
     if (says.last != null) {
       y += GAP - (LINE - font.lineHeight);
-      g.text(font, says.last.says, 0, y, says.last.quiet ? colors.soft() : colors.ink(), false);
+      g.text(font, says.last, 0, y, colors.ink(), false);
     }
     if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2, colors.ink());
     g.pose().popMatrix();
+  }
+
+  /** The size in the settings, but in whole pixels of the screen, which keeps letters sharp. */
+  private static float size(double most) {
+    double pixels = Minecraft.getInstance().getWindow().getGuiScale();
+    double wanted = Math.max(1, Math.round(SettingsLoader.fileCardSize() * pixels));
+    double fits = Math.floor(most * pixels);
+    return (float) (fits < 1 ? most : Math.min(wanted, fits) / pixels);
   }
 
   /** The game's own map paper at any size: its torn edges repeat instead of stretching. */
@@ -296,10 +300,10 @@ public final class FileCard {
     return lines * LINE - (LINE - font.lineHeight);
   }
 
-  private static List<Line> lines(List<String> contents, List<String> dates) {
-    List<Line> out = new ArrayList<>();
-    out.add(new Line(String.join(BETWEEN, contents), false));
-    dates.forEach(d -> out.add(new Line(d, true)));
+  private static List<String> lines(List<String> contents, List<String> dates) {
+    List<String> out = new ArrayList<>();
+    out.add(String.join(BETWEEN, contents));
+    out.addAll(dates);
     return out;
   }
 

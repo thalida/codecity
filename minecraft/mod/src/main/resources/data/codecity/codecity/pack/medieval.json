@@ -2482,17 +2482,17 @@
           "patch": 2,
           "0": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 100
             }
           ],
           "100": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 40
             },
             {
-              "block": "dark_oak_fence",
+              "block": "dark_oak_log",
               "percent": 60
             }
           ]
@@ -6845,17 +6845,17 @@
           "patch": 2,
           "0": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 100
             }
           ],
           "100": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 40
             },
             {
-              "block": "dark_oak_fence",
+              "block": "dark_oak_log",
               "percent": 60
             }
           ]
@@ -11102,17 +11102,17 @@
           "patch": 2,
           "0": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 100
             }
           ],
           "100": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 40
             },
             {
-              "block": "dark_oak_fence",
+              "block": "dark_oak_log",
               "percent": 60
             }
           ]
@@ -15377,17 +15377,17 @@
           "patch": 2,
           "0": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 100
             }
           ],
           "100": [
             {
-              "block": "spruce_fence",
+              "block": "spruce_log",
               "percent": 40
             },
             {
-              "block": "dark_oak_fence",
+              "block": "dark_oak_log",
               "percent": 60
             }
           ]

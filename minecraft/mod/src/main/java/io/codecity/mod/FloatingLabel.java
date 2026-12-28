@@ -37,6 +37,12 @@ record FloatingLabel(
     return Math.min(asked, room * font.lineHeight / Math.max(1, font.width(name)));
   }
 
+  /** How many times as wide as it is tall a name is, with an icon this much taller in front. */
+  static double wide(String name, double symbol) {
+    Font font = Minecraft.getInstance().font;
+    return (double) font.width(name) / font.lineHeight + (symbol == 0 ? 0 : symbol + GAP);
+  }
+
   /** A name without its middle, if it would be longer than the room next to an icon. */
   static String shortened(String name, double iconSize, double size, double room) {
     Font font = Minecraft.getInstance().font;
@@ -49,19 +55,28 @@ record FloatingLabel(
    * @param clear from 0, faded away, to 1
    */
   void draw(LevelSubmitContext frame, Vector3f at, double clear) {
-    Font font = Minecraft.getInstance().font;
-    FormattedCharSequence text = Component.literal(name).getVisualOrderText();
     // Nearer and just as much smaller looks the same.
     double nearer = Math.max(0.3, 1 - PULL / Math.max(PULL, at.length()));
-    float unit = (float) (size * nearer / font.lineHeight);
+    PoseStack pose = frame.poseStack();
+    pose.pushPose();
+    pose.translate(at.x * nearer, at.y * nearer, at.z * nearer);
+    pose.rotate(frame.levelState().cameraRenderState.orientation);
+    pose.scale((float) nearer, (float) nearer, (float) nearer);
+    write(frame, clear);
+    pose.popPose();
+  }
+
+  /** Writes it around where the frame's pose is, upright in its x and y. */
+  void write(LevelSubmitContext frame, double clear) {
+    Font font = Minecraft.getInstance().font;
+    FormattedCharSequence text = Component.literal(name).getVisualOrderText();
+    float unit = (float) (size / font.lineHeight);
     float mark = (float) (iconSize / size * font.lineHeight);
     float gap = iconSize == 0 ? 0 : (float) (GAP * font.lineHeight);
     float left = -(mark + gap + font.width(text)) / 2;
     int shown = (int) Math.round(255 * clear);
     PoseStack pose = frame.poseStack();
     pose.pushPose();
-    pose.translate(at.x * nearer, at.y * nearer, at.z * nearer);
-    pose.rotate(frame.levelState().cameraRenderState.orientation);
     pose.scale(unit, -unit, unit);
     var out = frame.submitNodeCollector();
     out.submitText(

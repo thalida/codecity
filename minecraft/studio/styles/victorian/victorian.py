@@ -82,11 +82,13 @@ COPPER = worn(
     gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 28), ("air", 6)),
 )
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
+# Red brick at every corner and pier is what tells this era from the pale ones after it.
+BRICK = worn("bricks", ("bricks", 80), ("mud_bricks", 20), gone=(("bricks", 45), ("mud_bricks", 55)))
 PALETTES = {
     "Marble": palette(
         stone("polished_calcite", "calcite", "diorite"),
         stone("polished_calcite_wall", "diorite_wall", "andesite_wall"),
-        stone("polished_calcite_bricks", "calcite", "diorite"),
+        BRICK,
         GREY,
         COPPER,
         RODS,
@@ -95,7 +97,7 @@ PALETTES = {
     "Sandstone": palette(
         stone("smooth_sandstone", "sandstone", "end_stone_bricks"),
         worn("sandstone_wall", ("sandstone_wall", 75), ("end_stone_brick_wall", 25), gone=(("sandstone_wall", 45), ("end_stone_brick_wall", 55))),
-        stone("sandstone", "smooth_sandstone", "end_stone_bricks"),
+        BRICK,
         stone("polished_tuff", "tuff_bricks", "tuff"),
         COPPER,
         RODS,
@@ -103,12 +105,11 @@ PALETTES = {
     ),
 }
 PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
-# Brick corners on rough stone, slate where copper comes later, and crystals nobody has tamed yet.
+# Rough stone below, slate where copper comes later, and crystals nobody has tamed yet.
 RUBBLE = worn("cobblestone", ("cobblestone", 60), ("mossy_cobblestone", 40), gone=(("cobblestone", 25), ("mossy_cobblestone", 75)))
 PALETTES["Early"] = for_part(
     PALETTES["Marble"],
     EARLY,
-    corner_stone=worn("bricks", ("bricks", 80), ("mud_bricks", 20), gone=(("bricks", 45), ("mud_bricks", 55))),
     base={
         "patch": 2,
         0: [("cobblestone", 60), ("stone_bricks", 33), ("amethyst_block", 7)],

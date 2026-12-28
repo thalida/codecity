@@ -18,4 +18,18 @@ class GroundNameTest {
     assertTrue(NAME.seenFrom(50) > NAME.size());
     assertEquals(NAME.seenFrom(50) / 50, NAME.seenFrom(100) / 100, 1e-9);
   }
+
+  @Test
+  void staysUnderWhereSomeoneLooks() {
+    for (double pitch = -30; pitch + NAME.below() < 90; pitch += 5) {
+      double under = Math.toDegrees(Math.atan2(2, NAME.ahead(2, pitch, false)));
+      assertTrue(under >= pitch + NAME.below() - 1e-9);
+    }
+    assertTrue(NAME.ahead(2, 90, false) <= 0);
+  }
+
+  @Test
+  void isNeverFartherAheadThanAsked() {
+    assertEquals(NAME.ahead(), NAME.ahead(2, -90, false));
+  }
 }

@@ -21,9 +21,14 @@ public record HoverLook(
    * @param far from this many blocks away it stays as big to the eye
    */
   public record Ring(double high, int color, double light, double lift, double rainbow, double turn, double far) {
-    /** How many times bigger and stronger it is this many blocks away. */
+    /** How many times bigger it is this many blocks away. */
     public double grown(double away) {
       return Math.max(1, away / far);
+    }
+
+    /** How strong it is this many blocks away, from 0 to 1. Its size does most of the work. */
+    public double strength(double away) {
+      return Math.min(1, light * Math.sqrt(grown(away)));
     }
 
     /** Its color this far along the way around it, from 0 to 1. */

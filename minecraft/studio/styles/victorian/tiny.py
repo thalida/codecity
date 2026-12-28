@@ -83,7 +83,7 @@ def glasshouse(floors, wings, deep=15):
     top = {x: max(y for i, y in curve if i == x) for x in range(5)}
 
     def pane(y, rib):
-        return FOOT if y == 0 else WALL if y <= T and y % 4 < 2 else TRIM if rib else "glass"
+        return FOOT if y == 0 else WALL if y <= T and y % 4 < 2 else (QUOIN if y <= T else TRIM) if rib else "glass"
 
     b.box(0, -1, 0, 8, -1, Z, FOOT)
     for z in range(Z + 1):

@@ -3136,32 +3136,32 @@
         "metal": {
           "0": [
             {
-              "block": "polished_blackstone",
+              "block": "waxed_cut_copper",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "polished_blackstone",
-              "percent": 68
+              "block": "waxed_cut_copper",
+              "percent": 45
             },
             {
-              "block": "polished_blackstone_bricks",
-              "percent": 32
+              "block": "waxed_exposed_cut_copper",
+              "percent": 55
             }
           ],
           "100": [
             {
-              "block": "polished_blackstone",
-              "percent": 22
+              "block": "waxed_exposed_cut_copper",
+              "percent": 55
             },
             {
-              "block": "polished_blackstone_bricks",
-              "percent": 38
+              "block": "waxed_weathered_cut_copper",
+              "percent": 37
             },
             {
-              "block": "blackstone",
-              "percent": 40
+              "block": "air",
+              "percent": 8
             }
           ]
         },
@@ -4722,31 +4722,27 @@
         "gate trim": {
           "0": [
             {
-              "block": "polished_blackstone",
+              "block": "waxed_cut_copper",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "polished_blackstone",
-              "percent": 68
+              "block": "waxed_cut_copper",
+              "percent": 45
             },
             {
-              "block": "polished_blackstone_bricks",
-              "percent": 32
+              "block": "waxed_exposed_cut_copper",
+              "percent": 55
             }
           ],
           "100": [
             {
-              "block": "polished_blackstone",
-              "percent": 22
+              "block": "waxed_exposed_cut_copper",
+              "percent": 60
             },
             {
-              "block": "polished_blackstone_bricks",
-              "percent": 38
-            },
-            {
-              "block": "blackstone",
+              "block": "waxed_weathered_cut_copper",
               "percent": 40
             }
           ]

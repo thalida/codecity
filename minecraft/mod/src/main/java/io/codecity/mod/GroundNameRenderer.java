@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.GroundName;
 import io.codecity.core.settings.SettingsLoader;
@@ -10,12 +11,10 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -36,14 +35,18 @@ public final class GroundNameRenderer {
   private static final double SLIDES = 6;
   /** How long a new name takes to show, in seconds. */
   private static final double SHOWS = 0.3;
+  /** The name over the entrance does instead from this share of its size to the eye. */
+  private static final double AS_BIG = 0.6;
+  private static final double NOWHERE = Double.NEGATIVE_INFINITY;
   /** What a curb takes on each side of a road. */
   private static final double CURB = 1;
 
   private static CityIcons.Street on;
   private static boolean above;
-  private static double since;
+  /** How much of it shows, from 0 to 1. */
+  private static double clear;
   /** How far ahead it lies, and when that was. */
-  private static double lies;
+  private static double lies = NOWHERE;
   private static double last;
 
   private GroundNameRenderer() {}
@@ -59,18 +62,19 @@ public final class GroundNameRenderer {
   }
 
   private static void draw(LevelSubmitContext frame) {
-    var camera = frame.levelState().cameraRenderState;
+    CameraRenderState camera = frame.levelState().cameraRenderState;
     GroundName look = SettingsLoader.groundName();
     CityIcons.Street now = look.size() == 0 ? null : under(camera.pos, look.off());
     boolean high = now != null && now.isOver(camera.pos);
     double time = Util.getMillis() / 1000.0;
     if (now != on || high != above) {
-      since = time;
-      last = 0;
+      clear = 0;
+      last = time;
+      lies = NOWHERE;
     }
     on = now;
     above = high;
-    if (on != null) lay(frame, look, camera.pos, camera.yRot, camera.xRot, (time - since) / SHOWS, time);
+    if (on != null) lay(frame, look, camera, time);
   }
 
   /** The street someone is on or over, or else the nearest that is near enough. */
@@ -95,30 +99,30 @@ public final class GroundNameRenderer {
   }
 
   private static void lay(
-      LevelSubmitContext frame, GroundName look, Vec3 eye, double yaw, double pitch, double shows,
-      double time) {
-    Font font = Minecraft.getInstance().font;
+      LevelSubmitContext frame, GroundName look, CameraRenderState camera, double time) {
+    Vec3 eye = camera.pos;
+    double yaw = camera.yRot;
     BlockRect r = on.road();
     boolean alongX = Math.abs(Math.sin(on.way())) > 0.5;
     double across = (alongX ? r.maxZ() - r.minZ() : r.maxX() - r.minX()) - 2 * CURB;
     double length = alongX ? r.maxX() - r.minX() : r.maxZ() - r.minZ();
-    double room = across * look.room();
+    double symbol = SettingsLoader.streetSymbol();
+    double wide = FloatingLabel.wide(on.name(), symbol);
     double up = eye.y - on.ground();
-    double most = look.seenFrom(up);
+    double ahead = look.ahead(up, camera.xRot, above);
+    double away = Math.hypot(up, lies == NOWHERE ? ahead : lies);
+    double most = Math.min(look.seenFrom(up), look.screen() * CityName.screenWide() * away / wide);
     double size =
         above
-            ? FloatingLabel.height(on.name(), Math.min(room, most), length * look.room())
-            : FloatingLabel.height(on.name(), most, room);
-    double half = size * font.width(on.name()) / font.lineHeight / 2;
+            ? Math.min(Math.min(across * look.room(), most), length * look.room() / wide)
+            : Math.min(most, across * look.room() / wide);
+    double half = size * wide / 2;
     // Along the street it can only be turned one way or the other: the one nearer to upright.
     double turn = Math.toRadians(yaw);
     if (above) {
       double upright = alongX ? 0 : Math.PI / 2;
       turn = Math.cos(turn - upright) < 0 ? upright + Math.PI : upright;
     }
-    double down = Math.toRadians(pitch);
-    double ahead = look.ahead() + (above ? up : 0);
-    if (down > 0) ahead = Math.min(ahead, up / Math.tan(down));
     double side = above ? size / 2 : half;
     double sideX = alongX ? half : side + CURB;
     double sideZ = alongX ? side + CURB : half;
@@ -127,8 +131,13 @@ public final class GroundNameRenderer {
       while (from > 0 && !isFree(place(eye, yaw, from, r, sideX, sideZ), yaw, half)) from -= STEP;
       if (from > 0) ahead = from;
     }
-    lies = last == 0 ? ahead : lies + (ahead - lies) * Math.min(1, (time - last) * SLIDES);
+    double passed = time - last;
     last = time;
+    lies = lies == NOWHERE ? ahead : lies + (ahead - lies) * Math.min(1, passed * SLIDES);
+    // The same name twice in view is once too often.
+    boolean read = StreetNameRenderer.isRead(on, camera, size / away * AS_BIG);
+    clear = Math.clamp(clear + (read ? -passed : passed) / SHOWS, 0, 1);
+    if (clear == 0) return;
     Vec3 at = place(eye, yaw, lies, r, sideX, sideZ);
     PoseStack pose = frame.poseStack();
     pose.pushPose();
@@ -136,17 +145,11 @@ public final class GroundNameRenderer {
     pose.translate(at.x - eye.x, on.ground() + over - eye.y, at.z - eye.z);
     pose.rotate(Axis.YP.rotation((float) (Math.PI - turn)));
     pose.rotate(Axis.XP.rotation((float) (-Math.PI / 2)));
-    float unit = (float) (size / font.lineHeight);
-    pose.scale(unit, -unit, unit);
-    int shown = (int) Math.round(255 * look.opacity() * Math.clamp(shows, 0, 1));
-    frame
-        .submitNodeCollector()
-        .submitText(
-            pose, -font.width(on.name()) / 2f, -font.lineHeight / 2f,
-            Component.literal(on.name()).getVisualOrderText(), false,
-            Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT,
-            ARGB.color(shown, SettingsLoader.streetNameColor()), 0,
-            ARGB.color(shown, SettingsLoader.streetNameOutline()));
+    int fill = SettingsLoader.streetNameColor();
+    new FloatingLabel(
+            FileIcons.FOLDER, ARGB.opaque(fill), size * symbol, on.name(), size, fill,
+            SettingsLoader.streetNameOutline())
+        .write(frame, look.opacity() * clear);
     pose.popPose();
   }
 

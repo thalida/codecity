@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.List;
 import java.util.function.Supplier;
@@ -12,17 +13,29 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
-/** Floats the name of the street ahead in front of every entrance, on whichever side you are. */
+/**
+ * Floats a street's name in front of its entrance, on whichever side you are. From on the street,
+ * the one it comes out on is named under it, with arrows to where that goes.
+ */
 @Environment(EnvType.CLIENT)
 public final class StreetNameRenderer {
   /** Within this many blocks of an entrance's middle a name goes over to its other side. */
   private static final double CROSSES = 2;
   /** Over this many blocks a name shows, once someone is no longer right under it. */
   private static final double SHOWS = 3;
+
+  /** Room between a street's name and the one under it, as a share of the lower one's height. */
+  private static final double UNDER = 0.35;
+  /** Within this many blocks of an entrance the street it comes out on starts. */
+  private static final int COMES_OUT = 8;
 
   private static Supplier<List<CityIcons.Street>> more = List::of;
 
@@ -47,7 +60,7 @@ public final class StreetNameRenderer {
   private record Shown(
       CityIcons.Street street, String name, double height, Vec3 middle, double clear) {
     private static Shown of(CityIcons.Street s, Vec3 eye) {
-      String name = s.seenFrom(eye);
+      String name = s.name();
       double height =
           FloatingLabel.height(
               name,
@@ -118,6 +131,81 @@ public final class StreetNameRenderer {
       new FloatingLabel(
               FileIcons.FOLDER, ARGB.opaque(fill), size * symbol, n.what().name, size, fill, outline)
           .draw(frame, n.at(), n.clear() * n.what().clear);
+      crossing(frame, n, size, fill, outline);
     }
+  }
+
+  /** The street ahead of someone about to leave theirs, like the lower sign on a real corner. */
+  private static void crossing(
+      LevelSubmitContext frame, Nearest<Shown> n, double above, int fill, int outline) {
+    CityIcons.Street s = n.what().street;
+    Vec3 eye = frame.levelState().cameraRenderState.pos;
+    boolean on = s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z));
+    double share = SettingsLoader.crossingName();
+    if (share == 0 || !on || !s.isIn(eye) || s.isOver(eye)) return;
+    String name = arrows(s);
+    double size =
+        FloatingLabel.height(
+            name, above * share, s.width() * SettingsLoader.streetNameRoom());
+    float down = (float) (above / 2 + size * (UNDER + 0.5));
+    new FloatingLabel("", 0, 0, name, size, fill, outline)
+        .draw(frame, n.at().sub(0, down, 0, new Vector3f()), n.clear() * n.what().clear);
+  }
+
+  /** The name of the street this one comes out on, with an arrow to each side it goes on to. */
+  private static String arrows(CityIcons.Street s) {
+    double rightX = -Math.cos(s.way());
+    double rightZ = Math.sin(s.way());
+    return IconRenderer.streets().stream()
+        .filter(o -> !o.equals(s) && isBefore(o, s))
+        .findFirst()
+        .map(
+            o -> {
+              boolean left = goesOn(o, s, -rightX, -rightZ);
+              boolean right = goesOn(o, s, rightX, rightZ);
+              return (left ? "← " : "") + s.out() + (right ? " →" : "");
+            })
+        .orElse("← " + s.out() + " →");
+  }
+
+  /** Whether a street is the one right outside another's entrance. */
+  private static boolean isBefore(CityIcons.Street o, CityIcons.Street s) {
+    if (!o.name().equals(s.out())) return false;
+    for (int out = 0; out <= COMES_OUT + s.deep(); out++) {
+      double x = s.x() + out * Math.sin(s.way());
+      double z = s.z() + out * Math.cos(s.way());
+      if (o.road().contains((int) Math.floor(x), (int) Math.floor(z))) return true;
+    }
+    return false;
+  }
+
+  /** Whether there is more of a street this way than the crossing itself. */
+  private static boolean goesOn(CityIcons.Street o, CityIcons.Street s, double x, double z) {
+    BlockRect r = o.road();
+    double far = Math.abs(x) > Math.abs(z)
+        ? (x > 0 ? r.maxX() - s.x() : s.x() - r.minX())
+        : (z > 0 ? r.maxZ() - s.z() : s.z() - r.minZ());
+    return far > s.width();
+  }
+
+  /**
+   * Whether someone can read a street's name over its entrance from here.
+   *
+   * @param least how big it has to be to the eye, as its height by how far away it is
+   */
+  static boolean isRead(CityIcons.Street s, CameraRenderState camera, double least) {
+    Minecraft mc = Minecraft.getInstance();
+    if (SettingsLoader.mostStreetNames() == 0 || !isNamed(s)) return false;
+    Shown name = Shown.of(s, camera.pos);
+    return name.clear == 1
+        && name.height / camera.pos.distanceTo(name.middle) >= least
+        && camera.cullFrustum.isVisible(name.space(mc.font))
+        && mc.level
+                .clip(
+                    new ClipContext(
+                        camera.pos, name.middle, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
+                        mc.player))
+                .getType()
+            == HitResult.Type.MISS;
   }
 }

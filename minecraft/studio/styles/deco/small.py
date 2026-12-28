@@ -25,7 +25,7 @@ def jewel(b, x, y, z):
 
 
 def pavilion():
-    """A round booth under a wide flat brim, with a little drum and a jewel on top."""
+    """A round booth under a thin brim, with a lit glass drum and a jewel on top."""
     b, m = B(), 4
     round_ = lambda r: {(m + x, m + z) for x, z, _ in disc(r)}  # noqa: E731
     wall = rim(round_(3))
@@ -33,10 +33,12 @@ def pavilion():
     for x, z in wall:
         if m in (x, z) or abs(x - m) != abs(z - m):
             b.p(x, 2, z, "glass"), b.p(x, 3, z, "glass")
-    put(b, round_(4), 4, 4, TIP), put(b, round_(3), 4, 4, TRIM), put(b, round_(2), 5, 7, WALL)
-    for x, z in ((m, m + 2), (m - 2, m), (m + 2, m)):
-        b.p(x, 6, z, "glass")
-    put(b, round_(2), 8, 8, TRIM), put(b, round_(1), 9, 9, TIP), jewel(b, m, 9, m)
+    put(b, round_(4), 4, 4, sl(TIP)), put(b, round_(3), 4, 4, WALL), put(b, round_(2), 5, 7, WALL)
+    for x, z in rim(round_(2)):
+        if abs(x - m) != abs(z - m):
+            b.p(x, 5, z, GEM), b.p(x, 6, z, GEM)
+    put(b, round_(1), 5, 6, LAMP)  # right behind the glass, so the whole drum shines like a lantern
+    put(b, round_(2), 7, 7, TRIM), put(b, round_(1), 8, 8, TIP), jewel(b, m, 8, m)
     F = Side(b, "south", 7, 0, 8)
     for u in (3, 5):
         F.box(u, u, 1, 3, 0, 0, TRIM), F.p(u, 3, 1, "lantern[hanging=true]")
@@ -120,7 +122,7 @@ def bow_house(floors):
 
 
 def balcony_house(floors):
-    """A plain stair tower with small windows that climb with the stairs, and long balconies that run out of it and round the corner."""
+    """A plain stair tower with one tall slim window, and long balconies that run out of it and round the corner."""
     b, T, W = B(), 4 * floors, 12
     flat = {(x, z) for x in range(5, W - 1) for z in range(BODY + 1)} - {(W - 2, BODY)}
     tower = {(x, z) for x in range(5) for z in range(BODY + 2)}
@@ -138,11 +140,12 @@ def balcony_house(floors):
         if q:
             put(b, out, q, q, TRIM), put(b, edge, q + 1, q + 1, WALL if q % 8 else RAIL)
     put(b, out, T, T, sl(TRIM, "top"))
+    for u0, u1, up in ((5, 9, 1), (6, 8, 2), (7, 7, 3)):  # a stepped crest, so the flat side has a top of its era too
+        F.box(u0, u1, T + up, T + up, -1, 0, WALL), F.box(u0, u1, T + up + 1, T + up + 1, -1, 0, sl(TIP))
+    F.box(6, 8, T + 1, T + 1, 0, 0, TRIM), F.p(7, T + 2, 0, GOLD)
     S = Side(b, "south", BODY + 1, 0, 4)
     for q in range(4, T, 4):
-        for u in (1, 2, 3):  # one small window a step, turning back on every floor
-            y = q + (u if q % 8 else 4 - u)
-            S.p(u, y, 0, STAIN), S.p(u, y, -1, LAMP)
+        S.box(2, 2, q + 1, q + 3, 0, 0, STAIN), S.box(2, 2, q + 1, q + 3, -1, -1, LAMP)
     top = {(x, z) for x, z in tower if z > 2}
     put(b, top, T + 1, T + 6, WALL), put(b, rim(tower), T, T, WALL)
     for y in (T + 2, T + 4):

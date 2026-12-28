@@ -41,15 +41,14 @@ ROWS = {
 }
 
 
-def palette(frame, pipe):
+def palette(frame):
     return look({**ROWS, "frame": frame})
 
 
-# Steel dulls and the white paint of the other one flakes, both to pale stone.
-STEEL = worn("iron_block", ("iron_block", 62), ("polished_diorite", 38), gone=(("iron_block", 22), ("polished_diorite", 40), ("andesite", 38)))
-WHITE = worn("smooth_quartz", ("smooth_quartz", 62), ("polished_diorite", 38), gone=(("smooth_quartz", 20), ("polished_diorite", 38), ("diorite", 42)))
-QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
-PALETTES = {"Steel": palette(STEEL, QUARTZ), "White": palette(WHITE, QUARTZ)}
+# Bare gray metal, never white: white trim is what the era before it has.
+STEEL = worn("light_gray_concrete", ("light_gray_concrete", 62), ("polished_andesite", 38), gone=(("light_gray_concrete", 22), ("polished_andesite", 40), ("andesite", 38)))
+ZINC = stone("smooth_stone", "stone", "andesite")
+PALETTES = {"Steel": palette(STEEL), "Zinc": palette(ZINC)}
 PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
 # Cream stone between the steel, still lit in amber.
 PALETTES["Early"] = for_part(

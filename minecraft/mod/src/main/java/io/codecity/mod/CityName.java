@@ -73,11 +73,18 @@ final class CityName {
   }
 
   private static double tall(NameLook look, BlockLetters letters, double away) {
-    Minecraft mc = Minecraft.getInstance();
-    // Not what the game widens it to for running, or the name would shrink and grow with it.
-    double high = 2 * Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
-    double wide = high * mc.getWindow().getWidth() / mc.getWindow().getHeight();
-    return look.tall((double) letters.wide() / BlockLetters.TALL, away, wide, high);
+    return look.tall((double) letters.wide() / BlockLetters.TALL, away, screenWide(), screenHigh());
+  }
+
+  /** How many blocks of what is one block away the screen shows from side to side. */
+  static double screenWide() {
+    var window = Minecraft.getInstance().getWindow();
+    return screenHigh() * window.getWidth() / window.getHeight();
+  }
+
+  private static double screenHigh() {
+    // Not what the game widens it to for running, or a name would shrink and grow with it.
+    return 2 * Math.tan(Math.toRadians(Minecraft.getInstance().options.fov().get()) / 2);
   }
 
   /** Where someone looks along the gem's beam. */

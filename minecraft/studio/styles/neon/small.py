@@ -181,15 +181,15 @@ def garden(floors=5,bays=3,deep=2):
             elif i%2==0: pane(F,u,u+2,y,y+2)
         if k==1: F.box(0,F.n-1,y+3,y+3,1,1,sl('smooth_stone','top'))
         if k==0: F.box(0,F.n-1,y,y,1,1,'iron_bars[east=true,west=true]') if f>1 else None; F.box(0,F.n-1,y-1,y-1,1,1,EDGE)
-    for s in(F,K,R,L): s.box(0,s.n-1,T,T,0,0,WALL); s.box(0,s.n-1,T+1,T+1,0,0,sl(EDGE))
+    for s in(F,K,R,L): s.box(0,s.n-1,T,T,0,0,PINK if s is F else WALL); s.box(0,s.n-1,T+1,T+1,0,0,sl(EDGE))
     b.box(G+1,T,1,X-1,T,z1-1,WALL)
     fan(b,X-3,T+1,3); b.box(G+1,T+1,1,X-1,T+1,1,None)
-    # the garden: crystals and glowing vines between two posts, a sheet of hologram over them on a lit beam
+    # the garden: crystals and glowing vines between two posts, a sheet of hologram over them
     b.box(1,3,1,G-1,3,Z-1,FR)
     for z in range(0,Z+1): b.p(0,4,z,'iron_bars[north=true,south=true]')
     for x in range(0,G): b.p(x,4,Z,'iron_bars[east=true,west=true]'); b.p(x,4,0,'iron_bars[east=true,west=true]')
     for z in(1,Z-1): b.box(0,4,z,0,7,z,EDGE)
-    for x in range(0,G): b.p(x,7,Z-1,LIT); b.p(x,7,1,EDGE)
+    for x in range(0,G): b.p(x,7,Z-1,EDGE); b.p(x,7,1,EDGE)
     for z in range(1,Z): b.p(0,7,z,EDGE) if z<Z-1 else None
     b.box(1,7,2,G-1,7,Z-2,HOLO)
     for z in range(3,Z-1):

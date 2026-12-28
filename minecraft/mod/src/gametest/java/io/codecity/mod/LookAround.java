@@ -185,6 +185,11 @@ public final class LookAround implements FabricClientGameTest {
         names(game, world);
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("small")
+          || System.getProperty("codecity.look.only", "").equals("houses")) {
+        houses(game, world, System.getProperty("codecity.look.only", "").equals("small"));
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("grown")) {
         grown(game, world);
         return;
@@ -579,6 +584,49 @@ public final class LookAround implements FabricClientGameTest {
         shoot(game, "gates-" + style + "-" + (size + 1) + "-" + age);
       }
     }
+  }
+
+  /** Every building of each era side by side: for the smallest files, or for all other sizes. */
+  private static void houses(
+      ClientGameTestContext game, TestSingleplayerContext world, boolean small) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    int[][] sizes =
+        small
+            ? new int[][] {{9, 1}, {9, 2}, {11, 1}, {11, 2}, {13, 1}, {13, 2}}
+            : new int[][] {{15, 1}, {15, 3}, {21, 5}, {29, 10}};
+    for (int[] size : sizes)
+      for (int style = 0; style < styles; style++) {
+        int row = style;
+        int all = world.getServer().computeOnServer(s -> houses(s, row, size[0], size[1]));
+        if (all == 0) continue;
+        double back = Math.max(all * 0.62, size[1] * 4 + 14);
+        fly(game, world, all / 2.0, HIGH + 6 + size[1], size[0] + back, 180, 5);
+        shoot(game, "houses-%02d-%02d-%d".formatted(size[0], size[1], style));
+      }
+  }
+
+  /** @return how wide the row is, or 0 with none */
+  private static int houses(MinecraftServer server, int style, int plot, int floors) {
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    int x = 0;
+    var any = new BuildingPack.Wanted(plot, floors, "yellow", 5, 1);
+    for (String name : pack.fitting(any)) {
+      CodeCityMod.LOG.info("LOOK house {}-{}-{}: {}", plot, floors, style, name);
+      BlockPos corner = new BlockPos(x, HIGH + 1, 0);
+      pack.make(any, name, pack.palette(x, 50), builder)
+          .blocks()
+          .forEach((p, b) -> all.put(p.offset(corner), b));
+      x += plot + 3;
+    }
+    if (x > 0)
+      show(
+          player(server).level(), all, new BlockPos(-12, HIGH, -8),
+          new BlockPos(Math.max(x, 330), HIGH + 70, 34));
+    return x;
   }
 
   /** Along the oldest street there can be in each era, a narrow one and a wide one. */
