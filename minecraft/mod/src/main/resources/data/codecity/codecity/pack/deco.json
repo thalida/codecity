@@ -1,5 +1,6 @@
 {
   "name": "Deco",
+  "beside": 3,
   "air": [
     {
       "particle": "{\"type\":\"dust\",\"color\":[1,0.8,0.3],\"scale\":0.6}",
@@ -28,7 +29,12 @@
   ],
   "arrival": {
     "sound": "block.note_block.iron_xylophone",
-    "notes": [-5, -1, 2, 6],
+    "notes": [
+      -5,
+      -1,
+      2,
+      6
+    ],
     "apart": 0.1,
     "fades": 1,
     "loud": 0.3

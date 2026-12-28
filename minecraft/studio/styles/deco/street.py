@@ -1,6 +1,6 @@
 """The Art deco streets: cream stone with black chevrons, stepped pylons, and tall square lamps."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, drops, boulders, empty_plot, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
+from streets import LAMPS, Road, bulbs, doorway as door, drops, boulders, dead_end, empty_plot, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -304,7 +304,70 @@ def empty():
     return empty_plot(("smooth_sandstone", "door path"), ("polished_blackstone_slab[type=bottom]", "site stones"), ("smooth_sandstone_slab[type=bottom]", "site step"), ("waxed_cut_copper", "site post"), ("light_weighted_pressure_plate", "site cap"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("polished_blackstone", "site goods"))
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+END = KEY | {"H": HEDGE}
+
+
+def lane_end():
+    """The lane's two posts pushed together, with its drop of glass between them."""
+    return dead_end(5, ["ePYPe", "PPGPP", "KKKKK"], END, ["H A H", "K K K"])
+
+
+def street_end():
+    """The doorway in a doorway, shut, with a crystal in its niche."""
+    return dead_end(
+        7,
+        ["   Y   ", " ePGPe ", "ePPGPPe", "PPPGPPP", "KKKKKKK"],
+        END,
+        ["  eAe  ", "  FAF  ", "H FtF H", "K KCK K"],
+    )
+
+
+def main_street_end():
+    """The sunrise again, down on the ground."""
+    return dead_end(
+        9,
+        ["  ePYPe  ", "ePPGGGPPe", "PPGPGPGPP", "PPPPPPPPP", "KKKKKKKKK"],
+        END,
+        ["e YAAAY e", "FHAYAYAHF", "FYYYGYYYF", "KKKKKKKKK"],
+    )
+
+
+def high_street_end():
+    """The round arch, closed up, with a crystal glowing in what is left of it."""
+    return dead_end(
+        11,
+        ["   ePPPe   ", " ePPPPPPPe ", "ePPPGGGPPPe", "PPPPYGYPPPP", "PPPPYGYPPPP", "KKKKKKKKKKK"],
+        END,
+        ["   eFFFe   ", "c  FAAAF  c", "G  F t F  G", "P HF C FH P", "K KK K KK K"],
+    )
+
+
+def avenue_end():
+    """The two ribbed towers, cut low, and a sunrise with a crystal for its sun walled in between them."""
+    return dead_end(
+        15,
+        [
+            "eFFe  eYe  eFFe",
+            "PPPPePPPPPePPPP",
+            "PGPPPPGGGPPPPGP",
+            "PGPPPGPGPGPPPGP",
+            "PGPPGPPGPPGPPGP",
+            "PGPPPPPGPPPPPGP",
+            "KKKKKKKKKKKKKKK",
+        ],
+        END,
+        [
+            "eFe         eFe",
+            "PAP  YAAAY  PAP",
+            "PAP YAYAYAY PAP",
+            "PAPHAYYtYYAHPAP",
+            "PAPKYYYCYYYKPAP",
+            "KKKKKKKKKKKKKKK",
+        ],
+    )
+
+
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]
 ROWS = {
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("blackstone", 30), ("blackstone_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("blackstone", 25), ("blackstone_slab", 30)]},

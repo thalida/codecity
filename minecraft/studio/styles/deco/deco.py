@@ -6,6 +6,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import boards  # noqa: E402
 import street  # noqa: E402
+from small import SMALL  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
 AIR = [
@@ -13,7 +14,7 @@ AIR = [
     {'particle': '{"type":"dust","color":[0.42,0.26,0.1],"scale":0.9}', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.45,0.12,0.08],"scale":0.8}', 'new': 0, 'old': 0.4},
 ]
-MORE, AGES = {"air": AIR, "music": "music.overworld.desert", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "loud": 0.7, "particle": "wax_on"}], "arrival": {"sound": "block.note_block.iron_xylophone", "notes": [-5, -1, 2, 6], "apart": 0.1, "fades": 1, "loud": 0.3}}, (37, 63)
+MORE, AGES = {"beside": 3, "air": AIR, "music": "music.overworld.desert", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "loud": 0.7, "particle": "wax_on"}], "arrival": {"sound": "block.note_block.iron_xylophone", "notes": [-5, -1, 2, 6], "apart": 0.1, "fades": 1, "loud": 0.3}}, (37, 63)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
@@ -71,7 +72,9 @@ PALETTES["Late"] = for_part(
 LABELS = list(PALETTES["Seaside"]["blocks"])
 MOST = {"corner_house_low": 1, "corner_house": 4, "stepped_house": 7, "court": 12}
 NAMES = ("corner_house_low", "corner_house", "stepped_house", "court", "office", "tower")
-BUILDINGS = every(NAMES, MOST)
+BUILDINGS = every([*NAMES, *SMALL], MOST | {name: most for name, (*_, most) in SMALL.items() if most})
+for name in NAMES if BUILDINGS else ():  # where a small one fits as well, the bigger ones come up more
+    BUILDINGS[name][1]["frequency"] = 3
 
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
