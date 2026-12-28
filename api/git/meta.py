@@ -15,7 +15,7 @@ from api.git.cmd import git_argv, run_git
 from api.git.edits import EditCounter, FileChange
 from api.models.manifest import CommitEntry, RepoInfo
 from api.core.progress import log
-from api.utils.dates import to_utc_iso
+from api.utils.dates import epoch_day, to_utc_iso
 
 
 def is_git_repo(root: Path) -> bool:
@@ -54,18 +54,21 @@ def build_authors_list(primary: str, trailers_raw: str) -> list[str]:
 
 
 class GitHistory(NamedTuple):
-    """One history walk, indexed four ways.
+    """One history walk, indexed five ways.
 
     - ``created[path]``  — most recent ``A``-event; absent if never added.
     - ``modified[path]`` — most recent commit touching it; absent if untouched.
     - ``commits``        — oldest-first, so index == age rank.
     - ``edits[path]``    — commits that changed it since it was added, through
-      moves; absent if none."""
+      moves; absent if none.
+    - ``worked_on[path]`` — the days of those commits and of the one that added
+      it, newest first, up to WORKED_ON_LIMIT."""
 
     created: dict[str, str]
     modified: dict[str, str]
     commits: list[CommitEntry]
     edits: dict[str, int]
+    worked_on: dict[str, list[int]]
 
 
 def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
@@ -106,7 +109,7 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
             bufsize=1,
         )
     except FileNotFoundError:
-        return GitHistory({}, {}, [], {})
+        return GitHistory({}, {}, [], {}, {})
 
     created: dict[str, str] = {}
     modified: dict[str, str] = {}
@@ -123,7 +126,7 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
     commits = 0
 
     def flush_current() -> None:
-        counter.add_commit(current_changes)
+        counter.add_commit(current_changes, epoch_day(current_date))
         commits_newest_first.append(
             CommitEntry(
                 date=current_date,
@@ -193,7 +196,9 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
         f"{len(created):,} with creation event"
     )
     commits_oldest_first = list(reversed(commits_newest_first))
-    return GitHistory(created, modified, commits_oldest_first, counter.edits)
+    return GitHistory(
+        created, modified, commits_oldest_first, counter.edits, counter.worked_on
+    )
 
 
 def collect_git_history(

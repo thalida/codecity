@@ -118,7 +118,7 @@ class LiveTreeSource:
     def make_file_node(self, name: str, rel_path: str) -> FileNode:
         """A skeleton node: lines/binary are placeholders that
         populate_file_metadata fills in, the dates are the filesystem's and
-        edits is 0 until apply_git_history overlays history."""
+        there are no edits until apply_git_history overlays history."""
         entry = self._entries.pop(rel_path)
         st = stat_fields(entry)
         is_dirty = rel_path in self.git.dirty
@@ -136,6 +136,7 @@ class LiveTreeSource:
             created=st.created,
             modified=st.modified,
             edits=0,
+            worked_on=[],
         )
 
     def build(self) -> DirNode:
@@ -310,6 +311,7 @@ def reconstruct_manifest(
             created=history.created.get(rel_path, ""),
             modified=history.modified.get(rel_path, ""),
             edits=history.edits.get(rel_path, 0),
+            worked_on=history.worked_on.get(rel_path, []),
         )
 
     tree = build_tree(

@@ -372,7 +372,7 @@ def test_head_date_range_matches_live_scan(tmp_path: Path) -> None:
     live_dates = live.dateRanges
 
     deltas = walk_deltas(tmp_path)
-    git_created, git_modified, commits, _ = collect_git_history(
+    git_created, git_modified, commits, _, _ = collect_git_history(
         tmp_path, use_cache=False
     )
     ranges = compute_commit_date_ranges(deltas, commits, git_created, git_modified)
@@ -402,7 +402,7 @@ def test_commit_date_ranges_track_the_present_set(tmp_path: Path) -> None:
     _commit(tmp_path, "c3")
 
     deltas = walk_deltas(tmp_path)
-    git_created, git_modified, commits, _ = collect_git_history(
+    git_created, git_modified, commits, _, _ = collect_git_history(
         tmp_path, use_cache=False
     )
     ranges = compute_commit_date_ranges(deltas, commits, git_created, git_modified)

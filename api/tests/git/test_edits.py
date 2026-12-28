@@ -8,7 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from api.git.edits import WORKED_ON_LIMIT, EditCounter, FileChange
 from api.git.meta import collect_git_history
+from api.utils.dates import epoch_day
 
 
 class Repo:
@@ -50,6 +52,11 @@ class Repo:
 
     def edits(self, path: str) -> int:
         return collect_git_history(self.root, use_cache=False).edits.get(path, 0)
+
+    def worked_on(self, path: str) -> list[int]:
+        """Counted from the day of the first commit."""
+        days = collect_git_history(self.root, use_cache=False).worked_on[path]
+        return [day - epoch_day("2024-01-01T00:00:00Z") for day in days]
 
 
 @pytest.fixture
@@ -127,8 +134,46 @@ def test_making_a_file_executable_is_not_an_edit(repo: Repo) -> None:
     assert repo.edits("src/a.py") == 0
 
 
+def test_work_days_run_from_the_last_edit_back_to_the_first_commit(repo: Repo) -> None:
+    repo.write("src/a.py", "two\n")
+    repo.commit()
+    repo.write("other.py", "one\n")
+    repo.commit()
+    repo.write("src/a.py", "three\n")
+    repo.commit()
+    assert repo.worked_on("src/a.py") == [3, 1, 0]
+    assert repo.worked_on("other.py") == [2]
+
+
+def test_a_move_keeps_the_work_days_and_is_not_one(repo: Repo) -> None:
+    repo.write("src/a.py", "two\n")
+    repo.commit()
+    repo.move("src/a.py", "lib/b.py")
+    repo.commit()
+    assert repo.worked_on("lib/b.py") == [1, 0]
+
+
+def test_a_file_that_takes_over_an_old_name_starts_its_days_over(repo: Repo) -> None:
+    repo.move("src/a.py", "lib/b.py")
+    repo.commit()
+    repo.write("src/a.py", "something else\n")
+    repo.commit()
+    assert repo.worked_on("src/a.py") == [2]
+    assert repo.worked_on("lib/b.py") == [0]
+
+
+def test_only_the_latest_work_days_are_kept() -> None:
+    counter = EditCounter()
+    for day in range(200, 0, -1):
+        counter.add_commit([FileChange("M", "log.md", str(day), str(day + 1))], day)
+    assert counter.edits["log.md"] == 200
+    assert counter.worked_on["log.md"] == list(range(200, 200 - WORKED_ON_LIMIT, -1))
+
+
 def test_the_count_survives_the_cache(repo: Repo, redirect_cache_root: Path) -> None:
     repo.write("src/a.py", "two\n")
     repo.commit()
     fresh = collect_git_history(repo.root, use_cache=False)
-    assert collect_git_history(repo.root).edits == fresh.edits
+    cached = collect_git_history(repo.root)
+    assert cached.edits == fresh.edits
+    assert cached.worked_on == fresh.worked_on

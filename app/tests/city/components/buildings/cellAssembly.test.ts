@@ -29,6 +29,7 @@ const FILE_DEFAULTS: FileNode = {
   created: '',
   modified: '',
   edits: 0,
+  worked_on: [],
 };
 
 // Bounds under ~192x192 keep cellSize at MIN_CELL_SIZE (12), so these tests
@@ -145,6 +146,7 @@ describe('buildCellsFromLayout', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
     const out = buildCellsFromLayout(bounds, [b], TEST_SOURCE);
@@ -179,6 +181,7 @@ describe('buildCellsFromLayout', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
 
@@ -217,6 +220,7 @@ describe('buildCellsFromLayout', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
       const out = buildCellsFromLayout(bounds, [empty], TEST_SOURCE);
@@ -244,6 +248,7 @@ describe('buildCellsFromLayout', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
 
@@ -282,6 +287,7 @@ describe('buildCellsFromLayout', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
       const out = buildCellsFromLayout(bounds, [empty], TEST_SOURCE);
@@ -306,6 +312,7 @@ describe('buildCellsFromLayout', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
 
@@ -325,6 +332,7 @@ describe('buildCellsFromLayout', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
 

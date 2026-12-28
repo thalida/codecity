@@ -37,6 +37,7 @@ function makeMinimalManifest(): Manifest {
           created: '2024-01-01T00:00:00Z',
           modified: '2024-01-01T00:00:00Z',
           edits: 0,
+          worked_on: [],
         },
       ],
       children_count: 1,
@@ -124,6 +125,7 @@ describe('layoutClient', () => {
             created: '2024-01-01T00:00:00Z',
             modified: '2024-01-01T00:00:00Z',
             edits: 0,
+            worked_on: [],
           },
           {
             name: 'large.js',
@@ -137,6 +139,7 @@ describe('layoutClient', () => {
             created: '2024-01-01T00:00:00Z',
             modified: '2024-01-01T00:00:00Z',
             edits: 0,
+            worked_on: [],
           },
         ],
         children_count: 2,
