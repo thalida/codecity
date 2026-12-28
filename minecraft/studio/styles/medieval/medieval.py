@@ -13,13 +13,14 @@ def g(src,often=1,most=None):
     return d
 BUILDINGS={'hut':('o',g('o',most=3)),'cottage':('g',g('g')),'townhouse':('h',g('h',most=6)),'hall':('k',g('k',most=5)),
  'tower':('t',g('t')),'tall_tower':('u',g('u',most=14)),
- 'great_tower':('w',g('w')),'manor':('l',g('l',most=7))}
+ 'great_tower':('w',g('w')),'manor':('l',g('l',most=7)),
+ 'bothy':('bothy',g('bothy',most=3)),'loft':('loft',g('loft',most=3)),'slim_house':('gable',g('gable')),'turret_house':('turret',g('turret')),'inn':('inn',g('inn',most=12))}
 import boards,street
 STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=['path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='
 AGES=(90,100)  # which file ages use the pack
-MORE={'air':[
+MORE={'beside':4,'air':[
     {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.36,0.24,0.13],"scale":0.9}', 'new': 0, 'old': 0.5},

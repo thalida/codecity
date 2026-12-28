@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import LAMPS, Road, Side, drops, grow, boulders, empty_plot, lanterns, mossy, paved as road, pieces, plot, plot_marks, square, thing, toward
+from streets import LAMPS, Road, Side, dead_end, drops, grow, boulders, empty_plot, lanterns, mossy, paved as road, pieces, plot, plot_marks, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -369,6 +369,55 @@ def avenue_turned():
     return avenue().flipped()
 
 
+END = {
+    "F": FOOTING, "S": PILLAR, "C": CARVED, "W": SLIT, "s": TOP, "A": GEM, "G": GLOW, "p": POST, "L": STANDS, "l": HANGS,
+    "a": ("amethyst_cluster[facing=up]", "crystal tip"), "_": cobble("north"), "/": stair("east"), "\\": stair("west"),
+    "[": stair("west", "top"), "]": stair("east", "top"),
+}
+
+
+def ended(wide, rows, front, wild, hung=(), blooms=()):
+    """A wall across a road with what may grow on it: wild crystals, hanging vines, and flowers at its foot."""
+    r = dead_end(wide, rows, END, front)
+    vines(r, *hung)
+    flowers(r, *((x, 1, flower) for x, flower in blooms))
+    burst(r, *wild, wild=True)
+    overgrow(r, 0)
+    return r
+
+
+def lane_end():
+    """A low field wall between two lamps, with a crystal grown through the middle."""
+    return ended(5, ["L a L", "WsAsW", "FSASF", "FFFFF"], [" _ _ "], [(1, 2, 0)], blooms=((0, "poppy"), (4, "cornflower")))
+
+
+def street_end():
+    """The street's little arch again, walled up, with a lamp in the niche."""
+    return ended(7, ["   a   ", "L sAs L", "W/SSS\\W", "SSSSSSS", "SSSSSSS", "FFFFFFF"],
+                 [" sssss ", " S[S]S ", " S l S ", "_F   F_"], [(5, 3, 1), (0, 2, 0)], blooms=((2, "open_eyeblossom"), (4, "poppy")))
+
+
+def main_street_end():
+    """Two walled-up arches under battlements, grown over like the arch at the other end."""
+    return ended(9, ["    a    ", "L  /A\\  L", "SWsSSSsWS", "SSSSSSSSS", "SSSSSSSSS", "SSSSSSSSS", "FFFFFFFFF"],
+                 ["s       s", "SSSSCSSSS", "S[l]S[l]S", "S   S   S", "F   F   F"], [(0, 4, 1), (8, 2, 1)],
+                 blooms=((1, "poppy"), (3, "open_eyeblossom"), (5, "allium"), (7, "cornflower")))
+
+
+def high_street_end():
+    """The two grooved piers with a crystal on each, and a crystal standing in the niche between them."""
+    return ended(11, [" a       a ", " A       A ", "SSS     SSS", "SSSs/S\\sSSS", "SSSSSSSSSSS", "SSSSSSSSSSS", "SSSSSSSSSSS", "FFFFFFFFFFF"],
+                 ["sss     sss", "SSS sss SSS", "S S[SCS]S S", "S S l l S S", "SSS  a  SSS", "FFF_ A _FFF"],
+                 [(2, 5, 1), (8, 4, 1), (10, 2, 1)], ((1, 4, 1, 2), (9, 4, 1, 1)), ((4, "flowering_azalea"), (6, "poppy")))
+
+
+def avenue_end():
+    """Two squat towers with a lit window each, and a crystal shrine in the wall between them."""
+    return ended(15, ["  a         a  ", "SsAsS  a  SsAsS", "SSSSS /A\\ SSSSS", "SSGSSSSSSSSSGSS", "SSGSSSSSSSSSGSS", "SSSSSSSSSSSSSSS", "SSSSSSSSSSSSSSS", "FFFFFFFFFFFFFFF"],
+                 ["s s s     s s s", "SSSSS     SSSSS", "[ p ]sssss[ p ]", "S p S[SCS]S p S", "SSSSS l l SSSSS", "SSSSS  a  SSSSS", "FFFFF_ A _FFFFF"],
+                 [(4, 6, 1), (0, 3, 1), (10, 3, 1), (14, 6, 1)], ((1, 5, 1, 2), (3, 5, 1, 1), (13, 5, 1, 2)), ((6, "flowering_azalea"), (8, "allium")))
+
+
 def crossing():
     def ground(a, b):
         return FLAGS if a + b > 4 and min(a, b) > 1 else PAVED
@@ -436,7 +485,7 @@ def empty():
     return empty_plot(("dirt_path", "door path"), ("cobblestone_slab[type=bottom]", "site stones"), ("cobblestone_stairs[facing=north]", "site step"), ("spruce_fence", "site post"), ("lantern", "door lamp"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("spruce_log[axis=x]", "site goods"))
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, high_street_turned, avenue, avenue_turned, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+PIECES = THINGS | pieces(lane, street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
 ROWS = {

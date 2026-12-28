@@ -1,6 +1,9 @@
 """pack.py : each finished house as blocks and labels for the editor: pk/H.run, pk/H.marks"""
-import os,collections
+import os,collections,subprocess,sys
 os.makedirs('pk',exist_ok=True)
+SMALL=('bothy','loft','gable','turret','inn')  # drawn here, as the list of scripts to run first is not the style's own
+HERE=os.path.dirname(os.path.abspath(__file__)); draw=lambda s,*a:subprocess.Popen([sys.executable,f'{HERE}/{s}.py',*a])
+assert not any([d.wait() for d in [draw(h) for h in SMALL]]+[draw('skin',*SMALL).wait()])
 LOW=4 # rows from the ground that stay damp
 def rd(f): return {tuple(map(int,l.split(' ',3)[:3])):l.rstrip('\n').split(' ',3)[3] for l in open(f) if l.strip()}
 def wall(L,B): return collections.Counter(B[k] for k,l in L.items() if l=='wall color').most_common(1)[0][0]
@@ -56,7 +59,7 @@ def steady(B,L):
     for k in bare: L[k]='loose shutter'  # the wall behind it may fall before it would
     print('shutters',len(hung),'on falling wall only',len(bare))
     print('steady: roof kept',n[0],'of',n[0]+sum(l in keep for l in L.values()),'let go',n[1],collections.Counter(B[k].split('[')[0] for k,l in L.items() if l in('loose trim','loose beam')).most_common(5))
-for h in 'ghtkuvowl':
+for h in (*'ghtkuvowl',*SMALL):
     B,M,old,base=rd(h+'new.txt'),rd(h+'.marks'),rd(h+'.old'),rd(h+'.txt'); L={}
     for k,l in M.items():
         if k not in B:

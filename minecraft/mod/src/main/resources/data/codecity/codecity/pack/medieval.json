@@ -1,5 +1,6 @@
 {
   "name": "Medieval",
+  "beside": 4,
   "air": [
     {
       "particle": "spore_blossom_air",
