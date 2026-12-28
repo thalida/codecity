@@ -1038,7 +1038,7 @@
     },
     "TINT": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.1,
       "label": "Gem's colors in the name",
       "tip": "How much of the gem's colors the letters take. At 0 they keep the text color.",
       "min": 0,
@@ -1047,7 +1047,7 @@
     },
     "GLEAM": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.4,
       "label": "Gleam on the name",
       "tip": "How bright the light passing over the letters is. 0 is none.",
       "min": 0,
@@ -1074,7 +1074,7 @@
     },
     "SCREEN": {
       "kind": "slider",
-      "default": 0.2,
+      "default": 0.27,
       "label": "Widest name up close",
       "tip": "How much of your screen the city's name fills at most. Up close it gets smaller until it fits.",
       "min": 0.1,
