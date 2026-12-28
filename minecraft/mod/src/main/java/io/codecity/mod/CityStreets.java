@@ -72,14 +72,18 @@ final class CityStreets {
    * @param out how far it sticks out from under its top, to either side
    * @param air what it does around whoever walks it
    * @param style which of the ages it is from
+   * @param era the same from 0 for the oldest of them to 1 for the newest
    */
-  record Entrance(StreetPlan street, Vec3 top, double out, Air air, int style) {}
+  record Entrance(
+      StreetPlan street, Vec3 top, double out, Air air, int style, double era) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
   private final List<Entrance> entrances = new ArrayList<>();
   /** The road in front of each street's doors, where nothing may stand. */
   private final Map<String, List<BlockRect>> doors = new HashMap<>();
+  /** The two blocks right in front of each street's doors. */
+  private final Map<String, List<BlockRect>> ways = new HashMap<>();
   /** Where each street is closed. */
   private final Map<String, BlockRect> ends = new HashMap<>();
   private final Map<Long, List<Piece>> chunks = new HashMap<>();
@@ -109,7 +113,8 @@ final class CityStreets {
           Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
       int style = eras == null ? 0 : eras.style(p.facts().created());
       Air air = eras == null ? Air.NONE : packs.pack(style, number(p)).draft().air();
-      entrances.add(new Entrance(p, top, out, air, style));
+      double era = (double) style / Math.max(1, packs.ages().size() - 1);
+      entrances.add(new Entrance(p, top, out, air, style, era));
       if (piece == null) continue;
       add(piece);
       if (look.ends()) end(p, road, packs, eras);
@@ -242,6 +247,8 @@ final class CityStreets {
     int room = look.doorRoom();
     List<BlockRect> clear = doors.computeIfAbsent(p.street().path(), k -> new ArrayList<>());
     clear.add(door.plot().part(at - room, plot, 2 * room + 1, 2 * room).at());
+    ways.computeIfAbsent(p.street().path(), k -> new ArrayList<>())
+        .add(door.plot().part(at, plot, 1, 2).at());
     long seed = CityBuildings.number(b.path());
     Ground most = new Ground(plot, plot, b.age(), seed);
     if (look.cover())
@@ -326,6 +333,10 @@ final class CityStreets {
         s.blocks.stream()
             .filter(b -> !s.blocks.contains(b.above()) && !s.blocks.contains(b.below()))
             .filter(b -> b.getY() == 0 && inTheWay(p, p.at.place(b)))
+            .forEach(gone::add);
+        // Where a whole plot lies beside the arch, its door gets a way through the arch's foot.
+        s.blocks.stream()
+            .filter(b -> b.getY() >= 0 && b.getY() < 2 && among(ways, p, p.at.place(b)))
             .forEach(gone::add);
         continue;
       }
@@ -443,7 +454,11 @@ final class CityStreets {
       Turned road = new Turned(p.street.road(), p.street.entrance());
       return near(road, at);
     }
-    return doors.getOrDefault(p.street.street().path(), List.of()).stream()
+    return among(doors, p, at);
+  }
+
+  private static boolean among(Map<String, List<BlockRect>> all, Piece p, BlockPos at) {
+    return all.getOrDefault(path(p.street), List.of()).stream()
         .anyMatch(d -> d.contains(at.getX(), at.getZ()));
   }
 

@@ -1,6 +1,8 @@
 package io.codecity.mod;
 
 import com.mojang.brigadier.CommandDispatcher;
+import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
@@ -8,6 +10,7 @@ import io.codecity.core.store.TravelStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -23,6 +26,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -332,6 +336,66 @@ public class TravelGameTest {
               player.leave();
             })
         .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 600)
+  public void bigStreetsAreFasterAndOldBuildingsHaveBats(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    CityBats bats = CodeCityMod.services(server(helper)).bats();
+    ServerLevel[] city = {null};
+    player.run("codecity visit test/" + repo("lively"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              city[0] = player.level();
+              CityStreet main =
+                  worlds(player).city(city[0].dimension()).orElseThrow().city().streets().stream()
+                      .filter(CityStreet::root)
+                      .findFirst()
+                      .orElseThrow();
+              go(player, main.base());
+            })
+        .thenWaitUntil(() -> helper.assertTrue(pace(player) > 0, "No faster on the main street"))
+        .thenExecute(
+            () ->
+                go(
+                    player,
+                    worlds(player).city(city[0].dimension()).orElseThrow().city().buildings()
+                        .stream()
+                        .filter(b -> !b.lot())
+                        .max(Comparator.comparingDouble(CityBuilding::age))
+                        .orElseThrow()
+                        .base()))
+        .thenWaitUntil(() -> helper.assertFalse(bats.homes(city[0]).isEmpty(), "No bats"))
+        .thenExecute(
+            () -> {
+              check(pace(player) == 0, "Still faster off the street");
+              for (CityBuilding b : bats.homes(city[0]))
+                check(b.age() >= SettingsLoader.batsFrom(), "A bat at " + b);
+              CityTravel.goHome(player);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(bats.homes(city[0]).isEmpty(), "Bats stayed"))
+        .thenExecute(
+            () -> {
+              check(pace(player) == 0, "Faster at home");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  private static void go(TestPlayer player, BlockRect to) {
+    player.teleportTo(
+        player.level(), (to.minX() + to.maxX()) / 2.0, 40, (to.minZ() + to.maxZ()) / 2.0, Set.of(),
+        0, 0, true);
+  }
+
+  /** How much faster than usual someone walks. */
+  private static double pace(TestPlayer player) {
+    return player.getAttributeValue(Attributes.MOVEMENT_SPEED)
+            / player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
+        - 1;
   }
 
   @GameTest

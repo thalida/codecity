@@ -143,6 +143,12 @@
       "default": "#ffe08a",
       "label": "Map windows",
       "tip": "The color of lit windows on the map."
+    },
+    "FRIENDS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Friends on the map",
+      "tip": "Show where everyone else in the city is, on the map in your hand."
     }
   },
   "DOOR_LABELS": {
@@ -406,11 +412,11 @@
       "max": 3,
       "step": 0.1
     },
-    "MOSS": {
+    "GLADES": {
       "kind": "slider",
       "default": 1,
-      "label": "Wild moss",
-      "tip": "How many patches of moss and pale moss the land has. At 0 there are none. Shows the next time the city is rebuilt.",
+      "label": "Wild glades",
+      "tip": "How many teal and violet glades the land has. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 3,
       "step": 0.1
@@ -441,6 +447,15 @@
       "min": 0.25,
       "max": 4,
       "step": 0.05
+    },
+    "ERAS": {
+      "kind": "slider",
+      "default": 48,
+      "label": "Land follows each era",
+      "tip": "How many blocks from a street the plants of its own era grow best, like fireflies by old streets and teal glades by the newest. At 0 every plant grows everywhere. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 120,
+      "step": 4
     },
     "GRASS_COLOR": {
       "kind": "color",
@@ -689,6 +704,15 @@
       "min": 1,
       "max": 60,
       "step": 1
+    },
+    "LIGHT": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Light of each era",
+      "tip": "How much the light of lamps takes on the color of the street's era. At 0 it's the same everywhere. The colors are in each pack.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     }
   },
   "STREET_LOOK": {
@@ -1122,6 +1146,77 @@
       "min": 0,
       "max": 2,
       "step": 0.05
+    }
+  },
+  "SKY_CHANGE": {
+    "AMOUNT": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Changing sky",
+      "tip": "How much a city's night changes: the northern lights rise while the stars fade, and back again. At 0 it always looks the same.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "MINUTES": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Sky changes in",
+      "tip": "How many minutes the sky takes to come round.",
+      "min": 1,
+      "max": 30,
+      "step": 1
+    }
+  },
+  "BATS": {
+    "MOST": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Bats",
+      "tip": "How many bats fly around you at most, one at each building that hasn't been edited for the longest. At 0 there are none.",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "FROM": {
+      "kind": "slider",
+      "default": 75,
+      "label": "Bats from age",
+      "tip": "How worn a building has to be for a bat to live there. 100 is the most worn a building gets.",
+      "min": 0,
+      "max": 100,
+      "step": 5
+    }
+  },
+  "WALKING": {
+    "BIG_STREETS": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Faster on big streets",
+      "tip": "How much faster you walk on a city's widest streets. 1 is twice as fast. Narrower streets get less, and the narrowest none.",
+      "min": 0,
+      "max": 1.5,
+      "step": 0.05
+    }
+  },
+  "ARRIVAL_GLOW": {
+    "STRENGTH": {
+      "kind": "slider",
+      "default": 0.45,
+      "label": "Light on arrival",
+      "tip": "How strong the colored light is that washes over your screen as you arrive in a city. At 0 there is none.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "LASTS": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Light on arrival lasts",
+      "tip": "How many seconds it takes to clear.",
+      "min": 0,
+      "max": 8,
+      "step": 0.25
     }
   }
 }

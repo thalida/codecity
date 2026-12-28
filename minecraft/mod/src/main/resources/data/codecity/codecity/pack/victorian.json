@@ -1,5 +1,6 @@
 {
   "name": "Victorian",
+  "beside": 5,
   "air": [
     {
       "particle": "white_ash",
@@ -17,7 +18,7 @@
       "old": 0.5
     }
   ],
-  "beside": 5,
+  "light": "#ffc978",
   "music": "music.overworld.cherry_grove",
   "touch": [
     {
@@ -32,13 +33,7 @@
   ],
   "arrival": {
     "sound": "block.note_block.bell",
-    "notes": [
-      -12,
-      -8,
-      -5,
-      0,
-      -5
-    ],
+    "notes": [-12, -8, -5, 0, -5],
     "apart": 0.2,
     "fades": 0.85,
     "loud": 0.15

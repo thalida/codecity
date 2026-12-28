@@ -44,6 +44,7 @@ public final class CityTravel {
   /** In ticks. */
   private static final int EXPLORES_EVERY = 5;
   private static final int CLOSES_EVERY = 100;
+  static final int TELLS_EVERY = 5;
 
   private CityTravel() {}
 
@@ -281,6 +282,19 @@ public final class CityTravel {
         new TeleportTransition(to, at, Vec3.ZERO, yaw, pitch, TeleportTransition.DO_NOTHING));
   }
 
+  /** Someone alone hears it only once, when the last of the others has left. */
+  private static void tellFriends(ServerPlayer player, CodeCityMod.Services services) {
+    FriendsSent friends = inCity(player) ? FriendsSent.to(player) : new FriendsSent(List.of());
+    boolean any = !friends.friends().isEmpty();
+    boolean had =
+        any
+            ? !services.accompanied().add(player.getUUID())
+            : services.accompanied().remove(player.getUUID());
+    if (!any && !had) return;
+    if (ServerPlayNetworking.canSend(player, FriendsSent.TYPE))
+      ServerPlayNetworking.send(player, friends);
+  }
+
   /**
    * Minecraft puts a player whose city is missing in the overworld at the same coordinates, which is
    * often inside stone. They go home at the end of the tick, once they have fully joined.
@@ -296,12 +310,16 @@ public final class CityTravel {
   static void tick(MinecraftServer server) {
     CodeCityMod.Services services = CodeCityMod.services(server);
     if (server.getTickCount() % CLOSES_EVERY == 0) services.worlds().closeLeft();
+    for (ServerLevel level : server.getAllLevels())
+      if (CityWorlds.isCity(level.dimension())) services.bats().tick(level);
     for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
       if (player.isDeadOrDying()) continue;
       if (services.stranded().remove(player.getUUID())) sendHome(player);
       // Checked here because there are many ways out: dying, commands, other mods' portals.
       services.travel().setInCity(player.getUUID(), inCity(player));
       CityGuests.tick(player);
+      StreetPace.tick(player);
+      if (server.getTickCount() % TELLS_EVERY == 0) tellFriends(player, services);
       showCity(player, services);
       if (server.getTickCount() % EXPLORES_EVERY == 0) explore(player, services);
       // Back to the plaza, long before the void would hurt them.

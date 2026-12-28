@@ -388,7 +388,7 @@ def main_street_end():
     """The end wall of a glasshouse, dark ribs on a pale foot, with plants in the warmth."""
     return closed(
         ["    ^    ", "  (SSS)  ", " (SgSgS) ", "(SggSggS)", "SgSgSgSgS", "SgSgSgSgS", "QQQQQQQQQ"],
-        ["         ", "  v   v  ", "  v   v  ", "    *    ", "p  bAb  p"],
+        ["  S   S  ", "  v   v  ", "  v   v  ", "    *    ", "p  bAb  p"],
     )
 
 

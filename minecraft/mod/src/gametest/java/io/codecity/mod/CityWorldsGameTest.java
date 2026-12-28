@@ -373,7 +373,7 @@ public class CityWorldsGameTest {
       // A ruin may have lost its tip.
       helper.assertTrue(
           IntStream.rangeClosed(1, 3)
-              .mapToObj(i -> at(base, top - i))
+              .mapToObj(down -> at(base, top - down))
               .anyMatch(row -> row.anyMatch(p -> !level.getBlockState(p).isAir())),
           "Nothing just under " + icon);
       helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");

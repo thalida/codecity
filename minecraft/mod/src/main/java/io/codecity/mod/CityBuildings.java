@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
@@ -42,6 +42,8 @@ import net.minecraft.world.phys.Vec3;
 final class CityBuildings {
   /** The street's surface is at 0, and a pack counts from the first block on top of it. */
   static final int STREET = 1;
+  /** A door and a block to either side. */
+  private static final int DOOR_ROOM = 3;
 
   /**
    * What was picked for a file.
@@ -139,12 +141,12 @@ final class CityBuildings {
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
     Optional<String> palette = pack.palette(file, eras.part(b.facts().created()));
     BlockRect gate = gates.get(LayoutEngine.parentPath(b.path()));
-    Predicate<Double> clear = door -> gate == null || clear(b, gate, door);
+    ToIntFunction<Double> clear = door -> gate == null ? DOOR_ROOM : clear(b, gate, door);
     return pack.pick(
             wanted,
             n -> {
               double door = door(pack, wanted, n);
-              return clear.test(door) || clear.test(plot - door);
+              return Math.max(clear.applyAsInt(door), clear.applyAsInt(plot - door)) == DOOR_ROOM;
             })
         .map(
             n -> {
@@ -152,7 +154,7 @@ final class CityBuildings {
               double door = door(pack, wanted, n);
               Vec3 peak = pack.peak(wanted, n, m.bulk);
               int before = pack.beforeDoor(wanted, n, m.deep);
-              if (clear.test(door) || !clear.test(plot - door))
+              if (clear.applyAsInt(door) >= clear.applyAsInt(plot - door))
                 return new Plan(pack, wanted, n, palette, peak, door, before, false);
               Vec3 other = new Vec3(plot - peak.x, peak.y, peak.z);
               return new Plan(pack, wanted, n, palette, other, plot - door, before, true);
@@ -169,11 +171,14 @@ final class CityBuildings {
     return pack.door(w, name, marks(pack, name).door).orElse(w.plot() / 2.0);
   }
 
-  /** Whether you can leave this door without walking into the street's entrance. */
-  private static boolean clear(CityBuilding b, BlockRect gate, double door) {
-    return IntStream.rangeClosed(-1, 1)
-        .mapToObj(i -> BlockPos.containing(turned(b).place(door + i, STREET, plot(b) + 0.5)))
-        .noneMatch(at -> gate.contains(at.getX(), at.getZ()));
+  /** How much of the way out of this door doesn't lead into the street's entrance, in blocks. */
+  private static int clear(CityBuilding b, BlockRect gate, double door) {
+    return (int)
+        IntStream.range(0, DOOR_ROOM)
+            .mapToDouble(i -> door + i - DOOR_ROOM / 2)
+            .mapToObj(x -> BlockPos.containing(turned(b).place(x, STREET, plot(b) + 0.5)))
+            .filter(at -> !gate.contains(at.getX(), at.getZ()))
+            .count();
   }
 
   /** A number for a path that is the same on every computer (64-bit FNV-1a). */

@@ -132,11 +132,12 @@ height and its light.
 
 **The city's name** floats over the gem (`CityName`), and goes up and down the light to stay where
 you look. It also shows across the screen of whoever arrives (`CityTitle`), as one of the game's own
-titles. The `CITY_NAME` and `CITY_TITLE` settings change both.
+titles, while the gem's light washes over it (`ArrivalShimmer`). The `CITY_NAME`, `CITY_TITLE` and `ARRIVAL_GLOW` settings change them.
 
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
-Each file's icon is on its roof, with an arrow at its door. Right-click switches between the city
-around you and all of it, and flying higher shows more. The `CITY_MAP` settings change how it looks. With `REVEAL` above 0 it
+Each file's icon is on its roof. Right-click switches between the city around you and all of it, and
+flying higher shows more, with larger street names and icons. The faces of others in the city are on
+it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks. With `REVEAL` above 0 it
 starts as a sketch instead and fills in where a player has been, which the server remembers for each
 player (`ExploredStore`) in the save's `codecity/explored`.
 
@@ -150,7 +151,7 @@ street you are on or whose sign you look at.
 words it. Its arrow turns towards the front door as you move, and goes away once you face it. The `FILE_CARD`
 settings turn it off, move it to the left, middle or right, or change how far it reaches, on foot and
 while flying, and how long
-you have to look at something before it shows.
+you have to look at something before it shows. What it's about lights up around its plot (`Hover`).
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
 buildings, streets and chunks are made through `Safely`: what fails is left out and logged. What
@@ -173,6 +174,22 @@ the longest. `CityLife` ranks a city's streets against each other, so every city
 streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
 for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
+Lamps glow in the color a pack gives them (`light`), and wide streets are faster to walk (`StreetPace`).
+
+**The sky changes** slowly by the world's own clock (`SkyChange`), so everyone in a city sees the same
+one: the aurora rises while the stars fade, and back. The `SKY_CHANGE` settings say how much and how
+fast.
+
+**Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
+near a player and takes them away again, so none are ever saved.
+
+**The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
+drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the
+oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
+settings change all of it.
+
+**A new world can start in a city.** Create World has a CodeCity world type, whose Customize button asks
+for the repo (`StartScreen`). The world itself is an ordinary one, and `/codecity home` goes there.
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
 does it, with grass and flowers but no water, trees or animals. `Plains` brings it level with what

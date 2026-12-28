@@ -4,19 +4,19 @@
   "extra_bottom_block_chance": 0.0,
   "extra_edge_column_chance": 0.4,
   "ground_state": {
-    "id": "minecraft:moss_block"
+    "id": "minecraft:mycelium"
   },
   "replaceable": "#minecraft:moss_replaceable",
   "surface": "floor",
-  "vegetation_chance": 0.45,
+  "vegetation_chance": 0.5,
   "vegetation_feature": {
-    "feature": "codecity:moss_plants",
+    "feature": "codecity:violet_glade_plants",
     "placement": []
   },
   "vertical_range": 5,
   "xz_radius": {
     "type": "minecraft:uniform",
     "min_inclusive": 2,
-    "max_inclusive": 4
+    "max_inclusive": 5
   }
 }

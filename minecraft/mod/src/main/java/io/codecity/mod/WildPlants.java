@@ -7,6 +7,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.WildLook;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -25,8 +26,11 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
  * @param drift how many blocks a drift is across
  * @param share how much of the land has any, from 0 to 1
  * @param edge how many blocks it stays off anything built
+ * @param from the oldest streets it grows beside, where 0 is the first era and 1 the last
+ * @param to the newest streets it grows beside
  */
-record WildPlants(String what, double count, double drift, double share, double edge)
+record WildPlants(
+    String what, double count, double drift, double share, double edge, double from, double to)
     implements PlacementModifier {
   private static final MapCodec<WildPlants> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -36,7 +40,9 @@ record WildPlants(String what, double count, double drift, double share, double 
                       Codec.DOUBLE.fieldOf("count").forGetter(WildPlants::count),
                       Codec.DOUBLE.fieldOf("drift").forGetter(WildPlants::drift),
                       Codec.DOUBLE.fieldOf("share").forGetter(WildPlants::share),
-                      Codec.DOUBLE.fieldOf("edge").forGetter(WildPlants::edge))
+                      Codec.DOUBLE.fieldOf("edge").forGetter(WildPlants::edge),
+                      Codec.DOUBLE.optionalFieldOf("from", 0.0).forGetter(WildPlants::from),
+                      Codec.DOUBLE.optionalFieldOf("to", 1.0).forGetter(WildPlants::to))
                   .apply(i, WildPlants::new));
 
   private static final int CHUNK = 16;
@@ -55,6 +61,10 @@ record WildPlants(String what, double count, double drift, double share, double 
     if (whole == 0) return;
     int kind = (what + count + drift + share).hashCode();
     Collection<BlockRect> built = city.built(corner.getX() >> 4, corner.getZ() >> 4);
+    List<CityStreets.Entrance> streets =
+        from <= 0 && to >= 1
+            ? List.of()
+            : city.streets(corner.getX() >> 4, corner.getZ() >> 4, look.eras());
     for (int i = 0; i < whole; i++) {
       int x = corner.getX() + random.nextInt(CHUNK);
       int z = corner.getZ() + random.nextInt(CHUNK);
@@ -63,8 +73,21 @@ record WildPlants(String what, double count, double drift, double share, double 
       for (BlockRect r : built) away = Math.min(away, r.distance(x, z));
       if (away < edge) continue;
       double here = Drifts.at(kind, drift * look.drifts(), share, x, z);
-      if (chance < here * look.near(away)) out.accept(new BlockPos(x, corner.getY(), z));
+      if (chance < here * look.near(away) * fits(streets, look, x, z)) out.accept(new BlockPos(x, corner.getY(), z));
     }
+  }
+
+  /** How well it grows beside the nearest street, whose era may not be its own. */
+  private double fits(List<CityStreets.Entrance> streets, WildLook look, int x, int z) {
+    double nearest = Double.POSITIVE_INFINITY;
+    double era = from;
+    for (CityStreets.Entrance e : streets) {
+      double away = e.street().street().base().distance(x, z);
+      if (away >= nearest) continue;
+      nearest = away;
+      era = e.era();
+    }
+    return era >= from && era <= to ? 1 : look.strange(nearest);
   }
 
   @Override

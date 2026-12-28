@@ -24,6 +24,7 @@
       "old": 0.4
     }
   ],
+  "light": "#b495ff",
   "music": "music.overworld.lush_caves",
   "touch": [
     {

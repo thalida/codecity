@@ -8,8 +8,9 @@ import java.util.Map;
  * @param amounts how much there is of each kind, where 1 is as its biome says
  * @param calm how many blocks from anything built it takes to grow at its fullest
  * @param drifts how big its patches are, where 1 is as its biome says
+ * @param eras how many blocks from a street its era still decides what grows
  */
-public record WildLook(Map<String, Double> amounts, double calm, double drifts) {
+public record WildLook(Map<String, Double> amounts, double calm, double drifts, double eras) {
   /** What still grows right beside a building. */
   private static final double BESIDE = 0.25;
 
@@ -17,6 +18,11 @@ public record WildLook(Map<String, Double> amounts, double calm, double drifts) 
     Double much = amounts.get(kind);
     if (much == null) throw new IllegalArgumentException("Nothing wild is called " + kind);
     return much;
+  }
+
+  /** How much of a plant from another era grows this far from a street, from 0 to 1. */
+  public double strange(double away) {
+    return eras == 0 ? 1 : Math.min(1, away / eras);
   }
 
   /** How much of it grows this far from anything built, from 0 to 1. */

@@ -4,10 +4,11 @@
     {
       "type": "codecity:wild",
       "what": "GLOW",
-      "count": 30,
+      "count": 45,
       "drift": 16,
-      "share": 0.18,
-      "edge": 2
+      "share": 0.3,
+      "edge": 2,
+      "from": 0.45
     },
     {
       "type": "minecraft:heightmap",

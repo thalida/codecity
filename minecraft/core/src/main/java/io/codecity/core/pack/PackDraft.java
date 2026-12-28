@@ -35,6 +35,7 @@ public final class PackDraft {
   private static final String AIR = "air";
   private static final String LOUD = "loud";
   private static final String MUSIC = "music";
+  private static final String LIGHT = "light";
   private static final String TOUCH = "touch";
   private static final String ARRIVAL = "arrival";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -464,7 +465,7 @@ public final class PackDraft {
               a.get("sound").getAsString(), List.copyOf(notes), a.get("apart").getAsDouble(),
               a.get("fades").getAsDouble(), loud(a));
     }
-    return new Air(List.copyOf(drifts), said(pack, MUSIC), List.copyOf(touches), arrival);
+    return new Air(List.copyOf(drifts), said(pack, MUSIC), said(pack, LIGHT), List.copyOf(touches), arrival);
   }
 
   private static double loud(JsonObject in) {
@@ -480,6 +481,7 @@ public final class PackDraft {
         next -> {
           next.remove(AIR);
           next.remove(MUSIC);
+          next.remove(LIGHT);
           next.remove(TOUCH);
           next.remove(ARRIVAL);
           JsonArray drifts = new JsonArray();
@@ -495,6 +497,7 @@ public final class PackDraft {
           }
           if (!drifts.isEmpty()) next.add(AIR, drifts);
           if (!air.music().isBlank()) next.addProperty(MUSIC, air.music());
+          if (!air.light().isBlank()) next.addProperty(LIGHT, air.light());
           JsonArray touches = new JsonArray();
           for (Air.Touch t : air.touches()) {
             JsonObject touch = new JsonObject();

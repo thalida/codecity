@@ -16,11 +16,14 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.attribute.AmbientParticle;
 import net.minecraft.world.attribute.BackgroundMusic;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /** Brings streets to life: each style has its own air, and forgotten ones have fog and creaks. */
 @Environment(EnvType.CLIENT)
@@ -50,6 +53,10 @@ public final class CityLife {
   private static List<Breath> near = List.of();
 
   private static double fog;
+
+  /** The light of the streets around the player, and how much of it there is, from 0 to 1. */
+  private static final Vector3f LIGHT = new Vector3f(1);
+  private static double lit;
 
   /**
    * A street, and how it compares with the others.
@@ -89,6 +96,27 @@ public final class CityLife {
   /** How thick the fog of the streets around the player is, from 0 to 1. */
   public static double fog() {
     return fog;
+  }
+
+  /** What the game makes of lamps' light, in the colors of the streets around the player. */
+  static Vector3fc light(Vector3fc was) {
+    return new Vector3f(was).lerp(LIGHT, (float) (lit * SettingsLoader.streetLight()));
+  }
+
+  private static void shine(Vec3 eye, double reach) {
+    Vector3f sum = new Vector3f();
+    double all = 0;
+    for (Breath b : near) {
+      String color = b.street.street.air().light();
+      double away = b.street.away(eye);
+      double here = color.isEmpty() || away >= reach ? 0 : 1 - away / reach;
+      all += here;
+      if (here > 0)
+        sum.add(
+            ARGB.vector3fFromRGB24(Integer.parseInt(color.substring(1), 16)).mul((float) here));
+    }
+    if (all > 0) LIGHT.lerp(sum.div((float) all), lit == 0 ? 1 : (float) EASE);
+    lit = Mth.lerp(EASE, lit, Math.min(1, all));
   }
 
   /** What drifts through the air here. Where streets meet it is some of each, by how near they are. */
@@ -146,6 +174,7 @@ public final class CityLife {
     // Any corner of the box the game fills, which is farther than its sides.
     double seen = reach + SEEN_FROM * Math.sqrt(3);
     near = streets.stream().filter(s -> s.away(eye) <= seen).map(CityLife::breath).toList();
+    shine(eye, reach);
     ArchSounds.tick(mc, streets);
     CityTouch.tick(mc, breath(eye).map(b -> b.street.street.air()));
     double thickest = 0;

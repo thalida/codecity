@@ -52,7 +52,8 @@ public final class FakeCodeCity implements ModInitializer {
               if (repo.startsWith("slow")) {
                 HELD.computeIfAbsent(repo, r -> new CountDownLatch(1)).await(20, TimeUnit.SECONDS);
               }
-              String data = "{\"manifest\": " + TestCities.manifest("one-file") + "}";
+              String files = repo.startsWith("lively") ? "weighted-200" : "one-file";
+              String data = "{\"manifest\": " + TestCities.manifest(files) + "}";
               String event =
                   "event: manifest-complete\ndata: " + data.replaceAll("[\r\n]+", " ") + "\n\n";
               out.write(event.getBytes(StandardCharsets.UTF_8));

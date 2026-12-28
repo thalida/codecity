@@ -86,6 +86,7 @@ public record CityIcons(
       StreamCodec.composite(
           ByteBufCodecs.collection(ArrayList::new, DRIFT), a -> new ArrayList<>(a.drifts()),
           ByteBufCodecs.STRING_UTF8, Air::music,
+          ByteBufCodecs.STRING_UTF8, Air::light,
           ByteBufCodecs.collection(ArrayList::new, TOUCH), a -> new ArrayList<>(a.touches()),
           ARRIVAL, Air::arrival,
           Air::new);
