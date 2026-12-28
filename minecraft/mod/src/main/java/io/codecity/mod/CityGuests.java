@@ -11,8 +11,6 @@ import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stat;
-import net.minecraft.stats.Stats;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -39,7 +37,6 @@ public final class CityGuests {
       int air,
       int fire,
       int frozen,
-      int sinceRest,
       List<MobEffectInstance> effects) {
     static final Codec<Before> CODEC =
         RecordCodecBuilder.create(
@@ -51,7 +48,6 @@ public final class CityGuests {
                         Codec.INT.fieldOf("air").forGetter(Before::air),
                         Codec.INT.fieldOf("fire").forGetter(Before::fire),
                         Codec.INT.fieldOf("frozen").forGetter(Before::frozen),
-                        Codec.INT.fieldOf("since_rest").forGetter(Before::sinceRest),
                         MobEffectInstance.CODEC.listOf().fieldOf("effects").forGetter(
                             Before::effects))
                     .apply(i, Before::new));
@@ -129,7 +125,6 @@ public final class CityGuests {
     player.setAirSupply(was.air);
     player.setRemainingFireTicks(was.fire);
     player.setTicksFrozen(was.frozen);
-    player.getStats().setValue(player, sinceRest(), was.sinceRest);
   }
 
   private static Before before(ServerPlayer player) {
@@ -142,12 +137,7 @@ public final class CityGuests {
         player.getAirSupply(),
         player.getRemainingFireTicks(),
         player.getTicksFrozen(),
-        player.getStats().getValue(sinceRest()),
         player.getActiveEffects().stream().map(MobEffectInstance::new).toList());
-  }
-
-  private static Stat<?> sinceRest() {
-    return Stats.CUSTOM.get(Stats.TIME_SINCE_REST);
   }
 
   /** Gives back what someone drops, as a city's world is deleted when it's built again. */

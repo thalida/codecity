@@ -37,9 +37,8 @@ public final class IconRenderer {
 
   private static final int WHITE = 0xFFFFFFFF;
 
-  private static CityIcons city =
-      new CityIcons(
-          Level.OVERWORLD, "", null, List.of(), List.of(), new CityIcons.Gem(0, 0, 0, 0, ""));
+  /** The last one a server told of, or null. */
+  private static CityIcons city;
   private static Supplier<List<CityIcons.Icon>> more = List::of;
 
   private IconRenderer() {}
@@ -75,7 +74,7 @@ public final class IconRenderer {
 
   private static boolean isHere() {
     Level level = Minecraft.getInstance().level;
-    return level != null && level.dimension() == city.world();
+    return level != null && city != null && level.dimension() == city.world();
   }
 
   private static void draw(LevelSubmitContext frame) {

@@ -62,7 +62,18 @@ final class StreetSounds {
     return creaks;
   }
 
+  /** Whether one of a city's sounds that go on is playing. */
+  static boolean isHeard() {
+    return hum != null && Minecraft.getInstance().getSoundManager().isActive(hum);
+  }
+
   static void tick(Minecraft mc, Vec3 eye, List<CityLife.Living> streets) {
+    if (streets.isEmpty()) {
+      // At once, so it never follows anyone out of a city.
+      if (hum != null) mc.getSoundManager().stop(hum);
+      hum = null;
+      return;
+    }
     double loudest = 0;
     RandomSource random = mc.level.getRandom();
     double every = SettingsLoader.streetCreaksEvery() * TICKS;

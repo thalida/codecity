@@ -79,6 +79,24 @@ public final class LookAround implements FabricClientGameTest {
     return CityWorlds.isCity(player(server).level().dimension());
   }
 
+  /** Makes sure nothing of a city shows or sounds in the player's own world. */
+  private static void untouched(ClientGameTestContext game, String when) {
+    List<String> found =
+        game.computeOnClient(
+            mc -> {
+              List<String> out = new ArrayList<>();
+              if (mc.getConnection().getWaypointManager().hasWaypoints()) out.add("landmarks");
+              if (IconRenderer.here() != null) out.add("a gem, names and icons");
+              if (FileCard.file() != null || FileCard.street() != null) out.add("a card");
+              if (StreetSounds.isHeard()) out.add("a hum");
+              if (CityTouch.glowing() > 0) out.add("lights");
+              if (CitySky.isOver(mc.level)) out.add("the sky and fog");
+              return out;
+            });
+    if (!found.isEmpty()) throw new AssertionError("In the normal world " + when + ": " + found);
+    CodeCityMod.LOG.info("LOOK nothing of a city in the normal world {}", when);
+  }
+
   private static RepoAddress repo(String typed) {
     try {
       return RepoAddress.parse(typed, null);
@@ -102,6 +120,8 @@ public final class LookAround implements FabricClientGameTest {
         gates(game, world);
         return;
       }
+      game.waitTicks(40);
+      untouched(game, "before a visit");
       long start = System.nanoTime();
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
@@ -116,6 +136,11 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("gem")) {
         gem(game, world);
+        world.getServer().runOnServer(s -> CityTravel.goHome(player(s)));
+        world.getServer().waitFor(s -> !inCity(s));
+        game.waitTicks(40);
+        untouched(game, "after a visit");
+        shoot(game, "gem-home");
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("life")) {

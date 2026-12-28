@@ -18,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -273,6 +274,7 @@ public class TravelGameTest {
               var used = bag.getItem(0).use(city, player, InteractionHand.MAIN_HAND);
               check(!used.consumesAction(), "Ate");
               wings.hurtAndBreak(10, city, player, i -> {});
+              player.awardStat(Stats.JUMP);
               player.drop(bag.removeItem(0, 2), true, Prediction.SERVER_ONLY);
               check(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "Another mode");
               check(player.getActiveEffects().isEmpty(), "Still has effects");
@@ -292,6 +294,8 @@ public class TravelGameTest {
               check(left[0] - now < 20, "Lost " + (left[0] - now) + " ticks");
               check(bag.countItem(Items.BREAD) == 5, "Bread " + bag.countItem(Items.BREAD));
               check(!wings.isDamaged(), "Worn");
+              int jumps = player.getStats().getValue(Stats.CUSTOM.get(Stats.JUMP));
+              check(jumps == 0, "Counted " + jumps);
               check(maps(player) == 0, "Kept the map");
               player.leave();
             })
