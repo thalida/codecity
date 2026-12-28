@@ -1,0 +1,5 @@
+{
+  "near_distance": 48,
+  "far_distance": 320,
+  "sprites": ["codecity:folder_0", "codecity:folder_1", "codecity:folder_2"]
+}

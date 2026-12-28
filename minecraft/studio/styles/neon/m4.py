@@ -1,4 +1,4 @@
-"""m.py : the glow garden. A low hall with a garden behind glass, under a sign for the file's icon. x 14-17 and 18-21, z 7-10 and rows 4-7 repeat; whatever is there once stands outside them."""
+"""m.py : the glow garden. A low hall with a garden behind glass at the street and another on its roof. x 14-17 and 18-21, z 7-10 and rows 4-7 repeat; whatever is there once stands outside them."""
 from nkit import *
 from p4 import pane,panelbay,glowbay,slotbay,ribs,WIN
 def shop(floors=2,xs=(0,1),deep=1):
@@ -27,33 +27,24 @@ def shop(floors=2,xs=(0,1),deep=1):
     for u in range(c0,c1+1):
         if u%3==0: F.box(u,u,1,3,-3,-3,EDGE); continue
         for y,v in(((1,CRYSTAL),(2,TIP)) if u%3==1 else ((3,VINE),(2,VINE))): F.p(u,y,-2,v)
-    F.box(c0-1,c0-1,1,3,0,0,EDGE); F.box(c1+1,c1+1,1,3,0,0,EDGE); F.box(c0,c1,0,0,1,1,EDGE)
-    F.box(c0,c1,1,1,0,0,sl(EDGE)); F.box(c0-1,c1+1,4,4,1,2,FR); F.box(c0-1,c1+1,4,4,3,3,WALL); F.box(c0-1,c1+1,3,3,3,3,td('iron','in','top','false')) if 0 else None
-    for u in(c0-1,c1+1): F.p(u,3,1,st(EDGE,'in','top'))
-    for u in range(c0+1,c1,3): F.p(u,5,1,'lodestone'); F.p(u+1,5,1,td('iron','out','bottom','true'))
-    F.box(c0-1,c1+1,5,5,2,2,'iron_bars[east=true,west=true]'); F.box(c0,c1,3,3,1,1,td('iron','out','top','false'))
+    F.box(c0-1,c0-1,1,3,0,0,EDGE); F.box(c1+1,c1+1,1,3,0,0,EDGE); F.box(c0,c1,0,0,1,1,EDGE); F.box(c0,c1,1,1,0,0,sl(EDGE))
+    # one flat roof over the whole front up to the door, its edge in the file's color
+    d=F.n-5; F.box(0,d-1,4,4,1,2,FR); F.box(0,d-1,4,4,3,3,WALL); F.p(0,3,1,st(EDGE,'in','top'))
     # ---- the plain wall between, one window and one shutter in turn
     for i,k in enumerate(xs):
         u=13+4*i
         F.box(u-1,u-1,1,3,0,0,EDGE) if i==0 else None
         F.box(u+3,u+3,1,3,0,0,EDGE)
-        if k==0: F.glass(u,u+2,2,2,DARK,False); F.box(u,u+2,1,1,0,0,sl(EDGE))
-        else: F.box(u,u+2,1,1,0,0,'barrel[facing=up]') if 0 else F.box(u,u+2,3,3,0,0,td('iron','out','top','false')); F.box(u,u+2,2,2,0,0,PINK) if 0 else F.cooler(u,2)
+        F.glass(u,u+2,2,2,DARK,False); F.box(u,u+2,1,1,0,0,sl(EDGE))
     # ---- the door in a frame of light
-    d=F.n-5; F.box(d-1,d+3,1,3,0,0,EDGE); F.box(d,d+2,1,3,0,0,LIME); F.box(d+1,d+1,1,2,0,0,None); F.box(d+1,d+1,1,2,-1,-1,None)
+    F.box(d-1,d+3,1,3,0,0,EDGE); F.box(d,d+2,1,3,0,0,LIME); F.box(d+1,d+1,1,2,0,0,None); F.box(d+1,d+1,1,2,-1,-1,None)
     F.p(d+1,1,-1,'warped_door[facing=in,half=lower,hinge=left]'); F.p(d+1,2,-1,'warped_door[facing=in,half=upper,hinge=left]'); F.p(d+1,3,-1,EDGE)
     F.box(d,d+2,0,0,2,2,st(EDGE,'in')); F.box(d,d+2,4,4,1,2,EDGE); F.p(d,4,2,EDGE); F.p(d+1,3,1,'lantern[hanging=true]')
     way_in(F,d+1,0,3,'copper')
-    # ---- upper floor: a wide warm window over the counter, a slim one over the door
+    # ---- upper floors: one long band of windows, a rib every fourth block, under a band of the file's color
     for f in range(1,floors):
-        y=4*f; F.box(1,11,y+1,y+3,0,0,WALL); F.box(2,10,y+1,y+2,0,0,None); pane(F,2,10,y+1,y+2,-1)
-        for u in range(4,10,2): F.box(u,u,y+1,y+2,0,0,EDGE)
-        for u in(2,5,7,10): F.box(u,u,y+1,y+2,0,0,'iron_bars[east=true,west=true]') if 0 else None
-        F.glass(d,d+2,y+2,y+2); 
-        e=12+4*len(xs); F.box(13,e,y,y+3,1,2,WALL); F.box(13,e,y+3,y+3,1,3,sl('smooth_stone')); F.box(13,e,y+3,y+3,1,2,WALL)
-        F.box(14,e-1,y+1,y+1,2,2,'magenta_stained_glass'); F.box(14,e-1,y+1,y+1,1,1,PINK)
-        for i in range(len(xs)): F.p(14+4*i,y+1,3,td('iron','out','bottom','true')); F.p(15+4*i,y+2,3,td('iron','out','bottom','true'))
-        F.box(13,e,y-1,y-1,1,1,td('iron','out','top','false'))
+        y=4*f; F.box(1,d-1,y+3,y+3,0,0,WALL); F.box(1,d-1,y+1,y+2,0,0,None); pane(F,1,d-1,y+1,y+2,-1)
+        for u in range(0,d,4): F.box(u,u,y+1,y+3,0,0,EDGE)
     # ---- sides and back
     for S in(L,R):
         for u in():
@@ -76,27 +67,27 @@ def shop(floors=2,xs=(0,1),deep=1):
     q=K.n-12; K.box(q,q+3,1,3,-1,-1,'waxed_exposed_cut_copper'); K.box(q-1,q-1,1,3,0,0,EDGE); K.box(q+4,q+4,1,3,0,0,EDGE); K.box(q,q+3,1,1,0,0,None)
     None
     for f in range(1,floors): None
-    # ---- the cooling unit on the roof: two round fans facing the street, lit from behind, in a body of the file's color
-    z=Z1-2; b.box(X0,T+1,z-3,X0+12,T+7,z,WALL); S=Side(b,'south',z,X0,X0+12)
-    for u in(0,12): b.box(X0+u,T+1,z-3,X0+u,T+7,z,FR)
-    b.box(X0,T+1,z-3,X0+12,T+1,z,EDGE); b.box(X0,T+8,z-3,X0+12,T+8,z,sl('polished_deepslate')); S.box(0,12,T+7,T+7,1,1,sl('smooth_stone','top'))
-    for u in(1,7): S.fan(u,T+2); S.box(u+1,u+3,T+3,T+5,0,0,PINK)
-    for x,way in((X0,'west'),(X0+12,'east')): b.box(x,T+3,z-2,x,T+5,z-1,td('iron',way,'bottom','true'))
-    N=Side(b,'north',z-3,X0,X0+12)
-    for u in(1,5,9): N.box(u,u+2,T+3,T+5,1,1,td('iron','out','bottom','true'))
+    # ---- the greenhouse on the roof: the garden again, crystals under glass between dark ribs
+    z=Z1-2; W=12; H1=T+5; b.box(X0,T+1,z-4,X0+W,H1,z,None); b.box(X0+1,T+1,z-3,X0+W-1,T+1,z-1,LIT); b.box(X0+1,H1-1,z-3,X0+W-1,H1-1,z-1,None)
+    for S in(Side(b,'south',z,X0,X0+W),Side(b,'north',z-4,X0,X0+W),Side(b,'east',X0+W,z-4,z),Side(b,'west',X0,z-4,z)):
+        S.box(0,S.n-1,T+1,T+1,0,0,EDGE); S.box(0,S.n-1,T+2,H1-1,0,0,PANE); S.box(0,S.n-1,H1,H1,0,0,WALL)
+        for u in range(0,S.n,4): S.box(u,u,T+1,H1-1,0,0,EDGE)
+    b.box(X0+1,H1,z-3,X0+W-1,H1,z-1,FR)
+    for i,x in enumerate(range(X0+1,X0+W)):
+        if i%4==3: b.box(x,T+2,z-3,x,H1-1,z-1,EDGE); continue
+        for y,q in(((T+2,CRYSTAL),(T+3,TIP)) if i%4==1 else ((H1-1,VINE),(H1-2,VINE))): b.p(x,y,z-1,q)
+        b.box(x,T+2,z-2,x,H1-1,z-2,SIGN)
     # ---- roof things
     hx,hz=X1-3,Z1-7; H=T+5
     for S in(Side(b,'south',Z1,hx,X1),Side(b,'north',hz,hx,X1),Side(b,'east',X1,hz,Z1),Side(b,'west',hx,hz,Z1)):
         n=S.n; S.box(0,n-1,T+1,H,0,0,None); S.box(1,n-2,T+1,H-1,-1,-1,WALL)
         for u in(0,n-1): S.box(u,u,T+1,H,0,0,WALL)
         S.box(0,n-1,H,H,0,0,FR); S.box(-1,n,H,H,1,1,sl('smooth_stone','top')); S.box(0,n-1,H+1,H+1,0,0,PINK if S.way=='south' else sl(EDGE))
-        if S.way=='south': S.glass(1,n-2,T+2,T+3)
         if S.way=='west': S.p(3,T+1,-1,'iron_door[facing=in,half=lower]'); S.p(3,T+2,-1,'iron_door[facing=in,half=upper]')
         if S.way in('east','north'): S.glass(3,4,T+2,T+2)
     b.box(hx+1,H,hz+1,X1-1,H,Z1-1,FR); b.p(hx+1,H,hz+3,LIT)
-    for q in range(5,H): # the hanging sign: a seam of crystal, seen from along the street
-        for z in(Z1+2,Z1+3,Z1+4): b.p(X1-1,q,z,FR if z!=Z1+3 or q in(5,H-1) else (CRYSTAL if q%3 else PINK))
-    for q in(6,H-2): b.p(X1-1,q,Z1+1,EDGE)
+    # a vine of crystal up the corner over the door, so the way in shows from far along the street
+    F.box(F.n-4,F.n-2,5,T+4,1,1,BK); F.climb(F.n-3,5,T+4,2,1)
     g=X1-4; b.box(g,T+1,3,g+3,T+2,min(6,hz-3),BOX); hz<9 and [b.p(x,q,z,None) for x in range(g,g+4) for q in(T+1,T+2) for z in range(3,7) if z>hz-3]
     if 0: b.box(g,T+1,3,g+3,T+2,6,BOX); 
     for x in range(g,g+4):
@@ -126,7 +117,6 @@ def shop(floors=2,xs=(0,1),deep=1):
             x,z=X0+14+4*i,8+4*q
             if k==0: b.box(x,T+1,z,x+1,T+2,z+1,BOX); [b.p(u,T+3,v,td('iron','north','bottom','false')) for u in(x,x+1) for v in(z,z+1)]
             else: b.box(x,T+1,z,x+1,T+1,z+1,'light_blue_stained_glass'); b.box(x,T,z,x+1,T,z+1,LIT)
-    cable(b,X0+13,hx-1,H-1,Z1-2) if hx-1>X0+14 else None
     # insides: lamps in the ceiling
     for f in range(floors):
         for x in range(X0+4,X1-2,5):

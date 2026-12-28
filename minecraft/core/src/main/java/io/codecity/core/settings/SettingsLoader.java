@@ -146,6 +146,28 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "DOOR").getAsBoolean();
   }
 
+  /** Where a card goes in its room, from 0, all the way left, to 1, all the way right. */
+  public static double fileCardPlace() {
+    return switch (value(world, "FILE_CARD", "PLACE").getAsString()) {
+      case "left" -> 0;
+      case "right" -> 1;
+      default -> 0.5;
+    };
+  }
+
+  public static boolean landmarks() {
+    return value(world, "LANDMARKS", "SHOWN").getAsBoolean();
+  }
+
+  /** How many of the biggest folders are landmarks. */
+  public static int landmarkFolders() {
+    return (int) number(world, "LANDMARKS", "MOST");
+  }
+
+  public static boolean landmarkNames() {
+    return value(world, "LANDMARKS", "NAMES").getAsBoolean();
+  }
+
   /** How many fireflies fly over every 100 blocks of the newest streets. */
   public static double fireflies() {
     return number(world, "STREET_LIFE", "FIREFLIES");

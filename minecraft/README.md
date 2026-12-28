@@ -120,11 +120,15 @@ around you and all of it, and flying higher shows more. The `CITY_MAP` settings 
 starts as a sketch instead and fills in where a player has been, which the server remembers for each
 player (`ExploredStore`) in the save's `codecity/explored`.
 
+**Landmarks** use Minecraft's own locator bar: the gem and the biggest folders have a marker over the
+hotbar, and the one you face shows its name and how far it is (`Landmarks`). The `LANDMARKS` settings
+turn them off or change how many there are. `studio/tools/markers.py` draws the markers.
+
 **The card** at the top of the screen is about the file whose building you look at, or the folder whose
 street you are on or whose sign you look at.
 `FileCard` finds it from the block in the middle of the screen, and `FileFacts`
 words it. Its arrow turns towards the front door as you move, and goes away once you face it. The `FILE_CARD`
-settings turn it off or change how far it reaches.
+settings turn it off, move it to the left, middle or right, or change how far it reaches.
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
 buildings, streets and chunks are made through `Safely`: what fails is left out and logged. What

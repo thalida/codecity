@@ -18,7 +18,7 @@ public record GemLook(
     int sides, double radius, double least, double lift, List<Integer> faces, int edges,
     double opacity,
     double spin, double bobs, double bob, Halo inner, Halo outer, double cycle, double beam) {
-  /** A soft light behind it. Wide in radiuses of the gem; at a strength of 0 there is none. */
+  /** A clear shell of light around it, as wide as this many of its radiuses. 0 strength is none. */
   public record Halo(double width, double strength) {}
 
   /** For a main street this wide. */

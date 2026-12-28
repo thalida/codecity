@@ -1,7 +1,6 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
@@ -25,12 +24,7 @@ import org.joml.Vector3f;
 /** CodeCity's gem over the start of the city, with a light going up that shows from anywhere. */
 @Environment(EnvType.CLIENT)
 public final class GemRenderer {
-  /** How bright a halo is from its middle to its rim, as online. */
-  private static final float[][] FADE = {
-    {0, 0.85f}, {0.08f, 0.55f}, {0.2f, 0.3f}, {0.4f, 0.12f}, {0.65f, 0.04f}, {0.85f, 0.01f}, {1, 0}
-  };
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
-  private static final int ROUND = 32;
   private static final int SKY = BeaconRenderer.MAX_RENDER_Y;
   /** The game's own beams glow this much wider than they are. */
   private static final float GLOW =
@@ -79,11 +73,11 @@ public final class GemRenderer {
     double bob = Math.sin(now * look.bobs()) * radius * look.bob();
     pose.translate(0, radius + gem.street() * look.lift() + bob, 0);
     if (look.beam() > 0) beam(frame, look, now, far, reach);
-    halo(frame, look.outer(), radius, look.light(now, 0.5));
-    halo(frame, look.inner(), radius, look.light(now, 0));
     pose.rotateDegrees(Axis.YP, (float) Math.toDegrees(now * look.spin() % (2 * Math.PI)));
     pose.scale((float) radius, (float) radius, (float) radius);
     body(frame, look);
+    shell(frame, look, look.inner(), look.light(now, 0));
+    shell(frame, look, look.outer(), look.light(now, 0.5));
     pose.popPose();
   }
 
@@ -127,6 +121,7 @@ public final class GemRenderer {
         (p, to) -> {
           for (int i = 0; i < shape.faces().size(); i++) {
             Vector3f[] f = shape.faces().get(i);
+            if (isBehind(p, f)) continue;
             int color = ARGB.color(clear, look.faces().get(i % look.faces().size()));
             // Drawn in fours, so the last corner is there twice.
             for (Vector3f at : new Vector3f[] {f[0], f[1], f[2], f[2]})
@@ -150,39 +145,42 @@ public final class GemRenderer {
         });
   }
 
-  /** Rings around the middle, facing whoever looks. As the game draws beams, they hide nothing. */
-  private static void halo(LevelSubmitContext frame, GemLook.Halo halo, double radius, int color) {
+  /** Light around the gem, the way the game puts a clear one around its beams. */
+  private static void shell(
+      LevelSubmitContext frame, GemLook look, GemLook.Halo halo, int color) {
     if (halo.strength() == 0) return;
+    int light = ARGB.color((int) Math.round(255 * Math.min(1, halo.strength())), color);
     PoseStack pose = frame.poseStack();
     pose.pushPose();
-    pose.rotate(frame.levelState().cameraRenderState.orientation);
-    float wide = (float) (radius * halo.width() / 2);
+    float wide = (float) halo.width() / 2;
     pose.scale(wide, wide, wide);
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
             pose, RenderTypes.beaconBeam(WHITE, true),
             (p, to) -> {
-              for (int ring = 1; ring < FADE.length; ring++)
-                for (int i = 0; i < ROUND; i++) {
-                  corner(to, p, FADE[ring - 1], i, halo, color);
-                  corner(to, p, FADE[ring], i, halo, color);
-                  corner(to, p, FADE[ring], i + 1, halo, color);
-                  corner(to, p, FADE[ring - 1], i + 1, halo, color);
-                }
+              for (Vector3f[] f : GemShape.sides(look.sides()).faces()) {
+                if (isBehind(p, f)) continue;
+                for (Vector3f at : new Vector3f[] {f[0], f[1], f[2], f[2]})
+                  to.addVertex(p, at)
+                      .setColor(light)
+                      .setUv(0, 0)
+                      .setOverlay(OverlayTexture.NO_OVERLAY)
+                      .setLight(LightCoordsUtil.FULL_BRIGHT)
+                      .setNormal(p, 0, 1, 0);
+              }
             });
     pose.popPose();
   }
 
-  private static void corner(
-      VertexConsumer to, PoseStack.Pose p, float[] fade, int i, GemLook.Halo halo, int color) {
-    double angle = 2 * Math.PI * i / ROUND;
-    int light = (int) Math.round(255 * Math.min(1, fade[1] * halo.strength()));
-    to.addVertex(p, (float) Math.cos(angle) * fade[0], (float) Math.sin(angle) * fade[0], 0)
-        .setColor(ARGB.color(light, color))
-        .setUv(0, 0)
-        .setOverlay(OverlayTexture.NO_OVERLAY)
-        .setLight(LightCoordsUtil.FULL_BRIGHT)
-        .setNormal(p, 0, 0, 1);
+  /** Whether a side faces away, so a clear gem never shows its own far sides through itself. */
+  private static boolean isBehind(PoseStack.Pose p, Vector3f[] face) {
+    Vector3f a = p.pose().transformPosition(new Vector3f(face[0]));
+    Vector3f b = p.pose().transformPosition(new Vector3f(face[1]));
+    Vector3f c = p.pose().transformPosition(new Vector3f(face[2]));
+    Vector3f middle = p.pose().transformPosition(new Vector3f());
+    Vector3f out = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a));
+    if (out.dot(new Vector3f(a).sub(middle)) < 0) out.negate();
+    return out.dot(a) >= 0;
   }
 }

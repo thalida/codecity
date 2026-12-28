@@ -135,6 +135,26 @@
       "default": true,
       "label": "Point to the front door",
       "tip": "Adds a line to a building's card with an arrow that turns towards its front door as you move. It goes away when the door is right ahead."
+    },
+    "PLACE": {
+      "kind": "select",
+      "default": "right",
+      "label": "Card place",
+      "tip": "Where cards go along the top of the screen.",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
     }
   },
   "FILE_ICONS": {
@@ -279,12 +299,12 @@
   "START_GEM": {
     "HEIGHT": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 2,
       "label": "Gem height",
       "tip": "How high the gem hangs over the start of the city, as a share of the main street's width.",
       "min": 0.25,
-      "max": 3,
-      "step": 0.05
+      "max": 6,
+      "step": 0.1
     },
     "BEAM": {
       "kind": "toggle",
@@ -550,6 +570,29 @@
       "min": 0.5,
       "max": 6,
       "step": 0.5
+    }
+  },
+  "LANDMARKS": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Show landmarks",
+      "tip": "Marks the gem and the biggest folders on Minecraft's locator bar, over your hotbar. A marker moves as you turn, and is in the middle when you face its landmark."
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Landmark folders",
+      "tip": "How many of the biggest folders are landmarks. The gem always is one.",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "NAMES": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Landmark names",
+      "tip": "Writes the name of the landmark you face over its marker, and how many blocks away it is."
     }
   }
 }

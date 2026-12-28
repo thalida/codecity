@@ -48,9 +48,10 @@
     ]
   },
   "GEM": {
-    "GLOW_INNER_SCALE": 6,
-    "GLOW_OUTER_SCALE": 12,
-    "GLOW_EMISSION": 2
+    "BODY_OPACITY": 1,
+    "GLOW_INNER_SCALE": 2.5,
+    "GLOW_OUTER_SCALE": 3,
+    "GLOW_EMISSION": 0.5
   },
   "GEM_SIZING": {
     "RADIUS_AS_STREET_FRAC": 0.25

@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
 import io.codecity.core.settings.SettingsLoader;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -29,7 +29,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A card at the top of the screen about the file whose building someone looks at, or else the
+ * A card along the top of the screen about the file whose building someone looks at, or else the
  * folder whose street they're on.
  */
 @Environment(EnvType.CLIENT)
@@ -39,7 +39,7 @@ public final class FileCard {
   private static final int PAD = 6;
   private static final int ICON = 24;
   private static final int LINE = 11;
-  /** Sets the last line apart from what is about the file. */
+  /** Between its three parts: what it is, what is in it, and the way to its door. */
   private static final int GAP = 6;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
@@ -61,11 +61,12 @@ public final class FileCard {
   /**
    * What a card says.
    *
-   * @param last a line set apart at the bottom, or null
+   * @param in the folder it's in, or its own path, and empty when the name says it all
+   * @param last a line at the bottom, or null
    * @param door where that line's arrow points, or null for no arrow
    */
   private record Says(
-      String icon, int color, String name, List<Line> lines, Line last, Door door) {}
+      String icon, int color, String name, String in, List<Line> lines, Line last, Door door) {}
 
   /**
    * The way to a front door.
@@ -160,11 +161,10 @@ public final class FileCard {
   private static void draw(GuiGraphicsExtractor g) {
     Entity eye = Minecraft.getInstance().getCameraEntity();
     if (eye == null) return;
-    int middle = g.guiWidth() / 2;
     int room = g.guiWidth() - 2 * PAD;
     if (seen != null)
-      draw(g, seen, toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), middle, PAD, room);
-    else if (on != null) draw(g, on, middle, PAD, room);
+      draw(g, seen, toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), PAD, PAD, room);
+    else if (on != null) draw(g, on, PAD, PAD, room);
   }
 
   /** Where its front door is from here. */
@@ -179,90 +179,87 @@ public final class FileCard {
   }
 
   /**
-   * Draws a file's card, made smaller if it's wider than its room.
-   *
-   * @param middle where its middle goes
+   * Draws a file's card where the settings put it in its room, made smaller if it's wider than that.
    */
   public static void draw(
-      GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int middle, int top, int room) {
+      GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int left, int top, int room) {
     boolean points = SettingsLoader.fileCardPointsToDoor() && !door.found();
     LocalDate today = LocalDate.now();
     draw(
         g,
         new Says(
-            file.name(), IconRenderer.color(file), file.file(),
-            lines(
-                file.folder(), file.facts().contents(), file.facts().age(today),
-                file.facts().dates()),
+            file.name(), IconRenderer.color(file), file.file(), file.folder(),
+            lines(file.facts().contents(), file.facts().age(today), file.facts().dates()),
             points ? new Line(door.says(), WHITE) : null, points ? door : null),
-        middle, top, room);
+        left, top, room);
   }
 
   /** Draws a folder's card. */
   public static void draw(
-      GuiGraphicsExtractor g, CityIcons.Street s, int middle, int top, int room) {
-    CityLife.Living living = CityLife.living(s);
-    Line last = null;
-    if (living.fireflies() > 0 && SettingsLoader.fireflies() > 0)
-      last =
-          new Line(
-              "Fireflies: edited more recently than most",
-              ARGB.opaque(SettingsLoader.fireflyColor()));
-    else if (living.fog() > 0 && SettingsLoader.streetFog() > 0)
-      last = new Line("Fog: left alone longer than most", QUIET);
-    int slash = s.path().lastIndexOf('/');
-    String in = s.path().substring(0, Math.max(0, slash));
+      GuiGraphicsExtractor g, CityIcons.Street s, int left, int top, int room) {
+    boolean fog = CityLife.living(s).fog() > 0 && SettingsLoader.streetFog() > 0;
     draw(
         g,
         new Says(
-            FileIcons.FOLDER, WHITE, s.name(),
-            lines(
-                in, s.facts().contents(), s.facts().age(LocalDate.now()), s.facts().dates()),
-            last, null),
-        middle, top, room);
+            FileIcons.FOLDER, WHITE, s.name(), path(s),
+            lines(s.facts().contents(), s.facts().age(LocalDate.now()), s.facts().dates()),
+            fog ? new Line("Fog: left alone longer than most", QUIET) : null, null),
+        left, top, room);
   }
 
-  private static void draw(GuiGraphicsExtractor g, Says says, int middle, int top, int room) {
+  /** Its folder's full path, or nothing where that is just its name again. */
+  private static String path(CityIcons.Street s) {
+    boolean same = s.path().equals(LayoutEngine.ROOT_PATH) || s.path().equals(s.name());
+    return same ? "" : s.path();
+  }
+
+  private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
     Font font = Minecraft.getInstance().font;
     FormattedCharSequence name =
         Component.literal(says.name).withStyle(ChatFormatting.BOLD).getVisualOrderText();
     int arrow = says.door == null ? 0 : font.width(says.last.says) + PAD;
-    int text = Math.max(font.width(name), arrow + LINE);
-    for (Line l : says.lines) text = Math.max(text, font.width(l.says));
-    int count = 1 + says.lines.size();
-    int high = count * LINE - (LINE - font.lineHeight);
+    int beside = ICON + PAD;
+    int wide = beside + Math.max(font.width(name), font.width(says.in));
+    for (Line l : says.lines) wide = Math.max(wide, font.width(l.says));
+    int high = ICON + GAP + tall(says.lines.size(), font);
     if (says.last != null) {
-      text = Math.max(text, font.width(says.last.says));
-      high += GAP + LINE;
+      wide = Math.max(wide, font.width(says.last.says) + (says.door == null ? 0 : PAD + LINE));
+      high += GAP + tall(1, font);
     }
-    high = Math.max(high, ICON);
-    int wide = ICON + PAD + text;
     // The game draws a tooltip's frame around what is inside it.
     int frame = TooltipRenderUtil.PADDING_LEFT + 1;
     float size = Math.min(1, (float) room / (wide + 2 * frame));
+    double free = room - (wide + 2 * frame) * size;
     g.pose().pushMatrix();
-    g.pose().translate(middle - wide * size / 2, top + frame * size);
+    g.pose()
+        .translate(
+            (float) (left + free * SettingsLoader.fileCardPlace() + frame * size),
+            top + frame * size);
     g.pose().scale(size, size);
     TooltipRenderUtil.extractTooltipBackground(g, 0, 0, wide, high, null);
     icon(g, says.icon, says.color);
-    int x = ICON + PAD;
-    g.text(font, name, x, 0, WHITE, true);
-    int y = LINE;
+    int y = (ICON - tall(says.in.isEmpty() ? 1 : 2, font)) / 2 + 1;
+    g.text(font, name, beside, y, WHITE, true);
+    if (!says.in.isEmpty()) g.text(font, says.in, beside, y + LINE, QUIET, true);
+    y = ICON + GAP;
     for (Line l : says.lines) {
-      g.text(font, l.says, x, y, l.color, true);
+      g.text(font, l.says, 0, y, l.color, true);
       y += LINE;
     }
     if (says.last != null) {
-      y += GAP;
-      g.text(font, says.last.says, x, y, says.last.color, true);
+      y += GAP - (LINE - font.lineHeight);
+      g.text(font, says.last.says, 0, y, says.last.color, true);
     }
-    if (says.door != null) arrow(g, says.door, x + arrow + LINE / 2, y + LINE / 2 - 2);
+    if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2);
     g.pose().popMatrix();
   }
 
-  private static List<Line> lines(String in, List<String> contents, String age, List<String> dates) {
+  private static int tall(int lines, Font font) {
+    return lines * LINE - (LINE - font.lineHeight);
+  }
+
+  private static List<Line> lines(List<String> contents, String age, List<String> dates) {
     List<Line> out = new ArrayList<>();
-    if (!in.isEmpty()) out.add(new Line(in, QUIET));
     List<String> about = new ArrayList<>(contents);
     if (age != null) about.add(age);
     out.add(new Line(String.join(BETWEEN, about), WHITE));
