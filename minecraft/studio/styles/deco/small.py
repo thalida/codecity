@@ -36,7 +36,7 @@ def pavilion():
     put(b, round_(4), 4, 4, TIP), put(b, round_(3), 4, 4, TRIM), put(b, round_(2), 5, 7, WALL)
     for x, z in ((m, m + 2), (m - 2, m), (m + 2, m)):
         b.p(x, 6, z, "glass")
-    put(b, round_(2), 8, 8, TRIM), put(b, round_(1), 9, 9, TIP), jewel(b, m, 10, m)
+    put(b, round_(2), 8, 8, TRIM), put(b, round_(1), 9, 9, TIP), jewel(b, m, 9, m)
     F = Side(b, "south", 7, 0, 8)
     for u in (3, 5):
         F.box(u, u, 1, 3, 0, 0, TRIM), F.p(u, 3, 1, "lantern[hanging=true]")
@@ -51,9 +51,10 @@ def sunrise(s, m, y):
             r = (i * i + j * j) ** 0.5
             if r > 3.4:
                 continue
-            ray = (abs(i), j) in {(0, 0), (1, 0), (0, 1), (2, 1), (0, 2)}
+            # Rays that spread: a straight one up the middle makes a cross.
+            ray = (abs(i), j) in {(0, 0), (1, 0), (0, 1), (2, 1), (1, 2)}
             s.p(m + i, y + j, 0, WALL if r > 2.5 else GOLD if ray else GEM)
-            s.p(m + i, y + j, -1, WALL if r > 2.5 or ray else LAMP)
+            s.p(m + i, y + j, -1, WALL if r > 2.5 else LAMP)
     for i, j in ((3, 2), (2, 3), (1, 4)):
         for u in (m - i, m + i):
             s.p(u, y + j, 0, sl(TIP))
@@ -81,14 +82,12 @@ def sun_shop():
         core.box(3, 9, y, y, 0, 0, TRIM), core.box(4, 8, y, y, 1, 1, sl(TRIM, "top"))
     core.p(m, 4, 1, GOLD)
     put(b, plan, T + 1, T + 1, sl(ROOF)), put(b, edge, T + 1, T + 1, sl(TIP))
-    for j, half in enumerate((2, 2, 1)):  # the roof behind the sun
-        b.box(m - half, T + 1 + j, 0, m + half, T + 1 + j, D - 1, TIP)
-    for x in (m - 3, m + 3):
-        b.box(x, T + 1, 0, x, T + 1, D - 1, sl(TIP))
-    for x in (m - 2, m + 2):
-        b.box(x, T + 3, 0, x, T + 3, D - 1, sl(TIP))
-    for y, half in ((T + 1, 2), (T + 2, 2), (T + 3, 1)):
-        b.box(m - half, y, 0, m + half, y, 0, WALL)
+    for j, half in enumerate((3, 3, 2, 1)):  # the roof behind the sun has its outline
+        b.box(m - half, T + 1 + j, 0, m + half, T + 1 + j, D - 1, TIP), b.box(m - half, T + 1 + j, 0, m + half, T + 1 + j, 0, WALL)
+    for half, y in ((3, T + 3), (2, T + 4), (1, T + 5)):
+        for x in (m - half, m + half):
+            b.box(x, y, 0, x, y, D - 1, sl(TIP))
+    b.box(m, T + 5, 0, m, T + 5, D - 1, sl(TIP))
     sunrise(core, m, T + 1)
     return b
 
@@ -121,7 +120,7 @@ def bow_house(floors):
 
 
 def balcony_house(floors):
-    """A plain stair tower with round windows, and long balconies that run out of it and round the corner."""
+    """A plain stair tower with small windows that climb with the stairs, and long balconies that run out of it and round the corner."""
     b, T, W = B(), 4 * floors, 12
     flat = {(x, z) for x in range(5, W - 1) for z in range(BODY + 1)} - {(W - 2, BODY)}
     tower = {(x, z) for x in range(5) for z in range(BODY + 2)}
@@ -141,8 +140,9 @@ def balcony_house(floors):
     put(b, out, T, T, sl(TRIM, "top"))
     S = Side(b, "south", BODY + 1, 0, 4)
     for q in range(4, T, 4):
-        for u, y in ((2, 1), (1, 2), (2, 2), (3, 2), (2, 3)):
-            S.p(u, q + y, 0, "glass"), S.p(u, q + y, -1, LAMP)
+        for u in (1, 2, 3):  # one small window a step, turning back on every floor
+            y = q + (u if q % 8 else 4 - u)
+            S.p(u, y, 0, STAIN), S.p(u, y, -1, LAMP)
     top = {(x, z) for x, z in tower if z > 2}
     put(b, top, T + 1, T + 6, WALL), put(b, rim(tower), T, T, WALL)
     for y in (T + 2, T + 4):
@@ -174,8 +174,7 @@ def zigzag_house():
     for u in range(1, W, 4):  # each fold is three deep, over a flat roof
         for i, up in ((0, 2), (1, 3), (2, 2)):
             F.box(u + i, u + i, T + 1, T + up, -2, 0, WALL), F.box(u + i, u + i, T + up + 1, T + up + 1, -2, 0, sl(TIP))
-            F.p(u + i, T + up, 0, TRIM)
-        F.p(u + 1, T + 2, 0, GOLD)
+        F.box(u, u + 2, T + 2, T + 2, 0, 0, TRIM), F.p(u + 1, T + 2, 0, GOLD)
     F.box(5, 7, 1, 3, 0, 0, TRIM), F.p(6, 3, 0, STAIN), F.door(6, 1), F.p(6, 0, 1, st(FOOT, "in"))
     F.box(5, 7, 4, 4, 1, 1, TRIM), F.p(6, 4, 1, GOLD), lamps(F, (5, 7), 3, 1)
     return b
@@ -220,5 +219,5 @@ SMALL = {
     "bow_house": (bow_house(4), [(1, 2), (10, 11)], [(2, 3)], FLOOR_BY_FLOOR, [0, 4, 8, 12], None),
     "balcony_house": (balcony_house(4), [(7, 9)], [(1, 2)], FLOOR_BY_FLOOR, [0, 4, 8, 12], None),
     "zigzag_house": (zigzag_house(), [(8, 11), (12, 15)], [(2, 3)], [(5, 8), (9, 12)], [0, 5, 9], 6),
-    "terrace_house": (terrace_house(6), [(8, 9), (12, 13)], [(4, 5)], FLOOR_BY_FLOOR, [0, 4, 8, 12, 16, 20], 12),
+    "terrace_house": (terrace_house(6), [(8, 9), (12, 13)], [(4, 5)], FLOOR_BY_FLOOR, [0, 4, 8, 12, 16, 20], 8),
 }

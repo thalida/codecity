@@ -309,16 +309,16 @@ END = KEY | {"H": HEDGE}
 
 def lane_end():
     """The lane's two posts pushed together, with its drop of glass between them."""
-    return dead_end(5, ["ePYPe", "PPAPP", "KKKKK"], END, ["H   H", "K   K"])
+    return dead_end(5, ["ePYPe", "PPGPP", "KKKKK"], END, ["H A H", "K K K"])
 
 
 def street_end():
     """The doorway in a doorway, shut, with a crystal in its niche."""
     return dead_end(
         7,
-        ["   Y   ", " ePAPe ", "ePPAPPe", "PPPGPPP", "KKKKKKK"],
+        ["   Y   ", " ePGPe ", "ePPGPPe", "PPPGPPP", "KKKKKKK"],
         END,
-        ["  e e  ", "  F F  ", "H FtF H", "K KCK K"],
+        ["  eAe  ", "  FAF  ", "H FtF H", "K KCK K"],
     )
 
 
@@ -326,37 +326,44 @@ def main_street_end():
     """The sunrise again, down on the ground."""
     return dead_end(
         9,
-        ["  ePYPe  ", "ePYAYAYPe", "PPAYYYAPP", "PYYYGYYYP", "KKKKKKKKK"],
+        ["  ePYPe  ", "ePPGGGPPe", "PPGPGPGPP", "PPPPPPPPP", "KKKKKKKKK"],
         END,
-        ["e       e", "F       F", "F       F", "KHH   HHK"],
+        ["e YAAAY e", "FHAYAYAHF", "FYYYGYYYF", "KKKKKKKKK"],
     )
 
 
 def high_street_end():
-    """A round arch filled with glass, and a crystal standing in front of it."""
+    """The round arch, closed up, with a crystal glowing in what is left of it."""
     return dead_end(
         11,
-        ["   ePPPe   ", " ePPFFFPPe ", "ePPFAAAFPPe", "PPFAAYAAFPP", "PPFAYGYAFPP", "KKKKKKKKKKK"],
+        ["   ePPPe   ", " ePPPPPPPe ", "ePPPGGGPPPe", "PPPPYGYPPPP", "PPPPYGYPPPP", "KKKKKKKKKKK"],
         END,
-        ["c         c", "G    t    G", "P    C    P", "K HH K HH K"],
+        ["   eFFFe   ", "c  FAAAF  c", "G  F t F  G", "P HF C FH P", "K KK K KK K"],
     )
 
 
 def avenue_end():
-    """The two ribbed towers, cut low, with a sunrise walled in between them over a hedge."""
+    """The two ribbed towers, cut low, and a sunrise with a crystal for its sun walled in between them."""
     return dead_end(
         15,
         [
             "eFFe  eYe  eFFe",
-            "PPPPePPYPPePPPP",
-            "PPPPPAAYAAPPPPP",
-            "PPPPAYAYAYAPPPP",
-            "PPPPAAYYYAAPPPP",
-            "PPPPYYYGYYYPPPP",
+            "PPPPePPPPPePPPP",
+            "PGPPPPGGGPPPPGP",
+            "PGPPPGPGPGPPPGP",
+            "PGPPGPPGPPGPPGP",
+            "PGPPPPPGPPPPPGP",
             "KKKKKKKKKKKKKKK",
         ],
         END,
-        ["eFe         eFe", "PGP         PGP", "PAP         PAP", "PAP    t    PAP", "PAP    C    PAP", "KKKHHHHKHHHHKKK"],
+        [
+            "eFe         eFe",
+            "PAP  YAAAY  PAP",
+            "PAP YAYAYAY PAP",
+            "PAPHAYYtYYAHPAP",
+            "PAPKYYYCYYYKPAP",
+            "KKKKKKKKKKKKKKK",
+        ],
     )
 
 
