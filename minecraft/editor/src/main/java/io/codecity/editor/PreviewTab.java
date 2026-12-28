@@ -4,6 +4,7 @@ import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.FileLabels;
@@ -118,10 +119,12 @@ final class PreviewTab extends EditorScreen.Tab {
     AABB plot = Look.around(made().plot());
     if (isRoad(made().use())) {
       Vec3 top = made().top();
+      boolean main = made().use() == Use.MAIN;
       return List.of(
           new CityIcons.Street(
-              (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(), "src", "app", 0,
-              FOLDER, road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
+              (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(),
+              main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
+              road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
               folder(), ui.draft().air()));
     }
     if (made().use() != Use.BUILDING) return List.of();
