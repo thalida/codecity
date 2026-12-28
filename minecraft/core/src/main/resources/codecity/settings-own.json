@@ -682,7 +682,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Show landmarks",
-      "tip": "Marks the gem and the biggest folders on Minecraft's locator bar, over your hotbar. A marker moves as you turn, and is in the middle when you face its landmark."
+      "tip": "Marks the gem and the biggest folders on Minecraft's locator bar, over your hotbar, in the colors of the gem. A marker moves as you turn, and is in the middle when you face its landmark."
     },
     "MOST": {
       "kind": "slider",

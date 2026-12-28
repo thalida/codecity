@@ -17,11 +17,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.contextualbar.ContextualBar;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.waypoints.TrackedWaypoint;
@@ -37,18 +39,23 @@ public final class Landmarks {
   private static final int MARKER = 9;
   private static final int WHITE = 0xFFFFFFFF;
 
+  /** How far the picture by a name is from it. */
+  private static final int GAP = 3;
+
   /** Something to find your way by. */
-  private record Landmark(UUID id, String name, Vec3 at, String marker, int color) {
-    static Landmark of(String key, String name, Vec3 at, String marker, int color) {
+  private record Landmark(UUID id, String name, Vec3 at, String marker, String picture, int color) {
+    static Landmark of(
+        String key, String name, Vec3 at, String marker, String picture, int color) {
       UUID id = UUID.nameUUIDFromBytes(("codecity:" + key).getBytes(StandardCharsets.UTF_8));
-      return new Landmark(id, name, at, marker, color);
+      return new Landmark(id, name, at, marker, picture, color);
     }
 
     private TrackedWaypoint waypoint() {
       Waypoint.Icon icon = new Waypoint.Icon();
       Identifier style = CodeCityMod.id(marker);
       icon.style = ResourceKey.create(WaypointStyleAssets.ROOT_ID, style);
-      icon.color = Optional.of(color);
+      // Without this the game draws it clear.
+      icon.color = Optional.of(ARGB.opaque(color));
       return TrackedWaypoint.setPosition(id, icon, BlockPos.containing(at));
     }
   }
@@ -82,8 +89,10 @@ public final class Landmarks {
     if (city == null || !SettingsLoader.landmarks()) return List.of();
     List<Landmark> out = new ArrayList<>();
     CityIcons.Gem gem = city.gem();
-    int color = SettingsLoader.gem().faces().getFirst();
-    out.add(Landmark.of("", "Start", new Vec3(gem.x(), gem.y(), gem.z()), "gem", color));
+    // The gem's own colors, the first for the gem and one each for the folders.
+    List<Integer> colors = SettingsLoader.gem().faces();
+    out.add(Landmark.of("", "Start", new Vec3(gem.x(), gem.y(), gem.z()), "gem", "gem",
+            colors.getFirst()));
     city.streets().stream()
         .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
         .sorted(Comparator.comparingInt((CityIcons.Street s) -> -s.facts().files()))
@@ -92,7 +101,8 @@ public final class Landmarks {
             s ->
                 out.add(
                     Landmark.of(
-                        s.path(), s.name(), new Vec3(s.x(), s.ground(), s.z()), "folder", WHITE)));
+                        s.path(), s.name(), new Vec3(s.x(), s.ground(), s.z()), "folder",
+                        "folder_0", colors.get(1 + (out.size() - 1) % (colors.size() - 1)))));
     return out;
   }
 
@@ -115,13 +125,17 @@ public final class Landmarks {
     Font font = mc.font;
     long away = Math.round(Math.hypot(facing.at.x - from.x, facing.at.z - from.z));
     String says = facing.name + "  " + away + " blocks";
-    int half = font.width(says) / 2;
+    int half = (MARKER + GAP + font.width(says)) / 2;
     int middle = g.guiWidth() / 2 + (int) (least * (ContextualBar.WIDTH - MARKER) / 2 / SIDE);
     ContextualBar bar = ContextualBar.EMPTY;
     int y = bar.top(mc.getWindow()) - font.lineHeight - 3;
     // Hearts and food are right over the bar.
     if (mc.gameMode != null && mc.gameMode.canHurtPlayer()) y -= 2 * MARKER + 2;
-    g.text(font, says, middle - half, y, WHITE, true);
+    g.blitSprite(
+        GuiPipeline.TEXTURED, CodeCityMod.id("hud/locator_bar_dot/" + facing.picture),
+        middle - half, y - (MARKER - font.lineHeight) / 2 - 1, MARKER, MARKER,
+        ARGB.opaque(facing.color));
+    g.text(font, says, middle - half + MARKER + GAP, y, WHITE, true);
   }
 
   private static double turn(Landmark l, Vec3 from, double yaw) {
