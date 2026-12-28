@@ -6,13 +6,13 @@ RING={(x,z) for x,z in ROUND if any((x+a,z+c) not in ROUND for a,c in((1,0),(-1,
 SIDES=((4,7,4,8,'south',1,0),(4,1,4,0,'north',1,0),(7,4,8,4,'east',0,1),(1,4,0,4,'west',0,1))
 for x,z in ROUND: p(x,0,z,stone(x,0,z) if (x,z) in RING else FL)
 for y in range(1,TOP_+1):
-    for x,z in RING: p(x,y,z,LOG if x in(2,6) and z in(2,6) else WALL)
+    for x,z in RING: p(x,y,z,(LOG if z>4 else BP) if x in(2,6) and z in(2,6) else WALL)
 # the way in
 door(b,4,7); p(4,3,7,log(LOG,'x')); p(4,0,8,st(C,'north')); p(3,0,8,st(C,'east')); p(5,0,8,st(C,'west'))
 # a small window to each other side
 for x,z,ox,oz,f,a,c in SIDES[1:]: pane(b,x,z,2); p(ox,1,oz,sl(BM,'top'))
 # ---------- the floor that repeats: a ring of beams, and a window over the door
-for x,z in RING: p(x,4,z,log(LOG,'x' if z in(1,7) else 'z') if not(x in(2,6) and z in(2,6)) else LOG)
+for x,z in RING: p(x,4,z,log(LOG,'x' if z in(1,7) else 'z') if not(x in(2,6) and z in(2,6)) else LOG if z>4 else BP)
 for x,z,ox,oz,f,a,c in SIDES:
     pane(b,x,z,6,7)
     for s in(-1,1):

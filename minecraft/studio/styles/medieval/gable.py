@@ -6,9 +6,11 @@ for y in range(4,T+1):
     for x in range(2,7): p(x,y,FR-1,WALL); p(x,y,2,WALL)
     for z in range(2,FR): p(2,y,z,WALL); p(6,y,z,WALL)
     for z in(1,4,7,FR): p(1,y,z,LOG); p(7,y,z,LOG)
+    for x in(2,6): p(x,y,FR-2,LOG)  # or an old corner loses both its walls and you look right through
 for y in range(4,T+1,4): bx(b,y,FR,1,7); bx(b,y,1,1,7); bz(b,y,1,2,FR-1); bz(b,y,7,2,FR-1)
-# next to the chimney a beam ends like a post would, and the plain back would turn it into wall
-for x,y in((2,4),(7,4),(2,8),(2,12),(2,16),(2,20)): p(x,y,1,BP)
+# these end at the chimney, where the plain back would take logs for posts and turn them into wall
+for y in range(4,T+1,4):
+    for x in range(2,8): p(x,y,1,BP)
 # ---------- ground: an arched door on the left, a shop window on the right
 for x in(2,4):
     for y in(0,1,2,3): p(x,y,FR-1,STONE)
@@ -22,16 +24,16 @@ def floor(y,kind):
     if kind=='one':  # one window with shutters and flowers
         pane(b,4,FR-1,y+1,y+2); shutters(b,(3,5),FR,(y+1,y+2)); p(4,y,FR,FL_AZ); bend(b,'south',FR,y+2,2,6)
     if kind=='two':  # two windows and a post between them
-        post(b,4,y,FR); pane(b,3,FR-1,y+1,y+2); pane(b,5,FR-1,y+1,y+2); shutters(b,(2,6),FR,(y+1,y+2))
+        post(b,4,y,FR); pane(b,3,FR-1,y+1,y+2); pane(b,5,FR-1,y+1,y+2); p(3,y,FR,AZ); p(5,y,FR,FL_AZ)
     if kind=='bay':  # a small room standing out on brackets
         for x in(2,6):
             post(b,x,y,FR); p(x,y+1,FR+1,LOG); p(x,y+2,FR+1,LOG)
-        for x in(3,4,5): pane(b,x,FR+1,y+1,y+2); p(x,y,FR,log(LOG,'x')); p(x,y+1,FR-1,None); p(x,y+2,FR-1,None)
-        post(b,4,y+1,FR+1,2)
+        for x in(3,4,5): pane(b,x,FR+1,y+1,y+2); p(x,y,FR,WALL); p(x,y+1,FR-1,None); p(x,y+2,FR-1,None)
+        p(4,y+1,FR+1,WALL); p(4,y+2,FR+1,WALL)
         for x in range(2,7): p(x,y,FR+1,st(BM,'north','top')); p(x,y+3,FR+1,st(RF,'north'))
     if kind=='plain':
         bend(b,'south',FR,y+2,2,6); pane(b,4,FR-1,y+1)
-    pane(b,6,8,y+1,y+2); pane(b,4,2,y+1,y+2)
+    pane(b,6,5,y+1,y+2); pane(b,4,2,y+1,y+2)
 for y,k in((5,'one'),(9,'two'),(13,'bay'),(17,'plain')): floor(y,k)
 # ---------- roof
 P=[T+v for v in(9.5,9,6,3,1)]

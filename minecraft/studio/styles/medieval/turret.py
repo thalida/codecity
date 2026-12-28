@@ -18,6 +18,7 @@ for y in range(4,T+4):
     for z in range(2,FR): p(2,y,z,WALL); p(W-3,y,z,WALL)
     for x in(1,W-2):
         for z in(1,FR): p(x,y,z,STONE)
+    for x in(2,W-3): p(x,y,FR-2,STONE)  # or an old corner loses both its walls and you look right through
 def ledge(y):
     for x in range(1,W-1):
         for z in(1,FR): p(x,y,z,STONE if x in(1,W-2) else sl(STB))

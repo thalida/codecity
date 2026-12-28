@@ -29,11 +29,15 @@ def gallery(y,rail):
 for y in range(1,T,4):
     for i,x0 in enumerate((1,W-6)): part(x0,y,'win' if (y//4+i)%2==0 else 'bend')
     gallery(y,y>1)
-    for x in((8,) if y==1 else (7,)): pane(b,x,7,y+1,y+2)
-    for x in(11,15): pane(b,x,7,y+1,y+2)
+    z=8 if y==1 else 7  # the way in is less deep, or you can't see the door from the side
+    if y==1: b.box(5,1,8,W-6,3,8,WALL)
+    for x in((8,) if y==1 else (7,)): pane(b,x,z,y+1,y+2)
+    for x in(11,15): pane(b,x,z,y+1,y+2)
     for x in(5,12,18): pane(b,x,2,y+1,y+2)
     pane(b,2,5,y+1,y+2); pane(b,W-3,5,y+1,y+2)
-door(b,7,7)
+# every third floor has a strip of roof over its gallery, so a tall one isn't all the same
+for x in range(GAL[0],GAL[1]+1): p(x,15,FR+1,st(RF,'north'))
+door(b,7,8)
 for x in range(6,W-6): p(x,0,FR+1,st(C,'north'))
 # ---------- roof
 P=[T+v for v in(9.5,9,7,5,3,2,1)]; G=[T+v for v in(7.5,7,4,1.5)]
