@@ -160,7 +160,7 @@ def main(out, names):
     colors, views, x = Colors(), [], GAP
     for name in names:
         size, blocks = load(name)
-        street = any(name.endswith(s) for s in ("lane", "street", "avenue", "crossing", "doorway", "plot"))
+        street = any(name.endswith(s) for s in ("lane", "street", "avenue", "crossing", "doorway", "plot", "plaza"))
         for way in ("front", "top") if street else ("front", "right", "back"):
             wide = size[2] if way == "right" else size[0]
             views.append((x, seen(blocks, size, way), size[2] if way == "top" else size[1]))

@@ -283,9 +283,9 @@ record MapPage(
   /** The gem that marks the start, at the page's edge if the start is off it. */
   void gem(double size, float z) {
     GemLook look = SettingsLoader.gem();
-    BlockRect p = city.plaza();
-    double x = Math.clamp(view.x((p.minX() + p.maxX()) / 2.0), 0, view.size());
-    double y = Math.clamp(view.y((p.minZ() + p.maxZ()) / 2.0), 0, view.size());
+    CityMap.Spot at = city.start();
+    double x = Math.clamp(view.x(at.x()), 0, view.size());
+    double y = Math.clamp(view.y(at.z()), 0, view.size());
     double bob = Math.sin(seconds * look.bobs()) * size * 0.12;
     double turn = seconds * look.spin();
     double tall = size * 0.75;

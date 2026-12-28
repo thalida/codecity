@@ -116,7 +116,7 @@ final class PreviewTab extends EditorScreen.Tab {
   List<CityIcons.Street> street() {
     if (made() == null) return List.of();
     AABB plot = Look.around(made().plot());
-    if (made().use() == Use.STREET) {
+    if (isRoad(made().use())) {
       Vec3 top = made().top();
       return List.of(
           new CityIcons.Street(
@@ -134,21 +134,21 @@ final class PreviewTab extends EditorScreen.Tab {
             folder(), ui.draft().air()));
   }
 
+  private static boolean isRoad(Use use) {
+    return use == Use.STREET || use == Use.MAIN;
+  }
+
   List<Record> lookedAt() {
     if (!looked || made() == null) return List.of();
     return List.copyOf(made().use() == Use.BUILDING ? icon() : street());
   }
 
-  /** Behind the start of the widest street, as it is for a big city's main street. */
+  /** Over the main street's gate, as in a city. */
   List<CityIcons.Gem> gem() {
-    if (made() == null || made().use() != Use.STREET) return List.of();
-    float widest = Look.blocks(SettingsLoader.worldLayout().tiers().getLast().width());
-    if (wide < widest) return List.of();
-    AABB plot = Look.around(made().plot());
+    if (made() == null || made().use() != Use.MAIN) return List.of();
+    Vec3 top = made().top();
     return List.of(
-        new CityIcons.Gem(
-            (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + widest,
-            widest, "codecity"));
+        new CityIcons.Gem((float) top.x, (float) top.y, (float) top.z, wide, "codecity"));
   }
 
   private static BlockRect road(double minX, double minZ, double maxX, double maxZ) {
@@ -187,6 +187,10 @@ final class PreviewTab extends EditorScreen.Tab {
   private static void use(Use now) {
     if (now == Use.BILLBOARD && use != now) wide = deep = BOARD;
     if ((now == Use.WALL || now == Use.EMPTY) && use != now) wide = deep = USUAL;
+    if (now == Use.PLAZA && use != now) {
+      wide = Look.blocks(SettingsLoader.worldPlaza().width());
+      deep = Look.blocks(SettingsLoader.worldPlaza().depth());
+    }
     use = now;
   }
 
@@ -275,7 +279,7 @@ final class PreviewTab extends EditorScreen.Tab {
       FileCard.draw(
           ui.g, i, new FileCard.Door(90, false, room), ui.middle() + 6, EditorScreen.TOP + 6,
           room - 12);
-    if (made() != null && made().use() == Use.STREET)
+    if (made() != null && isRoad(made().use()))
       for (CityIcons.Street i : street())
         FileCard.draw(
             ui.g, i, ui.middle() + 6, EditorScreen.TOP + 6, room - 12);

@@ -3,6 +3,7 @@ entrance, and y is 0 at the ground. The middle column repeats, so a road can hav
 
 import random
 import re
+from math import atan2, hypot, pi
 
 GRASS = ("grass_block",)
 LEAF = "leaf_litter[segment_amount="
@@ -48,7 +49,8 @@ class Road:
         """What gathers on it wherever nothing stands: leaves on some spots, moss on the others. Within
         `edge` of a side it gets thicker."""
         for x, y, z in list(self.blocks):
-            if y or (x, 1, z) in self.blocks:
+            lawn = self.blocks[x, y, z] == "minecraft:" + GRASS[0] and (x, y, z) not in self.marks
+            if y or lawn or (x, 1, z) in self.blocks or self.marks.get((x, y, z)) in GEM_FLOOR:
                 continue
             side = "edge" if min(x, self.wide - 1 - x) < edge else "road"
             if (x * 7 + z * 13 + x * z * 5) % 11 < 6:
@@ -216,6 +218,126 @@ def square(ground, edge, curb):
     r.curb(curb, ends=False)
     r.cover()
     return r
+
+
+COURT = (25, 28)  # as wide and as deep as the place people arrive is unless a setting changes it
+COURT_RING = 12  # the row its middle is on, with the gate at row 0 and people arriving at the far end
+
+
+def rounded(radius):
+    """Corners cut in a curve, for `court`."""
+    return lambda a, b: a >= radius or b >= radius or (radius - a - 0.5) ** 2 + (radius - b - 0.5) ** 2 <= radius**2
+
+
+def slanted(cut):
+    return lambda a, b: a + b >= cut
+
+
+def stepped(steps, size):
+    return lambda a, b: a // size + b // size >= steps
+
+
+def court(shape, ground, edge, curb):
+    """The open place before the main gate. shape(a, b) says what is part of it, counting from the nearest
+    sides, and ground(x, z) says each spot's block, counting from its middle. The kerb leaves the widest gate
+    open."""
+    wide, deep = COURT
+    r = Road(wide, deep, "plaza")
+    r.across, r.back = [(4, 4), (20, 20)], [(4, 4), (22, 22)]
+    mid = wide // 2
+
+    def inside(x, z):
+        if z < 0 and abs(x - mid) < 9:
+            return True
+        return 0 <= x < wide and 0 <= z < deep and shape(min(x, wide - 1 - x), min(z, deep - 1 - z))
+
+    for x in range(wide):
+        for z in range(deep):
+            if not inside(x, z):
+                r.put(x, 0, z, *GRASS)
+            elif all(inside(*c) for c in ((x - 1, z), (x + 1, z), (x, z - 1), (x, z + 1))):
+                r.put(x, 0, z, *ground(x - mid, z - COURT_RING))
+            else:
+                r.put(x, 0, z, *edge)
+                r.put(x, 1, z, *curb)
+            if r.marks.get((x, 0, z)) in GEM_FLOOR and (x + z) % 3 == 0:
+                r.put(x, 1, z, *OVER)  # nobody sees it, but the colors stay bright at night
+    return r
+
+
+# The colors of CodeCity's gem, the way they go around it.
+GEM_COLORS = ("pink", "orange", "yellow", "lime", "cyan", "light_blue", "blue", "magenta")
+GEM_LABELS = [f"gem {c.replace('_', ' ')}" for c in GEM_COLORS]
+GEM_SIDES = [(f"{c}_stained_glass", label) for c, label in zip(GEM_COLORS, GEM_LABELS)]
+GEM_FLOOR = [f"{label} floor" for label in GEM_LABELS]
+INSIDE = ("sea_lantern", "light in the gem")
+OVER = ("light[level=15,waterlogged=false]", "light over the gem")
+
+
+def gem_floor(material):
+    """The gem's colors for the ground, in concrete or what else comes in all of them."""
+    return [(f"{c}_{material}", label) for c, label in zip(GEM_COLORS, GEM_FLOOR)]
+
+
+def gem_rows(material):
+    """What age does to the gem's colors: glass clouds over, the ground fades, and the lights over it dim."""
+    clouded = lambda c: {"patch": 1, 0: [c], 50: [(c, 85), ("gray_stained_glass", 15)], 100: [(c, 60), ("gray_stained_glass", 40)]}
+    faded = lambda c, old: {"patch": 1, 0: [c], 50: [(c, 80), (old, 20)], 100: [(c, 35), (old, 65)]}
+    lit = {0: ["light[level=15]"], 50: ["light[level=13]"], 100: ["light[level=9]"]}
+    floor = {label: faded(new, f"{c}_terracotta") for c, (new, label) in zip(GEM_COLORS, gem_floor(material))}
+    return {label: clouded(glass) for glass, label in GEM_SIDES} | floor | {OVER[1]: lit, INSIDE[1]: bulbs(INSIDE[0])}
+
+
+TURN = str.maketrans("12345678/\\[]", "87654321\\/][")
+
+
+def city_gates(roads, drawings, key, finish=None):
+    """The main street's own gates, one for each width: each holds the city's gem over it the way a ring holds
+    its stone. They stand where the ordinary gate of that road was. A drawing is only the left half and
+    the middle column, from the top down, with 1 to 8 for the gem's colors, lit from inside, and how many of its
+    lowest rows are three blocks thick."""
+    out = {}
+    for road in roads:
+        wide = road().wide
+        out[f"city_gate_{wide}"] = lambda road=road: city_gate(road(), *drawings[road().wide], key, finish)
+    return out
+
+
+def city_gate(r, thick, half, key, finish):
+    first = max(end for _, end in r.back) + 1
+    planted = lambda x, y, z: y == 1 and "soil" in r.marks.get((x, 0, z), "")
+    for at in [c for c in r.blocks if c[2] >= first and c[1] > 0 and not planted(*c)]:
+        del r.blocks[at]
+        r.marks.pop(at, None)
+    m = (first + r.deep - 1) // 2
+    rows = [h + h[-2::-1].translate(TURN) for h in half]
+    sides = {str(i): side for i, side in enumerate(GEM_SIDES, 1)}
+    r.front(m, rows, key | {i: INSIDE for i in sides})
+    for z in (m - 1, m + 1):
+        r.front(z, rows[-thick:], key | sides)
+    if finish:
+        finish(r, m - 1)
+    r.use = "main"
+    r.cover()
+    return r
+
+
+def sector(x, z):
+    """Which of the gem's eight sides a spot is on, seen from above, and how far it is from the nearest line
+    between two of them."""
+    turn = (atan2(x, -z) / (2 * pi) * 8) % 8
+    off = hypot(x, z) * abs(((turn + 0.5) % 1 - 0.5)) * pi / 4
+    return int(turn), off
+
+
+def ring(x, z):
+    """How far off the middle a spot is, for round rings."""
+    return round(hypot(x, z))
+
+
+def octagon(x, z):
+    """How far off the middle a spot is, for rings with eight sides."""
+    return max(abs(x), abs(z), round((abs(x) + abs(z)) * 0.7071))
 
 
 def doorway(path, side, foot, lamp):

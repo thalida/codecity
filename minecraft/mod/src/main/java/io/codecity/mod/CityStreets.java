@@ -108,7 +108,7 @@ final class CityStreets {
     List<Piece> crossings = new ArrayList<>();
     for (StreetPlan p : plans) {
       Turned road = new Turned(p.road(), p.entrance());
-      Piece piece = eras == null ? null : piece(p, Use.STREET, road, packs, eras);
+      Piece piece = eras == null ? null : piece(p, kind(p), road, packs, eras);
       Vec3 plain = top(null, road);
       Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
       double out =
@@ -118,6 +118,10 @@ final class CityStreets {
       double era = (double) style / Math.max(1, packs.ages().size() - 1);
       entrances.add(new Entrance(p, top, out, air, style, era));
       if (piece == null) continue;
+      if (p.from() == null) {
+        Piece plaza = piece(p, Use.PLAZA, new Turned(city.plaza(), p.entrance()), packs, eras);
+        if (plaza != null) add(plaza);
+      }
       add(piece);
       if (look.ends()) end(p, road, packs, eras);
       for (StreetPlan side : p.leaving()) {
@@ -154,7 +158,7 @@ final class CityStreets {
     for (StreetPlan p : StreetPlan.of(city)) {
       Turned road = new Turned(p.road(), p.entrance());
       if (road.wide() <= 0 || road.deep() <= 0) continue;
-      drawing(Use.STREET, ground(p, road, look), p.facts().created(), packs, eras)
+      drawing(kind(p), ground(p, road, look), p.facts().created(), packs, eras)
           .ifPresent(d -> out.put(path(p), gate(road, d.pack.entrance(d.name)).at()));
     }
     return out;
@@ -170,7 +174,7 @@ final class CityStreets {
       // The street grows by the room its gate gets, so a short one mustn't rule a deep gate out.
       Ground longest =
           new Ground(p.street().width(), ROOM, p.facts().age() * look.wear(), number(p));
-      drawing(Use.STREET, longest, p.facts().created(), packs, eras)
+      drawing(kind(p), longest, p.facts().created(), packs, eras)
           .ifPresent(d -> out.put(path(p), d.pack.entrance(d.name).deep()));
     }
     return out;
@@ -187,6 +191,14 @@ final class CityStreets {
 
   private static long number(StreetPlan p) {
     return CityBuildings.number(p.street().path());
+  }
+
+  private static Use kind(StreetPlan p) {
+    return p.from() == null ? Use.MAIN : Use.STREET;
+  }
+
+  private static boolean isRoad(Use use) {
+    return use == Use.STREET || use == Use.MAIN;
   }
 
   private static String path(StreetPlan p) {
@@ -235,6 +247,8 @@ final class CityStreets {
         if (style < 0 || style >= all) continue;
         BuildingPack pack = packs.pack(style, ground.seed());
         Optional<String> name = pack.piece(use, ground);
+        // A main street without a gate of its own gets one like the others.
+        if (name.isEmpty() && use == Use.MAIN) name = pack.piece(Use.STREET, ground);
         if (name.isPresent()) {
           // A street that borrows another style's drawing isn't at either end of that one.
           double part = style == own ? eras.part(created) : 50;
@@ -324,7 +338,7 @@ final class CityStreets {
     Laid laid = p.pack().lay(p.name(), p.ground, p.drawing.palette, builder);
     Set<BlockPos> gone = new HashSet<>();
     double last = Double.NEGATIVE_INFINITY;
-    int entrance = p.use == Use.STREET ? p.pack().entrance(p.name()).deep() : 0;
+    int entrance = isRoad(p.use) ? p.pack().entrance(p.name()).deep() : 0;
     int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack().ownDepth(p.name()) : 0;
     // Whatever leaves at the very end goes past what stands in front of the wall there.
     if (p.use == Use.WALL || p.use == Use.END)
@@ -345,7 +359,7 @@ final class CityStreets {
     for (Stands s : all) {
       // The arch stays whatever is beside it, but the curb still opens for a door.
       boolean edge = s.blocks.stream().allMatch(b -> curb(laid.blocks().get(b)));
-      if (p.use == Use.STREET && s.near <= entrance && !edge) {
+      if (isRoad(p.use) && s.near <= entrance && !edge) {
         last = Math.max(last, s.far);
         // A curb or step that touches the arch still opens for a door.
         s.blocks.stream()
@@ -361,14 +375,14 @@ final class CityStreets {
       boolean lies = s.blocks.size() == 1;
       // Things across the road from each other are as far along it, and stay a pair.
       boolean close =
-          p.use == Use.STREET && !lies && s.near != last && s.near - last < look.lampRoom();
+          isRoad(p.use) && !lies && s.near != last && s.near - last < look.lampRoom();
       if (close || s.blocks.stream()
               .anyMatch(b -> stops(laid.blocks().get(b)) && inTheWay(p, p.at.place(b)))) {
         gone.addAll(s.blocks);
       } else if (!lies) last = s.near;
     }
     Map<BlockPos, BlockState> blocks = laid.blocks();
-    if (p.use == Use.STREET) mend(blocks, gone, p);
+    if (isRoad(p.use)) mend(blocks, gone, p);
     // On the plot there is only a path: whatever stands there belongs to the building.
     blocks.keySet().stream().filter(b -> b.getY() >= 0 && b.getZ() < own).forEach(gone::add);
     Set<BlockPos> meant = Held.loose(blocks);
@@ -385,7 +399,7 @@ final class CityStreets {
           if (state.isAir() && to.getY() < CityBuildings.STREET) return;
           put(up ? out.stands : out.ground, to, state.rotate(p.at.turn()));
         });
-    if (p.use == Use.STREET) things(p, blocks, entrance, out.stands);
+    if (isRoad(p.use)) things(p, blocks, entrance, out.stands);
     return out;
   }
 
@@ -484,7 +498,7 @@ final class CityStreets {
     return chunks
         .getOrDefault(ChunkPos.pack(at.getX() >> 4, at.getZ() >> 4), List.of())
         .stream()
-        .filter(o -> o.use == Use.STREET && o.at.equals(road))
+        .filter(o -> isRoad(o.use) && o.at.equals(road))
         .anyMatch(
             o ->
                 gate(road, o.pack().entrance(o.name())).at().contains(at.getX(), at.getZ()));

@@ -17,7 +17,7 @@ BUILDINGS={'hut':('o',g('o',most=3)),'cottage':('g',g('g')),'townhouse':('h',g('
  'bothy':('bothy',g('bothy',most=3)),'loft':('loft',g('loft',most=3)),'slim_house':('gable',g('gable')),'turret_house':('turret',g('turret')),'inn':('inn',g('inn',most=12))}
 import boards,street
 STREETS=street.PIECES | boards.PIECES
-ROAD_LABELS=['path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
+ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='
 AGES=(90,100)  # which file ages use the pack
 MORE={'beside':4,'air':[

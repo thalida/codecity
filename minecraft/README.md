@@ -26,6 +26,7 @@ just mc-look owner/repo gates-0 # only the first era's gates by day, four of eac
 just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
 just mc-look owner/repo gem # only the gem at the start, from near and far
+just mc-look owner/repo plaza # only the landing area and main gate in every era; plaza-sizes the narrower gates
 just mc-look owner/repo names # only the name of a street of each width, from three sides
 just mc-look owner/repo grown # only the oldest streets there can be, in every era
 just mc-look owner/repo land # only the country around the city
@@ -127,7 +128,13 @@ beside a folder. It moves to whichever side of the arch you are on, in your own 
 only. The main street has none, as the city's name is right over it. Names over roofs are off, and `FILE_NAMES` turns them on. None of
 these are blocks or entities, so nothing about them is saved.
 
-**The gem** from the web app hangs over the plaza, with a light going up from inside it that
+**The main street's gate** is its own drawing (`city_gate_<width>`, use `main`), made to hold the gem
+over its middle and set with the gem's eight colors. **The landing area** (`plaza`, use `plaza`) is
+the gem seen from above, in each era's own stone. Both are drawn in `studio/styles/<era>/street.py`
+with the shared parts in `shared/streets.py`; `just mc-look owner/repo plaza` shows all five eras,
+and `plaza-sizes` the narrower gates.
+
+**The gem** from the web app hangs over that gate, with a light going up from inside it that
 shows from anywhere in the city (`GemRenderer`). It is a tesseract (`Tesseract`): two gems joined
 through a fourth direction, turning inside out, with the outer one half see-through. `START_GEM`'s form makes it one of two cubes, or the
 web app's plain gem. CodeCity's own `GEM` settings say how it looks and moves; `START_GEM` has its

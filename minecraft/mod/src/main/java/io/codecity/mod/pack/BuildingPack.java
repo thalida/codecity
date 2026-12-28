@@ -366,7 +366,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * The front of a road, before anything repeats.
    *
    * @param deep how many rows it has
-   * @param high how far it reaches above the ground
+   * @param high how far it reaches above the ground, or its middle does if it holds the city's gem
    * @param top how far from the front its highest part is
    * @param out how far anything on its upper half sticks out from there, to either side
    */
@@ -388,6 +388,14 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     for (BlockPos p : b.blocks().keySet())
       if (p.getZ() >= from && 2 * (p.getY() + 1 - b.ground()) > high)
         out = Math.max(out, Math.abs(b.size().getZ() - p.getZ() - 0.5 - top) + 0.5);
+    if (b.use() == Use.MAIN)
+      high =
+          b.blocks().keySet().stream()
+              .filter(p -> p.getZ() >= from && p.getX() == b.size().getX() / 2)
+              .filter(p -> !any.comesWithAge(b.label(p)))
+              .mapToInt(p -> p.getY() + 1 - b.ground())
+              .max()
+              .orElse(high);
     return new Entrance(b.size().getZ() - from, high, top, out);
   }
 

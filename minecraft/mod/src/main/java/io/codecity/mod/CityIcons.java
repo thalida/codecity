@@ -188,7 +188,7 @@ public record CityIcons(
   /**
    * Where the city's gem hangs.
    *
-   * @param y the ground under it
+   * @param y the top of the gate under it
    * @param street how wide the main street is
    * @param name the city's, floating over it
    */
@@ -225,21 +225,23 @@ public record CityIcons(
             .map(b -> icon(b, drawing.buildings()))
             .toList(),
         drawing.streets().entrances().stream().map(CityIcons::street).toList(),
-        gem(drawing.city()));
+        gem(drawing));
   }
 
-  /** In the middle of the plaza. */
-  private static Gem gem(City city) {
-    BlockRect on = city.plaza();
-    int wide =
-        city.streets().stream()
-            .filter(CityStreet::root)
-            .mapToInt(CityStreet::width)
-            .max()
-            .orElse(0);
-    return new Gem(
-        (on.minX() + on.maxX()) / 2f, CityBuildings.STREET, (on.minZ() + on.maxZ()) / 2f, wide,
-        city.name());
+  /** Over the gate of the main street, or as high as that street is wide if it has none. */
+  private static Gem gem(CityDrawing drawing) {
+    City city = drawing.city();
+    return drawing.streets().entrances().stream()
+        .filter(e -> e.street().from() == null)
+        .findFirst()
+        .map(
+            e -> {
+              int wide = e.street().street().width();
+              boolean open = e.top().y <= CityBuildings.STREET;
+              double y = open ? CityBuildings.STREET + wide : e.top().y;
+              return new Gem((float) e.top().x, (float) y, (float) e.top().z, wide, city.name());
+            })
+        .orElse(new Gem(0, CityBuildings.STREET, 0, 0, city.name()));
   }
 
   private static Street street(CityStreets.Entrance e) {

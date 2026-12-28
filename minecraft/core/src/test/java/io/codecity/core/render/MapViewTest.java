@@ -43,6 +43,16 @@ class MapViewTest {
   }
 
   @Test
+  void theStartIsWhereTheMainStreetLeavesThePlaza() {
+    City city = CityFactoryTest.city("weighted-200");
+    CityMap.Spot at = map(city).start();
+    BlockRect main =
+        city.streets().stream().filter(s -> s.root()).findFirst().orElseThrow().base();
+    assertEquals(main.maxZ(), at.z());
+    assertTrue(at.x() > main.minX() && at.x() < main.maxX());
+  }
+
+  @Test
   void northIsUpAndEastIsRight() {
     MapView view = new MapView(100, 200, 500, SIZE);
     assertEquals(64, view.x(100));

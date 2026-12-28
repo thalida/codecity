@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import LAMPS, Road, Side, dead_end, drops, grow, boulders, empty_plot, lanterns, mossy, paved as road, pieces, plot, plot_marks, square, thing, toward
+from streets import boulders, city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, mossy, paved as road, pieces, plot, plot_marks, ring, Road, rounded, sector, Side, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -310,7 +310,7 @@ def high_street():
     pier(r, m, 11)
     lanterns_down(r, m, (3, 6, 1), (4, 7, 2), (6, 7, 1), (7, 6, 2))
     r.put(5, 8, m, "spore_blossom", "hanging flower")
-    flowers(r, (0, m - 3, "flowering_azalea"), (10, m - 3, "poppy"), (9, m - 3, "allium"))
+    flowers(r, (0, m - 4, "flowering_azalea"), (10, m - 4, "poppy"), (9, m - 4, "allium"))
     wayside(r, (2, 1, False), (3, 2, True), (3, 1, True), (7, 1, False), (8, 2, False), (10, 1, True), (11, 1, True), (12, 2, False),
             (15, 1, False), (16, 2, True))
     burst(r, (1, 14, m), (9, 14, m), (9, 15, m), (5, 9, m + 1), (5, 9, m - 1))
@@ -349,7 +349,7 @@ def avenue():
     tower(Side(r, True), m, 10, 16)
     lanterns_down(r, m, (5, 7, 1), (6, 8, 3), (8, 8, 2), (9, 7, 2))
     r.put(7, 9, m, "spore_blossom", "hanging flower")
-    flowers(r, (0, m - 4, "flowering_azalea"), (1, m - 4, "open_eyeblossom"), (14, m - 4, "allium"), (13, m - 4, "flowering_azalea"))
+    flowers(r, (0, m - 3, "flowering_azalea"), (1, m - 3, "open_eyeblossom"), (14, m - 3, "allium"), (13, m - 3, "flowering_azalea"))
     wayside(r, (2, 1, False), (2, 2, True), (3, 3, False), (3, 1, True), (7, 1, False), (7, 2, False), (8, 3, True), (10, 1, True),
             (10, 2, True), (11, 1, False), (12, 3, False), (15, 2, False), (16, 1, True), (16, 3, True))
     burst(r, (7, 10, m + 1), (7, 11, m + 1), (7, 10, m - 1))
@@ -485,10 +485,129 @@ def empty():
     return empty_plot(("dirt_path", "door path"), ("cobblestone_slab[type=bottom]", "site stones"), ("cobblestone_stairs[facing=north]", "site step"), ("spruce_fence", "site post"), ("lantern", "door lamp"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("spruce_log[axis=x]", "site goods"))
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+FLOOR = gem_floor("concrete_powder")
+
+
+def plaza():
+    """The gem as a rose window laid in the ground: eight petals of bright pigment between ribs of stone."""
+    def ground(x, z):
+        far, (side, off) = ring(x, z), sector(x, z)
+        if far <= 9:
+            if far in (2, 9) or far > 2 and off < 0.6:
+                return FLAGS
+            return FLOOR[side] if far > 2 else CARVED if far == 0 else ("calcite", "gem middle")
+        if abs(x) < 3:
+            return FLAGS if abs(x) == 2 or z % 3 == 0 else PAVED
+        return VERGE if (x * 7 + z * 13 + x * z * 3) % 17 < 2 else PAVED
+
+    r = court(rounded(8), ground, EDGE, CURB)
+    for x, z in ((1, 7), (1, 17), (4, 24)):
+        r.both(x, 1, z, *FOOT)
+        r.both(x, 2, z, *STANDS)
+    crystal(r, 3, 1, 3, tall=1)
+    r.both(4, 1, 3, "medium_amethyst_bud[facing=up]", "small crystals")
+    wayside(r, (20, 2, False), (21, 3, True), (22, 2, True), (23, 4, False), (4, 4, True), (4, 3, False))
+    r.cover()
+    return r
+
+
+def braced(r, first):
+    """What grows on a gate, and wild crystals breaking out of its shoulders."""
+    top = max(y for x, y, z in r.blocks if z == first and x == 0)
+    burst(r, (0, top - 1, first), (r.wide - 1, 4, first), wild=True)
+    overgrow(r, first)
+
+
+# What holds the gem in medieval times: rough horns of stone that turn to crystal at their tips.
+CITY_GATES = {
+    15: (13, [
+        "   a    ",
+        "  AA    ",
+        " AA     ",
+        "SA      ",
+        "SS      ",
+        "SS      ",
+        "SS      ",
+        "]SS     ",
+        " ]SS    ",
+        "  ]SSSSS",
+        " /1234SA",
+        " /SSSSSS",
+        "/SSS[ l ",
+        "SSS[    ",
+        "SSS     ",
+        "SSS     ",
+        "SSS     ",
+        "FSS     ",
+        "FFF     ",
+    ]),
+    11: (10, [
+        "  a   ",
+        " AA   ",
+        "SA    ",
+        "SS    ",
+        "SS    ",
+        "]S    ",
+        " ]SS  ",
+        "  ]SSS",
+        "/1234A",
+        "SS[   ",
+        "SS    ",
+        "SS    ",
+        "SS    ",
+        "SS    ",
+        "FS    ",
+        "FF    ",
+    ]),
+    9: (9, [
+        " a   ",
+        " A   ",
+        "SA   ",
+        "S    ",
+        "S    ",
+        "]S   ",
+        " ]SSS",
+        "1234A",
+        "S[   ",
+        "S    ",
+        "S    ",
+        "S    ",
+        "S    ",
+        "F    ",
+        "F    ",
+    ]),
+    7: (8, [
+        "a   ",
+        "A   ",
+        "A   ",
+        "S   ",
+        "SS  ",
+        "]SSA",
+        "S[  ",
+        "1   ",
+        "2   ",
+        "3   ",
+        "4   ",
+        "S   ",
+        "F   ",
+    ]),
+    5: (7, [
+        "a  ",
+        "SSA",
+        "1[ ",
+        "2  ",
+        "3  ",
+        "4  ",
+        "F  ",
+    ]),
+}
+
+
+PIECES = THINGS | pieces(lane, street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
-ROWS = {
+ROWS = gem_rows("concrete_powder") | {
+    "gem middle": {50: [("calcite", 75), ("diorite", 25)], 100: [("calcite", 30), ("diorite", 70)]},
     "pot": {"patch": 1, 50: [("potted_poppy", 40), ("potted_fern", 60)], 100: [("potted_fern", 30), ("potted_dead_bush", 70)]},
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("cobblestone", 25), ("andesite_slab", 20), ("stone_slab", 15)], 100: [("air", 10), ("short_grass", 30), ("mossy_cobblestone", 30), ("mossy_cobblestone_slab", 30)]},
     "plot weeds": {"patch": 1, 0: [("air", 45), ("short_grass", 30), ("fern", 15), ("oxeye_daisy", 10)], 50: [("air", 25), ("short_grass", 35), ("fern", 25), ("moss_carpet", 15)], 100: [("short_grass", 25), ("fern", 30), ("moss_carpet", 25), ("dead_bush", 8), ("brown_mushroom", 12)]},

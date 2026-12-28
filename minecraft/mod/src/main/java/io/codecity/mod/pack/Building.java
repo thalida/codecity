@@ -74,6 +74,8 @@ public record Building(
     BUILDING,
     /** A road as long as it has to be, with its entrance at the front. */
     STREET,
+    /** The main street, whose gate holds the city's gem over its middle. */
+    MAIN,
     /** The middle of a road where another one leaves it. */
     CROSSING,
     /** Where a front door meets the road, which is the frontmost part. */
@@ -86,6 +88,8 @@ public record Building(
     EMPTY,
     /** What closes a road at its far end, right behind the last of it. */
     END,
+    /** Where people arrive, with the main street's gate at its back. */
+    PLAZA,
     /** Something beside a road, as big as it is drawn, with its back to the edge. */
     THING,
     /** A frame for a picture, set into a wall, with its front the way the wall faces. */

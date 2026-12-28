@@ -502,12 +502,12 @@
   "START_GEM": {
     "HEIGHT": {
       "kind": "slider",
-      "default": 2,
+      "default": 0.1,
       "label": "Gem height",
-      "tip": "How high the gem hangs over the start of the city, as a share of the main street's width.",
-      "min": 0.25,
-      "max": 6,
-      "step": 0.1
+      "tip": "How high the gem hangs over the middle of the main street's gate, as a share of that street's width.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
     },
     "BEAM": {
       "kind": "toggle",

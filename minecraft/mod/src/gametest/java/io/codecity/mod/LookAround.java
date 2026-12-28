@@ -136,7 +136,7 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
-                    "empty", "extras", "ends", "start", "flight")
+                    "empty", "extras", "ends", "start", "flight", "plaza", "plaza-sizes")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -209,6 +209,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("plots")) {
         plots(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").startsWith("plaza")) {
+        plazas(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("flight")) {
@@ -548,6 +552,70 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
+  /** Where people arrive, in each era, with the gate that holds the gem: the widest, then every width. */
+  private static void plazas(ClientGameTestContext game, TestSingleplayerContext world) {
+    boolean sizes = System.getProperty("codecity.look.only", "").endsWith("sizes");
+    if (!sizes) shoot(game, "plaza-city");
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    // The name over the city below would hang behind every one of these.
+    game.runOnClient(
+        mc -> {
+          WorldSettings s = WorldSettings.shipped();
+          s.set(new WorldSettings.Field("REPO_LABEL", "ENABLED"), false);
+          s.use();
+        });
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      for (int wide : sizes ? new int[] {11, 9, 7, 5} : new int[] {15}) {
+        CityIcons.Gem gem = world.getServer().computeOnServer(s -> plaza(s, row, wide));
+        game.runOnClient(mc -> GemRenderer.alsoShow(() -> List.of(gem)));
+        double middle = gem.x();
+        String name = "plaza-" + style + "-" + "%02d".formatted(wide);
+        world.getServer().runCommand("effect clear @a night_vision");
+        if (wide == 15) {
+          fly(game, world, middle, HIGH + 1.6, 25.5, 180, -14);
+          snap(game, name + "-arriving");
+          fly(game, world, middle, HIGH + 22, 30, 180, 50);
+          snap(game, name + "-above");
+        }
+        if (sizes) world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+        fly(game, world, middle, HIGH + 8, 12 + wide / 2.0, 180, -2);
+        snap(game, name + "-gate");
+        if (wide != 15) continue;
+        fly(game, world, middle + 16, HIGH + 9, 14, 135, 0);
+        snap(game, name + "-side");
+      }
+    }
+    game.runOnClient(mc -> GemRenderer.alsoShow(List::of));
+  }
+
+  private static CityIcons.Gem plaza(MinecraftServer server, int style, int wide) {
+    ServerLevel level = player(server).level();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    int plazaWide = (int) SettingsLoader.worldPlaza().width() / 4;
+    int plazaDeep = (int) SettingsLoader.worldPlaza().depth() / 4;
+    double age = 50 * SettingsLoader.streetLook().wear();
+    Ground open = new Ground(plazaWide, plazaDeep, age, style);
+    Ground road = new Ground(wide, 40, age, style);
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    pack.lay(pack.piece(Use.PLAZA, open).orElseThrow(), open, Optional.empty(), builder)
+        .blocks()
+        .forEach((p, s) -> all.put(p.offset(0, HIGH + 1, 0), s));
+    String gate = pack.piece(Use.MAIN, road).orElseThrow();
+    int in = (plazaWide - road.wide()) / 2;
+    pack.lay(gate, road, Optional.empty(), builder)
+        .blocks()
+        .forEach((p, s) -> all.put(p.offset(in, HIGH + 1, -road.deep()), s));
+    show(
+        level, all, new BlockPos(-12, HIGH, -road.deep()),
+        new BlockPos(plazaWide + 12, HIGH + 40, plazaDeep + 12));
+    BuildingPack.Entrance top = pack.entrance(gate);
+    return new CityIcons.Gem(
+        plazaWide / 2f, HIGH + 1 + top.high(), (float) -top.top(), road.wide(), "");
+  }
+
   private static Packs packs(MinecraftServer server) {
     return Packs.read(
         server.getResourceManager(), server.registryAccess().lookupOrThrow(Registries.BLOCK));
@@ -629,7 +697,7 @@ public final class LookAround implements FabricClientGameTest {
     }
     // Right under it the name has to stay upright whichever way you turn.
     for (int turned : new int[] {0, 100, 200}) {
-      fly(game, world, 0.5, 2, 9, turned, -84);
+      fly(game, world, 0.5, 2, 2, turned, -84);
       game.waitTicks(60);
       shoot(game, "gem-under-" + turned);
     }
@@ -1287,6 +1355,12 @@ public final class LookAround implements FabricClientGameTest {
 
   private static int chunks(ClientGameTestContext game) {
     return game.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount());
+  }
+
+  /** Of a small stage right here, which is all there within a second. */
+  private static void snap(ClientGameTestContext game, String name) {
+    game.waitTicks(25);
+    game.takeScreenshot(TestScreenshotOptions.of("look-" + name).withSize(1600, 1000));
   }
 
   private static void shoot(ClientGameTestContext game, String name) {

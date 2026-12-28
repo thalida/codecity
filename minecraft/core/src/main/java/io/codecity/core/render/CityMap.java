@@ -61,6 +61,16 @@ public record CityMap(
             .toList());
   }
 
+  /** Where the main street begins, at the edge of the plaza. */
+  public Spot start() {
+    boolean east = streets.stream().anyMatch(s -> s.along && s.at.grow(1).overlaps(plaza));
+    return east
+        ? new Spot(plaza.maxX(), (plaza.minZ() + plaza.maxZ()) / 2.0)
+        : new Spot((plaza.minX() + plaza.maxX()) / 2.0, plaza.minZ());
+  }
+
+  public record Spot(double x, double z) {}
+
   /** The whole city as a square picture, north up, a row at a time. */
   public int[] picture(int size, int empty) {
     int[] dots = new int[size * size];

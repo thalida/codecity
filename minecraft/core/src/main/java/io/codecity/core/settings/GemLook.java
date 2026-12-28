@@ -6,7 +6,7 @@ import java.util.List;
  * How the gem at the start of a city looks and moves. Sizes are in blocks, times in seconds.
  *
  * @param radius as a share of the main street's width, and never under {@code least}
- * @param lift from the ground to its lowest corner, as a share of the main street's width
+ * @param lift from the top of the main gate to its lowest corner, as a share of the main street's width
  * @param faces the colors its sides take in turn
  * @param opacity from 0, clear, to 1, solid
  * @param spin in radians a second

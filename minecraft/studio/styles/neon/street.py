@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 with upturned ends, one line of light, and crystals grown into their holograms."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, boulders, dead_end, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
+from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, plot_marks, sector, slanted, square, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -225,10 +225,124 @@ def empty():
     return empty_plot(("smooth_stone", "door path"), ("pearlescent_froglight", "site stones"), ("polished_blackstone_slab[type=bottom]", "site step"), ("polished_blackstone", "site post"), ("polished_blackstone_slab[type=bottom]", "site cap"), None, ("amethyst_block", "site goods"), posts=1)
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+FLOOR = gem_floor("concrete")
 
 
-ROWS = {
+def plaza():
+    """Only the gem's outline, in lines of its own light on dark ground: a small one inside a big one, joined at
+    every corner."""
+    def ground(x, z):
+        far, (side, off) = octagon(x, z), sector(x, z)
+        if far <= 9:
+            if far in (4, 9) or far > 4 and off < 0.5:
+                return FLOOR[side]
+            return CORE if far == 0 else DARK
+        if abs(x) == 3:
+            return LINE
+        return STRIPE if abs(x) < 3 and z < -9 and x % 2 == 0 else DARK
+
+    r = court(slanted(6), ground, KERB, CURB)
+    for x, z in ((1, 7), (1, 17), (5, 26)):
+        r.both(x, 1, z, *POST)
+        r.both(x, 2, z, *LAMP)
+    for z in (3, r.deep - 5):
+        r.both(3, 1, z, *GATE)
+        r.both(3, 2, z, *SHARD)
+        r.both(4, 1, z, "amethyst_cluster[facing=up]", "crystal tip")
+    r.cover()
+    return r
+
+
+# A dark frame with four slanted sides around the gem, and one line of light along the inside.
+CITY_GATES = {
+    15: (10, [
+        "     P  ",
+        "    PT  ",
+        "   PT   ",
+        "  PT    ",
+        " PT     ",
+        "PT      ",
+        "PT      ",
+        " PT     ",
+        "  PT    ",
+        "   PT   ",
+        "    DDDD",
+        " DDDDDDD",
+        "PPP1234C",
+        "DDDDDDDD",
+        "PHP     ",
+        "PHP     ",
+        "PHP     ",
+        "PHP     ",
+        "PHP     ",
+        "PPP     ",
+    ]),
+    11: (9, [
+        "   P  ",
+        "  PT  ",
+        " PT   ",
+        "PT    ",
+        "PT    ",
+        " PT   ",
+        "  PT  ",
+        "   PPP",
+        "   DDD",
+        "D1234C",
+        "DDDDDD",
+        "PH    ",
+        "PH    ",
+        "PH    ",
+        "PH    ",
+        "PH    ",
+        "PP    ",
+    ]),
+    9: (8, [
+        "  P  ",
+        " PT  ",
+        "PT   ",
+        "P    ",
+        "P    ",
+        "PT   ",
+        " PP  ",
+        "  DDD",
+        "1234C",
+        "DDDDD",
+        "P    ",
+        "P    ",
+        "P    ",
+        "P    ",
+        "P    ",
+    ]),
+    7: (7, [
+        " P  ",
+        "P   ",
+        "P   ",
+        "P   ",
+        " P  ",
+        "DDDC",
+        "P   ",
+        "1   ",
+        "2   ",
+        "3   ",
+        "4   ",
+        "P   ",
+    ]),
+    5: (6, [
+        "t  ",
+        "DDC",
+        "1  ",
+        "2  ",
+        "3  ",
+        "4  ",
+        "P  ",
+    ]),
+}
+
+
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+
+
+ROWS = gem_rows("concrete") | {
     "pot": {"patch": 1, 100: [("potted_warped_fungus", 40), ("potted_dead_bush", 60)]},
     "plot filler": {"patch": 1, 0: [("air", 15), ("warped_roots", 30), ("cobbled_deepslate", 30), ("cobbled_deepslate_slab", 25)], 100: [("air", 10), ("warped_roots", 40), ("cobbled_deepslate", 25), ("cobbled_deepslate_slab", 25)]},
     "plot weeds": {"patch": 1, 0: [("air", 45), ("warped_roots", 55)], 50: [("air", 25), ("warped_roots", 60), ("short_grass", 15)], 100: [("warped_roots", 55), ("short_grass", 20), ("moss_carpet", 15), ("dead_bush", 10)]},

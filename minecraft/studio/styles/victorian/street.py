@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B, sl, st
-from streets import LAMPS, bulbs, dead_end, doorway as door, drops, boulders, empty_plot, join, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
+from streets import boulders, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, mossy, octagon, overgrown, paved, pieces, plot, plot_marks, sector, slanted, square, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -417,9 +417,128 @@ def avenue_end():
     )
 
 
-PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+FLOOR = gem_floor("concrete")
+
+
+def plaza():
+    """The gem in colored tiles, with eight sides and a smaller one turned inside it, in a brick court."""
+    def ground(x, z):
+        far, (side, off) = octagon(x, z), sector(x, z)
+        if far <= 9:
+            if far in (4, 9) or far > 4 and off < 0.6:
+                return KERB
+            return SETT if far == 0 else FLOOR[side if far > 4 else (side + 4) % 8]
+        return KERB if abs(x) == 3 else SETT if abs(x) < 2 and z == 13 else BRICK
+
+    r = court(slanted(5), ground, KERB, CURB)
+    for x, z in ((1, 7), (1, 17), (5, 26)):
+        gas_lamp(r, x, z), gas_lamp(r, r.wide - 1 - x, z)
+    for x in (2, r.wide - 3):
+        beds(r, (x, 4), (x, 21), (x, 22))
+    for x in (3, r.wide - 4):
+        beds(r, (x, 3), (x, 23))
+    finish(r)
+    return r
+
+
+HELD = {"T": ("polished_calcite", "trim"), "F": ("stone_bricks", "base"), "B": PIER, "I": ("nether_brick_fence", "lamp post"),
+        "g": ("glass", "gate glass"), "^": SPIKE, "C": GEM}
+
+
+# A slender white iron ring around the gem, on a gate of brick, glass and white iron.
+CITY_GATES = {
+    15: (8, [
+        "     ^  ",
+        "     T  ",
+        "   TT   ",
+        "  T     ",
+        " T      ",
+        " T      ",
+        "T       ",
+        "T       ",
+        "T       ",
+        "T       ",
+        " T      ",
+        "  T     ",
+        "   TT   ",
+        "   TTTTT",
+        "TTT1234C",
+        "TTTTTTTT",
+        "TgTI    ",
+        "TgT     ",
+        "TgT     ",
+        "TgT     ",
+        "TgT     ",
+        "FFF     ",
+    ]),
+    11: (7, [
+        "   ^  ",
+        "   T  ",
+        " TT   ",
+        " T    ",
+        "T     ",
+        "T     ",
+        "T     ",
+        "T     ",
+        " T    ",
+        " TT   ",
+        "  TTTT",
+        "T1234C",
+        "TTTTTT",
+        "BTI   ",
+        "BT    ",
+        "BT    ",
+        "BT    ",
+        "FF    ",
+    ]),
+    9: (7, [
+        "  ^  ",
+        "  T  ",
+        " T   ",
+        "T    ",
+        "T    ",
+        "T    ",
+        "T    ",
+        " T   ",
+        "  TTT",
+        "1234C",
+        "TTTTT",
+        "TI   ",
+        "T    ",
+        "T    ",
+        "T    ",
+        "F    ",
+    ]),
+    7: (6, [
+        " ^  ",
+        " T  ",
+        "T   ",
+        "T   ",
+        "T   ",
+        " T  ",
+        "TTTC",
+        "1I  ",
+        "2   ",
+        "3   ",
+        "4   ",
+        "T   ",
+        "F   ",
+    ]),
+    5: (6, [
+        "^  ",
+        "TTC",
+        "1  ",
+        "2  ",
+        "3  ",
+        "4  ",
+        "F  ",
+    ]),
+}
+
+
+PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
 STONES = {0: ["stone_bricks"], 50: [("stone_bricks", 70), ("cracked_stone_bricks", 30)], 100: [("stone_bricks", 20), ("cracked_stone_bricks", 30), ("mossy_stone_bricks", 50)]}
-ROWS = {
+ROWS = gem_rows("concrete") | {
     "pot": {"patch": 1, 50: [("potted_flowering_azalea_bush", 40), ("potted_azalea_bush", 60)], 100: [("potted_azalea_bush", 30), ("potted_dead_bush", 70)]},
     "plot filler": {"patch": 1, 0: [("air", 15), ("fern", 25), ("bricks", 25), ("brick_slab", 20), ("azalea", 15)], 100: [("air", 10), ("fern", 30), ("mud_bricks", 30), ("mossy_stone_brick_slab", 30)]},
     "plot weeds": {"patch": 1, 0: [("air", 45), ("fern", 35), ("azure_bluet", 10), ("pink_tulip", 10)], 50: [("air", 25), ("fern", 45), ("short_grass", 20), ("moss_carpet", 10)], 100: [("fern", 45), ("short_grass", 20), ("moss_carpet", 20), ("dead_bush", 15)]},

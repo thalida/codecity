@@ -2,17 +2,22 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.pack.Air;
+import io.codecity.core.render.BlockGrid;
+import io.codecity.core.settings.GemLook;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Packs;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -56,6 +61,37 @@ public class CityBuildingsGameTest {
                     }
                   t.assertTrue(fits > 0, pack.draft().name() + " " + name + " never fits");
                 });
+    t.succeed();
+  }
+
+  /** You can walk under it, and what holds the gem never cuts into it. */
+  @GameTest
+  public void everyMainGateHoldsTheGem(GameTestHelper t) {
+    GemLook gem = SettingsLoader.gem();
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (var tier : SettingsLoader.worldLayout().tiers()) {
+          int wide = BlockGrid.edge(tier.width());
+          Ground road = new Ground(wide, 40, 0, 0);
+          String name = pack.piece(Use.MAIN, road).orElse(null);
+          String what = pack.draft().name() + " " + wide + " wide";
+          t.assertTrue(name != null, what + " has no gate for the main street");
+          BuildingPack.Entrance e = pack.entrance(name);
+          double radius = gem.radius(wide);
+          double middle = e.high() + wide * gem.lift() + radius;
+          pack.lay(name, road, Optional.empty(), new Builder(blocks))
+              .blocks()
+              .forEach(
+                  (p, state) -> {
+                    if (state.isAir() || road.deep() - p.getZ() > e.deep()) return;
+                    double off = Math.hypot(p.getX() + 0.5 - wide / 2.0, road.deep() - p.getZ() - 0.5 - e.top());
+                    boolean inside = off + Math.abs(p.getY() + 0.5 - middle) < radius;
+                    t.assertTrue(!inside, what + " cuts into the gem at " + p);
+                    boolean way = p.getX() == wide / 2 && p.getY() >= 0 && p.getY() < 3;
+                    t.assertTrue(!way || BuildingPack.low(state), what + " can't be walked through at " + p);
+                  });
+        }
     t.succeed();
   }
 

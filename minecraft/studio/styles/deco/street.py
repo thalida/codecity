@@ -1,6 +1,8 @@
 """The Art deco streets: cream stone with black chevrons, stepped pylons, and tall square lamps."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, drops, boulders, dead_end, empty_plot, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
+from math import atan2, pi
+
+from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, ring, sector, square, stepped, thing, whole
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -367,9 +369,127 @@ def avenue_end():
     )
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+FLOOR = gem_floor("concrete")
+
+
+def plaza():
+    """The gem as a sunburst: eight rays of its colors in black, with gold around the middle, and black arrows that
+    point to the gate."""
+    def ground(x, z):
+        far = ring(x, z)
+        side, off = sector(x, z)
+        if far <= 9:
+            if far in (0, 3):
+                return GOLD
+            middle = abs((atan2(x, -z) / (2 * pi) * 8) % 1 - 0.5)
+            return BLACK if far == 9 or middle > 0.27 or far < 3 else FLOOR[side]
+        if abs(x) < 4:
+            return BLACK if abs(x) == 3 or (z + abs(x)) % 4 == 3 else CREAM
+        return KERB if abs(x) == 10 else CREAM
+
+    r = court(stepped(2, 2), ground, BLACK, CURB)
+    for x, z in ((1, 7), (1, 17), (5, 26)):
+        r.both(x, 1, z, *FOOT)
+        r.both(x, 2, z, *GLOW)
+        r.both(x, 3, z, *CAP)
+    for z in (2, r.deep - 5):
+        r.both(3, 1, z, *FOOT)
+        r.both(3, 2, z, *HEDGE)
+    r.cover()
+    return r
+
+
+# Fluted pylons whose steps open upward around the gem like a fan, edged in gold.
+CITY_GATES = {
+    15: (11, [
+        "Y       ",
+        "P       ",
+        "PF      ",
+        "PF      ",
+        "PFY     ",
+        "PFY     ",
+        "PFY     ",
+        "PFY     ",
+        "PFPY    ",
+        "PFPPY   ",
+        "PFPPPYYY",
+        "PFP1234C",
+        "PFPPPPPP",
+        "PFP     ",
+        "PFP     ",
+        "PFP     ",
+        "PFP     ",
+        "PFP     ",
+        "PFP     ",
+        "KKK     ",
+    ]),
+    11: (9, [
+        "Y     ",
+        "P     ",
+        "PF    ",
+        "PF    ",
+        "PF    ",
+        "PF    ",
+        "PFY   ",
+        "PFPY  ",
+        "PFPPYY",
+        "P1234C",
+        "PFPPPP",
+        "PF    ",
+        "PF    ",
+        "PF    ",
+        "PF    ",
+        "PF    ",
+        "KK    ",
+    ]),
+    9: (8, [
+        "Y    ",
+        "P    ",
+        "P    ",
+        "P    ",
+        "P    ",
+        "PF   ",
+        "PFY  ",
+        "PFPYY",
+        "1234C",
+        "PPPPP",
+        "P    ",
+        "P    ",
+        "P    ",
+        "P    ",
+        "P    ",
+        "K    ",
+    ]),
+    7: (7, [
+        "Y   ",
+        "P   ",
+        "P   ",
+        "P   ",
+        "PY  ",
+        "PPYC",
+        "P   ",
+        "1   ",
+        "2   ",
+        "3   ",
+        "4   ",
+        "P   ",
+        "K   ",
+    ]),
+    5: (6, [
+        "Y  ",
+        "PPC",
+        "1  ",
+        "2  ",
+        "3  ",
+        "4  ",
+        "K  ",
+    ]),
+}
+
+
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]
-ROWS = {
+ROWS = gem_rows("concrete") | {
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("blackstone", 30), ("blackstone_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("blackstone", 25), ("blackstone_slab", 30)]},
     "plot weeds": {"patch": 1, 0: [("air", 50), ("short_grass", 40), ("dandelion", 10)], 50: [("air", 30), ("short_grass", 50), ("fern", 20)], 100: [("short_grass", 45), ("fern", 20), ("moss_carpet", 20), ("dead_bush", 15)]},
     "plot stone": {"patch": 1, 0: [("blackstone", 55), ("polished_blackstone_bricks", 25), ("gilded_blackstone", 20)], 50: [("blackstone", 70), ("cracked_polished_blackstone_bricks", 20), ("gilded_blackstone", 10)], 100: [("blackstone", 65), ("cracked_polished_blackstone_bricks", 35)]},

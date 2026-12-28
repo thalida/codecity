@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import LAMPS, Road, bulbs, dead_end, doorway as door, boulders, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
+from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, plot_marks, ring, rounded, sector, square, thing, whole
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -295,11 +295,121 @@ def empty():
     return empty_plot(("smooth_quartz", "door path"), ("smooth_quartz_slab[type=bottom]", "site stones"), ("smooth_stone_slab[type=bottom]", "site step"), ("smooth_quartz", "site post"), ("smooth_quartz_slab[type=bottom]", "site stones"), lambda way: ("end_rod[facing=" + ("east" if way == "x" else "south") + "]", "site rope"), ("light_gray_concrete", "site goods"))
 
 
-PIECES = THINGS | ENDS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+FLOOR = gem_floor("concrete")
+
+
+def plaza():
+    """The gem as one cube inside another, the way it turns itself inside out, in color set between white
+    slabs."""
+    def ground(x, z):
+        far, (side, off) = max(abs(x), abs(z)), sector(x, z)
+        if far <= 9:
+            if far in (0, 4, 9) or far > 4 and off < 0.5:
+                return EDGE
+            return FLOOR[side] if far > 4 else FLOOR[(side + 4) % 8]
+        if abs(x) == 3:
+            return SPOT if z % 4 == 1 else SEAM
+        return SEAM if abs(x) > 3 and z % 6 == 0 else SLAB
+
+    r = court(rounded(6), ground, EDGE, CURB)
+    for x, z in ((1, 7), (1, 17), (4, 26)):
+        r.both(x, 1, z, *STEEL)
+        r.both(x, 2, z, *LAMP)
+    for z in (2, r.deep - 5):
+        r.both(3, 1, z, *BOX)
+        r.both(3, 2, z, *GREEN)
+    r.cover()
+    return r
+
+
+# Two thin white blades that lean in around the gem, with a line of light along the inside.
+CITY_GATES = {
+    15: (12, [
+        "   Q    ",
+        "  QL    ",
+        " QL     ",
+        "QL      ",
+        "QL      ",
+        "QL      ",
+        "QL      ",
+        "QQL     ",
+        " QQL    ",
+        "  QQQQQQ",
+        " QQ1234C",
+        "QQL     ",
+        "QQ      ",
+        "Q       ",
+        "Q       ",
+        "Q       ",
+        "Q       ",
+        "Q       ",
+        "QQ      ",
+    ]),
+    11: (10, [
+        "  Q   ",
+        " QL   ",
+        "QL    ",
+        "QL    ",
+        "QL    ",
+        "QQL   ",
+        " QQL  ",
+        "  QQQQ",
+        "Q1234C",
+        "QL    ",
+        "Q     ",
+        "Q     ",
+        "Q     ",
+        "Q     ",
+        "Q     ",
+        "QQ    ",
+    ]),
+    9: (8, [
+        " Q   ",
+        "Q    ",
+        "Q    ",
+        "Q    ",
+        "Q    ",
+        "QQ   ",
+        " QQQQ",
+        "1234C",
+        "QL   ",
+        "Q    ",
+        "Q    ",
+        "Q    ",
+        "Q    ",
+        "Q    ",
+    ]),
+    7: (7, [
+        " Q  ",
+        "Q   ",
+        "Q   ",
+        "Q   ",
+        "QQ  ",
+        "QQQC",
+        "QL  ",
+        "1   ",
+        "2   ",
+        "3   ",
+        "4   ",
+        "Q   ",
+    ]),
+    5: (6, [
+        "Q  ",
+        "QQC",
+        "1  ",
+        "2  ",
+        "3  ",
+        "4  ",
+        "Q  ",
+    ]),
+}
+
+
+PIECES = THINGS | ENDS | pieces(lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 PALE = [("smooth_quartz", 60), ("polished_diorite", 40)], [("smooth_quartz", 20), ("polished_diorite", 35), ("diorite", 45)]
 
 
-ROWS = {
+ROWS = gem_rows("concrete") | {
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("diorite", 30), ("diorite_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("andesite", 25), ("andesite_slab", 30)]},
     "plot weeds": {"patch": 1, 0: [("air", 55), ("short_grass", 45)], 50: [("air", 30), ("short_grass", 55), ("fern", 15)], 100: [("short_grass", 50), ("fern", 15), ("moss_carpet", 20), ("dead_bush", 15)]},
     "plot stone": {"patch": 1, 0: [("diorite", 40), ("calcite", 35), ("light_gray_concrete", 25)], 50: [("diorite", 50), ("calcite", 20), ("andesite", 30)], 100: [("diorite", 30), ("andesite", 45), ("tuff", 25)]},
