@@ -711,6 +711,10 @@ Coloured stairs and slabs now exist for concrete and wool, so ledges, sills and 
 
 If CodeCity can't be reached or can't scan the repo, you get the city as it was last built, and are told why.
 
+### 5.4 Your own game stays as it was
+
+**Entering a city never changes your own game (Thalida's decision, 2026-12-27).** In any game mode you can fly and nothing hurts you. Health, hunger, air, effects and the time since you slept are saved with you on arrival and put back when you leave. Things you carry can't be used, worn or dropped, except maps and spyglasses. The city's map is taken back, and you get a new one on each visit.
+
 ## 6. When things go wrong
 
 | Situation                                             | What the player sees                                                                                      |

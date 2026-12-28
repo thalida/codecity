@@ -130,6 +130,8 @@ public final class WorldSettings {
           new Field("CITY_MAP", "GRASS"),
           new Field("CITY_MAP", "EARTH"),
           new Field("CITY_MAP", "LIGHT"),
+          new Field("GUESTS", "FLY"),
+          new Field("GUESTS", "APART"),
           new Field("DISCOVERIES", "SHOWN"),
           new Field("DISCOVERIES", "NEAR"),
           new Field("NIGHT", "BRIGHTNESS"),

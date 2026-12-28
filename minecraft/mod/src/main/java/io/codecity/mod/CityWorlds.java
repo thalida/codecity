@@ -32,6 +32,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -191,6 +192,12 @@ public final class CityWorlds {
           @Override
           public boolean setBlock(BlockPos at, BlockState state, int flags, int more) {
             return state.is(getBlockState(at).getBlock()) && super.setBlock(at, state, flags, more);
+          }
+
+          @Override
+          public boolean addFreshEntity(Entity entity) {
+            if (entity instanceof ItemEntity dropped && CityGuests.givesBack(dropped)) return false;
+            return super.addFreshEntity(entity);
           }
 
           @Override

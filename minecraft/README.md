@@ -49,6 +49,10 @@ In the game, operators can use:
 | `/codecity home`                  | Back to where you came from (anyone can)                                     |
 | `/codecity list`                  | Names the cities in this save (anyone can)                                   |
 
+A city never touches your own game. Everyone can fly there, and nothing hurts them
+or uses up what they carry. Health, hunger and effects go back to what they were
+when you leave, and the city's map stays behind.
+
 ## The building packs
 
 They are in `mod/src/main/resources/data/codecity`: a pack's labels and palettes

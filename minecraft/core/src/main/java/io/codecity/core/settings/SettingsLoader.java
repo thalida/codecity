@@ -357,6 +357,14 @@ public final class SettingsLoader {
         number(world, own, "UNEVEN"));
   }
 
+  public static boolean citiesLetYouFly() {
+    return value(world, "GUESTS", "FLY").getAsBoolean();
+  }
+
+  public static boolean citiesAreApart() {
+    return value(world, "GUESTS", "APART").getAsBoolean();
+  }
+
   public static boolean givesMap() {
     return value(world, "CITY_MAP", "SHOWN").getAsBoolean();
   }

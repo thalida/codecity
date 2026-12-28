@@ -8,6 +8,7 @@ import io.codecity.core.store.TravelStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -17,8 +18,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
@@ -227,6 +233,66 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               check(inCity(player), "Not back in the city");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void aCityLeavesYourOwnGameAsItWas(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.setGameMode(GameType.SURVIVAL);
+    var bag = player.getInventory();
+    player.getFoodData().setFoodLevel(9);
+    player.getFoodData().setSaturation(1.5f);
+    player.setHealth(7);
+    ItemStack wings = new ItemStack(Items.ELYTRA);
+    bag.setItem(0, new ItemStack(Items.BREAD, 5));
+    bag.setItem(1, wings);
+    player.run("codecity visit test/" + repo("apart"));
+    // Given late, as it would run down while the city is built.
+    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 5000));
+    int[] left = new int[1];
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> {
+              if (!inCity(player)) left[0] = player.getEffect(MobEffects.NIGHT_VISION).getDuration();
+              helper.assertTrue(
+                  mapped(player) && player.getAbilities().mayfly, "Can't fly in the city");
+            })
+        .thenIdle(40)
+        .thenExecute(
+            () -> {
+              ServerLevel city = player.level();
+              var harm = city.damageSources();
+              for (var how : List.of(harm.fall(), harm.starve(), harm.genericKill()))
+                player.hurtServer(city, how, Float.MAX_VALUE);
+              check(player.isAlive(), "Died");
+              player.causeFoodExhaustion(100);
+              var used = bag.getItem(0).use(city, player, InteractionHand.MAIN_HAND);
+              check(!used.consumesAction(), "Ate");
+              wings.hurtAndBreak(10, city, player, i -> {});
+              player.drop(bag.removeItem(0, 2), true, Prediction.SERVER_ONLY);
+              check(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "Another mode");
+              check(player.getActiveEffects().isEmpty(), "Still has effects");
+              player.getAbilities().flying = true;
+              player.run("codecity home");
+            })
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              var has = player.getAbilities();
+              check(!has.mayfly && !has.flying && !has.invulnerable, "Kept it at home");
+              check(player.getHealth() == 7, "Health " + player.getHealth());
+              var food = player.getFoodData();
+              check(food.getFoodLevel() == 9, "Food " + food.getFoodLevel());
+              check(food.getSaturationLevel() == 1.5f, "Fed " + food.getSaturationLevel());
+              int now = player.getEffect(MobEffects.NIGHT_VISION).getDuration();
+              check(left[0] - now < 20, "Lost " + (left[0] - now) + " ticks");
+              check(bag.countItem(Items.BREAD) == 5, "Bread " + bag.countItem(Items.BREAD));
+              check(!wings.isDamaged(), "Worn");
+              check(maps(player) == 0, "Kept the map");
               player.leave();
             })
         .thenSucceed();

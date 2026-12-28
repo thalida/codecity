@@ -301,6 +301,7 @@ public final class CityTravel {
       if (services.stranded().remove(player.getUUID())) sendHome(player);
       // Checked here because there are many ways out: dying, commands, other mods' portals.
       services.travel().setInCity(player.getUUID(), inCity(player));
+      CityGuests.tick(player);
       showCity(player, services);
       if (server.getTickCount() % EXPLORES_EVERY == 0) explore(player, services);
       // Back to the plaza, long before the void would hurt them.

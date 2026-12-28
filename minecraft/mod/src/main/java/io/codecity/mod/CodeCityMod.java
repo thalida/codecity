@@ -66,6 +66,7 @@ public final class CodeCityMod implements ModInitializer {
   @Override
   public void onInitialize() {
     OldLantern.register();
+    CityGuests.register();
     CityPictures.register();
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
     PayloadTypeRegistry.clientboundPlay()

@@ -716,5 +716,19 @@
       "max": 16,
       "step": 1
     }
+  },
+  "GUESTS": {
+    "FLY": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Fly in cities",
+      "tip": "Lets everyone fly while they are in a city, in any game mode."
+    },
+    "APART": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Leave your game alone",
+      "tip": "Nothing in a city hurts you, makes you hungry or uses up your things. You leave exactly as you came."
+    }
   }
 }
