@@ -101,7 +101,7 @@ def rounded(floors=5,bays=4,deep=3):
                 if i: pane(F,u,u+2,0,2); F.box(u,u+2,0,0,0,0,WALL)
             elif f%3==1:  # a balcony along the floor, one room open to it
                 pane(F,u,u+2,y,y+2) if i%2==0 else None
-            elif f%3==2: i%2 and (pane(F,u,u+2,y+1,y+2),F.box(u,u+2,y,y,1,1,WALL))
+            elif f%3==2: i%2 and (pane(F,u,u+2,y+1,y+2),F.box(u,u+2,y+3,y+3,1,1,sl(EDGE)))
             else: pane(F,u,u+2,y+1,y+2); F.box(u,u+2,y+3,y+3,1,1,sl(EDGE))
             if i: F.box(u-1,u-1,y,y+2,0,0,EDGE if f==0 else WALL)
         if f%3==1: F.box(1,X-1,y-1,y-1,1,1,EDGE); F.box(1,X-1,y,y,1,1,'iron_bars[east=true,west=true]')
@@ -117,9 +117,8 @@ def rounded(floors=5,bays=4,deep=3):
             if min(x,X-x)<3: b.p(x,h+1,z,st(EDGE,'east' if x<X/2 else 'west'))
     b.box(0,0,Z,0,T,Z,EDGE); b.box(X,0,Z,X,T,Z,EDGE)
     for x in range(1,X): b.p(x,top(x)-1,Z,PINK)
-    for x in range(3,X-2):
-        if x%4: b.box(x,T,W,x,T+1,W,WIN); b.box(x,T,W-1,x,T+1,W-1,'light[level=15]')
-        else: b.box(x,T,W,x,T+1,W,EDGE)
+    # one wide window: two with a post between them look like eyes under the arch
+    b.box(3,T,W,X-3,T+1,W,WIN); b.box(3,T,W-1,X-3,T+1,W-1,'light[level=15]')
     return b
 
 # ---- the blade: a slim house leaning on one tall fin, a line of light down the slot between them to the door
