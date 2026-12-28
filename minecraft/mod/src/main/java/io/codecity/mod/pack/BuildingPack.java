@@ -164,7 +164,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), w.plot - size.getZ());
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
-    Map<BlockPos, BlockState> built = asBuilt(b, grown, at);
+    Map<BlockPos, BlockState> built = asBuilt(b, grown, at, paint);
     Held.drop(blocks, built);
     return new Made(name, palette.orElse(""), at, size, blocks);
   }
@@ -240,7 +240,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     // Where the road itself wears away, the plain ground under it shows, not a hole.
     blocks.entrySet().removeIf(e -> e.getKey().getY() < 0 && e.getValue().isAir());
     Map<BlockPos, BlockState> above = above(blocks);
-    Held.drop(above, above(asBuilt(b, grown, at)));
+    Held.drop(above, above(asBuilt(b, grown, at, paint)));
     blocks.putAll(above);
     Set<BlockPos> own = new HashSet<>();
     List<Set<BlockPos>> standing = new ArrayList<>();
@@ -318,9 +318,15 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   }
 
   /** The building at its size with its own blocks, before a palette or age changes any. */
-  private static Map<BlockPos, BlockState> asBuilt(Building b, Grown grown, Vec3i at) {
+  private static Map<BlockPos, BlockState> asBuilt(
+      Building b, Grown grown, Vec3i at, Palette paint) {
     Map<BlockPos, BlockState> out = new HashMap<>();
-    Builder.grow(b, grown).forEach((to, from) -> out.put(to.offset(at), b.blocks().get(from)));
+    Builder.grow(b, grown)
+        .forEach(
+            (to, from) -> {
+              if (!paint.comesWithAge(b.label(from)))
+                out.put(to.offset(at), b.blocks().get(from));
+            });
     return out;
   }
 }

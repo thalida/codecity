@@ -44,11 +44,14 @@ public final class Held {
     return out;
   }
 
-  /** Takes away what was held up as built, once what held it is gone. Row 0 is on the ground. */
+  /** Takes away what age left hanging. What already hung as built was meant to. Row 0 is ground. */
   public static void drop(Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> built) {
-    Set<BlockPos> hanging = up(built, p -> p.getY() == 0);
-    hanging.removeIf(p -> !blocks.containsKey(p) || !solid(blocks.get(p)));
+    Set<BlockPos> hanging = new HashSet<>(blocks.keySet());
+    hanging.removeIf(p -> !solid(blocks.get(p)));
     hanging.removeAll(up(blocks, p -> p.getY() == 0));
+    Set<BlockPos> heldAsBuilt = up(built, p -> p.getY() == 0);
+    hanging.removeIf(
+        p -> built.containsKey(p) && solid(built.get(p)) && !heldAsBuilt.contains(p));
     hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
   }
 
