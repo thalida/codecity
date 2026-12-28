@@ -254,9 +254,9 @@ final class CityStreets {
     if (p.use == Use.STREET) mend(blocks, gone, p);
     // On the plot there is only a path: whatever stands there belongs to the building.
     blocks.keySet().stream().filter(b -> b.getY() >= 0 && b.getZ() < own).forEach(gone::add);
-    Map<BlockPos, BlockState> whole = Map.copyOf(blocks);
+    Set<BlockPos> meant = Held.loose(blocks);
     blocks.keySet().removeAll(gone);
-    Held.drop(blocks, whole);
+    Held.drop(blocks, meant);
     Set<BlockPos> stands = new HashSet<>();
     all.stream().filter(s -> s.blocks.size() > 1).forEach(s -> stands.addAll(s.blocks));
     Done out = new Done();

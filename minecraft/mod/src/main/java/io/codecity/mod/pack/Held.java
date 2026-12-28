@@ -44,15 +44,19 @@ public final class Held {
     return out;
   }
 
-  /** Takes away what age left hanging. What already hung as built was meant to. Row 0 is ground. */
-  public static void drop(Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> built) {
-    Set<BlockPos> hanging = new HashSet<>(blocks.keySet());
-    hanging.removeIf(p -> !solid(blocks.get(p)));
-    hanging.removeAll(up(blocks, p -> p.getY() == 0));
-    Set<BlockPos> heldAsBuilt = up(built, p -> p.getY() == 0);
-    hanging.removeIf(
-        p -> built.containsKey(p) && solid(built.get(p)) && !heldAsBuilt.contains(p));
+  /** Takes away what nothing holds, except what was meant to hang. Row 0 is on the ground. */
+  public static void drop(Map<BlockPos, BlockState> blocks, Set<BlockPos> meant) {
+    Set<BlockPos> hanging = loose(blocks);
+    hanging.removeAll(meant);
     hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
+  }
+
+  /** What nothing holds. Row 0 is on the ground. */
+  public static Set<BlockPos> loose(Map<BlockPos, BlockState> blocks) {
+    Set<BlockPos> out = new HashSet<>(blocks.keySet());
+    out.removeIf(p -> !solid(blocks.get(p)));
+    out.removeAll(up(blocks, p -> p.getY() == 0));
+    return out;
   }
 
   /** Whether there is something to hold on to. Invisible light carries nothing. */
