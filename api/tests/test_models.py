@@ -22,6 +22,7 @@ class ModelTests(unittest.TestCase):
             created="2020-01-01",
             modified="2020-01-01",
             edits=0,
+            worked_on=[],
             media_width=10,
             media_height=20,
         )
@@ -40,6 +41,7 @@ class ModelTests(unittest.TestCase):
             created="2020-01-01",
             modified="2020-01-01",
             edits=0,
+            worked_on=[],
         )
         self.assertIsNone(node.mediaKind)
 
@@ -57,6 +59,7 @@ class ModelTests(unittest.TestCase):
                 created="2020-01-01",
                 modified="2020-01-01",
                 edits=0,
+                worked_on=[],
                 mediaKind=kind,  # type: ignore[arg-type]
             )
             self.assertEqual(node.mediaKind, kind)
@@ -75,6 +78,7 @@ class ModelTests(unittest.TestCase):
                 created="2020-01-01",
                 modified="2020-01-01",
                 edits=0,
+                worked_on=[],
                 media_width=10,
             )
 

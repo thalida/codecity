@@ -175,6 +175,11 @@ smaller mistake than one that takes over another file's history.
 
 Merges are skipped, since the commits they bring in are counted already.
 
+`worked_on` lists the days of the same commits, ending with the one that added
+the file, so a client can tell a file edited steadily from one fixed once after
+years. It sends days instead of a score, because how fast work wears off is a
+setting on the client and "now" keeps moving after the scan is cached.
+
 ## Subprocess hygiene
 
 Kill before wait. If git is mid-write with a full stdout pipe, `wait()` alone

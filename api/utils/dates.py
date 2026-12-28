@@ -8,7 +8,7 @@ as strings at all.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 _ISO_Z = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -34,6 +34,11 @@ def max_iso(a: str | None, b: str | None) -> str | None:
 def day_of(iso: str) -> str:
     """The calendar day (YYYY-MM-DD) of a full timestamp."""
     return iso[:10]
+
+
+def epoch_day(iso: str) -> int:
+    """Whole days from 1970-01-01 to a full timestamp's day."""
+    return (date.fromisoformat(day_of(iso)) - date(1970, 1, 1)).days
 
 
 def epoch_to_iso(epoch: float) -> str:

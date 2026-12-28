@@ -108,7 +108,7 @@ class GitHistoryParallelTests(CacheRedirectMixin, unittest.TestCase):
     def test_collect_git_history_returns_commits_list(self):
         from api.git.meta import collect_git_history
 
-        _created, _modified, commits, _edits = collect_git_history(
+        _created, _modified, commits, _edits, _worked = collect_git_history(
             FIXTURE,
             use_cache=False,
         )
@@ -140,7 +140,7 @@ class GitHistoryParallelTests(CacheRedirectMixin, unittest.TestCase):
         must be the second author's name (not the bot)."""
         from api.git.meta import collect_git_history
 
-        _c, _m, commits, _edits = collect_git_history(
+        _c, _m, commits, _edits, _worked = collect_git_history(
             FIXTURE,
             use_cache=False,
         )
@@ -215,7 +215,7 @@ class GitHistoryParallelTests(CacheRedirectMixin, unittest.TestCase):
             (tdp / "base.txt").write_text("merged\n")
             subprocess.run(["git", "-C", td, "add", "."], check=True)
             subprocess.run(["git", "-C", td, "commit", "-aq", "--no-edit"], check=True)
-            _c, _m, commits, _edits = collect_git_history(
+            _c, _m, commits, _edits, _worked = collect_git_history(
                 Path(td),
                 use_cache=False,
             )
@@ -261,7 +261,7 @@ class GitHistoryParallelTests(CacheRedirectMixin, unittest.TestCase):
                 ["git", "-C", td, "merge", "-q", "--no-ff", "-m", "merge side", "side"],
                 check=True,
             )
-            _c, _m, commits, _edits = collect_git_history(
+            _c, _m, commits, _edits, _worked = collect_git_history(
                 Path(td),
                 use_cache=False,
             )
@@ -305,7 +305,7 @@ class GitHistoryParallelTests(CacheRedirectMixin, unittest.TestCase):
             )
             run("checkout", "-q", "main")
             run("merge", "-q", "--no-ff", "-m", "merge side", "side")
-            created, _m, _commits, _edits = collect_git_history(
+            created, _m, _commits, _edits, _worked = collect_git_history(
                 Path(td), use_cache=False
             )
             self.assertEqual(created["b.txt"][:10], "2020-02-01")
@@ -372,7 +372,7 @@ class GitLogRobustnessTests(CacheRedirectMixin, unittest.TestCase):
 
             def go() -> None:
                 try:
-                    _c, _m, commits, _edits = collect_git_history(
+                    _c, _m, commits, _edits, _worked = collect_git_history(
                         td_path,
                         use_cache=False,
                     )
@@ -589,7 +589,7 @@ def test_history_as_of_ref_excludes_future_commits(tmp_path):
     (tmp_path / "b.txt").write_text("new\n")
     commit_all(tmp_path, "c2")
 
-    created, modified, commits, _edits = collect_git_history(
+    created, modified, commits, _edits, _worked = collect_git_history(
         tmp_path, use_cache=False, ref=ref
     )
     assert "b.txt" not in modified  # b.txt didn't exist at ref

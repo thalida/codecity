@@ -24,6 +24,7 @@ const FILE_NODE: FileNode = {
   created: '2024-01-10T09:00:00Z',
   modified: '2024-03-20T10:00:00Z',
   edits: 0,
+  worked_on: [],
 };
 
 const DIR_NODE: DirNode = {

@@ -200,7 +200,7 @@ def build_union_manifest(
     `size` (and placeholder `lines`) is its MAX over history; binary/binaryType/
     media dims come from that largest-seen version's blob stats, so a binary file
     renders as a data building in Timeline exactly as it does live. created/
-    modified/edits come from the same history reconstruct_manifest uses. Flows
+    modified/edits/worked_on come from the same history reconstruct_manifest uses. Flows
     through the SHARED tree builder + build_file_node so the layout matches every
     per-commit reconstruction it will be scrubbed against."""
     # Every path that ever existed, including one whose every version is a blob
@@ -246,6 +246,7 @@ def build_union_manifest(
             created=history.created.get(rel_path, ""),
             modified=history.modified.get(rel_path, ""),
             edits=history.edits.get(rel_path, 0),
+            worked_on=history.worked_on.get(rel_path, []),
         )
 
     tree = build_tree(

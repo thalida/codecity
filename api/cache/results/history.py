@@ -11,11 +11,18 @@ from pathlib import Path
 from typing import cast
 
 from api.cache.storage.paths import git_history_cache_path
-from api.cache.storage.store import atomic_write, int_map, load_json, str_map
+from api.cache.storage.store import (
+    atomic_write,
+    int_list_map,
+    int_map,
+    load_json,
+    str_map,
+)
 from api.models.manifest import CommitEntry
 from api.utils.shas import is_object_sha
 
-VERSION = 16
+VERSION = 17
+MAPS = ("created", "modified", "edits", "worked_on")
 
 
 def _coerce_commit(value: object) -> CommitEntry | None:
@@ -53,7 +60,16 @@ def _coerce_commit(value: object) -> CommitEntry | None:
 def cache_load_git_history(
     abs_root: Path,
     commit_sha: str,
-) -> tuple[dict[str, str], dict[str, str], list[CommitEntry], dict[str, int]] | None:
+) -> (
+    tuple[
+        dict[str, str],
+        dict[str, str],
+        list[CommitEntry],
+        dict[str, int],
+        dict[str, list[int]],
+    ]
+    | None
+):
     """The cached history for this root at this commit, or None on a miss.
 
     ``commit_sha`` may be HEAD or any other resolved ref sha."""
@@ -63,7 +79,7 @@ def cache_load_git_history(
     commits_raw = raw.get("commits")
     if not isinstance(commits_raw, list):
         return None
-    if not all(isinstance(raw.get(k), dict) for k in ("created", "modified", "edits")):
+    if not all(isinstance(raw.get(k), dict) for k in MAPS):
         return None
     commits = [c for c in map(_coerce_commit, cast(list[object], commits_raw)) if c]
     return (
@@ -71,6 +87,7 @@ def cache_load_git_history(
         str_map(raw.get("modified")),
         commits,
         int_map(raw.get("edits")),
+        int_list_map(raw.get("worked_on")),
     )
 
 
@@ -81,6 +98,7 @@ def cache_save_git_history(
     modified: dict[str, str],
     commits: list[CommitEntry],
     edits: dict[str, int],
+    worked_on: dict[str, list[int]],
 ) -> None:
     """Atomically write the git-history cache for this root + commit."""
     payload = {
@@ -91,5 +109,6 @@ def cache_save_git_history(
         "modified": modified,
         "commits": [c.model_dump() for c in commits],
         "edits": edits,
+        "worked_on": worked_on,
     }
     atomic_write(git_history_cache_path(abs_root), json.dumps(payload))

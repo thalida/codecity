@@ -80,6 +80,7 @@ describe('InstancedFacadePanels', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
     const b2 = fakeMediaBuilding({
@@ -96,6 +97,7 @@ describe('InstancedFacadePanels', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
 
@@ -127,6 +129,7 @@ describe('InstancedFacadePanels', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       });
       const reg = ads.registerMediaBuilding(b);
@@ -148,6 +151,7 @@ describe('InstancedFacadePanels', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
     const reg = ads.registerMediaBuilding(overflow);
@@ -169,6 +173,7 @@ describe('InstancedFacadePanels', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
 
@@ -199,6 +204,7 @@ describe('InstancedFacadePanels', () => {
           created: '',
           modified: '',
           edits: 0,
+          worked_on: [],
         },
       })
     );
@@ -274,6 +280,7 @@ describe('InstancedFacadePanels — binary fingerprint panels', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
     expect(panels.registerBinaryBuilding(code)).toBeNull();
@@ -415,6 +422,7 @@ describe('InstancedFacadePanels visibility-gated loading', () => {
         created: '',
         modified: '',
         edits: 0,
+        worked_on: [],
       },
     });
   }

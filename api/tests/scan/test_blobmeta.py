@@ -76,6 +76,7 @@ def test_node_carries_the_whole_optional_trio() -> None:
         created="2020-01-01T00:00:00Z",
         modified="2020-06-01T00:00:00Z",
         edits=0,
+        worked_on=[],
     )
 
     assert node.binary is True
@@ -99,6 +100,7 @@ def test_node_survives_a_blob_with_no_stats() -> None:
         created="",
         modified="",
         edits=0,
+        worked_on=[],
     )
 
     assert node.binary is False
@@ -120,6 +122,7 @@ def test_size_and_lines_are_the_callers_to_choose() -> None:
         created="",
         modified="",
         edits=0,
+        worked_on=[],
     )
 
     assert (node.size, node.lines) == (500, 42)

@@ -1,10 +1,14 @@
-"""How many times each file was edited, followed through moves."""
+"""How many times each file was edited, and when, followed through moves."""
 
 from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Callable
 from typing import NamedTuple
+
+
+# Enough for anything that weighs recent work more; caps what a changelog costs.
+WORKED_ON_LIMIT = 50
 
 
 class FileChange(NamedTuple):
@@ -24,33 +28,47 @@ class EditCounter:
 
     def __init__(self) -> None:
         self.edits: dict[str, int] = {}
+        # Newest first: the day of each edit, then of the commit that added the file.
+        self.worked_on: dict[str, list[int]] = {}
         # Path as of the commit being read -> path today. None once the file was
         # created: an older commit naming that path means a different file.
         self._today: dict[str, str | None] = {}
 
-    def add_commit(self, changes: list[FileChange]) -> None:
+    def add_commit(self, changes: list[FileChange], day: int) -> None:
         added = [c for c in changes if c.status == "A"]
         deleted = [c for c in changes if c.status == "D"]
         for change in changes:
             if change.status not in "AD" and change.old_sha != change.new_sha:
-                self._count(self._path_today(change.path))
+                self._count(self._path_today(change.path), day)
         if not added:
             return
         moved: dict[str, str | None] = {}
+        arrived: set[str] = set()
         for new, old in _pair_moves(added, deleted):
             today = self._path_today(new.path)
             if new.new_sha != old.old_sha:
-                self._count(today)
+                self._count(today, day)
             moved[old.path] = today
+            arrived.add(new.path)
+        for change in added:
+            if change.path not in arrived:
+                self._work(self._path_today(change.path), day)
         self._today.update({c.path: None for c in added})
         self._today.update(moved)
 
     def _path_today(self, path: str) -> str | None:
         return self._today.get(path, path)
 
-    def _count(self, path: str | None) -> None:
+    def _count(self, path: str | None, day: int) -> None:
         if path is not None:
             self.edits[path] = self.edits.get(path, 0) + 1
+            self._work(path, day)
+
+    def _work(self, path: str | None, day: int) -> None:
+        if path is not None:
+            days = self.worked_on.setdefault(path, [])
+            if len(days) < WORKED_ON_LIMIT:
+                days.append(day)
 
 
 def _pair_moves(

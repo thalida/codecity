@@ -51,6 +51,20 @@ def int_map(value: object) -> dict[str, int]:
     }
 
 
+def int_list_map(value: object) -> dict[str, list[int]]:
+    """A parsed JSON object with only its lists of whole numbers kept."""
+    if not isinstance(value, dict):
+        return {}
+    out: dict[str, list[int]] = {}
+    for k, v in cast(dict[str, object], value).items():
+        if isinstance(v, list):
+            items = cast(list[object], v)
+            whole = [i for i in items if isinstance(i, int) and not isinstance(i, bool)]
+            if len(whole) == len(items):
+                out[k] = whole
+    return out
+
+
 def atomic_write(path: Path, data: str) -> None:
     """Write `data` to `path` via tempfile + rename."""
     path.parent.mkdir(parents=True, exist_ok=True)

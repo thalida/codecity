@@ -35,6 +35,7 @@ const FILE_NODE: FileNode = {
   created: '2024-01-10T09:00:00Z',
   modified: '2024-03-20T10:00:00Z',
   edits: 0,
+  worked_on: [],
 };
 
 describe('FilePreviewPane', () => {
@@ -141,6 +142,7 @@ describe('FilePreviewPane', () => {
     created: '2024-01-10T09:00:00Z',
     modified: '2024-03-20T10:00:00Z',
     edits: 0,
+    worked_on: [],
   };
 
   it('renders a data card (type + size + dates) for a binary file, not garbled text', async () => {

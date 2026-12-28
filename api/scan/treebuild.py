@@ -49,6 +49,7 @@ def build_file_node(
     created: str,
     modified: str,
     edits: int,
+    worked_on: list[int],
     media_width: int | None = None,
     media_height: int | None = None,
     binary_type: str | None = None,
@@ -72,6 +73,7 @@ def build_file_node(
         created=created,
         modified=modified,
         edits=edits,
+        worked_on=worked_on,
         media_width=media_width,
         media_height=media_height,
         binaryType=binary_type,
@@ -82,8 +84,8 @@ def apply_git_history(
     node: DirNode | FileNode,
     history: GitHistory,
 ) -> tuple[str | None, str | None]:
-    """In-place: swap filesystem dates for history dates, fill in edits and refresh every
-    directory rollup. Returns the subtree's (created_min, modified_max) so
+    """In-place: swap filesystem dates for history dates, fill in the edits and
+    refresh every directory rollup. Returns the subtree's (created_min, modified_max) so
     parents fold children in the same order build_tree does.
 
     A tracked-but-never-committed file keeps its fs date, and a dirty file
@@ -92,6 +94,7 @@ def apply_git_history(
         rel_path = node.path
         node.created = history.created.get(rel_path) or node.created
         node.edits = history.edits.get(rel_path, 0)
+        node.worked_on = history.worked_on.get(rel_path, [])
         if not node.dirty:
             node.modified = history.modified.get(rel_path) or node.modified
         return node.created, node.modified
