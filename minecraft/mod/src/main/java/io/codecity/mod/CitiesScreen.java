@@ -43,6 +43,11 @@ public final class CitiesScreen extends Screen {
   private static final int GRAY = 0xFFA0A0A0;
   /** From one of the title screen's rows to the next. */
   private static final int TITLE_ROW = 24;
+  private static final List<Component> WAYS_TO_PLAY =
+      List.of(
+          Component.translatable("menu.singleplayer"),
+          Component.translatable("menu.multiplayer"),
+          Component.translatable("menu.online"));
 
   private final Screen from;
   private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1);
@@ -67,22 +72,21 @@ public final class CitiesScreen extends Screen {
         });
   }
 
-  /** Under Singleplayer, which moves up a row, so everything the game places itself can stay. */
+  /** Under the last way to play. Those move up a row, so all the other buttons can stay. */
   private static void addTo(Screen title) {
     List<AbstractWidget> widgets = Screens.getWidgets(title);
-    for (int i = 0; i < widgets.size(); i++) {
-      AbstractWidget single = widgets.get(i);
-      if (!single.getMessage().equals(Component.translatable("menu.singleplayer"))) continue;
-      Button ours =
-          Button.builder(
-                  Component.translatable("codecity.cities.title"),
-                  b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)))
-              .bounds(single.getX(), single.getY(), single.getWidth(), single.getHeight())
-              .build();
-      single.setY(single.getY() - TITLE_ROW);
-      widgets.add(i + 1, ours);
-      return;
-    }
+    List<AbstractWidget> ways =
+        widgets.stream().filter(w -> WAYS_TO_PLAY.contains(w.getMessage())).toList();
+    if (ways.isEmpty()) return;
+    AbstractWidget last = ways.getLast();
+    Button ours =
+        Button.builder(
+                Component.translatable("codecity.cities.title"),
+                b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)))
+            .bounds(last.getX(), last.getY(), last.getWidth(), last.getHeight())
+            .build();
+    ways.forEach(w -> w.setY(w.getY() - TITLE_ROW));
+    widgets.add(widgets.indexOf(last) + 1, ours);
   }
 
   @Override
