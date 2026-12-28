@@ -39,7 +39,7 @@ public final class IconRenderer {
 
   private static CityIcons city =
       new CityIcons(
-          Level.OVERWORLD, "", null, List.of(), List.of(), new CityIcons.Gem(0, 0, 0, 0));
+          Level.OVERWORLD, "", null, List.of(), List.of(), new CityIcons.Gem(0, 0, 0, 0, ""));
   private static Supplier<List<CityIcons.Icon>> more = List::of;
 
   private IconRenderer() {}

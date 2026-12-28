@@ -505,6 +505,8 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "gem-behind");
     fly(game, world, 0.5, 5, -60, 0, -10);
     shoot(game, "gem-from-street");
+    fly(game, world, 0.5, 60, -150, 0, 3);
+    shoot(game, "gem-name");
     fly(game, world, all.maxX(), 90, all.minZ(), 0, 10);
     double away = Math.toDegrees(Math.atan2(all.maxX(), 14 - all.minZ()));
     fly(game, world, all.maxX(), 90, all.minZ(), (float) away, 5);

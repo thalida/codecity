@@ -59,5 +59,10 @@
   "BUILDINGS": {
     "MEDIA_SIDE_MARGIN_FRAC": 0.25,
     "MEDIA_EMISSION": 1
+  },
+  "REPO_LABEL": {
+    "FONT_SIZE": 80,
+    "HEIGHT_PCT": 38,
+    "OPACITY": 1
   }
 }

@@ -164,14 +164,16 @@ public record CityIcons(
    *
    * @param y the ground under it
    * @param street how wide the main street is
+   * @param name the city's, floating over it
    */
-  public record Gem(float x, float y, float z, float street) {
+  public record Gem(float x, float y, float z, float street, String name) {
     static final StreamCodec<ByteBuf, Gem> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.FLOAT, Gem::x,
             ByteBufCodecs.FLOAT, Gem::y,
             ByteBufCodecs.FLOAT, Gem::z,
             ByteBufCodecs.FLOAT, Gem::street,
+            ByteBufCodecs.STRING_UTF8, Gem::name,
             Gem::new);
   }
 
@@ -210,7 +212,8 @@ public record CityIcons(
             .max()
             .orElse(0);
     return new Gem(
-        (on.minX() + on.maxX()) / 2f, CityBuildings.STREET, (on.minZ() + on.maxZ()) / 2f, wide);
+        (on.minX() + on.maxX()) / 2f, CityBuildings.STREET, (on.minZ() + on.maxZ()) / 2f, wide,
+        city.name());
   }
 
   private static Street street(CityStreets.Entrance e) {

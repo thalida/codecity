@@ -106,6 +106,18 @@ public final class WorldSettings {
           new Field("START_GEM", "HEIGHT"),
           new Field("START_GEM", "BEAM"),
           new Field("START_GEM", "BEAM_WIDTH"),
+          new Field("REPO_LABEL", "ENABLED"),
+          new Field("REPO_LABEL", "HEIGHT_PCT"),
+          new Field("REPO_LABEL", "FONT_SIZE"),
+          new Field("REPO_LABEL", "TEXT_COLOR"),
+          new Field("REPO_LABEL", "OPACITY"),
+          new Field("REPO_LABEL", "ANIMATION_SPEED"),
+          new Field("CITY_NAME", "EDGE_COLOR"),
+          new Field("CITY_NAME", "TINT"),
+          new Field("CITY_NAME", "GLEAM"),
+          new Field("CITY_NAME", "DEPTH"),
+          new Field("CITY_NAME", "WIDEST"),
+          new Field("CITY_NAME", "FAR"),
           new Field("PICTURES", "MOST"),
           new Field("PICTURES", "PIXELS"),
           new Field("PICTURES", "UNEVEN"),
@@ -181,7 +193,9 @@ public final class WorldSettings {
     public String title() {
       String label = about().get("label").getAsString();
       boolean clear = label.contains(" ") && FIELDS.stream().noneMatch(f -> isNamesake(f, label));
-      return clear ? label : words(key);
+      if (clear) return label;
+      // One word, like ENABLED, needs its heading too.
+      return key.contains("_") ? words(key) : words(group + "_" + key);
     }
 
     private boolean isNamesake(Field other, String label) {

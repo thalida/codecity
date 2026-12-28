@@ -730,5 +730,58 @@
       "label": "Leave your game alone",
       "tip": "Nothing in a city hurts you, makes you hungry or uses up your things. You leave exactly as you came."
     }
+  },
+  "CITY_NAME": {
+    "EDGE_COLOR": {
+      "kind": "color",
+      "default": "#1b1033",
+      "label": "Name edge",
+      "tip": "The dark edge around the letters of the city's name."
+    },
+    "TINT": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Gem's colors in the name",
+      "tip": "How much of the gem's colors the letters take. At 0 they keep the text color.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GLEAM": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Gleam on the name",
+      "tip": "How bright the light passing over the letters is. 0 is none.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "DEPTH": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Letter depth",
+      "tip": "How thick the letters are, in dots of the letters themselves.",
+      "min": 0,
+      "max": 6,
+      "step": 0.5
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 9,
+      "label": "Widest name",
+      "tip": "How wide a long name may get, in letter heights, before all of it is made smaller.",
+      "min": 3,
+      "max": 30,
+      "step": 1
+    },
+    "FAR": {
+      "kind": "slider",
+      "default": 250,
+      "label": "Name stops shrinking",
+      "tip": "From this many blocks away the city's name stays as big to the eye, so it can be read from anywhere.",
+      "min": 50,
+      "max": 2000,
+      "step": 50
+    }
   }
 }

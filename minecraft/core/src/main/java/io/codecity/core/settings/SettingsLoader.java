@@ -103,6 +103,27 @@ public final class SettingsLoader {
         beam ? number(world, "START_GEM", "BEAM_WIDTH") : 0);
   }
 
+  /** The city's name over its gem. */
+  public static NameLook cityName() {
+    String web = "REPO_LABEL";
+    String own = "CITY_NAME";
+    LayoutSettings city = worldLayout();
+    boolean shown = value(world, web, "ENABLED").getAsBoolean();
+    double tallest = city.maxFloors() * city.floorHeight() / BlockGrid.UNITS_PER_BLOCK;
+    return new NameLook(
+        shown ? number(world, web, "FONT_SIZE") / BlockGrid.UNITS_PER_BLOCK : 0,
+        tallest * number(world, web, "HEIGHT_PCT") / 100,
+        number(world, own, "WIDEST"),
+        number(world, own, "FAR"),
+        number(world, own, "DEPTH"),
+        rgb(value(world, web, "TEXT_COLOR")),
+        rgb(value(world, own, "EDGE_COLOR")),
+        number(world, own, "TINT"),
+        number(world, own, "GLEAM"),
+        number(world, web, "ANIMATION_SPEED"),
+        number(world, web, "OPACITY"));
+  }
+
   /** How wide the icons above buildings are, in blocks. None show at 0. */
   public static double iconSize() {
     boolean shown = value(world, "FILE_ICONS", "SHOWN").getAsBoolean();

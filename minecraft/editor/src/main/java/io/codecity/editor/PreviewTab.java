@@ -141,7 +141,7 @@ final class PreviewTab extends EditorScreen.Tab {
     return List.of(
         new CityIcons.Gem(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + widest,
-            widest));
+            widest, "codecity"));
   }
 
   private static BlockRect road(double minX, double minZ, double maxX, double maxZ) {

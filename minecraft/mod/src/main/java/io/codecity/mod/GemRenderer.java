@@ -80,6 +80,7 @@ public final class GemRenderer {
     shell(frame, look, look.inner(), look.light(now, 0));
     shell(frame, look, look.outer(), look.light(now, 0.5));
     pose.popPose();
+    CityName.draw(frame, gem, look, now);
   }
 
   /** Fog hides the game's own beam from afar, so a plain one takes over there. */
