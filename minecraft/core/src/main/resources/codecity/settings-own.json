@@ -1180,7 +1180,7 @@
     },
     "FROM": {
       "kind": "slider",
-      "default": 75,
+      "default": 65,
       "label": "Bats from age",
       "tip": "How worn a building has to be for a bat to live there. 100 is the most worn a building gets.",
       "min": 0,

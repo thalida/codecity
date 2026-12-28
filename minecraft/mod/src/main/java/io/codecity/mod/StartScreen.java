@@ -28,11 +28,24 @@ public final class StartScreen extends Screen {
   private static String typed = "";
 
   private final CreateWorldScreen from;
+  private final String button;
+  private final Runnable then;
   private StringWidget wrong;
 
+  /** Only to choose the repo, going back to where it was opened from. */
   public StartScreen(CreateWorldScreen from) {
+    this(from, "gui.done", () -> {});
+  }
+
+  /**
+   * @param button what the button says that takes the repo
+   * @param then what happens once there is one
+   */
+  public StartScreen(CreateWorldScreen from, String button, Runnable then) {
     super(Component.translatable("codecity.start.title"));
     this.from = from;
+    this.button = button;
+    this.then = then;
   }
 
   /** The repo to start in, or null if none was typed yet. */
@@ -64,7 +77,7 @@ public final class StartScreen extends Screen {
     int half = (WIDE - GAP) / 2;
     int low = y + Button.DEFAULT_HEIGHT + 4 * GAP;
     addRenderableWidget(
-        Button.builder(Component.translatable("gui.done"), b -> done())
+        Button.builder(Component.translatable(button), b -> done())
             .bounds(x, low, half, Button.DEFAULT_HEIGHT)
             .build());
     addRenderableWidget(
@@ -78,6 +91,7 @@ public final class StartScreen extends Screen {
     try {
       RepoAddress.parse(typed, null);
       onClose();
+      then.run();
     } catch (LoadException e) {
       wrong.setMessage(Component.literal(e.getMessage()).withStyle(ChatFormatting.RED));
     }

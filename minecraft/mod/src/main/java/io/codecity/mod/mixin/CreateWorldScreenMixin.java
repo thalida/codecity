@@ -18,6 +18,9 @@ abstract class CreateWorldScreenMixin {
   @Shadow
   public abstract WorldCreationUiState getUiState();
 
+  @Shadow
+  private void onCreate() {}
+
   @Inject(method = "onCreate", at = @At("HEAD"), cancellable = true)
   private void codecity$start(CallbackInfo ci) {
     var made = getUiState().getWorldType().preset();
@@ -27,7 +30,10 @@ abstract class CreateWorldScreenMixin {
       StartInCity.in(repo, getUiState().getTargetFolder());
       return;
     }
-    Minecraft.getInstance().gui.setScreen(new StartScreen((CreateWorldScreen) (Object) this));
+    var screen = (CreateWorldScreen) (Object) this;
+    Minecraft.getInstance()
+        .gui
+        .setScreen(new StartScreen(screen, "selectWorld.create", this::onCreate));
     ci.cancel();
   }
 }

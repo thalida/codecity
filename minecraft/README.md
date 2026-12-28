@@ -33,6 +33,8 @@ just mc-look owner/repo pictures # only a few buildings with a picture on their 
 just mc-look owner/repo plots # only the markers around a few plots
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides
+just mc-look owner/repo ends # only closed street ends and small buildings, in every era
+just mc-look owner/repo start # make a new world that starts in the city
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-update              # put the mod in the Modrinth app on this Mac
 just mc-server              # run a server; Minecraft asks you to accept its EULA first

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 /** A bat over each building nobody has touched for the longest, while someone is near to see it. */
 final class CityBats {
   private static final int LOOKS_EVERY = 20;
-  /** From a player, where one shows up and where it's gone again. */
+  /** From a player to its building, along the ground, where one shows up and where it's gone again. */
   private static final double NEAR = 40;
   private static final double FAR = 64;
   /** How far past its building one flies before it turns back. */
@@ -36,7 +36,7 @@ final class CityBats {
     for (Map.Entry<Bat, CityBuilding> e : Map.copyOf(homes).entrySet()) {
       Bat bat = e.getKey();
       if (bat.level() != city) continue;
-      if (most == 0 || city.players().stream().noneMatch(p -> p.distanceTo(bat) < FAR))
+      if (most == 0 || city.players().stream().noneMatch(p -> away(e.getValue(), p) < FAR))
         bat.discard();
       else stay(bat, e.getValue());
     }
@@ -79,7 +79,11 @@ final class CityBats {
     if (bat == null) return;
     int x = middle(home.base().minX(), home.base().maxX());
     int z = middle(home.base().minZ(), home.base().maxZ());
-    int top = city.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+    // Some buildings are open in the middle.
+    int top =
+        Math.max(
+            city.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z),
+            CityBuildings.STREET + home.height());
     bat.snapTo(x + 0.5, top + 1, z + 0.5);
     bat.setSilent(true);
     bat.setPermanentlyInvulnerable(true);

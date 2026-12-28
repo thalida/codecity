@@ -3,7 +3,14 @@
   "package": "io.codecity.mod.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["ItemStackMixin", "MinecraftServerAccessor", "ServerPlayerMixin"],
-  "client": ["ClientLevelMixin", "CreateWorldScreenMixin", "MapRendererMixin", "MapRenderStateMixin", "SkyRendererMixin", "WorldCreationUiStateMixin"],
+  "client": [
+    "ClientLevelMixin",
+    "CreateWorldScreenMixin",
+    "MapRendererMixin",
+    "MapRenderStateMixin",
+    "SkyRendererMixin",
+    "WorldCreationUiStateMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
