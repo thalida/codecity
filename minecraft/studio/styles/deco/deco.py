@@ -13,7 +13,7 @@ AIR = [
     {'particle': '{"type":"dust","color":[0.42,0.26,0.1],"scale":0.9}', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.45,0.12,0.08],"scale":0.8}', 'new': 0, 'old': 0.4},
 ]
-MORE, AGES = {"air": AIR, "music": "music.overworld.desert"}, (37, 63)
+MORE, AGES = {"air": AIR, "music": "music.overworld.desert", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_cluster.step", "particle": "wax_on"}]}, (37, 63)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",

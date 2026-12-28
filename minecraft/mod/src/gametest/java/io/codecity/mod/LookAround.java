@@ -142,7 +142,7 @@ public final class LookAround implements FabricClientGameTest {
         cards(game, world);
         return;
       }
-      if (System.getProperty("codecity.look.only", "").equals("speed")) {
+      if (System.getProperty("codecity.look.only", "").startsWith("speed")) {
         speed(game, world);
         return;
       }
@@ -312,15 +312,25 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(200);
       timed(game, world, b.path(), () -> game.waitTicks(100));
     }
-    without(game, world, "nothing", Set.of());
-    for (String part : PARTS) without(game, world, part, Set.of(part));
-    without(game, world, "all of them", PARTS);
-    without(game, world, "nothing again", Set.of());
-    timed(
-        game, world, "flying up the main street",
+    if (System.getProperty("codecity.look.only", "").endsWith("parts")) {
+      without(game, world, "nothing", Set.of());
+      for (String part : PARTS) without(game, world, part, Set.of(part));
+      without(game, world, "all of them", PARTS);
+      without(game, world, "nothing again", Set.of());
+    }
+    Runnable flight =
         () -> {
           for (int i = 0; i < 100; i++) fly(game, world, 0.5, 12, 20 - 4 * i, 180, 10);
-        });
+        };
+    timed(game, world, "the main street for the first time", flight);
+    // The first flight also waits for the city to load, so only these compare.
+    Set<String> reactions = Set.of("STREET_LIFE WAKE_REACH", "STREET_LIFE TOUCH_REACH");
+    for (int i = 0; i < 2; i++) {
+      timed(game, world, "the main street again", flight);
+      turnOff(game, reactions);
+      timed(game, world, "the main street without lights waking and chimes", flight);
+      turnOff(game, Set.of());
+    }
   }
 
   /** What a city shows besides its blocks, by the setting that turns it off. */
@@ -334,6 +344,13 @@ public final class LookAround implements FabricClientGameTest {
   /** The same place with some of it off, to see what each part costs. */
   private static void without(
       ClientGameTestContext game, TestSingleplayerContext world, String what, Set<String> parts) {
+    turnOff(game, parts);
+    game.waitTicks(100);
+    timed(game, world, "without " + what, () -> game.waitTicks(200));
+    turnOff(game, Set.of());
+  }
+
+  private static void turnOff(ClientGameTestContext game, Set<String> parts) {
     WorldSettings some = WorldSettings.read("{}");
     for (WorldSettings.Field f : WorldSettings.fields())
       if (parts.contains(f.group() + " " + f.key())) {
@@ -341,9 +358,6 @@ public final class LookAround implements FabricClientGameTest {
         else some.set(f, 0);
       }
     game.runOnClient(mc -> some.use());
-    game.waitTicks(100);
-    timed(game, world, "without " + what, () -> game.waitTicks(200));
-    game.runOnClient(mc -> WorldSettings.read("{}").use());
   }
 
   private static void timed(
@@ -364,7 +378,7 @@ public final class LookAround implements FabricClientGameTest {
     return Math.round(n * 10) / 10.0;
   }
 
-  /** The entrances of every size side by side, for each style, new, worn and old, high above the city. */
+  /** The entrances of every size side by side, for each style and age, high above the city. */
   private static void arches(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
     List<String> sizes = List.of("lane", "street", "main_street", "high_street", "avenue");
@@ -532,7 +546,7 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
-  /** Each style's plot for an empty file, new and old, then what stands in for a failed building. */
+  /** Each style's plot for an empty file, new and old, then what a failed building becomes. */
   private static void empty(ClientGameTestContext game, TestSingleplayerContext world) {
     // The city is always dark, and this shows what the blocks look like.
     world.getServer().runCommand("effect give @a night_vision infinite 0 true");
@@ -585,7 +599,9 @@ public final class LookAround implements FabricClientGameTest {
             .blocks()
             .forEach((p, s) -> all.put(p.offset(corner), s));
     }
-    show(level, all, new BlockPos(-12, HIGH, -30), new BlockPos(2 * plot + 24, HIGH + 24, plot + 30));
+    show(
+        level, all, new BlockPos(-12, HIGH, -30),
+        new BlockPos(2 * plot + 24, HIGH + 24, plot + 30));
   }
 
   /** Clears a lawn, and puts these on it the way the game joins them up. */
@@ -663,10 +679,34 @@ public final class LookAround implements FabricClientGameTest {
       road(game, world, p, name + "-arriving", 6, 0, 3, 5);
       game.waitTicks(300);
       CodeCityMod.LOG.info(
-          "LOOK fog {}, hum {}, {} creaks", game.computeOnClient(mc -> CityLife.fog()), game.computeOnClient(mc -> StreetSounds.humming()),
+          "LOOK fog {}, hum {}, {} creaks", game.computeOnClient(mc -> CityLife.fog()),
+          game.computeOnClient(mc -> StreetSounds.humming()),
           game.computeOnClient(mc -> StreetSounds.creaks()));
       road(game, world, p, name, 6, 0, 3, 5);
+      int before = game.computeOnClient(mc -> CityTouch.answered());
+      Turned road = new Turned(p.road(), p.entrance());
+      int most = 0;
+      for (int in = -4; in < road.deep(); in += 2) {
+        Vec3 at = road.place(road.wide() / 2.0, 1, road.deep() - in);
+        fly(game, world, at.x, at.y, at.z, 0, 0);
+        most = Math.max(most, game.computeOnClient(mc -> CityTouch.glowing()));
+      }
+      CodeCityMod.LOG.info(
+          "LOOK {} blocks answered along it, and {} lights woke at once",
+          game.computeOnClient(mc -> CityTouch.answered()) - before, most);
+      if (most > 0) shoot(game, "life-" + n + "-walked");
     }
+    CodeCityMod.LOG.info(
+        "LOOK earned {}", world.getServer().computeOnServer(LookAround::earned));
+  }
+
+  /** What the player has been given for looking around. */
+  private static List<String> earned(MinecraftServer server) {
+    return server.getAdvancements().getAllAdvancements().stream()
+        .filter(a -> a.id().getNamespace().equals(CodeCityMod.ID))
+        .filter(a -> player(server).getAdvancements().getOrStartProgress(a).isDone())
+        .map(a -> a.id().getPath())
+        .toList();
   }
 
   private static int length(StreetPlan p) {

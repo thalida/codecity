@@ -249,6 +249,8 @@ public final class CityTravel {
                 player.getUUID(), CityWorlds.number(world), player.getX(), player.getZ(),
                 SettingsLoader.mapReveal());
     if (!found.isEmpty()) send(player, new ExploredSent(world, found, true));
+    Discoveries there = services.discoveries().get(world);
+    if (there != null) Safely.run("Discoveries", () -> there.look(player, services));
   }
 
   /** Gives the player's game the city's icons and map, once each time they come to it. */
@@ -264,11 +266,13 @@ public final class CityTravel {
                       CityIcons icons = CityIcons.of(world, city);
                       CityMapSent map = CityMaps.of(world, city);
                       byte[] picture = CityMaps.picture(map.map());
+                      Discoveries there = Discoveries.of(city);
                       withPlayer(
                           services.server(),
                           player.getUUID(),
                           p -> {
                             if (p.level().dimension() != world) return;
+                            services.discoveries().put(world, there);
                             send(p, icons);
                             send(p, map);
                             var seen = services.explored().squares(p.getUUID(), number);

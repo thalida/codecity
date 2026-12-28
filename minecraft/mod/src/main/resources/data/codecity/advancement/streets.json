@@ -1,0 +1,20 @@
+{
+  "parent": "codecity:ages",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.codecity.streets.title"
+    },
+    "description": {
+      "translate": "advancements.codecity.streets.description"
+    },
+    "icon": {
+      "id": "minecraft:golden_boots"
+    },
+    "frame": "challenge"
+  }
+}

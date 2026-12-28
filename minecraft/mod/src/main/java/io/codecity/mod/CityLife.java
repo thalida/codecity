@@ -38,7 +38,7 @@ public final class CityLife {
       Util.memoize(says -> found(says, AirNames::particle));
 
   private static final Function<String, Optional<BackgroundMusic>> MUSIC =
-      Util.memoize(says -> found(says, name -> new BackgroundMusic(AirNames.music(name))));
+      Util.memoize(says -> found(says, name -> new BackgroundMusic(AirNames.sound(name))));
 
   private static Supplier<List<CityIcons.Street>> more = List::of;
 
@@ -146,6 +146,7 @@ public final class CityLife {
     // Any corner of the box the game fills, which is farther than its sides.
     double seen = reach + SEEN_FROM * Math.sqrt(3);
     near = streets.stream().filter(s -> s.away(eye) <= seen).map(CityLife::breath).toList();
+    CityTouch.tick(mc, breath(eye).map(b -> b.street.street.air()));
     double thickest = 0;
     for (Living s : streets)
       if (s.fog() > 0 && reach > 0)
@@ -168,7 +169,7 @@ public final class CityLife {
     return new Breath(s, particles, plays ? MUSIC.apply(air.music()) : Optional.empty());
   }
 
-  private static <T> Optional<T> found(String says, Function<String, T> find) {
+  static <S, T> Optional<T> found(S says, Function<S, T> find) {
     try {
       return Optional.of(find.apply(says));
     } catch (IllegalArgumentException e) {

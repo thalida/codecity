@@ -1,5 +1,19 @@
 {
   "block.codecity.old_lantern": "Old Lantern",
   "subtitles.codecity.street.hum": "Street hums",
-  "subtitles.codecity.street.old": "Old street creaks"
+  "subtitles.codecity.street.old": "Old street creaks",
+  "advancements.codecity.city.title": "CodeCity",
+  "advancements.codecity.city.description": "Visit a city grown from code",
+  "advancements.codecity.oldest.title": "Where It All Began",
+  "advancements.codecity.oldest.description": "Find a city's oldest file",
+  "advancements.codecity.latest.title": "Fresh Paint",
+  "advancements.codecity.latest.description": "Find the file that was edited last",
+  "advancements.codecity.tallest.title": "Look Up",
+  "advancements.codecity.tallest.description": "Stand at the foot of a city's tallest building",
+  "advancements.codecity.empty.title": "Nobody Home",
+  "advancements.codecity.empty.description": "Find the plot of an empty file",
+  "advancements.codecity.ages.title": "Through the Ages",
+  "advancements.codecity.ages.description": "Walk a street from every age a city has",
+  "advancements.codecity.streets.title": "Every Last Street",
+  "advancements.codecity.streets.description": "Walk every street of a city"
 }

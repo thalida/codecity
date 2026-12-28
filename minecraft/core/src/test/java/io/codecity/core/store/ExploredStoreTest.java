@@ -20,12 +20,12 @@ class ExploredStoreTest {
 
   @Test
   void whatWasFoundSurvivesARestart() {
-    ExploredStore store = new ExploredStore(dir);
+    ExploredStore store = new ExploredStore(dir, "explored");
     List<Long> found = store.visit(ada, 7, -40, 90, 50);
     assertFalse(found.isEmpty());
     assertTrue(store.visit(ada, 7, -40, 90, 50).isEmpty());
     store.save();
-    ExploredStore reopened = new ExploredStore(dir);
+    ExploredStore reopened = new ExploredStore(dir, "explored");
     assertEquals(Set.copyOf(found), Set.copyOf(reopened.squares(ada, 7)));
     assertTrue(reopened.squares(ada, 8).isEmpty());
     assertTrue(reopened.squares(bo, 7).isEmpty());
@@ -37,12 +37,12 @@ class ExploredStoreTest {
     Files.createDirectories(file.getParent());
     for (String broken : new String[] {"{\"7\": [", "null", "{\"7\": [null]}", "[1]"}) {
       Files.writeString(file, broken);
-      ExploredStore store = new ExploredStore(dir);
+      ExploredStore store = new ExploredStore(dir, "explored");
       assertTrue(store.squares(ada, 7).isEmpty());
       assertEquals(broken, Files.readString(file.resolveSibling(file.getFileName() + ".broken")));
       store.visit(ada, 7, 0, 0, 0);
       store.save();
-      assertEquals(1, new ExploredStore(dir).squares(ada, 7).size());
+      assertEquals(1, new ExploredStore(dir, "explored").squares(ada, 7).size());
     }
   }
 }

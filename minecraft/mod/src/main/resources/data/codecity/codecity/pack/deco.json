@@ -18,6 +18,13 @@
     }
   ],
   "music": "music.overworld.desert",
+  "touch": [
+    {
+      "blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster",
+      "sound": "block.amethyst_cluster.step",
+      "particle": "wax_on"
+    }
+  ],
   "labels": [
     "panel",
     "roof",

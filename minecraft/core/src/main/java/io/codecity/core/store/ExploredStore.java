@@ -29,8 +29,9 @@ public final class ExploredStore {
   private final Map<UUID, Map<Integer, Explored>> players = new HashMap<>();
   private final Set<UUID> changed = new HashSet<>();
 
-  public ExploredStore(Path dir) {
-    this.dir = dir.resolve("explored");
+  /** @param name of its folder, as there is one for what they saw and one for where they walked */
+  public ExploredStore(Path dir, String name) {
+    this.dir = dir.resolve(name);
   }
 
   public synchronized List<Long> squares(UUID player, int city) {

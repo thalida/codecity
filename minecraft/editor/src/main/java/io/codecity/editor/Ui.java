@@ -211,9 +211,10 @@ abstract class Ui extends Screen {
       f.box = new EditBox(font, x + 5, y + 5, w - 10, 10, Component.literal(id));
       f.box.setBordered(false);
       f.box.setTextShadow(false);
-      f.box.setMaxLength(80);
+      f.box.setMaxLength(200);
       f.box.setHint(Component.literal(hint).withColor(Look.HINT));
       f.box.setValue(value);
+      f.box.moveCursorToStart(false);
       f.given = value;
       fields.put(id, f);
       addWidget(f.box);
@@ -221,6 +222,7 @@ abstract class Ui extends Screen {
       // Something else changed it: undo, or another building opening.
       f.given = value;
       if (!f.box.getValue().equals(value)) f.box.setValue(value);
+      f.box.moveCursorToStart(false);
     }
     f.box.setResponder(each == null ? s -> {} : each);
     f.box.setRectangle(w - 10, 10, x + 5, y + 5);
@@ -241,6 +243,7 @@ abstract class Ui extends Screen {
   void type(String id, String value) {
     Field f = fields.get(id);
     if (f != null) f.box.setValue(value);
+      f.box.moveCursorToStart(false);
   }
 
   /** Says why something typed can't be used. */

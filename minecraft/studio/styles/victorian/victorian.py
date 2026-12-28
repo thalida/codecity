@@ -13,7 +13,7 @@ AIR = [
     {'particle': 'ash', 'new': 0, 'old': 1},
     {'particle': '{"type":"dust","color":[0.3,0.2,0.14],"scale":1}', 'new': 0, 'old': 0.5},
 ]
-MORE, AGES = {"air": AIR, "music": "music.overworld.cherry_grove"}, (64, 89)
+MORE, AGES = {"air": AIR, "music": "music.overworld.cherry_grove", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "wax_off"}, {"blocks": "#minecraft:lanterns, codecity:old_lantern", "particle": "small_flame"}]}, (64, 89)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",

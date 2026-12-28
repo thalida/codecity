@@ -188,6 +188,34 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "REACH");
   }
 
+  /** How near something has to be to answer whoever walks by, in blocks. */
+  public static double touchReach() {
+    return number(world, "STREET_LIFE", "TOUCH_REACH");
+  }
+
+  public static double touchLoudness() {
+    return number(world, "STREET_LIFE", "TOUCH_SOUND");
+  }
+
+  /** How near a dim light wakes, in blocks. */
+  public static double wakeReach() {
+    return number(world, "STREET_LIFE", "WAKE_REACH");
+  }
+
+  /** How much brighter a dim light gets, in the game's 15 steps. */
+  public static double wakeRise() {
+    return number(world, "STREET_LIFE", "WAKE_RISE");
+  }
+
+  public static boolean advancements() {
+    return value(world, "DISCOVERIES", "SHOWN").getAsBoolean();
+  }
+
+  /** How near a building counts as found, in blocks. */
+  public static double foundFrom() {
+    return number(world, "DISCOVERIES", "NEAR");
+  }
+
   /** How far you see in the thickest fog on a street, in blocks. */
   public static double streetFogSight() {
     return number(world, "STREET_LIFE", "FOG_SIGHT");

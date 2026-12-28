@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.render.CityMap;
+import io.codecity.core.settings.SettingsLoader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +103,9 @@ final class CityMaps {
         DataComponents.LORE,
         new ItemLore(
             List.of(
-                Component.literal("Fills in as you walk. Right-click for all of it")
+                Component.literal(
+                        (SettingsLoader.mapReveal() > 0 ? "Fills in as you walk. " : "")
+                            + "Right-click for all of it")
                     .withStyle(ChatFormatting.GRAY))));
     inventory.add(map);
   }

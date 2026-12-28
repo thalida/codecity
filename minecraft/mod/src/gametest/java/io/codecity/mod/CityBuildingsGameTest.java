@@ -95,10 +95,32 @@ public class CityBuildingsGameTest {
       for (BuildingPack pack : style) {
         Air air = pack.draft().air();
         air.drifts().forEach(d -> AirNames.particle(d.particle()));
-        if (!air.music().isBlank()) AirNames.music(air.music());
+        if (!air.music().isBlank()) AirNames.sound(air.music());
+        for (Air.Touch touch : air.touches()) {
+          AirNames.blocks(touch.blocks());
+          if (!touch.sound().isBlank()) AirNames.sound(touch.sound());
+          if (!touch.particle().isBlank()) AirNames.particle(touch.particle());
+        }
         found += air.drifts().size();
       }
     t.assertTrue(found > 0, "no pack has anything in its air");
+    t.succeed();
+  }
+
+  /** One nobody can earn, or that the game lacks, would never be noticed. */
+  @GameTest
+  public void everyAdvancementCanBeEarned(GameTestHelper t) {
+    var city = TestCities.build("whole", "edge-files");
+    Discoveries there = Discoveries.of(CityDrawing.of(city, packs(t), null));
+    var advancements = t.getLevel().getServer().getAdvancements();
+    there.files()
+        .forEach(
+            (name, places) -> {
+              t.assertTrue(!places.isEmpty(), "nothing to find for " + name);
+              t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
+            });
+    for (String name : List.of("city", "ages", "streets"))
+      t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
     t.succeed();
   }
 

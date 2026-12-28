@@ -18,6 +18,18 @@
     }
   ],
   "music": "music.overworld.old_growth_taiga",
+  "touch": [
+    {
+      "blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster",
+      "sound": "block.amethyst_block.chime",
+      "particle": "happy_villager"
+    },
+    {
+      "blocks": "cave_vines, cave_vines_plant, glow_lichen",
+      "sound": "block.cave_vines.step",
+      "particle": "glow"
+    }
+  ],
   "labels": [
     "frame",
     "beams",

@@ -3,12 +3,23 @@ package io.codecity.core.pack;
 import java.util.List;
 
 /**
- * What fills the air of a style's streets.
+ * What a style's streets do around whoever walks them.
  *
+ * @param drifts what floats in the air
  * @param music the game's name for the music there, or empty for whatever plays anyway
+ * @param touches what answers when someone comes close
  */
-public record Air(List<Drift> drifts, String music) {
-  public static final Air NONE = new Air(List.of(), "");
+public record Air(List<Drift> drifts, String music, List<Touch> touches) {
+  public static final Air NONE = new Air(List.of(), "", List.of());
+
+  /**
+   * Blocks that answer when someone comes close.
+   *
+   * @param blocks their names, with commas between them. One that starts with # is a tag
+   * @param sound the game's name for it, or empty
+   * @param particle as in {@link Drift}, or empty
+   */
+  public record Touch(String blocks, String sound, String particle) {}
 
   /**
    * One kind of particle in the air.

@@ -18,6 +18,13 @@
     }
   ],
   "music": "music.end",
+  "touch": [
+    {
+      "blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster",
+      "sound": "block.amethyst_block.resonate",
+      "particle": "end_rod"
+    }
+  ],
   "labels": [
     "beam",
     "panel",

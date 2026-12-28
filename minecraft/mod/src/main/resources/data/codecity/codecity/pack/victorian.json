@@ -18,6 +18,17 @@
     }
   ],
   "music": "music.overworld.cherry_grove",
+  "touch": [
+    {
+      "blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster",
+      "sound": "block.amethyst_block.chime",
+      "particle": "wax_off"
+    },
+    {
+      "blocks": "#minecraft:lanterns, codecity:old_lantern",
+      "particle": "small_flame"
+    }
+  ],
   "labels": [
     "chimney",
     "chimney pot",

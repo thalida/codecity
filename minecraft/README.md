@@ -24,6 +24,7 @@ just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
 just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width at three ages
 just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
+just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
 just mc-look owner/repo gem # only the gem at the start, from near and far
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
 just mc-look owner/repo plots # only the markers around a few plots
@@ -148,7 +149,8 @@ game's own paintings. Java can't read webp or video, so those show their bytes, 
 nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
-(`air`) and which of the game's music plays there (`music`). **Fog** lies on the streets left alone
+(`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`), and
+dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on the streets left alone
 the longest. `CityLife` ranks a city's streets against each other, so every city has some. The newest
 streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place

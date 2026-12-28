@@ -1,0 +1,19 @@
+{
+  "parent": "codecity:city",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.codecity.oldest.title"
+    },
+    "description": {
+      "translate": "advancements.codecity.oldest.description"
+    },
+    "icon": {
+      "id": "minecraft:mossy_cobblestone"
+    }
+  }
+}

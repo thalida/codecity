@@ -64,10 +64,18 @@ public record CityIcons(
           ByteBufCodecs.DOUBLE, Air.Drift::old,
           Air.Drift::new);
 
+  private static final StreamCodec<ByteBuf, Air.Touch> TOUCH =
+      StreamCodec.composite(
+          ByteBufCodecs.STRING_UTF8, Air.Touch::blocks,
+          ByteBufCodecs.STRING_UTF8, Air.Touch::sound,
+          ByteBufCodecs.STRING_UTF8, Air.Touch::particle,
+          Air.Touch::new);
+
   private static final StreamCodec<ByteBuf, Air> AIR =
       StreamCodec.composite(
           ByteBufCodecs.collection(ArrayList::new, DRIFT), a -> new ArrayList<>(a.drifts()),
           ByteBufCodecs.STRING_UTF8, Air::music,
+          ByteBufCodecs.collection(ArrayList::new, TOUCH), a -> new ArrayList<>(a.touches()),
           Air::new);
 
   /** Something that is null when nobody knows it. */

@@ -34,6 +34,7 @@ public final class PackDraft {
   private static final String NIGHT = "night";
   private static final String AIR = "air";
   private static final String MUSIC = "music";
+  private static final String TOUCH = "touch";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The kinds of rows in a palette. All but the labels have one for each file color. */
@@ -434,7 +435,7 @@ public final class PackDraft {
         });
   }
 
-  /** What fills the air of its streets. */
+  /** What its streets do around whoever walks them. */
   public Air air() {
     List<Air.Drift> drifts = new ArrayList<>();
     if (pack.has(AIR))
@@ -445,7 +446,17 @@ public final class PackDraft {
                 d.get("particle").getAsString(), d.get("new").getAsDouble(),
                 d.get("old").getAsDouble()));
       }
-    return new Air(List.copyOf(drifts), pack.has(MUSIC) ? pack.get(MUSIC).getAsString() : "");
+    List<Air.Touch> touches = new ArrayList<>();
+    if (pack.has(TOUCH))
+      for (JsonElement e : pack.getAsJsonArray(TOUCH)) {
+        JsonObject t = e.getAsJsonObject();
+        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle")));
+      }
+    return new Air(List.copyOf(drifts), said(pack, MUSIC), List.copyOf(touches));
+  }
+
+  private static String said(JsonObject in, String key) {
+    return in.has(key) ? in.get(key).getAsString() : "";
   }
 
   public void setAir(Air air) {
@@ -453,6 +464,7 @@ public final class PackDraft {
         next -> {
           next.remove(AIR);
           next.remove(MUSIC);
+          next.remove(TOUCH);
           JsonArray drifts = new JsonArray();
           for (Air.Drift d : air.drifts()) {
             for (double much : new double[] {d.fresh(), d.old()})
@@ -466,6 +478,15 @@ public final class PackDraft {
           }
           if (!drifts.isEmpty()) next.add(AIR, drifts);
           if (!air.music().isBlank()) next.addProperty(MUSIC, air.music());
+          JsonArray touches = new JsonArray();
+          for (Air.Touch t : air.touches()) {
+            JsonObject touch = new JsonObject();
+            touch.addProperty("blocks", t.blocks());
+            if (!t.sound().isBlank()) touch.addProperty("sound", t.sound());
+            if (!t.particle().isBlank()) touch.addProperty("particle", t.particle());
+            touches.add(touch);
+          }
+          if (!touches.isEmpty()) next.add(TOUCH, touches);
         });
   }
 

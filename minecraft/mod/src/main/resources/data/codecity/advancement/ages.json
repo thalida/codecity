@@ -1,0 +1,19 @@
+{
+  "parent": "codecity:city",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.codecity.ages.title"
+    },
+    "description": {
+      "translate": "advancements.codecity.ages.description"
+    },
+    "icon": {
+      "id": "minecraft:clock"
+    }
+  }
+}

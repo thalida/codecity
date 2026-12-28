@@ -43,10 +43,12 @@ public final class CodeCityMod implements ModInitializer {
       CityStore cities,
       TravelStore travel,
       ExploredStore explored,
+      ExploredStore walked,
       CityLoader loader,
       CityWorlds worlds,
       Set<UUID> stranded,
-      Map<UUID, ResourceKey<Level>> shown) {}
+      Map<UUID, ResourceKey<Level>> shown,
+      Map<ResourceKey<Level>, Discoveries> discoveries) {}
 
   private static volatile Services services;
 
@@ -79,9 +81,13 @@ public final class CodeCityMod implements ModInitializer {
           services(server).loader().close();
           services(server).cities().close();
           services(server).explored().save();
+          services(server).walked().save();
         });
     ServerLifecycleEvents.AFTER_SAVE.register(
-        (server, flush, force) -> services(server).explored().save());
+        (server, flush, force) -> {
+          services(server).explored().save();
+          services(server).walked().save();
+        });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
     ServerTickEvents.END_SERVER_TICK.register(CityTravel::tick);
     // A city's world refuses these anyway. This stops each player's game from guessing otherwise.
@@ -114,10 +120,12 @@ public final class CodeCityMod implements ModInitializer {
         server,
         cities,
         new TravelStore(dir),
-        new ExploredStore(dir),
+        new ExploredStore(dir, "explored"),
+        new ExploredStore(dir, "walked"),
         new CityLoader(codeCity(), LOADS_AT_ONCE),
         new CityWorlds(server, cities),
         new HashSet<>(),
+        new HashMap<>(),
         new HashMap<>());
   }
 }
