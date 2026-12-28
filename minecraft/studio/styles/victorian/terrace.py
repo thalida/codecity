@@ -30,7 +30,7 @@ def front_door(F, u):
     for i in (u - 1, u + 1):
         F.p(i, 0, 1, FOOT), F.box(i, i, 1, 3, 1, 1, "polished_calcite_wall")
         F.p(i, 0, 2, "stone_brick_wall"), F.p(i, 1, 2, IRON)
-    F.box(u - 1, u + 1, 4, 4, 1, 1, TRIM)
+    F.box(u - 1, u + 1, 4, 4, 1, 1, TRIM), F.p(u, 3, 1, BERRIES)
     F.p(u, 0, 1, FOOT), F.p(u, 0, 2, st("stone_brick", "in"))
 
 

@@ -28,6 +28,10 @@ BY = {
     "lightning_rod": "finial",
     "smooth_stone": "path",
     "lantern": "lamp",
+    "cave_vines_plant": "tame vines",
+    "potted_open_eyeblossom": "glowing pot",
+    "amethyst_block": "crystal",
+    "amethyst_cluster": "crystal tip",
 }
 
 
@@ -39,6 +43,15 @@ ROWS = {
     "porch floor": worn("spruce_planks", ("spruce_planks", 75), ("dark_oak_planks", 25), gone=(("spruce_planks", 45), ("dark_oak_planks", 30), ("coarse_dirt", 25))),
     "path": worn("smooth_stone", ("smooth_stone", 65), ("andesite", 35), gone=(("smooth_stone", 15), ("andesite", 50), ("cobblestone", 35))),
     "lamp": {100: ["air"]},
+    "tame vines": street.ROWS["tame vines"],
+    "glowing pot": {
+        "patch": 1,
+        0: [("potted_open_eyeblossom", 70), ("potted_flowering_azalea_bush", 30)],
+        50: [("potted_open_eyeblossom", 40), ("potted_fern", 60)],
+        100: ["potted_dead_bush"],
+    },
+    "crystal": street.ROWS["crystal"],
+    "crystal tip": street.ROWS["crystal tip"],
 }
 
 
@@ -62,7 +75,7 @@ PALETTES = {
         stone("polished_calcite_wall", "diorite_wall", "andesite_wall"),
         stone("polished_calcite_bricks", "calcite", "diorite"),
         GREY,
-        SLATE,
+        COPPER,
         RODS,
         "pale_oak_fence",
     ),

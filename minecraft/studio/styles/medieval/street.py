@@ -1,8 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-import re
-
-from streets import LAMPS, Road, lanterns, mirrored, paved as road, pieces, plot, seat, square, thing
+from streets import LAMPS, Road, Side, drops, grow, lanterns, paved as road, pieces, plot, seat, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -18,22 +16,6 @@ HANGS = ("lantern[hanging=true]", "street lamp")
 STANDS = ("lantern", "street lamp")
 PILLAR = ("stone_bricks", "gate stone")
 FOOTING = ("cobblestone", "gate foot")
-ROOF = ("spruce_planks", "gate roof")
-LOG = ("stripped_dark_oak_log[axis=y]", "gate timber")
-PLASTER = ("white_terracotta", "plaster")
-
-
-def beam(axis):
-    return f"stripped_dark_oak_log[axis={axis}]", "gate timber"
-
-
-def shingle(facing, half="bottom"):
-    return f"spruce_stairs[facing={facing},half={half}]", "gate roof"
-
-
-def edge(facing, half="bottom"):
-    """The darker line along the edge of a roof."""
-    return f"dark_oak_stairs[facing={facing},half={half}]", "roof edge"
 
 
 def stair(facing, half="bottom"):
@@ -61,55 +43,15 @@ def cobble(facing):
 
 GEM = ("amethyst_block", "crystal")
 LEAVES = ("azalea_leaves[persistent=true]", "climbing leaves")
-RIDGE = ("dark_oak_slab[type=bottom]", "roof edge")
 SLIT = ("stone_brick_wall", "gate stone")
 GLOW = ("shroomlight", "gate window")
-BARS = ("iron_bars", "chain")
 TOP = ("stone_brick_slab[type=bottom]", "gate stone")
-
-
-def hung(r, x, y, z):
-    """A lantern on an arm that sticks out of a wall."""
-    r.both(x, y, z, *POST)
-    r.both(x, y - 1, z, *HANGS)
 
 
 def window(r, x, y, z, inside):
     """A lit opening behind a wooden grille, so the light sits back in the wall."""
     r.both(x, y, z, *POST)
     r.both(x, y, z + inside, *GLOW)
-
-
-INWARD = {(-1, 0): "east", (1, 0): "west", (0, -1): "south", (0, 1): "north"}
-
-
-def toward(a, b):
-    """Which way a stair faces to climb to the middle from this far off it."""
-    return INWARD[(0, (b > 0) - (b < 0))] if abs(b) >= abs(a) else INWARD[((a > 0) - (a < 0), 0)]
-
-
-class Side:
-    """Draws on one side of the road only, so a gate's two towers can differ."""
-
-    def __init__(self, r, right):
-        self.r, self.right = r, right
-
-    def both(self, x, y, z, block, label=None):
-        if self.right:
-            self.r.put(self.r.wide - 1 - x, y, z, mirrored(block), label)
-        else:
-            self.r.put(x, y, z, block, label)
-
-    def fill(self, xs, ys, zs, block, label=None):
-        for x in xs:
-            for y in ys:
-                for z in zs:
-                    self.both(x, y, z, block, label)
-
-    def clear(self, x, y, z):
-        at = (self.r.wide - 1 - x if self.right else x, y, z)
-        self.r.blocks.pop(at)
-        self.r.marks.pop(at, None)
 
 
 def crystal(r, x, y, z, tall=2):
@@ -167,25 +109,7 @@ def vines(r, *spots):
 
 
 def overgrow(r, first):
-    """Everywhere on a gate that something may grow. The pack says how much of it does, in clumps, so each
-    street's gate has its own: leaves and lichen on the faces of its stone, leaves only from its shoulders up."""
-    stone = {"gate stone", "gate foot", "carved stone", "crystal", "wild crystal"}
-    gate = {c for c in r.blocks if c[2] >= first and c[1] > 0 and r.marks.get(c) in stone}
-    whole = {c for c in gate if not re.search("stairs|slab|wall", r.blocks[c])}
-    free = lambda c: c not in r.blocks and 0 <= c[0] < r.wide and 0 <= c[2] < r.deep
-    high = max(y for _, y, _ in gate)
-    for x, y, z in sorted(gate):
-        for way, wall in ((1, "north"), (-1, "south")):
-            at = (x, y, z + way)
-            walled = all((x + side, y, z + way) in gate for side in (-1, 1))
-            if y < 3 or not free(at) or walled or (x, y, z) not in whole:
-                continue
-            if (x + 2 * y) % 5 == 0:
-                r.put(*at, f"glow_lichen[{wall}=true]", "glow lichen")
-            elif y > high * 0.4:
-                r.put(*at, *LEAVES)
-        if y > 5 and free((x, y + 1, z)) and (x, y, z) in whole:
-            r.put(x, y + 1, z, *LEAVES)
+    grow(r, first, {"gate stone", "gate foot", "carved stone", "crystal", "wild crystal"}, LEAVES, "glow lichen")
 
 
 def flowers(r, *spots):
@@ -195,12 +119,8 @@ def flowers(r, *spots):
         r.put(x, 1, z, flower, "flowers")
 
 
-def lanterns_down(r, z, *drops):
-    """Lanterns on chains of different lengths: where each hangs from, and how far down."""
-    for x, top, long in drops:
-        for y in range(top - long + 1, top + 1):
-            r.put(x, y, z, "iron_chain[axis=y]", "chain")
-        r.put(x, top - long, z, *HANGS)
+def lanterns_down(r, z, *spots):
+    drops(r, z, ("iron_chain[axis=y]", "chain"), HANGS, *spots)
 
 
 def battlement(r, x, z, y, reach):

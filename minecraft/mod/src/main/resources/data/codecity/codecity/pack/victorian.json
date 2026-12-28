@@ -8,6 +8,10 @@
     "porch floor",
     "path",
     "lamp",
+    "tame vines",
+    "glowing pot",
+    "crystal",
+    "crystal tip",
     "trim",
     "post",
     "corner stone",
@@ -38,9 +42,18 @@
     "lamp post",
     "street lamp",
     "gate",
+    "chain",
     "gate roof",
+    "gate copper",
     "gate iron",
-    "gate clock",
+    "gate glass",
+    "gate window",
+    "crystal",
+    "crystal tip",
+    "tame vines",
+    "bed",
+    "potted",
+    "bed plants",
     "flower bed",
     "door path",
     "door lamp",
@@ -237,6 +250,98 @@
             }
           ]
         },
+        "tame vines": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 65
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 35
+            }
+          ],
+          "50": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 30
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 70
+            }
+          ],
+          "100": [
+            {
+              "block": "pale_hanging_moss",
+              "percent": 70
+            },
+            {
+              "block": "air",
+              "percent": 30
+            }
+          ]
+        },
+        "glowing pot": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "potted_open_eyeblossom",
+              "percent": 70
+            },
+            {
+              "block": "potted_flowering_azalea_bush",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "potted_open_eyeblossom",
+              "percent": 40
+            },
+            {
+              "block": "potted_fern",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "potted_dead_bush",
+              "percent": 100
+            }
+          ]
+        },
+        "crystal": {
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 50
+            },
+            {
+              "block": "tuff",
+              "percent": 50
+            }
+          ]
+        },
+        "crystal tip": {
+          "50": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 50
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
         "trim": {
           "0": [
             {
@@ -404,32 +509,28 @@
         "dome": {
           "0": [
             {
-              "block": "deepslate_tiles",
+              "block": "waxed_weathered_cut_copper",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "deepslate_tiles",
-              "percent": 72
+              "block": "waxed_weathered_cut_copper",
+              "percent": 40
             },
             {
-              "block": "cracked_deepslate_tiles",
-              "percent": 28
+              "block": "waxed_oxidized_cut_copper",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "deepslate_tiles",
-              "percent": 28
+              "block": "waxed_oxidized_cut_copper",
+              "percent": 66
             },
             {
-              "block": "cracked_deepslate_tiles",
-              "percent": 30
-            },
-            {
-              "block": "cobbled_deepslate",
-              "percent": 26
+              "block": "dark_prismarine",
+              "percent": 18
             },
             {
               "block": "air",
@@ -657,74 +758,184 @@
             }
           ]
         },
+        "chain": {},
         "gate roof": {
+          "patch": 2,
           "50": [
             {
               "block": "deepslate_tiles",
-              "percent": 70
+              "percent": 72
             },
             {
-              "block": "cobbled_deepslate",
-              "percent": 30
+              "block": "cracked_deepslate_tiles",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "deepslate_tiles",
+              "percent": 40
+            },
+            {
+              "block": "cracked_deepslate_tiles",
               "percent": 35
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 65
+              "percent": 25
             }
           ]
         },
-        "gate iron": {
-          "100": [
+        "gate copper": {
+          "patch": 2,
+          "50": [
             {
-              "block": "iron_bars",
-              "percent": 65
+              "block": "waxed_weathered_cut_copper",
+              "percent": 40
             },
             {
-              "block": "air",
+              "block": "waxed_oxidized_cut_copper",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_cut_copper",
+              "percent": 80
+            },
+            {
+              "block": "dark_prismarine",
+              "percent": 20
+            }
+          ]
+        },
+        "gate iron": {},
+        "gate glass": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "glass",
+              "percent": 75
+            },
+            {
+              "block": "white_stained_glass",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "glass",
+              "percent": 35
+            },
+            {
+              "block": "white_stained_glass",
+              "percent": 30
+            },
+            {
+              "block": "light_gray_stained_glass",
               "percent": 35
             }
           ]
         },
-        "gate clock": {
+        "gate window": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "shroomlight",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bed": {},
+        "potted": {
           "patch": 1,
           "0": [
             {
-              "block": "ochre_froglight",
-              "percent": 100
+              "block": "flowering_azalea",
+              "percent": 60
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 40
             }
           ],
           "50": [
             {
-              "block": "ochre_froglight",
+              "block": "azalea",
               "percent": 60
             },
             {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "block": "fern",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "ochre_froglight",
-              "percent": 5
-            },
+              "block": "fern",
+              "percent": 100
+            }
+          ]
+        },
+        "bed plants": {
+          "patch": 1,
+          "0": [
             {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "block": "allium",
               "percent": 25
             },
             {
-              "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 35
+              "block": "open_eyeblossom",
+              "percent": 25
             },
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 35
+              "block": "medium_amethyst_bud[facing=up]",
+              "percent": 20
+            },
+            {
+              "block": "flowering_azalea",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea",
+              "percent": 30
+            },
+            {
+              "block": "fern",
+              "percent": 30
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 50
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 20
             }
           ]
         },
@@ -738,11 +949,11 @@
           "100": [
             {
               "block": "azalea_leaves",
-              "percent": 40
+              "percent": 50
             },
             {
-              "block": "mangrove_roots",
-              "percent": 60
+              "block": "pale_oak_leaves",
+              "percent": 50
             }
           ]
         },
@@ -833,11 +1044,7 @@
             },
             {
               "block": "mossy_cobblestone_slab",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 15
+              "percent": 60
             }
           ]
         },
@@ -2373,6 +2580,98 @@
             }
           ]
         },
+        "tame vines": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 65
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 35
+            }
+          ],
+          "50": [
+            {
+              "block": "cave_vines_plant[berries=true]",
+              "percent": 30
+            },
+            {
+              "block": "cave_vines_plant[berries=false]",
+              "percent": 70
+            }
+          ],
+          "100": [
+            {
+              "block": "pale_hanging_moss",
+              "percent": 70
+            },
+            {
+              "block": "air",
+              "percent": 30
+            }
+          ]
+        },
+        "glowing pot": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "potted_open_eyeblossom",
+              "percent": 70
+            },
+            {
+              "block": "potted_flowering_azalea_bush",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "potted_open_eyeblossom",
+              "percent": 40
+            },
+            {
+              "block": "potted_fern",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "potted_dead_bush",
+              "percent": 100
+            }
+          ]
+        },
+        "crystal": {
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 50
+            },
+            {
+              "block": "tuff",
+              "percent": 50
+            }
+          ]
+        },
+        "crystal tip": {
+          "50": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 50
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 100
+            }
+          ]
+        },
         "trim": {
           "0": [
             {
@@ -2785,74 +3084,184 @@
             }
           ]
         },
+        "chain": {},
         "gate roof": {
+          "patch": 2,
           "50": [
             {
               "block": "deepslate_tiles",
-              "percent": 70
+              "percent": 72
             },
             {
-              "block": "cobbled_deepslate",
-              "percent": 30
+              "block": "cracked_deepslate_tiles",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "deepslate_tiles",
+              "percent": 40
+            },
+            {
+              "block": "cracked_deepslate_tiles",
               "percent": 35
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 65
+              "percent": 25
             }
           ]
         },
-        "gate iron": {
-          "100": [
+        "gate copper": {
+          "patch": 2,
+          "50": [
             {
-              "block": "iron_bars",
-              "percent": 65
+              "block": "waxed_weathered_cut_copper",
+              "percent": 40
             },
             {
-              "block": "air",
+              "block": "waxed_oxidized_cut_copper",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_cut_copper",
+              "percent": 80
+            },
+            {
+              "block": "dark_prismarine",
+              "percent": 20
+            }
+          ]
+        },
+        "gate iron": {},
+        "gate glass": {
+          "patch": 2,
+          "50": [
+            {
+              "block": "glass",
+              "percent": 75
+            },
+            {
+              "block": "white_stained_glass",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "glass",
+              "percent": 35
+            },
+            {
+              "block": "white_stained_glass",
+              "percent": 30
+            },
+            {
+              "block": "light_gray_stained_glass",
               "percent": 35
             }
           ]
         },
-        "gate clock": {
+        "gate window": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "shroomlight",
+              "percent": 50
+            },
+            {
+              "block": "spruce_planks",
+              "percent": 50
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_planks",
+              "percent": 100
+            }
+          ]
+        },
+        "bed": {},
+        "potted": {
           "patch": 1,
           "0": [
             {
-              "block": "ochre_froglight",
-              "percent": 100
+              "block": "flowering_azalea",
+              "percent": 60
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 40
             }
           ],
           "50": [
             {
-              "block": "ochre_froglight",
+              "block": "azalea",
               "percent": 60
             },
             {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "block": "fern",
               "percent": 40
             }
           ],
           "100": [
             {
-              "block": "ochre_froglight",
-              "percent": 5
-            },
+              "block": "fern",
+              "percent": 100
+            }
+          ]
+        },
+        "bed plants": {
+          "patch": 1,
+          "0": [
             {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "block": "allium",
               "percent": 25
             },
             {
-              "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 35
+              "block": "open_eyeblossom",
+              "percent": 25
             },
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 35
+              "block": "medium_amethyst_bud[facing=up]",
+              "percent": 20
+            },
+            {
+              "block": "flowering_azalea",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea",
+              "percent": 30
+            },
+            {
+              "block": "fern",
+              "percent": 30
+            },
+            {
+              "block": "open_eyeblossom",
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "fern",
+              "percent": 50
+            },
+            {
+              "block": "leaf_litter",
+              "percent": 30
+            },
+            {
+              "block": "air",
+              "percent": 20
             }
           ]
         },
@@ -2866,11 +3275,11 @@
           "100": [
             {
               "block": "azalea_leaves",
-              "percent": 40
+              "percent": 50
             },
             {
-              "block": "mangrove_roots",
-              "percent": 60
+              "block": "pale_oak_leaves",
+              "percent": 50
             }
           ]
         },
@@ -2961,11 +3370,7 @@
             },
             {
               "block": "mossy_cobblestone_slab",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 15
+              "percent": 60
             }
           ]
         },

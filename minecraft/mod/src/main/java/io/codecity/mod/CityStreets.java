@@ -235,7 +235,9 @@ final class CityStreets {
             .sorted(Comparator.comparingInt(Stands::near))
             .toList();
     for (Stands s : all) {
-      if (p.use == Use.STREET && s.near <= entrance) {
+      // The arch stays whatever is beside it, but the curb still opens for a door.
+      boolean edge = s.blocks.stream().allMatch(b -> curb(laid.blocks().get(b)));
+      if (p.use == Use.STREET && s.near <= entrance && !edge) {
         last = Math.max(last, s.far);
         continue;
       }

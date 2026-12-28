@@ -21,6 +21,8 @@ IRON = "iron_bars"
 BRICK = "bricks"
 FLOOR = "dark_oak_planks"
 LAMP = "sea_lantern"
+BERRIES = "cave_vines_plant[berries=true]"
+POT = "potted_open_eyeblossom"
 OPPOSITE = {"south": "north", "north": "south", "east": "west", "west": "east"}
 RIGHT = {"south": "east", "north": "west", "east": "north", "west": "south"}
 
@@ -126,6 +128,7 @@ def balcony(s, u0, u1, q):
     """A stone floor two out with an iron rail round it."""
     s.box(u0, u1, q, q, 0, 2, TRIM), s.box(u0, u1, q + 1, q + 1, 2, 2, IRON)
     s.p(u0, q + 1, 1, IRON), s.p(u1, q + 1, 1, IRON)
+    s.p(u0 + 1, q + 1, 1, POT), s.p(u1 - 1, q + 1, 1, POT)
 
 
 def disc(r):
@@ -200,12 +203,16 @@ def crowned(b, cx, cz, r, y):
     """A full round dome with a little glass turret on top."""
     n = r + 1
     spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.7)) ** 2) ** 0.5 * (r + 0.4) for i in range(n)], DOME, 0)
-    top = y + n
+    crystal_room(b, cx, cz, y + n)
+
+
+def crystal_room(b, cx, cz, top):
+    """A little glass turret that keeps a glowing crystal: the wild ones of the old town, tamed."""
     b.box(cx - 1, top, cz - 1, cx + 1, top, cz + 1, TRIM)
     for i in (-1, 0, 1):
         for j in (-1, 0, 1):
             b.box(cx + i, top + 1, cz + j, cx + i, top + 2, cz + j, "polished_calcite_wall" if i and j else GLASS)
-    b.p(cx, top + 1, cz, LAMP), b.p(cx, top + 2, cz, LAMP)
+    b.p(cx, top + 1, cz, "amethyst_block"), b.p(cx, top + 2, cz, "amethyst_cluster[facing=up]")
     for w in sides(b, cx - 1, cx + 1, cz - 1, cz + 1):
         w.box(0, 2, top + 3, top + 3, 0, 0, sl("prismarine_brick"))
     b.p(cx, top + 3, cz, DOME), b.p(cx, top + 4, cz, "polished_calcite_wall")
@@ -298,6 +305,7 @@ def porch(s, m):
     for i in (m - 2, m + 2):
         s.box(i, i, 1, 3, 2, 2, "polished_calcite_wall"), s.p(i, 5, 1, IRON)
     s.box(m - 2, m + 2, 4, 4, 1, 2, TRIM), s.box(m - 2, m + 2, 5, 5, 2, 2, IRON)
+    s.p(m - 1, 3, 2, BERRIES), s.p(m + 1, 3, 2, BERRIES)
 
 
 def save(b, name):

@@ -56,6 +56,7 @@ public final class Workshop {
   /** The row that is street level. */
   static final int GROUND = 0;
 
+  /** Between two small pieces. Tall ones stand as far apart as they are high, to see them whole. */
   private static final int GAP = 12;
   private static final int ROW_WIDTH = 96;
   /** Room in front of each row for a player to step back. */
@@ -228,9 +229,11 @@ public final class Workshop {
     for (var open : packs.entrySet()) {
       int x = 0;
       int deep = 0;
+      int last = 0;
       for (var e : open.getValue().now.buildings().entrySet()) {
         Vec3i s = e.getValue().size();
         int foot = GROUND + 1 - e.getValue().ground();
+        if (x > 0) x += Math.max(GAP, Math.max(last, s.getY()));
         if (x > 0 && x + s.getX() > ROW_WIDTH) {
           front -= deep + AISLE;
           x = 0;
@@ -238,7 +241,8 @@ public final class Workshop {
         }
         Name n = new Name(open.getKey(), e.getKey());
         next.put(n, new Place(new BlockPos(x, foot, front - s.getZ()), s));
-        x += s.getX() + GAP;
+        x += s.getX();
+        last = s.getY();
         deep = Math.max(deep, s.getZ());
       }
       front -= deep + AISLE;
