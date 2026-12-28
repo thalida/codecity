@@ -90,6 +90,7 @@ def blob_file_node(
     stats: BlobEntry,
     created: str,
     modified: str,
+    edits: int,
 ) -> FileNode:
     """A leaf for a git-sourced tree, plus the signature entry that goes with it.
 
@@ -109,6 +110,7 @@ def blob_file_node(
         dirty=False,
         created=created,
         modified=modified,
+        edits=edits,
         media_width=meta.media_width,
         media_height=meta.media_height,
         binary_type=meta.binary_type,

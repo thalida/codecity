@@ -16,6 +16,7 @@ function file(partial: Partial<FileNode> & { name: string; path: string }): File
     dirty: false,
     created: '2020-01-01T00:00:00Z',
     modified: '2020-01-01T00:00:00Z',
+    edits: 0,
     ...partial,
   };
 }

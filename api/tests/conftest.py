@@ -443,6 +443,7 @@ def make_file_node(path: str, **overrides: Any) -> FileNode:
         "dirty": False,
         "created": "2020-01-01T00:00:00Z",
         "modified": "2020-01-01T00:00:00Z",
+        "edits": 0,
     }
     return FileNode.model_validate({**fields, **overrides})
 

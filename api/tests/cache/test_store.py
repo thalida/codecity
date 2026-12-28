@@ -31,7 +31,7 @@ def _seed_files() -> tuple:
 
 
 def _seed_git_history() -> tuple:
-    cache_mod.cache_save_git_history(_ROOT, "abc", {}, {}, [])
+    cache_mod.cache_save_git_history(_ROOT, "abc", {}, {}, [], {})
     path = (
         cache_paths.CACHE_ROOT / "git-history" / f"{cache_paths.repo_key(_ROOT)}.json"
     )

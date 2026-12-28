@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 from typing import Callable, Iterable, Iterator
 
+from api.git import GitHistory
 from api.utils.dates import max_iso, min_iso
 from api.utils.media import media_kind
 from api.models.manifest import DirNode, ExtBreakdownEntry, FileNode
@@ -47,6 +48,7 @@ def build_file_node(
     dirty: bool,
     created: str,
     modified: str,
+    edits: int,
     media_width: int | None = None,
     media_height: int | None = None,
     binary_type: str | None = None,
@@ -69,18 +71,18 @@ def build_file_node(
         dirty=dirty,
         created=created,
         modified=modified,
+        edits=edits,
         media_width=media_width,
         media_height=media_height,
         binaryType=binary_type,
     )
 
 
-def apply_git_dates(
+def apply_git_history(
     node: DirNode | FileNode,
-    git_created: dict[str, str],
-    git_modified: dict[str, str],
+    history: GitHistory,
 ) -> tuple[str | None, str | None]:
-    """In-place: swap filesystem dates for history dates and refresh every
+    """In-place: swap filesystem dates for history dates, fill in edits and refresh every
     directory rollup. Returns the subtree's (created_min, modified_max) so
     parents fold children in the same order build_tree does.
 
@@ -88,17 +90,16 @@ def apply_git_dates(
     keeps its working-tree mtime since its last-commit date is stale."""
     if isinstance(node, FileNode):
         rel_path = node.path
-        node.created = git_created.get(rel_path) or node.created
+        node.created = history.created.get(rel_path) or node.created
+        node.edits = history.edits.get(rel_path, 0)
         if not node.dirty:
-            node.modified = git_modified.get(rel_path) or node.modified
+            node.modified = history.modified.get(rel_path) or node.modified
         return node.created, node.modified
 
     created_min: str | None = None
     modified_max: str | None = None
     for child in node.children:
-        child_created, child_modified = apply_git_dates(
-            child, git_created, git_modified
-        )
+        child_created, child_modified = apply_git_history(child, history)
         created_min = min_iso(created_min, child_created)
         modified_max = max_iso(modified_max, child_modified)
     node.descendants_created_min = created_min
