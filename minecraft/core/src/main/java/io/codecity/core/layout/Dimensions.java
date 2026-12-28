@@ -13,7 +13,7 @@ public final class Dimensions {
   private Dimensions() {}
 
   public static BuildingSize of(FileNode f, RangeStat lines, RangeStat bytes, LayoutSettings s) {
-    double width = width(f.size(), bytes, s);
+    double width = width(f.size(), s.bytes() == null ? bytes : s.bytes(), s);
     int floors;
     double h;
     if (f.isEmpty()) {
@@ -25,7 +25,7 @@ public final class Dimensions {
       } else if (f.isData()) {
         floors = wholeFloors(width * s.dataHeightRatio(), s);
       } else {
-        floors = floorsForLines(f.lines(), lines, s);
+        floors = floorsForLines(f.lines(), s.lines() == null ? lines : s.lines(), s);
       }
       h = floors * s.floorHeight();
     }
@@ -55,8 +55,8 @@ public final class Dimensions {
   }
 
   private static int floorsForLines(Integer fileLines, RangeStat range, LayoutSettings s) {
-    if (range.max() <= range.min()) return s.minFloors();
     double lines = fileLines != null && fileLines > 0 ? fileLines : 1;
+    if (range.max() <= range.min()) return s.minFloors();
     double min = StrictMath.sqrt(range.min());
     double max = StrictMath.sqrt(range.max());
     double t = clamp01((StrictMath.sqrt(lines) - min) / (max - min));

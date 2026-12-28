@@ -366,14 +366,14 @@ def billboard(key, *layers):
     return r
 
 
-def seat(wood, end):
-    """A bench with its back to the edge of the road."""
-    return {
-        (0, 1, 0): end,
-        (1, 1, 0): (wood[0] + "_stairs[facing=north,half=bottom]", wood[1]),
-        (2, 1, 0): (wood[0] + "_stairs[facing=north,half=bottom]", wood[1]),
-        (3, 1, 0): end,
-    }
+def dead_end(wide, rows, key, front=None):
+    """The wall that closes a road where its folder ends, drawn the way you see it walking up to it: rows from
+    the top down to the ground, a letter for each block. front is the same for what stands right before it."""
+    r = Road(wide, 2 if front else 1, "end")
+    r.back = []
+    for z, drawn in enumerate([rows, front] if front else [rows]):
+        r.front(z, drawn, key)
+    return r
 
 
 def pieces(*drawings):

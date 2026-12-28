@@ -647,9 +647,15 @@
     },
     "WALLS": {
       "kind": "toggle",
-      "default": true,
+      "default": false,
       "label": "Plot markers",
       "tip": "Marks the sides and back of every plot with loose stones, stakes and plants that match its building."
+    },
+    "ENDS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Dead-end walls",
+      "tip": "Closes the far end of every street, where its folder ends, with a wall in the street's own style."
     }
   },
   "STREET_NAMES": {
@@ -921,6 +927,26 @@
       "min": 0.5,
       "max": 15,
       "step": 0.5
+    }
+  },
+  "FILE_SIZES": {
+    "SMALLEST": {
+      "kind": "slider",
+      "default": 512,
+      "label": "Smallest file size",
+      "tip": "Files up to this many bytes get the narrowest plot, in every city. Full-width size (KB) is the other end.",
+      "min": 1,
+      "max": 4096,
+      "step": 1
+    },
+    "SHORTEST": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Shortest file length",
+      "tip": "Files up to this many lines get the fewest floors, in every city. Full-height length (lines) is the other end.",
+      "min": 1,
+      "max": 200,
+      "step": 1
     }
   }
 }

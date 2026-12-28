@@ -14,9 +14,10 @@ A file's color, size and height come from CodeCity. The ranges behind them are t
 so change those when buildings need wider plots or other lowest and highest floors, instead of
 squeezing a design to fit. The web app's settings stay as they are. Everything else may change.
 
-- **Size:** a file's plot is square, 28 to 34 blocks wide. Buildings stay inside it. Cities
-  made before plots got narrower have some up to 48, so a pack still has to fill those.
-- **Floors:** a file has 1 to 32 floors. Every one is real; the roof isn't counted.
+- **Size:** a file's plot is square, 9 to 40 blocks wide. Buildings stay inside it. The same size
+  of file is as big in every city (Thalida): 512 bytes and 10 lines are the small end, 512 KB and 5,000
+  lines the big one. Most plots are 9 to 26 wide.
+- **Floors:** a file has 1 to 32 floors, most of them 1 to 6. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
 - **Created:** decides which pack is used, by the **File ages** set in each pack. Where a file comes
@@ -53,7 +54,7 @@ A pack is whole buildings, labels and palettes.
    plot from side to side, by their frequency. The pack says how many blocks may stay empty beside a
    building. If nothing fills the plot, it takes what comes closest. A building may also say the
    most floors it still looks right with. Its fewest are what is left without the repeats. Every size a file can have needs at least one building, so
-   check them all: 28 to 48 blocks and 1 to 32 floors.
+   check them all with `just mc-pack-check`, which goes through every size a file can have.
 4. **There are no yards** (Thalida, 2026-12-27): buildings stand next to each other along the street,
    with plain grass around them. A building can bring its own ground, like a path to its door. What is
    built below the street replaces the ground there: a path, a flower bed or a basement, and the room
@@ -133,9 +134,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    The path under it all stays easy to see and to walk (Thalida): `STREET_GROWTH` in
    `tools/write.py` is how much of it every style gets, at every age.
 9. A curb edges every street, open where a door or another street meets it (Thalida).
-10. Things stand beside the road, each one something its era had (Thalida): carts and hay for
-    medieval, sealed boxes and vending machines for neon. A small structure used as `thing` is
-    all it takes, with its back to the edge of the road.
+10. **Every structure stands for something in the code** (Thalida): a gate is a folder, a wall across a
+    street is where that folder ends, a billboard is a picture file. Only lights and minor decor are
+    free: one block of ground and at most two high, like a barrel or a pot, used as `thing`. Nothing
+    two blocks tall grows in a street.
 11. You can tell the era from the street alone, next to the other four (Thalida). Medieval is rough,
     uneven stone and mud, with nothing polished. Compare all five side by side before one is done.
 12. Every path has a gate or arch, small on a lane and grand on an avenue (Thalida). Follow real builds
@@ -150,7 +152,11 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 15. The city has one story (Thalida): it began magical and grew into a glowing future. Every era's gates
     and paths have some of that magic in its own form, from wild crystals and glow berries to neon.
     By the neon era the crystals and glowing plants have grown into its lights and holograms.
-16. No code symbols anywhere (Thalida): no editor windows, brackets, server racks or loading bars. The whole
+16. A street is closed at its far end by a piece used as `end` (Thalida): a wall in the look of the
+    gate at its other end, low on a lane. It stands on the last row of the street, and what its second row
+    has stands in front of it.
+17. Nothing marks where plots end unless **Plot markers** is on in the settings (Thalida).
+18. No code symbols anywhere (Thalida): no editor windows, brackets, server racks or loading bars. The whole
     city already is the code.
 
 ## Buildings

@@ -1,11 +1,15 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.scan.RangeStat;
 import java.util.List;
 
 /**
  * CodeCity's sizing and spacing settings, in CodeCity units.
  *
  * @param streetMargin empty ground around a side street and everything along it; the web app has none
+ * @param bytes the file sizes that get the least and the most width, the same in every city; null
+ *     goes by the smallest and biggest file of each repo, like the web app
+ * @param lines the same for the fewest and the most floors
  * @param stepsPerUnit how finely widths are rounded: 10 is to a tenth of a unit
  */
 public record LayoutSettings(
@@ -18,6 +22,8 @@ public record LayoutSettings(
     double maxWidth,
     double stepsPerUnit,
     double fullWidthKb,
+    RangeStat bytes,
+    RangeStat lines,
     double distanceFromRoad,
     double dataHeightRatio,
     double buildingGap,

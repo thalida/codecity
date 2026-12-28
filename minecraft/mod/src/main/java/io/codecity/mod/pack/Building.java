@@ -84,6 +84,8 @@ public record Building(
     WALL,
     /** The whole plot of a file with nothing in it, waiting to be built on. */
     EMPTY,
+    /** What closes a road at its far end, right behind the last of it. */
+    END,
     /** Something beside a road, as big as it is drawn, with its back to the edge. */
     THING,
     /** A frame for a picture, set into a wall, with its front the way the wall faces. */

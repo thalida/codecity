@@ -212,7 +212,7 @@ for l in LABELS:
     drawn=next((b for b,o in getattr(look,'BY',{}).items() if o==l),None); rows=[p['blocks'].get(l,{}) for p in PALETTES.values()]
     new=[shares(r[0])[0][0] if r.get(0) else drawn for r in rows]
     if all(b and green(b) for b in new): MOSS[l]=[mossy(b,r) for b,r in zip(new,rows)]
-STREET_GROWTH=.5  # how much of what each style asks for grows and gathers on its streets, new or old
+STREET_GROWTH=.45  # how much of what each style asks for grows and gathers on its streets, new or old
 GATHERS=('moss_block','moss_carpet','leaf_litter','fern','azalea','petals','wildflowers','mushroom')
 PATHS=re.compile(r'(road|edge|path|lane)\b|(door path|wayside plants|bed plants|flowers|plot ground)$')
 def tidy(ages):

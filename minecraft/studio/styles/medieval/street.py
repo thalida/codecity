@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import LAMPS, Road, Side, drops, grow, boulders, empty_plot, lanterns, mossy, paved as road, pieces, plot, plot_marks, seat, square, thing, toward
+from streets import LAMPS, Road, Side, drops, grow, boulders, empty_plot, lanterns, mossy, paved as road, pieces, plot, plot_marks, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -391,67 +391,22 @@ def doorway():
 
 
 BARREL = ("barrel[facing=up]", "barrel")
-LYING = ("barrel[facing=south]", "barrel")
-WELL = ("cobblestone", "gate foot")
-BIN = ("composter[level=7]", "bin")
-HAY = ("hay_block[axis=y]", "hay")
 BALE = ("hay_block[axis=x]", "hay")
-WOOD = ("spruce_log[axis=z]", "firewood")
-FENCE = ("spruce_fence", "post")
 
 
-def barrels():
-    return thing(3, 1, {(0, 1, 0): BARREL, (1, 1, 0): BARREL, (0, 2, 0): LYING, (2, 1, 0): BIN}, 3)
+def barrel():
+    return thing(1, 1, {(0, 1, 0): BARREL}, 3)
 
 
-def barrel_stack():
-    return thing(3, 2, {(0, 1, 0): LYING, (1, 1, 0): LYING, (0, 2, 0): LYING, (2, 1, 0): BARREL, (2, 1, 1): BARREL}, 2)
+def bale():
+    return thing(1, 1, {(0, 1, 0): BALE})
 
 
-def hay_bales():
-    return thing(3, 1, {(0, 1, 0): BALE, (1, 1, 0): HAY, (1, 2, 0): BALE, (2, 1, 0): BALE}, 2)
+def pot():
+    return thing(1, 1, {(0, 1, 0): ("potted_poppy", "pot")}, 2)
 
 
-def hay_pile():
-    low = [(0, 0), (1, 0), (2, 0), (3, 0), (1, 1), (2, 1)]
-    return thing(4, 2, {**{(x, 1, z): BALE if x % 2 else HAY for x, z in low}, (1, 2, 0): HAY, (2, 2, 0): BALE}, 2)
-
-
-def firewood():
-    return thing(4, 1, {**{(x, 1, 0): WOOD for x in range(4)}, (1, 2, 0): WOOD, (2, 2, 0): WOOD}, 2)
-
-
-def bench():
-    return thing(4, 1, seat(("spruce", "bench"), ("barrel[facing=up]", "barrel")), 2)
-
-
-def cart():
-    """A hay cart. Its wheels are the open trapdoors on its side."""
-    bed = {(x, 1, z): ("spruce_slab[type=top]", "bench") for x in range(1, 5) for z in (0, 1)}
-    load = {(x, 2, z): HAY for x in (2, 3) for z in (0, 1)} | {(1, 2, 0): BALE, (2, 3, 0): BALE}
-    wheels = {(x, 1, 2): ("dark_oak_trapdoor[facing=south,half=bottom,open=true]", "wheel") for x in (1, 4)}
-    ends = {(4, 2, z): ("spruce_trapdoor[facing=west,half=bottom,open=true]", "bench") for z in (0, 1)}
-    return thing(6, 3, {**bed, **load, **wheels, **ends, (0, 1, 0): FENCE, (0, 1, 1): FENCE})
-
-
-def stall():
-    """A market stall under striped cloth."""
-    posts = {(x, y, z): FENCE for x in (0, 4) for y in (2, 3) for z in (0, 2)}
-    counter = {(x, 1, 2): (BIN if x % 2 else BARREL) for x in range(5)}
-    cloth = {(x, 4, z): (("white_wool" if x % 2 else "brown_wool"), "cloth" if x % 2 else "dark cloth") for x in range(5) for z in range(3)}
-    legs = {(x, 1, 0): FENCE for x in (0, 4)}
-    return thing(5, 3, {**legs, **counter, **posts, **cloth, (1, 2, 2): ("pumpkin", "goods"), (2, 3, 1): HANGS, (3, 1, 0): BALE})
-
-
-def well():
-    ring = {(x, 1, z): WELL for x in range(3) for z in range(3) if (x, z) != (1, 1)}
-    posts = {(x, y, 1): FENCE for x in (0, 2) for y in (2, 3)}
-    roof = {(x, 4, z): (f"spruce_stairs[facing={'south' if z == 0 else 'north'},half=bottom]", "bench") for x in range(3) for z in (0, 2)}
-    ridge = {(x, 5, 1): ("spruce_slab[type=bottom]", "bench") for x in range(3)} | {(x, 4, 1): ("spruce_planks", "bench") for x in range(3)}
-    return thing(3, 3, {**ring, **posts, **roof, **ridge, (1, 1, 1): ("cauldron",), (1, 3, 1): ("iron_chain[axis=y]",)})
-
-
-THINGS = pieces(barrels, barrel_stack, hay_bales, hay_pile, firewood, bench, cart, stall, well)
+THINGS = pieces(barrel, bale, pot)
 MARKS = [
     (4, [(0, 0, 0, "cobblestone", "plot stone")]),
     (4, [(0, 0, 0, "cobblestone_slab[type=bottom]", "plot slab")]),
@@ -485,6 +440,7 @@ PIECES = THINGS | pieces(lane, street, main_street, high_street, high_street_tur
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
 ROWS = {
+    "pot": {"patch": 1, 50: [("potted_poppy", 40), ("potted_fern", 60)], 100: [("potted_fern", 30), ("potted_dead_bush", 70)]},
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("cobblestone", 25), ("andesite_slab", 20), ("stone_slab", 15)], 100: [("air", 10), ("short_grass", 30), ("mossy_cobblestone", 30), ("mossy_cobblestone_slab", 30)]},
     "plot weeds": {"patch": 1, 0: [("air", 45), ("short_grass", 30), ("fern", 15), ("oxeye_daisy", 10)], 50: [("air", 25), ("short_grass", 35), ("fern", 25), ("moss_carpet", 15)], 100: [("short_grass", 25), ("fern", 30), ("moss_carpet", 25), ("dead_bush", 8), ("brown_mushroom", 12)]},
     "plot stone": {"patch": 1, 0: [("cobblestone", 40), ("andesite", 30), ("stone", 30)], 50: [("cobblestone", 25), ("andesite", 30), ("mossy_cobblestone", 45)], 100: [("andesite", 20), ("mossy_cobblestone", 80)]},
@@ -541,14 +497,7 @@ ROWS = {
     "flowers": {"patch": 1, 0: [("poppy", 25), ("open_eyeblossom", 30), ("allium", 20), ("cornflower", 25)], 50: [("poppy", 25), ("open_eyeblossom", 25), ("fern", 50)], 100: ["fern"]},
     "chain": {},
     "barrel": {"patch": 1, 100: [("barrel", 75), ("air", 25)]},
-    "bin": {"patch": 1, 100: [("composter", 70), ("air", 30)]},
     "hay": {"patch": 2, 50: [("hay_block", 80), ("moss_block", 20)], 100: [("hay_block", 35), ("moss_block", 45), ("air", 20)]},
-    "firewood": {"patch": 1, 50: [("spruce_log", 70), ("dark_oak_log", 30)], 100: [("spruce_log", 25), ("dark_oak_log", 50), ("moss_block", 25)]},
-    "bench": {50: [("spruce_planks", 60), ("dark_oak_planks", 40)], 100: ["dark_oak_planks"]},
-    "wheel": {},
-    "cloth": {50: ["light_gray_wool"], 100: [("light_gray_wool", 60), ("air", 40)]},
-    "dark cloth": {50: ["brown_wool"], 100: [("brown_wool", 60), ("air", 40)]},
-    "goods": {50: ["carved_pumpkin"], 100: ["air"]},
 }
 # What the palettes for one part of the era have instead: the last medieval roads already have some brick.
 PARTS = {

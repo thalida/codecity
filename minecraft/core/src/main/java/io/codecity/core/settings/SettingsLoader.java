@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
+import io.codecity.core.scan.RangeStat;
 import io.codecity.core.render.Plains;
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,7 +40,7 @@ public final class SettingsLoader {
   private SettingsLoader() {}
 
   public static LayoutSettings layoutDefaults() {
-    return layout(defaults(), WEB_STEPS, 0);
+    return layout(defaults(), WEB_STEPS, 0, null, null);
   }
 
   /** What cities are laid out with: the web app's settings, and what Minecraft does differently. */
@@ -50,7 +51,12 @@ public final class SettingsLoader {
   /** Plots are whole blocks wide, so a building fills them to the edge. */
   static LayoutSettings worldLayout(JsonObject all) {
     double margin = number(all, "STREET_SPACE", "AROUND") * BlockGrid.UNITS_PER_BLOCK;
-    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin);
+    String dims = "BUILDING_DIMENSIONS";
+    RangeStat bytes =
+        new RangeStat(number(all, "FILE_SIZES", "SMALLEST"), number(all, dims, "FULL_WIDTH_KB") * 1024);
+    RangeStat lines =
+        new RangeStat(number(all, "FILE_SIZES", "SHORTEST"), number(all, dims, "FULL_HEIGHT_LINES"));
+    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin, bytes, lines);
   }
 
   public static PaletteSettings worldPalette() {
@@ -353,7 +359,8 @@ public final class SettingsLoader {
         (int) number(world, group, "DOOR_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean(),
-        value(world, group, "WALLS").getAsBoolean());
+        value(world, group, "WALLS").getAsBoolean(),
+        value(world, group, "ENDS").getAsBoolean());
   }
 
   /** How wide a street's name can get, as a share of how wide the street is. */
@@ -558,7 +565,8 @@ public final class SettingsLoader {
   }
 
   private static LayoutSettings layout(
-      JsonObject all, double stepsPerUnit, double streetMargin) {
+      JsonObject all, double stepsPerUnit, double streetMargin, RangeStat bytes,
+      RangeStat lines) {
     String dims = "BUILDING_DIMENSIONS";
     String streets = "STREET_LAYOUT";
     List<LayoutSettings.Tier> tiers = new ArrayList<>();
@@ -578,6 +586,8 @@ public final class SettingsLoader {
         number(all, dims, "MAX_WIDTH"),
         stepsPerUnit,
         number(all, dims, "FULL_WIDTH_KB"),
+        bytes,
+        lines,
         number(all, dims, "DISTANCE_FROM_ROAD"),
         number(all, dims, "DATA_HEIGHT_RATIO"),
         number(all, streets, "BUILDING_GAP"),

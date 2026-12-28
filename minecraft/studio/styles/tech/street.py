@@ -193,63 +193,18 @@ def doorway():
 
 GREEN = ("azalea_leaves[persistent=true]", "flower bed")
 BOX = ("smooth_quartz", "door path")
-WHITE_BOX = ("white_shulker_box[facing=south]", "parcel")
-PARCEL = ("light_gray_shulker_box[facing=south]", "parcel")
-SIGNAL = ("orange_shulker_box[facing=up]", "parcel")
-
-
-def bench():
-    """A plain slab on two steel feet."""
-    top = {(x, 1, 0): ("smooth_quartz_slab[type=top]", "lamp arm") for x in (1, 2)}
-    return thing(4, 1, {**top, (0, 1, 0): STEEL, (3, 1, 0): STEEL}, 3)
 
 
 def planter():
-    return thing(4, 1, {(x, y, 0): BOX if y == 1 else GREEN for x in range(4) for y in (1, 2)}, 3)
+    return thing(1, 1, {(0, 1, 0): BOX, (0, 2, 0): GREEN}, 2)
 
 
-def lights():
-    """Low lights that show where the road goes."""
-    return thing(3, 1, {(x, y, 0): STEEL if y == 1 else LAMP for x in (0, 2) for y in (1, 2)}, 2)
+def light():
+    """A low light that shows where the road goes."""
+    return thing(1, 1, {(0, 1, 0): LAMP})
 
 
-def charger():
-    """A post to charge at, with a lit face."""
-    return thing(2, 1, {(0, 1, 0): BOX, (0, 2, 0): LAMP, (0, 3, 0): ARM, (1, 1, 0): POST}, 2)
-
-
-def bikes():
-    """A rack of steel hoops."""
-    return thing(5, 1, {(x, 1, 0): ("iron_bars[north=true,south=true]", "lamp post") for x in (0, 2, 4)} | {(x, 1, 0): GREEN for x in (1, 3)}, 1)
-
-
-def lockers():
-    """A wall of parcel lockers with a light over it."""
-    doors = {(x, y, 0): PARCEL if (x + y) % 2 else WHITE_BOX for x in range(4) for y in (1, 2)}
-    return thing(4, 1, {**doors, **{(x, 3, 0): LAMP if x in (1, 2) else STEEL for x in range(4)}}, 3)
-
-
-def parcels():
-    """Parcels waiting on a low slab."""
-    return thing(3, 1, {(0, 1, 0): WHITE_BOX, (1, 1, 0): PARCEL, (1, 2, 0): WHITE_BOX, (2, 1, 0): SIGNAL}, 2)
-
-
-def info():
-    """A thin screen that says where everything is."""
-    glass = {(x, 2, 0): ("light_blue_stained_glass", "screen") for x in (1, 2)}
-    return thing(4, 1, {**glass, **{(x, y, 0): STEEL for x in (0, 3) for y in (1, 2)}, **{(x, 3, 0): STEEL for x in range(4)}, (1, 1, 0): STEEL, (2, 1, 0): STEEL}, 2)
-
-
-def shelter():
-    """A glass shelter with a seat in it."""
-    legs = {(x, y, 0): STEEL for x in (0, 4) for y in (1, 2, 3)}
-    back = {(x, y, 0): GLASS for x in (1, 2, 3) for y in (2, 3)}
-    seats = {(x, 1, 0): BOX for x in (1, 2, 3)}
-    roof = {(x, 4, z): STEEL if z == 0 else ("smooth_quartz_slab[type=bottom]", "lamp arm") for x in range(5) for z in (0, 1)}
-    return thing(5, 2, {**legs, **back, **seats, **roof, (2, 4, 0): LAMP}, 2)
-
-
-THINGS = pieces(bench, planter, lights, charger, bikes, lockers, parcels, info, shelter)
+THINGS = pieces(planter, light)
 
 
 MARKS = [
@@ -314,8 +269,6 @@ ROWS = {
     "flower bed": {},
     "door path": {"patch": 1, 50: PALE[0], 100: PALE[1]},
     "door lamp": bulbs("sea_lantern"),
-    "parcel": {},
-    "screen": {100: [("light_blue_stained_glass", 50), ("gray_stained_glass", 50)]},
     "curb": {
         "patch": 2,
         50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)],

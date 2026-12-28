@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 with upturned ends, one line of light, and crystals grown into their holograms."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, boulders, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, seat, square, thing
+from streets import LAMPS, Road, bulbs, doorway as door, boulders, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -153,66 +153,16 @@ def doorway():
     return door(("smooth_stone", "door path"), LINE, ("black_concrete", "lamp post"), ("sea_lantern", "door lamp"))
 
 
-STEEL = ("light_gray_concrete", "road paint")
-GRILLE = ("iron_trapdoor[facing=south,half=bottom,open=true]", "lamp arm")
-DARK_BOX = ("black_shulker_box[facing=up]", "box")
-BOX = ("gray_shulker_box[facing=up]", "box")
-BRIGHT = ("magenta_shulker_box[facing=up]", "bright box")
-CYAN = ("cyan_shulker_box[facing=up]", "bright box")
-CHEST = ("ender_chest[facing=south]", "glow chest")
-ROD = ("end_rod[facing=up]", "light stick")
+def crystal():
+    """A crystal growing out of a dark block."""
+    return thing(1, 1, {(0, 1, 0): GATE, (0, 2, 0): SHARD}, 2)
 
 
-def deliveries():
-    """Sealed boxes left by whatever brings them."""
-    return thing(3, 1, {(0, 1, 0): DARK_BOX, (1, 1, 0): BOX, (0, 2, 0): BRIGHT, (2, 1, 0): DARK_BOX}, 3)
+def plant():
+    return thing(1, 1, {(0, 1, 0): ("potted_warped_fungus", "pot")})
 
 
-def pallet():
-    return thing(3, 2, {**{(x, 1, z): DARK_BOX if (x + z) % 2 else BOX for x in range(3) for z in range(2)}, (0, 2, 0): BOX, (1, 2, 0): CYAN}, 2)
-
-
-def lockers():
-    """Two glowing chests with a stick of light between them."""
-    return thing(3, 1, {(0, 1, 0): CHEST, (2, 1, 0): CHEST, (1, 1, 0): GATE, (1, 2, 0): ROD}, 2)
-
-
-def machine():
-    """A vending machine: a dark box with a lit front."""
-    dark = {(x, y, 0): GATE for x in range(3) for y in (1, 2, 3)}
-    return thing(3, 1, {**dark, (0, 2, 0): TUBE, (1, 2, 0): TUBE, (2, 2, 0): BRIGHT}, 3)
-
-
-def garden():
-    """A trough of light with crystals and a glowing plant in it."""
-    trough = {(x, 1, 0): GATE if x in (0, 3) else TUBE for x in range(4)}
-    return thing(4, 1, {**trough, (0, 2, 0): SHARD, (1, 2, 0): ("azalea_leaves[persistent=true]", "flower bed"), (2, 2, 0): CORE, (2, 3, 0): SHARD}, 3)
-
-
-def cooler():
-    """A fan box off a building, with a grille in front."""
-    return thing(3, 2, {**{(x, 1, 0): STEEL for x in range(3)}, (1, 2, 0): STEEL, **{(x, 1, 1): GRILLE for x in range(3)}}, 1)
-
-
-def bench():
-    return thing(4, 1, seat(("polished_blackstone", "seat"), LAMP), 2)
-
-
-def barrier():
-    """A low wall with a line of light along its top."""
-    return thing(4, 1, {(x, y, 0): GATE if y == 1 or x in (0, 3) else TUBE for x in range(4) for y in (1, 2)}, 1)
-
-
-def stand():
-    """A street stand under a flat roof with light along its edge."""
-    counter = {(x, 1, 1): GATE for x in range(4)}
-    legs = {(x, y, 0): POST for x in (0, 3) for y in (1, 2, 3)}
-    roof = {(x, 4, z): GATE if z < 2 else TUBE for x in range(4) for z in range(3)}
-    back = {(x, 1, 0): CHEST for x in (1, 2)}
-    return thing(4, 3, {**counter, **legs, **roof, **back, (0, 2, 1): BRIGHT, (1, 2, 1): CYAN, (2, 3, 1): LAMP}, 2)
-
-
-THINGS = pieces(deliveries, pallet, lockers, machine, garden, cooler, bench, barrier, stand)
+THINGS = pieces(crystal, plant)
 
 
 MARKS = [
@@ -246,6 +196,7 @@ PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossin
 
 
 ROWS = {
+    "pot": {"patch": 1, 100: [("potted_warped_fungus", 40), ("potted_dead_bush", 60)]},
     "plot filler": {"patch": 1, 0: [("air", 15), ("warped_roots", 30), ("cobbled_deepslate", 30), ("cobbled_deepslate_slab", 25)], 100: [("air", 10), ("warped_roots", 40), ("cobbled_deepslate", 25), ("cobbled_deepslate_slab", 25)]},
     "plot weeds": {"patch": 1, 0: [("air", 45), ("warped_roots", 55)], 50: [("air", 25), ("warped_roots", 60), ("short_grass", 15)], 100: [("warped_roots", 55), ("short_grass", 20), ("moss_carpet", 15), ("dead_bush", 10)]},
     "plot stone": {"patch": 1, 0: [("cobbled_deepslate", 55), ("blackstone", 45)]},
@@ -283,11 +234,6 @@ ROWS = {
     "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
     "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "glow vines": {"patch": 1, 50: [("cave_vines_plant[berries=true]", 40), ("cave_vines_plant[berries=false]", 60)], 100: ["pale_hanging_moss"]},
-    "box": {},
-    "bright box": {},
-    "glow chest": {},
-    "light stick": {100: ["air"]},
-    "seat": {100: [("polished_blackstone", 50), ("polished_blackstone_bricks", 50)]},
     **overgrown(0.6),
 }
 BLUE = {"patch": 2, 0: ["light_blue_stained_glass"], 50: [("light_blue_stained_glass", 60), ("gray_stained_glass", 40)], 100: [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}

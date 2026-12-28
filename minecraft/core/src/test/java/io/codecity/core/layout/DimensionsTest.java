@@ -54,6 +54,24 @@ class DimensionsTest {
   }
 
   @Test
+  void smallFilesGetTheSmallestBuilding() {
+    LayoutSettings world = SettingsLoader.worldLayout();
+    BuildingSize tiny = Dimensions.of(file(127L, 6), LINES, BYTES, world);
+    assertEquals(world.minWidth(), tiny.w());
+    assertEquals(world.minFloors(), tiny.floors());
+    assertTrue(Dimensions.of(file(3000L, 90), LINES, BYTES, world).w() > world.minWidth());
+  }
+
+  @Test
+  void aFileIsAsBigInEveryCity() {
+    LayoutSettings world = SettingsLoader.worldLayout();
+    RangeStat other = new RangeStat(1, 9_000_000);
+    assertEquals(
+        Dimensions.of(file(3000L, 90), LINES, BYTES, world),
+        Dimensions.of(file(3000L, 90), other, other, world));
+  }
+
+  @Test
   void unknownSizeIsNotEmpty() {
     BuildingSize b = Dimensions.of(file(null, null), LINES, BYTES, S);
     assertTrue(b.floors() >= 1);

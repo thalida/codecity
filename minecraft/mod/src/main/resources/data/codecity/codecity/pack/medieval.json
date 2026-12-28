@@ -111,6 +111,7 @@
     "street lamp",
     "door path",
     "door lamp",
+    "pot",
     "plot filler",
     "plot weeds",
     "plot stone",
@@ -147,14 +148,7 @@
     "flowers",
     "chain",
     "barrel",
-    "bin",
     "hay",
-    "firewood",
-    "bench",
-    "wheel",
-    "cloth",
-    "dark cloth",
-    "goods",
     "picture",
     "board beam",
     "board post",
@@ -905,7 +899,7 @@
           "50": [
             {
               "block": "dirt_path",
-              "percent": 42
+              "percent": 43
             },
             {
               "block": "gravel",
@@ -917,13 +911,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "dirt_path",
-              "percent": 35
+              "percent": 36
             },
             {
               "block": "gravel",
@@ -935,7 +929,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -1003,7 +997,7 @@
           "50": [
             {
               "block": "packed_mud",
-              "percent": 10
+              "percent": 11
             },
             {
               "block": "cobblestone",
@@ -1023,13 +1017,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 5
+              "percent": 4
             }
           ],
           "100": [
             {
               "block": "cobblestone",
-              "percent": 30
+              "percent": 31
             },
             {
               "block": "andesite",
@@ -1045,7 +1039,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -1170,21 +1164,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 90
+              "percent": 91
             },
             {
               "block": "moss_carpet",
-              "percent": 10
+              "percent": 9
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 75
+              "percent": 78
             },
             {
               "block": "moss_carpet",
-              "percent": 25
+              "percent": 22
             }
           ]
         },
@@ -1199,21 +1193,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 84
             },
             {
               "block": "moss_carpet",
-              "percent": 18
+              "percent": 16
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 65
+              "percent": 68
             },
             {
               "block": "moss_carpet",
-              "percent": 35
+              "percent": 32
             }
           ]
         },
@@ -1222,11 +1216,11 @@
           "0": [
             {
               "block": "air",
-              "percent": 92
+              "percent": 93
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 5
+              "percent": 4
             },
             {
               "block": "leaf_litter[segment_amount=2]",
@@ -1236,37 +1230,37 @@
           "50": [
             {
               "block": "air",
-              "percent": 76
+              "percent": 79
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 63
+              "percent": 66
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -1275,51 +1269,51 @@
           "0": [
             {
               "block": "air",
-              "percent": 77
+              "percent": 80
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 5
+              "percent": 4
             }
           ],
           "50": [
             {
               "block": "air",
-              "percent": 64
+              "percent": 67
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 12
+              "percent": 11
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 54
+              "percent": 59
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 16
+              "percent": 14
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 30
+              "percent": 27
             }
           ]
         },
@@ -1334,7 +1328,7 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 83
             },
             {
               "block": "coarse_dirt",
@@ -1342,13 +1336,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 60
+              "percent": 62
             },
             {
               "block": "coarse_dirt",
@@ -1356,7 +1350,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 20
+              "percent": 18
             }
           ]
         },
@@ -1540,6 +1534,29 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "pot": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "potted_poppy",
+              "percent": 40
+            },
+            {
+              "block": "potted_fern",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "potted_fern",
+              "percent": 30
+            },
+            {
+              "block": "potted_dead_bush",
+              "percent": 70
             }
           ]
         },
@@ -2327,11 +2344,11 @@
           "0": [
             {
               "block": "pink_petals[flower_amount=3]",
-              "percent": 27
+              "percent": 28
             },
             {
               "block": "wildflowers[flower_amount=4]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "open_eyeblossom",
@@ -2353,7 +2370,7 @@
           "50": [
             {
               "block": "pink_petals[flower_amount=2]",
-              "percent": 42
+              "percent": 45
             },
             {
               "block": "open_eyeblossom",
@@ -2361,15 +2378,15 @@
             },
             {
               "block": "fern",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "air",
@@ -2379,19 +2396,19 @@
           "100": [
             {
               "block": "fern",
-              "percent": 20
+              "percent": 18
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 15
+              "percent": 14
             },
             {
               "block": "air",
-              "percent": 57
+              "percent": 61
             }
           ]
         },
@@ -2547,7 +2564,7 @@
           "50": [
             {
               "block": "poppy",
-              "percent": 50
+              "percent": 53
             },
             {
               "block": "open_eyeblossom",
@@ -2555,17 +2572,17 @@
             },
             {
               "block": "fern",
-              "percent": 25
+              "percent": 22
             }
           ],
           "100": [
             {
               "block": "fern",
-              "percent": 50
+              "percent": 45
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 55
             }
           ]
         },
@@ -2580,19 +2597,6 @@
             {
               "block": "air",
               "percent": 25
-            }
-          ]
-        },
-        "bin": {
-          "patch": 1,
-          "100": [
-            {
-              "block": "composter",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
             }
           ]
         },
@@ -2620,102 +2624,6 @@
             {
               "block": "air",
               "percent": 20
-            }
-          ]
-        },
-        "firewood": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "spruce_log",
-              "percent": 70
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_log",
-              "percent": 25
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 50
-            },
-            {
-              "block": "moss_block",
-              "percent": 25
-            }
-          ]
-        },
-        "bench": {
-          "50": [
-            {
-              "block": "spruce_planks",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_planks",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
-        "wheel": {},
-        "cloth": {
-          "50": [
-            {
-              "block": "light_gray_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "light_gray_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "dark cloth": {
-          "50": [
-            {
-              "block": "brown_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "brown_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "goods": {
-          "50": [
-            {
-              "block": "carved_pumpkin",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -4811,7 +4719,7 @@
           "50": [
             {
               "block": "dirt_path",
-              "percent": 42
+              "percent": 43
             },
             {
               "block": "gravel",
@@ -4823,13 +4731,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "dirt_path",
-              "percent": 35
+              "percent": 36
             },
             {
               "block": "gravel",
@@ -4841,7 +4749,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -4909,7 +4817,7 @@
           "50": [
             {
               "block": "packed_mud",
-              "percent": 10
+              "percent": 11
             },
             {
               "block": "cobblestone",
@@ -4929,13 +4837,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 5
+              "percent": 4
             }
           ],
           "100": [
             {
               "block": "cobblestone",
-              "percent": 30
+              "percent": 31
             },
             {
               "block": "andesite",
@@ -4951,7 +4859,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -5076,21 +4984,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 90
+              "percent": 91
             },
             {
               "block": "moss_carpet",
-              "percent": 10
+              "percent": 9
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 75
+              "percent": 78
             },
             {
               "block": "moss_carpet",
-              "percent": 25
+              "percent": 22
             }
           ]
         },
@@ -5105,21 +5013,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 84
             },
             {
               "block": "moss_carpet",
-              "percent": 18
+              "percent": 16
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 65
+              "percent": 68
             },
             {
               "block": "moss_carpet",
-              "percent": 35
+              "percent": 32
             }
           ]
         },
@@ -5128,11 +5036,11 @@
           "0": [
             {
               "block": "air",
-              "percent": 92
+              "percent": 93
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 5
+              "percent": 4
             },
             {
               "block": "leaf_litter[segment_amount=2]",
@@ -5142,37 +5050,37 @@
           "50": [
             {
               "block": "air",
-              "percent": 76
+              "percent": 79
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 63
+              "percent": 66
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -5181,51 +5089,51 @@
           "0": [
             {
               "block": "air",
-              "percent": 77
+              "percent": 80
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 5
+              "percent": 4
             }
           ],
           "50": [
             {
               "block": "air",
-              "percent": 64
+              "percent": 67
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 12
+              "percent": 11
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 54
+              "percent": 59
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 16
+              "percent": 14
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 30
+              "percent": 27
             }
           ]
         },
@@ -5240,7 +5148,7 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 83
             },
             {
               "block": "coarse_dirt",
@@ -5248,13 +5156,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 60
+              "percent": 62
             },
             {
               "block": "coarse_dirt",
@@ -5262,7 +5170,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 20
+              "percent": 18
             }
           ]
         },
@@ -5446,6 +5354,29 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "pot": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "potted_poppy",
+              "percent": 40
+            },
+            {
+              "block": "potted_fern",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "potted_fern",
+              "percent": 30
+            },
+            {
+              "block": "potted_dead_bush",
+              "percent": 70
             }
           ]
         },
@@ -6233,11 +6164,11 @@
           "0": [
             {
               "block": "pink_petals[flower_amount=3]",
-              "percent": 27
+              "percent": 28
             },
             {
               "block": "wildflowers[flower_amount=4]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "open_eyeblossom",
@@ -6259,7 +6190,7 @@
           "50": [
             {
               "block": "pink_petals[flower_amount=2]",
-              "percent": 42
+              "percent": 45
             },
             {
               "block": "open_eyeblossom",
@@ -6267,15 +6198,15 @@
             },
             {
               "block": "fern",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "air",
@@ -6285,19 +6216,19 @@
           "100": [
             {
               "block": "fern",
-              "percent": 20
+              "percent": 18
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 15
+              "percent": 14
             },
             {
               "block": "air",
-              "percent": 57
+              "percent": 61
             }
           ]
         },
@@ -6453,7 +6384,7 @@
           "50": [
             {
               "block": "poppy",
-              "percent": 50
+              "percent": 53
             },
             {
               "block": "open_eyeblossom",
@@ -6461,17 +6392,17 @@
             },
             {
               "block": "fern",
-              "percent": 25
+              "percent": 22
             }
           ],
           "100": [
             {
               "block": "fern",
-              "percent": 50
+              "percent": 45
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 55
             }
           ]
         },
@@ -6486,19 +6417,6 @@
             {
               "block": "air",
               "percent": 25
-            }
-          ]
-        },
-        "bin": {
-          "patch": 1,
-          "100": [
-            {
-              "block": "composter",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
             }
           ]
         },
@@ -6526,102 +6444,6 @@
             {
               "block": "air",
               "percent": 20
-            }
-          ]
-        },
-        "firewood": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "spruce_log",
-              "percent": 70
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_log",
-              "percent": 25
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 50
-            },
-            {
-              "block": "moss_block",
-              "percent": 25
-            }
-          ]
-        },
-        "bench": {
-          "50": [
-            {
-              "block": "spruce_planks",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_planks",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
-        "wheel": {},
-        "cloth": {
-          "50": [
-            {
-              "block": "light_gray_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "light_gray_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "dark cloth": {
-          "50": [
-            {
-              "block": "brown_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "brown_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "goods": {
-          "50": [
-            {
-              "block": "carved_pumpkin",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -8611,7 +8433,7 @@
           "50": [
             {
               "block": "dirt_path",
-              "percent": 42
+              "percent": 43
             },
             {
               "block": "gravel",
@@ -8623,13 +8445,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "dirt_path",
-              "percent": 35
+              "percent": 36
             },
             {
               "block": "gravel",
@@ -8641,7 +8463,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -8709,7 +8531,7 @@
           "50": [
             {
               "block": "packed_mud",
-              "percent": 10
+              "percent": 11
             },
             {
               "block": "cobblestone",
@@ -8729,13 +8551,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 5
+              "percent": 4
             }
           ],
           "100": [
             {
               "block": "cobblestone",
-              "percent": 30
+              "percent": 31
             },
             {
               "block": "andesite",
@@ -8751,7 +8573,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -8876,21 +8698,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 90
+              "percent": 91
             },
             {
               "block": "moss_carpet",
-              "percent": 10
+              "percent": 9
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 75
+              "percent": 78
             },
             {
               "block": "moss_carpet",
-              "percent": 25
+              "percent": 22
             }
           ]
         },
@@ -8905,21 +8727,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 84
             },
             {
               "block": "moss_carpet",
-              "percent": 18
+              "percent": 16
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 65
+              "percent": 68
             },
             {
               "block": "moss_carpet",
-              "percent": 35
+              "percent": 32
             }
           ]
         },
@@ -8928,11 +8750,11 @@
           "0": [
             {
               "block": "air",
-              "percent": 92
+              "percent": 93
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 5
+              "percent": 4
             },
             {
               "block": "leaf_litter[segment_amount=2]",
@@ -8942,37 +8764,37 @@
           "50": [
             {
               "block": "air",
-              "percent": 76
+              "percent": 79
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 63
+              "percent": 66
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -8981,51 +8803,51 @@
           "0": [
             {
               "block": "air",
-              "percent": 77
+              "percent": 80
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 5
+              "percent": 4
             }
           ],
           "50": [
             {
               "block": "air",
-              "percent": 64
+              "percent": 67
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 12
+              "percent": 11
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 54
+              "percent": 59
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 16
+              "percent": 14
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 30
+              "percent": 27
             }
           ]
         },
@@ -9040,7 +8862,7 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 83
             },
             {
               "block": "coarse_dirt",
@@ -9048,13 +8870,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 60
+              "percent": 62
             },
             {
               "block": "coarse_dirt",
@@ -9062,7 +8884,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 20
+              "percent": 18
             }
           ]
         },
@@ -9246,6 +9068,29 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "pot": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "potted_poppy",
+              "percent": 40
+            },
+            {
+              "block": "potted_fern",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "potted_fern",
+              "percent": 30
+            },
+            {
+              "block": "potted_dead_bush",
+              "percent": 70
             }
           ]
         },
@@ -10033,11 +9878,11 @@
           "0": [
             {
               "block": "pink_petals[flower_amount=3]",
-              "percent": 27
+              "percent": 28
             },
             {
               "block": "wildflowers[flower_amount=4]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "open_eyeblossom",
@@ -10059,7 +9904,7 @@
           "50": [
             {
               "block": "pink_petals[flower_amount=2]",
-              "percent": 42
+              "percent": 45
             },
             {
               "block": "open_eyeblossom",
@@ -10067,15 +9912,15 @@
             },
             {
               "block": "fern",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "air",
@@ -10085,19 +9930,19 @@
           "100": [
             {
               "block": "fern",
-              "percent": 20
+              "percent": 18
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 15
+              "percent": 14
             },
             {
               "block": "air",
-              "percent": 57
+              "percent": 61
             }
           ]
         },
@@ -10253,7 +10098,7 @@
           "50": [
             {
               "block": "poppy",
-              "percent": 50
+              "percent": 53
             },
             {
               "block": "open_eyeblossom",
@@ -10261,17 +10106,17 @@
             },
             {
               "block": "fern",
-              "percent": 25
+              "percent": 22
             }
           ],
           "100": [
             {
               "block": "fern",
-              "percent": 50
+              "percent": 45
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 55
             }
           ]
         },
@@ -10286,19 +10131,6 @@
             {
               "block": "air",
               "percent": 25
-            }
-          ]
-        },
-        "bin": {
-          "patch": 1,
-          "100": [
-            {
-              "block": "composter",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
             }
           ]
         },
@@ -10326,102 +10158,6 @@
             {
               "block": "air",
               "percent": 20
-            }
-          ]
-        },
-        "firewood": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "spruce_log",
-              "percent": 70
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_log",
-              "percent": 25
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 50
-            },
-            {
-              "block": "moss_block",
-              "percent": 25
-            }
-          ]
-        },
-        "bench": {
-          "50": [
-            {
-              "block": "spruce_planks",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_planks",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
-        "wheel": {},
-        "cloth": {
-          "50": [
-            {
-              "block": "light_gray_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "light_gray_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "dark cloth": {
-          "50": [
-            {
-              "block": "brown_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "brown_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "goods": {
-          "50": [
-            {
-              "block": "carved_pumpkin",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -12445,7 +12181,7 @@
           "50": [
             {
               "block": "dirt_path",
-              "percent": 42
+              "percent": 43
             },
             {
               "block": "gravel",
@@ -12457,13 +12193,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "dirt_path",
-              "percent": 35
+              "percent": 36
             },
             {
               "block": "gravel",
@@ -12475,7 +12211,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -12539,7 +12275,7 @@
           "50": [
             {
               "block": "cobblestone",
-              "percent": 55
+              "percent": 56
             },
             {
               "block": "stone_bricks",
@@ -12551,13 +12287,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 5
+              "percent": 4
             }
           ],
           "100": [
             {
               "block": "cobblestone",
-              "percent": 58
+              "percent": 59
             },
             {
               "block": "cracked_stone_bricks",
@@ -12569,7 +12305,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -12694,21 +12430,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 90
+              "percent": 91
             },
             {
               "block": "moss_carpet",
-              "percent": 10
+              "percent": 9
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 75
+              "percent": 78
             },
             {
               "block": "moss_carpet",
-              "percent": 25
+              "percent": 22
             }
           ]
         },
@@ -12723,21 +12459,21 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 84
             },
             {
               "block": "moss_carpet",
-              "percent": 18
+              "percent": 16
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 65
+              "percent": 68
             },
             {
               "block": "moss_carpet",
-              "percent": 35
+              "percent": 32
             }
           ]
         },
@@ -12746,11 +12482,11 @@
           "0": [
             {
               "block": "air",
-              "percent": 92
+              "percent": 93
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 5
+              "percent": 4
             },
             {
               "block": "leaf_litter[segment_amount=2]",
@@ -12760,37 +12496,37 @@
           "50": [
             {
               "block": "air",
-              "percent": 76
+              "percent": 79
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 63
+              "percent": 66
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 15
+              "percent": 14
             }
           ]
         },
@@ -12799,51 +12535,51 @@
           "0": [
             {
               "block": "air",
-              "percent": 77
+              "percent": 80
             },
             {
               "block": "leaf_litter[segment_amount=1]",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 5
+              "percent": 4
             }
           ],
           "50": [
             {
               "block": "air",
-              "percent": 64
+              "percent": 67
             },
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 12
+              "percent": 11
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 12
+              "percent": 11
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 54
+              "percent": 59
             },
             {
               "block": "leaf_litter[segment_amount=3]",
-              "percent": 16
+              "percent": 14
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 30
+              "percent": 27
             }
           ]
         },
@@ -12858,7 +12594,7 @@
           "50": [
             {
               "block": "air",
-              "percent": 82
+              "percent": 83
             },
             {
               "block": "coarse_dirt",
@@ -12866,13 +12602,13 @@
             },
             {
               "block": "moss_block",
-              "percent": 8
+              "percent": 7
             }
           ],
           "100": [
             {
               "block": "air",
-              "percent": 60
+              "percent": 62
             },
             {
               "block": "coarse_dirt",
@@ -12880,7 +12616,7 @@
             },
             {
               "block": "moss_block",
-              "percent": 20
+              "percent": 18
             }
           ]
         },
@@ -13064,6 +12800,29 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "pot": {
+          "patch": 1,
+          "50": [
+            {
+              "block": "potted_poppy",
+              "percent": 40
+            },
+            {
+              "block": "potted_fern",
+              "percent": 60
+            }
+          ],
+          "100": [
+            {
+              "block": "potted_fern",
+              "percent": 30
+            },
+            {
+              "block": "potted_dead_bush",
+              "percent": 70
             }
           ]
         },
@@ -13823,11 +13582,11 @@
           "0": [
             {
               "block": "pink_petals[flower_amount=3]",
-              "percent": 27
+              "percent": 28
             },
             {
               "block": "wildflowers[flower_amount=4]",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "open_eyeblossom",
@@ -13849,7 +13608,7 @@
           "50": [
             {
               "block": "pink_petals[flower_amount=2]",
-              "percent": 42
+              "percent": 45
             },
             {
               "block": "open_eyeblossom",
@@ -13857,15 +13616,15 @@
             },
             {
               "block": "fern",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 10
+              "percent": 9
             },
             {
               "block": "air",
@@ -13875,19 +13634,19 @@
           "100": [
             {
               "block": "fern",
-              "percent": 20
+              "percent": 18
             },
             {
               "block": "azalea",
-              "percent": 8
+              "percent": 7
             },
             {
               "block": "leaf_litter",
-              "percent": 15
+              "percent": 14
             },
             {
               "block": "air",
-              "percent": 57
+              "percent": 61
             }
           ]
         },
@@ -14043,7 +13802,7 @@
           "50": [
             {
               "block": "poppy",
-              "percent": 50
+              "percent": 53
             },
             {
               "block": "open_eyeblossom",
@@ -14051,17 +13810,17 @@
             },
             {
               "block": "fern",
-              "percent": 25
+              "percent": 22
             }
           ],
           "100": [
             {
               "block": "fern",
-              "percent": 50
+              "percent": 45
             },
             {
               "block": "air",
-              "percent": 50
+              "percent": 55
             }
           ]
         },
@@ -14076,19 +13835,6 @@
             {
               "block": "air",
               "percent": 25
-            }
-          ]
-        },
-        "bin": {
-          "patch": 1,
-          "100": [
-            {
-              "block": "composter",
-              "percent": 70
-            },
-            {
-              "block": "air",
-              "percent": 30
             }
           ]
         },
@@ -14116,102 +13862,6 @@
             {
               "block": "air",
               "percent": 20
-            }
-          ]
-        },
-        "firewood": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "spruce_log",
-              "percent": 70
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 30
-            }
-          ],
-          "100": [
-            {
-              "block": "spruce_log",
-              "percent": 25
-            },
-            {
-              "block": "dark_oak_log",
-              "percent": 50
-            },
-            {
-              "block": "moss_block",
-              "percent": 25
-            }
-          ]
-        },
-        "bench": {
-          "50": [
-            {
-              "block": "spruce_planks",
-              "percent": 60
-            },
-            {
-              "block": "dark_oak_planks",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
-        "wheel": {},
-        "cloth": {
-          "50": [
-            {
-              "block": "light_gray_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "light_gray_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "dark cloth": {
-          "50": [
-            {
-              "block": "brown_wool",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "brown_wool",
-              "percent": 60
-            },
-            {
-              "block": "air",
-              "percent": 40
-            }
-          ]
-        },
-        "goods": {
-          "50": [
-            {
-              "block": "carved_pumpkin",
-              "percent": 100
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },

@@ -1,7 +1,11 @@
 package io.codecity.studio;
 
+import io.codecity.core.layout.BuildingSize;
+import io.codecity.core.layout.Dimensions;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockGrid;
+import io.codecity.core.scan.FileNode;
+import io.codecity.core.scan.MediaKind;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
@@ -38,6 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class GrowPlots {
   private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+  private static final Map<Integer, Integer> SIZES = sizes();
   private static final BlockPos CORNER = new BlockPos(4096, 64, 4096);
 
   @GameTest
@@ -46,6 +51,7 @@ public class GrowPlots {
     BuildingPack pack = read(t.getLevel());
     String jobs = System.getProperty("studio.jobs");
     List<String> bad = new ArrayList<>();
+    System.out.println("STUDIO most floors on each plot " + SIZES);
     if (jobs.equals("every")) {
       bad.addAll(every(pack, builder));
       pack.buildings().forEach(
@@ -95,21 +101,42 @@ public class GrowPlots {
 
   /** The floors a building can have on each plot. */
   private static Map<Integer, List<Integer>> fits(BuildingPack pack, String building) {
-    LayoutSettings sizes = SettingsLoader.worldLayout();
     Map<Integer, List<Integer>> out = new TreeMap<>();
-    for (int p = BlockGrid.edge(sizes.minWidth()); p <= BlockGrid.edge(sizes.maxWidth()); p++)
-      for (int f = sizes.minFloors(); f <= sizes.maxFloors(); f++)
-        if (pack.fitting(new Wanted(p, f, "yellow", 0, 7)).contains(building))
-          out.computeIfAbsent(p, any -> new ArrayList<>()).add(f);
+    SIZES.forEach(
+        (p, floors) -> {
+          List<Integer> can =
+              IntStream.rangeClosed(1, floors)
+                  .filter(f -> pack.fitting(new Wanted(p, f, "yellow", 0, 7)).contains(building))
+                  .boxed()
+                  .toList();
+          if (!can.isEmpty()) out.put(p, can);
+        });
     return out;
+  }
+
+  /** The most floors a file can have on each plot: a line is at least a byte. */
+  private static Map<Integer, Integer> sizes() {
+    LayoutSettings s = SettingsLoader.worldLayout();
+    Map<Integer, Integer> out = new TreeMap<>();
+    for (double bytes = 1; bytes <= 2 * s.bytes().max(); bytes *= 1.02) {
+      long size = (long) bytes;
+      int most = (int) Math.min(size, s.lines().max());
+      for (FileNode f : List.of(file(size, most, null), file(size, 0, MediaKind.IMAGE))) {
+        BuildingSize b = Dimensions.of(f, s.lines(), s.bytes(), s);
+        out.merge(BlockGrid.edge(b.w()), b.floors(), Math::max);
+      }
+    }
+    return out;
+  }
+
+  private static FileNode file(long size, int lines, MediaKind kind) {
+    return new FileNode("f", "f", "", size, lines, kind != null, null, null, kind, 1, 100);
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */
   private static List<String> every(BuildingPack pack, Builder builder) {
-    LayoutSettings sizes = SettingsLoader.worldLayout();
-    return IntStream.rangeClosed(BlockGrid.edge(sizes.minWidth()), BlockGrid.edge(sizes.maxWidth()))
-        .boxed()
-        .flatMap(p -> IntStream.rangeClosed(sizes.minFloors(), sizes.maxFloors()).boxed()
+    return SIZES.keySet().stream()
+        .flatMap(p -> IntStream.rangeClosed(1, SIZES.get(p)).boxed()
             .flatMap(f -> Stream.of(0, 50, 100).map(age -> new int[] {p, f, age})))
         .toList()
         .parallelStream()

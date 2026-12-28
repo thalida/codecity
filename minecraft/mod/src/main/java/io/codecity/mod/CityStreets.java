@@ -80,6 +80,8 @@ final class CityStreets {
   private final List<Entrance> entrances = new ArrayList<>();
   /** The road in front of each street's doors, where nothing may stand. */
   private final Map<String, List<BlockRect>> doors = new HashMap<>();
+  /** Where each street is closed. */
+  private final Map<String, BlockRect> ends = new HashMap<>();
   private final Map<Long, List<Piece>> chunks = new HashMap<>();
   private final LoadingCache<Piece, Done> made;
 
@@ -110,6 +112,7 @@ final class CityStreets {
       entrances.add(new Entrance(p, top, out, air, style));
       if (piece == null) continue;
       add(piece);
+      if (look.ends()) end(p, road, packs, eras);
       for (StreetPlan side : p.leaving()) {
         Turned before = new Turned(p.before(side), p.entrance());
         Piece crossing = piece(p, Use.CROSSING, before, packs, eras);
@@ -162,6 +165,17 @@ final class CityStreets {
                 .map(d -> new Piece(p, use, d, ground, at))
                 .orElse(null),
         null);
+  }
+
+  /** Closes a street on its last rows. */
+  private void end(StreetPlan p, Turned road, Packs packs, Eras eras) {
+    Piece drawn = piece(p, Use.END, road, packs, eras);
+    if (drawn == null) return;
+    int deep = Math.min(road.deep(), drawn.pack().ownDepth(drawn.name()));
+    Turned last = road.part(0, 0, road.wide(), deep);
+    Ground own = new Ground(road.wide(), deep, drawn.ground.age(), drawn.ground.seed());
+    ends.put(path(p), last.at());
+    add(new Piece(p, Use.END, drawn.drawing, own, last));
   }
 
   private record Drawing(BuildingPack pack, String name, Optional<String> palette) {}
@@ -265,14 +279,15 @@ final class CityStreets {
     double last = Double.NEGATIVE_INFINITY;
     int entrance = p.use == Use.STREET ? p.pack().entrance(p.name()).deep() : 0;
     int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack().ownDepth(p.name()) : 0;
-    if (p.use == Use.WALL)
+    // Whatever leaves at the very end goes past what stands in front of the wall there.
+    if (p.use == Use.WALL || p.use == Use.END)
       laid.blocks().keySet().stream()
-          .filter(b -> inTheWay(p, p.at.place(b)))
+          .filter(b -> (p.use == Use.WALL || b.getZ() > 0) && inTheWay(p, p.at.place(b)))
           .forEach(gone::add);
     record Stands(Set<BlockPos> blocks, int near, int far) {}
     // A plot's wall is all one thing, but only opens where it has to.
     List<Stands> all =
-        (p.use == Use.WALL ? List.<Set<BlockPos>>of() : laid.standing()).stream()
+        (p.use == Use.WALL || p.use == Use.END ? List.<Set<BlockPos>>of() : laid.standing()).stream()
             .map(
                 s -> {
                   var z = s.stream().mapToInt(b -> p.ground.deep() - b.getZ()).summaryStatistics();
@@ -308,7 +323,7 @@ final class CityStreets {
     Done out = new Done();
     blocks.forEach(
         (from, state) -> {
-          boolean up = (p.use == Use.WALL || stands.contains(from)) && !state.isAir();
+          boolean up = (p.use == Use.WALL || p.use == Use.END || stands.contains(from)) && !state.isAir();
           BlockPos to = p.at.place(from).above(CityBuildings.STREET);
           put(up ? out.stands : out.ground, to, state.rotate(p.at.turn()));
         });
@@ -389,6 +404,8 @@ final class CityStreets {
 
   /** Whether something standing here would block a door or the way into another street. */
   private boolean inTheWay(Piece p, BlockPos at) {
+    BlockRect end = ends.get(path(p.street));
+    if (p.use != Use.END && end != null && end.contains(at.getX(), at.getZ())) return true;
     int half = p.street.street().width() / 2;
     for (StreetPlan side : p.street.leaving())
       if (p.street.before(side).contains(at.getX(), at.getZ())

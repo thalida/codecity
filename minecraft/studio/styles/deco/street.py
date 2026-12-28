@@ -1,6 +1,6 @@
 """The Art deco streets: cream stone with black chevrons, stepped pylons, and tall square lamps."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, drops, boulders, empty_plot, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, seat, square, thing, whole
+from streets import LAMPS, Road, bulbs, doorway as door, drops, boulders, empty_plot, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -261,72 +261,19 @@ def doorway():
     return door(("smooth_sandstone", "door path"), BLACK, ("polished_blackstone", "lamp foot"), ("ochre_froglight", "door lamp"))
 
 
-STONE = ("smooth_quartz", "gate")
-BRASS = ("waxed_cut_copper", "brass")
 HEDGE = ("azalea_leaves[persistent=true]", "flower bed")
 
 
-def bench():
-    return thing(4, 1, seat(("smooth_quartz", "gate"), FOOT), 3)
+def urn():
+    """A clipped bush on a black foot."""
+    return thing(1, 1, {(0, 1, 0): FOOT, (0, 2, 0): HEDGE}, 2)
 
 
-def planter():
-    """A stepped box with a clipped hedge."""
-    return thing(3, 1, {(0, 1, 0): FOOT, (1, 1, 0): STONE, (2, 1, 0): FOOT, (0, 2, 0): CAP, (1, 2, 0): HEDGE, (2, 2, 0): CAP}, 3)
+def jar():
+    return thing(1, 1, {(0, 1, 0): ("decorated_pot[facing=south]", "jar")})
 
 
-def jewel():
-    """A crystal on show between two brass posts, as in a shop window."""
-    posts = {(x, y, 0): BRASS if y == 1 else GOLD for x in (0, 2) for y in (1, 2)}
-    return thing(3, 1, {**posts, (1, 1, 0): FOOT, (1, 2, 0): CRYSTAL, (1, 3, 0): SHARD}, 2)
-
-
-def urns():
-    """Two clipped bushes on black feet."""
-    return thing(3, 1, {(x, y, 0): FOOT if y == 1 else HEDGE for x in (0, 2) for y in (1, 2, 3)}, 2)
-
-
-def luggage():
-    """Leather trunks with brass at the corners, waiting for a car."""
-    leather, dark = ("brown_shulker_box[facing=south]", "luggage"), ("black_shulker_box[facing=south]", "luggage")
-    return thing(3, 1, {(0, 1, 0): leather, (1, 1, 0): dark, (1, 2, 0): leather, (2, 1, 0): BRASS}, 2)
-
-
-def pots():
-    """Two tall jars either side of a clipped bush."""
-    jar = ("decorated_pot[facing=south]", "jar")
-    return thing(3, 1, {(0, 1, 0): jar, (2, 1, 0): jar, (1, 1, 0): FOOT, (1, 2, 0): HEDGE}, 2)
-
-
-def telephone():
-    """A telephone box: brass and glass with a lit top."""
-    glass = ("yellow_stained_glass", "box glass")
-    return thing(1, 1, {(0, 1, 0): FOOT, (0, 2, 0): glass, (0, 3, 0): glass, (0, 4, 0): GLOW, (0, 5, 0): CAP}, 2)
-
-
-def barrier():
-    """Brass posts with a chain between them, as in front of a theater."""
-    chain = {(x, 2, 0): ("iron_chain[axis=x]", "wood") for x in (1, 2)}
-    return thing(4, 1, {**{(x, y, 0): BRASS for x in (0, 3) for y in (1, 2)}, **chain}, 2)
-
-
-def clock():
-    """A small lit pylon, like the ones at the way into a street."""
-    return thing(3, 1, {(0, 1, 0): FOOT, (2, 1, 0): FOOT, (1, 1, 0): FOOT, (1, 2, 0): FIN, (1, 3, 0): GLOW, (1, 4, 0): CAP}, 1)
-
-
-def kiosk():
-    """A rounded kiosk with a lit band under its roof."""
-    corners = {(x, y, 0): PYLON for x in (0, 4) for y in (1, 2, 3)}
-    back = {(x, y, 0): PYLON for x in (1, 2, 3) for y in (1, 2, 3)}
-    counter = {(x, 1, 1): FOOT for x in range(5)} | {(x, 1, 2): FOOT for x in (1, 2, 3)}
-    posts = {(x, y, 1): FIN for x in (0, 4) for y in (2, 3)}
-    band = {(x, 4, z): GLOW if z == 2 else PYLON for x in range(5) for z in range(3) if z < 2 or 0 < x < 4}
-    top = {(x, 5, z): CAP for x in (1, 2, 3) for z in (0, 1)}
-    return thing(5, 3, {**back, **corners, **counter, **posts, **band, **top}, 2)
-
-
-THINGS = pieces(bench, planter, jewel, urns, luggage, pots, telephone, barrier, clock, kiosk)
+THINGS = pieces(urn, jar)
 
 
 MARKS = [
@@ -388,7 +335,6 @@ ROWS = {
         50: [("polished_blackstone_slab", 70), ("polished_blackstone_brick_slab", 30)],
         100: [("polished_blackstone_slab", 25), ("polished_blackstone_brick_slab", 30), ("blackstone_slab", 45)],
     },
-    "luggage": {},
     "gold": {
         "patch": 2,
         50: [("gold_block", 45), ("raw_gold_block", 30), ("waxed_exposed_cut_copper", 25)],
@@ -405,7 +351,6 @@ ROWS = {
     "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
     "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "jar": {100: [("decorated_pot", 50), ("air", 50)]},
-    "box glass": {100: [("yellow_stained_glass", 50), ("light_gray_stained_glass", 50)]},
     "brass": {50: [("waxed_cut_copper", 40), ("waxed_exposed_cut_copper", 60)], 100: [("waxed_exposed_cut_copper", 40), ("waxed_weathered_cut_copper", 60)]},
     "wood": {},
     **overgrown(0.8),
