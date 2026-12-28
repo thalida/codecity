@@ -13,7 +13,7 @@ AIR = [
     {'particle': 'ash', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.55,0.27,0.1],"scale":0.8}', 'new': 0, 'old': 0.6},
 ]
-MORE, AGES = {"air": AIR, "music": "music.end", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "end_rod"}], "arrival": {"sound": "block.note_block.pling", "notes": [0, 7], "apart": 0.2, "fades": 0.8, "loud": 0.18}}, (11, 36)
+MORE, AGES = {"beside": 5, "air": AIR, "music": "music.end", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "end_rod"}], "arrival": {"sound": "block.note_block.pling", "notes": [0, 7], "apart": 0.2, "fades": 0.8, "loud": 0.18}}, (11, 36)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
@@ -67,8 +67,8 @@ PALETTES["Late"] = for_part(
     garden_light={0: ["pearlescent_froglight"], 50: [("pearlescent_froglight", 50), ("gray_concrete", 50)], 100: ["gray_concrete"]},
 )
 LABELS = list(PALETTES["Steel"]["blocks"])
-MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "mast_hall": 6, "served": 16, "drums": 24}
-NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", "served", "drums", "crossed")
+MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "mast_hall": 6, "served": 16, "drums": 24, "capsule": 1, "workshop": 3, "gallery": 12}
+NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", "served", "drums", "crossed", "capsule", "workshop", "lift_house", "stair_house", "gallery", "rounded")
 BUILDINGS = every(NAMES, MOST)
 
 STREETS = street.PIECES | boards.PIECES

@@ -1,5 +1,6 @@
 {
   "name": "Tech",
+  "beside": 5,
   "air": [
     {
       "particle": "end_rod",
@@ -28,7 +29,10 @@
   ],
   "arrival": {
     "sound": "block.note_block.pling",
-    "notes": [0, 7],
+    "notes": [
+      0,
+      7
+    ],
     "apart": 0.2,
     "fades": 0.8,
     "loud": 0.18
@@ -82,6 +86,7 @@
     "crystal",
     "crystal tip",
     "flower bed",
+    "wall green",
     "door path",
     "door lamp",
     "curb",
@@ -1033,6 +1038,35 @@
           ]
         },
         "flower bed": {},
+        "wall green": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 55
+            },
+            {
+              "block": "air",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves",
+              "percent": 90
+            },
+            {
+              "block": "air",
+              "percent": 10
+            }
+          ]
+        },
         "door path": {
           "patch": 1,
           "50": [
@@ -3225,6 +3259,35 @@
           ]
         },
         "flower bed": {},
+        "wall green": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 55
+            },
+            {
+              "block": "air",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves",
+              "percent": 90
+            },
+            {
+              "block": "air",
+              "percent": 10
+            }
+          ]
+        },
         "door path": {
           "patch": 1,
           "50": [
@@ -5429,6 +5492,35 @@
           ]
         },
         "flower bed": {},
+        "wall green": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 55
+            },
+            {
+              "block": "air",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves",
+              "percent": 90
+            },
+            {
+              "block": "air",
+              "percent": 10
+            }
+          ]
+        },
         "door path": {
           "patch": 1,
           "50": [
@@ -7623,6 +7715,35 @@
           ]
         },
         "flower bed": {},
+        "wall green": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "air",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 55
+            },
+            {
+              "block": "air",
+              "percent": 45
+            }
+          ],
+          "100": [
+            {
+              "block": "azalea_leaves",
+              "percent": 90
+            },
+            {
+              "block": "air",
+              "percent": 10
+            }
+          ]
+        },
         "door path": {
           "patch": 1,
           "50": [
