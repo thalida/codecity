@@ -60,7 +60,8 @@ public record CityIcons(
   private static final StreamCodec<ByteBuf, Air.Drift> DRIFT =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, Air.Drift::particle,
-          ByteBufCodecs.DOUBLE, Air.Drift::percent,
+          ByteBufCodecs.DOUBLE, Air.Drift::fresh,
+          ByteBufCodecs.DOUBLE, Air.Drift::old,
           Air.Drift::new);
 
   private static final StreamCodec<ByteBuf, Air> AIR =

@@ -32,31 +32,33 @@ public final class StreetNameRenderer {
     more = there;
   }
 
-  /** A name as someone sees it from where they are. */
-  private record Shown(CityIcons.Street street, String name) {
-    /** In blocks. A long one is smaller, so it stays over its own street. */
-    private double height() {
-      return FloatingLabel.height(
-          name,
-          street.width() * SettingsLoader.streetNameSize(),
-          street.width() * SettingsLoader.streetNameRoom());
-    }
-
-    private Vec3 middle() {
-      double up = SettingsLoader.streetNameHeight() + height() / 2;
-      return new Vec3(street.x(), street.y() + up, street.z());
+  /**
+   * A name as someone sees it from where they are.
+   *
+   * @param height in blocks. A long one is smaller, so it stays over its own street
+   */
+  private record Shown(String name, double height, Vec3 middle) {
+    private static Shown of(CityIcons.Street s, Vec3 eye) {
+      String name = s.seenFrom(eye);
+      double height =
+          FloatingLabel.height(
+              name,
+              s.width() * SettingsLoader.streetNameSize(),
+              s.width() * SettingsLoader.streetNameRoom());
+      double up = SettingsLoader.streetNameHeight() + height / 2;
+      return new Shown(name, height, new Vec3(s.x(), s.y() + up, s.z()));
     }
 
     /** Room for the name whichever way it faces. */
     private AABB space(Font font) {
-      double wide = height() * font.width(name) / font.lineHeight;
-      return AABB.ofSize(middle(), wide, height(), wide);
+      double wide = height * font.width(name) / font.lineHeight;
+      return AABB.ofSize(middle, wide, height, wide);
     }
   }
 
   /** Where its name floats. */
   static AABB sign(CityIcons.Street s, Vec3 eye) {
-    return new Shown(s, s.seenFrom(eye)).space(Minecraft.getInstance().font);
+    return Shown.of(s, eye).space(Minecraft.getInstance().font);
   }
 
   private static void draw(LevelSubmitContext frame) {
@@ -65,7 +67,7 @@ public final class StreetNameRenderer {
     var camera = frame.levelState().cameraRenderState;
     List<Shown> all =
         Stream.concat(IconRenderer.streets().stream(), more.get().stream())
-            .map(s -> new Shown(s, s.seenFrom(camera.pos)))
+            .map(s -> Shown.of(s, camera.pos))
             .toList();
     if (all.isEmpty()) return;
     Font font = Minecraft.getInstance().font;

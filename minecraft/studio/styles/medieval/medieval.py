@@ -19,7 +19,11 @@ STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=['path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='
 AGES=(90,100)  # which file ages use the pack
-MORE={'air':[{'particle':'spore_blossom_air','percent':0.2}],'music':'music.overworld.old_growth_taiga'}
+MORE={'air':[
+    {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
+    {'particle': 'crimson_spore', 'new': 0, 'old': 0.6},
+    {'particle': '{"type":"dust","color":[0.36,0.24,0.13],"scale":0.9}', 'new': 0, 'old': 0.5},
+],'music':'music.overworld.old_growth_taiga'}
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 COLORS=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
 PALETTES={'Slate':{'patch':4,'blocks':{

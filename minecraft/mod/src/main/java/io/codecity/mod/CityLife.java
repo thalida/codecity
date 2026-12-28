@@ -91,9 +91,26 @@ public final class CityLife {
     return fog;
   }
 
-  /** What drifts through the air here: that of the nearest street. */
+  /** What drifts through the air here. Where streets meet it is some of each, by how near they are. */
   static List<AmbientParticle> particles(Vec3 at) {
-    return breath(at).map(Breath::particles).orElse(List.of());
+    double reach = SettingsLoader.streetAirReach();
+    double[] here = new double[near.size()];
+    double all = 0;
+    for (int i = 0; i < here.length; i++) {
+      double away = near.get(i).street.away(at);
+      here[i] = away < reach ? 1 - away / reach : away == 0 ? 1 : 0;
+      all += here[i];
+    }
+    if (all == 0) return List.of();
+    List<AmbientParticle> out = new ArrayList<>();
+    for (int i = 0; i < here.length; i++) {
+      // Shared out where streets overlap, so a crossing has no more than either of them.
+      float share = (float) (here[i] / Math.max(1, all));
+      if (share > 0)
+        for (AmbientParticle p : near.get(i).particles)
+          out.add(new AmbientParticle(p.particle(), p.probability() * share));
+    }
+    return out;
   }
 
   static Optional<BackgroundMusic> music(Vec3 at) {
@@ -140,12 +157,13 @@ public final class CityLife {
     Air air = s.street.air();
     double many = SettingsLoader.streetParticles() / 100;
     List<AmbientParticle> particles = new ArrayList<>();
-    for (Air.Drift d : air.drifts())
-      PARTICLES
-          .apply(d.particle())
-          .ifPresent(
-              p -> particles.add(
-                  new AmbientParticle(p, (float) Math.min(1, d.percent() * many))));
+    for (Air.Drift d : air.drifts()) {
+      double much = Math.min(1, d.percent(s.street.facts().age() / OLDEST) * many);
+      if (much > 0)
+        PARTICLES
+            .apply(d.particle())
+            .ifPresent(p -> particles.add(new AmbientParticle(p, (float) much)));
+    }
     boolean plays = SettingsLoader.streetMusic() && !air.music().isBlank();
     return new Breath(s, particles, plays ? MUSIC.apply(air.music()) : Optional.empty());
   }

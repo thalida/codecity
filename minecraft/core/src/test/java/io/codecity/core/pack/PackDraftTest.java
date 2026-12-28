@@ -132,13 +132,21 @@ class PackDraftTest {
   @Test
   void aPackKeepsWhatFillsItsAir() {
     assertEquals(Air.NONE, pack.air());
-    Air air = new Air(List.of(new Air.Drift("end_rod", 0.5)), "music.end");
+    Air air = new Air(List.of(new Air.Drift("end_rod", 0.5, 2)), "music.end");
     pack.setAir(air);
     assertEquals(air, PackDraft.read(pack.write()).air());
-    Air tooMany = new Air(List.of(new Air.Drift("end_rod", 101)), "");
+    Air tooMany = new Air(List.of(new Air.Drift("end_rod", 0, 101)), "");
     assertThrows(IllegalArgumentException.class, () -> pack.setAir(tooMany));
     pack.setAir(Air.NONE);
     assertEquals(Air.NONE, PackDraft.read(pack.write()).air());
+  }
+
+  @Test
+  void theAirChangesEvenlyAsAStreetAges() {
+    Air.Drift dust = new Air.Drift("ash", 1, 5);
+    assertEquals(1, dust.percent(0));
+    assertEquals(3, dust.percent(0.5));
+    assertEquals(5, dust.percent(1));
   }
 
   @Test

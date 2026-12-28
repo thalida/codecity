@@ -14,6 +14,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.WorldSettings;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
@@ -27,6 +28,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -304,16 +306,44 @@ public final class LookAround implements FabricClientGameTest {
           mc.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
         });
     game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
-    for (CityBuilding b : world.getServer().computeOnServer(LookAround::seen).fronts) {
+    List<CityBuilding> fronts = world.getServer().computeOnServer(LookAround::seen).fronts;
+    for (CityBuilding b : fronts) {
       stand(game, world, b);
       game.waitTicks(200);
       timed(game, world, b.path(), () -> game.waitTicks(100));
     }
+    without(game, world, "nothing", Set.of());
+    for (String part : PARTS) without(game, world, part, Set.of(part));
+    without(game, world, "all of them", PARTS);
+    without(game, world, "nothing again", Set.of());
     timed(
         game, world, "flying up the main street",
         () -> {
           for (int i = 0; i < 100; i++) fly(game, world, 0.5, 12, 20 - 4 * i, 180, 10);
         });
+  }
+
+  /** What a city shows besides its blocks, by the setting that turns it off. */
+  private static final Set<String> PARTS =
+      new LinkedHashSet<>(
+          List.of(
+              "STREET_LIFE PARTICLES", "STREET_LIFE FOG", "FILE_ICONS SHOWN", "DOOR_LABELS SHOWN",
+              "STREET_NAMES SHOWN", "FILE_CARD SHOWN", "LANDMARKS SHOWN", "START_GEM BEAM",
+              "SCENE AURORA_ENABLED", "SCENE STARS_ENABLED"));
+
+  /** The same place with some of it off, to see what each part costs. */
+  private static void without(
+      ClientGameTestContext game, TestSingleplayerContext world, String what, Set<String> parts) {
+    WorldSettings some = WorldSettings.read("{}");
+    for (WorldSettings.Field f : WorldSettings.fields())
+      if (parts.contains(f.group() + " " + f.key())) {
+        if (f.kind().equals("toggle")) some.set(f, false);
+        else some.set(f, 0);
+      }
+    game.runOnClient(mc -> some.use());
+    game.waitTicks(100);
+    timed(game, world, "without " + what, () -> game.waitTicks(200));
+    game.runOnClient(mc -> WorldSettings.read("{}").use());
   }
 
   private static void timed(
@@ -605,7 +635,7 @@ public final class LookAround implements FabricClientGameTest {
         + h.out().getStepZ() * (i.doorZ() - (r.minZ() + r.maxZ()) / 2.0);
   }
 
-  /** A street of every style, then the one left alone the longest, once each has come alive. */
+  /** The newest and the oldest street of every style, once each has come alive. */
   private static void life(ClientGameTestContext game, TestSingleplayerContext world) {
     City city = world.getServer().computeOnServer(LookAround::city);
     List<StreetPlan> plans =
@@ -615,17 +645,21 @@ public final class LookAround implements FabricClientGameTest {
             .toList();
     game.waitFor(mc -> !IconRenderer.streets().isEmpty());
     List<CityIcons.Street> shown = game.computeOnClient(mc -> List.copyOf(IconRenderer.streets()));
-    Map<Air, StreetPlan> styles = new LinkedHashMap<>();
+    Map<Air, List<StreetPlan>> styles = new LinkedHashMap<>();
     for (StreetPlan p : plans)
       shown.stream()
           .filter(s -> s.path().equals(p.street().path()))
-          .forEach(s -> styles.putIfAbsent(s.air(), p));
-    List<StreetPlan> tour = new ArrayList<>(styles.values());
-    tour.add(plans.getLast());
+          .forEach(s -> styles.computeIfAbsent(s.air(), a -> new ArrayList<>()).add(p));
+    List<StreetPlan> tour = new ArrayList<>();
+    for (List<StreetPlan> alike : styles.values()) {
+      tour.add(alike.getFirst());
+      tour.add(alike.getLast());
+    }
     for (int n = 0; n < tour.size(); n++) {
       StreetPlan p = tour.get(n);
       String name = "life-" + n;
-      CodeCityMod.LOG.info("LOOK {}: {}", name, p.street().path());
+      CodeCityMod.LOG.info(
+          "LOOK {}: {}, {} old", name, p.street().path(), Math.round(p.facts().age()));
       road(game, world, p, name + "-arriving", 6, 0, 3, 5);
       game.waitTicks(300);
       CodeCityMod.LOG.info(

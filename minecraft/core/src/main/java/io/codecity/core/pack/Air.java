@@ -14,7 +14,13 @@ public record Air(List<Drift> drifts, String music) {
    * One kind of particle in the air.
    *
    * @param particle its name, or the JSON the game has for one with a color or size
-   * @param percent how many of the spots the game tries get one
+   * @param fresh how many percent of the spots the game tries get one on a street just edited
+   * @param old the same on one left alone the longest
    */
-  public record Drift(String particle, double percent) {}
+  public record Drift(String particle, double fresh, double old) {
+    /** @param age of the street, from 0 to 1 */
+    public double percent(double age) {
+      return fresh + (old - fresh) * age;
+    }
+  }
 }

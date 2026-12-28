@@ -160,7 +160,10 @@ public final class FileCard {
   }
 
   private static boolean isSign(CityIcons.Street s, Vec3 eye, Vec3 to) {
-    return StreetNameRenderer.sign(s, eye).clip(eye, to).isPresent();
+    // Measuring a name is slow, and most of a city's streets are far past what someone looks at.
+    double away = eye.distanceTo(new Vec3(s.x(), s.y(), s.z()));
+    return away - s.width() <= eye.distanceTo(to)
+        && StreetNameRenderer.sign(s, eye).clip(eye, to).isPresent();
   }
 
   /** Whether a block is part of what stands at the start of a street, not the ground there. */

@@ -3,7 +3,18 @@
   "air": [
     {
       "particle": "end_rod",
-      "percent": 0.1
+      "new": 0.08,
+      "old": 0
+    },
+    {
+      "particle": "ash",
+      "new": 0,
+      "old": 0.6
+    },
+    {
+      "particle": "{\"type\":\"dust\",\"color\":[0.55,0.27,0.1],\"scale\":0.8}",
+      "new": 0,
+      "old": 0.6
     }
   ],
   "music": "music.end",

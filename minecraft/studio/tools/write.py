@@ -66,11 +66,16 @@ def windows(B,M):
     full=lambda c:not empty(c) and not any(p in B[c] for p in PARTIAL) and ('[' not in B[c] or '[axis=' in B[c])
     shown=lambda c:not near(c) or c in out or c in B and not full(c) and M.get(c) not in('window','window light')
     rooms={c for x in range(lo[0],hi[0]) for y in range(lo[1],hi[1]) for z in range(lo[2],hi[2]) if (c:=(x,y,z)) not in out and empty(c)}
-    hidden=rooms|{k for k in B if full(k) and not any(shown(c) for c in side(k))}
+    hidden_=lambda:{k for k in B if full(k) and not any(shown(c) for c in side(k))}
+    # Whatever was drawn right behind the glass makes room for the light too, where that opens no way out.
+    behind=lambda k:{tuple(2*a-b for a,b in zip(k,c)) for c in side(k) if shown(c)}
+    buried=hidden_(); flush={c for k in panes for c in behind(k)}&(buried|rooms)
+    for k in flush: B[k]=LIGHT; M[k]='window light'
+    hidden=(rooms|hidden_())-flush
     for k in hidden:
         B[k]=BACK; M.pop(k,None)
         if any(M.get(c)=='window light' for c in side(k)): M[k]='window back'
-    return (len(panes),'panes',len(back),'lights',len(hidden),'black'),out
+    return (len(panes),'panes',len(back)+len(flush),'lights',len(hidden),'black'),out
 WEBS=2  # cobwebs for every 100 places against the outside, so a bigger building gets more
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""

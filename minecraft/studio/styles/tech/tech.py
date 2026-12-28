@@ -8,7 +8,11 @@ import boards  # noqa: E402
 import street  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
-AIR = [{"particle": "end_rod", "percent": 0.1}]
+AIR = [
+    {'particle': 'end_rod', 'new': 0.08, 'old': 0},
+    {'particle': 'ash', 'new': 0, 'old': 0.6},
+    {'particle': '{"type":"dust","color":[0.55,0.27,0.1],"scale":0.8}', 'new': 0, 'old': 0.6},
+]
 MORE, AGES = {"air": AIR, "music": "music.end"}, (11, 36)
 BY = {
     "cyan_concrete": "wall color",

@@ -84,18 +84,22 @@ final class PackTab extends EditorScreen.Tab {
 
   /** A line for each kind of particle and an empty one to add another, then the music. */
   private void air(Air air, int x, int top, int w) {
-    int y = ui.lines("Particles in the air of its streets, and how many", x, top, w, Look.QUIET) + 3;
-    int many = 40;
+    int y = ui.lines("Particles on its streets, how many when new and when old", x, top, w, Look.QUIET) + 3;
+    int many = 34;
     for (int i = 0; i <= air.drifts().size(); i++) {
       int at = i;
-      Air.Drift d = i < air.drifts().size() ? air.drifts().get(i) : new Air.Drift("", 1);
+      Air.Drift d = i < air.drifts().size() ? air.drifts().get(i) : new Air.Drift("", 1, 1);
       ui.field(
-          "Particle " + (i + 1), x, y, w - many - 4, d.particle(), "add one, like end_rod", null,
-          s -> drift(at, new Air.Drift(s.strip(), d.percent())));
-      if (!d.particle().isEmpty())
+          "Particle " + (i + 1), x, y, w - 2 * many - 8, d.particle(), "add one, like end_rod", null,
+          s -> drift(at, new Air.Drift(s.strip(), d.fresh(), d.old())));
+      if (!d.particle().isEmpty()) {
         ui.field(
-            "How many of particle " + (i + 1), x + w - many, y, many, amount(d.percent()), "", null,
-            s -> drift(at, new Air.Drift(d.particle(), Ui.decimal(s))));
+            "New streets' particle " + (i + 1), x + w - 2 * many - 4, y, many, amount(d.fresh()),
+            "", null, s -> drift(at, new Air.Drift(d.particle(), Ui.decimal(s), d.old())));
+        ui.field(
+            "Old streets' particle " + (i + 1), x + w - many, y, many, amount(d.old()), "", null,
+            s -> drift(at, new Air.Drift(d.particle(), d.fresh(), Ui.decimal(s))));
+      }
       y += 24;
     }
     y = ui.lines("Music on its streets", x, y + 2, w, Look.QUIET) + 3;

@@ -8,7 +8,11 @@ import boards  # noqa: E402
 import street  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
-AIR = [{"particle": "white_ash", "percent": 0.8}]
+AIR = [
+    {'particle': 'white_ash', 'new': 0.4, 'old': 0},
+    {'particle': 'ash', 'new': 0, 'old': 1},
+    {'particle': '{"type":"dust","color":[0.3,0.2,0.14],"scale":1}', 'new': 0, 'old': 0.5},
+]
 MORE, AGES = {"air": AIR, "music": "music.overworld.cherry_grove"}, (64, 89)
 BY = {
     "cyan_concrete": "wall color",

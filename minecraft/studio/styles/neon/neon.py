@@ -2,7 +2,12 @@
 import os,re,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import boards,street
 class Ints(list): pass
-HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True,'air':[{'particle':'warped_spore','percent':0.6},{'particle':'glow','percent':0.1}],'music':'music.overworld.lush_caves'}; AGES=(0,10)
+HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True,'air':[
+    {'particle': 'warped_spore', 'new': 0.3, 'old': 0},
+    {'particle': 'glow', 'new': 0.06, 'old': 0},
+    {'particle': 'crimson_spore', 'new': 0, 'old': 0.8},
+    {'particle': '{"type":"dust","color":[0.4,0.08,0.08],"scale":0.9}', 'new': 0, 'old': 0.4},
+],'music':'music.overworld.lush_caves'}; AGES=(0,10)
 # a block's label says what it is; each palette says what that becomes
 ACC=['magenta','orange','lime','yellow','light_blue','red','white']; GL=['light_blue','yellow','orange','magenta','lime','pink','gray','purple']
 BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'white light','ochre_froglight':'warm light','verdant_froglight':'green light','pearlescent_froglight':'pink light','light':'shine',

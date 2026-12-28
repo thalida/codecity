@@ -3,7 +3,18 @@
   "air": [
     {
       "particle": "spore_blossom_air",
-      "percent": 0.2
+      "new": 0.15,
+      "old": 0
+    },
+    {
+      "particle": "crimson_spore",
+      "new": 0,
+      "old": 0.6
+    },
+    {
+      "particle": "{\"type\":\"dust\",\"color\":[0.36,0.24,0.13],\"scale\":0.9}",
+      "new": 0,
+      "old": 0.5
     }
   ],
   "music": "music.overworld.old_growth_taiga",

@@ -441,7 +441,9 @@ public final class PackDraft {
       for (JsonElement e : pack.getAsJsonArray(AIR)) {
         JsonObject d = e.getAsJsonObject();
         drifts.add(
-            new Air.Drift(d.get("particle").getAsString(), d.get("percent").getAsDouble()));
+            new Air.Drift(
+                d.get("particle").getAsString(), d.get("new").getAsDouble(),
+                d.get("old").getAsDouble()));
       }
     return new Air(List.copyOf(drifts), pack.has(MUSIC) ? pack.get(MUSIC).getAsString() : "");
   }
@@ -453,11 +455,13 @@ public final class PackDraft {
           next.remove(MUSIC);
           JsonArray drifts = new JsonArray();
           for (Air.Drift d : air.drifts()) {
-            if (!(d.percent() >= 0 && d.percent() <= 100))
-              throw new IllegalArgumentException("it goes from 0 to 100");
+            for (double much : new double[] {d.fresh(), d.old()})
+              if (!(much >= 0 && much <= 100))
+                throw new IllegalArgumentException("it goes from 0 to 100");
             JsonObject drift = new JsonObject();
             drift.addProperty("particle", d.particle());
-            drift.addProperty("percent", d.percent());
+            drift.addProperty("new", d.fresh());
+            drift.addProperty("old", d.old());
             drifts.add(drift);
           }
           if (!drifts.isEmpty()) next.add(AIR, drifts);

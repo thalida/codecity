@@ -4,11 +4,23 @@
   "air": [
     {
       "particle": "warped_spore",
-      "percent": 0.6
+      "new": 0.3,
+      "old": 0
     },
     {
       "particle": "glow",
-      "percent": 0.1
+      "new": 0.06,
+      "old": 0
+    },
+    {
+      "particle": "crimson_spore",
+      "new": 0,
+      "old": 0.8
+    },
+    {
+      "particle": "{\"type\":\"dust\",\"color\":[0.4,0.08,0.08],\"scale\":0.9}",
+      "new": 0,
+      "old": 0.4
     }
   ],
   "music": "music.overworld.lush_caves",

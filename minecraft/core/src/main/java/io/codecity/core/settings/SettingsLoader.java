@@ -3,6 +3,7 @@ package io.codecity.core.settings;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.Plains;
@@ -421,7 +422,16 @@ public final class SettingsLoader {
             .getAsJsonObject(e.getKey())
             .add("default", e.getValue());
       }
+    for (var group : all.entrySet())
+      for (var field : group.getValue().getAsJsonObject().entrySet()) ready(field.getValue());
     return all;
+  }
+
+  /** A number from a file is kept as text and read again at every use, many times a picture. */
+  private static void ready(JsonElement field) {
+    JsonObject about = field.getAsJsonObject();
+    if (about.get("default") instanceof JsonPrimitive p && p.isNumber())
+      about.addProperty("default", p.getAsDouble());
   }
 
   /** What a setting is called, what it does and where it starts. */
