@@ -5,12 +5,17 @@ import io.codecity.core.store.CityStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Packs;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -23,6 +28,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -35,8 +41,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
+import org.apache.commons.io.FileUtils;
 
-/** Gives every saved city its own world, {@code codecity:city/<number>}. */
+/**
+ * Gives every saved city its own world, {@code codecity:city/<number>}. One that was built again has
+ * a new world with {@code -<build>} after that, since half of the old one may be explored.
+ */
 public final class CityWorlds {
   // Must match data/codecity/dimension_type/city.json.
   static final int MIN_Y = -128;
@@ -62,8 +72,9 @@ public final class CityWorlds {
     builder = new Builder(blocks);
   }
 
-  static ResourceKey<Level> key(int number) {
-    return ResourceKey.create(Registries.DIMENSION, CodeCityMod.id(PATH + number));
+  static ResourceKey<Level> key(CityStore.Entry city) {
+    String build = city.build() == 0 ? "" : "-" + city.build();
+    return ResourceKey.create(Registries.DIMENSION, CodeCityMod.id(PATH + city.number() + build));
   }
 
   public static boolean isCity(ResourceKey<Level> world) {
@@ -77,14 +88,74 @@ public final class CityWorlds {
    */
   void openAll() {
     cities.list().forEach(this::open);
+    for (CityStore.Entry e : cities.list()) deleteOlder(e);
+  }
+
+  /** Any world of the city from before it was last built, such as after a crash. */
+  private void deleteOlder(CityStore.Entry city) {
+    Path now = folder(key(city));
+    String name = Integer.toString(city.number());
+    if (!Files.isDirectory(now.getParent())) return;
+    try (Stream<Path> all = Files.list(now.getParent())) {
+      all.filter(p -> p.getFileName().toString().matches(name + "(-\\d+)?") && !p.equals(now))
+          .forEach(CityWorlds::delete);
+    } catch (IOException e) {
+      CodeCityMod.LOG.warn("Can't look for older worlds of {}", city.name(), e);
+    }
+  }
+
+  private Path folder(ResourceKey<Level> world) {
+    return ((MinecraftServerAccessor) server).codecity$storage().getDimensionPath(world);
+  }
+
+  private static void delete(Path folder) {
+    try {
+      if (Files.exists(folder)) FileUtils.deleteDirectory(folder.toFile());
+    } catch (IOException e) {
+      CodeCityMod.LOG.warn("Can't delete the old world {}", folder, e);
+    }
+  }
+
+  /** The worlds of a city that was built again since, if any are still open. */
+  List<ServerLevel> older(CityStore.Entry city) {
+    List<ServerLevel> found = new ArrayList<>();
+    for (ServerLevel level : server.getAllLevels()) {
+      ResourceKey<Level> key = level.dimension();
+      if (isCity(key) && number(key) == city.number() && !key.equals(key(city))) found.add(level);
+    }
+    return found;
+  }
+
+  /** Closes and deletes the worlds of cities built again since, once nobody and nothing is there. */
+  void closeOlder() {
+    for (CityStore.Entry city : cities.list())
+      for (ServerLevel level : older(city))
+        if (level.players().isEmpty() && level.getChunkSource().getLoadedChunksCount() == 0)
+          close(level);
+  }
+
+  private void close(ServerLevel level) {
+    MinecraftServerAccessor access = (MinecraftServerAccessor) server;
+    Map<ResourceKey<Level>, ServerLevel> levels = new LinkedHashMap<>(access.codecity$levels());
+    levels.remove(level.dimension());
+    ServerLevelEvents.UNLOAD.invoker().onLevelUnload(server, level);
+    access.codecity$setLevels(levels);
+    try {
+      level.close();
+    } catch (IOException e) {
+      CodeCityMod.LOG.warn("Can't close {}", level.dimension().identifier(), e);
+      return;
+    }
+    Path folder = folder(level.dimension());
+    Util.ioPool().execute(() -> delete(folder));
   }
 
   public ServerLevel open(CityStore.Entry entry) {
-    return open(key(entry.number()), drawing(entry.number()));
+    return open(key(entry), drawing(entry.number()));
   }
 
   static int number(ResourceKey<Level> world) {
-    return Integer.parseInt(world.identifier().getPath().substring(PATH.length()));
+    return Integer.parseInt(world.identifier().getPath().substring(PATH.length()).split("-")[0]);
   }
 
   /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */

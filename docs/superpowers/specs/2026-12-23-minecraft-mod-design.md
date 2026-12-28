@@ -171,7 +171,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 │  › Folders           │  │  Deepest street      │
 │  › Landmarks         │  │  › ReadmeTab         │
 │  › How to read this  │  │    8 levels down     │
-│  › Update this city  │  │                      │
+│                      │  │                      │
 │  › Visit another repo│  │                      │
 │  › Back to react     │  │                      │
 │  › Go to the plaza   │  │                      │
@@ -693,49 +693,23 @@ Coloured stairs and slabs now exist for concrete and wool, so ledges, sills and 
 
 ## 5. Refreshing
 
-### 5.1 Only when someone asks
+### 5.1 Every visit
 
-Cities **never update on their own** (Thalida's decision). A city stays exactly as it was until a player updates it.
+**A city is built again every time someone visits it (Thalida's decision, 2026-12-27).** Nothing lists what changed. The guidebook can't start a rebuild; `/codecity rebuild` does, for the city you are in.
 
-Updating is done from the **guidebook** (Thalida's decision), so you can do it from anywhere in the city and the plaza needs no update board. The contents page says how old the city is:
+1. The visit asks CodeCity for the repo as it is now, and shows progress above the hotbar.
+2. The city is laid out and gets a new, empty world. Each player's map and what they explored carry over.
+3. The old world is closed and deleted once nobody is in it.
 
-```
-┌──────────────────────┐
-│   thalida/codecity   │
-│  Updated 3 days ago  │
-│  › Update this city  │
-└──────────────────────┘
-```
+### 5.2 With several players
 
-1. Click **Update this city**. The mod asks CodeCity whether the repo has changed.
-2. If not, it says `Already up to date`.
-3. If so, a form shows what changed, such as `3 new, 12 edited, 1 deleted`, with **Update city** and **Not now**.
+- **There is one shared version of each city.** Someone who visits while others are there joins them, and the city stays as it is.
+- **`/codecity rebuild` takes everyone along**, to the plaza of the new city.
+- **People asking for the same repo at once share one rebuild.**
 
-Any player can do this. A city can be checked at most once a minute, because each check of a remote repo costs the CodeCity server a git fetch. The Refresh buttons in the menu and on the portal form do exactly the same thing, so nobody needs the book to update. The mod never contacts CodeCity about an existing city unless a player asks.
+### 5.3 If it fails
 
-### 5.2 What happens during an update
-
-1. The new scan and layout are prepared in the background. The old city stays exactly as it is.
-2. Everyone inside sees: `Alex is updating thalida/codecity: 3 new, 12 edited, 1 deleted`
-3. The mod works out which blocks differ and changes **only those**, a few at a time. New buildings rise floor by floor, deleted ones come down, and edited ones change height or brighten.
-4. Areas nobody is near are not touched. They are marked out of date and redrawn before anyone sees them.
-
-Time passing also dims buildings, as on the web. That catches up at the next update; if nothing else changed, the same form offers it as `Only ages have changed`.
-
-Adding a file can shift its neighbours along the street, exactly as on the web, so a small commit can move many buildings. The gem never moves, because every layout is anchored to it, and the plaza's space is reserved, so both stay where they are.
-
-### 5.3 With several players
-
-- **There is one shared version of each city.** Everyone in it sees the same thing at the same time.
-- **One refresh at a time per city.** If two people press Refresh, the second joins the first.
-- **Nobody gets stuck in a wall.** Before blocks change around a player, they are moved to the nearest clear bit of street and told why. The same applies if the floor they are on disappears.
-- **Two portals to the same repo lead to the same city**, so friends always meet there.
-- **Players arriving mid-refresh** wait at the portal for a moment only if the plaza itself is changing.
-- **If the server stops mid-refresh**, it carries on when it restarts. Each area remembers which version it was drawn from.
-
-### 5.4 If a refresh fails
-
-The current city stays. Whoever asked sees why. Nothing is ever half-replaced by a failed download, because blocks only start changing once the complete new city is ready.
+If CodeCity can't be reached or can't scan the repo, you get the city as it was last built, and are told why.
 
 ## 6. When things go wrong
 
@@ -778,6 +752,8 @@ Doors, signs, the Home portal and the guidebook stand still work. Your game mode
 - Text from repos (file names, commit messages) is shown as plain text, never run as commands or links.
 
 ## 10. Menus and settings
+
+> **No settings menu in the game (Thalida, 2026-12-27).** CodeCity's settings are changed only in the local editor. The menus below are out of date and not planned.
 
 Thalida wants everything possible to be done through UI. Nobody should need to edit a file or learn a command.
 
@@ -886,7 +862,7 @@ Defaults are the behaviour described in the rest of this document **(call)**.
 | 1 block = 4 CodeCity units, and 4-block floors        | Every building part is made for that size. Building sizes themselves are adjustable |
 | Portal frame sizes                                    | They follow the Nether portal rules                                                 |
 | Refused address types, and the rule for local folders | Turning these off would put the host's files at risk                                |
-| No automatic updates                                  | Thalida's decision (section 5.1)                                                    |
+| Built again on every visit                            | Thalida's decision, 2026-12-27 (section 5.1)                                        |
 | The height of a city's world                          | Changing them would break cities that already exist                                 |
 | The plaza                                             | It is one fixed build, sized so everything fits (section 3.3)                       |
 | Left-out CodeCity settings                            | They control things Minecraft doesn't have, such as bloom                           |

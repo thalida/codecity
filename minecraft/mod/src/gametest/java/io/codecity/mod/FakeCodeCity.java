@@ -15,8 +15,8 @@ import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.ModInitializer;
 
 /**
- * A CodeCity server on this computer that knows every repo. Repos starting "down" hang up, and ones
- * starting "slow" wait to be released.
+ * A CodeCity server on this computer that knows every repo. Repos starting "down" hang up, ones
+ * starting "once" do after their first answer, and ones starting "slow" wait to be released.
  */
 public final class FakeCodeCity implements ModInitializer {
   private static final Map<String, Integer> REQUESTS = new ConcurrentHashMap<>();
@@ -44,11 +44,11 @@ public final class FakeCodeCity implements ModInitializer {
             String query = exchange.getRequestURI().getRawQuery();
             String url = URLDecoder.decode(query.split("[=&]")[1], StandardCharsets.UTF_8);
             String repo = url.substring(url.lastIndexOf('/') + 1);
-            REQUESTS.merge(repo, 1, Integer::sum);
+            int asked = REQUESTS.merge(repo, 1, Integer::sum);
             exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
             exchange.sendResponseHeaders(200, 0);
             try (OutputStream out = exchange.getResponseBody()) {
-              if (repo.startsWith("down")) return;
+              if (repo.startsWith("down") || repo.startsWith("once") && asked > 1) return;
               if (repo.startsWith("slow")) {
                 HELD.computeIfAbsent(repo, r -> new CountDownLatch(1)).await(20, TimeUnit.SECONDS);
               }

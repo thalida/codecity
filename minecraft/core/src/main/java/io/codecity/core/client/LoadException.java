@@ -9,7 +9,9 @@ public final class LoadException extends Exception {
     EMPTY,
     TOO_LARGE,
     BAD_RESPONSE,
-    REFUSED
+    REFUSED,
+    /** This mod itself won't start it now. */
+    BUSY
   }
 
   private final Reason reason;

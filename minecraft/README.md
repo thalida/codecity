@@ -42,11 +42,12 @@ The mod asks codecity.io for scans. To use a CodeCity on your own computer, add
 
 In the game, operators can use:
 
-| Command                           | Does                                           |
-| --------------------------------- | ---------------------------------------------- |
-| `/codecity visit <repo> [branch]` | Builds the repo's city if needed and enters it |
-| `/codecity home`                  | Back to where you came from (anyone can)       |
-| `/codecity list`                  | Names the cities in this save (anyone can)     |
+| Command                           | Does                                                                         |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `/codecity visit <repo> [branch]` | Builds the repo's city as it is now and enters it, or joins whoever is in it |
+| `/codecity rebuild`               | Builds the city you are in again, for everyone there                         |
+| `/codecity home`                  | Back to where you came from (anyone can)                                     |
+| `/codecity list`                  | Names the cities in this save (anyone can)                                   |
 
 ## The building packs
 

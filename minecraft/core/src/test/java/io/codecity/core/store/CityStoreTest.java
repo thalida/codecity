@@ -90,16 +90,23 @@ class CityStoreTest {
   }
 
   @Test
-  void sameRepoKeepsItsNumber() throws IOException {
+  void sameRepoKeepsItsNumberAndCountsItsBuilds() throws IOException {
     CityStore store = new CityStore(dir);
-    int number = store.save(loaded("x", "one-file")).number();
+    CityStore.Entry first = store.save(loaded("x", "one-file"));
+    int number = first.number();
     store.save(loaded("y", "one-file"));
     store.city(number);
     CityLoader.Loaded grown = loaded("x", "weighted-200");
-    assertEquals(number, store.save(grown).number());
+    CityStore.Entry again = store.save(grown);
+    assertEquals(number, again.number());
+    assertEquals(first.build() + 1, again.build());
+    assertEquals(again, store.save(grown), "The same city counted twice");
     assertEquals(2, store.list().size());
     assertEquals(grown.city(), store.city(number).orElseThrow());
     assertEquals(grown.city(), new CityStore(dir).city(number).orElseThrow());
+    // Without the list, so its world isn't mistaken for an older one.
+    Files.delete(dir.resolve("cities.json"));
+    assertEquals(again.build(), new CityStore(dir).find(repo("x")).orElseThrow().build());
   }
 
   @Test

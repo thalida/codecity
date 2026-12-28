@@ -43,15 +43,19 @@ public final class CityStore {
   private static final System.Logger LOG = System.getLogger(CityStore.class.getName());
   private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
-  /** A saved city. Its number names its world, and is never given to another. */
-  public record Entry(String key, String name, int number, String savedAt) {}
+  /**
+   * A saved city. Its number is never given to another.
+   *
+   * @param build how often it was built again. Each time it gets a new world
+   */
+  public record Entry(String key, String name, int number, int build, String savedAt) {}
 
   private record Index(int next, List<Entry> cities) {}
 
   /** Raise when a saved {@link City} can no longer be read as one. */
   private static final int FORMAT = 3;
 
-  private record SavedCity(int format, City city) {}
+  private record SavedCity(int format, int build, City city) {}
 
   private final Path indexFile;
   private final Path citiesDir;
@@ -95,11 +99,12 @@ public final class CityStore {
     Map<String, Entry> found = new LinkedHashMap<>();
     for (int number : folders()) {
       try {
-        City city = readSaved(number);
+        SavedCity saved = readSaved(number);
+        City city = saved.city;
         String savedAt = Files.getLastModifiedTime(file(number, "city.json.gz")).toString();
         String key = city.repo().key();
         // A later folder for the same repo replaced this one.
-        found.put(key, new Entry(key, city.name(), number, savedAt));
+        found.put(key, new Entry(key, city.name(), number, saved.build, savedAt));
       } catch (IOException | JsonParseException e) {
         LOG.log(Level.ERROR, "City " + number + " can't be read, so it's left off the list", e);
       }
@@ -127,15 +132,17 @@ public final class CityStore {
 
   /**
    * Saves a city, replacing an earlier save of the same repo. If that save is lost the city gets a
-   * new number, so new streets aren't mixed into its half-explored world.
+   * new number. Players who waited for it together all save it, which counts once.
    */
   public synchronized Entry save(CityLoader.Loaded loaded) throws IOException {
     if (closed) throw new IOException("The world has closed");
     City city = loaded.city();
     String key = city.repo().key();
     Optional<Entry> earlier = find(city.repo());
-    int number =
-        earlier.map(Entry::number).filter(n -> city(n).isPresent()).orElse(index.next);
+    Optional<City> now = earlier.flatMap(e -> city(e.number));
+    if (now.isPresent() && now.get() == city) return earlier.get();
+    int number = now.isPresent() ? earlier.get().number : index.next;
+    int build = now.isPresent() ? earlier.get().build + 1 : 0;
 
     SafeFiles.write(
         file(number, "scan.json.gz"),
@@ -144,9 +151,9 @@ public final class CityStore {
           zip.write(loaded.rawJson());
           zip.finish();
         });
-    writeCity(number, city);
+    writeCity(number, build, city);
 
-    Entry entry = new Entry(key, city.name(), number, Instant.now().toString());
+    Entry entry = new Entry(key, city.name(), number, build, Instant.now().toString());
     List<Entry> cities = new ArrayList<>(index.cities);
     earlier.ifPresentOrElse(e -> cities.set(cities.indexOf(e), entry), () -> cities.add(entry));
     Index updated = new Index(Math.max(index.next, number + 1), List.copyOf(cities));
@@ -178,19 +185,20 @@ public final class CityStore {
     return read.computeIfAbsent(number, this::readCity);
   }
 
-  private Optional<Entry> entry(int number) {
+  public Optional<Entry> entry(int number) {
     return index.cities.stream().filter(e -> e.number == number).findFirst();
   }
 
   private Optional<City> readCity(int number) {
     try {
-      return Optional.of(readSaved(number));
+      return Optional.of(readSaved(number).city.withStreetNames());
     } catch (IOException | JsonParseException e) {
       LOG.log(Level.WARNING, "City " + number + " can't be read; rebuilding it from its scan", e);
     }
     try {
-      City city = rebuild(entry(number).orElseThrow());
-      if (!closed) writeCity(number, city);
+      Entry entry = entry(number).orElseThrow();
+      City city = rebuild(entry);
+      if (!closed) writeCity(number, entry.build, city);
       return Optional.of(city);
     } catch (IOException e) {
       LOG.log(Level.ERROR, "City " + number + " is lost; visit its repo to build it again", e);
@@ -198,7 +206,7 @@ public final class CityStore {
     }
   }
 
-  private City readSaved(int number) throws IOException {
+  private SavedCity readSaved(int number) throws IOException {
     try (Reader in = unzip(number, "city.json.gz")) {
       SavedCity saved = GSON.fromJson(in, SavedCity.class);
       if (saved == null || saved.format != FORMAT) throw new JsonParseException("Another format");
@@ -211,7 +219,7 @@ public final class CityStore {
           || city.bounds() == null) {
         throw new JsonParseException("Something is missing");
       }
-      return city.withStreetNames();
+      return saved;
     }
   }
 
@@ -255,13 +263,13 @@ public final class CityStore {
     return new RepoAddress(host + entry.name, parts.length > 1 ? parts[1] : null);
   }
 
-  private void writeCity(int number, City city) throws IOException {
+  private void writeCity(int number, int build, City city) throws IOException {
     SafeFiles.write(
         file(number, "city.json.gz"),
         out -> {
           GZIPOutputStream zip = new GZIPOutputStream(out);
           Writer text = new BufferedWriter(new OutputStreamWriter(zip, StandardCharsets.UTF_8));
-          GSON.toJson(new SavedCity(FORMAT, city), text);
+          GSON.toJson(new SavedCity(FORMAT, build, city), text);
           text.flush();
           zip.finish();
         });

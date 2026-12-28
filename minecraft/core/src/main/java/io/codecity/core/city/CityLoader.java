@@ -134,13 +134,13 @@ public final class CityLoader implements AutoCloseable {
     } catch (LoadException e) {
       failure = e;
     } catch (InterruptedException e) {
-      failure = new LoadException(Reason.REFUSED, "The server is stopping", e);
+      failure = new LoadException(Reason.BUSY, "The server is stopping", e);
     } catch (Throwable t) {
       // Even a stack overflow must free the slot and tell the player.
       failure = new LoadException(Reason.BAD_RESPONSE, "Something went wrong building it", t);
     }
     // Layout can't be interrupted, so it may finish after the world it was for has closed.
-    if (!finish(job)) failure = new LoadException(Reason.REFUSED, "The server is stopping");
+    if (!finish(job)) failure = new LoadException(Reason.BUSY, "The server is stopping");
     if (failure == null) job.result.complete(loaded);
     else job.result.completeExceptionally(failure);
   }
@@ -203,7 +203,7 @@ public final class CityLoader implements AutoCloseable {
   }
 
   private static CompletableFuture<Loaded> refused(String why) {
-    return CompletableFuture.failedFuture(new LoadException(Reason.REFUSED, why));
+    return CompletableFuture.failedFuture(new LoadException(Reason.BUSY, why));
   }
 
   /** Stops every load. Anyone still waiting is told the server is stopping. */
@@ -219,7 +219,7 @@ public final class CityLoader implements AutoCloseable {
     }
     for (Job job : abandoned) {
       job.result.completeExceptionally(
-          new LoadException(Reason.REFUSED, "The server is stopping"));
+          new LoadException(Reason.BUSY, "The server is stopping"));
     }
   }
 }

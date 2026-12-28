@@ -79,7 +79,9 @@ final class CityMaps {
   /** Every map of the city, wherever it is, shows this picture from now on. */
   static void save(ServerPlayer player, CityMapSent map, byte[] picture) {
     MapItemSavedData saved = player.level().getMapData(map.id());
-    if (saved != null && Arrays.equals(saved.colors, picture)) return;
+    if (saved != null
+        && saved.dimension.equals(map.world())
+        && Arrays.equals(saved.colors, picture)) return;
     MapItemSavedData fresh =
         MapItemSavedData.createFresh(0, 0, (byte) 0, false, false, map.world()).locked();
     fresh.colors = picture;

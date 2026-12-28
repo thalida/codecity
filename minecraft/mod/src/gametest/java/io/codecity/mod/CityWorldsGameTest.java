@@ -296,7 +296,7 @@ public class CityWorldsGameTest {
     close(server, worlds(helper).open(entry));
     worlds(helper).openAll();
     for (CityStore.Entry e : CodeCityMod.services(server).cities().list()) {
-      helper.assertTrue(server.getLevel(CityWorlds.key(e.number())) != null, e.name());
+      helper.assertTrue(server.getLevel(CityWorlds.key(e)) != null, e.name());
     }
     helper.succeed();
   }

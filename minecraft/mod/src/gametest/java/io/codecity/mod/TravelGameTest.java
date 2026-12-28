@@ -5,6 +5,9 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.TravelStore;
+import io.codecity.mod.mixin.MinecraftServerAccessor;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -134,9 +137,81 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 400)
-  public void visitAgainIsInstant(GameTestHelper helper) {
+  /** The old world goes too, or every visit would leave one behind. */
+  @GameTest(maxTicks = 1200)
+  public void visitingAgainBuildsTheCityAgain(GameTestHelper helper) {
     String repo = repo("again");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo);
+    ServerLevel[] first = new ServerLevel[1];
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              first[0] = player.level();
+              player.run("codecity home");
+              check(!inCity(player), "Still in the city");
+              player.run("codecity visit https://github.com/Test/" + repo + ".git");
+            })
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not back in the city"))
+        .thenExecute(
+            () -> {
+              check(FakeCodeCity.requests(repo) == 2, "Didn't ask the server again");
+              check(player.level() != first[0], "In the old world");
+              check(
+                  CityMaps.id(player.level().dimension()).equals(CityMaps.id(first[0].dimension())),
+                  "Another map");
+              player.leave();
+            })
+        .thenWaitUntil(
+            () ->
+                helper.assertTrue(
+                    server(helper).getLevel(first[0].dimension()) == null
+                        && !Files.exists(folder(helper, first[0])),
+                    "The old world is still there"))
+        .thenSucceed();
+  }
+
+  private static Path folder(GameTestHelper helper, ServerLevel level) {
+    return ((MinecraftServerAccessor) server(helper))
+        .codecity$storage()
+        .getDimensionPath(level.dimension());
+  }
+
+  @GameTest(maxTicks = 400)
+  public void aFriendJoinsTheCityAsItIs(GameTestHelper helper) {
+    String repo = repo("friends");
+    TestPlayer player = TestPlayer.join(server(helper));
+    TestPlayer friend = TestPlayer.join(server(helper));
+    player.run("codecity visit test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(() -> friend.run("codecity visit test/" + repo))
+        .thenWaitUntil(() -> helper.assertTrue(inCity(friend), "The friend isn't there"))
+        .thenExecute(
+            () -> {
+              check(friend.level() == player.level(), "Not together");
+              check(FakeCodeCity.requests(repo) == 1, "Built it again around them");
+              friend.run("codecity rebuild");
+            })
+        .thenWaitUntil(
+            () -> helper.assertTrue(player.wasTold("was built again"), "" + player.told))
+        .thenExecute(
+            () -> {
+              check(FakeCodeCity.requests(repo) == 2, "Didn't ask the server again");
+              check(friend.level() == player.level(), "Not together after it");
+              check(fromPlaza(player) < 0.5, "At " + player.position());
+              player.leave();
+              friend.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void withoutCodeCityTheSavedCityOpens(GameTestHelper helper) {
+    String repo = repo("once");
     TestPlayer player = TestPlayer.join(server(helper));
     player.run("codecity visit test/" + repo);
     helper
@@ -145,16 +220,25 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               player.run("codecity home");
-              check(!inCity(player), "Still in the city");
-              player.run("codecity visit https://github.com/Test/" + repo + ".git");
+              player.run("codecity visit test/" + repo);
             })
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not back in the city"))
+        .thenWaitUntil(
+            () -> helper.assertTrue(player.wasTold("as it was last built"), "" + player.told))
         .thenExecute(
             () -> {
-              check(FakeCodeCity.requests(repo) == 1, "Asked the server again");
+              check(inCity(player), "Not back in the city");
               player.leave();
             })
         .thenSucceed();
+  }
+
+  @GameTest
+  public void rebuildOutsideACity(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.run("codecity rebuild");
+    helper.assertTrue(player.wasTold("You're not in a city"), "Told " + player.told);
+    player.leave();
+    helper.succeed();
   }
 
   @GameTest(maxTicks = 400)
@@ -292,6 +376,7 @@ public class TravelGameTest {
     var anyone = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
     helper.assertFalse(command.getChild("visit").canUse(anyone), "Anyone can visit");
     helper.assertTrue(command.getChild("visit").canUse(player.operator()), "Operators can't");
+    helper.assertFalse(command.getChild("rebuild").canUse(anyone), "Anyone can rebuild");
     helper.assertTrue(command.canUse(anyone), "Nobody can use it");
     helper.assertTrue(command.getChild("home").canUse(anyone), "Can't get home");
     player.leave();

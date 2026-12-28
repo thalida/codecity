@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.LoadException;
+import io.codecity.core.client.LoadException.Reason;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.settings.SettingsLoader;
@@ -42,28 +43,102 @@ public final class CityTravel {
   private static final double FALLEN_BELOW = -100;
   /** In ticks. */
   private static final int EXPLORES_EVERY = 5;
+  private static final int CLOSES_EVERY = 100;
 
   private CityTravel() {}
 
-  /** Sends the player to the repo's city, loading it first if nobody has visited it before. */
+  /**
+   * Builds the repo's city as it is now and sends the player there. If others are in it they are
+   * joined instead, so nothing changes around them.
+   */
   static void visit(ServerPlayer player, RepoAddress repo) {
     MinecraftServer server = player.level().getServer();
     UUID id = player.getUUID();
     find(server, repo)
-        .thenCompose(
+        .thenAcceptAsync(
             saved ->
-                saved.isPresent()
-                    ? CompletableFuture.completedFuture(saved.get())
-                    : load(server, repo, id))
-        .whenComplete(
-            (entry, failure) ->
                 withPlayer(
                     server,
                     id,
                     p -> {
-                      if (failure == null) enter(p, entry);
-                      else p.sendSystemMessage(Component.literal(reason(repo, failure)));
-                    }));
+                      if (saved.isPresent() && othersIn(p, saved.get())) enter(p, saved.get());
+                      else build(p, repo, saved);
+                    }),
+            server)
+        .exceptionally(
+            failure -> {
+              withPlayer(server, id, p -> p.sendSystemMessage(says(reason(repo, failure))));
+              return null;
+            });
+  }
+
+  /** Builds the city a player is in again, and takes everyone there along. */
+  static void rebuild(ServerPlayer player) {
+    CityStore cities = CodeCityMod.services(player.level().getServer()).cities();
+    Optional<CityStore.Entry> here =
+        inCity(player)
+            ? cities.entry(CityWorlds.number(player.level().dimension()))
+            : Optional.empty();
+    if (here.isEmpty()) player.sendSystemMessage(says("You're not in a city"));
+    else
+      cities
+          .city(here.get().number())
+          .ifPresentOrElse(
+              city -> build(player, city.repo(), here),
+              () -> player.sendSystemMessage(says("This city can't be read. Visit its repo again")));
+  }
+
+  private static boolean othersIn(ServerPlayer player, CityStore.Entry city) {
+    ServerLevel level = player.level().getServer().getLevel(CityWorlds.key(city));
+    return level != null && level.players().stream().anyMatch(p -> p != player);
+  }
+
+  /** @param saved the city as it was, for when it can't be built now */
+  private static void build(
+      ServerPlayer player, RepoAddress repo, Optional<CityStore.Entry> saved) {
+    MinecraftServer server = player.level().getServer();
+    UUID id = player.getUUID();
+    load(server, repo, id)
+        .whenCompleteAsync(
+            (entry, failure) -> {
+              if (failure == null) moveIn(server, entry, id);
+              withPlayer(
+                  server,
+                  id,
+                  p -> {
+                    if (failure == null) enter(p, entry);
+                    else failed(p, repo, failure, saved);
+                  });
+            },
+            server);
+  }
+
+  /** Takes everyone in the city as it was to the new one. */
+  private static void moveIn(MinecraftServer server, CityStore.Entry city, UUID builder) {
+    CityWorlds worlds = CodeCityMod.services(server).worlds();
+    for (ServerLevel old : worlds.older(city))
+      for (ServerPlayer p : List.copyOf(old.players())) {
+        if (p.getUUID().equals(builder)) continue;
+        p.sendSystemMessage(says(city.name() + " was built again"));
+        enter(p, city);
+      }
+  }
+
+  private static void failed(
+      ServerPlayer player, RepoAddress repo, Throwable failure, Optional<CityStore.Entry> saved) {
+    String why = reason(repo, failure);
+    boolean busy = cause(failure) instanceof LoadException e && e.reason() == Reason.BUSY;
+    if (saved.isEmpty() || busy) {
+      player.sendSystemMessage(says(why));
+      return;
+    }
+    player.sendSystemMessage(says(why + ". This is the city as it was last built"));
+    ResourceKey<Level> world = CityWorlds.key(saved.get());
+    if (!player.level().dimension().equals(world)) enter(player, saved.get());
+  }
+
+  private static Component says(String text) {
+    return Component.literal(text);
   }
 
   /** The city if it's saved and can be read. Off the game's thread, since a big one takes a while. */
@@ -90,23 +165,20 @@ public final class CityTravel {
         .thenApplyAsync(loaded -> save(services.cities(), loaded), Util.ioPool());
   }
 
-  /** Saves a city once, however many players were waiting for it. */
   private static CityStore.Entry save(CityStore cities, CityLoader.Loaded loaded) {
-    synchronized (cities) {
-      return readable(cities, loaded.city().repo())
-          .orElseGet(
-              () -> {
-                try {
-                  return cities.save(loaded);
-                } catch (IOException e) {
-                  throw new UncheckedIOException(e);
-                }
-              });
+    try {
+      return cities.save(loaded);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
     }
   }
 
+  private static Throwable cause(Throwable failure) {
+    return failure instanceof CompletionException ? failure.getCause() : failure;
+  }
+
   private static String reason(RepoAddress repo, Throwable failure) {
-    Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
+    Throwable cause = cause(failure);
     if (cause instanceof LoadException e) {
       if (e.getCause() != null) CodeCityMod.LOG.warn("Can't load {}", repo.key(), e);
       return e.getMessage();
@@ -223,6 +295,7 @@ public final class CityTravel {
 
   static void tick(MinecraftServer server) {
     CodeCityMod.Services services = CodeCityMod.services(server);
+    if (server.getTickCount() % CLOSES_EVERY == 0) services.worlds().closeOlder();
     for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
       if (player.isDeadOrDying()) continue;
       if (services.stranded().remove(player.getUUID())) sendHome(player);

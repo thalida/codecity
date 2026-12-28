@@ -14,7 +14,7 @@ import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /codecity visit}, {@code home} and {@code list}. */
+/** {@code /codecity visit}, {@code rebuild}, {@code home} and {@code list}. */
 final class CodeCityCommands {
   private CodeCityCommands() {}
 
@@ -30,6 +30,10 @@ final class CodeCityCommands {
                             .executes(
                                 c ->
                                     visit(c.getSource(), StringArgument.getString(c, "repo")))))
+            .then(
+                Commands.literal("rebuild")
+                    .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                    .executes(c -> rebuild(c.getSource())))
             .then(Commands.literal("home").executes(c -> home(c.getSource())))
             .then(Commands.literal("list").executes(c -> list(c.getSource()))));
   }
@@ -44,6 +48,11 @@ final class CodeCityCommands {
       source.sendFailure(Component.literal(e.getMessage()));
       return 0;
     }
+  }
+
+  private static int rebuild(CommandSourceStack source) throws CommandSyntaxException {
+    CityTravel.rebuild(source.getPlayerOrException());
+    return 1;
   }
 
   private static int home(CommandSourceStack source) throws CommandSyntaxException {

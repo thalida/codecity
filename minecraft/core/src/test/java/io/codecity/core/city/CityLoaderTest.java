@@ -131,7 +131,7 @@ class CityLoaderTest {
   void oneLoadPerPlayer() {
     slowLoader();
     CompletableFuture<?> first = load("x", ada);
-    assertEquals(Reason.REFUSED, failure(load("y", ada)).reason());
+    assertEquals(Reason.BUSY, failure(load("y", ada)).reason());
     CompletableFuture<?> again = load("x", ada);
     release.countDown();
     first.join();
@@ -224,7 +224,7 @@ class CityLoaderTest {
     failure(running);
     failure(waiting);
     failure(load("w", di));
-    assertSame(Reason.REFUSED, failure(load("w", di)).reason());
+    assertSame(Reason.BUSY, failure(load("w", di)).reason());
   }
 
   @Test
@@ -243,6 +243,6 @@ class CityLoaderTest {
     assertTrue(busy.await(5, TimeUnit.SECONDS));
     loader.close();
     release.countDown();
-    assertSame(Reason.REFUSED, failure(late).reason());
+    assertSame(Reason.BUSY, failure(late).reason());
   }
 }
