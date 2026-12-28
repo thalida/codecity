@@ -22,11 +22,13 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
@@ -56,7 +58,19 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    */
   public record Made(
       String building, String palette, Vec3i at, Vec3i size, Map<BlockPos, BlockState> blocks,
-      List<Hung> pictures) {}
+      List<Hung> pictures) {
+    /** The same building with its left and right swapped, before it has any pictures. */
+    public Made flipped(int plot) {
+      Map<BlockPos, BlockState> out = new HashMap<>();
+      blocks.forEach(
+          (p, s) ->
+              out.put(
+                  new BlockPos(plot - 1 - p.getX(), p.getY(), p.getZ()),
+                  s.mirror(Mirror.FRONT_BACK)));
+      BlockPos to = new BlockPos(plot - at.getX() - size.getX(), at.getY(), at.getZ());
+      return new Made(building, palette, to, size, out, pictures);
+    }
+  }
 
   /**
    * Names of the buildings that can be this size and fill the plot from side to side, in a steady
@@ -83,9 +97,12 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return out;
   }
 
-  /** The name of the file's building, or empty if the pack has none that fits. */
-  public Optional<String> pick(Wanted w) {
-    return Choose.one(fitting(w), n -> buildings.get(n).frequency(), w.file, 1);
+  /** The name of the file's building, or empty if none fits. One that suits its place goes first. */
+  public Optional<String> pick(Wanted w, Predicate<String> suits) {
+    List<String> fits = fitting(w);
+    List<String> best = fits.stream().filter(suits).toList();
+    return Choose.one(
+        best.isEmpty() ? fits : best, n -> buildings.get(n).frequency(), w.file, 1);
   }
 
   /** How many rows a fitting building reaches above the street. */

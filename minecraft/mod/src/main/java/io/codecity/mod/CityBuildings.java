@@ -5,16 +5,17 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
-import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
-import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
@@ -27,6 +28,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,6 +49,7 @@ final class CityBuildings {
    * @param peak the middle of its upper part on the plot, and how high it gets above the street
    * @param door how far along its front the door is, from the left
    * @param before how many blocks of the plot are in front of it
+   * @param flipped whether its left and right are swapped, so its door is clear of the street's gate
    */
   private record Plan(
       BuildingPack pack,
@@ -54,7 +58,8 @@ final class CityBuildings {
       Optional<String> palette,
       Vec3 peak,
       double door,
-      int before) {}
+      int before,
+      boolean flipped) {}
 
   /** What the labels need to know about a building, before it has grown. */
   private record Marks(OptionalInt door, OptionalInt deep, Building.Bulk bulk) {}
@@ -78,14 +83,15 @@ final class CityBuildings {
   private final Map<Building, Marks> marks = new IdentityHashMap<>();
   private final LoadingCache<CityBuilding, Map<Long, Part>> made;
 
-  CityBuildings(City city, Packs packs, Builder builder) {
+  /** @param gates where each street's entrance stands, by the street's path */
+  CityBuildings(City city, Packs packs, Builder builder, Map<String, BlockRect> gates) {
     if (!packs.ages().isEmpty()) {
       Eras eras = packs.eras(city);
       for (CityBuilding b : city.buildings()) {
         Plan plan =
             Safely.make(
                 "a building for " + b.path(),
-                () -> b.lot() ? empty(b, eras, packs) : plan(b, eras, packs),
+                () -> b.lot() ? empty(b, eras, packs) : plan(b, eras, packs, gates),
                 null);
         if (plan != null) plans.put(b.path(), plan);
       }
@@ -115,7 +121,7 @@ final class CityBuildings {
               Building drawn = pack.buildings().get(n);
               double middle = plot / 2.0;
               Vec3 peak = new Vec3(middle, drawn.size().getY() - drawn.ground(), middle);
-              return new Plan(pack, wanted, n, palette, peak, middle, 0);
+              return new Plan(pack, wanted, n, palette, peak, middle, 0, false);
             })
         .orElse(null);
   }
@@ -125,25 +131,49 @@ final class CityBuildings {
   }
 
   /** Null if no pack has one, and it gets a plain box. */
-  private Plan plan(CityBuilding b, Eras eras, Packs packs) {
+  private Plan plan(CityBuilding b, Eras eras, Packs packs, Map<String, BlockRect> gates) {
     long file = number(b.path());
     BuildingPack pack = packs.pack(eras.style(b.facts().created()), file);
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
     Optional<String> palette = pack.palette(file, eras.part(b.facts().created()));
-    return pack.pick(wanted)
+    BlockRect gate = gates.get(LayoutEngine.parentPath(b.path()));
+    Predicate<Double> clear = door -> gate == null || clear(b, gate, door);
+    return pack.pick(
+            wanted,
+            n -> {
+              double door = door(pack, wanted, n);
+              return clear.test(door) || clear.test(plot - door);
+            })
         .map(
             n -> {
-              Marks m =
-                  marks.computeIfAbsent(
-                      pack.buildings().get(n), s -> new Marks(s.door(), s.doorDeep(), s.bulk()));
-              double door = pack.door(wanted, n, m.door).orElse(plot / 2.0);
+              Marks m = marks(pack, n);
+              double door = door(pack, wanted, n);
               Vec3 peak = pack.peak(wanted, n, m.bulk);
               int before = pack.beforeDoor(wanted, n, m.deep);
-              return new Plan(pack, wanted, n, palette, peak, door, before);
+              if (clear.test(door) || !clear.test(plot - door))
+                return new Plan(pack, wanted, n, palette, peak, door, before, false);
+              Vec3 other = new Vec3(plot - peak.x, peak.y, peak.z);
+              return new Plan(pack, wanted, n, palette, other, plot - door, before, true);
             })
         .orElse(null);
+  }
+
+  private Marks marks(BuildingPack pack, String name) {
+    return marks.computeIfAbsent(
+        pack.buildings().get(name), s -> new Marks(s.door(), s.doorDeep(), s.bulk()));
+  }
+
+  private double door(BuildingPack pack, Wanted w, String name) {
+    return pack.door(w, name, marks(pack, name).door).orElse(w.plot() / 2.0);
+  }
+
+  /** Whether you can leave this door without walking into the street's entrance. */
+  private static boolean clear(CityBuilding b, BlockRect gate, double door) {
+    return IntStream.rangeClosed(-1, 1)
+        .mapToObj(i -> BlockPos.containing(turned(b).place(door + i, STREET, plot(b) + 0.5)))
+        .noneMatch(at -> gate.contains(at.getX(), at.getZ()));
   }
 
   /** A number for a path that is the same on every computer (64-bit FNV-1a). */
@@ -228,6 +258,7 @@ final class CityBuildings {
       return out;
     }
     var all = p.pack.make(p.file, p.building, p.palette, builder);
+    if (p.flipped) all = all.flipped(p.file.plot());
     PictureSettings as = SettingsLoader.pictures();
     if (as.shows(b.facts().picture()))
       all = p.pack.withPicture(all, p.file, p.palette, builder, b.facts().shape(), as);

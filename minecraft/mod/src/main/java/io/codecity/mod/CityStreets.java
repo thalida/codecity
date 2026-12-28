@@ -138,6 +138,30 @@ final class CityStreets {
     }
   }
 
+  /** The ground each street's entrance stands on, by the street's path. */
+  static Map<String, BlockRect> gates(City city, Packs packs) {
+    if (packs.ages().isEmpty()) return Map.of();
+    Eras eras = packs.eras(city);
+    StreetLook look = SettingsLoader.streetLook();
+    Map<String, BlockRect> out = new HashMap<>();
+    for (StreetPlan p : StreetPlan.of(city)) {
+      Turned road = new Turned(p.road(), p.entrance());
+      if (road.wide() <= 0 || road.deep() <= 0) continue;
+      drawing(Use.STREET, ground(p, road, look), p.facts().created(), packs, eras)
+          .ifPresent(d -> out.put(path(p), gate(road, d.pack.entrance(d.name)).at()));
+    }
+    return out;
+  }
+
+  private static Turned gate(Turned road, BuildingPack.Entrance e) {
+    int deep = Math.min(e.deep(), road.deep());
+    return road.part(0, road.deep() - deep, road.wide(), deep);
+  }
+
+  private static Ground ground(StreetPlan p, Turned at, StreetLook look) {
+    return new Ground(at.wide(), at.deep(), p.facts().age() * look.wear(), number(p));
+  }
+
   private static long number(StreetPlan p) {
     return CityBuildings.number(p.street().path());
   }
@@ -155,13 +179,11 @@ final class CityStreets {
 
   private Piece piece(StreetPlan p, Use use, Turned at, Packs packs, Eras eras) {
     if (at.wide() <= 0 || at.deep() <= 0) return null;
-    FolderFacts f = p.facts();
-    long seed = CityBuildings.number(p.street().path());
-    Ground ground = new Ground(at.wide(), at.deep(), f.age() * look.wear(), seed);
+    Ground ground = ground(p, at, look);
     return Safely.make(
         "the street " + path(p),
         () ->
-            drawing(use, ground, f.created(), packs, eras)
+            drawing(use, ground, p.facts().created(), packs, eras)
                 .map(d -> new Piece(p, use, d, ground, at))
                 .orElse(null),
         null);
@@ -300,6 +322,11 @@ final class CityStreets {
       boolean edge = s.blocks.stream().allMatch(b -> curb(laid.blocks().get(b)));
       if (p.use == Use.STREET && s.near <= entrance && !edge) {
         last = Math.max(last, s.far);
+        // A curb or step that touches the arch still opens for a door.
+        s.blocks.stream()
+            .filter(b -> !s.blocks.contains(b.above()) && !s.blocks.contains(b.below()))
+            .filter(b -> b.getY() == 0 && inTheWay(p, p.at.place(b)))
+            .forEach(gone::add);
         continue;
       }
       boolean lies = s.blocks.size() == 1;
@@ -325,6 +352,8 @@ final class CityStreets {
         (from, state) -> {
           boolean up = (p.use == Use.WALL || p.use == Use.END || stands.contains(from)) && !state.isAir();
           BlockPos to = p.at.place(from).above(CityBuildings.STREET);
+          // Paving that has worn away shows what is under it, never a hole.
+          if (state.isAir() && to.getY() < CityBuildings.STREET) return;
           put(up ? out.stands : out.ground, to, state.rotate(p.at.turn()));
         });
     if (p.use == Use.STREET) things(p, blocks, entrance, out.stands);
@@ -424,11 +453,7 @@ final class CityStreets {
         .stream()
         .filter(o -> o.use == Use.STREET && o.at.equals(road))
         .anyMatch(
-            o -> {
-              int deep = Math.min(o.pack().entrance(o.name()).deep(), road.deep());
-              return road.part(0, road.deep() - deep, road.wide(), deep)
-                  .at()
-                  .contains(at.getX(), at.getZ());
-            });
+            o ->
+                gate(road, o.pack().entrance(o.name())).at().contains(at.getX(), at.getZ()));
   }
 }

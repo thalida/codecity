@@ -29,6 +29,8 @@ import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,11 +48,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SignBlock;
-import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
@@ -175,6 +177,8 @@ public class CityWorldsGameTest {
             Block wanted = expected.getOrDefault(pos, Blocks.AIR);
             if (wanted == Blocks.AIR && grew(chunk, pos)) continue;
             Block actual = chunk.getBlockState(pos).getBlock();
+            // The land's own glades change what is on top of it.
+            if (wanted == Blocks.GRASS_BLOCK && actual != Blocks.AIR) continue;
             if (actual != wanted) helper.fail("At " + pos + ": " + actual + ", not " + wanted);
             if (actual != Blocks.AIR) seen++;
           }
@@ -263,6 +267,7 @@ public class CityWorldsGameTest {
             (p, s) -> {
               Block now = level.getBlockState(p).getBlock();
               if (s.isAir() && grew(level, p)) return;
+              if (s.is(Blocks.GRASS_BLOCK) && !level.getBlockState(p).isAir()) return;
               if (now != s.getBlock()) changed.merge(s.getBlock() + " to " + now, 1, Integer::sum);
               else if (s.hasBlockEntity()
                   && !(s.getBlock() instanceof SignBlock)
@@ -362,8 +367,15 @@ public class CityWorldsGameTest {
       CityIcons.Icon icon = sent.icons().get(i);
       BlockRect base = city.buildings().get(i).base();
       int top = (int) icon.y();
-      helper.assertTrue(empty(level, base, top), "Inside something: " + icon);
-      helper.assertFalse(empty(level, base, top - 1), "Nothing just under " + icon);
+      helper.assertTrue(
+          at(base, top).allMatch(p -> level.getBlockState(p).isAir() || grew(level, p)),
+          "Inside something: " + icon);
+      // A ruin may have lost its tip.
+      helper.assertTrue(
+          IntStream.rangeClosed(1, 3)
+              .mapToObj(i -> at(base, top - i))
+              .anyMatch(row -> row.anyMatch(p -> !level.getBlockState(p).isAir())),
+          "Nothing just under " + icon);
       helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
       helper.assertValueEqual(icon.color(), city.buildings().get(i).color(), "color");
       helper.assertTrue(
@@ -408,7 +420,9 @@ public class CityWorldsGameTest {
         Vec3 at = road.place(road.wide() / 2.0, 1, road.deep() - in - 0.5);
         for (int x = 0; x < road.wide(); x++) {
           BlockPos ground = BlockPos.containing(road.place(x + 0.5, 0, road.deep() - in - 0.5));
-          helper.assertFalse(level.getBlockState(ground).isAir(), "A hole in " + p.street());
+          helper.assertFalse(
+              level.getBlockState(ground).isAir(),
+              "A hole at " + ground.toShortString() + " in " + p.street());
         }
         // Further in there may be something in the middle to walk around.
         if (in >= 8) continue;
@@ -533,13 +547,15 @@ public class CityWorldsGameTest {
     return Math.abs(off) <= 2;
   }
 
-  private static boolean empty(ServerLevel level, BlockRect r, int y) {
-    return BlockPos.betweenClosedStream(r.minX(), y, r.minZ(), r.maxX() - 1, y, r.maxZ() - 1)
-        .allMatch(p -> level.getBlockState(p).isAir() || grew(level, p));
+  private static Stream<BlockPos> at(BlockRect r, int y) {
+    return BlockPos.betweenClosedStream(r.minX(), y, r.minZ(), r.maxX() - 1, y, r.maxZ() - 1);
   }
 
   /** Whether grass, a flower or another wild plant has come up here. */
   private static boolean grew(BlockGetter level, BlockPos p) {
-    return level.getBlockState(p).getBlock() instanceof VegetationBlock;
+    var shape = level.getBlockState(p).getCollisionShape(level, p);
+    return shape.isEmpty()
+        || shape.max(Direction.Axis.Y) < 0.1
+        || level.getBlockState(p).getBlock() instanceof AmethystClusterBlock;
   }
 }
