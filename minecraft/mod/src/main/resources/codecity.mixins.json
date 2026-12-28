@@ -4,8 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": ["MinecraftServerAccessor"],
   "client": [
-    "FogMixin",
-    "LightmapMixin",
+    "ClientLevelMixin",
     "MapRendererMixin",
     "MapRenderStateMixin",
     "SkyRendererMixin"
