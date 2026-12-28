@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B, sl, st
-from streets import LAMPS, bulbs, doorway as door, drops, boulders, empty_plot, join, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
+from streets import LAMPS, bulbs, dead_end, doorway as door, drops, boulders, empty_plot, join, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -334,7 +334,90 @@ def empty():
     return empty_plot(("bricks", "door path"), ("bricks", "site stones"), ("smooth_stone_slab[type=bottom]", "site step"), ("nether_brick_fence", "site post"), ("lantern", "door lamp"), lambda way: ("nether_brick_fence", "site post"), ("bricks", "site stones"))
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+# What closes a street: the materials of its gate, one letter each.
+END = {
+    "F": ("stone_bricks", "base"),
+    "B": PIER,
+    "Q": ("polished_calcite_bricks", "corner stone"),
+    "T": STONE,
+    "t": ("polished_calcite_slab[type=bottom]", "gate trim"),
+    "P": ("polished_calcite_wall", "post"),
+    "i": ("iron_bars", "gate iron"),
+    "g": ("glass", "gate glass"),
+    "S": ("deepslate_tiles", "gate roof"),
+    "(": ("deepslate_tile_stairs[facing=east]", "gate roof"),
+    ")": ("deepslate_tile_stairs[facing=west]", "gate roof"),
+    "D": ("waxed_weathered_cut_copper", "gate copper"),
+    "[": ("waxed_weathered_cut_copper_stairs[facing=east]", "gate copper"),
+    "]": ("waxed_weathered_cut_copper_stairs[facing=west]", "gate copper"),
+    "d": ("waxed_weathered_cut_copper_slab[type=bottom]", "gate copper"),
+    "e": ("waxed_weathered_cut_copper_stairs[facing=north]", "gate copper"),
+    "^": SPIKE,
+    "A": GEM,
+    "*": TIP,
+    "L": LAMP,
+    "l": HANGS,
+    "f": FOOT,
+    "I": IRON,
+    "b": ("flowering_azalea_leaves[persistent=true]", "flower bed"),
+    "p": ("potted_flowering_azalea_bush", "pot"),
+    "v": ("cave_vines_plant[berries=true]", "tame vines"),
+}
+
+
+def closed(rows, front):
+    r = dead_end(len(rows[0]), rows, END, front)
+    join(r)
+    return r
+
+
+def lane_end():
+    """Garden railings between pale posts, with a lamp on the middle one."""
+    return closed(["  L  ", "^ P ^", "TiPiT", "PiPiP", "FBFBF"], ["p   p"])
+
+
+def street_end():
+    """A glazed niche with a crystal, under a little copper roof, between railings."""
+    return closed(
+        ["   ^   ", "  [D]  ", "^TTTTT^", "PiPgPiP", "PiPgPiP", "FBFFFBF"],
+        ["  eee  ", "       ", "   *   ", "b  A  b"],
+    )
+
+
+def main_street_end():
+    """The end wall of a glasshouse, dark ribs on a pale foot, with plants in the warmth."""
+    return closed(
+        ["    ^    ", "  (SSS)  ", " (SgSgS) ", "(SggSggS)", "SgSgSgSgS", "SgSgSgSgS", "QQQQQQQQQ"],
+        ["         ", "  v   v  ", "  v   v  ", "    *    ", "p  bAb  p"],
+    )
+
+
+def high_street_end():
+    """Half a bandstand: a copper dome over a crystal, with railings curving away to both sides."""
+    return closed(
+        ["     ^     ", "    [D]    ", "   DDDDD   ", "^ TTQTQTT ^", "TTPgggggPTT", "PiPgggggPiP", "PiPgggggPiP", "FBFFFFFFFBF"],
+        ["           ", "    [D]    ", "   TQTQT   ", "   P   P   ", "   P * P   ", "b  F A F  b"],
+    )
+
+
+def avenue_end():
+    """The far wall of a palm house: a tall middle between two low halls, in white iron and glass."""
+    return closed(
+        [
+            "       ^       ",
+            "     TTTTT     ",
+            "   TTggTggTT   ",
+            "^  TgggTgggT  ^",
+            "TTTTTTTTTTTTTTT",
+            "TggTgggTgggTggT",
+            "TggTgggTgggTggT",
+            "FFFFFFFFFFFFFFF",
+        ],
+        ["               ", "   L       L   ", "   P   *   P   ", "   P   A   P   ", "bb F bbFbb F bb"],
+    )
+
+
+PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 STONES = {0: ["stone_bricks"], 50: [("stone_bricks", 70), ("cracked_stone_bricks", 30)], 100: [("stone_bricks", 20), ("cracked_stone_bricks", 30), ("mossy_stone_bricks", 50)]}
 ROWS = {
     "pot": {"patch": 1, 50: [("potted_flowering_azalea_bush", 40), ("potted_azalea_bush", 60)], 100: [("potted_azalea_bush", 30), ("potted_dead_bush", 70)]},
