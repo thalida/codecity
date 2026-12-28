@@ -11,6 +11,7 @@ can be reorganised without touching a caller.
     hosts     which hosts a public deployment will connect to
     egress    the proxy that holds git to those hosts
     objects   the object database (ls-tree, cat-file, blob stats)
+    edits     how many times each file was edited
     meta      history walks, working-tree state, the repo footer
 
 The package's operational notes — why safe.directory is not optional, what

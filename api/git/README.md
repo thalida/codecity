@@ -1,6 +1,6 @@
 # `api/git` — everything that shells out to git
 
-Eight modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
+Nine modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
 past it into the submodules directly, which is allowed but means the barrel is
 a contract with the HTTP layer only.
 
@@ -12,6 +12,7 @@ a contract with the HTTP layer only.
 | `hosts.py`   | which hosts a public deployment will connect to          |
 | `egress.py`  | the proxy that holds git to those hosts                  |
 | `objects.py` | the object database — `ls-tree`, `cat-file`, `rev-parse` |
+| `edits.py`   | how many times each file was edited                      |
 | `meta.py`    | history walks, working-tree state, the repo footer       |
 
 This file holds the context that doesn't fit in a two-line comment but that you
@@ -143,7 +144,7 @@ return a clean 4xx instead of raw git output. Two deliberate choices:
 
 ## Reading history
 
-`meta._walk_git_log` does one newest→oldest `--name-status` pass and takes the
+`meta._walk_git_log` does one newest→oldest `--raw` pass and takes the
 first sighting of each path. That is what makes a single pass enough.
 
 `--no-renames` records a rename as delete+add, so `created` is when the _current
@@ -157,6 +158,22 @@ files and stamps the merge date over every real creation date.
 Old commits carry Latin-1 author bytes (torvalds/linux does), so the stream is
 decoded with `errors="replace"`. Strict decoding raises mid-stream and deadlocks
 the drain.
+
+## Counting edits
+
+`edits` is how many commits changed a file after the one that added it. Dates
+stay with the path, but edits follow the file, so a file keeps its count when
+its folder is renamed.
+
+Git can detect renames itself, but only by comparing file contents, and a
+blobless clone doesn't have them: `-M` would download blobs in the middle of a
+request. `EditCounter` uses what `--raw` already prints instead. A file deleted
+and another added in the same commit is a move when they have the same content
+id, or else the same file name. Both have to be one to one, so a commit that
+shuffles several `index.ts` files is left alone: a file that starts over is a
+smaller mistake than one that takes over another file's history.
+
+Merges are skipped, since the commits they bring in are counted already.
 
 ## Subprocess hygiene
 

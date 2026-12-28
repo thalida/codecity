@@ -12,6 +12,7 @@ from typing import NamedTuple
 
 from api.cache import cache_load_git_history, cache_save_git_history
 from api.git.cmd import git_argv, run_git
+from api.git.edits import EditCounter, FileChange
 from api.models.manifest import CommitEntry, RepoInfo
 from api.core.progress import log
 from api.utils.dates import to_utc_iso
@@ -53,25 +54,29 @@ def build_authors_list(primary: str, trailers_raw: str) -> list[str]:
 
 
 class GitHistory(NamedTuple):
-    """One history walk, indexed three ways.
+    """One history walk, indexed four ways.
 
     - ``created[path]``  — most recent ``A``-event; absent if never added.
     - ``modified[path]`` — most recent commit touching it; absent if untouched.
-    - ``commits``        — oldest-first, so index == age rank."""
+    - ``commits``        — oldest-first, so index == age rank.
+    - ``edits[path]``    — commits that changed it since it was added, through
+      moves; absent if none."""
 
     created: dict[str, str]
     modified: dict[str, str]
     commits: list[CommitEntry]
+    edits: dict[str, int]
 
 
 def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
-    """One newest→oldest ``--name-status`` pass filling both date maps and the
-    commit list.
+    """One newest→oldest ``--raw`` pass filling both date maps, the edit counts
+    and the commit list.
 
     Newest-first with first-sighting-wins is what makes a single pass enough.
     ``--no-renames`` records a rename as delete+add, so ``created`` is when the
     *current path* appeared — the right semantic for an age signal, since the
-    user sees a building for a path, not for a file identity."""
+    user sees a building for a path, not for a file identity. Edits do follow
+    the file: see EditCounter."""
     log("  starting git log walk (full history)…")
     log_argv = git_argv(
         root,
@@ -79,7 +84,8 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
         "--format=COMMIT:%aI%x09%P%x09%H%x09%an%x09"
         "%(trailers:key=Co-authored-by,valueonly,separator=%x1f)"
         "%x09%s",
-        "--name-status",
+        "--raw",
+        "--no-abbrev",
         "--no-renames",
         # Diff merges so a merge still reports a file count; its A/M events are
         # skipped below.
@@ -100,11 +106,13 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
             bufsize=1,
         )
     except FileNotFoundError:
-        return GitHistory({}, {}, [])
+        return GitHistory({}, {}, [], {})
 
     created: dict[str, str] = {}
     modified: dict[str, str] = {}
     commits_newest_first: list[CommitEntry] = []
+    counter = EditCounter()
+    current_changes: list[FileChange] = []
     current_date = ""
     current_is_merge = False
     current_sha = ""
@@ -115,6 +123,7 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
     commits = 0
 
     def flush_current() -> None:
+        counter.add_commit(current_changes)
         commits_newest_first.append(
             CommitEntry(
                 date=current_date,
@@ -148,6 +157,7 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
                 current_trailers = parts[4] if len(parts) > 4 else ""
                 current_subject = parts[5] if len(parts) > 5 else ""
                 current_files = 0
+                current_changes = []
                 commits += 1
                 if commits % 25_000 == 0:
                     log(
@@ -155,17 +165,18 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
                         f"{len(modified):,} files seen so far…"
                     )
                 continue
-            # `<status>\t<path>`; --no-renames means R/C never appear.
-            tab_idx = line.find("\t")
-            if tab_idx == -1:
+            # `:<mode> <mode> <sha> <sha> <status>\t<path>`; --no-renames means
+            # R/C never appear.
+            meta, tab, path = line.partition("\t")
+            if not tab:
                 continue
-            status = line[:tab_idx]
-            path = line[tab_idx + 1 :]
+            _, _, old_sha, new_sha, status = meta.split()
             current_files += 1
             # A subtree merge re-adds its files; don't let the merge date
             # overwrite each file's real creation/modification.
             if current_is_merge:
                 continue
+            current_changes.append(FileChange(status, path, old_sha, new_sha))
             if path not in modified:
                 modified[path] = current_date
             if status.startswith("A") and path not in created:
@@ -181,7 +192,8 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
         f"{len(modified):,} files touched, "
         f"{len(created):,} with creation event"
     )
-    return GitHistory(created, modified, list(reversed(commits_newest_first)))
+    commits_oldest_first = list(reversed(commits_newest_first))
+    return GitHistory(created, modified, commits_oldest_first, counter.edits)
 
 
 def collect_git_history(

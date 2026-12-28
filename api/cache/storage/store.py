@@ -40,6 +40,17 @@ def str_map(value: object) -> dict[str, str]:
     }
 
 
+def int_map(value: object) -> dict[str, int]:
+    """A parsed JSON object with only its whole numbers kept."""
+    if not isinstance(value, dict):
+        return {}
+    return {
+        k: v
+        for k, v in cast(dict[str, object], value).items()
+        if isinstance(v, int) and not isinstance(v, bool)
+    }
+
+
 def atomic_write(path: Path, data: str) -> None:
     """Write `data` to `path` via tempfile + rename."""
     path.parent.mkdir(parents=True, exist_ok=True)
