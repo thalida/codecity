@@ -13,7 +13,7 @@ AIR = [
     {'particle': 'ash', 'new': 0, 'old': 1},
     {'particle': '{"type":"dust","color":[0.3,0.2,0.14],"scale":1}', 'new': 0, 'old': 0.5},
 ]
-MORE, AGES = {"air": AIR, "music": "music.overworld.cherry_grove", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "wax_off"}, {"blocks": "#minecraft:lanterns, codecity:old_lantern", "particle": "small_flame"}], "arrival": {"sound": "block.note_block.bell", "notes": [-12, -8, -5, 0, -5], "apart": 0.2, "fades": 0.85, "loud": 0.15}}, (64, 89)
+MORE, AGES = {"air": AIR, "beside": 5, "music": "music.overworld.cherry_grove", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "wax_off"}, {"blocks": "#minecraft:lanterns, codecity:old_lantern", "particle": "small_flame"}], "arrival": {"sound": "block.note_block.bell", "notes": [-12, -8, -5, 0, -5], "apart": 0.2, "fades": 0.85, "loud": 0.15}}, (64, 89)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
@@ -35,6 +35,7 @@ BY = {
     "smooth_stone": "path",
     "lantern": "lamp",
     "cave_vines_plant": "tame vines",
+    "flowering_azalea_leaves": "planting",
     "potted_open_eyeblossom": "glowing pot",
     "amethyst_block": "crystal",
     "amethyst_cluster": "crystal tip",
@@ -55,6 +56,12 @@ ROWS = {
         0: [("potted_open_eyeblossom", 70), ("potted_flowering_azalea_bush", 30)],
         50: [("potted_open_eyeblossom", 40), ("potted_fern", 60)],
         100: ["potted_dead_bush"],
+    },
+    "planting": {
+        "patch": 1,
+        0: [("flowering_azalea_leaves", 70), ("azalea_leaves", 30)],
+        50: [("flowering_azalea_leaves", 20), ("azalea_leaves", 80)],
+        100: [("azalea_leaves", 60), ("spruce_leaves", 40)],
     },
     "crystal": street.ROWS["crystal"],
     "crystal tip": street.ROWS["crystal tip"],
@@ -122,9 +129,11 @@ PALETTES["Late"] = for_part(
     finial=worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),)),
 )
 LABELS = list(PALETTES["Marble"]["blocks"])
-MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1}
-NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block", "flats")
-BUILDINGS = every(NAMES, MOST)
+MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1, "kiosk": 2, "shop": 3, "corner_shop": 3, "glasshouse": 2, "glasshouse_wide": 2, "cottage": 5, "cottage_low": 1, "works": 12}
+NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block", "flats", "kiosk", "shop", "corner_shop", "glasshouse", "glasshouse_wide", "bay_tower", "galleries", "cottage", "cottage_low", "works")
+# The big ones fit few plots, so they come first wherever they do. A kiosk is one of a kind on its street.
+OFTEN = {"terrace": 6, "porch_house": 6, "bay_house": 6, "bay_house_low": 6, "corner_block": 6, "flats": 6, "kiosk": 1}
+BUILDINGS = {n: (src, about | {"frequency": OFTEN.get(n, 2)}) for n, (src, about) in every(NAMES, MOST).items()}
 
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]

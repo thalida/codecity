@@ -72,6 +72,10 @@ class Side:
         s.box(u - 1, u + w, q + 1, q + 3, 0, 0, TRIM), s.window(u, q, 3, 0, w)
         s.box(u - 1, u + w, q, q, 1, 1, sl(TRIM, "top")) if sill else None
 
+    def capped(s, u, q):
+        """A small window under a pale stone, for the sides."""
+        s.window(u, q, 2), s.p(u, q + 3, 0, TRIM)
+
     def pair(s, u, q, head=True):
         """A window four wide with a slim column on each side of the glass, on one ledge, a second over it."""
         s.window(u, q, 3, 0, 4), s.box(u - 1, u + 4, q, q, 1, 1, sl(TRIM, "top"))
