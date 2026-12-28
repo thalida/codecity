@@ -54,7 +54,7 @@ public final class FileCard {
 
   private static CityIcons.Icon seen;
   private static CityIcons.Street on;
-  /** What the card is about once it has stayed the same for long enough: an icon or a street. */
+  /** What someone looks at, which the card is about once that stays the same for long enough. */
   private static Object next;
   private static int ticks;
   private static List<CityIcons.Icon> seenIn = List.of();
@@ -131,6 +131,11 @@ public final class FileCard {
     // Whichever is nearer, and a street's name hangs in front of the buildings on it.
     if (file == null || street != null && isSign(street, from, hit.getLocation())) return street;
     return file;
+  }
+
+  /** The file or street someone looks at now, which the card may still be waiting for, or null. */
+  static Object lookedAt() {
+    return next;
   }
 
   /** The file the card is about, or null. */

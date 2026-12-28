@@ -357,7 +357,21 @@ public class TravelGameTest {
                       .orElseThrow();
               go(player, main.base());
             })
+        .thenIdle(5)
+        .thenExecute(
+            () -> {
+              check(pace(player) == 0, "Faster without running");
+              player.setSprinting(true);
+            })
         .thenWaitUntil(() -> helper.assertTrue(pace(player) > 0, "No faster on the main street"))
+        .thenExecute(() -> player.getAbilities().flying = true)
+        .thenIdle(5)
+        .thenExecute(
+            () -> {
+              check(pace(player) == 0, "Faster while flying");
+              player.getAbilities().flying = false;
+            })
+        .thenWaitUntil(() -> helper.assertTrue(pace(player) > 0, "No faster after landing"))
         .thenExecute(
             () ->
                 go(
@@ -369,9 +383,9 @@ public class TravelGameTest {
                         .orElseThrow()
                         .base()))
         .thenWaitUntil(() -> helper.assertFalse(bats.homes(city[0]).isEmpty(), "No bats"))
+        .thenWaitUntil(() -> helper.assertTrue(pace(player) == 0, "Still faster off the street"))
         .thenExecute(
             () -> {
-              check(pace(player) == 0, "Still faster off the street");
               for (CityBuilding b : bats.homes(city[0]))
                 check(b.age() >= SettingsLoader.batsFrom(), "A bat at " + b);
               CityTravel.goHome(player);
@@ -391,11 +405,10 @@ public class TravelGameTest {
         0, 0, true);
   }
 
-  /** How much faster than usual someone walks. */
+  /** How much faster the street makes someone, besides what running itself does. */
   private static double pace(TestPlayer player) {
-    return player.getAttributeValue(Attributes.MOVEMENT_SPEED)
-            / player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
-        - 1;
+    var more = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(StreetPace.ID);
+    return more == null ? 0 : more.amount();
   }
 
   @GameTest

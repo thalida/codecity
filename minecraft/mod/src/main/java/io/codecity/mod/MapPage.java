@@ -42,7 +42,8 @@ record MapPage(
   private static final double SMALL = 1.5;
 
   static final double ROOM_FOR_DETAIL = 4;
-  private static final double WINDOW = 2.2;
+  /** How far apart windows are, in blocks of the city. */
+  private static final double WINDOW = 6;
   private static final int MOST_WINDOWS = 6;
 
   /** About how often a light goes on or off somewhere in a building. */
@@ -68,14 +69,15 @@ record MapPage(
     int east = square(Math.min(all.maxX(), view.x() + half) - 1);
     int north = square(Math.max(all.minZ(), view.z() - half));
     int south = square(Math.min(all.maxZ(), view.z() + half) - 1);
-    boolean near = side * view.size() / view.blocks() > ROOM_FOR_DETAIL;
+    double near = detail(side * view.size() / view.blocks());
+    int mown = ARGB.srgbLerp((float) near, colors.grass(), colors.mown());
     for (int row = north; row <= south; row++) {
       double z = (row + 0.5) * side;
       int top = row * side;
-      for (int c = west + (west + row & 1); near && c <= east; c += 2)
+      for (int c = west + (west + row & 1); near > 0 && c <= east; c += 2)
         if (explored.has((c + 0.5) * side, z))
           view.of(new BlockRect(c * side, top, c * side + side, top + side))
-              .ifPresent(b -> flat(b, 2.5f * STEP, colors.mown()));
+              .ifPresent(b -> flat(b, 2.5f * STEP, mown));
       runs(
           west, east, c -> explored.has((c + 0.5) * side, z),
           (from, till, seen) -> {
@@ -161,7 +163,13 @@ record MapPage(
     double most = Math.max(1, h.at().maxX() - h.at().minX());
     return h.height() == 0
         ? 0
-        : tall * Math.sqrt(h.height() * most) / 2 * view.size() / view.blocks();
+        : tall * Math.sqrt(h.height() * most) / 2 * view.size() / view.blocks()
+            * Math.clamp(most * view.size() / view.blocks() / SMALL - 1, 0, 1);
+  }
+
+  /** How much small things show on something this wide, from 0 to 1, so they never pop up. */
+  private static double detail(double wide) {
+    return Math.clamp(2 * (wide / ROOM_FOR_DETAIL - 1), 0, 1);
   }
 
   private void sketch(MapView.Box on) {
@@ -177,7 +185,8 @@ record MapPage(
   }
 
   private void house(CityMap.House h, MapView.Box b, double high) {
-    double wide = b.right() - b.left();
+    // Its own width, not what the map's edge leaves of it.
+    double wide = (h.at().maxX() - h.at().minX()) * view.size() / view.blocks();
     if (h.height() == 0) {
       flat(b, 5 * STEP, colors.earth());
       return;
@@ -208,14 +217,15 @@ record MapPage(
         roof.left(), roof.bottom(), z, roof.left(), roof.top(), z, ARGB.scaleRGB(color, 0.75f));
     flat(roof, z, ARGB.scaleRGB(color, 0.8f));
     flat(inset(roof), z + STEP, color);
-    if (wide < ROOM_FOR_DETAIL) return;
-    windows(h, b, high);
+    if (detail(wide) > 0) windows(h, b, high, detail(wide));
   }
 
   /** The newer the last edit, the more windows are lit. */
-  private void windows(CityMap.House h, MapView.Box b, double high) {
-    int across = (int) Math.clamp((b.right() - b.left()) / WINDOW, 1, MOST_WINDOWS);
-    int floors = (int) Math.clamp(high * LEAN / WINDOW, 0, MOST_WINDOWS);
+  private void windows(CityMap.House h, MapView.Box b, double high, double shown) {
+    int across = (int) Math.clamp((h.at().maxX() - h.at().minX()) / WINDOW, 1, MOST_WINDOWS);
+    int floors =
+        (int) Math.clamp(high * view.blocks() / view.size() * LEAN / WINDOW, 0, MOST_WINDOWS);
+    int wall = ARGB.scaleRGB(colors.quiet(ARGB.opaque(h.color()), quiet), 0.62f);
     double room = (b.right() - b.left()) / across;
     for (int f = 0; f < floors; f++)
       for (int i = 0; i < across; i++) {
@@ -227,9 +237,10 @@ record MapPage(
         double top = (f + 0.8) / floors;
         double left = b.left() + (i + 0.28) * room;
         double right = b.left() + (i + 0.72) * room;
+        int glass = lit ? colors.light() : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f);
         onWall(
             b, high, left, right, low, top,
-            colors.quiet(lit ? colors.light() : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f), quiet));
+            ARGB.srgbLerp((float) shown, wall, colors.quiet(glass, quiet)));
       }
   }
 
@@ -246,14 +257,21 @@ record MapPage(
   }
 
   /** Each file's icon, on its roof or on a dark badge over it. Needs the icons' own picture. */
-  void icons(List<MapView.Icon> icons, double tall, double badge, float over) {
-    for (MapView.Icon i : icons) {
-      if (up.applyAsDouble(i.house()) != 1) continue;
-      float z = over == 0 ? (float) (8 * STEP - rise(i.house(), tall)) : over;
+  void icons(List<MapMarks.Shown<MapView.Icon>> icons, double tall, double badge, float over) {
+    for (MapMarks.Shown<MapView.Icon> i : icons) {
+      CityMap.House h = i.what().house();
+      if (up.applyAsDouble(h) != 1) continue;
+      double x = view.x(h.x());
+      double y = view.y(h.z()) - lean(h, tall, view);
+      float shown = (float) (i.lit() * view.within(x, y, i.size()));
+      if (shown == 0) continue;
+      float z = over == 0 ? (float) (8 * STEP - rise(h, tall)) : over;
       if (badge > 0)
-        picture(FileIcons.BADGE, i.x(), i.y(), i.half(), z, ARGB.white((float) badge), 0);
-      int own = ARGB.srgbLerp((float) badge, WHITE, ARGB.opaque(i.house().color()));
-      picture(FileIcons.spot(i.house().icon()), i.x(), i.y(), i.half(), z + STEP, own, 0);
+        picture(FileIcons.BADGE, x, y, i.size(), z, ARGB.white((float) badge * shown), 0);
+      int own = ARGB.srgbLerp((float) badge, WHITE, ARGB.opaque(h.color()));
+      picture(
+          FileIcons.spot(h.icon()), x, y, i.size(), z + STEP,
+          ARGB.color(Math.round(255 * shown), own), 0);
     }
   }
 

@@ -182,8 +182,11 @@ public final class SettingsLoader {
         value(world, own, "SHOWN").getAsBoolean(),
         number(world, own, "GROW"),
         number(world, own, "BRIGHT"),
-        number(world, own, "RING"),
-        number(world, own, "FADE"));
+        new HoverLook.Ring(
+            number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
+            number(world, own, "RING_LIGHT")),
+        number(world, own, "FADE"),
+        number(world, own, "FADE_OUT"));
   }
 
   /** How many blocks away a building can be to show its file's card. 0 is never. */
@@ -346,6 +349,11 @@ public final class SettingsLoader {
   /** How much faster you walk on a city's widest street, where 1 is twice as fast. */
   public static double bigStreetPace() {
     return number(world, "WALKING", "BIG_STREETS");
+  }
+
+  /** In how many seconds someone gets up to that. */
+  public static double bigStreetEase() {
+    return number(world, "WALKING", "EASE");
   }
 
   public static boolean mapShowsFriends() {
@@ -544,6 +552,11 @@ public final class SettingsLoader {
   /** How many blocks up the map is at its plainest. */
   public static double mapFarHeight() {
     return number(world, "CITY_MAP", "FAR_HEIGHT");
+  }
+
+  /** In how many seconds names and icons on the map come and go. */
+  public static double mapFade() {
+    return number(world, "CITY_MAP", "FADE");
   }
 
   public static double mapMarkerSize() {

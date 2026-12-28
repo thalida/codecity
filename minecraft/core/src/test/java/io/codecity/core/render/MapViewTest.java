@@ -82,25 +82,50 @@ class MapViewTest {
         List.of(MapView.whole(city, SIZE), new MapView(100, 0, 500, SIZE))) {
       List<MapView.Name> names = view.names(city.streets(), 5, 0, 0, MapViewTest::width);
       assertFalse(names.isEmpty());
-      for (MapView.Name a : names) {
-        MapView.Box box = box(a);
-        assertTrue(box.left() >= 0 && box.right() <= SIZE, a.toString());
-        assertTrue(box.top() >= 0 && box.bottom() <= SIZE, a.toString());
-        for (MapView.Name b : names) {
-          MapView.Box other = box(b);
-          boolean apart =
-              box.right() <= other.left() || other.right() <= box.left()
-                  || box.bottom() <= other.top() || other.bottom() <= box.top();
-          assertTrue(a == b || apart, a + " touches " + b);
-        }
-      }
+      for (MapView.Name a : names)
+        for (MapView.Name b : names)
+          assertTrue(a == b || apart(a.on(), b.on()), a + " touches " + b);
     }
   }
 
-  private static MapView.Box box(MapView.Name n) {
-    double wide = (n.turned() ? n.high() : width(n.text()) * n.high()) / 2;
-    double tall = (n.turned() ? width(n.text()) * n.high() : n.high()) / 2;
-    return new MapView.Box(n.x() - wide, n.y() - tall, n.x() + wide, n.y() + tall);
+  private static boolean apart(MapView.Box a, MapView.Box b) {
+    return a.right() <= b.left() || b.right() <= a.left()
+        || a.bottom() <= b.top() || b.bottom() <= a.top();
+  }
+
+  @Test
+  void marksStayWhereTheyAreAsTheMapMoves() {
+    CityMap city = map(CityFactoryTest.city("weighted-2000"));
+    MapView view = new MapView(0, 0, 500, SIZE);
+    MapView moved = new MapView(64, -128, 500, SIZE);
+    List<MapView.Name> names = view.names(city.streets(), 5, 0, 0, MapViewTest::width);
+    List<MapView.Name> after = moved.names(city.streets(), 5, 0, 0, MapViewTest::width);
+    assertEquals(names.size(), after.size());
+    for (int i = 0; i < names.size(); i++) {
+      assertEquals(names.get(i).text(), after.get(i).text());
+      assertEquals(names.get(i).x(), after.get(i).x(), 1e-6);
+      assertEquals(names.get(i).z(), after.get(i).z(), 1e-6);
+    }
+    List<CityMap.House> houses = MapView.biggestFirst(city);
+    assertEquals(
+        view.icons(houses, 8, 8, 4, names, h -> 0), moved.icons(houses, 8, 8, 4, after, h -> 0));
+  }
+
+  @Test
+  void aLongStreetHasItsNameOnEveryPartOfTheMap() {
+    MapView view = new MapView(0, 0, 100, SIZE);
+    CityMap.Street road = street("main", 0, 0, 1000, 10);
+    List<MapView.Name> names = view.names(List.of(road), 5, 0, 0, MapViewTest::width);
+    assertEquals(10, names.size());
+    for (int i = 0; i < 10; i++) assertEquals(50 + 100 * i, names.get(i).x(), 1e-6);
+  }
+
+  @Test
+  void whatIsHalfOffTheMapIsAlmostGone() {
+    MapView view = new MapView(0, 0, 100, SIZE);
+    assertEquals(1, view.within(64, 64, 5));
+    assertEquals(0.4, view.within(2, 64, 5), 1e-9);
+    assertEquals(0, view.within(64, SIZE + 3, 5));
   }
 
   @Test
@@ -132,23 +157,16 @@ class MapViewTest {
   void iconsNeverTouchEachOtherOrAName() {
     CityMap city = map(CityFactoryTest.city("weighted-2000"));
     MapView view = MapView.whole(city, SIZE);
-    List<MapView.Box> names =
-        view.names(city.streets(), 9, 9, 3, MapViewTest::width).stream()
-            .map(MapView.Name::on)
-            .toList();
+    List<MapView.Name> names = view.names(city.streets(), 9, 9, 3, MapViewTest::width);
     List<MapView.Icon> icons =
         view.icons(MapView.biggestFirst(city), 8, 8, 4, names, h -> h.height() / 100.0);
     assertFalse(icons.isEmpty());
-    List<MapView.Box> all = new ArrayList<>(names);
+    List<MapView.Box> all = new ArrayList<>(names.stream().map(MapView.Name::on).toList());
     for (MapView.Icon i : icons) {
-      MapView.Box box =
-          new MapView.Box(
-              i.x() - i.half(), i.y() - i.half(), i.x() + i.half(), i.y() + i.half());
-      for (MapView.Box o : all)
-        assertTrue(
-            box.right() <= o.left() || o.right() <= box.left() || box.bottom() <= o.top()
-                || o.bottom() <= box.top(),
-            box + " touches " + o);
+      double x = view.x(i.house().x());
+      double y = view.y(i.house().z()) - i.house().height() / 100.0;
+      MapView.Box box = new MapView.Box(x - i.half(), y - i.half(), x + i.half(), y + i.half());
+      for (MapView.Box o : all) assertTrue(apart(box, o), box + " touches " + o);
       all.add(box);
     }
   }

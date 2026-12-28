@@ -105,6 +105,15 @@
       "max": 1,
       "step": 0.05
     },
+    "FADE": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Map marks fade in",
+      "tip": "How many seconds names and icons on the map take to come and go when it zooms.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
     "REVEAL": {
       "kind": "slider",
       "default": 0,
@@ -1131,18 +1140,42 @@
     },
     "RING": {
       "kind": "slider",
-      "default": 1.5,
-      "label": "Glow around the plot",
-      "tip": "How high the light around the plot of the building you look at is, in blocks. It has the file's color. At 0 there is none.",
+      "default": 0.4,
+      "label": "Ring height",
+      "tip": "How high the glow of the ring around the building you look at reaches, in blocks. At 0 there is no ring.",
       "min": 0,
       "max": 8,
-      "step": 0.25
+      "step": 0.1
+    },
+    "RING_COLOR": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Ring color",
+      "tip": "The color of the ring, the same around every building."
+    },
+    "RING_LIGHT": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Ring strength",
+      "tip": "How strong the ring is, from 0 to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     "FADE": {
       "kind": "slider",
-      "default": 0.25,
-      "label": "Glow fades in",
-      "tip": "How many seconds what you look at takes to light up and to go back.",
+      "default": 0.08,
+      "label": "Lights up in",
+      "tip": "How many seconds what you look at takes to light up.",
+      "min": 0,
+      "max": 2,
+      "step": 0.02
+    },
+    "FADE_OUT": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Fades out in",
+      "tip": "How many seconds it takes to go back once you look away.",
       "min": 0,
       "max": 2,
       "step": 0.05
@@ -1180,7 +1213,7 @@
     },
     "FROM": {
       "kind": "slider",
-      "default": 65,
+      "default": 45,
       "label": "Bats from age",
       "tip": "How worn a building has to be for a bat to live there. 100 is the most worn a building gets.",
       "min": 0,
@@ -1192,11 +1225,20 @@
     "BIG_STREETS": {
       "kind": "slider",
       "default": 0.4,
-      "label": "Faster on big streets",
-      "tip": "How much faster you walk on a city's widest streets. 1 is twice as fast. Narrower streets get less, and the narrowest none.",
+      "label": "Run faster on big streets",
+      "tip": "How much faster you run on a city's widest streets. 1 is twice as fast. Narrower streets get less, and the narrowest none. Walking and flying stay as they are.",
       "min": 0,
       "max": 1.5,
       "step": 0.05
+    },
+    "EASE": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Time to speed up",
+      "tip": "How many seconds it takes to reach the full speed of a wider street, so the change is smooth.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
     }
   },
   "ARRIVAL_GLOW": {

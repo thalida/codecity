@@ -2,7 +2,9 @@ package io.codecity.core.render;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
@@ -31,8 +33,13 @@ public record MapView(double x, double z, double blocks, double size) {
   /** How much of a roof its icon covers. */
   private static final double ON_ROOF = 0.6;
 
-  /** A street's name around its middle, reading upwards if it's turned. */
-  public record Name(String text, double x, double y, double high, boolean turned, Box on) {}
+  /**
+   * A street's name around a spot in the city, reading upwards if it's turned.
+   *
+   * @param high how tall it is on the map
+   * @param on what it takes up on the map it was picked for
+   */
+  public record Name(String text, double x, double z, double high, boolean turned, Box on) {}
 
   public static MapView whole(CityMap city, double size) {
     BlockRect r = city.land();
@@ -76,9 +83,24 @@ public record MapView(double x, double z, double blocks, double size) {
     return b.left < b.right && b.top < b.bottom ? Optional.of(b) : Optional.empty();
   }
 
+  /** Some ground on the map, even where that is past its edges. */
+  private Box all(BlockRect r) {
+    return new Box(x(r.minX()), y(r.minZ()), x(r.maxX()), y(r.maxZ()));
+  }
+
   /**
-   * As many names as fit without touching, the widest streets' first. A name longer than the part of
-   * its street on the map gets smaller, as it would look like another street's.
+   * How much of something that is this far to each side of a spot is on the map: 1 for all of it, and
+   * 0 once its middle is at the edge.
+   */
+  public double within(double x, double y, double half) {
+    double edge = Math.min(Math.min(x, size - x), Math.min(y, size - y));
+    return Math.clamp(edge / half, 0, 1);
+  }
+
+  /**
+   * As many names as fit in the whole city without touching, the widest streets' first. Where they
+   * go doesn't depend on which part of the city is on the map, so they stay put as it moves. A long
+   * street has its name once for every map's width of it.
    *
    * @param most how tall a name is where its street is wide enough to hold it
    * @param usual how tall it is at least where its street is long enough, even if that's narrower
@@ -89,43 +111,79 @@ public record MapView(double x, double z, double blocks, double size) {
       List<CityMap.Street> streets, double most, double usual, double least,
       ToDoubleFunction<String> width) {
     List<Name> names = new ArrayList<>();
-    List<Box> taken = new ArrayList<>();
+    Taken taken = new Taken(size / 10);
     for (CityMap.Street s : streets.stream().sorted(WIDEST_FIRST).toList()) {
-      Box on = of(s.at()).orElse(null);
-      if (on == null) continue;
+      Box on = all(s.at());
       int road = s.along() ? tall(s.at()) : wide(s.at());
       double long_ = s.along() ? on.right - on.left : on.bottom - on.top;
+      int times = (int) Math.max(1, Math.round(long_ / size));
+      double part = long_ / times;
       double wide = width.applyAsDouble(s.name());
       double height = Math.clamp(road / blocks * size * WITHIN, Math.min(usual, most), most);
-      height = Math.min(height, long_ / wide);
+      height = Math.min(height, part / wide);
       if (height < least) continue;
       double half = wide * height / 2;
-      double from = (s.along() ? on.left : on.top) + half;
-      double to = (s.along() ? on.right : on.bottom) - half;
       double across = s.along() ? (on.top + on.bottom) / 2 : (on.left + on.right) / 2;
-      if (from > to || across < height / 2 || across > size - height / 2) continue;
-      for (double spot : SPOTS) {
-        double at = from + (to - from) * spot;
-        Box box =
-            s.along()
-                ? new Box(at - half, across - height / 2, at + half, across + height / 2)
-                : new Box(across - height / 2, at - half, across + height / 2, at + half);
-        if (taken.stream().anyMatch(box::overlaps)) continue;
-        taken.add(box);
-        names.add(
-            new Name(
-                s.name(), s.along() ? at : across, s.along() ? across : at, height, !s.along(), box));
-        break;
+      for (int i = 0; i < times; i++) {
+        double from = (s.along() ? on.left : on.top) + i * part + half;
+        for (double spot : SPOTS) {
+          double at = from + (part - 2 * half) * spot;
+          Box box =
+              s.along()
+                  ? new Box(at - half, across - height / 2, at + half, across + height / 2)
+                  : new Box(across - height / 2, at - half, across + height / 2, at + half);
+          if (!taken.take(box)) continue;
+          double x = s.along() ? at : across;
+          double y = s.along() ? across : at;
+          names.add(new Name(s.name(), blockX(x), blockZ(y), height, !s.along(), box));
+          break;
+        }
       }
     }
     return names;
   }
 
-  /** A file's icon, around its middle. */
-  public record Icon(CityMap.House house, double x, double y, double half) {}
+  private double blockX(double onMap) {
+    return (onMap / size - 0.5) * blocks + x;
+  }
+
+  private double blockZ(double onMap) {
+    return (onMap / size - 0.5) * blocks + z;
+  }
+
+  /** What is taken so far, by where it is, as a big city has too much to try one by one. */
+  private static final class Taken {
+    private record Cell(int x, int y) {}
+
+    private final Map<Cell, List<Box>> near = new HashMap<>();
+    private final double cell;
+
+    Taken(double cell) {
+      this.cell = cell;
+    }
+
+    /** Whether it was still free. */
+    boolean take(Box b) {
+      List<Cell> on = new ArrayList<>();
+      for (int x = at(b.left); x <= at(b.right); x++)
+        for (int y = at(b.top); y <= at(b.bottom); y++) on.add(new Cell(x, y));
+      for (Cell c : on)
+        if (near.getOrDefault(c, List.of()).stream().anyMatch(b::overlaps)) return false;
+      on.forEach(c -> near.computeIfAbsent(c, k -> new ArrayList<>()).add(b));
+      return true;
+    }
+
+    private int at(double x) {
+      return (int) Math.floor(x / cell);
+    }
+  }
+
+  /** A file's icon, half as wide as this to each side of its middle. */
+  public record Icon(CityMap.House house, double half) {}
 
   /**
-   * As many icons as fit without touching each other or a name, the biggest buildings' first.
+   * As many icons as fit in the whole city without touching each other or a name, the biggest
+   * buildings' first. Like the names, they don't depend on what is on the map.
    *
    * @param most how wide one can get
    * @param over how wide it is at least, even where its building is narrower
@@ -134,38 +192,19 @@ public record MapView(double x, double z, double blocks, double size) {
    */
   public List<Icon> icons(
       List<CityMap.House> biggestFirst, double most, double over, double least,
-      List<Box> taken, ToDoubleFunction<CityMap.House> up) {
+      List<Name> names, ToDoubleFunction<CityMap.House> up) {
     List<Icon> icons = new ArrayList<>();
-    double cell = Math.max(most, over);
-    int cells = (int) Math.ceil(size / cell) + 2;
-    List<List<Box>> near = new ArrayList<>();
-    for (int i = 0; i < cells * cells; i++) near.add(new ArrayList<>());
+    Taken taken = new Taken(Math.max(most, over));
+    names.forEach(n -> taken.take(n.on));
     for (CityMap.House h : biggestFirst) {
       double wide = wide(h.at()) / blocks * size;
       double half = Math.max(over, Math.min(most, wide * ON_ROOF)) / 2;
-      double x = x(h.x());
-      double y = y(h.z());
       if (h.height() == 0 || wide < least && over < least) continue;
-      if (x < half || y < half || x > size - half || y > size - half) continue;
-      y -= up.applyAsDouble(h);
-      Box box = new Box(x - half, y - half, x + half, y + half);
-      int column = (int) (x / cell) + 1;
-      int row = (int) (Math.max(0, y) / cell) + 1;
-      if (taken.stream().anyMatch(box::overlaps) || touches(near, cells, column, row, box))
-        continue;
-      near.get(row * cells + column).add(box);
-      icons.add(new Icon(h, x, y, half));
+      double x = x(h.x());
+      double y = y(h.z()) - up.applyAsDouble(h);
+      if (taken.take(new Box(x - half, y - half, x + half, y + half))) icons.add(new Icon(h, half));
     }
     return icons;
-  }
-
-  /** Only the cells around its own can have one that reaches it. */
-  private static boolean touches(
-      List<List<Box>> near, int cells, int column, int row, Box box) {
-    for (int r = Math.max(0, row - 1); r <= Math.min(cells - 1, row + 1); r++)
-      for (int c = Math.max(0, column - 1); c <= Math.min(cells - 1, column + 1); c++)
-        if (near.get(r * cells + c).stream().anyMatch(box::overlaps)) return true;
-    return false;
   }
 
   public static List<CityMap.House> biggestFirst(CityMap city) {

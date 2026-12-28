@@ -32,6 +32,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
@@ -70,6 +71,8 @@ public final class MapDrawer {
   private static final double HAT_SIZE = 1.12;
   /** How high a friend's name is written. */
   private static final double NAME = 5;
+  /** The game draws text that is fainter than this as if it were solid. */
+  private static final double LEAST_LIT = 0.05;
 
   private static final int[][] AROUND = {
     {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}
@@ -147,7 +150,8 @@ public final class MapDrawer {
     CityMap city = sent.map();
     boolean here = mc.player.level().dimension() == sent.world();
     Vec3 you = mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-    MapView view = inFrame || !here ? MapView.whole(city, SIZE) : held(city, you);
+    MapView all = MapView.whole(city, SIZE);
+    MapView view = inFrame || !here ? all : held(all, you);
     Explored explored =
         SettingsLoader.mapReveal() == 0
             ? Explored.EVERYTHING
@@ -181,12 +185,13 @@ public final class MapDrawer {
               p.houses(tall);
               p.border(6 * MapPage.STEP);
             }));
-    List<MapView.Name> names = names(city, view, labels);
-    if (labels.icon() > 0) {
-      List<MapView.Icon> icons =
-          view.icons(
-              biggestFirst(city), labels.icon(), labels.over(), MapPage.ROOM_FOR_DETAIL,
-              names.stream().map(MapView.Name::on).toList(), h -> MapPage.lean(h, tall, view));
+    // While it unfolds or folds up, the marks are those of the whole city.
+    boolean still = here && !inFrame && unfolded() == 0;
+    MapMarks.Zoom zoom =
+        still ? MapMarks.zoom(view, all, above(you)) : new MapMarks.Zoom(all.blocks(), 1);
+    MapMarks marks =
+        inFrame ? MapMarks.onWall(city, zoom, SIZE) : MapMarks.held(city, zoom, SIZE, now);
+    if (!marks.icons().isEmpty()) {
       // Badges can be wider than their roofs, and a taller one next to them would cut into them.
       boolean lifted = labels.over() > 0;
       RenderType over =
@@ -194,16 +199,16 @@ public final class MapDrawer {
               ? RenderTypes.textSeeThrough(IconRenderer.SHEET)
               : RenderTypes.text(IconRenderer.SHEET);
       float z = !lifted ? 0 : inFrame ? OVER_ALL : 7 * MapPage.STEP;
-      add.accept(new Drawing(1, over, p -> p.icons(icons, tall, labels.badge(), z)));
+      add.accept(new Drawing(1, over, p -> p.icons(marks.icons(), tall, labels.badge(), z)));
     }
 
     // In your hand these show through roofs. On a wall they would show through walls too.
     float over = inFrame ? OVER_ALL + 2 * MapPage.STEP : 7 * MapPage.STEP;
     RenderType onTop = inFrame ? RenderTypes.text(WHITE) : RenderTypes.textSeeThrough(WHITE);
-    names.forEach(n -> name(n, pose, out, inFrame, over + MapPage.STEP));
+    marks.names().forEach(n -> name(n, view, pose, out, inFrame, over + MapPage.STEP));
     add.accept(
         new Drawing(
-            4, onTop,
+            5, onTop,
             p -> {
               p.gem(GEM, over + MapPage.STEP);
               p.compass(SIZE - COMPASS - 1, SIZE - COMPASS - 1, COMPASS, over);
@@ -216,8 +221,7 @@ public final class MapDrawer {
   private record Drawing(int order, RenderType type, Consumer<MapPage> what) {}
 
   /** Around you, wider the higher you are, or all of it, gliding from one to the other. */
-  private static MapView held(CityMap city, Vec3 you) {
-    MapView all = MapView.whole(city, SIZE);
+  private static MapView held(MapView all, Vec3 you) {
     double across = SettingsLoader.mapDistance();
     double up = up(you);
     MapView near =
@@ -240,16 +244,6 @@ public final class MapDrawer {
   private static double above(Vec3 you) {
     double high = smooth(Math.min(1, up(you) / SettingsLoader.mapFarHeight()));
     return Math.max(high, unfolded());
-  }
-
-  /** Sorting a big city's files takes too long to do for every picture. */
-  private record Sorted(CityMap city, List<CityMap.House> houses) {}
-
-  private static Sorted sorted = new Sorted(null, List.of());
-
-  private static List<CityMap.House> biggestFirst(CityMap city) {
-    if (sorted.city != city) sorted = new Sorted(city, MapView.biggestFirst(city));
-    return sorted.houses;
   }
 
   private static double smooth(double x) {
@@ -289,29 +283,43 @@ public final class MapDrawer {
                     part, whole / 2.0, whole / 2.0, half, MapPage.STEP, 0xFFFFFFFF, 0));
   }
 
-  private static List<MapView.Name> names(CityMap city, MapView view, MapLabels as) {
-    return as.name() == 0
-        ? List.of()
-        : view.names(
-            city.streets(), as.name(), as.usual(), as.least(), s -> width(s) * scaled(1));
-  }
-
-  private static int width(String text) {
-    return Minecraft.getInstance().font.width(text);
-  }
-
   private static double scaled(double height) {
     return height / Minecraft.getInstance().font.lineHeight;
   }
 
+  /** Letters past the edge are left out one by one, as the street runs on there too. */
   private static void name(
-      MapView.Name n, PoseStack pose, SubmitNodeCollector out, boolean inFrame, float z) {
+      MapMarks.Shown<MapView.Name> shown, MapView view, PoseStack pose, SubmitNodeCollector out,
+      boolean inFrame, float z) {
+    MapView.Name n = shown.what();
+    double x = view.x(n.x());
+    double y = view.y(n.z());
+    double beside = n.turned() ? x : y;
+    double lit =
+        shown.lit() * Math.clamp(Math.min(beside, SIZE - beside) / shown.size() * 2, 0, 1);
+    if (lit < LEAST_LIT) return;
+    double size = scaled(shown.size());
+    double middle = n.turned() ? SIZE - y : x;
+    double half = width(n.text()) * size / 2;
+    int from = 0;
+    int to = n.text().length();
+    while (from < to && middle - half + width(n.text().substring(0, from)) * size < 0) from++;
+    while (from < to && middle - half + width(n.text().substring(0, to)) * size > SIZE) to--;
+    if (from == to) return;
+    String left = n.text().substring(from, to);
+    double along =
+        (width(n.text().substring(0, from)) + width(left) / 2.0) * size - half;
     pose.pushPose();
-    pose.translate((float) n.x(), (float) n.y(), z);
+    pose.translate((float) x, (float) y, z);
     if (n.turned()) pose.rotateDegrees(Axis.ZP, -90);
+    pose.translate((float) along, 0, 0);
     var as = inFrame ? Font.DisplayMode.POLYGON_OFFSET : Font.DisplayMode.SEE_THROUGH;
-    write(pose, out, n.text(), scaled(n.high()), as);
+    write(pose, out, left, size, as, lit);
     pose.popPose();
+  }
+
+  private static int width(String text) {
+    return Minecraft.getInstance().font.width(text);
   }
 
   /** Everyone else's face and name, at the page's edge if they are off it. */
@@ -325,14 +333,14 @@ public final class MapDrawer {
       if (info != null)
         add.accept(
             new Drawing(
-                5, RenderTypes.textSeeThrough(info.getSkin().body().texturePath()),
+                6, RenderTypes.textSeeThrough(info.getSkin().body().texturePath()),
                 p -> {
                   p.picture(FACE, x, y, half, 9 * MapPage.STEP, 0xFFFFFFFF, 0);
                   p.picture(HAT, x, y, half * HAT_SIZE, 10 * MapPage.STEP, 0xFFFFFFFF, 0);
                 }));
       pose.pushPose();
       pose.translate((float) x, (float) (y + half + NAME / 2), 9 * MapPage.STEP);
-      write(pose, out, f.name(), scaled(NAME), Font.DisplayMode.SEE_THROUGH);
+      write(pose, out, f.name(), scaled(NAME), Font.DisplayMode.SEE_THROUGH, 1);
       pose.popPose();
     }
   }
@@ -347,7 +355,7 @@ public final class MapDrawer {
         9 * MapPage.STEP);
     pose.rotateDegrees(Axis.ZP, way + 180);
     pose.scale(size, size, -1);
-    out.order(5)
+    out.order(6)
         .submitText(
             pose, -YOU_SIZE / 2, -YOU_SIZE / 2, YOU, false, Font.DisplayMode.SEE_THROUGH,
             LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
@@ -363,19 +371,20 @@ public final class MapDrawer {
     double size = Math.min(TITLE / font.lineHeight, SIZE / font.width(text));
     pose.pushPose();
     pose.translate(SIZE / 2, SIZE + MARGIN / 2 + 0.6, 6 * MapPage.STEP);
-    write(pose, out, text, size, Font.DisplayMode.POLYGON_OFFSET);
+    write(pose, out, text, size, Font.DisplayMode.POLYGON_OFFSET, 1);
     pose.popPose();
   }
 
   private static void write(
-      PoseStack pose, SubmitNodeCollector out, String text, double size, Font.DisplayMode as) {
+      PoseStack pose, SubmitNodeCollector out, String text, double size, Font.DisplayMode as,
+      double lit) {
     Font font = Minecraft.getInstance().font;
     var line = Component.literal(text).getVisualOrderText();
     pose.scale((float) size, (float) size, -1);
     float x = -font.width(line) / 2f;
     float y = -font.lineHeight / 2f;
-    int ink = SettingsLoader.mapColors().ink();
-    int paper = SettingsLoader.mapColors().paper();
+    int ink = ARGB.color((int) (255 * lit), SettingsLoader.mapColors().ink());
+    int paper = ARGB.color((int) (255 * lit), SettingsLoader.mapColors().paper());
     if (as != Font.DisplayMode.SEE_THROUGH) {
       out.order(3)
           .submitText(pose, x, y, line, false, as, LightCoordsUtil.FULL_BRIGHT, ink, 0, paper);

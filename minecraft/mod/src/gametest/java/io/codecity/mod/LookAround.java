@@ -136,7 +136,7 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
-                    "empty", "extras", "ends", "start")
+                    "empty", "extras", "ends", "start", "flight")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -209,6 +209,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("plots")) {
         plots(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("flight")) {
+        flight(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
@@ -1186,6 +1190,38 @@ public final class LookAround implements FabricClientGameTest {
     game.getInput().pressKey(o -> o.keyUse);
     game.waitTicks(20);
     shoot(game, "map-whole");
+  }
+
+  /** The map in hand, a picture a step, while really flying: along, up, and turning. */
+  private static void flight(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> slot(mc) >= 0);
+    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+    world
+        .getServer()
+        .runOnServer(
+            s -> {
+              ServerPlayer p = player(s);
+              p.getAbilities().flying = true;
+              p.onUpdateAbilities();
+              p.teleportTo(p.level(), 0.5, 45, -60, Set.of(), 170, 60, true);
+            });
+    game.waitTicks(60);
+    game.getInput().holdKey(o -> o.keyUp);
+    game.getInput().holdKey(o -> o.keySprint);
+    game.waitTicks(20);
+    film(game, "along");
+    game.getInput().holdKey(o -> o.keyJump);
+    film(game, "up");
+    game.getInput().releaseKey(o -> o.keyJump);
+    game.getInput().releaseKey(o -> o.keySprint);
+    game.getInput().releaseKey(o -> o.keyUp);
+  }
+
+  private static void film(ClientGameTestContext game, String name) {
+    for (int i = 0; i < 24; i++) {
+      game.takeScreenshot(TestScreenshotOptions.of("flight-" + name + "-" + i).withSize(1280, 800));
+      game.waitTick();
+    }
   }
 
   /** The nearest street entrances, ending where it began. */

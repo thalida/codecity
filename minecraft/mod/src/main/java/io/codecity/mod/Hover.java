@@ -20,14 +20,14 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
-/** Lights up what the card is about, only for whoever looks at it. */
+/** Lights up what someone looks at, before its card shows, only for whoever looks at it. */
 @Environment(EnvType.CLIENT)
 public final class Hover {
   /** Clear of the ground cover, and of the walls it goes around. */
   private static final float OVER = 0.13f;
   private static final float OUT = 0.06f;
-  /** How high its bright foot is, and how far its light falls on the ground, as a share of it. */
-  private static final float FOOT = 0.12f;
+  /** How high the line at its foot is, and how far its light falls, as a share of its height. */
+  private static final float FOOT = 0.05f;
   private static final float FALLS = 0.8f;
   private static final double GLOW = 0.55;
 
@@ -75,7 +75,7 @@ public final class Hover {
     HoverLook look = SettingsLoader.hover();
     step(look, now - last);
     last = now;
-    if (look.ring() == 0 || LIT.isEmpty()) return;
+    if (look.ring().high() == 0 || LIT.isEmpty()) return;
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     LIT.forEach(
         (what, lit) -> {
@@ -85,30 +85,30 @@ public final class Hover {
 
   private static void step(HoverLook look, double passed) {
     List<Object> on = new ArrayList<>(more.get());
-    if (FileCard.file() != null) on.add(FileCard.file());
-    if (FileCard.street() != null) on.add(FileCard.street());
+    if (FileCard.lookedAt() != null) on.add(FileCard.lookedAt());
     if (!look.shown()) on.clear();
     if (on.isEmpty() && IconRenderer.here() == null) LIT.clear();
     on.forEach(what -> LIT.putIfAbsent(what, 0.0));
-    double by = look.fade() == 0 ? 1 : passed / look.fade();
-    LIT.replaceAll((what, lit) -> Math.clamp(lit + (on.contains(what) ? by : -by), 0, 1));
+    double brighter = look.comes() == 0 ? 1 : passed / look.comes();
+    double dimmer = look.goes() == 0 ? 1 : passed / look.goes();
+    LIT.replaceAll((what, lit) -> Math.clamp(lit + (on.contains(what) ? brighter : -dimmer), 0, 1));
     LIT.entrySet().removeIf(e -> e.getValue() == 0 && !on.contains(e.getKey()));
   }
 
   /** Light standing around a plot, brightest at its foot, and falling on the ground outside it. */
   private static void ring(
-      LevelSubmitContext frame, CityIcons.Icon file, double high, double lit, Vec3 eye) {
+      LevelSubmitContext frame, CityIcons.Icon file, HoverLook.Ring ring, double lit, Vec3 eye) {
     BlockRect r = file.base();
     float ground = (float) (file.doorY() + OVER - eye.y);
     float[] x = {(float) (r.minX() - OUT - eye.x), (float) (r.maxX() + OUT - eye.x)};
     float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
-    int color = IconRenderer.color(file);
-    int foot = ARGB.color((int) (255 * lit), color);
-    int glow = ARGB.color((int) (255 * lit * GLOW), color);
-    int none = ARGB.color(0, color);
+    double light = 255 * lit * ring.light();
+    int foot = ARGB.color((int) light, ring.color());
+    int glow = ARGB.color((int) (light * GLOW), ring.color());
+    int none = ARGB.color(0, ring.color());
     float up = ground + FOOT;
-    float top = up + (float) high;
-    float out = (float) high * FALLS;
+    float top = up + (float) ring.high();
+    float out = (float) ring.high() * FALLS;
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
