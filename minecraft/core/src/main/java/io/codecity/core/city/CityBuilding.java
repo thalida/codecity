@@ -20,12 +20,8 @@ public record CityBuilding(
     boolean lot,
     FileFacts facts) {
 
-  /** The walls of the plain box that stands in when no pack has a building for a file. */
+  /** The rough shape that stands in when no pack can make a building for a file. */
   public String wall() {
     return BuildingColors.ofFamily(color, ColorStep.of(1 - age / 100));
-  }
-
-  public String trim() {
-    return BuildingColors.ofFamily(color, ColorStep.VIVID);
   }
 }

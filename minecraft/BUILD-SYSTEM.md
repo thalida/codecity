@@ -110,8 +110,11 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 ## Streets
 
 1. A pack also holds pieces of street. Each says what it is used for: a **street**, the paved square
-   of a **crossing**, a **doorway**, which is the way from a front door onto the road, or a **plot**,
-   the ground a building leaves free.
+   of a **crossing**, a **doorway**, which is the way from a front door onto the road, a **plot**, the
+   ground a building leaves free, or a **wall**, the loose stones, stakes and plants that mark the
+   sides and back of a plot. An **empty** piece is the whole plot of a file with nothing in it. A
+   building that can't be made gets the same barriers in every style, as that has to work without a
+   pack.
 2. They are drawn and repeat like buildings, with the front to the south. A street's front is its
    entrance, and only what comes before the entrance repeats, so it is always whole.
 3. A street gets the widest drawing that fits its width, so the narrowest width a drawing can have is

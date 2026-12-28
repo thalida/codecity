@@ -15,8 +15,8 @@ import java.util.function.LongConsumer;
 import java.util.function.Predicate;
 
 /**
- * Decides which block goes where on the ground, and draws a plain box for any building that has
- * nothing better. Any chunk can be asked for, in any order, from any thread.
+ * Decides which block goes where on the ground, and draws a rough shape for any building that
+ * could not be made. Any chunk can be asked for, in any order, from any thread.
  */
 public final class CityRenderer {
   static final String ROAD = "minecraft:gray_concrete";
@@ -30,9 +30,15 @@ public final class CityRenderer {
 
   private static final int DIRT_DEPTH = 3;
   static final int BOTTOM = -64;
-  private static final int DOOR_HEIGHT = 3;
-  private static final int MAX_DOOR_WIDTH = 6;
-  private static final double WIDTH_PER_DOOR_BLOCK = 5;
+
+  /** Slanted stripes around a building that couldn't be made, as this has to work without a pack. */
+  private static final List<String> BARRIER =
+      List.of(
+          "minecraft:yellow_concrete", "minecraft:yellow_concrete",
+          "minecraft:black_concrete", "minecraft:black_concrete");
+
+  private static final int BARRIER_HEIGHT = 2;
+  private static final int BARRIER_ROOM = 3;
   private static final int CHUNK = 16;
 
   /** What touches one chunk, counting the paving around it. */
@@ -50,7 +56,7 @@ public final class CityRenderer {
 
   /**
    * @param haloBlocks how far dark ground reaches past everything, or 0 for none
-   * @param box which buildings are drawn as plain boxes
+   * @param box which buildings could not be made
    */
   public CityRenderer(City city, int haloBlocks, Plains.Land land, Predicate<CityBuilding> box) {
     this.city = city;
@@ -62,10 +68,10 @@ public final class CityRenderer {
     Set<String> blocks =
         new TreeSet<>(
             List.of(ROAD, PLAZA, LOT, PAVING, GRASS, DIRT, STONE, BEDROCK));
+    blocks.addAll(BARRIER);
     for (CityBuilding b : city.buildings()) {
       forEachChunk(b.base().grow(halo), key -> contents(key).buildings.add(b));
       blocks.add(b.wall());
-      blocks.add(b.trim());
     }
     for (CityStreet s : city.streets()) {
       forEachChunk(s.base().grow(halo), key -> contents(key).streets.add(s));
@@ -139,7 +145,7 @@ public final class CityRenderer {
     }
     fill(top, chunk, city.plaza(), PLAZA);
     for (CityStreet s : here.streets) fill(top, chunk, s.base(), ROAD);
-    for (CityBuilding b : here.buildings) if (b.lot()) fill(top, chunk, b.base(), LOT);
+    for (CityBuilding b : here.buildings) if (b.lot() && box.test(b)) fill(top, chunk, b.base(), LOT);
 
     Set<BlockRect> built = built(chunk);
     for (int i = 0; i < top.length; i++) {
@@ -167,47 +173,25 @@ public final class CityRenderer {
     }
   }
 
+  /** A rough shape in the file's color behind barriers, the same in every style. */
   private static void building(CityBuilding b, BlockRect chunk, BlockSink out) {
     BlockRect base = b.base();
-    BlockRect door = door(b);
+    BlockRect shape = base.grow(-BARRIER_ROOM);
     int maxX = Math.min(base.maxX(), chunk.maxX());
     int maxZ = Math.min(base.maxZ(), chunk.maxZ());
     for (int z = Math.max(base.minZ(), chunk.minZ()); z < maxZ; z++) {
       for (int x = Math.max(base.minX(), chunk.minX()); x < maxX; x++) {
-        boolean edge =
-            x == base.minX() || x == base.maxX() - 1 || z == base.minZ() || z == base.maxZ() - 1;
-        if (edge) {
-          int from = door.contains(x, z) ? DOOR_HEIGHT + 1 : 1;
-          for (int y = from; y < b.height(); y++) out.set(x, y, z, b.wall());
-        }
-        out.set(x, b.height(), z, edge ? b.trim() : b.wall());
+        if (edge(base, x, z))
+          for (int y = 1; y <= BARRIER_HEIGHT; y++)
+            out.set(x, y, z, BARRIER.get(Math.floorMod(x + y + z, BARRIER.size())));
+        if (!shape.contains(x, z)) continue;
+        if (edge(shape, x, z)) for (int y = 1; y < b.height(); y++) out.set(x, y, z, b.wall());
+        out.set(x, b.height(), z, b.wall());
       }
     }
   }
 
-  private static BlockRect door(CityBuilding b) {
-    BlockRect r = b.base();
-    return switch (b.door()) {
-      case NORTH -> acrossX(r, r.minZ());
-      case SOUTH -> acrossX(r, r.maxZ() - 1);
-      case WEST -> acrossZ(r, r.minX());
-      case EAST -> acrossZ(r, r.maxX() - 1);
-    };
-  }
-
-  private static BlockRect acrossX(BlockRect r, int z) {
-    int wall = r.maxX() - r.minX();
-    int from = r.minX() + (wall - doorWidth(wall)) / 2;
-    return new BlockRect(from, z, from + doorWidth(wall), z + 1);
-  }
-
-  private static BlockRect acrossZ(BlockRect r, int x) {
-    int wall = r.maxZ() - r.minZ();
-    int from = r.minZ() + (wall - doorWidth(wall)) / 2;
-    return new BlockRect(x, from, x + 1, from + doorWidth(wall));
-  }
-
-  private static int doorWidth(int wall) {
-    return Math.clamp(Math.round(wall / WIDTH_PER_DOOR_BLOCK), 1, MAX_DOOR_WIDTH);
+  private static boolean edge(BlockRect r, int x, int z) {
+    return x == r.minX() || x == r.maxX() - 1 || z == r.minZ() || z == r.maxZ() - 1;
   }
 }

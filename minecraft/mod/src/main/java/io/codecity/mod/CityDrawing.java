@@ -26,11 +26,11 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
     CityBuildings buildings = new CityBuildings(city, packs, builder);
     long plain = city.buildings().stream().filter(b -> !b.lot() && !buildings.has(b)).count();
     if (plain > 0)
-      CodeCityMod.LOG.warn("{} buildings in {} are plain boxes: no pack has one that fits",
+      CodeCityMod.LOG.warn("{} buildings in {} could not be made: no pack has one that fits",
           plain, city.name());
     CityRenderer ground =
         new CityRenderer(
-            city, SettingsLoader.worldHalo(), SettingsLoader.plains(), b -> !buildings.has(b));
+            city, SettingsLoader.worldHalo(), SettingsLoader.plains(), b -> !buildings.stands(b));
     return new CityDrawing(city, ground, buildings, new CityStreets(city, packs, builder, buildings));
   }
 

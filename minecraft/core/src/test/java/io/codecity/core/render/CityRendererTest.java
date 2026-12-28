@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class CityRendererTest {
   private static final int HALO = 6;
@@ -32,7 +30,6 @@ class CityRendererTest {
 
   private static final BlockRect PLAZA = new BlockRect(-56, -24, 0, 24);
   private static final String WALL = "minecraft:orange_terracotta";
-  private static final String TRIM = "minecraft:orange_concrete";
   private static final String ROAD = "minecraft:gray_concrete";
 
   private record Pos(int x, int y, int z) {}
@@ -94,7 +91,9 @@ class CityRendererTest {
       CityRenderer r = new CityRenderer(c, HALO, LAND, b -> true);
       assertTrue(r.palette().containsAll(blocks.values()), name);
       for (CityBuilding b : c.buildings()) {
-        Pos corner = new Pos(b.base().minX(), 1, b.base().minZ());
+        BlockRect inside = b.base().grow(-3);
+        if (inside.maxX() <= inside.minX() || inside.maxZ() <= inside.minZ()) continue;
+        Pos corner = new Pos(inside.minX(), 1, inside.minZ());
         assertEquals(b.lot() ? null : b.wall(), blocks.get(corner), b.path());
       }
     }
@@ -102,21 +101,31 @@ class CityRendererTest {
 
   @Test
   void chunksJoinAcrossZero() {
-    BlockRect base = new BlockRect(-8, 100, 8, 110);
+    BlockRect base = new BlockRect(-10, 97, 10, 113);
+    BlockRect shape = base.grow(-3);
     Map<Pos, String> blocks = draw(city(List.of(building(base, 8, Facing.EAST)), List.of()));
-    for (int x = -12; x < 12; x++) {
-      for (int z = 96; z < 114; z++) {
-        for (int y = 1; y <= 9; y++) {
-          boolean onWall =
-              base.contains(x, z) && (x == -8 || x == 7 || z == 100 || z == 109);
-          boolean door = x == 7 && y <= 3 && (z == 104 || z == 105);
-          String expected = null;
-          if (y < 8 && onWall && !door) expected = WALL;
-          if (y == 8 && base.contains(x, z)) expected = onWall ? TRIM : WALL;
-          assertEquals(expected, blocks.get(new Pos(x, y, z)), x + "," + y + "," + z);
+    for (int x = -12; x < 12; x++)
+      for (int z = 96; z < 114; z++)
+        for (int y = 3; y <= 9; y++) {
+          boolean rim = shape.contains(x, z) && !shape.grow(-1).contains(x, z);
+          boolean there = y < 8 ? rim : y == 8 && shape.contains(x, z);
+          assertEquals(
+              there ? WALL : null, blocks.get(new Pos(x, y, z)), x + "," + y + "," + z);
         }
-      }
-    }
+  }
+
+  @Test
+  void whatCouldNotBeMadeIsFencedOff() {
+    BlockRect base = new BlockRect(100, 100, 128, 128);
+    Map<Pos, String> blocks = draw(city(List.of(building(base, 12, Facing.WEST)), List.of()));
+    Set<String> used = new HashSet<>();
+    for (int i = 100; i < 128; i++)
+      for (int y = 1; y <= 2; y++)
+        for (Pos p :
+            List.of(
+                new Pos(i, y, 100), new Pos(i, y, 127), new Pos(100, y, i), new Pos(127, y, i)))
+          used.add(blocks.get(p));
+    assertEquals(Set.of("minecraft:yellow_concrete", "minecraft:black_concrete"), used);
   }
 
   @Test
@@ -129,48 +138,6 @@ class CityRendererTest {
         for (int z = s.base().minZ(); z < s.base().maxZ(); z++)
           assertEquals(ROAD, blocks.get(new Pos(x, 0, z)));
     assertEquals("minecraft:black_concrete", blocks.get(new Pos(49, 0, 50)));
-  }
-
-  @ParameterizedTest
-  @EnumSource(Facing.class)
-  void doorFacesTheStreet(Facing door) {
-    for (int size : new int[] {4, 5, 11, 24, 25, 60}) {
-      BlockRect base = new BlockRect(100, 100, 100 + size, 100 + size);
-      Map<Pos, String> blocks = draw(city(List.of(building(base, 12, door)), List.of()));
-      int width = Math.clamp(Math.round(size / 5f), 1, 6);
-      for (Facing side : Facing.values()) {
-        for (int y = 1; y < 12; y++) {
-          int open = 0;
-          int sum = 0;
-          for (int i = 0; i < size; i++) {
-            Pos p =
-                switch (side) {
-                  case NORTH -> new Pos(100 + i, y, 100);
-                  case SOUTH -> new Pos(100 + i, y, 99 + size);
-                  case WEST -> new Pos(100, y, 100 + i);
-                  case EAST -> new Pos(99 + size, y, 100 + i);
-                };
-            if (blocks.get(p) == null) {
-              open++;
-              sum += i;
-            }
-          }
-          assertEquals(side == door && y <= 3 ? width : 0, open, side + " y " + y);
-          // Centred to within half a block.
-          if (open > 0) assertTrue(Math.abs((double) sum / open - (size - 1) / 2.0) <= 0.5);
-        }
-      }
-    }
-  }
-
-  @Test
-  void roofHasAVividEdge() {
-    BlockRect base = new BlockRect(100, 100, 106, 106);
-    Map<Pos, String> blocks = draw(city(List.of(building(base, 4, Facing.WEST)), List.of()));
-    assertEquals(TRIM, blocks.get(new Pos(100, 4, 100)));
-    assertEquals(TRIM, blocks.get(new Pos(103, 4, 105)));
-    assertEquals(WALL, blocks.get(new Pos(103, 4, 103)));
-    assertNull(blocks.get(new Pos(103, 2, 103)));
   }
 
   @Test
@@ -196,7 +163,7 @@ class CityRendererTest {
   @Test
   void withoutAHaloNothingIsPaved() {
     City c = CityFactoryTest.city("edge-files");
-    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, LAND, b -> true), c.bounds());
+    Map<Pos, String> blocks = draw(new CityRenderer(c, 0, LAND, b -> false), c.bounds());
     assertFalse(blocks.containsValue("minecraft:black_concrete"));
   }
 

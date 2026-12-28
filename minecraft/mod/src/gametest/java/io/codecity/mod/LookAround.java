@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
@@ -10,6 +11,8 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityRenderer;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
@@ -83,7 +86,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("map", "streets", "roads", "gem", "life", "pictures")
+        Set.of("map", "streets", "roads", "gem", "life", "pictures", "plots", "empty")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -117,6 +120,14 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("pictures")) {
         pictures(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("empty")) {
+        empty(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("plots")) {
+        plots(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
@@ -406,12 +417,8 @@ public final class LookAround implements FabricClientGameTest {
       x += wide + GAP;
       ends[i] = x - GAP;
     }
-    BlockPos low = new BlockPos(-12, HIGH, back - 30);
-    for (BlockPos p : BlockPos.betweenClosed(low, new BlockPos(x + 12, HIGH + 24, back + 30)))
-      put(level, p, (p.getY() == HIGH ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState());
-    all.forEach((p, s) -> put(level, p, s));
-    for (BlockPos p : all.keySet())
-      put(level, p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p));
+    show(
+        level, all, new BlockPos(-12, HIGH, back - 30), new BlockPos(x + 12, HIGH + 24, back + 30));
     return ends;
   }
 
@@ -491,6 +498,102 @@ public final class LookAround implements FabricClientGameTest {
         shoot(game, "picture-" + kind + n);
       }
     }
+  }
+
+  /** Each style's plot for an empty file, new and old, then what stands in for a failed building. */
+  private static void empty(ClientGameTestContext game, TestSingleplayerContext world) {
+    // The city is always dark, and this shows what the blocks look like.
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    int plot = 30;
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style <= styles; style++) {
+      int row = style;
+      world.getServer().runOnServer(s -> lots(s, row, row == styles, plot));
+      look(
+          game, world, new Vec3(plot + GAP / 2.0, HIGH + 13, plot + 9),
+          new Vec3(plot + GAP / 2.0, HIGH, plot / 2.0));
+      shoot(game, "empty-" + style);
+      look(
+          game, world, new Vec3(plot + GAP / 2.0, HIGH + 4.5, plot + 3),
+          new Vec3(plot + GAP / 2.0 - 5, HIGH, plot / 2.0 + 3));
+      shoot(game, "empty-" + style + "-near");
+    }
+  }
+
+  private static void lots(MinecraftServer server, int style, boolean failed, int plot) {
+    ServerLevel level = player(server).level();
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    for (int i = 0; i < 2; i++) {
+      BlockPos corner = new BlockPos(i * (plot + GAP), HIGH + 1, 0);
+      if (failed) {
+        BlockRect base = new BlockRect(0, 0, plot, plot);
+        CityBuilding b =
+            new CityBuilding(
+                "failed", base, 8 + 8 * i, Facing.SOUTH, i == 0 ? "red" : "blue", 0, "document",
+                false, FileFacts.UNKNOWN);
+        City city =
+            new City(
+                "failed", repo("a/b"), "", List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base);
+        CityRenderer r = new CityRenderer(city, 0, SettingsLoader.plains(), x -> true);
+        for (int cx = 0; cx <= plot >> 4; cx++)
+          for (int cz = 0; cz <= plot >> 4; cz++)
+            r.renderChunk(
+                cx, cz,
+                (x, y, z, block) -> {
+                  if (y > 0 && base.contains(x, z))
+                    all.put(corner.offset(x, y - 1, z), CityDrawing.state(block));
+                });
+        continue;
+      }
+      BuildingPack pack = packs(server).styles().get(style).getFirst();
+      Ground ground = new Ground(plot, plot, 100 * i, i);
+      Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+      for (Use use : List.of(Use.WALL, Use.EMPTY))
+        pack.lay(pack.piece(use, ground).orElseThrow(), ground, Optional.empty(), builder)
+            .blocks()
+            .forEach((p, s) -> all.put(p.offset(corner), s));
+    }
+    show(level, all, new BlockPos(-12, HIGH, -30), new BlockPos(2 * plot + 24, HIGH + 24, plot + 30));
+  }
+
+  /** Clears a lawn, and puts these on it the way the game joins them up. */
+  private static void show(
+      ServerLevel level, Map<BlockPos, BlockState> all, BlockPos low, BlockPos high) {
+    for (BlockPos p : BlockPos.betweenClosed(low, high))
+      put(level, p, (p.getY() == HIGH ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState());
+    all.forEach((p, s) -> put(level, p, s));
+    for (BlockPos p : all.keySet())
+      put(level, p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p));
+  }
+
+  /** Plots of every age, over their back corner and from their front corner. */
+  private static void plots(ClientGameTestContext game, TestSingleplayerContext world) {
+    List<CityBuilding> all =
+        world.getServer().computeOnServer(LookAround::city).buildings().stream()
+            .filter(b -> b.facts().created() != null)
+            .sorted(Comparator.comparing(b -> b.facts().created()))
+            .toList();
+    List<CityBuilding> some =
+        new ArrayList<>(all.stream().filter(CityBuilding::lot).limit(2).toList());
+    int spread = 4;
+    for (int n = 0; n < spread; n++) some.add(all.get(n * (all.size() - 1) / (spread - 1)));
+    for (int n = 0; n < some.size(); n++) {
+      CityBuilding b = some.get(n);
+      Turned plot = CityBuildings.turned(b);
+      CodeCityMod.LOG.info("LOOK plot {}: {}, {} old", n, b.path(), b.age());
+      look(game, world, plot.place(-6, 22, -14), plot.place(plot.wide() / 2.0, 0, 6));
+      shoot(game, "plot-" + n + "-back");
+      look(game, world, plot.place(-3, 4, plot.deep() + 8), plot.place(3, 1, plot.deep() - 8));
+      shoot(game, "plot-" + n + "-front");
+    }
+  }
+
+  private static void look(
+      ClientGameTestContext game, TestSingleplayerContext world, Vec3 from, Vec3 to) {
+    Vec3 way = to.subtract(from);
+    double yaw = Math.toDegrees(Math.atan2(-way.x, way.z));
+    double down = Math.toDegrees(Math.atan2(-way.y, Math.hypot(way.x, way.z)));
+    fly(game, world, from.x, from.y, from.z, (float) yaw, (float) down);
   }
 
   /** How much it faces the way the building's front does, where there is room to look at it. */

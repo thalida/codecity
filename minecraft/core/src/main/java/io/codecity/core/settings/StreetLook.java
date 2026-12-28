@@ -12,7 +12,8 @@ package io.codecity.core.settings;
  * @param doorRoom how many blocks to each side of a door stay free
  * @param doorways whether every front door has its way out marked
  * @param cover whether leaves and moss gather around the buildings
+ * @param walls whether something marks where plots end
  */
 public record StreetLook(
     double wear, int lampRoom, int thingsRoom, int thingsBeside, int thingsTries, int entranceRoom,
-    int doorRoom, boolean doorways, boolean cover) {}
+    int doorRoom, boolean doorways, boolean cover, boolean walls) {}

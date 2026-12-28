@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -53,6 +54,9 @@ public final class FileCard {
 
   private static CityIcons.Icon seen;
   private static CityIcons.Street on;
+  /** What the card is about once it has stayed the same for long enough: an icon or a street. */
+  private static Object next;
+  private static int ticks;
   private static List<CityIcons.Icon> seenIn = List.of();
 
   /** A line on the card. */
@@ -97,33 +101,43 @@ public final class FileCard {
 
   private static void look(Minecraft mc) {
     List<CityIcons.Icon> city = IconRenderer.inCity();
-    if (city != seenIn) seen = null;
-    seenIn = city;
     double most = SettingsLoader.fileCardDistance();
     Entity eye = mc.getCameraEntity();
-    if (most == 0 || eye == null || city.isEmpty()) {
+    if (city != seenIn || most == 0 || eye == null || city.isEmpty()) {
+      seenIn = city;
+      next = null;
       seen = null;
       on = null;
       return;
     }
+    Object now = target(city, eye, most);
+    ticks = now == next ? ticks + 1 : 0;
+    next = now;
+    // The last card stays until then, so it doesn't flicker as someone looks around.
+    if (ticks < SettingsLoader.fileCardDelay() * SharedConstants.TICKS_PER_SECOND) return;
+    seen = now instanceof CityIcons.Icon file ? file : null;
+    on = now instanceof CityIcons.Street street ? street : null;
+  }
+
+  /** The file or street someone looks at, or else the street they're on, or null. */
+  private static Object target(List<CityIcons.Icon> city, Entity eye, double most) {
+    Vec3 from = eye.getEyePosition(1);
     HitResult hit = eye.pick(most, 1, false);
     BlockPos at =
         hit.getType() == HitResult.Type.BLOCK ? ((BlockHitResult) hit).getBlockPos() : null;
-    seen = at == null ? null : file(city, at);
-    on = street(eye.getEyePosition(1), hit.getLocation(), at);
-    if (on != null && seen != null) {
-      // Whichever is nearer, and a street's name hangs in front of the buildings on it.
-      if (isSign(on, eye.getEyePosition(1), hit.getLocation())) seen = null;
-      else on = null;
-    }
+    CityIcons.Icon file = at == null ? null : file(city, at);
+    CityIcons.Street street = street(from, hit.getLocation(), at);
+    // Whichever is nearer, and a street's name hangs in front of the buildings on it.
+    if (file == null || street != null && isSign(street, from, hit.getLocation())) return street;
+    return file;
   }
 
-  /** The file whose plot holds the block in the middle of the screen, or null. */
+  /** The file the card is about, or null. */
   static CityIcons.Icon file() {
     return seen;
   }
 
-  /** The folder whose entrance someone looks at or whose street they're on, or null. */
+  /** The folder the card is about, or null. */
   static CityIcons.Street street() {
     return on;
   }
@@ -183,14 +197,16 @@ public final class FileCard {
    */
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int left, int top, int room) {
-    boolean points = SettingsLoader.fileCardPointsToDoor() && !door.found();
+    boolean points = SettingsLoader.fileCardPointsToDoor() && !door.found() && file.built();
+    Line last = points ? new Line(door.says(), WHITE) : null;
+    if (!file.built()) last = new Line("This building couldn't be made", WHITE);
     LocalDate today = LocalDate.now();
     draw(
         g,
         new Says(
             file.name(), IconRenderer.color(file), file.file(), file.folder(),
             lines(file.facts().contents(), file.facts().age(today), file.facts().dates()),
-            points ? new Line(door.says(), WHITE) : null, points ? door : null),
+            last, points ? door : null),
         left, top, room);
   }
 

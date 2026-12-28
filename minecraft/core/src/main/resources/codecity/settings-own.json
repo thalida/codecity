@@ -123,12 +123,21 @@
     },
     "DISTANCE": {
       "kind": "slider",
-      "default": 96,
+      "default": 32,
       "label": "Card distance",
       "tip": "How many blocks away a building or a street's entrance can be to show its card.",
       "min": 8,
       "max": 256,
       "step": 8
+    },
+    "DELAY": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Card delay",
+      "tip": "How many seconds you have to look at something before its card shows. 0 shows it right away.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
     },
     "DOOR": {
       "kind": "toggle",
@@ -486,6 +495,12 @@
       "default": true,
       "label": "Leaves and moss around buildings",
       "tip": "Lets fallen leaves and moss gather on the ground around each building, thicker the longer its file goes without a change."
+    },
+    "WALLS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Plot markers",
+      "tip": "Marks the sides and back of every plot with loose stones, stakes and plants that match its building."
     }
   },
   "STREET_NAMES": {

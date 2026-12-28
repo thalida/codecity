@@ -142,6 +142,11 @@ public final class SettingsLoader {
     return shown ? number(world, "FILE_CARD", "DISTANCE") : 0;
   }
 
+  /** For how many seconds someone has to look at one thing before its card shows. */
+  public static double fileCardDelay() {
+    return number(world, "FILE_CARD", "DELAY");
+  }
+
   public static boolean fileCardPointsToDoor() {
     return value(world, "FILE_CARD", "DOOR").getAsBoolean();
   }
@@ -268,7 +273,8 @@ public final class SettingsLoader {
         (int) number(world, group, "ENTRANCE_ROOM"),
         (int) number(world, group, "DOOR_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
-        value(world, group, "PLOTS").getAsBoolean());
+        value(world, group, "PLOTS").getAsBoolean(),
+        value(world, group, "WALLS").getAsBoolean());
   }
 
   /** How wide a street's name can get, as a share of how wide the street is. */

@@ -68,10 +68,11 @@ public record CityIcons(
    * @param path the file's, from the top of the repo
    * @param doorX where its front door meets the street, on the ground
    * @param base its plot
+   * @param built whether its building could be made
    */
   public record Icon(
       float x, float y, float z, String name, String color, String path, float doorX, float doorY,
-      float doorZ, BlockRect base, FileFacts facts) {
+      float doorZ, BlockRect base, FileFacts facts, boolean built) {
     String file() {
       return path.substring(path.lastIndexOf('/') + 1);
     }
@@ -94,6 +95,7 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Icon::doorZ,
             BASE, Icon::base,
             FACTS, Icon::facts,
+            ByteBufCodecs.BOOL, Icon::built,
             Icon::new);
   }
 
@@ -217,7 +219,8 @@ public record CityIcons(
         (float) door.y,
         (float) door.z,
         b.base(),
-        b.facts());
+        b.facts(),
+        b.lot() || buildings.has(b));
   }
 
   @Override

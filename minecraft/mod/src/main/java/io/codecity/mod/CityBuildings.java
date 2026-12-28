@@ -12,6 +12,7 @@ import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Hung;
@@ -31,7 +32,10 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** What the packs build for one city's files, each made when a chunk under it is first drawn. */
+/**
+ * What the packs build for one city's files, each made when a chunk under it is first drawn. A file
+ * with nothing in it gets a drawing of an empty plot.
+ */
 final class CityBuildings {
   /** The street's surface is at 0, and a pack counts from the first block on top of it. */
   static final int STREET = 1;
@@ -67,6 +71,9 @@ final class CityBuildings {
     }
   }
 
+  /** What a building comes to when making it goes wrong. */
+  private static final Map<Long, Part> FAILED = new HashMap<>();
+
   private final Map<String, Plan> plans = new HashMap<>();
   private final Map<Building, Marks> marks = new IdentityHashMap<>();
   private final LoadingCache<CityBuilding, Map<Long, Part>> made;
@@ -75,8 +82,11 @@ final class CityBuildings {
     if (!packs.ages().isEmpty()) {
       Eras eras = packs.eras(city);
       for (CityBuilding b : city.buildings()) {
-        if (b.lot()) continue;
-        Plan plan = Safely.make("a building for " + b.path(), () -> plan(b, eras, packs), null);
+        Plan plan =
+            Safely.make(
+                "a building for " + b.path(),
+                () -> b.lot() ? empty(b, eras, packs) : plan(b, eras, packs),
+                null);
         if (plan != null) plans.put(b.path(), plan);
       }
     }
@@ -89,7 +99,29 @@ final class CityBuildings {
                 CacheLoader.from(
                     b ->
                         Safely.make(
-                            "the building for " + b.path(), () -> make(b, builder), Map.of())));
+                            "the building for " + b.path(), () -> make(b, builder), FAILED)));
+  }
+
+  /** Null if no pack has a drawing for it, and it stays bare ground. */
+  private Plan empty(CityBuilding b, Eras eras, Packs packs) {
+    long file = number(b.path());
+    BuildingPack pack = packs.pack(eras.style(b.facts().created()), file);
+    int plot = plot(b);
+    Wanted wanted = new Wanted(plot, 0, b.color(), b.age(), file);
+    Optional<String> palette = pack.palette(file, eras.part(b.facts().created()));
+    return pack.piece(Use.EMPTY, ground(wanted))
+        .map(
+            n -> {
+              Building drawn = pack.buildings().get(n);
+              double middle = plot / 2.0;
+              Vec3 peak = new Vec3(middle, drawn.size().getY() - drawn.ground(), middle);
+              return new Plan(pack, wanted, n, palette, peak, middle, 0);
+            })
+        .orElse(null);
+  }
+
+  private static BuildingPack.Ground ground(Wanted w) {
+    return new BuildingPack.Ground(w.plot(), w.plot(), w.age(), w.file());
   }
 
   /** Null if no pack has one, and it gets a plain box. */
@@ -125,6 +157,11 @@ final class CityBuildings {
     return plans.containsKey(b.path());
   }
 
+  /** Whether it can also be made. Finding out takes as long as making it. */
+  boolean stands(CityBuilding b) {
+    return has(b) && made.getUnchecked(b) != FAILED;
+  }
+
   /** Right over the building: the middle of its upper part, at the first free height. */
   Vec3 top(CityBuilding b) {
     BlockRect r = b.base();
@@ -144,7 +181,7 @@ final class CityBuildings {
     return Math.min(b.base().maxX() - b.base().minX(), b.base().maxZ() - b.base().minZ());
   }
 
-  private static Turned turned(CityBuilding b) {
+  static Turned turned(CityBuilding b) {
     BlockRect r = b.base();
     int plot = plot(b);
     return new Turned(
@@ -183,21 +220,29 @@ final class CityBuildings {
     Map<Long, Part> out = new HashMap<>();
     Function<BlockPos, Part> at =
         to -> out.computeIfAbsent(ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new Part());
+    if (b.lot()) {
+      p.pack
+          .lay(p.building, ground(p.file), p.palette, builder)
+          .blocks()
+          .forEach((from, state) -> add(at, plot, from, state));
+      return out;
+    }
     var all = p.pack.make(p.file, p.building, p.palette, builder);
     PictureSettings as = SettingsLoader.pictures();
     if (as.shows(b.facts().picture()))
       all = p.pack.withPicture(all, p.file, p.palette, builder, b.facts().shape(), as);
-    all.blocks()
-        .forEach(
-            (from, state) -> {
-              BlockPos to = plot.place(from).above(STREET);
-              at.apply(to).blocks.add(new Spot(to, state.rotate(plot.turn())));
-            });
+    all.blocks().forEach((from, state) -> add(at, plot, from, state));
     for (Hung h : all.pictures()) {
       BlockPos to = plot.place(h.at()).above(STREET);
       Hung there = new Hung(to, plot.turn().rotate(h.out()), h.wide(), h.high());
       at.apply(to).pictures.add(new CityPictures.Of(b.path(), there));
     }
     return out;
+  }
+
+  private static void add(
+      Function<BlockPos, Part> at, Turned plot, BlockPos from, BlockState state) {
+    BlockPos to = plot.place(from).above(STREET);
+    at.apply(to).blocks.add(new Spot(to, state.rotate(plot.turn())));
   }
 }

@@ -1,6 +1,6 @@
 """The Art deco streets: cream stone with black chevrons, stepped pylons, and tall square lamps."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, drops, lanterns, mossy, overgrown, paved, pieces, plot, seat, square, thing, whole
+from streets import LAMPS, Road, bulbs, doorway as door, drops, boulders, empty_plot, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, seat, square, thing, whole
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -329,9 +329,51 @@ def kiosk():
 THINGS = pieces(bench, planter, jewel, urns, luggage, pots, telephone, barrier, clock, kiosk)
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot)
+MARKS = [
+    (4, [(0, 0, 0, "blackstone", "plot stone")]),
+    (3, [(0, 0, 0, "blackstone", "plot stone"), (0, 1, 0, "blackstone_slab[type=bottom]", "plot slab")]),
+    (4, [(0, 0, 0, "blackstone_slab[type=bottom]", "plot slab")]),
+    (4, [(0, 0, 0, "blackstone_wall", "plot post")]),
+    (2, [(0, 0, 0, "gilded_blackstone", "plot gold"), (1, 0, 0, "blackstone_slab[type=bottom]", "plot slab")]),
+    (2, [(0, 0, 0, "waxed_cut_copper_slab[type=bottom]", "plot brass")]),
+    (1, [(0, 0, 0, "blackstone", "plot stone"), (0, 1, 0, "blackstone_wall", "plot post"), (1, 0, 0, "blackstone_wall", "plot post")]),
+    *boulders(("blackstone", "plot stone"), ("blackstone_slab[type=bottom]", "plot slab")),
+]
+
+
+def plot_marks_a():
+    return plot_marks(MARKS, 7)
+
+
+def plot_marks_b():
+    return plot_marks(MARKS, 19)
+
+
+def plot_marks_c():
+    return plot_marks(MARKS, 37)
+
+
+def empty():
+    return empty_plot(("smooth_sandstone", "door path"), ("polished_blackstone_slab[type=bottom]", "site stones"), ("smooth_sandstone_slab[type=bottom]", "site step"), ("waxed_cut_copper", "site post"), ("light_weighted_pressure_plate", "site cap"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("polished_blackstone", "site goods"))
+
+
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]
 ROWS = {
+    "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("blackstone", 30), ("blackstone_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("blackstone", 25), ("blackstone_slab", 30)]},
+    "plot weeds": {"patch": 1, 0: [("air", 50), ("short_grass", 40), ("dandelion", 10)], 50: [("air", 30), ("short_grass", 50), ("fern", 20)], 100: [("short_grass", 45), ("fern", 20), ("moss_carpet", 20), ("dead_bush", 15)]},
+    "plot stone": {"patch": 1, 0: [("blackstone", 55), ("polished_blackstone_bricks", 25), ("gilded_blackstone", 20)], 50: [("blackstone", 70), ("cracked_polished_blackstone_bricks", 20), ("gilded_blackstone", 10)], 100: [("blackstone", 65), ("cracked_polished_blackstone_bricks", 35)]},
+    "plot slab": {"patch": 1, 0: [("blackstone_slab", 60), ("polished_blackstone_brick_slab", 40)], 100: [("blackstone_slab", 85), ("polished_blackstone_brick_slab", 15)]},
+    "plot post": {"patch": 1, 0: [("blackstone_wall", 60), ("polished_blackstone_brick_wall", 40)], 100: [("blackstone_wall", 85), ("polished_blackstone_brick_wall", 15)]},
+    "plot gold": {"patch": 1, 0: ["gilded_blackstone"]},
+    "plot brass": {"patch": 1, 0: ["waxed_cut_copper_slab"], 50: [("waxed_cut_copper_slab", 40), ("waxed_exposed_cut_copper_slab", 60)], 100: [("waxed_weathered_cut_copper_slab", 55), ("waxed_oxidized_cut_copper_slab", 45)]},
+    "site cap": {"patch": 1, 0: ["light_weighted_pressure_plate"], 100: [("light_weighted_pressure_plate", 55), ("polished_blackstone_pressure_plate", 45)]},
+    "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
+    "site stones": {"patch": 2, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 55), ("polished_blackstone_brick_slab", 45)], 100: [("polished_blackstone_brick_slab", 40), ("blackstone_slab", 60)]},
+    "site step": {"patch": 2, 0: ["smooth_sandstone_slab"], 100: [("smooth_sandstone_slab", 40), ("sandstone_slab", 60)]},
+    "site post": {"patch": 1, 0: ["waxed_cut_copper"], 50: [("waxed_cut_copper", 50), ("waxed_exposed_cut_copper", 50)], 100: [("waxed_weathered_cut_copper", 60), ("waxed_oxidized_cut_copper", 40)]},
+    "site rope": {"patch": 2, 0: ["iron_chain"]},
+    "site goods": {"patch": 2, 0: ["polished_blackstone"], 100: [("polished_blackstone", 40), ("blackstone", 60)]},
     "road": mossy(["smooth_sandstone"], *CREAMS),
     "road line": {50: [("polished_blackstone", 70), ("polished_blackstone_bricks", 30)], 100: [("polished_blackstone", 25), ("polished_blackstone_bricks", 35), ("blackstone", 40)]},
     "road edge": {"patch": 1, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]},

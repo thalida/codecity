@@ -179,6 +179,7 @@ final class CityStreets {
   /** The way from a building's door out onto its street. */
   private void doorway(
       StreetPlan p, CityBuilding b, CityBuildings buildings, Packs packs, Eras eras) {
+    if (look.walls() && buildings.has(b)) wall(p, b, packs, eras);
     CityBuildings.Door door = buildings.frontDoor(b).orElse(null);
     if (door == null) return;
     int plot = door.plot().wide();
@@ -203,6 +204,14 @@ final class CityStreets {
     add(
         new Piece(
             p, Use.DOORWAY, d, new Ground(plot, deep, b.age(), seed), ground));
+  }
+
+  private void wall(StreetPlan p, CityBuilding b, Packs packs, Eras eras) {
+    Turned plot = CityBuildings.turned(b);
+    Ground own =
+        new Ground(plot.wide(), plot.deep(), b.age(), CityBuildings.number(b.path()));
+    drawing(Use.WALL, own, b.facts().created(), packs, eras)
+        .ifPresent(d -> add(new Piece(p, Use.WALL, d, own, plot)));
   }
 
   List<Entrance> entrances() {
@@ -237,9 +246,14 @@ final class CityStreets {
     double last = Double.NEGATIVE_INFINITY;
     int entrance = p.use == Use.STREET ? p.pack().entrance(p.name()).deep() : 0;
     int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack().ownDepth(p.name()) : 0;
+    if (p.use == Use.WALL)
+      laid.blocks().keySet().stream()
+          .filter(b -> inTheWay(p, p.at.place(b)))
+          .forEach(gone::add);
     record Stands(Set<BlockPos> blocks, int near, int far) {}
+    // A plot's wall is all one thing, but only opens where it has to.
     List<Stands> all =
-        laid.standing().stream()
+        (p.use == Use.WALL ? List.<Set<BlockPos>>of() : laid.standing()).stream()
             .map(
                 s -> {
                   var z = s.stream().mapToInt(b -> p.ground.deep() - b.getZ()).summaryStatistics();
@@ -275,7 +289,7 @@ final class CityStreets {
     Done out = new Done();
     blocks.forEach(
         (from, state) -> {
-          boolean up = stands.contains(from) && !state.isAir();
+          boolean up = (p.use == Use.WALL || stands.contains(from)) && !state.isAir();
           BlockPos to = p.at.place(from).above(CityBuildings.STREET);
           put(up ? out.stands : out.ground, to, state.rotate(p.at.turn()));
         });

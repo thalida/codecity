@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B, sl, st
-from streets import LAMPS, bulbs, doorway as door, drops, join, lanterns, mossy, overgrown, paved, pieces, plot, seat, square, thing
+from streets import LAMPS, bulbs, doorway as door, drops, boulders, empty_plot, join, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, seat, square, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -353,9 +353,48 @@ def news_stand():
 THINGS = pieces(luggage, book_barrow, railing, bench, flower_tubs, post_box, coal, barrow, news_stand)
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot)
+MARKS = [
+    (4, [(0, 0, 0, "brick_wall", "plot post")]),
+    (3, [(0, 0, 0, "bricks", "plot stone"), (0, 1, 0, "brick_slab[type=bottom]", "plot slab")]),
+    (3, [(0, 0, 0, "brick_slab[type=bottom]", "plot slab")]),
+    (4, [(0, 0, 0, "nether_brick_fence", "plot stake"), (1, 0, 0, "nether_brick_fence", "plot stake")]),
+    (2, [(0, 0, 0, "nether_brick_fence", "plot stake")]),
+    (2, [(0, 0, 0, "brick_wall", "plot post"), (1, 0, 0, "nether_brick_fence", "plot stake")]),
+    (2, [(0, 0, 0, "azalea", "plot bush")]),
+    *boulders(("bricks", "plot stone"), ("brick_slab[type=bottom]", "plot slab")),
+]
+
+
+def plot_marks_a():
+    return plot_marks(MARKS, 5)
+
+
+def plot_marks_b():
+    return plot_marks(MARKS, 17)
+
+
+def plot_marks_c():
+    return plot_marks(MARKS, 31)
+
+
+def empty():
+    return empty_plot(("bricks", "door path"), ("bricks", "site stones"), ("smooth_stone_slab[type=bottom]", "site step"), ("nether_brick_fence", "site post"), ("lantern", "door lamp"), lambda way: ("nether_brick_fence", "site post"), ("bricks", "site stones"))
+
+
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 STONES = {0: ["stone_bricks"], 50: [("stone_bricks", 70), ("cracked_stone_bricks", 30)], 100: [("stone_bricks", 20), ("cracked_stone_bricks", 30), ("mossy_stone_bricks", 50)]}
 ROWS = {
+    "plot filler": {"patch": 1, 0: [("air", 15), ("fern", 25), ("bricks", 25), ("brick_slab", 20), ("azalea", 15)], 100: [("air", 10), ("fern", 30), ("mud_bricks", 30), ("mossy_stone_brick_slab", 30)]},
+    "plot weeds": {"patch": 1, 0: [("air", 45), ("fern", 35), ("azure_bluet", 10), ("pink_tulip", 10)], 50: [("air", 25), ("fern", 45), ("short_grass", 20), ("moss_carpet", 10)], 100: [("fern", 45), ("short_grass", 20), ("moss_carpet", 20), ("dead_bush", 15)]},
+    "plot stone": {"patch": 1, 0: [("bricks", 75), ("mud_bricks", 25)], 50: [("bricks", 50), ("mud_bricks", 50)], 100: [("bricks", 25), ("mud_bricks", 45), ("mossy_stone_bricks", 30)]},
+    "plot slab": {"patch": 1, 0: [("brick_slab", 75), ("mud_brick_slab", 25)], 50: [("brick_slab", 50), ("mud_brick_slab", 50)], 100: [("brick_slab", 25), ("mud_brick_slab", 45), ("mossy_stone_brick_slab", 30)]},
+    "plot post": {"patch": 1, 0: [("brick_wall", 75), ("granite_wall", 25)], 50: [("brick_wall", 50), ("granite_wall", 50)], 100: [("brick_wall", 25), ("granite_wall", 45), ("mossy_stone_brick_wall", 30)]},
+    "plot stake": {"patch": 1, 0: ["nether_brick_fence"]},
+    "plot bush": {"patch": 1, 0: [("azalea", 55), ("flowering_azalea", 45)], 50: ["azalea"], 100: [("azalea", 60), ("dead_bush", 40)]},
+    "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
+    "site stones": {"patch": 2, 0: ["bricks"], 50: [("bricks", 75), ("mud_bricks", 25)], 100: [("bricks", 45), ("mud_bricks", 35), ("mossy_stone_bricks", 20)]},
+    "site step": {"patch": 2, 0: ["smooth_stone_slab"], 50: [("smooth_stone_slab", 50), ("cobblestone_slab", 50)], 100: [("cobblestone_slab", 40), ("mossy_cobblestone_slab", 60)]},
+    "site post": {"patch": 2, 0: ["nether_brick_fence"]},
     "lane": mossy(["mud_bricks"], [("mud_bricks", 65), ("coarse_dirt", 35)], [("mud_bricks", 30), ("coarse_dirt", 70)]),
     "road": mossy(["bricks"], [("bricks", 75), ("mud_bricks", 25)], [("bricks", 45), ("mud_bricks", 55)]),
     "road middle": STONES,

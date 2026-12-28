@@ -1,6 +1,7 @@
 """Draws the pieces a style lays on its streets. x runs across the road, z from its open end to its
 entrance, and y is 0 at the ground. The middle column repeats, so a road can have any width."""
 
+import random
 import re
 
 GRASS = ("grass_block",)
@@ -237,6 +238,92 @@ def plot():
     r.across = r.back = [(1, 7), (8, 8)]
     r.ground(lambda x, z: ("grass_block", "plot ground"))
     r.cover(edge=r.wide)
+    return r
+
+
+MARKS_WIDE = 28
+MARKS_REACH = 3  # how far into the plot a mark can step
+
+
+def plot_marks(kinds, seed):
+    """What marks where a plot ends: loose things along its sides and back, that step in and out of the
+    plot with weeds around them. kinds is (how often, parts) for each; a part is (steps along, blocks up,
+    steps in, block, label). "plot filler" and "plot weeds" are up to the style's rows."""
+    dice = random.Random(seed)
+    r = Road(MARKS_WIDE, MARKS_WIDE, "wall")
+    r.below = 0
+    grow = (MARKS_WIDE // 3, 2 * MARKS_WIDE // 3)
+    r.across = r.back = [(i, i) for i in grow]
+    last = MARKS_WIDE - 1
+    for place in (lambda i, inward: (i, inward), lambda i, inward: (inward, i), lambda i, inward: (last - inward, i)):
+        i = inward = 0
+        taken = {(x, z) for x, _, z in r.blocks}  # by the side before, at a corner
+        while i <= last:
+            if i in grow:
+                # This comes out several times in a row, so only blocks that differ each time.
+                for step in (0, 1):
+                    x, z = place(i, step)
+                    r.put(x, 0, z, "short_grass", "plot filler")
+                i += 1
+                continue
+            parts = dice.choices([k[1] for k in kinds], [k[0] for k in kinds])[0]
+            spots = {i + p[0] for p in parts}
+            if spots & set(grow) or max(spots) > last:
+                parts = kinds[0][1]
+                spots = {i}
+            for along, y, deeper, *spot in parts:
+                x, z = place(i + along, inward + deeper)
+                if (x, z) not in taken:
+                    r.put(x, y, z, *spot)
+            i = max(spots) + 1 + dice.choice((0, 0, 0, 1, 1, 2))
+            inward = dice.choice([n for n in range(MARKS_REACH + 1) if n != inward and abs(n - inward) < 3])
+    marks = {(x, z) for x, y, z in r.blocks if (x, y, z) in r.marks and r.marks[x, y, z] != "plot weeds"}
+    for x, z in sorted(marks):
+        for by, on in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+            inside = 0 <= by <= last and 0 <= on <= last and by not in grow and on not in grow
+            if inside and (by, 0, on) not in r.blocks and dice.random() < 0.6:
+                r.put(by, 0, on, "short_grass", "plot weeds")
+    return r
+
+
+def boulders(stone, slab, crown=None):
+    """Lumps two and three blocks across, for plot_marks. crown grows on top of the biggest."""
+    top = crown or slab
+    return [
+        (3, [(0, 0, 0, *stone), (1, 0, 0, *stone), (0, 0, 1, *stone), (1, 0, 1, *slab), (0, 1, 0, *slab)]),
+        (2, [(0, 0, 0, *slab), (1, 0, 0, *stone), (2, 0, 0, *stone), (1, 0, 1, *stone), (2, 0, 1, *slab), (1, 1, 0, *stone), (1, 2, 0, *top), (2, 1, 0, *slab)]),
+        (2, [(0, 0, 0, *stone), (1, 0, 0, *slab), (0, 0, 1, *stone), (0, 1, 1, *top)]),
+    ]
+
+
+def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
+    """The plot of a file with nothing in it: the lowest stones of a house, roped off and waiting to be
+    built on. rope(way) is the rope along x or z. Margins and stones grow together, so it stays centered."""
+    r = Road(17, 17, "empty")
+    r.across = [(2, 2), (6, 6), (10, 10), (14, 14)]
+    r.back = [(2, 2), (8, 8), (14, 14)]
+    low, high = 4, 12
+    for x in range(low, high + 1):
+        for z in range(low, high + 1):
+            r.put(x, 0, z, "coarse_dirt", "site ground")
+            if x in (low, high) or z in (low, high):
+                r.put(x, 1, z, *stones)
+    for z in range(high + 1, r.deep):
+        for x in (7, 8, 9):
+            r.put(x, 0, z, *path)
+    for x in (7, 8, 9):
+        r.put(x, 1, high, *step)
+    corners = [(x, z) for x in (low, high) for z in (low, high)]
+    for x, z in corners:
+        for y in range(1, posts + 1):
+            r.put(x, y, z, *post)
+        r.put(x, posts + 1, z, *top)
+    for i in range(low + 1, high):
+        for at, way in (((i, low), "x"), ((low, i), "z"), ((high, i), "z")):
+            if rope:
+                r.put(at[0], posts, at[1], *rope(way))
+    for x, y, z in ((8, 1, 6), (9, 1, 6), (8, 1, 7), (8, 2, 6)):
+        r.put(x, y, z, *goods)
     return r
 
 

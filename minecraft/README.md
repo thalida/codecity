@@ -26,6 +26,8 @@ just mc-look owner/repo gates-0 # only the first era's gates by day, four of eac
 just mc-look owner/repo life # only fireflies on its newest street and fog on its oldest
 just mc-look owner/repo gem # only the gem at the start, from near and far
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
+just mc-look owner/repo plots # only the walls around a few plots
+just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-update              # put the mod in the Modrinth app on this Mac
@@ -128,7 +130,8 @@ turn them off or change how many there are. `studio/tools/markers.py` draws the 
 street you are on or whose sign you look at.
 `FileCard` finds it from the block in the middle of the screen, and `FileFacts`
 words it. Its arrow turns towards the front door as you move, and goes away once you face it. The `FILE_CARD`
-settings turn it off, move it to the left, middle or right, or change how far it reaches.
+settings turn it off, move it to the left, middle or right, or change how far it reaches and how long
+you have to look at something before it shows.
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
 buildings, streets and chunks are made through `Safely`: what fails is left out and logged. What

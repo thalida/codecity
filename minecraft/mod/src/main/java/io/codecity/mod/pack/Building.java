@@ -80,6 +80,10 @@ public record Building(
     DOORWAY,
     /** The ground of a plot, wherever its building leaves it free. */
     PLOT,
+    /** What marks the sides and the back of a plot, for its own building. */
+    WALL,
+    /** The whole plot of a file with nothing in it, waiting to be built on. */
+    EMPTY,
     /** Something beside a road, as big as it is drawn, with its back to the edge. */
     THING,
     /** A frame for a picture, set into a wall, with its front the way the wall faces. */

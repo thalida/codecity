@@ -95,7 +95,7 @@ final class PreviewTab extends EditorScreen.Tab {
             (float) top.x, (float) top.y, (float) top.z, name, color,
             path(name),
             (float) door.x, (float) door.y, (float) door.z,
-            new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts()));
+            new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts(), true));
   }
 
   private static String path(String name) {
@@ -179,6 +179,7 @@ final class PreviewTab extends EditorScreen.Tab {
   /** A billboard as long as a street, or as narrow as an alley, would be a strange first look. */
   private static void use(Use now) {
     if (now == Use.BILLBOARD && use != now) wide = deep = BOARD;
+    if ((now == Use.WALL || now == Use.EMPTY) && use != now) wide = deep = USUAL;
     use = now;
   }
 

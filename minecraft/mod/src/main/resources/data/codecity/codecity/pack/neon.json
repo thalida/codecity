@@ -66,6 +66,19 @@
     "mossy red paint",
     "mossy white paint",
     "mossy wall",
+    "plot filler",
+    "plot weeds",
+    "plot stone",
+    "plot slab",
+    "plot post",
+    "plot glow",
+    "plot crystal",
+    "site cap",
+    "site ground",
+    "site stones",
+    "site step",
+    "site post",
+    "site goods",
     "road",
     "road edge",
     "road light",
@@ -943,6 +956,347 @@
             {
               "block": "light_gray_concrete",
               "percent": 70
+            }
+          ]
+        },
+        "plot filler": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 15
+            },
+            {
+              "block": "warped_roots",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 10
+            },
+            {
+              "block": "warped_roots",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 25
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 25
+            }
+          ]
+        },
+        "plot weeds": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 45
+            },
+            {
+              "block": "warped_roots",
+              "percent": 55
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 25
+            },
+            {
+              "block": "warped_roots",
+              "percent": 60
+            },
+            {
+              "block": "short_grass",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "warped_roots",
+              "percent": 55
+            },
+            {
+              "block": "short_grass",
+              "percent": 20
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 15
+            },
+            {
+              "block": "dead_bush",
+              "percent": 10
+            }
+          ]
+        },
+        "plot stone": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 55
+            },
+            {
+              "block": "blackstone",
+              "percent": 45
+            }
+          ]
+        },
+        "plot slab": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 55
+            },
+            {
+              "block": "blackstone_slab",
+              "percent": 45
+            }
+          ]
+        },
+        "plot post": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate_wall",
+              "percent": 55
+            },
+            {
+              "block": "blackstone_wall",
+              "percent": 45
+            }
+          ]
+        },
+        "plot glow": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "crying_obsidian",
+              "percent": 70
+            },
+            {
+              "block": "amethyst_block",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "crying_obsidian",
+              "percent": 65
+            },
+            {
+              "block": "obsidian",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "crying_obsidian",
+              "percent": 30
+            },
+            {
+              "block": "obsidian",
+              "percent": 70
+            }
+          ]
+        },
+        "plot crystal": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 65
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 35
+            }
+          ],
+          "50": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 35
+            },
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 65
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 45
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 55
+            }
+          ]
+        },
+        "site cap": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 60
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 20
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 80
+            }
+          ]
+        },
+        "site ground": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "coarse_dirt",
+              "percent": 65
+            },
+            {
+              "block": "grass_block",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 20
+            },
+            {
+              "block": "grass_block",
+              "percent": 30
+            },
+            {
+              "block": "moss_block",
+              "percent": 50
+            }
+          ]
+        },
+        "site stones": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 75
+            },
+            {
+              "block": "purple_concrete",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 30
+            },
+            {
+              "block": "purple_concrete",
+              "percent": 30
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 40
+            }
+          ]
+        },
+        "site step": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 60
+            }
+          ]
+        },
+        "site post": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 60
+            }
+          ]
+        },
+        "site goods": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "amethyst_block",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 45
+            },
+            {
+              "block": "tuff",
+              "percent": 55
             }
           ]
         },
@@ -3672,6 +4026,347 @@
             {
               "block": "light_gray_concrete",
               "percent": 70
+            }
+          ]
+        },
+        "plot filler": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 15
+            },
+            {
+              "block": "warped_roots",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 10
+            },
+            {
+              "block": "warped_roots",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 25
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 25
+            }
+          ]
+        },
+        "plot weeds": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 45
+            },
+            {
+              "block": "warped_roots",
+              "percent": 55
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 25
+            },
+            {
+              "block": "warped_roots",
+              "percent": 60
+            },
+            {
+              "block": "short_grass",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "warped_roots",
+              "percent": 55
+            },
+            {
+              "block": "short_grass",
+              "percent": 20
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 15
+            },
+            {
+              "block": "dead_bush",
+              "percent": 10
+            }
+          ]
+        },
+        "plot stone": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 55
+            },
+            {
+              "block": "blackstone",
+              "percent": 45
+            }
+          ]
+        },
+        "plot slab": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 55
+            },
+            {
+              "block": "blackstone_slab",
+              "percent": 45
+            }
+          ]
+        },
+        "plot post": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate_wall",
+              "percent": 55
+            },
+            {
+              "block": "blackstone_wall",
+              "percent": 45
+            }
+          ]
+        },
+        "plot glow": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "crying_obsidian",
+              "percent": 70
+            },
+            {
+              "block": "amethyst_block",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "crying_obsidian",
+              "percent": 65
+            },
+            {
+              "block": "obsidian",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "crying_obsidian",
+              "percent": 30
+            },
+            {
+              "block": "obsidian",
+              "percent": 70
+            }
+          ]
+        },
+        "plot crystal": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 65
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 35
+            }
+          ],
+          "50": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 35
+            },
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 65
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 45
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 55
+            }
+          ]
+        },
+        "site cap": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 60
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 20
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 80
+            }
+          ]
+        },
+        "site ground": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "coarse_dirt",
+              "percent": 65
+            },
+            {
+              "block": "grass_block",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 20
+            },
+            {
+              "block": "grass_block",
+              "percent": 30
+            },
+            {
+              "block": "moss_block",
+              "percent": 50
+            }
+          ]
+        },
+        "site stones": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 75
+            },
+            {
+              "block": "purple_concrete",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 30
+            },
+            {
+              "block": "purple_concrete",
+              "percent": 30
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 40
+            }
+          ]
+        },
+        "site step": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 60
+            }
+          ]
+        },
+        "site post": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 60
+            }
+          ]
+        },
+        "site goods": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "amethyst_block",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 45
+            },
+            {
+              "block": "tuff",
+              "percent": 55
             }
           ]
         },
@@ -6415,6 +7110,347 @@
             {
               "block": "light_gray_concrete",
               "percent": 70
+            }
+          ]
+        },
+        "plot filler": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 15
+            },
+            {
+              "block": "warped_roots",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 30
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "air",
+              "percent": 10
+            },
+            {
+              "block": "warped_roots",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 25
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 25
+            }
+          ]
+        },
+        "plot weeds": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "air",
+              "percent": 45
+            },
+            {
+              "block": "warped_roots",
+              "percent": 55
+            }
+          ],
+          "50": [
+            {
+              "block": "air",
+              "percent": 25
+            },
+            {
+              "block": "warped_roots",
+              "percent": 60
+            },
+            {
+              "block": "short_grass",
+              "percent": 15
+            }
+          ],
+          "100": [
+            {
+              "block": "warped_roots",
+              "percent": 55
+            },
+            {
+              "block": "short_grass",
+              "percent": 20
+            },
+            {
+              "block": "moss_carpet",
+              "percent": 15
+            },
+            {
+              "block": "dead_bush",
+              "percent": 10
+            }
+          ]
+        },
+        "plot stone": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 55
+            },
+            {
+              "block": "blackstone",
+              "percent": 45
+            }
+          ]
+        },
+        "plot slab": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 55
+            },
+            {
+              "block": "blackstone_slab",
+              "percent": 45
+            }
+          ]
+        },
+        "plot post": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "cobbled_deepslate_wall",
+              "percent": 55
+            },
+            {
+              "block": "blackstone_wall",
+              "percent": 45
+            }
+          ]
+        },
+        "plot glow": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "crying_obsidian",
+              "percent": 70
+            },
+            {
+              "block": "amethyst_block",
+              "percent": 30
+            }
+          ],
+          "50": [
+            {
+              "block": "crying_obsidian",
+              "percent": 65
+            },
+            {
+              "block": "obsidian",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "crying_obsidian",
+              "percent": 30
+            },
+            {
+              "block": "obsidian",
+              "percent": 70
+            }
+          ]
+        },
+        "plot crystal": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 65
+            },
+            {
+              "block": "large_amethyst_bud",
+              "percent": 35
+            }
+          ],
+          "50": [
+            {
+              "block": "amethyst_cluster",
+              "percent": 35
+            },
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 65
+            }
+          ],
+          "100": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 45
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 55
+            }
+          ]
+        },
+        "site cap": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 60
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 40
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 20
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 80
+            }
+          ]
+        },
+        "site ground": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "coarse_dirt",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "coarse_dirt",
+              "percent": 65
+            },
+            {
+              "block": "grass_block",
+              "percent": 35
+            }
+          ],
+          "100": [
+            {
+              "block": "coarse_dirt",
+              "percent": 20
+            },
+            {
+              "block": "grass_block",
+              "percent": 30
+            },
+            {
+              "block": "moss_block",
+              "percent": 50
+            }
+          ]
+        },
+        "site stones": {
+          "patch": 1,
+          "0": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 75
+            },
+            {
+              "block": "purple_concrete",
+              "percent": 25
+            }
+          ],
+          "100": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 30
+            },
+            {
+              "block": "purple_concrete",
+              "percent": 30
+            },
+            {
+              "block": "purple_terracotta",
+              "percent": 40
+            }
+          ]
+        },
+        "site step": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone_slab",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 60
+            }
+          ]
+        },
+        "site post": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 40
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 60
+            }
+          ]
+        },
+        "site goods": {
+          "patch": 2,
+          "0": [
+            {
+              "block": "amethyst_block",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "amethyst_block",
+              "percent": 45
+            },
+            {
+              "block": "tuff",
+              "percent": 55
             }
           ]
         },
