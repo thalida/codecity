@@ -1,0 +1,24 @@
+{
+  "feature": "codecity:blue_flowers",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "FLOWERS",
+      "count": 26,
+      "drift": 26,
+      "share": 0.35,
+      "edge": 1
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    }
+  ]
+}

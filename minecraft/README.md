@@ -63,7 +63,8 @@ They are in `mod/src/main/resources/data/codecity`: a pack's labels and palettes
 in `codecity/pack/<pack>.json`, its buildings in `structure/<pack>/`. Change them
 with `just mc-editor`, which opens a world where every building stands as real
 blocks. Save writes the changed ones back; anything unsaved is kept for next
-time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works.
+time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works, and
+[MINECRAFT-FEATURES.md](MINECRAFT-FEATURES.md) what the game offers that the mod could still use.
 
 The packs were drawn by the scripts in [studio/](studio/README.md),
 which also check every size and take pictures in the real game.

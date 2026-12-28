@@ -8,6 +8,7 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityFactoryTest;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,7 @@ class MapViewTest {
   private static final double SIZE = 128;
 
   private static CityMap map(City city) {
-    return CityMap.of(city, b -> new CityMap.Door(b.door(), 0, 0));
+    return CityMap.of(city);
   }
 
   private static CityMap.Street street(String name, int minX, int minZ, int maxX, int maxZ) {
@@ -79,7 +80,7 @@ class MapViewTest {
     CityMap city = map(CityFactoryTest.city("weighted-2000"));
     for (MapView view :
         List.of(MapView.whole(city, SIZE), new MapView(100, 0, 500, SIZE))) {
-      List<MapView.Name> names = view.names(city.streets(), 5, 0, MapViewTest::width);
+      List<MapView.Name> names = view.names(city.streets(), 5, 0, 0, MapViewTest::width);
       assertFalse(names.isEmpty());
       for (MapView.Name a : names) {
         MapView.Box box = box(a);
@@ -107,15 +108,60 @@ class MapViewTest {
     MapView view = new MapView(0, 0, 128, SIZE);
     CityMap.Street side = street("side", -2, -10, 3, 10);
     CityMap.Street main = street("main", -60, -7, 60, 8);
-    List<MapView.Name> names = view.names(List.of(side, main), 5, 0, MapViewTest::width);
+    List<MapView.Name> names = view.names(List.of(side, main), 5, 0, 0, MapViewTest::width);
     assertEquals(List.of("main"), names.stream().map(MapView.Name::text).toList());
   }
 
   @Test
-  void aNameTooLongForItsStreetIsLeftOut() {
+  void aNameTooLongForItsStreetGetsSmallerOrIsLeftOut() {
     MapView view = new MapView(0, 0, 128, SIZE);
     CityMap.Street lane = street("components", 0, 0, 20, 5);
-    assertTrue(view.names(List.of(lane), 5, 0, MapViewTest::width).isEmpty());
+    MapView.Name name = view.names(List.of(lane), 5, 5, 0, MapViewTest::width).getFirst();
+    assertTrue(name.high() < 5 && width(name.text()) * name.high() <= SIZE * 20 / 128 + 1e-6);
+    assertTrue(view.names(List.of(lane), 5, 5, 5, MapViewTest::width).isEmpty());
+  }
+
+  @Test
+  void aNameIsReadableEvenOnANarrowStreet() {
+    MapView view = new MapView(0, 0, 1000, SIZE);
+    CityMap.Street lane = street("a", -400, -2, 400, 3);
+    assertEquals(4, view.names(List.of(lane), 6, 4, 4, MapViewTest::width).getFirst().high());
+  }
+
+  @Test
+  void iconsNeverTouchEachOtherOrAName() {
+    CityMap city = map(CityFactoryTest.city("weighted-2000"));
+    MapView view = MapView.whole(city, SIZE);
+    List<MapView.Box> names =
+        view.names(city.streets(), 9, 9, 3, MapViewTest::width).stream()
+            .map(MapView.Name::on)
+            .toList();
+    List<MapView.Icon> icons =
+        view.icons(MapView.biggestFirst(city), 8, 8, 4, names, h -> h.height() / 100.0);
+    assertFalse(icons.isEmpty());
+    List<MapView.Box> all = new ArrayList<>(names);
+    for (MapView.Icon i : icons) {
+      MapView.Box box =
+          new MapView.Box(
+              i.x() - i.half(), i.y() - i.half(), i.x() + i.half(), i.y() + i.half());
+      for (MapView.Box o : all)
+        assertTrue(
+            box.right() <= o.left() || o.right() <= box.left() || box.bottom() <= o.top()
+                || o.bottom() <= box.top(),
+            box + " touches " + o);
+      all.add(box);
+    }
+  }
+
+  @Test
+  void onTheGroundIconsStayOnTheirRoofs() {
+    CityMap city = map(CityFactoryTest.city("weighted-2000"));
+    MapView view = new MapView(100, 0, 300, SIZE);
+    for (MapView.Icon i :
+        view.icons(MapView.biggestFirst(city), 5, 0, 4, List.of(), h -> 0)) {
+      double wide = view.x(i.house().at().maxX()) - view.x(i.house().at().minX());
+      assertTrue(2 * i.half() < wide);
+    }
   }
 
   @Test
@@ -123,9 +169,9 @@ class MapViewTest {
     CityMap.Street lane = street("a", -60, -4, 60, 4);
     double road = 8 / 128.0 * SIZE;
     MapView view = new MapView(0, 0, 128, SIZE);
-    MapView.Name name = view.names(List.of(lane), 2 * road, 0, MapViewTest::width).getFirst();
+    MapView.Name name = view.names(List.of(lane), 2 * road, 0, 0, MapViewTest::width).getFirst();
     assertTrue(name.high() < road && name.high() > road / 2);
-    assertTrue(view.names(List.of(lane), 2 * road, road, MapViewTest::width).isEmpty());
+    assertTrue(view.names(List.of(lane), 2 * road, 0, road, MapViewTest::width).isEmpty());
   }
 
   @Test

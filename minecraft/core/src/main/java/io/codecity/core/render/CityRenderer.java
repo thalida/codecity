@@ -90,7 +90,6 @@ public final class CityRenderer {
     return r.grow((int) Math.round(longest * SettingsLoader.worldGround()));
   }
 
-  /** Everything built close enough to a chunk to hold its ground level. */
   private Set<BlockRect> built(BlockRect chunk) {
     BlockRect around = chunk.grow(reach);
     Set<BlockRect> out = new HashSet<>(List.of(city.plaza()));
@@ -102,6 +101,13 @@ public final class CityRenderer {
       }
     out.removeIf(r -> !r.overlaps(around));
     return out;
+  }
+
+  /** Everything built close enough to a chunk to hold its ground level. */
+  public Set<BlockRect> built(int chunkX, int chunkZ) {
+    int x = chunkX * CHUNK;
+    int z = chunkZ * CHUNK;
+    return built(new BlockRect(x, z, x + CHUNK, z + CHUNK));
   }
 
   private Contents contents(long key) {

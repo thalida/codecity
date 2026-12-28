@@ -26,11 +26,20 @@
     },
     "NAME_SIZE": {
       "kind": "slider",
-      "default": 5,
+      "default": 6,
       "label": "Map name size",
-      "tip": "How tall street names on the map are. The whole map is 128 tall. At 0 there are none.",
+      "tip": "How tall street names on the map can get. The whole map is 128 tall. At 0 there are none on the ground.",
       "min": 0,
       "max": 12,
+      "step": 0.5
+    },
+    "NAME_LEAST": {
+      "kind": "slider",
+      "default": 3.5,
+      "label": "Smallest map name",
+      "tip": "How small a street's name on the map may get to fit its street. One that would have to be smaller is left out.",
+      "min": 1,
+      "max": 10,
       "step": 0.5
     },
     "MARKER_SIZE": {
@@ -59,6 +68,42 @@
       "min": 0,
       "max": 12,
       "step": 0.5
+    },
+    "FAR_HEIGHT": {
+      "kind": "slider",
+      "default": 60,
+      "label": "Map height for big names",
+      "tip": "How many blocks above the street you have to be for the map's names and icons to be at their biggest.",
+      "min": 10,
+      "max": 300,
+      "step": 10
+    },
+    "FAR_NAME_SIZE": {
+      "kind": "slider",
+      "default": 9,
+      "label": "Map name size from above",
+      "tip": "How tall street names get as you fly up, or look at the whole city. The biggest streets keep theirs when not all fit.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+    },
+    "FAR_ICON_SIZE": {
+      "kind": "slider",
+      "default": 8,
+      "label": "Map icon size from above",
+      "tip": "How wide file icons get as you fly up, or look at the whole city. The biggest buildings keep theirs, and none covers a street's name.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+    },
+    "FAR_QUIET": {
+      "kind": "slider",
+      "default": 0.45,
+      "label": "Buildings fade from above",
+      "tip": "How much the map's buildings fade behind the names and icons as you fly up, from 0 to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     "REVEAL": {
       "kind": "slider",
@@ -142,6 +187,15 @@
       "min": 1,
       "max": 200,
       "step": 1
+    },
+    "ROOM": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Longest door label",
+      "tip": "How long the label by a door may get, as a share of its building's front. A longer name loses its middle, so its start and ending stay.",
+      "min": 0.25,
+      "max": 5,
+      "step": 0.05
     }
   },
   "FILE_CARD": {
@@ -331,6 +385,74 @@
       "min": 0.25,
       "max": 4,
       "step": 0.05
+    }
+  },
+  "WILD": {
+    "FLOWERS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Wild flowers",
+      "tip": "How many flowers grow on the land around a city: open eyeblossoms, pink petals, wildflowers and blue ones, in drifts. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Glowing plants",
+      "tip": "How many plants and crystals that glow grow on the land: torchflowers, firefly bushes, glow lichen and amethyst buds. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "MOSS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Wild moss",
+      "tip": "How many patches of moss and pale moss the land has. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "GRASS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Wild grass",
+      "tip": "How much short grass and fern grows on the land. At 0 there is none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "CALM": {
+      "kind": "slider",
+      "default": 24,
+      "label": "Calm near the city",
+      "tip": "How many blocks from any street or building it takes for plants to grow at their fullest. Next to them there are only a few. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "DRIFTS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Drift size",
+      "tip": "How big the patches that flowers and plants grow in are. 1 is about 30 blocks. Shows the next time the city is rebuilt.",
+      "min": 0.25,
+      "max": 4,
+      "step": 0.05
+    },
+    "GRASS_COLOR": {
+      "kind": "color",
+      "default": "#3f9c86",
+      "label": "Grass color",
+      "tip": "One of the two colors the grass around a city drifts between."
+    },
+    "GRASS_COLOR_2": {
+      "kind": "color",
+      "default": "#6d7fc0",
+      "label": "Second grass color",
+      "tip": "The other color the grass around a city drifts between."
     }
   },
   "PLAZA": {
@@ -904,11 +1026,20 @@
       "label": "Show the name on arrival",
       "tip": "Writes the city's name across your screen as you arrive."
     },
+    "SIZE": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Arrival name size",
+      "tip": "How big the name is, in times the size of other text. A long one is made smaller to fit your screen. Its letters and colors are those of the name in the sky.",
+      "min": 1,
+      "max": 10,
+      "step": 0.5
+    },
     "ABOUT": {
       "kind": "toggle",
       "default": true,
       "label": "Line under the name",
-      "tip": "Says whose city it is, and how many files and folders it has."
+      "tip": "Says how many files and folders the city has."
     },
     "FADE": {
       "kind": "slider",
@@ -947,6 +1078,50 @@
       "min": 1,
       "max": 200,
       "step": 1
+    }
+  },
+  "HOVER": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Light up what you look at",
+      "tip": "Makes the building or street your card is about stand out. Only you see it."
+    },
+    "GROW": {
+      "kind": "slider",
+      "default": 1.4,
+      "label": "Growth when looked at",
+      "tip": "How many times bigger the icon and names of what you look at get.",
+      "min": 1,
+      "max": 3,
+      "step": 0.1
+    },
+    "BRIGHT": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Brightness when looked at",
+      "tip": "How much whiter the icon and name of what you look at get, from 0 to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "RING": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Glow around the plot",
+      "tip": "How high the light around the plot of the building you look at is, in blocks. It has the file's color. At 0 there is none.",
+      "min": 0,
+      "max": 8,
+      "step": 0.25
+    },
+    "FADE": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Glow fades in",
+      "tip": "How many seconds what you look at takes to light up and to go back.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
     }
   }
 }

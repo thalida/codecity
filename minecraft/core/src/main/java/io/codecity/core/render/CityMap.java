@@ -2,12 +2,9 @@ package io.codecity.core.render;
 
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
-import io.codecity.core.city.CityBuilding;
 import io.codecity.core.layout.Axis;
-import io.codecity.core.layout.Facing;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * What a map of a city needs to know about it.
@@ -33,7 +30,7 @@ public record CityMap(
    * @param age how long since the last edit, from 0 (just now) towards 100
    */
   public record House(
-      BlockRect at, int height, int color, String icon, double age, Door door) {
+      BlockRect at, int height, int color, String icon, double age) {
     public double x() {
       return (at.minX() + at.maxX()) / 2.0;
     }
@@ -41,15 +38,13 @@ public record CityMap(
     public double z() {
       return (at.minZ() + at.maxZ()) / 2.0;
     }
+
+    double ground() {
+      return (double) (at.maxX() - at.minX()) * (at.maxZ() - at.minZ());
+    }
   }
 
-  /**
-   * @param out the way it faces
-   * @param x where it is, on the ground
-   */
-  public record Door(Facing out, float x, float z) {}
-
-  public static CityMap of(City city, Function<CityBuilding, Door> door) {
+  public static CityMap of(City city) {
     return new CityMap(
         city.name(),
         CityRenderer.land(city),
@@ -62,7 +57,7 @@ public record CityMap(
                 b ->
                     new House(
                         b.base(), b.lot() ? 0 : Math.max(1, b.height()),
-                        BuildingColors.ofIcon(b.color()), b.icon(), b.age(), door.apply(b)))
+                        BuildingColors.ofIcon(b.color()), b.icon(), b.age()))
             .toList());
   }
 

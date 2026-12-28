@@ -1,0 +1,24 @@
+{
+  "feature": "codecity:fireflies",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "GLOW",
+      "count": 10,
+      "drift": 18,
+      "share": 0.22,
+      "edge": 2
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    }
+  ]
+}

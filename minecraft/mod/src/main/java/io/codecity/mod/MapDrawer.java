@@ -6,6 +6,7 @@ import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
+import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.HashMap;
 import java.util.List;
@@ -57,8 +58,6 @@ public final class MapDrawer {
 
   private static final String PART = "The map";
   private static final double TITLE = 5;
-  /** A street name that would be smaller than this is left out until you are closer. */
-  private static final double READABLE = 1.5;
   private static final double COMPASS = 7;
   private static final double GEM = 6;
   /** Over every roof, for a map in a frame, where nothing may show through walls. */
@@ -143,6 +142,7 @@ public final class MapDrawer {
             : EXPLORED.getOrDefault(sent.world(), new Explored());
     double now = now();
     double tall = SettingsLoader.mapTallness();
+    MapLabels labels = SettingsLoader.mapLabels(inFrame || !here ? 1 : above(you));
     ToDoubleFunction<CityMap.House> up =
         h -> explored.has(h.x(), h.z()) ? risen(h, now) : 0;
 
@@ -159,7 +159,8 @@ public final class MapDrawer {
                             PART,
                             () ->
                                 d.what.accept(
-                                    new MapPage(at, to, city, view, explored, up, now, SettingsLoader.mapColors()))));
+                                    new MapPage(at, to, city, view, explored, up, now, SettingsLoader.mapColors(),
+                                        labels.quiet()))));
     add.accept(
         new Drawing(
             0, RenderTypes.text(WHITE),
@@ -168,15 +169,26 @@ public final class MapDrawer {
               p.houses(tall);
               p.border(6 * MapPage.STEP);
             }));
-    double icon = SettingsLoader.mapIconSize();
-    if (icon > 0)
-      add.accept(
-          new Drawing(1, RenderTypes.text(IconRenderer.SHEET), p -> p.icons(icon, tall)));
+    List<MapView.Name> names = names(city, view, labels);
+    if (labels.icon() > 0) {
+      List<MapView.Icon> icons =
+          view.icons(
+              biggestFirst(city), labels.icon(), labels.over(), MapPage.ROOM_FOR_DETAIL,
+              names.stream().map(MapView.Name::on).toList(), h -> MapPage.lean(h, tall, view));
+      // Badges can be wider than their roofs, and a taller one next to them would cut into them.
+      boolean lifted = labels.over() > 0;
+      RenderType over =
+          lifted && !inFrame
+              ? RenderTypes.textSeeThrough(IconRenderer.SHEET)
+              : RenderTypes.text(IconRenderer.SHEET);
+      float z = !lifted ? 0 : inFrame ? OVER_ALL : 7 * MapPage.STEP;
+      add.accept(new Drawing(1, over, p -> p.icons(icons, tall, labels.badge(), z)));
+    }
 
     // In your hand these show through roofs. On a wall they would show through walls too.
-    float over = inFrame ? OVER_ALL : 7 * MapPage.STEP;
+    float over = inFrame ? OVER_ALL + 2 * MapPage.STEP : 7 * MapPage.STEP;
     RenderType onTop = inFrame ? RenderTypes.text(WHITE) : RenderTypes.textSeeThrough(WHITE);
-    names(city, view).forEach(n -> name(n, pose, out, inFrame, over + MapPage.STEP));
+    names.forEach(n -> name(n, pose, out, inFrame, over + MapPage.STEP));
     add.accept(
         new Drawing(
             4, onTop,
@@ -194,12 +206,37 @@ public final class MapDrawer {
   private static MapView held(CityMap city, Vec3 you) {
     MapView all = MapView.whole(city, SIZE);
     double across = SettingsLoader.mapDistance();
-    double up = Math.max(0, you.y - CityBuildings.STREET);
+    double up = up(you);
     MapView near =
         new MapView(you.x, you.z, across, SIZE)
             .out(across + up * SettingsLoader.mapHeightZoom(), all);
+    return near.towards(all, unfolded());
+  }
+
+  private static double up(Vec3 you) {
+    return Math.max(0, you.y - CityBuildings.STREET);
+  }
+
+  /** From 0, where the map shows what is around you, to 1, where it shows the whole city. */
+  private static double unfolded() {
     double done = smooth(Math.clamp((now() - turned) / ZOOMS_IN, 0, 1));
-    return near.towards(all, whole ? done : 1 - done);
+    return whole ? done : 1 - done;
+  }
+
+  /** How much the map is for finding your way from above, from 0 to 1. */
+  private static double above(Vec3 you) {
+    double high = smooth(Math.min(1, up(you) / SettingsLoader.mapFarHeight()));
+    return Math.max(high, unfolded());
+  }
+
+  /** Sorting a big city's files takes too long to do for every picture. */
+  private record Sorted(CityMap city, List<CityMap.House> houses) {}
+
+  private static Sorted sorted = new Sorted(null, List.of());
+
+  private static List<CityMap.House> biggestFirst(CityMap city) {
+    if (sorted.city != city) sorted = new Sorted(city, MapView.biggestFirst(city));
+    return sorted.houses;
   }
 
   private static double smooth(double x) {
@@ -234,16 +271,16 @@ public final class MapDrawer {
     out.submitCustomGeometry(
         pose, RenderTypes.text(PAGE),
         (at, to) ->
-            new MapPage(at, to, null, null, null, null, 0, null)
+            new MapPage(at, to, null, null, null, null, 0, null, 0)
                 .picture(
                     part, whole / 2.0, whole / 2.0, half, MapPage.STEP, 0xFFFFFFFF, 0));
   }
 
-  private static List<MapView.Name> names(CityMap city, MapView view) {
-    double height = SettingsLoader.mapNameSize();
-    return height == 0
+  private static List<MapView.Name> names(CityMap city, MapView view, MapLabels as) {
+    return as.name() == 0
         ? List.of()
-        : view.names(city.streets(), height, READABLE, s -> width(s) * scaled(1));
+        : view.names(
+            city.streets(), as.name(), as.usual(), as.least(), s -> width(s) * scaled(1));
   }
 
   private static int width(String text) {
@@ -302,6 +339,7 @@ public final class MapDrawer {
     out.order(3)
         .submitText(
             pose, -font.width(line) / 2f, -font.lineHeight / 2f, line, false, as,
-            LightCoordsUtil.FULL_BRIGHT, SettingsLoader.mapColors().ink(), 0, 0);
+            LightCoordsUtil.FULL_BRIGHT, SettingsLoader.mapColors().ink(), 0,
+            SettingsLoader.mapColors().paper());
   }
 }

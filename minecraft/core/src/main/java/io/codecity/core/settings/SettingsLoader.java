@@ -171,6 +171,21 @@ public final class SettingsLoader {
         most);
   }
 
+  /** How long the label by a door may get, in fronts of its building. */
+  public static double doorLabelRoom() {
+    return number(world, "DOOR_LABELS", "ROOM");
+  }
+
+  public static HoverLook hover() {
+    String own = "HOVER";
+    return new HoverLook(
+        value(world, own, "SHOWN").getAsBoolean(),
+        number(world, own, "GROW"),
+        number(world, own, "BRIGHT"),
+        number(world, own, "RING"),
+        number(world, own, "FADE"));
+  }
+
   /** How many blocks away a building can be to show its file's card. 0 is never. */
   public static double fileCardDistance(boolean flying) {
     boolean shown = value(world, "FILE_CARD", "SHOWN").getAsBoolean();
@@ -308,6 +323,23 @@ public final class SettingsLoader {
         (int) number(world, "PLAINS", "RISE"));
   }
 
+  public static WildLook wild() {
+    String own = "WILD";
+    return new WildLook(
+        Map.of(
+            "FLOWERS", number(world, own, "FLOWERS"),
+            "GLOW", number(world, own, "GLOW"),
+            "GRASS", number(world, own, "GRASS"),
+            "MOSS", number(world, own, "MOSS")),
+        number(world, own, "CALM"),
+        number(world, own, "DRIFTS"));
+  }
+
+  /** The two colors a city's grass goes between. */
+  public static List<Integer> wildGrass() {
+    return List.of(solidRgb("WILD", "GRASS_COLOR"), solidRgb("WILD", "GRASS_COLOR_2"));
+  }
+
   public static double plainsHills() {
     return number(world, "PLAINS", "HILLS");
   }
@@ -418,6 +450,7 @@ public final class SettingsLoader {
     String own = "CITY_TITLE";
     return new TitleLook(
         value(world, own, "SHOWN").getAsBoolean(),
+        number(world, own, "SIZE"),
         value(world, own, "ABOUT").getAsBoolean(),
         number(world, own, "FADE"),
         number(world, own, "STAY"));
@@ -451,9 +484,31 @@ public final class SettingsLoader {
     return number(world, "CITY_MAP", "DISTANCE");
   }
 
-  /** How tall street names on a map are, where the map is 128. None show at 0. */
-  public static double mapNameSize() {
-    return number(world, "CITY_MAP", "NAME_SIZE");
+  /**
+   * How a map shows names and icons.
+   *
+   * @param above from 0, on the ground, to 1, as high up as the settings go
+   */
+  public static MapLabels mapLabels(double above) {
+    String map = "CITY_MAP";
+    double name = number(world, map, "NAME_SIZE");
+    double icon = number(world, map, "ICON_SIZE");
+    double least = Math.min(name, number(world, map, "NAME_LEAST"));
+    double far = number(world, map, "FAR_NAME_SIZE");
+    double farIcon = number(world, map, "FAR_ICON_SIZE");
+    return new MapLabels(
+        between(name, far, above), between(least, far, above), least,
+        between(icon, farIcon, above), farIcon * above,
+        badgeDarkness() * above, number(world, map, "FAR_QUIET") * above);
+  }
+
+  private static double between(double from, double to, double by) {
+    return from + (to - from) * by;
+  }
+
+  /** How many blocks up the map is at its plainest. */
+  public static double mapFarHeight() {
+    return number(world, "CITY_MAP", "FAR_HEIGHT");
   }
 
   public static double mapMarkerSize() {
@@ -463,11 +518,6 @@ public final class SettingsLoader {
   /** How high buildings stand up from the map. They lie flat at 0. */
   public static double mapTallness() {
     return number(world, "CITY_MAP", "TALLNESS");
-  }
-
-  /** The most an icon on a roof measures, where the map is 128. None show at 0. */
-  public static double mapIconSize() {
-    return number(world, "CITY_MAP", "ICON_SIZE");
   }
 
   /** How many more blocks the map shows for every block you are up. */

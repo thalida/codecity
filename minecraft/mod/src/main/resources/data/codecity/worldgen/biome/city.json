@@ -15,12 +15,15 @@
         }
       },
       "modifier": "overlay"
-    }
+    },
+    "minecraft:gameplay/eyeblossom_open": true
   },
   "carvers": [],
   "downfall": 0.4,
   "effects": {
-    "water_color": "#3f76e4"
+    "water_color": "#3f76e4",
+    "grass_color": "#4fa08c",
+    "foliage_color": "#4f8f86"
   },
   "features": [
     [],
@@ -33,10 +36,17 @@
     [],
     [],
     [
-      "minecraft:patch_tall_grass_2",
-      "minecraft:patch_bush",
-      "minecraft:flower_plains",
-      "minecraft:patch_grass_plain"
+      "codecity:wild_moss",
+      "codecity:wild_pale_moss",
+      "codecity:wild_grass",
+      "codecity:eyeblossoms",
+      "codecity:petals",
+      "codecity:wildflowers",
+      "codecity:blue_flowers",
+      "codecity:torchflowers",
+      "codecity:fireflies",
+      "codecity:glowing_ground",
+      "codecity:crystals"
     ]
   ],
   "has_precipitation": false,

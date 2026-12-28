@@ -177,11 +177,16 @@ public final class FileCard {
   }
 
   private static void draw(GuiGraphicsExtractor g) {
-    Entity eye = Minecraft.getInstance().getCameraEntity();
+    Minecraft mc = Minecraft.getInstance();
+    Entity eye = mc.getCameraEntity();
     if (eye == null) return;
+    // From up in the air there is no way to a door to follow.
+    boolean flying = mc.player.getAbilities().flying;
     int room = g.guiWidth() - 2 * PAD;
     if (seen != null)
-      draw(g, seen, toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), PAD, PAD, room);
+      draw(
+          g, seen, flying ? null : toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), PAD,
+          PAD, room);
     else if (on != null) draw(g, on, PAD, PAD, room);
   }
 
@@ -198,10 +203,13 @@ public final class FileCard {
 
   /**
    * Draws a file's card where the settings put it in its room, made smaller if it's wider than that.
+   *
+   * @param door null to leave the way there out
    */
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int left, int top, int room) {
-    boolean points = SettingsLoader.fileCardPointsToDoor() && !door.found() && file.built();
+    boolean points =
+        door != null && SettingsLoader.fileCardPointsToDoor() && !door.found() && file.built();
     Line last = points ? new Line(door.says(), WHITE) : null;
     if (!file.built()) last = new Line("This building couldn't be made", WHITE);
     LocalDate today = LocalDate.now();

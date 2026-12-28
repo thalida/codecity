@@ -27,8 +27,9 @@ public record MapColors(int paper, int ink, int grass, int earth, int light) {
     return mix(ink, paper, 0.73);
   }
 
-  public int door() {
-    return mix(ink, paper, 0.07);
+  /** A building's own color with the ground showing through, from 0 to 1. */
+  public int quiet(int color, double much) {
+    return mix(color, grass, much);
   }
 
   private static int mix(int from, int to, double much) {

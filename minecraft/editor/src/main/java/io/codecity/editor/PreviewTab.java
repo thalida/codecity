@@ -46,6 +46,8 @@ final class PreviewTab extends EditorScreen.Tab {
   private static int age;
   private static long file;
   private static Picture picture = Picture.NONE;
+  /** Whether it glows as it does for someone looking at it. */
+  private static boolean looked;
   /** Which light was asked for in which pack, until another one is opened. */
   private static Lit lit;
 
@@ -130,6 +132,11 @@ final class PreviewTab extends EditorScreen.Tab {
             width, 0, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
             folder(), ui.draft().air()));
+  }
+
+  List<Record> lookedAt() {
+    if (!looked || made() == null) return List.of();
+    return List.copyOf(made().use() == Use.BUILDING ? icon() : street());
   }
 
   /** Behind the start of the widest street, as it is for a big city's main street. */
@@ -253,6 +260,9 @@ final class PreviewTab extends EditorScreen.Tab {
     ui.button("Another one like this", x + 6, y + 8, w - 12, Ui.Style.GO, () -> file++);
     y = ui.heading("Light", x + 7, y + 38);
     ui.dayOrNight(x + 6, y, w - 12, atNight(), night -> lit = new Lit(ui.packId(), night));
+    ui.button(
+        "As when looked at", x + 6, y + 26, w - 12, looked ? Ui.Style.ON : Ui.Style.PLAIN,
+        () -> looked = !looked);
     choices();
     card();
   }

@@ -2,6 +2,8 @@ package io.codecity.mod;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.codecity.core.render.BlockRect;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -49,6 +51,11 @@ final class CityChunkGenerator extends ChunkGenerator {
     super(new FixedBiomeSource(biome));
     this.biome = biome;
     this.city = city;
+  }
+
+  /** Everything built near a chunk, for what grows around it. */
+  Collection<BlockRect> built(int chunkX, int chunkZ) {
+    return city.get().map(c -> c.ground().built(chunkX, chunkZ)).orElse(Set.of());
   }
 
   @Override

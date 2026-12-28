@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.city.CityFactoryTest;
-import io.codecity.core.layout.Facing;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +26,7 @@ class ExploredTest {
   void walkingEverywhereFindsEveryFile() {
     CityMap city =
         CityMap.of(
-            CityFactoryTest.city("weighted-200"), b -> new CityMap.Door(Facing.SOUTH, 0, 0));
+            CityFactoryTest.city("weighted-200"));
     Explored e = new Explored();
     assertEquals(0, e.share(city));
     assertEquals(1, Explored.EVERYTHING.share(city));

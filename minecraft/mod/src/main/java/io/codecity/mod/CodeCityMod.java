@@ -68,6 +68,7 @@ public final class CodeCityMod implements ModInitializer {
   @Override
   public void onInitialize() {
     OldLantern.register();
+    WildPlants.register();
     CityGuests.register();
     CityPictures.register();
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);

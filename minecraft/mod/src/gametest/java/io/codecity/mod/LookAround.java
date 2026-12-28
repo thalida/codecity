@@ -93,7 +93,9 @@ public final class LookAround implements FabricClientGameTest {
               if (StreetSounds.isHeard()) out.add("a hum");
               if (CityTouch.glowing() > 0) out.add("lights");
               if (CityTitle.isShown()) out.add("a title");
+              if (Hover.isLit()) out.add("a glow");
               if (ArchSounds.isPlaying()) out.add("an arch's notes");
+              if (GrassColor.isShown()) out.add("the grass");
               if (CitySky.isOver(mc.level)) out.add("the sky and fog");
               return out;
             });
@@ -562,17 +564,21 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "gem-arriving");
     for (String form : List.of("plain", "gem", "cube")) {
       game.runOnClient(mc -> gemForm(form));
-      for (int i = 0; i < 4; i++) {
-        fly(game, world, 0.5, 28, 26, 180, -15);
-        game.waitTicks(40);
-        shoot(game, "gem-form-" + form + "-" + i);
-      }
+      fly(game, world, 0.5, 28, 26, 180, -15);
+      game.waitTicks(40);
+      shoot(game, "gem-form-" + form);
     }
     game.runOnClient(mc -> gemForm("gem"));
     for (int up : new int[] {20, 50, 75}) {
       fly(game, world, 0.5, 2, -30, 0, -up);
       game.waitTicks(60);
       shoot(game, "gem-look-up-" + up);
+    }
+    // Right under it the name has to stay upright whichever way you turn.
+    for (int turned : new int[] {0, 100, 200}) {
+      fly(game, world, 0.5, 2, 9, turned, -84);
+      game.waitTicks(60);
+      shoot(game, "gem-under-" + turned);
     }
     fly(game, world, 0.5, 3, 40, 180, -15);
     shoot(game, "gem-behind");
@@ -629,6 +635,10 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "land-above");
     fly(game, world, all.maxX() + 20, 110, all.maxZ() + 60, 135, 35);
     shoot(game, "land-high");
+    fly(game, world, all.maxX() + 70, 4, all.minZ() / 2.0, -60, 12);
+    shoot(game, "land-near");
+    fly(game, world, all.maxX() + 12, 4, all.maxZ() / 2.0, 90, 10);
+    shoot(game, "land-edge");
   }
 
   private static void gemForm(String form) {
@@ -899,6 +909,10 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(6);
     }
     shoot(game, "map-around");
+    for (int up : new int[] {25, 60, 140}) {
+      fly(game, world, sign.x, up, sign.z, -45, 60);
+      shoot(game, "map-up-" + up);
+    }
     game.getInput().pressKey(o -> o.keyUse);
     game.waitTicks(20);
     shoot(game, "map-whole");

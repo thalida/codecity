@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.render.Shortened;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
@@ -34,6 +35,13 @@ record FloatingLabel(
   static double height(String name, double asked, double room) {
     Font font = Minecraft.getInstance().font;
     return Math.min(asked, room * font.lineHeight / Math.max(1, font.width(name)));
+  }
+
+  /** A name without its middle, if it would be longer than the room next to an icon. */
+  static String shortened(String name, double iconSize, double size, double room) {
+    Font font = Minecraft.getInstance().font;
+    double free = room - iconSize - (iconSize == 0 ? 0 : GAP * size);
+    return Shortened.of(name, free / size * font.lineHeight, font::width);
   }
 
   /**

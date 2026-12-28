@@ -1,0 +1,24 @@
+{
+  "feature": "codecity:crystals",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "GLOW",
+      "count": 12,
+      "drift": 10,
+      "share": 0.1,
+      "edge": 3
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    }
+  ]
+}

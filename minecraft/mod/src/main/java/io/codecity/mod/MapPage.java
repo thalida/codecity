@@ -10,6 +10,7 @@ import io.codecity.core.render.MapView;
 import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.ToDoubleFunction;
 import net.fabricmc.api.EnvType;
@@ -22,14 +23,16 @@ import net.minecraft.util.LightCoordsUtil;
  * and its buildings stand up from the page.
  *
  * @param up how far a house has risen, from 0 where nobody has been to 1
+ * @param quiet how much buildings fade into the ground, from 0 to 1
  */
 @Environment(EnvType.CLIENT)
 record MapPage(
     PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, Explored explored,
-    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors) {
+    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors, double quiet) {
   /** Minecraft's own step between what lies over what on a map. */
   static final float STEP = -0.01f;
 
+  private static final int WHITE = 0xFFFFFFFF;
   private static final double LINE = 0.35;
 
   /** How far north a roof leans for how high it is, so the walls facing you show. */
@@ -38,7 +41,7 @@ record MapPage(
   /** Smaller than this on the page, a house is only a dab of color. */
   private static final double SMALL = 1.5;
 
-  private static final double ROOM_FOR_DETAIL = 4;
+  static final double ROOM_FOR_DETAIL = 4;
   private static final double WINDOW = 2.2;
   private static final int MOST_WINDOWS = 6;
 
@@ -151,6 +154,10 @@ record MapPage(
 
   /** How high a house stands on the page. Tall ones are held back, or they would hide the rest. */
   private double rise(CityMap.House h, double tall) {
+    return rise(h, tall, view);
+  }
+
+  private static double rise(CityMap.House h, double tall, MapView view) {
     double most = Math.max(1, h.at().maxX() - h.at().minX());
     return h.height() == 0
         ? 0
@@ -175,7 +182,7 @@ record MapPage(
       flat(b, 5 * STEP, colors.earth());
       return;
     }
-    int color = ARGB.opaque(h.color());
+    int color = colors.quiet(ARGB.opaque(h.color()), quiet);
     if (wide < SMALL) {
       flat(b, 5 * STEP, color);
       return;
@@ -203,7 +210,6 @@ record MapPage(
     flat(inset(roof), z + STEP, color);
     if (wide < ROOM_FOR_DETAIL) return;
     windows(h, b, high);
-    door(h, b, high);
   }
 
   /** The newer the last edit, the more windows are lit. */
@@ -223,7 +229,7 @@ record MapPage(
         double right = b.left() + (i + 0.72) * room;
         onWall(
             b, high, left, right, low, top,
-            lit ? colors.light() : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f));
+            colors.quiet(lit ? colors.light() : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f), quiet));
       }
   }
 
@@ -239,57 +245,21 @@ record MapPage(
         left, y - top * high * LEAN, (float) (near - top * high), color);
   }
 
-  /** A step on the ground, and an arrow on the roof that shows even when the house hides the step. */
-  private void door(CityMap.House h, MapView.Box b, double high) {
-    double x = view.x(h.door().x());
-    double y = view.y(h.door().z());
-    // The page's edge may have cut that part of the house off.
-    if (x < 0 || y < 0 || x > view.size() || y > view.size()) return;
-    double outX = 0;
-    double outY = 0;
-    switch (h.door().out()) {
-      case NORTH -> outY = -1;
-      case SOUTH -> outY = 1;
-      case WEST -> outX = -1;
-      case EAST -> outX = 1;
+  /** Each file's icon, on its roof or on a dark badge over it. Needs the icons' own picture. */
+  void icons(List<MapView.Icon> icons, double tall, double badge, float over) {
+    for (MapView.Icon i : icons) {
+      if (up.applyAsDouble(i.house()) != 1) continue;
+      float z = over == 0 ? (float) (8 * STEP - rise(i.house(), tall)) : over;
+      if (badge > 0)
+        picture(FileIcons.BADGE, i.x(), i.y(), i.half(), z, ARGB.white((float) badge), 0);
+      int own = ARGB.srgbLerp((float) badge, WHITE, ARGB.opaque(i.house().color()));
+      picture(FileIcons.spot(i.house().icon()), i.x(), i.y(), i.half(), z + STEP, own, 0);
     }
-    if (outX != 0) x = outX < 0 ? b.left() : b.right();
-    else y = outY < 0 ? b.top() : b.bottom();
-    double half = 0.8;
-    flat(
-        new MapView.Box(
-            x - (outX < 0 ? 1.4 : outX > 0 ? 0 : half), y - (outY < 0 ? 1.4 : outY > 0 ? 0 : half),
-            x + (outX > 0 ? 1.4 : outX < 0 ? 0 : half), y + (outY > 0 ? 1.4 : outY < 0 ? 0 : half)),
-        6 * STEP, colors.door());
-    if (outY > 0) onWall(b, high, x - half, x + half, 0, 0.6, colors.door());
-    float z = (float) (5 * STEP - high + 2 * STEP);
-    double roofY = y - high * LEAN;
-    double tipX = x + outX * 0.9;
-    double tipY = roofY + outY * 0.9;
-    double backX = x - outX * 1.1;
-    double backY = roofY - outY * 1.1;
-    quad(
-        backX + outY * 1.2, backY - outX * 1.2, z, backX - outY * 1.2, backY + outX * 1.2, z,
-        tipX, tipY, z, tipX, tipY, z, colors.ink());
   }
 
-  /** Each file's icon, lying on its roof. Needs the icons' own picture. */
-  void icons(double most, double tall) {
-    for (CityMap.House h : city.houses()) {
-      if (h.height() == 0) continue;
-      double x = view.x(h.x());
-      double y = view.y(h.z());
-      double wide = (h.at().maxX() - h.at().minX()) * view.size() / view.blocks();
-      double half = Math.min(most, wide * 0.6) / 2;
-      double room = wide / 2;
-      if (wide < ROOM_FOR_DETAIL || x < room || y < room) continue;
-      if (x > view.size() - room || y > view.size() - room) continue;
-      if (up.applyAsDouble(h) != 1) continue;
-      double high = rise(h, tall);
-      picture(
-          FileIcons.spot(h.icon()), x, y - high * LEAN, half,
-          (float) (5 * STEP - high + 3 * STEP), 0xFFFFFFFF, 0);
-    }
+  /** How far north of its ground a house's roof is. */
+  static double lean(CityMap.House h, double tall, MapView view) {
+    return rise(h, tall, view) * LEAN;
   }
 
   /** The gem that marks the start, at the page's edge if the start is off it. */

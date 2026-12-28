@@ -8,6 +8,7 @@ import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -97,14 +98,19 @@ public final class IconRenderer {
     if (as.iconSize() > 0) {
       var shown =
           Nearest.of(
-              all, i -> new Vec3(i.x(), i.y() + middle, i.z()), i -> true, eye, as.mostIcons());
+              all, over(middle), i -> true, eye, as.mostIcons());
+      shown = Hover.with(shown, CityIcons.Icon.class, over(middle), eye);
       if (!shown.isEmpty()) icons(frame, shown, (float) as.iconSize() / 2);
     }
     if (as.nameSize() == 0) return;
     double low = as.height() + as.nameSize() / 2;
     for (Nearest<CityIcons.Icon> n :
-        Nearest.of(all, i -> new Vec3(i.x(), i.y() + low, i.z()), i -> true, eye, as.mostNames()))
+        Nearest.of(all, over(low), i -> true, eye, as.mostNames()))
       named(n.what(), 0, as.nameSize()).draw(frame, n.at(), n.clear());
+  }
+
+  private static Function<CityIcons.Icon, Vec3> over(double up) {
+    return i -> new Vec3(i.x(), i.y() + up, i.z());
   }
 
   /** The icon and name of each file where the way to its door meets the street. */
@@ -112,17 +118,21 @@ public final class IconRenderer {
     if (as.nameSize() == 0) return;
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double up = as.height() + as.nameSize() / 2;
-    for (Nearest<CityIcons.Icon> n :
-        Nearest.of(
-            all, i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ()), i -> true, eye,
-            as.mostNames()))
+    Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ());
+    var near = Nearest.of(all, place, i -> true, eye, as.mostNames());
+    for (Nearest<CityIcons.Icon> n : Hover.with(near, CityIcons.Icon.class, place, eye))
       named(n.what(), as.iconSize(), as.nameSize()).draw(frame, n.at(), n.clear());
   }
 
   private static FloatingLabel named(CityIcons.Icon i, double iconSize, double size) {
-    int color = color(i);
+    int color = lit(i);
     int outline = SettingsLoader.streetNameOutline();
-    return new FloatingLabel(i.name(), color, iconSize, i.file(), size, color, outline);
+    double front = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
+    double room = front * SettingsLoader.doorLabelRoom();
+    String file = FloatingLabel.shortened(i.file(), iconSize, size, room);
+    double grown = SettingsLoader.hover().size(Hover.of(i));
+    return new FloatingLabel(
+        i.name(), color, iconSize * grown, file, size * grown, color, outline);
   }
 
   static int color(CityIcons.Icon icon) {
@@ -130,12 +140,18 @@ public final class IconRenderer {
     return ARGB.srgbLerp((float) SettingsLoader.iconColor(), WHITE, own);
   }
 
+  /** Brighter while someone looks at its building. */
+  private static int lit(CityIcons.Icon icon) {
+    double much = Hover.of(icon) * SettingsLoader.hover().bright();
+    return ARGB.srgbLerp((float) much, color(icon), WHITE);
+  }
+
   private static void icons(
       LevelSubmitContext frame, List<Nearest<CityIcons.Icon>> shown, float half) {
     var camera = frame.levelState().cameraRenderState;
     double badge = SettingsLoader.badgeDarkness();
-    Vector3f right = camera.orientation.transform(new Vector3f(half, 0, 0));
-    Vector3f up = camera.orientation.transform(new Vector3f(0, half, 0));
+    Vector3f across = camera.orientation.transform(new Vector3f(half, 0, 0));
+    Vector3f upward = camera.orientation.transform(new Vector3f(0, half, 0));
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
@@ -143,12 +159,15 @@ public final class IconRenderer {
             RenderTypes.text(SHEET),
             (pose, out) -> {
               for (Nearest<CityIcons.Icon> n : shown) {
+                float grown = (float) SettingsLoader.hover().size(Hover.of(n.what()));
+                Vector3f right = new Vector3f(across).mul(grown);
+                Vector3f up = new Vector3f(upward).mul(grown);
                 if (badge > 0)
                   square(
                       out, pose, n.at(), FileIcons.BADGE, WHITE, n.clear() * badge, right, up);
                 Vector3f nearer = new Vector3f(n.at()).mul(1 - IN_FRONT);
                 FileIcons.Spot icon = FileIcons.spot(n.what().name());
-                square(out, pose, nearer, icon, color(n.what()), n.clear(), right, up);
+                square(out, pose, nearer, icon, lit(n.what()), n.clear(), right, up);
               }
             });
   }

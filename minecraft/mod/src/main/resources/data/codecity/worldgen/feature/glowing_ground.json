@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:glow_lichen",
+          "properties": {
+            "down": "true"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

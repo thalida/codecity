@@ -1,0 +1,24 @@
+{
+  "feature": "codecity:glowing_ground",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "GLOW",
+      "count": 30,
+      "drift": 16,
+      "share": 0.18,
+      "edge": 2
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    }
+  ]
+}

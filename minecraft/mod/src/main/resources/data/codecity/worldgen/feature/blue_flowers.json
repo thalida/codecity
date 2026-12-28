@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:allium",
+        "weight": 4
+      },
+      {
+        "data": "minecraft:blue_orchid",
+        "weight": 4
+      },
+      {
+        "data": "minecraft:cornflower",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:azure_bluet",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "feature": "codecity:wild_pale_moss",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "MOSS",
+      "count": 0.9,
+      "drift": 60,
+      "share": 0.45,
+      "edge": 6
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    }
+  ]
+}

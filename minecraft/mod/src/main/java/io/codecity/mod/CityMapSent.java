@@ -1,6 +1,5 @@
 package io.codecity.mod;
 
-import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.netty.buffer.ByteBuf;
@@ -23,12 +22,6 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.INT, BlockRect::maxX,
           ByteBufCodecs.INT, BlockRect::maxZ,
           BlockRect::new);
-  private static final StreamCodec<ByteBuf, CityMap.Door> DOOR =
-      StreamCodec.composite(
-          ByteBufCodecs.idMapper(i -> Facing.values()[i], Facing::ordinal), CityMap.Door::out,
-          ByteBufCodecs.FLOAT, CityMap.Door::x,
-          ByteBufCodecs.FLOAT, CityMap.Door::z,
-          CityMap.Door::new);
   private static final StreamCodec<ByteBuf, CityMap.House> HOUSE =
       StreamCodec.composite(
           RECT, CityMap.House::at,
@@ -36,7 +29,6 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.INT, CityMap.House::color,
           ByteBufCodecs.STRING_UTF8, CityMap.House::icon,
           ByteBufCodecs.DOUBLE, CityMap.House::age,
-          DOOR, CityMap.House::door,
           CityMap.House::new);
   private static final StreamCodec<ByteBuf, CityMap.Street> STREET =
       StreamCodec.composite(

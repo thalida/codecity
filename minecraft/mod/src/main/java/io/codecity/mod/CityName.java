@@ -2,7 +2,6 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.NameLook;
 import io.codecity.core.settings.SettingsLoader;
@@ -23,10 +22,6 @@ final class CityName {
   private static final double SIDE = 0.6;
   private static final double BOTTOM = 0.5;
   private static final double TOP = 1;
-  /** How many dots wide the light passing over is, and how long it takes from one end to the other. */
-  private static final double GLEAM_WIDE = 5;
-  private static final double GLEAM_SECONDS = 6;
-
   /** From this steep, looking up counts as looking at the very top. */
   private static final double STEEPEST = Math.toRadians(89);
 
@@ -57,11 +52,8 @@ final class CityName {
     pose.pushPose();
     pose.scale(nearer, nearer, nearer);
     pose.translate(gem.x() - eye.x, gem.y() + high - eye.y, gem.z() - eye.z);
-    pose.rotateDegrees(
-        Axis.YP, (float) Math.toDegrees(Math.atan2(eye.x - gem.x(), eye.z - gem.z())));
-    // Tilted to whoever looks, or from right under it only the bottoms of its letters would show.
-    pose.rotateDegrees(
-        Axis.XP, (float) Math.toDegrees(Math.atan2(gem.y() + high - eye.y, Math.max(aside, 0.01))));
+    // As upright as the screen itself, so it never turns over for someone right under it.
+    pose.rotate(frame.levelState().cameraRenderState.orientation);
     pose.scale((float) dot, (float) dot, (float) dot);
     pose.translate(-letters.wide() / 2.0, 0, 0);
     double time = now * look.speed();
@@ -69,7 +61,7 @@ final class CityName {
         .submitNodeCollector()
         .submitCustomGeometry(
             pose, RenderTypes.debugQuads(),
-            (p, to) -> new Drawing(p, to, letters, look, light, time).all());
+            (p, to) -> new Drawing(p, to, letters, look, new LetterColors(letters, look, light, time)).all());
     pose.popPose();
   }
 
@@ -88,7 +80,7 @@ final class CityName {
     return up;
   }
 
-  private static BlockLetters letters(String name) {
+  static BlockLetters letters(String name) {
     if (last.text().equals(name)) return last;
     try {
       last = BlockLetters.of(name);
@@ -100,8 +92,8 @@ final class CityName {
 
   /** One frame of it. Each dot is a block, with only its sides that can be seen. */
   private record Drawing(
-      PoseStack.Pose pose, VertexConsumer to, BlockLetters letters, NameLook look, GemLook light,
-      double time) {
+      PoseStack.Pose pose, VertexConsumer to, BlockLetters letters, NameLook look,
+      LetterColors colors) {
     void all() {
       int tall = letters.dots().length;
       for (int row = 0; row < tall; row++)
@@ -113,7 +105,7 @@ final class CityName {
     }
 
     private void letter(int x, int y, int row) {
-      int color = color(x, row);
+      int color = colors.at(x, row);
       float deep = (float) look.deep();
       front(x, y, deep, color);
       sides(
@@ -126,22 +118,6 @@ final class CityName {
       sides(
           x, y, -1, 0, look.edge(), letters.edged(x - 1, row), letters.edged(x + 1, row),
           letters.edged(x, row - 1), letters.edged(x, row + 1));
-    }
-
-    /** The text's color at the top, and more of the gem's colors toward the bottom. */
-    private int color(int x, int row) {
-      double across = (double) x / letters.wide();
-      int gem = light.light(time, across);
-      double down = (row - 1.0) / (BlockLetters.TALL - 1);
-      int plain = blend(look.color(), gem, look.tint() * (0.35 + 0.65 * down));
-      double round = letters.wide() + GLEAM_WIDE * 4;
-      double at = time / GLEAM_SECONDS % 1 * round - GLEAM_WIDE;
-      double off = Math.abs(x + row / 2.0 - at) / GLEAM_WIDE;
-      return blend(plain, 0xffffff, look.gleam() * Math.max(0, 1 - off));
-    }
-
-    private static int blend(int from, int into, double by) {
-      return ARGB.srgbLerp((float) Math.clamp(by, 0, 1), from, into);
     }
 
     private void front(float x, float y, float z, int color) {
@@ -164,7 +140,7 @@ final class CityName {
     private void side(int color, double bright, float... corners) {
       int shown =
           ARGB.color(
-              (int) Math.round(255 * look.opacity()), blend(0, color, bright));
+              (int) Math.round(255 * look.opacity()), LetterColors.blend(0, color, bright));
       for (int i = 0; i < corners.length; i += 3)
         to.addVertex(pose, corners[i], corners[i + 1], corners[i + 2]).setColor(shown);
     }

@@ -44,7 +44,8 @@ public final class StreetNameRenderer {
    * @param height in blocks. A long one is smaller, so it stays over its own street
    * @param clear from 0, not there for someone right under it, to 1
    */
-  private record Shown(String name, double height, Vec3 middle, double clear) {
+  private record Shown(
+      CityIcons.Street street, String name, double height, Vec3 middle, double clear) {
     private static Shown of(CityIcons.Street s, Vec3 eye) {
       String name = s.seenFrom(eye);
       double height =
@@ -66,7 +67,7 @@ public final class StreetNameRenderer {
       double tall = s.y() > s.ground() ? s.y() - s.ground() : s.width();
       double up = Math.max(tall * SettingsLoader.streetNameHeight(), height);
       return new Shown(
-          name, height,
+          s, name, height,
           new Vec3(
               s.x() + out * Math.sin(s.way()), s.ground() + up, s.z() + out * Math.cos(s.way())),
           Math.clamp((away - front) / SHOWS, 0, 1));
@@ -112,7 +113,8 @@ public final class StreetNameRenderer {
     int outline = SettingsLoader.streetNameOutline();
     double symbol = SettingsLoader.streetSymbol();
     for (Nearest<Shown> n : near) {
-      double size = n.what().height();
+      double size =
+          n.what().height() * SettingsLoader.hover().size(Hover.of(n.what().street));
       new FloatingLabel(
               FileIcons.FOLDER, ARGB.opaque(fill), size * symbol, n.what().name, size, fill, outline)
           .draw(frame, n.at(), n.clear() * n.what().clear);

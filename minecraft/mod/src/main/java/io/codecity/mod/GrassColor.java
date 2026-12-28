@@ -1,0 +1,50 @@
+package io.codecity.mod;
+
+import io.codecity.core.settings.SettingsLoader;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
+
+/** Colors the grass of a city, drifting from one color to another across the land. */
+@Environment(EnvType.CLIENT)
+public final class GrassColor {
+  private static final int KIND = 7;
+  private static final double ACROSS = 90;
+
+  /** The world and colors the grass was last drawn for. */
+  private static ClientLevel level;
+  private static List<Integer> colors = List.of();
+
+  private GrassColor() {}
+
+  static void start() {
+    ClientTickEvents.END_CLIENT_TICK.register(mc -> Safely.run("The grass", () -> check(mc)));
+  }
+
+  private static void check(Minecraft mc) {
+    List<Integer> now =
+        mc.level != null && CitySky.isOver(mc.level) ? SettingsLoader.wildGrass() : List.of();
+    boolean changed = level == mc.level && !now.equals(colors);
+    level = mc.level;
+    colors = now;
+    if (!changed || level == null) return;
+    level.clearTintCaches();
+    mc.levelExtractor.allChanged();
+  }
+
+  /** Whether the grass in view has a city's colors. */
+  static boolean isShown() {
+    return !colors.isEmpty();
+  }
+
+  public static int at(BlockPos at) {
+    List<Integer> two = SettingsLoader.wildGrass();
+    double wave = Drifts.wave(KIND, ACROSS, at.getX(), at.getZ());
+    return ARGB.srgbLerp((float) (wave + 1) / 2, two.getFirst(), two.getLast());
+  }
+}

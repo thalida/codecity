@@ -18,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Each city's map, an ordinary Minecraft map with the whole city on it, so it still shows in an item
@@ -36,14 +35,7 @@ final class CityMaps {
   }
 
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
-    return new CityMapSent(
-        world, id(world),
-        CityMap.of(
-            drawing.city(),
-            b -> {
-              Vec3 at = drawing.buildings().door(b);
-              return new CityMap.Door(b.door(), (float) at.x, (float) at.z);
-            }));
+    return new CityMapSent(world, id(world), CityMap.of(drawing.city()));
   }
 
   /** The city's picture in the colors a Minecraft map has. Slow for a big city. */

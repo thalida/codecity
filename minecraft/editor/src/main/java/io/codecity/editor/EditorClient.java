@@ -3,6 +3,7 @@ package io.codecity.editor;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
 import io.codecity.mod.GemRenderer;
+import io.codecity.mod.Hover;
 import io.codecity.mod.IconRenderer;
 import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.StreetNameRenderer;
@@ -73,6 +74,7 @@ public final class EditorClient implements ClientModInitializer {
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
     GemRenderer.alsoShow(EditorClient::gem);
+    Hover.alsoOn(EditorClient::lookedAt);
     CityLife.alsoOn(EditorClient::street);
     PictureRenderer.alsoShow(EditorClient::pictures);
     HudElementRegistry.addLast(
@@ -90,6 +92,10 @@ public final class EditorClient implements ClientModInitializer {
   /** Over the preview's building, as over a file's building in a city. */
   private static List<CityIcons.Icon> icon() {
     return previewing() instanceof PreviewTab p ? p.icon() : List.of();
+  }
+
+  private static List<Record> lookedAt() {
+    return previewing() instanceof PreviewTab p ? p.lookedAt() : List.of();
   }
 
   private static List<CityIcons.Street> street() {
