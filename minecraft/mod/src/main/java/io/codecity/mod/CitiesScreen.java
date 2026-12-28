@@ -43,11 +43,7 @@ public final class CitiesScreen extends Screen {
   private static final int GRAY = 0xFFA0A0A0;
   /** From one of the title screen's rows to the next. */
   private static final int TITLE_ROW = 24;
-  private static final List<Component> WAYS_TO_PLAY =
-      List.of(
-          Component.translatable("menu.singleplayer"),
-          Component.translatable("menu.multiplayer"),
-          Component.translatable("menu.online"));
+  private static final int TITLE_GAP = 4;
 
   private final Screen from;
   private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1);
@@ -72,21 +68,28 @@ public final class CitiesScreen extends Screen {
         });
   }
 
-  /** Under the last way to play. Those move up a row, so all the other buttons can stay. */
+  /** Under Realms, in the empty end of the row of icons, so nothing of the game's has to move. */
   private static void addTo(Screen title) {
     List<AbstractWidget> widgets = Screens.getWidgets(title);
-    List<AbstractWidget> ways =
-        widgets.stream().filter(w -> WAYS_TO_PLAY.contains(w.getMessage())).toList();
-    if (ways.isEmpty()) return;
-    AbstractWidget last = ways.getLast();
-    Button ours =
+    Component realms = Component.translatable("menu.online");
+    AbstractWidget above =
+        widgets.stream().filter(w -> w.getMessage().equals(realms)).findFirst().orElse(null);
+    if (above == null) return;
+    int y = above.getY() + TITLE_ROW;
+    int x =
+        widgets.stream()
+            .filter(w -> w.getY() < y + above.getHeight() && w.getBottom() > y)
+            .mapToInt(w -> w.getRight() + TITLE_GAP)
+            .max()
+            .orElse(above.getX());
+    Component name = Component.translatable("codecity.cities.title");
+    int needs = Minecraft.getInstance().font.width(name) + 2 * TITLE_GAP;
+    widgets.add(
+        widgets.indexOf(above) + 1,
         Button.builder(
-                Component.translatable("codecity.cities.title"),
-                b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)))
-            .bounds(last.getX(), last.getY(), last.getWidth(), last.getHeight())
-            .build();
-    ways.forEach(w -> w.setY(w.getY() - TITLE_ROW));
-    widgets.add(widgets.indexOf(last) + 1, ours);
+                name, b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)))
+            .bounds(x, y, Math.max(needs, above.getRight() - x), above.getHeight())
+            .build());
   }
 
   @Override

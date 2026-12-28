@@ -27,6 +27,7 @@ import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -52,6 +54,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -702,6 +705,7 @@ public final class LookAround implements FabricClientGameTest {
     if (!older.isEmpty()) game.runOnClient(mc -> bring(mc, Path.of(older)));
     game.setScreen(TitleScreen::new);
     game.waitTicks(60);
+    game.runOnClient(mc -> showRealmsIcons(mc.gui.screen()));
     menu(game, "title");
     game.clickScreenButton("codecity.cities.title");
     game.waitForScreen(CitiesScreen.class);
@@ -724,6 +728,24 @@ public final class LookAround implements FabricClientGameTest {
     game.getInput().pressKey(InputConstants.KEY_RETURN);
     arrive(game, "again");
     game.setScreen(TitleScreen::new);
+  }
+
+  /** The icons only show to someone signed in with news to read, which a test never is. */
+  private static void showRealmsIcons(Screen title) {
+    try {
+      Object icons = field(title.getClass(), "realmsNotificationsScreen").get(title);
+      field(icons.getClass(), "validClient").set(icons, CompletableFuture.completedFuture(true));
+      for (String has : List.of("hasUnseenNotifications", "hasUnreadNews", "trialAvailable"))
+        field(icons.getClass(), has).setBoolean(null, true);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static Field field(Class<?> in, String name) throws NoSuchFieldException {
+    Field field = in.getDeclaredField(name);
+    field.setAccessible(true);
+    return field;
   }
 
   /** A copy of a save as the mod's own world, as if an older mod had made it. */
