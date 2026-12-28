@@ -45,6 +45,8 @@ import net.minecraft.world.phys.Vec3;
 final class CityStreets {
   /** As high as something can be and still be walked over, in blocks. */
   private static final double STEP = 0.1;
+  /** Longer than any gate is deep, in blocks. */
+  private static final int ROOM = 256;
 
   /** A drawing and the ground it covers. */
   private record Piece(
@@ -154,6 +156,22 @@ final class CityStreets {
       if (road.wide() <= 0 || road.deep() <= 0) continue;
       drawing(Use.STREET, ground(p, road, look), p.facts().created(), packs, eras)
           .ifPresent(d -> out.put(path(p), gate(road, d.pack.entrance(d.name)).at()));
+    }
+    return out;
+  }
+
+  /** How deep each street's entrance will be, in blocks, by the street's path. */
+  static Map<String, Integer> gateDepths(City city, Packs packs) {
+    if (packs.ages().isEmpty()) return Map.of();
+    Eras eras = packs.eras(city);
+    StreetLook look = SettingsLoader.streetLook();
+    Map<String, Integer> out = new HashMap<>();
+    for (StreetPlan p : StreetPlan.of(city)) {
+      // The street grows by the room its gate gets, so a short one mustn't rule a deep gate out.
+      Ground longest =
+          new Ground(p.street().width(), ROOM, p.facts().age() * look.wear(), number(p));
+      drawing(Use.STREET, longest, p.facts().created(), packs, eras)
+          .ifPresent(d -> out.put(path(p), d.pack.entrance(d.name).deep()));
     }
     return out;
   }

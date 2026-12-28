@@ -25,7 +25,7 @@ class StemSolverTest {
 
   private Request request(List<Rect> rects, double prior0, double prior1, double originPad) {
     return new Request(
-        rects, Axis.X, 0, 0, new double[] {prior0, prior1}, originPad, 8, 8, 0, Kind.BUILDING,
+        rects, Axis.X, 0, 0, new double[] {prior0, prior1}, originPad, 0, 8, 8, 0, Kind.BUILDING,
         occupancy);
   }
 
@@ -150,7 +150,7 @@ class StemSolverTest {
         o.insert(new Entry(0, 8, 20, 12, Kind.STREET, parentBody, false));
         Request r =
             new Request(
-                CENTRED, Axis.X, 0, 0, new double[] {0, 0}, 0, 8, 32, 0, Kind.BUILDING, o);
+                CENTRED, Axis.X, 0, 0, new double[] {0, 0}, 0, 0, 8, 32, 0, Kind.BUILDING, o);
         assertEquals(parentBody ? 30 : 54, StemSolver.smallestStem(r, 1, false));
       }
     }

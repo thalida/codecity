@@ -17,7 +17,7 @@ final class StemSolver {
   /** How far along the street, which side of it, and whether the child is mirrored. */
   record Placement(double stem, int side, boolean mirror) {}
 
-  /** A child's rects in its own frame, and the street it is joining. */
+  /** A child's rects in its own frame, and the street it is joining. They all start past clearTo. */
   record Request(
       List<Rect> childRects,
       Axis parentAxis,
@@ -25,6 +25,7 @@ final class StemSolver {
       double originY,
       double[] priorStems,
       double originPad,
+      double clearTo,
       double buildingGap,
       double streetGap,
       double streetMargin,
@@ -93,6 +94,11 @@ final class StemSolver {
     boolean alongX = r.parentAxis == Axis.X;
     double placingGap = r.childKind == Occupancy.Kind.STREET ? r.streetGap : r.buildingGap;
     double baseline = Math.max(r.priorStems[side], r.originPad);
+    if (r.clearTo > 0)
+      for (Rect rect : r.childRects) {
+        Rect f = rect.flip(flipX, flipY);
+        baseline = Math.max(baseline, r.clearTo - (alongX ? f.x() - f.w() / 2 : f.y() - f.d() / 2));
+      }
     double maxSeparation = Math.max(Math.max(r.buildingGap, r.streetGap), r.streetMargin);
     double centre = alongX ? r.originY : r.originX;
 

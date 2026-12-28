@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityLoader;
+import io.codecity.core.city.Gates;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
@@ -69,11 +70,13 @@ public final class CityStore {
 
   private final Path indexFile;
   private final Path citiesDir;
+  private final Gates gates;
   private final Map<Integer, Optional<City>> read = new ConcurrentHashMap<>();
   private volatile Index index;
   private volatile boolean closed;
 
-  public CityStore(Path dir) {
+  public CityStore(Path dir, Gates gates) {
+    this.gates = gates;
     this.indexFile = dir.resolve(INDEX);
     this.citiesDir = dir.resolve("cities");
     try {
@@ -249,7 +252,8 @@ public final class CityStore {
                     ManifestParser.parseReply(in),
                     SettingsLoader.worldLayout(),
                     SettingsLoader.worldPlaza(),
-                    SettingsLoader.worldPalette());
+                    SettingsLoader.worldPalette(),
+                    gates);
               }
             });
     Thread thread =

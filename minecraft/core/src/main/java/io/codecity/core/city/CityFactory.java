@@ -36,11 +36,28 @@ public final class CityFactory {
 
   /**
    * @param start the room the plaza gets
+   * @param gates what has to stay free at the start of each street, next to the space it always gets
    */
   public static City build(
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
-      PaletteSettings palette) {
-    CityLayout layout = LayoutEngine.layout(m, settings, start);
+      PaletteSettings palette, Gates gates) {
+    City city = build(repo, m, settings, start, palette, Map.of());
+    // Which gate a street gets depends on everything in its folder, so on a city that's there.
+    Map<String, Integer> depths = gates.depths(city);
+    return depths.isEmpty() ? city : build(repo, m, settings, start, palette, depths);
+  }
+
+  private static City build(
+      RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
+      PaletteSettings palette, Map<String, Integer> gates) {
+    CityLayout layout =
+        LayoutEngine.layout(
+            m,
+            settings,
+            start,
+            dir ->
+                (dir == m.tree() ? settings.rootEndPad() : settings.parentJoinPad())
+                    + gates.getOrDefault(dir.path(), 0) * BlockGrid.UNITS_PER_BLOCK);
     BlockRect plaza =
         new BlockRect(
             BlockGrid.edge(-start.width() / 2),

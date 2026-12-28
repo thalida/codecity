@@ -23,7 +23,6 @@ import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
@@ -40,7 +39,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -71,12 +69,11 @@ public final class CityWorlds {
   /** The open worlds someone has been in, as one just opened is still waiting for its visitor. */
   private final Set<ResourceKey<Level>> visited = new HashSet<>();
 
-  CityWorlds(MinecraftServer server, CityStore cities) {
+  CityWorlds(MinecraftServer server, CityStore cities, Packs packs) {
     this.server = server;
     this.cities = cities;
-    HolderGetter<Block> blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
-    packs = Packs.read(server.getResourceManager(), blocks);
-    builder = new Builder(blocks);
+    this.packs = packs;
+    builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
   }
 
   static ResourceKey<Level> key(CityStore.Entry city) {

@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityLoader;
+import io.codecity.core.city.Gates;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
@@ -28,7 +29,8 @@ final class TestCities {
           ManifestParser.parse(new StringReader(manifest(parityCase))),
           SettingsLoader.worldLayout(),
           SettingsLoader.worldPlaza(),
-          SettingsLoader.paletteDefaults());
+          SettingsLoader.paletteDefaults(),
+          Gates.NONE);
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }

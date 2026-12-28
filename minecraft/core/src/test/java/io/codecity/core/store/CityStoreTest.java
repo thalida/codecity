@@ -14,6 +14,7 @@ import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityFactoryTest;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.city.Gates;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
@@ -52,9 +53,9 @@ class CityStoreTest {
   @Test
   void survivesARestart() throws IOException {
     CityLoader.Loaded x = loaded("x", "edge-files");
-    CityStore.Entry saved = new CityStore(dir).save(x);
+    CityStore.Entry saved = new CityStore(dir, Gates.NONE).save(x);
 
-    CityStore reopened = new CityStore(dir);
+    CityStore reopened = new CityStore(dir, Gates.NONE);
     assertEquals(Optional.of(saved), reopened.find(repo("x")));
     assertEquals(List.of(saved), reopened.list());
     assertEquals(Optional.of(x.city()), reopened.city(saved.number()));
@@ -70,7 +71,7 @@ class CityStoreTest {
   @Test
   void aCitySavedBeforeStreetsHadNamesOpensWithThem() throws IOException {
     CityLoader.Loaded x = loaded("x", "weighted-200");
-    int number = new CityStore(dir).save(x).number();
+    int number = new CityStore(dir, Gates.NONE).save(x).number();
     Path file = dir.resolve("cities").resolve(number + "").resolve("city.json.gz");
     JsonObject saved;
     try (var in = new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)))) {
@@ -81,7 +82,7 @@ class CityStoreTest {
     try (var out = new GZIPOutputStream(Files.newOutputStream(file))) {
       out.write(saved.toString().getBytes(StandardCharsets.UTF_8));
     }
-    City opened = new CityStore(dir).city(number).orElseThrow();
+    City opened = new CityStore(dir, Gates.NONE).city(number).orElseThrow();
     for (int i = 0; i < opened.streets().size(); i++) {
       CityStreet was = x.city().streets().get(i);
       assertEquals(was.base(), opened.streets().get(i).base());
@@ -91,7 +92,7 @@ class CityStoreTest {
 
   @Test
   void sameRepoKeepsItsNumberAndCountsItsBuilds() throws IOException {
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     CityStore.Entry first = store.save(loaded("x", "one-file"));
     int number = first.number();
     store.save(loaded("y", "one-file"));
@@ -103,50 +104,50 @@ class CityStoreTest {
     assertEquals(again, store.save(grown), "The same city counted twice");
     assertEquals(2, store.list().size());
     assertEquals(grown.city(), store.city(number).orElseThrow());
-    assertEquals(grown.city(), new CityStore(dir).city(number).orElseThrow());
+    assertEquals(grown.city(), new CityStore(dir, Gates.NONE).city(number).orElseThrow());
     // Without the list, so its world isn't mistaken for an older one.
     Files.delete(dir.resolve("cities.json"));
-    assertEquals(again.build(), new CityStore(dir).find(repo("x")).orElseThrow().build());
+    assertEquals(again.build(), new CityStore(dir, Gates.NONE).find(repo("x")).orElseThrow().build());
   }
 
   @Test
   void newRepoNeverReusesANumber() throws IOException {
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     int first = store.save(loaded("x", "one-file")).number();
     int second = store.save(loaded("y", "one-file")).number();
     assertTrue(second > first);
     // The list is lost, but the old cities' folders are still there.
     Files.delete(dir.resolve("cities.json"));
-    assertTrue(new CityStore(dir).save(loaded("z", "one-file")).number() > second);
+    assertTrue(new CityStore(dir, Gates.NONE).save(loaded("z", "one-file")).number() > second);
   }
 
   @Test
   void interruptedSaveIsInvisible() throws IOException {
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     CityStore.Entry x = store.save(loaded("x", "one-file"));
     byte[] before = Files.readAllBytes(dir.resolve("cities.json"));
     store.save(loaded("y", "one-file"));
     Files.write(dir.resolve("cities.json"), before);
     Files.writeString(dir.resolve("cities.json.tmp"), "{\"cit");
 
-    CityStore reopened = new CityStore(dir);
+    CityStore reopened = new CityStore(dir, Gates.NONE);
     assertEquals(List.of(x), reopened.list());
     assertTrue(reopened.find(repo("y")).isEmpty());
     int again = reopened.save(loaded("y", "edge-files")).number();
     assertEquals(
-        loaded("y", "edge-files").city(), new CityStore(dir).city(again).orElseThrow());
+        loaded("y", "edge-files").city(), new CityStore(dir, Gates.NONE).city(again).orElseThrow());
   }
 
   @Test
   void damagedCityIsSkipped() throws IOException {
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     int x = store.save(loaded("x", "weighted-200")).number();
     int y = store.save(loaded("y", "one-file")).number();
     Path file = dir.resolve("cities").resolve(x + "").resolve("city.json.gz");
     byte[] whole = Files.readAllBytes(file);
     Files.write(file, java.util.Arrays.copyOf(whole, whole.length / 2));
 
-    CityStore reopened = new CityStore(dir);
+    CityStore reopened = new CityStore(dir, Gates.NONE);
     assertTrue(reopened.city(x).isEmpty());
     assertTrue(reopened.city(x).isEmpty());
     assertTrue(reopened.city(y).isPresent());
@@ -167,71 +168,72 @@ class CityStoreTest {
             ManifestParser.parseReply(new StringReader(reply)),
             SettingsLoader.worldLayout(),
             SettingsLoader.worldPlaza(),
-            SettingsLoader.paletteDefaults());
+            SettingsLoader.paletteDefaults(),
+            Gates.NONE);
     return new CityLoader.Loaded(city, reply.getBytes(StandardCharsets.UTF_8));
   }
 
   @Test
   void damagedCityIsRebuiltFromItsOwnScan() throws Exception {
     CityLoader.Loaded x = real("x");
-    int number = new CityStore(dir).save(x).number();
+    int number = new CityStore(dir, Gates.NONE).save(x).number();
     damage(number, "city.json.gz");
-    assertEquals(Optional.of(x.city()), new CityStore(dir).city(number));
+    assertEquals(Optional.of(x.city()), new CityStore(dir, Gates.NONE).city(number));
     // Mended for good, so the scan isn't needed next time.
     damage(number, "scan.json.gz");
-    assertEquals(Optional.of(x.city()), new CityStore(dir).city(number));
+    assertEquals(Optional.of(x.city()), new CityStore(dir, Gates.NONE).city(number));
   }
 
   @Test
   void anotherFormatIsRebuiltFromItsScan() throws Exception {
     CityLoader.Loaded x = real("x");
-    int number = new CityStore(dir).save(x).number();
+    int number = new CityStore(dir, Gates.NONE).save(x).number();
     Path file = dir.resolve("cities").resolve(number + "").resolve("city.json.gz");
     try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(file))) {
       out.write("{\"format\": 999, \"city\": {}}".getBytes(StandardCharsets.UTF_8));
     }
-    assertEquals(Optional.of(x.city()), new CityStore(dir).city(number));
+    assertEquals(Optional.of(x.city()), new CityStore(dir, Gates.NONE).city(number));
   }
 
   @Test
   void aLostCityStartsAgainInACleanWorld() throws Exception {
-    int number = new CityStore(dir).save(real("x")).number();
+    int number = new CityStore(dir, Gates.NONE).save(real("x")).number();
     damage(number, "city.json.gz");
     damage(number, "scan.json.gz");
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     assertTrue(store.city(number).isEmpty());
     // Its old world holds streets that the repo may no longer have.
     CityStore.Entry again = store.save(loaded("x", "weighted-200"));
     assertTrue(again.number() > number);
     assertEquals(List.of(again), store.list());
-    assertTrue(new CityStore(dir).city(again.number()).isPresent());
+    assertTrue(new CityStore(dir, Gates.NONE).city(again.number()).isPresent());
   }
 
   @Test
   void savesNothingOnceClosed() throws IOException {
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     store.save(loaded("x", "one-file"));
     store.close();
     assertThrows(IOException.class, () -> store.save(loaded("y", "one-file")));
-    assertEquals(1, new CityStore(dir).list().size());
+    assertEquals(1, new CityStore(dir, Gates.NONE).list().size());
     assertFalse(Files.exists(dir.resolve("cities").resolve("1")));
   }
 
   @Test
   void damagedIndexIsRebuilt() throws IOException {
-    CityStore.Entry x = new CityStore(dir).save(loaded("x", "one-file"));
+    CityStore.Entry x = new CityStore(dir, Gates.NONE).save(loaded("x", "one-file"));
     for (String broken : List.of("{\"cities\": [{", "null", "{}", "{\"cities\": [null]}")) {
       Files.writeString(dir.resolve("cities.json"), broken);
-      CityStore reopened = new CityStore(dir);
+      CityStore reopened = new CityStore(dir, Gates.NONE);
       assertEquals(Optional.of(x.number()), reopened.find(repo("x")).map(CityStore.Entry::number));
       assertEquals(broken, Files.readString(dir.resolve("cities.json.broken")));
-      assertEquals(reopened.list(), new CityStore(dir).list());
+      assertEquals(reopened.list(), new CityStore(dir, Gates.NONE).list());
     }
   }
 
   @Test
   void safeFromSeveralThreads() throws Exception {
-    CityStore store = new CityStore(dir);
+    CityStore store = new CityStore(dir, Gates.NONE);
     int first = store.save(loaded("x0", "one-file")).number();
     long until = System.nanoTime() + 2_000_000_000L;
     ExecutorService pool = Executors.newFixedThreadPool(8);
@@ -256,6 +258,6 @@ class CityStoreTest {
     pool.shutdown();
     assertEquals(6, store.list().size());
     assertEquals(6, store.list().stream().map(CityStore.Entry::number).distinct().count());
-    assertEquals(store.list(), new CityStore(dir).list());
+    assertEquals(store.list(), new CityStore(dir, Gates.NONE).list());
   }
 }

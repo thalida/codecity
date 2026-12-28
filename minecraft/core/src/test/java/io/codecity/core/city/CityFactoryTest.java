@@ -22,6 +22,8 @@ public class CityFactoryTest {
   @SuppressWarnings("unused") // read by @FieldSource
   static final List<String> CASES = Fixtures.CASES;
 
+  static final RepoAddress REPO = new RepoAddress("https://github.com/a/b", null);
+
   public static City city(String parityCase) {
     return city(Fixtures.manifest(parityCase));
   }
@@ -32,11 +34,12 @@ public class CityFactoryTest {
 
   private static City city(Manifest m, LayoutSettings settings) {
     return CityFactory.build(
-        new RepoAddress("https://github.com/a/b", null),
+        REPO,
         m,
         settings,
         Fixtures.START,
-        SettingsLoader.paletteDefaults());
+        SettingsLoader.paletteDefaults(),
+        Gates.NONE);
   }
 
   private static CityBuilding building(City c, String path) {
@@ -47,11 +50,12 @@ public class CityFactoryTest {
   void thePlazaIsAsBigAsItsSettings() {
     City c =
         CityFactory.build(
-            new RepoAddress("https://github.com/a/b", null),
+            REPO,
             Fixtures.manifest("weighted-200"),
             SettingsLoader.worldLayout(),
             new StartArea(100, 112),
-            SettingsLoader.paletteDefaults());
+            SettingsLoader.paletteDefaults(),
+        Gates.NONE);
     assertEquals(new BlockRect(-12, 0, 13, 28), c.plaza());
     BlockRect main =
         c.streets().stream().filter(CityStreet::root).findFirst().orElseThrow().base();

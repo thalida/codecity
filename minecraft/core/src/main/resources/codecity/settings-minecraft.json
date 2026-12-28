@@ -8,8 +8,7 @@
     "FULL_WIDTH_KB": 512
   },
   "STREET_LAYOUT": {
-    "BUILDING_GAP": 0,
-    "END_BUFFER": false
+    "BUILDING_GAP": 0
   },
   "SCENE": {
     "AURORA_INTENSITY": 0.044,

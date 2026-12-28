@@ -819,6 +819,8 @@ public final class LookAround implements FabricClientGameTest {
       StreetPlan wide = all.getLast();
       road(game, world, narrow, "ends-" + n + "-narrow", length(narrow) - 14, 0, 3, 5);
       road(game, world, wide, "ends-" + n + "-wide", length(wide) - 22, 0, 4, 5);
+      road(game, world, narrow, "ends-" + n + "-narrow-start", -9, 0, 5, 12);
+      road(game, world, wide, "ends-" + n + "-wide-start", -16, 0, 9, 12);
       String in = narrow.street().path() + "/";
       Optional<CityBuilding> small =
           city.buildings().stream()

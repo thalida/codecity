@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Turns folders into streets lined with their files. A port of app/src/city/layout/algorithm.ts,
@@ -41,20 +42,31 @@ public final class LayoutEngine {
 
   private final Manifest manifest;
   private final LayoutSettings s;
+  private final ToDoubleFunction<DirNode> clear;
   // JavaScript's localeCompare follows ICU's rules; Java's own Collator doesn't.
   private final Collator names = Collator.getInstance(ULocale.ENGLISH).freeze();
   // By identity: comparing two folders by value would walk everything in them.
   private final Map<DirNode, Reach> reaches = new IdentityHashMap<>();
   private final Map<DirNode, List<TreeNode>> sorted = new IdentityHashMap<>();
 
-  private LayoutEngine(Manifest manifest, LayoutSettings settings) {
+  private LayoutEngine(Manifest manifest, LayoutSettings settings, ToDoubleFunction<DirNode> clear) {
     this.manifest = manifest;
     this.s = settings;
+    this.clear = clear;
   }
 
   /** Lays the city out, keeping {@code reserved} empty unless it is null. */
   public static CityLayout layout(Manifest m, LayoutSettings s, StartArea reserved) {
-    return new LayoutEngine(m, s).run(reserved);
+    return layout(m, s, reserved, dir -> 0);
+  }
+
+  /**
+   * @param clear how much empty ground a street has on both sides before the first thing on it. The
+   *     web app only keeps the middle of that thing away, which does nothing for a wide one.
+   */
+  public static CityLayout layout(
+      Manifest m, LayoutSettings s, StartArea reserved, ToDoubleFunction<DirNode> clear) {
+    return new LayoutEngine(m, s, clear).run(reserved);
   }
 
   private CityLayout run(StartArea reserved) {
@@ -122,7 +134,8 @@ public final class LayoutEngine {
       }
       int side = farEdge[0] <= farEdge[1] ? 0 : 1;
       if (farEdge[side] == Double.NEGATIVE_INFINITY) {
-        double clearOfParent = parentWidth / 2 + along / 2 + parentGap;
+        double beside = Math.max(parentGap, clear.applyAsDouble(dir));
+        double clearOfParent = parentWidth / 2 + along / 2 + beside;
         farEdge[side] = Math.max(pads.start, clearOfParent) + along / 2;
       } else {
         farEdge[side] = farEdge[side] + Math.max(previousGap[side], gap) + along;
@@ -158,6 +171,8 @@ public final class LayoutEngine {
               : new Entry(-reach, -half, reach, half, Kind.STREET, true, false));
     }
 
+    double beside = clear.applyAsDouble(dir);
+    double clearTo = beside > 0 ? parentWidth / 2 + beside : 0;
     double[] priorStems = {pads.start, pads.start};
     double boundary = pads.start;
     for (TreeNode child : children(dir)) {
@@ -171,7 +186,7 @@ public final class LayoutEngine {
               alongX
                   ? new Rect(0, perp, size.w(), size.d())
                   : new Rect(perp, 0, size.d(), size.w());
-          placed = place(List.of(local), axis, priorStems, pads, Kind.BUILDING, occupancy);
+          placed = place(List.of(local), axis, priorStems, pads, clearTo, Kind.BUILDING, occupancy);
           // The door faces back towards the street.
           Facing door = alongX ? Facing.NORTH : Facing.WEST;
           PlacedBuilding b =
@@ -186,7 +201,7 @@ public final class LayoutEngine {
           List<Rect> rects = new ArrayList<>(part.streets.size() + part.buildings.size());
           part.streets.forEach(x -> rects.add(x.rect()));
           part.buildings.forEach(x -> rects.add(x.rect()));
-          placed = place(rects, axis, priorStems, pads, Kind.STREET, occupancy);
+          placed = place(rects, axis, priorStems, pads, clearTo, Kind.STREET, occupancy);
           for (PlacedStreet x : part.streets) commit(x, axis, placed, true, occupancy, out);
           for (PlacedBuilding x : part.buildings) commit(x, axis, placed, true, occupancy, out);
           halfAlong = Dimensions.streetWidth(d, s) / 2;
@@ -212,10 +227,11 @@ public final class LayoutEngine {
   }
 
   private Placement place(
-      List<Rect> rects, Axis axis, double[] priorStems, Pads pads, Kind kind, Occupancy occupancy) {
+      List<Rect> rects, Axis axis, double[] priorStems, Pads pads, double clearTo, Kind kind,
+      Occupancy occupancy) {
     return StemSolver.place(
         new Request(
-            rects, axis, 0, 0, priorStems, pads.start, s.buildingGap(), s.streetGap(),
+            rects, axis, 0, 0, priorStems, pads.start, clearTo, s.buildingGap(), s.streetGap(),
             s.streetMargin(), kind, occupancy));
   }
 

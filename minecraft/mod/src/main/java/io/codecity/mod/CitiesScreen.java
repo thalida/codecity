@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityLoader;
+import io.codecity.core.city.Gates;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.store.CityStore;
@@ -48,7 +49,7 @@ public final class CitiesScreen extends Screen {
   private static final int ICON = 16;
 
   private final Screen from;
-  private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1);
+  private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1, Gates.NONE);
   private List<CityStore.Entry> visited = List.of();
   private String typed = "";
   private Component told = Component.empty();

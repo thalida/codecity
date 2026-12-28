@@ -78,7 +78,8 @@ class CityLoaderTest {
               release.await();
               return scan(3);
             },
-            2);
+            2,
+            Gates.NONE);
   }
 
   @AfterEach
@@ -98,7 +99,8 @@ class CityLoaderTest {
               progress.accept(new ScanProgress.Scanning(1310));
               return scan(3);
             },
-            2);
+            2,
+            Gates.NONE);
     List<String> seen = new CopyOnWriteArrayList<>();
     City c = loader.load(repo("x"), ada, seen::add).join().city();
     assertEquals(
@@ -113,7 +115,7 @@ class CityLoaderTest {
   @Test
   void hugeReposAreFine() {
     // All in one folder, which makes the longest street.
-    loader = new CityLoader((r, p) -> scan(40_000), 2);
+    loader = new CityLoader((r, p) -> scan(40_000), 2, Gates.NONE);
     assertEquals(40_000, load("huge", ada).join().city().buildings().size());
   }
 
@@ -185,7 +187,8 @@ class CityLoaderTest {
                 default -> scan(1);
               };
             },
-            1);
+            1,
+            Gates.NONE);
     assertEquals(Reason.UNREACHABLE, failure(load("x", ada)).reason());
     assertEquals(Reason.BAD_RESPONSE, failure(load("x", ada)).reason());
     assertEquals(Reason.BAD_RESPONSE, failure(load("x", ada)).reason());
@@ -194,7 +197,7 @@ class CityLoaderTest {
 
   @Test
   void canLoadAgainAsSoonAsItFinishes() {
-    loader = new CityLoader((r, p) -> scan(1), 1);
+    loader = new CityLoader((r, p) -> scan(1), 1, Gates.NONE);
     CityLoader.Loaded second =
         load("x", ada).thenCompose(done -> load("y", ada)).join();
     assertEquals("a/y", second.city().name());
@@ -202,7 +205,7 @@ class CityLoaderTest {
 
   @Test
   void aBrokenStatusDisplayDoesNotStopTheLoad() {
-    loader = new CityLoader((r, p) -> scan(1), 1);
+    loader = new CityLoader((r, p) -> scan(1), 1, Gates.NONE);
     loader
         .load(
             repo("x"),
@@ -238,7 +241,8 @@ class CityLoaderTest {
               while (release.getCount() > 0) Thread.onSpinWait();
               return scan(1);
             },
-            1);
+            1,
+            Gates.NONE);
     CompletableFuture<?> late = load("x", ada);
     assertTrue(busy.await(5, TimeUnit.SECONDS));
     loader.close();

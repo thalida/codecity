@@ -4,20 +4,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
+import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Without the end buffer, a street stops at the far side of the last thing on it. */
+/** Every street runs on past the last thing on it, so there is room before the wall there. */
 class StreetEndTest {
+  private static final LayoutSettings S = SettingsLoader.worldLayout();
+
   @ParameterizedTest
   @ValueSource(strings = {"edge-files", "weighted-200", "nested-600"})
-  void everyStreetStopsWithItsLastThing(String name) {
+  void everyStreetRunsOnPastItsLastThing(String name) {
     CityLayout city =
         LayoutEngine.layout(
-            Fixtures.manifest(name), SettingsLoader.worldLayout(), SettingsLoader.worldPlaza());
+            Fixtures.manifest(name), S, SettingsLoader.worldPlaza());
     assertFalse(city.streets().isEmpty());
     for (PlacedStreet s : city.streets()) {
       if (s.dir().children().isEmpty()) continue;
@@ -28,13 +31,10 @@ class StreetEndTest {
         if (!o.root() && isIn(o.dir().path(), s)) on.add(o.rect());
       double low = end(s, s.rect(), -1);
       double high = end(s, s.rect(), 1);
-      assertTrue(
-          on.stream()
-              .anyMatch(
-                  r ->
-                      Math.abs(end(s, r, -1) - low) < 1e-6
-                          || Math.abs(end(s, r, 1) - high) < 1e-6),
-          s.dir().path());
+      double before = on.stream().mapToDouble(r -> end(s, r, -1)).min().orElseThrow() - low;
+      double after = high - on.stream().mapToDouble(r -> end(s, r, 1)).max().orElseThrow();
+      double least = s.root() ? S.rootEndPad() : S.parentJoinPad();
+      assertTrue(Math.min(before, after) >= least - 1e-6, s.dir().path());
     }
   }
 

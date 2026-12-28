@@ -1,10 +1,12 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityLoader;
+import io.codecity.core.city.Gates;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.ExploredStore;
 import io.codecity.core.store.TravelStore;
+import io.codecity.mod.pack.Packs;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -24,6 +26,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -131,15 +134,19 @@ public final class CodeCityMod implements ModInitializer {
 
   private static Services start(MinecraftServer server) {
     Path dir = server.getWorldPath(LevelResource.ROOT).resolve(ID);
-    CityStore cities = new CityStore(dir);
+    Packs packs =
+        Packs.read(
+            server.getResourceManager(), server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    Gates gates = city -> CityStreets.gateDepths(city, packs);
+    CityStore cities = new CityStore(dir, gates);
     return new Services(
         server,
         cities,
         new TravelStore(dir),
         new ExploredStore(dir, "explored"),
         new ExploredStore(dir, "walked"),
-        new CityLoader(codeCity(), LOADS_AT_ONCE),
-        new CityWorlds(server, cities),
+        new CityLoader(codeCity(), LOADS_AT_ONCE, gates),
+        new CityWorlds(server, cities, packs),
         new HashSet<>(),
         new HashMap<>(),
         new HashMap<>(),
