@@ -46,6 +46,22 @@ public final class Grow {
             groups.stream().map(g -> order.stream().map(v -> version(g, v)).toList()).toList()));
   }
 
+  /**
+   * At most this tall, or as near to it as leaving out rows that may repeat gets it. What stays is
+   * in the order it was drawn, and every part that may repeat loses about as much of itself.
+   */
+  public static int[] lower(int size, List<Span> repeats, int room) {
+    boolean[] out = new boolean[size];
+    int[] left = repeats.stream().mapToInt(Span::size).toArray();
+    for (int tall = size; tall > room; tall--) {
+      int most = -1;
+      for (int i = 0; i < left.length; i++) if (most < 0 || left[i] > left[most]) most = i;
+      if (most < 0 || left[most] == 0) break;
+      out[repeats.get(most).from + --left[most]] = true;
+    }
+    return IntStream.range(0, size).filter(y -> !out[y]).toArray();
+  }
+
   private static Span version(List<Span> group, int which) {
     return group.get(which % group.size());
   }

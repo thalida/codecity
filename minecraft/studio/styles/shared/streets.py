@@ -61,7 +61,7 @@ class Road:
     def flipped(self):
         """The same road seen in a mirror, for a gate whose sides differ."""
         r = Road(self.wide, self.deep, self.use)
-        r.often, r.across, r.back = self.often, self.across, self.back
+        r.often, r.across, r.back, r.up = self.often, self.across, self.back, self.up
         for (x, y, z), block in self.blocks.items():
             r.put(self.wide - 1 - x, y, z, mirrored(block).removeprefix("minecraft:"), self.marks.get((x, y, z)))
         return r
@@ -303,13 +303,30 @@ def city_gates(roads, drawings, key, finish=None):
     return out
 
 
-def city_gate(r, thick, half, key, finish):
+def bare(r):
+    """Takes the gate off a road, but not what is planted there, and says which row its middle stood on."""
     first = max(end for _, end in r.back) + 1
     planted = lambda x, y, z: y == 1 and "soil" in r.marks.get((x, 0, z), "")
     for at in [c for c in r.blocks if c[2] >= first and c[1] > 0 and not planted(*c)]:
         del r.blocks[at]
         r.marks.pop(at, None)
-    m = (first + r.deep - 1) // 2
+    r.up = []
+    return (first + r.deep - 1) // 2
+
+
+def low_gate(r, rows, key, sides=()):
+    """The same road with a gate just high enough to walk through, for a street with very little on it. sides
+    is what stands right before and behind it."""
+    m = bare(r)
+    r.front(m, rows, key)
+    if sides:
+        r.faces(m, 1, sides, key)
+    r.cover()
+    return r
+
+
+def city_gate(r, thick, half, key, finish):
+    m = bare(r)
     rows = [h + h[-2::-1].translate(TURN) for h in half]
     sides = {str(i): side for i, side in enumerate(GEM_SIDES, 1)}
     r.front(m, rows, key | {i: INSIDE for i in sides})

@@ -160,7 +160,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   private static FolderFacts folder() {
     FileFacts of = facts();
-    return new FolderFacts(age, of.created(), of.created(), of.edited(), 24, 3);
+    return new FolderFacts(age, of.created(), of.edited(), 24, 3);
   }
 
   @Override

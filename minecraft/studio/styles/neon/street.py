@@ -55,6 +55,7 @@ def lane():
     m = r.deep - 2
     r.faces(m, 0, ["s   s", "DDDDD", "PTTTP", "Pv  P", *["P   P"] * 3], KEY)
     r.cover()
+    r.up = [(3, 3)]
     return r
 
 
@@ -66,6 +67,7 @@ def street():
     m = r.deep - 2
     r.faces(m, 0, ["s     s", "DDDDDDD", *["PHHHHHP"] * 2, "DDDDDDD", "PTTTTTP", "P    vP", *["P     P"] * 4], KEY)
     r.cover()
+    r.up = [(3, 4), (9, 9)]
     return r
 
 
@@ -84,6 +86,7 @@ def main_street():
         mid = z == m
         r.front(z, ["s       s" if mid else "         ", "DDDDDDDDD", *["P" + row + "P" for row in rows], "DDDDDDDDD", "PTTTTTTTP" if mid else "P       P", "P v   v P" if mid else "P       P", *["P       P"] * 5], KEY)
     r.cover()
+    r.up = [(3, 5)]
     return r
 
 
@@ -115,6 +118,7 @@ def high_street():
         *[" P       P "] * 9,
     ], KEY)
     r.cover()
+    r.up = [(3, 6)]
     return r
 
 
@@ -136,6 +140,7 @@ def avenue():
         r.front(z, [*(top if z == m else ["               "] * 2 + top[2:]), *[" D" + row + "D " for row in rows], "DDDDDDDDDDDDDDD", under, vines, *[legs] * 6], KEY)
     r.faces(m, 2, ["t             t", "C             C"], KEY)
     r.cover()
+    r.up = [(3, 5)]
     return r
 
 

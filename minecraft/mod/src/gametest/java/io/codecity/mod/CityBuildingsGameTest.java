@@ -4,7 +4,9 @@ import io.codecity.core.city.City;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.settings.GemLook;
+import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.StreetLook;
 import io.codecity.mod.pack.AirNames;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
@@ -12,6 +14,7 @@ import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -91,6 +94,71 @@ public class CityBuildingsGameTest {
     t.succeed();
   }
 
+  /** From a street with one building to a street with thousands. */
+  @GameTest
+  public void everyArchCanBeWalkedThrough(GameTestHelper t) {
+    StreetLook look = SettingsLoader.streetLook();
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (var tier : SettingsLoader.worldLayout().tiers()) {
+          int wide = BlockGrid.edge(tier.width());
+          int before = 0;
+          for (int files = 1; files < 5000; files *= 2) {
+            Ground road = new Ground(wide, 40, 100, files, look.arch(files));
+            String name = pack.piece(Use.STREET, road).orElseThrow();
+            String what = pack.draft().name() + " " + name + " for " + files;
+            BuildingPack.Entrance e = pack.entrance(name, road.high());
+            t.assertTrue(e.high() >= before, what + " is lower than for fewer");
+            before = e.high();
+            pack.lay(name, road, Optional.empty(), new Builder(blocks))
+                .blocks()
+                .forEach(
+                    (p, state) -> {
+                      boolean way = p.getX() == wide / 2 && p.getY() >= 0 && p.getY() < 3;
+                      boolean arch = road.deep() - p.getZ() <= e.deep();
+                      t.assertTrue(
+                          !way || !arch || state.isAir() || BuildingPack.low(state), what + " is blocked by " + state + " at " + p);
+                    });
+          }
+        }
+    t.succeed();
+  }
+
+  /** In every size and at every age, a billboard is the frontmost thing where it hangs. */
+  @GameTest
+  public void nothingStandsBeforeAPicture(GameTestHelper t) {
+    PictureSettings as = SettingsLoader.pictures();
+    Builder builder = new Builder(t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK));
+    int[] hung = {0};
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (int plot = 8; plot <= WIDEST; plot += 5)
+          for (int floors = 2; floors <= TALLEST; floors *= 2) {
+            // Every age comes by without trying each one at each size.
+            int age = 50 * ((plot + floors) % 3);
+            Wanted w = new Wanted(plot, floors, "red", age, plot + floors);
+            for (String name : pack.fitting(w)) {
+              var made = pack.make(w, name, Optional.empty(), builder);
+              var with = pack.withPicture(made, w, Optional.empty(), builder, 0.6, as);
+              String what = pack.draft().name() + " " + name + " " + w;
+              for (Hung h : with.pictures()) {
+                hung[0]++;
+                for (int a = 0; a < h.wide(); a++)
+                  for (int u = 0; u < h.high(); u++)
+                    for (int d = 1; h.at().getZ() + d < plot; d++) {
+                      BlockPos at = h.at().offset(a, u, d);
+                      var state = with.blocks().get(at);
+                      t.assertTrue(
+                          state == null || state.isAir(), what + " has " + state + " at " + at);
+                    }
+              }
+            }
+          }
+    t.assertTrue(hung[0] > 0, "no pictures");
+    t.succeed();
+  }
+
   /** You can walk under it, and what holds the gem never cuts into it. */
   @GameTest
   public void everyMainGateHoldsTheGem(GameTestHelper t) {
@@ -104,7 +172,7 @@ public class CityBuildingsGameTest {
           String name = pack.piece(Use.MAIN, road).orElse(null);
           String what = pack.draft().name() + " " + wide + " wide";
           t.assertTrue(name != null, what + " has no gate for the main street");
-          BuildingPack.Entrance e = pack.entrance(name);
+          BuildingPack.Entrance e = pack.entrance(name, road.high());
           double radius = gem.radius(wide);
           double middle = e.high() + wide * gem.lift() + radius;
           pack.lay(name, road, Optional.empty(), new Builder(blocks))

@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.ARGB;
@@ -33,8 +34,10 @@ public final class CityLife {
 
   /** The game puts particles no farther from the player than this. */
   private static final double SEEN_FROM = 32;
-  /** How much of the way to its new thickness the fog gets each tick. */
+  /** How much of the way to its new color the light gets each tick. */
   private static final double EASE = 0.03;
+  /** What is left of the fog's change when it counts as done. */
+  private static final double DONE = 0.05;
 
   /** By what a pack calls them, or empty where the game has nothing like it. */
   private static final Function<String, Optional<ParticleOptions>> PARTICLES =
@@ -181,7 +184,8 @@ public final class CityLife {
     for (Living s : streets)
       if (s.fog() > 0 && reach > 0)
         thickest = Math.max(thickest, s.fog() * Math.max(0, 1 - s.away(eye) / reach));
-    fog = Mth.lerp(EASE, fog, thickest * SettingsLoader.streetFog());
+    double ticks = SettingsLoader.streetFogFade() * SharedConstants.TICKS_PER_SECOND;
+    fog = Mth.lerp(ticks == 0 ? 1 : 1 - Math.pow(DONE, 1 / ticks), fog, thickest * SettingsLoader.streetFog());
   }
 
   private static Breath breath(Living s) {

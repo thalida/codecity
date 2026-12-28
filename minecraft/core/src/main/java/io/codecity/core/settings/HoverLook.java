@@ -15,8 +15,9 @@ public record HoverLook(
    *
    * @param high how high it is, in blocks, or 0 for none
    * @param light how strong it is, from 0 to 1
+   * @param lift how far over the ground it is, in blocks
    */
-  public record Ring(double high, int color, double light) {}
+  public record Ring(double high, int color, double light, double lift) {}
 
   /** How many times bigger something is, from 0, not looked at, to 1. */
   public double size(double lit) {

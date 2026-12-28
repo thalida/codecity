@@ -1,5 +1,6 @@
 package io.codecity.mod.pack;
 
+import io.codecity.core.pack.Grow;
 import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.Shape;
 import java.io.IOException;
@@ -8,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -202,6 +204,45 @@ public record Building(
   /** How often it comes up next to other buildings that fit the same file. */
   public int frequency() {
     return about.getIntOr(FREQUENCY, 1);
+  }
+
+  /** Where a road's entrance begins: what comes after everything that repeats along it. */
+  public int entrance() {
+    return repeats(Way.BACK).stream().mapToInt(s -> s.to() + 1).max().orElse(0);
+  }
+
+  /** The rows that stay if its entrance is to reach only this far above the ground. */
+  private int[] rows(int high) {
+    int room = high >= size.getY() ? size.getY() : high + ground;
+    return Grow.lower(size.getY(), repeats(Way.UP), room);
+  }
+
+  /** How high it gets when asked to be this high. */
+  public int high(int wanted) {
+    return rows(wanted).length - ground;
+  }
+
+  /**
+   * With its entrance no higher than this, or as near to it as leaving out the rows that may repeat
+   * gets it. The road behind stays whole, so its lamps do too.
+   */
+  public Building lowered(int high) {
+    int[] rows = rows(high);
+    if (rows.length == size.getY()) return this;
+    Map<Integer, Integer> to = new HashMap<>();
+    for (int y = 0; y < rows.length; y++) to.put(rows[y], y);
+    return new Building(size, ground, lowered(blocks, to), lowered(marks, to), about)
+        .withRepeats(Way.UP, List.of());
+  }
+
+  private <T> Map<BlockPos, T> lowered(Map<BlockPos, T> spots, Map<Integer, Integer> to) {
+    Map<BlockPos, T> out = new HashMap<>();
+    spots.forEach(
+        (p, v) -> {
+          if (p.getZ() < entrance()) out.put(p, v);
+          else if (to.containsKey(p.getY())) out.put(p.atY(to.get(p.getY())), v);
+        });
+    return out;
   }
 
   /** Goes this many rows below the street, with everything above it staying where it is. */

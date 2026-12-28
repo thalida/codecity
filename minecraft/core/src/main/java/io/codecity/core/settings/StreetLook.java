@@ -14,8 +14,16 @@ package io.codecity.core.settings;
  * @param cover whether leaves and moss gather around the buildings
  * @param walls whether something marks where plots end
  * @param ends whether a wall closes the far end of every street
+ * @param nearEras how much a file counts towards the styles next to its own, from 0 to 1
+ * @param archLow about how many blocks high the entrance is of a street with one building
+ * @param archGrows how many more it gets each time there are twice as many
  */
 public record StreetLook(
     double wear, int lampRoom, int thingsRoom, int thingsBeside, int thingsTries, int entranceRoom,
     int doorRoom, boolean doorways, boolean cover, boolean walls,
-    boolean ends) {}
+    boolean ends, double nearEras, double archLow, double archGrows) {
+  /** About how high the entrance is of a street with this many buildings, at any depth. */
+  public int arch(int buildings) {
+    return (int) Math.round(archLow + archGrows * Math.log(Math.max(1, buildings)) / Math.log(2));
+  }
+}

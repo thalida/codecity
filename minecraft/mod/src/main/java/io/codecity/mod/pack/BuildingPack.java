@@ -252,8 +252,13 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param wide from side to side, seen from its front
    * @param deep from front to back, or how high a billboard is
    * @param seed a number of its own, so it always looks the same
+   * @param high about how high it may be, if its drawing says which rows it can go without
    */
-  public record Ground(int wide, int deep, double age, long seed) {}
+  public record Ground(int wide, int deep, double age, long seed, int high) {
+    public Ground(int wide, int deep, double age, long seed) {
+      this(wide, deep, age, seed, Integer.MAX_VALUE);
+    }
+  }
 
   /**
    * What covers a piece of ground, counted from its left corner at the back, as in {@link Made}.
@@ -262,7 +267,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    */
   public record Laid(Map<BlockPos, BlockState> blocks, List<Set<BlockPos>> standing) {}
 
-  /** The drawing for a piece of ground: of the ones that fit it, one of the widest. */
+  /**
+   * The drawing for a piece of ground: of the ones that fit it, one of the widest, and of those one
+   * that comes closest to the wanted height.
+   */
   public Optional<String> piece(Use use, Ground g) {
     TreeMap<Integer, List<String>> byWidth = new TreeMap<>();
     new TreeMap<>(buildings)
@@ -273,8 +281,16 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
               byWidth.computeIfAbsent(least, k -> new ArrayList<>()).add(name);
             });
     if (byWidth.isEmpty()) return Optional.empty();
-    return Choose.one(
-        byWidth.lastEntry().getValue(), n -> buildings.get(n).frequency(), g.seed, 1);
+    List<String> widest = byWidth.lastEntry().getValue();
+    if (g.high < Integer.MAX_VALUE) {
+      int nearest = widest.stream().mapToInt(n -> off(n, g)).min().orElseThrow();
+      widest.removeIf(n -> off(n, g) > nearest);
+    }
+    return Choose.one(widest, n -> buildings.get(n).frequency(), g.seed, 1);
+  }
+
+  private int off(String name, Ground g) {
+    return Math.abs(buildings.get(name).high(g.high) - g.high);
   }
 
   /** One of the things to stand beside a road, no deeper than there is room for. */
@@ -297,7 +313,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return size - repeats.stream().mapToInt(s -> s.to() - s.from() + 1).sum();
   }
 
-  /** Its height stays as it was drawn. A billboard stands up, and has to be the exact size. */
+  /** Its height stays as it is. A billboard stands up, and has to be the exact size. */
   private static Optional<Grown> slices(Building b, Ground g) {
     var x = Grow.across(b.size().getX(), b.repeats(Way.ACROSS), g.wide, g.seed);
     if (b.use() == Use.BILLBOARD) {
@@ -315,7 +331,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /** A drawing that {@link #piece} found, laid from the front of the ground. */
   public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
-    Building b = buildings.get(name);
+    Building b = buildings.get(name).lowered(g.high);
     Grown grown = slices(b, g).orElseThrow();
     Palette paint = Palette.uncolored(draft, palette.or(() -> palette(g.seed)), g.age);
     BlockPos at =
@@ -372,16 +388,20 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    */
   public record Entrance(int deep, int high, double top, double out) {}
 
-  public Entrance entrance(String name) {
-    Building b = buildings.get(name);
-    int from = b.repeats(Way.BACK).stream().mapToInt(s -> s.to() + 1).max().orElse(0);
+  /** @param high about how high it may be, as in {@link Ground} */
+  public Entrance entrance(String name, int high) {
+    return entrance(buildings.get(name).lowered(high));
+  }
+
+  private Entrance entrance(Building b) {
+    int from = b.entrance();
     Palette any = Palette.uncolored(draft, draft.palettes().stream().findFirst(), 0);
     int high = 0;
     double top = 0;
     for (BlockPos p : b.blocks().keySet()) {
-      int up = p.getY() + 1 - b.ground();
-      if (p.getZ() < from || up <= high || any.comesWithAge(b.label(p))) continue;
-      high = up;
+      int at = p.getY() + 1 - b.ground();
+      if (p.getZ() < from || at <= high || any.comesWithAge(b.label(p))) continue;
+      high = at;
       top = b.size().getZ() - p.getZ() - 0.5;
     }
     double out = 0;

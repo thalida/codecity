@@ -127,6 +127,7 @@ public final class SettingsLoader {
         number(world, own, "WIDEST"),
         number(world, own, "FAR"),
         number(world, own, "LOWEST"),
+        number(world, own, "SCREEN"),
         value(world, own, "FOLLOWS").getAsBoolean() ? number(world, own, "HIGHEST") : 0,
         number(world, own, "FOLLOW_SPEED"),
         number(world, own, "DEPTH"),
@@ -185,7 +186,7 @@ public final class SettingsLoader {
         number(world, own, "BRIGHT"),
         new HoverLook.Ring(
             number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
-            number(world, own, "RING_LIGHT")),
+            number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT")),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
   }
@@ -287,6 +288,11 @@ public final class SettingsLoader {
   /** From 0, no fog on forgotten streets, to 1, as thick as it gets. */
   public static double streetFog() {
     return number(world, "STREET_LIFE", "FOG");
+  }
+
+  /** For how many seconds the fog changes on the way from one street to another. */
+  public static double streetFogFade() {
+    return number(world, "STREET_LIFE", "FOG_FADE");
   }
 
   /** The share of a city's streets that have fog. */
@@ -436,7 +442,10 @@ public final class SettingsLoader {
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean(),
         value(world, group, "WALLS").getAsBoolean(),
-        value(world, group, "ENDS").getAsBoolean());
+        value(world, group, "ENDS").getAsBoolean(),
+        number(world, group, "NEAR_ERAS"),
+        number(world, group, "ARCH_LOW"),
+        number(world, group, "ARCH_GROWS"));
   }
 
   /** How wide a street's name can get, as a share of how wide the street is. */

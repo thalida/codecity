@@ -23,8 +23,7 @@ import net.minecraft.world.phys.Vec3;
 /** Lights up what someone looks at, before its card shows, only for whoever looks at it. */
 @Environment(EnvType.CLIENT)
 public final class Hover {
-  /** Clear of the ground cover, and of the walls it goes around. */
-  private static final float OVER = 0.13f;
+  /** Clear of the walls it goes around. */
   private static final float OUT = 0.06f;
   /** How high the line at its foot is, and how far its light falls, as a share of its height. */
   private static final float FOOT = 0.05f;
@@ -95,11 +94,11 @@ public final class Hover {
     LIT.entrySet().removeIf(e -> e.getValue() == 0 && !on.contains(e.getKey()));
   }
 
-  /** Light standing around a plot, brightest at its foot, and falling on the ground outside it. */
+  /** Light standing around a plot, brightest at its foot, and falling outside it. */
   private static void ring(
       LevelSubmitContext frame, CityIcons.Icon file, HoverLook.Ring ring, double lit, Vec3 eye) {
     BlockRect r = file.base();
-    float ground = (float) (file.doorY() + OVER - eye.y);
+    float ground = (float) (file.doorY() + ring.lift() - eye.y);
     float[] x = {(float) (r.minX() - OUT - eye.x), (float) (r.maxX() + OUT - eye.x)};
     float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
     double light = 255 * lit * ring.light();

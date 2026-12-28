@@ -151,15 +151,15 @@ final class Billboards {
         && !s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
   }
 
-  /** It comes out of the wall as far as the plot has room, and goes into it for the rest. */
+  /**
+   * It comes out of the wall as far as the plot has room, and goes into it for the rest. No pillar or
+   * sill may stay in front of the picture there.
+   */
   private void put(String name, BuildingPack.Frame frame, Place p) {
     int outer = Math.max(0, p.depth() - (frame.deep() - 1));
     for (int a = p.left(); a < p.left() + p.wide(); a++)
       for (int u = p.bottom(); u < p.bottom() + p.high(); u++)
-        for (int d = 0; d < outer + frame.deep(); d++) {
-          BlockPos at = at(a, u, d);
-          if (!stops(at)) blocks.remove(at);
-        }
+        for (int d = 0; d < outer + frame.deep(); d++) blocks.remove(at(a, u, d));
     var made = pack.frame(name, ground(p.wide(), p.high()), file, palette, builder);
     int back = outer + frame.deep() - 1;
     made.blocks()

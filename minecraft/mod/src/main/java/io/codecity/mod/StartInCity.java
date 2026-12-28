@@ -5,9 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -24,6 +26,11 @@ public final class StartInCity {
   private static final String NAME = "CodeCity";
 
   private static volatile RepoAddress next;
+  /** The way in that is going on, until the player's game has seen where it ended. */
+  private static volatile Going going;
+
+  /** @param to the world it ended in, whether that is the city or not, or null until then */
+  record Going(RepoAddress repo, String status, ResourceKey<Level> to) {}
 
   private StartInCity() {}
 
@@ -51,6 +58,29 @@ public final class StartInCity {
     if (repo == null) return;
     var folder =
         player.level().getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
-    if (folder.endsWith(WORLD)) CityTravel.visit(player, repo);
+    if (!folder.endsWith(WORLD)) return;
+    going = new Going(repo, "", null);
+    CityTravel.visit(
+        player,
+        repo,
+        new CityTravel.Watcher() {
+          @Override
+          public void hears(ServerPlayer p, String status) {
+            going = new Going(repo, status, null);
+          }
+
+          @Override
+          public void ended(ServerPlayer p) {
+            going = new Going(repo, "", p.level().dimension());
+          }
+        });
+  }
+
+  static Going going() {
+    return going;
+  }
+
+  static void done() {
+    going = null;
   }
 }

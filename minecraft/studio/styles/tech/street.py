@@ -50,6 +50,7 @@ def lane():
     r.faces(m, 0, ["Q    ", "Q    ", "QLLLL", *["Q   C"] * 5, "S   S"], KEY)
     r.faces(m, 1, ["Q    ", "QQQQQ", *["Q   G"] * 5, "S   S"], KEY)
     r.cover()
+    r.up = [(3, 5)]
     return r
 
 
@@ -69,6 +70,7 @@ def street():
     ], KEY)
     r.faces(m, 1, ["QQQQQQQ", "Q  G  Q", *["Q     Q"] * 6, "S     S"], KEY)
     r.cover()
+    r.up = [(3, 6)]
     return r
 
 
@@ -94,6 +96,7 @@ def main_street():
             "        S",
         ], KEY)
     r.cover()
+    r.up = [(3, 6)]
     return r
 
 
@@ -130,6 +133,7 @@ def high_street():
     ], KEY)
     r.faces(m, 2, [*["Q         Q"] * 9, "S         S"], KEY)
     r.cover()
+    r.up = [(3, 7)]
     return r
 
 
@@ -180,6 +184,7 @@ def avenue():
         *["               "] * 12,
     ], KEY)
     r.cover()
+    r.up = [(4, 5)]
     return r
 
 

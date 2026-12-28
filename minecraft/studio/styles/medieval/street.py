@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import boulders, city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, mossy, paved as road, pieces, plot, plot_marks, ring, Road, rounded, sector, Side, square, thing, toward
+from streets import boulders, city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, low_gate, mossy, paved as road, pieces, plot, plot_marks, ring, Road, rounded, sector, Side, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -212,6 +212,7 @@ def lane():
                     r.put(at, y, z, *LEAVES)
     overgrow(r, m)
     r.cover()
+    r.up = [(3, 3)]
     return r
 
 
@@ -246,6 +247,21 @@ def street():
     burst(r, (6, 4, m), (0, 4, m), (1, 7, m), (5, 7, m), (3, 8, m), wild=True)
     overgrow(r, m)
     r.cover()
+    r.up = [(3, 4)]
+    return r
+
+
+def low_lane():
+    """A little stone arch with a crystal for its keystone, between two lanterns."""
+    r = low_gate(lane(), ["L a L", "SSASS", "W[ ]W", "W   W", "F   F"], END)
+    overgrow(r, r.deep - 3)
+    return r
+
+
+def low_street():
+    """The street's round arch on short legs."""
+    r = low_gate(street(), ["   a   ", "L sAs L", "W/SSS\\W", "SS[ ]SS", "SS   SS", "FF   FF", "FF   FF"], END)
+    overgrow(r, r.deep - 5)
     return r
 
 
@@ -284,6 +300,7 @@ def main_street():
     wayside(r, (2, 1, False), (3, 1, True), (7, 2, False), (8, 1, False), (10, 1, True), (11, 2, True), (12, 1, False), (16, 1, True))
     overgrow(r, m - 1)
     r.cover()
+    r.up = [(4, 6)]
     return r
 
 
@@ -318,6 +335,7 @@ def high_street():
     vines(r, (0, 10, m + 2, 5), (2, 10, m + 2, 3), (8, 10, m + 2, 4), (10, 10, m + 2, 3), (5, 8, m + 1, 2), (5, 8, m - 1, 3), (9, 10, m - 2, 3), (1, 10, m - 2, 4))
     overgrow(r, m - 1)
     r.cover()
+    r.up = [(4, 4)]
     return r
 
 
@@ -603,7 +621,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
+PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
 ROWS = gem_rows("concrete_powder") | {

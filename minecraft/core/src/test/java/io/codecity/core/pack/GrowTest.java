@@ -25,6 +25,15 @@ class GrowTest {
   }
 
   @Test
+  void getsLowerWithoutShufflingWhatStays() {
+    List<Span> parts = List.of(new Span(1, 3), new Span(5, 6));
+    assertArrayEquals(new int[] {0, 1, 2, 3, 4, 5, 6, 7}, Grow.lower(8, parts, 20));
+    assertArrayEquals(new int[] {0, 1, 4, 5, 7}, Grow.lower(8, parts, 5));
+    assertArrayEquals(new int[] {0, 4, 7}, Grow.lower(8, parts, 1));
+    assertArrayEquals(new int[] {0, 1}, Grow.lower(2, List.of(), 1));
+  }
+
+  @Test
   void repeatsTogetherSoTwoSidesStayTheSame() {
     List<Span> both = List.of(new Span(1, 1), new Span(3, 3));
     assertArrayEquals(new int[] {0, 1, 1, 2, 3, 3, 4}, Grow.across(5, both, 7, 1).orElseThrow());

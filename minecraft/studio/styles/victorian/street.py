@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B, sl, st
-from streets import boulders, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, mossy, octagon, overgrown, paved, pieces, plot, plot_marks, sector, slanted, square, thing
+from streets import boulders, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, low_gate, mossy, octagon, overgrown, paved, pieces, plot, plot_marks, sector, slanted, square, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -128,6 +128,7 @@ def lane():
     beds(r, (0, m + 1), (4, m + 1))
     wayside(r, (3, 0, False), (9, 0, True), (14, 0, False))
     finish(r)
+    r.up = [(3, 3)]
     return r
 
 
@@ -155,7 +156,29 @@ def street():
     strands(r, (1, 9, m, 3), (5, 9, m, 2), (2, 10, m, 1))
     wayside(r, (2, 0, True), (8, 0, False), (10, 0, True), (16, 0, False))
     finish(r)
+    r.up = [(2, 5)]
     return r
+
+
+LOW = {
+    "P": ("polished_calcite_wall", "post"), "S": ("stone_bricks", "base"), "T": ("polished_calcite", "trim"),
+    "I": ("iron_bars", "gate iron"), "C": ("waxed_weathered_cut_copper", "gate copper"), "G": ("glass", "gate glass"),
+    "L": LAMP, "l": HANGS, "^": SPIKE,
+}
+
+
+def low_lane():
+    """Two pale posts with a lamp on each and an iron rail across."""
+    r = low_gate(lane(), ["L ^ L", "TIIIT", "P   P", "P   P", "S   S"], LOW)
+    join(r)
+    return r
+
+
+def low_street():
+    """The street's canopy of copper and glass on short posts."""
+    roof = ["  CCC  ", "CCGGGCC"]
+    legs = ["P     P", "P     P", "S     S"]
+    return low_gate(street(), ["   ^   ", *roof, "T  l  T", *legs], LOW, [*roof, "T     T", *legs])
 
 
 def main_street():
@@ -188,6 +211,7 @@ def main_street():
     beds(r, *((x, z) for x in (1, 7) for z in (m - 2, m - 1, m + 1, m + 2)))
     wayside(r, (3, 0, False), (8, 0, True), (11, 0, False), (15, 0, True))
     finish(r)
+    r.up = [(4, 8)]
     return r
 
 
@@ -225,6 +249,7 @@ def high_street():
     strands(r, *((x, 7, m + z, long) for x, z, long in ((4, 5, 2), (6, 5, 1), (4, -5, 1), (6, -5, 2), (0, 0, 2), (10, 0, 3))))
     wayside(r, (3, 0, True), (7, 0, False), (10, 0, True), (11, 0, False), (16, 0, True))
     finish(r)
+    r.up = [(2, 5)]
     return r
 
 
@@ -280,6 +305,7 @@ def avenue():
             r.plant((x, z, SOIL, ("flowering_azalea", "potted")))
     wayside(r, (3, 0, True), (7, 0, False), (10, 0, True), (11, 0, False), (16, 0, True))
     finish(r)
+    r.up = [(4, 6), (12, 12)]
     return r
 
 
@@ -536,7 +562,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
+PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
 STONES = {0: ["stone_bricks"], 50: [("stone_bricks", 70), ("cracked_stone_bricks", 30)], 100: [("stone_bricks", 20), ("cracked_stone_bricks", 30), ("mossy_stone_bricks", 50)]}
 ROWS = gem_rows("concrete") | {
     "pot": {"patch": 1, 50: [("potted_flowering_azalea_bush", 40), ("potted_azalea_bush", 60)], 100: [("potted_azalea_bush", 30), ("potted_dead_bush", 70)]},

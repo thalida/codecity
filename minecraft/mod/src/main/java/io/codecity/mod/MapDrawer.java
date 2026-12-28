@@ -8,7 +8,9 @@ import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
 import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -20,6 +22,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -77,6 +80,13 @@ public final class MapDrawer {
   private static final int[][] AROUND = {
     {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}
   };
+
+  /** What is drawn over what. In a frame it's how far off the page something is that decides. */
+  private static final int NAMES = 3;
+  private static final int SIGNS = 5;
+  private static final int FACES = 6;
+  private static final int FRIENDS = 7;
+  private static final int YOURS = 9;
 
   private static final double RISES_IN = 0.9;
   private static final double ZOOMS_IN = 0.45;
@@ -208,7 +218,7 @@ public final class MapDrawer {
     marks.names().forEach(n -> name(n, view, pose, out, inFrame, over + MapPage.STEP));
     add.accept(
         new Drawing(
-            5, onTop,
+            SIGNS, onTop,
             p -> {
               p.gem(GEM, over + MapPage.STEP);
               p.compass(SIZE - COMPASS - 1, SIZE - COMPASS - 1, COMPASS, over);
@@ -314,7 +324,7 @@ public final class MapDrawer {
     if (n.turned()) pose.rotateDegrees(Axis.ZP, -90);
     pose.translate((float) along, 0, 0);
     var as = inFrame ? Font.DisplayMode.POLYGON_OFFSET : Font.DisplayMode.SEE_THROUGH;
-    write(pose, out, left, size, as, lit);
+    write(pose, out, NAMES, left, size, as, lit);
     pose.popPose();
   }
 
@@ -333,19 +343,19 @@ public final class MapDrawer {
       if (info != null)
         add.accept(
             new Drawing(
-                6, RenderTypes.textSeeThrough(info.getSkin().body().texturePath()),
+                FACES, RenderTypes.textSeeThrough(info.getSkin().body().texturePath()),
                 p -> {
                   p.picture(FACE, x, y, half, 9 * MapPage.STEP, 0xFFFFFFFF, 0);
                   p.picture(HAT, x, y, half * HAT_SIZE, 10 * MapPage.STEP, 0xFFFFFFFF, 0);
                 }));
       pose.pushPose();
       pose.translate((float) x, (float) (y + half + NAME / 2), 9 * MapPage.STEP);
-      write(pose, out, f.name(), scaled(NAME), Font.DisplayMode.SEE_THROUGH, 1);
+      write(pose, out, FRIENDS, f.name(), scaled(NAME), Font.DisplayMode.SEE_THROUGH, 1);
       pose.popPose();
     }
   }
 
-  /** The game's own arrow, as a letter: text that shows through goes over all but later text. */
+  /** The game's own arrow, as a letter. */
   private static void you(
       PoseStack pose, SubmitNodeCollector out, MapView view, Vec3 you, float way) {
     float size = (float) SettingsLoader.mapMarkerSize() / YOU_SIZE;
@@ -355,10 +365,7 @@ public final class MapDrawer {
         9 * MapPage.STEP);
     pose.rotateDegrees(Axis.ZP, way + 180);
     pose.scale(size, size, -1);
-    out.order(6)
-        .submitText(
-            pose, -YOU_SIZE / 2, -YOU_SIZE / 2, YOU, false, Font.DisplayMode.SEE_THROUGH,
-            LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
+    letters(pose, out, YOURS, YOU, -YOU_SIZE / 2, -YOU_SIZE / 2, 0xFFFFFFFF);
     pose.popPose();
   }
 
@@ -371,13 +378,13 @@ public final class MapDrawer {
     double size = Math.min(TITLE / font.lineHeight, SIZE / font.width(text));
     pose.pushPose();
     pose.translate(SIZE / 2, SIZE + MARGIN / 2 + 0.6, 6 * MapPage.STEP);
-    write(pose, out, text, size, Font.DisplayMode.POLYGON_OFFSET, 1);
+    write(pose, out, NAMES, text, size, Font.DisplayMode.POLYGON_OFFSET, 1);
     pose.popPose();
   }
 
   private static void write(
-      PoseStack pose, SubmitNodeCollector out, String text, double size, Font.DisplayMode as,
-      double lit) {
+      PoseStack pose, SubmitNodeCollector out, int order, String text, double size,
+      Font.DisplayMode as, double lit) {
     Font font = Minecraft.getInstance().font;
     var line = Component.literal(text).getVisualOrderText();
     pose.scale((float) size, (float) size, -1);
@@ -386,16 +393,46 @@ public final class MapDrawer {
     int ink = ARGB.color((int) (255 * lit), SettingsLoader.mapColors().ink());
     int paper = ARGB.color((int) (255 * lit), SettingsLoader.mapColors().paper());
     if (as != Font.DisplayMode.SEE_THROUGH) {
-      out.order(3)
+      out.order(order)
           .submitText(pose, x, y, line, false, as, LightCoordsUtil.FULL_BRIGHT, ink, 0, paper);
       return;
     }
     // The game's own outlined text never shows through, so roofs would cut into it.
-    for (int[] to : AROUND)
-      out.order(3)
-          .submitText(
-              pose, x + to[0], y + to[1], line, false, as, LightCoordsUtil.FULL_BRIGHT, paper, 0, 0);
-    out.order(4)
-        .submitText(pose, x, y, line, false, as, LightCoordsUtil.FULL_BRIGHT, ink, 0, 0);
+    for (int[] to : AROUND) letters(pose, out, order, line, x + to[0], y + to[1], paper);
+    letters(pose, out, order + 1, line, x, y, ink);
+  }
+
+  /**
+   * Letters that show through what is in front of them. The game sorts its own by how near they are
+   * and draws them after everything else, whatever order they are given.
+   */
+  private static void letters(
+      PoseStack pose, SubmitNodeCollector out, int order, FormattedCharSequence line, float x,
+      float y, int color) {
+    Map<RenderType, List<TextRenderable>> sheets = new LinkedHashMap<>();
+    Minecraft.getInstance()
+        .font
+        .prepareText(line, x, y, color, false, false, 0)
+        .visit(
+            new Font.GlyphVisitor() {
+              @Override
+              public void acceptRenderable(TextRenderable letter) {
+                RenderType sheet = letter.renderType(Font.DisplayMode.SEE_THROUGH);
+                sheets.computeIfAbsent(sheet, k -> new ArrayList<>()).add(letter);
+              }
+            });
+    sheets.forEach(
+        (sheet, all) ->
+            out.order(order)
+                .submitCustomGeometry(
+                    pose, sheet,
+                    (at, to) ->
+                        Safely.run(
+                            PART,
+                            () ->
+                                all.forEach(
+                                    l ->
+                                        l.render(
+                                            at.pose(), to, LightCoordsUtil.FULL_BRIGHT, false)))));
   }
 }

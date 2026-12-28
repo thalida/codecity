@@ -136,7 +136,8 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
-                    "empty", "extras", "ends", "start", "flight", "plaza", "plaza-sizes")
+                    "empty", "extras", "ends", "start", "flight", "plaza", "plaza-sizes",
+                    "arch-sizes")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -160,6 +161,10 @@ public final class LookAround implements FabricClientGameTest {
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
       if (System.getProperty("codecity.look.only", "").startsWith("arches")) {
         arches(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("arch-sizes")) {
+        sizes(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("roads")) {
@@ -507,6 +512,40 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
+  /** What a street of each width gets with few and with many buildings on it, for each style. */
+  private static void sizes(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    int[][] each = {{5, 1}, {5, 3}, {7, 2}, {7, 7}, {9, 6}, {9, 14}, {11, 12}, {11, 40}, {15, 34}, {15, 184}};
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      int wide = world.getServer().computeOnServer(s -> sized(s, row, each));
+      fly(game, world, wide * 0.24, HIGH + 7, 28, 180, 2);
+      shoot(game, "arch-sizes-" + style + "-few");
+      fly(game, world, wide * 0.72, HIGH + 9, 44, 180, 2);
+      shoot(game, "arch-sizes-" + style + "-many");
+    }
+  }
+
+  private static int sized(MinecraftServer server, int style, int[][] each) {
+    ServerLevel level = player(server).level();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    int x = 0;
+    for (int[] road : each) {
+      Ground ground = new Ground(road[0], 24, 20, road[1], SettingsLoader.streetLook().arch(road[1]));
+      BlockPos corner = new BlockPos(x, HIGH + 1, -24);
+      pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, Optional.empty(), builder)
+          .blocks()
+          .forEach((p, s) -> all.put(p.offset(corner), s));
+      x += road[0] + 3;
+    }
+    show(level, all, new BlockPos(-12, HIGH, -36), new BlockPos(x + 12, HIGH + 40, 12));
+    return x;
+  }
+
   /** By day: four streets of each size side by side, new, worn and old, to see how they vary. */
   private static void gates(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
@@ -611,7 +650,7 @@ public final class LookAround implements FabricClientGameTest {
     show(
         level, all, new BlockPos(-12, HIGH, -road.deep()),
         new BlockPos(plazaWide + 12, HIGH + 40, plazaDeep + 12));
-    BuildingPack.Entrance top = pack.entrance(gate);
+    BuildingPack.Entrance top = pack.entrance(gate, road.high());
     return new CityIcons.Gem(
         plazaWide / 2f, HIGH + 1 + top.high(), (float) -top.top(), road.wide(), "");
   }

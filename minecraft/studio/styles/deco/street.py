@@ -2,7 +2,7 @@
 
 from math import atan2, pi
 
-from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, mossy, overgrown, paved, pieces, plot, plot_marks, ring, sector, square, stepped, thing, whole
+from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, plot_marks, ring, sector, square, stepped, thing, whole
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -114,7 +114,20 @@ def street():
     ], KEY)
     drops(r, m, LINK, HANGS, (3, 6, 1))
     r.cover()
+    r.up = [(3, 3)]
     return r
+
+
+def low_lane():
+    """The lane's posts and its glass, just over your head."""
+    return low_gate(lane(), [" PAP ", "PYGYP", "P   P", "P   P", "K   K"], KEY, ["eeeee", "F   F", "F   F", "K   K"])
+
+
+def low_street():
+    """The street's doorway without its long legs."""
+    return low_gate(
+        street(), ["   Y   ", "  PAP  ", " PPAPP ", "PPYGYPP", "PY   YP", "PY   YP", "KK   KK"], KEY,
+        [" FF FF ", "FF   FF", "F     F", "F     F", "K     K"])
 
 
 def main_street():
@@ -148,6 +161,7 @@ def main_street():
         "K       K",
     ], KEY)
     r.cover()
+    r.up = [(3, 5)]
     return r
 
 
@@ -194,6 +208,7 @@ def high_street():
         *["           "] * 12,
     ], KEY)
     r.cover()
+    r.up = [(3, 6)]
     return r
 
 
@@ -251,6 +266,7 @@ def avenue():
         for x in (4, 7, 10):
             r.put(x, 7, z, *HANGS)
     r.cover()
+    r.up = [(3, 4), (6, 6)]
     return r
 
 
@@ -487,7 +503,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]
 ROWS = gem_rows("concrete") | {
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("blackstone", 30), ("blackstone_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("blackstone", 25), ("blackstone_slab", 30)]},

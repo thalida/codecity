@@ -46,6 +46,17 @@ public final class CityTravel {
   private static final int CLOSES_EVERY = 100;
   static final int TELLS_EVERY = 5;
 
+  /** Follows a visit. */
+  interface Watcher {
+    /** How the building of the city is going. */
+    default void hears(ServerPlayer player, String status) {
+      player.sendOverlayMessage(Component.literal(status));
+    }
+
+    /** Called where the player is when it is over, which is where they were if it failed. */
+    default void ended(ServerPlayer player) {}
+  }
+
   private CityTravel() {}
 
   /**
@@ -53,6 +64,10 @@ public final class CityTravel {
    * joined instead, so nothing changes around them.
    */
   static void visit(ServerPlayer player, RepoAddress repo) {
+    visit(player, repo, new Watcher() {});
+  }
+
+  static void visit(ServerPlayer player, RepoAddress repo, Watcher watcher) {
     MinecraftServer server = player.level().getServer();
     UUID id = player.getUUID();
     find(server, repo)
@@ -62,13 +77,23 @@ public final class CityTravel {
                     server,
                     id,
                     p -> {
-                      if (saved.isPresent() && othersIn(p, saved.get())) enter(p, saved.get());
-                      else build(p, repo, saved);
+                      if (saved.isEmpty() || !othersIn(p, saved.get())) {
+                        build(p, repo, saved, watcher);
+                        return;
+                      }
+                      enter(p, saved.get());
+                      watcher.ended(p);
                     }),
             server)
         .exceptionally(
             failure -> {
-              withPlayer(server, id, p -> p.sendSystemMessage(says(reason(repo, failure))));
+              withPlayer(
+                  server,
+                  id,
+                  p -> {
+                    p.sendSystemMessage(says(reason(repo, failure)));
+                    watcher.ended(p);
+                  });
               return null;
             });
   }
@@ -85,7 +110,7 @@ public final class CityTravel {
       cities
           .city(here.get().number())
           .ifPresentOrElse(
-              city -> build(player, city.repo(), here),
+              city -> build(player, city.repo(), here, new Watcher() {}),
               () -> player.sendSystemMessage(says("This city can't be read. Visit its repo again")));
   }
 
@@ -96,10 +121,10 @@ public final class CityTravel {
 
   /** @param saved the city as it was, for when it can't be built now */
   private static void build(
-      ServerPlayer player, RepoAddress repo, Optional<CityStore.Entry> saved) {
+      ServerPlayer player, RepoAddress repo, Optional<CityStore.Entry> saved, Watcher watcher) {
     MinecraftServer server = player.level().getServer();
     UUID id = player.getUUID();
-    load(server, repo, id)
+    load(server, repo, id, watcher)
         .whenCompleteAsync(
             (entry, failure) -> {
               if (failure == null) moveIn(server, entry, id);
@@ -109,6 +134,7 @@ public final class CityTravel {
                   p -> {
                     if (failure == null) enter(p, entry);
                     else failed(p, repo, failure, saved);
+                    watcher.ended(p);
                   });
             },
             server);
@@ -154,15 +180,14 @@ public final class CityTravel {
   }
 
   private static CompletableFuture<CityStore.Entry> load(
-      MinecraftServer server, RepoAddress repo, UUID player) {
+      MinecraftServer server, RepoAddress repo, UUID player, Watcher watcher) {
     CodeCityMod.Services services = CodeCityMod.services(server);
     return services
         .loader()
         .load(
             repo,
             player,
-            status ->
-                withPlayer(server, player, p -> p.sendOverlayMessage(Component.literal(status))))
+            status -> withPlayer(server, player, p -> watcher.hears(p, status)))
         .thenApplyAsync(loaded -> save(services.cities(), loaded), Util.ioPool());
   }
 

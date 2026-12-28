@@ -599,7 +599,7 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.5,
+      "default": 0.35,
       "label": "Street fog",
       "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
       "min": 0,
@@ -632,6 +632,15 @@
       "min": 8,
       "max": 128,
       "step": 4
+    },
+    "FOG_FADE": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Fog change time",
+      "tip": "How many seconds the fog takes to change when you go from one street to another.",
+      "min": 0,
+      "max": 10,
+      "step": 0.25
     },
     "TOUCH_REACH": {
       "kind": "slider",
@@ -733,6 +742,33 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "NEAR_ERAS": {
+      "kind": "slider",
+      "default": 0.33,
+      "label": "Pull of nearby eras",
+      "tip": "A street gets the era most of its buildings are from. This is how much each building also counts for the eras next to its own. At 0 only the most common era counts.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "ARCH_LOW": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Arch height for one building",
+      "tip": "About how many blocks high the arch of a street with one building is. The pack decides how low its arches can go.",
+      "min": 3,
+      "max": 30,
+      "step": 1
+    },
+    "ARCH_GROWS": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Arch growth",
+      "tip": "How many blocks higher the arch gets each time a street has twice as many buildings, up to the pack's full height.",
+      "min": 0,
+      "max": 10,
+      "step": 0.25
     },
     "LAMP_ROOM": {
       "kind": "slider",
@@ -1018,6 +1054,15 @@
       "max": 30,
       "step": 1
     },
+    "SCREEN": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Widest name up close",
+      "tip": "How much of your screen the city's name fills at most. Up close it gets smaller until it fits.",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05
+    },
     "FAR": {
       "kind": "slider",
       "default": 250,
@@ -1155,6 +1200,15 @@
       "min": 0,
       "max": 8,
       "step": 0.1
+    },
+    "RING_LIFT": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Ring above the ground",
+      "tip": "How many blocks over the ground the ring is. Just over half a block clears the curbs, so you see it from the street.",
+      "min": 0,
+      "max": 4,
+      "step": 0.05
     },
     "RING_COLOR": {
       "kind": "color",

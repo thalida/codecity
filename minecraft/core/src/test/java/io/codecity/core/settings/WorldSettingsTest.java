@@ -136,14 +136,34 @@ class WorldSettingsTest {
     double gem = SettingsLoader.gem().top(15);
     NameLook name = SettingsLoader.cityName();
     assertTrue(gem > 2 * SettingsLoader.gem().radius(15));
-    assertEquals(gem + name.low(), name.at(-1000, gem));
-    assertEquals(name.highest(), name.at(1e9, gem));
+    assertEquals(gem + name.low(), name.at(-1000, gem, name.size()));
+    assertEquals(name.highest(), name.at(1e9, gem, name.size()));
     double looked = (gem + name.highest()) / 2;
-    assertEquals(looked - name.size() / 2, name.at(looked, gem));
+    assertEquals(looked - name.size() / 2, name.at(looked, gem, name.size()));
     settings.set(field("CITY_NAME", "FOLLOWS"), false);
     settings.use();
     name = SettingsLoader.cityName();
-    assertEquals(name.up(), name.at(-1000, gem));
+    assertEquals(name.up(), name.at(-1000, gem, name.size()));
+  }
+
+  @Test
+  void theNameFitsTheScreenFromAnywhere() {
+    NameLook name = SettingsLoader.cityName();
+    for (double wide : new double[] {0.5, 6, 40})
+      for (double seen : new double[] {0.6, 2.5})
+        for (double away = 1; away < 5000; away *= 2) {
+          double tall = name.tall(wide, away, seen, 1.4);
+          assertTrue(tall > 0 && tall * wide <= name.screen() * away * seen + 1e-9);
+          assertTrue(tall <= name.tall(wide, 2 * away, seen, 1.4), "it gets bigger up close");
+        }
+  }
+
+  @Test
+  void anArchGrowsWithTheBuildingsOnItsStreet() {
+    StreetLook look = SettingsLoader.streetLook();
+    assertEquals(Math.round(look.archLow()), look.arch(0));
+    assertEquals(look.arch(0), look.arch(1));
+    for (int n = 1; n < 1000; n *= 2) assertTrue(look.arch(2 * n) > look.arch(n));
   }
 
   /** Whatever the web app writes, the editor has to be able to show it and take it back. */

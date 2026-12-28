@@ -39,12 +39,9 @@ final class CityName {
     BlockLetters letters = letters(gem.name());
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double aside = Math.hypot(gem.x() - eye.x, gem.z() - eye.z);
-    double high = height(gem, look, light, frame.levelState().cameraRenderState.xRot, eye, aside, now);
+    double high = height(gem, look, light, letters, frame.levelState().cameraRenderState.xRot, eye, aside, now);
     double far = Math.hypot(aside, gem.y() + high - eye.y);
-    double dot =
-        look.size() / BlockLetters.TALL
-            * Math.min(1, look.widest() * BlockLetters.TALL / letters.wide())
-            * Math.max(1, far / look.far());
+    double dot = tall(look, letters, far) / BlockLetters.TALL;
     // Nearer and just as much smaller looks the same, and the game draws nothing far away.
     double reach = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
     float nearer = (float) Math.min(1, reach / Math.max(1, far));
@@ -65,13 +62,25 @@ final class CityName {
     pose.popPose();
   }
 
+  private static double tall(NameLook look, BlockLetters letters, double away) {
+    Minecraft mc = Minecraft.getInstance();
+    // Not what the game widens it to for running, or the name would shrink and grow with it.
+    double high = 2 * Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
+    double wide = high * mc.getWindow().getWidth() / mc.getWindow().getHeight();
+    return look.tall((double) letters.wide() / BlockLetters.TALL, away, wide, high);
+  }
+
   /** Where someone looks along the gem's beam. */
   private static double height(
-      CityIcons.Gem gem, NameLook look, GemLook light, float pitch, Vec3 eye, double aside,
-      double now) {
+      CityIcons.Gem gem, NameLook look, GemLook light, BlockLetters letters, float pitch, Vec3 eye,
+      double aside, double now) {
     double looks = Math.min(STEEPEST, Math.toRadians(-pitch));
     double looked = eye.y + Math.tan(looks) * aside - gem.y();
-    double wanted = look.at(looked, light.top(gem.street()));
+    double top = light.top(gem.street());
+    // As tall as it was in the last frame, which is as good as now.
+    double was = gem.equals(over) ? up : Math.max(top, looked);
+    double tall = tall(look, letters, Math.hypot(aside, gem.y() + was - eye.y));
+    double wanted = look.at(looked, top, tall);
     if (!gem.equals(over)) up = wanted;
     else up += (wanted - up) * (1 - Math.exp(-look.follow() * Math.max(0, now - since)));
     over = gem;

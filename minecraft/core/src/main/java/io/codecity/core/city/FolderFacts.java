@@ -15,17 +15,14 @@ import java.util.Set;
  *
  * @param age of its latest edit, from 0 (just now) towards 100
  * @param created the day its first file was saved, or null if nobody knows
- * @param average the average day its files were first saved, or null if nobody knows
  * @param edited the day of its latest edit, or null if nobody knows
  * @param folders how many there are with any files
  */
-public record FolderFacts(double age, Long created, Long average, Long edited, int files, int folders) {
+public record FolderFacts(double age, Long created, Long edited, int files, int folders) {
   /** Adds up one folder's files. */
   private static final class Sum {
     private double age = Double.MAX_VALUE;
     private Long created;
-    private long days;
-    private int dated;
     private Long edited;
     private int files;
     private final Set<String> folders = new HashSet<>();
@@ -34,18 +31,14 @@ public record FolderFacts(double age, Long created, Long average, Long edited, i
       files++;
       age = Math.min(age, b.age());
       Long first = b.facts().created();
-      if (first != null) {
+      if (first != null)
         created = created == null ? first : Long.valueOf(Math.min(created, first));
-        days += first;
-        dated++;
-      }
       Long last = b.facts().edited();
       if (last != null) edited = edited == null ? last : Long.valueOf(Math.max(edited, last));
     }
 
     private FolderFacts facts() {
-      Long average = dated == 0 ? null : Long.valueOf(Math.round((double) days / dated));
-      return new FolderFacts(age, created, average, edited, files, folders.size());
+      return new FolderFacts(age, created, edited, files, folders.size());
     }
   }
 
@@ -70,7 +63,7 @@ public record FolderFacts(double age, Long created, Long average, Long edited, i
 
   /** A folder with no files, which looks like the one it's in. */
   FolderFacts empty() {
-    return new FolderFacts(age, created, average, null, 0, 0);
+    return new FolderFacts(age, created, null, 0, 0);
   }
 
   public List<String> contents() {

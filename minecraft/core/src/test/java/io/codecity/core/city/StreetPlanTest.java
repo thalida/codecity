@@ -33,18 +33,17 @@ class StreetPlanTest {
                 file("a/b/two", "blue", 30, null),
                 file("a/b/three", "blue", 60, 10L),
                 file("top", "red", 90, 5L)));
-    assertEquals(new FolderFacts(30, 10L, 10L, 10L, 2, 0), facts.get("a/b"));
-    assertEquals(new FolderFacts(30, 10L, 15L, 20L, 3, 1), facts.get("a"));
+    assertEquals(new FolderFacts(30, 10L, 10L, 2, 0), facts.get("a/b"));
+    assertEquals(new FolderFacts(30, 10L, 20L, 3, 1), facts.get("a"));
     assertEquals(30, facts.get(".").age());
     assertEquals(5L, facts.get(".").created());
-    assertEquals(12L, facts.get(".").average());
     assertEquals(4, facts.get(".").files());
     assertEquals(2, facts.get(".").folders());
   }
 
   @Test
   void aCardSaysWhatIsInAFolder() {
-    FolderFacts f = new FolderFacts(30, 10L, 15L, 20L, 1200, 1);
+    FolderFacts f = new FolderFacts(30, 10L, 20L, 1200, 1);
     assertEquals(List.of("1,200 files", "1 folder"), f.contents());
     assertEquals(List.of("Edited Jan 21, 1970", "Created Jan 11, 1970"), f.dates());
     assertEquals("1 year old", f.age(LocalDate.of(1971, 2, 1)));
