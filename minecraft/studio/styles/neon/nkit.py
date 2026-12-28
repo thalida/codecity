@@ -4,6 +4,7 @@ HERE=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.append(HERE+'../sh
 from kit import B,st,sl,td,log
 WALL='cyan_concrete'; FR='gray_concrete'; EDGE='polished_deepslate'; BASE='deepslate_tiles'; PLAIN='light_gray_concrete'; SIGN='black_concrete'
 PANE='light_blue_stained_glass'; DARK='gray_stained_glass'; CU='waxed_cut_copper'; PIPE='waxed_copper_block'; BOX='smooth_stone'; LIT='sea_lantern'
+HOLO='magenta_stained_glass'; CRYSTAL='amethyst_block'; TIP='amethyst_cluster[facing=up]'; VINE='cave_vines_plant[berries=true]'
 PINK='pearlescent_froglight'; GOLD='ochre_froglight'; LIME='verdant_froglight'
 class Side:
     """u runs left to right as seen from outside, o is how far out of the frame's plane."""
@@ -84,6 +85,21 @@ class Side:
         if not s.free(u,u+1,y,y+1,1): return
         s.seat(u,u+1,y,y); s.p(u,y,1,'blast_furnace[facing=out,lit=true]'); s.p(u+1,y,1,'lodestone'); s.p(u,y+1,1,'smooth_stone'); s.p(u+1,y+1,1,'observer[facing=in]')
         s.p(u,y+1,2,'lever[face=wall,facing=out,powered=true]')
+    def climb(s,u,y0,y1,o,reach=2):
+        """A vine of crystal climbing the wall, with a light at every floor and leaves of hologram by turns to either side."""
+        for y in range(y0,y1+1):
+            r=y%4; s.p(u,y,o,PINK if r==0 else CRYSTAL); way=1 if r<2 else -1
+            for i in range(1,reach+1):
+                if r%2==0 or i==reach and reach>1: s.p(u+way*i,y,o,HOLO)
+def crystal(b,x,y,z,r):
+    """A crystal standing inside its own hologram, a point up and a point down."""
+    for j in range(2*r+1):
+        wide=r-abs(j-r)
+        for dx in range(-wide,wide+1):
+            for dz in range(-wide,wide+1):
+                if abs(dx)+abs(dz)==wide: b.p(x+dx,y+j,z+dz,HOLO)
+        b.p(x,y+j,z,CRYSTAL)
+    b.p(x,y+2*r+1,z,TIP)
 def cable(b,x0,x1,y,z,lights=('soul_lantern[hanging=true]','lantern[hanging=true]')):
     """A line hung between two walls with lamps on it."""
     for x in range(x0,x1+1):
@@ -145,13 +161,11 @@ def way_in(s,m,o,h,kind,door_at=None):
     side,top,door={'copper':(['waxed_copper_bulb[lit=true]','waxed_copper_grate','waxed_copper_bulb[lit=true]'],'waxed_exposed_cut_copper','waxed_exposed_copper_door'),
         'crate':(['orange_concrete','white_concrete','orange_concrete'],GOLD,'birch_door'),
         'works':([EDGE]*3,GOLD,'iron_door'),
-        'glass':(['light_blue_stained_glass']*3,LIT,'waxed_oxidized_copper_door'),
-        'bracket':([WALL]*3,PINK,'crimson_door')}[kind]
+        'glass':(['light_blue_stained_glass']*3,LIT,'waxed_oxidized_copper_door')}[kind]
     door_at=o-1 if door_at is None else door_at
     for u in(m-1,m+1):
         for y in range(1,h+1): s.p(u,y,o,side[(y-1)%3])
         if kind=='glass': s.box(u,u,1,h,o-1,o-1,LIT)
-        if kind=='bracket': s.p(u,2,o,PINK)
     s.box(m,m,3,h,o,o,top)
     for y,half in((1,'lower'),(2,'upper')):
         s.b.d.pop(s.at(m,y,o),None); s.p(m,y,door_at,f'{door}[facing=in,half={half},hinge=left]')

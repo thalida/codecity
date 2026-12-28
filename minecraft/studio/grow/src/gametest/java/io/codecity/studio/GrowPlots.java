@@ -46,8 +46,14 @@ public class GrowPlots {
     BuildingPack pack = read(t.getLevel());
     String jobs = System.getProperty("studio.jobs");
     List<String> bad = new ArrayList<>();
-    if (jobs.equals("every")) bad.addAll(every(pack, builder));
-    else
+    if (jobs.equals("every")) {
+      bad.addAll(every(pack, builder));
+      pack.buildings().forEach(
+          (name, b) -> {
+            if (b.use() == Building.Use.BUILDING && fits(pack, name).isEmpty())
+              bad.add(name + " fits no file at all");
+          });
+    } else
       for (String job : Files.readAllLines(Path.of(jobs))) {
         String[] j = job.split("\\|");
         // With a file number the pack picks the palette, just as it does in the check.
@@ -58,7 +64,7 @@ public class GrowPlots {
                 number);
         Optional<String> palette = j.length > 7 ? pack.palette(file) : Optional.of(j[6]);
         if (!pack.fitting(file).contains(j[1])) {
-          bad.add(job + " does not fit");
+          bad.add(job + " does not fit, only " + fits(pack, j[1]));
           continue;
         }
         Made made = pack.make(file, j[1], palette, builder);
@@ -85,6 +91,17 @@ public class GrowPlots {
     }
     String json = Files.readString(from.resolve("codecity/pack").resolve(id + ".json"));
     return new BuildingPack(all, PackDraft.read(json));
+  }
+
+  /** The floors a building can have on each plot. */
+  private static Map<Integer, List<Integer>> fits(BuildingPack pack, String building) {
+    LayoutSettings sizes = SettingsLoader.worldLayout();
+    Map<Integer, List<Integer>> out = new TreeMap<>();
+    for (int p = BlockGrid.edge(sizes.minWidth()); p <= BlockGrid.edge(sizes.maxWidth()); p++)
+      for (int f = sizes.minFloors(); f <= sizes.maxFloors(); f++)
+        if (pack.fitting(new Wanted(p, f, "yellow", 0, 7)).contains(building))
+          out.computeIfAbsent(p, any -> new ArrayList<>()).add(f);
+    return out;
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */

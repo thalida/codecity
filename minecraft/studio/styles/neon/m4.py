@@ -1,4 +1,4 @@
-"""m.py : machine room. A low hall of servers behind glass, under a sign for the file's icon. x 14-17 and 18-21, z 7-10 and rows 4-7 repeat; whatever is there once stands outside them."""
+"""m.py : the glow garden. A low hall with a garden behind glass, under a sign for the file's icon. x 14-17 and 18-21, z 7-10 and rows 4-7 repeat; whatever is there once stands outside them."""
 from nkit import *
 from p4 import pane,panelbay,glowbay,slotbay,ribs,WIN
 def shop(floors=2,xs=(0,1),deep=1):
@@ -21,12 +21,12 @@ def shop(floors=2,xs=(0,1),deep=1):
     # roof edge: a lit tube along the front, a low wall round the rest
     F.box(0,F.n-1,T+1,T+1,0,0,PINK); F.box(0,F.n-1,T+2,T+2,0,0,sl('polished_deepslate'))
     for S in(K,R,L): S.box(0,S.n-1,T+1,T+1,0,0,PINK); S.box(0,S.n-1,T+2,T+2,0,0,sl('polished_deepslate'))
-    # ---- the street window: rows of servers behind glass, under a flat roof with a lit edge
+    # ---- the street window: a garden of crystals and glowing vines behind glass, under a flat roof with a lit edge
     c0,c1=1,11
     F.box(c0,c1,1,3,-1,0,None); F.box(c0,c1,1,3,-1,-1,PANE); F.box(c0,c1,1,3,-3,-3,SIGN); F.box(c0,c1,4,4,-2,-2,LIT)
     for u in range(c0,c1+1):
         if u%3==0: F.box(u,u,1,3,-3,-3,EDGE); continue
-        for y in(1,2,3): F.p(u,y,-3,['waxed_copper_bulb[lit=true]','blast_furnace[facing=out,lit=true]','lodestone'][(y+u//3)%3] if u%3==1 else [LIME,PINK,GOLD][u//3%3])
+        for y,v in(((1,CRYSTAL),(2,TIP)) if u%3==1 else ((3,VINE),(2,VINE))): F.p(u,y,-2,v)
     F.box(c0-1,c0-1,1,3,0,0,EDGE); F.box(c1+1,c1+1,1,3,0,0,EDGE); F.box(c0,c1,0,0,1,1,EDGE)
     F.box(c0,c1,1,1,0,0,sl(EDGE)); F.box(c0-1,c1+1,4,4,1,2,FR); F.box(c0-1,c1+1,4,4,3,3,WALL); F.box(c0-1,c1+1,3,3,3,3,td('iron','in','top','false')) if 0 else None
     for u in(c0-1,c1+1): F.p(u,3,1,st(EDGE,'in','top'))
@@ -73,14 +73,6 @@ def shop(floors=2,xs=(0,1),deep=1):
     glow(R,at(R,5),3); rib(R,at(R,6))
     for i,k in enumerate(xs): cell(K,14+4*i,i%2)
     plate(K,at(K,7),5); rib(K,at(K,2)); rib(K,at(K,8)); rib(K,at(K,13)); glow(K,1,3); [ (K.box(at(K,12),at(K,9),4*f+1,4*f+3,0,0,None),pane(K,at(K,12),at(K,9),4*f+1,4*f+3,-1)) for f in range(1,floors)]
-    top=T+3
-    for u in range(2,8):
-        for y in range(3,top): R.p(u,y,3,['magenta','purple','light_blue','lime','yellow'][(u//2*2+y//2)%5]+'_stained_glass')
-    for y in range(2,top+1):
-        for u in(1,8): R.p(u,y,3,'end_rod[facing=up]')
-    for u in range(2,8): R.p(u,top,3,'end_rod[facing=right]'); R.p(u,2,3,'end_rod[facing=right]')
-    for u in(1,8):
-        for y in range(4,T+1,4): R.box(u,u,y,y,1,2,'polished_deepslate')  # from a floor, where the wall is solid whatever is beside it
     q=K.n-12; K.box(q,q+3,1,3,-1,-1,'waxed_exposed_cut_copper'); K.box(q-1,q-1,1,3,0,0,EDGE); K.box(q+4,q+4,1,3,0,0,EDGE); K.box(q,q+3,1,1,0,0,None)
     None
     for f in range(1,floors): None
@@ -102,8 +94,8 @@ def shop(floors=2,xs=(0,1),deep=1):
         if S.way=='west': S.p(3,T+1,-1,'iron_door[facing=in,half=lower]'); S.p(3,T+2,-1,'iron_door[facing=in,half=upper]')
         if S.way in('east','north'): S.glass(3,4,T+2,T+2)
     b.box(hx+1,H,hz+1,X1-1,H,Z1-1,FR); b.p(hx+1,H,hz+3,LIT)
-    for q in range(5,H): # the hanging sign: arrow and dots in light, seen from along the street
-        for z in(Z1+2,Z1+3,Z1+4): b.p(X1-1,q,z,FR if z!=Z1+3 or q in(5,H-1) else (GOLD if q%3 else WALL))
+    for q in range(5,H): # the hanging sign: a seam of crystal, seen from along the street
+        for z in(Z1+2,Z1+3,Z1+4): b.p(X1-1,q,z,FR if z!=Z1+3 or q in(5,H-1) else (CRYSTAL if q%3 else PINK))
     for q in(6,H-2): b.p(X1-1,q,Z1+1,EDGE)
     g=X1-4; b.box(g,T+1,3,g+3,T+2,min(6,hz-3),BOX); hz<9 and [b.p(x,q,z,None) for x in range(g,g+4) for q in(T+1,T+2) for z in range(3,7) if z>hz-3]
     if 0: b.box(g,T+1,3,g+3,T+2,6,BOX); 

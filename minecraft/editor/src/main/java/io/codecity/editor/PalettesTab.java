@@ -262,7 +262,9 @@ final class PalettesTab extends EditorScreen.Tab {
                 s.isBlank() ? Optional.empty() : Optional.of(Ui.number(s));
             edit(n -> n.setPatch(in, c.row, to));
           });
-      y = ui.lines("1 is each on its own. Empty goes by the palette.", x, y + 22, w, Look.HINT) + 8;
+      y = ui.lines(
+          "1 is each on its own. 0 is all alike, each block in turn with age. Empty goes by the palette.",
+          x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {
       y = ui.heading("Brightness", x, y);

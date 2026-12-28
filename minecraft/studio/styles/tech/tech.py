@@ -24,12 +24,12 @@ BY = {
 }
 ROWS = {
     "beam": stone("smooth_stone", "stone", "cobblestone"),
-    "panel": worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 30), ("andesite", 45), ("air", 25))),
+    "panel": worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 32), ("andesite", 60), ("air", 8))),
     "slats": worn("gray_concrete", ("gray_concrete", 100), gone=(("gray_concrete", 55), ("deepslate_tiles", 45))),
     "foot": stone("polished_tuff", "tuff", "cobblestone"),
     "stair": stone("polished_andesite", "andesite", "cobblestone"),
-    "rail": worn("iron_bars", ("iron_bars", 80), ("air", 20), gone=(("iron_bars", 40), ("air", 60))),
-    "grille": worn("iron_trapdoor", ("iron_trapdoor", 85), ("air", 15), gone=(("iron_trapdoor", 45), ("air", 55))),
+    "rail": worn("iron_bars", ("iron_bars", 80), ("air", 20), gone=(("iron_bars", 75), ("air", 25))),
+    "grille": worn("iron_trapdoor", ("iron_trapdoor", 85), ("air", 15), gone=(("iron_trapdoor", 70), ("air", 30))),
     "crystal": {0: ["amethyst_block"], **street.ROWS["crystal"]},
     "garden light": {50: [("sea_lantern", 60), ("light_gray_concrete", 40)], 100: ["gray_concrete"]},
 }

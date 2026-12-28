@@ -99,7 +99,10 @@ public final class Palette {
   public Optional<String> block(String label, long file, int x, int y, int z) {
     List<List<Choice>> ages = rows.get(label);
     if (ages == null) return Optional.empty();
-    long spot = patchAt(patches.getOrDefault(label, patch), file, x, y, z);
+    int size = patches.getOrDefault(label, patch);
+    if (size == PackDraft.WHOLE)
+      return inTurn(ages).map(b -> b.equals(WALL) ? wall(file, x, y, z) : b);
+    long spot = patchAt(size, file, x, y, z);
     double turn = part(spot, 1);
     int at = 0;
     for (int i = 1; i < PackDraft.AGES.size(); i++) {
@@ -118,6 +121,30 @@ public final class Palette {
           : Optional.of(c.block());
     }
     return Optional.empty();
+  }
+
+  /** Each age's blocks one after another, for the time halfway from the age before to the next. */
+  private Optional<String> inTurn(List<List<Choice>> ages) {
+    double from = 0;
+    for (int i = 0; i < ages.size(); i++) {
+      boolean last = i == ages.size() - 1;
+      double to = last ? 100 : (PackDraft.AGES.get(i) + PackDraft.AGES.get(i + 1)) / 2.0;
+      if (age < to || last) {
+        double all = ages.get(i).stream().mapToInt(Choice::percent).sum();
+        double left = (age - from) / (to - from) * all;
+        for (Choice c : ages.get(i)) {
+          left -= c.percent();
+          if (left < 0) return Optional.of(c.block());
+        }
+        return ages.get(i).stream().reduce((a, b) -> b).map(Choice::block);
+      }
+      from = to;
+    }
+    return Optional.empty();
+  }
+
+  private String wall(long file, int x, int y, int z) {
+    return block(WALL, file, x, y, z).orElseThrow();
   }
 
   /**

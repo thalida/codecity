@@ -28,14 +28,14 @@ STEEL = worn("polished_deepslate", ("polished_deepslate", 68), ("deepslate_brick
 ROWS = {
     "panel": stone("polished_blackstone", "polished_blackstone_bricks", "blackstone"),
     "roof": stone("polished_andesite", "andesite", "cobblestone"),
-    "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),
+    "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
     "hedge": worn("azalea_leaves", ("azalea_leaves", 70), ("spruce_leaves", 30), gone=(("spruce_leaves", 50), ("mangrove_roots", 20), ("air", 30))),
     "door light": {100: [("lantern", 35), ("air", 65)]},
     **{label: {0: [first], **street.ROWS[label]} for label, first in (("gold", "gold_block"), ("crystal", "amethyst_block"), ("crystal tip", "amethyst_cluster"))},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
 SAND = stone("smooth_sandstone", "sandstone", "end_stone_bricks")
-GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 42), ("dark_prismarine", 40), ("air", 18)))
+GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 50), ("dark_prismarine", 42), ("air", 8)))
 MAST = worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),))
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
 BLACK = stone("polished_blackstone", "polished_blackstone_bricks", "blackstone")
@@ -51,7 +51,7 @@ PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
 PALETTES["Early"] = for_part(
     PALETTES["Seaside"],
     EARLY,
-    metal=worn("waxed_weathered_cut_copper", ("waxed_weathered_cut_copper", 45), ("waxed_oxidized_cut_copper", 55), gone=(("waxed_oxidized_cut_copper", 62), ("dark_prismarine", 22), ("air", 16))),
+    metal=worn("waxed_weathered_cut_copper", ("waxed_weathered_cut_copper", 45), ("waxed_oxidized_cut_copper", 55), gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 26), ("air", 8))),
     panel=worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
 )
 # The dark stone turns pale, and the mast is steel.

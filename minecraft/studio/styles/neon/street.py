@@ -1,5 +1,5 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
-with upturned ends, one line of light, and signs in the letters of code."""
+with upturned ends, one line of light, and crystals grown into their holograms."""
 
 from streets import LAMPS, Road, bulbs, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
 
@@ -69,18 +69,20 @@ def street():
     return r
 
 
-BRACES = ["PTTPTTP", "PTPPPTP", "TPPPPPT", "PTPPPTP", "PTTPTTP"]
-TAG = ["PPTPPPTPTPP", "PTPPPPTPPTP", "TPPPPTPPPPT", "PTPPTPPPPTP", "PPTPTPPPTPP"]
+# Crystals growing up between two sheets of hologram, for the two gates that have room for them.
+GROWN = ["   C   ", " C C C ", " CCCCC ", "CCCCCCC"]
+GROVE = ["     C     ", "  C  C  C  ", "  C CCC C  ", " CCCCCCCCC ", "CCCCCCCCCCC"]
 
 
 def main_street():
-    """A pair of braces, { }, in light on a dark board."""
+    """Crystals growing between two sheets of hologram, over a line of light."""
     r = paved(9, LAMPS, 5, lit(9, 5), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 8, 13, -1)
     m = r.deep - 3
-    r.faces(m, 0, ["s       s", "DDDDDDDDD", *["D" + row + "D" for row in BRACES], "DDDDDDDDD", "P v     P", *["P       P"] * 5], KEY)
-    r.faces(m, 1, ["D       D", *["D       D"] * 5, "DDDDDDDDD", *["P       P"] * 6], KEY)
+    for z, rows in ((m - 1, ["H" * 7] * 4), (m, GROWN), (m + 1, ["H" * 7] * 4)):
+        mid = z == m
+        r.front(z, ["s       s" if mid else "         ", "DDDDDDDDD", *["P" + row + "P" for row in rows], "DDDDDDDDD", "PTTTTTTTP" if mid else "P       P", "P v   v P" if mid else "P       P", *["P       P"] * 5], KEY)
     r.cover()
     return r
 
@@ -117,7 +119,7 @@ def high_street():
 
 
 def avenue():
-    """A closing tag, </>, over the widest road, on doubled legs with a hologram in each."""
+    """A grove of crystals between two sheets of hologram, on doubled legs with a hologram in each."""
     r = paved(15, LAMPS, 7, lit(15, 7), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
@@ -127,11 +129,11 @@ def avenue():
         r.put(7, 2, z, "azalea_leaves[persistent=true]", "flower bed")
     m = r.deep - 4
     top = ["s             s", "DD           DD", "DDDDDDDDDDDDDDD"]
-    for z, tag in ((m - 1, [row[::-1] for row in TAG]), (m, ["P" * 11] * 5), (m + 1, TAG)):
+    for z, rows in ((m - 1, ["H" * 11] * 5), (m, GROVE), (m + 1, ["H" * 11] * 5)):
         legs = " PHP       PHP " if z == m else " P P       P P "
         under = " PHPTTTTTTTPHP " if z == m else " P P       P P "
         vines = " PHPv     vPHP " if z == m else legs
-        r.front(z, [*(top if z == m else ["               "] * 2 + top[2:]), *[" D" + row + "D " for row in tag], "DDDDDDDDDDDDDDD", under, vines, *[legs] * 6], KEY)
+        r.front(z, [*(top if z == m else ["               "] * 2 + top[2:]), *[" D" + row + "D " for row in rows], "DDDDDDDDDDDDDDD", under, vines, *[legs] * 6], KEY)
     r.faces(m, 2, ["t             t", "C             C"], KEY)
     r.cover()
     return r
@@ -157,7 +159,7 @@ DARK_BOX = ("black_shulker_box[facing=up]", "box")
 BOX = ("gray_shulker_box[facing=up]", "box")
 BRIGHT = ("magenta_shulker_box[facing=up]", "bright box")
 CYAN = ("cyan_shulker_box[facing=up]", "bright box")
-DATA = ("ender_chest[facing=south]", "terminal")
+CHEST = ("ender_chest[facing=south]", "glow chest")
 ROD = ("end_rod[facing=up]", "light stick")
 
 
@@ -170,9 +172,9 @@ def pallet():
     return thing(3, 2, {**{(x, 1, z): DARK_BOX if (x + z) % 2 else BOX for x in range(3) for z in range(2)}, (0, 2, 0): BOX, (1, 2, 0): CYAN}, 2)
 
 
-def terminals():
-    """Two ender chests to plug into, with a stick of light between them."""
-    return thing(3, 1, {(0, 1, 0): DATA, (2, 1, 0): DATA, (1, 1, 0): GATE, (1, 2, 0): ROD}, 2)
+def lockers():
+    """Two glowing chests with a stick of light between them."""
+    return thing(3, 1, {(0, 1, 0): CHEST, (2, 1, 0): CHEST, (1, 1, 0): GATE, (1, 2, 0): ROD}, 2)
 
 
 def machine():
@@ -181,10 +183,10 @@ def machine():
     return thing(3, 1, {**dark, (0, 2, 0): TUBE, (1, 2, 0): TUBE, (2, 2, 0): BRIGHT}, 3)
 
 
-def dock():
-    """Where small machines charge: a lit pad with a post at each end."""
-    pad = {(x, 1, 0): ("polished_blackstone_slab[type=bottom]", "seat") for x in (1, 2)}
-    return thing(4, 1, {**pad, (0, 1, 0): GATE, (3, 1, 0): GATE, (0, 2, 0): LAMP, (3, 2, 0): LAMP}, 2)
+def garden():
+    """A trough of light with crystals and a glowing plant in it."""
+    trough = {(x, 1, 0): GATE if x in (0, 3) else TUBE for x in range(4)}
+    return thing(4, 1, {**trough, (0, 2, 0): SHARD, (1, 2, 0): ("azalea_leaves[persistent=true]", "flower bed"), (2, 2, 0): CORE, (2, 3, 0): SHARD}, 3)
 
 
 def cooler():
@@ -206,11 +208,11 @@ def stand():
     counter = {(x, 1, 1): GATE for x in range(4)}
     legs = {(x, y, 0): POST for x in (0, 3) for y in (1, 2, 3)}
     roof = {(x, 4, z): GATE if z < 2 else TUBE for x in range(4) for z in range(3)}
-    back = {(x, 1, 0): DATA for x in (1, 2)}
+    back = {(x, 1, 0): CHEST for x in (1, 2)}
     return thing(4, 3, {**counter, **legs, **roof, **back, (0, 2, 1): BRIGHT, (1, 2, 1): CYAN, (2, 3, 1): LAMP}, 2)
 
 
-THINGS = pieces(deliveries, pallet, terminals, machine, dock, cooler, bench, barrier, stand)
+THINGS = pieces(deliveries, pallet, lockers, machine, garden, cooler, bench, barrier, stand)
 
 
 PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot)
@@ -243,7 +245,7 @@ ROWS = {
     "glow vines": {"patch": 1, 50: [("cave_vines_plant[berries=true]", 40), ("cave_vines_plant[berries=false]", 60)], 100: ["pale_hanging_moss"]},
     "box": {},
     "bright box": {},
-    "terminal": {},
+    "glow chest": {},
     "light stick": {100: ["air"]},
     "seat": {100: [("polished_blackstone", 50), ("polished_blackstone_bricks", 50)]},
     **overgrown(0.6),

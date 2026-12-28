@@ -1,4 +1,4 @@
-"""p4.py : the build plant, from its masses up. A low dark works floor pushed forward, a hall of raised panels and glowing glass bays under the fins of a heat sink, a taller tower with a lit corner, and two stacks standing from the ground."""
+"""p4.py : the crystal works, from its masses up. A low dark works floor pushed forward, a hall of raised panels and glowing glass bays under the fins of a heat sink, a taller tower with a lit corner, and two stacks standing from the ground."""
 from nkit import *
 WIN='cyan_stained_glass'; BAY=6; SHINE='light[level=15]'; WHITE='white_concrete'
 def pane(s,u0,u1,y0,y1,o=0):
@@ -98,11 +98,11 @@ def plant(f,bays=2,deep=2,step=0):
     panelbay(K,1,y0,T,n-2)
     b.box(HX,T,-1,TX+1,T,D+1,FR); b.box(HX,T+1,-1,TX+1,T+1,D+1,sl('smooth_stone'))
     for s in(Side(b,'south',D+1,HX,TX+1),Side(b,'north',-1,HX,TX+1),Side(b,'east',TX+1,-1,D+1),Side(b,'west',HX,-1,D+1)): s.box(0,s.n-1,T,T,0,0,GOLD)
-    # the plant's sign: how far along the build is, a bar of green light climbing a floor at a time
+    # the sign: a seam of crystal behind hologram glass, a floor at a time
     P=Side(b,'south',D,HX-1,HX+2)
     P.box(0,3,7,T-1,3,4,EDGE)
     for q in range(8,T,4):
-        P.box(1,2,q,q,4,4,BK); P.box(1,2,q+1,min(q+3,T-2),4,4,'verdant_froglight' if q<T-4 else BK)
+        P.box(1,2,q,q,4,4,PINK); P.box(1,2,q+1,min(q+3,T-2),4,4,HOLO); P.box(1,2,q+1,min(q+3,T-2),3,3,CRYSTAL)
         P.box(1,2,q,q,2,3,EDGE)
     P.box(0,3,T,T,3,4,WALL); P.box(0,3,6,6,3,4,WALL)
     # its roof: a glass control room, tanks, masts
@@ -123,8 +123,8 @@ def plant(f,bays=2,deep=2,step=0):
     b.box(1,1,D-2,HX-2,3,D+1,None); b.box(HX-1,1,D-3,HX-1,3,D+1,EDGE); pane(Side(b,'south',D-3,1,HX-2),0,HX-3,1,3)
     for z in range(D-2,D+2,2): b.box(1,4,z,HX-2,4,z,GOLD)
     b.box(1,0,D,HX-2,0,D,BK)
-    for x in range(1,HX-1):  # the line: parts on a belt, an arm over every other one
-        if x%2: b.p(x,1,D,WALL)
+    for x in range(1,HX-1):  # a bed of crystals growing, with a pipe over every third one
+        if x%2: b.p(x,1,D,TIP)
         if x%3==2: b.p(x,3,D,PIPE); b.p(x,2,D,'waxed_lightning_rod[facing=down]'); b.p(x,3,D-1,'smooth_stone')
     m=w+4; wide_in(S,m,0,3,LIT)
     # the other three sides of the works floor: shutters, a lit strip, machines

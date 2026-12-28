@@ -29,14 +29,14 @@ LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concr
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
 # Invisible lights between the glass and what is behind it, and both go dark window by window, until the oldest are black.
-DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{'patch':3,0:['white_concrete'],50:[('light_gray_concrete',65),('gray_concrete',35)],100:['black_concrete']},
+DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{'patch':0,0:['white_concrete'],50:[('light_gray_concrete',50),('gray_concrete',50)],100:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
     'boards':{'patch':1,0:['air'],50:[('spruce_wall_sign',20),('air',80)],100:[('spruce_wall_sign',60),('dark_oak_wall_sign',25),('air',15)]},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
 def windows(B,M):
-    """All glass in the file's color, an invisible light behind it, and solid black everywhere else inside."""
+    """All glass without a label of its own in the file's color, an invisible light behind it, and solid black everywhere else inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
     side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
     unseen=lambda c:B.get(c,'').startswith('minecraft:light['); empty=lambda c:c not in B or B[c]=='minecraft:air'; air=lambda c:empty(c) or unseen(c)
@@ -45,7 +45,7 @@ def windows(B,M):
         for c in side(k):
             if near(c) and air(c) and c not in out and (unseen(c) or not unseen(k)): out.add(c); q.append(c)
     for k,v in B.items():
-        if 'glass' in v or M.get(k)=='window': B[k]=f'minecraft:{GLASS}'+('' if v.endswith('glass') else '_pane'); M[k]='window'
+        if 'glass' in v and k not in M or M.get(k)=='window': B[k]=f'minecraft:{GLASS}'+('' if v.endswith('glass') else '_pane'); M[k]='window'
     panes=[k for k in B if M.get(k)=='window']
     glows=[k for k,v in B.items() if any(g in v for g in GLOWS) and 'campfire' not in v]
     back={c for k in panes if any(o in out for o in side(k)) for c in side(k) if near(c) and c not in out and (air(c) or c in glows)}
@@ -71,7 +71,7 @@ def windows(B,M):
         B[k]=BACK; M.pop(k,None)
         if any(M.get(c)=='window light' for c in side(k)): M[k]='window back'
     return (len(panes),'panes',len(back),'lights',len(hidden),'black'),out
-WEBS=5  # cobwebs for every 100 places against the outside, so a bigger building gets more
+WEBS=2  # cobwebs for every 100 places against the outside, so a bigger building gets more
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""
     return (int.from_bytes(hashlib.md5(repr(k).encode()).digest()[:4],'big')+1)/2**32
@@ -112,7 +112,7 @@ def bushes(B,M,out,street):
         if M.get(k)=='wall color' and not any(p in B[k] for p in PARTIAL): M[k]='mossy wall'; green+=1
         elif (l:=M.get(k)) in MOSS and k in B and (l in SHAPED or not any(p in B[k] for p in PARTIAL)): M[k]='mossy '+l; green+=1
     return len(new),'leaves',green,'mossy'
-GROWS,FAR=(.42,.2),(2.5,9)  # how many stretches of the ground and of ledges something grows from, and how far it gets
+GROWS,FAR=(.34,.15),(2.5,9)  # how many stretches of the ground and of ledges something grows from, and how far it gets
 def growth(B,M,out,street):
     """Moss and leaves for old age, spreading over the walls from damp places: up from the ground, and down from ledges and the edges of roofs.
     It finds its own way along the wall, slower where that is dry, with leaves where it is oldest and only mossy stone at its tips."""

@@ -1,4 +1,4 @@
-"""s.py : the screen. A dark block whose whole front is one lit editor window: colored lines of code, indented, with line numbers. Two floors repeat."""
+"""s.py : the vine wall. A dark block whose whole front is one tall lit panel, with three vines of crystal and hologram climbing it. Two floors repeat."""
 from nkit import *
 import random
 from br4 import shell,lit,room
@@ -9,26 +9,16 @@ def screen(f,wide=3,deep=1):
     for s in(F,K,R,L): s.box(0,s.n-1,0,0,0,0,EDGE); s.box(0,s.n-1,T+1,T+1,0,0,EDGE); s.box(-1,s.n,T,T,1,1,GOLD if s is not F else FR); s.box(-1,s.n,T+1,T+1,1,1,sl(EDGE))
     for s in(K,R,L):
         for u in(0,s.n-1): s.box(u,u,1,T,0,1,EDGE)
-    # ---- the window: a frame of the file's color standing three out, a title bar with three buttons, then lines
-    a,z=1,W-1; y0,y1=8,T+5; F.box(a-1,z+1,y0-1,y1+1,1,3,FR); F.box(a-1,z+1,y0-1,y1+1,3,3,WALL); F.box(a,z,y0,y1,3,3,WALL); F.box(a-1,z+1,y0-1,y1+1,3,3,BK); F.box(a,z,y0,y1,3,3,WALL); F.box(a,z,y0,y1,1,1,None)
-    F.box(a,z,y1-1,y1,3,3,BK)
-    for i,c in enumerate(('red_concrete','yellow_concrete','lime_concrete')): F.p(a+1+2*i,y1-1 if 0 else y1,3,c); F.p(a+1+2*i,y1-1,3,c)
-    F.box(a+8,z-2,y1-1,y1-1,3,3,'white_concrete') if z-a>12 else None
-    # each line: how far in it starts, and the lengths of its words; the same eight lines come round again
-    code=[(0,(3,5,2)),(1,(4,6)),(2,(2,3,4)),(2,(6,2)),(3,(5,)),(1,(3,2,4)),(0,(2,)),None]
-    pal=[('white_concrete',BK,LIT),(BK,'white_concrete',GOLD),('white_concrete',LIT,BK),(BK,GOLD,'white_concrete')]
-    n=0
-    for q in range(y1-4,y0,-2):
-        l=code[n%8]; F.p(a,q,3,BK); F.p(a+1,q,3,'gray_stained_glass') if 0 else None
-        if l:
-            u=a+2+l[0]*max(2,(z-a)//9)
-            for w,c in zip(l[1],pal[(n*3+n//4)%4]):
-                w=max(w,round(w*(z-a-6)/13))
-                for v in range(u,min(u+w,z-1)): F.p(v,q,4,c) if 0 else F.p(v,q,3,c)
-                u+=w+1
-        n+=1
-    F.box(a+2+0,a+3,y0+1,y0+1,3,3,LIT); F.box(z,z,y0+3,y0+6,3,3,'light_gray_concrete')
-    # braces that hold it off the wall, a walkway with a rail under it
+    # ---- the panel: a dark frame standing three out, the file's color in it, windows by floor between the vines
+    a,z=1,W-1; y0,y1=8,T+5; F.box(a-1,z+1,y0-1,y1+1,1,2,FR); F.box(a-1,z+1,y0-1,y1+1,3,3,BK); F.box(a,z,y0,y1,3,3,WALL); F.box(a,z,y0,y1,1,1,None)
+    stems=(6,W//2,W-6) if wide>3 else (5,W-5)
+    for q in range(y0,T,4):
+        F.box(a,z,q,q,3,3,EDGE)
+        for u0,u1 in zip(stems,stems[1:]): pane(F,u0+4,u1-3,q+1,q+2,3)
+    for i,u in enumerate(stems):
+        top=y1+2 if i==len(stems)//2 else T-2-2*i
+        F.climb(u,y0-1,top,4); F.p(u,y0-2,4,EDGE); F.box(u,u,y0-2,y0-2,1,3,EDGE); F.p(u,top+1,4,TIP)
+    # what holds it off the wall
     for u in(a+1,z-1): F.box(u,u,y0-1,y0-1,1,2,EDGE)
     F.box(a-1,z+1,y0-2,y0-2,1,3,sl('smooth_stone','top')) if 0 else None
     # ---- street: a wide lit way in between two glass shop fronts
@@ -54,8 +44,8 @@ def screen(f,wide=3,deep=1):
             back=s.at(u,1,0)[2]//6 if s.at(u,1,0)[2]<=s.at(u+4,1,0)[2] else s.at(u+4,1,0)[2]//6
             if back!=2: (slotbay if back in(0,3) else panelbay)(s,u,4,T); continue
             for i in range(1,f): room(s,u,4*i,(3*i)%4)
-    # the back is the same page seen from behind: long lines of light and long plates of color
-    c0,c1=9,K.n-12; low=f-2; TT=4*low  # the back bay stops two floors short of the roof
+    # the back: long lines of light and long plates of color
+    c0,c1=8,K.n-12; low=f-2; TT=4*low  # the back bay stops two floors short of the roof
     for i in range(1,low):
         y=4*i
         pane(K,c0,c1,y+1,y+2); K.box(c0,c1,y,y,1,1,WALL); K.box(c0,c1,y+3,y+3,1,2,WALL)
@@ -79,7 +69,7 @@ def screen(f,wide=3,deep=1):
         s.box(-1 if s is not K else 0,s.n if s is not K else W,TT,TT,1,1,GOLD) if s is not K else [s.p(u,TT,1,GOLD) for u in range(7,W+2)]
         for u in range(s.n): (s is K and u<7) or s.p(u,TT+1,0,EDGE+'_wall' if u%6==0 or u==s.n-1 else 'iron_bars')
     b.box(3,TT+1,1,7,TT+2,4,'smooth_stone'); b.box(4,TT+3,2,6,TT+3,3,td('iron','north','bottom','false'))
-    b.p(10,TT+1,2,'barrel[facing=up]'); b.p(11,TT+1,2,'potted_azalea_bush'); b.p(W-9,TT+1,2,EDGE); b.p(W-9,TT+2,2,EDGE+'_wall'); b.p(W-9,TT+3,2,LIT)
+    b.p(10,TT+1,2,'barrel[facing=up]'); b.p(11,TT+1,2,'potted_azalea_bush'); b.p(W-10,TT+1,2,EDGE); b.p(W-10,TT+2,2,EDGE+'_wall'); b.p(W-10,TT+3,2,LIT)
     # ---- roof: a round of fans, a tank, a small sign, masts
     for x in range(3,W-4,6): b.box(x,T+1,9,x+3,T+2,12,'smooth_stone'); b.box(x+1,T+3,10,x+2,T+3,11,td('iron','north','bottom','false')); b.box(x,T+3,3,x+3,T+3,3,sl('polished_deepslate')) if 0 else None
     for x,z2,h in((W-3,D-3,9),(W-5,D-3,6),(W-3,D-5,5)): b.p(x,T+1,z2,EDGE); b.box(x,T+2,z2,x,T+h,z2,'polished_deepslate_wall'); b.p(x,T+h+1,z2,'redstone_block' if h==9 else 'waxed_lightning_rod[facing=up]')

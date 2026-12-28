@@ -19,8 +19,8 @@ def shopfront(s,y,glass,light):
     n=s.n; clear(s,1,n-2,y+1,y+2); pane(s,1,n-2,y+1,y+2) if glass==WIN else (s.box(1,n-2,y+1,y+2,0,0,glass),s.box(1,n-2,y+1,y+2,-1,-1,light))
     s.box(0,n-1,y+3,y+3,1,1,sl('smooth_stone','top'))
 def doors(s,y):
-    """A closed container end with a loading bar across it, most of the way there."""
-    n=s.n; clear(s,1,n-2,y+1,y+2); s.box(1,n-2,y+1,y+2,-1,-1,BK); s.box(1,n-2,y+1,y+2,0,0,BK); s.box(1,(n-2)*2//3,y+1,y+2,0,0,LIME)
+    """A box end closed with one sheet of hologram over light."""
+    n=s.n; clear(s,1,n-2,y+1,y+2); s.box(1,n-2,y+1,y+2,-1,-1,PINK); s.box(1,n-2,y+1,y+2,0,0,HOLO)
 def window(s,u0,u1,y,frame='bamboo'):
     clear(s,u0,u1,y,y); s.box(u0,u1,y,y,-1,-1,'yellow_stained_glass'); s.box(u0,u1,y,y,-2,-2,GOLD)
     for u in range(u0,u1+1,2): s.p(u,y,0,td(frame,'left','bottom','true'))

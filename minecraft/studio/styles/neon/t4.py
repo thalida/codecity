@@ -1,4 +1,4 @@
-"""t4.py : the racks. Three server racks bolted together at different heights: dark steel cases, sliding drawers in the file's color, and one deep cooling slot of light running the full height between them."""
+"""t4.py : the racks. Three slim towers side by side at different heights: dark steel cases, boxes in the file's color, and one deep slot of light running the full height between them."""
 from p4 import *
 def ledge(s,u0,u1,y,k):
     """A service balcony out past the posts: rail, lit door, a cooler on it and a green awning over it."""
@@ -40,7 +40,7 @@ def lounge(b,x0,x1,z0,z1,y,skip):
         for u in(0,s.n-1): s.box(u,u,y,y+7,0,0,EDGE)
         for u in range(3,s.n-2,3): s.box(u,u,y+1,y+6,1,1,EDGE)
         for q in(y,y+7): s.box(0,s.n-1,q,q,0,0,FR); s.box(0,s.n-1,q,q,1,2,WALL)
-def racks(f,w=9,D=16,three=True):
+def racks(f,w=6,D=16,three=True):
     b=B(); h1,h2,h3=4*(f-4),4*f,4*(f-2); a=w-1; x2=a+G; x3=2*(a+G); X=x3+a if three else x2+a
     b.box(-2,-1,-2,X+2,-1,D+4,BASE)
     rack(b,0,a,2,D-3,h1,0,inner=('east',)); rack(b,x2,x2+a,0,D,h2,1,inner=('east','west') if three else ('west',)); three and rack(b,x3,x3+a,3,D-1,h3,2,inner=('west',))
@@ -66,24 +66,19 @@ def racks(f,w=9,D=16,three=True):
         for u,z in[(u,min(u+4,e)) for a0,e in spans for u in range(a0,e-1,6)]:
             pane(s,u,z,1,3) if (u//6+(s is L)+(s is K))%2==0 else (s.vents(u,z,1),s.box(u,z,3,3,0,0,GOLD))
     wide_in(F,m,1,3,PINK,-1,1)
-    # ---- the crown: two brackets of light, open like the start and end of a block of code
-    M=Side(b,'south',D,x2,x2+a); n=M.n; h=14; y0=h2-6
-    for u,d in((0,1),(n-1,-1)):
-        for o in(3,4):
-            v=PINK if o==4 else WALL
-            M.box(u,u,y0,y0+h,o,o,v)
-            for y in(y0,y0+h): M.box(min(u,u+d),max(u,u+d),y,y,o,o,v)
-    Side(b,'east',X,3 if three else 0,D-1 if three else D).flag(2,(h3 if three else h2)-10,(h3 if three else h2)-2,WALL,LIME)
+    # ---- the crown: a vine of crystal climbing the tallest one and out over its roof
+    M=Side(b,'south',D,x2,x2+a); M.climb(M.n//2,h2-14,h2+6,3); M.box(M.n//2,M.n//2,h2,h2,1,2,EDGE); M.p(M.n//2,h2+7,3,TIP)
+    if not three: Side(b,'east',X,0,D).flag(2,h2-10,h2-2,WALL,LIME)
     # tops: machines standing on every roof, then tanks and masts
     def fan(x,y,z):
         b.box(x,y,z,x+3,y+1,z+3,BOX); b.box(x+1,y+1,z+1,x+2,y+1,z+2,BK); b.box(x+1,y+2,z+1,x+2,y+2,z+2,'iron_trapdoor[facing=north,half=bottom,open=false]')
     def vent(x,y,z): b.box(x,y,z,x+1,y+1,z+1,EDGE); b.box(x,y+2,z,x+1,y+2,z+1,'campfire[lit=true]')
-    fan(1,h1+1,9); fan(x2+1,h2+1,8); vent(x2+a-2,h2+1,9)
-    if three: fan(x3+2,h3+1,10); vent(x3+a-1,h3+1,5)
+    fan(1,h1+1,9); fan(x2+1,h2+1,8); vent(x2+a-1,h2+1,D-2)
+    if three: fan(x3+1,h3+1,10); vent(x3+a-1,h3+1,14)
     b.box(1,h1+1,4,4,h1+3,8,'waxed_cut_copper'); b.box(1,h1+4,4,4,h1+4,8,sl(EDGE)); b.box(1,h1+3,4,4,h1+3,8,WHITE)
-    for x,z,t in((6,D-6,9),(6,4,6)): b.box(x,h1+1,z,x,h1+t,z,'polished_deepslate_wall'); b.p(x,h1+t+1,z,'waxed_lightning_rod[facing=up]')
+    for x,z,t in((a,D-6,9),(a,4,6)): b.box(x,h1+1,z,x,h1+t,z,'polished_deepslate_wall'); b.p(x,h1+t+1,z,'waxed_lightning_rod[facing=up]')
     c=x3+1
     if three: b.box(c,h3+1,5,c+4,h3+3,9,FR); pane(Side(b,'south',9,c,c+4),1,3,h3+1,h3+2); b.box(c,h3+4,5,c+4,h3+4,9,sl(EDGE))
     x=x2+a//2; b.box(x-1,h2+1,3,x+1,h2+4,5,EDGE); b.box(x,h2+5,4,x,h2+15,4,'polished_deepslate_wall'); b.p(x,h2+16,4,'redstone_block'); b.p(x,h2+17,4,'waxed_lightning_rod[facing=up]')
     return b
-if __name__=='__main__': write(racks(12,7,14,False),'tw12'); write(racks(20,7),'tw20')
+if __name__=='__main__': write(racks(12,7,14,False),'tw12'); write(racks(20),'tw20')

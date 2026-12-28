@@ -63,7 +63,9 @@ A pack is whole buildings, labels and palettes.
    no such form, the old one stays (walls, fences and bars can swap, as all are slim posts), so give stairs, slabs and walls a label of their own when a mix holds
    blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
-   A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one.
+   A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one,
+   or 0 for what is alike in the whole building and goes through its blocks in turn with age, such as
+   the shade behind the windows.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
    List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
@@ -130,13 +132,16 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
     their frequency.
 15. The city has one story (Thalida): it began magical and grew into a glowing future. Every era's gates
     and paths have some of that magic in its own form, from wild crystals and glow berries to neon.
+    By the neon era the crystals and glowing plants have grown into its lights and holograms.
+16. No code symbols anywhere (Thalida): no editor windows, brackets, server racks or loading bars. The whole
+    city already is the code.
 
 ## Buildings
 
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   with the game's invisible light right behind it. Everything else inside is solid black, so a hole
+   (glass with a label of its own, such as a hologram, keeps its own color), with the game's invisible light right behind it. Everything else inside is solid black, so a hole
    in an old wall shows black too. Each light fades on its own as the file ages, until the oldest are
    out.
    `tools/write.py` does this for every style, and each palette says how bright the light is at each

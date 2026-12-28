@@ -39,7 +39,7 @@ ROWS = {
     "chimney": worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
     "chimney pot": worn("flower_pot", ("flower_pot", 100), gone=(("flower_pot", 30), ("air", 70))),
     "chimney fire": {0: ["campfire"], 50: ["air"]},
-    "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),
+    "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
     "porch floor": worn("spruce_planks", ("spruce_planks", 75), ("dark_oak_planks", 25), gone=(("spruce_planks", 45), ("dark_oak_planks", 30), ("coarse_dirt", 25))),
     "path": worn("smooth_stone", ("smooth_stone", 65), ("andesite", 35), gone=(("smooth_stone", 15), ("andesite", 50), ("cobblestone", 35))),
     "lamp": {100: ["air"]},
@@ -61,12 +61,12 @@ def palette(trim, post, corner, base, dome, finial, wood):
 
 
 GREY = stone("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks")
-SLATE = worn("deepslate_tiles", ("deepslate_tiles", 72), ("cracked_deepslate_tiles", 28), gone=(("deepslate_tiles", 28), ("cracked_deepslate_tiles", 30), ("cobbled_deepslate", 26), ("air", 16)))
+SLATE = worn("deepslate_tiles", ("deepslate_tiles", 72), ("cracked_deepslate_tiles", 28), gone=(("deepslate_tiles", 26), ("cracked_deepslate_tiles", 34), ("cobbled_deepslate", 34), ("air", 6)))
 COPPER = worn(
     "waxed_weathered_cut_copper",
     ("waxed_weathered_cut_copper", 40),
     ("waxed_oxidized_cut_copper", 60),
-    gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 18), ("air", 16)),
+    gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 28), ("air", 6)),
 )
 RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
 PALETTES = {
@@ -112,7 +112,7 @@ PALETTES["Late"] = for_part(
     LATE,
     post=stone("polished_blackstone_wall", "polished_blackstone_brick_wall", "blackstone_wall"),
     base=stone("polished_andesite", "andesite", "cobblestone"),
-    dome=worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 45), ("dark_prismarine", 40), ("air", 15))),
+    dome=worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 52), ("dark_prismarine", 42), ("air", 6))),
     finial=worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),)),
 )
 LABELS = list(PALETTES["Marble"]["blocks"])

@@ -35,11 +35,11 @@ def look(rows, often=1):
     walls = {
         c: {
             50: [(f"{c}_concrete", 70), (WORN[c], 30)],
-            100: [(f"{c}_concrete", 30), (WORN[c], 52), ("air", 18)],
+            100: [(f"{c}_concrete", 28), (WORN[c], 66), ("air", 6)],
         }
         for c in HUES
     }
-    windows = {c: {0: [f"{c}_stained_glass"], 100: [(f"{c}_stained_glass", 65), ("air", 35)]} for c in HUES}
+    windows = {c: {0: [f"{c}_stained_glass"], 100: [(f"{c}_stained_glass", 86), ("air", 14)]} for c in HUES}
     return {"patch": 3, "often": often, "blocks": blocks, "walls": walls, "windows": windows}
 
 
