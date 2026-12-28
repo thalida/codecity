@@ -34,7 +34,8 @@ just mc-look owner/repo plots # only the markers around a few plots
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era
-just mc-look owner/repo start # make a new world that starts in the city
+just mc-look owner/repo start # go in from the title screen, twice
+just mc-look owner/repo start /a/save # the same with a copy of a save an older mod made
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-update              # put the mod in the Modrinth app on this Mac
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
@@ -190,8 +191,10 @@ drifts, fewer beside the city (`WildPlants`), and each names the eras it grows b
 oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
 settings change all of it.
 
-**A new world can start in a city.** Create World has a CodeCity world type, whose Customize button asks
-for the repo (`StartScreen`). The world itself is an ordinary one, and `/codecity home` goes there.
+**The CodeCity button** on the title screen (`CitiesScreen`) takes a repo or a city visited before, and goes
+straight in (`StartInCity`). All of them share one world the mod keeps, in the folder `codecity-cities`.
+A visit always builds the city again, so that world lives through updates. `VisitedCities` gathers the list
+from every world, only reading them, and keeps it in `codecity/visited.json`.
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
 does it, with grass and flowers but no water, trees or animals. `Plains` brings it level with what

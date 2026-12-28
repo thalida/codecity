@@ -1,0 +1,263 @@
+package io.codecity.mod;
+
+import io.codecity.core.city.CityLoader;
+import io.codecity.core.client.LoadException;
+import io.codecity.core.client.RepoAddress;
+import io.codecity.core.store.CityStore;
+import io.codecity.core.store.VisitedCities;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletionException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/** Type a repo or pick a city you've visited, and go straight in. Opened from the title screen. */
+@Environment(EnvType.CLIENT)
+public final class CitiesScreen extends Screen {
+  private static final int WIDE = 300;
+  private static final int BUTTON = 70;
+  private static final int LONGEST = 512;
+  private static final int GAP = 6;
+  private static final int ROW = 24;
+  private static final int TOP = 16;
+  private static final int MESSAGE_LINES = 2;
+  private static final int WHITE = 0xFFFFFFFF;
+  private static final int YELLOW = 0xFFFFFF55;
+  private static final int GRAY = 0xFFA0A0A0;
+  /** From one of the title screen's rows to the next. */
+  private static final int TITLE_ROW = 24;
+
+  private final Screen from;
+  private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1);
+  private List<CityStore.Entry> visited = List.of();
+  private String typed = "";
+  private Component told = Component.empty();
+  private MultiLineTextWidget message;
+  private EditBox box;
+  private Button visit;
+  private boolean looking;
+  private boolean left;
+
+  public CitiesScreen(Screen from) {
+    super(Component.translatable("codecity.cities.title"));
+    this.from = from;
+  }
+
+  static void start() {
+    ScreenEvents.AFTER_INIT.register(
+        (mc, screen, width, height) -> {
+          if (screen instanceof TitleScreen) addTo(screen);
+        });
+  }
+
+  /** Under Singleplayer, which moves up a row, so everything the game places itself can stay. */
+  private static void addTo(Screen title) {
+    List<AbstractWidget> widgets = Screens.getWidgets(title);
+    for (int i = 0; i < widgets.size(); i++) {
+      AbstractWidget single = widgets.get(i);
+      if (!single.getMessage().equals(Component.translatable("menu.singleplayer"))) continue;
+      Button ours =
+          Button.builder(
+                  Component.translatable("codecity.cities.title"),
+                  b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)))
+              .bounds(single.getX(), single.getY(), single.getWidth(), single.getHeight())
+              .build();
+      single.setY(single.getY() - TITLE_ROW);
+      widgets.add(i + 1, ours);
+      return;
+    }
+  }
+
+  @Override
+  protected void init() {
+    visited =
+        VisitedCities.update(
+            minecraft.gameDirectory.toPath().resolve(CodeCityMod.ID).resolve("visited.json"),
+            minecraft.getLevelSource().getBaseDir(),
+            CodeCityMod.ID);
+    int x = (width - WIDE) / 2;
+    int line = font.lineHeight;
+    int high = Button.DEFAULT_HEIGHT;
+    addRenderableWidget(
+        new StringWidget((width - font.width(title)) / 2, TOP, font.width(title), line, title, font));
+
+    int y = TOP + line + 2 * GAP;
+    Component hint = Component.translatable("codecity.cities.hint");
+    box = new EditBox(font, x, y, WIDE - BUTTON - GAP, high, hint);
+    box.setMaxLength(LONGEST);
+    box.setValue(typed);
+    box.setHint(hint);
+    box.setResponder(s -> typed = s);
+    addRenderableWidget(box);
+    visit =
+        addRenderableWidget(
+            Button.builder(Component.translatable("codecity.cities.visit"), b -> visitTyped())
+                .bounds(x + WIDE - BUTTON, y, BUTTON, high)
+                .build());
+    y += high + GAP;
+    message = addRenderableWidget(new MultiLineTextWidget(x, y, told, font).setMaxWidth(WIDE));
+    y += MESSAGE_LINES * line + GAP;
+
+    int back = height - high - GAP;
+    if (!visited.isEmpty()) {
+      Component label = Component.translatable("codecity.cities.visited");
+      addRenderableWidget(new StringWidget(x, y, font.width(label), line, label, font));
+      y += line + GAP;
+      addRenderableWidget(new Visited(y, back - GAP - y));
+    }
+    addRenderableWidget(
+        Button.builder(Component.translatable("gui.back"), b -> onClose())
+            .bounds((width - WIDE / 2) / 2, back, WIDE / 2, high)
+            .build());
+    looking(looking);
+    setInitialFocus(box);
+  }
+
+  @Override
+  public boolean keyPressed(KeyEvent key) {
+    if (key.isConfirmation() && getFocused() == box) {
+      visitTyped();
+      return true;
+    }
+    return super.keyPressed(key);
+  }
+
+  private void visitTyped() {
+    try {
+      visit(RepoAddress.parse(typed, null));
+    } catch (LoadException e) {
+      wrong(e.getMessage());
+    }
+  }
+
+  /** A city that was never here is loaded first, as this is the place to say it can't be. */
+  private void visit(RepoAddress repo) {
+    if (looking) return;
+    Path kept = minecraft.getLevelSource().getBaseDir().resolve(StartInCity.WORLD);
+    if (VisitedCities.in(kept.resolve(CodeCityMod.ID)).stream()
+        .anyMatch(e -> e.key().equals(repo.key()))) {
+      go(repo);
+      return;
+    }
+    looking(true);
+    tell(Component.translatable("codecity.cities.looking", repo.displayName()));
+    loader
+        .load(repo, UUID.randomUUID(), s -> minecraft.execute(() -> tell(Component.literal(s))))
+        .whenCompleteAsync(
+            (city, failure) -> {
+              if (left) return;
+              looking(false);
+              if (failure == null) go(repo);
+              else wrong(reason(failure));
+            },
+            minecraft);
+  }
+
+  /** Should the world not open, a new screen takes over, as this one is done by then. */
+  private void go(RepoAddress repo) {
+    StartInCity.open(minecraft, new CitiesScreen(from), repo);
+  }
+
+  private static String reason(Throwable failure) {
+    Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
+    if (cause instanceof LoadException e) return e.getMessage();
+    CodeCityMod.LOG.error("Can't load a city", cause);
+    return "Something went wrong. The game's log says why";
+  }
+
+  private void looking(boolean now) {
+    looking = now;
+    visit.active = !now;
+  }
+
+  private void wrong(String why) {
+    tell(Component.literal(why).withStyle(ChatFormatting.RED));
+  }
+
+  private void tell(Component what) {
+    told = what;
+    message.setMessage(what);
+  }
+
+  @Override
+  public void onClose() {
+    minecraft.gui.setScreen(from);
+  }
+
+  @Override
+  public void removed() {
+    left = true;
+    loader.close();
+  }
+
+  /** The cities, the last visited on top. One click goes there. */
+  private final class Visited extends ObjectSelectionList<Visited.City> {
+    Visited(int y, int high) {
+      super(CitiesScreen.this.minecraft, CitiesScreen.this.width, high, y, ROW);
+      visited.forEach(e -> addEntry(new City(e)));
+    }
+
+    @Override
+    public int getRowWidth() {
+      return WIDE;
+    }
+
+    private final class City extends ObjectSelectionList.Entry<City> {
+      private final CityStore.Entry city;
+      private final String where;
+
+      City(CityStore.Entry city) {
+        this.city = city;
+        String url = city.repo().url();
+        String host = url.substring(url.indexOf("//") + 2, url.length() - city.name().length() - 1);
+        String branch = city.repo().branch();
+        this.where = branch == null ? host : host + ", " + branch;
+      }
+
+      @Override
+      public void extractContent(GuiGraphicsExtractor g, boolean over) {
+        int y = getContentYMiddle() - font.lineHeight / 2;
+        int right = getContentRight() - font.width(where) - GAP;
+        int room = right - GAP - getContentX() - GAP;
+        String name = font.plainSubstrByWidth(city.name(), room);
+        g.text(font, name, getContentX() + GAP, y, over ? YELLOW : WHITE);
+        g.text(font, where, right, y, GRAY);
+      }
+
+      @Override
+      public Component getNarration() {
+        return Component.translatable("codecity.cities.visit").append(" " + city.name());
+      }
+
+      @Override
+      public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
+        visit(city.repo());
+        return true;
+      }
+
+      @Override
+      public boolean keyPressed(KeyEvent key) {
+        if (!key.isConfirmation()) return false;
+        visit(city.repo());
+        return true;
+      }
+    }
+  }
+}

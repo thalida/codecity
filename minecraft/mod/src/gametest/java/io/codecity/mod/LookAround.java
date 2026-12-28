@@ -25,6 +25,10 @@ import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -39,6 +43,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -48,8 +53,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -693,32 +696,62 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "land-edge");
   }
 
-  /** Makes a CodeCity world with the game's own buttons and starts in its city. */
+  /** From the title screen into a city, out again, and back in through the visited cities. */
   private static void start(ClientGameTestContext game, String repo) {
-    game.runOnClient(mc -> CreateWorldScreen.openFresh(mc, () -> {}));
-    game.waitForScreen(CreateWorldScreen.class);
-    game.runOnClient(
-        mc -> {
-          WorldCreationUiState made = ((CreateWorldScreen) mc.gui.screen()).getUiState();
-          made.setWorldType(
-              made.getNormalPresetList().stream()
-                  .filter(t -> t.preset().is(StartScreen.PRESET))
-                  .findFirst()
-                  .orElseThrow());
-        });
-    game.clickScreenButton("selectWorld.create");
-    game.waitForScreen(StartScreen.class);
-    game.getInput().typeChars(repo);
-    game.waitTicks(5);
-    game.takeScreenshot(TestScreenshotOptions.of("look-start-repo").withSize(1600, 1000));
-    game.clickScreenButton("selectWorld.create");
-    game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    String older = System.getProperty("codecity.look.save", "");
+    if (!older.isEmpty()) game.runOnClient(mc -> bring(mc, Path.of(older)));
+    game.setScreen(TitleScreen::new);
     game.waitTicks(60);
-    shoot(game, "start-city");
+    menu(game, "title");
+    game.clickScreenButton("codecity.cities.title");
+    game.waitForScreen(CitiesScreen.class);
+    game.getInput().typeChars("not a repo");
+    game.clickScreenButton("codecity.cities.visit");
+    game.waitTicks(5);
+    menu(game, "mistyped");
+    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
+    game.getInput().typeChars(repo);
+    game.clickScreenButton("codecity.cities.visit");
+    arrive(game, "city");
+
+    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
+    game.waitTicks(5);
+    menu(game, "visited");
+    // Past the box, Visit and into the list, where the city just left is on top.
+    for (int i = 0; i < 2; i++) game.getInput().pressKey(InputConstants.KEY_TAB);
+    game.waitTicks(5);
+    menu(game, "picked");
+    game.getInput().pressKey(InputConstants.KEY_RETURN);
+    arrive(game, "again");
+    game.setScreen(TitleScreen::new);
+  }
+
+  /** A copy of a save as the mod's own world, as if an older mod had made it. */
+  private static void bring(Minecraft mc, Path save) {
+    Path to = mc.getLevelSource().getBaseDir().resolve(StartInCity.WORLD);
+    try (Stream<Path> files = Files.walk(save)) {
+      for (Path f : files.filter(Files::isRegularFile).toList()) {
+        if (f.endsWith("session.lock")) continue;
+        Path copy = to.resolve(save.relativize(f).toString());
+        Files.createDirectories(copy.getParent());
+        Files.copy(f, copy);
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private static void menu(ClientGameTestContext game, String name) {
+    game.takeScreenshot(TestScreenshotOptions.of("look-start-" + name).withSize(1600, 1000));
+  }
+
+  private static void arrive(ClientGameTestContext game, String name) {
+    game.waitFor(mc -> mc.level != null && !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    game.waitTicks(60);
+    shoot(game, "start-" + name);
     game.runOnClient(Minecraft::disconnectWithSavingScreen);
     game.waitFor(mc -> mc.getSingleplayerServer() == null, WAIT_TICKS);
     game.waitTicks(20);
-    game.setScreen(TitleScreen::new);
   }
 
   /** The long streets of every era, each known by its light. */

@@ -1,28 +1,56 @@
 package io.codecity.mod;
 
 import io.codecity.core.client.RepoAddress;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 
-/** Takes whoever makes a CodeCity world straight to its city, the first time they are in it. */
+/**
+ * Goes from the menus straight into a city, in one world the mod keeps for that. The city is built
+ * again on the way in, as on any visit, so the world never has to be made anew for an update.
+ */
 public final class StartInCity {
-  /** @param folder the new world's */
-  private record Start(RepoAddress repo, String folder) {}
+  /** Its folder. Not a name someone would give a world of their own. */
+  static final String WORLD = "codecity-cities";
+  private static final String NAME = "CodeCity";
 
-  private static volatile Start next;
+  private static volatile RepoAddress next;
 
   private StartInCity() {}
 
-  public static void in(RepoAddress repo, String folder) {
-    next = new Start(repo, folder);
+  @Environment(EnvType.CLIENT)
+  static void open(Minecraft mc, Screen from, RepoAddress repo) {
+    next = repo;
+    if (mc.getLevelSource().levelExists(WORLD)) {
+      mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.gui.setScreen(from));
+      return;
+    }
+    var peaceful = new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false);
+    mc.createWorldOpenFlows()
+        .createFreshLevel(
+            WORLD,
+            new LevelSettings(
+                NAME, GameType.SURVIVAL, peaceful, true, WorldDataConfiguration.DEFAULT),
+            WorldOptions.defaultWithRandomSeed(),
+            WorldPresets::createNormalWorldDimensions,
+            from);
   }
 
   static void joined(ServerPlayer player) {
-    Start start = next;
+    RepoAddress repo = next;
     next = null;
-    if (start == null) return;
+    if (repo == null) return;
     var folder =
         player.level().getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
-    if (folder.endsWith(start.folder)) CityTravel.visit(player, start.repo);
+    if (folder.endsWith(WORLD)) CityTravel.visit(player, repo);
   }
 }

@@ -72,6 +72,7 @@ tasks.named('runGameTest') {
 // The real server, and whichever repo `just mc-look` was given.
 tasks.named('runClientGameTest') {
     jvmArgs "-Dcodecity.look=${providers.gradleProperty('look').getOrElse('thalida/codecity')}"
+    jvmArgs "-Dcodecity.look.save=${providers.gradleProperty('save').getOrElse('')}"
     jvmArgs "-Dcodecity.look.only=${providers.gradleProperty('only').getOrElse('')}"
     // What the game spends its time on, with -Precord=FILE.jfr, for the JDK's `jfr view`.
     providers.gradleProperty('record').orNull?.with { jvmArgs "-XX:StartFlightRecording=filename=$it,settings=profile" }

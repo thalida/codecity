@@ -20,7 +20,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                           |
 | Structure files                                                                                       | Uses                                       | Every building and street in a pack is one                              |
 | Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                          |
-| World presets on the Create World screen                                                              | Uses                                       | The CodeCity world type starts in a city                                |
+| World presets on the Create World screen                                                              | Skip                                       | Too hidden: a CodeCity button on the title screen instead               |
 | World border                                                                                          | No                                         | A city can be any size                                                  |
 
 ## Things that move or can be touched

@@ -48,7 +48,14 @@ public final class CityStore {
    *
    * @param build how often it was built again. Each time it gets a new world
    */
-  public record Entry(String key, String name, int number, int build, String savedAt) {}
+  public record Entry(String key, String name, int number, int build, String savedAt) {
+    /** The key is in lower case for GitHub, so the capitals come from the name. */
+    public RepoAddress repo() {
+      String[] parts = key.split("#", 2);
+      String host = parts[0].substring(0, parts[0].length() - name.length());
+      return new RepoAddress(host + name, parts.length > 1 ? parts[1] : null);
+    }
+  }
 
   private record Index(int next, List<Entry> cities) {}
 
@@ -57,6 +64,9 @@ public final class CityStore {
 
   private record SavedCity(int format, int build, City city) {}
 
+  /** The file that lists a world's cities. */
+  static final String INDEX = "cities.json";
+
   private final Path indexFile;
   private final Path citiesDir;
   private final Map<Integer, Optional<City>> read = new ConcurrentHashMap<>();
@@ -64,7 +74,7 @@ public final class CityStore {
   private volatile boolean closed;
 
   public CityStore(Path dir) {
-    this.indexFile = dir.resolve("cities.json");
+    this.indexFile = dir.resolve(INDEX);
     this.citiesDir = dir.resolve("cities");
     try {
       Optional<Index> saved = readIndex();
@@ -235,7 +245,7 @@ public final class CityStore {
             () -> {
               try (Reader in = unzip(entry.number, "scan.json.gz")) {
                 return CityFactory.build(
-                    repo(entry),
+                    entry.repo(),
                     ManifestParser.parseReply(in),
                     SettingsLoader.worldLayout(),
                     SettingsLoader.worldPlaza(),
@@ -259,13 +269,6 @@ public final class CityStore {
       Thread.currentThread().interrupt();
       throw new IllegalStateException("Stopped while rebuilding a city", e);
     }
-  }
-
-  /** The key is in lower case for GitHub, so the capitals come from the name. */
-  private static RepoAddress repo(Entry entry) {
-    String[] parts = entry.key.split("#", 2);
-    String host = parts[0].substring(0, parts[0].length() - entry.name.length());
-    return new RepoAddress(host + entry.name, parts.length > 1 ? parts[1] : null);
   }
 
   private void writeCity(int number, int build, City city) throws IOException {
