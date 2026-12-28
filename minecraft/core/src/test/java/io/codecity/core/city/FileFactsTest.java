@@ -15,8 +15,8 @@ class FileFactsTest {
   private static FileFacts file(Long size, Integer lines, MediaKind kind, Integer wide) {
     return FileFacts.of(
         new FileNode(
-            "a.b", "x/a.b", ".b", size, lines, kind != null, "2024-03-01T10:00:00Z", null, null, kind,
-            wide, wide));
+            "a.b", "x/a.b", ".b", size, lines, kind != null, "2024-03-01T10:00:00Z", null, null,
+            List.of(), kind, wide, wide));
   }
 
   @Test

@@ -23,7 +23,8 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Edits:** how many times the file was changed decides which pack is used, by the **Edits a file
   needs** set in each pack. How close it is to the next pack then decides which palettes it can get,
   by each palette's **Part of the era**.
-- **Last edit:** decides how weathered the building is.
+- **Work days:** the days it was edited decide how weathered the building is. Quiet years wear it, an
+  edit repairs part of that, and reaching a new era builds it anew.
 - **The front**, with its one main door, faces the street.
 
 ## The code

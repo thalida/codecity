@@ -27,7 +27,9 @@ public record Eras(List<Integer> from) {
     if (edits == null) return MIDDLE;
     int style = style(edits);
     int start = from.get(style);
-    if (style == from.size() - 1) return 100.0 * Math.max(1, start) / Math.max(1, Math.max(start, edits));
+    if (style == from.size() - 1) {
+      return 100.0 * Math.max(1, start) / Math.max(1, Math.max(start, edits));
+    }
     int end = from.get(style + 1);
     return 100 * (end - Math.max(start, edits) - 0.5) / (end - start);
   }

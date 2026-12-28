@@ -86,8 +86,12 @@ people work on it: medieval, then Victorian at 3 edits, art deco at 5, high-tech
 neon at 15. Each pack says how many edits a file needs for it, so a new one joins in by
 having a number, and one without isn't used. A file only ever gets more edits, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
-is moved. How worn a building is goes by the last edit instead, so a neon tower nobody
-touches anymore still falls apart.
+is moved.
+
+**How worn a building is** goes by how long nobody touched its file. An edit repairs part of
+that wear (**Wear an edit repairs**), so one fix after three quiet years doesn't make it look
+new but a few do. The edit that takes a file to a new era builds it anew, and it wears from
+that day on. `Wear` works it out from the days CodeCity says each file was worked on.
 
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
 just got there) to 0 (files about to get to the next). The packs here have an Early and a

@@ -52,7 +52,7 @@ class CityLoaderTest {
     List<TreeNode> list = new ArrayList<>();
     for (int i = 0; i < files; i++) {
       list.add(
-          new FileNode("f" + i, "f" + i, ".c", 9L, 9, false, null, null, null, null, null, null));
+          new FileNode("f" + i, "f" + i, ".c", 9L, 9, false, null, null, null, List.of(), null, null, null));
     }
     DirNode root = new DirNode("r", ".", list, files, files);
     RangeStat one = new RangeStat(9, 9);
@@ -79,7 +79,7 @@ class CityLoaderTest {
               return scan(3);
             },
             2,
-            Gates.NONE);
+            Styles.NONE);
   }
 
   @AfterEach
@@ -100,7 +100,7 @@ class CityLoaderTest {
               return scan(3);
             },
             2,
-            Gates.NONE);
+            Styles.NONE);
     List<String> seen = new CopyOnWriteArrayList<>();
     City c = loader.load(repo("x"), ada, seen::add).join().city();
     assertEquals(
@@ -115,7 +115,7 @@ class CityLoaderTest {
   @Test
   void hugeReposAreFine() {
     // All in one folder, which makes the longest street.
-    loader = new CityLoader((r, p) -> scan(40_000), 2, Gates.NONE);
+    loader = new CityLoader((r, p) -> scan(40_000), 2, Styles.NONE);
     assertEquals(40_000, load("huge", ada).join().city().buildings().size());
   }
 
@@ -188,7 +188,7 @@ class CityLoaderTest {
               };
             },
             1,
-            Gates.NONE);
+            Styles.NONE);
     assertEquals(Reason.UNREACHABLE, failure(load("x", ada)).reason());
     assertEquals(Reason.BAD_RESPONSE, failure(load("x", ada)).reason());
     assertEquals(Reason.BAD_RESPONSE, failure(load("x", ada)).reason());
@@ -197,7 +197,7 @@ class CityLoaderTest {
 
   @Test
   void canLoadAgainAsSoonAsItFinishes() {
-    loader = new CityLoader((r, p) -> scan(1), 1, Gates.NONE);
+    loader = new CityLoader((r, p) -> scan(1), 1, Styles.NONE);
     CityLoader.Loaded second =
         load("x", ada).thenCompose(done -> load("y", ada)).join();
     assertEquals("a/y", second.city().name());
@@ -205,7 +205,7 @@ class CityLoaderTest {
 
   @Test
   void aBrokenStatusDisplayDoesNotStopTheLoad() {
-    loader = new CityLoader((r, p) -> scan(1), 1, Gates.NONE);
+    loader = new CityLoader((r, p) -> scan(1), 1, Styles.NONE);
     loader
         .load(
             repo("x"),
@@ -242,7 +242,7 @@ class CityLoaderTest {
               return scan(1);
             },
             1,
-            Gates.NONE);
+            Styles.NONE);
     CompletableFuture<?> late = load("x", ada);
     assertTrue(busy.await(5, TimeUnit.SECONDS));
     loader.close();

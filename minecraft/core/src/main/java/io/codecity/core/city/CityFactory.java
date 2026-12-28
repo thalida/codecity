@@ -8,6 +8,7 @@ import io.codecity.core.layout.PlacedBuilding;
 import io.codecity.core.layout.PlacedStreet;
 import io.codecity.core.layout.Rect;
 import io.codecity.core.layout.StartArea;
+import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.DirNode;
@@ -36,20 +37,21 @@ public final class CityFactory {
 
   /**
    * @param start the room the plaza gets
-   * @param gates what has to stay free at the start of each street, next to the space it always gets
+   * @param styles what the building packs say, such as how deep the gate of each street is
    */
   public static City build(
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
-      PaletteSettings palette, Gates gates) {
-    City city = build(repo, m, settings, start, palette, Map.of());
+      PaletteSettings palette, Styles styles) {
+    City city = build(repo, m, settings, start, palette, styles.eras(), Map.of());
     // Which gate a street gets depends on everything in its folder, so on a city that's there.
-    Map<String, Integer> depths = gates.depths(city);
-    return depths.isEmpty() ? city : build(repo, m, settings, start, palette, depths);
+    Map<String, Integer> depths = styles.gates().apply(city);
+    if (depths.isEmpty()) return city;
+    return build(repo, m, settings, start, palette, styles.eras(), depths);
   }
 
   private static City build(
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
-      PaletteSettings palette, Map<String, Integer> gates) {
+      PaletteSettings palette, Eras eras, Map<String, Integer> gates) {
     CityLayout layout =
         LayoutEngine.layout(
             m,
@@ -77,7 +79,7 @@ public final class CityFactory {
               b.floors() * BlockGrid.BLOCKS_PER_FLOOR,
               turned(b.door()),
               BuildingColors.color(b.file().extension(), palette),
-              100 * (1 - BuildingColors.recency(b.file().modified(), scanned, palette.halfLifeDays())),
+              Wear.of(b.file(), eras, scanned, palette),
               FileIcons.of(b.file()),
               b.floors() == 0,
               FileFacts.of(b.file()));

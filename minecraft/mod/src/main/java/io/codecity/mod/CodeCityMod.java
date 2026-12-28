@@ -1,7 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityLoader;
-import io.codecity.core.city.Gates;
+import io.codecity.core.city.Styles;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.ExploredStore;
@@ -137,15 +137,15 @@ public final class CodeCityMod implements ModInitializer {
     Packs packs =
         Packs.read(
             server.getResourceManager(), server.registryAccess().lookupOrThrow(Registries.BLOCK));
-    Gates gates = city -> CityStreets.gateDepths(city, packs);
-    CityStore cities = new CityStore(dir, gates);
+    Styles styles = new Styles(packs.eras(), city -> CityStreets.gateDepths(city, packs));
+    CityStore cities = new CityStore(dir, styles);
     return new Services(
         server,
         cities,
         new TravelStore(dir),
         new ExploredStore(dir, "explored"),
         new ExploredStore(dir, "walked"),
-        new CityLoader(codeCity(), LOADS_AT_ONCE, gates),
+        new CityLoader(codeCity(), LOADS_AT_ONCE, styles),
         new CityWorlds(server, cities, packs),
         new HashSet<>(),
         new HashMap<>(),

@@ -749,6 +749,7 @@ public final class SettingsLoader {
         .forEach(e -> colors.put(e.getKey(), e.getValue().getAsString()));
     return new PaletteSettings(
         number(all, "BUILDINGS", "HALF_LIFE_DAYS"),
+        number(all, "WEAR", "REPAIR"),
         Map.copyOf(hues),
         Map.copyOf(colors));
   }

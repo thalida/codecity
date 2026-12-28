@@ -243,6 +243,7 @@ public final class WorldSettings {
           new Field("BUILDING_DIMENSIONS", "DATA_HEIGHT_RATIO"),
           new Field("BUILDING_DIMENSIONS", "DISTANCE_FROM_ROAD"),
           new Field("BUILDINGS", "HALF_LIFE_DAYS"),
+          new Field("WEAR", "REPAIR"),
           new Field("STREET_LAYOUT", "BUILDING_GAP"),
           new Field("STREET_LAYOUT", "STREET_GAP"),
           new Field("STREET_SPACE", "AROUND"),

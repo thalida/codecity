@@ -23,15 +23,17 @@ class StreetStartTest {
   @ParameterizedTest
   @ValueSource(strings = {"edge-files", "names", "weighted-200", "nested-600"})
   void everyStreetStartsWithRoomForItsGate(String name) {
-    Gates gates =
-        c ->
-            c.streets().stream()
-                .collect(Collectors.toMap(CityStreet::path, s -> 3 + s.path().length() % 9));
+    Styles styles =
+        new Styles(
+            Styles.NONE.eras(),
+            c ->
+                c.streets().stream()
+                    .collect(Collectors.toMap(CityStreet::path, s -> 3 + s.path().length() % 9)));
     City city =
         CityFactory.build(
             CityFactoryTest.REPO, Fixtures.manifest(name), S, SettingsLoader.worldPlaza(),
-            SettingsLoader.paletteDefaults(), gates);
-    Map<String, Integer> deep = gates.depths(city);
+            SettingsLoader.paletteDefaults(), styles);
+    Map<String, Integer> deep = styles.gates().apply(city);
     int exact = 0;
     for (StreetPlan p : StreetPlan.of(city)) {
       String path = p.street().path();
@@ -49,7 +51,7 @@ class StreetStartTest {
     assertTrue(exact > 0, "no street starts as soon as it can");
     assertEquals(city, CityFactory.build(
         CityFactoryTest.REPO, Fixtures.manifest(name), S, SettingsLoader.worldPlaza(),
-        SettingsLoader.paletteDefaults(), gates));
+        SettingsLoader.paletteDefaults(), styles));
   }
 
   /** How many blocks past the entrance this begins. */

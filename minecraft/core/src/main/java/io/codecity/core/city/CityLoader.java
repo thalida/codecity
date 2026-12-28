@@ -71,7 +71,7 @@ public final class CityLoader implements AutoCloseable {
 
   private final ScanSource source;
   private final int parallel;
-  private final Gates gates;
+  private final Styles styles;
   private final LayoutSettings settings = SettingsLoader.worldLayout();
   private final PaletteSettings palette = SettingsLoader.worldPalette();
 
@@ -82,10 +82,10 @@ public final class CityLoader implements AutoCloseable {
   private final Set<Thread> running = new HashSet<>();
   private boolean closed;
 
-  public CityLoader(ScanSource source, int parallel, Gates gates) {
+  public CityLoader(ScanSource source, int parallel, Styles styles) {
     this.source = source;
     this.parallel = parallel;
-    this.gates = gates;
+    this.styles = styles;
   }
 
   /**
@@ -154,7 +154,7 @@ public final class CityLoader implements AutoCloseable {
     job.say("Laying out streets…");
     City city =
         CityFactory.build(
-            job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette, gates);
+            job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette, styles);
     checkFits(city.bounds());
     LOG.log(
         Level.INFO,

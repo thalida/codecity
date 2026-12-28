@@ -54,7 +54,7 @@ class LayoutParityTest {
   @Test
   void topFoldersJoinTheMainStreet() {
     // Real scans call the root ".", which no exported case does.
-    FileNode f = new FileNode("a.c", "src/a.c", ".c", 9L, 9, false, null, null, null, null, null, null);
+    FileNode f = new FileNode("a.c", "src/a.c", ".c", 9L, 9, false, null, null, null, List.of(), null, null, null);
     DirNode src = new DirNode("src", "src", List.of(f), 1, 1);
     DirNode root = new DirNode("repo", ".", List.of(src), 2, 1);
     Manifest m = new Manifest(root, new RangeStat(9, 9), new RangeStat(9, 9), null, null);

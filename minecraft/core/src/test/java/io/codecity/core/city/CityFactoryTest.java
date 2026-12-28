@@ -39,7 +39,7 @@ public class CityFactoryTest {
         settings,
         Fixtures.START,
         SettingsLoader.paletteDefaults(),
-        Gates.NONE);
+        Styles.NONE);
   }
 
   private static CityBuilding building(City c, String path) {
@@ -55,7 +55,7 @@ public class CityFactoryTest {
             SettingsLoader.worldLayout(),
             new StartArea(100, 112),
             SettingsLoader.paletteDefaults(),
-        Gates.NONE);
+        Styles.NONE);
     assertEquals(new BlockRect(-12, 0, 13, 28), c.plaza());
     BlockRect main =
         c.streets().stream().filter(CityStreet::root).findFirst().orElseThrow().base();

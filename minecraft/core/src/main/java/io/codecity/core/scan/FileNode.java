@@ -1,6 +1,12 @@
 package io.codecity.core.scan;
 
-/** A file. A null size, line count, date or edit count means "not known", never zero. */
+import java.util.List;
+
+/**
+ * A file. A null size, line count, date or edit count means "not known", never zero.
+ *
+ * @param workedOn the days it was edited, latest first, then the day it was added, from 1970
+ */
 public record FileNode(
     String name,
     String path,
@@ -11,6 +17,7 @@ public record FileNode(
     String created,
     String modified,
     Integer edits,
+    List<Integer> workedOn,
     MediaKind mediaKind,
     Integer mediaWidth,
     Integer mediaHeight)

@@ -1433,5 +1433,16 @@
       "max": 8,
       "step": 0.25
     }
+  },
+  "WEAR": {
+    "REPAIR": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Wear an edit repairs",
+      "tip": "How much of a building's wear goes away with each edit of its file. At 1 any edit makes it look new. An edit that takes the file to a new era always does.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
   }
 }

@@ -11,13 +11,15 @@ import io.codecity.core.settings.SettingsLoader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class FileIconsTest {
   private static FileNode file(String name, String extension, boolean binary, MediaKind media) {
     return new FileNode(
-        name, "root/" + name, extension, 1L, 1, binary, null, null, null, media, null, null);
+        name, "root/" + name, extension, 1L, 1, binary, null, null, null, List.of(), media,
+        null, null);
   }
 
   @Test

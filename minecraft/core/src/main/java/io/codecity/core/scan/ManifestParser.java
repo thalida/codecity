@@ -150,6 +150,7 @@ public final class ManifestParser {
       case "created" -> d.created = in.nextString();
       case "modified" -> d.modified = in.nextString();
       case "edits" -> d.edits = in.nextInt();
+      case "worked_on" -> d.workedOn = days(in);
       case "mediaKind" ->
           d.mediaKind =
               switch (in.nextString()) {
@@ -163,6 +164,14 @@ public final class ManifestParser {
       case "children_count" -> d.childrenCount = in.nextInt();
       default -> in.skipValue();
     }
+  }
+
+  private static List<Integer> days(JsonReader in) throws IOException {
+    List<Integer> days = new ArrayList<>();
+    in.beginArray();
+    while (in.hasNext()) days.add(in.nextInt());
+    in.endArray();
+    return List.copyOf(days);
   }
 
   /** A node whose properties are still being read; they can come in any order. */
@@ -179,6 +188,7 @@ public final class ManifestParser {
     String created;
     String modified;
     Integer edits;
+    List<Integer> workedOn = List.of();
     MediaKind mediaKind;
     Integer mediaWidth;
     Integer mediaHeight;
@@ -193,7 +203,7 @@ public final class ManifestParser {
         case "file" ->
             new FileNode(
                 name, path, extension, size, lines, binary, created, modified, edits,
-                mediaKind, mediaWidth, mediaHeight);
+                workedOn, mediaKind, mediaWidth, mediaHeight);
         case "directory" ->
             new DirNode(
                 name, path, Collections.unmodifiableList(children), descendantsCount,
