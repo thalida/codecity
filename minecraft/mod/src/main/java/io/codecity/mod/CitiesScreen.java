@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -44,6 +45,7 @@ public final class CitiesScreen extends Screen {
   /** From one of the title screen's rows to the next. */
   private static final int TITLE_ROW = 24;
   private static final int TITLE_GAP = 4;
+  private static final int ICON = 16;
 
   private final Screen from;
   private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1);
@@ -68,7 +70,7 @@ public final class CitiesScreen extends Screen {
         });
   }
 
-  /** Under Realms, in the empty end of the row of icons, so nothing of the game's has to move. */
+  /** At the end of the game's row of icons, where there is room, so nothing of it has to move. */
   private static void addTo(Screen title) {
     List<AbstractWidget> widgets = Screens.getWidgets(title);
     Component realms = Component.translatable("menu.online");
@@ -82,14 +84,20 @@ public final class CitiesScreen extends Screen {
             .mapToInt(w -> w.getRight() + TITLE_GAP)
             .max()
             .orElse(above.getX());
-    Component name = Component.translatable("codecity.cities.title");
-    int needs = Minecraft.getInstance().font.width(name) + 2 * TITLE_GAP;
-    widgets.add(
-        widgets.indexOf(above) + 1,
-        Button.builder(
-                name, b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)))
-            .bounds(x, y, Math.max(needs, above.getRight() - x), above.getHeight())
-            .build());
+    var button =
+        SpriteIconButton.builder(
+                Component.translatable("codecity.cities.title"),
+                b -> Minecraft.getInstance().gui.setScreen(new CitiesScreen(title)),
+                SpriteIconButton.DisplayState.ICON_ONLY)
+            .width(above.getHeight())
+            .sprite(CodeCityMod.id("icon/gem"), ICON, ICON)
+            .withTootip()
+            .build();
+    button.setPosition(x, y);
+    // After the row's others for someone who moves through them with the keyboard.
+    int last = widgets.indexOf(above);
+    for (AbstractWidget w : widgets) if (w.getY() == y) last = Math.max(last, widgets.indexOf(w));
+    widgets.add(last + 1, button);
   }
 
   @Override

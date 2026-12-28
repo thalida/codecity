@@ -191,7 +191,7 @@ drifts, fewer beside the city (`WildPlants`), and each names the eras it grows b
 oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
 settings change all of it.
 
-**The CodeCity button** on the title screen (`CitiesScreen`) takes a repo or a city visited before, and goes
+**The gem button** in the title screen's row of icons (`CitiesScreen`) takes a repo or a city visited before, and goes
 straight in (`StartInCity`). All of them share one world the mod keeps, in the folder `codecity-cities`.
 A visit always builds the city again, so that world lives through updates. `VisitedCities` gathers the list
 from every world, only reading them, and keeps it in `codecity/visited.json`.

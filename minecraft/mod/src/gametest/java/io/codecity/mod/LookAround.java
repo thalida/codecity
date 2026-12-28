@@ -53,10 +53,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.InactivityFpsLimit;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -707,7 +710,11 @@ public final class LookAround implements FabricClientGameTest {
     game.waitTicks(60);
     game.runOnClient(mc -> showRealmsIcons(mc.gui.screen()));
     menu(game, "title");
-    game.clickScreenButton("codecity.cities.title");
+    double[] gem = game.computeOnClient(mc -> middleOf(mc, "codecity.cities.title"));
+    game.getInput().setCursorPos(gem[0], gem[1]);
+    game.waitTicks(20);
+    menu(game, "pointed");
+    game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
     game.waitForScreen(CitiesScreen.class);
     game.getInput().typeChars("not a repo");
     game.clickScreenButton("codecity.cities.visit");
@@ -728,6 +735,18 @@ public final class LookAround implements FabricClientGameTest {
     game.getInput().pressKey(InputConstants.KEY_RETURN);
     arrive(game, "again");
     game.setScreen(TitleScreen::new);
+  }
+
+  private static double[] middleOf(Minecraft mc, String button) {
+    AbstractWidget w =
+        Screens.getWidgets(mc.gui.screen()).stream()
+            .filter(b -> b.getMessage().equals(Component.translatable(button)))
+            .findFirst()
+            .orElseThrow();
+    double scale = mc.getWindow().getGuiScale();
+    return new double[] {
+      (w.getX() + w.getWidth() / 2.0) * scale, (w.getY() + w.getHeight() / 2.0) * scale
+    };
   }
 
   /** The icons only show to someone signed in with news to read, which a test never is. */
