@@ -19,7 +19,9 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Floors:** a file has 1 to 32 floors. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
-- **Created:** decides which pack is used, by the **File ages** set in each pack.
+- **Created:** decides which pack is used, by the **File ages** set in each pack. Where a file comes
+  among the others of its era then decides which palettes it can get, by each palette's **Part of
+  the era**.
 - **Last edit:** decides how weathered the building is.
 - **The front**, with its one main door, faces the street.
 
@@ -58,7 +60,7 @@ A pack is whole buildings, labels and palettes.
    above it is dug out. A basement only counts as a floor if you say a floor starts there. The last
    version with yards is commit `03962ee2`.
 5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and 100. The new block keeps the old one's form: stairs stay stairs, facing the same way. If the new block has
-   no such form, the old one stays, so give stairs, slabs and walls a label of their own when a mix holds
+   no such form, the old one stays (walls, fences and bars can swap, as all are slim posts), so give stairs, slabs and walls a label of their own when a mix holds
    blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
    A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one.

@@ -3,6 +3,7 @@ package io.codecity.core.pack;
 import io.codecity.core.city.NaturalBreaks;
 import io.codecity.core.city.NaturalBreaks.Group;
 import io.codecity.core.pack.PackDraft.Ages;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +17,7 @@ public final class Eras {
   private final List<Group> bursts;
   private final int[] styles;
   private final int usual;
+  private final long[] sorted;
 
   /**
    * @param created the day each file was made, or null where nobody knows
@@ -24,6 +26,7 @@ public final class Eras {
   public Eras(Collection<Long> created, List<Ages> ages) {
     List<Long> days = created.stream().filter(Objects::nonNull).toList();
     bursts = NaturalBreaks.of(days, ages.size());
+    sorted = days.stream().mapToLong(d -> d).sorted().toArray();
     styles = new int[bursts.size()];
     double[] middle = new double[bursts.size()];
     for (int i = 0; i < middle.length; i++) {
@@ -49,6 +52,21 @@ public final class Eras {
             .max(Comparator.comparingInt(Group::count))
             .map(b -> styles[bursts.indexOf(b)])
             .orElse(ages.size() - 1);
+  }
+
+  /**
+   * Where a file comes among those of its own burst: 0 for the newest, 100 for the oldest, and the
+   * middle where nobody knows.
+   */
+  public double part(Long created) {
+    if (created == null) return 50;
+    for (Group b : bursts) {
+      if (created > b.lastDay()) continue;
+      double newer = Arrays.stream(sorted).filter(d -> d > created && d <= b.lastDay()).count();
+      double same = Arrays.stream(sorted).filter(d -> d == created).count();
+      return 100 * (newer + same / 2) / b.count();
+    }
+    return 50;
   }
 
   /** The place in the list of the style for a file, or the most common one without a date. */

@@ -40,7 +40,7 @@ def tower(tops):
         for s in sides(b, m - half, m + half, m - half, m + half):
             s.box(0, s.n - 1, low + up, low + up, 0, 0, TRIM), s.box(half, half, low + 1, low + up, 0, 0, TIP)
         b.box(m - half, low + up + 1, m - half, m + half, low + up + 1, m + half, sl(TIP))
-    b.p(m, low + 13, m, TIP), b.box(m, low + 14, m, m, low + 18, m, "lightning_rod[facing=up]")
+    b.p(m, low + 13, m, GOLD), b.box(m, low + 14, m, m, low + 18, m, "lightning_rod[facing=up]")
     F = sides(b, 0, 2 * m, 0, 2 * m)[0]
     F.box(m - 2, m + 2, 5, 11, 0, 1, TRIM)
     for q in (4, 8):

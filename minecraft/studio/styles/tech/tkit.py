@@ -18,6 +18,7 @@ FOOT = "polished_tuff"
 FLOOR = "polished_andesite"
 RAIL = "iron_bars"
 LAMP = "sea_lantern"
+CRYSTAL = "amethyst_block"
 
 
 def ring(b, x0, x1, z0, z1, y, v):
@@ -77,7 +78,7 @@ def entrance(s, m, out):
     s.box(m - 1, m + 2, 1, 3, 0, 0, FRAME), s.box(m, m + 1, 3, 3, 0, 0, STAIN), s.box(m, m + 1, 3, 3, -1, -1, LAMP)
     s.door(m, 1, 0, "iron_door"), s.door(m + 1, 1, 0, "iron_door", "right")
     s.box(m - 1, m + 2, 1, 2, 1, out, None), s.box(m - 1, m + 2, 3, 3, 1, out + 2, WALL)
-    s.box(m, m + 1, 3, 3, out + 1, out + 1, LAMP)
+    s.box(m, m + 1, 3, 3, out + 1, out + 2, LAMP)
     for u in (m - 1, m + 2):  # steel doors open only by a button, so each leaf has one outside and one inside
         s.p(u, 2, 1, "stone_button[face=wall,facing=out]"), s.p(u, 2, -1, "stone_button[face=wall,facing=in]")
     for u in (m - 1, m + 2):
@@ -115,4 +116,5 @@ def risers(b, x, way, spots, top):
 
 
 def mast(b, x, z, y, h):
-    b.p(x, y, z, FRAME), b.box(x, y + 1, z, x, y + h, z, RAIL), b.p(x, y + 1, z, FRAME)
+    """A thin mast that stands on a core: a crystal with a light on it."""
+    b.p(x, y, z, FRAME), b.box(x, y + 1, z, x, y + h, z, RAIL), b.p(x, y + 1, z, CRYSTAL), b.p(x, y + 2, z, LAMP)

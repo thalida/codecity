@@ -80,7 +80,7 @@ def shop(floors=2,xs=(0,1),deep=1):
         for u in(1,8): R.p(u,y,3,'end_rod[facing=up]')
     for u in range(2,8): R.p(u,top,3,'end_rod[facing=right]'); R.p(u,2,3,'end_rod[facing=right]')
     for u in(1,8):
-        for y in(3,top-1): R.box(u,u,y,y,1,2,'end_rod[facing=out]')
+        for y in range(4,T+1,4): R.box(u,u,y,y,1,2,'polished_deepslate')  # from a floor, where the wall is solid whatever is beside it
     q=K.n-12; K.box(q,q+3,1,3,-1,-1,'waxed_exposed_cut_copper'); K.box(q-1,q-1,1,3,0,0,EDGE); K.box(q+4,q+4,1,3,0,0,EDGE); K.box(q,q+3,1,1,0,0,None)
     None
     for f in range(1,floors): None

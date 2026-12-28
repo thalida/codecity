@@ -69,6 +69,12 @@ one burst of work, and gives each burst the pack whose **File ages** it falls in
 new one joins in by having some, and one without isn't used. How worn a building is
 goes by the last edit instead, so an old style can still look new.
 
+**Eras blend at their ends.** Each palette has a **Part of the era**, from 0 (its newest
+files) to 100 (its oldest). The packs here have an Early and a Late palette that borrow
+one or two materials from the era next door, so the last medieval houses have some
+brick and the first Victorian ones stand on rough stone. Streets and gates do the same.
+Borrow little: every era should still be clear at a glance.
+
 A file no pack can build for stands as a plain box, and the log says how many do.
 A city that a world already has isn't rebuilt when a pack changes: to see it, visit
 the repo from a new world.

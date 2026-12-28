@@ -307,8 +307,26 @@ final class PalettesTab extends EditorScreen.Tab {
           int to = Ui.number(s);
           edit(n -> n.setFrequency(name, to));
         });
-    int all = d.palettes().stream().mapToInt(d::frequency).sum();
-    y = ui.lines(share(often, all), x, y + 22, w, Look.HINT);
+    y = ui.lines(share(d.share(name)), x, y + 22, w, Look.HINT);
+    y = ui.heading("Part of the era", x, y + 8);
+    PackDraft.Ages part = d.part(name);
+    int half = (w - 20) / 2;
+    ui.field(
+        "Youngest part", x, y, half, "" + part.from(), "0", null,
+        s -> {
+          int from = Ui.number(s);
+          edit(n -> n.setPart(name, from, part.to()));
+        });
+    ui.text("to", x + half + 6, y + 5, Look.QUIET);
+    ui.field(
+        "Oldest part", x + half + 20, y, half, "" + part.to(), "100", null,
+        s -> {
+          int to = Ui.number(s);
+          edit(n -> n.setPart(name, part.from(), to));
+        });
+    y = ui.lines(
+        "0 is this era's newest files, 100 its oldest. Use the ends to blend into the next era.",
+        x, y + 22, w, Look.HINT);
     y = ui.heading("Patch size", x, y + 8);
     ui.field(
         "Patch size", x, y, w, String.valueOf(d.patch(name)), "", null,
@@ -329,10 +347,10 @@ final class PalettesTab extends EditorScreen.Tab {
                 () -> edit(n -> n.removePalette(name))));
   }
 
-  static String share(int often, int all) {
-    if (often == 0 || all == 0) return "Never used.";
-    if (often == all) return "Every building.";
-    return "About " + Math.max(1, Math.round(100f * often / all)) + " in 100 buildings.";
+  private static String share(double share) {
+    if (share == 0) return "Never used.";
+    if (share == 1) return "Every building.";
+    return "About " + Math.max(1, Math.round(100 * share)) + " in 100 buildings.";
   }
 
   @Override

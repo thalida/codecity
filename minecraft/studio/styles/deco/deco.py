@@ -5,7 +5,7 @@ import sys
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import street  # noqa: E402
-from packing import Ints, every, look, stone, worn  # noqa: E402,F401
+from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
 MORE, AGES = {}, (37, 63)
 BY = {
@@ -20,6 +20,9 @@ BY = {
     "lightning_rod": "mast",
     "azalea_leaves": "hedge",
     "lantern": "door light",
+    "gold_block": "gold",
+    "amethyst_block": "crystal",
+    "amethyst_cluster": "crystal tip",
 }
 STEEL = worn("polished_deepslate", ("polished_deepslate", 68), ("deepslate_bricks", 32), gone=(("polished_deepslate", 22), ("deepslate_bricks", 33), ("cobbled_deepslate", 45)))
 ROWS = {
@@ -28,6 +31,7 @@ ROWS = {
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 45), ("air", 55))),
     "hedge": worn("azalea_leaves", ("azalea_leaves", 70), ("spruce_leaves", 30), gone=(("spruce_leaves", 50), ("mangrove_roots", 20), ("air", 30))),
     "door light": {100: [("lantern", 35), ("air", 65)]},
+    **{label: {0: [first], **street.ROWS[label]} for label, first in (("gold", "gold_block"), ("crystal", "amethyst_block"), ("crystal tip", "amethyst_cluster"))},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
 SAND = stone("smooth_sandstone", "sandstone", "end_stone_bricks")
@@ -42,6 +46,22 @@ def palette(trim, metal, foot, mast):
 
 
 PALETTES = {"Seaside": palette(QUARTZ, GREEN, STEEL, MAST), "Onyx": palette(SAND, BLACK, BLACK, RODS)}
+PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
+# Brick between the windows, under copper that hasn't gone green yet.
+PALETTES["Early"] = for_part(
+    PALETTES["Seaside"],
+    EARLY,
+    metal=worn("waxed_weathered_cut_copper", ("waxed_weathered_cut_copper", 45), ("waxed_oxidized_cut_copper", 55), gone=(("waxed_oxidized_cut_copper", 62), ("dark_prismarine", 22), ("air", 16))),
+    panel=worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
+)
+# The dark stone turns pale, and the mast is steel.
+PALETTES["Late"] = for_part(
+    PALETTES["Seaside"],
+    LATE,
+    panel=worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 35), ("andesite", 65))),
+    foot=stone("polished_tuff", "tuff", "cobblestone"),
+    mast=RODS,
+)
 LABELS = list(PALETTES["Seaside"]["blocks"])
 MOST = {"corner_house_low": 1, "corner_house": 4, "stepped_house": 7, "court": 12}
 NAMES = ("corner_house_low", "corner_house", "stepped_house", "court", "office", "tower")
@@ -49,8 +69,8 @@ BUILDINGS = every(NAMES, MOST)
 
 STREETS = street.PIECES
 ROAD_LABELS = street.LABELS
-for p in PALETTES.values():
-    p["blocks"].update(street.rows(p["blocks"]))
+for name, p in PALETTES.items():
+    p["blocks"].update({**street.rows(p["blocks"]), **street.PARTS.get(name, {})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

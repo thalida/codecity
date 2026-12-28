@@ -5,7 +5,7 @@ import sys
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import street  # noqa: E402
-from packing import Ints, every, look, stone, worn  # noqa: E402,F401
+from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
 MORE, AGES = {}, (64, 89)
 BY = {
@@ -89,6 +89,32 @@ PALETTES = {
         "birch_fence",
     ),
 }
+PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
+# Brick corners on rough stone, slate where copper comes later, and crystals nobody has tamed yet.
+RUBBLE = worn("cobblestone", ("cobblestone", 60), ("mossy_cobblestone", 40), gone=(("cobblestone", 25), ("mossy_cobblestone", 75)))
+PALETTES["Early"] = for_part(
+    PALETTES["Marble"],
+    EARLY,
+    corner_stone=worn("bricks", ("bricks", 80), ("mud_bricks", 20), gone=(("bricks", 45), ("mud_bricks", 55))),
+    base={
+        "patch": 2,
+        0: [("cobblestone", 60), ("stone_bricks", 33), ("amethyst_block", 7)],
+        50: [("cobblestone", 60), ("mossy_cobblestone", 33), ("amethyst_block", 7)],
+        100: [("cobblestone", 25), ("mossy_cobblestone", 68), ("tuff", 7)],
+    },
+    dome=SLATE,
+    porch_floor=worn("dark_oak_planks", ("dark_oak_planks", 100), gone=(("dark_oak_planks", 70), ("coarse_dirt", 30))),
+    path=RUBBLE,
+)
+# The copper has gone green, over the smooth gray stone and black posts of the stepped towers.
+PALETTES["Late"] = for_part(
+    PALETTES["Marble"],
+    LATE,
+    post=stone("polished_blackstone_wall", "polished_blackstone_brick_wall", "blackstone_wall"),
+    base=stone("polished_andesite", "andesite", "cobblestone"),
+    dome=worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 45), ("dark_prismarine", 40), ("air", 15))),
+    finial=worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),)),
+)
 LABELS = list(PALETTES["Marble"]["blocks"])
 MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1}
 NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block", "flats")
@@ -96,8 +122,8 @@ BUILDINGS = every(NAMES, MOST)
 
 STREETS = street.PIECES
 ROAD_LABELS = street.LABELS
-for p in PALETTES.values():
-    p["blocks"].update(street.rows(p["blocks"]))
+for name, p in PALETTES.items():
+    p["blocks"].update({**street.rows(p["blocks"]), **street.PARTS.get(name, {})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

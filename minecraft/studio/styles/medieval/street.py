@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import LAMPS, Road, Side, drops, grow, lanterns, paved as road, pieces, plot, seat, square, thing, toward
+from streets import LAMPS, Road, Side, drops, grow, lanterns, mossy, paved as road, pieces, plot, seat, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -507,4 +507,12 @@ ROWS = {
     "cloth": {50: ["light_gray_wool"], 100: [("light_gray_wool", 60), ("air", 40)]},
     "dark cloth": {50: ["brown_wool"], 100: [("brown_wool", 60), ("air", 40)]},
     "goods": {50: ["carved_pumpkin"], 100: ["air"]},
+}
+# What the palettes for one part of the era have instead: the last medieval roads already have some brick.
+PARTS = {
+    "Late": {
+        "road": mossy([(CO, 50), (SB + "s", 30), ("bricks", 20)], [(CO, 55), (SB + "s", 25), ("bricks", 20)], [(CO, 60), ("cracked_" + SB + "s", 25), ("bricks", 15)]),
+        "curb": {"patch": 2, 0: [(SB + "_slab", 100)], 50: [(SB + "_slab", 65), ("mossy_" + SB + "_slab", 35)], 100: [(SB + "_slab", 30), ("mossy_" + SB + "_slab", 70)]},
+        "gate foot": {0: ["bricks"], 50: [("bricks", 80), ("mud_bricks", 20)], 100: [("bricks", 50), ("mud_bricks", 50)]},
+    }
 }

@@ -43,7 +43,10 @@ def close(which=GAMES):
     for _ in range(200):
         if not any(map(running,which)): return
         time.sleep(.2)
-    sys.exit('a game did not close')
+    # A game that crashed while building never reads the note, and would stay on screen frozen.
+    for r in which: subprocess.run(['pkill','-9','-f',f'fabric.client.gametest.*{S}walk/{GAMES[r][1]}.jobs']); subprocess.run(['pkill','-9','-f',f'{S}gradle-{GAMES[r][0]} '])
+    time.sleep(1)
+    if any(map(running,which)): sys.exit('a game did not close')
 if __name__=='__main__':
     if sys.argv[1:]==['close']: close(); sys.exit()
     # open night A=B ... or open day A=B ... opens just that one; two at once slows the whole computer

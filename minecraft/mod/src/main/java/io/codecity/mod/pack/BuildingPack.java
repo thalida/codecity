@@ -148,6 +148,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return Choose.one(draft.palettes(), draft::frequency, file, 2);
   }
 
+  /** The palette for one part of the era, from 0 (its newest files) to 100 (its oldest). */
+  public Optional<String> palette(long file, double part) {
+    return Choose.one(draft.palettes(part), draft::frequency, file, 2);
+  }
+
   private Palette paint(Optional<String> palette, String color, double age) {
     return palette
         .map(p -> new Palette(draft, p, color, age))

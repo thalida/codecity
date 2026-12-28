@@ -39,7 +39,13 @@ final class CityBuildings {
    * @param before how many blocks of the plot are in front of it
    */
   private record Plan(
-      BuildingPack pack, Wanted file, String building, Vec3 peak, double door, int before) {}
+      BuildingPack pack,
+      Wanted file,
+      String building,
+      Optional<String> palette,
+      Vec3 peak,
+      double door,
+      int before) {}
 
   /** What the labels need to know about a building, before it has grown. */
   private record Marks(OptionalInt door, OptionalInt deep, Building.Bulk bulk) {}
@@ -79,6 +85,7 @@ final class CityBuildings {
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
+    Optional<String> palette = pack.palette(file, eras.part(b.facts().created()));
     return pack.pick(wanted)
         .map(
             n -> {
@@ -88,7 +95,7 @@ final class CityBuildings {
               double door = pack.door(wanted, n, m.door).orElse(plot / 2.0);
               Vec3 peak = pack.peak(wanted, n, m.bulk);
               int before = pack.beforeDoor(wanted, n, m.deep);
-              return new Plan(pack, wanted, n, peak, door, before);
+              return new Plan(pack, wanted, n, palette, peak, door, before);
             })
         .orElse(null);
   }
@@ -152,7 +159,7 @@ final class CityBuildings {
     Turned plot = turned(b);
     Map<Long, List<Spot>> out = new HashMap<>();
     p.pack
-        .make(p.file, p.building, p.pack.palette(p.file), builder)
+        .make(p.file, p.building, p.palette, builder)
         .blocks()
         .forEach(
             (at, state) -> {

@@ -41,6 +41,17 @@ public class BuilderGameTest {
   }
 
   @GameTest
+  public void slimPostsCanTakeEachOthersPlace(GameTestHelper t) {
+    List<Block> slim = List.of(Blocks.STONE_BRICK_WALL, Blocks.DARK_OAK_FENCE, Blocks.IRON_BARS);
+    for (Block from : slim)
+      for (Block to : slim) {
+        Block is = Builder.like(from.defaultBlockState(), to).getBlock();
+        t.assertTrue(is == to, "asked for " + to + " instead of " + from + ", got " + is);
+      }
+    t.succeed();
+  }
+
+  @GameTest
   public void aPackCanSayHowBrightALightIs(GameTestHelper t) {
     for (int level = 0; level <= 15; level++) {
       int is =

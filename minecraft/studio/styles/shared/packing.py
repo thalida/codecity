@@ -8,7 +8,7 @@ HUES = "red orange yellow green lime cyan light_blue blue purple magenta pink".s
 # close, wool where terracotta would turn gray or brown.
 WORN = {c: f"{c}_{'terracotta' if c in ('red', 'orange', 'yellow', 'green', 'pink') else 'wool'}" for c in HUES}
 FORMS = ("_slab", "_stairs", "_wall")
-LATE = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
+PLACED_LAST = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
 
 
 class Ints(list):
@@ -17,7 +17,7 @@ class Ints(list):
 
 def late(v):
     """Whether a block hangs on or joins others, so has to be placed after them."""
-    return any(t in v for t in LATE)
+    return any(t in v for t in PLACED_LAST)
 
 
 def worn(new, *half, gone=()):
@@ -41,6 +41,17 @@ def look(rows, often=1):
     }
     windows = {c: {0: [f"{c}_stained_glass"], 100: [(f"{c}_stained_glass", 65), ("air", 35)]} for c in HUES}
     return {"patch": 3, "often": often, "blocks": blocks, "walls": walls, "windows": windows}
+
+
+# Which part of its era a palette is for, from its newest files (0) to its oldest (100). They overlap, so one
+# look gives way to the next bit by bit.
+EARLY, MIDDLE, LATE = (75, 100), (10, 90), (0, 25)
+
+
+def for_part(palette, part, **rows):
+    """The palette for one part of the era. It borrows one or two materials from the era next to it,
+    and its main ones stay, so the era still reads as itself."""
+    return {**palette, "part": part, "blocks": {**palette["blocks"], **{k.replace("_", " "): v for k, v in rows.items()}}}
 
 
 def labels_of(blocks, by):

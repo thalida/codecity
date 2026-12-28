@@ -46,7 +46,15 @@ final class CityStreets {
 
   /** A drawing and the ground it covers. */
   private record Piece(
-      StreetPlan street, Use use, BuildingPack pack, String name, Ground ground, Turned at) {}
+      StreetPlan street, Use use, Drawing drawing, Ground ground, Turned at) {
+    BuildingPack pack() {
+      return drawing.pack;
+    }
+
+    String name() {
+      return drawing.name;
+    }
+  }
 
   /** What a piece comes to in each chunk: the ground with what lies on it, and what stands there. */
   private record Done(Map<Long, List<Spot>> ground, Map<Long, List<Spot>> stands) {
@@ -134,12 +142,12 @@ final class CityStreets {
         "the street " + path(p),
         () ->
             drawing(use, ground, f.created(), packs, eras)
-                .map(d -> new Piece(p, use, d.pack, d.name, ground, at))
+                .map(d -> new Piece(p, use, d, ground, at))
                 .orElse(null),
         null);
   }
 
-  private record Drawing(BuildingPack pack, String name) {}
+  private record Drawing(BuildingPack pack, String name, Optional<String> palette) {}
 
   /** From its own style, or else the nearest one that has a drawing for it. */
   private static Optional<Drawing> drawing(
@@ -151,14 +159,19 @@ final class CityStreets {
         if (style < 0 || style >= all) continue;
         BuildingPack pack = packs.pack(style, ground.seed());
         Optional<String> name = pack.piece(use, ground);
-        if (name.isPresent()) return Optional.of(new Drawing(pack, name.get()));
+        if (name.isPresent()) {
+          // A street that borrows another style's drawing isn't at either end of that one.
+          double part = style == own ? eras.part(created) : 50;
+          return Optional.of(
+              new Drawing(pack, name.get(), pack.palette(ground.seed(), part)));
+        }
       }
     return Optional.empty();
   }
 
   private static Vec3 top(Piece p, Turned road) {
     BuildingPack.Entrance e =
-        p == null ? new BuildingPack.Entrance(0, 0, 0) : p.pack.entrance(p.name);
+        p == null ? new BuildingPack.Entrance(0, 0, 0) : p.pack().entrance(p.name());
     return road.place(road.wide() / 2.0, CityBuildings.STREET + e.high(), road.deep() - e.top());
   }
 
@@ -176,7 +189,7 @@ final class CityStreets {
     Ground most = new Ground(plot, plot, b.age(), seed);
     if (look.cover())
       drawing(Use.PLOT, most, b.facts().created(), packs, eras)
-          .ifPresent(d -> add(new Piece(p, Use.PLOT, d.pack, d.name, most, door.plot())));
+          .ifPresent(d -> add(new Piece(p, Use.PLOT, d, most, door.plot())));
     if (!look.doorways()) return;
     Drawing d = drawing(Use.DOORWAY, most, b.facts().created(), packs, eras).orElse(null);
     if (d == null) return;
@@ -188,8 +201,7 @@ final class CityStreets {
     clear.add(ground.part((plot - wide) / 2, 0, wide, deep).at());
     add(
         new Piece(
-            p, Use.DOORWAY, d.pack, d.name, new Ground(plot, deep, b.age(), seed),
-            ground));
+            p, Use.DOORWAY, d, new Ground(plot, deep, b.age(), seed), ground));
   }
 
   List<Entrance> entrances() {
@@ -219,11 +231,11 @@ final class CityStreets {
   }
 
   private Done make(Piece p) {
-    Laid laid = p.pack.lay(p.name, p.ground, Optional.empty(), builder);
+    Laid laid = p.pack().lay(p.name(), p.ground, p.drawing.palette, builder);
     Set<BlockPos> gone = new HashSet<>();
     double last = Double.NEGATIVE_INFINITY;
-    int entrance = p.use == Use.STREET ? p.pack.entrance(p.name).deep() : 0;
-    int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack.ownDepth(p.name) : 0;
+    int entrance = p.use == Use.STREET ? p.pack().entrance(p.name()).deep() : 0;
+    int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack().ownDepth(p.name()) : 0;
     record Stands(Set<BlockPos> blocks, int near, int far) {}
     List<Stands> all =
         laid.standing().stream()
@@ -303,13 +315,12 @@ final class CityStreets {
         (at, s) -> {
           if (at.getY() >= 0 && stops(s) && !curb(s)) taken.add(at.atY(0));
         });
-    Optional<String> palette = p.pack.palette(p.ground.seed());
     for (int slot = 0; slot < length / room; slot++)
       for (int go = 0; go < look.thingsTries(); go++) {
         long seed = CityBuildings.number(path(p.street) + "/" + slot + "/" + go);
-        String name = p.pack.thing(inner / 2, seed).orElse(null);
+        String name = p.pack().thing(inner / 2, seed).orElse(null);
         if (name == null) return;
-        Vec3i size = p.pack.buildings().get(name).size();
+        Vec3i size = p.pack().buildings().get(name).size();
         boolean left = Palette.part(seed, 2) < 0.5;
         int x = left ? 1 : 1 + inner - size.getZ();
         int z = slot * room + (int) (Palette.part(seed, 3) * room);
@@ -321,8 +332,8 @@ final class CityStreets {
             .anyMatch(full)) continue;
         Turned at = p.at.part(x, z, size.getZ(), size.getX()).from(left);
         Ground ground = new Ground(size.getX(), size.getZ(), p.ground.age(), seed);
-        p.pack
-            .lay(name, ground, palette, builder)
+        p.pack()
+            .lay(name, ground, p.drawing.palette, builder)
             .blocks()
             .forEach(
                 (from, state) -> {
@@ -363,7 +374,7 @@ final class CityStreets {
         .filter(o -> o.use == Use.STREET && o.at.equals(road))
         .anyMatch(
             o -> {
-              int deep = Math.min(o.pack.entrance(o.name).deep(), road.deep());
+              int deep = Math.min(o.pack().entrance(o.name()).deep(), road.deep());
               return road.part(0, road.deep() - deep, road.wide(), deep)
                   .at()
                   .contains(at.getX(), at.getZ());

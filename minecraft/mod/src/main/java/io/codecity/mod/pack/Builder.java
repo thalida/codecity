@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -185,10 +186,12 @@ public final class Builder {
 
   /**
    * The wanted material in the form that was built: stairs stay stairs, turned the same way. A
-   * material without that form leaves the block as it was built.
+   * material without that form leaves the block as it was built. A wall, a fence and bars can take
+   * each other's place, as all are slim and join what is beside them.
    */
   static BlockState like(BlockState placed, Block wanted) {
     if (wanted.defaultBlockState().isAir()) return wanted.defaultBlockState();
+    if (slim(placed.getBlock()) && slim(wanted)) return wanted.withPropertiesOf(placed);
     if (placed.getBlock() instanceof IronBarsBlock && !(wanted instanceof IronBarsBlock))
       return pane(wanted).map(p -> p.withPropertiesOf(placed)).orElse(placed);
     Block to = wanted;
@@ -199,6 +202,10 @@ public final class Builder {
       if (to == null) to = byName(wanted, form);
     }
     return to == null ? placed : to.withPropertiesOf(placed);
+  }
+
+  private static boolean slim(Block b) {
+    return b instanceof WallBlock || b instanceof FenceBlock || b instanceof IronBarsBlock;
   }
 
   private static Optional<Block> pane(Block material) {

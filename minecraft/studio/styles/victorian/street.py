@@ -409,6 +409,19 @@ ROWS = {
     "red awning": {50: ["red_wool"], 100: [("red_wool", 60), ("air", 40)]},
     **overgrown(),
 }
+# What the palettes for one part of the era have instead: rough stone among the first bricks, cream edges by the last.
+PARTS = {
+    "Early": {
+        "road": mossy([("bricks", 75), ("cobblestone", 25)], [("bricks", 65), ("cobblestone", 35)], [("bricks", 45), ("cobblestone", 55)]),
+        "road edge": {"patch": 1, 0: [("cobblestone", 60), ("stone_bricks", 40)], 50: [("cobblestone", 45), ("stone_bricks", 25), ("mossy_cobblestone", 30)], 100: [("cobblestone", 25), ("mossy_cobblestone", 75)]},
+        "gate copper": {"patch": 2, 0: ["deepslate_tiles"], 50: [("deepslate_tiles", 72), ("cracked_deepslate_tiles", 28)], 100: [("deepslate_tiles", 40), ("cracked_deepslate_tiles", 60)]},
+        "curb": {"patch": 2, 0: ["cobblestone_slab"], 50: [("cobblestone_slab", 65), ("mossy_cobblestone_slab", 35)], 100: [("cobblestone_slab", 30), ("mossy_cobblestone_slab", 70)]},
+    },
+    "Late": {
+        "road edge": {"patch": 1, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]},
+        "gate copper": {"patch": 2, 0: ["waxed_oxidized_cut_copper"], 50: [("waxed_oxidized_cut_copper", 80), ("dark_prismarine", 20)], 100: [("waxed_oxidized_cut_copper", 55), ("dark_prismarine", 45)]},
+    },
+}
 LABELS = [*ROWS, "gate trim"]
 
 

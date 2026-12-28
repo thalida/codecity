@@ -24,6 +24,7 @@ public final class PackDraft {
   public static final List<String> FILE_COLORS = BuildingColors.families();
 
   private static final String FREQUENCY = "often";
+  private static final String PART = "part";
   private static final String PATCH = "patch";
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
@@ -46,7 +47,10 @@ public final class PackDraft {
   public record Choice(String block, int percent) {}
 
   /** The file ages a pack is used for, both ends included. */
-  public record Ages(int from, int to) {}
+  public record Ages(int from, int to) {
+    /** Every age there is. */
+    public static final Ages ALL = new Ages(0, 100);
+  }
 
   private JsonObject pack;
 
@@ -181,6 +185,47 @@ public final class PackDraft {
           requireKnown(palettes(), palette);
           child(next, "palettes").getAsJsonObject(palette).addProperty(FREQUENCY, frequency);
         });
+  }
+
+  /**
+   * The part of the era this palette is for, from 0 (its newest files) to 100 (its oldest). Two
+   * styles meet when the last palettes of one share materials with the first of the next.
+   */
+  public Ages part(String palette) {
+    JsonObject p = palette(palette);
+    if (!p.has(PART)) return Ages.ALL;
+    JsonObject part = p.getAsJsonObject(PART);
+    return new Ages(part.get("from").getAsInt(), part.get("to").getAsInt());
+  }
+
+  public void setPart(String palette, int from, int to) {
+    change(
+        next -> {
+          requireKnown(palettes(), palette);
+          child(next, "palettes").getAsJsonObject(palette).add(PART, range(from, to));
+        });
+  }
+
+  /** The palettes for one part of the era, or all of them if none is for it. */
+  public List<String> palettes(double part) {
+    List<String> fit =
+        palettes().stream()
+            .filter(p -> part(p).from() <= part && part <= part(p).to())
+            .filter(p -> frequency(p) > 0)
+            .toList();
+    return fit.isEmpty() ? palettes() : fit;
+  }
+
+  /** How much of the whole era gets this palette, from 0 to 1. */
+  public double share(String palette) {
+    int steps = 100;
+    double all = 0;
+    for (int i = 0; i < steps; i++) {
+      List<String> fit = palettes(100 * (i + 0.5) / steps);
+      int often = fit.stream().mapToInt(this::frequency).sum();
+      if (often > 0 && fit.contains(palette)) all += (double) frequency(palette) / often;
+    }
+    return all / steps;
   }
 
   /** About how many blocks across change together; 1 is every block on its own. */
@@ -347,14 +392,18 @@ public final class PackDraft {
   public void setAges(int from, int to) {
     change(
         next -> {
-          if (from < 0 || to > 100 || from > to) {
-            throw new IllegalArgumentException("ages can't go from " + from + " to " + to);
-          }
-          JsonObject ages = new JsonObject();
-          ages.addProperty("from", from);
-          ages.addProperty("to", to);
-          next.add("ages", ages);
+          next.add("ages", range(from, to));
         });
+  }
+
+  private static JsonObject range(int from, int to) {
+    if (from < 0 || to > 100 || from > to) {
+      throw new IllegalArgumentException("ages can't go from " + from + " to " + to);
+    }
+    JsonObject range = new JsonObject();
+    range.addProperty("from", from);
+    range.addProperty("to", to);
+    return range;
   }
 
   /** The most blocks of plot a building may leave empty beside it, or any number. */

@@ -1,5 +1,5 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
-edged in light."""
+with upturned ends, one line of light, and signs in the letters of code."""
 
 from streets import LAMPS, Road, bulbs, doorway as door, mossy, overgrown, paved, pieces, plot, seat, square, thing
 
@@ -13,8 +13,13 @@ ARM = ("gray_concrete", "lamp arm")
 LAMP = ("sea_lantern", "street lamp")
 GATE = ("gray_concrete", "gate")
 TUBE = ("pearlescent_froglight", "gate light")
+TIP = ("gray_concrete_slab[type=bottom]", "gate")
+HOLO = ("magenta_stained_glass", "hologram")
+CORE = ("amethyst_block", "crystal")
+SHARD = ("amethyst_cluster[facing=up]", "crystal tip")
+VINE = ("cave_vines_plant[berries=true]", "glow vines")
 # What the gates are drawn with.
-KEY = {"P": POST, "D": GATE, "T": TUBE, "L": LAMP}
+KEY = {"P": POST, "D": GATE, "T": TUBE, "s": TIP, "H": HOLO, "C": CORE, "t": SHARD, "v": VINE}
 
 
 def lamp(r, x, z, inward):
@@ -41,85 +46,93 @@ def lit(wide, entrance, middle=False):
     return ground
 
 
-def portal(r, z, thick, high):
-    """A dark gate with a line of light around the way in."""
-    last = r.wide - 1
-    for x in range(thick):
-        for y in range(1, high + 1):
-            r.both(x, y, z, *GATE)
-    for x in range(thick, last - thick + 1):
-        r.put(x, high, z, *GATE)
-        r.put(x, high - 1, z, *TUBE)
-    for y in range(1, high):
-        r.both(thick - 1, y, z, *TUBE)
-
-
 def lane():
-    r = paved(5, LAMPS, 1, lambda off, near: KERB if off == 0 or near == 0 else DARK, KERB, CURB)
+    """Two posts and a beam that turns up at the ends, with a line of light under it."""
+    r = paved(5, LAMPS, 3, lambda off, near: KERB if off == 0 or near == 0 else DARK, KERB, CURB)
     for x, z in ((0, 5), (4, 13)):
         r.put(x, 1, z, *POST)
         r.put(x, 2, z, *LAMP)
-    r.front(r.deep - 1, ["DDDDD", "DTTTD", "P   P", "P   P", "P   P"], KEY)
+    m = r.deep - 2
+    r.faces(m, 0, ["s   s", "DDDDD", "PTTTP", "Pv  P", *["P   P"] * 3], KEY)
     r.cover()
     return r
 
 
 def street():
+    """Two beams with a hologram held between them."""
     r = paved(7, LAMPS, 3, lit(7, 3), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 6, 13, -1)
-    r.front(r.deep - 1, [
-        "DDDDDDD",
-        "DTTTTTD",
-        "P     P",
-        "P     P",
-        "P     P",
-        "P     P",
-    ], KEY)
+    m = r.deep - 2
+    r.faces(m, 0, ["s     s", "DDDDDDD", *["PHHHHHP"] * 2, "DDDDDDD", "PTTTTTP", "P    vP", *["P     P"] * 4], KEY)
     r.cover()
     return r
 
 
+BRACES = ["PTTPTTP", "PTPPPTP", "TPPPPPT", "PTPPPTP", "PTTPTTP"]
+TAG = ["PPTPPPTPTPP", "PTPPPPTPPTP", "TPPPPTPPPPT", "PTPPTPPPPTP", "PPTPTPPPTPP"]
+
+
 def main_street():
-    r = paved(9, LAMPS, 3, lit(9, 3), KERB, CURB)
+    """A pair of braces, { }, in light on a dark board."""
+    r = paved(9, LAMPS, 5, lit(9, 5), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 8, 13, -1)
-    portal(r, r.deep - 1, 1, 6)
+    m = r.deep - 3
+    r.faces(m, 0, ["s       s", "DDDDDDDDD", *["D" + row + "D" for row in BRACES], "DDDDDDDDD", "P v     P", *["P       P"] * 5], KEY)
+    r.faces(m, 1, ["D       D", *["D       D"] * 5, "DDDDDDDDD", *["P       P"] * 6], KEY)
     r.cover()
     return r
 
 
 def high_street():
-    r = paved(11, LAMPS, 4, lit(11, 4, middle=True), KERB, CURB)
+    """A hologram on the beam, with a crystal inside it."""
+    r = paved(11, LAMPS, 5, lit(11, 5, middle=True), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 10, 13, -1)
-    z = r.deep - 1
-    portal(r, z, 2, 7)
-    for x in range(1, 10):
-        r.put(x, 8, z, *GATE)
+    m = r.deep - 3
+    r.faces(m, 0, [
+        "     H     ",
+        "    HHH    ",
+        "s  HHCHH  s",
+        "D   HCH   D",
+        "D    H    D",
+        "DDDDDDDDDDD",
+        " PTTTTTTTP ",
+        " P v     P ",
+        *[" P       P "] * 5,
+        "tP       Pt",
+        "CP       PC",
+    ], KEY)
+    r.faces(m, 1, [
+        "     H     ",
+        "    HHH    ",
+        "     H     ",
+        "           ",
+        "DDDDDDDDDDD",
+        *[" P       P "] * 9,
+    ], KEY)
     r.cover()
     return r
 
 
 def avenue():
-    r = paved(15, LAMPS, 5, lit(15, 5), KERB, CURB)
+    """A closing tag, </>, over the widest road, on doubled legs with a hologram in each."""
+    r = paved(15, LAMPS, 7, lit(15, 7), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
     for z in range(5, 10):  # a dark block with light along its foot, with room to walk on either side
         for x in (6, 7, 8):
             r.put(x, 1, z, *(GATE if x == 7 else ("sea_lantern", "road light")))
         r.put(7, 2, z, "azalea_leaves[persistent=true]", "flower bed")
-    front, back = r.deep - 1, r.deep - 2
-    for z in (back, front):
-        portal(r, z, 3, 9)
-        for x in range(15):
-            r.put(x, 10, z, *GATE)
-        for y in (11, 12):
-            r.both(1, y, z, *GATE)
-        for y in range(3, 12):
-            r.both(0, y, z, *(TUBE if y % 3 else GATE))
-        for x in range(4, 11):
-            r.put(x, 11, z, *(TUBE if z == front else GATE))
+    m = r.deep - 4
+    top = ["s             s", "DD           DD", "DDDDDDDDDDDDDDD"]
+    for z, tag in ((m - 1, [row[::-1] for row in TAG]), (m, ["P" * 11] * 5), (m + 1, TAG)):
+        legs = " PHP       PHP " if z == m else " P P       P P "
+        under = " PHPTTTTTTTPHP " if z == m else " P P       P P "
+        vines = " PHPv     vPHP " if z == m else legs
+        r.front(z, [*(top if z == m else ["               "] * 2 + top[2:]), *[" D" + row + "D " for row in tag], "DDDDDDDDDDDDDDD", under, vines, *[legs] * 6], KEY)
+    r.faces(m, 2, ["t             t", "C             C"], KEY)
     r.cover()
     return r
 
@@ -216,20 +229,35 @@ ROWS = {
     "lamp post": {},
     "lamp arm": {},
     "street lamp": bulbs("sea_lantern"),
-    "flower bed": {50: [("azalea_leaves", 60), ("mangrove_roots", 40)], 100: [("mangrove_roots", 60), ("air", 40)]},
+    "flower bed": {50: [("azalea_leaves", 60), ("mangrove_roots", 40)], 100: [("mangrove_roots", 60), ("pale_oak_leaves", 40)]},
     "door path": {"patch": 1, 50: [("smooth_stone", 65), ("andesite", 35)], 100: [("smooth_stone", 20), ("andesite", 40), ("cobblestone", 40)]},
     "door lamp": bulbs("sea_lantern"),
     "curb": {
         "patch": 2,
         50: [("polished_blackstone_slab", 65), ("cobbled_deepslate_slab", 35)],
-        100: [("polished_blackstone_slab", 25), ("cobbled_deepslate_slab", 60), ("air", 15)],
+        100: [("polished_blackstone_slab", 25), ("cobbled_deepslate_slab", 75)],
     },
+    "hologram": {"patch": 2, 50: [("magenta_stained_glass", 60), ("gray_stained_glass", 40)], 100: [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]},
+    "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
+    "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
+    "glow vines": {"patch": 1, 50: [("cave_vines_plant[berries=true]", 40), ("cave_vines_plant[berries=false]", 60)], 100: ["pale_hanging_moss"]},
     "box": {},
     "bright box": {},
     "terminal": {},
     "light stick": {100: ["air"]},
     "seat": {100: [("polished_blackstone", 50), ("polished_blackstone_bricks", 50)]},
     **overgrown(0.6),
+}
+BLUE = {"patch": 2, 0: ["light_blue_stained_glass"], 50: [("light_blue_stained_glass", 60), ("gray_stained_glass", 40)], 100: [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}
+# What some palettes have instead: a blue hologram beside white light, and the first roads keep the white
+# edges of the era before.
+PARTS = {
+    "Glacier": {"hologram": BLUE},
+    "Early": {
+        "hologram": BLUE,
+        "road edge": {0: ["light_gray_concrete"], 50: [("light_gray_concrete", 70), ("andesite", 30)], 100: [("light_gray_concrete", 35), ("andesite", 65)]},
+        "curb": {"patch": 2, 0: ["smooth_quartz_slab"], 50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)], 100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 50)]},
+    }
 }
 LABELS = [*ROWS, "gate", "gate light"]
 

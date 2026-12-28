@@ -1,6 +1,6 @@
 """The neon pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,re,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN; import street
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import street
 class Ints(list): pass
 HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True}; AGES=(0,10)
 # a block's label says what it is; each palette says what that becomes
@@ -39,8 +39,8 @@ R={'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:C(('se
  'copper grate':{50:['waxed_exposed_copper_grate'],100:['waxed_weathered_copper_grate']},
  'grille':{50:C(('iron_trapdoor',85),('air',15)),100:C(('iron_trapdoor',50),('air',50))},'bars':{50:C(('iron_bars',85),('air',15)),100:C(('iron_bars',50),('air',50))},
  'vent':{50:['waxed_exposed_copper_trapdoor'],100:C(('waxed_weathered_copper_trapdoor',60),('air',40))},'shade':{50:C(('warped_trapdoor',75),('air',25)),100:C(('warped_trapdoor',35),('air',65))},
- 'smoke':{50:['air']},'beacon':{100:['air']},'beacon block':{100:['red_terracotta']},
- 'pot plants':{50:['dead_bush'],100:['air']},'potted plant':{50:['potted_fern'],100:['potted_dead_bush']},
+ 'smoke':{50:['air']},'beacon':{100:['air']},'beacon block':{0:['amethyst_block'],100:C(('amethyst_block',50),('tuff',50))},
+ 'pot plants':{50:['dead_bush'],100:['air']},'potted plant':{0:['potted_open_eyeblossom'],50:['potted_fern'],100:['potted_dead_bush']},
  'crate':{100:C(('barrel',40),('spruce_planks',25),('air',35))},
  'lamp':{100:['air']},'switch':{100:['air']},'light tube':{100:['waxed_weathered_lightning_rod']},'machine':{100:['dispenser']},'cloth':{100:['air']},'green copper':{100:C(('waxed_oxidized_cut_copper',66),('air',34))}}
 for c in ACC: R[c.replace('_',' ')+' paint']={50:C((c+'_concrete',70),(SOLID[c],30)),100:C((c+'_concrete',30),(SOLID[c],70))}
@@ -68,8 +68,13 @@ def cool(k,to):
     new=next(b for b,l in BY.items() if l==to); return {0:[new],**R[to]}
 VERDIGRIS={0:['waxed_oxidized_cut_copper'],50:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',30)),100:C(('waxed_oxidized_cut_copper',40),('dark_prismarine',60))}  # it paves yards too, so it never falls away
 PALETTES={'Chrome':like(),'Glacier':like(copper_trim=VERDIGRIS,vent={0:['waxed_oxidized_copper_trapdoor'],100:C(('waxed_oxidized_copper_trapdoor',60),('air',40))},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}
+PALETTES={k:{**p,'part':(0,90)} for k,p in PALETTES.items()}
+# Pale panels, lit in white: the city before the colors took over.
+PALETTES['Early']=for_part(PALETTES['Glacier'],EARLY,
+ panel={0:['smooth_quartz'],50:C(('smooth_quartz',62),('polished_diorite',38)),100:C(('smooth_quartz',20),('polished_diorite',38),('diorite',42))},
+ warm_light=cool('warm light','white light'),green_light=cool('green light','white light'))
 STREETS=street.PIECES; ROAD_LABELS=street.LABELS
-for p in PALETTES.values(): p['blocks'].update(street.rows(p['blocks']))
+for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**street.PARTS.get(k,{})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, mossy, overgrown, paved, pieces, plot, square, thing
+from streets import LAMPS, Road, bulbs, doorway as door, mossy, overgrown, paved, pieces, plot, square, thing, whole
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -12,8 +12,12 @@ GLASS = ("light_gray_stained_glass", "gate glass")
 POST = ("iron_bars", "lamp post")
 ARM = ("smooth_quartz_slab[type=bottom]", "lamp arm")
 LAMP = ("sea_lantern", "street lamp")
-# What the gates are drawn with: white ribs, some of them lit from inside.
-KEY = {"S": STEEL, "Q": ("smooth_quartz", "gate rib"), "L": LAMP, "g": GLASS}
+RIB = ("smooth_quartz", "gate rib")
+CORE = ("amethyst_block", "crystal")
+SHARD = ("amethyst_cluster[facing=up]", "crystal tip")
+CLEAR = ("light_blue_stained_glass", "core glass")
+# What the gates are drawn with: white ribs, strips of light, and crystals kept behind glass.
+KEY = {"S": STEEL, "Q": RIB, "L": LAMP, "G": CLEAR, "C": CORE, "t": SHARD, "B": POST}
 
 
 def lamp(r, x, z, inward):
@@ -36,55 +40,109 @@ def slabs(entrance):
     return ground
 
 
-def rib(r, z, high, lit):
-    """A thin white rib over the whole road, with rounded shoulders and light along the middle."""
-    span = r.wide - 4
-    top = "  " + ("L" if lit else "Q") * span + "  "
-    r.front(z, [top, "QQ" + " " * span + "QQ", *["Q" + " " * (span + 2) + "Q"] * (high - 2)], KEY)
-    r.both(1, high, z, *KEY["Q"])
-
-
 def lane():
-    r = paved(5, LAMPS, 1, lambda off, near: SEAM if near == 0 else EDGE if off == 0 else SLAB, EDGE, CURB)
+    """One white blade, one core behind glass, and a strip of light from one to the other."""
+    r = paved(5, LAMPS, 3, lambda off, near: SEAM if near == 0 else EDGE if off == 0 else SLAB, EDGE, CURB)
     for x, z in ((0, 5), (4, 13)):
         r.put(x, 1, z, *STEEL)
         r.put(x, 2, z, *LAMP)
-    r.front(r.deep - 1, ["SLLLS", "S   S", "S   S", "S   S"], KEY)
+    m = r.deep - 2
+    r.faces(m, 0, ["Q    ", "Q    ", "QLLLL", *["Q   C"] * 5, "S   S"], KEY)
+    r.faces(m, 1, ["Q    ", "QQQQQ", *["Q   G"] * 5, "S   S"], KEY)
     r.cover()
     return r
 
 
 def street():
+    """A frame of light held in a white one."""
     r = paved(7, LAMPS, 3, slabs(3), EDGE, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 6, 13, -1)
-    rib(r, r.deep - 1, 6, True)
+    m = r.deep - 2
+    r.faces(m, 0, [
+        "Q      ",
+        "QQ     ",
+        "QQQQQQQ",
+        "QLLCLLQ",
+        *["QL   LQ"] * 6,
+        "SS   SS",
+    ], KEY)
+    r.faces(m, 1, ["QQQQQQQ", "Q  G  Q", *["Q     Q"] * 6, "S     S"], KEY)
     r.cover()
     return r
 
 
 def main_street():
-    r = paved(9, LAMPS, 3, slabs(3), EDGE, CURB)
+    """A glass roof that sweeps up from one side of the road to a tall core on the other."""
+    r = paved(9, LAMPS, 5, slabs(5), EDGE, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 8, 13, -1)
-    rib(r, r.deep - 1, 7, True)
-    rib(r, r.deep - 3, 6, True)
+    m = r.deep - 3
+    sweep = ["      QQQ", "    QQQ  ", "  QQQ    ", "QQQ      "]
+    r.faces(m, 2, [
+        "        Q",
+        "        Q",
+        *[row[:8] + "G" for row in sweep],
+        *["Q       G"] * 6,
+        "S       S",
+    ], KEY)
+    for out, over in ((1, "G"), (0, "L")):
+        r.faces(m, out, [
+            "        Q",
+            *[row[:8].replace("Q", over) + "C" for row in sweep],
+            *["        C"] * 6,
+            "        S",
+        ], KEY)
     r.cover()
     return r
 
 
 def high_street():
-    """Under a row of ribs that rise and fall like a wave."""
+    """Two fins cut at a slant with light down the inside, and a row of cores on the bridge between them."""
     r = paved(11, LAMPS, 5, slabs(5), EDGE, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 10, 13, -1)
-    for back, high in ((1, 7), (3, 9), (5, 7)):
-        rib(r, r.deep - back, high, True)
+    m = r.deep - 3
+    r.faces(m, 0, [
+        "Q         Q",
+        "Q         Q",
+        "QL       LQ",
+        "QL       LQ",
+        "QLQ     QLQ",
+        "QLQ t t QLQ",
+        "QLQGCGCGQLQ",
+        "QLQGCGCGQLQ",
+        "QLSSSSSSSLQ",
+        *["QL       LQ"] * 7,
+        "SS       SS",
+    ], KEY)
+    r.faces(m, 1, [
+        "Q         Q",
+        "Q         Q",
+        "Q         Q",
+        "Q Q     Q Q",
+        "Q Q     Q Q",
+        "Q QGGGGGQ Q",
+        "Q QGGGGGQ Q",
+        "Q QQQQQQQ Q",
+        *["Q         Q"] * 7,
+        "S         S",
+    ], KEY)
+    r.faces(m, 2, [*["Q         Q"] * 9, "S         S"], KEY)
     r.cover()
     return r
 
 
+def hoop(r, z, middle, up, radius, block):
+    """A round of blocks standing on the road, as much of it as is above the ground."""
+    for x in range(-radius, radius + 1):
+        for y in range(1 - up, radius + 1):
+            if radius - 0.6 < (x * x + y * y) ** 0.5 <= radius + 0.4:
+                r.put(middle + x, up + y, z, *block)
+
+
 def avenue():
+    """A great ring over the road with light all round the inside, a core on top, and four lit masts holding it."""
     r = paved(15, LAMPS, 7, slabs(7), EDGE, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
@@ -92,8 +150,35 @@ def avenue():
         for x in (6, 7, 8):
             r.put(x, 0, z, "grass_block")
             r.put(x, 1, z, "fern", "flower bed")
-    for back, high in ((1, 9), (3, 11), (5, 13), (7, 10)):
-        rib(r, r.deep - back, high, True)
+    m = r.deep - 4
+    for z in (m - 1, m, m + 1):
+        hoop(r, z, 7, 5, 7, RIB)
+    hoop(r, m, 7, 5, 6, LAMP)
+    r.faces(m, 2, [
+        *["Q             Q"] * 7,
+        *["S             S"] * 2,
+    ], KEY)
+    r.faces(m, 3, [
+        "L             L",
+        *["B             B"] * 5,
+        "Q             Q",
+        *["C             C"] * 5,
+        "Q             Q",
+        "S             S",
+    ], KEY)
+    r.faces(m, 0, [
+        "       t       ",
+        "      GCG      ",
+        "      GCG      ",
+        "     QQQQQ     ",
+        *["               "] * 12,
+    ], KEY)
+    r.faces(m, 1, [
+        "       G       ",
+        "       G       ",
+        "      QQQ      ",
+        *["               "] * 12,
+    ], KEY)
     r.cover()
     return r
 
@@ -180,22 +265,38 @@ ROWS = {
     "lamp arm": {},
     "street lamp": bulbs("sea_lantern"),
     "gate rib": {50: PALE[0], 100: PALE[1]},
-    "gate glass": {50: [("light_gray_stained_glass", 85), ("air", 15)], 100: [("light_gray_stained_glass", 45), ("air", 55)]},
+    "gate glass": {100: [("light_gray_stained_glass", 50), ("gray_stained_glass", 50)]},
+    "core glass": {50: [("light_blue_stained_glass", 60), ("light_gray_stained_glass", 40)], 100: [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
+    "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
+    "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "flower bed": {},
     "door path": {"patch": 1, 50: PALE[0], 100: PALE[1]},
     "door lamp": bulbs("sea_lantern"),
     "parcel": {},
-    "screen": {100: [("light_blue_stained_glass", 50), ("air", 50)]},
+    "screen": {100: [("light_blue_stained_glass", 50), ("gray_stained_glass", 50)]},
     "curb": {
         "patch": 2,
         50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)],
-        100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 35), ("air", 15)],
+        100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 50)],
     },
     **overgrown(0.7),
+}
+# What the palettes for one part of the era have instead: amber lamps on the first roads, pink lights in the last.
+PARTS = {
+    "Early": {
+        "road line": {0: ["polished_blackstone"], 50: [("polished_blackstone", 70), ("polished_blackstone_bricks", 30)], 100: [("polished_blackstone", 25), ("polished_blackstone_bricks", 35), ("blackstone", 40)]},
+        "ground light": bulbs("ochre_froglight"),
+        "street lamp": bulbs("ochre_froglight"),
+        "door lamp": bulbs("ochre_froglight"),
+    },
+    "Late": {
+        "ground light": bulbs("pearlescent_froglight"),
+        "curb": {"patch": 2, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 65), ("cobbled_deepslate_slab", 35)], 100: [("polished_blackstone_slab", 25), ("cobbled_deepslate_slab", 75)]},
+    },
 }
 LABELS = [*ROWS, "gate"]
 
 
 def rows(blocks):
     """The gates are the same steel as the buildings."""
-    return {**ROWS, "gate": blocks["frame"]}
+    return {**ROWS, "gate": whole(blocks["frame"])}

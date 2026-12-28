@@ -19,6 +19,9 @@ FLOOR = "birch_planks"
 RAIL = "iron_bars"
 LAMP = "sea_lantern"
 LEAF = "azalea_leaves[persistent=true]"
+GOLD = "gold_block"
+CRYSTAL = "amethyst_block"
+SHARD = "amethyst_cluster[facing=up]"
 NEAR = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -86,8 +89,8 @@ def ribbed(s, u, T):
         strip(s, u + i, 1, T - 1), s.box(u + i, u + i, 0, T, 1, 1, None)
     for i in (0, 2, 4):
         top = T + 4 if i == 2 else T + 2
-        s.p(u + i, 0, 1, FOOT), s.box(u + i, u + i, 1, top, 1, 1, TRIM), s.p(u + i, top + 1, 1, sl(TIP))
-    s.box(u + 2, u + 2, T + 3, T + 4, 0, 0, TRIM), s.p(u + 2, T + 5, 0, sl(TIP))
+        s.p(u + i, 0, 1, FOOT), s.box(u + i, u + i, 1, top, 1, 1, TRIM), s.p(u + i, top + 1, 1, GOLD if i == 2 else sl(TIP))
+    s.box(u + 2, u + 2, T + 3, T + 4, 0, 0, TRIM), s.p(u + 2, T + 5, 0, GOLD)
 
 
 def window(s, u, q, w=3, h=3, o=0):
@@ -129,7 +132,7 @@ def entrance(s, m, o=0, wide=3, row=False):
     s.box(m - wide, m + wide, 4, 4, o + 1, o + 1, TRIM)
     s.box(m - wide + 1, m + wide - 1, 4, 4, o + 2, o + 2, TRIM)
     s.box(m - wide, m + wide, 5, 5, o + 1, o + 1, sl(TIP)), s.box(m - wide + 1, m + wide - 1, 5, 5, o + 2, o + 2, sl(TIP))
-    lamps(s, (m - 2, m + 2), 3, o + 2)
+    s.p(m, 4, o + 2, GOLD), lamps(s, (m - 2, m + 2), 3, o + 2)
     for u in (m - 3, m + 3):
         tub(s, u, o + 2)
 
@@ -147,6 +150,9 @@ def roof_house(b, x0, x1, z0, z1, y, h=3, steps=1, rise=1):
     for s in sides(b, x0, x1, z0, z1):
         for u in range(2, s.n - 2):
             s.p(u, y + h - 1, 0, GLASS)
+    if steps == 1:  # a jewel on its top, the old town's wild crystal set in gold
+        cx, cz, y1 = (x0 + x1) // 2, (z0 + z1) // 2, y + h + rise + 2
+        b.p(cx, y1, cz, GOLD), b.p(cx, y1 + 1, cz, CRYSTAL), b.p(cx, y1 + 2, cz, SHARD)
 
 
 def tidy(b):

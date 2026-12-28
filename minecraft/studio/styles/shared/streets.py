@@ -97,6 +97,11 @@ class Road:
                 if letter != " ":
                     self.put(x, y, z, *key[letter])
 
+    def faces(self, middle, out, rows, key):
+        """The same drawing on the front and on the back, so many blocks out from the middle."""
+        for z in {middle - out, middle + out}:
+            self.front(z, rows, key)
+
     def about(self, ints):
         out = {"use": self.use}
         if self.often != 1:
@@ -311,3 +316,19 @@ def mossy(new, half, old, moss=1.0):
         return [*out, ("moss_block", share)] if share else out
 
     return {"patch": 3, 0: new, 50: with_moss(half, 10), 100: with_moss(old, 30)}
+
+
+def whole(row):
+    """The same wear without what falls out, for a gate: it gets old, but keeps every part."""
+    return {age: full(blocks) if isinstance(blocks, list) else blocks for age, blocks in row.items()}
+
+
+def full(blocks):
+    """The other blocks take the share of the empty ones."""
+    kept = [b for b in blocks if b[0] != "air"]
+    if len(kept) == len(blocks):
+        return blocks
+    total = sum(share for _, share in kept)
+    shares = [share * 100 // total for _, share in kept]
+    shares[0] += 100 - sum(shares)
+    return [(name, share) for (name, _), share in zip(kept, shares)]

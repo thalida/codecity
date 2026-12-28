@@ -1,6 +1,6 @@
 """The medieval pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,for_part
 class Ints(list): pass
 LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','boards','loose board','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
 def g(src,often=1,most=None):
@@ -103,12 +103,16 @@ PALETTES['Timber']=like('Slate',
  rubble_steps={0:[MU],50:[(MU,85),('granite',15)],100:[(MU,60),('granite',40)]},
  damp_rubble_steps={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,40),('granite',60)]},
  carved_stone={0:[DO]},
- bars={0:['dark_oak_fence'],100:[('dark_oak_fence',45),('air',55)]},
  fallen_stones={0:['air'],100:[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
+PALETTES={k:{**p,'part':(10,100)} for k,p in PALETTES.items()}
+# The stone under the house is brick by now, with a pale carved stone.
+BRICKS={0:[BK],50:[(BK,80),(MU,20)],100:[(BK,45),(MU,55)]}
+PALETTES['Late']=for_part(PALETTES['Slate'],LATE,stone=BRICKS,damp_stone=BRICKS,
+ carved_stone={0:['polished_calcite'],50:[('polished_calcite',68),('calcite',32)],100:[('polished_calcite',22),('calcite',38),('diorite',40)]})
 
 # A spot rolls its number once for all ages, so a block has to keep its place in the list, newest first: then it only ever gets older.
-WEAR=['pumpkin','lantern','polished_andesite','stone','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
+WEAR=['pumpkin','lantern','polished_calcite','calcite','diorite','polished_andesite','stone','flowering_azalea_leaves','azalea_leaves','wool','concrete','light_gray_wool','brown_wool','terracotta','glass','stripped_spruce_log','spruce_log','spruce_planks','bricks','granite','dirt_path','packed_mud','rooted_dirt','oxeye_daisy','fern','short_grass','hay_block','spruce_fence','spruce_trapdoor','oak_trapdoor','iron_bars','dark_oak_fence',
  TL,BR,SB,CO,AN,CD,CB,'gravel','dark_oak_log','dark_oak_planks','stripped_dark_oak_log',MB,MC,'gray_wool','podzol','coarse_dirt','grass_block','moss_carpet','moss_block','mud','mud_bricks','leaf_litter','pale_oak_leaves','mangrove_roots','short_dry_grass','tall_dry_grass','dead_bush','cobweb','air']
 def wear(v):
     n=v[0]
@@ -121,7 +125,7 @@ for P in PALETTES.values():
             for a,l in ages.items():
                 if a!='patch' and len(l)>1: ages[a]=sorted(l,key=wear)
 
-for P in PALETTES.values(): P['blocks'].update(street.ROWS)
+for k,P in PALETTES.items(): P['blocks'].update({**street.ROWS,**street.PARTS.get(k,{})})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

@@ -56,6 +56,17 @@ class ErasTest {
   }
 
   @Test
+  void aFilesPartOfItsEraCountsTheFilesAroundIt() {
+    Eras eras = new Eras(List.of(0L, 1L, 2L, 3L, 400L, 401L), FIVE);
+    List<Double> parts = Stream.of(0L, 1L, 2L, 3L).map(eras::part).toList();
+    for (int i = 1; i < parts.size(); i++) assertTrue(parts.get(i) < parts.get(i - 1));
+    assertEquals(100 - parts.getFirst(), parts.getLast(), 1e-9);
+    assertTrue(eras.part(400L) > 50 && eras.part(401L) < 50);
+    assertEquals(50, eras.part(null));
+    assertEquals(50, new Eras(List.of(7L, 7L), FIVE).part(7L));
+  }
+
+  @Test
   void aFileWithoutADateJoinsTheMostCommonStyle() {
     List<Long> days = new ArrayList<>(List.of(0L, 100L, 100L, 100L));
     days.add(null);

@@ -12,7 +12,7 @@ def tall_middle(b, s, m, T, half=5, top=6, row=False):
         s.box(u, u, 5, T - 1, 0, 0, None), strip(s, u, 5, T + (3 if u == m else 1), 1)
         s.box(u, u, T, T + 3, 0, 0, WALL)
     for u, up in ((m - 3, 0), (m - 1, 3), (m + 1, 3), (m + 3, 0)):
-        s.box(u, u, 5, T + top - 5 + up, 2, 2, TRIM), s.p(u, T + top - 4 + up, 2, sl(TIP))
+        s.box(u, u, 5, T + top - 5 + up, 2, 2, TRIM), s.p(u, T + top - 4 + up, 2, GOLD if up else sl(TIP))
     for u, up in ((m - 3, top - 2), (m - 1, top), (m + 1, top), (m + 3, top - 2)):  # the same lines down its back
         s.box(u, u, T + 1, T + up, -2, -2, TRIM)
     entrance(s, m, 1, half - 1, row)

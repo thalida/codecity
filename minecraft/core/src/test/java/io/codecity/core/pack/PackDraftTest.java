@@ -144,6 +144,7 @@ class PackDraftTest {
     assertThrows(IllegalArgumentException.class, () -> pack.addLabel("roof"));
     assertThrows(IllegalArgumentException.class, () -> pack.setFrequency("Oak", -1));
     assertThrows(IllegalArgumentException.class, () -> pack.setPatch("Oak", 0));
+    assertThrows(IllegalArgumentException.class, () -> pack.setPart("Oak", 60, 40));
     assertEquals(before, pack.write());
   }
 
@@ -159,6 +160,22 @@ class PackDraftTest {
     assertEquals(List.of("roof"), pack.labels());
     assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "roof", 0));
     assertEquals(MIXED, pack.blocks("Birch", Rows.LABELS, "roof", 0));
+  }
+
+  @Test
+  void aPaletteCanBeForOnePartOfTheEra() {
+    pack.addPalette("Birch");
+    assertEquals(PackDraft.Ages.ALL, pack.part("Oak"));
+    pack.setPart("Birch", 70, 100);
+    pack.setPart("Oak", 0, 50);
+    PackDraft read = PackDraft.read(pack.write());
+    assertEquals(new PackDraft.Ages(70, 100), read.part("Birch"));
+    assertEquals(List.of("Oak"), read.palettes(20));
+    assertEquals(List.of("Birch"), read.palettes(85));
+    assertEquals(read.palettes(), read.palettes(60));
+    // Half the era to itself, and the middle that nobody else is for shared evenly.
+    assertEquals(0.6, read.share("Oak"), 0.01);
+    assertEquals(1, read.share("Oak") + read.share("Birch"), 1e-9);
   }
 
   @Test
