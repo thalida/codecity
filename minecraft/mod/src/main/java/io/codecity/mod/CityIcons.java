@@ -6,6 +6,7 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
+import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockRect;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -55,6 +56,18 @@ public record CityIcons(
           ByteBufCodecs.VAR_INT, FolderFacts::files,
           ByteBufCodecs.VAR_INT, FolderFacts::folders,
           FolderFacts::new);
+
+  private static final StreamCodec<ByteBuf, Air.Drift> DRIFT =
+      StreamCodec.composite(
+          ByteBufCodecs.STRING_UTF8, Air.Drift::particle,
+          ByteBufCodecs.DOUBLE, Air.Drift::percent,
+          Air.Drift::new);
+
+  private static final StreamCodec<ByteBuf, Air> AIR =
+      StreamCodec.composite(
+          ByteBufCodecs.collection(ArrayList::new, DRIFT), a -> new ArrayList<>(a.drifts()),
+          ByteBufCodecs.STRING_UTF8, Air::music,
+          Air::new);
 
   /** Something that is null when nobody knows it. */
   private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
@@ -110,10 +123,11 @@ public record CityIcons(
    * @param path its folder's, from the top of the repo
    * @param road its ground
    * @param ground right on top of its road
+   * @param air what its style fills the air with
    */
   public record Street(
       float x, float y, float z, float width, String name, String out, float way,
-      String path, BlockRect road, float ground, FolderFacts facts) {
+      String path, BlockRect road, float ground, FolderFacts facts, Air air) {
     /** What is ahead of someone here. */
     String seenFrom(Vec3 eye) {
       return (eye.x - x) * Math.sin(way) + (eye.z - z) * Math.cos(way) < 0 ? out : name;
@@ -132,6 +146,7 @@ public record CityIcons(
             BASE, Street::road,
             ByteBufCodecs.FLOAT, Street::ground,
             FOLDER_FACTS, Street::facts,
+            AIR, Street::air,
             Street::new);
   }
 
@@ -202,7 +217,7 @@ public record CityIcons(
     return new Street(
         (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(), own.name(),
         (from == null ? own : from).name(), (float) way,
-        own.path(), e.street().road(), CityBuildings.STREET, e.street().facts());
+        own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air());
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

@@ -23,10 +23,10 @@ just mc-look owner/repo map # only its map, before and after a walk
 just mc-look owner/repo streets # only from the plaza, the streets and above
 just mc-look owner/repo roads # only a new and an old street of every width
 just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width at three ages
-just mc-look owner/repo life # only fireflies on its newest street and fog on its oldest
+just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
 just mc-look owner/repo gem # only the gem at the start, from near and far
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
-just mc-look owner/repo plots # only the walls around a few plots
+just mc-look owner/repo plots # only the markers around a few plots
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
@@ -147,10 +147,12 @@ game keeps where they are with each chunk (`CityPictures`). They are painted in 
 game's own paintings. Java can't read webp or video, so those show their bytes, and svg files show
 nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
-**Fireflies** fly over the folders edited most recently, and **fog** lies on the ones left
-alone the longest. `CityLife` ranks a city's streets against each other, so every city has
-both. The newest streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the
-sounds in `sounds.json`). The `STREET_LIFE` settings set how much of each there is.
+**The air** of a street comes from its style's pack: which of the game's particles drift through it
+(`air`) and which of the game's music plays there (`music`). **Fog** lies on the streets left alone
+the longest. `CityLife` ranks a city's streets against each other, so every city has some. The newest
+streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
+`sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
+for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, its first file the style, and

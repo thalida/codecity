@@ -1,5 +1,12 @@
 {
   "name": "Victorian",
+  "air": [
+    {
+      "particle": "white_ash",
+      "percent": 0.8
+    }
+  ],
+  "music": "music.overworld.cherry_grove",
   "labels": [
     "chimney",
     "chimney pot",

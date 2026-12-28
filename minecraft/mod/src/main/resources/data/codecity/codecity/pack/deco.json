@@ -1,5 +1,12 @@
 {
   "name": "Deco",
+  "air": [
+    {
+      "particle": "{\"type\":\"dust\",\"color\":[1,0.8,0.3],\"scale\":0.6}",
+      "percent": 0.4
+    }
+  ],
+  "music": "music.overworld.desert",
   "labels": [
     "panel",
     "roof",

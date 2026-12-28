@@ -68,6 +68,36 @@
       "min": 0,
       "max": 300,
       "step": 10
+    },
+    "PAPER": {
+      "kind": "color",
+      "default": "#e9d8ae",
+      "label": "Map paper",
+      "tip": "The color of the map's streets. What you haven't been near is this with some ink in it."
+    },
+    "INK": {
+      "kind": "color",
+      "default": "#4a3420",
+      "label": "Map ink",
+      "tip": "The color of the map's lines and names."
+    },
+    "GRASS": {
+      "kind": "color",
+      "default": "#a9b66a",
+      "label": "Map grass",
+      "tip": "The color of the ground on the map where you have been."
+    },
+    "EARTH": {
+      "kind": "color",
+      "default": "#b08a5e",
+      "label": "Map plots",
+      "tip": "The color of an empty plot on the map."
+    },
+    "LIGHT": {
+      "kind": "color",
+      "default": "#ffe08a",
+      "label": "Map windows",
+      "tip": "The color of lit windows on the map."
     }
   },
   "DOOR_LABELS": {
@@ -283,6 +313,15 @@
       "min": 8,
       "max": 200,
       "step": 1
+    },
+    "WIDTH": {
+      "kind": "slider",
+      "default": 90,
+      "label": "Hill width",
+      "tip": "About how many blocks it is from one hill to the next. Lower makes more and smaller hills.",
+      "min": 20,
+      "max": 400,
+      "step": 5
     }
   },
   "PLAZA": {
@@ -332,38 +371,29 @@
     }
   },
   "STREET_LIFE": {
-    "FIREFLIES": {
+    "PARTICLES": {
       "kind": "slider",
-      "default": 2,
-      "label": "Street fireflies",
-      "tip": "How many fireflies fly over every 100 blocks of the city's most recently edited streets. 0 is none.",
+      "default": 1,
+      "label": "Street particles",
+      "tip": "How many particles drift through the air of streets. Which ones, each style's pack says. 1 is as many as the pack asks for, and 0 is none.",
       "min": 0,
-      "max": 20,
-      "step": 0.5
+      "max": 5,
+      "step": 0.1
     },
-    "FIREFLY_STREETS": {
+    "MUSIC": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Street music",
+      "tip": "Plays the music each style's pack picks, from Minecraft's own. Walking into another style changes the next piece, never the one playing."
+    },
+    "REACH": {
       "kind": "slider",
-      "default": 20,
-      "label": "Streets with fireflies",
-      "tip": "How many of a city's streets have fireflies, in percent. The most recently edited ones do.",
+      "default": 16,
+      "label": "Street air reach",
+      "tip": "How many blocks beside a street its fog, particles and music reach.",
       "min": 0,
-      "max": 100,
-      "step": 5
-    },
-    "FIREFLY_SIZE": {
-      "kind": "slider",
-      "default": 1.5,
-      "label": "Firefly size",
-      "tip": "How big each firefly is. 1 is the game's own size.",
-      "min": 0.5,
-      "max": 8,
-      "step": 0.25
-    },
-    "FIREFLY_COLOR": {
-      "kind": "color",
-      "default": "#ffe08a",
-      "label": "Firefly color",
-      "tip": "The color of the fireflies over streets."
+      "max": 64,
+      "step": 1
     },
     "FOG": {
       "kind": "slider",
@@ -391,6 +421,15 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "FOG_SIGHT": {
+      "kind": "slider",
+      "default": 24,
+      "label": "Sight in street fog",
+      "tip": "How many blocks you see in the thickest fog on a street.",
+      "min": 8,
+      "max": 128,
+      "step": 4
     },
     "HUM": {
       "kind": "slider",

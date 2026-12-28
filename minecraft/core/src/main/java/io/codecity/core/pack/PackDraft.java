@@ -32,6 +32,8 @@ public final class PackDraft {
 
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
+  private static final String AIR = "air";
+  private static final String MUSIC = "music";
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   /** The kinds of rows in a palette. All but the labels have one for each file color. */
@@ -429,6 +431,37 @@ public final class PackDraft {
         next -> {
           next.remove(NIGHT);
           if (night) next.addProperty(NIGHT, true);
+        });
+  }
+
+  /** What fills the air of its streets. */
+  public Air air() {
+    List<Air.Drift> drifts = new ArrayList<>();
+    if (pack.has(AIR))
+      for (JsonElement e : pack.getAsJsonArray(AIR)) {
+        JsonObject d = e.getAsJsonObject();
+        drifts.add(
+            new Air.Drift(d.get("particle").getAsString(), d.get("percent").getAsDouble()));
+      }
+    return new Air(List.copyOf(drifts), pack.has(MUSIC) ? pack.get(MUSIC).getAsString() : "");
+  }
+
+  public void setAir(Air air) {
+    change(
+        next -> {
+          next.remove(AIR);
+          next.remove(MUSIC);
+          JsonArray drifts = new JsonArray();
+          for (Air.Drift d : air.drifts()) {
+            if (!(d.percent() >= 0 && d.percent() <= 100))
+              throw new IllegalArgumentException("it goes from 0 to 100");
+            JsonObject drift = new JsonObject();
+            drift.addProperty("particle", d.particle());
+            drift.addProperty("percent", d.percent());
+            drifts.add(drift);
+          }
+          if (!drifts.isEmpty()) next.add(AIR, drifts);
+          if (!air.music().isBlank()) next.addProperty(MUSIC, air.music());
         });
   }
 

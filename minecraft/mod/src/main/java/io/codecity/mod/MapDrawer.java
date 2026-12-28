@@ -159,7 +159,7 @@ public final class MapDrawer {
                             PART,
                             () ->
                                 d.what.accept(
-                                    new MapPage(at, to, city, view, explored, up, now))));
+                                    new MapPage(at, to, city, view, explored, up, now, SettingsLoader.mapColors()))));
     add.accept(
         new Drawing(
             0, RenderTypes.text(WHITE),
@@ -234,7 +234,7 @@ public final class MapDrawer {
     out.submitCustomGeometry(
         pose, RenderTypes.text(PAGE),
         (at, to) ->
-            new MapPage(at, to, null, null, null, null, 0)
+            new MapPage(at, to, null, null, null, null, 0, null)
                 .picture(
                     part, whole / 2.0, whole / 2.0, half, MapPage.STEP, 0xFFFFFFFF, 0));
   }
@@ -302,6 +302,6 @@ public final class MapDrawer {
     out.order(3)
         .submitText(
             pose, -font.width(line) / 2f, -font.lineHeight / 2f, line, false, as,
-            LightCoordsUtil.FULL_BRIGHT, MapPage.INK, 0, 0);
+            LightCoordsUtil.FULL_BRIGHT, SettingsLoader.mapColors().ink(), 0, 0);
   }
 }

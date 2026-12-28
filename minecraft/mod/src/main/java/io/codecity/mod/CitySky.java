@@ -5,7 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import io.codecity.core.settings.FogSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.SkySettings;
 import java.util.function.Predicate;
@@ -17,6 +16,7 @@ import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
 
 /** CodeCity's sky, drawn instead of Minecraft's: twinkling stars and a faint aurora all around. */
@@ -54,14 +54,12 @@ public final class CitySky {
             ARGB.redFloat(sky.color()), ARGB.greenFloat(sky.color()), ARGB.blueFloat(sky.color()),
             (float) sky.aurora());
     Vector3f stars = new Vector3f((float) sky.stars(), 0, 0);
-    FogSettings fog = SettingsLoader.worldFog();
+    Vector3fc fog = CityAir.color();
     Matrix4f haze =
         new Matrix4f()
             .setColumn(
                 0,
-                new Vector4f(
-                    ARGB.redFloat(fog.color()), ARGB.greenFloat(fog.color()),
-                    ARGB.blueFloat(fog.color()), (float) fog.strength()));
+                new Vector4f(fog, (float) CityAir.strength()));
     pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
     RenderSystem.bindDefaultUniforms(pass);
     pass.setUniform(

@@ -372,6 +372,14 @@ abstract class Ui extends Screen {
     }
   }
 
+  static double decimal(String s) {
+    try {
+      return Double.parseDouble(s);
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException("that isn't a number", e);
+    }
+  }
+
   boolean typing() {
     return fields.values().stream().anyMatch(f -> f.box.isFocused());
   }

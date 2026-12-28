@@ -14,14 +14,11 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * A city's fog and light as the game's own settings of a place. The fog closes in on streets that
- * were left alone, and what no lamp lights is dimmed so the lamps stand out.
+ * A city's fog, light, particles and music as the game's own settings of a place. The fog closes in
+ * on streets that were left alone, and what no lamp lights is dimmed so the lamps stand out.
  */
 @Environment(EnvType.CLIENT)
 public final class CityAir {
-  /** How far you see in the thickest fog on a street, in blocks. */
-  private static final double NEAREST = 24;
-
   private CityAir() {}
 
   public static void addTo(EnvironmentAttributeSystem.Builder layers, ClientLevel level) {
@@ -33,6 +30,12 @@ public final class CityAir {
     add(layers, level, EnvironmentAttributes.AMBIENT_LIGHT_COLOR,
         was -> new Vector3f(was).mul(brightness()));
     add(layers, level, EnvironmentAttributes.SKY_LIGHT_FACTOR, was -> was * brightness());
+    layers.addPositionalLayer(
+        EnvironmentAttributes.AMBIENT_PARTICLES,
+        (was, at, biomes) -> CitySky.isOver(level) ? CityLife.particles(at) : was);
+    layers.addPositionalLayer(
+        EnvironmentAttributes.BACKGROUND_MUSIC,
+        (was, at, biomes) -> CitySky.isOver(level) ? CityLife.music(at).orElse(was) : was);
   }
 
   private static <T> void add(
@@ -42,17 +45,26 @@ public final class CityAir {
         what, (was, tick) -> CitySky.isOver(level) ? city.apply(was) : was);
   }
 
-  private static Vector3fc color() {
+  /** Of the fog, and of the sky down where the city ends. */
+  static Vector3fc color() {
     double pale = SettingsLoader.streetFogPaleness() * Math.min(1, 2 * CityLife.fog());
     int city = ARGB.opaque(SettingsLoader.worldFog().color());
     return ARGB.vector3fFromRGB24(ARGB.srgbLerp((float) pale, city, 0xFFFFFFFF));
   }
 
-  /** The city's strength is how much fog there is as far as you can see. */
+  /** How much fog there is as far as you can see: from 1 on, all of it is fog there. */
+  static double strength() {
+    return SettingsLoader.worldFog().strength()
+        + CityLife.fog() * sight() / SettingsLoader.streetFogSight();
+  }
+
   private static float end() {
-    double sight = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
-    double each = SettingsLoader.worldFog().strength() / sight + CityLife.fog() / NEAREST;
-    return each == 0 ? Float.MAX_VALUE : (float) (1 / each);
+    double strength = strength();
+    return strength == 0 ? Float.MAX_VALUE : (float) (sight() / strength);
+  }
+
+  private static double sight() {
+    return Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
   }
 
   private static float brightness() {

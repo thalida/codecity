@@ -8,6 +8,7 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
@@ -64,8 +65,13 @@ final class CityStreets {
     }
   }
 
-  /** Where a street's name floats: over the middle of its entrance. */
-  record Entrance(StreetPlan street, Vec3 top) {}
+  /**
+   * The start of a street.
+   *
+   * @param top where its name floats: over the middle of its entrance
+   * @param air what its style fills the air with
+   */
+  record Entrance(StreetPlan street, Vec3 top, Air air) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
@@ -95,7 +101,7 @@ final class CityStreets {
       Piece piece = eras == null ? null : piece(p, Use.STREET, road, packs, eras);
       Vec3 plain = top(null, road);
       Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
-      entrances.add(new Entrance(p, top));
+      entrances.add(new Entrance(p, top, eras == null ? Air.NONE : air(p, packs, eras)));
       if (piece == null) continue;
       add(piece);
       for (StreetPlan side : p.leaving()) {
@@ -121,6 +127,11 @@ final class CityStreets {
             },
             null);
     }
+  }
+
+  private static Air air(StreetPlan p, Packs packs, Eras eras) {
+    long seed = CityBuildings.number(p.street().path());
+    return packs.pack(eras.style(p.facts().created()), seed).draft().air();
   }
 
   private static String path(StreetPlan p) {

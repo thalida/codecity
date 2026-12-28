@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 
 class CityRendererTest {
   private static final int HALO = 6;
-  private static final Plains.Land LAND = new Plains.Land(10, 2, 32);
+  private static final Plains.Land LAND = new Plains.Land(10, 2, 32, 90);
 
   /** Everything lower is stone, too much of it to keep for a whole city. */
   private static final int DEEP = -12;

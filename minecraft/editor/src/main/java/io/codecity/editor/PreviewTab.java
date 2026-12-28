@@ -120,7 +120,7 @@ final class PreviewTab extends EditorScreen.Tab {
           new CityIcons.Street(
               (float) top.x, (float) top.y, (float) top.z, wide, "src", "app", 0,
               FOLDER, road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
-              folder()));
+              folder(), ui.draft().air()));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
@@ -129,7 +129,7 @@ final class PreviewTab extends EditorScreen.Tab {
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
             width, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
-            folder()));
+            folder(), ui.draft().air()));
   }
 
   /** Behind the start of the widest street, as it is for a big city's main street. */

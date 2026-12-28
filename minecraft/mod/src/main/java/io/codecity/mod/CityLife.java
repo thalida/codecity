@@ -1,48 +1,53 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.Ranks;
+import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ParticleStatus;
-import net.minecraft.util.ARGB;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
+import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.BackgroundMusic;
 import net.minecraft.world.phys.Vec3;
 
-/** Brings streets to life: the newest have fireflies and hum, forgotten ones fog and creaks. */
+/** Brings streets to life: each style has its own air, and forgotten ones have fog and creaks. */
 @Environment(EnvType.CLIENT)
 public final class CityLife {
-  /** Nobody makes fireflies out from farther away. */
-  private static final int SEEN_FROM = 48;
   /** The oldest anything gets. */
   private static final double OLDEST = 100;
 
-  private static final double PER_BLOCKS = 100;
-  private static final double FIREFLIES_UP_TO = 6;
-  /** How many ticks the game's fireflies last, on average. */
-  private static final double FIREFLY_LASTS = 250;
-  /** How far from a street its fog is gone, in blocks. */
-  private static final double FOG_REACHES = 16;
+  /** The game puts particles no farther from the player than this. */
+  private static final double SEEN_FROM = 32;
   /** How much of the way to its new thickness the fog gets each tick. */
   private static final double EASE = 0.03;
+
+  /** By what a pack calls them, or empty where the game has nothing like it. */
+  private static final Function<String, Optional<ParticleOptions>> PARTICLES =
+      Util.memoize(says -> found(says, AirNames::particle));
+
+  private static final Function<String, Optional<BackgroundMusic>> MUSIC =
+      Util.memoize(says -> found(says, name -> new BackgroundMusic(AirNames.music(name))));
 
   private static Supplier<List<CityIcons.Street>> more = List::of;
 
   private static List<CityIcons.Street> city = List.of();
   /** From 0, its newest street, to 1, its most forgotten one. */
   private static double[] ranks = {};
+
+  /** The streets whose air can be seen from here. */
+  private static List<Breath> near = List.of();
 
   private static double fog;
 
@@ -52,27 +57,22 @@ public final class CityLife {
    * @param rank from 0, the newest, to 1, the most forgotten
    */
   record Living(CityIcons.Street street, double rank) {
-    /** From 1 on the newest street to 0 where the ones with fireflies end. */
-    double fireflies() {
-      return share(rank, SettingsLoader.fireflyStreets());
-    }
-
     /** From 1 on the most forgotten street to 0 where the ones with fog end. */
     double fog() {
-      return share(1 - rank, SettingsLoader.foggyStreets());
+      double streets = SettingsLoader.foggyStreets();
+      return streets == 0 ? 0 : Math.max(0, 1 - (1 - rank) / streets);
     }
 
-    double away(Vec3 eye) {
+    double away(Vec3 from) {
       BlockRect r = street.road();
-      double x = Math.clamp(eye.x, r.minX(), r.maxX());
-      double z = Math.clamp(eye.z, r.minZ(), r.maxZ());
-      return eye.distanceTo(new Vec3(x, street.ground(), z));
-    }
-
-    private static double share(double from, double streets) {
-      return streets == 0 ? 0 : Math.max(0, 1 - from / streets);
+      double x = Math.clamp(from.x, r.minX(), r.maxX());
+      double z = Math.clamp(from.z, r.minZ(), r.maxZ());
+      return from.distanceTo(new Vec3(x, street.ground(), z));
     }
   }
+
+  private record Breath(
+      Living street, List<AmbientParticle> particles, Optional<BackgroundMusic> music) {}
 
   private CityLife() {}
 
@@ -91,6 +91,21 @@ public final class CityLife {
     return fog;
   }
 
+  /** What drifts through the air here: that of the nearest street. */
+  static List<AmbientParticle> particles(Vec3 at) {
+    return breath(at).map(Breath::particles).orElse(List.of());
+  }
+
+  static Optional<BackgroundMusic> music(Vec3 at) {
+    return breath(at).flatMap(Breath::music);
+  }
+
+  private static Optional<Breath> breath(Vec3 at) {
+    return near.stream()
+        .min(Comparator.comparingDouble(b -> b.street.away(at)))
+        .filter(b -> b.street.away(at) <= SettingsLoader.streetAirReach());
+  }
+
   /** How a street compares with the others. */
   static Living living(CityIcons.Street s) {
     int i = city.indexOf(s);
@@ -98,6 +113,7 @@ public final class CityLife {
   }
 
   private static void tick(Minecraft mc) {
+    if (mc.level == null) near = List.of();
     if (mc.level == null || mc.isPaused()) return;
     Vec3 eye = mc.gameRenderer.mainCamera().position();
     if (city != IconRenderer.streets()) {
@@ -109,37 +125,37 @@ public final class CityLife {
     for (CityIcons.Street s : more.get())
       streets.add(new Living(s, s.facts().age() / OLDEST));
     StreetSounds.tick(mc, eye, streets);
+    double reach = SettingsLoader.streetAirReach();
+    // Any corner of the box the game fills, which is farther than its sides.
+    double seen = reach + SEEN_FROM * Math.sqrt(3);
+    near = streets.stream().filter(s -> s.away(eye) <= seen).map(CityLife::breath).toList();
     double thickest = 0;
     for (Living s : streets)
-      if (s.fog() > 0)
-        thickest = Math.max(thickest, s.fog() * Math.max(0, 1 - s.away(eye) / FOG_REACHES));
+      if (s.fog() > 0 && reach > 0)
+        thickest = Math.max(thickest, s.fog() * Math.max(0, 1 - s.away(eye) / reach));
     fog = Mth.lerp(EASE, fog, thickest * SettingsLoader.streetFog());
-    if (mc.options.particles().get() == ParticleStatus.MINIMAL) return;
-    for (Living s : streets) if (s.fireflies() > 0) fireflies(mc, s, eye);
   }
 
-  /** Adds some over the part of a street that is near. */
-  private static void fireflies(Minecraft mc, Living s, Vec3 eye) {
-    BlockRect r = s.street().road();
-    double x0 = Math.max(r.minX(), eye.x - SEEN_FROM);
-    double z0 = Math.max(r.minZ(), eye.z - SEEN_FROM);
-    double wide = Math.min(r.maxX(), eye.x + SEEN_FROM) - x0;
-    double deep = Math.min(r.maxZ(), eye.z + SEEN_FROM) - z0;
-    if (wide <= 0 || deep <= 0) return;
-    ClientLevel level = mc.level;
-    RandomSource random = level.getRandom();
-    double each = s.fireflies() * SettingsLoader.fireflies() / PER_BLOCKS / FIREFLY_LASTS;
-    int color = SettingsLoader.fireflyColor();
-    for (int n = (int) (wide * deep * each + random.nextDouble()); n > 0; n--) {
-      double x = x0 + random.nextDouble() * wide;
-      double y = s.street().ground() + random.nextDouble() * FIREFLIES_UP_TO;
-      double z = z0 + random.nextDouble() * deep;
-      if (level.getBlockState(BlockPos.containing(x, y, z)).isSolidRender()) continue;
-      Particle p = mc.particleEngine.createParticle(ParticleTypes.FIREFLY, x, y, z, 0, 0, 0);
-      if (p instanceof SingleQuadParticle firefly) {
-        firefly.scale((float) SettingsLoader.fireflySize());
-        firefly.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
-      }
+  private static Breath breath(Living s) {
+    Air air = s.street.air();
+    double many = SettingsLoader.streetParticles() / 100;
+    List<AmbientParticle> particles = new ArrayList<>();
+    for (Air.Drift d : air.drifts())
+      PARTICLES
+          .apply(d.particle())
+          .ifPresent(
+              p -> particles.add(
+                  new AmbientParticle(p, (float) Math.min(1, d.percent() * many))));
+    boolean plays = SettingsLoader.streetMusic() && !air.music().isBlank();
+    return new Breath(s, particles, plays ? MUSIC.apply(air.music()) : Optional.empty());
+  }
+
+  private static <T> Optional<T> found(String says, Function<String, T> find) {
+    try {
+      return Optional.of(find.apply(says));
+    } catch (IllegalArgumentException e) {
+      CodeCityMod.LOG.error("A pack's air is left out: {}", e.getMessage());
+      return Optional.empty();
     }
   }
 }

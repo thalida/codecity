@@ -1,6 +1,8 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.pack.Air;
+import io.codecity.mod.pack.AirNames;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
@@ -82,6 +84,21 @@ public class CityBuildingsGameTest {
     City city = TestCities.build("unmade", "one-file");
     t.assertTrue(drawn(CityDrawing.of(city, packs(t), null)) > 0, "nothing was drawn");
     t.assertTrue(Safely.failures() > before, "nothing failed");
+    t.succeed();
+  }
+
+  /** The game only finds out it lacks a particle or a piece of music once it would show it. */
+  @GameTest
+  public void theGameHasEverythingInTheAir(GameTestHelper t) {
+    int found = 0;
+    for (var style : packs(t).styles())
+      for (BuildingPack pack : style) {
+        Air air = pack.draft().air();
+        air.drifts().forEach(d -> AirNames.particle(d.particle()));
+        if (!air.music().isBlank()) AirNames.music(air.music());
+        found += air.drifts().size();
+      }
+    t.assertTrue(found > 0, "no pack has anything in its air");
     t.succeed();
   }
 

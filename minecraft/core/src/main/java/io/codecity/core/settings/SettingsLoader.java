@@ -173,23 +173,23 @@ public final class SettingsLoader {
     return value(world, "LANDMARKS", "NAMES").getAsBoolean();
   }
 
-  /** How many fireflies fly over every 100 blocks of the newest streets. */
-  public static double fireflies() {
-    return number(world, "STREET_LIFE", "FIREFLIES");
+  /** Times as many particles in the air of streets as their packs say. */
+  public static double streetParticles() {
+    return number(world, "STREET_LIFE", "PARTICLES");
   }
 
-  /** Times the size the game gives them. */
-  public static double fireflySize() {
-    return number(world, "STREET_LIFE", "FIREFLY_SIZE");
+  public static boolean streetMusic() {
+    return value(world, "STREET_LIFE", "MUSIC").getAsBoolean();
   }
 
-  public static int fireflyColor() {
-    return rgb(value(world, "STREET_LIFE", "FIREFLY_COLOR"));
+  /** How many blocks beside a street its fog, particles and music reach. */
+  public static double streetAirReach() {
+    return number(world, "STREET_LIFE", "REACH");
   }
 
-  /** The share of a city's streets that have fireflies. */
-  public static double fireflyStreets() {
-    return number(world, "STREET_LIFE", "FIREFLY_STREETS") / 100;
+  /** How far you see in the thickest fog on a street, in blocks. */
+  public static double streetFogSight() {
+    return number(world, "STREET_LIFE", "FOG_SIGHT");
   }
 
   /** From 0, no fog on forgotten streets, to 1, as thick as it gets. */
@@ -233,7 +233,8 @@ public final class SettingsLoader {
     return new Plains.Land(
         (int) number(world, "PLAINS", "HILLS"),
         (int) number(world, "PLAINS", "LEVEL"),
-        (int) number(world, "PLAINS", "RISE"));
+        (int) number(world, "PLAINS", "RISE"),
+        (int) number(world, "PLAINS", "WIDTH"));
   }
 
   public static FogSettings worldFog() {
@@ -329,6 +330,17 @@ public final class SettingsLoader {
 
   public static boolean givesMap() {
     return value(world, "CITY_MAP", "SHOWN").getAsBoolean();
+  }
+
+  public static MapColors mapColors() {
+    String map = "CITY_MAP";
+    return new MapColors(
+        solidRgb(map, "PAPER"), solidRgb(map, "INK"), solidRgb(map, "GRASS"),
+        solidRgb(map, "EARTH"), solidRgb(map, "LIGHT"));
+  }
+
+  private static int solidRgb(String group, String key) {
+    return 0xFF000000 | rgb(value(world, group, key));
   }
 
   /** How many blocks across the map around a player is. */

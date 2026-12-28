@@ -156,21 +156,13 @@ final class SettingsTab extends EditorScreen.Tab {
     ui.button("-", x, y, 18, Ui.Style.PLAIN, () -> change(s -> to.set(s, now - step)));
     ui.field(
         says, x + 22, y, w - 44, plain(now), "", null,
-        typed -> change(s -> to.set(s, read(typed))));
+        typed -> change(s -> to.set(s, Ui.decimal(typed))));
     ui.button("+", x + w - 18, y, 18, Ui.Style.PLAIN, () -> change(s -> to.set(s, now + step)));
     return y + 24;
   }
 
   private static String plain(double n) {
     return new BigDecimal(n).round(MathContext.DECIMAL32).stripTrailingZeros().toPlainString();
-  }
-
-  private static double read(String typed) {
-    try {
-      return Double.parseDouble(typed);
-    } catch (NumberFormatException e) {
-      throw new IllegalArgumentException("that isn't a number", e);
-    }
   }
 
   private void change(Consumer<WorldSettings> by) {

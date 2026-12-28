@@ -1,5 +1,12 @@
 {
   "name": "Tech",
+  "air": [
+    {
+      "particle": "end_rod",
+      "percent": 0.1
+    }
+  ],
+  "music": "music.end",
   "labels": [
     "beam",
     "panel",

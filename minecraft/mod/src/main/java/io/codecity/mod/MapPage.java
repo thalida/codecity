@@ -7,6 +7,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
+import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.function.DoublePredicate;
@@ -25,22 +26,10 @@ import net.minecraft.util.LightCoordsUtil;
 @Environment(EnvType.CLIENT)
 record MapPage(
     PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, Explored explored,
-    ToDoubleFunction<CityMap.House> up, double seconds) {
-  static final int INK = 0xFF4A3420;
-  static final int PAPER = 0xFFE9D8AE;
-
+    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors) {
   /** Minecraft's own step between what lies over what on a map. */
   static final float STEP = -0.01f;
 
-  // All solid: what is see-through on a held map shows the world behind it, not the page.
-  private static final int GRASS = 0xFFA9B66A;
-  private static final int MOWN = 0xFF9FAD61;
-  private static final int BARE = 0xFFB08A5E;
-  private static final int SKETCH = 0xFFA88D68;
-  private static final int FAINT = 0xFFC4AC82;
-  private static final int SHADOW = 0xFF7F8A4B;
-  private static final int LIT = 0xFFFFE08A;
-  private static final int WOOD = 0xFF5B3A1E;
   private static final double LINE = 0.35;
 
   /** How far north a roof leans for how high it is, so the walls facing you show. */
@@ -62,8 +51,8 @@ record MapPage(
     view.of(city.plaza())
         .ifPresent(
             b -> {
-              flat(grow(b, LINE), 3 * STEP, INK);
-              flat(b, 5 * STEP, PAPER);
+              flat(grow(b, LINE), 3 * STEP, colors.ink());
+              flat(b, 5 * STEP, colors.paper());
             });
   }
 
@@ -83,13 +72,13 @@ record MapPage(
       for (int c = west + (west + row & 1); near && c <= east; c += 2)
         if (explored.has((c + 0.5) * side, z))
           view.of(new BlockRect(c * side, top, c * side + side, top + side))
-              .ifPresent(b -> flat(b, 2.5f * STEP, MOWN));
+              .ifPresent(b -> flat(b, 2.5f * STEP, colors.mown()));
       runs(
           west, east, c -> explored.has((c + 0.5) * side, z),
           (from, till, seen) -> {
             if (seen)
               view.of(new BlockRect(from * side, top, till * side, top + side))
-                  .ifPresent(b -> flat(b, 2 * STEP, GRASS));
+                  .ifPresent(b -> flat(b, 2 * STEP, colors.grass()));
           });
     }
   }
@@ -142,8 +131,8 @@ record MapPage(
                                 on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
                             : new MapView.Box(
                                 on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
-                    flat(wide, 3 * STEP, seen ? INK : SKETCH);
-                    flat(on, 4 * STEP, PAPER);
+                    flat(wide, 3 * STEP, seen ? colors.ink() : colors.sketch());
+                    flat(on, 4 * STEP, colors.paper());
                   });
         });
   }
@@ -171,19 +160,19 @@ record MapPage(
   private void sketch(MapView.Box on) {
     MapView.Box b = inset(on);
     if (Math.min(b.right() - b.left(), b.bottom() - b.top()) < ROOM_FOR_DETAIL / 2) {
-      flat(b, 5 * STEP, FAINT);
+      flat(b, 5 * STEP, colors.faint());
       return;
     }
-    flat(new MapView.Box(b.left(), b.top(), b.right(), b.top() + LINE), 5 * STEP, SKETCH);
-    flat(new MapView.Box(b.left(), b.bottom() - LINE, b.right(), b.bottom()), 5 * STEP, SKETCH);
-    flat(new MapView.Box(b.left(), b.top(), b.left() + LINE, b.bottom()), 5 * STEP, SKETCH);
-    flat(new MapView.Box(b.right() - LINE, b.top(), b.right(), b.bottom()), 5 * STEP, SKETCH);
+    flat(new MapView.Box(b.left(), b.top(), b.right(), b.top() + LINE), 5 * STEP, colors.sketch());
+    flat(new MapView.Box(b.left(), b.bottom() - LINE, b.right(), b.bottom()), 5 * STEP, colors.sketch());
+    flat(new MapView.Box(b.left(), b.top(), b.left() + LINE, b.bottom()), 5 * STEP, colors.sketch());
+    flat(new MapView.Box(b.right() - LINE, b.top(), b.right(), b.bottom()), 5 * STEP, colors.sketch());
   }
 
   private void house(CityMap.House h, MapView.Box b, double high) {
     double wide = b.right() - b.left();
     if (h.height() == 0) {
-      flat(b, 5 * STEP, BARE);
+      flat(b, 5 * STEP, colors.earth());
       return;
     }
     int color = ARGB.opaque(h.color());
@@ -197,7 +186,7 @@ record MapPage(
     double cast = high * 0.35;
     quad(
         b.right(), b.bottom(), low, b.right() + cast, b.bottom() - cast / 2, low,
-        b.right() + cast, b.top() - cast / 2, low, b.right(), b.top(), low, SHADOW);
+        b.right() + cast, b.top() - cast / 2, low, b.right(), b.top(), low, colors.shadow());
     MapView.Box roof =
         new MapView.Box(b.left(), b.top() - lean, b.right(), b.bottom() - lean);
     quad(
@@ -234,7 +223,7 @@ record MapPage(
         double right = b.left() + (i + 0.72) * room;
         onWall(
             b, high, left, right, low, top,
-            lit ? LIT : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f));
+            lit ? colors.light() : ARGB.scaleRGB(ARGB.opaque(h.color()), 0.3f));
       }
   }
 
@@ -271,8 +260,8 @@ record MapPage(
         new MapView.Box(
             x - (outX < 0 ? 1.4 : outX > 0 ? 0 : half), y - (outY < 0 ? 1.4 : outY > 0 ? 0 : half),
             x + (outX > 0 ? 1.4 : outX < 0 ? 0 : half), y + (outY > 0 ? 1.4 : outY < 0 ? 0 : half)),
-        6 * STEP, WOOD);
-    if (outY > 0) onWall(b, high, x - half, x + half, 0, 0.6, WOOD);
+        6 * STEP, colors.door());
+    if (outY > 0) onWall(b, high, x - half, x + half, 0, 0.6, colors.door());
     float z = (float) (5 * STEP - high + 2 * STEP);
     double roofY = y - high * LEAN;
     double tipX = x + outX * 0.9;
@@ -281,7 +270,7 @@ record MapPage(
     double backY = roofY - outY * 1.1;
     quad(
         backX + outY * 1.2, backY - outX * 1.2, z, backX - outY * 1.2, backY + outX * 1.2, z,
-        tipX, tipY, z, tipX, tipY, z, INK);
+        tipX, tipY, z, tipX, tipY, z, colors.ink());
   }
 
   /** Each file's icon, lying on its roof. Needs the icons' own picture. */
@@ -314,7 +303,7 @@ record MapPage(
     double tall = size * 0.75;
     double wide = size * 0.5;
     y -= tall + bob;
-    kite(x, y, wide + 0.6, tall + 0.8, z, INK, INK);
+    kite(x, y, wide + 0.6, tall + 0.8, z, colors.ink(), colors.ink());
     double middle = Math.sin(turn) * wide;
     int a = ARGB.opaque(look.light(seconds, 0));
     int b = ARGB.opaque(look.light(seconds, 0.4));
@@ -355,7 +344,7 @@ record MapPage(
     double s = view.size();
     double out = 1;
     double in = out - 0.6;
-    int color = INK;
+    int color = colors.ink();
     flat(new MapView.Box(-out, -out, s + out, -in), z, color);
     flat(new MapView.Box(-out, s + in, s + out, s + out), z, color);
     flat(new MapView.Box(-out, -in, -in, s + in), z, color);

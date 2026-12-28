@@ -8,7 +8,9 @@ import boards  # noqa: E402
 import street  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
 
-MORE, AGES = {}, (37, 63)
+GOLD_DUST = '{"type":"dust","color":[1,0.8,0.3],"scale":0.6}'
+AIR = [{"particle": GOLD_DUST, "percent": 0.4}]
+MORE, AGES = {"air": AIR, "music": "music.overworld.desert"}, (37, 63)
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",

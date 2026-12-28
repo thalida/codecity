@@ -1,6 +1,17 @@
 {
   "name": "Neon",
   "night": true,
+  "air": [
+    {
+      "particle": "warped_spore",
+      "percent": 0.6
+    },
+    {
+      "particle": "glow",
+      "percent": 0.1
+    }
+  ],
+  "music": "music.overworld.lush_caves",
   "labels": [
     "hologram",
     "crystal",

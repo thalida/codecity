@@ -1,5 +1,12 @@
 {
   "name": "Medieval",
+  "air": [
+    {
+      "particle": "spore_blossom_air",
+      "percent": 0.2
+    }
+  ],
+  "music": "music.overworld.old_growth_taiga",
   "labels": [
     "frame",
     "beams",

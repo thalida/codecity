@@ -9,6 +9,7 @@ import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Facing;
+import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -603,7 +605,7 @@ public final class LookAround implements FabricClientGameTest {
         + h.out().getStepZ() * (i.doorZ() - (r.minZ() + r.maxZ()) / 2.0);
   }
 
-  /** The street edited last and the one left alone the longest, once both have come alive. */
+  /** A street of every style, then the one left alone the longest, once each has come alive. */
   private static void life(ClientGameTestContext game, TestSingleplayerContext world) {
     City city = world.getServer().computeOnServer(LookAround::city);
     List<StreetPlan> plans =
@@ -611,8 +613,18 @@ public final class LookAround implements FabricClientGameTest {
             .filter(p -> p.from() != null && length(p) > 60)
             .sorted(Comparator.comparingDouble(p -> p.facts().age()))
             .toList();
-    for (StreetPlan p : List.of(plans.getFirst(), plans.getLast())) {
-      String name = "life-" + Math.round(p.facts().age());
+    game.waitFor(mc -> !IconRenderer.streets().isEmpty());
+    List<CityIcons.Street> shown = game.computeOnClient(mc -> List.copyOf(IconRenderer.streets()));
+    Map<Air, StreetPlan> styles = new LinkedHashMap<>();
+    for (StreetPlan p : plans)
+      shown.stream()
+          .filter(s -> s.path().equals(p.street().path()))
+          .forEach(s -> styles.putIfAbsent(s.air(), p));
+    List<StreetPlan> tour = new ArrayList<>(styles.values());
+    tour.add(plans.getLast());
+    for (int n = 0; n < tour.size(); n++) {
+      StreetPlan p = tour.get(n);
+      String name = "life-" + n;
       CodeCityMod.LOG.info("LOOK {}: {}", name, p.street().path());
       road(game, world, p, name + "-arriving", 6, 0, 3, 5);
       game.waitTicks(300);

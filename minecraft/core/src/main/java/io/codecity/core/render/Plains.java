@@ -4,8 +4,8 @@ import java.util.Collection;
 
 /** The natural ground in and around a city: level beside what is built, and rolling farther out. */
 public final class Plains {
-  private static final double WIDE = 90;
-  private static final double SMALL = 28;
+  /** The small bumps on the hills, next to the hills themselves. */
+  private static final double BUMPS = 0.31;
 
   private final long seed;
   private final Land land;
@@ -14,8 +14,9 @@ public final class Plains {
    * @param hills how far the highest hills and lowest dips are from the streets, in blocks
    * @param level how many blocks around anything built stay level
    * @param rise how many blocks after that the hills take to reach their full height
+   * @param wide about how far one hill is from the next, in blocks
    */
-  public record Land(int hills, int level, int rise) {
+  public record Land(int hills, int level, int rise, int wide) {
     /** How far from anything built the land is still held down by it. */
     int reach() {
       return level + rise;
@@ -37,7 +38,9 @@ public final class Plains {
     for (BlockRect r : built) near = Math.min(near, r.distance(x, z));
     double far = smooth(Math.max(0, near - land.level) / Math.max(1, land.rise));
     if (far == 0 || land.hills == 0) return 0;
-    double wave = 0.75 * noise(x / WIDE, z / WIDE, 1) + 0.25 * noise(x / SMALL, z / SMALL, 2);
+    double wide = land.wide;
+    double small = wide * BUMPS;
+    double wave = 0.75 * noise(x / wide, z / wide, 1) + 0.25 * noise(x / small, z / small, 2);
     return (int) Math.round(land.hills * far * wave);
   }
 

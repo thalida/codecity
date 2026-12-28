@@ -1,6 +1,9 @@
 package io.codecity.editor;
 
+import io.codecity.core.pack.Air;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.mod.pack.AirNames;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,6 +69,7 @@ final class PackTab extends EditorScreen.Tab {
     String light = "Light the real builds of this era are mostly shown in";
     y = ui.lines(light, x, y + 26, w, Look.QUIET) + 3;
     ui.dayOrNight(x, y, w, d.atNight(), night -> ui.edit(p -> p.edit(q -> q.setAtNight(night))));
+    air(d.air(), x, y + 28, w);
     ui.copyDelete(
         ui.bottom() - 24, () -> copy(d),
         () ->
@@ -76,6 +80,51 @@ final class PackTab extends EditorScreen.Tab {
                   String gone = ui.packId();
                   ui.onServer(s -> s.removePack(gone));
                 }));
+  }
+
+  /** A line for each kind of particle and an empty one to add another, then the music. */
+  private void air(Air air, int x, int top, int w) {
+    int y = ui.lines("Particles in the air of its streets, and how many", x, top, w, Look.QUIET) + 3;
+    int many = 40;
+    for (int i = 0; i <= air.drifts().size(); i++) {
+      int at = i;
+      Air.Drift d = i < air.drifts().size() ? air.drifts().get(i) : new Air.Drift("", 1);
+      ui.field(
+          "Particle " + (i + 1), x, y, w - many - 4, d.particle(), "add one, like end_rod", null,
+          s -> drift(at, new Air.Drift(s.strip(), d.percent())));
+      if (!d.particle().isEmpty())
+        ui.field(
+            "How many of particle " + (i + 1), x + w - many, y, many, amount(d.percent()), "", null,
+            s -> drift(at, new Air.Drift(d.particle(), Ui.decimal(s))));
+      y += 24;
+    }
+    y = ui.lines("Music on its streets", x, y + 2, w, Look.QUIET) + 3;
+    ui.field(
+        "Music", x, y, w, air.music(), "the game's own pick", null,
+        s -> {
+          if (!s.isBlank()) AirNames.music(s.strip());
+          setAir(new Air(ui.draft().air().drifts(), s.strip()));
+        });
+  }
+
+  /** One without a name goes. */
+  private void drift(int at, Air.Drift d) {
+    Air air = ui.draft().air();
+    List<Air.Drift> all = new ArrayList<>(air.drifts());
+    if (at < all.size()) all.remove(at);
+    if (!d.particle().isEmpty()) {
+      AirNames.particle(d.particle());
+      all.add(Math.min(at, all.size()), d);
+    }
+    setAir(new Air(all, air.music()));
+  }
+
+  private void setAir(Air air) {
+    if (!air.equals(ui.draft().air())) ui.edit(s -> s.edit(d -> d.setAir(air)));
+  }
+
+  private static String amount(double n) {
+    return n == Math.rint(n) ? "" + (long) n : "" + n;
   }
 
   private void ages(int from, int to) {
