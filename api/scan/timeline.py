@@ -9,6 +9,7 @@ from typing import Callable, NamedTuple
 
 from api.cache import BlobEntry
 from api.git import (
+    GitHistory,
     SourceRef,
     blob_sizes_batch,
     collect_git_history,
@@ -193,14 +194,13 @@ def build_union_manifest(
     blob_sizes: dict[str, int | None],
     blob_stats: dict[str, BlobEntry],
     commits: list[CommitEntry],
-    git_created: dict[str, str],
-    git_modified: dict[str, str],
+    history: GitHistory,
 ) -> Manifest:
     """City for the union of every path that ever existed. Each file's footprint
     `size` (and placeholder `lines`) is its MAX over history; binary/binaryType/
     media dims come from that largest-seen version's blob stats, so a binary file
     renders as a data building in Timeline exactly as it does live. created/
-    modified come from the same full-ISO maps reconstruct_manifest uses. Flows
+    modified/edits come from the same history reconstruct_manifest uses. Flows
     through the SHARED tree builder + build_file_node so the layout matches every
     per-commit reconstruction it will be scrubbed against."""
     # Every path that ever existed, including one whose every version is a blob
@@ -243,8 +243,9 @@ def build_union_manifest(
             size=max_size.get(rel_path),
             lines=max_lines.get(rel_path),
             stats=rep_stats.get(rel_path, MISSING_BLOB),
-            created=git_created.get(rel_path, ""),
-            modified=git_modified.get(rel_path, ""),
+            created=history.created.get(rel_path, ""),
+            modified=history.modified.get(rel_path, ""),
+            edits=history.edits.get(rel_path, 0),
         )
 
     tree = build_tree(
@@ -445,8 +446,7 @@ def build_timeline_bundle(
         blob_sizes,
         blob_stats,
         commits,
-        history.created,
-        history.modified,
+        history,
     )
     assemble_tick(on_progress, 2)  # per-commit line ranges
     commit_line_ranges = compute_commit_line_ranges(deltas, blob_lines)

@@ -20,9 +20,11 @@ class GitHistoryCacheTests(CacheTestBase):
         root = Path("/some/repo")
         created = {"src/a.py": "2024-01-01T00:00:00Z"}
         modified = {"src/a.py": "2024-06-01T00:00:00Z"}
-        cache_mod.cache_save_git_history(root, "abc123", created, modified, [])
+        cache_mod.cache_save_git_history(
+            root, "abc123", created, modified, [], {"src/a.py": 3}
+        )
         result = cache_mod.cache_load_git_history(root, "abc123")
-        self.assertEqual(result, (created, modified, []))
+        self.assertEqual(result, (created, modified, [], {"src/a.py": 3}))
 
     def test_round_trips_full_commit_entries(self) -> None:
         # The WHOLE entry, authors included: dropping them once meant a warm
@@ -44,22 +46,22 @@ class GitHistoryCacheTests(CacheTestBase):
                 subject="Empty-authors edge case",
             ),
         ]
-        cache_mod.cache_save_git_history(root, "head1", {}, {}, commits)
+        cache_mod.cache_save_git_history(root, "head1", {}, {}, commits, {})
         result = cache_mod.cache_load_git_history(root, "head1")
         assert result is not None
-        _, _, loaded = result
+        _, _, loaded, _ = result
         self.assertEqual(loaded, commits)
 
     def test_miss_on_different_head(self) -> None:
         root = Path("/some/repo")
-        cache_mod.cache_save_git_history(root, "abc123", {}, {}, [])
+        cache_mod.cache_save_git_history(root, "abc123", {}, {}, [], {})
         self.assertIsNone(cache_mod.cache_load_git_history(root, "def456"))
 
     def test_load_drops_non_string_entries(self) -> None:
         # Mixed string + non-string values in created/modified maps;
         # only string-keyed string-valued entries survive.
         root = Path("/some/repo")
-        cache_mod.cache_save_git_history(root, "abc", {}, {}, [])
+        cache_mod.cache_save_git_history(root, "abc", {}, {}, [], {})
         path = (
             cache_paths.CACHE_ROOT
             / "git-history"
@@ -77,14 +79,16 @@ class GitHistoryCacheTests(CacheTestBase):
                 "good.py": "2024-06-01T00:00:00Z",
             },
             "commits": [],
+            "edits": {"good.py": 4, "bad.py": "many"},
         }
         path.write_text(json.dumps(payload))
         result = cache_mod.cache_load_git_history(root, "abc")
         self.assertIsNotNone(result)
         assert result is not None  # narrow for type checker
-        created, modified, commits = result
+        created, modified, commits, edits = result
         self.assertEqual(created, {"good.py": "2024-01-01T00:00:00Z"})
         self.assertEqual(modified, {"good.py": "2024-06-01T00:00:00Z"})
+        self.assertEqual(edits, {"good.py": 4})
 
     def test_git_history_cache_round_trips_commits(self):
         """Round-trip a small commits list through the cache."""
@@ -107,11 +111,12 @@ class GitHistoryCacheTests(CacheTestBase):
             created={"a.py": "2024-01-01"},
             modified={"a.py": "2024-02-15"},
             commits=commits,
+            edits={},
         )
         loaded = cache_mod.cache_load_git_history(root, "abc")
         self.assertIsNotNone(loaded)
         assert loaded is not None  # narrow for type checker
-        loaded_created, loaded_modified, loaded_commits = loaded
+        _, _, loaded_commits, _ = loaded
         self.assertEqual(loaded_commits, commits)
 
     def test_git_history_cache_drops_malformed_commits(self):
@@ -130,6 +135,7 @@ class GitHistoryCacheTests(CacheTestBase):
                     "commit_sha": "abc",
                     "created": {},
                     "modified": {},
+                    "edits": {},
                     "commits": [
                         {
                             "date": "2024-01-01",
@@ -213,7 +219,7 @@ class GitHistoryCacheTests(CacheTestBase):
         loaded = cache_mod.cache_load_git_history(root, "abc")
         self.assertIsNotNone(loaded)
         assert loaded is not None
-        _created, _modified, commits = loaded
+        _created, _modified, commits, _ = loaded
         # Only the two well-formed entries survive (with authors + subject).
         self.assertEqual(
             commits,

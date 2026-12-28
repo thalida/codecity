@@ -59,6 +59,13 @@ class FileNode(BaseModel):
             "date, regardless of git history"
         )
     )
+    edits: int = Field(
+        description=(
+            "Commits that changed the file since it was added, followed through "
+            "moves. Merges, moves and uncommitted work don't count. 0 until the "
+            "history stage lands"
+        )
+    )
     mediaKind: Optional[Literal["image", "video"]] = Field(
         default=None,
         description=(

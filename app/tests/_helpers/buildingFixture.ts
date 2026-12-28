@@ -15,6 +15,7 @@ const DEFAULT_FILE: FileNode = {
   dirty: false,
   created: '',
   modified: '',
+  edits: 0,
 };
 
 /** A Building with every required field defaulted, so no call site needs a cast.

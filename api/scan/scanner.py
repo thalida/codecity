@@ -47,7 +47,7 @@ from api.scan.signatures import (
 from api.scan.skiprules import SkipRules, tracked_entries
 from api.scan.treebuild import (
     DirListing,
-    apply_git_dates,
+    apply_git_history,
     build_file_node,
     build_tree,
     dir_children_from_paths,
@@ -117,8 +117,8 @@ class LiveTreeSource:
 
     def make_file_node(self, name: str, rel_path: str) -> FileNode:
         """A skeleton node: lines/binary are placeholders that
-        populate_file_metadata fills in, and the dates are the filesystem's
-        until apply_git_dates overlays history."""
+        populate_file_metadata fills in, the dates are the filesystem's and
+        edits is 0 until apply_git_history overlays history."""
         entry = self._entries.pop(rel_path)
         st = stat_fields(entry)
         is_dirty = rel_path in self.git.dirty
@@ -135,6 +135,7 @@ class LiveTreeSource:
             dirty=is_dirty,
             created=st.created,
             modified=st.modified,
+            edits=0,
         )
 
     def build(self) -> DirNode:
@@ -220,7 +221,7 @@ def scan_tree(
     check_cancel(cancel_event)
     log("collecting git metadata…")
     history = collect_git_history(root_path, use_cache=use_cache)
-    apply_git_dates(tree, history.created, history.modified)
+    apply_git_history(tree, history)
     # Re-derived so the date range reflects history. Both signatures are
     # date-free, so they come back identical and the frontend keeps its layout.
     signals = derive_tree_signals(tree)
@@ -308,6 +309,7 @@ def reconstruct_manifest(
             stats=entry,
             created=history.created.get(rel_path, ""),
             modified=history.modified.get(rel_path, ""),
+            edits=history.edits.get(rel_path, 0),
         )
 
     tree = build_tree(

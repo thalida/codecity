@@ -227,6 +227,7 @@ describe('cellMesh factory', () => {
       dirty: false,
       created: '',
       modified: '',
+      edits: 0,
     };
     writeBuildingToSlot(cell, building({ slotId: 0, h: 0.8, floors: 0, file: emptyFile }));
 

@@ -24,6 +24,7 @@ const fileNode = (path: string): FileNode => ({
   dirty: false,
   created: '2024-01-01T00:00:00Z',
   modified: '2024-01-02T00:00:00Z',
+  edits: 0,
 });
 
 const targetFor = (path: string): PickTarget => ({

@@ -546,6 +546,11 @@ export interface components {
              */
             modified: string;
             /**
+             * Edits
+             * @description Commits that changed the file since it was added, followed through moves. Merges, moves and uncommitted work don't count. 0 until the history stage lands
+             */
+            edits: number;
+            /**
              * Mediakind
              * @description Media classification by extension (single source for the frontend); null for non-media files
              */

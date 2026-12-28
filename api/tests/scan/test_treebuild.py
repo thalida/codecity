@@ -11,7 +11,7 @@ from api.git.meta import collect_git_history, collect_git_state
 from api.scan.scanner import LiveTreeSource
 from api.scan.signatures import derive_tree_signals, new_signature
 from api.scan.skiprules import SkipRules
-from api.scan.treebuild import apply_git_dates
+from api.scan.treebuild import apply_git_history
 from api.tests.conftest import (
     CacheRedirectMixin,
     FIXTURE,
@@ -50,7 +50,7 @@ def test_build_tree_callable_seam_matches_live_scan(tmp_path):
     ).build()
     # The walk records fs dates; the live scan overlays history after emitting
     # its skeleton, so the seam has to do the same to line up.
-    apply_git_dates(built, history.created, history.modified)
+    apply_git_history(built, history)
 
     def normalize(node):
         """Compare as dicts, with the fields populate_file_metadata fills in

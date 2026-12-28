@@ -115,7 +115,7 @@ def test_a_blob_the_backfill_skipped_reads_as_unknown_not_empty(tmp_path: Path) 
 
     deltas = walk_deltas(tmp_path)
     lines, sizes, blob_stats = _collect_blob_tables(tmp_path, deltas)
-    created, modified, commits = collect_git_history(tmp_path, use_cache=False)
+    history = collect_git_history(tmp_path, use_cache=False)
 
     # Stand in for the skip: the tables simply have no entry for that blob,
     # which is exactly what GIT_NO_LAZY_FETCH leaves behind for one over the cap.
@@ -133,9 +133,8 @@ def test_a_blob_the_backfill_skipped_reads_as_unknown_not_empty(tmp_path: Path) 
         lines,
         sizes,
         blob_stats,
-        commits,
-        created,
-        modified,
+        history.commits,
+        history,
     )
     nodes: dict[str, object] = {}
 
@@ -176,7 +175,7 @@ def test_unmeasurable_file_stays_out_of_totals_and_superlatives(
 
     deltas = walk_deltas(tmp_path)
     lines, sizes, blob_stats = _collect_blob_tables(tmp_path, deltas)
-    created, modified, commits = collect_git_history(tmp_path, use_cache=False)
+    history = collect_git_history(tmp_path, use_cache=False)
     unknown_sha = next(
         sha for d in deltas for path, sha in d.changes if path == "unknown.bin" and sha
     )
@@ -191,11 +190,10 @@ def test_unmeasurable_file_stays_out_of_totals_and_superlatives(
         lines,
         sizes,
         blob_stats,
-        commits,
-        created,
-        modified,
+        history.commits,
+        history,
     )
-    stats = compute_repo_stats(m.tree, commits)
+    stats = compute_repo_stats(m.tree, history.commits)
 
     # Not folded into a byte range that would then read as the whole repo.
     assert stats.byteSizeRange.max == len("a\nb\nc\n")
@@ -229,7 +227,7 @@ def test_union_manifest_is_all_paths_max_size(tmp_path: Path) -> None:
     lines, sizes, blob_stats = _collect_blob_tables(tmp_path, deltas)
     from api.git.meta import collect_git_history
 
-    created, modified, commits = collect_git_history(tmp_path, use_cache=False)
+    history = collect_git_history(tmp_path, use_cache=False)
     m = build_union_manifest(
         tmp_path,
         SourceRef(str(tmp_path)),
@@ -237,9 +235,8 @@ def test_union_manifest_is_all_paths_max_size(tmp_path: Path) -> None:
         lines,
         sizes,
         blob_stats,
-        commits,
-        created,
-        modified,
+        history.commits,
+        history,
     )
 
     nodes: dict[str, dict] = {}
@@ -282,7 +279,7 @@ def test_union_manifest_keeps_every_commit(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr("api.scan.manifest.MAX_WIRE_COMMITS", 1)
     deltas = walk_deltas(tmp_path)
     lines, sizes, blob_stats = _collect_blob_tables(tmp_path, deltas)
-    created, modified, commits = collect_git_history(tmp_path, use_cache=False)
+    history = collect_git_history(tmp_path, use_cache=False)
     m = build_union_manifest(
         tmp_path,
         SourceRef(str(tmp_path)),
@@ -290,11 +287,10 @@ def test_union_manifest_keeps_every_commit(tmp_path: Path, monkeypatch) -> None:
         lines,
         sizes,
         blob_stats,
-        commits,
-        created,
-        modified,
+        history.commits,
+        history,
     )
-    assert len(m.commits) == len(commits) == 4
+    assert len(m.commits) == len(history.commits) == 4
 
 
 def test_compute_commit_line_ranges() -> None:
@@ -376,7 +372,9 @@ def test_head_date_range_matches_live_scan(tmp_path: Path) -> None:
     live_dates = live.dateRanges
 
     deltas = walk_deltas(tmp_path)
-    git_created, git_modified, commits = collect_git_history(tmp_path, use_cache=False)
+    git_created, git_modified, commits, _ = collect_git_history(
+        tmp_path, use_cache=False
+    )
     ranges = compute_commit_date_ranges(deltas, commits, git_created, git_modified)
 
     assert ranges[-1] == DateRangeMs(
@@ -404,7 +402,9 @@ def test_commit_date_ranges_track_the_present_set(tmp_path: Path) -> None:
     _commit(tmp_path, "c3")
 
     deltas = walk_deltas(tmp_path)
-    git_created, git_modified, commits = collect_git_history(tmp_path, use_cache=False)
+    git_created, git_modified, commits, _ = collect_git_history(
+        tmp_path, use_cache=False
+    )
     ranges = compute_commit_date_ranges(deltas, commits, git_created, git_modified)
 
     # At c1 only old.txt exists, so the span is a single instant.
