@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import LAMPS, Road, bulbs, doorway as door, boulders, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
+from streets import LAMPS, Road, bulbs, dead_end, doorway as door, boulders, empty_plot, mossy, overgrown, paved, pieces, plot, plot_marks, square, thing, whole
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -207,6 +207,66 @@ def light():
 THINGS = pieces(planter, light)
 
 
+# The walls that close a street: b is a box to plant in, g what grows in it, v what creeps over the wall with age.
+END = KEY | {"b": BOX, "g": GREEN, "v": ("azalea_leaves[persistent=true]", "wall green")}
+
+
+def lane_end():
+    """The blade and the core of its gate, joined by a low pane."""
+    return dead_end(5, ["Q    ", "QLLLC", "QGGGC", "SSSSS"], END, [" v   ", " g  t", " b  S"])
+
+
+def street_end():
+    """The frame of light, closed and only as high as you can reach."""
+    return dead_end(7, [
+        "Q     Q",
+        "QLLCLLQ",
+        "QGGGGGQ",
+        "QGGGGGQ",
+        "SSSSSSS",
+    ], END, [" v   v ", " g   g ", " b   b "])
+
+
+def main_street_end():
+    """The same sweep up to a tall core, with glass under it down to the ground."""
+    return dead_end(9, [
+        "        Q",
+        "      QQC",
+        "   QQQLLC",
+        "QQQLLLGGC",
+        "QLLGGGGGC",
+        "SSSSSSSSS",
+    ], END, ["         ", " v       ", " vv   t  ", " gg  tS  ", " bb  Sb  "])
+
+
+def high_street_end():
+    """Two low fins cut at a slant, and the row of cores between them."""
+    return dead_end(11, [
+        "Q         Q",
+        "QL       LQ",
+        "QLQ     QLQ",
+        "QLQLLLLLQLQ",
+        "QLQGCGCGQLQ",
+        "QLQGCGCGQLQ",
+        "SSSSSSSSSSS",
+    ], END, [" v       v ", "    t t    ", " g  S S  g ", " b  b b  b "])
+
+
+def avenue_end():
+    """The top of the great ring, sunk into the ground, with a burst of crystal in it, between two lit masts."""
+    return dead_end(15, [
+        "     QQQQQ     ",
+        "L  QQLLLLLQQ  L",
+        "C QLLGGCGGLLQ C",
+        "C QLGGGCGGGLQ C",
+        "CQLGGCGCGCGGLQC",
+        "CQLGGCCCCCGGLQC",
+        "SSSSSSSSSSSSSSS",
+    ], END, ["  v         v  ", "  vv  t t  vv  ", "  gg  S S  gg  ", "  bb  bbb  bb  "])
+
+
+ENDS = pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end)
+
 MARKS = [
     (4, [(0, 0, 0, "diorite", "plot stone")]),
     (4, [(0, 0, 0, "diorite_slab[type=bottom]", "plot slab")]),
@@ -235,7 +295,7 @@ def empty():
     return empty_plot(("smooth_quartz", "door path"), ("smooth_quartz_slab[type=bottom]", "site stones"), ("smooth_stone_slab[type=bottom]", "site step"), ("smooth_quartz", "site post"), ("smooth_quartz_slab[type=bottom]", "site stones"), lambda way: ("end_rod[facing=" + ("east" if way == "x" else "south") + "]", "site rope"), ("light_gray_concrete", "site goods"))
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
+PIECES = THINGS | ENDS | pieces(lane, street, main_street, high_street, avenue, crossing, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty)
 PALE = [("smooth_quartz", 60), ("polished_diorite", 40)], [("smooth_quartz", 20), ("polished_diorite", 35), ("diorite", 45)]
 
 
@@ -267,6 +327,7 @@ ROWS = {
     "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
     "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "flower bed": {},
+    "wall green": {"patch": 2, 0: ["air"], 50: [("azalea_leaves", 55), ("air", 45)], 100: [("azalea_leaves", 90), ("air", 10)]},
     "door path": {"patch": 1, 50: PALE[0], 100: PALE[1]},
     "door lamp": bulbs("sea_lantern"),
     "curb": {
