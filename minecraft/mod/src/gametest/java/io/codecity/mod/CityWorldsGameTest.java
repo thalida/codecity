@@ -53,6 +53,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
@@ -485,6 +486,34 @@ public class CityWorldsGameTest {
       for (double far : new double[] {0.5, 1.5})
         assertClear(helper, level, door.add(out.scale(far)), "door " + door + " of " + b);
     }
+    helper.succeed();
+  }
+
+  /** Such as a street's flowers where a stone path to a door covers their soil. */
+  @GameTest
+  public void plantsOnAStreetHaveSoil(GameTestHelper helper) {
+    ServerLevel level = worlds(helper).open(TestCities.save(server(helper), "soil", "nested-600"));
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    Map<BlockPos, BlockState> blocks = new HashMap<>();
+    drawing.streets().all().forEach(s -> blocks.put(s.at(), s.state()));
+    Map<List<BlockState>, BlockPos> kinds = new HashMap<>();
+    blocks.forEach(
+        (p, s) -> {
+          BlockState soil = blocks.get(p.below());
+          if (s.getBlock() instanceof VegetationBlock && soil != null && !s.is(Blocks.LEAF_LITTER))
+            kinds.put(List.of(s, soil), p);
+        });
+    BlockPos on = helper.absolutePos(BlockPos.ZERO);
+    Map<List<BlockState>, BlockPos> without = new HashMap<>(kinds);
+    without
+        .keySet()
+        .removeIf(
+            k -> {
+              helper.getLevel().setBlock(on, k.getLast(), Block.UPDATE_NONE);
+              return k.getFirst().canSurvive(helper.getLevel(), on.above());
+            });
+    helper.assertTrue(kinds.size() > 10, "Only " + kinds.size() + " kinds of plants");
+    helper.assertTrue(without.isEmpty(), "Without soil: " + without);
     helper.succeed();
   }
 

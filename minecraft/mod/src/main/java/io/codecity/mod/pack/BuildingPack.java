@@ -190,7 +190,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), w.plot - size.getZ());
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
-    Held.drop(blocks, meantToHang(b, grown, at, paint, false));
+    Held.drop(blocks, meantToHang(b, grown, at, paint, false, blocks));
     return new Made(name, palette.orElse(""), at, size, blocks, List.of());
   }
 
@@ -341,7 +341,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     // Where the road itself wears away, the plain ground under it shows, not a hole.
     blocks.entrySet().removeIf(e -> e.getKey().getY() < 0 && e.getValue().isAir());
     Map<BlockPos, BlockState> above = above(blocks);
-    Held.drop(above, meantToHang(b, grown, at, paint, true));
+    Held.drop(above, meantToHang(b, grown, at, paint, true, above));
     blocks.putAll(above);
     Set<BlockPos> own = new HashSet<>();
     List<Set<BlockPos>> standing = new ArrayList<>();
@@ -435,9 +435,13 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return out;
   }
 
-  /** What hangs in the drawing itself. What only comes with age always needs a hold. */
+  /**
+   * What hangs in the drawing itself. What only comes with age always needs a hold, and what had
+   * something beside it doesn't stay behind alone once that has worn away.
+   */
   private static Set<BlockPos> meantToHang(
-      Building b, Grown grown, Vec3i at, Palette paint, boolean aboveGround) {
+      Building b, Grown grown, Vec3i at, Palette paint, boolean aboveGround,
+      Map<BlockPos, BlockState> now) {
     Map<BlockPos, BlockState> built = new HashMap<>();
     Set<BlockPos> later = new HashSet<>();
     Builder.grow(b, grown)
@@ -449,6 +453,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
             });
     Set<BlockPos> out = Held.loose(aboveGround ? above(built) : built);
     out.removeAll(later);
+    out.removeIf(p -> !Held.alone(built, p) && Held.alone(now, p));
     return out;
   }
 }

@@ -66,7 +66,8 @@ final class Billboards {
     Set<BlockPos> loose = Held.loose(all.blocks);
     loose.removeAll(before);
     loose.removeAll(all.taken);
-    loose.forEach(p -> all.blocks.put(p, Blocks.AIR.defaultBlockState()));
+    Held.clear(all.blocks, loose);
+    Held.clear(all.blocks, Held.unhung(all.blocks));
     return new Made(
         made.building(), made.palette(), made.at(), made.size(), all.blocks,
         List.copyOf(all.pictures));

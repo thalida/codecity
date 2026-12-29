@@ -14,7 +14,7 @@ for x in(1,3,6,9,W-2): post(b,x,1,7)
 door(b,2,6); p(2,3,6,WALL); p(2,3,7,log(LOG,'x'))
 for x in(1,2,3): p(x,0,8,st(C,'north'))
 for x in(4,5): pane(b,x,6,2,3); p(x,1,7,sl(ED,'top')); p(x,3,8,st(ED,'north')); p(x,3,7,sl(ED,'top'))
-p(3,3,8,HUNG)
+p(3,3,8,HUNG); p(3,4,8,log(LOG,'z'))  # from the end of a beam
 # the bays that make it wider: an arch with a barred window, then a wider one over flowers
 pane(b,8,6,2); shutters(b,(7,),7,(2,3))
 pane(b,11,6,2,3); shutters(b,(10,12),7,(2,3)); p(11,1,7,AZ)

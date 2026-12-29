@@ -9,7 +9,9 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -20,6 +22,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** What carries what among blocks that are not in a world yet. */
 public final class Held {
+  /** Where a chain or a lantern's hook meets what it hangs from. */
+  private static final VoxelShape MIDDLE = Block.box(7, 0, 7, 9, 16, 9);
+
   private Held() {}
 
   /** The blocks that something carries, down to the ones that stand on the ground. */
@@ -44,11 +49,19 @@ public final class Held {
     return out;
   }
 
-  /** Takes away what nothing holds, except what was meant to hang. Row 0 is on the ground. */
+  /**
+   * Takes away what nothing holds, except what was meant to hang, and every lamp with nothing to hang
+   * from. Row 0 is on the ground.
+   */
   public static void drop(Map<BlockPos, BlockState> blocks, Set<BlockPos> meant) {
     Set<BlockPos> hanging = loose(blocks);
     hanging.removeAll(meant);
-    hanging.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
+    clear(blocks, hanging);
+    clear(blocks, unhung(blocks));
+  }
+
+  static void clear(Map<BlockPos, BlockState> blocks, Set<BlockPos> gone) {
+    gone.forEach(p -> blocks.put(p, Blocks.AIR.defaultBlockState()));
   }
 
   /** What nothing holds. Row 0 is on the ground. */
@@ -57,6 +70,41 @@ public final class Held {
     out.removeIf(p -> !solid(blocks.get(p)));
     out.removeAll(up(blocks, p -> p.getY() == 0));
     return out;
+  }
+
+  /** Lanterns that hang from nothing, or from a chain that does, with that chain. */
+  public static Set<BlockPos> unhung(Map<BlockPos, BlockState> blocks) {
+    Set<BlockPos> out = new HashSet<>();
+    blocks.forEach(
+        (p, s) -> {
+          if (!(s.getBlock() instanceof LanternBlock) || !s.getValue(LanternBlock.HANGING)) return;
+          Set<BlockPos> own = new HashSet<>(Set.of(p));
+          BlockPos up = p.above();
+          for (; isChain(blocks.get(up)); up = up.above()) own.add(up);
+          if (!carries(blocks.get(up))) out.addAll(own);
+        });
+    return out;
+  }
+
+  private static boolean isChain(BlockState s) {
+    return s != null
+        && s.getBlock() instanceof ChainBlock
+        && s.getValue(ChainBlock.AXIS).isVertical();
+  }
+
+  /** Whether something can hang from its middle, so not a cobweb or the gap under a high slab. */
+  private static boolean carries(BlockState s) {
+    if (s == null) return false;
+    VoxelShape under =
+        s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).getFaceShape(Direction.DOWN);
+    return Shapes.joinIsNotEmpty(MIDDLE, under, BooleanOp.AND);
+  }
+
+  /** Whether there is nothing on any side of it. */
+  static boolean alone(Map<BlockPos, BlockState> blocks, BlockPos p) {
+    return Direction.stream()
+        .map(d -> blocks.get(p.relative(d)))
+        .noneMatch(s -> s != null && solid(s));
   }
 
   /** Whether there is something to hold on to. Invisible light carries nothing. */

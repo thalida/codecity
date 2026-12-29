@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -42,6 +43,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.LeafLitterBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -336,16 +339,30 @@ final class CityStreets {
   /** What there is of the streets in one chunk, in the order it's put there. */
   List<Spot> in(int chunkX, int chunkZ) {
     long chunk = ChunkPos.pack(chunkX, chunkZ);
+    List<Done> all =
+        chunks.getOrDefault(chunk, List.of()).stream().map(made::getUnchecked).toList();
     List<Spot> out = new ArrayList<>();
-    List<Spot> stands = new ArrayList<>();
-    for (Piece p : chunks.getOrDefault(chunk, List.of())) {
-      Done d = made.getUnchecked(p);
-      out.addAll(d.ground.getOrDefault(chunk, List.of()));
-      stands.addAll(d.stands.getOrDefault(chunk, List.of()));
-    }
-    // Last, or the ground of a road that crosses here would take away what a thing stands on.
-    out.addAll(stands);
+    // Whose each spot is in the end. A plant goes once something else is laid over its soil.
+    Map<BlockPos, Done> from = new HashMap<>();
+    // What stands comes last, or the ground of a road that crosses here would take away what it
+    // stands on.
+    for (Function<Done, Map<Long, List<Spot>>> part :
+        List.<Function<Done, Map<Long, List<Spot>>>>of(Done::ground, Done::stands))
+      for (Done d : all)
+        for (Spot s : part.apply(d).getOrDefault(chunk, List.of())) {
+          out.add(s);
+          from.put(s.at(), d);
+        }
+    out.removeIf(
+        s ->
+            grows(s.state())
+                && from.getOrDefault(s.at().below(), from.get(s.at())) != from.get(s.at()));
     return out;
+  }
+
+  /** Whether it needs its own soil. Fallen leaves lie on anything. */
+  private static boolean grows(BlockState s) {
+    return s.getBlock() instanceof VegetationBlock && !(s.getBlock() instanceof LeafLitterBlock);
   }
 
   /** All of the streets, in the order they are put in the world. */

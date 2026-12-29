@@ -205,7 +205,8 @@ def high_street():
         "    P P    ",
         "  e P P e  ",
         "  P P P P  ",
-        *["           "] * 12,
+        "  P     P  ",
+        *["           "] * 11,
     ], KEY)
     r.cover()
     r.up = [(3, 6)]

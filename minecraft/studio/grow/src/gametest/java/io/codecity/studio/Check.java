@@ -1,6 +1,8 @@
 package io.codecity.studio;
 
+import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack.Made;
+import io.codecity.mod.pack.Held;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -20,6 +22,17 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Finds what is likely wrong in a grown plot. A line that starts with "look" may be on purpose. */
 final class Check {
   private Check() {}
+
+  /** What is wrong in the drawing itself, before it grows or wears. */
+  static List<String> drawing(String name, Building b) {
+    List<String> out = new ArrayList<>();
+    for (BlockPos p : Held.unhung(b.blocks()))
+      out.add(name + ": a lamp hangs from nothing at " + p.toShortString());
+    if (b.use() == Building.Use.STREET || b.use() == Building.Use.MAIN)
+      for (BlockPos p : Held.loose(b.blocks()))
+        out.add(name + ": look, nothing holds " + b.blocks().get(p).getBlock() + " at " + p.toShortString());
+    return out;
+  }
 
   /** @param built the same plot when new: what was loose already is not age's doing */
   static List<String> plot(Made made, Made built) {

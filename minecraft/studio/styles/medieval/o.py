@@ -24,7 +24,7 @@ p(5,1,10,'spruce_door[facing=north,half=lower]'); p(5,2,10,'spruce_door[facing=n
 for x in(4,6): p(x,3,11,st(BM,'west' if x==4 else 'east','top'))
 for x in(3,7): p(x,0,12,STONE); p(x,0,13,STONE); p(x,1,12,leaf('flowering_azalea') if x==3 else 'lantern[hanging=false]')
 for x in(4,5,6): p(x,0,12,STONE); p(x,0,13,st(STB,'north'))
-p(7,3,12,'lantern[hanging=true]')
+p(7,3,12,'lantern[hanging=true]'); p(7,4,12,log(LOG,'z'))
 # ---------- windows
 for x in(10,11): p(x,2,10,PANE); p(x,3,10,PANE); p(x,1,11,leaf('azalea' if x==11 else 'flowering_azalea'))
 for x in(9,12): p(x,2,11,td(SH,'south')); p(x,3,11,td(SH,'south')); p(x,1,11,None)
@@ -102,6 +102,7 @@ def storey(kinds,mid):
     for z in(11,3): wipe(b,-1,END+4,4,7,z+(1 if z>5 else -9),z+(9 if z>5 else -1))
     wipe(b,END+1,END+9,4,7,-1,16); wipe(b,4,END-1,5,7,5,9)
     bx(4,11,3,END); bx(4,3,3,END); bz(4,3,4,10); bz(4,END,4,10); b.box(4,4,4,END-1,4,10,FL)
+    p(7,4,12,log(LOG,'z'))  # whichever floor is lowest holds the lamp by the door
     for y in(5,6,7):
         for z in range(4,11): p(4,y,z,WALL); p(END-1,y,z,WALL)
         for x in(3,END):

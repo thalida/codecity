@@ -52,6 +52,7 @@ public class GrowPlots {
     String jobs = System.getProperty("studio.jobs");
     List<String> bad = new ArrayList<>();
     System.out.println("STUDIO most floors on each plot " + SIZES);
+    pack.buildings().forEach((name, b) -> bad.addAll(Check.drawing(name, b)));
     if (jobs.equals("every")) {
       bad.addAll(every(pack, builder));
       pack.buildings().forEach(
@@ -130,7 +131,7 @@ public class GrowPlots {
   }
 
   private static FileNode file(long size, int lines, MediaKind kind) {
-    return new FileNode("f", "f", "", size, lines, kind != null, null, null, kind, 1, 100);
+    return new FileNode("f", "f", "", size, lines, kind != null, null, null, null, null, kind, 1, 100);
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */
