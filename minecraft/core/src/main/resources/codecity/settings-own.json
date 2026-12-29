@@ -932,7 +932,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Show street names",
-      "tip": "Floats a street's own name over its entrance, the same on both sides."
+      "tip": "Floats a street's name over its entrance. When you're on the street, that is the name of the one you're coming out on instead."
     },
     "HEIGHT": {
       "kind": "slider",
@@ -981,11 +981,11 @@
     },
     "CROSSING": {
       "kind": "slider",
-      "default": 0.65,
+      "default": 1,
       "label": "Crossing street",
-      "tip": "How big the name of the street you're coming out on is, next to your own street's name over it. Its arrows show which ways it goes. At 0 there is none.",
+      "tip": "How big the name of the street you're coming out on is, next to a street's own name. Its arrows show which ways it goes. At 0 there is none.",
       "min": 0,
-      "max": 1,
+      "max": 2,
       "step": 0.05
     }
   },

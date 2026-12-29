@@ -19,11 +19,10 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /**
- * Floats a street's name in front of its entrance, on whichever side you are. From on the street,
- * the one it comes out on is named under it, with arrows to where that goes.
+ * Floats a street's name in front of its entrance, for whoever isn't on it. Someone who is gets the
+ * name of the street it comes out on there instead, with arrows to where that goes.
  */
 @Environment(EnvType.CLIENT)
 public final class StreetNameRenderer {
@@ -32,8 +31,6 @@ public final class StreetNameRenderer {
   /** Over this many blocks a name shows, once someone is no longer right under it. */
   private static final double SHOWS = 3;
 
-  /** Room between a street's name and the one under it, as a share of the lower one's height. */
-  private static final double UNDER = 0.35;
   /** Within this many blocks of an entrance the street it comes out on starts. */
   private static final int COMES_OUT = 8;
 
@@ -126,30 +123,39 @@ public final class StreetNameRenderer {
     int outline = SettingsLoader.streetNameOutline();
     double symbol = SettingsLoader.streetSymbol();
     for (Nearest<Shown> n : near) {
+      if (isOn(n.what().street, camera.pos)) {
+        crossing(frame, n, fill, outline);
+        continue;
+      }
       double size =
           n.what().height() * SettingsLoader.hover().size(Hover.of(n.what().street));
       new FloatingLabel(
               FileIcons.FOLDER, ARGB.opaque(fill), size * symbol, n.what().name, size, fill, outline)
           .draw(frame, n.at(), n.clear() * n.what().clear);
-      crossing(frame, n, size, fill, outline);
     }
   }
 
-  /** The street ahead of someone about to leave theirs, like the lower sign on a real corner. */
+  /** Whether someone is down on the street itself, on their way out when they see its entrance. */
+  private static boolean isOn(CityIcons.Street s, Vec3 eye) {
+    return s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z))
+        && s.isIn(eye)
+        && !s.isOver(eye);
+  }
+
+  /** The street ahead of someone about to leave theirs, like the sign on a real corner. */
   private static void crossing(
-      LevelSubmitContext frame, Nearest<Shown> n, double above, int fill, int outline) {
-    CityIcons.Street s = n.what().street;
-    Vec3 eye = frame.levelState().cameraRenderState.pos;
-    boolean on = s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z));
+      LevelSubmitContext frame, Nearest<Shown> n, int fill, int outline) {
     double share = SettingsLoader.crossingName();
-    if (share == 0 || !on || !s.isIn(eye) || s.isOver(eye)) return;
+    if (share == 0) return;
+    CityIcons.Street s = n.what().street;
     String name = arrows(s);
+    // The arrows may stick out, or it would be much smaller than the name on the other side.
     double size =
         FloatingLabel.height(
-            name, above * share, s.width() * SettingsLoader.streetNameRoom());
-    float down = (float) (above / 2 + size * (UNDER + 0.5));
+            ahead(s), s.width() * SettingsLoader.streetNameSize() * share,
+            s.width() * SettingsLoader.streetNameRoom());
     new FloatingLabel("", 0, 0, name, size, fill, outline)
-        .draw(frame, n.at().sub(0, down, 0, new Vector3f()), n.clear() * n.what().clear);
+        .draw(frame, n.at(), n.clear() * n.what().clear);
   }
 
   /** The name of the street this one comes out on, with an arrow to each side it goes on to. */
@@ -163,9 +169,14 @@ public final class StreetNameRenderer {
             o -> {
               boolean left = goesOn(o, s, -rightX, -rightZ);
               boolean right = goesOn(o, s, rightX, rightZ);
-              return (left ? "← " : "") + s.out() + (right ? " →" : "");
+              return (left ? "← " : "") + ahead(s) + (right ? " →" : "");
             })
-        .orElse("← " + s.out() + " →");
+        .orElse("← " + ahead(s) + " →");
+  }
+
+  /** What the street outside is called, which for the main one is the repo without its owner. */
+  private static String ahead(CityIcons.Street s) {
+    return s.out().substring(s.out().lastIndexOf('/') + 1);
   }
 
   /** Whether a street is the one right outside another's entrance. */
@@ -195,7 +206,7 @@ public final class StreetNameRenderer {
    */
   static boolean isRead(CityIcons.Street s, CameraRenderState camera, double least) {
     Minecraft mc = Minecraft.getInstance();
-    if (SettingsLoader.mostStreetNames() == 0 || !isNamed(s)) return false;
+    if (SettingsLoader.mostStreetNames() == 0 || !isNamed(s) || isOn(s, camera.pos)) return false;
     Shown name = Shown.of(s, camera.pos);
     return name.clear == 1
         && name.height / camera.pos.distanceTo(name.middle) >= least
