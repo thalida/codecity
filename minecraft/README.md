@@ -33,6 +33,7 @@ just mc-look owner/repo arch-sizes # arches of each width with few and many buil
 just mc-look owner/repo plaza # only the landing area and main gate in every era; plaza-sizes the narrower gates
 just mc-look owner/repo names # only the name of a street of each width, from three sides
 just mc-look owner/repo grown # only the oldest streets there can be, in every era
+just mc-look owner/repo trees # only commit trees, from a sapling to the oldest, in each kind of wood
 just mc-look owner/repo land # only the country around the city
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
 just mc-look owner/repo plots # only the markers around a few plots

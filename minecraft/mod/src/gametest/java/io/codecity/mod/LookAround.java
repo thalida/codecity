@@ -8,6 +8,7 @@ import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
@@ -17,6 +18,8 @@ import io.codecity.core.render.CityRenderer;
 import io.codecity.core.render.Plains;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.WorldSettings;
+import io.codecity.core.tree.Tree;
+import io.codecity.core.tree.TreeForm;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building;
@@ -59,6 +62,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -138,7 +143,7 @@ public final class LookAround implements FabricClientGameTest {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
                     "empty", "extras", "ends", "start", "text", "flight", "plaza", "plaza-sizes",
-                    "arch-sizes")
+                    "arch-sizes", "trees")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -192,6 +197,10 @@ public final class LookAround implements FabricClientGameTest {
       if (System.getProperty("codecity.look.only", "").equals("small")
           || System.getProperty("codecity.look.only", "").equals("houses")) {
         houses(game, world, System.getProperty("codecity.look.only", "").equals("small"));
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("trees")) {
+        trees(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("grown")) {
@@ -631,6 +640,92 @@ public final class LookAround implements FabricClientGameTest {
           player(server).level(), all, new BlockPos(-12, HIGH, -8),
           new BlockPos(Math.max(x, 330), HIGH + 70, 34));
     return x;
+  }
+
+  /** What a tree is made of: its wood, then its leaves from under a bunch to on top of it. */
+  private record Woods(String name, Block wood, List<Block> leaves) {}
+
+  private static final List<Woods> WOODS =
+      List.of(
+          new Woods("moonlit", Blocks.PALE_OAK_WOOD,
+              List.of(Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_LEAVES)),
+          new Woods("blossom", Blocks.DARK_OAK_WOOD,
+              List.of(Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES)),
+          new Woods("twilight", Blocks.WARPED_HYPHAE,
+              List.of(Blocks.SPRUCE_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.OAK_LEAVES)),
+          new Woods("wildflower", Blocks.MANGROVE_WOOD,
+              List.of(Blocks.AZALEA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES)));
+
+  /** Trees from a sapling to the oldest in each kind of wood, side by side and among each other. */
+  private static void trees(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    game.runOnClient(
+        mc -> {
+          WorldSettings all = WorldSettings.shipped();
+          all.set(new WorldSettings.Field("SCENE", "FOG_ENABLED"), false);
+          all.set(new WorldSettings.Field("REPO_LABEL", "ENABLED"), false);
+          all.use();
+        });
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    int[] heights = {8, 13, 21, 32};
+    for (Woods woods : WOODS) {
+      world
+          .getServer()
+          .runOnServer(
+              s -> {
+                Map<BlockPos, BlockState> out = new HashMap<>();
+                int x = 6;
+                for (int h : heights) {
+                  int half = (int) (h * 0.45);
+                  plant(out, woods, x + half, 0, h * 31, h, h * 0.9);
+                  x += 2 * half + 5;
+                }
+                show(player(s).level(), out, new BlockPos(-10, HIGH, -60),
+                    new BlockPos(110, HIGH + 45, 50));
+              });
+      fly(game, world, 45, HIGH + 13, 44, 180, 0);
+      shoot(game, "trees-" + woods.name());
+      world
+          .getServer()
+          .runOnServer(
+              s -> {
+                Map<BlockPos, BlockState> out = new HashMap<>();
+                for (int n = 0; n < 15; n++) {
+                  int h = heights[(n * 7 + 3) % heights.length];
+                  plant(out, woods, 8 + n % 5 * 18 + n / 5 % 2 * 9, -n / 5 * 17, 900 + n, h, h);
+                }
+                show(player(s).level(), out, new BlockPos(-10, HIGH, -60),
+                    new BlockPos(110, HIGH + 45, 50));
+              });
+      fly(game, world, 44, HIGH + 2, 22, 180, -14);
+      shoot(game, "trees-" + woods.name() + "-walk");
+    }
+  }
+
+  private static void plant(
+      Map<BlockPos, BlockState> out, Woods woods, int x, int z, long seed, double height,
+      double width) {
+    TreeForm young = new TreeForm(0.07, 0.01, 0.38, 0.06, 0.25, 12, 0.72, 0.3, 0);
+    TreeForm old = new TreeForm(0.12, 0.075, 0.22, 0.1, 0.27, 28, 0.36, 0.45, 2.6);
+    TreeForm form = TreeForm.between(young, old, Math.clamp((height - 8) / 24, 0, 1));
+    Tree.grow(seed, height, width, form)
+        .forEach(
+            (at, part) ->
+                out.put(
+                    new BlockPos(x + at.x(), HIGH + 1 + at.y(), z + at.z()),
+                    switch (part) {
+                      case Tree.Part.Wood w ->
+                          woods.wood.defaultBlockState()
+                              .setValue(
+                                  BlockStateProperties.AXIS,
+                                  w.along() == null
+                                      ? Direction.Axis.Y
+                                      : w.along() == Axis.X ? Direction.Axis.X : Direction.Axis.Z);
+                      case Tree.Part.Leaves l ->
+                          woods.leaves.get(Math.min(2, (int) (l.light() * 3)))
+                              .defaultBlockState()
+                              .setValue(BlockStateProperties.PERSISTENT, true);
+                    }));
   }
 
   /** Along the oldest street there can be in each era, a narrow one and a wide one. */
