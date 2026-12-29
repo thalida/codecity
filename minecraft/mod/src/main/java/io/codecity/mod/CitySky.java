@@ -67,18 +67,10 @@ public final class CitySky {
         new Vector4f(
             ARGB.redFloat(sky.color()), ARGB.greenFloat(sky.color()), ARGB.blueFloat(sky.color()),
             (float) (sky.aurora() * change.aurora(now)));
-    var nebula = sky.nebula();
-    // A side of the cube the sky is drawn on is a quarter turn.
-    float cells = nebula.pixel() == 0 ? 0 : (float) (90 / nebula.pixel());
-    Vector3f stars = new Vector3f((float) sky.stars(), (float) change.stars(now), cells);
+    Vector3f stars =
+        new Vector3f((float) sky.stars(), (float) change.stars(now), (float) sky.green());
     Vector3fc fog = CityAir.color();
-    Matrix4f haze =
-        new Matrix4f()
-            .setColumn(
-                0,
-                new Vector4f(fog, (float) CityAir.strength()))
-            .setColumn(
-                1, new Vector4f((float) nebula.steps(), (float) nebula.green(), 0, 0));
+    Matrix4f haze = new Matrix4f().setColumn(0, new Vector4f(fog, (float) CityAir.strength()));
     pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
     RenderSystem.bindDefaultUniforms(pass);
     pass.setUniform(

@@ -21,6 +21,8 @@ import java.util.function.ToIntFunction;
 public final class Trees {
   /** Enough for every tree that touches the few chunks made at once. */
   private static final int KEPT = 256;
+  /** How many layers of snow fill a block. */
+  private static final double SNOW = 8;
 
   private final TreeLook look;
   private final Map<Long, List<CityTree>> chunks = new HashMap<>();
@@ -138,6 +140,34 @@ public final class Trees {
   /** Every part of a tree, counted from its trunk on the ground. */
   public static Map<Spot, Part> shape(CityTree t, TreeLook look) {
     return Tree.grow(t.seed(), t.height(), t.width(), look.form(t.grown(), t.when()));
+  }
+
+  /** The outside of a tree over the ground, counted from the block its trunk stands in. */
+  public static float[] skin(CityTree t, TreeLook look) {
+    Map<Spot, Part> parts = shape(t, look);
+    int out = 0;
+    int high = 0;
+    for (Spot s : parts.keySet()) {
+      out = Math.max(out, Math.max(Math.abs(s.x()), Math.abs(s.z())));
+      high = Math.max(high, s.y() + 1);
+    }
+    int wide = 2 * out + 1;
+    Skin skin = new Skin(wide, high, wide);
+    for (var e : parts.entrySet()) {
+      Spot s = e.getKey();
+      int x = s.x() + out;
+      int z = s.z() + out;
+      if (s.y() < 0) continue;
+      if (e.getValue() instanceof Part.Snow snow)
+        skin.add(x, s.y(), z, x + 1, s.y() + snow.thick() / SNOW, z + 1);
+      else skin.add(x, s.y(), z);
+    }
+    float[] sides = skin.sides();
+    for (int i = 0; i < sides.length; i += 3) {
+      sides[i] -= out;
+      sides[i + 2] -= out;
+    }
+    return sides;
   }
 
   private Grown grown(CityTree t, ToIntFunction<CityTree> foot) {

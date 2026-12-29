@@ -181,7 +181,7 @@ public final class IconRenderer {
             RenderTypes.text(SHEET),
             (pose, out) -> {
               for (Nearest<CityIcons.Icon> n : shown) {
-                float grown = grown(n, eye);
+                float grown = (float) risen(n.what(), eye + n.at().y, eye);
                 Vector3f right = new Vector3f(across).mul(grown);
                 Vector3f up = new Vector3f(upward).mul(grown);
                 if (badge > 0)
@@ -192,31 +192,6 @@ public final class IconRenderer {
                 square(out, pose, nearer, icon, lit(n.what()), n.clear(), right, up);
               }
             });
-    for (Nearest<CityIcons.Icon> n : shown) {
-      float size = grown(n, eye);
-      outlined(
-          frame, n.what(), n.at(), new Vector3f(across).mul(size), new Vector3f(upward).mul(size));
-    }
-  }
-
-  private static float grown(Nearest<CityIcons.Icon> n, double eye) {
-    double bigger = SettingsLoader.hover().size(Hover.of(n.what()));
-    return (float) (bigger * risen(n.what(), eye + n.at().y, eye));
-  }
-
-  /** A line around the icon looked at from above, where it can hide the one around its building. */
-  private static void outlined(
-      LevelSubmitContext frame, CityIcons.Icon icon, Vector3f at, Vector3f right, Vector3f up) {
-    HoverLook.Ring ring = SettingsLoader.hover().ring();
-    if (at.y > 0 || Hover.of(icon) < 0.5 || ring.thick() == 0) return;
-    int color = ARGB.opaque(ring.color());
-    FileIcons.Spot s = FileIcons.BADGE;
-    frame
-        .submitNodeCollector()
-        .submitCustomGeometry(
-            frame.poseStack(),
-            RenderTypes.outline(SHEET),
-            (pose, out) -> square(out, pose, at, s, color, 1, right, up));
   }
 
   /** Smaller for someone on the ground, and all of its size once they are as high up as it is. */

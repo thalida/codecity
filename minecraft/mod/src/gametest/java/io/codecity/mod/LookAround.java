@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityLoader;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
@@ -61,6 +62,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -71,10 +73,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.level.GameType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -763,16 +765,67 @@ public final class LookAround implements FabricClientGameTest {
     pointed(game, "sky", () -> "the sky");
     fly(game, world, 0.5, 60, 40, 200, -60);
     pointed(game, "sky-high", () -> "the sky");
-    game.getInput().pressKey(InputConstants.KEY_F1);
-    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
-    for (int style = 0; style < styles; style++) {
-      int row = style;
-      for (int age : new int[] {0, 100}) {
-        int[] ends =
-            world.getServer().computeOnServer(s -> stand(s, row, List.of("avenue"), age, 40, 0));
-        fly(game, world, ends[0] / 2.0, HIGH + 14, 10, 0, 55);
-        pointed(game, "avenue-" + style + "-" + age, () -> "an avenue");
-      }
+    String widest = wide.street().path();
+    CityIcons.Street street =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.streets().stream()
+                    .filter(o -> o.path().equals(widest)).findFirst().orElseThrow());
+    Vec3 out = new Vec3(Math.sin(street.way()), 0, Math.cos(street.way()));
+    Vec3 gate = new Vec3(street.x(), street.ground(), street.z());
+    look(game, world, gate.add(out.scale(16)), new Vec3(gate.x, street.y() - 2, gate.z));
+    pointed(game, "street-ground", FileCard::street);
+    CityIcons.Icon tall =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .max(Comparator.comparingDouble(CityIcons.Icon::y)).orElseThrow());
+    Vec3 door = new Vec3(tall.doorX(), tall.doorY(), tall.doorZ());
+    Vec3 inside =
+        new Vec3(
+            (tall.base().minX() + tall.base().maxX()) / 2.0, tall.doorY() + 4,
+            (tall.base().minZ() + tall.base().maxZ()) / 2.0);
+    Vec3 away = door.subtract(inside).multiply(1, 0, 1).normalize();
+    look(game, world, door.add(away.scale(4)).add(away.yRot(1.57f).scale(12)), inside);
+    pointed(game, "building-ground", FileCard::file);
+    look(game, world, inside.add(away.scale(90)).add(30, 60, 30), inside.add(0, 8, 0));
+    pointed(game, "building-air", FileCard::file);
+    city.buildings().stream()
+        .filter(CityBuilding::lot)
+        .findFirst()
+        .ifPresent(
+            lot -> {
+              double lotX = (lot.base().minX() + lot.base().maxX()) / 2.0;
+              double lotZ = (lot.base().minZ() + lot.base().maxZ()) / 2.0;
+              look(game, world, new Vec3(lotX + 8, 12, lotZ + 8), new Vec3(lotX, -1.6, lotZ));
+              pointed(game, "empty-lot", FileCard::file);
+            });
+    int[][] windows = {{1800, 1055}, {960, 720}};
+    for (int[] window : windows) {
+      game.getInput().resizeWindow(window[0], window[1]);
+      game.runOnClient(mc -> mc.gui.setScreen(new Waiting()));
+      game.waitTicks(10);
+      game.takeScreenshot("look-point-loading-" + window[0]);
+    }
+  }
+
+  /** A download that stays as far as it is. */
+  private static final class Waiting extends Screen {
+    Waiting() {
+      super(Component.literal("Waiting"));
+    }
+
+    @Override
+    protected void init() {
+      addRenderableWidget(LoadingLook.cancel(width, height, this::onClose));
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g) {
+      super.extractRenderState(g);
+      LoadingLook.draw(
+          g, font, "torvalds/linux",
+          new CityLoader.Step(CityLoader.Stage.CLONING, "Downloading 38% · 1,310 MB", 38));
     }
   }
 

@@ -15,10 +15,7 @@ layout(location = 0) out vec4 fragColor;
 #define uAuroraIntensity ColorModulator.a
 #define uStarDensity ModelOffset.x
 #define uStarGlow ModelOffset.y
-// How many squares the nebula has along a side of the cube around the city, or 0 for none.
-#define uCells ModelOffset.z
-#define uSteps TextureMat[1].x
-#define uGreen TextureMat[1].y
+#define uGreen ModelOffset.z
 #define uFogColor TextureMat[0].rgb
 #define uFogStrength TextureMat[0].a
 
@@ -69,18 +66,6 @@ vec2 starCubeUV(vec3 d, float cells, out float face) {
   return (uv * 0.5 + 0.5) * cells;
 }
 
-// The middle of the square a direction is in.
-vec3 pixelated(vec3 d) {
-  if (uCells <= 0.0) return d;
-  float cells = max(1.0, floor(uCells));
-  float face;
-  vec2 uv = (floor(starCubeUV(d, cells, face)) + 0.5) / cells * 2.0 - 1.0;
-  float way = mod(face, 2.0) == 0.0 ? 1.0 : -1.0;
-  if (face < 2.0) return normalize(vec3(way, uv));
-  if (face < 4.0) return normalize(vec3(uv.x, way, uv.y));
-  return normalize(vec3(uv, way));
-}
-
 vec3 codecitySky(vec3 dir) {
   vec3 color = uSkyColor;
   if (uAuroraIntensity > 0.0) {
@@ -92,7 +77,7 @@ vec3 codecitySky(vec3 dir) {
 
     const float SCALE = 1.6;
 
-    vec3 p = pixelated(dir) * SCALE;
+    vec3 p = dir * SCALE;
     float t = uTime * 0.006;
     vec3 q = vec3(
       auroraFbm(p + vec3(0.0, t, 0.0)),
@@ -106,13 +91,11 @@ vec3 codecitySky(vec3 dir) {
     );
     float f = auroraFbm(p + 2.0 * r);
     float h = clamp(0.5 + 1.0 * (r.x - 0.5) + 0.6 * (q.y - 0.5), 0.0, 1.0);
-    h = floor(h * 2.0 * uSteps + 0.5) / (2.0 * uSteps);
     vec3 gem = GEM_BLUE;
     gem = mix(gem, GEM_PURPLE, smoothstep(0.12, 0.40, h));
     gem = mix(gem, GEM_MAGENTA, smoothstep(0.40, 0.66, h));
     gem = mix(gem, GEM_LIME, smoothstep(1.0 - 0.34 * uGreen, 1.0, h) * step(0.001, uGreen));
-    // Clear steps, since a faint blend of colors goes muddy in the dark.
-    float energy = floor(smoothstep(0.42, 0.85, f) * uSteps + 0.5) / uSteps;
+    float energy = smoothstep(0.38, 0.95, f);
 
     color += gem * (energy * uAuroraIntensity);
   }
@@ -164,5 +147,8 @@ vec3 hazy(vec3 c, float up) {
 
 void main() {
   vec3 d = normalize(dir);
-  fragColor = vec4(hazy(aces(codecitySky(d)), d.y), 1.0);
+  vec3 c = hazy(aces(codecitySky(d)), d.y);
+  // Less than one shade of noise, so something this dark fades without edges.
+  c += (hash13(vec3(gl_FragCoord.xy, 7.0)) - 0.5) / 255.0;
+  fragColor = vec4(c, 1.0);
 }

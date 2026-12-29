@@ -43,9 +43,8 @@ public final class FileCard {
   private static final int LINE = 11;
   /** The color next to someone's name. */
   private static final int DOT = 5;
-  /** Between its icon and its words, and before the way to its door. */
+  /** Between its icon and its words. */
   private static final int GAP = 6;
-  private static final int BEFORE_LAST = 3;
   /** The panel of the game's own notifications, how much of it is its edge, and the room inside. */
   private static final Identifier PANEL =
       Identifier.withDefaultNamespace("textures/gui/sprites/toast/advancement.png");
@@ -77,13 +76,14 @@ public final class FileCard {
    *
    * @param kind what it is about
    * @param title on as many lines as it needs
+   * @param dates under those, and quieter
    * @param people everyone to thank, by name
    * @param last a line at the bottom, or null
    * @param front where that line's arrow points, or null for no arrow
    */
   private record Says(
       String kind, String icon, int color, List<String> title, List<String> lines,
-      List<String> people, String last, Front front) {}
+      List<String> dates, List<String> people, String last, Front front) {}
 
   /**
    * The way to the front of a building.
@@ -198,11 +198,9 @@ public final class FileCard {
 
   /** Whether a block is part of what stands at the start of a street, not the ground there. */
   private static boolean isEntrance(CityIcons.Street s, BlockPos at) {
-    double away = Math.max(Math.abs(at.getX() + 0.5 - s.x()), Math.abs(at.getZ() + 0.5 - s.z()));
     return at.getY() > s.ground()
         && at.getY() <= s.y()
-        && away <= s.width() / 2
-        && s.road().contains(at.getX(), at.getZ());
+        && s.entrance().contains(at.getX(), at.getZ());
   }
 
   private static void draw(GuiGraphicsExtractor g) {
@@ -277,7 +275,7 @@ public final class FileCard {
         g,
         new Says(
             "File", file.name(), IconRenderer.color(file), List.of(file.file()),
-            lines(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated())),
+            line(file.facts().contents()), file.facts().dates(SettingsLoader.fileCardCreated()),
             List.of(), last, points ? front : null),
         left, top, room);
   }
@@ -290,7 +288,7 @@ public final class FileCard {
         g,
         new Says(
             "Folder", FileIcons.FOLDER, WHITE, List.of(s.name()),
-            lines(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
+            line(s.facts().contents()), s.facts().dates(SettingsLoader.fileCardCreated()),
             List.of(), fog ? "Fog: left alone longest" : null, null),
         left, top, room);
   }
@@ -314,31 +312,40 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            "Commit", COMMIT, WHITE, title, List.of(String.join(BETWEEN, FileFacts.of(commit))),
-            commit.authors(), null, null),
+            "Commit", COMMIT, WHITE, title, line(FileFacts.of(commit)),
+            List.of(), commit.authors(), null, null),
         left, top, room);
   }
 
   private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
     Font font = Minecraft.getInstance().font;
     int ink = SettingsLoader.fileCardInk();
+    int facts = SettingsLoader.fileCardFacts();
+    int quiet = SettingsLoader.fileCardTitle();
+    int way = SettingsLoader.fileCardFront();
     double text = scale(SettingsLoader.fileCardSize());
-    float bigger =
-        (float) (scale(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName()) / text);
-    int step = (int) Math.ceil(LINE * bigger);
+    float bigger = beside(SettingsLoader.fileCardName(), text);
+    float smaller = beside(SettingsLoader.fileCardKindSize(), text);
+    int apart = (int) Math.round(LINE * SettingsLoader.fileCardRoom());
     boolean kind = SettingsLoader.fileCardKind();
-    int over = kind ? LINE : 0;
-    int words = kind ? font.width(says.kind) : 0;
+    int named = (kind ? (int) Math.ceil(LINE * smaller) : 0);
+    int step = (int) Math.ceil(LINE * bigger);
+    int words = kind ? (int) Math.ceil(font.width(says.kind) * smaller) : 0;
     for (String l : says.title) words = Math.max(words, (int) Math.ceil(font.width(l) * bigger));
     for (String l : says.lines) words = Math.max(words, font.width(l));
+    for (String l : says.dates) words = Math.max(words, font.width(l));
     for (String l : says.people) words = Math.max(words, LINE + font.width(l));
-    int high = over + step * says.title.size() + tall(says.lines.size() + says.people.size(), font);
+    int told = says.lines.size() + says.dates.size();
+    int high = named + step * says.title.size();
+    if (told > 0) high += apart + LINE * told;
+    if (!says.people.isEmpty()) high += apart + LINE * says.people.size();
     if (says.last != null) {
       words = Math.max(words, font.width(says.last) + (says.front == null ? 0 : PAD + LINE));
-      high += BEFORE_LAST + LINE;
+      high += apart + LINE;
     }
     int wide = 2 * EDGE + ICON + GAP + words;
-    high = 2 * EDGE + Math.max(ICON, high);
+    // The last line needs no room under it.
+    high = 2 * EDGE + Math.max(ICON, high - (LINE - font.lineHeight));
     double most = Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) / wide;
     float size = size(text, Math.min(most, g.guiHeight() * SettingsLoader.fileCardTallest() / high));
     double free = room - wide * size;
@@ -350,29 +357,44 @@ public final class FileCard {
     icon(g, FileIcons.BADGE, WHITE, ICON);
     icon(g, FileIcons.spot(says.icon), says.color, ICON);
     g.pose().translate(ICON + GAP, 0);
-    if (kind) g.text(font, says.kind, 0, 0, SettingsLoader.fileCardTitle(), false);
-    g.pose().pushMatrix();
-    g.pose().translate(0, over);
-    g.pose().scale(bigger, bigger);
+    if (kind) text(g, font, says.kind, 0, smaller, quiet);
     for (int i = 0; i < says.title.size(); i++)
-      g.text(font, says.title.get(i), 0, i * LINE, ink, false);
-    g.pose().popMatrix();
-    int y = over + step * says.title.size();
+      text(g, font, says.title.get(i), named + i * step, bigger, ink);
+    int y = named + step * says.title.size() + apart;
     for (String l : says.lines) {
-      g.text(font, l, 0, y, ink, false);
+      g.text(font, l, 0, y, facts, false);
       y += LINE;
     }
+    for (String l : says.dates) {
+      g.text(font, l, 0, y, quiet, false);
+      y += LINE;
+    }
+    if (told > 0) y += apart;
     for (String l : says.people) {
       g.fill(0, y, DOT + 2, y + DOT + 2, ink);
       g.fill(1, y + 1, DOT + 1, y + DOT + 1, Fireflies.color(l));
       g.text(font, l, LINE, y, ink, false);
       y += LINE;
     }
-    y += BEFORE_LAST;
-    if (says.last != null) g.text(font, says.last, 0, y, ink, false);
+    if (!says.people.isEmpty()) y += apart;
+    if (says.last != null) g.text(font, says.last, 0, y, way, false);
     if (says.front != null)
-      arrow(g, says.front, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, ink);
+      arrow(g, says.front, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, way);
     g.pose().popMatrix();
+  }
+
+  private static void text(
+      GuiGraphicsExtractor g, Font font, String says, int y, float size, int color) {
+    g.pose().pushMatrix();
+    g.pose().translate(0, y);
+    g.pose().scale(size, size);
+    g.text(font, says, 0, 0, color, false);
+    g.pose().popMatrix();
+  }
+
+  /** How many times bigger than the card's text something this share of its size is. */
+  private static float beside(double share, double text) {
+    return (float) (scale(SettingsLoader.fileCardSize() * share) / text);
   }
 
   /**
@@ -412,15 +434,8 @@ public final class FileCard {
     return out;
   }
 
-  private static int tall(int lines, Font font) {
-    return lines * LINE - (LINE - font.lineHeight);
-  }
-
-  private static List<String> lines(List<String> contents, List<String> dates) {
-    List<String> out = new ArrayList<>();
-    out.add(String.join(BETWEEN, contents));
-    out.addAll(dates);
-    return out;
+  private static List<String> line(List<String> facts) {
+    return facts.isEmpty() ? List.of() : List.of(String.join(BETWEEN, facts));
   }
 
   /** An arrowhead with a stem, around its middle. */

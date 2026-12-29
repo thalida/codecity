@@ -6,6 +6,7 @@
   "client": [
     "ClientLevelMixin",
     "HudMixin",
+    "LevelRendererMixin",
     "MapRendererMixin",
     "MapRenderStateMixin",
     "SkyRendererMixin"

@@ -227,7 +227,7 @@ public final class Fireflies {
   private static Vector3f side(Path path, double turn, Vector3f at, FireflyLook look) {
     float step = (float) (2 * Math.PI / PIECES);
     Vector3f along = path.at(turn + step).sub(path.at(turn - step));
-    double thick = look.line() * SettingsLoader.hover().ring().grown(at.length());
+    double thick = look.line(at.length());
     Vector3f across = along.cross(at);
     return across.lengthSquared() == 0 ? across : across.normalize((float) thick / 2);
   }

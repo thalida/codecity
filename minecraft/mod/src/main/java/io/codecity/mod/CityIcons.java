@@ -157,6 +157,16 @@ public record CityIcons(
       return eye.y > Math.max(y, ground + width);
     }
 
+    /** The ground of what stands at its start. */
+    BlockRect entrance() {
+      double half = width / 2;
+      return new BlockRect(
+          Math.max(road.minX(), (int) Math.ceil(x - half - 0.5)),
+          Math.max(road.minZ(), (int) Math.ceil(z - half - 0.5)),
+          Math.min(road.maxX(), (int) Math.floor(x + half - 0.5) + 1),
+          Math.min(road.maxZ(), (int) Math.floor(z + half - 0.5) + 1));
+    }
+
     /** Whether someone is past its entrance. */
     boolean isIn(Vec3 at) {
       return (at.x - x) * Math.sin(way) + (at.z - z) * Math.cos(way) < 0;

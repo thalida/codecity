@@ -16,14 +16,17 @@ import net.minecraft.util.Util;
 final class LoadingLook {
   private static final int WHITE = 0xFFFFFFFF;
   private static final int GRAY = 0xFFA0A0A0;
-  /** The game's own bar. */
+  /** Like the bar the game itself starts with. */
   private static final int EMPTY = 0xFF000000;
   private static final int DONE = 0xFF00FF00;
   private static final int BAR_WIDE = 200;
-  private static final int BAR_HIGH = 2;
-  private static final int ABOVE_MIDDLE = 70;
-  private static final int GAP = 14;
-  private static final int BETWEEN = 4;
+  private static final int BAR_HIGH = 12;
+  private static final int ABOVE_MIDDLE = 110;
+  private static final int GAP = 20;
+  private static final int BETWEEN = 9;
+  /** Over the button, however low the window is. */
+  private static final int LEAST = 10;
+  private static final int EDGE = 2;
   private static final int MARK = 5;
   private static final int LATER = 0xFF606060;
   private static final String CHECK = "✔";
@@ -34,14 +37,22 @@ final class LoadingLook {
 
   static Button cancel(int width, int height, Runnable then) {
     return Button.builder(Component.translatable("gui.cancel"), b -> then.run())
-        .bounds((width - BUTTON) / 2, height * 3 / 4, BUTTON, Button.DEFAULT_HEIGHT)
+        .bounds((width - BUTTON) / 2, buttonAt(height), BUTTON, Button.DEFAULT_HEIGHT)
         .build();
+  }
+
+  private static int buttonAt(int height) {
+    return height * 3 / 4;
   }
 
   static void draw(GuiGraphicsExtractor g, Font font, String name, Step step) {
     int middle = g.guiWidth() / 2;
-    int y = g.guiHeight() / 2 - ABOVE_MIDDLE;
     float size = Math.min(NAME, (float) (g.guiWidth() - 2 * GAP) / font.width(name));
+    int high =
+        Math.round(font.lineHeight * size) + 2 * GAP + GAP / 2 + BAR_HIGH + font.lineHeight
+            + Stage.values().length * (font.lineHeight + BETWEEN) - BETWEEN;
+    int lowest = buttonAt(g.guiHeight()) - LEAST - high;
+    int y = Math.max(LEAST, Math.min(g.guiHeight() / 2 - ABOVE_MIDDLE, lowest));
     g.pose().pushMatrix();
     g.pose().translate(middle, y);
     g.pose().scale(size, size);
@@ -57,8 +68,13 @@ final class LoadingLook {
     g.centeredText(font, step.detail(), middle, y, GRAY);
     y += font.lineHeight + GAP / 2;
     int left = middle - BAR_WIDE / 2;
-    g.fill(left, y, left + BAR_WIDE, y + BAR_HIGH, EMPTY);
-    g.fill(left, y, left + BAR_WIDE * step.percent() / 100, y + BAR_HIGH, DONE);
+    int right = left + BAR_WIDE;
+    int inside = BAR_WIDE - 2 * EDGE;
+    g.fill(left, y, right, y + BAR_HIGH, WHITE);
+    g.fill(left + 1, y + 1, right - 1, y + BAR_HIGH - 1, EMPTY);
+    g.fill(
+        left + EDGE, y + EDGE, left + EDGE + inside * step.percent() / 100, y + BAR_HIGH - EDGE,
+        DONE);
   }
 
   /** Every stage under the other, the one it is at in white and those behind it checked off. */

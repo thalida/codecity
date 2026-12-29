@@ -16,11 +16,18 @@ package io.codecity.core.settings;
  * @param glow how many times wider their light is than they are
  * @param trees how many trees have theirs drawn at once
  * @param line how thick the line along the path of one is, in blocks, or 0 for none
+ * @param lineFar from this many blocks away that line stays as thick to the eye
  */
 public record FireflyLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double tilt, double glow, int trees, double line) {
+    double near, double far, double tilt, double glow, int trees, double line,
+    double lineFar) {
+
+  /** How thick the line along a path is this many blocks away. */
+  public double line(double away) {
+    return line * Math.max(1, away / lineFar);
+  }
 
   /** @param share how many commits an author has, as a share of whoever has the most */
   public double size(double share) {

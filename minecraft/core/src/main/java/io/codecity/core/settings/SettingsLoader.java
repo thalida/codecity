@@ -76,9 +76,7 @@ public final class SettingsLoader {
         rgb(value(world, scene, "SKY_COLOR")),
         stars ? number(world, scene, "STARS_DENSITY") : 0,
         aurora ? number(world, scene, "AURORA_INTENSITY") : 0,
-        new SkySettings.Nebula(
-            number(world, "NEBULA", "PIXEL"), number(world, "NEBULA", "STEPS"),
-            number(world, "NEBULA", "GREEN")));
+        number(world, "NEBULA", "GREEN"));
   }
 
   /** The room behind the main street that the plaza gets. */
@@ -202,11 +200,8 @@ public final class SettingsLoader {
         value(world, own, "SHOWN").getAsBoolean(),
         number(world, own, "GROW"),
         number(world, own, "BRIGHT"),
-        new HoverLook.Ring(
-            number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
-            number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT"),
-            number(world, own, "RING_FAR")),
-        value(world, own, "TREES").getAsBoolean(),
+        value(world, own, "OUTLINE").getAsBoolean(),
+        rgb(value(world, own, "COLOR")),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
   }
@@ -251,6 +246,26 @@ public final class SettingsLoader {
 
   public static int fileCardTitle() {
     return solidRgb("FILE_CARD", "TITLE");
+  }
+
+  /** The color of the facts on a card. */
+  public static int fileCardFacts() {
+    return solidRgb("FILE_CARD", "FACTS");
+  }
+
+  /** The color of the way to a building's front. */
+  public static int fileCardFront() {
+    return solidRgb("FILE_CARD", "FRONT");
+  }
+
+  /** How big what a card is about is written, as a share of its other text. */
+  public static double fileCardKindSize() {
+    return number(world, "FILE_CARD", "KIND_SIZE");
+  }
+
+  /** How much room is between the parts of a card, as a share of a line. */
+  public static double fileCardRoom() {
+    return number(world, "FILE_CARD", "ROOM");
   }
 
   /** How many seconds a card takes to slide in, and to slide out again. */
@@ -489,7 +504,8 @@ public final class SettingsLoader {
         value(world, own, "MOST").getAsInt(),
         value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
             ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
-            : 0);
+            : 0,
+        number(world, own, "LINE_FAR"));
   }
 
   /** How wide a card can get, as a share of the screen. */

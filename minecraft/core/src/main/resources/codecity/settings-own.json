@@ -289,6 +289,15 @@
       "label": "Kind on cards",
       "tip": "Starts each card with a line that says whether it is about a file, a folder or a commit."
     },
+    "KIND_SIZE": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Kind size on cards",
+      "tip": "How big that line is, next to the card's other text. It goes to the nearest size that keeps letters sharp.",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05
+    },
     "SIZE": {
       "kind": "slider",
       "default": 2.2,
@@ -300,7 +309,7 @@
     },
     "NAME": {
       "kind": "slider",
-      "default": 1.15,
+      "default": 1.5,
       "label": "Card name size",
       "tip": "How big the name on a card is, next to its other text. It goes to the nearest size that keeps letters sharp on your screen.",
       "min": 1,
@@ -310,14 +319,35 @@
     "INK": {
       "kind": "color",
       "default": "#ffffff",
-      "label": "Card text",
-      "tip": "The color of the name on a card and what is written under it."
+      "label": "Card name color",
+      "tip": "The color of the name on a card, and of the people on it."
+    },
+    "FACTS": {
+      "kind": "color",
+      "default": "#c8c8d2",
+      "label": "Card facts color",
+      "tip": "The color of the facts on a card, like how many lines a file has."
     },
     "TITLE": {
       "kind": "color",
-      "default": "#ffff55",
-      "label": "Card kind",
-      "tip": "The color of the line on top of a card that says File, Folder or Commit."
+      "default": "#8f8f9c",
+      "label": "Card quiet color",
+      "tip": "The color of what matters least on a card: the word File, Folder or Commit, and the dates."
+    },
+    "FRONT": {
+      "kind": "color",
+      "default": "#ffd75e",
+      "label": "Card front color",
+      "tip": "The color of the arrow and the word that point to a building's front."
+    },
+    "ROOM": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Room between card parts",
+      "tip": "How much room is between the name, the facts, the people and the way to the front, as a share of a line.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
     },
     "STREET": {
       "kind": "toggle",
@@ -1434,8 +1464,8 @@
     "GROW": {
       "kind": "slider",
       "default": 1.4,
-      "label": "Growth when looked at",
-      "tip": "How many times bigger the icon and names of what you look at get.",
+      "label": "Name growth when looked at",
+      "tip": "How many times bigger the names of what you look at get. Icons stay as big as they are.",
       "min": 1,
       "max": 3,
       "step": 0.1
@@ -1449,53 +1479,17 @@
       "max": 1,
       "step": 0.05
     },
-    "RING": {
-      "kind": "slider",
-      "default": 0.12,
-      "label": "Outline thickness",
-      "tip": "How thick the outline around the building or street you look at is, in blocks. At 0 there is no outline.",
-      "min": 0,
-      "max": 1,
-      "step": 0.02
+    "OUTLINE": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Outline what you look at",
+      "tip": "Draws a line around the whole shape of the building, street or tree you look at, like the game's Glowing effect does for mobs."
     },
-    "RING_LIFT": {
-      "kind": "slider",
-      "default": 0.55,
-      "label": "Outline above the ground",
-      "tip": "How many blocks over the ground the outline is. Just over half a block clears the curbs, so you see it from the street.",
-      "min": 0,
-      "max": 4,
-      "step": 0.05
-    },
-    "RING_COLOR": {
+    "COLOR": {
       "kind": "color",
       "default": "#ffffff",
       "label": "Outline color",
-      "tip": "The color of the outline, the same around everything you look at."
-    },
-    "RING_LIGHT": {
-      "kind": "slider",
-      "default": 1,
-      "label": "Outline strength",
-      "tip": "How solid the outline is, from 0 to 1. Below 1 you can see through it.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "RING_FAR": {
-      "kind": "slider",
-      "default": 20,
-      "label": "Outline grows from",
-      "tip": "From this many blocks away the outline gets thicker, so it can still be seen from the sky.",
-      "min": 4,
-      "max": 200,
-      "step": 2
-    },
-    "TREES": {
-      "kind": "toggle",
-      "default": true,
-      "label": "Outline whole trees",
-      "tip": "Draws a line around the whole shape of the tree you look at, in the outline's color, like the game's Glowing effect does for mobs."
+      "tip": "The color of that line, the same around everything you look at."
     },
     "FADE": {
       "kind": "slider",
@@ -2594,6 +2588,15 @@
       "max": 8,
       "step": 0.5
     },
+    "LINE_FAR": {
+      "kind": "slider",
+      "default": 20,
+      "label": "Firefly path grows from",
+      "tip": "From this many blocks away the line along a firefly's path gets thicker, so it can still be seen from afar.",
+      "min": 4,
+      "max": 200,
+      "step": 2
+    },
     "MOST": {
       "kind": "slider",
       "default": 300,
@@ -2605,27 +2608,9 @@
     }
   },
   "NEBULA": {
-    "PIXEL": {
-      "kind": "slider",
-      "default": 1,
-      "label": "Nebula pixels",
-      "tip": "How big the squares the colored clouds in the sky are made of are, in degrees. At 0 they are smooth.",
-      "min": 0,
-      "max": 5,
-      "step": 0.1
-    },
-    "STEPS": {
-      "kind": "slider",
-      "default": 4,
-      "label": "Nebula color steps",
-      "tip": "How many steps those clouds take from their edge to their brightest part.",
-      "min": 1,
-      "max": 16,
-      "step": 1
-    },
     "GREEN": {
       "kind": "slider",
-      "default": 0.15,
+      "default": 0,
       "label": "Green in the nebula",
       "tip": "How much of those clouds is green. The rest is blue, purple and pink.",
       "min": 0,
