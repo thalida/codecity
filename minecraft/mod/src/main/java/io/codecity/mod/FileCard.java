@@ -3,7 +3,6 @@ package io.codecity.mod;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
-import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +24,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A card along the top of the screen about the file whose building someone looks at, or else the
- * folder whose street they're on.
+ * A card along the top of the screen about the file whose building someone looks at, or the folder
+ * whose entrance they look at.
  */
 @Environment(EnvType.CLIENT)
 public final class FileCard {
@@ -114,7 +113,7 @@ public final class FileCard {
     on = now instanceof CityIcons.Street street ? street : null;
   }
 
-  /** The file or street someone looks at, or else the street they're on, or null. */
+  /** The file or street someone looks at, or else the street they're on if asked, or null. */
   private static Object target(List<CityIcons.Icon> city, Entity eye, double most) {
     Vec3 from = eye.getEyePosition(1);
     HitResult hit = eye.pick(most, 1, false);
@@ -153,6 +152,7 @@ public final class FileCard {
     CityIcons.Street under = null;
     for (CityIcons.Street s : IconRenderer.streets()) {
       if (isSign(s, eye, to) || at != null && isEntrance(s, at)) return s;
+      if (!SettingsLoader.fileCardOfStreet()) continue;
       boolean over = s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z));
       if (over && eye.y < s.y() + s.width()) under = s;
     }
@@ -215,7 +215,7 @@ public final class FileCard {
         g,
         new Says(
             file.name(), IconRenderer.color(file), file.file(),
-            lines(file.facts().contents(), file.facts().dates()),
+            lines(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated())),
             last, points ? door : null),
         left, top, room);
   }
@@ -227,24 +227,29 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            FileIcons.FOLDER, WHITE, s.name(), lines(s.facts().contents(), s.facts().dates()),
+            FileIcons.FOLDER, WHITE, s.name(), 
+            lines(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
             fog ? "Fog: left alone longest" : null, null),
         left, top, room);
   }
 
   private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
     Font font = Minecraft.getInstance().font;
-    MapColors colors = SettingsLoader.mapColors();
+    int ink = SettingsLoader.fileCardInk();
     int arrow = says.door == null ? 0 : font.width(says.last) + PAD;
-    int beside = ICON + GAP;
-    int wide = beside + font.width(says.name);
+    double text = pixels(SettingsLoader.fileCardSize());
+    double name = pixels(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName());
+    float bigger = (float) (name / text);
+    int icon = Math.round(ICON * bigger);
+    int beside = icon + GAP;
+    int wide = beside + (int) Math.ceil(font.width(says.name) * bigger);
     for (String l : says.lines) wide = Math.max(wide, font.width(l));
-    int high = ICON + GAP + tall(says.lines.size(), font);
+    int high = icon + GAP + tall(says.lines.size(), font);
     if (says.last != null) {
       wide = Math.max(wide, font.width(says.last) + (says.door == null ? 0 : PAD + LINE));
       high += GAP + tall(1, font);
     }
-    float size = size((double) room / (wide + 2 * EDGE));
+    float size = size(text, (double) room / (wide + 2 * EDGE));
     double free = room - (wide + 2 * EDGE) * size;
     g.pose().pushMatrix();
     g.pose()
@@ -253,26 +258,34 @@ public final class FileCard {
             top + EDGE * size);
     g.pose().scale(size, size);
     paper(g, -EDGE, -EDGE, wide + 2 * EDGE, high + 2 * EDGE);
-    icon(g, FileIcons.BADGE, WHITE);
-    icon(g, FileIcons.spot(says.icon), says.color);
-    g.text(font, says.name, beside, (ICON - font.lineHeight) / 2 + 1, colors.ink(), false);
-    int y = ICON + GAP;
+    icon(g, FileIcons.BADGE, WHITE, icon);
+    icon(g, FileIcons.spot(says.icon), says.color, icon);
+    g.pose().pushMatrix();
+    g.pose().translate(beside, Math.round((icon - font.lineHeight * bigger) / 2 + bigger));
+    g.pose().scale(bigger, bigger);
+    g.text(font, says.name, 0, 0, ink, false);
+    g.pose().popMatrix();
+    int y = icon + GAP;
     for (String l : says.lines) {
-      g.text(font, l, 0, y, colors.ink(), false);
+      g.text(font, l, 0, y, ink, false);
       y += LINE;
     }
     if (says.last != null) {
       y += GAP - (LINE - font.lineHeight);
-      g.text(font, says.last, 0, y, colors.ink(), false);
+      g.text(font, says.last, 0, y, ink, false);
     }
-    if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2, colors.ink());
+    if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2, ink);
     g.pose().popMatrix();
   }
 
-  /** The size in the settings, but in whole pixels of the screen, which keeps letters sharp. */
-  private static float size(double most) {
+  /** How many whole pixels of the screen one of a letter's takes, which keeps letters sharp. */
+  private static double pixels(double size) {
+    return Math.max(1, Math.round(size * Minecraft.getInstance().getWindow().getGuiScale()));
+  }
+
+  /** The size asked for, in pixels, or the biggest that still fits. */
+  private static float size(double wanted, double most) {
     double pixels = Minecraft.getInstance().getWindow().getGuiScale();
-    double wanted = Math.max(1, Math.round(SettingsLoader.fileCardSize() * pixels));
     double fits = Math.floor(most * pixels);
     return (float) (fits < 1 ? most : Math.min(wanted, fits) / pixels);
   }
@@ -317,11 +330,11 @@ public final class FileCard {
     g.pose().popMatrix();
   }
 
-  private static void icon(GuiGraphicsExtractor g, FileIcons.Spot s, int color) {
+  private static void icon(GuiGraphicsExtractor g, FileIcons.Spot s, int color, int size) {
     int sheetWide = Math.round(CELL / (s.right() - s.left()));
     int sheetHigh = Math.round(CELL / (s.bottom() - s.top()));
     g.blit(
         GuiPipeline.TEXTURED, IconRenderer.SHEET, 0, 0, s.left() * sheetWide, s.top() * sheetHigh,
-        ICON, ICON, CELL, CELL, sheetWide, sheetHigh, color);
+        size, size, CELL, CELL, sheetWide, sheetHigh, color);
   }
 }

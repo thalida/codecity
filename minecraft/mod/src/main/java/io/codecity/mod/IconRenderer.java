@@ -117,7 +117,7 @@ public final class IconRenderer {
     double low = as.height() + as.nameSize() / 2;
     for (Nearest<CityIcons.Icon> n :
         Nearest.of(all, over(low), i -> true, eye, as.mostNames()))
-      named(n.what(), 0, as.nameSize()).draw(frame, n.at(), n.clear());
+      named(n.what(), 0, as.nameSize(), n.at().length()).draw(frame, n.at(), n.clear());
   }
 
   private static Function<CityIcons.Icon, Vec3> over(double up) {
@@ -132,10 +132,12 @@ public final class IconRenderer {
     Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ());
     var near = Nearest.of(all, place, i -> true, eye, as.mostNames());
     for (Nearest<CityIcons.Icon> n : Hover.with(near, CityIcons.Icon.class, place, eye))
-      named(n.what(), as.iconSize(), as.nameSize()).draw(frame, n.at(), n.clear());
+      named(n.what(), as.iconSize(), as.nameSize(), n.at().length())
+          .draw(frame, n.at(), n.clear());
   }
 
-  private static FloatingLabel named(CityIcons.Icon i, double iconSize, double size) {
+  /** @param away how far it is from the eye, in blocks */
+  private static FloatingLabel named(CityIcons.Icon i, double iconSize, double size, double away) {
     int color = lit(i);
     int outline = SettingsLoader.streetNameOutline();
     double front = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
@@ -143,8 +145,14 @@ public final class IconRenderer {
     double street = widths.getOrDefault(LayoutEngine.parentPath(i.path()), (float) front);
     HoverLook hover = SettingsLoader.hover();
     double room = Math.min(front, street) * SettingsLoader.doorLabelRoom() / hover.size(1);
-    String file = FloatingLabel.shortened(i.file(), iconSize, size, room);
-    double grown = hover.size(Hover.of(i));
+    double lit = Hover.of(i);
+    String file =
+        lit > 0 && SettingsLoader.doorLabelIsFull()
+            ? i.file()
+            : FloatingLabel.shortened(i.file(), iconSize, size, room);
+    double most = SettingsLoader.doorLabelScreen() * CityName.screenWide() * away;
+    double wide = FloatingLabel.wide(file, iconSize / size) * size;
+    double grown = Math.min(hover.size(lit), most / wide);
     return new FloatingLabel(
         i.name(), color, iconSize * grown, file, size * grown, color, outline);
   }

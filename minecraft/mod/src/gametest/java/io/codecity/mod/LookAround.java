@@ -137,7 +137,7 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
-                    "empty", "extras", "ends", "start", "flight", "plaza", "plaza-sizes",
+                    "empty", "extras", "ends", "start", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
@@ -179,6 +179,10 @@ public final class LookAround implements FabricClientGameTest {
         game.waitTicks(40);
         untouched(game, "after a visit");
         shoot(game, "gem-home");
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("text")) {
+        text(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("names")) {
@@ -805,6 +809,56 @@ public final class LookAround implements FabricClientGameTest {
     double away = Math.toDegrees(Math.atan2(all.maxX(), 14 - all.minZ()));
     fly(game, world, all.maxX(), 90, all.minZ(), (float) away, 5);
     shoot(game, "gem-from-afar");
+  }
+
+  /** What there is to read by a long-named door and on a street. */
+  private static void text(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    // The window is too small for the game to pick this itself.
+    game.runOnClient(mc -> mc.getWindow().setGuiScale(3));
+    CityIcons.Icon file =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .max(Comparator.comparingInt(i -> i.file().length()))
+                    .orElseThrow());
+    CodeCityMod.LOG.info("LOOK text at {}", file.path());
+    double aside = file.doorX() - file.x();
+    double ahead = file.doorZ() - file.z();
+    boolean alongX = Math.abs(aside) > Math.abs(ahead);
+    double outX = alongX ? Math.signum(aside) : 0;
+    double outZ = alongX ? 0 : Math.signum(ahead);
+    int yaw = (int) Math.round(Math.toDegrees(Math.atan2(outX, -outZ)));
+    for (int back : new int[] {2, 6}) {
+      double x = file.doorX() + back * outX;
+      double z = file.doorZ() + back * outZ;
+      fly(game, world, x, 1, z, yaw, -5);
+      big(game, "text-door-" + back);
+    }
+    CityIcons.Street street =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.streets().stream()
+                    .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
+                    .max(Comparator.comparingInt(s -> s.facts().files()))
+                    .orElseThrow());
+    double x = street.x() - 18 * Math.sin(street.way());
+    double z = street.z() - 18 * Math.cos(street.way());
+    float along = (float) Math.toDegrees(-street.way());
+    fly(game, world, x, 1, z, along + 180, 0);
+    big(game, "text-street-now");
+    game.waitTicks(100);
+    big(game, "text-street-later");
+    fly(game, world, x, 1, z, along + 180, 40);
+    big(game, "text-street-down");
+    fly(game, world, x, 1, z, along, 0);
+    big(game, "text-street-out");
+  }
+
+  /** As sharp and as big as on a real screen, since this is about reading. */
+  private static void big(ClientGameTestContext game, String name) {
+    game.waitTicks(20);
+    game.takeScreenshot(TestScreenshotOptions.of("look-" + name).withSize(3600, 2110));
   }
 
   /** A street of each width from outside, from inside and from the side, and where it starts. */

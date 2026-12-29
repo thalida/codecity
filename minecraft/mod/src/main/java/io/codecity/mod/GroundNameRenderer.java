@@ -36,13 +36,15 @@ public final class GroundNameRenderer {
   /** How long a new name takes to show, in seconds. */
   private static final double SHOWS = 0.3;
   /** The name over the entrance does instead from this share of its size to the eye. */
-  private static final double AS_BIG = 0.6;
+  private static final double AS_BIG = 0.3;
   private static final double NOWHERE = Double.NEGATIVE_INFINITY;
   /** What a curb takes on each side of a road. */
   private static final double CURB = 1;
 
   private static CityIcons.Street on;
   private static boolean above;
+  /** When someone came onto it. */
+  private static double since;
   /** How much of it shows, from 0 to 1. */
   private static double clear;
   /** How far ahead it lies, and when that was. */
@@ -67,6 +69,7 @@ public final class GroundNameRenderer {
     CityIcons.Street now = look.size() == 0 ? null : under(camera.pos, look.off());
     boolean high = now != null && now.isOver(camera.pos);
     double time = Util.getMillis() / 1000.0;
+    if (now != on) since = time;
     if (now != on || high != above) {
       clear = 0;
       last = time;
@@ -135,8 +138,10 @@ public final class GroundNameRenderer {
     last = time;
     lies = lies == NOWHERE ? ahead : lies + (ahead - lies) * Math.min(1, passed * SLIDES);
     // The same name twice in view is once too often.
-    boolean read = StreetNameRenderer.isRead(on, camera, size / away * AS_BIG);
-    clear = Math.clamp(clear + (read ? -passed : passed) / SHOWS, 0, 1);
+    boolean shows =
+        look.isShown(time - since, camera.xRot, above)
+            && !StreetNameRenderer.isRead(on, camera, size / away * AS_BIG);
+    clear = Math.clamp(clear + (shows ? passed : -passed) / SHOWS, 0, 1);
     if (clear == 0) return;
     Vec3 at = place(eye, yaw, lies, r, sideX, sideZ);
     PoseStack pose = frame.poseStack();

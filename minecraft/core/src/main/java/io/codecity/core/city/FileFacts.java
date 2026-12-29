@@ -57,8 +57,9 @@ public record FileFacts(
     return out;
   }
 
-  public List<String> dates() {
-    return dates(edited, created);
+  /** @param both whether to also say when it was first saved */
+  public List<String> dates(boolean both) {
+    return dates(edited, both || edited == null ? created : null);
   }
 
   static List<String> dates(Long edited, Long created) {

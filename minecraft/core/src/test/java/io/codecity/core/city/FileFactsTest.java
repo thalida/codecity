@@ -45,8 +45,8 @@ class FileFactsTest {
   @Test
   void whatNobodyKnowsIsNeverAZero() {
     assertEquals(List.of("size unknown"), file(null, null, null, null).contents());
-    assertEquals(List.of("Created Mar 1, 2024"), file(1L, 1, null, null).dates());
-    assertEquals(List.of(), FileFacts.UNKNOWN.dates());
+    assertEquals(List.of("Created Mar 1, 2024"), file(1L, 1, null, null).dates(false));
+    assertEquals(List.of(), FileFacts.UNKNOWN.dates(true));
     assertNull(FileFacts.UNKNOWN.age(LocalDate.EPOCH));
   }
 }

@@ -178,6 +178,16 @@ public final class SettingsLoader {
     return number(world, "DOOR_LABELS", "ROOM");
   }
 
+  /** Whether the building someone looks at has its whole name by its door. */
+  public static boolean doorLabelIsFull() {
+    return value(world, "DOOR_LABELS", "FULL").getAsBoolean();
+  }
+
+  /** How much of the screen's width the label by a door takes at most, from 0 to 1. */
+  public static double doorLabelScreen() {
+    return number(world, "DOOR_LABELS", "SCREEN");
+  }
+
   public static HoverLook hover() {
     String own = "HOVER";
     return new HoverLook(
@@ -208,9 +218,27 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "DOOR").getAsBoolean();
   }
 
-  /** Where a card goes in its room, from 0, all the way left, to 1, all the way right. */
   public static double fileCardSize() {
     return number(world, "FILE_CARD", "SIZE");
+  }
+
+  /** How big the name on a card is, as a share of its other text. */
+  public static double fileCardName() {
+    return number(world, "FILE_CARD", "NAME");
+  }
+
+  public static int fileCardInk() {
+    return solidRgb("FILE_CARD", "INK");
+  }
+
+  /** Whether someone who looks at nothing gets the card of the street they're on. */
+  public static boolean fileCardOfStreet() {
+    return value(world, "FILE_CARD", "STREET").getAsBoolean();
+  }
+
+  /** Whether cards say when a file was first saved. */
+  public static boolean fileCardCreated() {
+    return value(world, "FILE_CARD", "CREATED").getAsBoolean();
   }
 
   /** How wide an icon over a building is from the ground, as a share of from as high up as it. */
@@ -222,10 +250,12 @@ public final class SettingsLoader {
     String own = "GROUND_NAME";
     return new GroundName(
         number(world, own, "SIZE"), number(world, own, "ROOM"), number(world, own, "SCREEN"),
-        number(world, own, "AHEAD"), number(world, own, "BELOW"), number(world, own, "OFF"),
+        number(world, own, "AHEAD"), number(world, own, "BELOW"),
+        number(world, own, "STAYS"), number(world, own, "DOWN"), number(world, own, "OFF"),
         number(world, own, "OPACITY"));
   }
 
+  /** Where a card goes in its room, from 0, all the way left, to 1, all the way right. */
   public static double fileCardPlace() {
     return switch (value(world, "FILE_CARD", "PLACE").getAsString()) {
       case "left" -> 0;
@@ -245,6 +275,11 @@ public final class SettingsLoader {
 
   public static boolean landmarkNames() {
     return value(world, "LANDMARKS", "NAMES").getAsBoolean();
+  }
+
+  /** How many degrees aside a landmark can be to show its name. */
+  public static double landmarkNameWithin() {
+    return number(world, "LANDMARKS", "WITHIN");
   }
 
   /** Times as many particles in the air of streets as their packs say. */

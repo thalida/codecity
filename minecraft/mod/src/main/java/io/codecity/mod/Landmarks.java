@@ -114,7 +114,7 @@ public final class Landmarks {
     Vec3 from = eye.getEyePosition(1);
     double yaw = eye.getViewYRot(1);
     Landmark facing = null;
-    double least = SIDE;
+    double least = Math.min(SIDE, SettingsLoader.landmarkNameWithin());
     for (Landmark l : shown) {
       double turn = turn(l, from, yaw);
       if (Math.abs(turn) >= Math.abs(least)) continue;

@@ -73,8 +73,9 @@ public record FolderFacts(double age, Long created, Long edited, int files, int 
     return out;
   }
 
-  public List<String> dates() {
-    return files == 0 ? List.of() : FileFacts.dates(edited, created);
+  public List<String> dates(boolean both) {
+    Long first = both || edited == null ? created : null;
+    return files == 0 ? List.of() : FileFacts.dates(edited, first);
   }
 
   /** How long ago its first file was created, or null if nobody knows or there is none. */
