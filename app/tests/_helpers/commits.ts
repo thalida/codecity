@@ -1,13 +1,6 @@
-// Test helper: build CommitEntry[] from terse `{date, files}` literals.
-// Tests use this so per-test fixtures stay focused on the fields each
-// case exercises (date + files) without re-stating the type shape.
-// `authors`, `subject`, `sha`, `folder` and `same_day_total` are optional — sensible
-// defaults are filled in when omitted so callers stay terse.
-//
+// Builds CommitEntry[] from terse `{date, files}` literals, defaulting the rest.
 // same_day_total defaults to the size of each commit's date-group across the
-// passed entries — mirroring the backend's _annotate_same_day_totals — so the
-// tree-color tests that pass multiple `{date}` literals get the per-day counts
-// they exercise without hand-stating them. Callers can override per entry.
+// passed entries, as the backend bakes it, so tree-color tests get real counts.
 
 import type { CommitEntry } from '@/types';
 

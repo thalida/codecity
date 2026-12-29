@@ -13,7 +13,7 @@ a contract with the HTTP layer only.
 | `egress.py`  | the proxy that holds git to those hosts                  |
 | `objects.py` | the object database — `ls-tree`, `cat-file`, `rev-parse` |
 | `edits.py`   | how many times each file was edited                      |
-| `folders.py` | which folder a commit was mostly about                    |
+| `folders.py` | which folder a commit was mostly about                   |
 | `meta.py`    | history walks, working-tree state, the repo footer       |
 
 This file holds the context that doesn't fit in a two-line comment but that you
