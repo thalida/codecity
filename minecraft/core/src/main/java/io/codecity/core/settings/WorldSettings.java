@@ -405,6 +405,7 @@ public final class WorldSettings {
           new Field("ALLAYS", "NEAREST"),
           new Field("ALLAYS", "FARTHEST"),
           new Field("ALLAYS", "TILT"),
+          new Field("ALLAYS", "SEEN"),
           new Field("ALLAYS", "TRAIL"),
           new Field("ALLAYS", "SPARKLES"),
           new Field("ALLAYS", "SPARKLE_SIZE"),

@@ -216,10 +216,13 @@ public final class Allays {
     var shown = Hover.with(nearest, CityForest.Standing.class, Allays::middle, camera.pos);
     List<List<Sparkle>> sparkles = GLITTER.stream().<List<Sparkle>>map(g -> new ArrayList<>()).toList();
     for (var n : shown) {
+      double lit = Hover.of(n.what());
+      double clear = Math.max(lit, Math.min(n.clear(), look.clear(n.away())));
+      if (clear == 0) continue;
       Vector3f foot = foot(n);
       for (Path path : paths(n.what().tree(), look)) {
-        fly(frame, look, now, n, path, foot);
-        trail(sparkles, look, now, n, path, foot);
+        fly(frame, look, now, clear, lit, path, foot);
+        trail(sparkles, look, now, n.away(), clear, path, foot);
       }
     }
     var to = frame.submitNodeCollector();
@@ -263,12 +266,12 @@ public final class Allays {
   }
 
   private static void fly(
-      LevelSubmitContext frame, AllayLook look, double now, Nearest<CityForest.Standing> n,
+      LevelSubmitContext frame, AllayLook look, double now, double clear, double lit,
       Path path, Vector3f foot) {
     double turn = turn(look, now, path);
     Vector3f at = path.at(turn).add(foot).add(0, bob(look, now, path), 0);
     Vector3f ahead = path.at(turn + path.way * 0.01).sub(path.at(turn));
-    double high = size(look, path.who) * SettingsLoader.hover().size(Hover.of(n.what()));
+    double high = size(look, path.who) * SettingsLoader.hover().size(lit);
     float size = (float) high / EntityTypes.ALLAY.getHeight();
     AllayRenderState state = new AllayRenderState();
     state.ageInTicks = (float) ((now + path.phase) * TICKS % 100_000);
@@ -283,7 +286,7 @@ public final class Allays {
         .submitNodeCollector()
         .submitModel(
             model(), state, pose, RenderTypes.eyes(PALE), LightCoordsUtil.FULL_BRIGHT,
-            OverlayTexture.NO_OVERLAY, ARGB.color((int) (255 * n.clear()), color(path.who)), null, 0);
+            OverlayTexture.NO_OVERLAY, ARGB.color((int) (255 * clear), color(path.who)), null, 0);
     pose.popPose();
   }
 
@@ -312,15 +315,15 @@ public final class Allays {
 
   /** Sparkles stay where an allay left them, and go out in the order it did. */
   private static void trail(
-      List<List<Sparkle>> out, AllayLook look, double now, Nearest<CityForest.Standing> n,
+      List<List<Sparkle>> out, AllayLook look, double now, double away, double seen,
       Path path, Vector3f foot) {
     if (look.trail() == 0) return;
     int color = color(path.who);
     double loop = 2 * Math.PI * path.orbit.far();
-    int places = look.places(loop, n.away());
+    int places = look.places(loop, away);
     // From its back on, so they don't cover it.
     double from = size(look, path.who) / 2 / loop * places;
-    double grows = look.grows(n.away());
+    double grows = look.grows(away);
     // How many places it has passed, whichever way it goes.
     double passed = turn(look, now, path) * path.way / (2 * Math.PI) * places;
     double many = places * look.trail();
@@ -339,7 +342,7 @@ public final class Allays {
           (float) (drift * (2 * luck.nextDouble() - 1)),
           (float) (drift * (2 * luck.nextDouble() - 1)));
       double light = look.light(now, luck.nextDouble(2 * Math.PI)) * (1 - age);
-      int clear = (int) (255 * n.clear() * Math.clamp(light, 0, 1));
+      int clear = (int) (255 * seen * Math.clamp(light, 0, 1));
       if (clear == 0) continue;
       float half = (float) (look.sparkle() * grows * (1 - age / 2) / 2);
       int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);

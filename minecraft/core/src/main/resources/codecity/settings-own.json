@@ -2569,6 +2569,15 @@
       "max": 60,
       "step": 1
     },
+    "SEEN": {
+      "kind": "slider",
+      "default": 48,
+      "label": "Allays seen from",
+      "tip": "How many blocks away allays begin to show. They fade in on the way, and are all there halfway to their tree. The ones of a tree you look at always show.",
+      "min": 8,
+      "max": 512,
+      "step": 8
+    },
     "TRAIL": {
       "kind": "slider",
       "default": 0.7,
@@ -2589,7 +2598,7 @@
     },
     "SPARKLE_SIZE": {
       "kind": "slider",
-      "default": 0.22,
+      "default": 0.16,
       "label": "Sparkle size",
       "tip": "How big a sparkle starts, in blocks.",
       "min": 0.05,

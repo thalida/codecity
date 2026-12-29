@@ -73,8 +73,9 @@
     "CITY_CLEARANCE_PERCENT": 0
   },
   "FIREFLIES": {
-    "SCALE_MIN": 2.4,
-    "SCALE_MAX": 4,
+    "SCALE_MIN": 1.2,
+    "SCALE_MAX": 2,
+    "EMISSION_STRENGTH": 1.1,
     "ORBIT_RING_THICKNESS": 0.03
   }
 }

@@ -16,6 +16,7 @@ package io.codecity.core.settings;
  * @param trees how many trees have theirs drawn at once
  * @param line how thick the line along the path of one is, in blocks, or 0 for none
  * @param growsFrom from this many blocks away sparkles and lines stay as big to the eye
+ * @param seen from how many blocks away they begin to show
  * @param trail how much of a whole loop the sparkles go back
  * @param sparkles how many there are on every block of it
  * @param sparkle how big one starts, in blocks
@@ -26,11 +27,16 @@ public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, int trees, double line, double growsFrom,
-    double trail, double sparkles, double sparkle, double white, double drift) {
+    double seen, double trail, double sparkles, double sparkle, double white, double drift) {
 
   /** How much bigger something thin is drawn this many blocks away. */
   public double grows(double away) {
     return Math.max(1, away / growsFrom);
+  }
+
+  /** How much of the ones this many blocks away there is to see, from 0 to 1. */
+  public double clear(double away) {
+    return Math.clamp(2 * (1 - away / seen), 0, 1);
   }
 
   /** @param share how many commits an author has, as a share of whoever has the most */

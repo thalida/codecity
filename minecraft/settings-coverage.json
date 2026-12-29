@@ -94,7 +94,7 @@
     "ORBIT_SPEED": "same",
     "BOB_AMPLITUDE": "same",
     "BOB_SPEED": "same",
-    "EMISSION_STRENGTH": "left-out",
+    "EMISSION_STRENGTH": "adapted",
     "PULSE_AMPLITUDE": "same",
     "PULSE_SPEED": "same",
     "FLICKER_AMOUNT": "same",
