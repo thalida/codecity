@@ -246,7 +246,7 @@
     },
     "DISTANCE": {
       "kind": "slider",
-      "default": 32,
+      "default": 96,
       "label": "Card distance",
       "tip": "How many blocks away a building or a street's entrance can be to show its card.",
       "min": 8,
@@ -262,20 +262,32 @@
       "max": 512,
       "step": 8
     },
+    "ROADS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Roads when flying",
+      "tip": "While you fly, pointing anywhere at a street's road picks that street. On the ground only its entrance does."
+    },
     "DELAY": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.1,
       "label": "Card delay",
       "tip": "How many seconds you have to look at something before its card shows. 0 shows it right away.",
       "min": 0,
       "max": 3,
-      "step": 0.1
+      "step": 0.05
     },
     "DOOR": {
       "kind": "toggle",
       "default": true,
-      "label": "Point to the front door",
-      "tip": "Adds a line to a building's card with an arrow that turns towards its front door as you move. It goes away when the door is right ahead."
+      "label": "Point to the front",
+      "tip": "Adds a line to a building's card with an arrow that turns towards its front as you move. It goes away anywhere in front of the building."
+    },
+    "KIND": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Kind on cards",
+      "tip": "Starts each card with a line that says whether it is about a file, a folder or a commit."
     },
     "SIZE": {
       "kind": "slider",
@@ -299,13 +311,13 @@
       "kind": "color",
       "default": "#ffffff",
       "label": "Card text",
-      "tip": "The color of what is written under the name on a card."
+      "tip": "The color of the name on a card and what is written under it."
     },
     "TITLE": {
       "kind": "color",
       "default": "#ffff55",
-      "label": "Card name",
-      "tip": "The color of the name on a card."
+      "label": "Card kind",
+      "tip": "The color of the line on top of a card that says File, Folder or Commit."
     },
     "STREET": {
       "kind": "toggle",
@@ -359,12 +371,12 @@
     },
     "SLIDE": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.15,
       "label": "Card slide",
       "tip": "How many seconds a card takes to slide in and out, like the game's own notifications. 0 shows it right away.",
       "min": 0,
       "max": 2,
-      "step": 0.1
+      "step": 0.05
     }
   },
   "FILE_ICONS": {
@@ -1441,7 +1453,7 @@
       "kind": "slider",
       "default": 0.12,
       "label": "Outline thickness",
-      "tip": "How thick the outline around the building or tree you look at is, in blocks. At 0 there is no outline.",
+      "tip": "How thick the outline around the building or street you look at is, in blocks. At 0 there is no outline.",
       "min": 0,
       "max": 1,
       "step": 0.02
@@ -1478,6 +1490,12 @@
       "min": 4,
       "max": 200,
       "step": 2
+    },
+    "TREES": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Outline whole trees",
+      "tip": "Draws a line around the whole shape of the tree you look at, in the outline's color, like the game's Glowing effect does for mobs."
     },
     "FADE": {
       "kind": "slider",
@@ -1638,8 +1656,8 @@
     "BLEND": {
       "kind": "slider",
       "default": 1,
-      "label": "Months blend",
-      "tip": "How much a tree also has the leaves of the month before and after its own. At 0 it only has one kind. Shows the next time the city is rebuilt.",
+      "label": "Seasons blend",
+      "tip": "For how many months around the start of a season the snow, petals and fallen leaves of the one before and after it mix. Each tree always has one kind of leaves. At 0 nothing mixes. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 2,
       "step": 0.1
@@ -2533,7 +2551,7 @@
     },
     "HIGHEST": {
       "kind": "slider",
-      "default": 1.1,
+      "default": 0.9,
       "label": "Highest fireflies",
       "tip": "How high the highest fireflies fly, as a share of their tree's height.",
       "min": 0,
@@ -2542,21 +2560,30 @@
     },
     "NEAREST": {
       "kind": "slider",
-      "default": 1.05,
+      "default": 1.0,
       "label": "Closest fireflies",
-      "tip": "How close to their tree fireflies can circle. 1 is right at the tips of its leaves.",
+      "tip": "How close to their tree fireflies can circle. 1 just clears its leaves at the height they fly.",
       "min": 0,
       "max": 3,
       "step": 0.05
     },
     "FARTHEST": {
       "kind": "slider",
-      "default": 1.4,
+      "default": 1.15,
       "label": "Farthest fireflies",
-      "tip": "How far from their tree fireflies can circle. 1 is right at the tips of its leaves.",
+      "tip": "How far from their tree fireflies can circle. 1 just clears its leaves at the height they fly.",
       "min": 0,
       "max": 3,
       "step": 0.05
+    },
+    "TILT": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Firefly path tilt",
+      "tip": "How far the path of a firefly can lean, in degrees. At 0 all of them are level.",
+      "min": 0,
+      "max": 60,
+      "step": 1
     },
     "GLOW": {
       "kind": "slider",
@@ -2575,6 +2602,35 @@
       "min": 0,
       "max": 2000,
       "step": 50
+    }
+  },
+  "NEBULA": {
+    "PIXEL": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Nebula pixels",
+      "tip": "How big the squares the colored clouds in the sky are made of are, in degrees. At 0 they are smooth.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "STEPS": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Nebula color steps",
+      "tip": "How many steps those clouds take from their edge to their brightest part.",
+      "min": 1,
+      "max": 16,
+      "step": 1
+    },
+    "GREEN": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Green in the nebula",
+      "tip": "How much of those clouds is green. The rest is blue, purple and pink.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     }
   }
 }

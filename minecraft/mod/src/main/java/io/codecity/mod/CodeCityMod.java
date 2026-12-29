@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.city.Styles;
 import io.codecity.core.client.CodeCityClient;
+import io.codecity.core.client.Handover;
 import io.codecity.core.store.CityStore;
 import io.codecity.core.store.ExploredStore;
 import io.codecity.core.store.TravelStore;
@@ -42,6 +43,8 @@ public final class CodeCityMod implements ModInitializer {
   static final String ID = "codecity";
   static final Logger LOG = LoggerFactory.getLogger("CodeCity");
   private static final int LOADS_AT_ONCE = 2;
+  /** Between the menus and the world they open. */
+  static final Handover HANDOVER = new Handover();
 
   /** Everything that lives as long as one server does. */
   public record Services(
@@ -157,7 +160,7 @@ public final class CodeCityMod implements ModInitializer {
         new TravelStore(dir),
         new ExploredStore(dir, "explored"),
         new ExploredStore(dir, "walked"),
-        new CityLoader(codeCity(), LOADS_AT_ONCE, styles),
+        new CityLoader(HANDOVER.taking(codeCity()), LOADS_AT_ONCE, styles),
         new CityWorlds(server, cities, packs),
         new HashSet<>(),
         new HashMap<>(),

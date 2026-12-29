@@ -145,15 +145,19 @@ def hoop(r, z, middle, up, radius, block):
                 r.put(middle + x, up + y, z, *block)
 
 
+def light_ring(x, z):
+    """A round of light set in white."""
+    n = ring(x, z)
+    return None if n > 3 else EDGE if n in (0, 3) else SPOT if n == 2 else SLAB
+
+
 def avenue():
     """A great ring over the road with light all round the inside, a core on top, and four lit masts holding it."""
     r = paved(15, LAMPS, 7, slabs(7), EDGE, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
-    for z in range(5, 10):  # a strip of tall grass set in the slabs, with room to walk on either side
-        for x in (6, 7, 8):
-            r.put(x, 0, z, "grass_block")
-            r.put(x, 1, z, "fern", "flower bed")
+    r.inlay(7, 3, light_ring)
+    r.plant(*((x, z, ("grass_block",), ("fern", "flower bed")) for x in (1, 13) for z in range(5, 10)))
     m = r.deep - 4
     for z in (m - 1, m, m + 1):
         hoop(r, z, 7, 5, 7, RIB)

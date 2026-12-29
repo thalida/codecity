@@ -122,15 +122,18 @@ def high_street():
     return r
 
 
+def rune(x, z):
+    """A line of light around a cross of crystal."""
+    n = octagon(x, z)
+    return None if n > 3 else LINE if n == 3 else CORE if 0 in (x, z) else GATE
+
+
 def avenue():
     """A grove of crystals between two sheets of hologram, on doubled legs with a hologram in each."""
     r = paved(15, LAMPS, 7, lit(15, 7), KERB, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
-    for z in range(5, 10):  # a dark block with light along its foot, with room to walk on either side
-        for x in (6, 7, 8):
-            r.put(x, 1, z, *(GATE if x == 7 else ("sea_lantern", "road light")))
-        r.put(7, 2, z, "azalea_leaves[persistent=true]", "flower bed")
+    r.inlay(7, 3, rune)
     m = r.deep - 4
     top = ["s             s", "DD           DD", "DDDDDDDDDDDDDDD"]
     for z, rows in ((m - 1, ["H" * 11] * 5), (m, GROVE), (m + 1, ["H" * 11] * 5)):

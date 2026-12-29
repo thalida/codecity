@@ -311,7 +311,7 @@ final class PreviewTab extends EditorScreen.Tab {
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(
-          ui.g, i, new FileCard.Door(90, false, room), ui.middle() + 6, EditorScreen.TOP + 6,
+          ui.g, i, new FileCard.Front(90), ui.middle() + 6, EditorScreen.TOP + 6,
           room - 12);
     if (made() != null && isRoad(made().use()))
       for (CityIcons.Street i : street())

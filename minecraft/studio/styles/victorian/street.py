@@ -9,6 +9,8 @@ LANE = ("mud_bricks", "lane")
 BRICK = ("bricks", "road")
 SETT = ("stone_bricks", "road middle")
 KERB = ("smooth_stone", "road edge")
+TILE = ("polished_diorite", "pale tiles")
+SLATE = ("polished_blackstone", "dark tiles")
 CURB = ("smooth_stone_slab[type=bottom]", "curb")
 FOOT = ("polished_blackstone_wall", "lamp foot")
 IRON = ("nether_brick_fence", "lamp post")
@@ -253,6 +255,12 @@ def high_street():
     return r
 
 
+def tiles(x, z):
+    """A round of pale and dark floor tiles in a stone rim."""
+    n = octagon(x, z)
+    return None if n > 3 else KERB if n == 3 else TILE if (x + z) % 2 else SLATE
+
+
 def avenue():
     """A palm house over the road: a tall glass hall between two low ones full of plants, all in white iron, with
     a crystal under glass at the top."""
@@ -262,10 +270,7 @@ def avenue():
     r = paved(15, LAMPS, 11, ground, KERB, CURB)
     gas_lamp(r, 0, 5)
     gas_lamp(r, 14, 13)
-    for z in (6, 7, 8):  # a flower bed in the middle, with room to walk on either side
-        for x in (6, 7, 8):
-            r.put(x, 0, z, "grass_block")
-            r.put(x, 1, z, "flowering_azalea_leaves[persistent=true]", "flower bed")
+    r.inlay(7, 3, tiles)
     m, b = r.deep - 5, B()
     zs = range(m - 4, m + 5)
     white = lambda z: V.TRIM if (z - m) % 4 == 0 else None
@@ -303,7 +308,7 @@ def avenue():
     for x in (1, 2, 12, 13):
         for z in range(m - 3, m + 4):
             r.plant((x, z, SOIL, ("flowering_azalea", "potted")))
-    wayside(r, (3, 0, True), (7, 0, False), (10, 0, True), (11, 0, False), (16, 0, True))
+    wayside(r, *((z, 0, right) for right in (False, True) for z in (6, 7, 8)), (3, 0, True), (10, 0, True), (11, 0, False), (16, 0, True))
     finish(r)
     r.up = [(4, 6), (12, 12)]
     return r
@@ -581,6 +586,8 @@ ROWS = gem_rows("concrete") | {
     "road": mossy(["bricks"], [("bricks", 75), ("mud_bricks", 25)], [("bricks", 45), ("mud_bricks", 55)]),
     "road middle": STONES,
     "road edge": {"patch": 1, 0: ["smooth_stone"], 50: [("smooth_stone", 60), ("andesite", 40)], 100: [("smooth_stone", 15), ("andesite", 45), ("mossy_cobblestone", 40)]},
+    "pale tiles": mossy(["polished_diorite"], [("polished_diorite", 80), ("diorite", 20)], [("polished_diorite", 30), ("diorite", 70)]),
+    "dark tiles": mossy(["polished_blackstone"], [("polished_blackstone", 80), ("blackstone", 20)], [("polished_blackstone", 40), ("blackstone", 60)]),
     "lamp foot": {},
     "lamp post": {},
     "street lamp": lanterns(),

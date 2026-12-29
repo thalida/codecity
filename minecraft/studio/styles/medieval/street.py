@@ -7,6 +7,7 @@ VERGE = ("coarse_dirt", "path edge")
 PAVED = ("cobblestone", "road")
 EDGE = ("stone_bricks", "road edge")
 FLAGS = ("stone_bricks", "road middle")
+DARK = ("cobbled_deepslate", "road inlay")
 CARVED = ("chiseled_stone_bricks", "carved stone")
 CURB = ("cobblestone_slab[type=bottom]", "curb")
 GRASS = ("grass_block",)
@@ -297,7 +298,7 @@ def main_street():
     burst(r, (7, 7, m + 1), (1, 7, m + 1), (0, 4, m + 1), (8, 4, m + 1), (5, 10, m + 1), (1, 7, m - 1), (8, 5, m - 1), wild=True)
     vines(r, (3, 8, m + 1, 2), (5, 8, m + 1, 3), (3, 8, m - 1, 3), (5, 8, m - 1, 2))
     r.lift(5, 2, range(m - 2, r.deep))
-    wayside(r, (2, 1, False), (3, 1, True), (7, 2, False), (8, 1, False), (10, 1, True), (11, 2, True), (12, 1, False), (16, 1, True))
+    wayside(r, (2, 1, False), (3, 1, True), (7, 1, False), (8, 1, False), (10, 1, True), (11, 1, True), (12, 1, False), (16, 1, True))
     overgrow(r, m - 1)
     r.cover()
     r.up = [(4, 6)]
@@ -328,8 +329,7 @@ def high_street():
     lanterns_down(r, m, (3, 6, 1), (4, 7, 2), (6, 7, 1), (7, 6, 2))
     r.put(5, 8, m, "spore_blossom", "hanging flower")
     flowers(r, (0, m - 4, "flowering_azalea"), (10, m - 4, "poppy"), (9, m - 4, "allium"))
-    wayside(r, (2, 1, False), (3, 2, True), (3, 1, True), (7, 1, False), (8, 2, False), (10, 1, True), (11, 1, True), (12, 2, False),
-            (15, 1, False), (16, 2, True))
+    wayside(r, (2, 1, False), (3, 1, True), (7, 1, False), (8, 1, False), (10, 1, True), (11, 1, True), (12, 1, False), (15, 1, False), (16, 1, True))
     burst(r, (1, 14, m), (9, 14, m), (9, 15, m), (5, 9, m + 1), (5, 9, m - 1))
     burst(r, (2, 9, m + 1), (2, 8, m + 1), (8, 8, m + 1), (0, 5, m + 1), (10, 4, m + 1), (10, 5, m + 1), (0, 6, m - 1), (8, 9, m - 1), (10, 9, m + 1), wild=True)
     vines(r, (0, 10, m + 2, 5), (2, 10, m + 2, 3), (8, 10, m + 2, 4), (10, 10, m + 2, 3), (5, 8, m + 1, 2), (5, 8, m - 1, 3), (9, 10, m - 2, 3), (1, 10, m - 2, 4))
@@ -337,6 +337,14 @@ def high_street():
     r.cover()
     r.up = [(4, 4)]
     return r
+
+
+def compass(x, z):
+    """A star of dark stone in a ring of pale ones."""
+    n = ring(x, z)
+    if n > 3:
+        return None
+    return FLAGS if n == 3 else CARVED if n == 0 else DARK if 0 in (x, z) else PAVED if abs(x) != abs(z) else FLAGS
 
 
 def avenue():
@@ -349,10 +357,7 @@ def avenue():
     r = road(15, LAMPS, 7, ground, EDGE, CURB, 2)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
-    for z in (6, 7, 8):  # a planter in the middle, with room to walk on either side
-        for x in (6, 7, 8):
-            r.put(x, 0, z, "grass_block")
-            r.put(x, 1, z, "flowering_azalea_leaves[persistent=true]", "plants")
+    r.inlay(7, 3, compass)
     front = r.deep - 1
     m = front - 3
     for z in range(m - 2, m + 3):
@@ -368,8 +373,7 @@ def avenue():
     lanterns_down(r, m, (5, 7, 1), (6, 8, 3), (8, 8, 2), (9, 7, 2))
     r.put(7, 9, m, "spore_blossom", "hanging flower")
     flowers(r, (0, m - 3, "flowering_azalea"), (1, m - 3, "open_eyeblossom"), (14, m - 3, "allium"), (13, m - 3, "flowering_azalea"))
-    wayside(r, (2, 1, False), (2, 2, True), (3, 3, False), (3, 1, True), (7, 1, False), (7, 2, False), (8, 3, True), (10, 1, True),
-            (10, 2, True), (11, 1, False), (12, 3, False), (15, 2, False), (16, 1, True), (16, 3, True))
+    wayside(r, (2, 1, False), (2, 1, True), (3, 1, False), (3, 1, True), (7, 1, False), (8, 1, True), (10, 1, True), (11, 1, False), (12, 1, False), (15, 1, False), (16, 1, True))
     burst(r, (7, 10, m + 1), (7, 11, m + 1), (7, 10, m - 1))
     burst(r, (5, 12, m + 2), (5, 13, m + 2), (1, 12, m + 2), (0, 5, m + 2), (0, 4, m + 2), (4, 6, m + 2), (13, 13, m + 2), (10, 14, m + 2), (14, 4, m + 2), (14, 5, m + 2), (10, 6, m + 2), (4, 6, m - 2), (14, 7, m - 2), (1, 11, m - 2), wild=True)
     vines(r, (0, 13, m + 3, 4), (4, 13, m + 3, 2), (2, 13, m + 3, 3), (14, 16, m + 3, 5), (9, 16, m + 3, 2), (12, 16, m + 3, 3), (6, 13, m - 3, 2), (12, 16, m - 3, 4),
@@ -664,6 +668,7 @@ ROWS = gem_rows("concrete_powder") | {
     "glow vines": {"patch": 3, 0: [("cave_vines_plant[berries=true]", 60), ("air", 40)], 50: [("cave_vines_plant[berries=true]", 35), ("cave_vines_plant[berries=false]", 25), ("air", 40)], 100: [("pale_hanging_moss", 60), ("air", 40)]},
     "glow lichen": {"patch": 2, 0: [("glow_lichen", 35), ("air", 65)], 50: [("glow_lichen", 45), ("air", 55)], 100: [("glow_lichen", 60), ("air", 40)]},
     "mushrooms": {"patch": 1, 0: [("brown_mushroom", 35), ("red_mushroom", 30), ("air", 35)]},
+    "road inlay": mossy(["cobbled_deepslate"], [("cobbled_deepslate", 100)], [("cobbled_deepslate", 60), ("tuff", 40)]),
     "wayside plants": {
         "patch": 1,
         0: [("pink_petals[flower_amount=3]", 20), ("wildflowers[flower_amount=4]", 15), ("open_eyeblossom", 20), ("medium_amethyst_bud[facing=up]", 10), ("flowering_azalea", 10), ("air", 25)],

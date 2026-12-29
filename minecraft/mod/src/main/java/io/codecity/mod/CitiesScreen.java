@@ -49,7 +49,7 @@ public final class CitiesScreen extends Screen {
   private static final int ICON = 16;
 
   private final Screen from;
-  private final CityLoader loader = new CityLoader(CodeCityMod.codeCity(), 1, Styles.NONE);
+  private final CityLoader loader = new CityLoader(CodeCityMod.HANDOVER.giving(CodeCityMod.codeCity()), 1, Styles.NONE);
   private List<CityStore.Entry> visited = List.of();
   private String typed = "";
   private Component told = Component.empty();
@@ -108,6 +108,7 @@ public final class CitiesScreen extends Screen {
       addRenderableWidget(LoadingLook.cancel(width, height, this::again));
       return;
     }
+    CodeCityMod.HANDOVER.clear();
     visited =
         VisitedCities.update(
             minecraft.gameDirectory.toPath().resolve(CodeCityMod.ID).resolve("visited.json"),
@@ -184,7 +185,7 @@ public final class CitiesScreen extends Screen {
     Path kept = minecraft.getLevelSource().getBaseDir().resolve(StartInCity.WORLD);
     if (VisitedCities.in(kept.resolve(CodeCityMod.ID)).stream()
         .anyMatch(e -> e.key().equals(repo.key()))) {
-      go(repo);
+      go(repo, CityLoader.Stage.RESOLVING);
       return;
     }
     looking(repo);
@@ -192,9 +193,12 @@ public final class CitiesScreen extends Screen {
         .load(repo, UUID.randomUUID(), s -> minecraft.execute(() -> step = s))
         .whenCompleteAsync(
             (city, failure) -> {
-              if (left) return;
+              if (left) {
+                CodeCityMod.HANDOVER.clear();
+                return;
+              }
               if (failure == null) {
-                go(repo);
+                go(repo, CityLoader.Stage.BUILDING);
                 return;
               }
               looking(null);
@@ -204,8 +208,8 @@ public final class CitiesScreen extends Screen {
   }
 
   /** Should the world not open, a new screen takes over, as this one is done by then. */
-  private void go(RepoAddress repo) {
-    StartInCity.open(minecraft, new CitiesScreen(from), repo);
+  private void go(RepoAddress repo, CityLoader.Stage reached) {
+    StartInCity.open(minecraft, new CitiesScreen(from), repo, reached);
   }
 
   private static String reason(Throwable failure) {
@@ -218,7 +222,7 @@ public final class CitiesScreen extends Screen {
   private void looking(RepoAddress repo) {
     looking = repo;
     told = Component.empty();
-    step = new CityLoader.Step("", null);
+    step = new CityLoader.Step(CityLoader.Stage.RESOLVING);
     rebuildWidgets();
   }
 

@@ -158,15 +158,15 @@ class CodeCityClientTest {
   @Test
   void reportsProgressThenReturns() throws Exception {
     replies(
-        event("clone-progress", "{\"label\": \"x\", \"percent\": 42}"),
+        event("clone-progress", "{\"label\": \"x\", \"stage\": \"receiving\", \"percent\": 42, \"mib\": 7}"),
         event("clone-progress", "{\"label\": \"x\"}"),
         event("scan-progress", "{\"files_scanned\": 310}"),
         COMPLETE);
     CodeCityClient.Scan scan = fetch();
     assertEquals(
         List.of(
-            new ScanProgress.Cloning(42),
-            new ScanProgress.Cloning(null),
+            new ScanProgress.Cloning("receiving", 42, 7),
+            new ScanProgress.Cloning(null, null, null),
             new ScanProgress.Scanning(310)),
         progress);
     assertEquals(1, scan.manifest().tree().fileCount());

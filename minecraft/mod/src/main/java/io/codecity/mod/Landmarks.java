@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
 import io.codecity.core.settings.SettingsLoader;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +44,8 @@ public final class Landmarks {
   private static final int GAP = 3;
 
   /** Something to find your way by. */
-  private record Landmark(UUID id, String name, Vec3 at, String marker, String picture, int color) {
+  private record Landmark(
+      UUID id, String name, Vec3 at, String marker, String picture, int color) {
     static Landmark of(
         String key, String name, Vec3 at, String marker, String picture, int color) {
       UUID id = UUID.nameUUIDFromBytes(("codecity:" + key).getBytes(StandardCharsets.UTF_8));
@@ -77,33 +79,47 @@ public final class Landmarks {
     if (by != shownBy) shown = List.of();
     shownBy = by;
     if (by == null) return;
-    List<Landmark> now = inCity();
+    List<Landmark> now = inCity(mc.getCameraEntity());
     if (now.equals(shown)) return;
     shown.forEach(l -> by.getWaypointManager().untrackWaypoint(l.waypoint()));
     now.forEach(l -> by.getWaypointManager().trackWaypoint(l.waypoint()));
     shown = now;
   }
 
-  private static List<Landmark> inCity() {
+  private static List<Landmark> inCity(Entity eye) {
     CityIcons city = IconRenderer.here();
-    if (city == null || !SettingsLoader.landmarks()) return List.of();
+    if (city == null || eye == null || !SettingsLoader.landmarks()) return List.of();
     List<Landmark> out = new ArrayList<>();
     CityIcons.Gem gem = city.gem();
     // The gem's own colors, the first for the gem and one each for the folders.
     List<Integer> colors = SettingsLoader.gem().faces();
     out.add(Landmark.of("", gem.name(), new Vec3(gem.x(), gem.y(), gem.z()), "gem", "gem",
             colors.getFirst()));
-    city.streets().stream()
-        .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
-        .sorted(Comparator.comparingInt((CityIcons.Street s) -> -s.facts().files()))
-        .limit(SettingsLoader.landmarkFolders())
-        .forEach(
-            s ->
-                out.add(
-                    Landmark.of(
-                        s.path(), s.name(), new Vec3(s.x(), s.ground(), s.z()), "folder",
-                        "folder_0", colors.get(1 + (out.size() - 1) % (colors.size() - 1)))));
+    List<CityIcons.Street> biggest =
+        city.streets().stream()
+            .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
+            .sorted(Comparator.comparingInt((CityIcons.Street s) -> -s.facts().files()))
+            .limit(SettingsLoader.landmarkFolders())
+            .toList();
+    BlockPos here = eye.blockPosition();
+    for (int i = 0; i < biggest.size(); i++) {
+      CityIcons.Street s = biggest.get(i);
+      // Nobody needs the way to where they are.
+      if (s.road().contains(here.getX(), here.getZ())) continue;
+      out.add(
+          Landmark.of(
+              s.path(), s.name(), nearest(s, here), "folder", "folder_0",
+              colors.get(1 + i % (colors.size() - 1))));
+    }
     return out;
+  }
+
+  /** The bit of a street's road that is closest to someone. */
+  private static Vec3 nearest(CityIcons.Street s, BlockPos to) {
+    BlockRect r = s.road();
+    return new Vec3(
+        Math.clamp(to.getX(), r.minX(), r.maxX() - 1) + 0.5, s.ground(),
+        Math.clamp(to.getZ(), r.minZ(), r.maxZ() - 1) + 0.5);
   }
 
   /** The game only shows markers, so the one you face the most gets its name. */

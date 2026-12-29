@@ -48,6 +48,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -204,6 +205,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("forest")) {
         forest(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("point")) {
+        point(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("trees")) {
@@ -426,6 +431,14 @@ public final class LookAround implements FabricClientGameTest {
       int yaw = (int) Math.round(Math.toDegrees(Math.atan2(x - midX, midZ - z)));
       double up = b.height() / 2.0 + 6;
       fly(game, world, x, b.height() + 6, z, yaw, (float) Math.toDegrees(Math.atan2(up, far)));
+      // Standing in the air, as the way to the front isn't there for someone flying.
+      world
+          .getServer()
+          .runOnServer(
+              s -> {
+                player(s).setNoGravity(true);
+                player(s).setGameMode(GameType.ADVENTURE);
+              });
       for (int[] window : windows) {
         game.getInput().resizeWindow(window[0], window[1]);
         game.waitTicks(20);
@@ -703,6 +716,71 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(100);
       shoot(game, "forest-" + season + "-over");
     }
+  }
+
+  /** What pointing at a tree, a road and a small building shows, in a window the size of a screen. */
+  private static void point(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(mc -> mc.options.guiScale().set(3));
+    game.getInput().resizeWindow(1800, 1055);
+    City city = world.getServer().computeOnServer(LookAround::city);
+    List<CityTree> trees = new ArrayList<>(city.trees());
+    trees.sort(Comparator.comparingInt(t -> -t.commit().authors().size()));
+    CityTree t = trees.getFirst();
+    Vec3 from = clearing(city, t);
+    look(game, world, new Vec3(from.x, 30, from.z), new Vec3(t.x() + 0.5, 6, t.z() + 0.5));
+    game.waitTicks(100);
+    int foot =
+        world.getServer().computeOnServer(s -> ground(player(s).level(), (int) from.x, (int) from.z));
+    Vec3 middle = new Vec3(t.x() + 0.5, foot + t.height() / 2.0, t.z() + 0.5);
+    look(game, world, new Vec3(from.x, foot + 1, from.z), middle.subtract(0, 1.6, 0));
+    pointed(game, "tree-ground", FileCard::tree);
+    for (int far : new int[] {60, 140}) {
+      look(game, world, middle.add(far * 0.7, far * 0.7, 0), middle.subtract(0, 1.6, 0));
+      pointed(game, "tree-air-" + far, FileCard::tree);
+    }
+    StreetPlan wide =
+        StreetPlan.of(city).stream()
+            .filter(p -> p.from() != null && length(p) > 40)
+            .max(Comparator.comparingInt(p -> p.street().width()))
+            .orElseThrow();
+    BlockRect road = wide.road();
+    double roadX = (road.minX() + road.maxX()) / 2.0;
+    double roadZ = (road.minZ() + road.maxZ()) / 2.0;
+    look(game, world, new Vec3(roadX + 30, 70, roadZ + 30), new Vec3(roadX, -1.6, roadZ));
+    pointed(game, "road-air", FileCard::street);
+    CityBuilding small =
+        city.buildings().stream()
+            .filter(b -> !b.lot())
+            .min(Comparator.comparingInt(CityBuilding::height))
+            .orElseThrow();
+    double x = (small.base().minX() + small.base().maxX()) / 2.0;
+    double z = (small.base().minZ() + small.base().maxZ()) / 2.0;
+    for (int up : new int[] {40, 90}) {
+      fly(game, world, x, up, z, 0, 90);
+      pointed(game, "small-above-" + up, FileCard::file);
+    }
+    fly(game, world, 0.5, 60, 40, 20, -35);
+    pointed(game, "sky", () -> "the sky");
+    fly(game, world, 0.5, 60, 40, 200, -60);
+    pointed(game, "sky-high", () -> "the sky");
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      for (int age : new int[] {0, 100}) {
+        int[] ends =
+            world.getServer().computeOnServer(s -> stand(s, row, List.of("avenue"), age, 40, 0));
+        fly(game, world, ends[0] / 2.0, HIGH + 14, 10, 0, 55);
+        pointed(game, "avenue-" + style + "-" + age, () -> "an avenue");
+      }
+    }
+  }
+
+  private static void pointed(ClientGameTestContext game, String name, Supplier<Object> at) {
+    game.waitTicks(40);
+    Object seen = game.computeOnClient(mc -> at.get());
+    CodeCityMod.LOG.info("LOOK {}: {}", name, seen == null ? "NOTHING" : "found");
+    game.takeScreenshot("look-point-" + name);
   }
 
   /** Somewhere to look at a tree from with nothing in the way, as near a street as there is. */

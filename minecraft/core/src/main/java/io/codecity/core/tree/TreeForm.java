@@ -61,6 +61,12 @@ public record TreeForm(
         mix(young.snow, old.snow, t));
   }
 
+  public TreeForm withSnow(double much) {
+    return new TreeForm(
+        lean, twist, bare, trunk, limbsPerBlock, rise, clump, ragged, widest, round, flat, drape,
+        strands, roots, layers, much);
+  }
+
   private static double mix(double a, double b, double t) {
     return a + (b - a) * t;
   }

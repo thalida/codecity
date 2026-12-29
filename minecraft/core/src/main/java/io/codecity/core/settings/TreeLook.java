@@ -19,7 +19,7 @@ import java.util.List;
  * @param grove how many trees of one day stand together, before the rest stand somewhere else
  * @param byAge how much the oldest are nearest to where the city starts, where 0 mixes all ages
  * @param nearStart how much closer together trees are near the start, where 1 is the same all over
- * @param blend how much of the months beside its own a tree has, from 0 to 1
+ * @param blend for how many months what lies on and under trees goes from one season to the next
  * @param woods the wood of each season, from winter, which starts in December, to fall
  * @param months the leaves of each month, from January to December
  * @param young the shape of all of them when they're new
@@ -54,7 +54,9 @@ public record TreeLook(
 
   /** @param when in which part of the year its commit was made, from 0 to 12 */
   public TreeForm form(double grown, double when) {
-    return TreeForm.between(young, old.get(season(when)), grown);
+    double snow = 0;
+    for (int s = 0; s < old.size(); s++) snow += share(s, when) * old.get(s).snow();
+    return TreeForm.between(young, old.get(season(when)), grown).withSnow(snow);
   }
 
   /** The wood of a tree, by the season its commit was made in. */
@@ -62,23 +64,31 @@ public record TreeLook(
     return woods.get(season(when));
   }
 
-  /** What a tree drops, by the season its commit was made in. */
-  public String litter(double when) {
-    return litters.get(season(when));
+  /**
+   * What lies on a spot under a tree. Near a new season some of it is from the one next to it.
+   *
+   * @param luck of that spot, from 0 to 1
+   */
+  public String litter(double when, double luck) {
+    return litters.get(season(when + (luck - 0.5) * blend));
+  }
+
+  /** How much of the time around a day is in a season, from 0 to 1. */
+  private double share(int season, double when) {
+    if (blend == 0) return season == season(when) ? 1 : 0;
+    double share = 0;
+    // One season starts in December, so it is looked for in the year before too.
+    for (double start = 3 * season - 13; start < 24; start += 12)
+      share += Math.max(0, Math.min(when + blend / 2, start + 3) - Math.max(when - blend / 2, start));
+    return share / blend;
   }
 
   private static int season(double when) {
-    return ((int) when + 1) % 12 / 3;
+    return Math.floorMod((int) Math.floor(when) + 1, 12) / 3;
   }
 
-  /**
-   * The leaves of a tree. Its top is a little ahead of the rest, so one month turns into the next.
-   *
-   * @param when from 0, the first of January, to 12, the end of December
-   * @param light from 0, under a bunch, to 1, on top of it
-   */
-  public String leaves(double when, double light) {
-    double at = when + (light - 0.5) * blend;
-    return months.get(Math.floorMod((int) Math.floor(at), months.size()));
+  /** @param when from 0, the first of January, to 12, the end of December */
+  public String leaves(double when) {
+    return months.get((int) when % months.size());
   }
 }

@@ -8,6 +8,7 @@ import io.codecity.core.render.Heading;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -26,7 +27,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +45,7 @@ public final class FileCard {
   private static final int DOT = 5;
   /** Between its icon and its words, and before the way to its door. */
   private static final int GAP = 6;
-  private static final int BEFORE_DOOR = 3;
+  private static final int BEFORE_LAST = 3;
   /** The panel of the game's own notifications, how much of it is its edge, and the room inside. */
   private static final Identifier PANEL =
       Identifier.withDefaultNamespace("textures/gui/sprites/toast/advancement.png");
@@ -55,11 +55,6 @@ public final class FileCard {
   private static final int EDGE = 8;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
-  /** A door this close is one you're at, whichever way you look. */
-  private static final double AT_DOOR = 5;
-  /** How far aside a door can be and still be right ahead, in degrees. */
-  private static final double AHEAD = 25;
-
   private static final String COMMIT = "git";
   private static final String BETWEEN = "  ·  ";
   private static final String PART = "The card";
@@ -80,32 +75,22 @@ public final class FileCard {
   /**
    * What a card says.
    *
+   * @param kind what it is about
    * @param title on as many lines as it needs
    * @param people everyone to thank, by name
    * @param last a line at the bottom, or null
-   * @param door where that line's arrow points, or null for no arrow
+   * @param front where that line's arrow points, or null for no arrow
    */
   private record Says(
-      String icon, int color, List<String> title, List<String> lines, List<String> people,
-      String last, Door door) {}
+      String kind, String icon, int color, List<String> title, List<String> lines,
+      List<String> people, String last, Front front) {}
 
   /**
-   * The way to a front door.
+   * The way to the front of a building.
    *
    * @param turn how far to turn clockwise to face it, in degrees
-   * @param hidden whether the building itself is in the way
-   * @param away in blocks
    */
-  public record Door(double turn, boolean hidden, double away) {
-    private String says() {
-      return hidden ? "Front door on another side" : "Front door";
-    }
-
-    /** Nobody needs to be told where it is. */
-    boolean found() {
-      return !hidden && (away < AT_DOOR || Math.abs(turn) < AHEAD);
-    }
-  }
+  public record Front(double turn) {}
 
   private FileCard() {}
 
@@ -130,7 +115,7 @@ public final class FileCard {
       tree = null;
       return;
     }
-    Object now = target(city, eye, most);
+    Object now = target(city, eye, most, flying);
     ticks = now == next ? ticks + 1 : 0;
     next = now;
     // The last card stays until then, so it doesn't flicker as someone looks around.
@@ -141,7 +126,8 @@ public final class FileCard {
   }
 
   /** What someone looks at, or else the street they're on if asked, or null. */
-  private static Object target(List<CityIcons.Icon> city, Entity eye, double most) {
+  private static Object target(
+      List<CityIcons.Icon> city, Entity eye, double most, boolean flying) {
     Vec3 from = eye.getEyePosition(1);
     HitResult hit = eye.pick(most, 1, false);
     BlockPos at =
@@ -152,8 +138,17 @@ public final class FileCard {
     CityForest.Standing tree = file != null || at == null ? null : Fireflies.at(at);
     boolean sign = street != null && isSign(street, from, hit.getLocation());
     if (tree != null && !sign) return tree;
-    if (file == null || sign) return street;
-    return file;
+    if (file != null && !sign) return file;
+    boolean byRoad = street == null && at != null && flying && SettingsLoader.fileCardOfRoads();
+    return byRoad ? road(at) : street;
+  }
+
+  /** The street whose road someone points at, or null. Where two meet, it's the smaller one. */
+  private static CityIcons.Street road(BlockPos at) {
+    return IconRenderer.streets().stream()
+        .filter(s -> s.road().contains(at.getX(), at.getZ()))
+        .min(Comparator.comparingLong(s -> s.road().area()))
+        .orElse(null);
   }
 
   /** What someone looks at now, which the card may still be waiting for, or null. */
@@ -225,13 +220,13 @@ public final class FileCard {
     g.pose()
         .translate(
             (float) (aside * out * wide), (float) (aside == 0 ? -out * high : 0));
-    // From up in the air there is no way to a door to follow.
+    // From up in the air there is no way to its front to follow.
     boolean flying = mc.player.getAbilities().flying;
     int room = g.guiWidth() - 2 * PAD;
     switch (shown) {
       case CityIcons.Icon file ->
           draw(
-              g, file, flying ? null : toDoor(file, eye.getEyePosition(1), eye.getViewYRot(1)), PAD,
+              g, file, flying ? null : toFront(file, eye.getEyePosition(1), eye.getViewYRot(1)), PAD,
               PAD, room);
       case CityIcons.Street street -> draw(g, street, PAD, PAD, room);
       case CityForest.Standing standing -> draw(g, standing, PAD, PAD, room);
@@ -250,34 +245,40 @@ public final class FileCard {
     return shown != null && in > 0;
   }
 
-  /** Where its front door is from here. */
-  static Door toDoor(CityIcons.Icon file, Vec3 eye, double yaw) {
-    Vec3 door = new Vec3(file.doorX(), eye.y, file.doorZ());
+  /** Where its front is from here, or null for someone anywhere along it. */
+  static Front toFront(CityIcons.Icon file, Vec3 eye, double yaw) {
     BlockRect r = file.base();
-    AABB plot = new AABB(r.minX(), eye.y - 1, r.minZ(), r.maxX(), eye.y + 1, r.maxZ());
-    return new Door(
-        Heading.turn(door.x - eye.x, door.z - eye.z, yaw),
-        plot.deflate(1, 0, 1).clip(eye, door).isPresent(),
-        eye.distanceTo(door));
+    // Its door faces the side of its plot that the way to it sticks out of the farthest.
+    double west = r.minX() - file.doorX();
+    double east = file.doorX() - r.maxX();
+    double north = r.minZ() - file.doorZ();
+    double south = file.doorZ() - r.maxZ();
+    double most = Math.max(Math.max(west, east), Math.max(north, south));
+    boolean along;
+    if (most == west) along = eye.x < r.minX();
+    else if (most == east) along = eye.x > r.maxX();
+    else if (most == north) along = eye.z < r.minZ();
+    else along = eye.z > r.maxZ();
+    if (along) return null;
+    return new Front(Heading.turn(file.doorX() - eye.x, file.doorZ() - eye.z, yaw));
   }
 
   /**
    * Draws a file's card where the settings put it in its room, made smaller if it's too big.
    *
-   * @param door null to leave the way there out
+   * @param front null to leave the way there out
    */
   public static void draw(
-      GuiGraphicsExtractor g, CityIcons.Icon file, Door door, int left, int top, int room) {
-    boolean points =
-        door != null && SettingsLoader.fileCardPointsToDoor() && !door.found() && file.built();
-    String last = points ? door.says() : null;
+      GuiGraphicsExtractor g, CityIcons.Icon file, Front front, int left, int top, int room) {
+    boolean points = front != null && SettingsLoader.fileCardPointsToFront() && file.built();
+    String last = points ? "Front" : null;
     if (!file.built()) last = "This building couldn't be made";
     draw(
         g,
         new Says(
-            file.name(), IconRenderer.color(file), List.of(file.file()),
+            "File", file.name(), IconRenderer.color(file), List.of(file.file()),
             lines(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated())),
-            List.of(), last, points ? door : null),
+            List.of(), last, points ? front : null),
         left, top, room);
   }
 
@@ -288,7 +289,7 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            FileIcons.FOLDER, WHITE, List.of(s.name()),
+            "Folder", FileIcons.FOLDER, WHITE, List.of(s.name()),
             lines(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
             List.of(), fog ? "Fog: left alone longest" : null, null),
         left, top, room);
@@ -313,7 +314,7 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            COMMIT, WHITE, title, List.of(String.join(BETWEEN, FileFacts.of(commit))),
+            "Commit", COMMIT, WHITE, title, List.of(String.join(BETWEEN, FileFacts.of(commit))),
             commit.authors(), null, null),
         left, top, room);
   }
@@ -325,14 +326,16 @@ public final class FileCard {
     float bigger =
         (float) (scale(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName()) / text);
     int step = (int) Math.ceil(LINE * bigger);
-    int words = 0;
+    boolean kind = SettingsLoader.fileCardKind();
+    int over = kind ? LINE : 0;
+    int words = kind ? font.width(says.kind) : 0;
     for (String l : says.title) words = Math.max(words, (int) Math.ceil(font.width(l) * bigger));
     for (String l : says.lines) words = Math.max(words, font.width(l));
     for (String l : says.people) words = Math.max(words, LINE + font.width(l));
-    int high = step * says.title.size() + tall(says.lines.size() + says.people.size(), font);
+    int high = over + step * says.title.size() + tall(says.lines.size() + says.people.size(), font);
     if (says.last != null) {
-      words = Math.max(words, font.width(says.last) + (says.door == null ? 0 : PAD + LINE));
-      high += BEFORE_DOOR + LINE;
+      words = Math.max(words, font.width(says.last) + (says.front == null ? 0 : PAD + LINE));
+      high += BEFORE_LAST + LINE;
     }
     int wide = 2 * EDGE + ICON + GAP + words;
     high = 2 * EDGE + Math.max(ICON, high);
@@ -347,12 +350,14 @@ public final class FileCard {
     icon(g, FileIcons.BADGE, WHITE, ICON);
     icon(g, FileIcons.spot(says.icon), says.color, ICON);
     g.pose().translate(ICON + GAP, 0);
+    if (kind) g.text(font, says.kind, 0, 0, SettingsLoader.fileCardTitle(), false);
     g.pose().pushMatrix();
+    g.pose().translate(0, over);
     g.pose().scale(bigger, bigger);
     for (int i = 0; i < says.title.size(); i++)
-      g.text(font, says.title.get(i), 0, i * LINE, SettingsLoader.fileCardTitle(), false);
+      g.text(font, says.title.get(i), 0, i * LINE, ink, false);
     g.pose().popMatrix();
-    int y = step * says.title.size();
+    int y = over + step * says.title.size();
     for (String l : says.lines) {
       g.text(font, l, 0, y, ink, false);
       y += LINE;
@@ -363,10 +368,10 @@ public final class FileCard {
       g.text(font, l, LINE, y, ink, false);
       y += LINE;
     }
-    y += BEFORE_DOOR;
+    y += BEFORE_LAST;
     if (says.last != null) g.text(font, says.last, 0, y, ink, false);
-    if (says.door != null)
-      arrow(g, says.door, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, ink);
+    if (says.front != null)
+      arrow(g, says.front, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, ink);
     g.pose().popMatrix();
   }
 
@@ -419,10 +424,10 @@ public final class FileCard {
   }
 
   /** An arrowhead with a stem, around its middle. */
-  private static void arrow(GuiGraphicsExtractor g, Door door, int x, int y, int color) {
+  private static void arrow(GuiGraphicsExtractor g, Front front, int x, int y, int color) {
     g.pose().pushMatrix();
     g.pose().translate(x, y);
-    g.pose().rotate((float) Math.toRadians(door.turn));
+    g.pose().rotate((float) Math.toRadians(front.turn));
     for (int i = 0; i < 4; i++) g.fill(-i, i - 4, i + 1, i - 3, color);
     g.fill(0, 0, 1, 5, color);
     g.pose().popMatrix();

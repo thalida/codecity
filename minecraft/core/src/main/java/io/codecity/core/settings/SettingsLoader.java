@@ -75,7 +75,10 @@ public final class SettingsLoader {
     return new SkySettings(
         rgb(value(world, scene, "SKY_COLOR")),
         stars ? number(world, scene, "STARS_DENSITY") : 0,
-        aurora ? number(world, scene, "AURORA_INTENSITY") : 0);
+        aurora ? number(world, scene, "AURORA_INTENSITY") : 0,
+        new SkySettings.Nebula(
+            number(world, "NEBULA", "PIXEL"), number(world, "NEBULA", "STEPS"),
+            number(world, "NEBULA", "GREEN")));
   }
 
   /** The room behind the main street that the plaza gets. */
@@ -203,6 +206,7 @@ public final class SettingsLoader {
             number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
             number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT"),
             number(world, own, "RING_FAR")),
+        value(world, own, "TREES").getAsBoolean(),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
   }
@@ -218,8 +222,18 @@ public final class SettingsLoader {
     return number(world, "FILE_CARD", "DELAY");
   }
 
-  public static boolean fileCardPointsToDoor() {
+  public static boolean fileCardPointsToFront() {
     return value(world, "FILE_CARD", "DOOR").getAsBoolean();
+  }
+
+  /** Whether cards start with what kind of thing they're about. */
+  public static boolean fileCardKind() {
+    return value(world, "FILE_CARD", "KIND").getAsBoolean();
+  }
+
+  /** Whether someone who flies picks a street by pointing at its road. */
+  public static boolean fileCardOfRoads() {
+    return value(world, "FILE_CARD", "ROADS").getAsBoolean();
   }
 
   public static double fileCardSize() {
@@ -470,8 +484,12 @@ public final class SettingsLoader {
         number(world, own, "HIGHEST"),
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
+        number(world, own, "TILT"),
         number(world, own, "GLOW"),
-        value(world, own, "MOST").getAsInt());
+        value(world, own, "MOST").getAsInt(),
+        value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
+            ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
+            : 0);
   }
 
   /** How wide a card can get, as a share of the screen. */

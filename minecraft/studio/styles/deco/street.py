@@ -213,6 +213,12 @@ def high_street():
     return r
 
 
+def sunburst(x, z):
+    """Gold rays in black stone."""
+    n = ring(x, z)
+    return None if n > 3 else CREAM if n == 3 else GOLD if x == 0 or z == 0 or abs(x) == abs(z) else BLACK
+
+
 def avenue():
     """Two ribbed towers with a sunrise between them, a lit canopy over the road, and a crystal under glass on top."""
     def ground(off, near):
@@ -221,13 +227,7 @@ def avenue():
     r = paved(15, LAMPS, 7, ground, KERB, CURB)
     lamp(r, 0, 5)
     lamp(r, 14, 13)
-    for z in (5, 6, 7, 8, 9):  # a clipped hedge in a low stone box, with room to walk on either side
-        for x in (6, 7, 8):
-            if z in (5, 9) or x != 7:
-                r.put(x, 1, z, *CAP)
-            else:
-                r.put(x, 0, z, "grass_block")
-                r.put(x, 1, z, "azalea_leaves[persistent=true]", "flower bed")
+    r.inlay(7, 3, sunburst)
     m = r.deep - 4
     r.faces(m, 0, [
         "       Y       ",

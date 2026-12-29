@@ -106,6 +106,8 @@
     "road",
     "road middle",
     "road edge",
+    "pale tiles",
+    "dark tiles",
     "lamp foot",
     "lamp post",
     "street lamp",
@@ -1682,6 +1684,80 @@
             {
               "block": "mossy_cobblestone",
               "percent": 40
+            }
+          ]
+        },
+        "pale tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_diorite",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_diorite",
+              "percent": 72
+            },
+            {
+              "block": "diorite",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_diorite",
+              "percent": 21
+            },
+            {
+              "block": "diorite",
+              "percent": 49
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
+        "dark tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone",
+              "percent": 72
+            },
+            {
+              "block": "blackstone",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 28
+            },
+            {
+              "block": "blackstone",
+              "percent": 42
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
             }
           ]
         },
@@ -4869,6 +4945,80 @@
             {
               "block": "mossy_cobblestone",
               "percent": 40
+            }
+          ]
+        },
+        "pale tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_diorite",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_diorite",
+              "percent": 72
+            },
+            {
+              "block": "diorite",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_diorite",
+              "percent": 21
+            },
+            {
+              "block": "diorite",
+              "percent": 49
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
+        "dark tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone",
+              "percent": 72
+            },
+            {
+              "block": "blackstone",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 28
+            },
+            {
+              "block": "blackstone",
+              "percent": 42
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
             }
           ]
         },
@@ -8072,6 +8222,80 @@
             }
           ]
         },
+        "pale tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_diorite",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_diorite",
+              "percent": 72
+            },
+            {
+              "block": "diorite",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_diorite",
+              "percent": 21
+            },
+            {
+              "block": "diorite",
+              "percent": 49
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
+        "dark tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone",
+              "percent": 72
+            },
+            {
+              "block": "blackstone",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 28
+            },
+            {
+              "block": "blackstone",
+              "percent": 42
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
         "lamp foot": {},
         "lamp post": {},
         "street lamp": {
@@ -11260,6 +11484,80 @@
             {
               "block": "end_stone_bricks",
               "percent": 40
+            }
+          ]
+        },
+        "pale tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_diorite",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_diorite",
+              "percent": 72
+            },
+            {
+              "block": "diorite",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_diorite",
+              "percent": 21
+            },
+            {
+              "block": "diorite",
+              "percent": 49
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
+            }
+          ]
+        },
+        "dark tiles": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "polished_blackstone",
+              "percent": 72
+            },
+            {
+              "block": "blackstone",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 10
+            }
+          ],
+          "100": [
+            {
+              "block": "polished_blackstone",
+              "percent": 28
+            },
+            {
+              "block": "blackstone",
+              "percent": 42
+            },
+            {
+              "block": "moss_block",
+              "percent": 30
             }
           ]
         },

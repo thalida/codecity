@@ -6,6 +6,10 @@ public record BlockRect(int minX, int minZ, int maxX, int maxZ) {
     return x >= minX && x < maxX && z >= minZ && z < maxZ;
   }
 
+  public long area() {
+    return (long) (maxX - minX) * (maxZ - minZ);
+  }
+
   public BlockRect grow(int blocks) {
     return new BlockRect(minX - blocks, minZ - blocks, maxX + blocks, maxZ + blocks);
   }

@@ -38,16 +38,44 @@ public final class CityLoader implements AutoCloseable {
   /** A finished city, and the server's reply it was built from. */
   public record Loaded(City city, byte[] rawJson) {}
 
-  /**
-   * What is being done for a city.
-   *
-   * @param percent how much of it is done, or null while that isn't known
-   */
-  public record Step(String says, Integer percent) {
-    Step(String says) {
-      this(says, null);
+  /** The steps of a load, in order, with the web app's names for them. */
+  public enum Stage {
+    RESOLVING("Resolving source"),
+    CLONING("Cloning"),
+    SCANNING("Scanning files"),
+    BUILDING("Building city");
+
+    public final String label;
+
+    Stage(String label) {
+      this.label = label;
     }
   }
+
+  /**
+   * How far a load is.
+   *
+   * @param detail what is known about this stage, or empty
+   * @param percent how much of what the detail names is done, or null while that isn't known
+   */
+  public record Step(Stage stage, String detail, Integer percent) {
+    public Step(Stage stage) {
+      this(stage, "", null);
+    }
+
+    /** All of it in one line. */
+    public String says() {
+      return stage.label + "…" + (detail.isEmpty() ? "" : " " + detail);
+    }
+  }
+
+  /** What each part of a clone is called. The server has git's own words for them. */
+  private static final Map<String, String> PARTS =
+      Map.of(
+          "counting", "Counting",
+          "receiving", "Downloading",
+          "resolving", "Unpacking",
+          "updating", "Writing files");
 
   private static final class Job {
     final RepoAddress repo;
@@ -60,7 +88,9 @@ public final class CityLoader implements AutoCloseable {
       this.repo = repo;
     }
 
+    /** Never goes back a stage, which would read as the whole load starting over. */
     synchronized void say(Step step) {
+      if (status != null && step.stage.compareTo(status.stage) < 0) return;
       status = step;
       for (Consumer<Step> listener : listeners) tell(listener, step);
     }
@@ -159,10 +189,10 @@ public final class CityLoader implements AutoCloseable {
   }
 
   private Loaded build(Job job) throws LoadException, InterruptedException {
-    job.say(new Step("Asking CodeCity…"));
+    job.say(new Step(Stage.RESOLVING));
     CodeCityClient.Scan scan = source.fetch(job.repo, p -> job.say(describe(p)));
     long scanned = System.nanoTime();
-    job.say(new Step("Laying out streets…"));
+    job.say(new Step(Stage.BUILDING));
     City city =
         CityFactory.build(
             job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette,
@@ -187,19 +217,23 @@ public final class CityLoader implements AutoCloseable {
 
   private static Step describe(ScanProgress p) {
     return switch (p) {
-      case ScanProgress.Cloning c ->
-          new Step(
-              c.percent() == null ? "Cloning…" : "Cloning… " + c.percent() + "%", c.percent());
+      case ScanProgress.Cloning c -> {
+        List<String> parts = new ArrayList<>();
+        if (c.stage() != null) parts.add(PARTS.getOrDefault(c.stage(), c.stage()));
+        if (c.percent() != null) parts.add(c.percent() + "%");
+        if (c.megabytes() != null)
+          parts.add(String.format(Locale.ROOT, "%s%,d MB", parts.isEmpty() ? "" : "· ", c.megabytes()));
+        yield new Step(Stage.CLONING, String.join(" ", parts), c.percent());
+      }
       case ScanProgress.Scanning s ->
           new Step(
-              s.files() == null
-                  ? "Scanning…"
-                  : String.format(Locale.ROOT, "Scanning… %,d files", s.files()));
+              Stage.SCANNING,
+              s.files() == null ? "" : String.format(Locale.ROOT, "%,d files", s.files()), null);
     };
   }
 
   private static Step place(int ahead) {
-    return new Step("Waiting… " + ahead + " ahead of you");
+    return new Step(Stage.RESOLVING, ahead + " ahead of you", null);
   }
 
   /**

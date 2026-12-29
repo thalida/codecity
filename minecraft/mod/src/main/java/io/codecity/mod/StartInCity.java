@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.CityLoader.Stage;
 import io.codecity.core.city.CityLoader.Step;
 import io.codecity.core.client.RepoAddress;
 import net.fabricmc.api.EnvType;
@@ -25,9 +26,10 @@ public final class StartInCity {
   /** Its folder. Not a name someone would give a world of their own. */
   static final String WORLD = "codecity-cities";
   private static final String NAME = "CodeCity";
-  private static final Step NOTHING_YET = new Step("", null);
 
   private static volatile RepoAddress next;
+  /** How far the load got before its world opened. */
+  private static volatile Stage reached;
   /** The way in that is going on, until the player's game has seen where it ended. */
   private static volatile Going going;
 
@@ -37,8 +39,9 @@ public final class StartInCity {
   private StartInCity() {}
 
   @Environment(EnvType.CLIENT)
-  static void open(Minecraft mc, Screen from, RepoAddress repo) {
+  static void open(Minecraft mc, Screen from, RepoAddress repo, Stage so) {
     next = repo;
+    reached = so;
     if (mc.getLevelSource().levelExists(WORLD)) {
       mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.gui.setScreen(from));
       return;
@@ -61,14 +64,14 @@ public final class StartInCity {
     var folder =
         player.level().getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
     if (!folder.endsWith(WORLD)) return;
-    going = new Going(repo, NOTHING_YET, null);
+    going = new Going(repo, new Step(reached), null);
     CityTravel.visit(
         player,
         repo,
         new CityTravel.Watcher() {
           @Override
           public void hears(ServerPlayer p, Step step) {
-            going = new Going(repo, step, null);
+            if (step.stage().compareTo(reached) >= 0) going = new Going(repo, step, null);
           }
 
           @Override

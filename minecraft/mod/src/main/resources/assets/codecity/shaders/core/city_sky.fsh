@@ -15,6 +15,10 @@ layout(location = 0) out vec4 fragColor;
 #define uAuroraIntensity ColorModulator.a
 #define uStarDensity ModelOffset.x
 #define uStarGlow ModelOffset.y
+// How many squares the nebula has along a side of the cube around the city, or 0 for none.
+#define uCells ModelOffset.z
+#define uSteps TextureMat[1].x
+#define uGreen TextureMat[1].y
 #define uFogColor TextureMat[0].rgb
 #define uFogStrength TextureMat[0].a
 
@@ -65,17 +69,30 @@ vec2 starCubeUV(vec3 d, float cells, out float face) {
   return (uv * 0.5 + 0.5) * cells;
 }
 
+// The middle of the square a direction is in.
+vec3 pixelated(vec3 d) {
+  if (uCells <= 0.0) return d;
+  float cells = max(1.0, floor(uCells));
+  float face;
+  vec2 uv = (floor(starCubeUV(d, cells, face)) + 0.5) / cells * 2.0 - 1.0;
+  float way = mod(face, 2.0) == 0.0 ? 1.0 : -1.0;
+  if (face < 2.0) return normalize(vec3(way, uv));
+  if (face < 4.0) return normalize(vec3(uv.x, way, uv.y));
+  return normalize(vec3(uv, way));
+}
+
 vec3 codecitySky(vec3 dir) {
   vec3 color = uSkyColor;
   if (uAuroraIntensity > 0.0) {
-    const vec3 GEM_CYAN    = vec3(0.149, 0.898, 1.000);
+    // Bluer than the gem's own, which turns a murky green this dark.
+    const vec3 GEM_BLUE    = vec3(0.120, 0.360, 1.000);
     const vec3 GEM_PURPLE  = vec3(0.600, 0.251, 1.000);
     const vec3 GEM_MAGENTA = vec3(1.000, 0.200, 0.549);
     const vec3 GEM_LIME    = vec3(0.749, 1.000, 0.200);
 
     const float SCALE = 1.6;
 
-    vec3 p = dir * SCALE;
+    vec3 p = pixelated(dir) * SCALE;
     float t = uTime * 0.006;
     vec3 q = vec3(
       auroraFbm(p + vec3(0.0, t, 0.0)),
@@ -89,11 +106,13 @@ vec3 codecitySky(vec3 dir) {
     );
     float f = auroraFbm(p + 2.0 * r);
     float h = clamp(0.5 + 1.0 * (r.x - 0.5) + 0.6 * (q.y - 0.5), 0.0, 1.0);
-    vec3 gem = GEM_CYAN;
+    h = floor(h * 2.0 * uSteps + 0.5) / (2.0 * uSteps);
+    vec3 gem = GEM_BLUE;
     gem = mix(gem, GEM_PURPLE, smoothstep(0.12, 0.40, h));
     gem = mix(gem, GEM_MAGENTA, smoothstep(0.40, 0.66, h));
-    gem = mix(gem, GEM_LIME, smoothstep(0.66, 0.90, h));
-    float energy = smoothstep(0.42, 0.85, f);
+    gem = mix(gem, GEM_LIME, smoothstep(1.0 - 0.34 * uGreen, 1.0, h) * step(0.001, uGreen));
+    // Clear steps, since a faint blend of colors goes muddy in the dark.
+    float energy = floor(smoothstep(0.42, 0.85, f) * uSteps + 0.5) / uSteps;
 
     color += gem * (energy * uAuroraIntensity);
   }

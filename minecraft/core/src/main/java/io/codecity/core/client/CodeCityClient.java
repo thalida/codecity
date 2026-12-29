@@ -1,5 +1,6 @@
 package io.codecity.core.client;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -21,6 +22,7 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Asks a CodeCity server about a repo. Sends only its address and branch, and a file's path. */
 public final class CodeCityClient implements ScanSource {
@@ -123,7 +125,13 @@ public final class CodeCityClient implements ScanSource {
       throws IOException, LoadException {
     for (SseReader.Event e = events.next(); e != null; e = events.next()) {
       switch (e.name()) {
-        case "clone-progress" -> onProgress.accept(new ScanProgress.Cloning(number(e, "percent")));
+        case "clone-progress" -> {
+          Integer sent = number(e, "mib");
+          Integer kept = number(e, "mb_on_disk");
+          onProgress.accept(
+              new ScanProgress.Cloning(
+                  text(e, "stage"), number(e, "percent"), sent != null ? sent : kept));
+        }
         case "scan-progress" ->
             onProgress.accept(new ScanProgress.Scanning(number(e, "files_scanned")));
         case "error" -> throw refused(object(e));
@@ -151,9 +159,17 @@ public final class CodeCityClient implements ScanSource {
 
   // Progress is only for show, so a number we can't read is just unknown.
   private static Integer number(SseReader.Event e, String key) {
+    return value(e, key, JsonElement::getAsInt);
+  }
+
+  private static String text(SseReader.Event e, String key) {
+    return value(e, key, JsonElement::getAsString);
+  }
+
+  private static <T> T value(SseReader.Event e, String key, Function<JsonElement, T> as) {
     try {
       JsonObject o = object(e);
-      return o.has(key) && o.get(key).isJsonPrimitive() ? o.get(key).getAsInt() : null;
+      return o.has(key) && o.get(key).isJsonPrimitive() ? as.apply(o.get(key)) : null;
     } catch (LoadException | RuntimeException ex) {
       return null;
     }

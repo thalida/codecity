@@ -34,8 +34,7 @@ public final class Tree {
   public sealed interface Part {
     record Wood(Axis along) implements Part {}
 
-    /** @param light from 0, under a bunch, to 1, on top of it */
-    record Leaves(double light) implements Part {}
+    record Leaves() implements Part {}
 
     /** @param thick how many of the eight layers that fill a block */
     record Snow(int thick) implements Part {}
@@ -142,8 +141,7 @@ public final class Tree {
           double up = y - hang * far;
           Spot s = trunk.apply(Math.max(0, y)).plus(x, Math.min(0, y), z).spot();
           if (up < 0 || up > tall || s.y() < 1 || s.y() > height) continue;
-          double light = Math.clamp(up / high + form.ragged() * (noise(s) - 0.5), 0, 1);
-          parts.merge(s, new Part.Leaves(light), Tree::lighter);
+          parts.putIfAbsent(s, new Part.Leaves());
         }
       }
   }
@@ -319,8 +317,7 @@ public final class Tree {
           double d = Math.sqrt((x * x + z * z) / (wide * wide) + y * y / (tall * tall));
           Spot s = b.at.plus(x, y, z).spot();
           if (s.y() < 1 || s.y() > height || d > 1 - form.ragged() * noise(s)) continue;
-          double light = Math.clamp(0.5 + 0.5 * y / high + form.ragged() * (noise(s) - 0.5), 0, 1);
-          parts.merge(s, new Part.Leaves(light), Tree::lighter);
+          parts.putIfAbsent(s, new Part.Leaves());
         }
   }
 
@@ -339,12 +336,8 @@ public final class Tree {
       double edge = Math.min(1, Math.hypot(s.x(), s.z()) / reach);
       int far = (int) (height * form.drape() * edge * (0.4 + 0.6 * luck / form.strands()));
       for (int n = 1; n <= far && s.y() - n >= 2; n++)
-        if (parts.putIfAbsent(new Spot(s.x(), s.y() - n, s.z()), new Part.Leaves(0)) != null) break;
+        if (parts.putIfAbsent(new Spot(s.x(), s.y() - n, s.z()), new Part.Leaves()) != null) break;
     }
-  }
-
-  private static Part lighter(Part a, Part b) {
-    return a instanceof Part.Leaves x && b instanceof Part.Leaves y && y.light() > x.light() ? b : a;
   }
 
   /** From 0 to 1, the same for the same block of the same tree. */

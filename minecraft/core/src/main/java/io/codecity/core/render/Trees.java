@@ -135,21 +135,22 @@ public final class Trees {
     return wood != null ? wood : leaves != null ? leaves : under;
   }
 
+  /** Every part of a tree, counted from its trunk on the ground. */
+  public static Map<Spot, Part> shape(CityTree t, TreeLook look) {
+    return Tree.grow(t.seed(), t.height(), t.width(), look.form(t.grown(), t.when()));
+  }
+
   private Grown grown(CityTree t, ToIntFunction<CityTree> foot) {
     synchronized (grown) {
       Grown known = grown.get(t);
       if (known != null) return known;
     }
-    Map<Spot, Part> parts = parts(t, look);
+    Map<Spot, Part> parts = shape(t, look);
     Grown now = new Grown(foot.applyAsInt(t), parts, lights(parts, look));
     synchronized (grown) {
       grown.put(t, now);
     }
     return now;
-  }
-
-  private static Map<Spot, Part> parts(CityTree t, TreeLook look) {
-    return Tree.grow(t.seed(), t.height(), t.width(), look.form(t.grown(), t.when()));
   }
 
   private static Set<Spot> lights(Map<Spot, Part> tree, TreeLook look) {
@@ -159,7 +160,7 @@ public final class Trees {
   /** One tree by itself on level ground, whose lowest blocks are at 0. */
   public static Map<Spot, String> alone(CityTree t, TreeLook look) {
     Map<Spot, String> out = new HashMap<>();
-    Map<Spot, Part> tree = parts(t, look);
+    Map<Spot, Part> tree = shape(t, look);
     lights(tree, look).forEach(s -> out.put(s, light(look)));
     tree
         .forEach(
@@ -180,7 +181,7 @@ public final class Trees {
     return switch (part) {
       case Part.Wood w -> wood(look.wood(t.when()), w.along());
       case Part.Snow s -> Litter.snow(s.thick());
-      case Part.Leaves l -> leaves(look.leaves(t.when(), l.light()));
+      case Part.Leaves l -> leaves(look.leaves(t.when()));
     };
   }
 

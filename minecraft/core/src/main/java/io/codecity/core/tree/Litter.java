@@ -32,7 +32,8 @@ public final class Litter {
     double here = look.litterAmount() * (1 - far * far);
     if (patches(t.seed(), x, z) >= here) return null;
     int pieces = 1 + (int) (random.nextDouble() * here * MOST);
-    return block(look.litter(t.when()), Math.min(MOST, pieces), WAYS.get(random.nextInt(4)));
+    double from = patches(~t.seed(), x, z);
+    return block(look.litter(t.when(), from), Math.min(MOST, pieces), WAYS.get(random.nextInt(4)));
   }
 
   /** From 0 to 1, and about the same a step away, so it lies in patches and not in specks. */

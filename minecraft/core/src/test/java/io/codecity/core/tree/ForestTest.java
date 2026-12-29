@@ -1,6 +1,7 @@
 package io.codecity.core.tree;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.city.City;
@@ -134,9 +135,20 @@ class ForestTest {
 
   @Test
   void theLeavesFollowTheYear() {
-    assertEquals(LOOK.months().getFirst(), LOOK.leaves(0.5, 0.5));
-    assertEquals(LOOK.months().getLast(), LOOK.leaves(0.1, 0));
-    assertEquals(LOOK.months().getFirst(), LOOK.leaves(11.9, 1));
+    assertEquals(LOOK.months().getFirst(), LOOK.leaves(0.1));
+    assertEquals(LOOK.months().getLast(), LOOK.leaves(11.9));
+  }
+
+  /** The leaves are one kind, and near a new season only what lies on them and under them mixes. */
+  @Test
+  void onlySnowAndLitterMixNearANewSeason() {
+    double spring = 2.01;
+    double june = 5.5;
+    assertTrue(LOOK.form(1, spring).snow() > 0, "No snow left on the first cherry trees");
+    assertEquals(0.0, LOOK.form(1, june).snow());
+    assertTrue(LOOK.form(1, 0.5).snow() > LOOK.form(1, spring).snow());
+    assertNotEquals(LOOK.litter(spring, 0), LOOK.litter(spring, 1));
+    assertEquals(LOOK.litter(june + 1, 0), LOOK.litter(june + 1, 1));
   }
 
   /** The most commits a scan can have. */

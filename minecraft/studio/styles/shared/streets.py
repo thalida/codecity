@@ -17,6 +17,7 @@ class Road:
     def __init__(self, wide, deep, use="street"):
         self.wide, self.deep, self.use = wide, deep, use
         self.blocks, self.marks, self.often = {}, {}, 1
+        self.swept = set()  # spots where nothing gathers
         self.across, self.back, self.up = [(wide // 2, wide // 2)], [], []
         self.below = 1  # rows that replace the ground
 
@@ -50,7 +51,7 @@ class Road:
         `edge` of a side it gets thicker."""
         for x, y, z in list(self.blocks):
             lawn = self.blocks[x, y, z] == "minecraft:" + GRASS[0] and (x, y, z) not in self.marks
-            if y or lawn or (x, 1, z) in self.blocks or self.marks.get((x, y, z)) in GEM_FLOOR:
+            if y or lawn or (x, z) in self.swept or (x, 1, z) in self.blocks or self.marks.get((x, y, z)) in GEM_FLOOR:
                 continue
             side = "edge" if min(x, self.wide - 1 - x) < edge else "road"
             if (x * 7 + z * 13 + x * z * 5) % 11 < 6:
@@ -62,6 +63,7 @@ class Road:
         """The same road seen in a mirror, for a gate whose sides differ."""
         r = Road(self.wide, self.deep, self.use)
         r.often, r.across, r.back, r.up = self.often, self.across, self.back, self.up
+        r.swept = {(self.wide - 1 - x, z) for x, z in self.swept}
         for (x, y, z), block in self.blocks.items():
             r.put(self.wide - 1 - x, y, z, mirrored(block).removeprefix("minecraft:"), self.marks.get((x, y, z)))
         return r
@@ -71,6 +73,15 @@ class Road:
         for x, z, soil, plant in spots:
             self.put(x, 0, z, *soil)
             self.put(x, 1, z, *plant)
+
+    def inlay(self, z, radius, spot):
+        """A pattern set flat into the middle of the road, which stays swept so it can be seen. spot(x, z)
+        says each spot's block, counting from its middle, or None to leave the road as it is."""
+        for a in range(-radius, radius + 1):
+            for b in range(-radius, radius + 1):
+                if block := spot(a, b):
+                    self.put(self.wide // 2 + a, 0, z + b, *block)
+                    self.swept.add((self.wide // 2 + a, z + b))
 
     def lift(self, y, by, zs):
         """Makes what stands in these rows taller: from y up it moves up, over copies of the layer below."""

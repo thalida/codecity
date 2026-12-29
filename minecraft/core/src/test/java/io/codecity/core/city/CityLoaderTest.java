@@ -94,10 +94,11 @@ class CityLoaderTest {
     loader =
         new CityLoader(
             (r, progress) -> {
-              progress.accept(new ScanProgress.Cloning(null));
-              progress.accept(new ScanProgress.Cloning(42));
+              progress.accept(new ScanProgress.Cloning(null, null, null));
+              progress.accept(new ScanProgress.Cloning("receiving", 42, 1310));
               progress.accept(new ScanProgress.Scanning(null));
               progress.accept(new ScanProgress.Scanning(1310));
+              progress.accept(new ScanProgress.Cloning("updating", 1, null));
               return scan(3);
             },
             2,
@@ -106,8 +107,8 @@ class CityLoaderTest {
     City c = loader.load(repo("x"), ada, seen::add).join().city();
     assertEquals(
         List.of(
-            "Asking CodeCity…", "Cloning…", "Cloning… 42%", "Scanning…", "Scanning… 1,310 files",
-            "Laying out streets…"),
+            "Resolving source…", "Cloning…", "Cloning… Downloading 42% · 1,310 MB",
+            "Scanning files…", "Scanning files… 1,310 files", "Building city…"),
         seen.stream().map(CityLoader.Step::says).toList());
     assertEquals(
         List.of(42),
@@ -169,13 +170,13 @@ class CityLoaderTest {
     List<String> fourth = new CopyOnWriteArrayList<>();
     CompletableFuture<?> c = loader.load(repo("z"), cy, s -> third.add(s.says()));
     CompletableFuture<?> d = loader.load(repo("w"), di, s -> fourth.add(s.says()));
-    assertEquals(List.of("Waiting… 1 ahead of you"), third);
-    assertEquals(List.of("Waiting… 2 ahead of you"), fourth);
+    assertEquals(List.of("Resolving source… 1 ahead of you"), third);
+    assertEquals(List.of("Resolving source… 2 ahead of you"), fourth);
     assertEquals(2, fetches.get());
     release.countDown();
     c.join();
     d.join();
-    assertEquals("Laying out streets…", fourth.getLast());
+    assertEquals("Building city…", fourth.getLast());
   }
 
   @Test

@@ -179,6 +179,7 @@
     "glow vines",
     "glow lichen",
     "mushrooms",
+    "road inlay",
     "wayside plants",
     "wild crystal",
     "wild crystal tip",
@@ -2916,6 +2917,39 @@
             {
               "block": "air",
               "percent": 35
+            }
+          ]
+        },
+        "road inlay": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 96
+            },
+            {
+              "block": "moss_block",
+              "percent": 4
+            }
+          ],
+          "100": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 58
+            },
+            {
+              "block": "tuff",
+              "percent": 28
+            },
+            {
+              "block": "moss_block",
+              "percent": 14
             }
           ]
         },
@@ -7283,6 +7317,39 @@
             }
           ]
         },
+        "road inlay": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 96
+            },
+            {
+              "block": "moss_block",
+              "percent": 4
+            }
+          ],
+          "100": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 58
+            },
+            {
+              "block": "tuff",
+              "percent": 28
+            },
+            {
+              "block": "moss_block",
+              "percent": 14
+            }
+          ]
+        },
         "wayside plants": {
           "patch": 1,
           "0": [
@@ -11541,6 +11608,39 @@
             }
           ]
         },
+        "road inlay": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 96
+            },
+            {
+              "block": "moss_block",
+              "percent": 4
+            }
+          ],
+          "100": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 58
+            },
+            {
+              "block": "tuff",
+              "percent": 28
+            },
+            {
+              "block": "moss_block",
+              "percent": 14
+            }
+          ]
+        },
         "wayside plants": {
           "patch": 1,
           "0": [
@@ -15786,6 +15886,39 @@
             {
               "block": "air",
               "percent": 35
+            }
+          ]
+        },
+        "road inlay": {
+          "patch": 3,
+          "0": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 96
+            },
+            {
+              "block": "moss_block",
+              "percent": 4
+            }
+          ],
+          "100": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 58
+            },
+            {
+              "block": "tuff",
+              "percent": 28
+            },
+            {
+              "block": "moss_block",
+              "percent": 14
             }
           ]
         },

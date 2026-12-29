@@ -5,8 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
-import io.codecity.core.tree.CityTree;
-import io.codecity.core.tree.TreeForm;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -72,14 +70,16 @@ public final class Hover {
     HoverLook look = SettingsLoader.hover();
     step(look, now - last);
     last = now;
-    if (look.ring().thick() == 0 || LIT.isEmpty()) return;
+    if (LIT.isEmpty()) return;
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     LIT.forEach(
         (what, lit) -> {
           if (what instanceof CityIcons.Icon file)
             ring(frame, file.base(), file.doorY(), look.ring(), lit, eye);
-          if (what instanceof CityForest.Standing t)
-            ring(frame, trunk(t.tree()), t.foot() + 1, look.ring(), lit, eye);
+          if (what instanceof CityIcons.Street street)
+            ring(frame, street.road(), street.ground(), look.ring(), lit, eye);
+          if (what instanceof CityForest.Standing t && look.trees())
+            TreeOutline.draw(frame, t, look.ring().color());
         });
   }
 
@@ -95,19 +95,16 @@ public final class Hover {
     LIT.entrySet().removeIf(e -> e.getValue() == 0 && !on.contains(e.getKey()));
   }
 
-  /** The ground its trunk and roots take. */
-  private static BlockRect trunk(CityTree t) {
-    TreeForm form = SettingsLoader.trees().form(t.grown(), t.when());
-    int out = (int) Math.round(t.height() * form.trunk() / 2 * (1 + form.roots()));
-    return new BlockRect(t.x() - out, t.z() - out, t.x() + out + 1, t.z() + out + 1);
-  }
-
   /** A solid line around some ground. */
   private static void ring(
       LevelSubmitContext frame, BlockRect r, double foot, HoverLook.Ring ring, double lit,
       Vec3 eye) {
-    Vec3 middle = new Vec3((r.minX() + r.maxX()) / 2.0, foot, (r.minZ() + r.maxZ()) / 2.0);
-    float thick = (float) ring.thick(eye.distanceTo(middle));
+    if (ring.thick() == 0) return;
+    // By its nearest bit, as a long street can start right here and end far away.
+    Vec3 near =
+        new Vec3(
+            Math.clamp(eye.x, r.minX(), r.maxX()), foot, Math.clamp(eye.z, r.minZ(), r.maxZ()));
+    float thick = (float) ring.thick(eye.distanceTo(near));
     int color = ARGB.color((int) (255 * lit * ring.light()), ring.color());
     float low = (float) (foot + ring.lift() - eye.y);
     float high = low + thick;

@@ -11,14 +11,16 @@ package io.codecity.core.settings;
  * @param pulse how much of that comes and goes, from 0 to 1
  * @param flicker how much they blink on top of it, from 0 to 1
  * @param low how high the lowest ones fly, as a share of their tree's height
- * @param near how close the closest ones circle, where 1 is right at the tip of the leaves
+ * @param near how close the closest ones circle, where 1 just clears the leaves they pass
+ * @param tilt how far their paths can lean, in degrees
  * @param glow how many times wider their light is than they are
  * @param trees how many trees have theirs drawn at once
+ * @param line how thick the line along the path of one is, in blocks, or 0 for none
  */
 public record FireflyLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double glow, int trees) {
+    double near, double far, double tilt, double glow, int trees, double line) {
 
   /** @param share how many commits an author has, as a share of whoever has the most */
   public double size(double share) {
