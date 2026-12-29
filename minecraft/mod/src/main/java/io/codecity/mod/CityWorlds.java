@@ -40,6 +40,7 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -218,12 +219,14 @@ public final class CityWorlds {
             super.tickChunk(chunk, 0);
           }
 
-          /** Whoever or whatever asks: a button may click, but nothing breaks, opens or is built. */
+          /** Whoever asks: a fence may join its neighbor, but nothing breaks, opens or is built. */
           @Override
           public boolean setBlock(BlockPos at, BlockState state, int flags, int more) {
             BlockState is = getBlockState(at);
             return state.is(is.getBlock())
-                && state.getCollisionShape(this, at).equals(is.getCollisionShape(this, at))
+                && state
+                    .getOptionalValue(BlockStateProperties.OPEN)
+                    .equals(is.getOptionalValue(BlockStateProperties.OPEN))
                 && super.setBlock(at, state, flags, more);
           }
 

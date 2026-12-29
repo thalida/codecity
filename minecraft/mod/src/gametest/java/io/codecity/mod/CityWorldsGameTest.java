@@ -169,6 +169,24 @@ public class CityWorldsGameTest {
     helper.succeed();
   }
 
+  /** The game joins these to their neighbors once a chunk is live. */
+  @GameTest(maxTicks = 1200)
+  public void fencesWallsAndPanesJoinInACity(GameTestHelper helper) {
+    ServerLevel city = worlds(helper).open(TestCities.save(server(helper), "joins", "one-file"));
+    BlockPos at = new BlockPos(-20, 5, 0);
+    for (Block block :
+        List.of(
+            Blocks.SPRUCE_FENCE, Blocks.COBBLESTONE_WALL, Blocks.GLASS_PANE, Blocks.IRON_BARS)) {
+      put(city, at, block);
+      put(city, at.east(), block);
+      BlockState alone = city.getBlockState(at);
+      Block.updateOrDestroy(
+          alone, Block.updateFromNeighbourShapes(alone, city, at), city, at, Block.UPDATE_ALL);
+      helper.assertFalse(city.getBlockState(at) == alone, block + " stands alone");
+    }
+    helper.succeed();
+  }
+
   private static void use(TestPlayer player, ServerLevel level, BlockPos at) {
     player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 2.5, Set.of(), 180, 0, true);
     player.gameMode.useItemOn(
