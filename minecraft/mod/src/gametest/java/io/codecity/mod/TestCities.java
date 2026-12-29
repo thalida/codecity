@@ -29,7 +29,7 @@ final class TestCities {
           ManifestParser.parse(new StringReader(manifest(parityCase))),
           SettingsLoader.worldLayout(),
           SettingsLoader.worldPlaza(),
-          SettingsLoader.paletteDefaults(),
+          SettingsLoader.paletteDefaults(), SettingsLoader.trees(),
           Styles.NONE);
     } catch (Exception e) {
       throw new IllegalStateException(e);

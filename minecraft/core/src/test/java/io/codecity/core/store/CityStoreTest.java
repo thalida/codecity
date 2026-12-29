@@ -46,7 +46,8 @@ class CityStoreTest {
     City c = CityFactoryTest.city(parityCase);
     City named =
         new City(
-            "a/" + name, repo(name), "sig", c.buildings(), c.streets(), c.plaza(), c.bounds());
+            "a/" + name, repo(name), "sig", c.buildings(), c.streets(), c.plaza(), c.bounds(),
+            c.trees());
     return new CityLoader.Loaded(named, ("scan of " + name).getBytes(StandardCharsets.UTF_8));
   }
 
@@ -168,7 +169,7 @@ class CityStoreTest {
             ManifestParser.parseReply(new StringReader(reply)),
             SettingsLoader.worldLayout(),
             SettingsLoader.worldPlaza(),
-            SettingsLoader.paletteDefaults(),
+            SettingsLoader.paletteDefaults(), SettingsLoader.trees(),
             Styles.NONE);
     return new CityLoader.Loaded(city, reply.getBytes(StandardCharsets.UTF_8));
   }

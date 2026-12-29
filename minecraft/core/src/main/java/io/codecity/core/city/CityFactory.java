@@ -17,6 +17,8 @@ import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.TreeNode;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PaletteSettings;
+import io.codecity.core.settings.TreeLook;
+import io.codecity.core.tree.Forest;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -41,12 +43,13 @@ public final class CityFactory {
    */
   public static City build(
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
-      PaletteSettings palette, Styles styles) {
+      PaletteSettings palette, TreeLook trees, Styles styles) {
     City city = build(repo, m, settings, start, palette, styles.eras(), Map.of());
     // Which gate a street gets depends on everything in its folder, so on a city that's there.
     Map<String, Integer> depths = styles.gates().apply(city);
-    if (depths.isEmpty()) return city;
-    return build(repo, m, settings, start, palette, styles.eras(), depths);
+    if (!depths.isEmpty())
+      city = build(repo, m, settings, start, palette, styles.eras(), depths);
+    return city.with(Forest.plant(city, m, trees));
   }
 
   private static City build(
@@ -108,7 +111,8 @@ public final class CityFactory {
         List.copyOf(buildings),
         List.copyOf(streets),
         plaza,
-        bounds);
+        bounds,
+        List.of());
   }
 
   private static Rect turned(Rect r) {

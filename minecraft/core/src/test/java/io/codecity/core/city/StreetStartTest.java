@@ -32,7 +32,7 @@ class StreetStartTest {
     City city =
         CityFactory.build(
             CityFactoryTest.REPO, Fixtures.manifest(name), S, SettingsLoader.worldPlaza(),
-            SettingsLoader.paletteDefaults(), styles);
+            SettingsLoader.paletteDefaults(), SettingsLoader.trees(), styles);
     Map<String, Integer> deep = styles.gates().apply(city);
     int exact = 0;
     for (StreetPlan p : StreetPlan.of(city)) {
@@ -51,7 +51,7 @@ class StreetStartTest {
     assertTrue(exact > 0, "no street starts as soon as it can");
     assertEquals(city, CityFactory.build(
         CityFactoryTest.REPO, Fixtures.manifest(name), S, SettingsLoader.worldPlaza(),
-        SettingsLoader.paletteDefaults(), styles));
+        SettingsLoader.paletteDefaults(), SettingsLoader.trees(), styles));
   }
 
   /** How many blocks past the entrance this begins. */

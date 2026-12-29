@@ -253,6 +253,7 @@ public final class CityStore {
                     SettingsLoader.worldLayout(),
                     SettingsLoader.worldPlaza(),
                     SettingsLoader.worldPalette(),
+                    SettingsLoader.trees(),
                     styles);
               }
             });

@@ -73,6 +73,18 @@ public final class Tree {
     return tree.parts;
   }
 
+  /** About how far from the foot of its trunk a tree's leaves get. */
+  public static double reach(double height, double width, TreeForm form) {
+    return width / 2 + form.lean() * height / 2;
+  }
+
+  /** How far from the foot of its trunk any of its blocks can be. */
+  public static double farthest(double height, double width, TreeForm form) {
+    double drift = (form.lean() + form.twist()) * height * 1.3;
+    double roots = height * form.trunk() * (1 + form.roots());
+    return Math.max(width / 2 + drift, roots) + 2;
+  }
+
   private void grow() {
     double way = random.nextDouble(2 * Math.PI);
     double phase = random.nextDouble(2 * Math.PI);

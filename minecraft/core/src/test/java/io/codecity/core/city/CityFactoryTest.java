@@ -38,7 +38,7 @@ public class CityFactoryTest {
         m,
         settings,
         Fixtures.START,
-        SettingsLoader.paletteDefaults(),
+        SettingsLoader.paletteDefaults(), SettingsLoader.trees(),
         Styles.NONE);
   }
 
@@ -54,7 +54,7 @@ public class CityFactoryTest {
             Fixtures.manifest("weighted-200"),
             SettingsLoader.worldLayout(),
             new StartArea(100, 112),
-            SettingsLoader.paletteDefaults(),
+            SettingsLoader.paletteDefaults(), SettingsLoader.trees(),
         Styles.NONE);
     assertEquals(new BlockRect(-12, 0, 13, 28), c.plaza());
     BlockRect main =

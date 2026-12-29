@@ -7,12 +7,15 @@ import com.google.gson.JsonPrimitive;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
+import io.codecity.core.tree.TreeForm;
 import io.codecity.core.render.Plains;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.time.Month;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -438,6 +441,38 @@ public final class SettingsLoader {
         number(world, own, "CALM"),
         number(world, own, "DRIFTS"),
         number(world, own, "ERAS"));
+  }
+
+  /** How commits grow around a city. */
+  public static TreeLook trees() {
+    String web = "TREES";
+    String own = "FOREST";
+    return new TreeLook(
+        value(world, web, "ENABLED").getAsBoolean(),
+        number(world, web, "MIN_HEIGHT") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "MAX_HEIGHT") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "HALF_LIFE_DAYS"),
+        number(world, web, "MIN_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "MAX_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "WIDTH_AGE_FLOOR"),
+        number(world, web, "CITY_CLEARANCE_PERCENT") / 100,
+        number(world, web, "DENSITY_FALLOFF"),
+        number(world, own, "APART"),
+        number(world, own, "TOGETHER"),
+        number(world, own, "BLEND"),
+        value(world, own, "WOOD").getAsString(),
+        Arrays.stream(Month.values())
+            .map(m -> value(world, "LEAVES", m.name()).getAsString())
+            .toList(),
+        treeForm("YOUNG_TREES"),
+        treeForm("OLD_TREES"));
+  }
+
+  private static TreeForm treeForm(String own) {
+    return new TreeForm(
+        number(world, own, "LEAN"), number(world, own, "TWIST"), number(world, own, "BARE"),
+        number(world, own, "TRUNK"), number(world, own, "BRANCHES"), number(world, own, "RISE"),
+        number(world, own, "CLUMPS"), number(world, own, "RAGGED"), number(world, own, "ROOTS"));
   }
 
   /** The two colors a city's grass goes between. */

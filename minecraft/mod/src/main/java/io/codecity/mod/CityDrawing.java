@@ -32,7 +32,8 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
     CityRenderer ground =
         new CityRenderer(
             city, SettingsLoader.worldHalo(), SettingsLoader.plains(),
-            CityLand.of(game, city.name().hashCode()), b -> !buildings.stands(b));
+            CityLand.of(game, city.name().hashCode()), SettingsLoader.trees(),
+            b -> !buildings.stands(b));
     return new CityDrawing(city, ground, buildings, new CityStreets(city, packs, builder, buildings));
   }
 
@@ -56,6 +57,8 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
         name,
         n ->
             parse(n)
+                // Not every block has the state a tree asks for, such as one that isn't leaves.
+                .or(() -> parse(n.replaceAll("\\[.*", "")))
                 .orElseGet(
                     () -> {
                       CodeCityMod.LOG.error("No block called {}; using stone", n);

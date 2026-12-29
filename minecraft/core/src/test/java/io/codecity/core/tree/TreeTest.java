@@ -33,8 +33,7 @@ class TreeTest {
       assertTrue(top <= height && top > height * 0.7, height + " grew to " + top);
       double far =
           tree.keySet().stream().mapToDouble(s -> Math.hypot(s.x(), s.z())).max().orElseThrow();
-      double lean = (FORM.lean() + FORM.twist()) * height * 1.3;
-      assertTrue(far <= width / 2 + lean + 2, width + " wide reached " + far);
+      assertTrue(far <= Tree.farthest(height, width, FORM), width + " wide reached " + far);
     }
   }
 

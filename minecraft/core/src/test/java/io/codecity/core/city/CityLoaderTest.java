@@ -56,7 +56,7 @@ class CityLoaderTest {
     }
     DirNode root = new DirNode("r", ".", list, files, files);
     RangeStat one = new RangeStat(9, 9);
-    return new CodeCityClient.Scan(new Manifest(root, one, one, null, "sig"), new byte[] {1});
+    return new CodeCityClient.Scan(new Manifest(root, one, one, null, "sig", List.of()), new byte[] {1});
   }
 
   private CompletableFuture<CityLoader.Loaded> load(String name, UUID player) {

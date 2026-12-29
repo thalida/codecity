@@ -154,7 +154,8 @@ public final class CityLoader implements AutoCloseable {
     job.say("Laying out streets…");
     City city =
         CityFactory.build(
-            job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette, styles);
+            job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette,
+            SettingsLoader.trees(), styles);
     checkFits(city.bounds());
     LOG.log(
         Level.INFO,

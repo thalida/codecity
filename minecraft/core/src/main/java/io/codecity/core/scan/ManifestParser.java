@@ -52,6 +52,7 @@ public final class ManifestParser {
     RangeStat bytes = SAFE_RANGE;
     String scannedAt = null;
     String signature = null;
+    List<Commit> commits = List.of();
     in.beginObject();
     while (in.hasNext()) {
       String key = in.nextName();
@@ -60,6 +61,7 @@ public final class ManifestParser {
         case "tree" -> tree = tree();
         case "scanned_at" -> scannedAt = in.nextString();
         case "content_signature" -> signature = in.nextString();
+        case "commits" -> commits = commits();
         case "stats" -> {
           in.beginObject();
           while (in.hasNext()) {
@@ -78,13 +80,50 @@ public final class ManifestParser {
     }
     in.endObject();
     if (tree == null) throw new ManifestFormatException("The scan has no files in it");
-    return new Manifest(tree, lines, bytes, scannedAt, signature);
+    return new Manifest(tree, lines, bytes, scannedAt, signature, commits);
   }
 
   private boolean skippedNull() throws IOException {
     if (in.peek() != JsonToken.NULL) return false;
     in.nextNull();
     return true;
+  }
+
+  private List<Commit> commits() throws IOException {
+    List<Commit> out = new ArrayList<>();
+    in.beginArray();
+    while (in.hasNext()) {
+      String sha = "";
+      String date = null;
+      int files = 0;
+      List<String> authors = List.of();
+      String subject = "";
+      in.beginObject();
+      while (in.hasNext()) {
+        String key = in.nextName();
+        if (skippedNull()) continue;
+        switch (key) {
+          case "sha" -> sha = in.nextString();
+          case "date" -> date = in.nextString();
+          case "files" -> files = in.nextInt();
+          case "authors" -> authors = names();
+          case "subject" -> subject = in.nextString();
+          default -> in.skipValue();
+        }
+      }
+      in.endObject();
+      out.add(new Commit(sha, date, files, authors, subject));
+    }
+    in.endArray();
+    return List.copyOf(out);
+  }
+
+  private List<String> names() throws IOException {
+    List<String> names = new ArrayList<>();
+    in.beginArray();
+    while (in.hasNext()) names.add(in.nextString());
+    in.endArray();
+    return List.copyOf(names);
   }
 
   private RangeStat range() throws IOException {

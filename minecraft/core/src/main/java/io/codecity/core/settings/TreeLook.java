@@ -1,0 +1,55 @@
+package io.codecity.core.settings;
+
+import io.codecity.core.tree.TreeForm;
+import java.util.List;
+
+/**
+ * How a repo's commits grow as trees, in blocks.
+ *
+ * @param low how tall one from today is
+ * @param high how tall one can get
+ * @param halfLife after how many days one is halfway there
+ * @param narrow how wide the leaves of a small commit get
+ * @param wide how wide those of the biggest one get
+ * @param youngWidth how much of that width one from today has, from 0 to 1
+ * @param clear how far leaves stay off anything built, as a share of the city's longer side
+ * @param hug how much trees would rather be close to the city than at the place of their age
+ * @param apart room between trees of different days, where 1 is leaves that touch
+ * @param together the same between trees of one day
+ * @param blend how much of the months beside its own a tree has, from 0 to 1
+ * @param months the leaves of each month, from January to December
+ */
+public record TreeLook(
+    boolean shown, double low, double high, double halfLife, double narrow, double wide,
+    double youngWidth, double clear, double hug, double apart, double together, double blend,
+    String wood, List<String> months, TreeForm young, TreeForm old) {
+
+  /** How grown a tree is after so many days, from 0 to 1. */
+  public double grown(double days) {
+    return days / (days + halfLife);
+  }
+
+  public double height(double grown) {
+    return low + (high - low) * grown;
+  }
+
+  /** @param share how big its commit is, from 0 to 1 */
+  public double width(double grown, double share) {
+    return (narrow + (wide - narrow) * share) * (youngWidth + (1 - youngWidth) * grown);
+  }
+
+  public TreeForm form(double grown) {
+    return TreeForm.between(young, old, grown);
+  }
+
+  /**
+   * The leaves of a tree. Its top is a little ahead of the rest, so one month turns into the next.
+   *
+   * @param when from 0, the first of January, to 12, the end of December
+   * @param light from 0, under a bunch, to 1, on top of it
+   */
+  public String leaves(double when, double light) {
+    double at = when + (light - 0.5) * blend;
+    return months.get(Math.floorMod((int) Math.floor(at), months.size()));
+  }
+}

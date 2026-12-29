@@ -4,6 +4,8 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.TreeLook;
+import io.codecity.core.tree.CityTree;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -42,6 +44,8 @@ public final class CityRenderer {
   private static final int BARRIER_HEIGHT = 2;
   private static final int BARRIER_ROOM = 3;
   static final int CHUNK = 16;
+  /** In place of a height, where a city has something of its own. */
+  static final int BUILT = Integer.MAX_VALUE;
 
   /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
@@ -53,6 +57,7 @@ public final class CityRenderer {
   private final Predicate<CityBuilding> box;
   private final int reach;
   private final Plains plains;
+  private final Trees trees;
   private final Map<Long, Contents> chunks = new HashMap<>();
   private final Set<String> palette;
 
@@ -61,18 +66,20 @@ public final class CityRenderer {
    * @param box which buildings could not be made
    */
   public CityRenderer(
-      City city, int haloBlocks, Plains.Land land, Plains.Shape shape,
+      City city, int haloBlocks, Plains.Land land, Plains.Shape shape, TreeLook look,
       Predicate<CityBuilding> box) {
     this.city = city;
     this.halo = haloBlocks;
     this.box = box;
     this.reach = land.reach();
     this.plains = new Plains(land, shape);
+    this.trees = new Trees(city.trees(), look);
 
     Set<String> blocks =
         new TreeSet<>(
             List.of(ROAD, PLAZA, LOT, PAVING, GRASS, DIRT, STONE, BEDROCK));
     blocks.addAll(BARRIER);
+    if (!city.trees().isEmpty()) blocks.addAll(Trees.palette(look));
     for (CityBuilding b : city.buildings()) {
       forEachChunk(b.base().grow(halo), key -> contents(key).buildings.add(b));
       blocks.add(b.wall());
@@ -120,7 +127,7 @@ public final class CityRenderer {
     }
   }
 
-  private static long key(int chunkX, int chunkZ) {
+  static long key(int chunkX, int chunkZ) {
     return ((long) chunkX << 32) | (chunkZ & 0xffffffffL);
   }
 
@@ -139,13 +146,23 @@ public final class CityRenderer {
     int z0 = chunkZ * CHUNK;
     BlockRect chunk = new BlockRect(x0, z0, x0 + CHUNK, z0 + CHUNK);
     Contents here = chunks.getOrDefault(key(chunkX, chunkZ), NOTHING);
-    ground(chunk, here, out);
+    int[] heights = ground(chunk, here, out);
+    trees.draw(chunk, heights, this::foot, out);
     for (CityBuilding b : here.buildings) {
       if (!b.lot() && b.base().overlaps(chunk) && box.test(b)) building(b, chunk, out);
     }
   }
 
-  private void ground(BlockRect chunk, Contents here, BlockSink out) {
+  /** How high the ground is where a tree stands, which may be in a chunk that isn't there yet. */
+  private int foot(CityTree t) {
+    int cx = t.x() >> 4;
+    int cz = t.z() >> 4;
+    double natural =
+        plains.natural(cx, cz)[(t.z() - cz * CHUNK) * CHUNK + t.x() - cx * CHUNK];
+    return plains.height(t.x(), t.z(), natural, built(cx, cz));
+  }
+
+  private int[] ground(BlockRect chunk, Contents here, BlockSink out) {
     // Painted lowest layer first, so the last to claim a block keeps it.
     String[] top = new String[CHUNK * CHUNK];
     if (halo > 0) {
@@ -161,12 +178,14 @@ public final class CityRenderer {
     boolean open = Arrays.stream(top).anyMatch(Objects::isNull);
     double[] natural =
         open ? plains.natural(chunk.minX() / CHUNK, chunk.minZ() / CHUNK) : new double[top.length];
+    int[] heights = new int[top.length];
     for (int i = 0; i < top.length; i++) {
       int x = chunk.minX() + i % CHUNK;
       int z = chunk.minZ() + i / CHUNK;
       int height = 0;
+      heights[i] = BUILT;
       if (top[i] == null) {
-        height = plains.height(x, z, natural[i], built);
+        height = heights[i] = plains.height(x, z, natural[i], built);
         top[i] = GRASS;
       }
       out.set(x, height, z, top[i]);
@@ -174,6 +193,7 @@ public final class CityRenderer {
         out.set(x, y, z, y >= height - DIRT_DEPTH ? DIRT : STONE);
       out.set(x, BOTTOM, z, BEDROCK);
     }
+    return heights;
   }
 
   private static void fill(String[] top, BlockRect chunk, BlockRect area, String block) {

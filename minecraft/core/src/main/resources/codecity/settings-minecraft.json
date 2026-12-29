@@ -66,5 +66,10 @@
     "FONT_SIZE": 48,
     "HEIGHT_PCT": 58,
     "OPACITY": 1
+  },
+  "TREES": {
+    "HALF_LIFE_DAYS": 60,
+    "WIDTH_AGE_FLOOR": 0.25,
+    "CITY_CLEARANCE_PERCENT": 0
   }
 }

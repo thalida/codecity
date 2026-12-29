@@ -351,7 +351,7 @@ public class CityWorldsGameTest {
         new HashSet<>(
             new CityRenderer(
                     TestCities.build("palette", "edge-files"), 6, SettingsLoader.plains(),
-                    Plains.Shape.FLAT, b -> true)
+                    Plains.Shape.FLAT, SettingsLoader.trees(), b -> true)
                 .palette());
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
