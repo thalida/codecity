@@ -8,7 +8,7 @@ catch-all that owns every non-`/api` path and must come last.
 | ------------- | ------------------------------------------------------------------ |
 | `manifest.py` | `/api/manifest`, `/api/manifest/signature`, `/api/manifest/cached` |
 | `timeline.py` | `/api/timeline`                                                    |
-| `file.py`     | `/api/file`, `/api/fingerprint`                                    |
+| `file.py`     | `/api/file`, `/api/fingerprint`, `/api/glyph`                      |
 | `commit.py`   | `/api/commit`                                                      |
 | `branches.py` | `/api/branches`                                                    |
 | `meta.py`     | `/api/health`, `/api/config`, `/api/discover`                      |
@@ -107,6 +107,11 @@ more expensive.
 
 `/api/fingerprint` is a sibling, not a plural: raw binary bytes never leave the
 server, only a generated image of the byte pattern in a file's head.
+
+`/api/glyph` draws a letter in a font file (TTF, OTF, WOFF, WOFF2) as the same
+kind of white-on-transparent PNG. The web app loads the font itself; this is for
+clients that can't, like the Minecraft mod. A file that isn't a drawable font
+answers `415`, and the client falls back to the fingerprint.
 
 Content that isn't downloaded yet (a git-lfs pointer, a blob a partial clone
 hasn't backfilled) answers `202` with the reason, never `404`. A repo mid-fetch
