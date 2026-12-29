@@ -133,8 +133,7 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 4. Have a column and a row that repeat alone, so any width and length is covered.
 5. What stands on a street is left out where a side street or a door needs the room.
 6. A street is never in the way: you can walk in through the middle of every entrance, and up to
-   every door. A test walks all of them. Nothing in a city opens, as there is only black behind it,
-   and anyone who still ends up inside a building is put back at its door.
+   every door. A test walks all of them. Nothing in a city opens, as there is only black behind it.
 7. Streets, entrances and door paths have no file or folder color (Thalida). Color belongs to the
    buildings, so a street only has its style's own materials.
 8. Overgrowth has levels (Thalida): moss blocks take the place of some paving, level with it, and moss

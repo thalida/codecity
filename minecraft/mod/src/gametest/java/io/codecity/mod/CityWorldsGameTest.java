@@ -176,42 +176,6 @@ public class CityWorldsGameTest {
         new BlockHitResult(Vec3.atCenterOf(at), Direction.SOUTH, at, false));
   }
 
-  /** Only someone shut in is moved, and to where they can walk off. */
-  @GameTest(maxTicks = 1200)
-  public void nobodyIsStuckInABuilding(GameTestHelper helper) {
-    MinecraftServer server = server(helper);
-    ServerLevel level = worlds(helper).open(TestCities.save(server, "stuck", "edge-files"));
-    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
-    TestPlayer player = TestPlayer.join(server);
-    int shut = 0;
-    for (CityBuilding b : drawing.city().buildings()) {
-      if (b.lot()) continue;
-      BlockRect r = b.base();
-      for (int x = r.minX() >> 4; x <= r.maxX() >> 4; x++)
-        for (int z = r.minZ() >> 4; z <= r.maxZ() >> 4; z++) level.getChunk(x, z);
-      player.teleportTo(
-          level, (r.minX() + r.maxX()) / 2.0, 3, (r.minZ() + r.maxZ()) / 2.0, Set.of(), 0, 0, true);
-      boolean within = !level.noCollision(player);
-      Vec3 out = WayOut.from(player).map(CityTravel.Arrival::at).orElse(null);
-      helper.assertTrue(out != null || !within, "Left inside " + b.path());
-      if (out != null) {
-        shut++;
-        helper.assertTrue(
-            drawing.city().streets().stream()
-                .anyMatch(s -> s.base().contains((int) Math.floor(out.x), (int) Math.floor(out.z))),
-            b.path() + " lets out beside the street, at " + out);
-        player.teleportTo(level, out.x, out.y, out.z, Set.of(), 0, 0, true);
-        helper.assertTrue(level.noCollision(player), b.path() + " lets out into something");
-      }
-      Vec3 door = drawing.buildings().door(b);
-      player.teleportTo(level, door.x, door.y, door.z, Set.of(), 0, 0, true);
-      helper.assertTrue(WayOut.from(player).isEmpty(), "Moved from the door of " + b.path());
-    }
-    helper.assertTrue(shut > 0, "Nobody was shut in");
-    player.leave();
-    helper.succeed();
-  }
-
   @GameTest
   public void citiesAreSeparate(GameTestHelper helper) {
     ServerLevel a = worlds(helper).open(TestCities.save(server(helper), "sep-a", "one-file"));
