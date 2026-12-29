@@ -483,6 +483,11 @@ public final class SettingsLoader {
     return List.of(solidRgb("WILD", "GRASS_COLOR"), solidRgb("WILD", "GRASS_COLOR_2"));
   }
 
+  /** The color a city gives to leaves that have none of their own. */
+  public static int wildLeaves() {
+    return solidRgb("WILD", "LEAF_COLOR");
+  }
+
   public static double plainsHills() {
     return number(world, "PLAINS", "HILLS");
   }

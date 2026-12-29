@@ -1,5 +1,6 @@
 package io.codecity.editor;
 
+import io.codecity.mod.CityAir;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
 import io.codecity.mod.GemRenderer;
@@ -77,6 +78,7 @@ public final class EditorClient implements ClientModInitializer {
     Hover.alsoOn(EditorClient::lookedAt);
     CityLife.alsoOn(EditorClient::street);
     PictureRenderer.alsoShow(EditorClient::pictures);
+    CityAir.clearWhen(() -> previewing() instanceof PreviewTab p && p.showsTrees());
     HudElementRegistry.addLast(
         Identifier.fromNamespaceAndPath("codecity-editor", "bar"), EditorClient::bar);
   }

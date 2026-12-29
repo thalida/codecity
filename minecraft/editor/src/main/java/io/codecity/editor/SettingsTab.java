@@ -20,7 +20,7 @@ final class SettingsTab extends EditorScreen.Tab {
     return EditorMod.city().now();
   }
 
-  /** The preview's building, for something to see the sky behind. */
+  /** The preview's building, for something to see the sky behind, or trees for their settings. */
   @Override
   WorldView world() {
     return ui.preview.world();
@@ -38,7 +38,11 @@ final class SettingsTab extends EditorScreen.Tab {
 
   @Override
   void draw() {
-    ui.preview.ask();
+    switch (open.group()) {
+      case "TREES", "FOREST", "YOUNG_TREES", "OLD_TREES" -> ui.preview.askTrees(false);
+      case "LEAVES", "TREE_WOOD" -> ui.preview.askTrees(true);
+      default -> ui.preview.ask();
+    }
     int x = 0;
     int top = EditorScreen.TOP;
     int w = left();

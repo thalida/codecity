@@ -74,6 +74,8 @@ public final class UseTheEditor implements FabricClientGameTest {
   private void open() {
     game.getInput().resizeWindow(1708, 960);
     game.runOnClient(mc -> mc.options.guiScale().set(2));
+    // The game's own usual, as its tests see much less far.
+    game.runOnClient(mc -> mc.options.renderDistance().set(16));
     game.waitTicks(5);
     game.clickScreenButton(EditorClient.BUTTON);
     game.waitFor(mc -> mc.gui.screen() instanceof EditorScreen, 20 * 120);
@@ -88,6 +90,8 @@ public final class UseTheEditor implements FabricClientGameTest {
       if (typed.length == 2) fill(typed[0], typed[1]);
       else click(typed[0]);
       film(20);
+      // Big things take a moment to arrive in the world.
+      game.waitTicks(60);
       look("just-" + ++n);
     }
   }
@@ -236,6 +240,21 @@ public final class UseTheEditor implements FabricClientGameTest {
     click("Street width tiers");
     film(6);
     look("25-streets");
+    click("Max height");
+    game.waitTicks(20);
+    var trees = ask(s -> EditorScreen.shown().preview());
+    check(trees != null && trees.use() == Building.Use.EMPTY, "tree settings show trees");
+    click("-");
+    click("-");
+    game.waitTicks(20);
+    look("29-trees");
+    int now = ask(s -> EditorScreen.shown().preview().plot().size().getY());
+    check(now < trees.plot().size().getY(), "and they follow a change");
+    click("Undo");
+    click("Undo");
+    click("January leaves");
+    game.waitTicks(20);
+    look("30-year");
     click("Packs");
     film(6);
     click("Add pack");

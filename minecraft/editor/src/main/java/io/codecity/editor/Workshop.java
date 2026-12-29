@@ -3,8 +3,13 @@ package io.codecity.editor;
 import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.Trees;
+import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.TreeLook;
+import io.codecity.core.tree.CityTree;
 import io.codecity.mod.CityPictures;
+import io.codecity.mod.NamedBlocks;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.Building.Use;
@@ -68,6 +73,12 @@ public final class Workshop {
 
   /** Left of the rows, where nothing else ever stands. */
   private static final int UNDO_STEPS = 200;
+  /** How many ages of a tree stand side by side. */
+  private static final int AGES = 4;
+  /** How grown a year of trees is, small enough to see all twelve up close. */
+  private static final double YOUNG = 0.2;
+  /** The middle of June, when trees have flowers and leaves. */
+  private static final double SHOWN_MONTH = 5.5;
   private static final String STANDING = "standing.nbt";
   private static final int NO_UPDATES =
       Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS | Block.UPDATE_SUPPRESS_DROPS;
@@ -387,6 +398,47 @@ public final class Workshop {
                   entrance.out(),
                   corner.add(middle, 0, ground.deep()));
         });
+    show();
+  }
+
+  /** Trees as commits grow them, in rows: every month of a year, or from today's to very old ones. */
+  void previewTrees(TreeLook look, boolean year) {
+    clearPreview();
+    int gap = 4;
+    double x0 = 0;
+    int many = year ? 12 : AGES;
+    int row = year ? 4 : many;
+    Map<BlockPos, BlockState> blocks = new HashMap<>();
+    for (int n = 0; n < many; n++) {
+      double grown = year ? YOUNG : (double) n / (many - 1);
+      double wide = look.width(grown, 0.5);
+      if (n % row == 0) x0 = 0;
+      // The same tree at every age, as one commit's would grow.
+      Commit commit = new Commit("tree" + (year ? n : ""), "", 0, List.of(), "");
+      CityTree tree =
+          new CityTree(
+              (int) (x0 + wide / 2), (int) (n / row * (wide + gap)), look.height(grown), wide, grown,
+              year ? n + 0.5 : SHOWN_MONTH, commit);
+      Trees.alone(tree, look)
+          .forEach(
+              (s, block) ->
+                  blocks.put(
+                      new BlockPos(tree.x() + s.x(), s.y(), tree.z() + s.z()),
+                      NamedBlocks.state(block)));
+      x0 += wide + gap;
+    }
+    var x = blocks.keySet().stream().mapToInt(Vec3i::getX).summaryStatistics();
+    var y = blocks.keySet().stream().mapToInt(Vec3i::getY).summaryStatistics();
+    var z = blocks.keySet().stream().mapToInt(Vec3i::getZ).summaryStatistics();
+    Vec3i size =
+        new Vec3i(x.getMax() + 1 - x.getMin(), y.getMax() + 1, z.getMax() + 1 - z.getMin());
+    BlockPos at = new BlockPos(-AISLE - size.getX(), GROUND + 1, -ROW_WIDTH);
+    Map<BlockPos, BlockState> moved = new HashMap<>();
+    blocks.forEach((p, b) -> moved.put(p.offset(-x.getMin(), 0, -z.getMin()), b));
+    Place all = new Place(at, size);
+    put(moved, all);
+    Vec3 middle = Vec3.atLowerCornerOf(at).add(size.getX() / 2.0, size.getY(), size.getZ() / 2.0);
+    preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle);
     show();
   }
 

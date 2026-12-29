@@ -244,6 +244,7 @@ public final class WorldSettings {
           new Field("WILD", "ERAS"),
           new Field("WILD", "GRASS_COLOR"),
           new Field("WILD", "GRASS_COLOR_2"),
+          new Field("WILD", "LEAF_COLOR"),
           new Field("FOOTPRINT", "ENABLED"),
           new Field("FOOTPRINT", "HALO_WIDTH"),
           new Field("BUILDING_DIMENSIONS", "MIN_FLOORS"),

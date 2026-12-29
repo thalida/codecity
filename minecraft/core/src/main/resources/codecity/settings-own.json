@@ -546,6 +546,12 @@
       "default": "#6d7fc0",
       "label": "Second grass color",
       "tip": "The other color the grass around a city drifts between."
+    },
+    "LEAF_COLOR": {
+      "kind": "color",
+      "default": "#4f8f86",
+      "label": "Summer leaf color",
+      "tip": "The color of leaves that the game tints itself: oak, dark oak, jungle, acacia and mangrove."
     }
   },
   "PLAZA": {

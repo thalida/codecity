@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.settings.SettingsLoader;
+import java.util.function.BooleanSupplier;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +20,14 @@ import org.joml.Vector3fc;
  */
 @Environment(EnvType.CLIENT)
 public final class CityAir {
+  private static BooleanSupplier clear = () -> false;
+
   private CityAir() {}
+
+  /** Leaves the fog out while something is looked at from too far away to see through it. */
+  public static void clearWhen(BooleanSupplier asked) {
+    clear = asked;
+  }
 
   public static void addTo(EnvironmentAttributeSystem.Builder layers, ClientLevel level) {
     add(layers, level, EnvironmentAttributes.FOG_COLOR, was -> color());
@@ -55,6 +63,7 @@ public final class CityAir {
 
   /** How much fog there is as far as you can see: from 1 on, all of it is fog there. */
   static double strength() {
+    if (clear.getAsBoolean()) return 0;
     return SettingsLoader.worldFog().strength() * SettingsLoader.skyChange().fog(CitySky.seconds())
         + CityLife.fog() * sight() / SettingsLoader.streetFogSight();
   }

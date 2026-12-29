@@ -751,7 +751,7 @@ public final class LookAround implements FabricClientGameTest {
               (s, block) ->
                   out.put(
                       new BlockPos(t.x() + s.x(), HIGH + 1 + s.y(), t.z() + s.z()),
-                      CityDrawing.state(block)));
+                      NamedBlocks.state(block)));
     world
         .getServer()
         .runOnServer(
@@ -1457,7 +1457,7 @@ public final class LookAround implements FabricClientGameTest {
                 cx, cz,
                 (x, y, z, block) -> {
                   if (y > 0 && base.contains(x, z))
-                    all.put(corner.offset(x, y - 1, z), CityDrawing.state(block));
+                    all.put(corner.offset(x, y - 1, z), NamedBlocks.state(block));
                 });
         continue;
       }

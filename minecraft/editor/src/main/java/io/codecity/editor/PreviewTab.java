@@ -11,6 +11,7 @@ import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.TreeLook;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.FileCard;
 import io.codecity.mod.PictureRenderer;
@@ -31,6 +32,9 @@ final class PreviewTab extends EditorScreen.Tab {
   private record Asked(
       PackState pack, Use use, Wanted file, BuildingPack.Ground ground, String building,
       String palette, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
+
+  /** @param year one of each month, or else one of each age */
+  private record AskedTrees(TreeLook look, boolean year) {}
 
   private static final int LONGEST = 64;
   /** Long enough to see what repeats along a street. */
@@ -70,6 +74,7 @@ final class PreviewTab extends EditorScreen.Tab {
   private String building = "";
   private String palette = "";
   private Asked asked;
+  private AskedTrees trees;
 
   PreviewTab(EditorScreen ui) {
     super("Preview", ui);
@@ -220,6 +225,7 @@ final class PreviewTab extends EditorScreen.Tab {
             as);
     if (now.equals(asked)) return;
     asked = now;
+    trees = null;
     String id = ui.packId();
     ui.onServer(
         w -> {
@@ -227,6 +233,19 @@ final class PreviewTab extends EditorScreen.Tab {
             w.preview(id, now.file, now.building, now.palette, now.picture);
           else w.preview(id, now.use, now.ground, now.building, now.palette);
         });
+  }
+
+  /** Trees in place of a building, until one is asked for again. */
+  void askTrees(boolean year) {
+    AskedTrees now = new AskedTrees(SettingsLoader.trees(), year);
+    if (now.equals(trees)) return;
+    trees = now;
+    asked = null;
+    ui.onServer(w -> w.previewTrees(now.look, now.year));
+  }
+
+  boolean showsTrees() {
+    return trees != null;
   }
 
   @Override

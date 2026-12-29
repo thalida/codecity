@@ -1,5 +1,6 @@
 package io.codecity.mod.mixin;
 
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.CityAir;
 import io.codecity.mod.CitySky;
 import io.codecity.mod.GrassColor;
@@ -26,7 +27,9 @@ abstract class ClientLevelMixin {
   @Inject(method = "calculateBlockTint", at = @At("HEAD"), cancellable = true)
   private void codecity$grass(
       BlockPos at, ColorResolver what, CallbackInfoReturnable<Integer> ci) {
-    if (what == BiomeColors.GRASS_COLOR_RESOLVER && CitySky.isOver((ClientLevel) (Object) this))
-      ci.setReturnValue(GrassColor.at(at));
+    if (!CitySky.isOver((ClientLevel) (Object) this)) return;
+    if (what == BiomeColors.GRASS_COLOR_RESOLVER) ci.setReturnValue(GrassColor.at(at));
+    if (what == BiomeColors.FOLIAGE_COLOR_RESOLVER)
+      ci.setReturnValue(SettingsLoader.wildLeaves());
   }
 }

@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.settings.SettingsLoader;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,13 +29,20 @@ public final class GrassColor {
 
   private static void check(Minecraft mc) {
     List<Integer> now =
-        mc.level != null && CitySky.isOver(mc.level) ? SettingsLoader.wildGrass() : List.of();
+        mc.level != null && CitySky.isOver(mc.level) ? all() : List.of();
     boolean changed = level == mc.level && !now.equals(colors);
     level = mc.level;
     colors = now;
     if (!changed || level == null) return;
     level.clearTintCaches();
     mc.levelExtractor.allChanged();
+  }
+
+  /** What the land is colored with now, its leaves too. */
+  private static List<Integer> all() {
+    List<Integer> out = new ArrayList<>(SettingsLoader.wildGrass());
+    out.add(SettingsLoader.wildLeaves());
+    return List.copyOf(out);
   }
 
   /** Whether the grass in view has a city's colors. */
