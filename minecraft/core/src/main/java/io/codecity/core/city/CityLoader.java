@@ -38,31 +38,42 @@ public final class CityLoader implements AutoCloseable {
   /** A finished city, and the server's reply it was built from. */
   public record Loaded(City city, byte[] rawJson) {}
 
+  /**
+   * What is being done for a city.
+   *
+   * @param percent how much of it is done, or null while that isn't known
+   */
+  public record Step(String says, Integer percent) {
+    Step(String says) {
+      this(says, null);
+    }
+  }
+
   private static final class Job {
     final RepoAddress repo;
     final CompletableFuture<Loaded> result = new CompletableFuture<>();
-    final List<Consumer<String>> listeners = new CopyOnWriteArrayList<>();
+    final List<Consumer<Step>> listeners = new CopyOnWriteArrayList<>();
     final Set<UUID> players = new HashSet<>();
-    volatile String status;
+    volatile Step status;
 
     Job(RepoAddress repo) {
       this.repo = repo;
     }
 
-    synchronized void say(String text) {
-      status = text;
-      for (Consumer<String> listener : listeners) tell(listener, text);
+    synchronized void say(Step step) {
+      status = step;
+      for (Consumer<Step> listener : listeners) tell(listener, step);
     }
 
     // Shares say's lock, so a status is never told twice or missed.
-    synchronized void follow(Consumer<String> listener) {
+    synchronized void follow(Consumer<Step> listener) {
       listeners.add(listener);
       if (status != null) tell(listener, status);
     }
 
-    static void tell(Consumer<String> listener, String text) {
+    static void tell(Consumer<Step> listener, Step step) {
       try {
-        listener.accept(text);
+        listener.accept(step);
       } catch (RuntimeException e) {
         // Progress is only for show; failing to show it mustn't lose the city.
       }
@@ -92,7 +103,7 @@ public final class CityLoader implements AutoCloseable {
    * Starts loading, or joins a load of the same repo. The result and the status arrive on another
    * thread; a failure is a {@link LoadException} written for the player.
    */
-  public CompletableFuture<Loaded> load(RepoAddress repo, UUID player, Consumer<String> status) {
+  public CompletableFuture<Loaded> load(RepoAddress repo, UUID player, Consumer<Step> status) {
     Job job;
     synchronized (this) {
       if (closed) return refused("The server is stopping");
@@ -148,10 +159,10 @@ public final class CityLoader implements AutoCloseable {
   }
 
   private Loaded build(Job job) throws LoadException, InterruptedException {
-    job.say("Asking CodeCity…");
+    job.say(new Step("Asking CodeCity…"));
     CodeCityClient.Scan scan = source.fetch(job.repo, p -> job.say(describe(p)));
     long scanned = System.nanoTime();
-    job.say("Laying out streets…");
+    job.say(new Step("Laying out streets…"));
     City city =
         CityFactory.build(
             job.repo, scan.manifest(), settings, SettingsLoader.worldPlaza(), palette,
@@ -174,19 +185,21 @@ public final class CityLoader implements AutoCloseable {
     }
   }
 
-  private static String describe(ScanProgress p) {
+  private static Step describe(ScanProgress p) {
     return switch (p) {
       case ScanProgress.Cloning c ->
-          c.percent() == null ? "Cloning…" : "Cloning… " + c.percent() + "%";
+          new Step(
+              c.percent() == null ? "Cloning…" : "Cloning… " + c.percent() + "%", c.percent());
       case ScanProgress.Scanning s ->
-          s.files() == null
-              ? "Scanning…"
-              : String.format(Locale.ROOT, "Scanning… %,d files", s.files());
+          new Step(
+              s.files() == null
+                  ? "Scanning…"
+                  : String.format(Locale.ROOT, "Scanning… %,d files", s.files()));
     };
   }
 
-  private static String place(int ahead) {
-    return "Waiting… " + ahead + " ahead of you";
+  private static Step place(int ahead) {
+    return new Step("Waiting… " + ahead + " ahead of you");
   }
 
   /**

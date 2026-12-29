@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import com.mojang.blaze3d.platform.Window;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
@@ -8,6 +9,8 @@ import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -20,6 +23,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -34,16 +39,20 @@ import net.minecraft.world.phys.Vec3;
 public final class FileCard {
   private static final int WHITE = 0xFFFFFFFF;
   private static final int PAD = 6;
-  private static final int ICON = 14;
+  private static final int ICON = 16;
   private static final int LINE = 11;
   /** The color next to someone's name. */
   private static final int DOT = 5;
-  /** Between its three parts: what it is, what is in it, and the way to its door. */
-  private static final int GAP = 4;
-  /** The game's map paper, how far in it is torn, and how far from its edge the writing starts. */
-  private static final int PAPER = 64;
-  private static final int TORN = 8;
-  private static final int EDGE = 9;
+  /** Between its icon and its words, and before the way to its door. */
+  private static final int GAP = 6;
+  private static final int BEFORE_DOOR = 3;
+  /** The panel of the game's own notifications, how much of it is its edge, and the room inside. */
+  private static final Identifier PANEL =
+      Identifier.withDefaultNamespace("textures/gui/sprites/toast/advancement.png");
+  private static final int PANEL_WIDE = 160;
+  private static final int PANEL_HIGH = 32;
+  private static final int CORNER = 4;
+  private static final int EDGE = 8;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
   /** A door this close is one you're at, whichever way you look. */
@@ -62,6 +71,11 @@ public final class FileCard {
   private static Object next;
   private static int ticks;
   private static List<CityIcons.Icon> seenIn = List.of();
+  /** What the card on the screen is about, which it still is while it slides out. */
+  private static Object shown;
+  /** How far in it is, from 0 to 1, and when that was worked out. */
+  private static double in;
+  private static long since;
 
   /**
    * What a card says.
@@ -107,6 +121,7 @@ public final class FileCard {
     boolean flying = mc.player != null && mc.player.getAbilities().flying;
     double most = SettingsLoader.fileCardDistance(flying);
     Entity eye = mc.getCameraEntity();
+    if (city != seenIn || city.isEmpty()) in = 0;
     if (city != seenIn || most == 0 || eye == null || city.isEmpty()) {
       seenIn = city;
       next = null;
@@ -199,15 +214,40 @@ public final class FileCard {
     Minecraft mc = Minecraft.getInstance();
     Entity eye = mc.getCameraEntity();
     if (eye == null) return;
+    Object now = Stream.of(seen, on, tree).filter(Objects::nonNull).findFirst().orElse(null);
+    if (!slides(now)) return;
+    // It comes in from the side it is on, or from above in the middle, as far as it can be big.
+    double out = 1 - in * in;
+    double aside = 2 * SettingsLoader.fileCardPlace() - 1;
+    double wide = g.guiWidth() * SettingsLoader.fileCardWidest() + PAD;
+    double high = g.guiHeight() * SettingsLoader.fileCardTallest() + PAD;
+    g.pose().pushMatrix();
+    g.pose()
+        .translate(
+            (float) (aside * out * wide), (float) (aside == 0 ? -out * high : 0));
     // From up in the air there is no way to a door to follow.
     boolean flying = mc.player.getAbilities().flying;
     int room = g.guiWidth() - 2 * PAD;
-    if (seen != null)
-      draw(
-          g, seen, flying ? null : toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), PAD,
-          PAD, room);
-    else if (on != null) draw(g, on, PAD, PAD, room);
-    else if (tree != null) draw(g, tree, PAD, PAD, room);
+    switch (shown) {
+      case CityIcons.Icon file ->
+          draw(
+              g, file, flying ? null : toDoor(file, eye.getEyePosition(1), eye.getViewYRot(1)), PAD,
+              PAD, room);
+      case CityIcons.Street street -> draw(g, street, PAD, PAD, room);
+      case CityForest.Standing standing -> draw(g, standing, PAD, PAD, room);
+      default -> {}
+    }
+    g.pose().popMatrix();
+  }
+
+  /** Moves the card on towards what it is about now, and says whether any of it shows. */
+  private static boolean slides(Object now) {
+    long time = Util.getMillis();
+    double part = Math.max(1, time - since) / Math.max(1, 1000 * SettingsLoader.fileCardSlide());
+    since = time;
+    if (now != null) shown = now;
+    in = Math.clamp(in + (now == null ? -part : part), 0, 1);
+    return shown != null && in > 0;
   }
 
   /** Where its front door is from here. */
@@ -222,7 +262,7 @@ public final class FileCard {
   }
 
   /**
-   * Draws a file's card where the settings put it in its room, made smaller if it's wider than that.
+   * Draws a file's card where the settings put it in its room, made smaller if it's too big.
    *
    * @param door null to leave the way there out
    */
@@ -258,10 +298,11 @@ public final class FileCard {
   public static void draw(
       GuiGraphicsExtractor g, CityForest.Standing of, int left, int top, int room) {
     Commit commit = of.tree().commit();
-    double size =
-        pixels(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName())
-            / Minecraft.getInstance().getWindow().getGuiScale();
-    int widest = (int) (g.guiWidth() * SettingsLoader.fileCardWidest() / size);
+    double text = scale(SettingsLoader.fileCardSize());
+    double name = scale(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName());
+    double beside = (2 * EDGE + ICON + GAP) * text;
+    int widest =
+        (int) ((Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) - beside) / name);
     List<String> title = new ArrayList<>();
     Minecraft.getInstance()
         .font
@@ -280,42 +321,38 @@ public final class FileCard {
   private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
     Font font = Minecraft.getInstance().font;
     int ink = SettingsLoader.fileCardInk();
-    int arrow = says.door == null ? 0 : font.width(says.last) + PAD;
-    double text = pixels(SettingsLoader.fileCardSize());
-    double name = pixels(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName());
-    float bigger = (float) (name / text);
-    int icon = Math.round(ICON * bigger);
-    int beside = icon + GAP;
+    double text = scale(SettingsLoader.fileCardSize());
+    float bigger =
+        (float) (scale(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName()) / text);
     int step = (int) Math.ceil(LINE * bigger);
-    int wide = 0;
-    for (String l : says.title)
-      wide = Math.max(wide, beside + (int) Math.ceil(font.width(l) * bigger));
-    int head = icon + step * Math.max(0, says.title.size() - 1);
-    for (String l : says.lines) wide = Math.max(wide, font.width(l));
-    for (String l : says.people) wide = Math.max(wide, LINE + font.width(l));
-    int high = head + GAP + tall(says.lines.size() + says.people.size(), font);
+    int words = 0;
+    for (String l : says.title) words = Math.max(words, (int) Math.ceil(font.width(l) * bigger));
+    for (String l : says.lines) words = Math.max(words, font.width(l));
+    for (String l : says.people) words = Math.max(words, LINE + font.width(l));
+    int high = step * says.title.size() + tall(says.lines.size() + says.people.size(), font);
     if (says.last != null) {
-      wide = Math.max(wide, font.width(says.last) + (says.door == null ? 0 : PAD + LINE));
-      high += GAP + tall(1, font);
+      words = Math.max(words, font.width(says.last) + (says.door == null ? 0 : PAD + LINE));
+      high += BEFORE_DOOR + LINE;
     }
-    float size = size(text, (double) room / (wide + 2 * EDGE));
-    double free = room - (wide + 2 * EDGE) * size;
+    int wide = 2 * EDGE + ICON + GAP + words;
+    high = 2 * EDGE + Math.max(ICON, high);
+    double most = Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) / wide;
+    float size = size(text, Math.min(most, g.guiHeight() * SettingsLoader.fileCardTallest() / high));
+    double free = room - wide * size;
     g.pose().pushMatrix();
-    g.pose()
-        .translate(
-            (float) (left + free * SettingsLoader.fileCardPlace() + EDGE * size),
-            top + EDGE * size);
+    g.pose().translate((float) (left + free * SettingsLoader.fileCardPlace()), top);
     g.pose().scale(size, size);
-    paper(g, -EDGE, -EDGE, wide + 2 * EDGE, high + 2 * EDGE);
-    icon(g, FileIcons.BADGE, WHITE, icon);
-    icon(g, FileIcons.spot(says.icon), says.color, icon);
+    panel(g, wide, high);
+    g.pose().translate(EDGE, EDGE);
+    icon(g, FileIcons.BADGE, WHITE, ICON);
+    icon(g, FileIcons.spot(says.icon), says.color, ICON);
+    g.pose().translate(ICON + GAP, 0);
     g.pose().pushMatrix();
-    g.pose().translate(beside, Math.round((icon - font.lineHeight * bigger) / 2 + bigger));
     g.pose().scale(bigger, bigger);
     for (int i = 0; i < says.title.size(); i++)
-      g.text(font, says.title.get(i), 0, Math.round(i * step / bigger), ink, false);
+      g.text(font, says.title.get(i), 0, i * LINE, SettingsLoader.fileCardTitle(), false);
     g.pose().popMatrix();
-    int y = head + GAP;
+    int y = step * says.title.size();
     for (String l : says.lines) {
       g.text(font, l, 0, y, ink, false);
       y += LINE;
@@ -326,42 +363,47 @@ public final class FileCard {
       g.text(font, l, LINE, y, ink, false);
       y += LINE;
     }
-    if (says.last != null) {
-      y += GAP - (LINE - font.lineHeight);
-      g.text(font, says.last, 0, y, ink, false);
-    }
-    if (says.door != null) arrow(g, says.door, arrow + LINE / 2, y + LINE / 2 - 2, ink);
+    y += BEFORE_DOOR;
+    if (says.last != null) g.text(font, says.last, 0, y, ink, false);
+    if (says.door != null)
+      arrow(g, says.door, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, ink);
     g.pose().popMatrix();
   }
 
-  /** How many whole pixels of the screen one of a letter's takes, which keeps letters sharp. */
-  private static double pixels(double size) {
-    return Math.max(1, Math.round(size * Minecraft.getInstance().getWindow().getGuiScale()));
+  /**
+   * How much to scale text for a line that is this many hundredths of the window's height. At a
+   * whole number of pixels, which keeps letters sharp.
+   */
+  private static double scale(double size) {
+    Window window = Minecraft.getInstance().getWindow();
+    double pixels = window.getHeight() * size / 100 / LINE;
+    return Math.max(1, Math.round(pixels)) / (double) window.getGuiScale();
   }
 
-  /** The size asked for, in pixels, or the biggest that still fits. */
+  /** The size asked for, or the biggest that still fits. */
   private static float size(double wanted, double most) {
     double pixels = Minecraft.getInstance().getWindow().getGuiScale();
-    double fits = Math.floor(most * pixels);
-    return (float) (fits < 1 ? most : Math.min(wanted, fits) / pixels);
+    double fits = Math.floor(most * pixels) / pixels;
+    return (float) Math.min(wanted, fits > 0 ? fits : most);
   }
 
-  /** The game's own map paper at any size: its torn edges repeat instead of stretching. */
-  private static void paper(GuiGraphicsExtractor g, int left, int top, int wide, int high) {
-    for (int[] y : parts(high))
-      for (int[] x : parts(wide))
+  /** The game's own notification at any size: only its middle repeats, never its edge. */
+  private static void panel(GuiGraphicsExtractor g, int wide, int high) {
+    for (int[] y : parts(high, PANEL_HIGH))
+      for (int[] x : parts(wide, PANEL_WIDE))
         g.blit(
-            GuiPipeline.TEXTURED, MapDrawer.PAGE, left + x[0], top + y[0], x[1], y[1], x[2], y[2],
-            PAPER, PAPER);
+            GuiPipeline.TEXTURED, PANEL, x[0], y[0], x[1], y[1], x[2], y[2], PANEL_WIDE,
+            PANEL_HIGH);
   }
 
-  /** Where each part goes, where it comes from in the paper, and how long it is. */
-  private static List<int[]> parts(int length) {
+  /** Where each part goes, where it comes from in the panel, and how long it is. */
+  private static List<int[]> parts(int length, int panel) {
     List<int[]> out = new ArrayList<>();
-    out.add(new int[] {0, 0, TORN});
-    for (int at = TORN; at < length - TORN; at += PAPER - 2 * TORN)
-      out.add(new int[] {at, TORN, Math.min(PAPER - 2 * TORN, length - TORN - at)});
-    out.add(new int[] {length - TORN, PAPER - TORN, TORN});
+    int middle = panel - 2 * CORNER;
+    out.add(new int[] {0, 0, CORNER});
+    for (int at = CORNER; at < length - CORNER; at += middle)
+      out.add(new int[] {at, CORNER, Math.min(middle, length - CORNER - at)});
+    out.add(new int[] {length - CORNER, panel - CORNER, CORNER});
     return out;
   }
 

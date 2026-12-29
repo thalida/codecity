@@ -49,8 +49,8 @@ public final class CityTravel {
   /** Follows a visit. */
   interface Watcher {
     /** How the building of the city is going. */
-    default void hears(ServerPlayer player, String status) {
-      player.sendOverlayMessage(Component.literal(status));
+    default void hears(ServerPlayer player, CityLoader.Step step) {
+      player.sendOverlayMessage(Component.literal(step.says()));
     }
 
     /** Called where the player is when it is over, which is where they were if it failed. */
@@ -187,7 +187,7 @@ public final class CityTravel {
         .load(
             repo,
             player,
-            status -> withPlayer(server, player, p -> watcher.hears(p, status)))
+            step -> withPlayer(server, player, p -> watcher.hears(p, step)))
         .thenApplyAsync(loaded -> save(services.cities(), loaded), Util.ioPool());
   }
 

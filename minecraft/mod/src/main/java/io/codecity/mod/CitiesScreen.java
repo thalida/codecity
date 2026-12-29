@@ -55,8 +55,9 @@ public final class CitiesScreen extends Screen {
   private Component told = Component.empty();
   private MultiLineTextWidget message;
   private EditBox box;
-  private Button visit;
-  private boolean looking;
+  /** The repo being loaded, or null while someone is still choosing. */
+  private RepoAddress looking;
+  private CityLoader.Step step;
   private boolean left;
 
   public CitiesScreen(Screen from) {
@@ -103,6 +104,10 @@ public final class CitiesScreen extends Screen {
 
   @Override
   protected void init() {
+    if (looking != null) {
+      addRenderableWidget(LoadingLook.cancel(width, height, this::again));
+      return;
+    }
     visited =
         VisitedCities.update(
             minecraft.gameDirectory.toPath().resolve(CodeCityMod.ID).resolve("visited.json"),
@@ -122,11 +127,10 @@ public final class CitiesScreen extends Screen {
     box.setHint(hint);
     box.setResponder(s -> typed = s);
     addRenderableWidget(box);
-    visit =
-        addRenderableWidget(
-            Button.builder(Component.translatable("codecity.cities.visit"), b -> visitTyped())
-                .bounds(x + WIDE - BUTTON, y, BUTTON, high)
-                .build());
+    addRenderableWidget(
+        Button.builder(Component.translatable("codecity.cities.visit"), b -> visitTyped())
+            .bounds(x + WIDE - BUTTON, y, BUTTON, high)
+            .build());
     y += high + GAP;
     message = addRenderableWidget(new MultiLineTextWidget(x, y, told, font).setMaxWidth(WIDE));
     y += MESSAGE_LINES * line + GAP;
@@ -142,8 +146,20 @@ public final class CitiesScreen extends Screen {
         Button.builder(Component.translatable("gui.back"), b -> onClose())
             .bounds((width - WIDE / 2) / 2, back, WIDE / 2, high)
             .build());
-    looking(looking);
     setInitialFocus(box);
+  }
+
+  @Override
+  public void extractRenderState(GuiGraphicsExtractor g) {
+    super.extractRenderState(g);
+    if (looking != null) LoadingLook.draw(g, font, looking.displayName(), step);
+  }
+
+  /** Leaving this screen is what stops a load. */
+  private void again() {
+    CitiesScreen fresh = new CitiesScreen(from);
+    fresh.typed = typed;
+    minecraft.gui.setScreen(fresh);
   }
 
   @Override
@@ -165,23 +181,24 @@ public final class CitiesScreen extends Screen {
 
   /** A city that was never here is loaded first, as this is the place to say it can't be. */
   private void visit(RepoAddress repo) {
-    if (looking) return;
     Path kept = minecraft.getLevelSource().getBaseDir().resolve(StartInCity.WORLD);
     if (VisitedCities.in(kept.resolve(CodeCityMod.ID)).stream()
         .anyMatch(e -> e.key().equals(repo.key()))) {
       go(repo);
       return;
     }
-    looking(true);
-    tell(Component.translatable("codecity.cities.looking", repo.displayName()));
+    looking(repo);
     loader
-        .load(repo, UUID.randomUUID(), s -> minecraft.execute(() -> tell(Component.literal(s))))
+        .load(repo, UUID.randomUUID(), s -> minecraft.execute(() -> step = s))
         .whenCompleteAsync(
             (city, failure) -> {
               if (left) return;
-              looking(false);
-              if (failure == null) go(repo);
-              else wrong(reason(failure));
+              if (failure == null) {
+                go(repo);
+                return;
+              }
+              looking(null);
+              wrong(reason(failure));
             },
             minecraft);
   }
@@ -198,9 +215,11 @@ public final class CitiesScreen extends Screen {
     return "Something went wrong. The game's log says why";
   }
 
-  private void looking(boolean now) {
-    looking = now;
-    visit.active = !now;
+  private void looking(RepoAddress repo) {
+    looking = repo;
+    told = Component.empty();
+    step = new CityLoader.Step("", null);
+    rebuildWidgets();
   }
 
   private void wrong(String why) {

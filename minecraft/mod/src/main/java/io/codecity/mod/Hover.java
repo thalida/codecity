@@ -3,7 +3,6 @@ package io.codecity.mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
@@ -20,7 +19,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,12 +27,6 @@ import net.minecraft.world.phys.Vec3;
 public final class Hover {
   /** Clear of the walls it goes around. */
   private static final float OUT = 0.06f;
-  /** How high the line at its foot is, and how far its light falls, as a share of its height. */
-  private static final float FOOT = 0.05f;
-  private static final float FALLS = 0.8f;
-  private static final double GLOW = 0.55;
-  /** Into how many parts each side of it goes, so its colors run smoothly. */
-  private static final int PARTS = 12;
 
   /** How lit each is, from 0 to 1. */
   private static final Map<Object, Double> LIT = new HashMap<>();
@@ -44,7 +36,7 @@ public final class Hover {
   private Hover() {}
 
   static void start() {
-    LevelRenderEvents.COLLECT_SUBMITS.register(at -> Safely.run("The glow", () -> draw(at)));
+    LevelRenderEvents.COLLECT_SUBMITS.register(at -> Safely.run("The outline", () -> draw(at)));
   }
 
   /** Lights up more than what someone looks at in a city. */
@@ -80,7 +72,7 @@ public final class Hover {
     HoverLook look = SettingsLoader.hover();
     step(look, now - last);
     last = now;
-    if (look.ring().high() == 0 || LIT.isEmpty()) return;
+    if (look.ring().thick() == 0 || LIT.isEmpty()) return;
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     LIT.forEach(
         (what, lit) -> {
@@ -110,76 +102,44 @@ public final class Hover {
     return new BlockRect(t.x() - out, t.z() - out, t.x() + out + 1, t.z() + out + 1);
   }
 
-  /** Light standing around some ground, brightest at its foot, and falling outside it. */
+  /** A solid line around some ground. */
   private static void ring(
       LevelSubmitContext frame, BlockRect r, double foot, HoverLook.Ring ring, double lit,
       Vec3 eye) {
-    float ground = (float) (foot + ring.lift() - eye.y);
-    float[] x = {(float) (r.minX() - OUT - eye.x), (float) (r.maxX() + OUT - eye.x)};
-    float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
-    double away =
-        eye.distanceTo(
-            new Vec3((r.minX() + r.maxX()) / 2.0, foot, (r.minZ() + r.maxZ()) / 2.0));
-    double grown = ring.grown(away);
-    double light = 255 * lit * ring.strength(away);
-    GemLook gem = SettingsLoader.gem();
-    float up = ground + FOOT * (float) grown;
-    float top = up + (float) (ring.high() * grown);
-    float out = (float) (ring.high() * grown) * FALLS;
+    Vec3 middle = new Vec3((r.minX() + r.maxX()) / 2.0, foot, (r.minZ() + r.maxZ()) / 2.0);
+    float thick = (float) ring.thick(eye.distanceTo(middle));
+    int color = ARGB.color((int) (255 * lit * ring.light()), ring.color());
+    float low = (float) (foot + ring.lift() - eye.y);
+    float high = low + thick;
+    float west = (float) (r.minX() - OUT - eye.x);
+    float east = (float) (r.maxX() + OUT - eye.x);
+    float north = (float) (r.minZ() - OUT - eye.z);
+    float south = (float) (r.maxZ() + OUT - eye.z);
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
             frame.poseStack(), RenderTypes.debugQuads(),
             (p, to) -> {
-              for (int i = 0; i < 4; i++) {
-                float fromX = x[i == 1 || i == 2 ? 1 : 0];
-                float fromZ = z[i / 2];
-                float toX = x[i < 2 ? 1 : 0];
-                float toZ = z[i == 1 || i == 2 ? 1 : 0];
-                // Only its corners reach out both ways, or its light would be narrower between them.
-                float sideX = i % 2 == 0 ? 0 : i == 1 ? out : -out;
-                float sideZ = i % 2 == 1 ? 0 : i == 0 ? -out : out;
-                for (int n = 0; n < PARTS; n++) {
-                  float a = (float) n / PARTS;
-                  float b = (n + 1f) / PARTS;
-                  float ax = Mth.lerp(a, fromX, toX);
-                  float az = Mth.lerp(a, fromZ, toZ);
-                  float bx = Mth.lerp(b, fromX, toX);
-                  float bz = Mth.lerp(b, fromZ, toZ);
-                  int first = ring.at((i + a) / 4, last, gem);
-                  int next = ring.at((i + b) / 4, last, gem);
-                  int glowA = ARGB.color((int) (light * GLOW), first);
-                  int glowB = ARGB.color((int) (light * GLOW), next);
-                  wall(p, to, ax, az, bx, bz, ground, up, ARGB.color((int) light, first),
-                      ARGB.color((int) light, next), 1);
-                  wall(p, to, ax, az, bx, bz, up, top, glowA, glowB, 0);
-                  float farA = n == 0 ? -1 : 0;
-                  float farB = n == PARTS - 1 ? 1 : 0;
-                  float alongX = out * Math.signum(toX - fromX);
-                  float alongZ = out * Math.signum(toZ - fromZ);
-                  at(p, to, ax, ground, az, ARGB.color((int) light, first));
-                  at(p, to, bx, ground, bz, ARGB.color((int) light, next));
-                  at(p, to, bx + sideX + farB * alongX, ground, bz + sideZ + farB * alongZ,
-                      ARGB.color(0, next));
-                  at(p, to, ax + sideX + farA * alongX, ground, az + sideZ + farA * alongZ,
-                      ARGB.color(0, first));
-                }
-              }
+              bar(p, to, west - thick, low, north - thick, east + thick, high, north, color);
+              bar(p, to, west - thick, low, south, east + thick, high, south + thick, color);
+              bar(p, to, west - thick, low, north, west, high, south, color);
+              bar(p, to, east, low, north, east + thick, high, south, color);
             });
   }
 
-  /** @param stays how much of the light there still is at the top, from 0 to 1 */
-  private static void wall(
-      PoseStack.Pose p, VertexConsumer to, float ax, float az, float bx, float bz, float low,
-      float high, int a, int b, int stays) {
-    at(p, to, ax, low, az, a);
-    at(p, to, bx, low, bz, b);
-    at(p, to, bx, high, bz, ARGB.color(ARGB.alpha(b) * stays, b));
-    at(p, to, ax, high, az, ARGB.color(ARGB.alpha(a) * stays, a));
+  private static void bar(
+      PoseStack.Pose p, VertexConsumer to, float x0, float y0, float z0, float x1, float y1,
+      float z1, int color) {
+    for (float y : new float[] {y0, y1})
+      side(p, to, color, x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
+    for (float x : new float[] {x0, x1})
+      side(p, to, color, x, y0, z0, x, y0, z1, x, y1, z1, x, y1, z0);
+    for (float z : new float[] {z0, z1})
+      side(p, to, color, x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z);
   }
 
-  private static void at(
-      PoseStack.Pose p, VertexConsumer to, float x, float y, float z, int color) {
-    to.addVertex(p, x, y, z).setColor(color);
+  private static void side(PoseStack.Pose p, VertexConsumer to, int color, float... corners) {
+    for (int i = 0; i < corners.length; i += 3)
+      to.addVertex(p, corners[i], corners[i + 1], corners[i + 2]).setColor(color);
   }
 }

@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.CityLoader.Step;
 import io.codecity.core.client.RepoAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,13 +25,14 @@ public final class StartInCity {
   /** Its folder. Not a name someone would give a world of their own. */
   static final String WORLD = "codecity-cities";
   private static final String NAME = "CodeCity";
+  private static final Step NOTHING_YET = new Step("", null);
 
   private static volatile RepoAddress next;
   /** The way in that is going on, until the player's game has seen where it ended. */
   private static volatile Going going;
 
   /** @param to the world it ended in, whether that is the city or not, or null until then */
-  record Going(RepoAddress repo, String status, ResourceKey<Level> to) {}
+  record Going(RepoAddress repo, Step step, ResourceKey<Level> to) {}
 
   private StartInCity() {}
 
@@ -59,19 +61,19 @@ public final class StartInCity {
     var folder =
         player.level().getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
     if (!folder.endsWith(WORLD)) return;
-    going = new Going(repo, "", null);
+    going = new Going(repo, NOTHING_YET, null);
     CityTravel.visit(
         player,
         repo,
         new CityTravel.Watcher() {
           @Override
-          public void hears(ServerPlayer p, String status) {
-            going = new Going(repo, status, null);
+          public void hears(ServerPlayer p, Step step) {
+            going = new Going(repo, step, null);
           }
 
           @Override
           public void ended(ServerPlayer p) {
-            going = new Going(repo, "", p.level().dimension());
+            going = new Going(repo, going.step(), p.level().dimension());
           }
         });
   }

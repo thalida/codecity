@@ -279,16 +279,16 @@
     },
     "SIZE": {
       "kind": "slider",
-      "default": 1,
-      "label": "Card size",
-      "tip": "How big cards are. 1 is as big as the game's own text. It goes to the nearest size that keeps letters sharp on your screen.",
-      "min": 0.5,
-      "max": 2,
-      "step": 0.05
+      "default": 2.2,
+      "label": "Card text size (%)",
+      "tip": "How tall a line on a card is, in hundredths of your window's height, so cards grow and shrink with the window. It goes to the nearest size that keeps letters sharp.",
+      "min": 1,
+      "max": 6,
+      "step": 0.1
     },
     "NAME": {
       "kind": "slider",
-      "default": 1.3,
+      "default": 1.15,
       "label": "Card name size",
       "tip": "How big the name on a card is, next to its other text. It goes to the nearest size that keeps letters sharp on your screen.",
       "min": 1,
@@ -297,9 +297,15 @@
     },
     "INK": {
       "kind": "color",
-      "default": "#1f140a",
-      "label": "Card ink",
-      "tip": "The color of what is written on a card."
+      "default": "#ffffff",
+      "label": "Card text",
+      "tip": "The color of what is written under the name on a card."
+    },
+    "TITLE": {
+      "kind": "color",
+      "default": "#ffff55",
+      "label": "Card name",
+      "tip": "The color of the name on a card."
     },
     "STREET": {
       "kind": "toggle",
@@ -335,12 +341,30 @@
     },
     "WIDEST": {
       "kind": "slider",
-      "default": 0.3,
-      "label": "Widest commit message",
-      "tip": "How wide the message on a tree's card can get before it goes on to the next line, as a share of the screen.",
+      "default": 0.35,
+      "label": "Widest card",
+      "tip": "How wide a card can get, as a share of the screen. A wider one gets smaller letters, and a commit's message goes on to the next line.",
       "min": 0.1,
       "max": 0.9,
       "step": 0.05
+    },
+    "TALLEST": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Tallest card",
+      "tip": "How tall a card can get, as a share of the screen. A taller one gets smaller letters.",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05
+    },
+    "SLIDE": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Card slide",
+      "tip": "How many seconds a card takes to slide in and out, like the game's own notifications. 0 shows it right away.",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
     }
   },
   "FILE_ICONS": {
@@ -1415,18 +1439,18 @@
     },
     "RING": {
       "kind": "slider",
-      "default": 0.7,
-      "label": "Ring height",
-      "tip": "How high the glow of the ring around the building you look at reaches, in blocks. At 0 there is no ring.",
+      "default": 0.12,
+      "label": "Outline thickness",
+      "tip": "How thick the outline around the building or tree you look at is, in blocks. At 0 there is no outline.",
       "min": 0,
-      "max": 8,
-      "step": 0.1
+      "max": 1,
+      "step": 0.02
     },
     "RING_LIFT": {
       "kind": "slider",
       "default": 0.55,
-      "label": "Ring above the ground",
-      "tip": "How many blocks over the ground the ring is. Just over half a block clears the curbs, so you see it from the street.",
+      "label": "Outline above the ground",
+      "tip": "How many blocks over the ground the outline is. Just over half a block clears the curbs, so you see it from the street.",
       "min": 0,
       "max": 4,
       "step": 0.05
@@ -1434,32 +1458,14 @@
     "RING_COLOR": {
       "kind": "color",
       "default": "#ffffff",
-      "label": "Ring color",
-      "tip": "The color of the ring, the same around every building."
-    },
-    "RING_RAINBOW": {
-      "kind": "slider",
-      "default": 1,
-      "label": "Rainbow ring",
-      "tip": "How much of the gem's colors the ring has, running around it. At 0 it is all the ring color.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "RING_TURN": {
-      "kind": "slider",
-      "default": 10,
-      "label": "Rainbow goes round in",
-      "tip": "How many seconds the ring's colors take to go around once. At 0 they stand still.",
-      "min": 0,
-      "max": 60,
-      "step": 1
+      "label": "Outline color",
+      "tip": "The color of the outline, the same around everything you look at."
     },
     "RING_LIGHT": {
       "kind": "slider",
-      "default": 0.55,
-      "label": "Ring strength",
-      "tip": "How strong the ring is, from 0 to 1.",
+      "default": 1,
+      "label": "Outline strength",
+      "tip": "How solid the outline is, from 0 to 1. Below 1 you can see through it.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -1467,8 +1473,8 @@
     "RING_FAR": {
       "kind": "slider",
       "default": 20,
-      "label": "Ring grows from",
-      "tip": "From this many blocks away the ring gets bigger and stronger, so it can still be seen from the sky.",
+      "label": "Outline grows from",
+      "tip": "From this many blocks away the outline gets thicker, so it can still be seen from the sky.",
       "min": 4,
       "max": 200,
       "step": 2

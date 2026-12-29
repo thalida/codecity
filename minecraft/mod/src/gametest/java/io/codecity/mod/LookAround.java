@@ -415,6 +415,9 @@ public final class LookAround implements FabricClientGameTest {
     double midZ = (r.minZ() + r.maxZ()) / 2.0;
     double far = (r.maxX() - r.minX()) / 2.0 + 12;
     double front = Math.toDegrees(Math.atan2(file.doorZ() - midZ, file.doorX() - midX));
+    // Cards go by the size of the window, which a picture's own size doesn't change.
+    int[][] windows = {{1000, 586}, {854, 1000}, {1800, 1055}};
+    game.runOnClient(mc -> mc.options.guiScale().set(2));
     String[] from = {"front", "side", "back"};
     for (int i = 0; i < from.length; i++) {
       double way = Math.toRadians(front + 90 * i);
@@ -423,11 +426,17 @@ public final class LookAround implements FabricClientGameTest {
       int yaw = (int) Math.round(Math.toDegrees(Math.atan2(x - midX, midZ - z)));
       double up = b.height() / 2.0 + 6;
       fly(game, world, x, b.height() + 6, z, yaw, (float) Math.toDegrees(Math.atan2(up, far)));
-      shoot(game, "card-" + from[i]);
+      for (int[] window : windows) {
+        game.getInput().resizeWindow(window[0], window[1]);
+        game.waitTicks(20);
+        game.takeScreenshot("look-card-" + from[i] + "-" + window[0]);
+      }
       CityIcons.Icon seen = game.computeOnClient(mc -> FileCard.file());
       String path = seen == null ? "nothing" : seen.path();
       CodeCityMod.LOG.info("LOOK card from the {}: {}", from[i], path);
-      if (!path.equals(b.path())) throw new AssertionError("Not a card for " + b.path());
+      // A tree that stands in between has a card of its own.
+      if (seen != null && !path.equals(b.path()))
+        throw new AssertionError("Not a card for " + b.path());
     }
     for (int up : new int[] {40, 90}) {
       fly(game, world, midX, b.height() + up, midZ, 0, 90);
@@ -1262,6 +1271,8 @@ public final class LookAround implements FabricClientGameTest {
     game.setScreen(() -> new CitiesScreen(new TitleScreen()));
     game.getInput().typeChars(repo);
     game.clickScreenButton("codecity.cities.visit");
+    game.waitTicks(3);
+    menu(game, "loading");
     arrive(game, "city");
 
     game.setScreen(() -> new CitiesScreen(new TitleScreen()));

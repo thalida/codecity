@@ -202,7 +202,6 @@ public final class SettingsLoader {
         new HoverLook.Ring(
             number(world, own, "RING"), rgb(value(world, own, "RING_COLOR")),
             number(world, own, "RING_LIGHT"), number(world, own, "RING_LIFT"),
-            number(world, own, "RING_RAINBOW"), number(world, own, "RING_TURN"),
             number(world, own, "RING_FAR")),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
@@ -234,6 +233,15 @@ public final class SettingsLoader {
 
   public static int fileCardInk() {
     return solidRgb("FILE_CARD", "INK");
+  }
+
+  public static int fileCardTitle() {
+    return solidRgb("FILE_CARD", "TITLE");
+  }
+
+  /** How many seconds a card takes to slide in, and to slide out again. */
+  public static double fileCardSlide() {
+    return number(world, "FILE_CARD", "SLIDE");
   }
 
   /** Whether someone who looks at nothing gets the card of the street they're on. */
@@ -466,9 +474,14 @@ public final class SettingsLoader {
         value(world, own, "MOST").getAsInt());
   }
 
-  /** How wide what a commit's card says can get, as a share of the screen. */
+  /** How wide a card can get, as a share of the screen. */
   public static double fileCardWidest() {
     return number(world, "FILE_CARD", "WIDEST");
+  }
+
+  /** How tall a card can get, as a share of the screen. */
+  public static double fileCardTallest() {
+    return number(world, "FILE_CARD", "TALLEST");
   }
 
   /** How commits grow around a city. */

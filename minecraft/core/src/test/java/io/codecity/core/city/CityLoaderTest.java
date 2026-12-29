@@ -22,6 +22,7 @@ import io.codecity.core.scan.RangeStat;
 import io.codecity.core.scan.TreeNode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -101,13 +102,16 @@ class CityLoaderTest {
             },
             2,
             Styles.NONE);
-    List<String> seen = new CopyOnWriteArrayList<>();
+    List<CityLoader.Step> seen = new CopyOnWriteArrayList<>();
     City c = loader.load(repo("x"), ada, seen::add).join().city();
     assertEquals(
         List.of(
             "Asking CodeCity…", "Cloning…", "Cloning… 42%", "Scanning…", "Scanning… 1,310 files",
             "Laying out streets…"),
-        seen);
+        seen.stream().map(CityLoader.Step::says).toList());
+    assertEquals(
+        List.of(42),
+        seen.stream().map(CityLoader.Step::percent).filter(Objects::nonNull).toList());
     assertEquals(3, c.buildings().size());
     assertEquals("sig", c.contentSignature());
   }
@@ -163,8 +167,8 @@ class CityLoaderTest {
     assertTrue(bothBusy.await(5, TimeUnit.SECONDS));
     List<String> third = new CopyOnWriteArrayList<>();
     List<String> fourth = new CopyOnWriteArrayList<>();
-    CompletableFuture<?> c = loader.load(repo("z"), cy, third::add);
-    CompletableFuture<?> d = loader.load(repo("w"), di, fourth::add);
+    CompletableFuture<?> c = loader.load(repo("z"), cy, s -> third.add(s.says()));
+    CompletableFuture<?> d = loader.load(repo("w"), di, s -> fourth.add(s.says()));
     assertEquals(List.of("Waiting… 1 ahead of you"), third);
     assertEquals(List.of("Waiting… 2 ahead of you"), fourth);
     assertEquals(2, fetches.get());
