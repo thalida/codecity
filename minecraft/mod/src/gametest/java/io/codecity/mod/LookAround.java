@@ -44,7 +44,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -81,6 +80,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.level.GameType;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -690,8 +690,18 @@ public final class LookAround implements FabricClientGameTest {
                   List.of(Blocks.ORANGE_POPLAR_LEAVES),
                   List.of(Blocks.RED_POPLAR_LEAVES))));
 
-  /** @param age from 0, today, to 1, very long ago; and its place among all commits, 0 the newest */
-  private record Commit(String day, int files, double age, double place, long seed) {}
+  /** @param age from 0, today, to 1, very long ago */
+  private record Commit(LocalDate day, int files, double age, long seed) {
+    /** From 0, the first of January, to 12, the end of December. */
+    double month() {
+      return day.getMonthValue() - 1 + (day.getDayOfMonth() - 1.0) / day.lengthOfMonth();
+    }
+
+    /** Which of the four it is, where winter is 0 and starts in December. */
+    int season() {
+      return day.getMonthValue() % 12 / 3;
+    }
+  }
 
   private record Planted(int x, int z, double reach, Commit commit, Map<Tree.Spot, Tree.Part> tree) {}
 
@@ -711,11 +721,10 @@ public final class LookAround implements FabricClientGameTest {
       List<Commit> out = new ArrayList<>();
       for (int n = 0; n < all.size(); n++) {
         JsonObject c = all.get(n);
-        String day = c.get("date").getAsString().substring(0, 10);
-        double days = Math.max(0, ChronoUnit.DAYS.between(LocalDate.parse(day), now));
+        LocalDate day = LocalDate.parse(c.get("date").getAsString().substring(0, 10));
+        double days = Math.max(0, ChronoUnit.DAYS.between(day, now));
         out.add(
             new Commit(day, c.get("files").getAsInt(), days / (days + 60),
-                1 - (double) n / Math.max(1, all.size() - 1),
                 Long.parseUnsignedLong(c.get("sha").getAsString().substring(0, 15), 16)));
       }
       return out;
@@ -789,50 +798,66 @@ public final class LookAround implements FabricClientGameTest {
     return out;
   }
 
-  private static final List<Block> TURNING =
+  /** The leaves of each month, from January to December. */
+  private static final List<Block> MONTHS =
       List.of(
-          Blocks.CHERRY_LEAVES, Blocks.YELLOW_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES,
-          Blocks.RED_POPLAR_LEAVES);
+          Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.CHERRY_LEAVES,
+          Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES,
+          Blocks.AZALEA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.YELLOW_POPLAR_LEAVES,
+          Blocks.ORANGE_POPLAR_LEAVES, Blocks.RED_POPLAR_LEAVES, Blocks.PALE_OAK_LEAVES);
 
-  /** A real repo's commits as trees around its city, colored by age and then by place in its history. */
+  /** A real repo's commits as trees around its city, in the colors of the season they were made. */
   private static void forest(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
     world.getServer().runCommand("effect give @a night_vision infinite 0 true");
     City city = world.getServer().computeOnServer(LookAround::city);
     List<Planted> all = world.getServer().computeOnServer(s -> forest(city, commits(s)));
-    CodeCityMod.LOG.info("LOOK {} trees", all.size());
-    for (boolean history : new boolean[] {false, true}) {
-      String name = history ? "forest-history-" : "forest-age-";
-      world
-          .getServer()
-          .runOnServer(
-              s -> {
-                for (Planted p : all) plant(player(s).level(), p, history);
-              });
+    game.runOnClient(mc -> mc.options.renderDistance().set(12));
+    world.getServer().runOnServer(s -> all.forEach(p -> plant(player(s).level(), p)));
+    for (int season = 0; season < 4; season++) {
+      int which = season;
+      List<Planted> some = all.stream().filter(p -> p.commit.season() == which).toList();
+      CodeCityMod.LOG.info("LOOK season {}: {} of {} trees", season, some.size(), all.size());
+      if (some.isEmpty()) continue;
+      Planted p = some.get(some.size() / 2);
       game.runOnClient(mc -> fog(true));
-      for (int n = 0; n < 4; n++) {
-        Planted p = all.get((int) ((n + 0.5) / 4 * all.size()));
-        BlockRect r =
-            city.streets().stream()
-                .map(CityStreet::base)
-                .min(Comparator.comparingDouble(o -> o.distance(p.x, p.z)))
-                .orElseThrow();
-        Vec3 from =
-            new Vec3(
-                Math.clamp(p.x + 24, r.minX() + 1, r.maxX() - 1), 2,
-                Math.clamp(p.z + 24, r.minZ() + 1, r.maxZ() - 1));
-        look(game, world, from, new Vec3(p.x, 10, p.z));
-        game.waitTicks(60);
-        shoot(game, name + "street-" + n);
-      }
+      Vec3 from = clearing(city, all, p);
+      double ground =
+          world
+              .getServer()
+              .computeOnServer(s -> (double) ground(player(s).level(), Mth.floor(from.x), Mth.floor(from.z)));
+      look(game, world, new Vec3(from.x, ground + 1, from.z), new Vec3(p.x, ground + 11, p.z));
+      game.waitTicks(80);
+      shoot(game, "forest-" + season + "-walk");
       game.runOnClient(mc -> fog(false));
-      for (int n = 0; n < 4; n++) {
-        Planted p = all.get((int) ((n + 0.5) / 4 * all.size()));
-        look(game, world, new Vec3(p.x + 70, 75, p.z + 90), new Vec3(p.x, 0, p.z));
-        game.waitTicks(100);
-        shoot(game, name + "over-" + n);
+      look(game, world, new Vec3(p.x + 70, 75, p.z + 90), new Vec3(p.x, 0, p.z));
+      game.waitTicks(100);
+      shoot(game, "forest-" + season + "-over");
+    }
+  }
+
+  /** Somewhere to look at a tree from with nothing in the way, as near a street as there is. */
+  private static Vec3 clearing(City city, List<Planted> trees, Planted p) {
+    double least = Double.MAX_VALUE;
+    Vec3 best = new Vec3(p.x + 30, 0, p.z);
+    for (int turn = 0; turn < 24; turn++) {
+      int x = (int) (p.x + 30 * Math.cos(turn * Math.PI / 12));
+      int z = (int) (p.z + 30 * Math.sin(turn * Math.PI / 12));
+      if (city.buildings().stream().anyMatch(b -> b.base().distance(x, z) < 5)) continue;
+      if (trees.stream().anyMatch(t -> Math.hypot(t.x - x, t.z - z) < 7)) continue;
+      double far =
+          city.streets().stream().mapToDouble(r -> r.base().distance(x, z)).min().orElse(0);
+      if (far >= 6 && far < least) {
+        least = far;
+        best = new Vec3(x + 0.5, 0, z + 0.5);
       }
     }
+    return best;
+  }
+
+  private static int ground(ServerLevel level, int x, int z) {
+    return level.getChunkAt(new BlockPos(x, 0, z))
+        .getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15);
   }
 
   private static void fog(boolean on) {
@@ -842,30 +867,23 @@ public final class LookAround implements FabricClientGameTest {
     all.use();
   }
 
-  private static void plant(ServerLevel level, Planted p, boolean history) {
-    int ground =
-        level.getChunkAt(new BlockPos(p.x, 0, p.z))
-            .getHeight(Heightmap.Types.OCEAN_FLOOR, p.x & 15, p.z & 15);
-    // The second time around the tree itself is in the way, and only its leaves change.
-    int foot = history ? FEET.get(p) : ground + 1;
-    FEET.put(p, foot);
-    double turned = history ? p.commit.place : p.commit.age;
+  private static void plant(ServerLevel level, Planted p) {
+    int foot = ground(level, p.x, p.z) + 1;
     p.tree.forEach(
         (at, part) -> {
           BlockState s =
               switch (part) {
                 case Tree.Part.Wood w -> wood(Blocks.POPLAR_WOOD, w);
+                // Its top is a little ahead of the rest, so one month turns into the next.
                 case Tree.Part.Leaves l ->
-                    TURNING
-                        .get((int) Math.clamp(turned * 4 + (l.light() - 0.5) * 0.9, 0, 3))
+                    MONTHS
+                        .get(Math.floorMod((int) Math.floor(p.commit.month() + l.light() - 0.5), 12))
                         .defaultBlockState()
                         .setValue(BlockStateProperties.PERSISTENT, true);
               };
           put(level, new BlockPos(p.x + at.x(), foot + at.y(), p.z + at.z()), s);
         });
   }
-
-  private static final Map<Planted, Integer> FEET = new IdentityHashMap<>();
 
   /** Trees from a sapling to the oldest in each kind of wood, side by side and among each other. */
   private static void trees(ClientGameTestContext game, TestSingleplayerContext world) {
