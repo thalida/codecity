@@ -68,6 +68,10 @@ public final class FileCard {
   private static List<CityIcons.Icon> seenIn = List.of();
   /** What the card on the screen is about, which it still is while it slides out. */
   private static Object shown;
+  /** How wide the picture of an allay is, and the game's picture that its parts are from. */
+  private static final int ALLAY = 13;
+  private static final int ALLAY_SHEET = 32;
+
   /** How far in it is, from 0 to 1, and when that was worked out. */
   private static double in;
   private static long since;
@@ -77,7 +81,7 @@ public final class FileCard {
    *
    * @param kind what it is about
    * @param title on as many lines as it needs
-   * @param dates under those, and quieter
+   * @param dates under those, and quieter, or where a commit was made
    * @param people everyone to thank, by name
    * @param last a line at the bottom, or null
    * @param front where that line's arrow points, or null for no arrow
@@ -136,7 +140,7 @@ public final class FileCard {
     CityIcons.Icon file = at == null ? null : file(city, at);
     CityIcons.Street street = street(from, hit.getLocation(), at);
     // Whichever is nearer, and a street's name hangs in front of the buildings on it.
-    CityForest.Standing tree = file != null || at == null ? null : Fireflies.at(at);
+    CityForest.Standing tree = file != null || at == null ? null : Allays.at(at);
     boolean sign = street != null && isSign(street, from, hit.getLocation());
     if (tree != null && !sign) return tree;
     if (file != null && !sign) return file;
@@ -303,7 +307,7 @@ public final class FileCard {
         left, top, room);
   }
 
-  /** Draws a commit's card, with everyone who worked on it next to their firefly. */
+  /** Draws a commit's card, with everyone who worked on it next to their color. */
   public static void draw(
       GuiGraphicsExtractor g, CityForest.Standing of, int left, int top, int room) {
     Commit commit = of.tree().commit();
@@ -323,7 +327,8 @@ public final class FileCard {
         g,
         new Says(
             "Commit", COMMIT, WHITE, title, line(FileFacts.of(commit)),
-            List.of(), commit.authors(), null, null),
+            commit.folder().isEmpty() ? List.of() : List.of("Mostly in " + commit.folder()),
+            commit.authors(), null, null),
         left, top, room);
   }
 
@@ -349,10 +354,12 @@ public final class FileCard {
     for (String l : says.lines) words = Math.max(words, font.width(l));
     for (String l : says.dates) words = Math.max(words, font.width(l));
     for (String l : says.people) words = Math.max(words, LINE + font.width(l));
+    String thanks = says.people.size() == 1 ? "Author" : "Authors";
+    if (!says.people.isEmpty()) words = Math.max(words, ALLAY + GAP + font.width(thanks));
     int told = says.lines.size() + says.dates.size();
     int high = under;
     if (told > 0) high += apart + LINE * told - spare;
-    if (!says.people.isEmpty()) high += apart + LINE * says.people.size() - spare;
+    if (!says.people.isEmpty()) high += apart + LINE * (1 + says.people.size()) - spare;
     if (says.last != null) {
       words = Math.max(words, font.width(says.last) + (says.front == null ? 0 : PAD + LINE));
       high += apart + letters;
@@ -383,9 +390,14 @@ public final class FileCard {
       y += LINE;
     }
     if (told > 0) y += apart - spare;
+    if (!says.people.isEmpty()) {
+      allay(g, y - 1);
+      g.text(font, thanks, ALLAY + GAP, y, quiet, false);
+      y += LINE;
+    }
     for (String l : says.people) {
       g.fill(0, y, DOT + 2, y + DOT + 2, ink);
-      g.fill(1, y + 1, DOT + 1, y + DOT + 1, Fireflies.color(l));
+      g.fill(1, y + 1, DOT + 1, y + DOT + 1, Allays.color(l));
       g.text(font, l, LINE, y, ink, false);
       y += LINE;
     }
@@ -459,6 +471,28 @@ public final class FileCard {
     for (int i = 0; i < 4; i++) g.fill(-i, i - 4, i + 1, i - 3, color);
     g.fill(0, 0, 1, 5, color);
     g.pose().popMatrix();
+  }
+
+  /** One of those that fly around trees, from the front, out of the game's own picture of it. */
+  private static void allay(GuiGraphicsExtractor g, int y) {
+    g.pose().pushMatrix();
+    g.pose().translate(0, y);
+    part(g, 0, 5, 4, 5, 16, 22, 8, 5, true);
+    part(g, 9, 5, 4, 5, 16, 22, 8, 5, false);
+    part(g, 5, 5, 3, 5, 2, 18, 3, 5, false);
+    part(g, 5, 5, 3, 4, 2, 12, 3, 4, false);
+    part(g, 4, 5, 1, 4, 25, 2, 1, 4, false);
+    part(g, 8, 5, 1, 4, 25, 8, 1, 4, false);
+    part(g, 4, 0, 5, 5, 5, 5, 5, 5, false);
+    g.pose().popMatrix();
+  }
+
+  private static void part(
+      GuiGraphicsExtractor g, int x, int y, int wide, int high, int u, int v, int across, int down,
+      boolean mirrored) {
+    g.blit(
+        GuiPipeline.TEXTURED, Allays.BLUE, x, y, mirrored ? u + across : u, v, wide, high,
+        mirrored ? -across : across, down, ALLAY_SHEET, ALLAY_SHEET, WHITE);
   }
 
   private static void icon(GuiGraphicsExtractor g, FileIcons.Spot s, int color, int size) {

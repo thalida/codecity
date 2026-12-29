@@ -18,7 +18,7 @@ public final class CodeCityModClient implements ClientModInitializer {
     CityTitle.start();
     ArrivalShimmer.start();
     Friends.start();
-    Fireflies.start();
+    Allays.start();
     Hover.start();
     GrassColor.start();
     MapDrawer.start();

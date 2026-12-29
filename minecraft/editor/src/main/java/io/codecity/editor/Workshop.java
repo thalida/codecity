@@ -78,7 +78,7 @@ public final class Workshop {
   private static final int UNDO_STEPS = 200;
   /** How many ages of a tree stand side by side. */
   private static final int AGES = 4;
-  /** Whose fireflies circle the trees shown, from hardly any commits to the most. */
+  /** Whose allays circle the trees shown, from hardly any commits to the most. */
   private static final List<Author> AUTHORS =
       List.of(new Author("Ada", 1, 30), new Author("Grace", 50, 150), new Author("Linus", 100, 280));
 
@@ -422,7 +422,7 @@ public final class Workshop {
       double wide = look.width(grown, 0.5);
       if (n % row == 0) x0 = 0;
       // The same tree at every age, as one commit's would grow.
-      Commit commit = new Commit("tree" + (year ? n : ""), "", 0, NAMES, "");
+      Commit commit = new Commit("tree" + (year ? n : ""), "", 0, "", NAMES, "");
       CityTree tree =
           new CityTree(
               (int) (x0 + wide / 2), (int) (n / row * (wide + gap)), look.height(grown), wide, grown,

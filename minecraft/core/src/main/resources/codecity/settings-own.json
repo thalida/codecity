@@ -1611,47 +1611,20 @@
     "APART": {
       "kind": "slider",
       "default": 1.25,
-      "label": "Room between trees",
-      "tip": "How far trees of different days stand from each other. At 1 their leaves touch, and more leaves open ground between them. Shows the next time the city is rebuilt.",
+      "label": "Room between groves",
+      "tip": "How far trees of different folders stand from each other. At 1 their leaves touch, and more leaves open ground between them. Shows the next time the city is rebuilt.",
       "min": 0.5,
       "max": 3,
       "step": 0.05
     },
     "TOGETHER": {
       "kind": "slider",
-      "default": 0.8,
-      "label": "Room within a day",
-      "tip": "The same for trees of commits made on one day. Below 1 their leaves grow into each other. Shows the next time the city is rebuilt.",
+      "default": 1,
+      "label": "Room within a grove",
+      "tip": "The same for trees of one folder, which stand together near its street with the newest closest. Below 1 their leaves grow into each other. Shows the next time the city is rebuilt.",
       "min": 0.4,
       "max": 3,
       "step": 0.05
-    },
-    "GROVE": {
-      "kind": "slider",
-      "default": 4,
-      "label": "Trees standing together",
-      "tip": "How many trees of commits made on one day stand together, before the rest of that day stands somewhere else. Shows the next time the city is rebuilt.",
-      "min": 1,
-      "max": 100,
-      "step": 1
-    },
-    "BY_AGE": {
-      "kind": "slider",
-      "default": 0,
-      "label": "Oldest trees near the start",
-      "tip": "At 1 the oldest trees stand near the gem and the newest far away. At 0 all ages are mixed all over the city. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "NEAR_START": {
-      "kind": "slider",
-      "default": 1.8,
-      "label": "More trees near the start",
-      "tip": "How much more trees there are near the gem than far away. At 1 it is the same all over. Does nothing where the oldest stand near the start. Shows the next time the city is rebuilt.",
-      "min": 1,
-      "max": 4,
-      "step": 0.1
     },
     "BLEND": {
       "kind": "slider",
@@ -2539,80 +2512,6 @@
       "step": 0.1
     }
   },
-  "FIREFLY_PLACE": {
-    "LOWEST": {
-      "kind": "slider",
-      "default": 0.25,
-      "label": "Lowest fireflies",
-      "tip": "How high the lowest fireflies fly, as a share of their tree's height.",
-      "min": 0,
-      "max": 2,
-      "step": 0.05
-    },
-    "HIGHEST": {
-      "kind": "slider",
-      "default": 0.9,
-      "label": "Highest fireflies",
-      "tip": "How high the highest fireflies fly, as a share of their tree's height.",
-      "min": 0,
-      "max": 2,
-      "step": 0.05
-    },
-    "NEAREST": {
-      "kind": "slider",
-      "default": 1.0,
-      "label": "Closest fireflies",
-      "tip": "How close to their tree fireflies can circle. 1 just clears its leaves at the height they fly.",
-      "min": 0,
-      "max": 3,
-      "step": 0.05
-    },
-    "FARTHEST": {
-      "kind": "slider",
-      "default": 1.15,
-      "label": "Farthest fireflies",
-      "tip": "How far from their tree fireflies can circle. 1 just clears its leaves at the height they fly.",
-      "min": 0,
-      "max": 3,
-      "step": 0.05
-    },
-    "TILT": {
-      "kind": "slider",
-      "default": 15,
-      "label": "Firefly path tilt",
-      "tip": "How far the path of a firefly can lean, in degrees. At 0 all of them are level.",
-      "min": 0,
-      "max": 60,
-      "step": 1
-    },
-    "GLOW": {
-      "kind": "slider",
-      "default": 3,
-      "label": "Firefly glow",
-      "tip": "How many times wider the light around a firefly is than the firefly itself.",
-      "min": 1,
-      "max": 8,
-      "step": 0.5
-    },
-    "LINE_FAR": {
-      "kind": "slider",
-      "default": 20,
-      "label": "Firefly path grows from",
-      "tip": "From this many blocks away the line along a firefly's path gets thicker, so it can still be seen from afar.",
-      "min": 4,
-      "max": 200,
-      "step": 2
-    },
-    "MOST": {
-      "kind": "slider",
-      "default": 300,
-      "label": "Trees with fireflies",
-      "tip": "How many trees, nearest first, have their fireflies drawn at once.",
-      "min": 0,
-      "max": 2000,
-      "step": 50
-    }
-  },
   "NEBULA": {
     "GREEN": {
       "kind": "slider",
@@ -2622,6 +2521,107 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    }
+  },
+  "ALLAYS": {
+    "LOWEST": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Lowest allays",
+      "tip": "Every author flies around the trees of their commits as an allay. How high the lowest fly, as a share of their tree's height.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "HIGHEST": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Highest allays",
+      "tip": "How high the highest allays fly, as a share of their tree's height.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "NEAREST": {
+      "kind": "slider",
+      "default": 1.0,
+      "label": "Closest allays",
+      "tip": "How close to their tree allays can circle. 1 just clears its leaves at the height they fly.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "FARTHEST": {
+      "kind": "slider",
+      "default": 1.15,
+      "label": "Farthest allays",
+      "tip": "How far from their tree allays can circle. 1 just clears its leaves at the height they fly.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "TILT": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Allay path tilt",
+      "tip": "How far the path of an allay can lean, in degrees. At 0 all of them are level.",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "TRAIL": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Sparkle trail",
+      "tip": "How much of its loop around the tree the sparkles behind an allay cover. At 1 they go all the way around, and at 0 there are none.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "SPARKLES": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Sparkles per block",
+      "tip": "How many sparkles an allay leaves on every block it flies.",
+      "min": 0.5,
+      "max": 8,
+      "step": 0.5
+    },
+    "SPARKLE_SIZE": {
+      "kind": "slider",
+      "default": 0.22,
+      "label": "Sparkle size",
+      "tip": "How big a sparkle starts, in blocks.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
+    "SPARKLE_DRIFT": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Sparkle drift",
+      "tip": "How far sparkles float away from the path before they go out, in blocks.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "FAR": {
+      "kind": "slider",
+      "default": 20,
+      "label": "Trail grows from",
+      "tip": "From this many blocks away the sparkles and the line along an allay's path get bigger, so they can still be seen from afar.",
+      "min": 4,
+      "max": 200,
+      "step": 2
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 300,
+      "label": "Trees with allays",
+      "tip": "How many trees, nearest first, have their allays drawn at once.",
+      "min": 0,
+      "max": 2000,
+      "step": 50
     }
   }
 }

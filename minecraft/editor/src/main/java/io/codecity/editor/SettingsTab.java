@@ -40,7 +40,7 @@ final class SettingsTab extends EditorScreen.Tab {
   @Override
   void draw() {
     switch (open.group()) {
-      case "TREES", "FOREST", "TREE_LIGHT", "TREE_LITTER", "FIREFLIES", "FIREFLY_PLACE", "YOUNG_TREES",
+      case "TREES", "FOREST", "TREE_LIGHT", "TREE_LITTER", "FIREFLIES", "ALLAYS", "YOUNG_TREES",
           "SUMMER_TREES" -> ui.preview.askTrees(Month.JULY);
       case "WINTER_TREES" -> ui.preview.askTrees(Month.JANUARY);
       case "SPRING_TREES" -> ui.preview.askTrees(Month.APRIL);

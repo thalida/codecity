@@ -98,6 +98,7 @@ public final class ManifestParser {
       String sha = "";
       String date = null;
       int files = 0;
+      String folder = "";
       List<String> authors = List.of();
       String subject = "";
       in.beginObject();
@@ -108,13 +109,14 @@ public final class ManifestParser {
           case "sha" -> sha = in.nextString();
           case "date" -> date = in.nextString();
           case "files" -> files = in.nextInt();
+          case "folder" -> folder = in.nextString();
           case "authors" -> authors = names();
           case "subject" -> subject = in.nextString();
           default -> in.skipValue();
         }
       }
       in.endObject();
-      out.add(new Commit(sha, date, files, authors, subject));
+      out.add(new Commit(sha, date, files, folder, authors, subject));
     }
     in.endArray();
     return List.copyOf(out);

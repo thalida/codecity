@@ -71,5 +71,9 @@
     "HALF_LIFE_DAYS": 60,
     "WIDTH_AGE_FLOOR": 0.25,
     "CITY_CLEARANCE_PERCENT": 0
+  },
+  "FIREFLIES": {
+    "SCALE_MIN": 2.4,
+    "SCALE_MAX": 4
   }
 }

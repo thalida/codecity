@@ -10,13 +10,15 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
 /**
- * Finds a place for every commit of a repo along its streets: the oldest nearest to where the city
- * starts, or all ages mixed, those of one day close together, and none on a street or a plot.
+ * Finds a place for every commit of a repo near the street of the folder it was mostly about, the
+ * newest right by it and older ones farther out. Those about all of the repo are where it starts.
  */
 public final class Forest {
   /** How finely places are looked for, in blocks. */
@@ -25,42 +27,41 @@ public final class Forest {
   private static final double MOST_SQUARES = 4e6;
   /** How much of the ground round shapes of every size can cover before one no longer fits. */
   private static final double FILLED = 0.5;
-  /** How far from its first tree a day goes on, before the rest of it stands somewhere else. */
-  private static final double GROVES = 2;
-  /** Turns counting into places far from the ones before, which still end up everywhere. */
-  private static final double GOLDEN = (Math.sqrt(5) - 1) / 2;
+  /** How many squares are looked at together, along each side. */
+  private static final int PATCH = 16;
+
+  /** What trees want to be close to. */
+  private record Home(int id, BlockRect at) {}
 
   /** A tree that has no place yet. */
   private record Seedling(
-      Commit commit, LocalDate day, double grown, double height, double width, double reach) {}
+      Commit commit, Home home, double when, double grown, double height, double width,
+      double reach) {}
 
+  /** Newest first. */
   private final List<Seedling> all;
   private final TreeLook look;
   private final Room room;
-  private final double gemX;
-  private final double gemZ;
-  /** The smallest reach among the trees still to come, which are ever younger. */
-  private double least;
-  private final double most;
   /** How far each square is from a street, where people walk. */
   private final float[] street;
   /** How much closer to a street a tree would rather be. In a deep forest most can't be close. */
   private final double hug;
-  /** How far each square is from the leaves of other days' trees, with room to spare. */
-  private final float[] others;
-  /** The same for the trees of the day that is being planted. */
-  private final float[] today;
-  /** Every square that may get a tree, nearest to the gem first, and how far that is. */
-  private final int[] order;
-  private final float[] far;
-  /** Which of those are right along a street. */
-  private final int[] edge;
-  private final Skips skips;
+  private final double most;
+  /** How far each square is from the leaves of any tree, with the room there is in a grove. */
+  private final float[] near;
+  /** How far it is from those of the closest grove, with the room between groves, and which. */
+  private final float[] closest;
+  private final int[] whose;
+  /** The same for the closest of all the other groves. */
+  private final float[] next;
+  /** For each patch the biggest reach that may still fit in it, or 0 for none. */
+  private final double[] fits;
+  private final int across;
+  private final Map<Integer, Search> searches = new HashMap<>();
 
   private Forest(City city, List<Seedling> all, TreeLook look, double extra) {
     this.all = all;
     this.look = look;
-    least = all.stream().mapToDouble(Seedling::reach).min().orElseThrow();
     most = all.stream().mapToDouble(Seedling::reach).max().orElseThrow();
     BlockRect b = city.bounds();
     double needed = 0;
@@ -82,35 +83,32 @@ public final class Forest {
     city.buildings().forEach(h -> built.add(h.base()));
     room = new Room(area, built, step);
     street = new Room(area, walked, step).free;
-    for (int n = 0; n < room.free.length; n++) room.free[n] -= (float) clear;
-    gemX = (city.plaza().minX() + city.plaza().maxX()) / 2.0;
-    gemZ = (city.plaza().minZ() + city.plaza().maxZ()) / 2.0;
-    others = new float[room.free.length];
-    today = new float[room.free.length];
-    Arrays.fill(others, Float.MAX_VALUE);
-    Arrays.fill(today, Float.MAX_VALUE);
-    double[] away = new double[room.free.length];
-    for (int n = 0; n < away.length; n++) away[n] = Math.hypot(room.x(n) - gemX, room.z(n) - gemZ);
-    // The distance goes in the high half of each number, so sorting those sorts the squares.
-    order =
-        IntStream.range(0, away.length)
-            .filter(n -> room.free[n] > least && room.free[n] <= most + band)
-            .mapToLong(n -> (long) Float.floatToIntBits((float) away[n]) << 32 | n)
-            .sorted()
-            .mapToInt(l -> (int) l)
-            .toArray();
-    far = new float[order.length];
-    for (int i = 0; i < far.length; i++) far[i] = (float) away[order[i]];
-    int[] along =
-        IntStream.range(0, order.length).filter(i -> street[order[i]] <= clear + 2 * most).toArray();
-    edge = along.length > 0 ? along : IntStream.range(0, order.length).toArray();
-    skips = new Skips(order.length);
+    int many = room.free.length;
+    for (int n = 0; n < many; n++) room.free[n] -= (float) clear;
+    near = new float[many];
+    closest = new float[many];
+    next = new float[many];
+    whose = new int[many];
+    Arrays.fill(near, Float.MAX_VALUE);
+    Arrays.fill(closest, Float.MAX_VALUE);
+    Arrays.fill(next, Float.MAX_VALUE);
+    across = (room.wide + PATCH - 1) / PATCH;
+    fits = new double[across * ((room.deep + PATCH - 1) / PATCH)];
+    // Trees keep off the edge of the ground, or their leaves would hang over it.
+    for (int n = 0; n < many; n++) {
+      int x = n % room.wide * room.step;
+      int z = n / room.wide * room.step;
+      double edge =
+          Math.min(Math.min(x, z), Math.min(room.wide * room.step - x, room.deep * room.step - z));
+      room.free[n] = (float) Math.min(room.free[n], edge);
+      fits[patch(n)] = Math.max(fits[patch(n)], room.free[n] - 1);
+    }
   }
 
   /** Where every commit's tree stands. The same repo always gets the same forest. */
   public static List<CityTree> plant(City city, Manifest m, TreeLook look) {
     if (!look.shown()) return List.of();
-    List<Seedling> all = seedlings(m, look);
+    List<Seedling> all = seedlings(city, m, look);
     if (all.isEmpty()) return List.of();
     // Every commit has a tree, so where they don't fit the forest reaches out farther.
     for (double extra = 1; ; extra *= 1.5) {
@@ -119,19 +117,23 @@ public final class Forest {
     }
   }
 
-  private static List<Seedling> seedlings(Manifest m, TreeLook look) {
+  private static List<Seedling> seedlings(City city, Manifest m, TreeLook look) {
     record Dated(Commit commit, LocalDate day) {}
     List<Dated> dated =
         m.commits().stream()
             .map(c -> new Dated(c, day(c.date())))
             .filter(d -> d.day != null)
-            .sorted(Comparator.comparing(Dated::day).thenComparing(d -> d.commit.date()))
+            .sorted(
+                Comparator.comparing(Dated::day).thenComparing(d -> d.commit.date()).reversed())
             .toList();
     if (dated.isEmpty()) return List.of();
-    LocalDate now = Objects.requireNonNullElse(day(m.scannedAt()), dated.getLast().day);
+    LocalDate now = Objects.requireNonNullElse(day(m.scannedAt()), dated.getFirst().day);
     var files = dated.stream().mapToInt(d -> d.commit.files()).summaryStatistics();
     double low = Math.log1p(files.getMin());
     double high = Math.log1p(files.getMax());
+    Map<String, BlockRect> streets = new HashMap<>();
+    city.streets().forEach(s -> streets.put(s.path(), s.base()));
+    Map<BlockRect, Home> homes = new HashMap<>();
     List<Seedling> out = new ArrayList<>(dated.size());
     for (Dated d : dated) {
       double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
@@ -139,9 +141,20 @@ public final class Forest {
       double height = look.height(grown);
       double width = look.width(grown, share);
       double reach = Tree.reach(height, width, look.form(grown, when(d.day)));
-      out.add(new Seedling(d.commit, d.day, grown, height, width, reach));
+      Home home =
+          homes.computeIfAbsent(
+              street(d.commit.folder(), streets, city.plaza()), at -> new Home(homes.size(), at));
+      out.add(new Seedling(d.commit, home, when(d.day), grown, height, width, reach));
     }
     return out;
+  }
+
+  /** A folder's street, or that of the closest one around it that has any. */
+  private static BlockRect street(
+      String folder, Map<String, BlockRect> streets, BlockRect start) {
+    for (String at = folder; !at.isEmpty(); at = at.substring(0, Math.max(0, at.lastIndexOf('/'))))
+      if (streets.containsKey(at)) return streets.get(at);
+    return start;
   }
 
   private static LocalDate day(String date) {
@@ -158,191 +171,130 @@ public final class Forest {
     return day.getMonthValue() - 1 + (day.getDayOfMonth() - 1.0) / day.lengthOfMonth();
   }
 
-  /** @return null if one had nowhere to go */
-  private List<CityTree> plant() {
-    double ground = 0;
-    for (Seedling s : all) ground += s.reach * s.reach;
-    double[] smallest = new double[all.size()];
-    for (int i = all.size() - 1; i >= 0; i--)
-      smallest[i] =
-          i + 1 < all.size() ? Math.min(all.get(i).reach, smallest[i + 1]) : all.get(i).reach;
-    double covered = 0;
-    int groves = 0;
-    List<CityTree> out = new ArrayList<>(all.size());
-    for (int from = 0, to; from < all.size(); from = to) {
-      to = from;
-      while (to < all.size()
-          && to - from < look.grove()
-          && all.get(to).day.equals(all.get(from).day)) to++;
-      double mixed = Math.pow(++groves * GOLDEN % 1, look.nearStart());
-      // Across the middle of all the leaves of the grove, if it stands on open ground.
-      double grove = 0;
-      for (Seedling s : all.subList(from, to)) grove += s.reach * s.reach;
-      grove = Math.sqrt(grove / FILLED) * look.together();
-      least = smallest[from];
-      int first = -1;
-      int ring = 0;
-      List<int[]> placed = new ArrayList<>(to - from);
-      for (int i = from; i < to; i++) {
-        Seedling s = all.get(i);
-        int at = -1;
-        if (first >= 0) {
-          int last = (int) Math.ceil((GROVES * grove + s.reach) / room.step);
-          ring = open(first, ring, last);
-          at = beside(s, first, ring, last);
-        }
-        if (at < 0) {
-          at = first = start(s, mixed + (covered / ground - mixed) * look.byAge(), grove);
-          ring = 0;
-        }
-        if (at < 0) return null;
-        placed.add(new int[] {at, i});
-        keep(today, at, s.reach, look.together(), false);
-        covered += s.reach * s.reach;
-        out.add(
-            new CityTree(
-                room.x(at), room.z(at), s.height, s.width, s.grown, when(s.day), s.commit));
-      }
-      for (int[] p : placed) {
-        double reach = all.get(p[1]).reach;
-        keep(others, p[0], reach, look.apart(), false);
-        keep(today, p[0], reach, look.together(), true);
-      }
-    }
-    return out;
+  private int patch(int n) {
+    return n / room.wide / PATCH * across + n % room.wide / PATCH;
   }
 
-  /**
-   * The first tree of a grove, close to a street.
-   *
-   * @param share how far from the gem, from 0 to 1, going by all the ground along streets
-   * @param grove how much open ground there would best be, for the others with it
-   */
-  private int start(Seedling s, double share, double grove) {
-    if (order.length == 0) return -1;
-    int middle = edge[(int) Math.clamp(share * edge.length, 0, edge.length - 1)];
-    double wanted = far[middle];
-    double cheapest = Double.MAX_VALUE;
-    int best = -1;
-    for (int way = -1; way <= 1; way += 2)
-      for (int i = skips.next(way < 0 ? middle : middle + 1, way);
-          i >= 0 && i < order.length && Math.abs(far[i] - wanted) < cheapest;
-          i = skips.next(i + way, way)) {
-        int n = order[i];
-        if (others[n] < least * look.apart() || room.free[n] < least + 1) {
-          skips.drop(i);
-          continue;
-        }
-        if (!fits(s, n)) continue;
-        double cost =
-            Math.abs(far[i] - wanted)
-                + hug * (street[n] - s.reach)
-                + Math.max(0, grove - others[n]);
-        if (cost < cheapest) {
-          cheapest = cost;
-          best = n;
-        }
+  /** @return null if one had nowhere to go */
+  private List<CityTree> plant() {
+    // The smallest reach among the trees still to come. Patches without room for it are done.
+    double[] least = new double[all.size() + 1];
+    least[all.size()] = Double.MAX_VALUE;
+    for (int i = all.size() - 1; i >= 0; i--) least[i] = Math.min(all.get(i).reach, least[i + 1]);
+    List<CityTree> out = new ArrayList<>(all.size());
+    for (int i = 0; i < all.size(); i++) {
+      Seedling s = all.get(i);
+      int at = searches.computeIfAbsent(s.home.id, id -> new Search(s.home)).place(s, least[i]);
+      if (at < 0) return null;
+      keep(at, s);
+      out.add(
+          new CityTree(room.x(at), room.z(at), s.height, s.width, s.grown, s.when, s.commit));
+    }
+    return out.reversed();
+  }
+
+  /** Looks for places from one street outwards. */
+  private final class Search {
+    private final Home home;
+    /** The patches that still had room, closest first, and how far away each is. */
+    private int[] patches;
+    private double[] away;
+    private int left;
+
+    Search(Home home) {
+      this.home = home;
+      double[] to = new double[fits.length];
+      for (int p = 0; p < to.length; p++) to[p] = away(p);
+      // The distance goes in the high half of each number, so sorting those sorts the patches.
+      patches =
+          IntStream.range(0, fits.length)
+              .filter(p -> fits[p] > 0)
+              .mapToLong(p -> (long) Float.floatToIntBits((float) to[p]) << 32 | p)
+              .sorted()
+              .mapToInt(l -> (int) l)
+              .toArray();
+      away = Arrays.stream(patches).mapToDouble(p -> to[p]).toArray();
+      left = patches.length;
+    }
+
+    /** From the street to the closest corner or side of a patch. */
+    private double away(int p) {
+      int x = room.x(p % across * PATCH);
+      int z = room.z(p / across * PATCH * room.wide);
+      int size = (PATCH - 1) * room.step;
+      BlockRect at = home.at;
+      double dx = Math.max(0, Math.max(at.minX() - x - size, x - at.maxX()));
+      double dz = Math.max(0, Math.max(at.minZ() - z - size, z - at.maxZ()));
+      return Math.hypot(dx, dz);
+    }
+
+    int place(Seedling s, double least) {
+      double cheapest = Double.MAX_VALUE;
+      int best = -1;
+      int kept = 0;
+      int i = 0;
+      for (; i < left && away[i] < cheapest; i++) {
+        int p = patches[i];
+        if (fits[p] < least) continue;
+        patches[kept] = p;
+        away[kept++] = away[i];
+        if (fits[p] < s.reach) continue;
+        double fit = 0;
+        int x0 = p % across * PATCH;
+        int z0 = p / across * PATCH;
+        for (int z = z0; z < Math.min(room.deep, z0 + PATCH); z++)
+          for (int x = x0; x < Math.min(room.wide, x0 + PATCH); x++) {
+            int n = z * room.wide + x;
+            fit = Math.max(fit, atMost(n));
+            if (!fits(s, n)) continue;
+            double cost = home.at.distance(room.x(n), room.z(n)) + hug * (street[n] - s.reach);
+            if (cost < cheapest) {
+              cheapest = cost;
+              best = n;
+            }
+          }
+        fits[p] = fit;
       }
-    return best;
+      if (kept < i) {
+        System.arraycopy(patches, i, patches, kept, left - i);
+        System.arraycopy(away, i, away, kept, left - i);
+        left -= i - kept;
+      }
+      return best;
+    }
+  }
+
+  /** The biggest reach any tree can have there. The closest grove can't be every tree's own. */
+  private double atMost(int n) {
+    return Math.min(
+        room.free[n] - 1, Math.min(near[n] / look.together(), next[n] / look.apart()));
   }
 
   private boolean fits(Seedling s, int n) {
+    float others = whose[n] == s.home.id ? next[n] : closest[n];
     return room.free[n] >= s.reach + 1
-        && others[n] >= s.reach * look.apart()
-        && today[n] >= s.reach * look.together();
+        && near[n] >= s.reach * look.together()
+        && others >= s.reach * look.apart();
   }
 
-  /** As close to the first tree of its grove as there is room, and close to a street. */
-  private int beside(Seedling s, int first, int from, int to) {
-    double[] cheapest = {Double.MAX_VALUE};
-    int[] best = {-1};
-    for (int ring = from; ring <= to && (double) ring * room.step < cheapest[0]; ring++)
-      around(
-          first, ring,
-          n -> {
-            if (!fits(s, n)) return true;
-            double cost =
-                Math.hypot(room.x(n) - room.x(first), room.z(n) - room.z(first))
-                    + hug * (street[n] - s.reach);
-            if (cost < cheapest[0]) {
-              cheapest[0] = cost;
-              best[0] = n;
-            }
-            return true;
-          });
-    return best[0];
-  }
-
-  /** The first ring around a day's first tree that isn't full, which only ever gets wider. */
-  private int open(int first, int ring, int last) {
-    int at = ring;
-    while (at <= last
-        && around(first, at, n -> today[n] < least * look.together() || others[n] < least * look.apart()
-            || room.free[n] < least + 1)) at++;
-    return at;
-  }
-
-  private interface Square {
-    /** Whether to go on. */
-    boolean at(int n);
-  }
-
-  /** Goes through the squares of the ring that are on the ground, and says if it got to the end. */
-  private boolean around(int middle, int ring, Square use) {
-    int x = middle % room.wide;
-    int z = middle / room.wide;
-    for (int j = Math.max(0, z - ring); j <= Math.min(room.deep - 1, z + ring); j++) {
-      boolean whole = Math.abs(j - z) == ring;
-      for (int i = x - ring; i <= x + ring; i += whole || ring == 0 ? 1 : 2 * ring)
-        if (i >= 0 && i < room.wide && !use.at(j * room.wide + i)) return false;
-    }
-    return true;
-  }
-
-  /** Marks how close to this tree others can come, or takes the marks away again. */
-  private void keep(float[] marks, int at, double reach, double space, boolean clear) {
-    double wide = (reach + most) * space;
+  /** Marks how close to this tree others can come. */
+  private void keep(int at, Seedling s) {
+    double wide = (s.reach + most) * Math.max(look.apart(), look.together());
     int out = (int) Math.ceil(wide / room.step);
     int x = at % room.wide;
     int z = at / room.wide;
     for (int j = Math.max(0, z - out); j <= Math.min(room.deep - 1, z + out); j++)
       for (int i = Math.max(0, x - out); i <= Math.min(room.wide - 1, x + out); i++) {
         int n = j * room.wide + i;
-        float left = (float) (Math.hypot(i - x, j - z) * room.step - reach * space);
-        marks[n] = clear ? Float.MAX_VALUE : Math.min(marks[n], left);
+        double away = Math.hypot(i - x, j - z) * room.step;
+        near[n] = Math.min(near[n], (float) (away - s.reach * look.together()));
+        float left = (float) (away - s.reach * look.apart());
+        if (whose[n] == s.home.id) closest[n] = Math.min(closest[n], left);
+        else if (left < closest[n]) {
+          next[n] = closest[n];
+          closest[n] = left;
+          whose[n] = s.home.id;
+        } else next[n] = Math.min(next[n], left);
       }
-  }
-
-  /** Goes past squares no tree can have any more without looking at each of them again. */
-  private static final class Skips {
-    private final int[] up;
-    private final int[] down;
-
-    Skips(int many) {
-      up = IntStream.rangeClosed(0, many).toArray();
-      down = IntStream.rangeClosed(0, many).toArray();
-    }
-
-    void drop(int i) {
-      up[i] = i + 1;
-      down[i + 1] = i;
-    }
-
-    /** The nearest one that is left, from here on in one direction. */
-    int next(int i, int way) {
-      if (way > 0) return i >= up.length ? i : find(up, i);
-      return i < 0 ? i : find(down, i + 1) - 1;
-    }
-
-    private static int find(int[] to, int i) {
-      int end = i;
-      while (to[end] != end) end = to[end];
-      while (to[i] != end) {
-        int then = to[i];
-        to[i] = end;
-        i = then;
-      }
-      return end;
-    }
   }
 }

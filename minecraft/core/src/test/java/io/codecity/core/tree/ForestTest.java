@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactoryTest;
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.Manifest;
@@ -28,7 +29,7 @@ class ForestTest {
   private static final LocalDate NOW = LocalDate.of(2026, 6, 1);
 
   /** Days of one commit up to busy ones, newest first as a scan has them. */
-  private static Manifest repo(int commits, int busiest) {
+  private static Manifest repo(int commits, int busiest, List<String> folders) {
     Random random = new Random(commits);
     List<Commit> all = new ArrayList<>();
     LocalDate day = NOW;
@@ -39,10 +40,16 @@ class ForestTest {
         all.add(
             new Commit(
                 Long.toHexString(random.nextLong()), day.toString(), 1 + random.nextInt(40),
-                List.of("Ada"), "Fix it"));
+                folders.get(random.nextInt(folders.size())), List.of("Ada"), "Fix it"));
     }
     RangeStat one = new RangeStat(1, 1);
     return new Manifest(null, one, one, NOW.toString(), "sig", all, List.of());
+  }
+
+  /** Every folder of a city, and one that is gone from it. */
+  private static List<String> folders(City c) {
+    return Stream.concat(c.streets().stream().map(CityStreet::path), Stream.of("", "gone/away"))
+        .toList();
   }
 
   private static List<BlockRect> built(City c) {
@@ -66,7 +73,7 @@ class ForestTest {
   @CsvSource({"one-file, 1, 1", "one-file, 700, 90", "edge-files, 40, 3", "weighted-200, 1400, 95"})
   void everyCommitHasATreeWithRoomAroundIt(String name, int commits, int busiest) {
     City city = CityFactoryTest.city(name);
-    Manifest m = repo(commits, busiest);
+    Manifest m = repo(commits, busiest, folders(city));
     List<CityTree> trees = Forest.plant(city, m, LOOK);
     assertEquals(commits, trees.size());
     assertEquals(trees, Forest.plant(city, m, LOOK));
@@ -78,49 +85,74 @@ class ForestTest {
       for (int j = 0; j < i; j++) {
         CityTree a = trees.get(i);
         CityTree b = trees.get(j);
-        boolean day = a.commit().date().equals(b.commit().date());
-        double room = (reach(a) + reach(b)) * (day ? LOOK.together() : LOOK.apart());
+        boolean one = home(city, a).equals(home(city, b));
+        double room = (reach(a) + reach(b)) * (one ? LOOK.together() : LOOK.apart());
         assertTrue(apart(a, b) >= room - 1e-3, "too close");
       }
   }
 
-  private static double[] thirds(TreeLook look) {
+  private static BlockRect home(City c, CityTree t) {
+    return c.streets().stream()
+        .filter(s -> s.path().equals(t.commit().folder()))
+        .map(CityStreet::base)
+        .findAny()
+        .orElse(c.plaza());
+  }
+
+  private static double away(City c, CityTree t) {
+    return home(c, t).distance(t.x(), t.z());
+  }
+
+  private static double mean(City c, List<CityTree> trees) {
+    return trees.stream().mapToDouble(t -> away(c, t)).average().orElseThrow();
+  }
+
+  /** Trees of one folder alone, so no other grove is in the way. */
+  @Test
+  void theNewestStandClosestToTheirFolder() {
     City city = CityFactoryTest.city("weighted-200");
-    List<CityTree> trees = Forest.plant(city, repo(900, 6), look);
-    double x = (city.plaza().minX() + city.plaza().maxX()) / 2.0;
-    double z = (city.plaza().minZ() + city.plaza().maxZ()) / 2.0;
-    double[] thirds = new double[3];
-    for (int i = 0; i < trees.size(); i++)
-      thirds[i * 3 / trees.size()] += Math.hypot(trees.get(i).x() - x, trees.get(i).z() - z);
-    return thirds;
+    String folder = city.streets().getLast().path();
+    List<CityTree> trees = Forest.plant(city, repo(600, 6, List.of(folder)), LOOK);
+    double old = mean(city, trees.subList(0, 200));
+    double middle = mean(city, trees.subList(200, 400));
+    double fresh = mean(city, trees.subList(400, 600));
+    assertTrue(fresh < middle && middle < old, fresh + ", " + middle + ", " + old);
   }
 
   @Test
-  void theOldestCanStandNearestToTheStart() {
-    double[] thirds = thirds(order(1, LOOK.nearStart()));
-    assertTrue(thirds[0] < thirds[1] && thirds[1] < thirds[2]);
+  void treesStandNearerToTheirOwnFolderThanToOthers() {
+    City city = CityFactoryTest.city("weighted-200");
+    List<CityTree> trees = Forest.plant(city, repo(400, 6, folders(city)), LOOK);
+    double own = mean(city, trees);
+    double any =
+        trees.stream()
+            .mapToDouble(
+                t ->
+                    city.streets().stream()
+                        .mapToDouble(s -> s.base().distance(t.x(), t.z()))
+                        .average()
+                        .orElseThrow())
+            .average()
+            .orElseThrow();
+    assertTrue(own < any / 2, own + " against " + any);
   }
 
-  /** The ones planted last still end up a bit farther, as the best places are gone by then. */
+  /** Work in a folder that is gone belongs to the one it was in. */
   @Test
-  void otherwiseAllAgesAreMixed() {
-    double[] sorted = thirds(order(1, 1));
-    double[] mixed = thirds(order(0, 1));
-    assertTrue(mixed[2] / mixed[0] < (1 + sorted[2] / sorted[0]) / 2);
-  }
-
-  private static TreeLook order(double byAge, double nearStart) {
-    return new TreeLook(
-        LOOK.shown(), LOOK.low(), LOOK.high(), LOOK.halfLife(), LOOK.narrow(), LOOK.wide(),
-        LOOK.youngWidth(), LOOK.clear(), LOOK.hug(), LOOK.apart(), LOOK.together(), LOOK.grove(),
-        byAge, nearStart, LOOK.blend(), LOOK.woods(), LOOK.months(), LOOK.young(), LOOK.old(),
-        LOOK.light(), LOOK.lightEvery(), LOOK.litters(), LOOK.litterAmount(),
-        LOOK.litterReach());
+  void aFolderThatIsGoneLeavesItsTreesToItsParent() {
+    City city = CityFactoryTest.city("weighted-200");
+    String folder = city.streets().getLast().path();
+    List<CityTree> there = Forest.plant(city, repo(50, 3, List.of(folder)), LOOK);
+    List<CityTree> gone = Forest.plant(city, repo(50, 3, List.of(folder + "/gone/away")), LOOK);
+    for (int i = 0; i < there.size(); i++) {
+      assertEquals(there.get(i).x(), gone.get(i).x());
+      assertEquals(there.get(i).z(), gone.get(i).z());
+    }
   }
 
   @Test
   void oldCommitsAreTallAndBigOnesWide() {
-    Manifest m = repo(200, 4);
+    Manifest m = repo(200, 4, List.of(""));
     List<CityTree> trees = Forest.plant(CityFactoryTest.city("weighted-200"), m, LOOK);
     CityTree oldest = trees.getFirst();
     CityTree newest = trees.getLast();
@@ -155,9 +187,10 @@ class ForestTest {
   @Test
   @Timeout(90)
   void theBiggestRepoDoesntTakeForever() {
-    Manifest m = repo(100_000, 60);
+    City city = CityFactoryTest.city("weighted-2000");
+    Manifest m = repo(100_000, 60, folders(city));
     long start = System.nanoTime();
-    assertEquals(100_000, Forest.plant(CityFactoryTest.city("weighted-2000"), m, LOOK).size());
+    assertEquals(100_000, Forest.plant(city, m, LOOK).size());
     long seconds = (System.nanoTime() - start) / 1_000_000_000;
     System.out.println("100000 trees in " + seconds + " s");
     assertTrue(seconds < 60, seconds + " s");

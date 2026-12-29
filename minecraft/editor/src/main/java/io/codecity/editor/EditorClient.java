@@ -4,7 +4,7 @@ import io.codecity.mod.CityAir;
 import io.codecity.mod.CityForest;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
-import io.codecity.mod.Fireflies;
+import io.codecity.mod.Allays;
 import io.codecity.mod.GemRenderer;
 import io.codecity.mod.Hover;
 import io.codecity.mod.IconRenderer;
@@ -77,7 +77,7 @@ public final class EditorClient implements ClientModInitializer {
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
     GemRenderer.alsoShow(EditorClient::gem);
-    Fireflies.alsoShow(EditorClient::forest);
+    Allays.alsoShow(EditorClient::forest);
     Hover.alsoOn(EditorClient::lookedAt);
     CityLife.alsoOn(EditorClient::street);
     PictureRenderer.alsoShow(EditorClient::pictures);

@@ -121,7 +121,7 @@ public final class LookAround implements FabricClientGameTest {
               if (CityTouch.glowing() > 0) out.add("lights");
               if (CityTitle.isShown()) out.add("a title");
               if (Hover.isLit()) out.add("a glow");
-              if (Fireflies.isShown()) out.add("fireflies");
+              if (Allays.isShown()) out.add("allays");
               if (GroundNameRenderer.shown() != null) out.add("a name on the ground");
               if (ArchSounds.isPlaying()) out.add("an arch's notes");
               if (GrassColor.isShown()) out.add("the grass");
@@ -688,6 +688,12 @@ public final class LookAround implements FabricClientGameTest {
     game.getInput().pressKey(InputConstants.KEY_F1);
     City city = world.getServer().computeOnServer(LookAround::city);
     game.runOnClient(mc -> mc.options.renderDistance().set(12));
+    // Enough to draw a plan of it.
+    for (var s : city.streets())
+      CodeCityMod.LOG.info("LOOK street {} at {}", s.path(), s.base());
+    for (CityTree t : city.trees())
+      CodeCityMod.LOG.info(
+          "LOOK tree {} {} {} {} in {}", t.x(), t.z(), t.width(), t.grown(), t.commit().folder());
     for (int season = 0; season < 4; season++) {
       int which = season;
       List<CityTree> some = city.trees().stream().filter(t -> season(t) == which).toList();
@@ -763,6 +769,13 @@ public final class LookAround implements FabricClientGameTest {
     for (int far : new int[] {60, 110}) {
       look(game, world, middle.add(far * 0.7, far * 0.7, 0), middle.subtract(0, 1.6, 0));
       pointed(game, "tree-air-" + far, FileCard::tree);
+    }
+    CityTree least = trees.stream().min(Comparator.comparingDouble(CityTree::width)).orElseThrow();
+    Vec3 young = new Vec3(least.x() + 0.5, foot + least.height() / 2.0, least.z() + 0.5);
+    look(game, world, young.add(4, 1.5, 4), young.add(0, 2, 0));
+    for (int i = 0; i < 4; i++) {
+      game.waitTicks(i == 0 ? 80 : 50);
+      shoot(game, "point-allay-" + i);
     }
     StreetPlan wide =
         StreetPlan.of(city).stream()
@@ -974,7 +987,7 @@ public final class LookAround implements FabricClientGameTest {
 
   private static CityTree tree(
       TreeLook look, int x, int z, double grown, double share, double when) {
-    Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, List.of(), "");
+    Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, "", List.of(), "");
     return new CityTree(x, z, look.height(grown), look.width(grown, share), grown, when, commit);
   }
 

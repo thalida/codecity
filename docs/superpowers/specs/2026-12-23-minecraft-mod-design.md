@@ -186,7 +186,7 @@ When you arrive in a city you get two items: a **guidebook** about that repo and
 | **Folders**               | The top-level folders, with how many files each holds                                                    | Opens that folder: its subfolders, its files, **Go there** and **Show on map** |
 | **Landmarks**             | CodeCity's own almanac: tallest and shortest, oldest and newest, widest street, biggest commit and so on | Takes you there                                                                |
 | **History**               | A timeline of the eras and the quiet gaps between them (section 4.11)                                    | Shows an era's dates, then takes you to its oldest building                    |
-| **People**                | The authors with the most commits, each in their firefly colour                                          | Takes you to their latest commit's tree                                        |
+| **People**                | The authors with the most commits, each in their allay colour                                            | Takes you to their latest commit's tree                                        |
 
 - **Find a file** opens a form with a text box. Type part of a name and pick from the matches. This and the folder pages are forms rather than book pages, because a book holds at most 100 pages and a large repo wouldn't fit.
 - **Jumping** puts you on the street in front of the building's door, facing it, or beside a tree. The book then offers **Return to where I was (call)**.
@@ -262,7 +262,7 @@ Rounding is applied to each shape's _edges_, never to its size, so shapes that d
 | Binary file → sealed block wearing its own bytes                                    | Same outside, plus a door so you can go in (section 4.9)                                                            |
 | Image or video → building shaped by its aspect ratio, picture on all four sides     | Picture on the front only (section 4.9)                                                                             |
 | Near-black ground slab reaching 24 units past every building and street             | Off in Minecraft, where yards mark the plots. `FOOTPRINT` turns it on: 6 blocks of dark paving, with grass beyond   |
-| Commit → tree; author → firefly                                                     | Section 4.7                                                                                                         |
+| Commit → tree; author → allay                                                       | Section 4.7                                                                                                         |
 | Floating island                                                                     | Section 4.15                                                                                                        |
 | Gem, repo name, sky, haze                                                           | Section 4.11                                                                                                        |
 | Rainbow line and outline on what you selected                                       | Left out: you walk up to things instead of selecting them                                                           |
@@ -472,18 +472,19 @@ Binary files and media keep their CodeCity shapes, and empty files are vacant lo
 
 The road keeps CodeCity's colour in every era; only the detail changes. Street trees are knee-high planting, never full trees, because in CodeCity a tree always means a commit.
 
-### 4.7 Trees and fireflies
+### 4.7 Trees and allays
 
 One tree is one commit.
 
-| What you see                                              | What it means                                                                 | Whose rule |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------- |
-| Distance from the gem                                     | Order in history; the first commits are nearest                               | CodeCity   |
-| Height, 8–32 blocks                                       | Age; it reaches half height at 30 days                                        | CodeCity   |
-| Canopy width, up to 20–40 blocks, narrower on young trees | How many files changed                                                        | CodeCity   |
-| Leaf colour, brown to dark green                          | A quiet day to a busy day                                                     | CodeCity   |
-| Growth stage, sapling to ancient                          | Age, following the tree's height                                              | Mod        |
-| Fireflies round the canopy                                | One per author, in that author's colour, bigger for authors with more commits | CodeCity   |
+| What you see                                              | What it means                                                                     | Whose rule    |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------- |
+| Which street a tree is near                               | The folder most of its files are in now; with no such folder it stands by the gem | Mod (Thalida) |
+| Distance from that street                                 | Age; the newest are closest, so older trees move out as commits are added         | Mod (Thalida) |
+| Height, 8–32 blocks                                       | Age; it reaches half height at 30 days                                            | CodeCity      |
+| Canopy width, up to 20–40 blocks, narrower on young trees | How many files changed                                                            | CodeCity      |
+| Leaf colour, brown to dark green                          | A quiet day to a busy day                                                         | CodeCity      |
+| Growth stage, sapling to ancient                          | Age, following the tree's height                                                  | Mod           |
+| Allays round the canopy                                   | One per author, in that author's colour, bigger for authors with more commits     | CodeCity      |
 
 **One species, at different ages (Thalida's decision).** Every tree in the city is the same kind, an oak-like tree with a dark trunk. What changes is how grown it is:
 
@@ -496,15 +497,15 @@ One tree is one commit.
 
 The heights are CodeCity's own, from its 30-day half-life. The stages are only a way to describe them: trunk, branches, crown and moss all build up gradually with height, so two commits made a day apart never look like different stages. That also means trees need no natural-gap grouping.
 
-Because the oldest commits stand nearest the gem, ancient trees surround the city and saplings grow towards the island's rim. **A sapling always means a recent commit (Thalida's decision).** Age is counted from the day of the scan, as CodeCity does, never compared with the repo's other commits. A city nobody has touched for a long time has no saplings, only mature and ancient trees. When work starts again, the next update adds saplings.
+Because the newest commits stand nearest their folder, saplings line the streets and ancient trees surround the city. **A sapling always means a recent commit (Thalida's decision).** Age is counted from the day of the scan, as CodeCity does, never compared with the repo's other commits. A city nobody has touched for a long time has no saplings, only mature and ancient trees. When work starts again, the next update adds saplings.
 
 **No two look identical (call).** Each commit's ID varies its branches, lean and crown a little. A tree keeps its own character as it grows.
 
 CodeCity draws every tree with the same smooth round crown. The mod keeps its position, height, width and leaf colour, and gives it a natural shape. With architecture turned off, trees go back to the plain round shape.
 
-**Fireflies** are small glowing orbs, ¼ to ¾ of a block across **(call)**, larger for authors with more commits. CodeCity's size would convert to 1 to 2½ blocks, which suits a view from above but is far too big up close. The final size is tuned on the sample street. They circle just outside the canopy at tilted angles, bobbing, pulsing and flickering as on the web. Right-clicking a trunk shows the commit and lights up each author's orbit ring.
+**Allays** are Minecraft's own, in place of the web's fireflies **(Thalida's idea)**. The mod only draws them, so they are no real mobs and nothing can happen to them. They circle just outside the canopy at tilted angles and leave the game's own sparkles behind them, which show their orbit. Looking at a tree lights up the whole loop of each, and its card lists the authors under a picture of an allay, each with their colour.
 
-**Placement** follows CodeCity's rules: a clearing around the city, thicker near the city and thinner outward, a margin at the island's edge.
+**Placement (Thalida's idea):** trees of one folder stand together as a grove, as close to its street as there is open ground. The API says which folder holds over half of a commit's files (`folder`). A folder that is gone leaves its trees to the closest one around it, and commits spread over the whole repo stand by the gem. `FOREST` sets the room in a grove and between groves.
 
 ### 4.8 Signs
 

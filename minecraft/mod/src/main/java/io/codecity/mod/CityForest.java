@@ -32,6 +32,7 @@ public record CityForest(ResourceKey<Level> world, List<Standing> trees, List<Au
           ByteBufCodecs.STRING_UTF8, Commit::sha,
           ByteBufCodecs.STRING_UTF8, Commit::date,
           ByteBufCodecs.VAR_INT, Commit::files,
+          ByteBufCodecs.STRING_UTF8, Commit::folder,
           ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.STRING_UTF8),
           c -> new ArrayList<>(c.authors()),
           ByteBufCodecs.STRING_UTF8, Commit::subject,

@@ -253,7 +253,7 @@ final class PreviewTab extends EditorScreen.Tab {
     ui.onServer(w -> w.previewTrees(now.look, now.month));
   }
 
-  /** The trees shown, for their fireflies, or null. */
+  /** The trees shown, for their allays, or null. */
   CityForest forest() {
     return showsTrees() && made() != null ? made().trees() : null;
   }

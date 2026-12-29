@@ -51,9 +51,9 @@ public record Orbit(double x, double z, double far, double high, double tilt, do
     return new Orbit(midX, midZ, most, high, tilt, way);
   }
 
-  /** The same one so many times wider. */
-  public Orbit times(double wider) {
-    return new Orbit(x, z, far * wider, high, tilt, way);
+  /** The same one so many times wider, with room for half of whatever flies along it. */
+  public Orbit times(double wider, double size) {
+    return new Orbit(x, z, far * wider + size / 2, high, tilt, way);
   }
 
   /** @param turn how far along, in radians */

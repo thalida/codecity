@@ -486,10 +486,10 @@ public final class SettingsLoader {
         number(world, own, "ERAS"));
   }
 
-  public static FireflyLook fireflies() {
+  public static AllayLook allays() {
     String web = "FIREFLIES";
-    String own = "FIREFLY_PLACE";
-    return new FireflyLook(
+    String own = "ALLAYS";
+    return new AllayLook(
         value(world, web, "ENABLED").getAsBoolean(),
         number(world, web, "SCALE_MIN") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "SCALE_MAX") / BlockGrid.UNITS_PER_BLOCK,
@@ -505,12 +505,15 @@ public final class SettingsLoader {
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
         number(world, own, "TILT"),
-        number(world, own, "GLOW"),
         value(world, own, "MOST").getAsInt(),
         value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
             ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
             : 0,
-        number(world, own, "LINE_FAR"));
+        number(world, own, "FAR"),
+        number(world, own, "TRAIL"),
+        number(world, own, "SPARKLES"),
+        number(world, own, "SPARKLE_SIZE"),
+        number(world, own, "SPARKLE_DRIFT"));
   }
 
   /** How wide a card can get, as a share of the screen. */
@@ -539,9 +542,6 @@ public final class SettingsLoader {
         number(world, web, "DENSITY_FALLOFF"),
         number(world, own, "APART"),
         number(world, own, "TOGETHER"),
-        value(world, own, "GROVE").getAsInt(),
-        number(world, own, "BY_AGE"),
-        number(world, own, "NEAR_START"),
         number(world, own, "BLEND"),
         Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
             .map(s -> value(world, "TREE_WOOD", s).getAsString())

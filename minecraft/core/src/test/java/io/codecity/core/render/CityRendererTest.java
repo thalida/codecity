@@ -230,7 +230,7 @@ class CityRendererTest {
   /** On hills, across chunks and beside a street, a tree is whole and hangs over nothing built. */
   @Test
   void treesStandOnTheGroundAndNeverOverTheCity() {
-    Commit commit = new Commit("abc123", "2020-05-01", 3, List.of("Ada"), "Start");
+    Commit commit = new Commit("abc123", "2020-05-01", 3, "", List.of("Ada"), "Start");
     CityStreet road = street("root", new BlockRect(-4, -200, 4, 0), Axis.Y, 0);
     City bare = city(List.of(), List.of(road));
     for (int x : new int[] {12, 90}) {
