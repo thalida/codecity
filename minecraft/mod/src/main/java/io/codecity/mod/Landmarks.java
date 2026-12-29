@@ -91,7 +91,7 @@ public final class Landmarks {
     CityIcons.Gem gem = city.gem();
     // The gem's own colors, the first for the gem and one each for the folders.
     List<Integer> colors = SettingsLoader.gem().faces();
-    out.add(Landmark.of("", "Start", new Vec3(gem.x(), gem.y(), gem.z()), "gem", "gem",
+    out.add(Landmark.of("", gem.name(), new Vec3(gem.x(), gem.y(), gem.z()), "gem", "gem",
             colors.getFirst()));
     city.streets().stream()
         .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))

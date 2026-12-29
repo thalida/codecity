@@ -3,6 +3,8 @@ package io.codecity.mod;
 import io.codecity.core.city.City;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.pack.Air;
+import io.codecity.core.pack.PackDraft;
+import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.PictureSettings;
@@ -18,6 +20,7 @@ import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -30,7 +33,10 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -259,6 +265,38 @@ public class CityBuildingsGameTest {
             });
     for (String name : List.of("city", "ages", "streets"))
       t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
+    t.succeed();
+  }
+
+  /** Whatever a pack says a building has for sure, at the first age that has it. */
+  @GameTest
+  public void everyWornBuildingHasWhatItsPackPromises(GameTestHelper t) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    Builder builder = new Builder(blocks);
+    List<String> without = new ArrayList<>();
+    int made = 0;
+    for (var style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (String palette : pack.draft().palettes())
+          for (String label : pack.draft().rows(palette, PackDraft.Rows.LABELS)) {
+            var from = pack.draft().sure(palette, label);
+            if (from.isEmpty()) continue;
+            for (int plot : List.of(9, 13, 20, 40))
+              for (int floors : List.of(1, 2, 6)) {
+                var w = new BuildingPack.Wanted(plot, floors, "red", from.get(), plot + floors);
+                for (String name : pack.fitting(w)) {
+                  var all = pack.make(w, name, Optional.of(palette), builder).blocks();
+                  String is = new Palette(pack.draft(), palette, "red", from.get()).sure().get(label);
+                  Block promised = blocks.getOrThrow(
+                      ResourceKey.create(Registries.BLOCK, Identifier.parse(is))).value();
+                  made++;
+                  if (all.values().stream().noneMatch(s -> s.is(promised)))
+                    without.add(name + " " + plot + "x" + floors);
+                }
+              }
+          }
+    t.assertTrue(made > 0, "no pack promises anything");
+    t.assertTrue(without.isEmpty(), without.size() + " of " + made + " without: " + without);
     t.succeed();
   }
 

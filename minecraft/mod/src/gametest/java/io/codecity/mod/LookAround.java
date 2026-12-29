@@ -833,6 +833,8 @@ public final class LookAround implements FabricClientGameTest {
       double x = file.doorX() + back * outX;
       double z = file.doorZ() + back * outZ;
       fly(game, world, x, 1, z, yaw, -5);
+      // The game's own messages cover the card at first.
+      game.waitTicks(200);
       big(game, "text-door-" + back);
     }
     CityIcons.Street street =
@@ -853,6 +855,43 @@ public final class LookAround implements FabricClientGameTest {
     big(game, "text-street-down");
     fly(game, world, x, 1, z, along, 0);
     big(game, "text-street-out");
+    List<CityIcons.Icon> worn =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .filter(i -> i.base().maxX() - i.base().minX() < 14 && i.facts().edited() != null)
+                    .sorted(Comparator.comparingLong(i -> i.facts().edited()))
+                    .limit(4)
+                    .toList());
+    for (int i = 0; i < worn.size(); i++) {
+      CityIcons.Icon at = worn.get(i);
+      double wayX = at.doorX() - at.x();
+      double wayZ = at.doorZ() - at.z();
+      boolean across = Math.abs(wayX) > Math.abs(wayZ);
+      double goX = across ? Math.signum(wayX) : 0;
+      double goZ = across ? 0 : Math.signum(wayZ);
+      int back = (int) Math.round(Math.toDegrees(Math.atan2(goX, -goZ)));
+      CodeCityMod.LOG.info("LOOK worn {} at {}", i, at.path());
+      fly(game, world, at.doorX() + 5 * goX, 1, at.doorZ() + 5 * goZ, back, -15);
+      big(game, "text-worn-" + i);
+    }
+    CityIcons.Street small =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.streets().stream()
+                    .filter(s -> s.out().contains("/"))
+                    .min(Comparator.comparingDouble(CityIcons.Street::width))
+                    .orElseThrow());
+    float outside = (float) Math.toDegrees(-small.way());
+    for (int near : new int[] {5, 10}) {
+      double nearX = near * Math.sin(small.way());
+      double nearZ = near * Math.cos(small.way());
+      int up = near == 5 ? -40 : -20;
+      fly(game, world, small.x() - nearX, 1, small.z() - nearZ, outside, up);
+      big(game, "text-gate-out-" + near);
+      fly(game, world, small.x() + nearX, 1, small.z() + nearZ, outside + 180, up);
+      big(game, "text-gate-in-" + near);
+    }
   }
 
   /** As sharp and as big as on a real screen, since this is about reading. */

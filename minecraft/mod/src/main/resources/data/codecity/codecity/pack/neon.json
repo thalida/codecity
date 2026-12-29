@@ -2542,6 +2542,7 @@
         },
         "cobweb": {
           "patch": 3,
+          "sure": 15,
           "0": [
             {
               "block": "air",
@@ -6096,6 +6097,7 @@
         },
         "cobweb": {
           "patch": 3,
+          "sure": 15,
           "0": [
             {
               "block": "air",
@@ -9684,6 +9686,7 @@
         },
         "cobweb": {
           "patch": 3,
+          "sure": 15,
           "0": [
             {
               "block": "air",

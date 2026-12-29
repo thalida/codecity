@@ -503,6 +503,16 @@ public final class SettingsLoader {
         number(world, group, "ARCH_GROWS"));
   }
 
+  /** How much of the screen's width a name over an entrance takes at most, from 0 to 1. */
+  public static double streetNameScreen() {
+    return number(world, "STREET_NAMES", "SCREEN");
+  }
+
+  /** How much of its street's width the name of the one it comes out on can take. */
+  public static double crossingRoom() {
+    return number(world, "STREET_NAMES", "CROSSING_ROOM");
+  }
+
   /** How wide a street's name can get, as a share of how wide the street is. */
   public static double streetNameRoom() {
     return number(world, "STREET_NAMES", "ROOM");

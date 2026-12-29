@@ -3,6 +3,8 @@ package io.codecity.mod.pack;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
 import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -90,7 +93,33 @@ public final class Builder {
                       .orElse(placed));
         });
     dropLoose(b, spots, palette, out);
+    palette.sure().forEach((label, name) -> named(name).ifPresent(
+        wanted -> inSight(b, label, spots, out)
+            .ifPresent(p -> out.put(p, with(wanted.defaultBlockState(), name)))));
     return out;
+  }
+
+  /** The spot of a label that is easiest to see from the street, next to something to hold on to. */
+  private static Optional<BlockPos> inSight(
+      Building b, String label, Map<BlockPos, BlockPos> from, Map<BlockPos, BlockState> out) {
+    int front = from.keySet().stream().mapToInt(BlockPos::getZ).max().orElse(0);
+    return from.keySet().stream()
+        .filter(p -> b.label(from.get(p)).equals(label))
+        .filter(p -> Arrays.stream(Direction.values()).anyMatch(d -> isSolid(out, p.relative(d))))
+        .min(
+            Comparator.comparing((BlockPos p) -> isHidden(out, p, front))
+                .thenComparing(BlockPos::getY)
+                .thenComparing(p -> -p.getZ())
+                .thenComparing(BlockPos::getX));
+  }
+
+  private static boolean isSolid(Map<BlockPos, BlockState> out, BlockPos p) {
+    return out.containsKey(p) && full(out.get(p).getBlock());
+  }
+
+  /** Whether anything solid is between a spot and the front of the building. */
+  private static boolean isHidden(Map<BlockPos, BlockState> out, BlockPos p, int front) {
+    return IntStream.rangeClosed(1, front - p.getZ()).anyMatch(n -> isSolid(out, p.south(n)));
   }
 
   /** What comes with age goes again if what it held on to is gone, or was left out of this size. */

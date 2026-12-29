@@ -12,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.ClipContext;
@@ -51,20 +50,26 @@ public final class StreetNameRenderer {
   /**
    * A name as someone sees it from where they are.
    *
-   * @param height in blocks. A long one is smaller, so it stays over its own street
+   * @param name its own, or for someone on it the one of the street it comes out on
+   * @param symbol how tall the folder in front is, next to the name, or 0 for none
+   * @param height in blocks. A long one is smaller, and so is one right in front of someone
+   * @param most as tall as it gets, however much it grows when looked at
    * @param clear from 0, not there for someone right under it, to 1
    */
   private record Shown(
-      CityIcons.Street street, String name, double height, Vec3 middle, double clear) {
+      CityIcons.Street street, String name, double symbol, double height, double most,
+      Vec3 middle, double clear) {
     private static Shown of(CityIcons.Street s, Vec3 eye) {
-      String name = s.name();
-      double height =
+      boolean leaving = isOn(s, eye);
+      String name = leaving ? arrows(s) : s.name();
+      double symbol = leaving ? 0 : SettingsLoader.streetSymbol();
+      double asked = s.width() * SettingsLoader.streetNameSize();
+      double room = leaving ? SettingsLoader.crossingRoom() : SettingsLoader.streetNameRoom();
+      double full =
           FloatingLabel.height(
-              name,
-              s.width() * SettingsLoader.streetNameSize(),
-              s.width() * SettingsLoader.streetNameRoom());
-      Font font = Minecraft.getInstance().font;
-      double half = height * font.width(name) / font.lineHeight / 2;
+              name, leaving ? asked * SettingsLoader.crossingName() : asked, s.width() * room);
+      double wide = FloatingLabel.wide(name, symbol);
+      double half = full * wide / 2;
       double x = eye.x - s.x();
       double z = eye.z - s.z();
       double away = Math.hypot(x, z);
@@ -75,17 +80,20 @@ public final class StreetNameRenderer {
       double out = front * Math.clamp(ahead / CROSSES, -1, 1);
       // One without anything built there counts as tall as its street is wide.
       double tall = s.y() > s.ground() ? s.y() - s.ground() : s.width();
-      double up = Math.max(tall * SettingsLoader.streetNameHeight(), height);
-      return new Shown(
-          s, name, height,
+      double up = Math.max(tall * SettingsLoader.streetNameHeight(), full);
+      Vec3 middle =
           new Vec3(
-              s.x() + out * Math.sin(s.way()), s.ground() + up, s.z() + out * Math.cos(s.way())),
+              s.x() + out * Math.sin(s.way()), s.ground() + up, s.z() + out * Math.cos(s.way()));
+      double most =
+          SettingsLoader.streetNameScreen() * CityName.screenWide() * middle.distanceTo(eye) / wide;
+      return new Shown(
+          s, name, symbol, Math.min(full, most), most, middle,
           Math.clamp((away - front) / SHOWS, 0, 1));
     }
 
     /** Room for the name whichever way it faces. */
-    private AABB space(Font font) {
-      double wide = height * font.width(name) / font.lineHeight;
+    private AABB space() {
+      double wide = height * FloatingLabel.wide(name, symbol);
       return AABB.ofSize(middle, wide, height, wide);
     }
   }
@@ -101,7 +109,7 @@ public final class StreetNameRenderer {
   }
 
   private static AABB sign(CityIcons.Street s, Vec3 eye) {
-    return Shown.of(s, eye).space(Minecraft.getInstance().font);
+    return Shown.of(s, eye).space();
   }
 
   private static void draw(LevelSubmitContext frame) {
@@ -112,25 +120,20 @@ public final class StreetNameRenderer {
         Stream.concat(IconRenderer.streets().stream(), more.get().stream())
             .filter(StreetNameRenderer::isNamed)
             .map(s -> Shown.of(s, camera.pos))
-            .filter(s -> s.clear > 0)
+            .filter(s -> s.clear > 0 && s.height > 0)
             .toList();
     if (all.isEmpty()) return;
-    Font font = Minecraft.getInstance().font;
     var near =
         Nearest.of(
-            all, Shown::middle, s -> camera.cullFrustum.isVisible(s.space(font)), camera.pos, most);
+            all, Shown::middle, s -> camera.cullFrustum.isVisible(s.space()), camera.pos, most);
     int fill = SettingsLoader.streetNameColor();
     int outline = SettingsLoader.streetNameOutline();
-    double symbol = SettingsLoader.streetSymbol();
     for (Nearest<Shown> n : near) {
-      if (isOn(n.what().street, camera.pos)) {
-        crossing(frame, n, fill, outline);
-        continue;
-      }
-      double size =
-          n.what().height() * SettingsLoader.hover().size(Hover.of(n.what().street));
+      double grown = SettingsLoader.hover().size(Hover.of(n.what().street));
+      double size = Math.min(n.what().most, n.what().height * grown);
       new FloatingLabel(
-              FileIcons.FOLDER, ARGB.opaque(fill), size * symbol, n.what().name, size, fill, outline)
+              FileIcons.FOLDER, ARGB.opaque(fill), size * n.what().symbol, n.what().name, size, fill,
+              outline)
           .draw(frame, n.at(), n.clear() * n.what().clear);
     }
   }
@@ -140,22 +143,6 @@ public final class StreetNameRenderer {
     return s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z))
         && s.isIn(eye)
         && !s.isOver(eye);
-  }
-
-  /** The street ahead of someone about to leave theirs, like the sign on a real corner. */
-  private static void crossing(
-      LevelSubmitContext frame, Nearest<Shown> n, int fill, int outline) {
-    double share = SettingsLoader.crossingName();
-    if (share == 0) return;
-    CityIcons.Street s = n.what().street;
-    String name = arrows(s);
-    // The arrows may stick out, or it would be much smaller than the name on the other side.
-    double size =
-        FloatingLabel.height(
-            ahead(s), s.width() * SettingsLoader.streetNameSize() * share,
-            s.width() * SettingsLoader.streetNameRoom());
-    new FloatingLabel("", 0, 0, name, size, fill, outline)
-        .draw(frame, n.at(), n.clear() * n.what().clear);
   }
 
   /** The name of the street this one comes out on, with an arrow to each side it goes on to. */
@@ -169,14 +156,9 @@ public final class StreetNameRenderer {
             o -> {
               boolean left = goesOn(o, s, -rightX, -rightZ);
               boolean right = goesOn(o, s, rightX, rightZ);
-              return (left ? "← " : "") + ahead(s) + (right ? " →" : "");
+              return (left ? "← " : "") + s.out() + (right ? " →" : "");
             })
-        .orElse("← " + ahead(s) + " →");
-  }
-
-  /** What the street outside is called, which for the main one is the repo without its owner. */
-  private static String ahead(CityIcons.Street s) {
-    return s.out().substring(s.out().lastIndexOf('/') + 1);
+        .orElse("← " + s.out() + " →");
   }
 
   /** Whether a street is the one right outside another's entrance. */
@@ -210,7 +192,7 @@ public final class StreetNameRenderer {
     Shown name = Shown.of(s, camera.pos);
     return name.clear == 1
         && name.height / camera.pos.distanceTo(name.middle) >= least
-        && camera.cullFrustum.isVisible(name.space(mc.font))
+        && camera.cullFrustum.isVisible(name.space())
         && mc.level
                 .clip(
                     new ClipContext(

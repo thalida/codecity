@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -123,6 +124,18 @@ class PaletteTest {
     assertEquals(together(patches(1), 75), together(pack, 75));
     pack.setPatch("One", "frame", Optional.empty());
     assertEquals(together(patches(6), 75), together(pack, 75));
+  }
+
+  @Test
+  void aLabelCanPromiseOneFromAnAge() {
+    PackDraft pack = pack();
+    assertEquals(Map.of(), new Palette(pack, "One", "red", 100).sure());
+    pack.setSure("One", "frame", Optional.of(40));
+    PackDraft read = PackDraft.read(pack.write());
+    assertEquals(Map.of(), new Palette(read, "One", "red", 39).sure());
+    assertEquals(Map.of("frame", "old"), new Palette(read, "One", "red", 40).sure());
+    assertThrows(
+        IllegalArgumentException.class, () -> pack.setSure("One", "frame", Optional.of(101)));
   }
 
   @Test

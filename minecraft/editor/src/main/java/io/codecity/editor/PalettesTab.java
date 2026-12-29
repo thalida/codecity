@@ -265,6 +265,18 @@ final class PalettesTab extends EditorScreen.Tab {
       y = ui.lines(
           "1 is each on its own. 0 is all alike, each block in turn with age. Empty goes by the palette.",
           x, y + 22, w, Look.HINT) + 8;
+      y = ui.heading("At least one from age", x, y);
+      ui.field(
+          "At least one from age", x, y, w, d.sure(in, c.row).map(String::valueOf).orElse(""),
+          "never", null,
+          s -> {
+            Optional<Integer> to =
+                s.isBlank() ? Optional.empty() : Optional.of(Ui.number(s));
+            edit(n -> n.setSure(in, c.row, to));
+          });
+      y = ui.lines(
+          "From this age every building has one, where you see it from the street.",
+          x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {
       y = ui.heading("Brightness", x, y);

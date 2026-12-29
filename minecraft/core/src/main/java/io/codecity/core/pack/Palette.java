@@ -6,10 +6,12 @@ import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /** What the labels on one building turn into: one palette, for one file's color and age. */
 public final class Palette {
@@ -17,9 +19,11 @@ public final class Palette {
   public static final String WALL = "wall color";
 
   public static final String WINDOW = "window";
+  private static final String AIR = "air";
 
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
+  private final Map<String, String> sure = new TreeMap<>();
   private final double age;
   private final int patch;
 
@@ -63,6 +67,12 @@ public final class Palette {
     for (String label : pack.rows(name, Rows.LABELS)) {
       read(pack, name, Rows.LABELS, label, label);
       pack.patch(name, label).ifPresent(size -> patches.put(label, size));
+      if (pack.sure(name, label).filter(from -> age >= from).isPresent())
+        rows.get(label).getLast().stream()
+            .map(Choice::block)
+            .filter(b -> !b.equals(AIR) && !b.equals(WALL))
+            .findFirst()
+            .ifPresent(b -> sure.put(label, b));
     }
   }
 
@@ -84,7 +94,12 @@ public final class Palette {
   /** Whether a new building can go without it, because it gathers there with age. */
   public boolean comesWithAge(String label) {
     List<Choice> brandNew = rows.getOrDefault(label, List.of(List.of())).getFirst();
-    return brandNew.stream().anyMatch(c -> c.block().equals("air"));
+    return brandNew.stream().anyMatch(c -> c.block().equals(AIR));
+  }
+
+  /** The labels a building this old has at least one of, and the block that is. */
+  public Map<String, String> sure() {
+    return Collections.unmodifiableMap(sure);
   }
 
   /** Whether a label says itself how many blocks change together. */

@@ -29,9 +29,10 @@ LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concr
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
 # Invisible lights between the glass and what is behind it, and both go dark window by window, until the oldest are black.
+OWN=('patch','sure')  # what a row says besides its ages
 DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{'patch':0,0:['white_concrete'],50:[('light_gray_concrete',50),('gray_concrete',50)],100:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
-    'cobweb':{'patch':3,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
+    'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
 def windows(B,M):
@@ -149,10 +150,10 @@ def growth(B,M,out,street):
                 if c in B or c not in out or c in doors or c[1]<street or not all(0<=c[i]<=size[i] for i in(0,2)) or any(M.get(o)=='window' for o in ring(c)): continue
                 B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*.25 else 'bush tips'; new+=1
     return new,'leaves',green,'mossy, of',len(skin)
-def webs(B,M,out,street):
+def webs(B,M,out,street,grow):
     """Cobwebs for old age: on the outside, clear of doorways, and most of all in corners and under ledges."""
     rows=[r for p in PALETTES.values() for k in('blocks','walls') for r in p.get(k,{}).items()]
-    goes={l for l,ages in rows if any('air' in str(c) for a,c in ages.items() if a!='patch')}|{'window','window light'}|({'wall color'} if any('air' in str(c) for p in PALETTES.values() for r in p.get('walls',{}).values() for a,c in r.items() if a!='patch') else set())
+    goes={l for l,ages in rows if any('air' in str(c) for a,c in ages.items() if a not in OWN)}|{'window','window light'}|({'wall color'} if any('air' in str(c) for p in PALETTES.values() for r in p.get('walls',{}).values() for a,c in r.items() if a not in OWN) else set())
     # A web hangs on something whole that never falls away, or it would end up in the air.
     solid=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and M.get(c) not in goes and not any(p in B[c] for p in PARTIAL)
     holds=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and (M.get(c)=='window' or not any(p in B[c] for p in PARTIAL if p not in('stairs','slab')))
@@ -165,6 +166,14 @@ def webs(B,M,out,street):
         # Whole bunches come first, a few spots short of full, so there is clear wall between them.
         if (walls or above or below) and scattered(k)<.7: spots.append((scattered((x//4,y//4,z//4,'web'))/(1+2*(walls>1)+2*above+(walls>0 and (below or y==street))),k))
     new=[k for _,k in sorted(spots)[:round(len(spots)/.7*WEBS/100)]]
+    # One you see from the street, a little above it: every building this old gets that one for sure.
+    first={}
+    for k in B:
+        if B[k]!='minecraft:air': first[k[:2]]=max(k[2],first.get(k[:2],-1))
+    front=[(n,k) for n,k in spots if k not in new and k[2]>first.get(k[:2],-1) and street+1<k[1]<street+9]
+    # Not in a part that small sizes leave out, if there is anywhere else.
+    stays=[f for f in front if not any(a<=f[1][i]<=b for i,w in enumerate('xyz') for a,b in grow.get(w,()))]
+    if front: new.append(min(stays or front)[1])
     for k in new: B[k]='minecraft:cobweb'; M[k]='cobweb'
     return len(new),'cobwebs'
 def building(src,about,version):
@@ -173,7 +182,7 @@ def building(src,about,version):
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
     grow=eval(open(f'pk/{src}.grow').read()); below=grow['below']  # the building's marker stands on the street
     said=plain(B,M,look.PLAIN) if hasattr(look,'PLAIN') else ()
-    low=(*said,*footing(B)); said,out=windows(B,M); print('  drew',src,*low,*said,*bushes(B,M,out,below),*growth(B,M,out,below),*webs(B,M,out,below))
+    low=(*said,*footing(B)); said,out=windows(B,M); print('  drew',src,*low,*said,*bushes(B,M,out,below),*growth(B,M,out,below),*webs(B,M,out,below,grow))
     assert set(M)<=set(B),(src,'has labels on spots without a block')
     missing={l for l in M.values()}-set(LABELS)-set(DIMS)-{'mossy '+l for l in MOSS}-{'wall color','window','mossy wall'}; assert not missing,(src,missing)
     # a drawing may be wider than its blocks: empty room beside them moves the building on its plot
@@ -219,7 +228,7 @@ def tidy(ages):
     """The same row with less growing in it, and more of what it grows over."""
     out={}
     for a,c in ages.items():
-        if a=='patch': out[a]=c; continue
+        if a in OWN: out[a]=c; continue
         l=shares(c); less=[(b,round(p*STREET_GROWTH) if b.startswith(GATHERS) else p) for b,p in l]
         under=next((i for i,(b,_) in enumerate(less) if not b.startswith(GATHERS)),None)
         if under is None: less.append(('air',0)); under=-1
@@ -233,7 +242,7 @@ def main(version):
     if EDITS is None: del pack['edits']
     for i,p in enumerate(PALETTES.values()): p['blocks'].update({**DIMS,**{'mossy '+l:rows[i] for l,rows in MOSS.items()},'mossy wall':OVERGROWN})
     for p in PALETTES.values(): p['blocks'].update({l:tidy(p['blocks'][l]) for l in ROADS if PATHS.match(l) and l in p['blocks']})
-    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a=='patch' else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows') if k in p}}
+    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows') if k in p}}
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}')
     open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')

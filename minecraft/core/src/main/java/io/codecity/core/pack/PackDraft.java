@@ -27,6 +27,7 @@ public final class PackDraft {
   private static final String PART = "part";
   private static final String EDITS = "edits";
   private static final String PATCH = "patch";
+  private static final String SURE = "sure";
 
   /** A label's patch size when the whole building has the same block, one after another with age. */
   public static final int WHOLE = 0;
@@ -259,6 +260,25 @@ public final class PackDraft {
     JsonObject rows = shownRows(palette, Rows.LABELS);
     if (!rows.has(label) || !rows.getAsJsonObject(label).has(PATCH)) return Optional.empty();
     return Optional.of(rows.getAsJsonObject(label).get(PATCH).getAsInt());
+  }
+
+  /** The age from which every building has at least one of what comes with a label, if any. */
+  public Optional<Integer> sure(String palette, String label) {
+    JsonObject rows = shownRows(palette, Rows.LABELS);
+    if (!rows.has(label) || !rows.getAsJsonObject(label).has(SURE)) return Optional.empty();
+    return Optional.of(rows.getAsJsonObject(label).get(SURE).getAsInt());
+  }
+
+  public void setSure(String palette, String label, Optional<Integer> age) {
+    change(
+        next -> {
+          if (age.orElse(0) < 0 || age.orElse(0) > 100)
+            throw new IllegalArgumentException("an age is from 0 to 100");
+          requireKnown(rows(palette, Rows.LABELS), label);
+          JsonObject row = child(rowsOf(next, palette, Rows.LABELS), label);
+          row.remove(SURE);
+          age.ifPresent(n -> row.addProperty(SURE, n));
+        });
   }
 
   public void setPatch(String palette, String label, Optional<Integer> blocks) {
