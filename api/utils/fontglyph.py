@@ -22,8 +22,9 @@ _PROBE_SIZE = 24
 # A damaged font can claim a letter the size of a wall: refused before drawing.
 _MOST_TIMES_SIZE = 8
 _SEARCH_SECONDS = 0.5
-# No font has a shape for this, so it draws the font's "missing" box.
-_NOWHERE = "\U0010ffff"
+# Unicode never gives these a meaning, so they draw the font's "missing" box.
+# Two, since a font may still hold a shape for one of them.
+_NOWHERE = ("\ufdd0", "\U0010ffff")
 
 _Box = tuple[float, float, float, float]
 
@@ -86,12 +87,12 @@ def _candidates() -> Iterator[str]:
 
 def _first_drawn(font: ImageFont.FreeTypeFont) -> str | None:
     """The first character the font has a shape of its own for."""
-    missing = _shape(font, _NOWHERE)
+    missing = [_shape(font, char) for char in _NOWHERE]
     # Hostile fonts can make every shape slow, so the search is on a clock.
     until = time.monotonic() + _SEARCH_SECONDS
     for char in _candidates():
         shape = _shape(font, char)
-        if shape is not None and shape != missing:
+        if shape is not None and shape not in missing:
             return char
         if time.monotonic() > until:
             return None
