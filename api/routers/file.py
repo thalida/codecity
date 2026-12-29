@@ -17,7 +17,8 @@ one opaque cache entry, so every rebuild refetched every image instead of
 revalidating each on its own.
 
 GET /api/fingerprint is a sibling, not a plural: it returns a byte-pattern image
-computed here, so raw binary never leaves the machine.
+computed here, so raw binary never leaves the machine. GET /api/glyph is another:
+a letter drawn in a font file, for clients that can't load the font themselves.
 """
 
 from __future__ import annotations
@@ -29,12 +30,13 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
-from api.core.config import MAX_FILE_BYTES
+from api.core.config import MAX_FILE_BYTES, MAX_FONT_BYTES
 from api.models.responses import (
     ContentPendingResponse,
     FileTooLargeResponse,
 )
 from api.utils.binfmt import FINGERPRINT_SAMPLE_BYTES, fingerprint_png
+from api.utils.fontglyph import glyph_png
 from api.git import (
     BlobUnavailable,
     RepoFile,
@@ -153,12 +155,7 @@ def get_file(
 
     size = len(body)
     if size > MAX_FILE_BYTES:
-        return JSONResponse(
-            status_code=413,
-            content=FileTooLargeResponse(
-                error="file too large", size=size, limit=MAX_FILE_BYTES
-            ).model_dump(),
-        )
+        return _too_large(size, MAX_FILE_BYTES)
 
     cache = _cache_control(bool(sha or mtime))
     # Mime comes off the path's extension either way — a blob carries no name.
@@ -213,15 +210,69 @@ def get_fingerprint(
         raise HTTPException(404, "not readable")
     if png is None:
         return _pending(_PENDING_WORKING_TREE)
+    return _png(png, versioned=bool(mtime))
 
+
+@router.get(
+    "/glyph",
+    responses={
+        202: {
+            "model": ContentPendingResponse,
+            "description": "Content not downloaded yet; retry later.",
+        },
+        413: {"model": FileTooLargeResponse},
+        415: {"description": "Not a font this server can draw."},
+    },
+)
+def get_glyph(
+    src: str = Query(..., description="The manifest's `src`: which repo to read from"),
+    branch: str | None = Query(
+        None, description="The manifest's `branch`, as it was passed to /api/manifest"
+    ),
+    path: str = Query(..., description="Path relative to that repo's root"),
+    mtime: str | None = Query(
+        None, description="Version marker; never read, only cached against"
+    ),
+) -> Response:
+    """A letter in a font file's own lettering, as a square white-on-transparent
+    PNG: a lowercase "a", or for a font without one the first shape it has.
+    Resolved exactly like GET /api/file."""
+    target = _resolve(src, branch, path).path
+    if not target.is_file():
+        raise HTTPException(404, "not a file")
+
+    try:
+        st = target.stat()
+        if st.st_size > MAX_FONT_BYTES:
+            return _too_large(st.st_size, MAX_FONT_BYTES)
+        png = _glyph_png(str(target), st.st_mtime, st.st_size)
+    except OSError:
+        raise HTTPException(404, "not readable")
+    if png is BlobUnavailable.PENDING:
+        return _pending(_PENDING_WORKING_TREE)
+    if not isinstance(png, bytes):
+        raise HTTPException(415, "not a font this server can draw")
+    return _png(png, versioned=bool(mtime))
+
+
+def _png(png: bytes, *, versioned: bool) -> Response:
     # Content-Encoding set so GZipMiddleware skips it: a PNG is already deflated.
     return Response(
         content=png,
         media_type="image/png",
         headers={
             "Content-Encoding": "identity",
-            "Cache-Control": _cache_control(bool(mtime)),
+            "Cache-Control": _cache_control(versioned),
         },
+    )
+
+
+def _too_large(size: int, limit: int) -> JSONResponse:
+    return JSONResponse(
+        status_code=413,
+        content=FileTooLargeResponse(
+            error="file too large", size=size, limit=limit
+        ).model_dump(),
     )
 
 
@@ -238,3 +289,13 @@ def _fingerprint_png(path: str, mtime: float, size: int) -> bytes | None:
     if is_lfs_pointer(head):
         return None
     return fingerprint_png(head)
+
+
+@lru_cache(maxsize=512)
+def _glyph_png(path: str, mtime: float, size: int) -> bytes | BlobUnavailable | None:
+    """A font's letter, memoized like _fingerprint_png. None when it can't be
+    drawn, which is remembered too: a broken font costs one try, not one per ask."""
+    data = Path(path).read_bytes()
+    if is_lfs_pointer(data):
+        return BlobUnavailable.PENDING
+    return glyph_png(data)

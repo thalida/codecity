@@ -164,6 +164,37 @@ def test_fingerprint_refuses_paths_outside_the_root(
     )
 
 
+# ── GET /api/glyph (the letter a font wears) ────────────────────────────────
+
+FONTS = Path(__file__).parent / "fixtures" / "fonts"
+
+
+def test_glyph_draws_a_letter_of_the_font(client: TestClient, project: Path) -> None:
+    (project / "src" / "f.woff2").write_bytes((FONTS / "letter.woff2").read_bytes())
+    r = _get(client, "/api/glyph", project, "src/f.woff2", mtime="1")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/png"
+    assert "immutable" in r.headers["cache-control"]
+
+
+def test_glyph_refuses_what_it_cannot_draw(
+    client: TestClient, project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "secret.ttf").write_bytes(b"nope")
+    assert _get(client, "/api/glyph", project, "../secret.ttf").status_code == 403
+    assert _get(client, "/api/glyph", project, "src/missing.ttf").status_code == 404
+    assert _get(client, "/api/glyph", project, "src/a.txt").status_code == 415
+    monkeypatch.setattr("api.routers.file.MAX_FONT_BYTES", 1)
+    assert _get(client, "/api/glyph", project, "src/a.txt").status_code == 413
+
+
+def test_glyph_waits_for_a_font_that_is_not_downloaded(
+    client: TestClient, project: Path
+) -> None:
+    (project / "src" / "f.ttf").write_bytes(_lfs_pointer("f" * 64, 90000))
+    assert _get(client, "/api/glyph", project, "src/f.ttf").status_code == 202
+
+
 # ── GET /api/file?sha= (Timeline: file bytes at a past commit) ──────────────
 
 

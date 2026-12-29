@@ -21,6 +21,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Cap individual /api/file responses (stray symlink to a giant blob).
 MAX_FILE_BYTES = 100 * 1024 * 1024
+# /api/glyph reads a whole font into memory; the largest CJK ones are ~20 MB.
+MAX_FONT_BYTES = 32 * 1024 * 1024
 # Bodies under this skip gzip — framing overhead exceeds the savings.
 GZIP_MIN_BYTES = 256
 # Matches the renderer's tree cap (treePlacement.ts TREE_MAX_CELLS); beyond it
