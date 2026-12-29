@@ -642,19 +642,39 @@ public final class LookAround implements FabricClientGameTest {
     return x;
   }
 
-  /** What a tree is made of: its wood, then its leaves from under a bunch to on top of it. */
-  private record Woods(String name, Block wood, List<Block> leaves) {}
+  /**
+   * What a tree is made of.
+   *
+   * @param leaves from the youngest tree to the oldest, each from under a bunch to on top of it
+   */
+  private record Woods(String name, Block wood, List<List<Block>> leaves) {
+    List<Block> at(double age) {
+      return leaves.get((int) Math.min(leaves.size() - 1, age * leaves.size()));
+    }
+  }
 
   private static final List<Woods> WOODS =
       List.of(
-          new Woods("moonlit", Blocks.PALE_OAK_WOOD,
-              List.of(Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_LEAVES)),
-          new Woods("blossom", Blocks.DARK_OAK_WOOD,
-              List.of(Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES)),
+          new Woods("moonlit", Blocks.PALE_OAK_WOOD, List.of(List.of(Blocks.PALE_OAK_LEAVES))),
+          new Woods("blossom", Blocks.DARK_OAK_WOOD, List.of(List.of(Blocks.CHERRY_LEAVES))),
           new Woods("twilight", Blocks.WARPED_HYPHAE,
-              List.of(Blocks.SPRUCE_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.OAK_LEAVES)),
+              List.of(List.of(Blocks.SPRUCE_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.OAK_LEAVES))),
           new Woods("wildflower", Blocks.MANGROVE_WOOD,
-              List.of(Blocks.AZALEA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES)));
+              List.of(
+                  List.of(
+                      Blocks.AZALEA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES))),
+          new Woods("fall", Blocks.POPLAR_WOOD,
+              List.of(
+                  List.of(
+                      Blocks.RED_POPLAR_LEAVES,
+                      Blocks.ORANGE_POPLAR_LEAVES,
+                      Blocks.YELLOW_POPLAR_LEAVES))),
+          new Woods("turning", Blocks.POPLAR_WOOD,
+              List.of(
+                  List.of(Blocks.AZALEA_LEAVES),
+                  List.of(Blocks.YELLOW_POPLAR_LEAVES),
+                  List.of(Blocks.ORANGE_POPLAR_LEAVES),
+                  List.of(Blocks.RED_POPLAR_LEAVES))));
 
   /** Trees from a sapling to the oldest in each kind of wood, side by side and among each other. */
   private static void trees(ClientGameTestContext game, TestSingleplayerContext world) {
@@ -667,7 +687,7 @@ public final class LookAround implements FabricClientGameTest {
           all.use();
         });
     world.getServer().runCommand("effect give @a night_vision infinite 0 true");
-    int[] heights = {8, 13, 21, 32};
+    int[] heights = {8, 15, 22, 32};
     for (Woods woods : WOODS) {
       world
           .getServer()
@@ -707,7 +727,9 @@ public final class LookAround implements FabricClientGameTest {
       double width) {
     TreeForm young = new TreeForm(0.07, 0.01, 0.38, 0.06, 0.25, 12, 0.72, 0.3, 0);
     TreeForm old = new TreeForm(0.12, 0.075, 0.22, 0.1, 0.27, 28, 0.36, 0.45, 2.6);
-    TreeForm form = TreeForm.between(young, old, Math.clamp((height - 8) / 24, 0, 1));
+    double age = Math.clamp((height - 8) / 24, 0, 1);
+    TreeForm form = TreeForm.between(young, old, age);
+    List<Block> leaves = woods.at(age);
     Tree.grow(seed, height, width, form)
         .forEach(
             (at, part) ->
@@ -722,7 +744,8 @@ public final class LookAround implements FabricClientGameTest {
                                       ? Direction.Axis.Y
                                       : w.along() == Axis.X ? Direction.Axis.X : Direction.Axis.Z);
                       case Tree.Part.Leaves l ->
-                          woods.leaves.get(Math.min(2, (int) (l.light() * 3)))
+                          leaves
+                              .get((int) Math.min(leaves.size() - 1, l.light() * leaves.size()))
                               .defaultBlockState()
                               .setValue(BlockStateProperties.PERSISTENT, true);
                     }));
