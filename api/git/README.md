@@ -1,6 +1,6 @@
 # `api/git` — everything that shells out to git
 
-Nine modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
+Ten modules. `__init__.py` is the front door for `routers/`; `scan/` reaches
 past it into the submodules directly, which is allowed but means the barrel is
 a contract with the HTTP layer only.
 
@@ -13,6 +13,7 @@ a contract with the HTTP layer only.
 | `egress.py`  | the proxy that holds git to those hosts                  |
 | `objects.py` | the object database — `ls-tree`, `cat-file`, `rev-parse` |
 | `edits.py`   | how many times each file was edited                      |
+| `folders.py` | which folder a commit was mostly about                    |
 | `meta.py`    | history walks, working-tree state, the repo footer       |
 
 This file holds the context that doesn't fit in a two-line comment but that you
@@ -179,6 +180,15 @@ Merges are skipped, since the commits they bring in are counted already.
 the file, so a client can tell a file edited steadily from one fixed once after
 years. It sends days instead of a score, because how fast work wears off is a
 setting on the client and "now" keeps moving after the scan is cached.
+
+## A commit's folder
+
+`folder` on a commit is the deepest one holding over half of the files it
+changed, so a client can show where in the repo work happened. Files are placed
+where they are now, following the same moves as `edits`, or an old commit would
+point at a folder that has since been renamed. Deleted files only count when a
+commit did nothing else. A folder can still be gone from the tree, and then the
+closest parent that is left stands in for it.
 
 ## Subprocess hygiene
 

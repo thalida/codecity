@@ -1,7 +1,7 @@
 // Test helper: build CommitEntry[] from terse `{date, files}` literals.
 // Tests use this so per-test fixtures stay focused on the fields each
 // case exercises (date + files) without re-stating the type shape.
-// `authors`, `subject`, `sha`, and `same_day_total` are optional — sensible
+// `authors`, `subject`, `sha`, `folder` and `same_day_total` are optional — sensible
 // defaults are filled in when omitted so callers stay terse.
 //
 // same_day_total defaults to the size of each commit's date-group across the
@@ -12,11 +12,12 @@
 import type { CommitEntry } from '@/types';
 
 export function commits(
-  ...entries: (Omit<CommitEntry, 'sha' | 'authors' | 'subject' | 'same_day_total'> & {
+  ...entries: (Omit<CommitEntry, 'sha' | 'authors' | 'subject' | 'same_day_total' | 'folder'> & {
     sha?: string;
     authors?: string[];
     subject?: string;
     same_day_total?: number;
+    folder?: string;
   })[]
 ): CommitEntry[] {
   const perDay = new Map<string, number>();
@@ -24,6 +25,7 @@ export function commits(
   return entries.map((e, i) => ({
     authors: [`Author ${i}`],
     subject: `commit ${i}`,
+    folder: '',
     same_day_total: perDay.get(e.date) ?? 1,
     ...e,
     // Distinct per entry: the sha-keyed lookups (findTreeBySha, colorForSha)

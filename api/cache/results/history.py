@@ -21,7 +21,7 @@ from api.cache.storage.store import (
 from api.models.manifest import CommitEntry
 from api.utils.shas import is_object_sha
 
-VERSION = 17
+VERSION = 18
 MAPS = ("created", "modified", "edits", "worked_on")
 
 
@@ -33,9 +33,11 @@ def _coerce_commit(value: object) -> CommitEntry | None:
     if not isinstance(value, dict):
         return None
     d = cast(dict[str, object], value)
-    date, files = d.get("date"), d.get("files")
+    date, files, folder = d.get("date"), d.get("files"), d.get("folder")
     sha, authors, subject = d.get("sha"), d.get("authors"), d.get("subject")
     if not isinstance(date, str) or not isinstance(subject, str):
+        return None
+    if not isinstance(folder, str):
         return None
     if not isinstance(files, int) or isinstance(files, bool):
         return None
@@ -48,6 +50,7 @@ def _coerce_commit(value: object) -> CommitEntry | None:
     return CommitEntry(
         date=date,
         files=files,
+        folder=folder,
         sha=sha,
         authors=cast(list[str], authors),
         subject=subject,

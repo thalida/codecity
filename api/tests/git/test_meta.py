@@ -121,7 +121,15 @@ class GitHistoryParallelTests(CacheRedirectMixin, unittest.TestCase):
         for c in commits:
             self.assertEqual(
                 set(type(c).model_fields),
-                {"date", "files", "sha", "authors", "subject", "same_day_total"},
+                {
+                    "date",
+                    "files",
+                    "folder",
+                    "sha",
+                    "authors",
+                    "subject",
+                    "same_day_total",
+                },
             )
             # Full UTC timestamp, not a day: the scrubber needs the time to
             # separate same-day commits. One format so lexical == chronological.

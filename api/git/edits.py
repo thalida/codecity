@@ -56,6 +56,10 @@ class EditCounter:
         self._today.update({c.path: None for c in added})
         self._today.update(moved)
 
+    def paths_today(self, changes: list[FileChange]) -> list[str]:
+        """Where each changed file is now, or was when it was last seen."""
+        return [self._today.get(c.path) or c.path for c in changes]
+
     def _path_today(self, path: str) -> str | None:
         return self._today.get(path, path)
 

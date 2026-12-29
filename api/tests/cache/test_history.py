@@ -35,6 +35,7 @@ class GitHistoryCacheTests(CacheTestBase):
                 "a" * 40,
                 date="2024-01-01",
                 files=3,
+                folder="src",
                 authors=["Alice", "Bob"],
                 subject="Initial commit",
             ),
@@ -144,6 +145,7 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": "2024-01-01",
                             "files": 3,
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": ["Alice"],
                             "subject": "ok",
@@ -152,12 +154,14 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": 12345,
                             "files": 5,
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": [],
                             "subject": "x",
                         },  # dropped: date not str
                         {
                             "date": "2024-02-01",
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": [],
                             "subject": "x",
@@ -165,12 +169,14 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": "2024-03-01",
                             "files": True,
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": [],
                             "subject": "x",
                         },  # dropped: files is bool
                         {
                             "files": 4,
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": [],
                             "subject": "x",
@@ -178,12 +184,21 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": "2024-04-01",
                             "files": 7,
+                            "folder": "src",
                             "authors": [],
                             "subject": "x",
                         },  # dropped: missing sha
                         {
+                            "date": "2024-04-15",
+                            "files": 1,
+                            "sha": sha_a,
+                            "authors": [],
+                            "subject": "x",
+                        },  # dropped: missing folder
+                        {
                             "date": "2024-05-01",
                             "files": 2,
+                            "folder": "src",
                             "sha": "short",
                             "authors": [],
                             "subject": "x",
@@ -191,6 +206,7 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": "2024-05-15",
                             "files": 4,
+                            "folder": "src",
                             "sha": "Z" * 40,
                             "authors": [],
                             "subject": "x",
@@ -198,6 +214,7 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": "2024-07-01",
                             "files": 1,
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": "Alice",
                             "subject": "x",
@@ -205,12 +222,14 @@ class GitHistoryCacheTests(CacheTestBase):
                         {
                             "date": "2024-08-01",
                             "files": 1,
+                            "folder": "src",
                             "sha": sha_a,
                             "authors": ["Alice"],
                         },  # dropped: missing subject
                         {
                             "date": "2024-06-01",
                             "files": 1,
+                            "folder": "src",
                             "sha": sha_b,
                             "authors": ["Bob"],
                             "subject": "ok2",
@@ -229,10 +248,20 @@ class GitHistoryCacheTests(CacheTestBase):
             commits,
             [
                 make_commit(
-                    sha_a, date="2024-01-01", files=3, authors=["Alice"], subject="ok"
+                    sha_a,
+                    date="2024-01-01",
+                    files=3,
+                    folder="src",
+                    authors=["Alice"],
+                    subject="ok",
                 ),
                 make_commit(
-                    sha_b, date="2024-06-01", files=1, authors=["Bob"], subject="ok2"
+                    sha_b,
+                    date="2024-06-01",
+                    files=1,
+                    folder="src",
+                    authors=["Bob"],
+                    subject="ok2",
                 ),
             ],
         )

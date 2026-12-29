@@ -137,6 +137,11 @@ class RepoInfo(BaseModel):
 class CommitEntry(BaseModel):
     date: str = Field(description="ISO-8601 UTC, e.g. 2026-07-25T14:03:21Z")
     files: int
+    folder: str = Field(
+        description="Deepest folder with over half of the files it changed, by "
+        "where they are now. Empty for the root, or when spread out. May no "
+        "longer exist."
+    )
     sha: str
     authors: list[str]
     subject: str
