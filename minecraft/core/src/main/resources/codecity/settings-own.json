@@ -246,7 +246,7 @@
     },
     "DISTANCE": {
       "kind": "slider",
-      "default": 96,
+      "default": 48,
       "label": "Card distance",
       "tip": "How many blocks away a building or a street's entrance can be to show its card.",
       "min": 8,
@@ -255,7 +255,7 @@
     },
     "FLYING": {
       "kind": "slider",
-      "default": 256,
+      "default": 128,
       "label": "Card distance when flying",
       "tip": "How many blocks away a building or a street can be to show its card while you fly.",
       "min": 8,
@@ -291,7 +291,7 @@
     },
     "KIND_SIZE": {
       "kind": "slider",
-      "default": 0.75,
+      "default": 1,
       "label": "Kind size on cards",
       "tip": "How big that line is, next to the card's other text. It goes to the nearest size that keeps letters sharp.",
       "min": 0.5,
@@ -309,7 +309,7 @@
     },
     "NAME": {
       "kind": "slider",
-      "default": 1.5,
+      "default": 1.25,
       "label": "Card name size",
       "tip": "How big the name on a card is, next to its other text. It goes to the nearest size that keeps letters sharp on your screen.",
       "min": 1,
@@ -342,9 +342,9 @@
     },
     "ROOM": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.5,
       "label": "Room between card parts",
-      "tip": "How much room is between the name, the facts, the people and the way to the front, as a share of a line.",
+      "tip": "How much room is between the kind, the name, the facts, the people and the way to the front, as a share of a line.",
       "min": 0,
       "max": 2,
       "step": 0.05

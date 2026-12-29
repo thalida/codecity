@@ -736,7 +736,7 @@ public final class LookAround implements FabricClientGameTest {
     Vec3 middle = new Vec3(t.x() + 0.5, foot + t.height() / 2.0, t.z() + 0.5);
     look(game, world, new Vec3(from.x, foot + 1, from.z), middle.subtract(0, 1.6, 0));
     pointed(game, "tree-ground", FileCard::tree);
-    for (int far : new int[] {60, 140}) {
+    for (int far : new int[] {60, 110}) {
       look(game, world, middle.add(far * 0.7, far * 0.7, 0), middle.subtract(0, 1.6, 0));
       pointed(game, "tree-air-" + far, FileCard::tree);
     }
@@ -790,6 +790,36 @@ public final class LookAround implements FabricClientGameTest {
     pointed(game, "building-ground", FileCard::file);
     look(game, world, inside.add(away.scale(90)).add(30, 60, 30), inside.add(0, 8, 0));
     pointed(game, "building-air", FileCard::file);
+    List<CityIcons.Icon> oldest =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .filter(i -> i.facts().edited() != null && i.base().area() > 200 && i.y() < 40)
+                    .sorted(Comparator.comparingLong(i -> i.facts().edited()))
+                    .limit(2).toList());
+    for (int i = 0; i < oldest.size(); i++) {
+      CityIcons.Icon old = oldest.get(i);
+      BlockRect plot = old.base();
+      Vec3 mid =
+          new Vec3((plot.minX() + plot.maxX()) / 2.0, old.doorY() + 4, (plot.minZ() + plot.maxZ()) / 2.0);
+      double aside = (plot.maxX() - plot.minX()) / 2.0 + 14;
+      look(game, world, new Vec3(mid.x + aside, old.y() + 14, mid.z + aside), mid);
+      pointed(game, "old-air-" + i, FileCard::file);
+      // Bare ground on its plot, which is not the building.
+      Vec3 bare =
+          game.computeOnClient(
+              mc -> {
+                int low = (int) Math.floor(old.doorY());
+                for (int px = plot.minX(); px < plot.maxX(); px++)
+                  for (int pz = plot.minZ(); pz < plot.maxZ(); pz++)
+                    if (mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, px, pz) <= low)
+                      return new Vec3(px + 0.5, low, pz + 0.5);
+                return null;
+              });
+      if (bare == null) continue;
+      look(game, world, bare.add(1, 12, 1), bare.subtract(0, 1.6, 0));
+      pointed(game, "old-bare-" + i, FileCard::file);
+    }
     city.buildings().stream()
         .filter(CityBuilding::lot)
         .findFirst()
@@ -797,7 +827,7 @@ public final class LookAround implements FabricClientGameTest {
             lot -> {
               double lotX = (lot.base().minX() + lot.base().maxX()) / 2.0;
               double lotZ = (lot.base().minZ() + lot.base().maxZ()) / 2.0;
-              look(game, world, new Vec3(lotX + 8, 12, lotZ + 8), new Vec3(lotX, -1.6, lotZ));
+              look(game, world, new Vec3(lotX + 8, 12, lotZ + 8), new Vec3(lot.base().minX() + 0.5, -1.1, lotZ));
               pointed(game, "empty-lot", FileCard::file);
             });
     int[][] windows = {{1800, 1055}, {960, 720}};

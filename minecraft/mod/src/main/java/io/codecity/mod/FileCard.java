@@ -25,6 +25,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -173,9 +174,15 @@ public final class FileCard {
 
   private static CityIcons.Icon file(List<CityIcons.Icon> city, BlockPos at) {
     // Mostly the same one as a moment ago, and a city can have very many.
-    if (seen != null && seen.base().contains(at.getX(), at.getZ())) return seen;
-    for (CityIcons.Icon i : city) if (i.base().contains(at.getX(), at.getZ())) return i;
+    if (seen != null && isOf(seen, at)) return seen;
+    for (CityIcons.Icon i : city) if (isOf(i, at)) return i;
     return null;
+  }
+
+  /** Whether a block is part of a building, not of the ground around it. */
+  private static boolean isOf(CityIcons.Icon file, BlockPos at) {
+    return file.base().contains(at.getX(), at.getZ())
+        && Outline.stands(Minecraft.getInstance().level, at, Mth.floor(file.doorY()));
   }
 
   private static CityIcons.Street street(Vec3 eye, Vec3 to, BlockPos at) {
@@ -328,24 +335,27 @@ public final class FileCard {
     float smaller = beside(SettingsLoader.fileCardKindSize(), text);
     int apart = (int) Math.round(LINE * SettingsLoader.fileCardRoom());
     boolean kind = SettingsLoader.fileCardKind();
-    int named = (kind ? (int) Math.ceil(LINE * smaller) : 0);
+    int letters = font.lineHeight;
+    int named = kind ? (int) Math.ceil(letters * smaller) + apart : 0;
     int step = (int) Math.ceil(LINE * bigger);
+    // Every part ends with its letters, so the room after each is the same.
+    int spare = LINE - letters;
+    int under = named + step * says.title.size() - (int) (spare * bigger);
     int words = kind ? (int) Math.ceil(font.width(says.kind) * smaller) : 0;
     for (String l : says.title) words = Math.max(words, (int) Math.ceil(font.width(l) * bigger));
     for (String l : says.lines) words = Math.max(words, font.width(l));
     for (String l : says.dates) words = Math.max(words, font.width(l));
     for (String l : says.people) words = Math.max(words, LINE + font.width(l));
     int told = says.lines.size() + says.dates.size();
-    int high = named + step * says.title.size();
-    if (told > 0) high += apart + LINE * told;
-    if (!says.people.isEmpty()) high += apart + LINE * says.people.size();
+    int high = under;
+    if (told > 0) high += apart + LINE * told - spare;
+    if (!says.people.isEmpty()) high += apart + LINE * says.people.size() - spare;
     if (says.last != null) {
       words = Math.max(words, font.width(says.last) + (says.front == null ? 0 : PAD + LINE));
-      high += apart + LINE;
+      high += apart + letters;
     }
     int wide = 2 * EDGE + ICON + GAP + words;
-    // The last line needs no room under it.
-    high = 2 * EDGE + Math.max(ICON, high - (LINE - font.lineHeight));
+    high = 2 * EDGE + Math.max(ICON, high);
     double most = Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) / wide;
     float size = size(text, Math.min(most, g.guiHeight() * SettingsLoader.fileCardTallest() / high));
     double free = room - wide * size;
@@ -360,7 +370,7 @@ public final class FileCard {
     if (kind) text(g, font, says.kind, 0, smaller, quiet);
     for (int i = 0; i < says.title.size(); i++)
       text(g, font, says.title.get(i), named + i * step, bigger, ink);
-    int y = named + step * says.title.size() + apart;
+    int y = under + apart;
     for (String l : says.lines) {
       g.text(font, l, 0, y, facts, false);
       y += LINE;
@@ -369,14 +379,14 @@ public final class FileCard {
       g.text(font, l, 0, y, quiet, false);
       y += LINE;
     }
-    if (told > 0) y += apart;
+    if (told > 0) y += apart - spare;
     for (String l : says.people) {
       g.fill(0, y, DOT + 2, y + DOT + 2, ink);
       g.fill(1, y + 1, DOT + 1, y + DOT + 1, Fireflies.color(l));
       g.text(font, l, LINE, y, ink, false);
       y += LINE;
     }
-    if (!says.people.isEmpty()) y += apart;
+    if (!says.people.isEmpty()) y += apart - spare;
     if (says.last != null) g.text(font, says.last, 0, y, way, false);
     if (says.front != null)
       arrow(g, says.front, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, way);

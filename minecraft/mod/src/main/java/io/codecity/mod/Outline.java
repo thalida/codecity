@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -36,8 +37,8 @@ final class Outline {
 
   /** Blocks can still load or change while someone looks at them. */
   private static final long AGAIN = 1000;
-  /** Anything lower, like an empty file's markers, gets the ground it is on as well. */
-  private static final int LOW = 3;
+  /** Anything this thin on the ground, like moss or snow, is part of the ground. */
+  private static final double THIN = 0.25;
   private static final float ROAD = 0.5f;
 
   private static final Map<Object, Shape> SHAPES = new HashMap<>();
@@ -104,7 +105,6 @@ final class Outline {
     int high = Math.max(1, top(level, r) - ground);
     Skin skin = new Skin(r.maxX() - r.minX(), high, r.maxZ() - r.minZ());
     blocks(level, r, ground, high, skin, r.minX(), r.minZ());
-    if (high < LOW) skin.add(0, -ROAD, 0, r.maxX() - r.minX(), 0, r.maxZ() - r.minZ());
     return later(new Vec3(r.minX(), ground, r.minZ()), skin);
   }
 
@@ -135,7 +135,20 @@ final class Outline {
     return top;
   }
 
-  /** Everything solid on some ground, but not the plants there. */
+  /**
+   * Whether a block is part of what stands on some ground, not the ground or a plant there.
+   *
+   * @param ground the lowest blocks over it
+   */
+  static boolean stands(Level level, BlockPos at, int ground) {
+    BlockState state = level.getBlockState(at);
+    if (at.getY() < ground || state.isAir()) return false;
+    if (state.getRenderShape() == RenderShape.INVISIBLE) return false;
+    var solid = state.getCollisionShape(level, at);
+    return !solid.isEmpty() && (at.getY() > ground || solid.max(Direction.Axis.Y) > THIN);
+  }
+
+  /** Everything that stands on some ground. */
   private static void blocks(
       Level level, BlockRect r, int ground, int high, Skin skin, int left, int back) {
     BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -143,14 +156,13 @@ final class Outline {
       for (int z = r.minZ(); z < r.maxZ(); z++) {
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
         for (int y = ground; y < Math.min(top, ground + high); y++) {
-          BlockState state = level.getBlockState(at.set(x, y, z));
-          if (state.isAir() || state.getRenderShape() == RenderShape.INVISIBLE) continue;
+          if (!stands(level, at.set(x, y, z), ground)) continue;
+          BlockState state = level.getBlockState(at);
           int up = y - ground;
           if (state.isCollisionShapeFullBlock(level, at)) {
             skin.add(x - left, up, z - back);
             continue;
           }
-          if (state.getCollisionShape(level, at).isEmpty()) continue;
           for (AABB b : state.getShape(level, at).toAabbs())
             skin.add(
                 x - left + b.minX, up + b.minY, z - back + b.minZ,
