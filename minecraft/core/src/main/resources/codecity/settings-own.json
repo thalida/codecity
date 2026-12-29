@@ -266,7 +266,13 @@
       "kind": "toggle",
       "default": true,
       "label": "Roads when flying",
-      "tip": "While you fly, pointing anywhere at a street's road picks that street. On the ground only its entrance does."
+      "tip": "While you fly, pointing anywhere at a street's road picks that street."
+    },
+    "GROUND_NAME": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Street when looking down",
+      "tip": "While a street's name shows on the ground in front of your feet, that street is picked, unless you look at something else."
     },
     "DELAY": {
       "kind": "slider",
@@ -309,7 +315,7 @@
     },
     "NAME": {
       "kind": "slider",
-      "default": 1.25,
+      "default": 1,
       "label": "Card name size",
       "tip": "How big the name on a card is, next to its other text. It goes to the nearest size that keeps letters sharp on your screen.",
       "min": 1,
@@ -749,7 +755,7 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.15,
+      "default": 0.1,
       "label": "Street fog",
       "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
       "min": 0,

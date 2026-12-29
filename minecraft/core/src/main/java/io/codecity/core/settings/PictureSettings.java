@@ -6,7 +6,7 @@ import io.codecity.core.city.Picture;
  * How the pictures on buildings look.
  *
  * @param images whether picture files show themselves
- * @param bytes whether other binary files show the pattern of their bytes
+ * @param bytes whether fonts show a letter, and other binary files the pattern of their bytes
  * @param margin the share of a wall left free on each side
  * @param bottom how many floors up they start
  * @param board the color behind a picture, seen until it has loaded
@@ -32,7 +32,7 @@ public record PictureSettings(
     return switch (kind) {
       case NONE -> false;
       case IMAGE -> images;
-      case BYTES -> bytes;
+      case LETTER, BYTES -> bytes;
     };
   }
 }

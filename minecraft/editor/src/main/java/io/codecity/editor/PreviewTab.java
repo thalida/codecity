@@ -63,12 +63,14 @@ final class PreviewTab extends EditorScreen.Tab {
     return new FileFacts(120, 4096L, null, null, 19_000L, 20_000L, 0, picture);
   }
 
-  /** The repo the pictures to try are from, and where they are in it. */
+  /** The repo the pictures to try are from, and where they are in it. It has no font. */
   private static final String REPO = "thalida/codecity";
 
   private static final String FOLDER = "app/src";
   private static final String IMAGE = ".github/readme/gem.png";
   private static final String BYTES = ".github/readme/demo.mp4";
+  private static final String FONT_REPO = "bramstein/fontfaceobserver";
+  private static final String FONT = "test/assets/sourcesanspro-regular.woff";
 
   private record Lit(String pack, boolean night) {}
 
@@ -112,12 +114,13 @@ final class PreviewTab extends EditorScreen.Tab {
     return switch (picture) {
       case NONE -> "src/app/" + name + ".example";
       case IMAGE -> IMAGE;
+      case LETTER -> FONT;
       case BYTES -> BYTES;
     };
   }
 
   PictureRenderer.More pictures() {
-    return new PictureRenderer.More(REPO, icon());
+    return new PictureRenderer.More(picture == Picture.LETTER ? FONT_REPO : REPO, icon());
   }
 
   /** Over the street's own entrance, or out on the narrowest street in front of a plot. */
@@ -322,16 +325,19 @@ final class PreviewTab extends EditorScreen.Tab {
   /** What kind of file it is, for what hangs on its walls. */
   private int pictures(int x, int top, int w) {
     int y = ui.heading("On its walls", x + 1, top);
-    int third = (w - 8) / 3;
+    int gap = 4;
+    int step = (w + gap) / Picture.values().length;
     for (Picture p : Picture.values()) {
       String says =
           switch (p) {
             case NONE -> "Nothing";
             case IMAGE -> "Picture";
+            case LETTER -> "Font";
             case BYTES -> "Bytes";
           };
       ui.button(
-          says, x + p.ordinal() * (third + 4), y, third, p == picture ? Ui.Style.ON : Ui.Style.PLAIN,
+          says, x + p.ordinal() * step, y, step - gap,
+          p == picture ? Ui.Style.ON : Ui.Style.PLAIN,
           () -> picture = p);
     }
     return y + 22;

@@ -36,6 +36,7 @@ import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -720,6 +721,29 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
+  /** How many cobwebs the buildings near the player have, by the years since their last edit. */
+  private static void webs(ClientGameTestContext game) {
+    game.runOnClient(
+        mc -> {
+          Map<Long, List<Integer>> found = new TreeMap<>();
+          for (CityIcons.Icon i : IconRenderer.inCity()) {
+            BlockRect r = i.base();
+            var chunks = mc.level.getChunkSource();
+            if (i.facts().edited() == null || !chunks.hasChunk(r.minX() >> 4, r.minZ() >> 4))
+              continue;
+            int webs = 0;
+            for (BlockPos at :
+                BlockPos.betweenClosed(
+                    r.minX(), (int) Math.floor(i.doorY()), r.minZ(), r.maxX(), (int) Math.ceil(i.y()), r.maxZ()))
+              if (mc.level.getBlockState(at).is(Blocks.COBWEB)) webs++;
+            long years = (LocalDate.now().toEpochDay() - i.facts().edited()) / 365;
+            found.computeIfAbsent(years, y -> new ArrayList<>()).add(webs);
+          }
+          found.forEach(
+              (years, all) -> CodeCityMod.LOG.info("LOOK webs after {} years: {}", years, all));
+        });
+  }
+
   /** What pointing at a tree, a road and a small building shows, in a window the size of a screen. */
   private static void point(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(mc -> mc.options.guiScale().set(3));
@@ -750,6 +774,11 @@ public final class LookAround implements FabricClientGameTest {
     double roadZ = (road.minZ() + road.maxZ()) / 2.0;
     look(game, world, new Vec3(roadX + 30, 70, roadZ + 30), new Vec3(roadX, -1.6, roadZ));
     pointed(game, "road-air", FileCard::street);
+    look(game, world, new Vec3(roadX, 1, roadZ), new Vec3(roadX + 1.5, -1, roadZ + 1.5));
+    pointed(game, "looking-down", FileCard::street);
+    look(game, world, new Vec3(roadX, 1, roadZ), new Vec3(roadX, 40, roadZ + 30));
+    pointed(game, "looking-up", FileCard::street);
+    webs(game);
     CityBuilding small =
         city.buildings().stream()
             .filter(b -> !b.lot())
@@ -1684,7 +1713,7 @@ public final class LookAround implements FabricClientGameTest {
   /** The front and one side of a building with each kind of picture. */
   private static void pictures(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
-    for (Picture kind : List.of(Picture.IMAGE, Picture.BYTES)) {
+    for (Picture kind : List.of(Picture.IMAGE, Picture.LETTER, Picture.BYTES)) {
       List<CityIcons.Icon> some =
           game.computeOnClient(
               mc ->

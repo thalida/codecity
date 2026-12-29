@@ -45,6 +45,8 @@ public final class GroundNameRenderer {
   private static boolean above;
   /** When someone came onto it. */
   private static double since;
+  /** Whether someone on foot looks down at it now. */
+  private static boolean reads;
   /** How much of it shows, from 0 to 1. */
   private static double clear;
   /** How far ahead it lies, and when that was. */
@@ -56,6 +58,11 @@ public final class GroundNameRenderer {
   static void start() {
     LevelRenderEvents.COLLECT_SUBMITS.register(
         at -> Safely.run("The street's name on the ground", () -> draw(at)));
+  }
+
+  /** The street whose name someone on foot reads as they look down, or null. */
+  static CityIcons.Street readOnFoot() {
+    return reads ? on : null;
   }
 
   /** The street whose name lies there now, or null. */
@@ -77,6 +84,7 @@ public final class GroundNameRenderer {
     }
     on = now;
     above = high;
+    reads = false;
     if (on != null) lay(frame, look, camera, time);
   }
 
@@ -141,6 +149,7 @@ public final class GroundNameRenderer {
     boolean shows =
         look.isShown(time - since, camera.xRot, above)
             && !StreetNameRenderer.isRead(on, camera, size / away * AS_BIG);
+    reads = shows && !above && look.isLookedAt(camera.xRot);
     clear = Math.clamp(clear + (shows ? passed : -passed) / SHOWS, 0, 1);
     if (clear == 0) return;
     Vec3 at = place(eye, yaw, lies, r, sideX, sideZ);

@@ -91,7 +91,13 @@ public final class CodeCityClient implements ScanSource {
    */
   public Optional<byte[]> picture(RepoAddress repo, String path, Picture kind)
       throws LoadException, InterruptedException {
-    String from = kind == Picture.IMAGE ? "/api/file" : "/api/fingerprint";
+    String from =
+        switch (kind) {
+          case IMAGE -> "/api/file";
+          case LETTER -> "/api/glyph";
+          case BYTES -> "/api/fingerprint";
+          case NONE -> throw new IllegalArgumentException("Nothing hangs there");
+        };
     HttpRequest request =
         HttpRequest.newBuilder(URI.create(server + from + query(repo) + "&path=" + encoded(path)))
             .timeout(idleTimeout)

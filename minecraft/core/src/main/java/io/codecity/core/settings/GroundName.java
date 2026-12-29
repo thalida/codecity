@@ -24,7 +24,12 @@ public record GroundName(
 
   /** Whether it shows, this many seconds after someone came onto the street. */
   public boolean isShown(double since, double pitch, boolean above) {
-    return above || stays >= ALWAYS || since < stays || pitch >= down;
+    return above || stays >= ALWAYS || since < stays || isLookedAt(pitch);
+  }
+
+  /** Whether someone looks down for it, and not just walks onto the street. */
+  public boolean isLookedAt(double pitch) {
+    return pitch >= down;
   }
 
   /** How far in front of someone it lies, or behind them if they look down past their feet. */

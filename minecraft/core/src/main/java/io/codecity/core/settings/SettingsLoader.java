@@ -231,6 +231,11 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "ROADS").getAsBoolean();
   }
 
+  /** Whether reading a street's name on the ground picks that street. */
+  public static boolean fileCardOfGroundName() {
+    return value(world, "FILE_CARD", "GROUND_NAME").getAsBoolean();
+  }
+
   public static double fileCardSize() {
     return number(world, "FILE_CARD", "SIZE");
   }

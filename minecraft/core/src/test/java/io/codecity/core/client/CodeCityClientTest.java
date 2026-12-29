@@ -137,6 +137,8 @@ class CodeCityClientTest {
         seen.get().getRequestURI().toString());
     client().picture(repo, "a.zip", Picture.BYTES);
     assertEquals("/api/fingerprint", seen.get().getRequestURI().getPath());
+    client().picture(repo, "a.woff2", Picture.LETTER);
+    assertEquals("/api/glyph", seen.get().getRequestURI().getPath());
   }
 
   @Test

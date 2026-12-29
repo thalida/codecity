@@ -54,6 +54,7 @@ public final class WorldSettings {
           new Field("FILE_CARD", "DISTANCE"),
           new Field("FILE_CARD", "FLYING"),
           new Field("FILE_CARD", "ROADS"),
+          new Field("FILE_CARD", "GROUND_NAME"),
           new Field("FILE_CARD", "WIDEST"),
           new Field("FILE_CARD", "TALLEST"),
           new Field("FILE_CARD", "SLIDE"),

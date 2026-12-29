@@ -2552,11 +2552,11 @@
           "50": [
             {
               "block": "cobweb",
-              "percent": 8
+              "percent": 40
             },
             {
               "block": "air",
-              "percent": 92
+              "percent": 60
             }
           ],
           "100": [
@@ -6107,11 +6107,11 @@
           "50": [
             {
               "block": "cobweb",
-              "percent": 8
+              "percent": 40
             },
             {
               "block": "air",
-              "percent": 92
+              "percent": 60
             }
           ],
           "100": [
@@ -9696,11 +9696,11 @@
           "50": [
             {
               "block": "cobweb",
-              "percent": 8
+              "percent": 40
             },
             {
               "block": "air",
-              "percent": 92
+              "percent": 60
             }
           ],
           "100": [

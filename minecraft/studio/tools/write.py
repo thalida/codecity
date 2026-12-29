@@ -32,7 +32,7 @@ PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern',
 OWN=('patch','sure')  # what a row says besides its ages
 DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{'patch':0,0:['white_concrete'],50:[('light_gray_concrete',50),('gray_concrete',50)],100:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
-    'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',8),('air',92)],100:['cobweb']},
+    'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
 def windows(B,M):
@@ -76,7 +76,7 @@ def windows(B,M):
         B[k]=BACK; M.pop(k,None)
         if any(M.get(c)=='window light' for c in side(k)): M[k]='window back'
     return (len(panes),'panes',len(back)+len(flush),'lights',len(hidden),'black'),out
-WEBS=2  # cobwebs for every 100 places against the outside, so a bigger building gets more
+WEBS=3  # cobwebs for every 100 places against the outside, so a bigger building gets more
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""
     return (int.from_bytes(hashlib.md5(repr(k).encode()).digest()[:4],'big')+1)/2**32

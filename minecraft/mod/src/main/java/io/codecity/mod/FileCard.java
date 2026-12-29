@@ -141,7 +141,10 @@ public final class FileCard {
     if (tree != null && !sign) return tree;
     if (file != null && !sign) return file;
     boolean byRoad = street == null && at != null && flying && SettingsLoader.fileCardOfRoads();
-    return byRoad ? road(at) : street;
+    if (byRoad) return road(at);
+    return street == null && SettingsLoader.fileCardOfGroundName()
+        ? GroundNameRenderer.readOnFoot()
+        : street;
   }
 
   /** The street whose road someone points at, or null. Where two meet, it's the smaller one. */

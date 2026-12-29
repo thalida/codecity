@@ -26,10 +26,17 @@ import net.minecraft.util.Mth;
 /**
  * A repo's picture, before it is painted in blocks.
  *
- * @param pattern whether it's of a file's bytes, and see-through where there is nothing
+ * @param as how it's painted
  */
 @Environment(EnvType.CLIENT)
-record PictureFile(BufferedImage image, boolean pattern) {
+record PictureFile(BufferedImage image, As as) {
+  /** Only a picture has colors of its own. The others are marks on the color of their file. */
+  enum As {
+    PICTURE,
+    LETTER,
+    PATTERN
+  }
+
   /** Larger pictures are read with rows and columns left out, down to about this. */
   private static final int ENOUGH = 1024;
 
@@ -53,13 +60,21 @@ record PictureFile(BufferedImage image, boolean pattern) {
         ImageReadParam some = reader.getDefaultReadParam();
         int skip = Math.max(1, Math.min(wide, high) / ENOUGH);
         some.setSourceSubsampling(skip, skip, 0, 0);
-        return new PictureFile(reader.read(0, some), false);
+        return new PictureFile(reader.read(0, some), As.PICTURE);
       } catch (RuntimeException e) {
         throw new IOException("A damaged picture", e);
       } finally {
         reader.dispose();
       }
     }
+  }
+
+  boolean marks() {
+    return as != As.PICTURE;
+  }
+
+  PictureFile asLetter() {
+    return new PictureFile(image, As.LETTER);
   }
 
   /**
@@ -71,7 +86,7 @@ record PictureFile(BufferedImage image, boolean pattern) {
     int high = image.getHeight();
     int[] pixels = image.getRGB(0, 0, wide, high, null, 0, wide);
     int[] marks = Arrays.stream(pixels).map(ARGB::alpha).filter(a -> a > 0).sorted().toArray();
-    if (marks.length == 0) return new PictureFile(image, true);
+    if (marks.length == 0) return new PictureFile(image, As.PATTERN);
     int faint = marks[marks.length / 20];
     int strong = marks[marks.length - 1 - marks.length / 20];
     BufferedImage out = new BufferedImage(wide, high, BufferedImage.TYPE_INT_ARGB);
@@ -79,7 +94,7 @@ record PictureFile(BufferedImage image, boolean pattern) {
       out.setRGB(
           i % wide, i / wide,
           ARGB.color((int) (255 * mark(ARGB.alpha(pixels[i]), faint, strong)), 0xFFFFFF));
-    return new PictureFile(out, true);
+    return new PictureFile(out, As.PATTERN);
   }
 
   private static double mark(int alpha, int faint, int strong) {
@@ -114,13 +129,14 @@ record PictureFile(BufferedImage image, boolean pattern) {
   private int[] painted(int w, int h, int behind, int marks) {
     BufferedImage small = image;
     // By halves, since one big step would leave most of it out.
-    while (!pattern && small.getWidth() >= 2 * w && small.getHeight() >= 2 * h)
+    while (as != As.PATTERN && small.getWidth() >= 2 * w && small.getHeight() >= 2 * h)
       small = scaled(small, small.getWidth() / 2, small.getHeight() / 2, true);
-    boolean smooth = !pattern && small.getWidth() > w;
+    // Small pixel art stays sharp, and so does a pattern.
+    boolean smooth = as == As.LETTER || as == As.PICTURE && small.getWidth() > w;
     small = scaled(small, w, h, smooth);
     int[] out = small.getRGB(0, 0, w, h, null, 0, w);
     for (int i = 0; i < out.length; i++) {
-      int over = pattern ? ARGB.color(ARGB.alpha(out[i]), marks) : out[i];
+      int over = marks() ? ARGB.color(ARGB.alpha(out[i]), marks) : out[i];
       out[i] = ARGB.alphaBlend(ARGB.opaque(behind), over);
     }
     return out;

@@ -222,7 +222,7 @@ public final class PictureRenderer {
             .orElseThrow();
     Painted now = new Painted(most.wide(), most.high(), as);
     if (now.equals(h.painted)) return;
-    boolean pattern = h.file.pattern();
+    boolean marks = h.file.marks();
     if (h.painted != null) mc.getTextureManager().release(h.id);
     h.painted = now;
     mc.getTextureManager()
@@ -230,7 +230,7 @@ public final class PictureRenderer {
             h.id,
             h.file.texture(
                 most.wide(), most.high(), as.pixels(),
-                pattern ? BuildingColors.ofIcon(i.color()) : as.board(), as.pattern()));
+                marks ? BuildingColors.ofIcon(i.color()) : as.board(), as.pattern()));
   }
 
   private static void load(
@@ -260,12 +260,13 @@ public final class PictureRenderer {
       // What a server sends is only ever asked for as a repo on the web.
       RepoAddress from = RepoAddress.parse(repo, branch);
       Picture kind = i.facts().picture();
-      if (kind == Picture.IMAGE) {
-        Optional<byte[]> file = file(from, i.path(), kind);
-        if (file.isEmpty()) return Optional.empty();
+      if (kind != Picture.BYTES) {
         try {
-          return Optional.of(PictureFile.read(file.get()));
-        } catch (IOException e) {
+          Optional<byte[]> file = file(from, i.path(), kind);
+          if (file.isEmpty()) return Optional.empty();
+          PictureFile read = PictureFile.read(file.get());
+          return Optional.of(kind == Picture.LETTER ? read.asLetter() : read);
+        } catch (LoadException | IOException e) {
           CodeCityMod.LOG.info("Showing the bytes of {}: {}", i.path(), e.getMessage());
         }
       }
@@ -307,7 +308,7 @@ public final class PictureRenderer {
       LevelSubmitContext frame, CityIcons.Icon i, double clear, PictureSettings as, Vec3 eye) {
     Shown h = hung.get(i);
     if (h == null || h.painted == null) return;
-    float bright = (float) (h.file.pattern() ? as.patternLight() : as.imageLight());
+    float bright = (float) (h.file.marks() ? as.patternLight() : as.imageLight());
     int least = LightCoordsUtil.pack(Math.round(LightEngine.MAX_LEVEL * bright), 0);
     int color = ARGB.color((int) Math.round(255 * clear), 0xFFFFFF);
     frame

@@ -33,6 +33,18 @@ class FileFactsTest {
 
   @ParameterizedTest
   @CsvSource({
+    "a.WOFF2, true, LETTER", "a.ttf, true, LETTER", "a.zip, true, BYTES", "a.txt, false, NONE"
+  })
+  void aFontShowsALetter(String name, boolean binary, Picture hangs) {
+    String extension = name.substring(1);
+    FileNode file =
+        new FileNode(
+            name, name, extension, 9L, 1, binary, null, null, null, List.of(), null, null, null);
+    assertEquals(hangs, FileFacts.of(file).picture());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
     "2027-03-01, 3 years old", "2027-02-28, 2 years old", "2025-03-01, 1 year old",
     "2024-10-05, 7 months old", "2024-03-02, 1 day old", "2024-03-01, new today",
     // A clock that is behind.
