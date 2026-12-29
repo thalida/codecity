@@ -975,15 +975,20 @@ public final class LookAround implements FabricClientGameTest {
   private static void check(
       ServerLevel level, CityStreets.Entrance e, String kind, Map<String, List<String>> wrong) {
     BlockRect r = e.street().road().grow(3);
+    // The game only joins blocks up in a chunk once someone is near it.
+    for (int x = r.minX() >> 4; x <= r.maxX() >> 4; x++)
+      for (int z = r.minZ() >> 4; z <= r.maxZ() >> 4; z++)
+        level.getChunk(x, z).postProcessGeneration(level);
+    int top = 24;
     Map<BlockPos, BlockState> blocks = new HashMap<>();
-    for (BlockPos p : BlockPos.betweenClosed(r.minX(), -1, r.minZ(), r.maxX() - 1, 24, r.maxZ() - 1)) {
+    for (BlockPos p : BlockPos.betweenClosed(r.minX(), -1, r.minZ(), r.maxX() - 1, top, r.maxZ() - 1)) {
       BlockState s = level.getChunkAt(p).getBlockState(p);
       if (!s.isAir()) blocks.put(p.immutable(), s);
     }
     Set<BlockPos> held =
         Held.up(
             blocks,
-            p -> p.getY() < 0 || p.getX() == r.minX() || p.getX() == r.maxX() - 1
+            p -> p.getY() < 0 || p.getY() == top || p.getX() == r.minX() || p.getX() == r.maxX() - 1
                 || p.getZ() == r.minZ() || p.getZ() == r.maxZ() - 1);
     blocks.forEach(
         (p, s) -> {
