@@ -74,6 +74,7 @@
   },
   "FIREFLIES": {
     "SCALE_MIN": 2.4,
-    "SCALE_MAX": 4
+    "SCALE_MAX": 4,
+    "ORBIT_RING_THICKNESS": 0.03
   }
 }

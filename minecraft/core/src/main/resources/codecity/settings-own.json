@@ -2596,6 +2596,15 @@
       "max": 1,
       "step": 0.01
     },
+    "SPARKLE_WHITE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "White in the trail",
+      "tip": "How white sparkles start before they turn into their author's color. At 0 they have that color all along.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "SPARKLE_DRIFT": {
       "kind": "slider",
       "default": 0.25,

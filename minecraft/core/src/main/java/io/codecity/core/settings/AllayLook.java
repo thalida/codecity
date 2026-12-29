@@ -19,13 +19,14 @@ package io.codecity.core.settings;
  * @param trail how much of a whole loop the sparkles go back
  * @param sparkles how many there are on every block of it
  * @param sparkle how big one starts, in blocks
+ * @param white how white it is then, from 0 to 1, before it turns into its own color
  * @param drift how far one floats off before it goes out, in blocks
  */
 public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, int trees, double line, double growsFrom,
-    double trail, double sparkles, double sparkle, double drift) {
+    double trail, double sparkles, double sparkle, double white, double drift) {
 
   /** How much bigger something thin is drawn this many blocks away. */
   public double grows(double away) {

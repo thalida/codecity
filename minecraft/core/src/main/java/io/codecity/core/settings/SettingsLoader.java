@@ -513,6 +513,7 @@ public final class SettingsLoader {
         number(world, own, "TRAIL"),
         number(world, own, "SPARKLES"),
         number(world, own, "SPARKLE_SIZE"),
+        number(world, own, "SPARKLE_WHITE"),
         number(world, own, "SPARKLE_DRIFT"));
   }
 

@@ -326,8 +326,8 @@ public final class Allays {
     double many = places * look.trail();
     for (long place = (long) Math.floor(passed - from); passed - place < many; place--) {
       double age = (passed - place) / many;
-      long own = Math.floorMod(place, (long) places) * (Integer.MAX_VALUE / places);
-      SplittableRandom luck = new SplittableRandom(path.who.hashCode() * 31L + own);
+      long spot = Math.floorMod(place, (long) places) * (Integer.MAX_VALUE / places);
+      SplittableRandom luck = new SplittableRandom(path.who.hashCode() * 31L + spot);
       double left = now - (passed - place) * 2 * Math.PI / places / Math.max(1e-6, look.speed());
       Vector3f at =
           path.at(path.way * 2 * Math.PI * place / places)
@@ -342,14 +342,15 @@ public final class Allays {
       int clear = (int) (255 * n.clear() * Math.clamp(light, 0, 1));
       if (clear == 0) continue;
       float half = (float) (look.sparkle() * grows * (1 - age / 2) / 2);
-      out.get((int) (age * GLITTER.size())).add(new Sparkle(at, half, ARGB.color(clear, color)));
+      int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
+      out.get((int) (age * GLITTER.size())).add(new Sparkle(at, half, ARGB.color(clear, own)));
     }
   }
 
-  /** The whole path of one, in its author's color. */
+  /** The whole path of one, like the line around its tree. */
   private static void line(
       PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vector3f foot, double lit) {
-    int color = ARGB.color((int) (255 * lit), color(path.who));
+    int color = ARGB.color((int) (255 * lit), SettingsLoader.hover().color());
     Vector3f was = path.at(0).add(foot);
     Vector3f wasOut = side(path, 0, was, look);
     for (int i = 1; i <= PIECES; i++) {
