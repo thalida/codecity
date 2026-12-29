@@ -1,8 +1,12 @@
 package io.codecity.mod;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
@@ -29,14 +33,18 @@ import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -49,24 +57,24 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.minecraft.client.InactivityFpsLimit;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,7 +84,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -197,6 +207,10 @@ public final class LookAround implements FabricClientGameTest {
       if (System.getProperty("codecity.look.only", "").equals("small")
           || System.getProperty("codecity.look.only", "").equals("houses")) {
         houses(game, world, System.getProperty("codecity.look.only", "").equals("small"));
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("forest")) {
+        forest(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("trees")) {
@@ -676,6 +690,183 @@ public final class LookAround implements FabricClientGameTest {
                   List.of(Blocks.ORANGE_POPLAR_LEAVES),
                   List.of(Blocks.RED_POPLAR_LEAVES))));
 
+  /** @param age from 0, today, to 1, very long ago; and its place among all commits, 0 the newest */
+  private record Commit(String day, int files, double age, double place, long seed) {}
+
+  private record Planted(int x, int z, double reach, Commit commit, Map<Tree.Spot, Tree.Part> tree) {}
+
+  private static List<Commit> commits(MinecraftServer server) {
+    try (Stream<Path> files = Files.walk(server.getWorldPath(LevelResource.ROOT))) {
+      Path scan = files.filter(p -> p.endsWith("scan.json.gz")).findFirst().orElseThrow();
+      JsonObject manifest;
+      try (var in = new InputStreamReader(new GZIPInputStream(Files.newInputStream(scan)))) {
+        manifest = JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("manifest");
+      }
+      LocalDate now = LocalDate.parse(manifest.get("scanned_at").getAsString().substring(0, 10));
+      List<JsonObject> all =
+          manifest.getAsJsonArray("commits").asList().stream()
+              .map(JsonElement::getAsJsonObject)
+              .sorted(Comparator.comparing(c -> c.get("date").getAsString()))
+              .toList();
+      List<Commit> out = new ArrayList<>();
+      for (int n = 0; n < all.size(); n++) {
+        JsonObject c = all.get(n);
+        String day = c.get("date").getAsString().substring(0, 10);
+        double days = Math.max(0, ChronoUnit.DAYS.between(LocalDate.parse(day), now));
+        out.add(
+            new Commit(day, c.get("files").getAsInt(), days / (days + 60),
+                1 - (double) n / Math.max(1, all.size() - 1),
+                Long.parseUnsignedLong(c.get("sha").getAsString().substring(0, 15), 16)));
+      }
+      return out;
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /** Oldest nearest the gem and all along the city's edge, with commits of a day close together. */
+  private static List<Planted> forest(City city, List<Commit> commits) {
+    int step = 2;
+    int around = 70;
+    BlockRect b = city.bounds().grow(around);
+    int wide = (b.maxX() - b.minX()) / step;
+    int deep = (b.maxZ() - b.minZ()) / step;
+    List<BlockRect> built = new ArrayList<>(List.of(city.plaza()));
+    city.buildings().forEach(h -> built.add(h.base()));
+    city.streets().forEach(r -> built.add(r.base()));
+    double[] free = new double[wide * deep];
+    double[] trees = new double[wide * deep];
+    double[] gem = new double[wide * deep];
+    double midX = (city.plaza().minX() + city.plaza().maxX()) / 2.0;
+    double midZ = (city.plaza().minZ() + city.plaza().maxZ()) / 2.0;
+    List<Double> edge = new ArrayList<>();
+    for (int n = 0; n < free.length; n++) {
+      int x = b.minX() + n % wide * step;
+      int z = b.minZ() + n / wide * step;
+      free[n] = around;
+      for (BlockRect r : built) free[n] = Math.min(free[n], r.distance(x, z));
+      trees[n] = around;
+      gem[n] = Math.hypot(x - midX, z - midZ);
+      if (free[n] > 8 && free[n] < 20) edge.add(gem[n]);
+    }
+    edge.sort(null);
+    int most = commits.stream().mapToInt(Commit::files).max().orElse(1);
+    List<Planted> out = new ArrayList<>();
+    Planted first = null;
+    for (int c = 0; c < commits.size(); c++) {
+      Commit commit = commits.get(c);
+      double height = 8 + 24 * commit.age;
+      double share = Math.log1p(commit.files) / Math.log1p(most);
+      var tree = Tree.grow(commit.seed, height, height * (0.6 + 0.6 * share), form(commit.age));
+      double reach = tree.keySet().stream().mapToDouble(s -> Math.hypot(s.x(), s.z())).max().orElse(1);
+      if (first != null && !first.commit.day.equals(commit.day)) first = null;
+      double wanted = edge.get(c * (edge.size() - 1) / Math.max(1, commits.size() - 1));
+      int best = -1;
+      double least = Double.MAX_VALUE;
+      for (int n = 0; n < free.length; n++) {
+        if (free[n] < reach + 1 || trees[n] < reach * (first == null ? 1.3 : 0.7)) continue;
+        double cost = 1.5 * (free[n] - reach);
+        if (first == null) cost += Math.abs(gem[n] - wanted);
+        else
+          cost +=
+              Math.hypot(b.minX() + n % wide * step - first.x, b.minZ() + n / wide * step - first.z);
+        if (cost < least) {
+          least = cost;
+          best = n;
+        }
+      }
+      if (best < 0) continue;
+      Planted p =
+          new Planted(b.minX() + best % wide * step, b.minZ() + best / wide * step, reach, commit, tree);
+      out.add(p);
+      if (first == null) first = p;
+      for (int n = 0; n < trees.length; n++)
+        trees[n] =
+            Math.min(trees[n],
+                Math.hypot(b.minX() + n % wide * step - p.x, b.minZ() + n / wide * step - p.z)
+                    - reach * 0.7);
+    }
+    return out;
+  }
+
+  private static final List<Block> TURNING =
+      List.of(
+          Blocks.CHERRY_LEAVES, Blocks.YELLOW_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES,
+          Blocks.RED_POPLAR_LEAVES);
+
+  /** A real repo's commits as trees around its city, colored by age and then by place in its history. */
+  private static void forest(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    City city = world.getServer().computeOnServer(LookAround::city);
+    List<Planted> all = world.getServer().computeOnServer(s -> forest(city, commits(s)));
+    CodeCityMod.LOG.info("LOOK {} trees", all.size());
+    for (boolean history : new boolean[] {false, true}) {
+      String name = history ? "forest-history-" : "forest-age-";
+      world
+          .getServer()
+          .runOnServer(
+              s -> {
+                for (Planted p : all) plant(player(s).level(), p, history);
+              });
+      game.runOnClient(mc -> fog(true));
+      for (int n = 0; n < 4; n++) {
+        Planted p = all.get((int) ((n + 0.5) / 4 * all.size()));
+        BlockRect r =
+            city.streets().stream()
+                .map(CityStreet::base)
+                .min(Comparator.comparingDouble(o -> o.distance(p.x, p.z)))
+                .orElseThrow();
+        Vec3 from =
+            new Vec3(
+                Math.clamp(p.x + 24, r.minX() + 1, r.maxX() - 1), 2,
+                Math.clamp(p.z + 24, r.minZ() + 1, r.maxZ() - 1));
+        look(game, world, from, new Vec3(p.x, 10, p.z));
+        game.waitTicks(60);
+        shoot(game, name + "street-" + n);
+      }
+      game.runOnClient(mc -> fog(false));
+      for (int n = 0; n < 4; n++) {
+        Planted p = all.get((int) ((n + 0.5) / 4 * all.size()));
+        look(game, world, new Vec3(p.x + 70, 75, p.z + 90), new Vec3(p.x, 0, p.z));
+        game.waitTicks(100);
+        shoot(game, name + "over-" + n);
+      }
+    }
+  }
+
+  private static void fog(boolean on) {
+    WorldSettings all = WorldSettings.shipped();
+    all.set(new WorldSettings.Field("SCENE", "FOG_ENABLED"), on);
+    all.set(new WorldSettings.Field("REPO_LABEL", "ENABLED"), false);
+    all.use();
+  }
+
+  private static void plant(ServerLevel level, Planted p, boolean history) {
+    int ground =
+        level.getChunkAt(new BlockPos(p.x, 0, p.z))
+            .getHeight(Heightmap.Types.OCEAN_FLOOR, p.x & 15, p.z & 15);
+    // The second time around the tree itself is in the way, and only its leaves change.
+    int foot = history ? FEET.get(p) : ground + 1;
+    FEET.put(p, foot);
+    double turned = history ? p.commit.place : p.commit.age;
+    p.tree.forEach(
+        (at, part) -> {
+          BlockState s =
+              switch (part) {
+                case Tree.Part.Wood w -> wood(Blocks.POPLAR_WOOD, w);
+                case Tree.Part.Leaves l ->
+                    TURNING
+                        .get((int) Math.clamp(turned * 4 + (l.light() - 0.5) * 0.9, 0, 3))
+                        .defaultBlockState()
+                        .setValue(BlockStateProperties.PERSISTENT, true);
+              };
+          put(level, new BlockPos(p.x + at.x(), foot + at.y(), p.z + at.z()), s);
+        });
+  }
+
+  private static final Map<Planted, Integer> FEET = new IdentityHashMap<>();
+
   /** Trees from a sapling to the oldest in each kind of wood, side by side and among each other. */
   private static void trees(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
@@ -722,27 +913,35 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
+  private static BlockState wood(Block block, Tree.Part.Wood w) {
+    return block
+        .defaultBlockState()
+        .setValue(
+            BlockStateProperties.AXIS,
+            w.along() == null
+                ? Direction.Axis.Y
+                : w.along() == Axis.X ? Direction.Axis.X : Direction.Axis.Z);
+  }
+
+  private static TreeForm form(double age) {
+    TreeForm young = new TreeForm(0.07, 0.01, 0.38, 0.06, 0.25, 12, 0.72, 0.3, 0);
+    TreeForm old = new TreeForm(0.12, 0.075, 0.22, 0.1, 0.27, 28, 0.36, 0.45, 2.6);
+    return TreeForm.between(young, old, age);
+  }
+
   private static void plant(
       Map<BlockPos, BlockState> out, Woods woods, int x, int z, long seed, double height,
       double width) {
-    TreeForm young = new TreeForm(0.07, 0.01, 0.38, 0.06, 0.25, 12, 0.72, 0.3, 0);
-    TreeForm old = new TreeForm(0.12, 0.075, 0.22, 0.1, 0.27, 28, 0.36, 0.45, 2.6);
     double age = Math.clamp((height - 8) / 24, 0, 1);
-    TreeForm form = TreeForm.between(young, old, age);
     List<Block> leaves = woods.at(age);
-    Tree.grow(seed, height, width, form)
+    Tree.grow(seed, height, width, form(age))
         .forEach(
             (at, part) ->
                 out.put(
                     new BlockPos(x + at.x(), HIGH + 1 + at.y(), z + at.z()),
                     switch (part) {
                       case Tree.Part.Wood w ->
-                          woods.wood.defaultBlockState()
-                              .setValue(
-                                  BlockStateProperties.AXIS,
-                                  w.along() == null
-                                      ? Direction.Axis.Y
-                                      : w.along() == Axis.X ? Direction.Axis.X : Direction.Axis.Z);
+                          wood(woods.wood, w);
                       case Tree.Part.Leaves l ->
                           leaves
                               .get((int) Math.min(leaves.size() - 1, l.light() * leaves.size()))
