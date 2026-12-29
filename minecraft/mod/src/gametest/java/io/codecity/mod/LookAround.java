@@ -26,6 +26,7 @@ import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.Held;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
@@ -247,6 +248,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("flight")) {
         flight(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").startsWith("audit")) {
+        audit(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
@@ -895,6 +900,98 @@ public final class LookAround implements FabricClientGameTest {
     show(
         level, all, new BlockPos(-12, HIGH, back - 30 - least), new BlockPos(x + 12 + least, HIGH + 24 + least, back + 30));
     return ends;
+  }
+
+  /** Finds blocks along real streets that hang in the air or miss their neighbors, then draws all. */
+  private static void audit(ClientGameTestContext game, TestSingleplayerContext world) {
+    List<CityStreets.Entrance> all =
+        world.getServer().computeOnServer(s ->
+            CodeCityMod.services(s).worlds().city(player(s).level().dimension()).orElseThrow()
+                .streets().entrances());
+    Map<String, Integer> done = new HashMap<>();
+    Map<String, List<String>> wrong = new TreeMap<>();
+    for (CityStreets.Entrance e : all) {
+      double age = e.street().facts().age();
+      String kind = "era " + e.style() + (age < 33 ? " new" : age < 66 ? " worn" : " old");
+      if (done.merge(kind + e.street().street().width(), 1, Integer::sum) > 6) continue;
+      world.getServer().runOnServer(s -> check(player(s).level(), e, kind, wrong));
+    }
+    CodeCityMod.LOG.info("LOOK audit covers {}", new TreeMap<>(done));
+    wrong.forEach(
+        (what, where) ->
+            CodeCityMod.LOG.info("LOOK audit {} x{} {}", what, where.size(),
+                where.subList(0, what.startsWith("unjoined") ? 1 : Math.min(12, where.size()))));
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    if (System.getProperty("codecity.look.only", "").endsWith("scan")) return;
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++)
+      for (int age : new int[] {0, 100}) {
+        int row = style;
+        for (String set : List.of("things", "roads")) {
+          List<String> names =
+              world.getServer().computeOnServer(s -> drawn(packs(s).styles().get(row).getFirst(), set));
+          for (int from = 0; from < names.size(); from += 4) {
+            List<String> some = names.subList(from, Math.min(names.size(), from + 4));
+            int[] ends =
+                world.getServer()
+                    .computeOnServer(s -> stand(s, row, some, age, 0, set.equals("roads") ? 24 : 1));
+            int wide = ends[ends.length - 1];
+            CodeCityMod.LOG.info("LOOK audit {} {} {} {}: {}", style, set, age, from, some);
+            double back = 5 + wide * 0.4;
+            fly(game, world, wide / 2.0, HIGH + 3 + back * 0.45, back, 180, 20);
+            shoot(game, "audit-" + style + "-" + set + "-" + age + "-" + from);
+          }
+        }
+      }
+  }
+
+  private static List<String> drawn(BuildingPack pack, String set) {
+    Set<Use> uses =
+        set.equals("roads")
+            ? Set.of(Use.STREET, Use.MAIN)
+            : Set.of(Use.THING, Use.WALL, Use.END, Use.DOORWAY, Use.EMPTY);
+    return pack.buildings().entrySet().stream()
+        .filter(e -> uses.contains(e.getValue().use()))
+        .map(Map.Entry::getKey)
+        .sorted()
+        .toList();
+  }
+
+  private static String name(Map<BlockPos, BlockState> blocks, BlockPos p) {
+    BlockState s = blocks.get(p);
+    return s == null ? "air" : s.getBlock().getDescriptionId().replaceFirst(".*[.]", "");
+  }
+
+  private static void check(
+      ServerLevel level, CityStreets.Entrance e, String kind, Map<String, List<String>> wrong) {
+    BlockRect r = e.street().road().grow(3);
+    Map<BlockPos, BlockState> blocks = new HashMap<>();
+    for (BlockPos p : BlockPos.betweenClosed(r.minX(), -1, r.minZ(), r.maxX() - 1, 24, r.maxZ() - 1)) {
+      BlockState s = level.getChunkAt(p).getBlockState(p);
+      if (!s.isAir()) blocks.put(p.immutable(), s);
+    }
+    Set<BlockPos> held =
+        Held.up(
+            blocks,
+            p -> p.getY() < 0 || p.getX() == r.minX() || p.getX() == r.maxX() - 1
+                || p.getZ() == r.minZ() || p.getZ() == r.maxZ() - 1);
+    blocks.forEach(
+        (p, s) -> {
+          if (p.getX() == r.minX() || p.getX() == r.maxX() - 1 || p.getZ() == r.minZ() || p.getZ() == r.maxZ() - 1) return;
+          String what = null;
+          if (Held.solid(s) && !held.contains(p)) what = "floating";
+          else if (!s.canSurvive(level, p)) what = "unsupported";
+          else if (Block.updateFromNeighbourShapes(s, level, p) != s) what = "unjoined";
+          if (what != null)
+            wrong
+                .computeIfAbsent(what + " " + kind + " " + s.getBlock().getDescriptionId(), k -> new ArrayList<>())
+                .add(
+                    e.street().street().path() + " " + p.toShortString() + " on "
+                        + name(blocks, p.below()) + " under " + name(blocks, p.above()) + " beside "
+                        + Stream.of(p.north(), p.east(), p.south(), p.west())
+                            .map(n -> name(blocks, n)).toList());
+        });
   }
 
   /** The game itself refuses to change a city's blocks. */
