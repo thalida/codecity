@@ -88,13 +88,14 @@ def _candidates() -> Iterator[str]:
 def _first_drawn(font: ImageFont.FreeTypeFont) -> str | None:
     """The first character the font has a shape of its own for."""
     missing = [_shape(font, char) for char in _NOWHERE]
-    # Hostile fonts can make every shape slow, so the search is on a clock.
-    until = time.monotonic() + _SEARCH_SECONDS
+    # Hostile fonts can make every shape slow, so the search is on a clock: one
+    # that stops while a busy machine does other work, or good fonts would fail.
+    until = time.thread_time() + _SEARCH_SECONDS
     for char in _candidates():
         shape = _shape(font, char)
         if shape is not None and shape not in missing:
             return char
-        if time.monotonic() > until:
+        if time.thread_time() > until:
             return None
     return None
 
