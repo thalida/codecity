@@ -241,10 +241,12 @@ public class TravelGameTest {
             })
         .thenWaitUntil(
             () -> helper.assertTrue(player.wasTold("was built again"), "" + player.told))
+        // Whoever asked for it goes in a moment after everyone else.
+        .thenWaitUntil(
+            () -> helper.assertTrue(friend.level() == player.level(), "Not together after it"))
         .thenExecute(
             () -> {
               check(FakeCodeCity.requests(repo) == 2, "Didn't ask the server again");
-              check(friend.level() == player.level(), "Not together after it");
               check(fromPlaza(player) < 0.5, "At " + player.position());
               player.leave();
               friend.leave();
