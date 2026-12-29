@@ -33,12 +33,31 @@ public final class Dimensions {
     return new BuildingSize(w, w, Math.round(h * 10) / 10.0, floors);
   }
 
-  /** The widest tier the folder reaches. */
-  public static double streetWidth(DirNode d, LayoutSettings s) {
+  /** The widest tier the folder reaches by how much is inside it. */
+  static double streetWidth(DirNode d, LayoutSettings s) {
     int count = d.widthCount();
     double chosen = s.tiers().getFirst().width();
     for (LayoutSettings.Tier tier : s.tiers()) {
       if (count >= tier.minDescendants()) chosen = tier.width();
+    }
+    return chosen;
+  }
+
+  /**
+   * The tier closest to what the buildings along a street ask for. Their average counts each by its
+   * own width, so the big ones that make a street look small matter most.
+   */
+  static double streetWidth(double[] buildings, LayoutSettings s) {
+    double sum = 0;
+    double squares = 0;
+    for (double w : buildings) {
+      sum += w;
+      squares += w * w;
+    }
+    double asked = sum == 0 ? 0 : s.streetPerBuilding() * squares / sum;
+    double chosen = s.tiers().getFirst().width();
+    for (LayoutSettings.Tier tier : s.tiers()) {
+      if (Math.abs(tier.width() - asked) < Math.abs(chosen - asked)) chosen = tier.width();
     }
     return chosen;
   }

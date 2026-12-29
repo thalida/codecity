@@ -40,7 +40,7 @@ public final class SettingsLoader {
   private SettingsLoader() {}
 
   public static LayoutSettings layoutDefaults() {
-    return layout(defaults(), WEB_STEPS, 0, null, null);
+    return layout(defaults(), WEB_STEPS, 0, 0, null, null);
   }
 
   /** What cities are laid out with: the web app's settings, and what Minecraft does differently. */
@@ -51,12 +51,13 @@ public final class SettingsLoader {
   /** Plots are whole blocks wide, so a building fills them to the edge. */
   static LayoutSettings worldLayout(JsonObject all) {
     double margin = number(all, "STREET_SPACE", "AROUND") * BlockGrid.UNITS_PER_BLOCK;
+    double wider = number(all, "STREET_SPACE", "FOR_BUILDINGS") / 100;
     String dims = "BUILDING_DIMENSIONS";
     RangeStat bytes =
         new RangeStat(number(all, "FILE_SIZES", "SMALLEST"), number(all, dims, "FULL_WIDTH_KB") * 1024);
     RangeStat lines =
         new RangeStat(number(all, "FILE_SIZES", "SHORTEST"), number(all, dims, "FULL_HEIGHT_LINES"));
-    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin, bytes, lines);
+    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin, wider, bytes, lines);
   }
 
   public static PaletteSettings worldPalette() {
@@ -752,8 +753,8 @@ public final class SettingsLoader {
   }
 
   private static LayoutSettings layout(
-      JsonObject all, double stepsPerUnit, double streetMargin, RangeStat bytes,
-      RangeStat lines) {
+      JsonObject all, double stepsPerUnit, double streetMargin, double streetPerBuilding,
+      RangeStat bytes, RangeStat lines) {
     String dims = "BUILDING_DIMENSIONS";
     String streets = "STREET_LAYOUT";
     List<LayoutSettings.Tier> tiers = new ArrayList<>();
@@ -780,6 +781,7 @@ public final class SettingsLoader {
         number(all, streets, "BUILDING_GAP"),
         number(all, streets, "STREET_GAP"),
         streetMargin,
+        streetPerBuilding,
         number(all, streets, "ROOT_END_PAD"),
         number(all, streets, "PARENT_JOIN_PAD"),
         value(all, streets, "END_BUFFER").getAsBoolean(),

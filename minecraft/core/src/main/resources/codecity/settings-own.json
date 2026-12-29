@@ -1099,6 +1099,15 @@
       "min": 0,
       "max": 32,
       "step": 1
+    },
+    "FOR_BUILDINGS": {
+      "kind": "slider",
+      "default": 35,
+      "label": "Wider for big buildings (%)",
+      "tip": "How wide a street gets next to its buildings: at 35, buildings 40 blocks wide ask for a street 14 blocks wide. It gets the closest of the widths above, or the one for how much is inside if that is wider. 0 only goes by how much is inside.",
+      "min": 0,
+      "max": 100,
+      "step": 5
     }
   },
   "PICTURES": {

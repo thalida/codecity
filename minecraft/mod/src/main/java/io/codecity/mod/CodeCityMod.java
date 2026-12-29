@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.BlockEvents;
 import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -103,6 +104,10 @@ public final class CodeCityMod implements ModInitializer {
     AttackBlockCallback.EVENT.register(
         (player, level, hand, at, side) ->
             CityWorlds.isCity(level.dimension()) ? InteractionResult.FAIL : InteractionResult.PASS);
+    // Doors and all else are only for show. What the player holds still gets its turn.
+    BlockEvents.USE_ITEM_ON.register(
+        (held, state, level, at, player, hand, hit) -> onlyForShow(level));
+    BlockEvents.USE_WITHOUT_ITEM.register((state, level, at, player, hit) -> onlyForShow(level));
     ItemEvents.USE_ON.register(
         use ->
             // A map only turns its page, whatever it points at.
@@ -124,6 +129,11 @@ public final class CodeCityMod implements ModInitializer {
         });
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, registries, environment) -> CodeCityCommands.register(dispatcher));
+  }
+
+  /** Null lets the block do what it always does. */
+  private static InteractionResult onlyForShow(Level level) {
+    return CityWorlds.isCity(level.dimension()) ? InteractionResult.PASS : null;
   }
 
   static CodeCityClient codeCity() {

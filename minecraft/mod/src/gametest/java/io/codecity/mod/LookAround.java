@@ -768,6 +768,20 @@ public final class LookAround implements FabricClientGameTest {
           road(game, world, old, width + "-old", -12, 0, 3, 5);
           road(game, world, old, width + "-old-along", 10, 0, 4, 20);
         });
+    Map<String, Double> sizes =
+        city.buildings().stream()
+            .collect(Collectors.groupingBy(b -> LayoutEngine.parentPath(b.path()),
+                Collectors.averagingInt(b -> b.base().maxX() - b.base().minX())));
+    byWidth.values().stream()
+        .flatMap(List::stream)
+        .max(Comparator.comparingDouble(p -> sizes.getOrDefault(p.street().path(), 0.0)))
+        .ifPresent(
+            p -> {
+              CodeCityMod.LOG.info("LOOK the biggest buildings: {}", p.street());
+              road(game, world, p, "big-in", -14, 0, 3, 0);
+              road(game, world, p, "big-along", 14, 0, 3, 0);
+              road(game, world, p, "big-up", -30, 0, 60, 50);
+            });
   }
 
   /** On the way in, from under it, from down the main street and from the far side of the city. */

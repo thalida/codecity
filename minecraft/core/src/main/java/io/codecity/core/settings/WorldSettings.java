@@ -265,6 +265,7 @@ public final class WorldSettings {
           new Field("STREET_LAYOUT", "PARENT_JOIN_PAD"),
           new Field("STREET_LAYOUT", "END_BUFFER"),
           new Field("STREET_TIERS", "TIERS"),
+          new Field("STREET_SPACE", "FOR_BUILDINGS"),
           new Field("PLAZA", "WIDTH"),
           new Field("PLAZA", "DEPTH"));
 

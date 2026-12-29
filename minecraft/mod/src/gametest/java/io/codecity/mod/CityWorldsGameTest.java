@@ -57,6 +57,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.BlockHitResult;
@@ -138,6 +139,75 @@ public class CityWorldsGameTest {
         null, ground.getX(), ground.getY() + 1, ground.getZ(), 8, true,
         Level.ExplosionInteraction.TNT);
     helper.assertValueEqual(level.getBlockState(ground), before, "after blowing it up");
+    player.leave();
+    helper.succeed();
+  }
+
+  /** Every way there is to open one, with the real packs' own doors. */
+  @GameTest(maxTicks = 1200)
+  public void nothingInACityOpens(GameTestHelper helper) {
+    MinecraftServer server = server(helper);
+    ServerLevel city = worlds(helper).open(TestCities.save(server, "shut", "one-file"));
+    ServerLevel normal = helper.getLevel();
+    TestPlayer player = TestPlayer.join(server);
+    BlockPos away = helper.absolutePos(new BlockPos(1, 1, 1));
+    for (Block block :
+        List.of(
+            Blocks.IRON_DOOR, Blocks.DARK_OAK_DOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.OAK_FENCE_GATE)) {
+      BlockPos at = new BlockPos(-20, 5, 0);
+      put(city, at, block);
+      BlockState shut = city.getBlockState(at);
+      use(player, city, at);
+      city.setBlock(at, shut.setValue(BlockStateProperties.OPEN, true), Block.UPDATE_ALL);
+      helper.assertValueEqual(city.getBlockState(at), shut, "in a city");
+    }
+    normal.setBlock(away, Blocks.OAK_FENCE_GATE.defaultBlockState(), Block.UPDATE_ALL);
+    use(player, normal, away);
+    helper.assertTrue(
+        normal.getBlockState(away).getValue(BlockStateProperties.OPEN), "Shut in the normal world");
+    player.leave();
+    helper.succeed();
+  }
+
+  private static void use(TestPlayer player, ServerLevel level, BlockPos at) {
+    player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 2.5, Set.of(), 180, 0, true);
+    player.gameMode.useItemOn(
+        player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+        new BlockHitResult(Vec3.atCenterOf(at), Direction.SOUTH, at, false));
+  }
+
+  /** Only someone shut in is moved, and to where they can walk off. */
+  @GameTest(maxTicks = 1200)
+  public void nobodyIsStuckInABuilding(GameTestHelper helper) {
+    MinecraftServer server = server(helper);
+    ServerLevel level = worlds(helper).open(TestCities.save(server, "stuck", "edge-files"));
+    CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
+    TestPlayer player = TestPlayer.join(server);
+    int shut = 0;
+    for (CityBuilding b : drawing.city().buildings()) {
+      if (b.lot()) continue;
+      BlockRect r = b.base();
+      for (int x = r.minX() >> 4; x <= r.maxX() >> 4; x++)
+        for (int z = r.minZ() >> 4; z <= r.maxZ() >> 4; z++) level.getChunk(x, z);
+      player.teleportTo(
+          level, (r.minX() + r.maxX()) / 2.0, 3, (r.minZ() + r.maxZ()) / 2.0, Set.of(), 0, 0, true);
+      boolean within = !level.noCollision(player);
+      Vec3 out = WayOut.from(player).map(CityTravel.Arrival::at).orElse(null);
+      helper.assertTrue(out != null || !within, "Left inside " + b.path());
+      if (out != null) {
+        shut++;
+        helper.assertTrue(
+            drawing.city().streets().stream()
+                .anyMatch(s -> s.base().contains((int) Math.floor(out.x), (int) Math.floor(out.z))),
+            b.path() + " lets out beside the street, at " + out);
+        player.teleportTo(level, out.x, out.y, out.z, Set.of(), 0, 0, true);
+        helper.assertTrue(level.noCollision(player), b.path() + " lets out into something");
+      }
+      Vec3 door = drawing.buildings().door(b);
+      player.teleportTo(level, door.x, door.y, door.z, Set.of(), 0, 0, true);
+      helper.assertTrue(WayOut.from(player).isEmpty(), "Moved from the door of " + b.path());
+    }
+    helper.assertTrue(shut > 0, "Nobody was shut in");
     player.leave();
     helper.succeed();
   }

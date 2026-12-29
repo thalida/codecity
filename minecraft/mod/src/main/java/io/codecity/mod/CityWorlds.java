@@ -218,10 +218,13 @@ public final class CityWorlds {
             super.tickChunk(chunk, 0);
           }
 
-          /** Whoever or whatever asks: doors may open, but nothing is broken or built. */
+          /** Whoever or whatever asks: a button may click, but nothing breaks, opens or is built. */
           @Override
           public boolean setBlock(BlockPos at, BlockState state, int flags, int more) {
-            return state.is(getBlockState(at).getBlock()) && super.setBlock(at, state, flags, more);
+            BlockState is = getBlockState(at);
+            return state.is(is.getBlock())
+                && state.getCollisionShape(this, at).equals(is.getCollisionShape(this, at))
+                && super.setBlock(at, state, flags, more);
           }
 
           @Override

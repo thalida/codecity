@@ -45,6 +45,7 @@ public final class CityTravel {
   private static final int EXPLORES_EVERY = 5;
   private static final int CLOSES_EVERY = 100;
   static final int TELLS_EVERY = 5;
+  private static final int LETS_OUT_EVERY = 20;
 
   /** Follows a visit. */
   interface Watcher {
@@ -352,6 +353,8 @@ public final class CityTravel {
         Arrival start = arrival(player.level());
         move(player, player.level(), start.at, start.yaw, 0);
       }
+      if (server.getTickCount() % LETS_OUT_EVERY == 0 && inCity(player))
+        WayOut.from(player).ifPresent(a -> move(player, player.level(), a.at, a.yaw, 0));
     }
   }
 

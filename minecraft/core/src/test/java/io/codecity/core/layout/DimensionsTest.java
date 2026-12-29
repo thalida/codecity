@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.FieldSource;
 
 class DimensionsTest {
@@ -99,6 +100,37 @@ class DimensionsTest {
     int[][] expected = {{0, 32}, {3, 32}, {4, 48}, {8, 80}, {16, 96}, {31, 96}, {32, 128}, {9999, 128}};
     for (int[] e : expected) {
       assertEquals(e[1], Dimensions.streetWidth(new DirNode("d", "d", List.of(), e[0], 0), S));
+    }
+  }
+
+  @Test
+  void widerStreetsForBiggerBuildings() {
+    LayoutSettings world = SettingsLoader.worldLayout();
+    double small = Dimensions.streetWidth(new double[] {world.minWidth()}, world);
+    double big = Dimensions.streetWidth(new double[] {world.maxWidth(), world.maxWidth()}, world);
+    double mixed =
+        Dimensions.streetWidth(
+            new double[] {world.maxWidth(), world.minWidth(), world.minWidth()}, world);
+    assertEquals(world.tiers().getFirst().width(), small);
+    assertTrue(small < mixed && mixed <= big, small + ", " + mixed + ", " + big);
+  }
+
+  /** A side street is never wider than the street it comes off. */
+  @ParameterizedTest
+  @ValueSource(strings = {"edge-files", "names", "weighted-200", "nested-600"})
+  void streetsNarrowOnTheWayOut(String name) {
+    LayoutSettings world = SettingsLoader.worldLayout();
+    var streets = LayoutEngine.layout(Fixtures.manifest(name), world, null).streets();
+    for (PlacedStreet s : streets) {
+      assertTrue(s.width() >= Dimensions.streetWidth(s.dir(), world), s.dir().path());
+      if (s.root()) continue;
+      String up = LayoutEngine.parentPath(s.dir().path());
+      PlacedStreet parent =
+          streets.stream()
+              .filter(p -> p.dir().path().equals(up))
+              .findFirst()
+              .orElse(streets.getLast());
+      assertTrue(parent.width() >= s.width(), s.dir().path());
     }
   }
 
