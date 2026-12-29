@@ -47,7 +47,8 @@ public final class Trees {
   /** Every block a tree with this look can have. */
   static Set<String> palette(TreeLook look) {
     Set<String> out = new TreeSet<>();
-    for (Axis along : new Axis[] {null, Axis.X, Axis.Y}) out.add(wood(look, along));
+    for (Axis along : new Axis[] {null, Axis.X, Axis.Y})
+      for (String wood : look.woods()) out.add(wood(wood, along));
     for (String leaves : look.months()) out.add(leaves(leaves));
     return out;
   }
@@ -73,11 +74,11 @@ public final class Trees {
             if (low == CityRenderer.BUILT) return;
             switch (part) {
               case Part.Wood w -> {
-                if (y > low) blocks.put(new Spot(x, y, z), wood(look, w.along()));
+                if (y > low) blocks.put(new Spot(x, y, z), wood(look.wood(t.when()), w.along()));
                 // Where the ground falls away under a trunk or root, it goes on down to it.
                 if (s.y() <= 0 && w.along() == null)
                   for (int down = y - 1; down > low; down--)
-                    blocks.put(new Spot(x, down, z), wood(look, null));
+                    blocks.put(new Spot(x, down, z), wood(look.wood(t.when()), null));
               }
               case Part.Leaves l -> {
                 if (y > low)
@@ -116,15 +117,15 @@ public final class Trees {
               out.put(
                   s,
                   switch (part) {
-                    case Part.Wood w -> wood(look, w.along());
+                    case Part.Wood w -> wood(look.wood(t.when()), w.along());
                     case Part.Leaves l -> leaves(look.leaves(t.when(), l.light()));
                   });
             });
     return out;
   }
 
-  private static String wood(TreeLook look, Axis along) {
-    return look.wood() + "[axis=" + (along == null ? "y" : along == Axis.X ? "x" : "z") + "]";
+  private static String wood(String block, Axis along) {
+    return block + "[axis=" + (along == null ? "y" : along == Axis.X ? "x" : "z") + "]";
   }
 
   /** Without this the game takes away leaves that are far from a log. */

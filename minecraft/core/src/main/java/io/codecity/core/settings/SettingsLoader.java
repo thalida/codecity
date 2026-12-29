@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Reads the settings that `just mc-export` copies out of the web app, the ones only Minecraft has,
@@ -460,7 +461,9 @@ public final class SettingsLoader {
         number(world, own, "APART"),
         number(world, own, "TOGETHER"),
         number(world, own, "BLEND"),
-        value(world, own, "WOOD").getAsString(),
+        Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
+            .map(s -> value(world, "TREE_WOOD", s).getAsString())
+            .toList(),
         Arrays.stream(Month.values())
             .map(m -> value(world, "LEAVES", m.name()).getAsString())
             .toList(),

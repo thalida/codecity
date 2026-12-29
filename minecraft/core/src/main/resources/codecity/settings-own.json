@@ -1595,12 +1595,6 @@
       "min": 0,
       "max": 2,
       "step": 0.1
-    },
-    "WOOD": {
-      "kind": "block",
-      "default": "minecraft:poplar_wood",
-      "label": "Tree wood",
-      "tip": "What trunks, branches and roots are made of. Shows the next time the city is rebuilt."
     }
   },
   "LEAVES": {
@@ -1642,13 +1636,13 @@
     },
     "JULY": {
       "kind": "block",
-      "default": "minecraft:azalea_leaves",
+      "default": "minecraft:oak_leaves",
       "label": "July leaves",
       "tip": "The leaves of commits made in July. Shows the next time the city is rebuilt."
     },
     "AUGUST": {
       "kind": "block",
-      "default": "minecraft:azalea_leaves",
+      "default": "minecraft:jungle_leaves",
       "label": "August leaves",
       "tip": "The leaves of commits made in August. Shows the next time the city is rebuilt."
     },
@@ -1675,6 +1669,32 @@
       "default": "minecraft:pale_oak_leaves",
       "label": "December leaves",
       "tip": "The leaves of commits made in December. Shows the next time the city is rebuilt."
+    }
+  },
+  "TREE_WOOD": {
+    "WINTER": {
+      "kind": "block",
+      "default": "minecraft:pale_oak_wood",
+      "label": "Winter wood",
+      "tip": "The trunks, branches and roots of commits made in December, January and February. Shows the next time the city is rebuilt."
+    },
+    "SPRING": {
+      "kind": "block",
+      "default": "minecraft:cherry_wood",
+      "label": "Spring wood",
+      "tip": "The trunks, branches and roots of commits made in March, April and May. Shows the next time the city is rebuilt."
+    },
+    "SUMMER": {
+      "kind": "block",
+      "default": "minecraft:mangrove_wood",
+      "label": "Summer wood",
+      "tip": "The trunks, branches and roots of commits made in June, July and August. Shows the next time the city is rebuilt."
+    },
+    "FALL": {
+      "kind": "block",
+      "default": "minecraft:poplar_wood",
+      "label": "Fall wood",
+      "tip": "The trunks, branches and roots of commits made in September, October and November. Shows the next time the city is rebuilt."
     }
   },
   "YOUNG_TREES": {

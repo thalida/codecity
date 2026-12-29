@@ -17,12 +17,13 @@ import java.util.List;
  * @param apart room between trees of different days, where 1 is leaves that touch
  * @param together the same between trees of one day
  * @param blend how much of the months beside its own a tree has, from 0 to 1
+ * @param woods the wood of each season, from winter, which starts in December, to fall
  * @param months the leaves of each month, from January to December
  */
 public record TreeLook(
     boolean shown, double low, double high, double halfLife, double narrow, double wide,
     double youngWidth, double clear, double hug, double apart, double together, double blend,
-    String wood, List<String> months, TreeForm young, TreeForm old) {
+    List<String> woods, List<String> months, TreeForm young, TreeForm old) {
 
   /** How grown a tree is after so many days, from 0 to 1. */
   public double grown(double days) {
@@ -40,6 +41,11 @@ public record TreeLook(
 
   public TreeForm form(double grown) {
     return TreeForm.between(young, old, grown);
+  }
+
+  /** The wood of a tree, by the season its commit was made in. */
+  public String wood(double when) {
+    return woods.get(((int) when + 1) % 12 / 3);
   }
 
   /**

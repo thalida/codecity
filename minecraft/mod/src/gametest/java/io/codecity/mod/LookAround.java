@@ -691,7 +691,7 @@ public final class LookAround implements FabricClientGameTest {
       int x = (int) (seen.x() + 30 * Math.cos(turn * Math.PI / 12));
       int z = (int) (seen.z() + 30 * Math.sin(turn * Math.PI / 12));
       if (city.buildings().stream().anyMatch(b -> b.base().distance(x, z) < 5)) continue;
-      if (city.trees().stream().anyMatch(t -> Math.hypot(t.x() - x, t.z() - z) < 7)) continue;
+      if (city.trees().stream().anyMatch(t -> Math.hypot(t.x() - x, t.z() - z) < t.width() / 2 + 3)) continue;
       double far =
           city.streets().stream().mapToDouble(r -> r.base().distance(x, z)).min().orElse(0);
       if (far >= 6 && far < least) {
