@@ -4,6 +4,7 @@ import io.codecity.core.settings.WorldSettings;
 import io.codecity.core.settings.WorldSettings.Field;
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.time.Month;
 import java.util.function.Consumer;
 
 /** CodeCity's own settings: the sky, how big buildings get, and how streets are laid out. */
@@ -39,8 +40,12 @@ final class SettingsTab extends EditorScreen.Tab {
   @Override
   void draw() {
     switch (open.group()) {
-      case "TREES", "FOREST", "TREE_GLOW", "YOUNG_TREES", "OLD_TREES" -> ui.preview.askTrees(false);
-      case "LEAVES", "TREE_WOOD", "TREE_LAMPS" -> ui.preview.askTrees(true);
+      case "TREES", "FOREST", "TREE_LIGHT", "TREE_LITTER", "FIREFLIES", "FIREFLY_PLACE", "YOUNG_TREES",
+          "SUMMER_TREES" -> ui.preview.askTrees(Month.JULY);
+      case "WINTER_TREES" -> ui.preview.askTrees(Month.JANUARY);
+      case "SPRING_TREES" -> ui.preview.askTrees(Month.APRIL);
+      case "FALL_TREES" -> ui.preview.askTrees(Month.OCTOBER);
+      case "LEAVES", "TREE_WOOD" -> ui.preview.askTrees(null);
       default -> ui.preview.ask();
     }
     int x = 0;

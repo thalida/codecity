@@ -138,7 +138,7 @@ public final class Forest {
       double share = high > low ? (Math.log1p(d.commit.files()) - low) / (high - low) : 0.5;
       double height = look.height(grown);
       double width = look.width(grown, share);
-      double reach = Tree.reach(height, width, look.form(grown));
+      double reach = Tree.reach(height, width, look.form(grown, when(d.day)));
       out.add(new Seedling(d.commit, d.day, grown, height, width, reach));
     }
     return out;

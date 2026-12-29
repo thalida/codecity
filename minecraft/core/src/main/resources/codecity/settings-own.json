@@ -1642,13 +1642,13 @@
   "LEAVES": {
     "JANUARY": {
       "kind": "block",
-      "default": "minecraft:pale_oak_leaves",
+      "default": "minecraft:spruce_leaves",
       "label": "January leaves",
       "tip": "The leaves of commits made in January. Shows the next time the city is rebuilt."
     },
     "FEBRUARY": {
       "kind": "block",
-      "default": "minecraft:pale_oak_leaves",
+      "default": "minecraft:spruce_leaves",
       "label": "February leaves",
       "tip": "The leaves of commits made in February. Shows the next time the city is rebuilt."
     },
@@ -1708,7 +1708,7 @@
     },
     "DECEMBER": {
       "kind": "block",
-      "default": "minecraft:pale_oak_leaves",
+      "default": "minecraft:spruce_leaves",
       "label": "December leaves",
       "tip": "The leaves of commits made in December. Shows the next time the city is rebuilt."
     }
@@ -1716,7 +1716,7 @@
   "TREE_WOOD": {
     "WINTER": {
       "kind": "block",
-      "default": "minecraft:pale_oak_wood",
+      "default": "minecraft:spruce_wood",
       "label": "Winter wood",
       "tip": "The trunks, branches and roots of commits made in December, January and February. Shows the next time the city is rebuilt."
     },
@@ -1739,92 +1739,74 @@
       "tip": "The trunks, branches and roots of commits made in September, October and November. Shows the next time the city is rebuilt."
     }
   },
-  "TREE_GLOW": {
-    "INSIDE": {
+  "TREE_LIGHT": {
+    "LEVEL": {
       "kind": "slider",
-      "default": 15,
-      "label": "Light inside trees",
-      "tip": "How bright the light hidden among the leaves is. At 0 trees are as dark as the night. Shows the next time the city is rebuilt.",
+      "default": 14,
+      "label": "Light around trees",
+      "tip": "How bright the light in the air around trees is, which nobody can see. At 0 trees are as dark as the night. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 15,
       "step": 1
     },
     "EVERY": {
       "kind": "slider",
-      "default": 3,
-      "label": "Between lights in trees",
-      "tip": "How many blocks apart the lights hidden among the leaves are. Shows the next time the city is rebuilt.",
-      "min": 2,
-      "max": 12,
-      "step": 1
-    },
-    "LAMPS": {
-      "kind": "slider",
-      "default": 0.006,
-      "label": "Glowing blocks in leaves",
-      "tip": "How many of the outer leaves are a glowing block instead, from 0 to 1. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 0.2,
-      "step": 0.002
-    },
-    "BERRIES": {
-      "kind": "slider",
-      "default": 0.05,
-      "label": "Glow berries",
-      "tip": "How many of the leaves with nothing under them have glow berries hanging there, from 0 to 1. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 1,
-      "step": 0.01
-    },
-    "LONGEST": {
-      "kind": "slider",
       "default": 4,
-      "label": "Longest glow berries",
-      "tip": "How many blocks the longest glow berries hang down. Shows the next time the city is rebuilt.",
+      "label": "Between lights at trees",
+      "tip": "How many blocks apart that light is. Closer together lights trees more evenly. Shows the next time the city is rebuilt.",
       "min": 1,
       "max": 12,
       "step": 1
-    },
-    "LICHEN": {
-      "kind": "slider",
-      "default": 0.05,
-      "label": "Glowing lichen",
-      "tip": "How much of the bark has glowing lichen on it, from 0 to 1. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 1,
-      "step": 0.01
     }
   },
-  "TREE_LAMPS": {
+  "TREE_LITTER": {
     "WINTER": {
       "kind": "block",
-      "default": "minecraft:pearlescent_froglight",
-      "label": "Winter glow",
-      "tip": "The glowing block among the leaves of commits made in December, January and February. Shows the next time the city is rebuilt."
+      "default": "minecraft:snow",
+      "label": "Under winter trees",
+      "tip": "What lies on the ground under the trees of commits made in December, January and February. Shows the next time the city is rebuilt."
     },
     "SPRING": {
       "kind": "block",
-      "default": "minecraft:shroomlight",
-      "label": "Spring glow",
-      "tip": "The glowing block among the leaves of commits made in March, April and May. Shows the next time the city is rebuilt."
+      "default": "minecraft:pink_petals",
+      "label": "Under spring trees",
+      "tip": "What lies on the ground under the trees of commits made in March, April and May. Shows the next time the city is rebuilt."
     },
     "SUMMER": {
       "kind": "block",
-      "default": "minecraft:shroomlight",
-      "label": "Summer glow",
-      "tip": "The glowing block among the leaves of commits made in June, July and August. Shows the next time the city is rebuilt."
+      "default": "minecraft:wildflowers",
+      "label": "Under summer trees",
+      "tip": "What lies on the ground under the trees of commits made in June, July and August. Shows the next time the city is rebuilt."
     },
     "FALL": {
       "kind": "block",
-      "default": "minecraft:shroomlight",
-      "label": "Fall glow",
-      "tip": "The glowing block among the leaves of commits made in September, October and November. Shows the next time the city is rebuilt."
+      "default": "minecraft:leaf_litter",
+      "label": "Under fall trees",
+      "tip": "What lies on the ground under the trees of commits made in September, October and November. Shows the next time the city is rebuilt."
+    },
+    "AMOUNT": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Amount under trees",
+      "tip": "How much of the ground right at a trunk is covered. It gets less farther out. At 0 there is none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "REACH": {
+      "kind": "slider",
+      "default": 1.15,
+      "label": "Reach under trees",
+      "tip": "How far out that lies. 1 is as far as the leaves reach. Shows the next time the city is rebuilt.",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.05
     }
   },
   "YOUNG_TREES": {
     "LEAN": {
       "kind": "slider",
-      "default": 0.07,
+      "default": 0.08,
       "label": "Young: lean",
       "tip": "How far the top drifts to one side, for each block of height. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -1833,7 +1815,7 @@
     },
     "TWIST": {
       "kind": "slider",
-      "default": 0.01,
+      "default": 0.03,
       "label": "Young: twist",
       "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -1842,7 +1824,7 @@
     },
     "BARE": {
       "kind": "slider",
-      "default": 0.38,
+      "default": 0.34,
       "label": "Young: bare trunk",
       "tip": "How much of the height is trunk without branches, from 0 to 1. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -1860,7 +1842,7 @@
     },
     "BRANCHES": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.35,
       "label": "Young: branches",
       "tip": "How many big branches there are, for each block of height. Shows the next time the city is rebuilt.",
       "min": 0.05,
@@ -1869,7 +1851,7 @@
     },
     "RISE": {
       "kind": "slider",
-      "default": 12,
+      "default": 15,
       "label": "Young: branch angle",
       "tip": "How steeply branches climb, in degrees. Shows the next time the city is rebuilt.",
       "min": -30,
@@ -1878,7 +1860,7 @@
     },
     "CLUMPS": {
       "kind": "slider",
-      "default": 0.72,
+      "default": 0.62,
       "label": "Young: leaf bunches",
       "tip": "How wide each bunch of leaves is, as a share of how wide the whole tree is. Shows the next time the city is rebuilt.",
       "min": 0.1,
@@ -1894,6 +1876,51 @@
       "max": 1,
       "step": 0.05
     },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Young: widest part",
+      "tip": "Where the crown is widest, from 0, at its foot, to 1, at its top. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROUND": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Young: roundness",
+      "tip": "How the crown narrows to its top. 1 is a cone, 2 is a ball, and more is boxier. Shows the next time the city is rebuilt.",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1
+    },
+    "FLAT": {
+      "kind": "slider",
+      "default": 0.85,
+      "label": "Young: bunch height",
+      "tip": "How high each bunch of leaves is, for each block of its width. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05
+    },
+    "DRAPE": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Young: hanging leaves",
+      "tip": "How far leaves hang down under the crown, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "STRANDS": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Young: strands",
+      "tip": "How many of the leaves at the underside of the crown hang down, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
     "ROOTS": {
       "kind": "slider",
       "default": 0,
@@ -1904,11 +1931,11 @@
       "step": 0.1
     }
   },
-  "OLD_TREES": {
+  "WINTER_TREES": {
     "LEAN": {
       "kind": "slider",
       "default": 0.12,
-      "label": "Old: lean",
+      "label": "Winter: lean",
       "tip": "How far the top drifts to one side, for each block of height. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 0.5,
@@ -1916,8 +1943,8 @@
     },
     "TWIST": {
       "kind": "slider",
-      "default": 0.075,
-      "label": "Old: twist",
+      "default": 0.05,
+      "label": "Winter: twist",
       "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 0.3,
@@ -1925,8 +1952,154 @@
     },
     "BARE": {
       "kind": "slider",
-      "default": 0.22,
-      "label": "Old: bare trunk",
+      "default": 0.16,
+      "label": "Winter: bare trunk",
+      "tip": "How much of the height is trunk without branches, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.02
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.08,
+      "label": "Winter: trunk width",
+      "tip": "How wide the trunk is at the ground, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0.02,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Winter: branches",
+      "tip": "How many big branches there are, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": -12,
+      "label": "Winter: branch angle",
+      "tip": "How steeply branches climb, in degrees. Shows the next time the city is rebuilt.",
+      "min": -30,
+      "max": 75,
+      "step": 1
+    },
+    "CLUMPS": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Winter: leaf bunches",
+      "tip": "How wide each bunch of leaves is, as a share of how wide the whole tree is. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.02
+    },
+    "RAGGED": {
+      "kind": "slider",
+      "default": 0.34,
+      "label": "Winter: ragged leaves",
+      "tip": "How uneven the bunches of leaves are. At 0 they are round. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Winter: widest part",
+      "tip": "Where the crown is widest, from 0, at its foot, to 1, at its top. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROUND": {
+      "kind": "slider",
+      "default": 1.15,
+      "label": "Winter: roundness",
+      "tip": "How the crown narrows to its top. 1 is a cone, 2 is a ball, and more is boxier. Shows the next time the city is rebuilt.",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1
+    },
+    "FLAT": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Winter: bunch height",
+      "tip": "How high each bunch of leaves is, for each block of its width. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05
+    },
+    "DRAPE": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Winter: hanging leaves",
+      "tip": "How far leaves hang down under the crown, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "STRANDS": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Winter: strands",
+      "tip": "How many of the leaves at the underside of the crown hang down, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "LAYERS": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Winter: layers",
+      "tip": "How many skirts of branches stand on each other, like on an evergreen, for each block of height. At 0 the crown is made of round bunches instead. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "SNOW": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Winter: snow",
+      "tip": "How much of a tree's top has snow on it. At 0 there is none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Winter: roots",
+      "tip": "How far roots reach over the ground, in trunk widths. Trunks one block wide have none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 6,
+      "step": 0.1
+    }
+  },
+  "SPRING_TREES": {
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.18,
+      "label": "Spring: lean",
+      "tip": "How far the top drifts to one side, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Spring: twist",
+      "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.005
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.36,
+      "label": "Spring: bare trunk",
       "tip": "How much of the height is trunk without branches, from 0 to 1. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 0.8,
@@ -1935,7 +2108,7 @@
     "TRUNK": {
       "kind": "slider",
       "default": 0.1,
-      "label": "Old: trunk width",
+      "label": "Spring: trunk width",
       "tip": "How wide the trunk is at the ground, for each block of height. Shows the next time the city is rebuilt.",
       "min": 0.02,
       "max": 0.3,
@@ -1943,8 +2116,8 @@
     },
     "BRANCHES": {
       "kind": "slider",
-      "default": 0.27,
-      "label": "Old: branches",
+      "default": 0.3,
+      "label": "Spring: branches",
       "tip": "How many big branches there are, for each block of height. Shows the next time the city is rebuilt.",
       "min": 0.05,
       "max": 1,
@@ -1952,8 +2125,8 @@
     },
     "RISE": {
       "kind": "slider",
-      "default": 28,
-      "label": "Old: branch angle",
+      "default": 42,
+      "label": "Spring: branch angle",
       "tip": "How steeply branches climb, in degrees. Shows the next time the city is rebuilt.",
       "min": -30,
       "max": 75,
@@ -1961,8 +2134,8 @@
     },
     "CLUMPS": {
       "kind": "slider",
-      "default": 0.36,
-      "label": "Old: leaf bunches",
+      "default": 0.4,
+      "label": "Spring: leaf bunches",
       "tip": "How wide each bunch of leaves is, as a share of how wide the whole tree is. Shows the next time the city is rebuilt.",
       "min": 0.1,
       "max": 1,
@@ -1970,17 +2143,372 @@
     },
     "RAGGED": {
       "kind": "slider",
-      "default": 0.45,
-      "label": "Old: ragged leaves",
+      "default": 0.35,
+      "label": "Spring: ragged leaves",
       "tip": "How uneven the bunches of leaves are. At 0 they are round. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Spring: widest part",
+      "tip": "Where the crown is widest, from 0, at its foot, to 1, at its top. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROUND": {
+      "kind": "slider",
+      "default": 2.6,
+      "label": "Spring: roundness",
+      "tip": "How the crown narrows to its top. 1 is a cone, 2 is a ball, and more is boxier. Shows the next time the city is rebuilt.",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1
+    },
+    "FLAT": {
+      "kind": "slider",
+      "default": 0.42,
+      "label": "Spring: bunch height",
+      "tip": "How high each bunch of leaves is, for each block of its width. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05
+    },
+    "DRAPE": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Spring: hanging leaves",
+      "tip": "How far leaves hang down under the crown, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "STRANDS": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Spring: strands",
+      "tip": "How many of the leaves at the underside of the crown hang down, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "LAYERS": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Spring: layers",
+      "tip": "How many skirts of branches stand on each other, like on an evergreen, for each block of height. At 0 the crown is made of round bunches instead. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "SNOW": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Spring: snow",
+      "tip": "How much of a tree's top has snow on it. At 0 there is none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
       "step": 0.05
     },
     "ROOTS": {
       "kind": "slider",
-      "default": 2.6,
-      "label": "Old: roots",
+      "default": 2.2,
+      "label": "Spring: roots",
+      "tip": "How far roots reach over the ground, in trunk widths. Trunks one block wide have none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 6,
+      "step": 0.1
+    }
+  },
+  "SUMMER_TREES": {
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Summer: lean",
+      "tip": "How far the top drifts to one side, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.11,
+      "label": "Summer: twist",
+      "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.005
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.32,
+      "label": "Summer: bare trunk",
+      "tip": "How much of the height is trunk without branches, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.02
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Summer: trunk width",
+      "tip": "How wide the trunk is at the ground, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0.02,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 0.36,
+      "label": "Summer: branches",
+      "tip": "How many big branches there are, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 34,
+      "label": "Summer: branch angle",
+      "tip": "How steeply branches climb, in degrees. Shows the next time the city is rebuilt.",
+      "min": -30,
+      "max": 75,
+      "step": 1
+    },
+    "CLUMPS": {
+      "kind": "slider",
+      "default": 0.37,
+      "label": "Summer: leaf bunches",
+      "tip": "How wide each bunch of leaves is, as a share of how wide the whole tree is. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.02
+    },
+    "RAGGED": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Summer: ragged leaves",
+      "tip": "How uneven the bunches of leaves are. At 0 they are round. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.45,
+      "label": "Summer: widest part",
+      "tip": "Where the crown is widest, from 0, at its foot, to 1, at its top. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROUND": {
+      "kind": "slider",
+      "default": 2.4,
+      "label": "Summer: roundness",
+      "tip": "How the crown narrows to its top. 1 is a cone, 2 is a ball, and more is boxier. Shows the next time the city is rebuilt.",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1
+    },
+    "FLAT": {
+      "kind": "slider",
+      "default": 0.62,
+      "label": "Summer: bunch height",
+      "tip": "How high each bunch of leaves is, for each block of its width. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05
+    },
+    "DRAPE": {
+      "kind": "slider",
+      "default": 0.08,
+      "label": "Summer: hanging leaves",
+      "tip": "How far leaves hang down under the crown, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "STRANDS": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Summer: strands",
+      "tip": "How many of the leaves at the underside of the crown hang down, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "LAYERS": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Summer: layers",
+      "tip": "How many skirts of branches stand on each other, like on an evergreen, for each block of height. At 0 the crown is made of round bunches instead. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "SNOW": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Summer: snow",
+      "tip": "How much of a tree's top has snow on it. At 0 there is none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Summer: roots",
+      "tip": "How far roots reach over the ground, in trunk widths. Trunks one block wide have none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 6,
+      "step": 0.1
+    }
+  },
+  "FALL_TREES": {
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Fall: lean",
+      "tip": "How far the top drifts to one side, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Fall: twist",
+      "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.005
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.28,
+      "label": "Fall: bare trunk",
+      "tip": "How much of the height is trunk without branches, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.02
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.09,
+      "label": "Fall: trunk width",
+      "tip": "How wide the trunk is at the ground, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0.02,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 0.45,
+      "label": "Fall: branches",
+      "tip": "How many big branches there are, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 30,
+      "label": "Fall: branch angle",
+      "tip": "How steeply branches climb, in degrees. Shows the next time the city is rebuilt.",
+      "min": -30,
+      "max": 75,
+      "step": 1
+    },
+    "CLUMPS": {
+      "kind": "slider",
+      "default": 0.34,
+      "label": "Fall: leaf bunches",
+      "tip": "How wide each bunch of leaves is, as a share of how wide the whole tree is. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.02
+    },
+    "RAGGED": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Fall: ragged leaves",
+      "tip": "How uneven the bunches of leaves are. At 0 they are round. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Fall: widest part",
+      "tip": "Where the crown is widest, from 0, at its foot, to 1, at its top. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROUND": {
+      "kind": "slider",
+      "default": 1.3,
+      "label": "Fall: roundness",
+      "tip": "How the crown narrows to its top. 1 is a cone, 2 is a ball, and more is boxier. Shows the next time the city is rebuilt.",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1
+    },
+    "FLAT": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Fall: bunch height",
+      "tip": "How high each bunch of leaves is, for each block of its width. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05
+    },
+    "DRAPE": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Fall: hanging leaves",
+      "tip": "How far leaves hang down under the crown, for each block of height. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "STRANDS": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Fall: strands",
+      "tip": "How many of the leaves at the underside of the crown hang down, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    "LAYERS": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Fall: layers",
+      "tip": "How many skirts of branches stand on each other, like on an evergreen, for each block of height. At 0 the crown is made of round bunches instead. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01
+    },
+    "SNOW": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Fall: snow",
+      "tip": "How much of a tree's top has snow on it. At 0 there is none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Fall: roots",
       "tip": "How far roots reach over the ground, in trunk widths. Trunks one block wide have none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 6,

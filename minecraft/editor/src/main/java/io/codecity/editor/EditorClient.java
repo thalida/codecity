@@ -1,8 +1,10 @@
 package io.codecity.editor;
 
 import io.codecity.mod.CityAir;
+import io.codecity.mod.CityForest;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
+import io.codecity.mod.Fireflies;
 import io.codecity.mod.GemRenderer;
 import io.codecity.mod.Hover;
 import io.codecity.mod.IconRenderer;
@@ -75,6 +77,7 @@ public final class EditorClient implements ClientModInitializer {
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
     GemRenderer.alsoShow(EditorClient::gem);
+    Fireflies.alsoShow(EditorClient::forest);
     Hover.alsoOn(EditorClient::lookedAt);
     CityLife.alsoOn(EditorClient::street);
     PictureRenderer.alsoShow(EditorClient::pictures);
@@ -98,6 +101,10 @@ public final class EditorClient implements ClientModInitializer {
 
   private static List<Record> lookedAt() {
     return previewing() instanceof PreviewTab p ? p.lookedAt() : List.of();
+  }
+
+  private static CityForest forest() {
+    return previewing() instanceof PreviewTab p ? p.forest() : null;
   }
 
   private static List<CityIcons.Street> street() {

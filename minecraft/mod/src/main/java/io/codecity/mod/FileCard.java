@@ -1,8 +1,10 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
+import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -24,8 +27,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A card along the top of the screen about the file whose building someone looks at, or the folder
- * whose entrance they look at.
+ * A card along the top of the screen about the file whose building someone looks at, the folder
+ * whose entrance they look at, or the commit whose tree they look at.
  */
 @Environment(EnvType.CLIENT)
 public final class FileCard {
@@ -33,6 +36,8 @@ public final class FileCard {
   private static final int PAD = 6;
   private static final int ICON = 14;
   private static final int LINE = 11;
+  /** The color next to someone's name. */
+  private static final int DOT = 5;
   /** Between its three parts: what it is, what is in it, and the way to its door. */
   private static final int GAP = 4;
   /** The game's map paper, how far in it is torn, and how far from its edge the writing starts. */
@@ -46,11 +51,13 @@ public final class FileCard {
   /** How far aside a door can be and still be right ahead, in degrees. */
   private static final double AHEAD = 25;
 
+  private static final String COMMIT = "git";
   private static final String BETWEEN = "  ·  ";
   private static final String PART = "The card";
 
   private static CityIcons.Icon seen;
   private static CityIcons.Street on;
+  private static CityForest.Standing tree;
   /** What someone looks at, which the card is about once that stays the same for long enough. */
   private static Object next;
   private static int ticks;
@@ -59,11 +66,14 @@ public final class FileCard {
   /**
    * What a card says.
    *
+   * @param title on as many lines as it needs
+   * @param people everyone to thank, by name
    * @param last a line at the bottom, or null
    * @param door where that line's arrow points, or null for no arrow
    */
   private record Says(
-      String icon, int color, String name, List<String> lines, String last, Door door) {}
+      String icon, int color, List<String> title, List<String> lines, List<String> people,
+      String last, Door door) {}
 
   /**
    * The way to a front door.
@@ -102,6 +112,7 @@ public final class FileCard {
       next = null;
       seen = null;
       on = null;
+      tree = null;
       return;
     }
     Object now = target(city, eye, most);
@@ -111,9 +122,10 @@ public final class FileCard {
     if (ticks < SettingsLoader.fileCardDelay() * SharedConstants.TICKS_PER_SECOND) return;
     seen = now instanceof CityIcons.Icon file ? file : null;
     on = now instanceof CityIcons.Street street ? street : null;
+    tree = now instanceof CityForest.Standing standing ? standing : null;
   }
 
-  /** The file or street someone looks at, or else the street they're on if asked, or null. */
+  /** What someone looks at, or else the street they're on if asked, or null. */
   private static Object target(List<CityIcons.Icon> city, Entity eye, double most) {
     Vec3 from = eye.getEyePosition(1);
     HitResult hit = eye.pick(most, 1, false);
@@ -122,11 +134,14 @@ public final class FileCard {
     CityIcons.Icon file = at == null ? null : file(city, at);
     CityIcons.Street street = street(from, hit.getLocation(), at);
     // Whichever is nearer, and a street's name hangs in front of the buildings on it.
-    if (file == null || street != null && isSign(street, from, hit.getLocation())) return street;
+    CityForest.Standing tree = file != null || at == null ? null : Fireflies.at(at);
+    boolean sign = street != null && isSign(street, from, hit.getLocation());
+    if (tree != null && !sign) return tree;
+    if (file == null || sign) return street;
     return file;
   }
 
-  /** The file or street someone looks at now, which the card may still be waiting for, or null. */
+  /** What someone looks at now, which the card may still be waiting for, or null. */
   static Object lookedAt() {
     return next;
   }
@@ -139,6 +154,11 @@ public final class FileCard {
   /** The folder the card is about, or null. */
   static CityIcons.Street street() {
     return on;
+  }
+
+  /** The tree the card is about, or null. */
+  static CityForest.Standing tree() {
+    return tree;
   }
 
   private static CityIcons.Icon file(List<CityIcons.Icon> city, BlockPos at) {
@@ -187,6 +207,7 @@ public final class FileCard {
           g, seen, flying ? null : toDoor(seen, eye.getEyePosition(1), eye.getViewYRot(1)), PAD,
           PAD, room);
     else if (on != null) draw(g, on, PAD, PAD, room);
+    else if (tree != null) draw(g, tree, PAD, PAD, room);
   }
 
   /** Where its front door is from here. */
@@ -214,9 +235,9 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            file.name(), IconRenderer.color(file), file.file(),
+            file.name(), IconRenderer.color(file), List.of(file.file()),
             lines(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated())),
-            last, points ? door : null),
+            List.of(), last, points ? door : null),
         left, top, room);
   }
 
@@ -227,9 +248,32 @@ public final class FileCard {
     draw(
         g,
         new Says(
-            FileIcons.FOLDER, WHITE, s.name(), 
+            FileIcons.FOLDER, WHITE, List.of(s.name()),
             lines(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
-            fog ? "Fog: left alone longest" : null, null),
+            List.of(), fog ? "Fog: left alone longest" : null, null),
+        left, top, room);
+  }
+
+  /** Draws a commit's card, with everyone who worked on it next to their firefly. */
+  public static void draw(
+      GuiGraphicsExtractor g, CityForest.Standing of, int left, int top, int room) {
+    Commit commit = of.tree().commit();
+    double size =
+        pixels(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName())
+            / Minecraft.getInstance().getWindow().getGuiScale();
+    int widest = (int) (g.guiWidth() * SettingsLoader.fileCardWidest() / size);
+    List<String> title = new ArrayList<>();
+    Minecraft.getInstance()
+        .font
+        .getSplitter()
+        .splitLines(
+            commit.subject(), widest, Style.EMPTY, false,
+            (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
+    draw(
+        g,
+        new Says(
+            COMMIT, WHITE, title, List.of(String.join(BETWEEN, FileFacts.of(commit))),
+            commit.authors(), null, null),
         left, top, room);
   }
 
@@ -242,9 +286,14 @@ public final class FileCard {
     float bigger = (float) (name / text);
     int icon = Math.round(ICON * bigger);
     int beside = icon + GAP;
-    int wide = beside + (int) Math.ceil(font.width(says.name) * bigger);
+    int step = (int) Math.ceil(LINE * bigger);
+    int wide = 0;
+    for (String l : says.title)
+      wide = Math.max(wide, beside + (int) Math.ceil(font.width(l) * bigger));
+    int head = icon + step * Math.max(0, says.title.size() - 1);
     for (String l : says.lines) wide = Math.max(wide, font.width(l));
-    int high = icon + GAP + tall(says.lines.size(), font);
+    for (String l : says.people) wide = Math.max(wide, LINE + font.width(l));
+    int high = head + GAP + tall(says.lines.size() + says.people.size(), font);
     if (says.last != null) {
       wide = Math.max(wide, font.width(says.last) + (says.door == null ? 0 : PAD + LINE));
       high += GAP + tall(1, font);
@@ -263,11 +312,18 @@ public final class FileCard {
     g.pose().pushMatrix();
     g.pose().translate(beside, Math.round((icon - font.lineHeight * bigger) / 2 + bigger));
     g.pose().scale(bigger, bigger);
-    g.text(font, says.name, 0, 0, ink, false);
+    for (int i = 0; i < says.title.size(); i++)
+      g.text(font, says.title.get(i), 0, Math.round(i * step / bigger), ink, false);
     g.pose().popMatrix();
-    int y = icon + GAP;
+    int y = head + GAP;
     for (String l : says.lines) {
       g.text(font, l, 0, y, ink, false);
+      y += LINE;
+    }
+    for (String l : says.people) {
+      g.fill(0, y, DOT + 2, y + DOT + 2, ink);
+      g.fill(1, y + 1, DOT + 1, y + DOT + 1, Fireflies.color(l));
+      g.text(font, l, LINE, y, ink, false);
       y += LINE;
     }
     if (says.last != null) {

@@ -1,7 +1,6 @@
 package io.codecity.core.tree;
 
 import io.codecity.core.layout.Axis;
-import io.codecity.core.layout.Facing;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -11,14 +10,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.function.DoubleFunction;
 
 /**
- * One tree, grown the way builders shape them by hand: a bent trunk first, then branches off it, then
- * a bunch of leaves at the end of every branch, with room to see the sky between the bunches.
+ * One tree, grown the way builders shape them by hand: the outline of its crown first, then a bent
+ * trunk, branches that reach that outline, and a bunch of leaves at the end of every branch.
  */
 public final class Tree {
   /** So branches one after another point well away from each other, as on real plants. */
   private static final double GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+  /** How many of the eight layers in a block snow on a tree can get. */
+  private static final int DEEPEST = 3;
 
   private static final int[][] SIDES = {
     {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
@@ -27,23 +30,15 @@ public final class Tree {
   /** Where a block goes, counted from the middle of the trunk on the ground. */
   public record Spot(int x, int y, int z) {}
 
-  /** Wood lying along an axis, where null is upright, or leaves, or what lights them up. */
+  /** Wood lying along an axis, where null is upright, or leaves, or the snow on them. */
   public sealed interface Part {
     record Wood(Axis along) implements Part {}
 
     /** @param light from 0, under a bunch, to 1, on top of it */
     record Leaves(double light) implements Part {}
 
-    /** A light nobody sees, only what it shines on. */
-    record Light() implements Part {}
-
-    record Lamp() implements Part {}
-
-    /** @param tip whether it is the lowest one of those hanging together */
-    record Berries(boolean tip) implements Part {}
-
-    /** @param on the side of it that has the bark */
-    record Lichen(Facing on) implements Part {}
+    /** @param thick how many of the eight layers that fill a block */
+    record Snow(int thick) implements Part {}
   }
 
   private record Point(double x, double y, double z) {
@@ -60,8 +55,11 @@ public final class Tree {
     }
   }
 
+  /** @param size from its middle to its edge */
+  private record Bunch(Point at, double size) {}
+
   private final Map<Spot, Part> parts = new HashMap<>();
-  private final List<Point> bunches = new ArrayList<>();
+  private final List<Bunch> bunches = new ArrayList<>();
   private final SplittableRandom random;
   private final TreeForm form;
   private final long seed;
@@ -100,20 +98,93 @@ public final class Tree {
   private void grow() {
     double way = random.nextDouble(2 * Math.PI);
     double phase = random.nextDouble(2 * Math.PI);
-    double top = height - bunch;
+    if (form.layers() > 0) layered(way, phase);
+    else branched(way, phase);
+    drape();
+    dropLoose();
+    snow();
+  }
+
+  /** An evergreen: skirts of branches, each narrower than the one under it, with trunk between. */
+  private void layered(double way, double phase) {
+    double top = height - 2;
+    for (double y = 0; y <= top; y += 0.5) disc(trunk(y, way, phase), thick(y));
+    roots();
+    double base = height * form.bare();
+    int many = (int) Math.max(2, Math.round((height - base) * form.layers()));
+    double each = (height - base) / many;
+    for (int n = 0; n < many; n++) {
+      double y = base + each * n;
+      double wide = Math.max(1.6, reach * outline((double) n / many));
+      skirt(up -> trunk(y + up, way, phase), wide, n == many - 1 ? height - y : each * 0.8);
+    }
+  }
+
+  /**
+   * One cone of branches, with a wavy edge that hangs down by the form's rise.
+   *
+   * @param trunk where its middle is, so many blocks over its foot
+   */
+  private void skirt(DoubleFunction<Point> trunk, double wide, double high) {
+    double hang = Math.tan(Math.toRadians(form.rise()));
+    int points = (int) Math.max(5, Math.round(wide * 1.2));
+    double turn = random.nextDouble(2 * Math.PI);
+    int out = (int) Math.ceil(wide);
+    int down = (int) Math.ceil(Math.abs(hang) * wide) + 1;
+    for (int x = -out; x <= out; x++)
+      for (int z = -out; z <= out; z++) {
+        double far = Math.hypot(x, z);
+        double wave = 0.5 + 0.5 * Math.sin(points * Math.atan2(z, x) + turn);
+        double edge = wide * (1 - form.ragged() * wave);
+        if (far > edge) continue;
+        double tall = high * (1 - far / edge) + 1;
+        for (int y = -down; y <= high + 1; y++) {
+          double up = y - hang * far;
+          Spot s = trunk.apply(Math.max(0, y)).plus(x, Math.min(0, y), z).spot();
+          if (up < 0 || up > tall || s.y() < 1 || s.y() > height) continue;
+          double light = Math.clamp(up / high + form.ragged() * (noise(s) - 0.5), 0, 1);
+          parts.merge(s, new Part.Leaves(light), Tree::lighter);
+        }
+      }
+  }
+
+  /** On leaves the sky can see, in drifts a few blocks wide. */
+  private void snow() {
+    if (form.snow() == 0) return;
+    Map<Spot, Integer> tops = new HashMap<>();
+    for (Spot s : parts.keySet()) tops.merge(new Spot(s.x(), 0, s.z()), s.y(), Math::max);
+    tops.forEach(
+        (column, y) -> {
+          Spot over = new Spot(column.x(), y + 1, column.z());
+          Part under = parts.get(new Spot(column.x(), y, column.z()));
+          if (!(under instanceof Part.Leaves) || over.y() > height) return;
+          double drift = noise(new Spot(over.x() >> 2, over.y() >> 2, over.z() >> 2));
+          if (drift < form.snow())
+            parts.put(over, new Part.Snow(1 + (int) ((form.snow() - drift) * DEEPEST)));
+        });
+  }
+
+  private void branched(double way, double phase) {
+    double top = height - Math.max(1.2, bunch * (0.55 + 0.45 * outline(1)) * form.flat());
     int limbs = (int) Math.max(3, Math.round(2 + height * form.limbsPerBlock()));
     double turn = random.nextDouble(2 * Math.PI);
     for (double y = 0; y <= top; y += 0.5) disc(trunk(y, way, phase), thick(y));
     roots();
+    double base = height * form.bare();
     for (int n = 0; n < limbs; n++) {
       double up = (n + random.nextDouble(0.2, 0.8)) / limbs;
       turn += GOLDEN_ANGLE + random.nextDouble(-0.35, 0.35);
-      double y = height * (form.bare() + (0.9 - form.bare()) * up);
-      limb(trunk(Math.min(y, top), way, phase), turn, up);
+      double wide = outline(up);
+      double size = bunch * (0.55 + 0.45 * wide);
+      double far = Math.max(1, reach * wide * random.nextDouble(0.85, 1) - size * 0.8);
+      double high = base + (top - base) * up;
+      // Branches leave the trunk low enough to climb to where their leaves are.
+      double climb = far * Math.tan(Math.toRadians(form.rise() * random.nextDouble(0.7, 1.3)));
+      double from = Math.clamp(high - climb, Math.min(base * 0.7, top), top);
+      limb(trunk(from, way, phase), turn, far, high, size);
     }
-    bunches.add(trunk(top, way, phase));
-    for (Point p : bunches) leaves(p);
-    dropLoose();
+    bunches.add(new Bunch(trunk(top, way, phase), bunch * (0.55 + 0.45 * outline(1))));
+    for (Bunch b : bunches) leaves(b);
   }
 
   /** Leaves out the odd one that hangs on to nothing. */
@@ -172,36 +243,41 @@ public final class Tree {
       double high = foot * random.nextDouble(0.7, 1.3);
       Point from = new Point(Math.cos(way) * foot * 0.6, high, Math.sin(way) * foot * 0.6);
       Point bend = new Point(Math.cos(way) * foot * 1.1, 0.4, Math.sin(way) * foot * 1.1);
-      branch(from, bend, new Point(Math.cos(way) * far, -0.5, Math.sin(way) * far));
+      branch(from, bend, new Point(Math.cos(way) * far, -0.5, Math.sin(way) * far), 0);
     }
   }
 
-  /** @param up from 0, the lowest big branch, to 1, the highest */
-  private void limb(Point from, double way, double up) {
-    // Widest a little under the middle of the crown.
-    double spread = Math.sin(Math.PI * (0.32 + 0.58 * up));
-    double far = Math.max(1.5, reach * spread * random.nextDouble(0.8, 1) - bunch * 0.8);
-    double climb = far * Math.tan(Math.toRadians(form.rise() * random.nextDouble(0.7, 1.3)));
-    double high = Math.min(height - bunch * 0.7, from.y + climb);
+  /**
+   * How wide the crown is, as a share of where it is widest.
+   *
+   * @param up from 0, its foot, to 1, its top
+   */
+  private double outline(double up) {
+    double widest = form.widest();
+    if (up < widest) return 0.6 + 0.4 * up / widest;
+    double t = widest == 1 ? 0 : (up - widest) / (1 - widest);
+    return Math.max(0.15, Math.pow(1 - Math.pow(t, form.round()), 1 / form.round()));
+  }
+
+  private void limb(Point from, double way, double far, double high, double size) {
     Point tip = new Point(from.x + Math.cos(way) * far, high, from.z + Math.sin(way) * far);
     double aside = far * form.twist() * random.nextDouble(-5, 5);
     Point bend =
         from.towards(tip, 0.55)
-            .plus(-Math.sin(way) * aside, -climb * 0.25, Math.cos(way) * aside);
-    branch(from, bend, tip);
-    bunches.add(tip);
-    if (far < bunch * 1.6) return;
+            .plus(-Math.sin(way) * aside, (from.y - high) * 0.2, Math.cos(way) * aside);
+    branch(from, bend, tip, thick(from.y) * 0.6);
+    bunches.add(new Bunch(tip, size));
+    if (far < size * 1.4) return;
     double side = random.nextBoolean() ? 1 : -1;
-    for (double t : new double[] {0.5, 0.75}) {
+    for (double t : new double[] {0.45, 0.75}) {
       double off = way + side * random.nextDouble(0.6, 1.1);
       side = -side;
       Point fork = along(from, bend, tip, t);
       double more = far * random.nextDouble(0.35, 0.5);
-      Point end =
-          fork.plus(Math.cos(off) * more, more * random.nextDouble(0.1, 0.6), Math.sin(off) * more);
-      end = new Point(end.x, Math.min(end.y, height - bunch * 0.7), end.z);
-      branch(fork, fork.towards(end, 0.5), end);
-      bunches.add(end);
+      double end = Math.min(height - size * form.flat(), Math.max(fork.y, high) - random.nextDouble(size * 0.5));
+      Point to = new Point(fork.x + Math.cos(off) * more, end, fork.z + Math.sin(off) * more);
+      branch(fork, fork.towards(to, 0.5), to, 0);
+      bunches.add(new Bunch(to, size * random.nextDouble(0.75, 1)));
     }
   }
 
@@ -209,8 +285,8 @@ public final class Tree {
     return a.towards(bend, t).towards(bend.towards(b, t), t);
   }
 
-  /** One block thick, lying the way it runs. */
-  private void branch(Point a, Point bend, Point b) {
+  /** @param thick from its middle to its bark where it starts, down to one block at its end */
+  private void branch(Point a, Point bend, Point b, double thick) {
     double far = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z);
     double step = 0.5 / Math.max(1, far);
     Point was = a;
@@ -219,27 +295,52 @@ public final class Tree {
       double x = Math.abs(now.x - was.x);
       double y = Math.abs(now.y - was.y);
       double z = Math.abs(now.z - was.z);
-      parts.putIfAbsent(
-          now.spot(), new Part.Wood(y >= x && y >= z ? null : x >= z ? Axis.X : Axis.Y));
+      Part wood = new Part.Wood(y >= x && y >= z ? null : x >= z ? Axis.X : Axis.Y);
+      double r = thick * (1 - t);
+      int out = r < 0.8 ? 0 : (int) Math.ceil(r);
+      for (int i = -out; i <= out; i++)
+        for (int j = -out; j <= out; j++)
+          for (int k = -out; k <= out; k++)
+            if (i * i + j * j + k * k <= r * r || out == 0)
+              parts.putIfAbsent(now.plus(i, j, k).spot(), wood);
       was = now;
     }
   }
 
   /** Round on top, flatter underneath and uneven all over. */
-  private void leaves(Point at) {
-    double wide = bunch * random.nextDouble(0.8, 1.2);
-    double high = wide * 0.8;
+  private void leaves(Bunch b) {
+    double wide = Math.max(1.5, b.size * random.nextDouble(0.85, 1.15));
+    double high = Math.max(1.2, wide * form.flat());
     int out = (int) Math.ceil(wide);
     for (int x = -out; x <= out; x++)
       for (int y = -out; y <= out; y++)
         for (int z = -out; z <= out; z++) {
-          double tall = y < 0 ? Math.max(1.5, high * 0.5) : high;
+          double tall = y < 0 ? Math.max(1.1, high * 0.5) : high;
           double d = Math.sqrt((x * x + z * z) / (wide * wide) + y * y / (tall * tall));
-          Spot s = at.plus(x, y, z).spot();
+          Spot s = b.at.plus(x, y, z).spot();
           if (s.y() < 1 || s.y() > height || d > 1 - form.ragged() * noise(s)) continue;
-          double light = Math.clamp(0.5 + 0.5 * y / high + 0.3 * (noise(s) - 0.5), 0, 1);
+          double light = Math.clamp(0.5 + 0.5 * y / high + form.ragged() * (noise(s) - 0.5), 0, 1);
           parts.merge(s, new Part.Leaves(light), Tree::lighter);
         }
+  }
+
+  /** Strands of leaves that hang from the underside of the crown, longest at its edge. */
+  private void drape() {
+    if (form.drape() == 0) return;
+    List<Spot> under = new ArrayList<>();
+    parts.forEach(
+        (s, p) -> {
+          if (p instanceof Part.Leaves && !parts.containsKey(new Spot(s.x(), s.y() - 1, s.z())))
+            under.add(s);
+        });
+    for (Spot s : under) {
+      double luck = noise(s);
+      if (luck > form.strands()) continue;
+      double edge = Math.min(1, Math.hypot(s.x(), s.z()) / reach);
+      int far = (int) (height * form.drape() * edge * (0.4 + 0.6 * luck / form.strands()));
+      for (int n = 1; n <= far && s.y() - n >= 2; n++)
+        if (parts.putIfAbsent(new Spot(s.x(), s.y() - n, s.z()), new Part.Leaves(0)) != null) break;
+    }
   }
 
   private static Part lighter(Part a, Part b) {
@@ -248,10 +349,6 @@ public final class Tree {
 
   /** From 0 to 1, the same for the same block of the same tree. */
   private double noise(Spot s) {
-    return noise(seed, s);
-  }
-
-  static double noise(long seed, Spot s) {
     return new SplittableRandom(seed ^ (s.x() * 73_856_093L ^ s.y() * 19_349_663L ^ s.z() * 83_492_791L))
         .nextDouble();
   }

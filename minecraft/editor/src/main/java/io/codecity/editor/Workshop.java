@@ -4,10 +4,12 @@ import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Trees;
+import io.codecity.core.scan.Author;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
+import io.codecity.mod.CityForest;
 import io.codecity.mod.CityPictures;
 import io.codecity.mod.NamedBlocks;
 import io.codecity.mod.pack.Builder;
@@ -21,6 +23,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Month;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -75,10 +78,13 @@ public final class Workshop {
   private static final int UNDO_STEPS = 200;
   /** How many ages of a tree stand side by side. */
   private static final int AGES = 4;
+  /** Whose fireflies circle the trees shown, from hardly any commits to the most. */
+  private static final List<Author> AUTHORS =
+      List.of(new Author("Ada", 1, 30), new Author("Grace", 50, 150), new Author("Linus", 100, 280));
+
+  private static final List<String> NAMES = AUTHORS.stream().map(Author::name).toList();
   /** How grown a year of trees is, small enough to see all twelve up close. */
   private static final double YOUNG = 0.2;
-  /** The middle of June, when trees have flowers and leaves. */
-  private static final double SHOWN_MONTH = 5.5;
   private static final String STANDING = "standing.nbt";
   private static final int NO_UPDATES =
       Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS | Block.UPDATE_SUPPRESS_DROPS;
@@ -114,7 +120,7 @@ public final class Workshop {
    */
   record Preview(
       Use use, Place place, Place plot, String building, String palette, Vec3 top, double out,
-      Vec3 door) {}
+      Vec3 door, CityForest trees) {}
 
   /**
    * The picture of a file to try, whose frames go in the walls.
@@ -364,7 +370,7 @@ public final class Workshop {
               new Preview(
                   Use.BUILDING, place, plot, m.building(), m.palette(),
                   corner.add(from.peak(wanted, m.building(), b.bulk())), 0,
-                  corner.add(along, 0, wanted.plot()));
+                  corner.add(along, 0, wanted.plot()), null);
         });
     show();
   }
@@ -396,29 +402,32 @@ public final class Workshop {
                   use, all, all, n, own.orElse(""),
                   corner.add(middle, entrance.high(), ground.deep() - entrance.top()),
                   entrance.out(),
-                  corner.add(middle, 0, ground.deep()));
+                  corner.add(middle, 0, ground.deep()), null);
         });
     show();
   }
 
-  /** Trees as commits grow them, in rows: every month of a year, or from today's to very old ones. */
-  void previewTrees(TreeLook look, boolean year) {
+  /** Trees as commits grow them, in rows: every month of a year, or one month from new to old. */
+  void previewTrees(TreeLook look, Month month) {
+    boolean year = month == null;
     clearPreview();
     int gap = 4;
     double x0 = 0;
     int many = year ? 12 : AGES;
     int row = year ? 4 : many;
     Map<BlockPos, BlockState> blocks = new HashMap<>();
+    List<CityTree> trees = new ArrayList<>();
     for (int n = 0; n < many; n++) {
       double grown = year ? YOUNG : (double) n / (many - 1);
       double wide = look.width(grown, 0.5);
       if (n % row == 0) x0 = 0;
       // The same tree at every age, as one commit's would grow.
-      Commit commit = new Commit("tree" + (year ? n : ""), "", 0, List.of(), "");
+      Commit commit = new Commit("tree" + (year ? n : ""), "", 0, NAMES, "");
       CityTree tree =
           new CityTree(
               (int) (x0 + wide / 2), (int) (n / row * (wide + gap)), look.height(grown), wide, grown,
-              year ? n + 0.5 : SHOWN_MONTH, commit);
+              year ? n + 0.5 : month.ordinal() + 0.5, commit);
+      trees.add(tree);
       Trees.alone(tree, look)
           .forEach(
               (s, block) ->
@@ -438,7 +447,19 @@ public final class Workshop {
     Place all = new Place(at, size);
     put(moved, all);
     Vec3 middle = Vec3.atLowerCornerOf(at).add(size.getX() / 2.0, size.getY(), size.getZ() / 2.0);
-    preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle);
+    int dx = at.getX() - x.getMin();
+    int dz = at.getZ() - z.getMin();
+    List<CityForest.Standing> standing =
+        trees.stream()
+            .map(
+                t ->
+                    new CityForest.Standing(
+                        new CityTree(
+                            t.x() + dx, t.z() + dz, t.height(), t.width(), t.grown(), t.when(),
+                            t.commit()),
+                        GROUND))
+            .toList();
+    preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle, new CityForest(world.dimension(), standing, AUTHORS));
     show();
   }
 

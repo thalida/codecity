@@ -73,6 +73,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.level.GameType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -110,11 +111,12 @@ public final class LookAround implements FabricClientGameTest {
               List<String> out = new ArrayList<>();
               if (mc.getConnection().getWaypointManager().hasWaypoints()) out.add("landmarks");
               if (IconRenderer.here() != null) out.add("a gem, names and icons");
-              if (FileCard.file() != null || FileCard.street() != null) out.add("a card");
+              if (FileCard.file() != null || FileCard.street() != null || FileCard.tree() != null) out.add("a card");
               if (StreetSounds.isHeard()) out.add("a hum");
               if (CityTouch.glowing() > 0) out.add("lights");
               if (CityTitle.isShown()) out.add("a title");
               if (Hover.isLit()) out.add("a glow");
+              if (Fireflies.isShown()) out.add("fireflies");
               if (GroundNameRenderer.shown() != null) out.add("a name on the ground");
               if (ArchSounds.isPlaying()) out.add("an arch's notes");
               if (GrassColor.isShown()) out.add("the grass");
@@ -675,6 +677,13 @@ public final class LookAround implements FabricClientGameTest {
       look(game, world, new Vec3(from.x, ground + 1, from.z), new Vec3(t.x(), ground + 11, t.z()));
       game.waitTicks(20);
       shoot(game, "forest-" + season + "-walk");
+      look(game, world, new Vec3(from.x, ground + 1, from.z), new Vec3(t.x() + 0.5, ground + 3, t.z() + 0.5));
+      game.waitTicks(60);
+      game.getInput().pressKey(InputConstants.KEY_F1);
+      shoot(game, "forest-" + season + "-card");
+      game.getInput().pressKey(InputConstants.KEY_F1);
+      CityForest.Standing seen = game.computeOnClient(mc -> FileCard.tree());
+      CodeCityMod.LOG.info("LOOK a card for {}", seen == null ? "nothing" : seen.tree().commit());
       game.runOnClient(mc -> fog(false));
       look(game, world, new Vec3(t.x() + 70, 75, t.z() + 90), new Vec3(t.x(), 0, t.z()));
       game.waitTicks(100);
@@ -718,27 +727,51 @@ public final class LookAround implements FabricClientGameTest {
     game.getInput().pressKey(InputConstants.KEY_F1);
     game.runOnClient(mc -> fog(false));
     TreeLook look = SettingsLoader.trees();
-    List<CityTree> ages = new ArrayList<>();
-    double x = 6;
-    for (double grown : new double[] {0, 0.3, 0.6, 0.95}) {
-      CityTree t = tree(look, (int) x, 0, grown, 5.5);
-      ages.add(tree(look, (int) (x + t.width() / 2), 0, grown, 5.5));
-      x += t.width() + 5;
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    double[] grown = {0.05, 0.35, 0.6, 0.8, 0.9, 0.97};
+    double[] share = {0.5, 0.4, 0.9, 0.2, 0.6, 1};
+    String[] seasons = {"winter", "spring", "summer", "fall"};
+    double[] when = {0.5, 3.5, 6.5, 9.5};
+    for (int i = 0; i < 4; i++) {
+      List<CityTree> ages = new ArrayList<>();
+      double x = 0;
+      for (int n = 0; n < grown.length; n++) {
+        double wide = look.width(grown[n], share[n]);
+        ages.add(tree(look, (int) (x + wide / 2), 0, grown[n], share[n], when[i]));
+        x += wide + 6;
+      }
+      stand(world, look, ages);
+      fly(game, world, x / 2, HIGH + 14, 62, 180, 2);
+      shoot(game, "trees-" + seasons[i]);
+      fly(game, world, ages.get(3).x() + 8, HIGH + 12, 28, 180, 8);
+      shoot(game, "trees-" + seasons[i] + "-close");
     }
-    stand(world, look, ages);
-    fly(game, world, 45, HIGH + 13, 44, 180, 0);
-    shoot(game, "trees-ages");
-    List<CityTree> year = new ArrayList<>();
-    for (int month = 0; month < 12; month++)
-      year.add(tree(look, month % 6 * 22 - 5, month / 6 * -30, 0.5, month + 0.5));
-    stand(world, look, year);
-    fly(game, world, 50, HIGH + 22, 48, 180, 14);
-    shoot(game, "trees-year");
+    world.getServer().runCommand("effect clear @a");
+    List<CityTree> four = new ArrayList<>();
+    for (int i = 0; i < 4; i++) four.add(tree(look, 10 + 30 * i, 0, 0.9, 0.7, when[i]));
+    for (int light : new int[] {0, 14}) {
+      WorldSettings all = WorldSettings.shipped();
+      all.set(new WorldSettings.Field("TREE_LIGHT", "LEVEL"), light);
+      all.use();
+      stand(world, SettingsLoader.trees(), four);
+      fly(game, world, 55, HIGH + 8, 62, 180, -6);
+      shoot(game, "trees-light-" + light);
+      String lit =
+          game.computeOnClient(
+              mc -> {
+                StringBuilder found = new StringBuilder();
+                for (int z = 0; z < 30; z += 2)
+                  found.append(' ').append(mc.level.getBrightness(LightLayer.BLOCK, new BlockPos(70, HIGH + 15, z)));
+                return found.toString();
+              });
+      CodeCityMod.LOG.info("LOOK light {}: {}", light, lit);
+    }
   }
 
-  private static CityTree tree(TreeLook look, int x, int z, double grown, double when) {
+  private static CityTree tree(
+      TreeLook look, int x, int z, double grown, double share, double when) {
     Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, List.of(), "");
-    return new CityTree(x, z, look.height(grown), look.width(grown, 0.5), grown, when, commit);
+    return new CityTree(x, z, look.height(grown), look.width(grown, share), grown, when, commit);
   }
 
   private static void stand(TestSingleplayerContext world, TreeLook look, List<CityTree> trees) {
@@ -750,12 +783,9 @@ public final class LookAround implements FabricClientGameTest {
                   out.put(
                       new BlockPos(t.x() + s.x(), HIGH + 1 + s.y(), t.z() + s.z()),
                       NamedBlocks.state(block)));
-    world
-        .getServer()
-        .runOnServer(
-            s ->
-                show(player(s).level(), out, new BlockPos(-20, HIGH, -60),
-                    new BlockPos(125, HIGH + 45, 50)));
+    BlockPos low = new BlockPos(-20, HIGH, -60);
+    BlockPos high = new BlockPos(190, HIGH + 45, 40);
+    world.getServer().runOnServer(s -> show(player(s).level(), out, low, high));
   }
 
   /** Along the oldest street there can be in each era, a narrow one and a wide one. */

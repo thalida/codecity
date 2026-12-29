@@ -11,7 +11,15 @@ package io.codecity.core.tree;
  * @param rise how steeply big branches climb, in degrees
  * @param clump how wide each bunch of leaves is, for each block of the crown's width
  * @param ragged how uneven the bunches are, from 0 to 1
+ * @param widest where its crown is widest, from 0, at its foot, to 1, at its top
+ * @param round how its crown narrows from there to the top: 1 is straight, 2 a ball, more is boxy
+ * @param flat how high each bunch is, for each block of its width
+ * @param drape how far leaves hang down under it, for each block of height
+ * @param strands how many of the leaves at its underside do that, from 0 to 1
  * @param roots how far the roots reach over the ground, in trunk widths
+ * @param layers how many skirts of branches stand on each other, as on an evergreen, for each block
+ *     of height, where 0 is a crown of round bunches
+ * @param snow how much of its top has snow on it, from 0 to 1
  */
 public record TreeForm(
     double lean,
@@ -22,10 +30,18 @@ public record TreeForm(
     double rise,
     double clump,
     double ragged,
-    double roots) {
+    double widest,
+    double round,
+    double flat,
+    double drape,
+    double strands,
+    double roots,
+    double layers,
+    double snow) {
 
-  /** Partway between a young tree and an old one. */
+  /** Partway between a young tree and an old one. One in layers has them from the start. */
   public static TreeForm between(TreeForm young, TreeForm old, double t) {
+    if (old.layers > 0) return old;
     return new TreeForm(
         mix(young.lean, old.lean, t),
         mix(young.twist, old.twist, t),
@@ -35,7 +51,14 @@ public record TreeForm(
         mix(young.rise, old.rise, t),
         mix(young.clump, old.clump, t),
         mix(young.ragged, old.ragged, t),
-        mix(young.roots, old.roots, t));
+        mix(young.widest, old.widest, t),
+        mix(young.round, old.round, t),
+        mix(young.flat, old.flat, t),
+        mix(young.drape, old.drape, t),
+        mix(young.strands, old.strands, t),
+        mix(young.roots, old.roots, t),
+        mix(young.layers, old.layers, t),
+        mix(young.snow, old.snow, t));
   }
 
   private static double mix(double a, double b, double t) {

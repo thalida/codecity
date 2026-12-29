@@ -497,25 +497,27 @@ public final class SettingsLoader {
         Arrays.stream(Month.values())
             .map(m -> value(world, "LEAVES", m.name()).getAsString())
             .toList(),
-        treeForm("YOUNG_TREES"),
-        treeForm("OLD_TREES"),
-        new TreeGlow(
-            value(world, "TREE_GLOW", "INSIDE").getAsInt(),
-            value(world, "TREE_GLOW", "EVERY").getAsInt(),
-            number(world, "TREE_GLOW", "LAMPS"),
-            number(world, "TREE_GLOW", "BERRIES"),
-            value(world, "TREE_GLOW", "LONGEST").getAsInt(),
-            number(world, "TREE_GLOW", "LICHEN"),
-            Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
-                .map(k -> value(world, "TREE_LAMPS", k).getAsString())
-                .toList()));
+        treeForm("YOUNG_TREES", 0, 0),
+        Stream.of("WINTER_TREES", "SPRING_TREES", "SUMMER_TREES", "FALL_TREES")
+            .map(s -> treeForm(s, number(world, s, "LAYERS"), number(world, s, "SNOW")))
+            .toList(),
+        value(world, "TREE_LIGHT", "LEVEL").getAsInt(),
+        value(world, "TREE_LIGHT", "EVERY").getAsInt(),
+        Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
+            .map(s -> value(world, "TREE_LITTER", s).getAsString())
+            .toList(),
+        number(world, "TREE_LITTER", "AMOUNT"),
+        number(world, "TREE_LITTER", "REACH"));
   }
 
-  private static TreeForm treeForm(String own) {
+  private static TreeForm treeForm(String own, double layers, double snow) {
     return new TreeForm(
         number(world, own, "LEAN"), number(world, own, "TWIST"), number(world, own, "BARE"),
         number(world, own, "TRUNK"), number(world, own, "BRANCHES"), number(world, own, "RISE"),
-        number(world, own, "CLUMPS"), number(world, own, "RAGGED"), number(world, own, "ROOTS"));
+        number(world, own, "CLUMPS"), number(world, own, "RAGGED"), number(world, own, "WIDEST"),
+        number(world, own, "ROUND"), number(world, own, "FLAT"), number(world, own, "DRAPE"),
+        number(world, own, "STRANDS"), number(world, own, "ROOTS"),
+        layers, snow);
   }
 
   /** The two colors a city's grass goes between. */

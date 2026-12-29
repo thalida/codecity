@@ -386,6 +386,7 @@ public final class CityTravel {
                 found.ifPresent(
                     city -> {
                       CityIcons icons = CityIcons.of(world, city);
+                      CityForest forest = CityForest.of(world, city);
                       CityMapSent map = CityMaps.of(world, city);
                       byte[] picture = CityMaps.picture(map.map());
                       Discoveries there = Discoveries.of(city);
@@ -396,6 +397,7 @@ public final class CityTravel {
                             if (p.level().dimension() != world) return;
                             services.discoveries().put(world, there);
                             send(p, icons);
+                            send(p, forest);
                             send(p, map);
                             var seen = services.explored().squares(p.getUUID(), number);
                             send(p, new ExploredSent(world, seen, false));

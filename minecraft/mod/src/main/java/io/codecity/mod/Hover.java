@@ -6,6 +6,8 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.tree.CityTree;
+import io.codecity.core.tree.TreeForm;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -82,7 +84,10 @@ public final class Hover {
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     LIT.forEach(
         (what, lit) -> {
-          if (what instanceof CityIcons.Icon file) ring(frame, file, look.ring(), lit, eye);
+          if (what instanceof CityIcons.Icon file)
+            ring(frame, file.base(), file.doorY(), look.ring(), lit, eye);
+          if (what instanceof CityForest.Standing t)
+            ring(frame, trunk(t.tree()), t.foot() + 1, look.ring(), lit, eye);
         });
   }
 
@@ -98,14 +103,23 @@ public final class Hover {
     LIT.entrySet().removeIf(e -> e.getValue() == 0 && !on.contains(e.getKey()));
   }
 
-  /** Light standing around a plot, brightest at its foot, and falling outside it. */
+  /** The ground its trunk and roots take. */
+  private static BlockRect trunk(CityTree t) {
+    TreeForm form = SettingsLoader.trees().form(t.grown(), t.when());
+    int out = (int) Math.round(t.height() * form.trunk() / 2 * (1 + form.roots()));
+    return new BlockRect(t.x() - out, t.z() - out, t.x() + out + 1, t.z() + out + 1);
+  }
+
+  /** Light standing around some ground, brightest at its foot, and falling outside it. */
   private static void ring(
-      LevelSubmitContext frame, CityIcons.Icon file, HoverLook.Ring ring, double lit, Vec3 eye) {
-    BlockRect r = file.base();
-    float ground = (float) (file.doorY() + ring.lift() - eye.y);
+      LevelSubmitContext frame, BlockRect r, double foot, HoverLook.Ring ring, double lit,
+      Vec3 eye) {
+    float ground = (float) (foot + ring.lift() - eye.y);
     float[] x = {(float) (r.minX() - OUT - eye.x), (float) (r.maxX() + OUT - eye.x)};
     float[] z = {(float) (r.minZ() - OUT - eye.z), (float) (r.maxZ() + OUT - eye.z)};
-    double away = eye.distanceTo(new Vec3(file.x(), file.doorY(), file.z()));
+    double away =
+        eye.distanceTo(
+            new Vec3((r.minX() + r.maxX()) / 2.0, foot, (r.minZ() + r.maxZ()) / 2.0));
     double grown = ring.grown(away);
     double light = 255 * lit * ring.strength(away);
     GemLook gem = SettingsLoader.gem();

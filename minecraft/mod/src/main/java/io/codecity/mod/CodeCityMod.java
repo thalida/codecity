@@ -81,6 +81,8 @@ public final class CodeCityMod implements ModInitializer {
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityIcons.TYPE, CityIcons.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
+        .registerLarge(CityForest.TYPE, CityForest.CODEC, CityIcons.MOST_BYTES);
+    PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityMapSent.TYPE, CityMapSent.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(ExploredSent.TYPE, ExploredSent.CODEC, CityIcons.MOST_BYTES);

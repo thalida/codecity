@@ -58,7 +58,7 @@ class ForestTest {
   }
 
   private static double reach(CityTree t) {
-    return Tree.reach(t.height(), t.width(), LOOK.form(t.grown()));
+    return Tree.reach(t.height(), t.width(), LOOK.form(t.grown(), t.when()));
   }
 
   @ParameterizedTest
@@ -113,7 +113,8 @@ class ForestTest {
         LOOK.shown(), LOOK.low(), LOOK.high(), LOOK.halfLife(), LOOK.narrow(), LOOK.wide(),
         LOOK.youngWidth(), LOOK.clear(), LOOK.hug(), LOOK.apart(), LOOK.together(), LOOK.grove(),
         byAge, nearStart, LOOK.blend(), LOOK.woods(), LOOK.months(), LOOK.young(), LOOK.old(),
-        LOOK.glow());
+        LOOK.light(), LOOK.lightEvery(), LOOK.litters(), LOOK.litterAmount(),
+        LOOK.litterReach());
   }
 
   @Test

@@ -12,12 +12,14 @@ import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
+import io.codecity.mod.CityForest;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.FileCard;
 import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +36,7 @@ final class PreviewTab extends EditorScreen.Tab {
       String palette, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
 
   /** @param year one of each month, or else one of each age */
-  private record AskedTrees(TreeLook look, boolean year) {}
+  private record AskedTrees(TreeLook look, Month month) {}
 
   private static final int LONGEST = 64;
   /** Long enough to see what repeats along a street. */
@@ -235,13 +237,22 @@ final class PreviewTab extends EditorScreen.Tab {
         });
   }
 
-  /** Trees in place of a building, until one is asked for again. */
-  void askTrees(boolean year) {
-    AskedTrees now = new AskedTrees(SettingsLoader.trees(), year);
+  /**
+   * Trees in place of a building, until one is asked for again.
+   *
+   * @param month whose trees to show at every age, or null for a tree of each
+   */
+  void askTrees(Month month) {
+    AskedTrees now = new AskedTrees(SettingsLoader.trees(), month);
     if (now.equals(trees)) return;
     trees = now;
     asked = null;
-    ui.onServer(w -> w.previewTrees(now.look, now.year));
+    ui.onServer(w -> w.previewTrees(now.look, now.month));
+  }
+
+  /** The trees shown, for their fireflies, or null. */
+  CityForest forest() {
+    return showsTrees() && made() != null ? made().trees() : null;
   }
 
   boolean showsTrees() {

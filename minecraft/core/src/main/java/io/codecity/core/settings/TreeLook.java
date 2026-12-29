@@ -22,12 +22,21 @@ import java.util.List;
  * @param blend how much of the months beside its own a tree has, from 0 to 1
  * @param woods the wood of each season, from winter, which starts in December, to fall
  * @param months the leaves of each month, from January to December
+ * @param young the shape of all of them when they're new
+ * @param old the shape of each season's when it's old, from winter to fall
+ * @param light how bright the air around them is, from 0 to 15
+ * @param lightEvery how many blocks apart that light is
+ * @param litters what lies under the trees of each season, from winter to fall
+ * @param litterAmount how much of the ground right at a trunk that covers, from 0 to 1
+ * @param litterReach how far out it lies, where 1 is as far as the leaves
  */
 public record TreeLook(
     boolean shown, double low, double high, double halfLife, double narrow, double wide,
     double youngWidth, double clear, double hug, double apart, double together, int grove, double byAge,
     double nearStart, double blend,
-    List<String> woods, List<String> months, TreeForm young, TreeForm old, TreeGlow glow) {
+    List<String> woods, List<String> months, TreeForm young, List<TreeForm> old,
+    int light, int lightEvery,
+    List<String> litters, double litterAmount, double litterReach) {
 
   /** How grown a tree is after so many days, from 0 to 1. */
   public double grown(double days) {
@@ -43,8 +52,9 @@ public record TreeLook(
     return (narrow + (wide - narrow) * share) * (youngWidth + (1 - youngWidth) * grown);
   }
 
-  public TreeForm form(double grown) {
-    return TreeForm.between(young, old, grown);
+  /** @param when in which part of the year its commit was made, from 0 to 12 */
+  public TreeForm form(double grown, double when) {
+    return TreeForm.between(young, old.get(season(when)), grown);
   }
 
   /** The wood of a tree, by the season its commit was made in. */
@@ -52,9 +62,9 @@ public record TreeLook(
     return woods.get(season(when));
   }
 
-  /** The glowing block among its leaves. */
-  public String lamp(double when) {
-    return glow.blocks().get(season(when));
+  /** What a tree drops, by the season its commit was made in. */
+  public String litter(double when) {
+    return litters.get(season(when));
   }
 
   private static int season(double when) {
