@@ -13,17 +13,21 @@ import java.util.List;
  * @param wide how wide those of the biggest one get
  * @param youngWidth how much of that width one from today has, from 0 to 1
  * @param clear how far leaves stay off anything built, as a share of the city's longer side
- * @param hug how much trees would rather be close to the city than at the place of their age
+ * @param hug how much trees would rather be close to a street than at the place of their age
  * @param apart room between trees of different days, where 1 is leaves that touch
  * @param together the same between trees of one day
+ * @param grove how many trees of one day stand together, before the rest stand somewhere else
+ * @param byAge how much the oldest are nearest to where the city starts, where 0 mixes all ages
+ * @param nearStart how much closer together trees are near the start, where 1 is the same all over
  * @param blend how much of the months beside its own a tree has, from 0 to 1
  * @param woods the wood of each season, from winter, which starts in December, to fall
  * @param months the leaves of each month, from January to December
  */
 public record TreeLook(
     boolean shown, double low, double high, double halfLife, double narrow, double wide,
-    double youngWidth, double clear, double hug, double apart, double together, double blend,
-    List<String> woods, List<String> months, TreeForm young, TreeForm old) {
+    double youngWidth, double clear, double hug, double apart, double together, int grove, double byAge,
+    double nearStart, double blend,
+    List<String> woods, List<String> months, TreeForm young, TreeForm old, TreeGlow glow) {
 
   /** How grown a tree is after so many days, from 0 to 1. */
   public double grown(double days) {
@@ -45,7 +49,16 @@ public record TreeLook(
 
   /** The wood of a tree, by the season its commit was made in. */
   public String wood(double when) {
-    return woods.get(((int) when + 1) % 12 / 3);
+    return woods.get(season(when));
+  }
+
+  /** The glowing block among its leaves. */
+  public String lamp(double when) {
+    return glow.blocks().get(season(when));
+  }
+
+  private static int season(double when) {
+    return ((int) when + 1) % 12 / 3;
   }
 
   /**

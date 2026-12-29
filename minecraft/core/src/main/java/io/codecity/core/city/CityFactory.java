@@ -49,7 +49,7 @@ public final class CityFactory {
     Map<String, Integer> depths = styles.gates().apply(city);
     if (!depths.isEmpty())
       city = build(repo, m, settings, start, palette, styles.eras(), depths);
-    return city.with(Forest.plant(city, m, trees));
+    return city.with(Forest.plant(city, m, trees), m.authors());
   }
 
   private static City build(
@@ -112,6 +112,7 @@ public final class CityFactory {
         List.copyOf(streets),
         plaza,
         bounds,
+        List.of(),
         List.of());
   }
 

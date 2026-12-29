@@ -53,6 +53,7 @@ public final class ManifestParser {
     String scannedAt = null;
     String signature = null;
     List<Commit> commits = List.of();
+    List<Author> authors = List.of();
     in.beginObject();
     while (in.hasNext()) {
       String key = in.nextName();
@@ -70,6 +71,7 @@ public final class ManifestParser {
             switch (stat) {
               case "lineCountRange" -> lines = range();
               case "byteSizeRange" -> bytes = range();
+              case "authors" -> authors = authors();
               default -> in.skipValue();
             }
           }
@@ -80,7 +82,7 @@ public final class ManifestParser {
     }
     in.endObject();
     if (tree == null) throw new ManifestFormatException("The scan has no files in it");
-    return new Manifest(tree, lines, bytes, scannedAt, signature, commits);
+    return new Manifest(tree, lines, bytes, scannedAt, signature, commits, authors);
   }
 
   private boolean skippedNull() throws IOException {
@@ -113,6 +115,31 @@ public final class ManifestParser {
       }
       in.endObject();
       out.add(new Commit(sha, date, files, authors, subject));
+    }
+    in.endArray();
+    return List.copyOf(out);
+  }
+
+  private List<Author> authors() throws IOException {
+    List<Author> out = new ArrayList<>();
+    in.beginArray();
+    while (in.hasNext()) {
+      String name = "";
+      int commits = 0;
+      int hue = 0;
+      in.beginObject();
+      while (in.hasNext()) {
+        String key = in.nextName();
+        if (skippedNull()) continue;
+        switch (key) {
+          case "name" -> name = in.nextString();
+          case "commits" -> commits = in.nextInt();
+          case "hue" -> hue = in.nextInt();
+          default -> in.skipValue();
+        }
+      }
+      in.endObject();
+      out.add(new Author(name, commits, hue));
     }
     in.endArray();
     return List.copyOf(out);

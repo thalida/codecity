@@ -1,8 +1,10 @@
 package io.codecity.core.render;
 
 import io.codecity.core.layout.Axis;
+import io.codecity.core.layout.Facing;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
+import io.codecity.core.tree.Glow;
 import io.codecity.core.tree.Tree;
 import io.codecity.core.tree.Tree.Part;
 import io.codecity.core.tree.Tree.Spot;
@@ -10,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -33,7 +36,7 @@ public final class Trees {
   /** @param foot the ground its trunk stands on */
   private record Grown(int foot, Map<Spot, Part> parts) {}
 
-  Trees(List<CityTree> trees, TreeLook look) {
+  public Trees(List<CityTree> trees, TreeLook look) {
     this.look = look;
     for (CityTree t : trees) {
       // Roots reach out too, but never farther than the longest branch.
@@ -50,6 +53,10 @@ public final class Trees {
     for (Axis along : new Axis[] {null, Axis.X, Axis.Y})
       for (String wood : look.woods()) out.add(wood(wood, along));
     for (String leaves : look.months()) out.add(leaves(leaves));
+    out.addAll(look.glow().blocks());
+    out.add(light(look));
+    for (boolean tip : new boolean[] {true, false}) out.add(berries(tip));
+    for (Facing on : Facing.values()) out.add(lichen(on));
     return out;
   }
 
@@ -72,23 +79,34 @@ public final class Trees {
             int low = ground[(z - chunk.minZ()) * size + x - chunk.minX()];
             int y = g.foot + 1 + s.y();
             if (low == CityRenderer.BUILT) return;
-            switch (part) {
-              case Part.Wood w -> {
-                if (y > low) blocks.put(new Spot(x, y, z), wood(look.wood(t.when()), w.along()));
-                // Where the ground falls away under a trunk or root, it goes on down to it.
-                if (s.y() <= 0 && w.along() == null)
-                  for (int down = y - 1; down > low; down--)
-                    blocks.put(new Spot(x, down, z), wood(look.wood(t.when()), null));
-              }
-              case Part.Leaves l -> {
-                if (y > low)
-                  blocks.putIfAbsent(
-                      new Spot(x, y, z), leaves(look.leaves(t.when(), l.light())));
-              }
+            if (y > low) {
+              String block = block(part, t, look);
+              if (part instanceof Part.Wood) blocks.put(new Spot(x, y, z), block);
+              else blocks.putIfAbsent(new Spot(x, y, z), block);
             }
+            // Where the ground falls away under a trunk or root, it goes on down to it.
+            if (s.y() <= 0 && part instanceof Part.Wood w && w.along() == null)
+              for (int down = y - 1; down > low; down--)
+                blocks.put(new Spot(x, down, z), block(part, t, look));
           });
     }
     blocks.forEach((s, block) -> out.set(s.x(), s.y(), s.z(), block));
+  }
+
+  /** The tree that a block belongs to, or null, by the same rules as they're drawn. */
+  public CityTree at(int x, int y, int z, ToIntFunction<CityTree> foot) {
+    CityTree wood = null;
+    CityTree leaves = null;
+    CityTree under = null;
+    for (CityTree t : chunks.getOrDefault(CityRenderer.key(x >> 4, z >> 4), List.of())) {
+      Grown g = grown(t, foot);
+      Part here = g.parts.get(new Spot(x - t.x(), y - g.foot - 1, z - t.z()));
+      if (here instanceof Part.Wood) wood = t;
+      if (here != null && !(here instanceof Part.Wood) && leaves == null) leaves = t;
+      boolean below = y <= g.foot;
+      if (below && g.parts.get(new Spot(x - t.x(), 0, z - t.z())) instanceof Part.Wood) under = t;
+    }
+    return wood != null ? wood : leaves != null ? leaves : under;
   }
 
   private Grown grown(CityTree t, ToIntFunction<CityTree> foot) {
@@ -104,7 +122,8 @@ public final class Trees {
   }
 
   private static Map<Spot, Part> parts(CityTree t, TreeLook look) {
-    return Tree.grow(t.seed(), t.height(), t.width(), look.form(t.grown()));
+    Map<Spot, Part> tree = Tree.grow(t.seed(), t.height(), t.width(), look.form(t.grown()));
+    return Glow.on(tree, t.seed(), look.glow());
   }
 
   /** One tree by itself on level ground, whose lowest blocks are at 0. */
@@ -114,14 +133,35 @@ public final class Trees {
         .forEach(
             (s, part) -> {
               if (s.y() < 0) return;
-              out.put(
-                  s,
-                  switch (part) {
-                    case Part.Wood w -> wood(look.wood(t.when()), w.along());
-                    case Part.Leaves l -> leaves(look.leaves(t.when(), l.light()));
-                  });
+              out.put(s, block(part, t, look));
             });
     return out;
+  }
+
+  private static String block(Part part, CityTree t, TreeLook look) {
+    return switch (part) {
+      case Part.Wood w -> wood(look.wood(t.when()), w.along());
+      case Part.Leaves l -> leaves(look.leaves(t.when(), l.light()));
+      case Part.Light l -> light(look);
+      case Part.Lamp l -> look.lamp(t.when());
+      case Part.Berries b -> berries(b.tip());
+      case Part.Lichen l -> lichen(l.on());
+    };
+  }
+
+  private static String light(TreeLook look) {
+    return "minecraft:light[level=" + look.glow().inside() + "]";
+  }
+
+  /** As old as they get, so they never grow any longer. */
+  private static String berries(boolean tip) {
+    return tip
+        ? "minecraft:cave_vines[age=25,berries=true]"
+        : "minecraft:cave_vines_plant[berries=true]";
+  }
+
+  private static String lichen(Facing on) {
+    return "minecraft:glow_lichen[" + on.name().toLowerCase(Locale.ROOT) + "=true]";
   }
 
   private static String wood(String block, Axis along) {

@@ -1,5 +1,6 @@
 package io.codecity.core.city;
 
+import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.FileNode;
 import java.time.LocalDate;
 import java.time.Period;
@@ -60,6 +61,15 @@ public record FileFacts(
   /** @param both whether to also say when it was first saved */
   public List<String> dates(boolean both) {
     return dates(edited, both || edited == null ? created : null);
+  }
+
+  /** What a commit's card says under its message. */
+  public static List<String> of(Commit c) {
+    List<String> out = new ArrayList<>();
+    Long made = BuildingColors.day(c.date());
+    if (made != null) out.add(DATE.format(LocalDate.ofEpochDay(made)));
+    out.add(count(c.files(), "file"));
+    return out;
   }
 
   static List<String> dates(Long edited, Long created) {

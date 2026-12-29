@@ -39,8 +39,8 @@ final class SettingsTab extends EditorScreen.Tab {
   @Override
   void draw() {
     switch (open.group()) {
-      case "TREES", "FOREST", "YOUNG_TREES", "OLD_TREES" -> ui.preview.askTrees(false);
-      case "LEAVES", "TREE_WOOD" -> ui.preview.askTrees(true);
+      case "TREES", "FOREST", "TREE_GLOW", "YOUNG_TREES", "OLD_TREES" -> ui.preview.askTrees(false);
+      case "LEAVES", "TREE_WOOD", "TREE_LAMPS" -> ui.preview.askTrees(true);
       default -> ui.preview.ask();
     }
     int x = 0;

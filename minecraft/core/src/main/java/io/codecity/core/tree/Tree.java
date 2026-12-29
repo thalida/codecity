@@ -1,6 +1,7 @@
 package io.codecity.core.tree;
 
 import io.codecity.core.layout.Axis;
+import io.codecity.core.layout.Facing;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -26,12 +27,23 @@ public final class Tree {
   /** Where a block goes, counted from the middle of the trunk on the ground. */
   public record Spot(int x, int y, int z) {}
 
-  /** Either wood lying along an axis, where null is upright, or leaves. */
+  /** Wood lying along an axis, where null is upright, or leaves, or what lights them up. */
   public sealed interface Part {
     record Wood(Axis along) implements Part {}
 
     /** @param light from 0, under a bunch, to 1, on top of it */
     record Leaves(double light) implements Part {}
+
+    /** A light nobody sees, only what it shines on. */
+    record Light() implements Part {}
+
+    record Lamp() implements Part {}
+
+    /** @param tip whether it is the lowest one of those hanging together */
+    record Berries(boolean tip) implements Part {}
+
+    /** @param on the side of it that has the bark */
+    record Lichen(Facing on) implements Part {}
   }
 
   private record Point(double x, double y, double z) {
@@ -236,6 +248,10 @@ public final class Tree {
 
   /** From 0 to 1, the same for the same block of the same tree. */
   private double noise(Spot s) {
+    return noise(seed, s);
+  }
+
+  static double noise(long seed, Spot s) {
     return new SplittableRandom(seed ^ (s.x() * 73_856_093L ^ s.y() * 19_349_663L ^ s.z() * 83_492_791L))
         .nextDouble();
   }

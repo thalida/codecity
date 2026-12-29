@@ -15,8 +15,8 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 
 /**
- * Finds a place for every commit of a repo around its city: the oldest nearest to where the city
- * starts, those of one day close together, and none on a street or a plot.
+ * Finds a place for every commit of a repo along its streets: the oldest nearest to where the city
+ * starts, or all ages mixed, those of one day close together, and none on a street or a plot.
  */
 public final class Forest {
   /** How finely places are looked for, in blocks. */
@@ -27,6 +27,8 @@ public final class Forest {
   private static final double FILLED = 0.5;
   /** How far from its first tree a day goes on, before the rest of it stands somewhere else. */
   private static final double GROVES = 2;
+  /** Turns counting into places far from the ones before, which still end up everywhere. */
+  private static final double GOLDEN = (Math.sqrt(5) - 1) / 2;
 
   /** A tree that has no place yet. */
   private record Seedling(
@@ -40,7 +42,9 @@ public final class Forest {
   /** The smallest reach among the trees still to come, which are ever younger. */
   private double least;
   private final double most;
-  /** How much closer to the city a tree would rather be. In a deep forest most can't be close. */
+  /** How far each square is from a street, where people walk. */
+  private final float[] street;
+  /** How much closer to a street a tree would rather be. In a deep forest most can't be close. */
   private final double hug;
   /** How far each square is from the leaves of other days' trees, with room to spare. */
   private final float[] others;
@@ -49,6 +53,8 @@ public final class Forest {
   /** Every square that may get a tree, nearest to the gem first, and how far that is. */
   private final int[] order;
   private final float[] far;
+  /** Which of those are right along a street. */
+  private final int[] edge;
   private final Skips skips;
 
   private Forest(City city, List<Seedling> all, TreeLook look, double extra) {
@@ -70,10 +76,12 @@ public final class Forest {
     double squares =
         (double) (area.maxX() - area.minX()) * (area.maxZ() - area.minZ()) / (STEP * STEP);
     int step = STEP * (int) Math.ceil(Math.sqrt(Math.max(1, squares / MOST_SQUARES)));
-    List<BlockRect> built = new ArrayList<>(List.of(city.plaza()));
+    List<BlockRect> walked = new ArrayList<>(List.of(city.plaza()));
+    city.streets().forEach(s -> walked.add(s.base()));
+    List<BlockRect> built = new ArrayList<>(walked);
     city.buildings().forEach(h -> built.add(h.base()));
-    city.streets().forEach(s -> built.add(s.base()));
     room = new Room(area, built, step);
+    street = new Room(area, walked, step).free;
     for (int n = 0; n < room.free.length; n++) room.free[n] -= (float) clear;
     gemX = (city.plaza().minX() + city.plaza().maxX()) / 2.0;
     gemZ = (city.plaza().minZ() + city.plaza().maxZ()) / 2.0;
@@ -93,6 +101,9 @@ public final class Forest {
             .toArray();
     far = new float[order.length];
     for (int i = 0; i < far.length; i++) far[i] = (float) away[order[i]];
+    int[] along =
+        IntStream.range(0, order.length).filter(i -> street[order[i]] <= clear + 2 * most).toArray();
+    edge = along.length > 0 ? along : IntStream.range(0, order.length).toArray();
     skips = new Skips(order.length);
   }
 
@@ -156,11 +167,15 @@ public final class Forest {
       smallest[i] =
           i + 1 < all.size() ? Math.min(all.get(i).reach, smallest[i + 1]) : all.get(i).reach;
     double covered = 0;
+    int groves = 0;
     List<CityTree> out = new ArrayList<>(all.size());
     for (int from = 0, to; from < all.size(); from = to) {
       to = from;
-      while (to < all.size() && all.get(to).day.equals(all.get(from).day)) to++;
-      // Across the middle of all the leaves of the day, if it stands on open ground.
+      while (to < all.size()
+          && to - from < look.grove()
+          && all.get(to).day.equals(all.get(from).day)) to++;
+      double mixed = Math.pow(++groves * GOLDEN % 1, look.nearStart());
+      // Across the middle of all the leaves of the grove, if it stands on open ground.
       double grove = 0;
       for (Seedling s : all.subList(from, to)) grove += s.reach * s.reach;
       grove = Math.sqrt(grove / FILLED) * look.together();
@@ -177,7 +192,7 @@ public final class Forest {
           at = beside(s, first, ring, last);
         }
         if (at < 0) {
-          at = first = start(s, covered / ground, grove);
+          at = first = start(s, mixed + (covered / ground - mixed) * look.byAge(), grove);
           ring = 0;
         }
         if (at < 0) return null;
@@ -198,13 +213,14 @@ public final class Forest {
   }
 
   /**
-   * The first tree of a day: at the distance from the gem that its age has, close to the city.
+   * The first tree of a grove, close to a street.
    *
-   * @param grove how much open ground there would best be, for the others of its day
+   * @param share how far from the gem, from 0 to 1, going by all the ground along streets
+   * @param grove how much open ground there would best be, for the others with it
    */
   private int start(Seedling s, double share, double grove) {
     if (order.length == 0) return -1;
-    int middle = (int) Math.min(order.length - 1, share * order.length);
+    int middle = edge[(int) Math.clamp(share * edge.length, 0, edge.length - 1)];
     double wanted = far[middle];
     double cheapest = Double.MAX_VALUE;
     int best = -1;
@@ -220,7 +236,7 @@ public final class Forest {
         if (!fits(s, n)) continue;
         double cost =
             Math.abs(far[i] - wanted)
-                + hug * (room.free[n] - s.reach)
+                + hug * (street[n] - s.reach)
                 + Math.max(0, grove - others[n]);
         if (cost < cheapest) {
           cheapest = cost;
@@ -236,7 +252,7 @@ public final class Forest {
         && today[n] >= s.reach * look.together();
   }
 
-  /** As close to the first tree of its day as there is room, and close to the city. */
+  /** As close to the first tree of its grove as there is room, and close to a street. */
   private int beside(Seedling s, int first, int from, int to) {
     double[] cheapest = {Double.MAX_VALUE};
     int[] best = {-1};
@@ -247,7 +263,7 @@ public final class Forest {
             if (!fits(s, n)) return true;
             double cost =
                 Math.hypot(room.x(n) - room.x(first), room.z(n) - room.z(first))
-                    + hug * (room.free[n] - s.reach);
+                    + hug * (street[n] - s.reach);
             if (cost < cheapest[0]) {
               cheapest[0] = cost;
               best[0] = n;

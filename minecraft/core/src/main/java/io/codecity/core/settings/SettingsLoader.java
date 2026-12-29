@@ -444,6 +444,33 @@ public final class SettingsLoader {
         number(world, own, "ERAS"));
   }
 
+  public static FireflyLook fireflies() {
+    String web = "FIREFLIES";
+    String own = "FIREFLY_PLACE";
+    return new FireflyLook(
+        value(world, web, "ENABLED").getAsBoolean(),
+        number(world, web, "SCALE_MIN") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "SCALE_MAX") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "ORBIT_SPEED"),
+        number(world, web, "BOB_AMPLITUDE") / BlockGrid.UNITS_PER_BLOCK,
+        number(world, web, "BOB_SPEED"),
+        number(world, web, "EMISSION_STRENGTH"),
+        number(world, web, "PULSE_AMPLITUDE"),
+        number(world, web, "PULSE_SPEED"),
+        number(world, web, "FLICKER_AMOUNT"),
+        number(world, own, "LOWEST"),
+        number(world, own, "HIGHEST"),
+        number(world, own, "NEAREST"),
+        number(world, own, "FARTHEST"),
+        number(world, own, "GLOW"),
+        value(world, own, "MOST").getAsInt());
+  }
+
+  /** How wide what a commit's card says can get, as a share of the screen. */
+  public static double fileCardWidest() {
+    return number(world, "FILE_CARD", "WIDEST");
+  }
+
   /** How commits grow around a city. */
   public static TreeLook trees() {
     String web = "TREES";
@@ -460,6 +487,9 @@ public final class SettingsLoader {
         number(world, web, "DENSITY_FALLOFF"),
         number(world, own, "APART"),
         number(world, own, "TOGETHER"),
+        value(world, own, "GROVE").getAsInt(),
+        number(world, own, "BY_AGE"),
+        number(world, own, "NEAR_START"),
         number(world, own, "BLEND"),
         Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
             .map(s -> value(world, "TREE_WOOD", s).getAsString())
@@ -468,7 +498,17 @@ public final class SettingsLoader {
             .map(m -> value(world, "LEAVES", m.name()).getAsString())
             .toList(),
         treeForm("YOUNG_TREES"),
-        treeForm("OLD_TREES"));
+        treeForm("OLD_TREES"),
+        new TreeGlow(
+            value(world, "TREE_GLOW", "INSIDE").getAsInt(),
+            value(world, "TREE_GLOW", "EVERY").getAsInt(),
+            number(world, "TREE_GLOW", "LAMPS"),
+            number(world, "TREE_GLOW", "BERRIES"),
+            value(world, "TREE_GLOW", "LONGEST").getAsInt(),
+            number(world, "TREE_GLOW", "LICHEN"),
+            Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
+                .map(k -> value(world, "TREE_LAMPS", k).getAsString())
+                .toList()));
   }
 
   private static TreeForm treeForm(String own) {

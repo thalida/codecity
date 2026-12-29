@@ -242,7 +242,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Show cards",
-      "tip": "Shows a card about the file whose building you look at, or the folder whose entrance you look at: its name, what is in it and when it was last edited."
+      "tip": "Shows a card about the file whose building you look at, the folder whose entrance you look at, or the commit whose tree you look at."
     },
     "DISTANCE": {
       "kind": "slider",
@@ -332,6 +332,15 @@
           "label": "Right"
         }
       ]
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Widest commit message",
+      "tip": "How wide the message on a tree's card can get before it goes on to the next line, as a share of the screen.",
+      "min": 0.1,
+      "max": 0.9,
+      "step": 0.05
     }
   },
   "FILE_ICONS": {
@@ -549,7 +558,7 @@
     },
     "LEAF_COLOR": {
       "kind": "color",
-      "default": "#4f8f86",
+      "default": "#74c4b6",
       "label": "Summer leaf color",
       "tip": "The color of leaves that the game tints itself: oak, dark oak, jungle, acacia and mangrove."
     }
@@ -1593,6 +1602,33 @@
       "max": 3,
       "step": 0.05
     },
+    "GROVE": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Trees standing together",
+      "tip": "How many trees of commits made on one day stand together, before the rest of that day stands somewhere else. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 100,
+      "step": 1
+    },
+    "BY_AGE": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Oldest trees near the start",
+      "tip": "At 1 the oldest trees stand near the gem and the newest far away. At 0 all ages are mixed all over the city. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "NEAR_START": {
+      "kind": "slider",
+      "default": 1.8,
+      "label": "More trees near the start",
+      "tip": "How much more trees there are near the gem than far away. At 1 it is the same all over. Does nothing where the oldest stand near the start. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 0.1
+    },
     "BLEND": {
       "kind": "slider",
       "default": 1,
@@ -1701,6 +1737,88 @@
       "default": "minecraft:poplar_wood",
       "label": "Fall wood",
       "tip": "The trunks, branches and roots of commits made in September, October and November. Shows the next time the city is rebuilt."
+    }
+  },
+  "TREE_GLOW": {
+    "INSIDE": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Light inside trees",
+      "tip": "How bright the light hidden among the leaves is. At 0 trees are as dark as the night. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 15,
+      "step": 1
+    },
+    "EVERY": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Between lights in trees",
+      "tip": "How many blocks apart the lights hidden among the leaves are. Shows the next time the city is rebuilt.",
+      "min": 2,
+      "max": 12,
+      "step": 1
+    },
+    "LAMPS": {
+      "kind": "slider",
+      "default": 0.006,
+      "label": "Glowing blocks in leaves",
+      "tip": "How many of the outer leaves are a glowing block instead, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.002
+    },
+    "BERRIES": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Glow berries",
+      "tip": "How many of the leaves with nothing under them have glow berries hanging there, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "LONGEST": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Longest glow berries",
+      "tip": "How many blocks the longest glow berries hang down. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 12,
+      "step": 1
+    },
+    "LICHEN": {
+      "kind": "slider",
+      "default": 0.05,
+      "label": "Glowing lichen",
+      "tip": "How much of the bark has glowing lichen on it, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    }
+  },
+  "TREE_LAMPS": {
+    "WINTER": {
+      "kind": "block",
+      "default": "minecraft:pearlescent_froglight",
+      "label": "Winter glow",
+      "tip": "The glowing block among the leaves of commits made in December, January and February. Shows the next time the city is rebuilt."
+    },
+    "SPRING": {
+      "kind": "block",
+      "default": "minecraft:shroomlight",
+      "label": "Spring glow",
+      "tip": "The glowing block among the leaves of commits made in March, April and May. Shows the next time the city is rebuilt."
+    },
+    "SUMMER": {
+      "kind": "block",
+      "default": "minecraft:shroomlight",
+      "label": "Summer glow",
+      "tip": "The glowing block among the leaves of commits made in June, July and August. Shows the next time the city is rebuilt."
+    },
+    "FALL": {
+      "kind": "block",
+      "default": "minecraft:shroomlight",
+      "label": "Fall glow",
+      "tip": "The glowing block among the leaves of commits made in September, October and November. Shows the next time the city is rebuilt."
     }
   },
   "YOUNG_TREES": {
@@ -1867,6 +1985,62 @@
       "min": 0,
       "max": 6,
       "step": 0.1
+    }
+  },
+  "FIREFLY_PLACE": {
+    "LOWEST": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Lowest fireflies",
+      "tip": "How high the lowest fireflies fly, as a share of their tree's height.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "HIGHEST": {
+      "kind": "slider",
+      "default": 1.1,
+      "label": "Highest fireflies",
+      "tip": "How high the highest fireflies fly, as a share of their tree's height.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "NEAREST": {
+      "kind": "slider",
+      "default": 1.05,
+      "label": "Closest fireflies",
+      "tip": "How close to their tree fireflies can circle. 1 is right at the tips of its leaves.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "FARTHEST": {
+      "kind": "slider",
+      "default": 1.4,
+      "label": "Farthest fireflies",
+      "tip": "How far from their tree fireflies can circle. 1 is right at the tips of its leaves.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Firefly glow",
+      "tip": "How many times wider the light around a firefly is than the firefly itself.",
+      "min": 1,
+      "max": 8,
+      "step": 0.5
+    },
+    "MOST": {
+      "kind": "slider",
+      "default": 300,
+      "label": "Trees with fireflies",
+      "tip": "How many trees, nearest first, have their fireflies drawn at once.",
+      "min": 0,
+      "max": 2000,
+      "step": 50
     }
   }
 }

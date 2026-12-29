@@ -41,7 +41,7 @@ class ForestTest {
                 List.of("Ada"), "Fix it"));
     }
     RangeStat one = new RangeStat(1, 1);
-    return new Manifest(null, one, one, NOW.toString(), "sig", all);
+    return new Manifest(null, one, one, NOW.toString(), "sig", all, List.of());
   }
 
   private static List<BlockRect> built(City c) {
@@ -83,16 +83,37 @@ class ForestTest {
       }
   }
 
-  @Test
-  void theOldestStandNearestToTheStart() {
+  private static double[] thirds(TreeLook look) {
     City city = CityFactoryTest.city("weighted-200");
-    List<CityTree> trees = Forest.plant(city, repo(900, 6), LOOK);
+    List<CityTree> trees = Forest.plant(city, repo(900, 6), look);
     double x = (city.plaza().minX() + city.plaza().maxX()) / 2.0;
     double z = (city.plaza().minZ() + city.plaza().maxZ()) / 2.0;
     double[] thirds = new double[3];
     for (int i = 0; i < trees.size(); i++)
       thirds[i * 3 / trees.size()] += Math.hypot(trees.get(i).x() - x, trees.get(i).z() - z);
+    return thirds;
+  }
+
+  @Test
+  void theOldestCanStandNearestToTheStart() {
+    double[] thirds = thirds(order(1, LOOK.nearStart()));
     assertTrue(thirds[0] < thirds[1] && thirds[1] < thirds[2]);
+  }
+
+  /** The ones planted last still end up a bit farther, as the best places are gone by then. */
+  @Test
+  void otherwiseAllAgesAreMixed() {
+    double[] sorted = thirds(order(1, 1));
+    double[] mixed = thirds(order(0, 1));
+    assertTrue(mixed[2] / mixed[0] < (1 + sorted[2] / sorted[0]) / 2);
+  }
+
+  private static TreeLook order(double byAge, double nearStart) {
+    return new TreeLook(
+        LOOK.shown(), LOOK.low(), LOOK.high(), LOOK.halfLife(), LOOK.narrow(), LOOK.wide(),
+        LOOK.youngWidth(), LOOK.clear(), LOOK.hug(), LOOK.apart(), LOOK.together(), LOOK.grove(),
+        byAge, nearStart, LOOK.blend(), LOOK.woods(), LOOK.months(), LOOK.young(), LOOK.old(),
+        LOOK.glow());
   }
 
   @Test
@@ -132,7 +153,7 @@ class ForestTest {
   @Test
   void aRepoWithoutCommitsHasNoTrees() {
     RangeStat one = new RangeStat(1, 1);
-    Manifest none = new Manifest(null, one, one, null, "sig", Collections.emptyList());
+    Manifest none = new Manifest(null, one, one, null, "sig", Collections.emptyList(), List.of());
     assertTrue(Forest.plant(CityFactoryTest.city("one-file"), none, LOOK).isEmpty());
   }
 }

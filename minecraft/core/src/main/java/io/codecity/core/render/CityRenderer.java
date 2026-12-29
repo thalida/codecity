@@ -154,7 +154,7 @@ public final class CityRenderer {
   }
 
   /** How high the ground is where a tree stands, which may be in a chunk that isn't there yet. */
-  private int foot(CityTree t) {
+  public int foot(CityTree t) {
     int cx = t.x() >> 4;
     int cz = t.z() >> 4;
     double natural =

@@ -654,7 +654,6 @@ public final class LookAround implements FabricClientGameTest {
   /** A real repo's commits as trees around its city, one season after the other. */
   private static void forest(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
-    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
     City city = world.getServer().computeOnServer(LookAround::city);
     game.runOnClient(mc -> mc.options.renderDistance().set(12));
     for (int season = 0; season < 4; season++) {
@@ -718,7 +717,6 @@ public final class LookAround implements FabricClientGameTest {
   private static void trees(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
     game.runOnClient(mc -> fog(false));
-    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
     TreeLook look = SettingsLoader.trees();
     List<CityTree> ages = new ArrayList<>();
     double x = 6;
@@ -1448,7 +1446,7 @@ public final class LookAround implements FabricClientGameTest {
         City city =
             new City(
                 "failed", repo("a/b"), "", List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
-                List.of());
+                List.of(), List.of());
         CityRenderer r = new CityRenderer(
                 city, 0, SettingsLoader.plains(), Plains.Shape.FLAT, SettingsLoader.trees(), x -> true);
         for (int cx = 0; cx <= plot >> 4; cx++)

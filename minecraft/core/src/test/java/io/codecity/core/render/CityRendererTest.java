@@ -53,7 +53,7 @@ class CityRendererTest {
     for (CityBuilding b : buildings) bounds = bounds.union(b.base());
     for (CityStreet s : streets) bounds = bounds.union(s.base());
     RepoAddress repo = new RepoAddress("https://github.com/a/b", null);
-    return new City("a/b", repo, "sig", buildings, streets, PLAZA, bounds, List.of());
+    return new City("a/b", repo, "sig", buildings, streets, PLAZA, bounds, List.of(), List.of());
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
@@ -238,7 +238,7 @@ class CityRendererTest {
       City c =
           new City(
               "a/b", bare.repo(), "sig", bare.buildings(), bare.streets(), bare.plaza(),
-              bare.bounds(), List.of(tree));
+              bare.bounds(), List.of(tree), List.of());
       CityRenderer r = new CityRenderer(c, 0, LAND, HILLS, LOOK, b -> true);
       BlockRect area = new BlockRect(x - 48, -148, x + 48, -52);
       Map<Pos, String> with = draw(r, area);
