@@ -310,7 +310,8 @@ public final class PictureRenderer {
     if (h == null || h.painted == null) return;
     float bright = (float) (h.file.marks() ? as.patternLight() : as.imageLight());
     int least = LightCoordsUtil.pack(Math.round(LightEngine.MAX_LEVEL * bright), 0);
-    int color = ARGB.color((int) Math.round(255 * clear), 0xFFFFFF);
+    int color =
+        ARGB.color((int) Math.round(255 * clear), ARGB.scaleRGB(0xFFFFFF, (float) as.lit(i.age())));
     frame
         .submitNodeCollector()
         .submitCustomGeometry(

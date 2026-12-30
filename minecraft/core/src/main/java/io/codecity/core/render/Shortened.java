@@ -74,6 +74,22 @@ public final class Shortened {
     return out;
   }
 
+  /**
+   * The first few lines of something longer, the last ending in dots if there was more.
+   *
+   * @param most how many lines, at least 1
+   */
+  public static List<String> start(
+      List<String> lines, int most, double room, ToDoubleFunction<String> width) {
+    if (lines.size() <= most) return lines;
+    List<String> out = new ArrayList<>(lines.subList(0, most));
+    String last = out.removeLast();
+    while (!last.isEmpty() && width.applyAsDouble(last + LEFT_OUT) > room)
+      last = last.substring(0, last.offsetByCodePoints(last.length(), -1)).stripTrailing();
+    out.add(last + LEFT_OUT);
+    return out;
+  }
+
   private static String more(int left) {
     return left == 0 ? "" : " and " + left + " more";
   }

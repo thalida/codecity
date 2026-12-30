@@ -102,9 +102,9 @@ public final class Palette {
     return Collections.unmodifiableMap(sure);
   }
 
-  /** Whether a label says itself how many blocks change together. */
-  public boolean hasOwnPatch(String label) {
-    return patches.containsKey(label);
+  /** How many blocks of a label change together, if it says so itself. */
+  public Optional<Integer> ownPatch(String label) {
+    return Optional.ofNullable(patches.get(label));
   }
 
   /**

@@ -14,6 +14,7 @@ import io.codecity.core.city.Picture;
  * @param imageLight from 0, black, to 1, as bright as the file
  * @param most how many buildings show theirs at once, the nearest first
  * @param pixels how many each block of a picture has along a side
+ * @param dims how fast they go dark as their building wears, from 0, never
  * @param uneven how many blocks the wall may be behind one, on average
  */
 public record PictureSettings(
@@ -27,7 +28,17 @@ public record PictureSettings(
     double patternLight,
     int most,
     int pixels,
+    double dims,
     double uneven) {
+  /**
+   * How much of its light one keeps.
+   *
+   * @param age how worn its building is, from 0 to 100
+   */
+  public double lit(double age) {
+    return Math.pow(1 - Math.clamp(age / 100, 0, 1), dims);
+  }
+
   public boolean shows(Picture kind) {
     return switch (kind) {
       case NONE -> false;

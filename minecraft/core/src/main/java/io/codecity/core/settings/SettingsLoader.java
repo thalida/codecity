@@ -343,6 +343,11 @@ public final class SettingsLoader {
     return number(world, "FILE_CARD", "WIDE");
   }
 
+  /** How many lines of a commit's message a card has. */
+  public static int fileCardMessage() {
+    return (int) number(world, "FILE_CARD", "MESSAGE");
+  }
+
   /** How clear the mark is that something reaches next, from 0 to 1. */
   public static double fileCardAhead() {
     return number(world, "FILE_CARD", "AHEAD");
@@ -853,6 +858,7 @@ public final class SettingsLoader {
         Math.min(1, number(world, web, "DATA_EMISSION")),
         (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
+        number(world, own, "DIMS"),
         number(world, own, "UNEVEN"));
   }
 

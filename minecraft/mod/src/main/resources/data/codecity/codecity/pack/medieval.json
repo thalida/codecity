@@ -3397,7 +3397,7 @@
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -3406,16 +3406,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [
@@ -7769,7 +7761,7 @@
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -7778,16 +7770,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [
@@ -12035,7 +12019,7 @@
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -12044,16 +12028,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [
@@ -16291,7 +16267,7 @@
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -16300,16 +16276,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [

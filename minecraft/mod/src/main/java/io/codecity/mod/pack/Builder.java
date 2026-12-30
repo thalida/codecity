@@ -3,6 +3,7 @@ package io.codecity.mod.pack;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Turns a building from a pack into the blocks of one file's building. */
 public final class Builder {
@@ -153,31 +155,31 @@ public final class Builder {
   }
 
   /**
-   * One spot for each lamp: glowing blocks that touch and share a label go out together, unless the
-   * label has its own patch size.
+   * One spot for each lamp: glowing blocks that touch and share a label go out together. With a
+   * patch size of its own that is only for what is about as small as a patch, such as one window.
    */
   private static Map<BlockPos, BlockPos> lamps(
       Building b, Map<BlockPos, BlockPos> grown, Palette palette) {
     Map<BlockPos, String> glows = new HashMap<>();
     grown.forEach(
         (to, from) -> {
-          String label = b.label(from);
-          if (b.blocks().get(from).getLightEmission() > 0 && !palette.hasOwnPatch(label))
-            glows.put(to, label);
+          if (b.blocks().get(from).getLightEmission() > 0) glows.put(to, b.label(from));
         });
     Map<BlockPos, BlockPos> out = new HashMap<>();
+    Set<BlockPos> seen = new HashSet<>();
     // In order, so a lamp has the same spot on every computer.
     for (BlockPos first : glows.keySet().stream().sorted().toList()) {
-      if (out.putIfAbsent(first, first) != null) continue;
-      Deque<BlockPos> next = new ArrayDeque<>(List.of(first));
-      while (!next.isEmpty()) {
-        BlockPos p = next.remove();
+      if (!seen.add(first)) continue;
+      List<BlockPos> lamp = new ArrayList<>(List.of(first));
+      for (int i = 0; i < lamp.size(); i++)
         for (Direction d : Direction.values()) {
-          BlockPos to = p.relative(d);
-          if (glows.get(p).equals(glows.get(to)) && out.putIfAbsent(to, first) == null)
-            next.add(to);
+          BlockPos to = lamp.get(i).relative(d);
+          if (glows.get(first).equals(glows.get(to)) && seen.add(to)) lamp.add(to);
         }
-      }
+      int most = palette.ownPatch(glows.get(first)).map(p -> p == 1 ? 1 : 2 * p).orElse(0);
+      BoundingBox all = BoundingBox.encapsulatingPositions(lamp).orElseThrow();
+      int size = Math.max(all.getXSpan(), Math.max(all.getYSpan(), all.getZSpan()));
+      if (most == 0 || size <= most) lamp.forEach(p -> out.put(p, first));
     }
     return out;
   }

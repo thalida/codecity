@@ -68,6 +68,15 @@ class ShortenedTest {
   }
 
   @Test
+  void aLongTextKeepsItsFirstLines() {
+    List<String> lines = List.of("one two", "three", "four");
+    assertEquals(lines, Shortened.start(lines, 3, 7, String::length));
+    assertEquals(List.of("one two", "three\u2026"), Shortened.start(lines, 2, 7, String::length));
+    assertEquals(List.of("one tw\u2026"), Shortened.start(lines, 1, 7, String::length));
+    assertEquals(List.of("one\u2026"), Shortened.start(lines, 1, 5, String::length));
+  }
+
+  @Test
   void neverCutsALetterInHalf() {
     String cut = Shortened.of("\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00", 5, String::length);
     assertEquals("\ud83d\ude00\u2026\ud83d\ude00", cut);

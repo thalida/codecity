@@ -66,6 +66,7 @@ A pack is whole buildings, labels and palettes.
    blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
    A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one,
+   3 for windows, where all of a small one goes dark together,
    or 0 for what is alike in the whole building and goes through its blocks in turn with age.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
@@ -173,8 +174,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
    (glass with a label of its own, such as a hologram, keeps its own color), with the game's invisible light right behind it. The mod draws the
    glass glowing, as brightly as that light. Everything else inside is solid black, so a hole
-   in an old wall shows black too. Each light fades on its own as the file ages, until the oldest are
-   out.
+   in an old wall shows black too. Windows go dark one after another as the
+   file ages, and all are by 50, when the first holes come.
    `tools/write.py` does this for every style, and each palette says how bright the light is at each
    age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is

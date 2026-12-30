@@ -1982,22 +1982,8 @@
           ],
           "50": [
             {
-              "block": "verdant_froglight",
-              "percent": 60
-            },
-            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "verdant_froglight",
-              "percent": 5
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 25
+              "percent": 30
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
@@ -2007,10 +1993,20 @@
               "block": "waxed_oxidized_copper_bulb[lit=false]",
               "percent": 35
             }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 10
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 90
+            }
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -2019,16 +2015,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [
@@ -4740,22 +4728,8 @@
           ],
           "50": [
             {
-              "block": "verdant_froglight",
-              "percent": 60
-            },
-            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "verdant_froglight",
-              "percent": 5
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 25
+              "percent": 30
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
@@ -4765,10 +4739,20 @@
               "block": "waxed_oxidized_copper_bulb[lit=false]",
               "percent": 35
             }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 10
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 90
+            }
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -4777,16 +4761,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [
@@ -7510,22 +7486,8 @@
           ],
           "50": [
             {
-              "block": "verdant_froglight",
-              "percent": 60
-            },
-            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "verdant_froglight",
-              "percent": 5
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 25
+              "percent": 30
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
@@ -7535,10 +7497,20 @@
               "block": "waxed_oxidized_copper_bulb[lit=false]",
               "percent": 35
             }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 10
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 90
+            }
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -7547,16 +7519,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [
@@ -10272,22 +10236,8 @@
           ],
           "50": [
             {
-              "block": "verdant_froglight",
-              "percent": 60
-            },
-            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "100": [
-            {
-              "block": "verdant_froglight",
-              "percent": 5
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 25
+              "percent": 30
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
@@ -10297,10 +10247,20 @@
               "block": "waxed_oxidized_copper_bulb[lit=false]",
               "percent": 35
             }
+          ],
+          "100": [
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 10
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "percent": 90
+            }
           ]
         },
         "window light": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light[level=15]",
@@ -10309,16 +10269,8 @@
           ],
           "50": [
             {
-              "block": "light[level=11]",
-              "percent": 30
-            },
-            {
-              "block": "light[level=8]",
-              "percent": 40
-            },
-            {
-              "block": "light[level=5]",
-              "percent": 30
+              "block": "air",
+              "percent": 100
             }
           ],
           "100": [

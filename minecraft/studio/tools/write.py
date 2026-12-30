@@ -30,7 +30,8 @@ LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concr
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
 # The invisible light behind the glass says how brightly the mod draws it, and goes dark window by window.
 OWN=('patch','sure')  # what a row says besides its ages
-DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},
+# Windows go dark one after another, and all are by the age the first holes come.
+DIMS={'window light':{'patch':3,0:['light[level=15]'],50:['air'],100:['air']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},

@@ -490,6 +490,12 @@ def bulbs(new):
     return {"patch": 1, 0: [new], 50: [(new, 60), (weathered, 40)], 100: [(new, 5), (weathered, 25), (oxidized + "true]", 35), (oxidized + "false]", 35)]}
 
 
+def board_lights(new):
+    """The same for the frame of a billboard, which goes dark sooner, like the picture in it."""
+    weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
+    return {"patch": 1, 0: [new], 50: [(weathered, 30), (oxidized + "true]", 35), (oxidized + "false]", 35)], 100: [(oxidized + "true]", 10), (oxidized + "false]", 90)]}
+
+
 def thing(wide, deep, blocks, often=1):
     """Something that stands along a road. blocks says what is where: x runs along the road, y is 1 on
     the ground, and z counts from the edge of the road, which it has its back to."""

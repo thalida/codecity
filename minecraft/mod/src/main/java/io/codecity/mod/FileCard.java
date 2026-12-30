@@ -29,6 +29,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Style;
@@ -386,17 +387,19 @@ public final class FileCard {
   private static List<Card.Side> cards(CityForest.Standing of, int room) {
     Commit commit = of.tree().commit();
     List<String> title = new ArrayList<>();
-    Minecraft.getInstance()
-        .font
-        .getSplitter()
+    Font font = Minecraft.getInstance().font;
+    double line = Card.line(room, SettingsLoader.fileCardName());
+    font.getSplitter()
         .splitLines(
-            commit.subject(), (int) Card.line(room, SettingsLoader.fileCardName()), Style.EMPTY,
+            commit.subject(), (int) line, Style.EMPTY,
             false, (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
     // Its tree stands with the others of this folder.
     String where = commit.folder().isEmpty() ? null : commit.folder();
     return cards(
         Card.Mark.sheet(COMMIT, WHITE),
-        about("Commit", title, "Mostly in ", where, made(commit, room), room),
+        about(
+            "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
+            "Mostly in ", where, made(commit, room), room),
         Stream.concat(headed("Tree", grew(of.tree())).stream(),
                 headed(authors(commit.authors()), allays(commit.authors())).stream()).toList());
   }
@@ -529,14 +532,14 @@ public final class FileCard {
         List.of(Card.Row.main(leaf, kind, why("committed in " + month))),
         List.of(
             Card.Row.main(
-                Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
-                why(FileFacts.age(tree.commit(), LocalDate.now()))),
-            Card.Row.of(new Card.Bar(steps, tree.grown()))),
-        List.of(
-            Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),
                 wide ? "Wide canopy" : "Slim canopy",
-                why(FileFacts.count(tree.commit().files(), "file")))));
+                why(FileFacts.count(tree.commit().files(), "file")))),
+        List.of(
+            Card.Row.main(
+                Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
+                why(FileFacts.age(tree.commit(), LocalDate.now()))),
+            Card.Row.of(new Card.Bar(steps, tree.grown()))));
   }
 
   /** Whose allays fly around a tree, and what made them the size they are. */
