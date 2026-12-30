@@ -202,6 +202,7 @@ public final class SettingsLoader {
         number(world, own, "BRIGHT"),
         value(world, own, "OUTLINE").getAsBoolean(),
         rgb(value(world, own, "COLOR")),
+        number(world, own, "DELAY"),
         number(world, own, "FADE"),
         number(world, own, "FADE_OUT"));
   }
@@ -210,11 +211,6 @@ public final class SettingsLoader {
   public static double fileCardDistance(boolean flying) {
     boolean shown = value(world, "FILE_CARD", "SHOWN").getAsBoolean();
     return shown ? number(world, "FILE_CARD", flying ? "FLYING" : "DISTANCE") : 0;
-  }
-
-  /** For how many seconds someone has to look at one thing before its card shows. */
-  public static double fileCardDelay() {
-    return number(world, "FILE_CARD", "DELAY");
   }
 
   public static boolean fileCardPointsToFront() {
@@ -315,9 +311,19 @@ public final class SettingsLoader {
     return value(world, "LANDMARKS", "SHOWN").getAsBoolean();
   }
 
-  /** How many of the biggest folders are landmarks. */
+  /** How many folders are landmarks at once. */
   public static int landmarkFolders() {
     return (int) number(world, "LANDMARKS", "MOST");
+  }
+
+  /** How much bigger folders count as closer than they are, from 0 to 1. */
+  public static double landmarkPull() {
+    return number(world, "LANDMARKS", "PULL");
+  }
+
+  /** How many seconds a landmark takes to come or go. */
+  public static double landmarkFade() {
+    return number(world, "LANDMARKS", "FADE");
   }
 
   public static boolean landmarkNames() {
@@ -506,13 +512,11 @@ public final class SettingsLoader {
         number(world, own, "FARTHEST"),
         number(world, own, "TILT"),
         value(world, own, "MOST").getAsInt(),
-        value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
-            ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
-            : 0,
-        number(world, own, "RING"),
+        number(world, own, "DASH"),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
         number(world, own, "TRAIL"),
+        number(world, own, "TRAIL_LIT"),
         number(world, own, "SPARKLES"),
         number(world, own, "SPARKLE_SIZE"),
         number(world, own, "SPARKLE_WHITE"),

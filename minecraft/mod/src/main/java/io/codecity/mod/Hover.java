@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
-/** Lights up what someone looks at, before its card shows, only for whoever looks at it. */
+/** Lights up what someone looks at, along with its card, only for whoever looks at it. */
 @Environment(EnvType.CLIENT)
 public final class Hover {
   /** How lit each is, from 0 to 1. */

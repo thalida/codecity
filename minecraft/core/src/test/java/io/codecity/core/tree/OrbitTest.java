@@ -11,6 +11,16 @@ import org.junit.jupiter.api.Test;
 class OrbitTest {
   private static final TreeLook LOOK = SettingsLoader.trees();
 
+  @Test
+  void isLowestWhereItSays() {
+    for (double tilt : new double[] {-0.8, -0.1, 0.1, 0.8}) {
+      Orbit orbit = new Orbit(0, 0, 5, 20, tilt, 1);
+      double low = orbit.at(orbit.lowest()).y();
+      for (double turn = 0; turn < 2 * Math.PI; turn += 0.1)
+        assertTrue(orbit.at(turn).y() >= low - 1e-9, "tilted " + tilt);
+    }
+  }
+
   /** Close around every season's trees, and never through their leaves. */
   @Test
   void clearsTheLeavesItPassesAndNoMore() {

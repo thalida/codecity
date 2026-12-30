@@ -33,6 +33,8 @@ dependencies {
     runtimeOnly fileTree(layout.buildDirectory.dir('server-icu')) { builtBy copyServerIcu }
 }
 
+loom { accessWidenerPath = file('src/main/resources/codecity.accesswidener') }
+
 fabricApi {
     configureTests {
         createSourceSet = true

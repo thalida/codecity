@@ -63,6 +63,11 @@ public record Orbit(double x, double z, double far, double high, double tilt, do
     return new Orbit(x, z, far * wider + size / 2, high, tilt, way).lifted();
   }
 
+  /** Where it is lowest, in radians. */
+  public double lowest() {
+    return way - Math.copySign(Math.PI / 2, tilt);
+  }
+
   /** @param turn how far along, in radians */
   public Place at(double turn) {
     double y = high + Math.sin(turn - way) * Math.sin(tilt) * far;

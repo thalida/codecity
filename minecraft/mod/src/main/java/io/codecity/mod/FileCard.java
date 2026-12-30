@@ -10,8 +10,6 @@ import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,15 +20,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector2f;
+import org.joml.Vector3f;
 
 /**
  * A card along the top of the screen about the file whose building someone looks at, the folder
@@ -59,18 +62,19 @@ public final class FileCard {
   private static final String BETWEEN = "  ·  ";
   private static final String PART = "The card";
 
-  private static CityIcons.Icon seen;
-  private static CityIcons.Street on;
-  private static CityForest.Standing tree;
-  /** What someone looks at, which the card is about once that stays the same for long enough. */
+  /** What the card is about, or null. */
+  private static Object about;
+  /** What someone looks at, which gets picked once that stays the same for long enough. */
   private static Object next;
   private static int ticks;
   private static List<CityIcons.Icon> seenIn = List.of();
   /** What the card on the screen is about, which it still is while it slides out. */
   private static Object shown;
-  /** How wide the picture of an allay is, and the game's picture that its parts are from. */
-  private static final int ALLAY = 13;
-  private static final int ALLAY_SHEET = 32;
+  /** The room for the picture of an allay, and how far it turns from facing the reader. */
+  private static final int ALLAY = 14;
+  private static final float ALLAY_TURNS = -25;
+  /** How many blocks fit in that room, with wings and all. */
+  private static final float ALLAY_BLOCKS = 0.8f;
 
   /** How far in it is, from 0 to 1, and when that was worked out. */
   private static double in;
@@ -115,19 +119,15 @@ public final class FileCard {
     if (city != seenIn || most == 0 || eye == null || city.isEmpty()) {
       seenIn = city;
       next = null;
-      seen = null;
-      on = null;
-      tree = null;
+      about = null;
       return;
     }
     Object now = target(city, eye, most, flying);
     ticks = now == next ? ticks + 1 : 0;
     next = now;
-    // The last card stays until then, so it doesn't flicker as someone looks around.
-    if (ticks < SettingsLoader.fileCardDelay() * SharedConstants.TICKS_PER_SECOND) return;
-    seen = now instanceof CityIcons.Icon file ? file : null;
-    on = now instanceof CityIcons.Street street ? street : null;
-    tree = now instanceof CityForest.Standing standing ? standing : null;
+    // The last one stays until then, so nothing flickers as someone looks around.
+    if (ticks < SettingsLoader.hover().delay() * SharedConstants.TICKS_PER_SECOND) return;
+    about = now;
   }
 
   /** What someone looks at, or else the street they're on if asked, or null. */
@@ -159,29 +159,29 @@ public final class FileCard {
         .orElse(null);
   }
 
-  /** What someone looks at now, which the card may still be waiting for, or null. */
+  /** What someone has looked at for long enough to show it, or null. */
   static Object lookedAt() {
-    return next;
+    return about;
   }
 
   /** The file the card is about, or null. */
   static CityIcons.Icon file() {
-    return seen;
+    return about instanceof CityIcons.Icon file ? file : null;
   }
 
   /** The folder the card is about, or null. */
   static CityIcons.Street street() {
-    return on;
+    return about instanceof CityIcons.Street street ? street : null;
   }
 
   /** The tree the card is about, or null. */
   static CityForest.Standing tree() {
-    return tree;
+    return about instanceof CityForest.Standing standing ? standing : null;
   }
 
   private static CityIcons.Icon file(List<CityIcons.Icon> city, BlockPos at) {
     // Mostly the same one as a moment ago, and a city can have very many.
-    if (seen != null && isOf(seen, at)) return seen;
+    if (about instanceof CityIcons.Icon last && isOf(last, at)) return last;
     for (CityIcons.Icon i : city) if (isOf(i, at)) return i;
     return null;
   }
@@ -221,8 +221,7 @@ public final class FileCard {
     Minecraft mc = Minecraft.getInstance();
     Entity eye = mc.getCameraEntity();
     if (eye == null) return;
-    Object now = Stream.of(seen, on, tree).filter(Objects::nonNull).findFirst().orElse(null);
-    if (!slides(now)) return;
+    if (!slides(about)) return;
     // It comes in from the side it is on, or from above in the middle, as far as it can be big.
     double out = 1 - in * in;
     double aside = 2 * SettingsLoader.fileCardPlace() - 1;
@@ -391,7 +390,7 @@ public final class FileCard {
     }
     if (told > 0) y += apart - spare;
     if (!says.people.isEmpty()) {
-      allay(g, y - 1);
+      allay(g, y + letters / 2f - 1);
       g.text(font, thanks, ALLAY + GAP, y, quiet, false);
       y += LINE;
     }
@@ -473,26 +472,21 @@ public final class FileCard {
     g.pose().popMatrix();
   }
 
-  /** One of those that fly around trees, from the front, out of the game's own picture of it. */
-  private static void allay(GuiGraphicsExtractor g, int y) {
-    g.pose().pushMatrix();
-    g.pose().translate(0, y);
-    part(g, 0, 5, 4, 5, 16, 22, 8, 5, true);
-    part(g, 9, 5, 4, 5, 16, 22, 8, 5, false);
-    part(g, 5, 5, 3, 5, 2, 18, 3, 5, false);
-    part(g, 5, 5, 3, 4, 2, 12, 3, 4, false);
-    part(g, 4, 5, 1, 4, 25, 2, 1, 4, false);
-    part(g, 8, 5, 1, 4, 25, 8, 1, 4, false);
-    part(g, 4, 0, 5, 5, 5, 5, 5, 5, false);
-    g.pose().popMatrix();
-  }
-
-  private static void part(
-      GuiGraphicsExtractor g, int x, int y, int wide, int high, int u, int v, int across, int down,
-      boolean mirrored) {
-    g.blit(
-        GuiPipeline.TEXTURED, Allays.BLUE, x, y, mirrored ? u + across : u, v, wide, high,
-        mirrored ? -across : across, down, ALLAY_SHEET, ALLAY_SHEET, WHITE);
+  /** One of those that fly around trees, drawn by the game as it draws mobs on its screens. */
+  private static void allay(GuiGraphicsExtractor g, float middle) {
+    AllayRenderState state = new AllayRenderState();
+    state.entityType = EntityTypes.ALLAY;
+    state.bodyRot = 180 + ALLAY_TURNS;
+    state.boundingBoxHeight = EntityTypes.ALLAY.getHeight();
+    // The game places these on the whole screen, not on what is moved and scaled.
+    float scale = g.pose().m00();
+    Vector2f at = g.pose().transformPosition(ALLAY / 2f, middle, new Vector2f());
+    int half = Math.round(ALLAY * scale / 2);
+    int x = Math.round(at.x);
+    int y = Math.round(at.y);
+    g.entity(
+        state, ALLAY * scale / ALLAY_BLOCKS, new Vector3f(0, state.boundingBoxHeight / 2, 0),
+        new Quaternionf().rotateZ(Mth.PI), null, x - half, y - half, x + half, y + half);
   }
 
   private static void icon(GuiGraphicsExtractor g, FileIcons.Spot s, int color, int size) {

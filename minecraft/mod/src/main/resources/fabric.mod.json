@@ -16,6 +16,7 @@
     "client": ["io.codecity.mod.CodeCityModClient"]
   },
   "mixins": ["codecity.mixins.json"],
+  "accessWidener": "codecity.accesswidener",
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.4.1",

@@ -8,10 +8,12 @@ import io.codecity.core.city.AuthorColors;
 import io.codecity.core.render.Trees;
 import io.codecity.core.scan.Author;
 import io.codecity.core.settings.AllayLook;
+import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import io.codecity.core.tree.Orbit;
+import io.codecity.core.tree.Swoop;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.animal.allay.AllayModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.AllayRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
@@ -58,8 +61,6 @@ public final class Allays {
   private static final int LOOKS_EVERY = 10;
   /** How many more are kept than are drawn, for whoever is quick in between. */
   private static final double SPARE = 1.2;
-  /** How many straight pieces the line along a path is made of. */
-  private static final int PIECES = 96;
   /** The pictures the game's own sparkles go through as they go out. */
   private static final List<Identifier> GLITTER =
       IntStream.rangeClosed(0, 7)
@@ -70,6 +71,7 @@ public final class Allays {
       Identifier.withDefaultNamespace("textures/entity/allay/allay.png");
   /** The same without its own blue, which would muddy the color of an author. */
   private static final Identifier PALE = CodeCityMod.id("allay");
+  private static final RenderType GLOWING = RenderTypes.outline(BLUE);
   /** How fast the game's own ones are taken to fly, which makes them lean ahead a little. */
   private static final float LEANS = 0.15f;
   private static final int TICKS = 20;
@@ -166,10 +168,14 @@ public final class Allays {
         t.tree().x() + 0.5, t.foot() + 1 + t.tree().height() / 2, t.tree().z() + 0.5);
   }
 
-  /** The way one flies: around its tree, starting somewhere, and either way around. */
-  private record Path(String who, Orbit orbit, double phase, int way) {
+  /**
+   * The way one flies: around its tree, starting somewhere, and either way around.
+   *
+   * @param swoop how it speeds up and slows down, counted from the lowest part of its orbit
+   */
+  private record Path(String who, Orbit orbit, Swoop swoop, double phase, int way) {
     Vector3f at(double turn) {
-      Orbit.Place at = orbit.at(turn);
+      Orbit.Place at = orbit.at(orbit.lowest() + way * turn);
       return new Vector3f((float) at.x() + 0.5f, (float) at.y(), (float) at.z() + 0.5f);
     }
   }
@@ -184,7 +190,8 @@ public final class Allays {
       double high = tree.height() * Mth.lerp(own.nextDouble(), look.low(), look.high());
       double tilt = Math.toRadians(look.tilt() * (2 * own.nextDouble() - 1));
       Orbit orbit = Orbit.around(parts, high, tilt, own.nextDouble(2 * Math.PI));
-      out.add(new Path(who, orbit.times(wide, size(look, who)), phase, own.nextBoolean() ? 1 : -1));
+      orbit = orbit.times(wide, size(look, who));
+      out.add(new Path(who, orbit, look.swoop(tilt), phase, own.nextBoolean() ? 1 : -1));
     }
     return out;
   }
@@ -222,21 +229,10 @@ public final class Allays {
       Vector3f foot = foot(n);
       for (Path path : paths(n.what().tree(), look)) {
         fly(frame, look, now, clear, lit, path, foot);
-        trail(sparkles, look, now, n.away(), clear, path, foot);
+        trail(sparkles, look, now, n.away(), clear * look.trailLight(lit), path, foot);
       }
     }
     var to = frame.submitNodeCollector();
-    if (look.line() > 0)
-      to.submitCustomGeometry(
-          frame.poseStack(), RenderTypes.debugQuads(),
-          (p, lines) -> {
-            for (var n : shown) {
-              double lit = Hover.of(n.what());
-              if (lit == 0) continue;
-              for (Path path : paths(n.what().tree(), look))
-                line(p, lines, look, path, foot(n), lit);
-            }
-          });
     Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, 1, 0));
     for (int i = 0; i < GLITTER.size(); i++) {
@@ -253,8 +249,9 @@ public final class Allays {
     return new Vector3f(n.at()).sub(0.5f, (float) n.what().tree().height() / 2, 0.5f);
   }
 
-  private static double turn(AllayLook look, double now, Path path) {
-    return path.phase + now * look.speed() * path.way;
+  /** How far along it would be at one speed. */
+  private static double even(AllayLook look, double now, Path path) {
+    return path.phase + now * look.speed();
   }
 
   private static float bob(AllayLook look, double now, Path path) {
@@ -268,14 +265,14 @@ public final class Allays {
   private static void fly(
       LevelSubmitContext frame, AllayLook look, double now, double clear, double lit,
       Path path, Vector3f foot) {
-    double turn = turn(look, now, path);
+    double turn = path.swoop.turn(even(look, now, path));
     Vector3f at = path.at(turn).add(foot).add(0, bob(look, now, path), 0);
-    Vector3f ahead = path.at(turn + path.way * 0.01).sub(path.at(turn));
+    Vector3f ahead = path.at(turn + 0.01).sub(path.at(turn));
     double high = size(look, path.who) * SettingsLoader.hover().size(lit);
     float size = (float) high / EntityTypes.ALLAY.getHeight();
     AllayRenderState state = new AllayRenderState();
     state.ageInTicks = (float) ((now + path.phase) * TICKS % 100_000);
-    state.walkAnimationSpeed = LEANS;
+    state.walkAnimationSpeed = LEANS * (float) path.swoop.pace(turn);
     PoseStack pose = frame.poseStack();
     pose.pushPose();
     pose.translate(at.x, at.y - high / 2, at.z);
@@ -287,6 +284,14 @@ public final class Allays {
         .submitModel(
             model(), state, pose, RenderTypes.eyes(PALE), LightCoordsUtil.FULL_BRIGHT,
             OverlayTexture.NO_OVERLAY, ARGB.color((int) (255 * clear), color(path.who)), null, 0);
+    HoverLook hover = SettingsLoader.hover();
+    // The game's own line can't fade, so it comes and goes halfway, with the one around its tree.
+    if (hover.outline() && lit >= 0.5)
+      frame
+          .submitNodeCollector()
+          .submitModel(
+              model(), state, pose, GLOWING, LightCoordsUtil.FULL_BRIGHT,
+              OverlayTexture.NO_OVERLAY, -1, null, ARGB.opaque(hover.color()));
     pose.popPose();
   }
 
@@ -321,11 +326,13 @@ public final class Allays {
     int hue = author(path.who).hue();
     double loop = 2 * Math.PI * path.orbit.far();
     int places = look.places(loop, away);
-    // From its back on, so they don't cover it.
-    double from = size(look, path.who) / 2 / loop * places;
     double grows = look.grows(away);
-    // How many places it has passed, whichever way it goes.
-    double passed = turn(look, now, path) * path.way / (2 * Math.PI) * places;
+    // As long after each other, so they are farther apart where it flew fast.
+    double even = even(look, now, path);
+    double passed = even / (2 * Math.PI) * places;
+    // From its back on, so they don't cover it.
+    double back = path.swoop.turn(even) - size(look, path.who) / 2 / path.orbit.far();
+    double from = passed - path.swoop.even(back) / (2 * Math.PI) * places;
     double many = places * look.trail();
     for (long place = (long) Math.floor(passed - from); passed - place < many; place--) {
       double age = (passed - place) / many;
@@ -333,7 +340,7 @@ public final class Allays {
       SplittableRandom luck = new SplittableRandom(path.who.hashCode() * 31L + spot);
       double left = now - (passed - place) * 2 * Math.PI / places / Math.max(1e-6, look.speed());
       Vector3f at =
-          path.at(path.way * 2 * Math.PI * place / places)
+          path.at(path.swoop.turn(2 * Math.PI * place / places))
               .add(foot)
               .add(0, bob(look, left, path), 0);
       double drift = look.drift() * age * grows;
@@ -342,7 +349,7 @@ public final class Allays {
           (float) (drift * (2 * luck.nextDouble() - 1)),
           (float) (drift * (2 * luck.nextDouble() - 1)));
       double light = look.light(now, luck.nextDouble(2 * Math.PI)) * (1 - age);
-      int clear = (int) (255 * seen * Math.clamp(light, 0, 1));
+      int clear = (int) (255 * Math.clamp(seen * light, 0, 1));
       if (clear == 0) continue;
       float half = (float) (look.sparkle() * grows * (1 - age / 2) / 2);
       int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
@@ -350,35 +357,6 @@ public final class Allays {
       int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
       out.get((int) (age * GLITTER.size())).add(new Sparkle(at, half, ARGB.color(clear, own)));
     }
-  }
-
-  /** The whole path of one, like the line around its tree. */
-  private static void line(
-      PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vector3f foot, double lit) {
-    int color = ARGB.color((int) (255 * lit * look.ring()), SettingsLoader.hover().color());
-    Vector3f was = path.at(0).add(foot);
-    Vector3f wasOut = side(path, 0, was, look);
-    for (int i = 1; i <= PIECES; i++) {
-      double turn = 2 * Math.PI * i / PIECES;
-      Vector3f at = path.at(turn).add(foot);
-      Vector3f out = side(path, turn, at, look);
-      for (Vector3f v :
-          new Vector3f[] {
-            new Vector3f(was).sub(wasOut), new Vector3f(was).add(wasOut),
-            new Vector3f(at).add(out), new Vector3f(at).sub(out)
-          }) to.addVertex(p, v.x, v.y, v.z).setColor(color);
-      was = at;
-      wasOut = out;
-    }
-  }
-
-  /** From the middle of the line to its edge, across what the eye sees of it. */
-  private static Vector3f side(Path path, double turn, Vector3f at, AllayLook look) {
-    float step = (float) (2 * Math.PI / PIECES);
-    Vector3f along = path.at(turn + step).sub(path.at(turn - step));
-    double thick = look.line() * look.grows(at.length());
-    Vector3f across = along.cross(at);
-    return across.lengthSquared() == 0 ? across : across.normalize((float) thick / 2);
   }
 
   private static void square(

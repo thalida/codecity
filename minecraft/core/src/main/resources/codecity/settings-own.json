@@ -274,15 +274,6 @@
       "label": "Street when looking down",
       "tip": "While a street's name shows on the ground in front of your feet, that street is picked, unless you look at something else."
     },
-    "DELAY": {
-      "kind": "slider",
-      "default": 0.1,
-      "label": "Card delay",
-      "tip": "How many seconds you have to look at something before its card shows. 0 shows it right away.",
-      "min": 0,
-      "max": 3,
-      "step": 0.05
-    },
     "DOOR": {
       "kind": "toggle",
       "default": true,
@@ -1246,16 +1237,34 @@
       "kind": "toggle",
       "default": true,
       "label": "Show landmarks",
-      "tip": "Marks the gem and the biggest folders on Minecraft's locator bar, over your hotbar, in the colors of the gem. A marker moves as you turn, and is in the middle when you face its landmark."
+      "tip": "Marks the gem and the folders around you on Minecraft's locator bar, over your hotbar, in the colors of the gem. A marker is in the middle while you look at any part of its street, and else shows which way to turn."
     },
     "MOST": {
       "kind": "slider",
-      "default": 6,
+      "default": 8,
       "label": "Landmark folders",
-      "tip": "How many of the biggest folders are landmarks. The gem always is one.",
+      "tip": "How many folders are landmarks at once, mostly the closest. The gem always is one.",
       "min": 0,
       "max": 20,
       "step": 1
+    },
+    "PULL": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Pull of big folders",
+      "tip": "How much farther away bigger folders can be and still be landmarks. At 0 only the closest folders are.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "FADE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Landmarks fade in",
+      "tip": "How many seconds a landmark takes to come or go on the bar.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
     },
     "NAMES": {
       "kind": "toggle",
@@ -1465,7 +1474,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Light up what you look at",
-      "tip": "Makes the building or street your card is about stand out. Only you see it."
+      "tip": "Makes the building, street or tree your card is about stand out. Only you see it."
     },
     "GROW": {
       "kind": "slider",
@@ -1496,6 +1505,15 @@
       "default": "#ffffff",
       "label": "Outline color",
       "tip": "The color of that line, the same around everything you look at."
+    },
+    "DELAY": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Wait before it lights up",
+      "tip": "How many seconds you have to look at something before anything happens: its outline, its card and the allays of a tree. 0 is right away.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
     },
     "FADE": {
       "kind": "slider",
@@ -2569,6 +2587,15 @@
       "max": 90,
       "step": 1
     },
+    "DASH": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Allay swoops",
+      "tip": "How much allays slow down on the way up their path and dash on the way down. Steeper paths do it more. At 0 they always fly at the same speed.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "SEEN": {
       "kind": "slider",
       "default": 48,
@@ -2586,6 +2613,15 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "TRAIL_LIT": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Trail when looked at",
+      "tip": "How many times brighter the trails around a tree get while you look at it.",
+      "min": 1,
+      "max": 5,
+      "step": 0.25
     },
     "SPARKLES": {
       "kind": "slider",
@@ -2632,20 +2668,11 @@
       "max": 2,
       "step": 0.05
     },
-    "RING": {
-      "kind": "slider",
-      "default": 0.5,
-      "label": "Ring strength",
-      "tip": "How solid the line along an allay's path is while you look at its tree. At 1 you can't see through it.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
     "FAR": {
       "kind": "slider",
       "default": 20,
       "label": "Trail grows from",
-      "tip": "From this many blocks away the sparkles and the line along an allay's path get bigger, so they can still be seen from afar.",
+      "tip": "From this many blocks away sparkles get bigger, so they can still be seen from afar.",
       "min": 4,
       "max": 200,
       "step": 2

@@ -98,8 +98,8 @@
     "PULSE_AMPLITUDE": "same",
     "PULSE_SPEED": "same",
     "FLICKER_AMOUNT": "same",
-    "ORBIT_RING_ENABLED": "adapted",
-    "ORBIT_RING_THICKNESS": "adapted"
+    "ORBIT_RING_ENABLED": "left-out",
+    "ORBIT_RING_THICKNESS": "left-out"
   },
   "FOOTPRINT": {
     "ENABLED": "same",

@@ -1,5 +1,7 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.tree.Swoop;
+
 /**
  * The allays around each tree, one for every author of its commit, and the sparkles behind them.
  *
@@ -14,11 +16,11 @@ package io.codecity.core.settings;
  * @param near how close the closest ones circle, where 1 just clears the leaves they pass
  * @param tilt how far their paths can lean, in degrees
  * @param trees how many trees have theirs drawn at once
- * @param line how thick the line along the path of one is, in blocks, or 0 for none
- * @param ring how solid that line is, from 0 to 1
- * @param growsFrom from this many blocks away sparkles and lines stay as big to the eye
+ * @param dash how much faster they fly down than up, from 0 to 1
+ * @param growsFrom from this many blocks away sparkles stay as big to the eye
  * @param seen from how many blocks away they begin to show
  * @param trail how much of a whole loop the sparkles go back
+ * @param lit how many times brighter they are around a tree someone looks at
  * @param sparkles how many there are on every block of it
  * @param sparkle how big one starts, in blocks
  * @param white how white it is then, from 0 to 1, before it turns into its own color
@@ -28,8 +30,8 @@ package io.codecity.core.settings;
 public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double tilt, int trees, double line, double ring,
-    double growsFrom, double seen, double trail, double sparkles,
+    double near, double far, double tilt, int trees, double dash,
+    double growsFrom, double seen, double trail, double lit, double sparkles,
     double sparkle, double white, double hues, double drift) {
 
   /** How much bigger something thin is drawn this many blocks away. */
@@ -45,6 +47,20 @@ public record AllayLook(
   /** @param share how many commits an author has, as a share of whoever has the most */
   public double size(double share) {
     return least + (most - least) * share;
+  }
+
+  /**
+   * How much one on a path that leans this far speeds up and slows down. A level one has no way
+   * down, so it does half as much as the steepest.
+   */
+  public Swoop swoop(double leans) {
+    double share = tilt == 0 ? 0 : Math.abs(leans) / Math.toRadians(tilt);
+    return new Swoop(dash * (1 + share) / 2);
+  }
+
+  /** How much brighter sparkles are, from 0, not looked at, to 1. */
+  public double trailLight(double looked) {
+    return 1 + (lit - 1) * looked;
   }
 
   /** @param phase where in their cycle one starts, so they don't all twinkle together */
