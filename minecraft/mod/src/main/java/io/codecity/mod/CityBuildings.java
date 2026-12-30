@@ -82,14 +82,15 @@ final class CityBuildings {
   /** What a building comes to when making it goes wrong. */
   private static final Map<Long, Part> FAILED = new HashMap<>();
 
+  private final Eras eras;
   private final Map<String, Plan> plans = new HashMap<>();
   private final Map<Building, Marks> marks = new IdentityHashMap<>();
   private final LoadingCache<CityBuilding, Map<Long, Part>> made;
 
   /** @param gates where each street's entrance stands, by the street's path */
   CityBuildings(City city, Packs packs, Builder builder, Map<String, BlockRect> gates) {
+    eras = packs.eras();
     if (!packs.isEmpty()) {
-      Eras eras = packs.eras();
       for (CityBuilding b : city.buildings()) {
         Plan plan =
             Safely.make(
@@ -200,7 +201,8 @@ final class CityBuildings {
 
   /** What its card says about its era. */
   Badge badge(CityBuilding b) {
-    return has(b) ? plans.get(b.path()).pack.draft().badge() : Badge.NONE;
+    if (!has(b)) return Badge.NONE;
+    return plans.get(b.path()).pack.draft().badge(eras.style(b.facts().edits()));
   }
 
   /** Right over the building: the middle of its upper part, at the first free height. */

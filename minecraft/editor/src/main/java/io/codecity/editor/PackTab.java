@@ -1,5 +1,6 @@
 package io.codecity.editor;
 
+import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.mod.pack.AirNames;
@@ -52,10 +53,17 @@ final class PackTab extends EditorScreen.Tab {
         "Pack name", x, y, w, d.name(), "", null, to -> ui.edit(s -> s.edit(n -> n.rename(to))));
     y = ui.lines("Icon next to its name on cards", x, y + 26, w, Look.QUIET) + 3;
     ui.field(
-        "Card icon", x, y, w, d.badge().icon(), "none, like minecraft:lantern", null,
+        "Card icon", x, y, w, d.badge(0).icon(), "none, like minecraft:lantern", null,
         s -> {
           if (!s.isBlank()) AirNames.item(s.strip());
           ui.edit(p -> p.edit(q -> q.setIcon(s)));
+        });
+    y = ui.lines("Color of its mark on cards", x, y + 26, w, Look.QUIET) + 3;
+    ui.field(
+        "Card color", x, y, w, d.badge(0).color(), "that of the bar, #d0504a", null,
+        s -> {
+          Badge as = new Badge(d.name(), "", s.strip(), 0);
+          ui.edit(p -> p.edit(q -> q.setColor(as.color())));
         });
     y = ui.lines("Edits a file needs to get this pack", x, y + 26, w, Look.QUIET) + 3;
     int half = (w - 20) / 2;

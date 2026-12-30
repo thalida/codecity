@@ -781,6 +781,15 @@ public final class LookAround implements FabricClientGameTest {
     WorldSettings.shipped().use();
   }
 
+  private static void slide(ClientGameTestContext game, double seconds) {
+    game.runOnClient(
+        mc -> {
+          WorldSettings all = WorldSettings.shipped();
+          all.set(new WorldSettings.Field("FILE_CARD", "SLIDE"), seconds);
+          all.use();
+        });
+  }
+
   /** What pointing at a tree, a road and a small building shows, in a window the size of a screen. */
   private static void point(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(mc -> mc.options.guiScale().set(3));
@@ -806,7 +815,7 @@ public final class LookAround implements FabricClientGameTest {
           mc.options.enableVsync().set(false);
           mc.options.framerateLimit().set(260);
         });
-    for (double above : new double[] {0, 2, 0, 2}) {
+    for (double above : new double[] {0, 4}) {
       game.runOnClient(
           mc -> {
             WorldSettings all = WorldSettings.shipped();
@@ -882,12 +891,57 @@ public final class LookAround implements FabricClientGameTest {
     pointed(game, "building-ground", FileCard::file);
     look(game, world, inside.add(away.scale(90)).add(30, 60, 30), inside.add(0, 8, 0));
     pointed(game, "building-air", FileCard::file);
-    double[] turns = {0, 0.4, 1.57, 3.14};
-    for (int i = 0; i < turns.length; i++) {
-      Vec3 side = away.yRot((float) turns[i]);
-      look(game, world, inside.add(side.scale(26)).add(0, 4, 0), inside.add(0, 3 + 3 * i, 0));
-      pointed(game, "name-" + i, FileCard::file);
+    // One of each era, each as worn as they come.
+    int eras = game.computeOnClient(mc -> IconRenderer.here().eras().badges().size());
+    for (int i = 0; i < eras; i++) {
+      int era = i;
+      CityIcons.Icon one =
+          game.computeOnClient(
+              mc ->
+                  IconRenderer.inCity().stream()
+                      .filter(o -> o.badge().at() == era && !o.badge().era().isEmpty())
+                      .max(Comparator.comparingDouble(CityIcons.Icon::age)).orElse(null));
+      if (one == null) continue;
+      Vec3 way = new Vec3(one.doorX(), one.doorY(), one.doorZ());
+      Vec3 in =
+          new Vec3(
+              (one.base().minX() + one.base().maxX()) / 2.0, one.doorY() + 2,
+              (one.base().minZ() + one.base().maxZ()) / 2.0);
+      look(game, world, way.add(way.subtract(in).multiply(1, 0, 1).normalize().scale(4)), in);
+      CodeCityMod.LOG.info("LOOK era {}: {} edits, {} worn", i, one.facts().edits(), one.age());
+      pointed(game, "era-" + i, FileCard::file);
     }
+    for (int turn = 0; turn < 3; turn++) {
+      Vec3 to = gate.subtract(out.yRot(turn * 0.5f).scale(-10));
+      Vec3 stands = gate.add(out.scale(-30));
+      look(game, world, stands, stands.add(to.subtract(gate)));
+      pointed(game, "way-out-" + turn, () -> "the bar");
+    }
+    CityIcons.Street main =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.streets().stream()
+                    .filter(CityIcons.Street::isMain).findFirst().orElseThrow());
+    CityIcons.Gem gem = game.computeOnClient(mc -> IconRenderer.here().gem());
+    Vec3 back = new Vec3(Math.sin(main.way()), 0, Math.cos(main.way()));
+    double wideMain = gem.street();
+    Vec3 hangs = new Vec3(gem.x(), gem.y() + wideMain * 0.5, gem.z());
+    look(game, world, new Vec3(gem.x(), gem.y(), gem.z()).add(back.scale(3 * wideMain)), hangs);
+    pointed(game, "gem", FileCard::street);
+    Vec3 inMain = new Vec3(gem.x(), 1, gem.z()).add(back.scale(-40));
+    look(game, world, inMain, inMain.add(back.scale(-2)).subtract(0, 2, 0));
+    pointed(game, "main-down", FileCard::street);
+    look(game, world, inMain, inMain.add(0, 20, 0));
+    game.waitTicks(20);
+    slide(game, 2);
+    game.runOnClient(mc -> mc.player.setXRot(60));
+    for (int i = 0; i < 8; i++) {
+      game.waitTicks(8);
+      shoot(game, "point-slide-" + i);
+    }
+    game.runOnClient(mc -> WorldSettings.shipped().use());
+    look(game, world, inMain, inMain.add(back.scale(20)));
+    pointed(game, "main-to-gem", () -> "the way back");
     CityIcons.Icon deepest =
         game.computeOnClient(
             mc ->
@@ -1055,6 +1109,14 @@ public final class LookAround implements FabricClientGameTest {
     List<CityIcons.Street> on = all.stream().filter(s -> covers(s.road(), at.x, at.z)).toList();
     for (CityIcons.Street s : on)
       if (Landmarks.marked().contains(s.path())) return "has " + s.path() + ", which it's on";
+    boolean onMain = on.stream().anyMatch(CityIcons.Street::isMain);
+    if (!Landmarks.marked().contains(onMain ? Landmarks.GEM : LayoutEngine.ROOT_PATH))
+      return "doesn't say where the repo is";
+    if (Landmarks.marked().contains(onMain ? LayoutEngine.ROOT_PATH : Landmarks.GEM))
+      return "says twice where the repo is";
+    long starts = Landmarks.marked().stream().filter(p -> p.startsWith("start:")).count();
+    boolean onSide = on.stream().anyMatch(s -> !s.isMain());
+    if (starts != (onSide ? 1 : 0)) return "has " + starts + " ways to an entrance";
     double look = Math.toRadians(yaw);
     double step = 0.2;
     for (double far = 0; far < 1500; far += step) {

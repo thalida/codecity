@@ -23,6 +23,8 @@ public final class FileIcons {
   private static final String DATA = TABLE.get("data").getAsString();
   /** The one for a folder. */
   public static final String FOLDER = TABLE.get("folder").getAsString();
+  /** The one for the repo itself: the gem at the start of its city. */
+  public static final String GEM = TABLE.get("repo").getAsString();
   private static final Map<String, Spot> SHEET = sheet();
   /** The dark badge that goes behind every icon. */
   public static final Spot BADGE = slot(names().size());

@@ -50,7 +50,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Effects over the whole screen              | Uses                    | Light washes over the screen on arrival                    |
 | Block sounds for footsteps                 | Uses                    | They come with the blocks                                  |
 | Titles, the bar over the hotbar, boss bars | Uses a title of its own | The card says more than a boss bar can                     |
-| The locator bar and its own icons          | Uses                    | The gem, the street ahead and nearby ones                  |
+| The locator bar and its own icons          | Uses                    | The repo, the street ahead, nearby ones, your way out      |
 | Maps                                       | Uses                    | Drawn by the mod, with everyone in the city on them        |
 | Fonts                                      | Uses                    | The gem's name and the map's arrow                         |
 

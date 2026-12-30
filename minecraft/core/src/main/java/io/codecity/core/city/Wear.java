@@ -17,6 +17,12 @@ final class Wear {
 
   /** From 0 for new to nearly 100. A file git knows nothing about goes by its date. */
   static double of(FileNode file, Eras eras, Instant now, PaletteSettings settings) {
+    double all = all(file, eras, now, settings);
+    // Nothing shows at first, and then it catches up at twice the pace.
+    return Math.clamp(2 * (all - settings.fresh()), 0, all);
+  }
+
+  private static double all(FileNode file, Eras eras, Instant now, PaletteSettings settings) {
     if (file.workedOn().isEmpty()) {
       return 100 * (1 - BuildingColors.recency(file.modified(), now, settings.halfLifeDays()));
     }

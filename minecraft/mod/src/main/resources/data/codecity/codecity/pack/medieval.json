@@ -1,6 +1,7 @@
 {
   "name": "Medieval",
   "icon": "minecraft:iron_sword",
+  "color": "#d98a3a",
   "beside": 4,
   "air": [
     {

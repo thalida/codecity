@@ -30,8 +30,6 @@ record FloatingLabel(
   private static final double GAP = 0.4;
   /** How far it is drawn in front of where it is, so a lamp or an awning there doesn't cut it. */
   private static final double PULL = 2;
-  /** The nearest it is drawn, as a share of how far away it is. */
-  private static final double NEAREST = 0.3;
 
   /** How tall a name is, in blocks: as asked, or less if it wouldn't fit the room. */
   static double height(String name, double asked, double room) {
@@ -52,24 +50,13 @@ record FloatingLabel(
     return Shortened.of(name, free / size * font.lineHeight, font::width);
   }
 
-  /** How long all of it is, in blocks. */
-  double length() {
-    return wide(name, iconSize / size) * size;
-  }
-
   /**
    * @param at its middle, from the player's eye
    * @param clear from 0, faded away, to 1
    */
   void draw(LevelSubmitContext frame, Vector3f at, double clear) {
-    draw(frame, at, clear, 0);
-  }
-
-  /** @param front how much it is in front of all that's near it, like balconies, from 0 to 1 */
-  void draw(LevelSubmitContext frame, Vector3f at, double clear, double front) {
     // Nearer and just as much smaller looks the same.
-    double usual = Math.max(NEAREST, 1 - PULL / Math.max(PULL, at.length()));
-    double nearer = usual + (NEAREST - usual) * front;
+    double nearer = Math.max(0.3, 1 - PULL / Math.max(PULL, at.length()));
     PoseStack pose = frame.poseStack();
     pose.pushPose();
     pose.translate(at.x * nearer, at.y * nearer, at.z * nearer);

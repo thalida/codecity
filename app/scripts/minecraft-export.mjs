@@ -33,6 +33,14 @@ const ICON = {
 };
 // How far a color may be off, since each kind of computer smooths edges its own way.
 const SAME_COLOR = 40;
+// The repo itself has no file icon, so it gets the gem its city starts at.
+const GEM = {
+  name: 'codecity-gem',
+  svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path fill="#fff" d="M12 1 5 11h7z"/><path fill="#ccc" d="M12 1v10h7z"/>
+    <path fill="#999" d="M5 12.5h7V23z"/><path fill="#666" d="M12 12.5h7L12 23z"/>
+  </svg>`,
+};
 const COVERAGE = new Set(['same', 'adapted', 'built-in', 'left-out']);
 
 // The settings barrel reads the current URL on import, so it needs a window.
@@ -185,6 +193,7 @@ function iconTable() {
     GENERIC_FILE,
     GENERIC_BINARY,
     GENERIC_FOLDER,
+    GEM.name,
   ];
   const sheet = [...new Set(used)].sort();
   return {
@@ -196,6 +205,7 @@ function iconTable() {
     file: GENERIC_FILE,
     data: GENERIC_BINARY,
     folder: GENERIC_FOLDER,
+    repo: GEM.name,
   };
 }
 
@@ -223,9 +233,9 @@ async function iconSheet({ sheet: names, across, down }) {
   const ctx = canvas.getContext('2d');
   const place = (i) => [(i % across) * slot + margin, Math.floor(i / across) * slot + margin];
   for (const [i, name] of names.entries()) {
-    const svg = new JSDOM(readFileSync(resolve(iconPackage, `icons/${name}.svg`), 'utf8'), {
-      contentType: 'image/svg+xml',
-    }).window.document.documentElement;
+    const drawn =
+      name === GEM.name ? GEM.svg : readFileSync(resolve(iconPackage, `icons/${name}.svg`), 'utf8');
+    const svg = new JSDOM(drawn, { contentType: 'image/svg+xml' }).window.document.documentElement;
     svg.setAttribute('width', size);
     svg.setAttribute('height', size);
     const image = await loadImage(Buffer.from(svg.outerHTML));

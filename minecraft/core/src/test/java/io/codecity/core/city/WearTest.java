@@ -18,18 +18,39 @@ class WearTest {
   private static final int YEAR = 365;
   private static final Eras ERAS = new Eras(List.of(0, 3, 5));
 
+  /** How worn it can be before that shows. */
+  private double fresh;
+
   /** @param daysAgo when it was added, and then edited */
-  private static double wear(double repair, int... daysAgo) {
+  private double wear(double repair, int... daysAgo) {
     Integer[] days = new Integer[daysAgo.length];
     for (int i = 0; i < days.length; i++) days[days.length - 1 - i] = TODAY - daysAgo[i];
     return wear(repair, days.length - 1, List.of(days), null);
   }
 
-  private static double wear(double repair, int edits, List<Integer> days, String modified) {
+  private double wear(double repair, int edits, List<Integer> days, String modified) {
     FileNode file =
         new FileNode(
             "a", "a", ".c", 9L, 9, false, null, modified, edits, days, null, null, null);
-    return Wear.of(file, ERAS, NOW, new PaletteSettings(730, repair, Map.of(), Map.of()));
+    return Wear.of(file, ERAS, NOW, new PaletteSettings(730, repair, fresh, Map.of(), Map.of()));
+  }
+
+  @Test
+  void nothingShowsAtFirstAndThenItCatchesUp() {
+    double before = wear(0.5, 100);
+    fresh = before;
+    assertEquals(0, wear(0.5, 50));
+    assertEquals(0, wear(0.5, 100));
+    assertEquals(WearWords.FRESH, WearWords.of(wear(0.5, 100)));
+    double soon = wear(0.5, 110);
+    assertTrue(0 < soon && soon < before);
+    assertEquals(WearWords.LIGHT, WearWords.of(soon));
+    assertEquals(50, wear(0.5, 2 * YEAR), 1e-9);
+  }
+
+  @Test
+  void eachWordIsOnTheBarWhereItIsSaid() {
+    for (WearWords w : WearWords.values()) assertEquals(w, WearWords.of(100 * w.at()));
   }
 
   @Test

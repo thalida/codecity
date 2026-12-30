@@ -54,6 +54,16 @@ class FileFactsTest {
     assertEquals(age, file(1L, 1, null, null).age(today));
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "2026-05-04, untouched 2 years", "2024-04-02, untouched 1 month",
+    "2024-03-02, untouched 1 day", "2024-03-01, edited today"
+  })
+  void itsCardSaysHowLongNobodyEditedIt(LocalDate today, String says) {
+    assertEquals(says, FileFacts.untouched(LocalDate.of(2024, 3, 1).toEpochDay(), today));
+    assertNull(FileFacts.untouched(null, today));
+  }
+
   @Test
   void whatNobodyKnowsIsNeverAZero() {
     assertEquals(List.of("size unknown"), file(null, null, null, null).contents());

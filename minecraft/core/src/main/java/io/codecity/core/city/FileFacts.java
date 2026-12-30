@@ -72,6 +72,11 @@ public record FileFacts(
     return out;
   }
 
+  /** How long ago a commit was made, in its largest whole unit, or null if nobody knows. */
+  public static String age(Commit c, LocalDate today) {
+    return age(BuildingColors.day(c.date()), today);
+  }
+
   static List<String> dates(Long edited, Long created) {
     List<String> out = new ArrayList<>();
     if (edited != null) out.add("Edited " + DATE.format(LocalDate.ofEpochDay(edited)));
@@ -86,18 +91,27 @@ public record FileFacts(
 
   static String age(Long created, LocalDate today) {
     if (created == null) return null;
-    Period p = Period.between(LocalDate.ofEpochDay(created), today);
-    if (p.getYears() > 0) return old(p.getYears(), "year");
-    if (p.getMonths() > 0) return old(p.getMonths(), "month");
-    return p.getDays() > 0 ? old(p.getDays(), "day") : "new today";
+    String ago = ago(created, today);
+    return ago == null ? "new today" : ago + " old";
   }
 
-  static String count(int n, String what) {
+  /** How long nobody edited it, in the largest whole unit, or null if nobody knows. */
+  public static String untouched(Long edited, LocalDate today) {
+    if (edited == null) return null;
+    String ago = ago(edited, today);
+    return ago == null ? "edited today" : "untouched " + ago;
+  }
+
+  /** In the largest whole unit, or null for today. */
+  private static String ago(long day, LocalDate today) {
+    Period p = Period.between(LocalDate.ofEpochDay(day), today);
+    if (p.getYears() > 0) return count(p.getYears(), "year");
+    if (p.getMonths() > 0) return count(p.getMonths(), "month");
+    return p.getDays() > 0 ? count(p.getDays(), "day") : null;
+  }
+
+  public static String count(int n, String what) {
     return String.format(Locale.ENGLISH, "%,d %s%s", n, what, n == 1 ? "" : "s");
-  }
-
-  private static String old(int n, String unit) {
-    return count(n, unit) + " old";
   }
 
   private static String bytes(long n) {

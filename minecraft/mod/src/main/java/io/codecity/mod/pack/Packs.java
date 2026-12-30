@@ -1,8 +1,10 @@
 package io.codecity.mod.pack;
 
+import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.pack.Timeline;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -72,6 +74,14 @@ public record Packs(Eras eras, List<List<BuildingPack>> styles) {
       }
     }
     return new BuildingPack(buildings, draft);
+  }
+
+  /** What cards say about every era, where packs that share one take the first one's words. */
+  public Timeline timeline() {
+    List<Badge> all = new ArrayList<>();
+    for (List<BuildingPack> style : styles)
+      all.add(style.getFirst().draft().badge(all.size()));
+    return isEmpty() ? Timeline.NONE : new Timeline(all, eras);
   }
 
   public boolean isEmpty() {

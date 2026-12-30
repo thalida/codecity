@@ -1,6 +1,7 @@
 {
-  "name": "High-tech",
-  "icon": "minecraft:comparator",
+  "name": "Modern",
+  "icon": "minecraft:sea_lantern",
+  "color": "#58cbe8",
   "beside": 5,
   "air": [
     {

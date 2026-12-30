@@ -72,7 +72,7 @@ public final class CitySky {
     Vector4f colorAndAurora =
         with(sky.color(), sky.aurora() * change.aurora(now));
     Vector3f stars =
-        new Vector3f((float) sky.stars(), (float) change.stars(now), (float) sky.crowd());
+        new Vector3f((float) sky.stars(), (float) (change.stars(now) * sky.bright()), (float) sky.crowd());
     Vector3fc fog = CityAir.color();
     Matrix4f rest =
         new Matrix4f(

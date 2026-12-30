@@ -44,7 +44,7 @@ import net.minecraft.world.waypoints.Waypoint;
 import net.minecraft.world.waypoints.WaypointStyleAssets;
 
 /**
- * Puts the gem and the streets around someone on the game's own locator bar. The street straight
+ * Puts the repo and the streets around someone on the game's own locator bar. The street straight
  * ahead is in the middle; the others are where the bit of them that is closest is.
  */
 @Environment(EnvType.CLIENT)
@@ -56,7 +56,10 @@ public final class Landmarks {
   private static final int WHITE = 0xFFFFFFFF;
 
   /** What the gem goes by, which no folder does. */
-  private static final String GEM = "";
+  static final String GEM = "";
+
+  /** Goes before the path of a street for the way to its own start. */
+  private static final String START = "start:";
 
   /** How far the picture by a name is from it. */
   private static final int GAP = 3;
@@ -147,9 +150,13 @@ public final class Landmarks {
           .pitchDirectionToCamera(level, projector, part);
     }
 
-    /** The game draws the closest one over the others, which has to be the one ahead. */
+    /**
+     * The game draws the closest one over the others, which has to be the one ahead. Only the way
+     * out of a street goes over that, or nobody would see it when both are the same way.
+     */
     @Override
     public double distanceSquared(Entity eye) {
+      if (path.startsWith(START)) return -1;
       return eye.position().distanceToSqr(nearest(eye.position())) * (1 - middle);
     }
 
@@ -272,21 +279,31 @@ public final class Landmarks {
     return Ahead.isOn(s.road(), eye.getX(), eye.getZ());
   }
 
-  /** The gem, the street ahead, and those that are the closest for how much is in them. */
+  /**
+   * The repo, the street ahead, and those that are the closest for how much is in them. The
+   * repo is its main street, and for someone on that the gem at its start.
+   */
   private static void choose(ClientPacketListener by, CityIcons city, Entity eye) {
     // The gem's own colors, the first for the gem and the rest for streets.
     List<Integer> colors = SettingsLoader.gem().faces();
     Set<String> now = new HashSet<>();
     CityIcons.Gem gem = city.gem();
     BlockPos at = BlockPos.containing(gem.x(), gem.y(), gem.z());
-    now.add(GEM);
-    show(by, GEM, () ->
-        new Landmark(GEM, gem.name(), "gem", "gem", colors.getFirst(),
-            new BlockRect(at.getX(), at.getZ(), at.getX() + 1, at.getZ() + 1), gem.y()));
+    Optional<CityIcons.Street> main =
+        city.streets().stream().filter(s -> s.isMain() && !isOn(s, eye)).findFirst();
+    String repo = main.map(CityIcons.Street::path).orElse(GEM);
+    BlockRect ground =
+        main.map(CityIcons.Street::road)
+            .orElse(new BlockRect(at.getX(), at.getZ(), at.getX() + 1, at.getZ() + 1));
+    now.add(repo);
+    show(by, repo, () ->
+        new Landmark(repo, gem.name(), "gem", "gem", colors.getFirst(), ground,
+            main.map(s -> (double) s.ground()).orElse((double) gem.y())));
+    if (SettingsLoader.landmarkStarts()) start(by, city, eye).ifPresent(now::add);
     double pull = SettingsLoader.landmarkPull();
     BlockPos here = eye.blockPosition();
     city.streets().stream()
-        .filter(s -> !isOn(s, eye))
+        .filter(s -> !s.isMain() && !isOn(s, eye))
         .sorted(
             Comparator.comparingDouble(
                 s ->
@@ -303,6 +320,27 @@ public final class Landmarks {
                       s.road(), s.ground()));
             });
     wanted = now;
+  }
+
+  /**
+   * Shows the way to the entrance of the street someone is on, the smaller one where two meet. The
+   * main street has the gem for that.
+   */
+  private static Optional<String> start(ClientPacketListener by, CityIcons city, Entity eye) {
+    return city.streets().stream()
+        .filter(s -> !s.isMain() && isOn(s, eye))
+        .min(Comparator.comparingLong(s -> s.road().area()))
+        .map(
+            s -> {
+              String key = START + s.path();
+              int x = Mth.floor(s.x());
+              int z = Mth.floor(s.z());
+              show(by, key, () ->
+                  new Landmark(
+                      key, s.name() + " entrance", "gate", "gate", 0xFFFFFF,
+                      new BlockRect(x, z, x + 1, z + 1), s.ground()));
+              return key;
+            });
   }
 
   /** The color that the fewest folders on the bar have, so neighbors differ. */

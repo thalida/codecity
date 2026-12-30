@@ -35,6 +35,7 @@ public final class PackDraft {
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
   private static final String ICON = "icon";
+  private static final String COLOR = "color";
   private static final String AIR = "air";
   private static final String LOUD = "loud";
   private static final String MUSIC = "music";
@@ -455,9 +456,13 @@ public final class PackDraft {
         });
   }
 
-  /** What cards say about whatever this pack builds. */
-  public Badge badge() {
-    return new Badge(name(), said(pack, ICON));
+  /**
+   * What cards say about whatever this pack builds.
+   *
+   * @param at how many eras come before it
+   */
+  public Badge badge(int at) {
+    return new Badge(name(), said(pack, ICON), said(pack, COLOR), at);
   }
 
   /** @param icon the game's name for an item, or blank for none */
@@ -466,6 +471,15 @@ public final class PackDraft {
         next -> {
           next.remove(ICON);
           if (!icon.isBlank()) next.addProperty(ICON, icon.strip());
+        });
+  }
+
+  /** @param color like #d0504a, or blank for none */
+  public void setColor(String color) {
+    change(
+        next -> {
+          next.remove(COLOR);
+          if (!color.isBlank()) next.addProperty(COLOR, color.strip());
         });
   }
 

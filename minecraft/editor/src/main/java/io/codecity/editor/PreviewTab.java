@@ -5,7 +5,10 @@ import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.pack.Badge;
+import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
+import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.LayoutSettings;
@@ -23,6 +26,7 @@ import java.time.Month;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.function.IntConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.AABB;
@@ -108,7 +112,22 @@ final class PreviewTab extends EditorScreen.Tab {
             path(name),
             (float) door.x, (float) door.y, (float) door.z,
             new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts(),
-            age, ui.draft().badge(), true));
+            age, badge(), true));
+  }
+
+  /** Every pack open here that cities use, as in a city that has them all. */
+  private static Timeline eras() {
+    TreeMap<Integer, PackDraft> by = new TreeMap<>();
+    for (PackState s : EditorScreen.shown().packs().values())
+      s.draft().edits().ifPresent(n -> by.putIfAbsent(n, s.draft()));
+    if (by.isEmpty()) return Timeline.NONE;
+    List<Badge> all = new ArrayList<>();
+    for (PackDraft d : by.values()) all.add(d.badge(all.size()));
+    return new Timeline(all, new Eras(List.copyOf(by.keySet())));
+  }
+
+  private Badge badge() {
+    return ui.draft().badge(ui.draft().edits().map(eras().eras()::style).orElse(0));
   }
 
   private static String path(String name) {
@@ -136,7 +155,7 @@ final class PreviewTab extends EditorScreen.Tab {
               (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(),
               main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
               road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
-              folder(), ui.draft().air(), ui.draft().badge()));
+              folder(), ui.draft().air(), new CityIcons.Looks(badge(), age)));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
@@ -145,7 +164,7 @@ final class PreviewTab extends EditorScreen.Tab {
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
             width, 0, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
-            folder(), ui.draft().air(), ui.draft().badge()));
+            folder(), ui.draft().air(), new CityIcons.Looks(badge(), age)));
   }
 
   private static boolean isRoad(Use use) {
@@ -315,12 +334,12 @@ final class PreviewTab extends EditorScreen.Tab {
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(
-          ui.g, i, new FileCard.Front(90), ui.middle() + 6, EditorScreen.TOP + 6,
+          ui.g, i, eras(), new FileCard.Front(90), ui.middle() + 6, EditorScreen.TOP + 6,
           room - 12);
     if (made() != null && isRoad(made().use()))
       for (CityIcons.Street i : street())
         FileCard.draw(
-            ui.g, i, ui.middle() + 6, EditorScreen.TOP + 6, room - 12);
+            ui.g, i, eras(), ui.middle() + 6, EditorScreen.TOP + 6, room - 12);
   }
 
   /** What kind of file it is, for what hangs on its walls. */

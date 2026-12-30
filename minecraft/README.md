@@ -90,14 +90,14 @@ block's spot gives that block its label.
 the editor's Preview and for real cities alike.
 
 **Which pack a file gets** goes by how many times it was edited, so a city is upgraded as
-people work on it: medieval, then Victorian at 2 edits, art deco at 4, high-tech at 8 and
-neon at 16. Each pack says how many edits a file needs for it, so a new one joins in by
-having a number, and one without isn't used. A file only ever gets more edits, so a
+people work on it: medieval, then Victorian at 2 edits, art deco at 4, Modern (the pack
+`tech`) at 8 and Aetherpunk (`neon`) at 16. Each pack says how many edits a file needs for it,
+so a new one joins in by having a number, and one without isn't used. A file only ever gets more edits, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
 
-**How worn a building is** goes by how long nobody touched its file. An edit repairs part of
-that wear (**Wear an edit repairs**), so one fix after three quiet years doesn't make it look
+**How worn a building is** goes by how long nobody touched its file. Nothing shows until it passes
+**Looks new until**, and until then its card says Fresh. An edit repairs part of that wear (**Wear an edit repairs**), so one fix after three quiet years doesn't make it look
 new but a few do. The edit that takes a file to a new era builds it anew, and it wears from
 that day on. `Wear` works it out from the days CodeCity says each file was worked on.
 
@@ -166,23 +166,26 @@ it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP
 starts as a sketch instead and fills in where a player has been, which the server remembers for each
 player (`ExploredStore`) in the save's `codecity/explored`.
 
-**Landmarks** use Minecraft's own locator bar: the gem and the nearest streets have a marker over the
+**Landmarks** use Minecraft's own locator bar: the main street and the nearest streets have a marker over the
 hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would
 come to by walking straight on (`Ahead`), with its name and how far that is. Every other marker points
-to the nearest part of its street, and the street you're on has none. The `LANDMARKS` settings turn
+to the nearest part of its street. For the street you're on a small gate points to its entrance
+instead, or the gem on the main street. The `LANDMARKS` settings turn
 them off or change how many there are. `studio/tools/markers.py` draws the markers.
 
 **The card** at the top of the screen is about the file, folder or commit whose building, street or tree
 you look at. `FileCard` finds it from the block in the middle of the screen and decides what it says,
 `FileFacts` words the numbers, and `Card` draws all three kinds the same way: pictures on the left, words
-from one edge on. It also says why a thing looks as it does: a building's or street's era, whose name and
-icon come from the pack, how worn it is, or what a tree's month, age and size did to it. The `FILE_CARD`
+from one edge on. A second card comes down from under it and says why the thing looks as it does, and is
+always as wide. A building or street has two bars: how far it got through the eras (`Timeline`, whose
+names, icons and colors come from the packs) and how worn it is. A tree has one for how grown it is. The
+gem and the main street both stand for the repo, so they share one card, one icon and one marker on the
+locator bar. The `FILE_CARD`
 and `WEAR_ICONS` settings turn each part off, move it, or change how far it reaches and how long you have
 to look first. What it's about gets a white outline (`Hover`).
 
 **Names** by doors and over streets fade with distance (`NameFade`), streets much later than buildings.
-The name of the building you look at follows along its walls (`NameFollower`, `NameSpot`). The
-`DOOR_LABELS` and `STREET_NAMES` settings change both.
+The `DOOR_LABELS` and `STREET_NAMES` settings change both.
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
 buildings, streets and chunks are made through `Safely`: what fails is left out and logged. What

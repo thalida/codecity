@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
@@ -13,7 +14,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** A city as blocks: its streets and ground, and the packs' buildings standing on them. */
-record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, CityStreets streets) {
+record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, CityStreets streets,
+    Timeline eras) {
   static CityDrawing of(City city, Packs packs, Builder builder, HolderLookup.Provider game) {
     CityBuildings buildings = new CityBuildings(city, packs, builder, CityStreets.gates(city, packs));
     long plain = city.buildings().stream().filter(b -> !buildings.has(b)).count();
@@ -25,7 +27,8 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
             city, SettingsLoader.worldHalo(), SettingsLoader.plains(),
             CityLand.of(game, city.name().hashCode()), SettingsLoader.trees(),
             b -> !buildings.stands(b));
-    return new CityDrawing(city, ground, buildings, new CityStreets(city, packs, builder, buildings));
+    return new CityDrawing(
+        city, ground, buildings, new CityStreets(city, packs, builder, buildings), packs.timeline());
   }
 
   /** Called for any chunk, from any thread. The last block given for a spot is the one it gets. */

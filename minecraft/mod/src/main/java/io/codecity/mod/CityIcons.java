@@ -4,10 +4,14 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
+import io.codecity.core.pack.Eras;
+import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -26,10 +30,11 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param repo where its files are from
  * @param branch null for the repo's usual one
+ * @param eras every one its packs have
  */
 public record CityIcons(
     ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets,
-    Gem gem)
+    Gem gem, Timeline eras)
     implements CustomPacketPayload {
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
@@ -96,7 +101,16 @@ public record CityIcons(
   private static final StreamCodec<ByteBuf, Badge> BADGE =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, Badge::era, ByteBufCodecs.STRING_UTF8, Badge::icon,
+          ByteBufCodecs.STRING_UTF8, Badge::color,
+          ByteBufCodecs.VAR_INT, Badge::at,
           Badge::new);
+
+  private static final StreamCodec<ByteBuf, Timeline> TIMELINE =
+      StreamCodec.composite(
+          ByteBufCodecs.collection(ArrayList::new, BADGE), t -> new ArrayList<>(t.badges()),
+          ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.VAR_INT),
+          t -> new ArrayList<>(t.eras().from()),
+          (badges, from) -> new Timeline(badges, new Eras(from)));
 
   /** Something that is null when nobody knows it. */
   private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
@@ -110,7 +124,7 @@ public record CityIcons(
    * @param path the file's, from the top of the repo
    * @param doorX where its front door meets the street, on the ground
    * @param base its plot
-   * @param age how long ago it was last edited, from 0 (just now) to 100
+   * @param age how worn it is, from 0 (as new) to 100
    * @param built whether its building could be made
    */
   public record Icon(
@@ -144,6 +158,12 @@ public record CityIcons(
             Icon::new);
   }
 
+  /** @param wear how worn a street looks, from 0 (as new) to 100 */
+  public record Looks(Badge badge, double wear) {}
+
+  private static final StreamCodec<ByteBuf, Looks> LOOKS =
+      StreamCodec.composite(BADGE, Looks::badge, ByteBufCodecs.DOUBLE, Looks::wear, Looks::new);
+
   /**
    * One street, and the names over its entrance.
    *
@@ -157,10 +177,21 @@ public record CityIcons(
    * @param road its ground
    * @param ground right on top of its road
    * @param air what its style fills the air with
+   * @param looks what its card says about how it looks
    */
   public record Street(
       float x, float y, float z, float width, float deep, String name, String out, float way,
-      String path, BlockRect road, float ground, FolderFacts facts, Air air, Badge badge) {
+      String path, BlockRect road, float ground, FolderFacts facts, Air air, Looks looks) {
+    /** Whether it's the main street, which stands for the whole repo, as the gem does. */
+    boolean isMain() {
+      return path.equals(LayoutEngine.ROOT_PATH);
+    }
+
+    /** The one on its card and in front of its name. */
+    String icon() {
+      return isMain() ? FileIcons.GEM : FileIcons.FOLDER;
+    }
+
     /** Whether someone is up over its entrance's top, or as high over a street without any. */
     boolean isOver(Vec3 eye) {
       return eye.y > Math.max(y, ground + width);
@@ -202,7 +233,7 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Street::ground,
             FOLDER_FACTS, Street::facts,
             AIR, Street::air,
-            BADGE, Street::badge,
+            LOOKS, Street::looks,
             Street::new);
   }
 
@@ -233,6 +264,7 @@ public record CityIcons(
           ByteBufCodecs.collection(ArrayList::new, Icon.CODEC), CityIcons::icons,
           ByteBufCodecs.collection(ArrayList::new, Street.CODEC), CityIcons::streets,
           Gem.CODEC, CityIcons::gem,
+          TIMELINE, CityIcons::eras,
           CityIcons::new);
   /** Sent in parts, and room for a few million files. */
   static final int MOST_BYTES = 1 << 27;
@@ -246,7 +278,8 @@ public record CityIcons(
             .map(b -> icon(b, drawing.buildings()))
             .toList(),
         drawing.streets().entrances().stream().map(CityIcons::street).toList(),
-        gem(drawing));
+        gem(drawing),
+        drawing.eras());
   }
 
   /** Over the gate of the main street, or as high as that street is wide if it has none. */
@@ -280,7 +313,7 @@ public record CityIcons(
         (float) e.out(), own.name(),
         (from == null ? own : from).name(), (float) way,
         own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air(),
-        e.badge());
+        new Looks(e.badge(), e.wear()));
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

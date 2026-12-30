@@ -2,7 +2,6 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.GroundName;
 import io.codecity.core.settings.SettingsLoader;
@@ -161,7 +160,7 @@ public final class GroundNameRenderer {
     pose.rotate(Axis.XP.rotation((float) (-Math.PI / 2)));
     int fill = SettingsLoader.streetNameColor();
     new FloatingLabel(
-            FileIcons.FOLDER, ARGB.opaque(fill), size * symbol, on.name(), size, fill,
+            on.icon(), on.isMain() ? FileCard.gemColor() : ARGB.opaque(fill), size * symbol, on.name(), size, fill,
             SettingsLoader.streetNameOutline())
         .write(frame, look.opacity() * clear);
     pose.popPose();

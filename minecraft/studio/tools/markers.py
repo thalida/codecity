@@ -12,6 +12,15 @@ X###+---X
 ..X-#+X..
 ...X#X...
 ....X....""",
+gate=""".........
+.XXXXXXX.
+X#######X
+X#XXXXX#X
+X+X...X+X
+X+X...X+X
+X+X...X+X
+X-X...X-X
+XXX...XXX""",
 folder_0=""".........
 XXXX.....
 X##XXXXXX

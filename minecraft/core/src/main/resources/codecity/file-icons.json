@@ -10,6 +10,7 @@
     "certificate",
     "changelog",
     "clojure",
+    "codecity-gem",
     "conduct",
     "console",
     "contributing",
@@ -316,5 +317,6 @@
   },
   "file": "document",
   "data": "hex",
-  "folder": "folder"
+  "folder": "folder",
+  "repo": "codecity-gem"
 }

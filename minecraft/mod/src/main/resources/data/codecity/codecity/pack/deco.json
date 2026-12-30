@@ -1,6 +1,7 @@
 {
   "name": "Art deco",
   "icon": "minecraft:clock",
+  "color": "#f5d04e",
   "beside": 3,
   "air": [
     {

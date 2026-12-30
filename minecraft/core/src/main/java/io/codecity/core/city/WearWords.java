@@ -1,6 +1,6 @@
 package io.codecity.core.city;
 
-/** How long something was left alone, in words. */
+/** How worn something looks, in words. */
 public enum WearWords {
   FRESH("Fresh"),
   LIGHT("A little worn"),
@@ -17,9 +17,15 @@ public enum WearWords {
     return says;
   }
 
-  /** @param age from 0 (just now) to 100, which these share evenly */
+  /** Where it is on a bar from 0 to 1: in the middle of the ages it is for. */
+  public double at() {
+    return Math.max(0, (ordinal() - 0.5) / (values().length - 1));
+  }
+
+  /** @param age from 0, the only fresh one, to 100. The others share the rest evenly. */
   public static WearWords of(double age) {
-    int at = (int) (age / 100 * values().length);
-    return values()[Math.clamp(at, 0, values().length - 1)];
+    if (age <= 0) return FRESH;
+    int worn = values().length - 1;
+    return values()[Math.min(worn, 1 + (int) (age / 100 * worn))];
   }
 }

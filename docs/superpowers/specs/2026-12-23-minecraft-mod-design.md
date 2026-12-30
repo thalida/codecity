@@ -291,6 +291,8 @@ Thalida wants a real, polished city where older buildings look older. CodeCity a
 | In between, average age under 1/3   | **High-tech** | Glass walls, steel frames on the outside, pipes, stairs and lifts in plain view              |
 | Newest                              | **Neon**      | The near future: sleek walls with glowing edges and signs in the file type's colour          |
 
+On 2026-12-29 High-tech got the name **Modern** and Neon the name **Aetherpunk**.
+
 **Thalida chose five eras on 2026-12-23**, replacing Victorian, art deco, mid-century and contemporary. On 2026-12-26 high-tech took the place of contemporary, whose jump to neon was too big; where this file still says contemporary, read high-tech. Each must look clearly newer than the one before. Age alone picks the era and file size alone picks the height, so every era needs short, medium and tall designs. The road, lot, media and binary tables below still name the first four eras; each is redone with its own research round.
 
 **How eras are found (call).** File creation days are grouped so that files made close together stay together and the breaks fall between bursts of work. The mod uses as few groups as describe the history well, from one to five: natural-breaks grouping, each day weighted by the square root of its file count, stopping at 90% goodness of fit. Two eras never share a style, and styles always run in the order above. With one era, everything is neon.

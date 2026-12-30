@@ -83,6 +83,7 @@ public final class SettingsLoader {
         rgb(value(world, river, "HEART")),
         number(world, river, "DUST"),
         number(world, river, "CROWD"),
+        number(world, river, "STARS"),
         number(world, river, "BIG_STARS"),
         number(world, river, "HORIZON"));
   }
@@ -202,21 +203,6 @@ public final class SettingsLoader {
         number(world, group, "FAINT"));
   }
 
-  /** Whether the name of the building someone looks at goes where they look. */
-  public static boolean doorLabelFollows() {
-    return value(world, "DOOR_LABELS", "FOLLOWS").getAsBoolean();
-  }
-
-  /** About how many seconds it takes to get there. */
-  public static double doorLabelFollowTime() {
-    return number(world, "DOOR_LABELS", "FOLLOW_TIME");
-  }
-
-  /** How many degrees over the middle of the view it goes. */
-  public static double doorLabelAbove() {
-    return number(world, "DOOR_LABELS", "FOLLOW_ABOVE");
-  }
-
   /** How long the label by a door may get, as a share of its building's front or its street. */
   public static double doorLabelRoom() {
     return number(world, "DOOR_LABELS", "ROOM");
@@ -270,6 +256,16 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "GROUND_NAME").getAsBoolean();
   }
 
+  /** How long a name can be before it loses its middle, in letter heights. */
+  public static double fileCardLongestName() {
+    return number(world, "FILE_CARD", "LONGEST_NAME");
+  }
+
+  /** How long a path can be before it loses folders from its middle, in letter heights. */
+  public static double fileCardLongestPath() {
+    return number(world, "FILE_CARD", "LONGEST_PATH");
+  }
+
   public static boolean fileCardPath() {
     return value(world, "FILE_CARD", "PATH").getAsBoolean();
   }
@@ -285,6 +281,78 @@ public final class SettingsLoader {
   /** Whether a commit's card says why its tree looks the way it does. */
   public static boolean fileCardTree() {
     return value(world, "FILE_CARD", "TREE").getAsBoolean();
+  }
+
+  /** Whether a second card says why something looks the way it does. */
+  public static boolean fileCardLooks() {
+    return value(world, "FILE_CARD", "LOOKS").getAsBoolean();
+  }
+
+  /** Whether that one says how many edits are left to the next era. */
+  public static boolean fileCardNext() {
+    return value(world, "FILE_CARD", "NEXT").getAsBoolean();
+  }
+
+  public static int fileCardBar() {
+    return solidRgb("FILE_CARD", "BAR");
+  }
+
+  /** Whether cards say what made something its era and as worn as it is. */
+  public static boolean fileCardWhy() {
+    return value(world, "FILE_CARD", "WHY").getAsBoolean();
+  }
+
+  /** The color of the mark for what looks new. The others go from it to {@link #fileCardWorn}. */
+  public static int fileCardFresh() {
+    return solidRgb("FILE_CARD", "NEW_COLOR");
+  }
+
+  public static int fileCardWorn() {
+    return solidRgb("FILE_CARD", "WORN_COLOR");
+  }
+
+  /** The color of the mark for a new tree. The others go from it to {@link #fileCardGrown}. */
+  public static int fileCardYoung() {
+    return solidRgb("FILE_CARD", "YOUNG_COLOR");
+  }
+
+  public static int fileCardGrown() {
+    return solidRgb("FILE_CARD", "GROWN_COLOR");
+  }
+
+  /** The block next to how grown a tree is. */
+  public static String fileCardSapling() {
+    return value(world, "FILE_CARD", "SAPLING").getAsString();
+  }
+
+  /** The block next to how wide a tree is. */
+  public static String fileCardCanopy() {
+    return value(world, "FILE_CARD", "CANOPY").getAsString();
+  }
+
+  /** How long the lines of the second card can be, in letter heights. */
+  public static double fileCardLooksWide() {
+    return number(world, "FILE_CARD", "LOOKS_WIDE");
+  }
+
+  /** How clear the mark is that something reaches next, from 0 to 1. */
+  public static double fileCardAhead() {
+    return number(world, "FILE_CARD", "AHEAD");
+  }
+
+  /** How clear the marks on a card's bar are that come after that, from 0 to 1. */
+  public static double fileCardDim() {
+    return number(world, "FILE_CARD", "DIM");
+  }
+
+  /** How far the second card is under the first. */
+  public static int fileCardApart() {
+    return (int) number(world, "FILE_CARD", "APART");
+  }
+
+  /** How much later the second card comes, as a share of how long the first takes. */
+  public static double fileCardLater() {
+    return number(world, "FILE_CARD", "LATER");
   }
 
   /** The block next to how worn something is on a card. */
@@ -389,6 +457,11 @@ public final class SettingsLoader {
   /** How many seconds the one ahead takes to get to the middle, or back. */
   public static double landmarkSlide() {
     return number(world, "LANDMARKS", "SLIDE");
+  }
+
+  /** Whether the bar has the way to the entrance of the street someone is on. */
+  public static boolean landmarkStarts() {
+    return value(world, "LANDMARKS", "STARTS").getAsBoolean();
   }
 
   public static boolean landmarkNames() {
@@ -1014,6 +1087,7 @@ public final class SettingsLoader {
     return new PaletteSettings(
         number(all, "BUILDINGS", "HALF_LIFE_DAYS"),
         number(all, "WEAR", "REPAIR"),
+        number(all, "WEAR", "FRESH"),
         Map.copyOf(hues),
         Map.copyOf(colors));
   }

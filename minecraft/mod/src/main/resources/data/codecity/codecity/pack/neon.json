@@ -1,6 +1,7 @@
 {
-  "name": "Neon",
+  "name": "Aetherpunk",
   "icon": "minecraft:amethyst_shard",
+  "color": "#b57bff",
   "night": true,
   "beside": 4,
   "air": [

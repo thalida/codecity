@@ -254,30 +254,6 @@
       "label": "Full name when looked at",
       "tip": "Shows the whole name by the door of the building you look at, however long it is."
     },
-    "FOLLOWS": {
-      "kind": "toggle",
-      "default": true,
-      "label": "Name follows your view",
-      "tip": "While you look at a building its name leaves the door and stays near where you look, on whichever side you see. It goes back once you look away."
-    },
-    "FOLLOW_TIME": {
-      "kind": "slider",
-      "default": 0.25,
-      "label": "Name keeps up in",
-      "tip": "About how many seconds the name takes to get to where you look. More trails behind more gently, and 0 is right away.",
-      "min": 0,
-      "max": 2,
-      "step": 0.05
-    },
-    "FOLLOW_ABOVE": {
-      "kind": "slider",
-      "default": 4,
-      "label": "Name above your view",
-      "tip": "How far over the middle of your view the name stays, in degrees, so it does not cover what you look at.",
-      "min": -20,
-      "max": 20,
-      "step": 1
-    },
     "SCREEN": {
       "kind": "slider",
       "default": 0.35,
@@ -329,13 +305,13 @@
       "kind": "toggle",
       "default": true,
       "label": "Point to the front",
-      "tip": "Adds a line to a building's card with an arrow that turns towards its front as you move. It goes away anywhere in front of the building."
+      "tip": "Adds a line to a building's second card with an arrow that turns towards its front as you move. It goes away anywhere in front of the building."
     },
     "KIND": {
       "kind": "toggle",
       "default": true,
       "label": "Kind on cards",
-      "tip": "Starts each card with a line that says whether it is about a file, a folder or a commit."
+      "tip": "Starts each card with a line that says whether it is about the repo, a file, a folder or a commit."
     },
     "KIND_SIZE": {
       "kind": "slider",
@@ -350,25 +326,43 @@
       "kind": "toggle",
       "default": true,
       "label": "Path on cards",
-      "tip": "Adds the whole path from the top of the repo under the name of a file or folder, unless that is just its name."
+      "tip": "Adds the folder a file is in, or the whole path of a folder, under its name. Nothing is added at the top of the repo."
+    },
+    "LONGEST_NAME": {
+      "kind": "slider",
+      "default": 21,
+      "label": "Longest name on cards",
+      "tip": "How long a name can be on a card, in letter heights. In a longer one its start and ending stay and its middle is left out.",
+      "min": 5,
+      "max": 80,
+      "step": 1
+    },
+    "LONGEST_PATH": {
+      "kind": "slider",
+      "default": 21,
+      "label": "Longest path on cards",
+      "tip": "How long a path can be on a card, in letter heights. In a longer one folders from its middle are left out.",
+      "min": 5,
+      "max": 80,
+      "step": 1
     },
     "ERA": {
       "kind": "toggle",
       "default": true,
       "label": "Era on cards",
-      "tip": "Adds the era a building or street is from, with the icon of that era. Each pack has its own icon."
+      "tip": "Shows a bar on the second card with every era along it, filled up to the one a building or street has reached. Each pack has its own icon."
     },
     "WEAR": {
       "kind": "toggle",
       "default": true,
       "label": "Wear on cards",
-      "tip": "Adds how fresh or worn a building or street is."
+      "tip": "Shows a bar on the second card from fresh to very worn, filled up to how worn a building or street is."
     },
     "TREE": {
       "kind": "toggle",
       "default": true,
       "label": "Tree on cards",
-      "tip": "Adds to a commit's card what kind of tree it is and why it looks that way."
+      "tip": "Says on a commit's second card what kind of tree it is and why it looks that way."
     },
     "SIZE": {
       "kind": "slider",
@@ -398,13 +392,13 @@
       "kind": "color",
       "default": "#c8c8d2",
       "label": "Card facts color",
-      "tip": "The color of everything a card tells about what it is for: its path, how much is in it, its dates, its era and its wear."
+      "tip": "The color of everything a card tells about what it is for: its path, how much is in it, its dates, and all of the second card."
     },
     "TITLE": {
       "kind": "color",
       "default": "#8f8f9c",
       "label": "Card heading color",
-      "tip": "The color of the small headings on a card: the word File, Folder or Commit, and Authors."
+      "tip": "The color of the small headings on a card: the word Repo, File, Folder or Commit, and Authors."
     },
     "FRONT": {
       "kind": "color",
@@ -433,6 +427,111 @@
       "label": "First day on cards",
       "tip": "Adds the day a file was first saved to its card, under its last edit."
     },
+    "LOOKS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Second card",
+      "tip": "Shows a second card under the first that says why a building, street or tree looks the way it does."
+    },
+    "LOOKS_WIDE": {
+      "kind": "slider",
+      "default": 21,
+      "label": "Second card width",
+      "tip": "How wide the second card is, in letter heights. It stays the same whatever it says, and the first card is at least as wide.",
+      "min": 10,
+      "max": 50,
+      "step": 1
+    },
+    "WHY": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Reasons on cards",
+      "tip": "Says next to an era how many edits made it that, and next to the wear how long nobody touched it."
+    },
+    "NEXT": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Edits to the next era",
+      "tip": "Says how many more edits take a building to its next era."
+    },
+    "AHEAD": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Next mark",
+      "tip": "How clear the mark on a card's bar is that something reaches next. At 1 it looks like one it has reached.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "DIM": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Later marks",
+      "tip": "How clear the marks on a card's bars are that come after the next one.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "BAR": {
+      "kind": "color",
+      "default": "#c9c6d6",
+      "label": "Card bar color",
+      "tip": "The color of the bars on the second card that show how far something got through the eras and how worn it is."
+    },
+    "NEW_COLOR": {
+      "kind": "color",
+      "default": "#ffcf4a",
+      "label": "Fresh mark",
+      "tip": "The color of the first diamond on the wear bar. The ones between it and the last blend from one to the other."
+    },
+    "WORN_COLOR": {
+      "kind": "color",
+      "default": "#85736a",
+      "label": "Very worn mark",
+      "tip": "The color the diamonds on the wear bar go to."
+    },
+    "SAPLING": {
+      "kind": "block",
+      "default": "minecraft:oak_sapling",
+      "label": "Icon for growth",
+      "tip": "What commit cards show next to how grown the tree is."
+    },
+    "CANOPY": {
+      "kind": "block",
+      "default": "minecraft:azalea",
+      "label": "Icon for canopy",
+      "tip": "What commit cards show next to how wide the tree is, which goes by how many files its commit changed."
+    },
+    "YOUNG_COLOR": {
+      "kind": "color",
+      "default": "#c3ec6b",
+      "label": "Young tree mark",
+      "tip": "The color of the first diamond on a tree's growth bar. The ones between it and the last blend from one to the other."
+    },
+    "GROWN_COLOR": {
+      "kind": "color",
+      "default": "#2f9a4f",
+      "label": "Full grown mark",
+      "tip": "The color the diamonds on a tree's growth bar go to."
+    },
+    "APART": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Room between cards",
+      "tip": "How far the second card is under the first.",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "LATER": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Second card waits",
+      "tip": "How far the first card is in when the second starts to come down from under it, as a share of its slide. At 1 the first is all the way in.",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
     "PLACE": {
       "kind": "select",
       "default": "right",
@@ -457,16 +556,16 @@
       "kind": "slider",
       "default": 0.45,
       "label": "Widest card",
-      "tip": "How wide a card can get, as a share of the screen. A line that is too long, like a path, gets smaller letters, and a commit's message goes on to the next line.",
+      "tip": "How wide the first card can get, as a share of the screen. A line that is too long loses its middle, and a commit's message goes on to the next line.",
       "min": 0.1,
       "max": 0.9,
       "step": 0.05
     },
     "TALLEST": {
       "kind": "slider",
-      "default": 0.35,
+      "default": 0.45,
       "label": "Tallest card",
-      "tip": "How tall a card can get, as a share of the screen. A taller one gets smaller letters.",
+      "tip": "How tall both cards can get together, as a share of the screen. What doesn't fit, like a long list of authors, is left out.",
       "min": 0.1,
       "max": 0.9,
       "step": 0.05
@@ -1339,16 +1438,22 @@
       "kind": "toggle",
       "default": true,
       "label": "Show landmarks",
-      "tip": "Marks the gem and the streets around you on Minecraft's locator bar, over your hotbar, in the colors of the gem. The first street you would come to by walking straight on is in the middle. The markers of the others point to their closest part."
+      "tip": "Marks the main street and the streets around you on Minecraft's locator bar, over your hotbar, in the colors of the gem. The first street you would come to by walking straight on is in the middle. The markers of the others point to their closest part."
     },
     "MOST": {
       "kind": "slider",
       "default": 8,
       "label": "Landmark streets",
-      "tip": "How many streets are landmarks at once: always the one straight ahead, and then mostly the closest. The one you are on is not on the bar, and the gem always is.",
+      "tip": "How many streets are landmarks at once: always the one straight ahead, and then mostly the closest. The one you are on is not counted, and the main street is always on the bar.",
       "min": 0,
       "max": 20,
       "step": 1
+    },
+    "STARTS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Way to the entrance",
+      "tip": "Adds a small gate to the bar that points to the entrance of the street you are on. On the main street the gem does that."
     },
     "PULL": {
       "kind": "slider",
@@ -1726,6 +1831,15 @@
     }
   },
   "WEAR": {
+    "FRESH": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Looks new until",
+      "tip": "Nothing on a building shows its age until it is this worn, from 0 to 100, and it catches up soon after. Its card says Fresh until then.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
     "REPAIR": {
       "kind": "slider",
       "default": 0.5,
@@ -2678,9 +2792,18 @@
       "max": 40,
       "step": 1
     },
+    "STARS": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Star brightness",
+      "tip": "How bright all stars are, big ones too. The colors of the river stay as they are.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
     "BIG_STARS": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 0.5,
       "label": "Big stars",
       "tip": "How bright the few big twinkling stars are. At 0 there are none.",
       "min": 0,
@@ -2754,7 +2877,7 @@
     },
     "SEEN": {
       "kind": "slider",
-      "default": 48,
+      "default": 96,
       "label": "Allays seen from",
       "tip": "How many blocks away allays begin to show. They fade in on the way, and are all there halfway to their tree. The ones of a tree you look at always show.",
       "min": 8,
@@ -2763,7 +2886,7 @@
     },
     "SEEN_ABOVE": {
       "kind": "slider",
-      "default": 2,
+      "default": 4,
       "label": "Allays seen when flying",
       "tip": "How many blocks farther allays begin to show for each block you are over the top of their tree. At 0 flying makes no difference.",
       "min": 0,
@@ -2855,25 +2978,25 @@
   "WEAR_ICONS": {
     "FRESH": {
       "kind": "block",
-      "default": "minecraft:copper_block",
+      "default": "minecraft:stone_bricks",
       "label": "Icon for fresh",
       "tip": "What cards show next to the words of a building or street that is fresh."
     },
     "LIGHT": {
       "kind": "block",
-      "default": "minecraft:exposed_copper",
+      "default": "minecraft:cracked_stone_bricks",
       "label": "Icon for a little worn",
       "tip": "What cards show next to the words of a building or street that is a little worn."
     },
     "WORN": {
       "kind": "block",
-      "default": "minecraft:weathered_copper",
+      "default": "minecraft:mossy_stone_bricks",
       "label": "Icon for worn",
       "tip": "What cards show next to the words of a building or street that is worn."
     },
     "OLD": {
       "kind": "block",
-      "default": "minecraft:oxidized_copper",
+      "default": "minecraft:cobweb",
       "label": "Icon for very worn",
       "tip": "What cards show next to the words of a building or street that is very worn."
     }

@@ -11,8 +11,9 @@ package io.codecity.core.settings;
  * @param heart its warmest color
  * @param dust how dark the dust in it is, from 0 to 1
  * @param crowd how many times more small stars are in it than next to it
+ * @param bright how bright every star is, where 1 is as in the web app
  * @param big how bright the few big stars are
  * @param horizon how much it glows behind the forest
  */
 public record SkySettings(int color, double stars, double aurora, int edge, int middle, int heart,
-    double dust, double crowd, double big, double horizon) {}
+    double dust, double crowd, double bright, double big, double horizon) {}

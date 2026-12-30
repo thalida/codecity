@@ -131,13 +131,9 @@ public final class IconRenderer {
     double up = as.height() + as.nameSize() / 2;
     Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ());
     var near = Nearest.of(all, place, i -> true, eye, as.mostNames());
-    NameFollower.next();
     for (Nearest<CityIcons.Icon> n : Hover.with(near, CityIcons.Icon.class, place, eye)) {
       CityIcons.Icon i = n.what();
-      double length = named(i, as.iconSize(), as.nameSize(), n.at().length()).length();
-      Vector3f at = NameFollower.place(i, place.apply(i), length, frame).subtract(eye).toVector3f();
-      double front = SettingsLoader.doorLabelFollows() ? Hover.of(i) : 0;
-      named(i, as.iconSize(), as.nameSize(), at.length()).draw(frame, at, clear(n), front);
+      named(i, as.iconSize(), as.nameSize(), n.at().length()).draw(frame, n.at(), clear(n));
     }
   }
 
