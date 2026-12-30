@@ -70,13 +70,20 @@ public final class SettingsLoader {
 
   public static SkySettings worldSky() {
     String scene = "SCENE";
+    String river = "STAR_RIVER";
     boolean stars = value(world, scene, "STARS_ENABLED").getAsBoolean();
     boolean aurora = value(world, scene, "AURORA_ENABLED").getAsBoolean();
     return new SkySettings(
         rgb(value(world, scene, "SKY_COLOR")),
         stars ? number(world, scene, "STARS_DENSITY") : 0,
         aurora ? number(world, scene, "AURORA_INTENSITY") : 0,
-        number(world, "NEBULA", "GREEN"));
+        rgb(value(world, river, "EDGE")),
+        rgb(value(world, river, "MIDDLE")),
+        rgb(value(world, river, "HEART")),
+        number(world, river, "DUST"),
+        number(world, river, "CROWD"),
+        number(world, river, "BIG_STARS"),
+        number(world, river, "HORIZON"));
   }
 
   /** The room behind the main street that the plaza gets. */

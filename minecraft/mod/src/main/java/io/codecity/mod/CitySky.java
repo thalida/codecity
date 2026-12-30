@@ -22,7 +22,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.joml.Vector4f;
 
-/** CodeCity's sky, drawn instead of Minecraft's: twinkling stars and a faint aurora all around. */
+/** CodeCity's sky, drawn instead of Minecraft's: a river of stars from side to side. */
 @Environment(EnvType.CLIENT)
 public final class CitySky {
   private static final RenderPipeline PIPELINE =
@@ -59,25 +59,32 @@ public final class CitySky {
             / SharedConstants.TICKS_PER_SECOND;
   }
 
+  /** A color and a number that go to the shader as one. */
+  private static Vector4f with(int color, double more) {
+    return new Vector4f(
+        ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), (float) more);
+  }
+
   public static void draw(RenderPass pass) {
     SkySettings sky = SettingsLoader.worldSky();
     SkyChange change = SettingsLoader.skyChange();
     double now = seconds();
     Vector4f colorAndAurora =
-        new Vector4f(
-            ARGB.redFloat(sky.color()), ARGB.greenFloat(sky.color()), ARGB.blueFloat(sky.color()),
-            (float) (sky.aurora() * change.aurora(now)));
+        with(sky.color(), sky.aurora() * change.aurora(now));
     Vector3f stars =
-        new Vector3f((float) sky.stars(), (float) change.stars(now), (float) sky.green());
+        new Vector3f((float) sky.stars(), (float) change.stars(now), (float) sky.crowd());
     Vector3fc fog = CityAir.color();
-    Matrix4f haze = new Matrix4f().setColumn(0, new Vector4f(fog, (float) CityAir.strength()));
+    Matrix4f rest =
+        new Matrix4f(
+            new Vector4f(fog, (float) CityAir.strength()), with(sky.edge(), sky.dust()),
+            with(sky.middle(), sky.big()), with(sky.heart(), sky.horizon()));
     pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
     RenderSystem.bindDefaultUniforms(pass);
     pass.setUniform(
         "DynamicTransforms",
         RenderSystem.getDynamicUniforms()
             .writeTransform(
-                RenderSystem.getModelViewMatrixCopy(), colorAndAurora, stars, haze));
+                RenderSystem.getModelViewMatrixCopy(), colorAndAurora, stars, rest));
     pass.draw(3, 1, 0, 0);
   }
 }

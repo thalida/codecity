@@ -1,8 +1,8 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// CodeCity's own sky, from app/src/city/components/sky/sky.frag.glsl: stars that twinkle
-// and a faint aurora, all the way round. The tone mapping is what the web app ends with.
+// CodeCity's own sky: a river of stars and glowing dust from one side to the other, between
+// stars that twinkle. The tone mapping is what the web app's sky.frag.glsl ends with.
 
 #include <minecraft:globals.glsl>
 #include <minecraft:dynamictransforms.glsl>
@@ -15,14 +15,17 @@ layout(location = 0) out vec4 fragColor;
 #define uAuroraIntensity ColorModulator.a
 #define uStarDensity ModelOffset.x
 #define uStarGlow ModelOffset.y
-#define uGreen ModelOffset.z
+#define uCrowd ModelOffset.z
 #define uFogColor TextureMat[0].rgb
 #define uFogStrength TextureMat[0].a
+#define uEdge linear(TextureMat[1].rgb)
+#define uDust TextureMat[1].a
+#define uMiddle linear(TextureMat[2].rgb)
+#define uBigStars TextureMat[2].a
+#define uHeart linear(TextureMat[3].rgb)
+#define uHorizon TextureMat[3].a
 
-const float uStarSize = 0.15;
-const float uStarBrightness = 1.2;
 const float uTwinkleSpeed = 0.5;
-const float uTwinkleAmplitude = 1.0;
 // Seconds, starting over every 20 minutes.
 #define uTime (GameTime * 1200.0)
 
@@ -39,22 +42,25 @@ vec3 hash33(vec3 p3) {
   p3 += dot(p3, p3.yxz + 33.33);
   return fract((p3.xxy + p3.yxx) * p3.zyx);
 }
-float auroraHash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float auroraNoise(vec3 x) {
+
+vec3 way(vec3 p) { return normalize(hash33(p) * 2.0 - 1.0 + 1e-4); }
+// Smooth noise around 0, without the blocks that simpler kinds have.
+float noise(vec3 x) {
   vec3 i = floor(x), f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(auroraHash(i + vec3(0.0, 0.0, 0.0)), auroraHash(i + vec3(1.0, 0.0, 0.0)), f.x),
-                 mix(auroraHash(i + vec3(0.0, 1.0, 0.0)), auroraHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
-             mix(mix(auroraHash(i + vec3(0.0, 0.0, 1.0)), auroraHash(i + vec3(1.0, 0.0, 1.0)), f.x),
-                 mix(auroraHash(i + vec3(0.0, 1.0, 1.0)), auroraHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+#define AT(a, b, c) dot(way(i + vec3(a, b, c)), f - vec3(a, b, c))
+  return mix(mix(mix(AT(0., 0., 0.), AT(1., 0., 0.), u.x), mix(AT(0., 1., 0.), AT(1., 1., 0.), u.x), u.y),
+             mix(mix(AT(0., 0., 1.), AT(1., 0., 1.), u.x), mix(AT(0., 1., 1.), AT(1., 1., 1.), u.x), u.y), u.z);
 }
-float auroraFbm(vec3 p) {
+float fbm(vec3 p, int n) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++) { v += a * auroraNoise(p); p = p * 2.0 + 11.3; a *= 0.5; }
+  for (int i = 0; i < n; i++) { v += a * noise(p); p = p * 2.03 + 11.3; a *= 0.5; }
+  return v;
+}
+// Thin bright threads, like the edges of real nebulas.
+float threads(vec3 p, int n) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < n; i++) { v += a * pow(1.0 - min(1.0, abs(noise(p)) * 2.6), 3.0); p = p * 2.1 + 7.7; a *= 0.55; }
   return v;
 }
 vec2 starCubeUV(vec3 d, float cells, out float face) {
@@ -66,69 +72,80 @@ vec2 starCubeUV(vec3 d, float cells, out float face) {
   return (uv * 0.5 + 0.5) * cells;
 }
 
+const vec3 PEACH = vec3(1.00, 0.55, 0.42);
+const vec3 PALE = vec3(0.80, 0.72, 1.00);
+
+vec3 starry(vec3 dir, float cells, float share, float size, float bright) {
+  float face;
+  vec2 sv = starCubeUV(dir, cells, face);
+  vec3 seed = vec3(floor(sv), face + cells);
+  if (hash13(seed) < 1.0 - share) return vec3(0.0);
+  vec3 rnd = hash33(seed);
+  vec3 more = hash33(seed + 19.7);
+  float r = size * mix(0.6, 1.0, more.x);
+  vec2 off = fract(sv) - (0.25 + 0.5 * rnd.xy);
+  float away = length(off);
+  float light = 1.0 - smoothstep(r * 0.4, r, away);
+  float beat = sin(uTime * uTwinkleSpeed * (0.5 + rnd.z) + rnd.z * 6.2831853);
+  vec3 tint = more.y < 0.6 ? vec3(1.0) : more.y < 0.8 ? vec3(0.65, 0.8, 1.0) : more.y < 0.92 ? vec3(1.0, 0.8, 0.6) : vec3(0.85, 0.65, 1.0);
+  return tint * light * bright * mix(0.12, 1.0, more.z * more.z) * (1.0 + 0.6 * beat);
+}
+// A few big ones with a soft glow and faint points, like in a story.
+vec3 jewels(vec3 dir) {
+  float face;
+  vec2 sv = starCubeUV(dir, 7.0, face);
+  vec3 seed = vec3(floor(sv), face + 71.0);
+  if (hash13(seed) < 0.62) return vec3(0.0);
+  vec3 rnd = hash33(seed);
+  vec2 off = (fract(sv) - (0.3 + 0.4 * rnd.xy)) * 0.29;
+  float d = length(off);
+  float beat = 0.75 + 0.25 * sin(uTime * 0.7 * (0.5 + rnd.z) + rnd.z * 40.0);
+  float edge = 1.0 - smoothstep(0.055, 0.085, d);
+  float core = exp(-d * d / 0.0000035);
+  float halo = 0.00045 / (d + 0.0022) * edge * 0.35;
+  vec2 a = abs(off);
+  float points = exp(-min(a.x, a.y) / 0.0006) * exp(-max(a.x, a.y) / (0.012 * beat)) * 0.5;
+  vec3 tint = mix(vec3(0.6, 0.8, 1.0), vec3(1.0, 0.7, 0.9), rnd.z);
+  return (vec3(core) + tint * (halo + points)) * beat * mix(0.35, 1.0, rnd.x);
+}
+
+// One broad sweep of stars and glowing dust across the whole sky.
+vec3 river(vec3 d, out float full) {
+  const vec3 N = normalize(vec3(0.62, 0.62, -0.48));
+  vec3 bend = vec3(fbm(d * 1.4 + 3.1, 3), fbm(d * 1.4 + 9.4, 3), fbm(d * 1.4 + 17.0, 3));
+  float lat = dot(d, N) + 0.16 * bend.x;
+  vec3 p = d * 2.6 + bend * 0.9;
+  float broad = exp(-lat * lat / 0.06);
+  float thin = exp(-lat * lat / 0.012);
+  float cloud = smoothstep(-0.18, 0.42, fbm(p * 1.7, 6));
+  float dust = smoothstep(0.0, 0.26, fbm(p * 2.4 + 31.0, 6) + 0.07 * thin) * exp(-lat * lat / 0.012);
+  float thread = threads(p * 1.3 + 5.0, 5);
+  float hue = 0.5 + 1.6 * fbm(d * 1.9 + bend + 41.0, 3);
+  vec3 tint = mix(uEdge, uMiddle, smoothstep(0.15, 0.45, hue));
+  tint = mix(tint, uHeart, smoothstep(0.50, 0.85, hue));
+  vec3 c = tint * broad * (0.32 + 1.0 * cloud * cloud);
+  c += mix(tint, mix(PALE, PEACH, 0.35), 0.6) * thin * (0.35 + cloud) * 1.0;
+  c += mix(tint, PALE, 0.5) * thread * broad * cloud * 0.9;
+  c *= 1.0 - uDust * dust;
+  full = broad * (1.0 - uDust * dust);
+  return c;
+}
+
 vec3 codecitySky(vec3 dir) {
   vec3 color = uSkyColor;
+  float full = 0.0;
   if (uAuroraIntensity > 0.0) {
-    // Bluer than the gem's own, which turns a murky green this dark.
-    const vec3 GEM_BLUE    = vec3(0.120, 0.360, 1.000);
-    const vec3 GEM_PURPLE  = vec3(0.600, 0.251, 1.000);
-    const vec3 GEM_MAGENTA = vec3(1.000, 0.200, 0.549);
-    const vec3 GEM_LIME    = vec3(0.749, 1.000, 0.200);
-
-    const float SCALE = 1.6;
-
-    vec3 p = dir * SCALE;
-    float t = uTime * 0.006;
-    vec3 q = vec3(
-      auroraFbm(p + vec3(0.0, t, 0.0)),
-      auroraFbm(p + vec3(5.2, 1.3, 2.8) - vec3(0.0, t, 0.0)),
-      auroraFbm(p + vec3(1.7, 9.2, 4.4))
-    );
-    vec3 r = vec3(
-      auroraFbm(p + 2.0 * q + vec3(1.7, 9.2, 0.0) + 0.5 * t),
-      auroraFbm(p + 2.0 * q + vec3(8.3, 2.8, 5.1)),
-      auroraFbm(p + 2.0 * q + vec3(2.9, 6.3, 1.2))
-    );
-    float f = auroraFbm(p + 2.0 * r);
-    float h = clamp(0.5 + 1.0 * (r.x - 0.5) + 0.6 * (q.y - 0.5), 0.0, 1.0);
-    vec3 gem = GEM_BLUE;
-    gem = mix(gem, GEM_PURPLE, smoothstep(0.12, 0.40, h));
-    gem = mix(gem, GEM_MAGENTA, smoothstep(0.40, 0.66, h));
-    gem = mix(gem, GEM_LIME, smoothstep(1.0 - 0.34 * uGreen, 1.0, h) * step(0.001, uGreen));
-    float energy = smoothstep(0.38, 0.95, f);
-
-    color += gem * (energy * uAuroraIntensity);
+    vec3 c = river(dir, full);
+    // Far magic behind the forest.
+    float low = exp(-max(dir.y, 0.0) / 0.10);
+    c += mix(uEdge, uMiddle, 0.5 + 0.5 * noise(dir * 2.0 + 60.0)) * low * uHorizon;
+    color += c * uAuroraIntensity;
   }
   if (uStarDensity > 0.0) {
-    const float STAR_CELLS = 160.0;
-    float face;
-    vec2 sv = starCubeUV(dir, STAR_CELLS, face);
-    vec3 seed = vec3(floor(sv), face);
-    vec2 inCell = fract(sv);
-    float h = hash13(seed);
-    if (h > 1.0 - uStarDensity) {
-      vec3 rnd = hash33(seed);
-      vec2 starCenter = rnd.xy;
-      float distToCenter = length(inCell - starCenter);
-      float r = max(uStarSize, 1e-4);
-      float circle = 1.0 - smoothstep(r * 0.5, r, distToCenter);
-      if (circle > 0.0) {
-        float phase = rnd.z;
-        float br = hash13(seed + vec3(19.7, 4.3, 7.1));
-        float baseBright = mix(0.08, 0.6, br * br);
-        float starAmt = uStarBrightness * uStarGlow * circle * baseBright;
-        {
-          const float PHASE_SPEED_BIAS = 0.5;
-          const float TAU = 6.2831853;
-          float t = sin(uTime * uTwinkleSpeed * (PHASE_SPEED_BIAS + phase) + phase * TAU);
-          float mod_ = 1.0 + t * uTwinkleAmplitude;
-          starAmt *= max(mod_, 0.0);
-        }
-        color += vec3(starAmt);
-      }
-    }
+    color += starry(dir, 160.0, uStarDensity * (1.0 + 0.3 * uCrowd * full), 0.16, 0.75) * uStarGlow;
+    color += starry(dir, 260.0, uStarDensity * (1.0 + uCrowd * full), 0.20, 0.25) * uStarGlow;
+    color += jewels(dir) * uBigStars * uStarGlow;
   }
-
   return color;
 }
 

@@ -1,7 +1,7 @@
 package io.codecity.core.settings;
 
 /**
- * How a city's night slowly changes: the aurora rises while the stars fade, and back again.
+ * How a city's night slowly changes: the river of stars brightens while the stars fade, and back again.
  *
  * @param amount how much it changes, from 0, never, to 1
  * @param minutes how long it takes to come round

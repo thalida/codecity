@@ -199,7 +199,7 @@ for each of them in every world. The `STREET_LIFE` settings set how much of each
 Lamps glow in the color a pack gives them (`light`), and wide streets are faster to walk (`StreetPace`).
 
 **The sky changes** slowly by the world's own clock (`SkyChange`), so everyone in a city sees the same
-one: the aurora rises while the stars fade, and back. The `SKY_CHANGE` settings say how much and how
+one: the river of stars brightens while the other stars fade, and back. The `SKY_CHANGE` settings say how much and how
 fast.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them

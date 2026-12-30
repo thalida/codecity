@@ -210,6 +210,10 @@ public final class LookAround implements FabricClientGameTest {
         forest(game, world);
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("sky")) {
+        sky(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("point")) {
         point(game, world);
         return;
@@ -748,6 +752,28 @@ public final class LookAround implements FabricClientGameTest {
           found.forEach(
               (years, all) -> CodeCityMod.LOG.info("LOOK webs after {} years: {}", years, all));
         });
+  }
+
+  /** The sky all around, as it usually is and at its brightest. */
+  private static void sky(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().resizeWindow(1800, 1055);
+    for (double bright : new double[] {1, 1.6}) {
+      WorldSettings s = WorldSettings.shipped();
+      s.set(new WorldSettings.Field("SKY_CHANGE", "AMOUNT"), 0);
+      s.set(
+          new WorldSettings.Field("SCENE", "AURORA_INTENSITY"),
+          SettingsLoader.worldSky().aurora() * bright);
+      s.use();
+      for (int way = 20; way < 360; way += 90) {
+        fly(game, world, 0.5, 60, 40, way, -30);
+        game.waitTicks(40);
+        shoot(game, "sky-%s-%03d".formatted(bright == 1 ? "usual" : "bright", way));
+      }
+      fly(game, world, 0.5, 45, 120, 180, -8);
+      game.waitTicks(80);
+      shoot(game, "sky-%s-city".formatted(bright == 1 ? "usual" : "bright"));
+    }
+    WorldSettings.shipped().use();
   }
 
   /** What pointing at a tree, a road and a small building shows, in a window the size of a screen. */

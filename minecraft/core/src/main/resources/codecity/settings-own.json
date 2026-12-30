@@ -1539,7 +1539,7 @@
       "kind": "slider",
       "default": 0.6,
       "label": "Changing sky",
-      "tip": "How much a city's night changes: the northern lights rise while the stars fade, and back again. At 0 it always looks the same.",
+      "tip": "How much a city's night changes: the river of stars across the sky brightens while the other stars fade, and back again. At 0 it always looks the same.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -2530,14 +2530,59 @@
       "step": 0.1
     }
   },
-  "NEBULA": {
-    "GREEN": {
+  "STAR_RIVER": {
+    "EDGE": {
+      "kind": "color",
+      "default": "#30c4e1",
+      "label": "River color 1",
+      "tip": "The river of stars across the sky goes through three colors. This is the first. Aurora intensity is how bright all of it is."
+    },
+    "MIDDLE": {
+      "kind": "color",
+      "default": "#9559ff",
+      "label": "River color 2",
+      "tip": "The color between the other two."
+    },
+    "HEART": {
+      "kind": "color",
+      "default": "#ff6fbc",
+      "label": "River color 3",
+      "tip": "The last color, which there is the least of."
+    },
+    "DUST": {
       "kind": "slider",
-      "default": 0,
-      "label": "Green in the nebula",
-      "tip": "How much of those clouds is green. The rest is blue, purple and pink.",
+      "default": 0.8,
+      "label": "Dark dust",
+      "tip": "How dark the dust in the middle of the river is. At 0 there is none.",
       "min": 0,
       "max": 1,
+      "step": 0.05
+    },
+    "CROWD": {
+      "kind": "slider",
+      "default": 16,
+      "label": "Stars in the river",
+      "tip": "How many times more small stars there are in the river than next to it.",
+      "min": 0,
+      "max": 40,
+      "step": 1
+    },
+    "BIG_STARS": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Big stars",
+      "tip": "How bright the few big twinkling stars are. At 0 there are none.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "HORIZON": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Glow behind the forest",
+      "tip": "How much the sky glows right over the horizon, in the first two colors.",
+      "min": 0,
+      "max": 2,
       "step": 0.05
     }
   },
