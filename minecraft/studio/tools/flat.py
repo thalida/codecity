@@ -179,8 +179,12 @@ def main(out, names):
                     px, py = (left + u) * CELL + i, (high - GAP - tall + r) * CELL + j
                     if 0 <= px < x * CELL and 0 <= py < len(rows):
                         rows[py][px * 3 : px * 3 + 3] = bytes(int(c * s) for c in colors.of(v))
+    save(out, x * CELL, rows)
+
+
+def save(out, wide, rows):
     chunk = lambda k, b: struct.pack(">I", len(b)) + k + b + struct.pack(">I", zlib.crc32(k + b))  # noqa: E731
-    head = struct.pack(">IIBBBBB", x * CELL, len(rows), 8, 2, 0, 0, 0)
+    head = struct.pack(">IIBBBBB", wide, len(rows), 8, 2, 0, 0, 0)
     body = zlib.compress(b"".join(b"\0" + bytes(r) for r in rows))
     with open(out, "wb") as f:
         f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", body) + chunk(b"IEND", b""))

@@ -25,7 +25,8 @@ def full(blocks, k):
 
 
 def glass(blocks, marks, k):
-    return marks.get(k) == "window" or "glass" in blocks.get(k, "")
+    """Windows only: a hologram has a label of its own, and is no window to make smaller."""
+    return marks.get(k) == "window" or k not in marks and "glass" in blocks.get(k, "")
 
 
 def seen(blocks, out):

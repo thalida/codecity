@@ -158,26 +158,40 @@ def balcony_house(floors):
     return b
 
 
+def zigzag(s, T):
+    """A copper line that climbs to a peak over every bay, with a lit gem of the file's glass under each peak."""
+    for u in range(s.n):
+        up = 4 - abs(u % 4 - 2)
+        s.box(u, u, T + 1, T + up - 1, 0, 0, WALL), s.p(u, T + up, 0, TIP)
+        if u % 4:
+            s.box(u, u, T + 1, T + up - 1, -1, -1, WALL), s.p(u, T + up, -1, TIP)
+            s.box(u, u, T + 2, T + up - 1, 0, 0, GEM), s.box(u, u, T + 2, T + up - 1, -1, -1, LAMP)
+            s.box(u, u, T + 1, T + up - 1, -2, -2, WALL)
+        s.p(u, T + 1, 0, GOLD if u % 4 == 2 else TRIM)
+
+
 def zigzag_house():
-    """A row of bays, each under a fold of a copper roof, so its top runs up and down like a zigzag."""
-    b, W, D, T = B(), 21, 8, 12
-    plan = {(x, z) for x in range(W) for z in range(D)}
+    """Rows of bays between piers on every side, under one zigzag of copper and lit glass that runs all round."""
+    b, W, D, T = B(), 21, 9, 12
+    plan = {(x, z) for x in range(1, W + 1) for z in range(1, D + 1)}
     put(b, plan, -1, 0, FOOT), put(b, rim(plan), 1, T, WALL)
     for y in (4, 8, 12):
         put(b, plan - rim(plan), y, y, FLOOR)
-    F = Side(b, "south", D - 1, 0, W - 1)
-    for q in (0, 4, 8):
-        side_windows(b, 0, W - 1, (2, 4), range(2, W, 4), q, 3, WALL)
-        for u in range(1, W, 4):
-            window(F, u, q), F.box(u, u + 2, q + 4, q + 4, 0, 0, PANEL)
-            F.box(u, u + 2, q + 4, q + 4, 1, 1, sl(TRIM, "top"))
-    for u in range(0, W, 4):
-        F.box(u, u, 1, T + 1, 1, 1, WALL), F.p(u, 0, 1, FOOT), F.p(u, T + 2, 1, sl(TIP))
-    put(b, plan, T + 1, T + 1, sl(ROOF)), put(b, rim(plan), T + 1, T + 1, WALL), put(b, rim(plan), T + 2, T + 2, sl(TIP))
-    for u in range(1, W, 4):  # each fold is three deep, over a flat roof
-        for i, up in ((0, 2), (1, 3), (2, 2)):
-            F.box(u + i, u + i, T + 1, T + up, -2, 0, WALL), F.box(u + i, u + i, T + up + 1, T + up + 1, -2, 0, sl(TIP))
-        F.box(u, u + 2, T + 2, T + 2, 0, 0, TRIM), F.p(u + 1, T + 2, 0, GOLD)
+    put(b, plan, T + 1, T + 1, sl(ROOF))
+    walls = sides(b, 1, W, 1, D)
+    F = next(s for s in walls if s.way == "south")
+    for s in walls:
+        for u in range(2, s.n, 4):
+            for q in (0, 4, 8):
+                if s is F:
+                    window(s, u - 1, q), s.box(u - 1, u + 1, q + 4, q + 4, 0, 0, PANEL)
+                    s.box(u - 1, u + 1, q + 4, q + 4, 1, 1, sl(TRIM, "top"))
+                else:
+                    window(s, u, q, 1), s.box(u - 1, u + 1, q + 4, q + 4, 0, 0, TRIM)
+                s.p(u, q + 4, 0, GOLD)
+        zigzag(s, T)
+        for u in range(0, s.n, 4):
+            s.box(u, u, 1, T + 1, 1, 1, WALL), s.p(u, 0, 1, FOOT), s.p(u, T + 2, 1, sl(TIP))
     F.box(5, 7, 1, 3, 0, 0, TRIM), F.p(6, 3, 0, STAIN), F.door(6, 1), F.p(6, 0, 1, st(FOOT, "in"))
     F.box(5, 7, 4, 4, 1, 1, TRIM), F.p(6, 4, 1, GOLD), lamps(F, (5, 7), 3, 1)
     return b
@@ -221,6 +235,6 @@ SMALL = {
     "sun_shop": (sun_shop(), [(1, 2), (10, 11)], [(2, 3)], [(5, 8)], [0, 5], 3),
     "bow_house": (bow_house(4), [(1, 2), (10, 11)], [(2, 3)], FLOOR_BY_FLOOR, [0, 4, 8, 12], None),
     "balcony_house": (balcony_house(4), [(7, 9)], [(1, 2)], FLOOR_BY_FLOOR, [0, 4, 8, 12], None),
-    "zigzag_house": (zigzag_house(), [(8, 11), (12, 15)], [(2, 3)], [(5, 8), (9, 12)], [0, 5, 9], 6),
+    "zigzag_house": (zigzag_house(), [(9, 12), (13, 16)], [(3, 6)], [(5, 8), (9, 12)], [0, 5, 9], 6),
     "terrace_house": (terrace_house(6), [(8, 9), (12, 13)], [(4, 5)], FLOOR_BY_FLOOR, [0, 4, 8, 12, 16, 20], 8),
 }

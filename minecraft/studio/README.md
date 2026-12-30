@@ -58,7 +58,7 @@ where the front is. The front stays as drawn. Each style says how in `PLAIN` in 
 the corners, `lines` does except at the corners and in level lines along most of the wall, so a back still
 shows its era, and `small` shrinks the windows, closing
 what is left with one of `fill`. A balcony with a `flat` floor goes completely, with all that stands on
-it. A style without `PLAIN` keeps its walls as drawn.
+it. Holograms and the lights behind them stay. A style without `PLAIN` keeps its walls as drawn.
 
 ## Billboards
 
@@ -69,10 +69,12 @@ Each style's `boards.py` draws the frames pictures hang in, with `billboard` fro
 
 ```sh
 just mc-pack-flat build/flat.png neon/plant victorian/avenue
+just mc-pack-corner build/corner.png neon/pod neon/blade
 ```
 
 This draws shipped drawings as flat pictures in seconds: all four sides of a building,
-or the entrance and ground of a street. It is good for shapes and plain or busy walls. Judge how a
+or the entrance and ground of a street. The second one shows a building from its front right and
+back left corners, which tells you more about its shape. They are good for shapes and plain or busy walls. Judge how a
 building looks only in the game.
 
 ## Looking at it in the game

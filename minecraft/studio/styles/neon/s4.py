@@ -49,6 +49,7 @@ def screen(f,wide=3,deep=1):
     for i in range(1,low):
         y=4*i
         pane(K,c0,c1,y+1,y+2); K.box(c0,c1,y,y,1,1,WALL); K.box(c0,c1,y+3,y+3,1,2,WALL)
+    K.climb((c0+c1)//2,4,TT+2,3); [K.p((c0+c1)//2,y,3,LIT) for y in range(4,TT+3,4)]; K.p((c0+c1)//2,TT+3,3,TIP)  # a vine on this side too, tied to every ledge
     for i in range(low):  # the stair turns halfway up, so each floor's piece is the same
         y=4*i
         for q in(0,1): K.p(3+q,y+q,1,st(EDGE,'right')); K.p(4-q,y+2+q,2,st(EDGE,'left')); K.p(4-q,y+1+q,2,sl(EDGE,'top')); K.p(4-q,y+1+q,3,sl(EDGE,'top')); K.p(4-q,y+2+q,3,'iron_bars')

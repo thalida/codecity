@@ -67,7 +67,8 @@ def windows(B,M):
         ends=[rows[i].get(k[:i]+k[i+1:],[]) for i in range(3)]
         return max(ends[1],default=k[1])>k[1] and all(min(e,default=k[i])<k[i]<max(e,default=k[i]) for i,e in enumerate(ends) if i!=1)
     for k in glows:  # a lamp nobody sees from outside goes, and one set in a floor becomes more floor
-        if k in back or any(c in out for c in side(k)) and not inside(k): continue
+        shines=any('glass' in B.get(c,'') and M.get(c)!='window' and any(o in out for o in side(c)) for c in side(k))  # through a hologram
+        if k in back or shines or any(c in out for c in side(k)) and not inside(k): continue
         walls=[c for c in side(k) if c in B and c not in glows and M.get(c)!='window' and '[' not in B[c]]
         B.pop(k); M.pop(k,None)
         if len(walls)>1: w=max(walls,key=lambda c:sum(B[c]==B[o] for o in walls)); B[k]=B[w]; M.update({k:M[w]} if w in M else {})

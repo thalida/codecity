@@ -298,8 +298,9 @@ public final class Builder {
         .orElse(null);
   }
 
+  /** Whether it fills its whole spot. A cobweb's outline does, but you see and walk through it. */
   private static boolean full(Block b) {
     return Block.isShapeFullBlock(
-        b.defaultBlockState().getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+        b.defaultBlockState().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
   }
 }
