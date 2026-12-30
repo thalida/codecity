@@ -52,12 +52,6 @@ record MapPage(
   /** About how often a light goes on or off somewhere in a building. */
   private static final double EVENING = 20;
 
-  /** The page of a night map. */
-  void night(MapView.Box page) {
-    flat(page, STEP, colors.ink());
-    flat(grow(page, -LINE), 1.2f * STEP, colors.page());
-  }
-
   void ground() {
     if (colors.night()) hills();
     else land();
@@ -436,8 +430,9 @@ record MapPage(
     quad(x, y - tall, z, x, y + tall, z, x + wide, y, z, x + wide, y, z, right);
   }
 
-  /** An ink border around the city, with the page past it. */
+  /** An ink border around the city. At night the land ends on the page, as on any other map. */
   void border(float z) {
+    if (colors.night()) return;
     double s = view.size();
     double out = 1;
     double in = out - 0.6;

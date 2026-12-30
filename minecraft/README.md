@@ -89,10 +89,10 @@ block's spot gives that block its label.
 `mod/src/main/java/io/codecity/mod/pack/` turns a pack and a file into blocks, for
 the editor's Preview and for real cities alike.
 
-**Which pack a file gets** goes by how many times it was edited, so a city is upgraded as
-people work on it: medieval, then Victorian at 2 edits, art deco at 4, Modern (the pack
-`tech`) at 8 and Aetherpunk (`neon`) at 16. Each pack says how many edits a file needs for it,
-so a new one joins in by having a number, and one without isn't used. A file only ever gets more edits, so a
+**Which pack a file gets** goes by how many days it was edited on, so a city is upgraded as
+people work on it: medieval, then Victorian at 2 days, art deco at 4, Modern (the pack
+`tech`) at 8 and Aetherpunk (`neon`) at 16. However many commits a day has, it counts once, and the day a file was added doesn't. Each pack says how many days a file needs for it,
+so a new one joins in by having a number, and one without isn't used. A file only ever gets more of them, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
 
@@ -163,7 +163,7 @@ titles, while the gem's light washes over it (`ArrivalShimmer`). The `CITY_NAME`
 Each file's icon is on its roof. Right-click switches between the city around you and all of it, and
 flying higher shows more, with larger street names and icons. The faces of others in the city are on
 it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks,
-and `NIGHT_MAP` draws it dark instead, on the world's own hills (`Relief`) with every commit's tree. With `REVEAL` above 0 it
+and `NIGHT_MAP` draws it dark instead, on the game's own map paper with the world's hills (`Relief`) with every commit's tree. With `REVEAL` above 0 it
 starts as a sketch instead and fills in where a player has been, which the server remembers for each
 player (`ExploredStore`) in the save's `codecity/explored`.
 

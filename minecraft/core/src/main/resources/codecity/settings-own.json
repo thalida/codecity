@@ -176,11 +176,17 @@
       "label": "Night map",
       "tip": "Draws the map as the city and its land look from above at night. Off, it is ink on paper."
     },
+    "TINT": {
+      "kind": "color",
+      "default": "#5b4f93",
+      "label": "Night map paper",
+      "tip": "What Minecraft's own map paper is tinted with on the night map. White leaves it as it is."
+    },
     "PAGE": {
       "kind": "color",
       "default": "#140e33",
-      "label": "Night map dark",
-      "tip": "What the land is darkened with on the night map. Its border is this color."
+      "label": "Night map shade",
+      "tip": "What the land is darkened with on the night map."
     },
     "PAPER": {
       "kind": "color",
@@ -217,9 +223,18 @@
     },
     "GROUND": {
       "kind": "slider",
-      "default": 0.45,
+      "default": 0.3,
       "label": "Night map land",
       "tip": "How much of the grass's own color shows on the night map. Lower makes the land darker.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "HILLS": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Night map hills",
+      "tip": "How much lighter rises and darker dips are on the night map. 1 is as on any Minecraft map, and at 0 the land looks flat.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -517,13 +532,13 @@
       "kind": "toggle",
       "default": true,
       "label": "Reasons on cards",
-      "tip": "Says next to an era how many edits made it that, and next to the wear how long nobody touched it."
+      "tip": "Says next to an era on how many days edits made it that, and next to the wear how long nobody touched it."
     },
     "NEXT": {
       "kind": "toggle",
       "default": true,
-      "label": "Edits to the next era",
-      "tip": "Says how many more edits take a building to its next era."
+      "label": "Edit days to the next era",
+      "tip": "Says how many more days with an edit take a building to its next era."
     },
     "AHEAD": {
       "kind": "slider",

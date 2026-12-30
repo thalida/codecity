@@ -16,7 +16,7 @@ final class MapGround {
   /** As many squares across as a Minecraft map has. */
   private static final int ACROSS = 128;
   /** Colors this close look the same, and fewer of them are faster to draw. */
-  private static final int ALIKE = 0xFFFCFCFC;
+  private static final int ALIKE = 0xFFFEFEFE;
   private static final int MOST_KEPT = 8;
 
   private record Key(Relief relief, MapColors colors, int cell) {}
@@ -79,7 +79,8 @@ final class MapGround {
           case -1 -> MapColor.Brightness.LOW;
           default -> MapColor.Brightness.NORMAL;
         };
-    float bright = (float) light.modifier / MapColor.Brightness.NORMAL.modifier;
+    double full = (double) light.modifier / MapColor.Brightness.NORMAL.modifier;
+    float bright = (float) (1 + (full - 1) * colors.hills());
     return ARGB.scaleRGB(ARGB.opaque(colors.dark(GrassColor.at(x, z))), bright) & ALIKE;
   }
 }

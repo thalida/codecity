@@ -65,13 +65,13 @@ final class PackTab extends EditorScreen.Tab {
           Badge as = new Badge(d.name(), "", s.strip(), 0);
           ui.edit(p -> p.edit(q -> q.setColor(as.color())));
         });
-    y = ui.lines("Edits a file needs to get this pack", x, y + 26, w, Look.QUIET) + 3;
+    y = ui.lines("Days a file was edited on to get this pack", x, y + 26, w, Look.QUIET) + 3;
     int half = (w - 20) / 2;
     ui.field(
-        "Edits needed", x, y, half, d.edits().map(String::valueOf).orElse(""), "not used", null,
+        "Edit days needed", x, y, half, d.edits().map(String::valueOf).orElse(""), "not used", null,
         s -> ui.edit(p -> p.edit(q -> q.setEdits(optional(s)))));
     y = ui.lines(
-        "A file keeps it until it has enough edits for the next pack. New files have 0.", x, y + 24,
+        "All edits on one day count once. A file keeps this pack until it has enough days for the next.", x, y + 24,
         w, Look.HINT);
     y = ui.lines("Most empty blocks beside a building", x, y + 26, w, Look.QUIET) + 3;
     ui.field(

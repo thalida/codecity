@@ -6,14 +6,17 @@ package io.codecity.core.settings;
  * @param earth under a house that hasn't risen yet
  * @param light in the windows
  * @param grass the land. At night it is this on the whole, and differs from spot to spot
- * @param page under everything, where nothing is
+ * @param page about what lies under everything
  * @param night whether it's the land in the dark with streets that shine, or paper and ink
  * @param glow how much streets shine around them, from 0 to 1
  * @param clear how much of the land's own color shows in the dark, from 0 to 1
+ * @param hills how much lighter and darker slopes are in the dark, 1 as on any Minecraft map
+ * @param tint what the game's own map paper is colored with, white to leave it as it is
  */
 public record MapColors(
     int paper, int ink, int grass, int earth, int light, int page, boolean night, double glow,
-    double clear) {
+    double clear, double hills,
+    int tint) {
   /** A street, brighter the wider it is next to the widest, from 0 to 1. By day all match. */
   public int road(double wide) {
     return !night ? paper : mix(paper, grass, 0.6 * (1 - wide));

@@ -448,7 +448,7 @@ public final class FileCard {
     if (left > 0 && SettingsLoader.fileCardNext())
       out.add(
           Card.Row.of(
-              left + (left == 1 ? " more edit to " : " more edits to ")
+              left + (left == 1 ? " more edit day to " : " more edit days to ")
                   + eras.badges().get(now.at() + 1).era(),
               SettingsLoader.fileCardFacts()));
     return out;

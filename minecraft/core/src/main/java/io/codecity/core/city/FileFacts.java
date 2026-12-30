@@ -15,7 +15,7 @@ import java.util.Locale;
  * @param wide how many pixels across a picture or video is
  * @param created the day the file was first saved, counted from 1970
  * @param edited the day of its last edit
- * @param edits how many times it was changed since it was first saved
+ * @param edits how many days it was changed on, after the one it was first saved
  * @param picture what hangs on its building, never null
  */
 public record FileFacts(

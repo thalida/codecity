@@ -899,7 +899,9 @@ public final class SettingsLoader {
     return new MapColors(
         solidRgb(map, "PAPER"), solidRgb(map, "INK"), grass,
         solidRgb(map, "EARTH"), solidRgb(map, "LIGHT"), solidRgb(map, night ? "PAGE" : "PAPER"),
-        night, night ? number(world, map, "GLOW") : 0, clear);
+        night, night ? number(world, map, "GLOW") : 0, clear,
+        night ? number(world, map, "HILLS") : 0,
+        night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
   }
 
   /** Between the two colors the land has. */

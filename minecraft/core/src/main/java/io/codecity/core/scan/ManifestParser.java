@@ -263,15 +263,24 @@ public final class ManifestParser {
     int descendantsCount;
     int childrenCount;
 
+    /** Commits soon after each other are one piece of work, so what counts is the days. */
+    private Integer changes(List<Integer> days) {
+      if (edits == null || days.isEmpty()) return edits;
+      // A long history comes without its start, and then every day it has is one of changes.
+      return edits < workedOn.size() ? days.size() - 1 : days.size();
+    }
+
     TreeNode build() throws ManifestFormatException {
       if (name == null || path == null) {
         throw new ManifestFormatException("The scan has a file without a name");
       }
       return switch (type) {
-        case "file" ->
-            new FileNode(
-                name, path, extension, size, lines, binary, created, modified, edits,
-                workedOn, mediaKind, mediaWidth, mediaHeight);
+        case "file" -> {
+          List<Integer> days = workedOn.stream().distinct().toList();
+          yield new FileNode(
+              name, path, extension, size, lines, binary, created, modified, changes(days), days,
+              mediaKind, mediaWidth, mediaHeight);
+        }
         case "directory" ->
             new DirNode(
                 name, path, Collections.unmodifiableList(children), descendantsCount,

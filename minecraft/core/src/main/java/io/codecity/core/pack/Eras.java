@@ -3,8 +3,8 @@ package io.codecity.core.pack;
 import java.util.List;
 
 /**
- * Which style a file gets, from how many times it was edited. Edits only ever add up, so a building
- * can be upgraded but never goes back.
+ * Which style a file gets, from how many days it was edited on. Those only ever add up, so a
+ * building can be upgraded but never goes back.
  *
  * @param from how many edits each style starts at, fewest first; there has to be one
  */

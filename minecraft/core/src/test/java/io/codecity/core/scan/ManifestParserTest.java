@@ -11,6 +11,7 @@ import io.codecity.core.Fixtures;
 import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ManifestParserTest {
@@ -56,6 +57,23 @@ class ManifestParserTest {
     assertEquals("2026-02-03T04:05:06Z", f.modified());
     assertTrue(f.isMedia());
     assertFalse(f.isData());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    // Added, and then edited again and again on that same day.
+    "3, '9, 9, 9, 9', 0",
+    "3, '20, 20, 15, 9', 2",
+    "0, '9', 0",
+    // The day it was added is no longer among them.
+    "80, '20, 20, 15', 2",
+    // Nothing says when.
+    "7, '', 7",
+  })
+  void countsEditsOnOneDayOnce(int edits, String days, int counted) throws Exception {
+    FileNode f = file("\"edits\": %d, \"worked_on\": [%s]".formatted(edits, days));
+    assertEquals(counted, f.edits());
+    assertEquals(f.workedOn().stream().distinct().toList(), f.workedOn());
   }
 
   @Test

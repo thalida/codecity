@@ -6,7 +6,6 @@ import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
-import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -287,23 +286,14 @@ public final class MapDrawer {
     int whole = MapRenderer.WIDTH;
     float edge = inFrame ? (float) PAST / (whole + 2 * PAST) : 0;
     double half = whole / 2.0 + (inFrame ? 0 : PAST);
-    MapColors colors = SettingsLoader.mapColors();
-    if (colors.night()) {
-      double least = whole / 2.0 - half;
-      double most = whole / 2.0 + half;
-      MapView.Box all = new MapView.Box(least, least, most, most);
-      out.submitCustomGeometry(
-          pose, RenderTypes.text(WHITE),
-          (at, to) -> new MapPage(at, to, null, null, null, null, 0, colors, null, 0).night(all));
-      return;
-    }
+    int tint = SettingsLoader.mapColors().tint();
     FileIcons.Spot part = new FileIcons.Spot(edge, edge, 1 - edge, 1 - edge);
     out.submitCustomGeometry(
         pose, RenderTypes.text(PAGE),
         (at, to) ->
             new MapPage(at, to, null, null, null, null, 0, null, null, 0)
                 .picture(
-                    part, whole / 2.0, whole / 2.0, half, MapPage.STEP, 0xFFFFFFFF, 0));
+                    part, whole / 2.0, whole / 2.0, half, MapPage.STEP, tint, 0));
   }
 
   private static double scaled(double height) {

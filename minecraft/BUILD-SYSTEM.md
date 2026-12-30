@@ -20,8 +20,8 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Floors:** a file has 1 to 32 floors, most of them 1 to 6. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
-- **Edits:** how many times the file was changed decides which pack is used, by the **Edits a file
-  needs** set in each pack. How close it is to the next pack then decides which palettes it can get,
+- **Edits:** how many days the file was changed on decides which pack is used, by the **Edit days
+  needed** set in each pack. All commits of one day count once. How close it is to the next pack then decides which palettes it can get,
   by each palette's **Part of the era**.
 - **Work days:** the days it was edited decide how weathered the building is. Quiet years wear it, an
   edit repairs part of that, and reaching a new era builds it anew.
