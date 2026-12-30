@@ -224,7 +224,7 @@ public final class Allays {
     List<List<Sparkle>> sparkles = GLITTER.stream().<List<Sparkle>>map(g -> new ArrayList<>()).toList();
     for (var n : shown) {
       double lit = Hover.of(n.what());
-      double clear = Math.max(lit, Math.min(n.clear(), look.clear(n.away())));
+      double clear = Math.max(lit, Math.min(n.clear(), look.clear(n.away(), over(n))));
       if (clear == 0) continue;
       Vector3f foot = foot(n);
       for (Path path : paths(n.what().tree(), look)) {
@@ -242,6 +242,11 @@ public final class Allays {
             frame.poseStack(), RenderTypes.text(GLITTER.get(i)),
             (p, quads) -> some.forEach(s -> square(p, quads, s, right, up)));
     }
+  }
+
+  /** How many blocks someone is over the top of a tree. */
+  private static double over(Nearest<CityForest.Standing> n) {
+    return -n.at().y - n.what().tree().height() / 2;
   }
 
   /** Its trunk's foot, seen from the eye. */

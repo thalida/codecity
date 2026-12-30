@@ -63,12 +63,12 @@ public record FileFacts(
     return dates(edited, both || edited == null ? created : null);
   }
 
-  /** What a commit's card says under its message. */
+  /** What a commit's card says under its message: how much it changed, and when. */
   public static List<String> of(Commit c) {
     List<String> out = new ArrayList<>();
+    out.add(count(c.files(), "file"));
     Long made = BuildingColors.day(c.date());
     if (made != null) out.add(DATE.format(LocalDate.ofEpochDay(made)));
-    out.add(count(c.files(), "file"));
     return out;
   }
 

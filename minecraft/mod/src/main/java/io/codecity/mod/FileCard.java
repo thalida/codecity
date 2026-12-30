@@ -1,15 +1,24 @@
 package io.codecity.mod;
 
-import com.mojang.blaze3d.platform.Window;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.city.WearWords;
+import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.TreeLook;
+import io.codecity.core.tree.CityTree;
+import io.codecity.mod.pack.AirNames;
+import java.time.Month;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,23 +26,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector2f;
-import org.joml.Vector3f;
 
 /**
  * A card along the top of the screen about the file whose building someone looks at, the folder
@@ -42,24 +43,11 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public final class FileCard {
   private static final int WHITE = 0xFFFFFFFF;
+  /** How far from the edge of the screen cards are. */
   private static final int PAD = 6;
-  private static final int ICON = 16;
-  private static final int LINE = 11;
-  /** The color next to someone's name. */
-  private static final int DOT = 5;
-  /** Between its icon and its words. */
-  private static final int GAP = 6;
-  /** The panel of the game's own notifications, how much of it is its edge, and the room inside. */
-  private static final Identifier PANEL =
-      Identifier.withDefaultNamespace("textures/gui/sprites/toast/advancement.png");
-  private static final int PANEL_WIDE = 160;
-  private static final int PANEL_HIGH = 32;
-  private static final int CORNER = 4;
-  private static final int EDGE = 8;
-  /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
-  private static final int CELL = 128;
   private static final String COMMIT = "git";
   private static final String BETWEEN = "  ·  ";
+  private static final String LEAVES = " Leaves";
   private static final String PART = "The card";
 
   /** What the card is about, or null. */
@@ -70,29 +58,9 @@ public final class FileCard {
   private static List<CityIcons.Icon> seenIn = List.of();
   /** What the card on the screen is about, which it still is while it slides out. */
   private static Object shown;
-  /** The room for the picture of an allay, and how far it turns from facing the reader. */
-  private static final int ALLAY = 14;
-  private static final float ALLAY_TURNS = -25;
-  /** How many blocks fit in that room, with wings and all. */
-  private static final float ALLAY_BLOCKS = 0.8f;
-
   /** How far in it is, from 0 to 1, and when that was worked out. */
   private static double in;
   private static long since;
-
-  /**
-   * What a card says.
-   *
-   * @param kind what it is about
-   * @param title on as many lines as it needs
-   * @param dates under those, and quieter, or where a commit was made
-   * @param people everyone to thank, by name
-   * @param last a line at the bottom, or null
-   * @param front where that line's arrow points, or null for no arrow
-   */
-  private record Says(
-      String kind, String icon, int color, List<String> title, List<String> lines,
-      List<String> dates, List<String> people, String last, Front front) {}
 
   /**
    * The way to the front of a building.
@@ -281,15 +249,17 @@ public final class FileCard {
    */
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Icon file, Front front, int left, int top, int room) {
-    boolean points = front != null && SettingsLoader.fileCardPointsToFront() && file.built();
-    String last = points ? "Front" : null;
-    if (!file.built()) last = "This building couldn't be made";
-    draw(
-        g,
-        new Says(
-            "File", file.name(), IconRenderer.color(file), List.of(file.file()),
-            line(file.facts().contents()), file.facts().dates(SettingsLoader.fileCardCreated()),
-            List.of(), last, points ? front : null),
+    List<Card.Row> last = new ArrayList<>();
+    int way = SettingsLoader.fileCardFront();
+    if (!file.built()) last.add(Card.Row.of("This building couldn't be made", way));
+    else if (front != null && SettingsLoader.fileCardPointsToFront())
+      last.add(new Card.Row(Card.Mark.arrow(front.turn, way), "Front", way, 1));
+    Card.draw(
+        g, Card.Mark.sheet(file.name(), IconRenderer.color(file)),
+        List.of(
+            kind("File"), named(List.of(file.file()), file.path()),
+            facts(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated())),
+            looks(file.badge(), file.age()), last),
         left, top, room);
   }
 
@@ -297,12 +267,15 @@ public final class FileCard {
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Street s, int left, int top, int room) {
     boolean fog = CityLife.living(s).fog() > 0 && SettingsLoader.streetFog() > 0;
-    draw(
-        g,
-        new Says(
-            "Folder", FileIcons.FOLDER, WHITE, List.of(s.name()),
-            line(s.facts().contents()), s.facts().dates(SettingsLoader.fileCardCreated()),
-            List.of(), fog ? "Fog: left alone longest" : null, null),
+    boolean main = s.path().equals(LayoutEngine.ROOT_PATH);
+    int way = SettingsLoader.fileCardFront();
+    Card.draw(
+        g, Card.Mark.sheet(FileIcons.FOLDER, WHITE),
+        List.of(
+            kind("Folder"), named(List.of(s.name()), main ? s.name() : s.path()),
+            facts(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
+            looks(s.badge(), s.facts().age()),
+            fog ? List.of(Card.Row.of("Fog: left alone longest", way)) : List.of()),
         left, top, room);
   }
 
@@ -310,190 +283,95 @@ public final class FileCard {
   public static void draw(
       GuiGraphicsExtractor g, CityForest.Standing of, int left, int top, int room) {
     Commit commit = of.tree().commit();
-    double text = scale(SettingsLoader.fileCardSize());
-    double name = scale(SettingsLoader.fileCardSize() * SettingsLoader.fileCardName());
-    double beside = (2 * EDGE + ICON + GAP) * text;
-    int widest =
-        (int) ((Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) - beside) / name);
     List<String> title = new ArrayList<>();
     Minecraft.getInstance()
         .font
         .getSplitter()
         .splitLines(
-            commit.subject(), widest, Style.EMPTY, false,
-            (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
-    draw(
-        g,
-        new Says(
-            "Commit", COMMIT, WHITE, title, line(FileFacts.of(commit)),
-            commit.folder().isEmpty() ? List.of() : List.of("Mostly in " + commit.folder()),
-            commit.authors(), null, null),
+            commit.subject(), Card.widest(g, room, SettingsLoader.fileCardName()), Style.EMPTY,
+            false, (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
+    List<String> where =
+        commit.folder().isEmpty() ? List.of() : List.of("Mostly in " + commit.folder());
+    Card.draw(
+        g, Card.Mark.sheet(COMMIT, WHITE),
+        List.of(
+            kind("Commit"), named(title, null),
+            facts(List.of(), Stream.concat(FileFacts.of(commit).stream(), where.stream()).toList()),
+            grew(of.tree()), people(commit.authors())),
         left, top, room);
   }
 
-  private static void draw(GuiGraphicsExtractor g, Says says, int left, int top, int room) {
-    Font font = Minecraft.getInstance().font;
-    int ink = SettingsLoader.fileCardInk();
-    int facts = SettingsLoader.fileCardFacts();
-    int quiet = SettingsLoader.fileCardTitle();
-    int way = SettingsLoader.fileCardFront();
-    double text = scale(SettingsLoader.fileCardSize());
-    float bigger = beside(SettingsLoader.fileCardName(), text);
-    float smaller = beside(SettingsLoader.fileCardKindSize(), text);
-    int apart = (int) Math.round(LINE * SettingsLoader.fileCardRoom());
-    boolean kind = SettingsLoader.fileCardKind();
-    int letters = font.lineHeight;
-    int named = kind ? (int) Math.ceil(letters * smaller) + apart : 0;
-    int step = (int) Math.ceil(LINE * bigger);
-    // Every part ends with its letters, so the room after each is the same.
-    int spare = LINE - letters;
-    int under = named + step * says.title.size() - (int) (spare * bigger);
-    int words = kind ? (int) Math.ceil(font.width(says.kind) * smaller) : 0;
-    for (String l : says.title) words = Math.max(words, (int) Math.ceil(font.width(l) * bigger));
-    for (String l : says.lines) words = Math.max(words, font.width(l));
-    for (String l : says.dates) words = Math.max(words, font.width(l));
-    for (String l : says.people) words = Math.max(words, LINE + font.width(l));
-    String thanks = says.people.size() == 1 ? "Author" : "Authors";
-    if (!says.people.isEmpty()) words = Math.max(words, ALLAY + GAP + font.width(thanks));
-    int told = says.lines.size() + says.dates.size();
-    int high = under;
-    if (told > 0) high += apart + LINE * told - spare;
-    if (!says.people.isEmpty()) high += apart + LINE * (1 + says.people.size()) - spare;
-    if (says.last != null) {
-      words = Math.max(words, font.width(says.last) + (says.front == null ? 0 : PAD + LINE));
-      high += apart + letters;
-    }
-    int wide = 2 * EDGE + ICON + GAP + words;
-    high = 2 * EDGE + Math.max(ICON, high);
-    double most = Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) / wide;
-    float size = size(text, Math.min(most, g.guiHeight() * SettingsLoader.fileCardTallest() / high));
-    double free = room - wide * size;
-    g.pose().pushMatrix();
-    g.pose().translate((float) (left + free * SettingsLoader.fileCardPlace()), top);
-    g.pose().scale(size, size);
-    panel(g, wide, high);
-    g.pose().translate(EDGE, EDGE);
-    icon(g, FileIcons.BADGE, WHITE, ICON);
-    icon(g, FileIcons.spot(says.icon), says.color, ICON);
-    g.pose().translate(ICON + GAP, 0);
-    if (kind) text(g, font, says.kind, 0, smaller, quiet);
-    for (int i = 0; i < says.title.size(); i++)
-      text(g, font, says.title.get(i), named + i * step, bigger, ink);
-    int y = under + apart;
-    for (String l : says.lines) {
-      g.text(font, l, 0, y, facts, false);
-      y += LINE;
-    }
-    for (String l : says.dates) {
-      g.text(font, l, 0, y, quiet, false);
-      y += LINE;
-    }
-    if (told > 0) y += apart - spare;
-    if (!says.people.isEmpty()) {
-      allay(g, y + letters / 2f - 1);
-      g.text(font, thanks, ALLAY + GAP, y, quiet, false);
-      y += LINE;
-    }
-    for (String l : says.people) {
-      g.fill(0, y, DOT + 2, y + DOT + 2, ink);
-      g.fill(1, y + 1, DOT + 1, y + DOT + 1, Allays.color(l));
-      g.text(font, l, LINE, y, ink, false);
-      y += LINE;
-    }
-    if (!says.people.isEmpty()) y += apart - spare;
-    if (says.last != null) g.text(font, says.last, 0, y, way, false);
-    if (says.front != null)
-      arrow(g, says.front, font.width(says.last) + PAD + LINE / 2, y + LINE / 2 - 2, way);
-    g.pose().popMatrix();
+  private static List<Card.Row> kind(String says) {
+    if (!SettingsLoader.fileCardKind()) return List.of();
+    return List.of(
+        new Card.Row(
+            null, says, SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize()));
   }
 
-  private static void text(
-      GuiGraphicsExtractor g, Font font, String says, int y, float size, int color) {
-    g.pose().pushMatrix();
-    g.pose().translate(0, y);
-    g.pose().scale(size, size);
-    g.text(font, says, 0, 0, color, false);
-    g.pose().popMatrix();
-  }
-
-  /** How many times bigger than the card's text something this share of its size is. */
-  private static float beside(double share, double text) {
-    return (float) (scale(SettingsLoader.fileCardSize() * share) / text);
-  }
-
-  /**
-   * How much to scale text for a line that is this many hundredths of the window's height. At a
-   * whole number of pixels, which keeps letters sharp.
-   */
-  private static double scale(double size) {
-    Window window = Minecraft.getInstance().getWindow();
-    double pixels = window.getHeight() * size / 100 / LINE;
-    return Math.max(1, Math.round(pixels)) / (double) window.getGuiScale();
-  }
-
-  /** The size asked for, or the biggest that still fits. */
-  private static float size(double wanted, double most) {
-    double pixels = Minecraft.getInstance().getWindow().getGuiScale();
-    double fits = Math.floor(most * pixels) / pixels;
-    return (float) Math.min(wanted, fits > 0 ? fits : most);
-  }
-
-  /** The game's own notification at any size: only its middle repeats, never its edge. */
-  private static void panel(GuiGraphicsExtractor g, int wide, int high) {
-    for (int[] y : parts(high, PANEL_HIGH))
-      for (int[] x : parts(wide, PANEL_WIDE))
-        g.blit(
-            GuiPipeline.TEXTURED, PANEL, x[0], y[0], x[1], y[1], x[2], y[2], PANEL_WIDE,
-            PANEL_HIGH);
-  }
-
-  /** Where each part goes, where it comes from in the panel, and how long it is. */
-  private static List<int[]> parts(int length, int panel) {
-    List<int[]> out = new ArrayList<>();
-    int middle = panel - 2 * CORNER;
-    out.add(new int[] {0, 0, CORNER});
-    for (int at = CORNER; at < length - CORNER; at += middle)
-      out.add(new int[] {at, CORNER, Math.min(middle, length - CORNER - at)});
-    out.add(new int[] {length - CORNER, panel - CORNER, CORNER});
+  /** @param path left out if it's only the name again, or null */
+  private static List<Card.Row> named(List<String> name, String path) {
+    List<Card.Row> out = new ArrayList<>();
+    for (String l : name)
+      out.add(new Card.Row(null, l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
+    if (path != null && !name.contains(path) && SettingsLoader.fileCardPath())
+      out.add(Card.Row.of(path, SettingsLoader.fileCardFacts()));
     return out;
   }
 
-  private static List<String> line(List<String> facts) {
-    return facts.isEmpty() ? List.of() : List.of(String.join(BETWEEN, facts));
+  /** @param amount all on one line, as it's about the same thing */
+  private static List<Card.Row> facts(List<String> amount, List<String> more) {
+    return Stream.concat(Stream.of(String.join(BETWEEN, amount)), more.stream())
+        .filter(l -> !l.isEmpty())
+        .map(l -> Card.Row.of(l, SettingsLoader.fileCardFacts()))
+        .toList();
   }
 
-  /** An arrowhead with a stem, around its middle. */
-  private static void arrow(GuiGraphicsExtractor g, Front front, int x, int y, int color) {
-    g.pose().pushMatrix();
-    g.pose().translate(x, y);
-    g.pose().rotate((float) Math.toRadians(front.turn));
-    for (int i = 0; i < 4; i++) g.fill(-i, i - 4, i + 1, i - 3, color);
-    g.fill(0, 0, 1, 5, color);
-    g.pose().popMatrix();
+  /** Why a building or street looks the way it does. */
+  private static List<Card.Row> looks(Badge badge, double age) {
+    List<Card.Row> out = new ArrayList<>();
+    if (badge.equals(Badge.NONE)) return out;
+    int ink = SettingsLoader.fileCardFacts();
+    if (SettingsLoader.fileCardEra())
+      out.add(new Card.Row(Card.Mark.item(badge.icon()), badge.era(), ink, 1));
+    WearWords wear = WearWords.of(age);
+    if (SettingsLoader.fileCardWear())
+      out.add(
+          new Card.Row(Card.Mark.item(SettingsLoader.wearIcon(wear)), wear.says(), ink, 1));
+    return out;
   }
 
-  /** One of those that fly around trees, drawn by the game as it draws mobs on its screens. */
-  private static void allay(GuiGraphicsExtractor g, float middle) {
-    AllayRenderState state = new AllayRenderState();
-    state.entityType = EntityTypes.ALLAY;
-    state.bodyRot = 180 + ALLAY_TURNS;
-    state.boundingBoxHeight = EntityTypes.ALLAY.getHeight();
-    // The game places these on the whole screen, not on what is moved and scaled.
-    float scale = g.pose().m00();
-    Vector2f at = g.pose().transformPosition(ALLAY / 2f, middle, new Vector2f());
-    int half = Math.round(ALLAY * scale / 2);
-    int x = Math.round(at.x);
-    int y = Math.round(at.y);
-    g.entity(
-        state, ALLAY * scale / ALLAY_BLOCKS, new Vector3f(0, state.boundingBoxHeight / 2, 0),
-        new Quaternionf().rotateZ(Mth.PI), null, x - half, y - half, x + half, y + half);
+  /** Why a tree looks the way it does: the month, the age and the size of its commit. */
+  private static List<Card.Row> grew(CityTree tree) {
+    if (!SettingsLoader.fileCardTree()) return List.of();
+    TreeLook look = SettingsLoader.trees();
+    int ink = SettingsLoader.fileCardFacts();
+    String leaves = look.leaves(tree.when());
+    String kind = AirNames.item(leaves).getDefaultInstance().getHoverName().getString();
+    if (kind.endsWith(LEAVES)) kind = kind.substring(0, kind.length() - LEAVES.length());
+    boolean snowy = look.form(tree.grown(), tree.when()).snow() > 0;
+    String month = Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+    boolean tall = tree.grown() >= 0.5;
+    boolean wide = look.share(tree.grown(), tree.width()) >= 0.5;
+    String grown =
+        (tall ? "Tall with age, " : "Still young, ")
+            + (wide ? "wide with many files" : "slim with few files");
+    return List.of(
+        new Card.Row(
+            snowy ? Card.Mark.under(leaves, look.litter(tree.when(), 0.5)) : Card.Mark.item(leaves),
+            (snowy ? "Snowy " + kind.toLowerCase(Locale.ENGLISH) : kind) + " from " + month, ink, 1),
+        Card.Row.of(grown, ink));
   }
 
-  private static void icon(GuiGraphicsExtractor g, FileIcons.Spot s, int color, int size) {
-    int sheetWide = Math.round(CELL / (s.right() - s.left()));
-    int sheetHigh = Math.round(CELL / (s.bottom() - s.top()));
-    g.blit(
-        GuiPipeline.TEXTURED, IconRenderer.SHEET, 0, 0, s.left() * sheetWide, s.top() * sheetHigh,
-        size, size, CELL, CELL, sheetWide, sheetHigh, color);
+  private static List<Card.Row> people(List<String> names) {
+    List<Card.Row> out = new ArrayList<>();
+    if (names.isEmpty()) return out;
+    out.add(
+        new Card.Row(
+            Card.Mark.allay(), names.size() == 1 ? "Author" : "Authors",
+            SettingsLoader.fileCardTitle(), 1));
+    int ink = SettingsLoader.fileCardInk();
+    for (String who : names)
+      out.add(new Card.Row(Card.Mark.square(Allays.color(who), ink), who, ink, 1));
+    return out;
   }
 }

@@ -40,6 +40,9 @@ just mc-look owner/repo pictures # only a few buildings with a picture on their 
 just mc-look owner/repo plots # only the markers around a few plots
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides
+just mc-look owner/repo bar # compares the locator bar with what is really ahead, all over the city
+just mc-look owner/repo point # only what cards, outlines, names and allays do as you look at things
+just mc-look owner/repo sky # only the sky
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era
 just mc-look owner/repo start # go in from the title screen, twice
 just mc-look owner/repo start /a/save # the same with a copy of a save an older mod made
@@ -163,17 +166,23 @@ it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP
 starts as a sketch instead and fills in where a player has been, which the server remembers for each
 player (`ExploredStore`) in the save's `codecity/explored`.
 
-**Landmarks** use Minecraft's own locator bar: the gem and the biggest folders have a marker over the
-hotbar, and the one you face shows its name and how far it is (`Landmarks`). The `LANDMARKS` settings
-turn them off or change how many there are. `studio/tools/markers.py` draws the markers.
+**Landmarks** use Minecraft's own locator bar: the gem and the nearest streets have a marker over the
+hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would
+come to by walking straight on (`Ahead`), with its name and how far that is. Every other marker points
+to the nearest part of its street, and the street you're on has none. The `LANDMARKS` settings turn
+them off or change how many there are. `studio/tools/markers.py` draws the markers.
 
-**The card** at the top of the screen is about the file whose building you look at, or the folder whose
-street you are on or whose sign you look at.
-`FileCard` finds it from the block in the middle of the screen, and `FileFacts`
-words it. Its arrow turns towards the front door as you move, and goes away once you face it. The `FILE_CARD`
-settings turn it off, move it to the left, middle or right, or change how far it reaches, on foot and
-while flying, and how long
-you have to look at something before it shows. What it's about lights up around its plot (`Hover`).
+**The card** at the top of the screen is about the file, folder or commit whose building, street or tree
+you look at. `FileCard` finds it from the block in the middle of the screen and decides what it says,
+`FileFacts` words the numbers, and `Card` draws all three kinds the same way: pictures on the left, words
+from one edge on. It also says why a thing looks as it does: a building's or street's era, whose name and
+icon come from the pack, how worn it is, or what a tree's month, age and size did to it. The `FILE_CARD`
+and `WEAR_ICONS` settings turn each part off, move it, or change how far it reaches and how long you have
+to look first. What it's about gets a white outline (`Hover`).
+
+**Names** by doors and over streets fade with distance (`NameFade`), streets much later than buildings.
+The name of the building you look at follows along its walls (`NameFollower`, `NameSpot`). The
+`DOOR_LABELS` and `STREET_NAMES` settings change both.
 
 **One bad part never ends the game.** Minecraft closes on any error in what it calls, so a city's
 buildings, streets and chunks are made through `Safely`: what fails is left out and logged. What

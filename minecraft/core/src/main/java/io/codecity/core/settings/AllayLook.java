@@ -19,6 +19,7 @@ import io.codecity.core.tree.Swoop;
  * @param dash how much faster they fly down than up, from 0 to 1
  * @param growsFrom from this many blocks away sparkles stay as big to the eye
  * @param seen from how many blocks away they begin to show
+ * @param above how many blocks farther for each that someone is over the top of their tree
  * @param trail how much of a whole loop the sparkles go back
  * @param lit how many times brighter they are around a tree someone looks at
  * @param sparkles how many there are on every block of it
@@ -31,7 +32,7 @@ public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, int trees, double dash,
-    double growsFrom, double seen, double trail, double lit, double sparkles,
+    double growsFrom, double seen, double above, double trail, double lit, double sparkles,
     double sparkle, double white, double hues, double drift) {
 
   /** How much bigger something thin is drawn this many blocks away. */
@@ -39,9 +40,14 @@ public record AllayLook(
     return Math.max(1, away / growsFrom);
   }
 
-  /** How much of the ones this many blocks away there is to see, from 0 to 1. */
-  public double clear(double away) {
-    return Math.clamp(2 * (1 - away / seen), 0, 1);
+  /**
+   * How much of the ones this many blocks away there is to see, from 0 to 1.
+   *
+   * @param over how many blocks someone is over the top of their tree, or less than 0
+   */
+  public double clear(double away, double over) {
+    double most = seen + above * Math.max(0, over);
+    return Math.clamp(2 * (1 - away / most), 0, 1);
   }
 
   /** @param share how many commits an author has, as a share of whoever has the most */

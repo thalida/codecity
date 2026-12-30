@@ -20,7 +20,7 @@ STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='
 EDITS=0  # how many edits a file needs to get the pack
-MORE={'beside':4,'air':[
+MORE={'icon':'minecraft:iron_sword','beside':4,'air':[
     {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.36,0.24,0.13],"scale":0.9}', 'new': 0, 'old': 0.5},

@@ -48,6 +48,12 @@ public record TreeLook(
     return (narrow + (wide - narrow) * share) * (youngWidth + (1 - youngWidth) * grown);
   }
 
+  /** How big the commit of a tree this wide is, from 0 to 1. */
+  public double share(double grown, double width) {
+    double full = width / (youngWidth + (1 - youngWidth) * grown);
+    return wide == narrow ? 0 : Math.clamp((full - narrow) / (wide - narrow), 0, 1);
+  }
+
   /** @param when in which part of the year its commit was made, from 0 to 12 */
   public TreeForm form(double grown, double when) {
     double snow = 0;

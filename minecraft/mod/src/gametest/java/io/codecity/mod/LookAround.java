@@ -47,6 +47,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -212,6 +213,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("sky")) {
         sky(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("bar")) {
+        bar(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("point")) {
@@ -796,6 +801,25 @@ public final class LookAround implements FabricClientGameTest {
       look(game, world, middle.add(far * 0.7, far * 0.7, 0), middle.subtract(0, 1.6, 0));
       pointed(game, "tree-air-" + far, FileCard::tree);
     }
+    game.runOnClient(
+        mc -> {
+          mc.options.enableVsync().set(false);
+          mc.options.framerateLimit().set(260);
+        });
+    for (double above : new double[] {0, 2, 0, 2}) {
+      game.runOnClient(
+          mc -> {
+            WorldSettings all = WorldSettings.shipped();
+            all.set(new WorldSettings.Field("ALLAYS", "SEEN_ABOVE"), above);
+            all.use();
+          });
+      game.waitTicks(20);
+      game.runOnClient(mc -> drawn.clear());
+      game.waitTicks(60);
+      int frames = game.computeOnClient(mc -> drawn.size());
+      CodeCityMod.LOG.info(
+          "LOOK {} ms a frame, seen {} farther for each block up", 3000.0 / frames, above);
+    }
     CityTree least = trees.stream().min(Comparator.comparingDouble(CityTree::width)).orElseThrow();
     Vec3 young = new Vec3(least.x() + 0.5, foot + least.height() / 2.0, least.z() + 0.5);
     look(game, world, young.add(4, 1.5, 4), young.add(0, 2, 0));
@@ -858,6 +882,27 @@ public final class LookAround implements FabricClientGameTest {
     pointed(game, "building-ground", FileCard::file);
     look(game, world, inside.add(away.scale(90)).add(30, 60, 30), inside.add(0, 8, 0));
     pointed(game, "building-air", FileCard::file);
+    double[] turns = {0, 0.4, 1.57, 3.14};
+    for (int i = 0; i < turns.length; i++) {
+      Vec3 side = away.yRot((float) turns[i]);
+      look(game, world, inside.add(side.scale(26)).add(0, 4, 0), inside.add(0, 3 + 3 * i, 0));
+      pointed(game, "name-" + i, FileCard::file);
+    }
+    CityIcons.Icon deepest =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .max(Comparator.comparingInt(i -> i.path().length())).orElseThrow());
+    Vec3 deepDoor = new Vec3(deepest.doorX(), deepest.doorY(), deepest.doorZ());
+    Vec3 deepMiddle =
+        new Vec3(
+            (deepest.base().minX() + deepest.base().maxX()) / 2.0, deepest.doorY() + 2,
+            (deepest.base().minZ() + deepest.base().maxZ()) / 2.0);
+    look(
+        game, world,
+        deepDoor.add(deepDoor.subtract(deepMiddle).multiply(1, 0, 1).normalize().scale(4)),
+        deepMiddle);
+    pointed(game, "longest-path", FileCard::file);
     List<CityIcons.Icon> oldest =
         game.computeOnClient(
             mc ->
@@ -925,6 +970,113 @@ public final class LookAround implements FabricClientGameTest {
           g, font, "torvalds/linux",
           new CityLoader.Step(CityLoader.Stage.CLONING, "Downloading 38% · 1,310 MB", 38));
     }
+  }
+
+  /** What the locator bar says at many spots, next to what someone comes to by walking on. */
+  private static void bar(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> !IconRenderer.streets().isEmpty(), WAIT_TICKS);
+    fly(game, world, 0, 1, 0, 0, 0);
+    WorldSettings quick = WorldSettings.shipped();
+    quick.set(new WorldSettings.Field("HOVER", "DELAY"), 0);
+    quick.set(new WorldSettings.Field("LANDMARKS", "FADE"), 0);
+    quick.set(new WorldSettings.Field("LANDMARKS", "SLIDE"), 0);
+    game.runOnClient(mc -> quick.use());
+    List<CityIcons.Street> all = game.computeOnClient(mc -> IconRenderer.streets());
+    SplittableRandom luck = new SplittableRandom(3);
+    int spots = 0;
+    int named = 0;
+    int deepest = 0;
+    List<String> wrong = new ArrayList<>();
+    int every = Math.max(1, all.size() / 150);
+    for (int n = 0; n < all.size(); n += every) {
+      CityIcons.Street s = all.get(n);
+      BlockRect r = s.road();
+      deepest = Math.max(deepest, (int) s.path().chars().filter(c -> c == '/').count() + 1);
+      double midX = (r.minX() + r.maxX()) / 2.0;
+      double midZ = (r.minZ() + r.maxZ()) / 2.0;
+      double inX = Math.sin(s.way());
+      double inZ = Math.cos(s.way());
+      double half = length(s) / 2;
+      // Before its entrance, right past it, in the middle, at the far end and beside it.
+      double[][] at = {
+        {s.x() + 6 * inX, s.z() + 6 * inZ}, {s.x() - 4 * inX, s.z() - 4 * inZ}, {midX, midZ},
+        {midX - (half - 2) * inX, midZ - (half - 2) * inZ},
+        {midX + (s.width() + 12) * inZ, midZ + (s.width() + 12) * inX}
+      };
+      double out = Math.toDegrees(-s.way());
+      for (double[] spot : at)
+        for (double yaw : new double[] {out, out + 180, out + 90, luck.nextDouble(360)}) {
+          String said =
+              game.computeOnClient(
+                  mc -> {
+                    // Nobody stands exactly on the edge of a street.
+                    mc.player.snapTo(
+                        spot[0] + 0.13, s.ground() + 0.5, spot[1] + 0.17, (float) yaw, 0);
+                    Landmarks.update(mc);
+                    return compare(all, mc.player.position(), mc.player.getYRot());
+                  });
+          spots++;
+          if (said == null) continue;
+          if (said.isEmpty()) named++;
+          else wrong.add(s.path() + ": " + said);
+        }
+    }
+    CodeCityMod.LOG.info(
+        "LOOK bar: {} spots, {} with a street ahead that was right, {} wrong, {} deep",
+        spots, named, wrong.size(), deepest);
+    wrong.stream().limit(12).forEach(w -> CodeCityMod.LOG.info("LOOK bar wrong: {}", w));
+    game.runOnClient(mc -> WorldSettings.shipped().use());
+    CityIcons.Street deep =
+        all.stream()
+            .filter(s -> length(s) > 30)
+            .max(Comparator.comparingLong(s -> s.path().chars().filter(c -> c == '/').count()))
+            .orElseThrow();
+    BlockRect r = deep.road();
+    double out = Math.toDegrees(-deep.way());
+    for (int turn : new int[] {0, 60, 90}) {
+      fly(
+          game, world, (r.minX() + r.maxX()) / 2.0, deep.ground(), (r.minZ() + r.maxZ()) / 2.0,
+          (float) (out + turn), 0);
+      shoot(game, "bar-deep-" + turn);
+    }
+    if (!wrong.isEmpty()) throw new AssertionError(wrong.size() + " of " + spots + " were wrong");
+  }
+
+  /** Whether the bar is right that it's there, but on a corner smaller than a step. */
+  private static boolean isCorner(List<CityIcons.Street> all, Vec3 at, double look) {
+    double far = Landmarks.far() + 1e-6;
+    return all.stream()
+        .filter(s -> s.path().equals(Landmarks.ahead()) && !covers(s.road(), at.x, at.z))
+        .anyMatch(s -> covers(s.road(), at.x - Math.sin(look) * far, at.z + Math.cos(look) * far));
+  }
+
+  /** Null with nothing ahead and nothing said, empty if the bar is right, or what's wrong. */
+  private static String compare(List<CityIcons.Street> all, Vec3 at, double yaw) {
+    List<CityIcons.Street> on = all.stream().filter(s -> covers(s.road(), at.x, at.z)).toList();
+    for (CityIcons.Street s : on)
+      if (Landmarks.marked().contains(s.path())) return "has " + s.path() + ", which it's on";
+    double look = Math.toRadians(yaw);
+    double step = 0.2;
+    for (double far = 0; far < 1500; far += step) {
+      double x = at.x - Math.sin(look) * far;
+      double z = at.z + Math.cos(look) * far;
+      List<String> there =
+          all.stream()
+              .filter(s -> !on.contains(s) && covers(s.road(), x, z))
+              .map(CityIcons.Street::path)
+              .toList();
+      if (there.isEmpty()) continue;
+      if (!there.contains(Landmarks.ahead()) || !Landmarks.marked().contains(Landmarks.ahead()))
+        return isCorner(all, at, look) && Landmarks.far() <= far ? ""
+            : "says " + Landmarks.ahead() + " but walks to " + there + " in " + far;
+      boolean same = Math.abs(Landmarks.far() - far) < 2 * step;
+      return same ? "" : there + " is " + far + " away, not " + Landmarks.far();
+    }
+    return Landmarks.ahead() == null ? null : isCorner(all, at, look) ? "" : "says " + Landmarks.ahead() + " and there's nothing";
+  }
+
+  private static boolean covers(BlockRect r, double x, double z) {
+    return x >= r.minX() && x < r.maxX() && z >= r.minZ() && z < r.maxZ();
   }
 
   private static void pointed(ClientGameTestContext game, String name, Supplier<Object> at) {

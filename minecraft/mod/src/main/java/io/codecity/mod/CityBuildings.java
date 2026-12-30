@@ -6,6 +6,7 @@ import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
@@ -195,6 +196,11 @@ final class CityBuildings {
   /** Whether it can also be made. Finding out takes as long as making it. */
   boolean stands(CityBuilding b) {
     return has(b) && made.getUnchecked(b) != FAILED;
+  }
+
+  /** What its card says about its era. */
+  Badge badge(CityBuilding b) {
+    return has(b) ? plans.get(b.path()).pack.draft().badge() : Badge.NONE;
   }
 
   /** Right over the building: the middle of its upper part, at the first free height. */

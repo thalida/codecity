@@ -14,10 +14,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Finds the particles, sounds and blocks a pack names among the game's own. */
+/** Finds the particles, sounds, items and blocks a pack names among the game's own. */
 public final class AirNames {
   private AirNames() {}
 
@@ -44,6 +45,13 @@ public final class AirNames {
     return BuiltInRegistries.SOUND_EVENT
         .get(id)
         .orElseThrow(() -> new IllegalArgumentException("Minecraft has no sound called " + name));
+  }
+
+  /** @throws IllegalArgumentException when the game has no item with this name */
+  public static Item item(String name) {
+    return BuiltInRegistries.ITEM
+        .getOptional(id(name))
+        .orElseThrow(() -> new IllegalArgumentException("Minecraft has no item called " + name));
   }
 
   /**

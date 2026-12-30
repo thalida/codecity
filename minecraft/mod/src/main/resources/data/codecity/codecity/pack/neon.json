@@ -1,5 +1,6 @@
 {
   "name": "Neon",
+  "icon": "minecraft:amethyst_shard",
   "night": true,
   "beside": 4,
   "air": [

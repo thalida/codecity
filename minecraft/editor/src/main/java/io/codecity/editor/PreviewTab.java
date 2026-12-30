@@ -107,7 +107,8 @@ final class PreviewTab extends EditorScreen.Tab {
             (float) top.x, (float) top.y, (float) top.z, name, color,
             path(name),
             (float) door.x, (float) door.y, (float) door.z,
-            new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts(), true));
+            new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts(),
+            age, ui.draft().badge(), true));
   }
 
   private static String path(String name) {
@@ -135,7 +136,7 @@ final class PreviewTab extends EditorScreen.Tab {
               (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(),
               main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
               road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
-              folder(), ui.draft().air()));
+              folder(), ui.draft().air(), ui.draft().badge()));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
@@ -144,7 +145,7 @@ final class PreviewTab extends EditorScreen.Tab {
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
             width, 0, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
-            folder(), ui.draft().air()));
+            folder(), ui.draft().air(), ui.draft().badge()));
   }
 
   private static boolean isRoad(Use use) {

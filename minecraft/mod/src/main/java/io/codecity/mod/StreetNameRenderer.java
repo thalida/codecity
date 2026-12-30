@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.NameFade;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.List;
 import java.util.function.Supplier;
@@ -126,15 +127,17 @@ public final class StreetNameRenderer {
     var near =
         Nearest.of(
             all, Shown::middle, s -> camera.cullFrustum.isVisible(s.space()), camera.pos, most);
+    NameFade fade = SettingsLoader.streetNameFade();
     int fill = SettingsLoader.streetNameColor();
     int outline = SettingsLoader.streetNameOutline();
     for (Nearest<Shown> n : near) {
-      double grown = SettingsLoader.hover().size(Hover.of(n.what().street));
+      double lit = Hover.of(n.what().street);
+      double grown = SettingsLoader.hover().size(lit);
       double size = Math.min(n.what().most, n.what().height * grown);
       new FloatingLabel(
               FileIcons.FOLDER, ARGB.opaque(fill), size * n.what().symbol, n.what().name, size, fill,
               outline)
-          .draw(frame, n.at(), n.clear() * n.what().clear);
+          .draw(frame, n.at(), n.clear() * n.what().clear * fade.clear(n.away(), lit));
     }
   }
 

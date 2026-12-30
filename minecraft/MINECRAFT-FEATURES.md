@@ -25,19 +25,19 @@ there is nothing left to try. Update it when the mod or the game changes.
 
 ## Things that move or can be touched
 
-| What the game has                                                       | In the mod               |                                                                                               |
-| ----------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------- |
-| Block, item and text displays: any block, any size, turning and gliding | No                       | Buildings stay still                                                                          |
-| Interaction boxes                                                       | Could                    | Only where something needs a click                                                            |
-| Animals and other creatures                                             | Uses                     | Bats at the buildings left alone the longest. No allays for now, and nothing spawns by chance |
-| Mannequins, armor stands, villagers                                     | No                       | No people                                                                                     |
-| Minecarts, boats, mounts                                                | No                       | You can fly, and a rail ride was not picked                                                   |
-| Paintings and item frames                                               | Uses frames, for the map | The repo's own pictures hang as billboards                                                    |
-| Banners with your own patterns                                          | No                       | Folder colors on streets were taken out                                                       |
-| Copper that ages, bulbs that dim, candles, campfires                    | Uses                     |                                                                                               |
-| Sculk sensors and vibrations                                            | No                       | Loud, and streets answer you already                                                          |
-| Redstone, pistons, command blocks                                       | No                       | Slower and easier to break than the mod itself                                                |
-| Beacons, end crystals                                                   | Uses a beam              | Only for the gem                                                                              |
+| What the game has                                                       | In the mod               |                                                                                                                 |
+| ----------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Block, item and text displays: any block, any size, turning and gliding | No                       | Buildings stay still                                                                                            |
+| Interaction boxes                                                       | Could                    | Only where something needs a click                                                                              |
+| Animals and other creatures                                             | Uses                     | Bats at the buildings left alone the longest. Allays fly around trees, drawn only, and nothing spawns by chance |
+| Mannequins, armor stands, villagers                                     | No                       | No people                                                                                                       |
+| Minecarts, boats, mounts                                                | No                       | You can fly, and a rail ride was not picked                                                                     |
+| Paintings and item frames                                               | Uses frames, for the map | The repo's own pictures hang as billboards                                                                      |
+| Banners with your own patterns                                          | No                       | Folder colors on streets were taken out                                                                         |
+| Copper that ages, bulbs that dim, candles, campfires                    | Uses                     |                                                                                                                 |
+| Sculk sensors and vibrations                                            | No                       | Loud, and streets answer you already                                                                            |
+| Redstone, pistons, command blocks                                       | No                       | Slower and easier to break than the mod itself                                                                  |
+| Beacons, end crystals                                                   | Uses a beam              | Only for the gem                                                                                                |
 
 ## What you see and hear
 
@@ -50,7 +50,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Effects over the whole screen              | Uses                    | Light washes over the screen on arrival                    |
 | Block sounds for footsteps                 | Uses                    | They come with the blocks                                  |
 | Titles, the bar over the hotbar, boss bars | Uses a title of its own | The card says more than a boss bar can                     |
-| The locator bar and its own icons          | Uses                    | The gem and the nearest folders                            |
+| The locator bar and its own icons          | Uses                    | The gem, the street ahead and nearby ones                  |
 | Maps                                       | Uses                    | Drawn by the mod, with everyone in the city on them        |
 | Fonts                                      | Uses                    | The gem's name and the map's arrow                         |
 

@@ -34,6 +34,7 @@ public final class PackDraft {
 
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
+  private static final String ICON = "icon";
   private static final String AIR = "air";
   private static final String LOUD = "loud";
   private static final String MUSIC = "music";
@@ -451,6 +452,20 @@ public final class PackDraft {
         next -> {
           next.remove(NIGHT);
           if (night) next.addProperty(NIGHT, true);
+        });
+  }
+
+  /** What cards say about whatever this pack builds. */
+  public Badge badge() {
+    return new Badge(name(), said(pack, ICON));
+  }
+
+  /** @param icon the game's name for an item, or blank for none */
+  public void setIcon(String icon) {
+    change(
+        next -> {
+          next.remove(ICON);
+          if (!icon.isBlank()) next.addProperty(ICON, icon.strip());
         });
   }
 

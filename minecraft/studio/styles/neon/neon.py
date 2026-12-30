@@ -2,7 +2,7 @@
 import os,re,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import boards,street
 class Ints(list): pass
-HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'night':True,'beside':4,'air':[
+HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'icon':'minecraft:amethyst_shard','night':True,'beside':4,'air':[
     {'particle': 'warped_spore', 'new': 0.3, 'old': 0},
     {'particle': 'glow', 'new': 0.06, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.8},

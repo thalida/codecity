@@ -1,7 +1,7 @@
 package io.codecity.mod;
 
 import com.mojang.datafixers.util.Either;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.render.Ahead;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
 import io.codecity.core.settings.SettingsLoader;
@@ -12,7 +12,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -33,6 +35,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.waypoints.PartialTickSupplier;
@@ -40,7 +43,10 @@ import net.minecraft.world.waypoints.TrackedWaypoint;
 import net.minecraft.world.waypoints.Waypoint;
 import net.minecraft.world.waypoints.WaypointStyleAssets;
 
-/** Puts the gem and the folders around someone on the game's own locator bar. */
+/**
+ * Puts the gem and the streets around someone on the game's own locator bar. The street straight
+ * ahead is in the middle; the others are where the bit of them that is closest is.
+ */
 @Environment(EnvType.CLIENT)
 public final class Landmarks {
   private static final String PART = "Landmarks";
@@ -68,6 +74,9 @@ public final class Landmarks {
     final double y;
     /** How much of it there is to see, from 0 to 1. */
     double clear;
+    /** How far over to the middle it is, from 0 to 1, now and a tick ago. */
+    double middle;
+    double before;
 
     Landmark(String path, String name, String style, String picture, int color, BlockRect ground,
         double y) {
@@ -87,13 +96,20 @@ public final class Landmarks {
       icon().color = Optional.of(ARGB.color((int) (255 * clear), color));
     }
 
-    /** How far to turn to look at any part of it. */
-    double turn(Vec3 from, double yaw) {
-      return Heading.turn(ground, from.x, from.z, yaw);
+    /** @param by how much farther over it goes, or less than 0 to go back */
+    void slide(double by) {
+      before = middle;
+      middle = Math.clamp(middle + by, 0, 1);
+    }
+
+    /** How far aside its marker is, in degrees. */
+    double turn(Vec3 from, double yaw, double part) {
+      double over = Mth.smoothstep((float) Mth.lerp(part, before, middle));
+      return Heading.turn(ground, from.x, from.z, yaw) * (1 - over);
     }
 
     double away(Vec3 from) {
-      return ground.distance(Mth.floor(from.x), Mth.floor(from.z));
+      return Math.hypot(nearest(from).x - from.x, nearest(from).z - from.z);
     }
 
     /** The bit of it that is closest to someone. */
@@ -103,9 +119,22 @@ public final class Landmarks {
           Math.clamp(to.z, ground.minZ(), ground.maxZ()));
     }
 
+    /** Where its marker points, which for the one ahead is the spot someone faces. */
+    private Vec3 spot(Entity eye) {
+      Vec3 from = eye.getEyePosition(1);
+      double yaw = eye.getViewYRot(1);
+      var far = path.equals(ahead) ? Ahead.to(ground, from.x, from.z, yaw) : OptionalDouble.empty();
+      if (far.isEmpty()) return nearest(from);
+      double look = Math.toRadians(yaw);
+      return new Vec3(
+          from.x - Math.sin(look) * far.getAsDouble(), y,
+          from.z + Math.cos(look) * far.getAsDouble());
+    }
+
     @Override
     public double yawAngleToCamera(Level level, Camera camera, PartialTickSupplier part) {
-      return turn(camera.position(), camera.yaw());
+      Entity eye = Minecraft.getInstance().getCameraEntity();
+      return turn(camera.position(), camera.yaw(), eye == null ? 1 : part.apply(eye));
     }
 
     @Override
@@ -113,14 +142,15 @@ public final class Landmarks {
         Level level, Projector projector, PartialTickSupplier part) {
       Entity eye = Minecraft.getInstance().getCameraEntity();
       if (eye == null) return PitchDirection.NONE;
-      BlockPos at = BlockPos.containing(nearest(eye.getEyePosition(1)));
+      BlockPos at = BlockPos.containing(spot(eye));
       return TrackedWaypoint.setPosition(id().left().orElseThrow(), icon(), at)
           .pitchDirectionToCamera(level, projector, part);
     }
 
+    /** The game draws the closest one over the others, which has to be the one ahead. */
     @Override
     public double distanceSquared(Entity eye) {
-      return eye.position().distanceToSqr(nearest(eye.position()));
+      return eye.position().distanceToSqr(nearest(eye.position())) * (1 - middle);
     }
 
     @Override
@@ -136,6 +166,14 @@ public final class Landmarks {
   /** Those on the bar, by their path, along with those still on their way out. */
   private static final Map<String, Landmark> SHOWN = new HashMap<>();
   private static Set<String> wanted = Set.of();
+  /** The streets someone is on, which is more than one where they meet. */
+  private static Set<String> under = Set.of();
+  /** The street straight ahead, or null, and how far it was when someone last faced it. */
+  private static String ahead;
+  private static double far;
+  /** What is ahead right now, which takes over once it stays there. */
+  private static String next;
+  private static int ticks;
   private static CityIcons shownIn;
   private static ClientPacketListener shownBy;
 
@@ -148,7 +186,7 @@ public final class Landmarks {
         g -> Safely.run(PART, () -> name(g)));
   }
 
-  private static void update(Minecraft mc) {
+  static void update(Minecraft mc) {
     ClientPacketListener by = mc.getConnection();
     CityIcons city = IconRenderer.here();
     if (by != shownBy || city != shownIn) {
@@ -156,28 +194,87 @@ public final class Landmarks {
         SHOWN.values().forEach(l -> by.getWaypointManager().untrackWaypoint((TrackedWaypoint) l));
       SHOWN.clear();
       wanted = Set.of();
+      ahead = null;
+      next = null;
     }
     shownBy = by;
     shownIn = city;
     Entity eye = mc.getCameraEntity();
     if (by == null || city == null || eye == null) return;
+    boolean moved = face(city, eye);
+    Set<String> on = new HashSet<>();
+    for (CityIcons.Street s : city.streets()) if (isOn(s, eye)) on.add(s.path());
+    moved |= !on.equals(under);
+    under = on;
     if (!SettingsLoader.landmarks()) wanted = Set.of();
-    else if (wanted.isEmpty() || eye.tickCount % LOOKS_EVERY == 0) choose(by, city, eye);
-    double fade = SettingsLoader.landmarkFade() * SharedConstants.TICKS_PER_SECOND;
-    double step = fade == 0 ? 1 : 1 / fade;
+    else if (moved || wanted.isEmpty() || eye.tickCount % LOOKS_EVERY == 0) choose(by, city, eye);
+    double fade = step(SettingsLoader.landmarkFade());
+    double slide = step(SettingsLoader.landmarkSlide());
     SHOWN.entrySet().removeIf(
         e -> {
           boolean stays = wanted.contains(e.getKey());
-          e.getValue().fade(stays ? step : -step);
+          e.getValue().fade(stays ? fade : -fade);
+          e.getValue().slide(e.getKey().equals(ahead) ? slide : -slide);
           boolean gone = !stays && e.getValue().clear == 0;
           if (gone) by.getWaypointManager().untrackWaypoint((TrackedWaypoint) e.getValue());
           return gone;
         });
   }
 
-  /** The gem, and the folders that are the closest for how much is in them. */
+  /** How much of something that takes so many seconds happens in a tick. */
+  private static double step(double seconds) {
+    double all = seconds * SharedConstants.TICKS_PER_SECOND;
+    return all == 0 ? 1 : 1 / all;
+  }
+
+  /** Looks for the street straight ahead, and says whether that is another one now. */
+  private static boolean face(CityIcons city, Entity eye) {
+    CityIcons.Street now = straightAhead(city, eye);
+    String path = now == null ? null : now.path();
+    ticks = Objects.equals(path, next) ? ticks + 1 : 0;
+    next = path;
+    if (path != null && path.equals(ahead)) far = far(now, eye);
+    boolean stays = ticks >= SettingsLoader.hover().delay() * SharedConstants.TICKS_PER_SECOND;
+    if (!stays || Objects.equals(path, ahead)) return false;
+    ahead = path;
+    if (now != null) far = far(now, eye);
+    return true;
+  }
+
+  private static double far(CityIcons.Street s, Entity eye) {
+    return Ahead.to(s.road(), eye.getX(), eye.getZ(), eye.getViewYRot(1)).orElse(0);
+  }
+
+  /**
+   * The first street someone would come to by walking on, or null. Over the entrances that is the
+   * one they point at, if they do, as on its card.
+   */
+  private static CityIcons.Street straightAhead(CityIcons city, Entity eye) {
+    CityIcons.Street seen = FileCard.street();
+    boolean flying = eye instanceof Player p && p.getAbilities().flying;
+    double yaw = eye.getViewYRot(1);
+    if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !isOn(seen, eye)
+        && Ahead.to(seen.road(), eye.getX(), eye.getZ(), yaw).isPresent()) return seen;
+    CityIcons.Street first = null;
+    double least = Double.POSITIVE_INFINITY;
+    for (CityIcons.Street s : city.streets()) {
+      if (isOn(s, eye)) continue;
+      double away =
+          Ahead.to(s.road(), eye.getX(), eye.getZ(), yaw).orElse(Double.POSITIVE_INFINITY);
+      if (away >= least) continue;
+      first = s;
+      least = away;
+    }
+    return first;
+  }
+
+  private static boolean isOn(CityIcons.Street s, Entity eye) {
+    return Ahead.isOn(s.road(), eye.getX(), eye.getZ());
+  }
+
+  /** The gem, the street ahead, and those that are the closest for how much is in them. */
   private static void choose(ClientPacketListener by, CityIcons city, Entity eye) {
-    // The gem's own colors, the first for the gem and the rest for folders.
+    // The gem's own colors, the first for the gem and the rest for streets.
     List<Integer> colors = SettingsLoader.gem().faces();
     Set<String> now = new HashSet<>();
     CityIcons.Gem gem = city.gem();
@@ -189,12 +286,14 @@ public final class Landmarks {
     double pull = SettingsLoader.landmarkPull();
     BlockPos here = eye.blockPosition();
     city.streets().stream()
-        .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
+        .filter(s -> !isOn(s, eye))
         .sorted(
             Comparator.comparingDouble(
                 s ->
-                    s.road().distance(here.getX(), here.getZ())
-                        / Math.pow(Math.max(1, s.facts().files()), pull)))
+                    s.path().equals(ahead)
+                        ? -1
+                        : s.road().distance(here.getX(), here.getZ())
+                            / Math.pow(Math.max(1, s.facts().files()), pull)))
         .limit(SettingsLoader.landmarkFolders())
         .forEach(
             s -> {
@@ -220,32 +319,36 @@ public final class Landmarks {
     if (SHOWN.containsKey(key)) return;
     Landmark one = made.get();
     one.fade(0);
+    if (key.equals(ahead)) one.slide(1);
+    one.before = one.middle;
     SHOWN.put(key, one);
     by.getWaypointManager().trackWaypoint((TrackedWaypoint) one);
   }
 
-  /** The game only shows markers, so the one you face the most gets its name. */
+  /** The one ahead, or else the one closest to the middle, or null. */
+  private static Landmark facing(Vec3 from, double yaw) {
+    Landmark first = ahead == null ? null : SHOWN.get(ahead);
+    if (first != null) return first;
+    double within = Math.min(SIDE, SettingsLoader.landmarkNameWithin());
+    return SHOWN.values().stream()
+        .filter(l -> wanted.contains(l.path) && Math.abs(l.turn(from, yaw, 1)) < within)
+        .min(Comparator.comparingDouble(l -> Math.abs(l.turn(from, yaw, 1))))
+        .orElse(null);
+  }
+
+  /** The game only shows markers, so the one someone faces gets its name. */
   private static void name(GuiGraphicsExtractor g) {
     Minecraft mc = Minecraft.getInstance();
     Entity eye = mc.getCameraEntity();
     if (eye == null || SHOWN.isEmpty() || !SettingsLoader.landmarkNames()) return;
     Vec3 from = eye.getEyePosition(1);
     double yaw = eye.getViewYRot(1);
-    Landmark facing = null;
-    double least = 0;
-    double within = Math.min(SIDE, SettingsLoader.landmarkNameWithin());
-    // Of all in the middle, the closest, which the game draws over the others too.
-    for (Landmark l : SHOWN.values()) {
-      double turn = l.turn(from, yaw);
-      if (!wanted.contains(l.path) || Math.abs(turn) >= within) continue;
-      int more = facing == null ? -1 : Double.compare(Math.abs(turn), Math.abs(least));
-      if (more > 0 || more == 0 && l.away(from) >= facing.away(from)) continue;
-      facing = l;
-      least = turn;
-    }
+    Landmark facing = facing(from, yaw);
     if (facing == null) return;
+    boolean first = facing.path.equals(ahead);
+    double least = first ? 0 : facing.turn(from, yaw, 1);
     Font font = mc.font;
-    long away = Math.round(facing.away(from));
+    long away = Math.round(first ? far : facing.away(from));
     String says = away == 0 ? facing.name : facing.name + "  " + away + " blocks";
     int half = (MARKER + GAP + font.width(says)) / 2;
     int middle = g.guiWidth() / 2 + (int) (least * (ContextualBar.WIDTH - MARKER) / 2 / SIDE);
@@ -263,5 +366,20 @@ public final class Landmarks {
   /** How many are on the bar. */
   static int count() {
     return SHOWN.size();
+  }
+
+  /** The path of the street the bar has in the middle, or null. */
+  static String ahead() {
+    return ahead;
+  }
+
+  /** How many blocks away the bar says that is. */
+  static double far() {
+    return far;
+  }
+
+  /** The paths of all that are staying on the bar. */
+  static Set<String> marked() {
+    return wanted;
   }
 }

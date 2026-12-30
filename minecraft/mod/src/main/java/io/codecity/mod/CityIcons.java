@@ -7,6 +7,7 @@ import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.pack.Air;
+import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -92,6 +93,11 @@ public record CityIcons(
           ARRIVAL, Air::arrival,
           Air::new);
 
+  private static final StreamCodec<ByteBuf, Badge> BADGE =
+      StreamCodec.composite(
+          ByteBufCodecs.STRING_UTF8, Badge::era, ByteBufCodecs.STRING_UTF8, Badge::icon,
+          Badge::new);
+
   /** Something that is null when nobody knows it. */
   private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
     return ByteBufCodecs.optional(is).map(o -> o.orElse(null), Optional::ofNullable);
@@ -104,11 +110,12 @@ public record CityIcons(
    * @param path the file's, from the top of the repo
    * @param doorX where its front door meets the street, on the ground
    * @param base its plot
+   * @param age how long ago it was last edited, from 0 (just now) to 100
    * @param built whether its building could be made
    */
   public record Icon(
       float x, float y, float z, String name, String color, String path, float doorX, float doorY,
-      float doorZ, BlockRect base, FileFacts facts, boolean built) {
+      float doorZ, BlockRect base, FileFacts facts, double age, Badge badge, boolean built) {
     String file() {
       return path.substring(path.lastIndexOf('/') + 1);
     }
@@ -131,6 +138,8 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Icon::doorZ,
             BASE, Icon::base,
             FACTS, Icon::facts,
+            ByteBufCodecs.DOUBLE, Icon::age,
+            BADGE, Icon::badge,
             ByteBufCodecs.BOOL, Icon::built,
             Icon::new);
   }
@@ -151,7 +160,7 @@ public record CityIcons(
    */
   public record Street(
       float x, float y, float z, float width, float deep, String name, String out, float way,
-      String path, BlockRect road, float ground, FolderFacts facts, Air air) {
+      String path, BlockRect road, float ground, FolderFacts facts, Air air, Badge badge) {
     /** Whether someone is up over its entrance's top, or as high over a street without any. */
     boolean isOver(Vec3 eye) {
       return eye.y > Math.max(y, ground + width);
@@ -193,6 +202,7 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Street::ground,
             FOLDER_FACTS, Street::facts,
             AIR, Street::air,
+            BADGE, Street::badge,
             Street::new);
   }
 
@@ -269,7 +279,8 @@ public record CityIcons(
         (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(),
         (float) e.out(), own.name(),
         (from == null ? own : from).name(), (float) way,
-        own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air());
+        own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air(),
+        e.badge());
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {
@@ -287,6 +298,8 @@ public record CityIcons(
         (float) door.z,
         b.base(),
         b.facts(),
+        b.age(),
+        buildings.badge(b),
         b.lot() || buildings.has(b));
   }
 

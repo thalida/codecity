@@ -1,5 +1,6 @@
 {
   "name": "Victorian",
+  "icon": "minecraft:lantern",
   "beside": 5,
   "air": [
     {

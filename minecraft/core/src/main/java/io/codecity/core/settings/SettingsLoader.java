@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Month;
+import io.codecity.core.city.WearWords;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -186,6 +187,36 @@ public final class SettingsLoader {
         most);
   }
 
+  /** How the names by doors get fainter from afar, and those over roofs. */
+  public static NameFade doorNameFade() {
+    return nameFade("DOOR_LABELS");
+  }
+
+  public static NameFade streetNameFade() {
+    return nameFade("STREET_NAMES");
+  }
+
+  private static NameFade nameFade(String group) {
+    return new NameFade(
+        number(world, group, "FADE_FROM"), number(world, group, "FADE_TO"),
+        number(world, group, "FAINT"));
+  }
+
+  /** Whether the name of the building someone looks at goes where they look. */
+  public static boolean doorLabelFollows() {
+    return value(world, "DOOR_LABELS", "FOLLOWS").getAsBoolean();
+  }
+
+  /** About how many seconds it takes to get there. */
+  public static double doorLabelFollowTime() {
+    return number(world, "DOOR_LABELS", "FOLLOW_TIME");
+  }
+
+  /** How many degrees over the middle of the view it goes. */
+  public static double doorLabelAbove() {
+    return number(world, "DOOR_LABELS", "FOLLOW_ABOVE");
+  }
+
   /** How long the label by a door may get, as a share of its building's front or its street. */
   public static double doorLabelRoom() {
     return number(world, "DOOR_LABELS", "ROOM");
@@ -237,6 +268,28 @@ public final class SettingsLoader {
   /** Whether reading a street's name on the ground picks that street. */
   public static boolean fileCardOfGroundName() {
     return value(world, "FILE_CARD", "GROUND_NAME").getAsBoolean();
+  }
+
+  public static boolean fileCardPath() {
+    return value(world, "FILE_CARD", "PATH").getAsBoolean();
+  }
+
+  public static boolean fileCardEra() {
+    return value(world, "FILE_CARD", "ERA").getAsBoolean();
+  }
+
+  public static boolean fileCardWear() {
+    return value(world, "FILE_CARD", "WEAR").getAsBoolean();
+  }
+
+  /** Whether a commit's card says why its tree looks the way it does. */
+  public static boolean fileCardTree() {
+    return value(world, "FILE_CARD", "TREE").getAsBoolean();
+  }
+
+  /** The block next to how worn something is on a card. */
+  public static String wearIcon(WearWords wear) {
+    return value(world, "WEAR_ICONS", wear.name()).getAsString();
   }
 
   public static double fileCardSize() {
@@ -331,6 +384,11 @@ public final class SettingsLoader {
   /** How many seconds a landmark takes to come or go. */
   public static double landmarkFade() {
     return number(world, "LANDMARKS", "FADE");
+  }
+
+  /** How many seconds the one ahead takes to get to the middle, or back. */
+  public static double landmarkSlide() {
+    return number(world, "LANDMARKS", "SLIDE");
   }
 
   public static boolean landmarkNames() {
@@ -522,6 +580,7 @@ public final class SettingsLoader {
         number(world, own, "DASH"),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
+        number(world, own, "SEEN_ABOVE"),
         number(world, own, "TRAIL"),
         number(world, own, "TRAIL_LIT"),
         number(world, own, "SPARKLES"),

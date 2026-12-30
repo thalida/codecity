@@ -1,5 +1,6 @@
 {
-  "name": "Tech",
+  "name": "High-tech",
+  "icon": "minecraft:comparator",
   "beside": 5,
   "air": [
     {

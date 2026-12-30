@@ -205,12 +205,39 @@
     },
     "MOST": {
       "kind": "slider",
-      "default": 16,
+      "default": 60,
       "label": "Door labels at once",
       "tip": "The most door labels shown at once. The nearest ones show, and fade as you walk away.",
       "min": 1,
       "max": 200,
       "step": 1
+    },
+    "FADE_FROM": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Building names fade from",
+      "tip": "From how many blocks away the names of buildings get fainter. The one you look at is always clear.",
+      "min": 0,
+      "max": 256,
+      "step": 2
+    },
+    "FADE_TO": {
+      "kind": "slider",
+      "default": 48,
+      "label": "Building names faintest at",
+      "tip": "From how many blocks away the names of buildings are as faint as they get.",
+      "min": 2,
+      "max": 512,
+      "step": 2
+    },
+    "FAINT": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Faintest building name",
+      "tip": "How much of the name of a faraway building is left, from 0, none of it, to 1, all of it.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     "ROOM": {
       "kind": "slider",
@@ -226,6 +253,30 @@
       "default": true,
       "label": "Full name when looked at",
       "tip": "Shows the whole name by the door of the building you look at, however long it is."
+    },
+    "FOLLOWS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Name follows your view",
+      "tip": "While you look at a building its name leaves the door and stays near where you look, on whichever side you see. It goes back once you look away."
+    },
+    "FOLLOW_TIME": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Name keeps up in",
+      "tip": "About how many seconds the name takes to get to where you look. More trails behind more gently, and 0 is right away.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "FOLLOW_ABOVE": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Name above your view",
+      "tip": "How far over the middle of your view the name stays, in degrees, so it does not cover what you look at.",
+      "min": -20,
+      "max": 20,
+      "step": 1
     },
     "SCREEN": {
       "kind": "slider",
@@ -295,6 +346,30 @@
       "max": 2,
       "step": 0.05
     },
+    "PATH": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Path on cards",
+      "tip": "Adds the whole path from the top of the repo under the name of a file or folder, unless that is just its name."
+    },
+    "ERA": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Era on cards",
+      "tip": "Adds the era a building or street is from, with the icon of that era. Each pack has its own icon."
+    },
+    "WEAR": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Wear on cards",
+      "tip": "Adds how fresh or worn a building or street is."
+    },
+    "TREE": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Tree on cards",
+      "tip": "Adds to a commit's card what kind of tree it is and why it looks that way."
+    },
     "SIZE": {
       "kind": "slider",
       "default": 2.2,
@@ -317,31 +392,31 @@
       "kind": "color",
       "default": "#ffffff",
       "label": "Card name color",
-      "tip": "The color of the name on a card, and of the people on it."
+      "tip": "The color of the name on a card, and of the authors on it."
     },
     "FACTS": {
       "kind": "color",
       "default": "#c8c8d2",
       "label": "Card facts color",
-      "tip": "The color of the facts on a card, like how many lines a file has."
+      "tip": "The color of everything a card tells about what it is for: its path, how much is in it, its dates, its era and its wear."
     },
     "TITLE": {
       "kind": "color",
       "default": "#8f8f9c",
-      "label": "Card quiet color",
-      "tip": "The color of what matters least on a card: the word File, Folder or Commit, and the dates."
+      "label": "Card heading color",
+      "tip": "The color of the small headings on a card: the word File, Folder or Commit, and Authors."
     },
     "FRONT": {
       "kind": "color",
       "default": "#ffd75e",
-      "label": "Card front color",
-      "tip": "The color of the arrow and the word that point to a building's front."
+      "label": "Card accent color",
+      "tip": "The one bright color on cards: the way to a building's front, and the note about fog on a street."
     },
     "ROOM": {
       "kind": "slider",
       "default": 0.5,
       "label": "Room between card parts",
-      "tip": "How much room is between the kind, the name, the facts, the people and the way to the front, as a share of a line.",
+      "tip": "How much room is between the parts of a card, as a share of a line.",
       "min": 0,
       "max": 2,
       "step": 0.05
@@ -380,16 +455,16 @@
     },
     "WIDEST": {
       "kind": "slider",
-      "default": 0.35,
+      "default": 0.45,
       "label": "Widest card",
-      "tip": "How wide a card can get, as a share of the screen. A wider one gets smaller letters, and a commit's message goes on to the next line.",
+      "tip": "How wide a card can get, as a share of the screen. A line that is too long, like a path, gets smaller letters, and a commit's message goes on to the next line.",
       "min": 0.1,
       "max": 0.9,
       "step": 0.05
     },
     "TALLEST": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.35,
       "label": "Tallest card",
       "tip": "How tall a card can get, as a share of the screen. A taller one gets smaller letters.",
       "min": 0.1,
@@ -1048,6 +1123,33 @@
       "max": 1000,
       "step": 10
     },
+    "FADE_FROM": {
+      "kind": "slider",
+      "default": 60,
+      "label": "Street names fade from",
+      "tip": "From how many blocks away the names of streets get fainter. The one you look at is always clear.",
+      "min": 0,
+      "max": 256,
+      "step": 2
+    },
+    "FADE_TO": {
+      "kind": "slider",
+      "default": 200,
+      "label": "Street names faintest at",
+      "tip": "From how many blocks away the names of streets are as faint as they get.",
+      "min": 2,
+      "max": 512,
+      "step": 2
+    },
+    "FAINT": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Faintest street name",
+      "tip": "How much of the name of a faraway street is left, from 0, none of it, to 1, all of it.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "SYMBOL": {
       "kind": "slider",
       "default": 1.2,
@@ -1237,13 +1339,13 @@
       "kind": "toggle",
       "default": true,
       "label": "Show landmarks",
-      "tip": "Marks the gem and the folders around you on Minecraft's locator bar, over your hotbar, in the colors of the gem. A marker is in the middle while you look at any part of its street, and else shows which way to turn."
+      "tip": "Marks the gem and the streets around you on Minecraft's locator bar, over your hotbar, in the colors of the gem. The first street you would come to by walking straight on is in the middle. The markers of the others point to their closest part."
     },
     "MOST": {
       "kind": "slider",
       "default": 8,
-      "label": "Landmark folders",
-      "tip": "How many folders are landmarks at once, mostly the closest. The gem always is one.",
+      "label": "Landmark streets",
+      "tip": "How many streets are landmarks at once: always the one straight ahead, and then mostly the closest. The one you are on is not on the bar, and the gem always is.",
       "min": 0,
       "max": 20,
       "step": 1
@@ -1252,7 +1354,7 @@
       "kind": "slider",
       "default": 0.4,
       "label": "Pull of big folders",
-      "tip": "How much farther away bigger folders can be and still be landmarks. At 0 only the closest folders are.",
+      "tip": "How much farther away the streets of bigger folders can be and still be landmarks. At 0 only the closest streets are.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -1266,17 +1368,26 @@
       "max": 5,
       "step": 0.1
     },
+    "SLIDE": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Landmarks slide in",
+      "tip": "How many seconds the marker of the street ahead takes to slide into the middle, and to go back once you face another.",
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+    },
     "NAMES": {
       "kind": "toggle",
       "default": true,
       "label": "Landmark names",
-      "tip": "Writes the name of the landmark you face over its marker, and how many blocks away it is."
+      "tip": "Writes the name of the street straight ahead over the bar, and how many blocks away the part of it you face is."
     },
     "WITHIN": {
       "kind": "slider",
       "default": 8,
       "label": "Landmark name ahead",
-      "tip": "How many degrees aside a landmark can be to show its name. Less shows it only when you look right at it.",
+      "tip": "With no street straight ahead, how many degrees aside a landmark can be to show its name instead.",
       "min": 1,
       "max": 60,
       "step": 1
@@ -2650,6 +2761,15 @@
       "max": 512,
       "step": 8
     },
+    "SEEN_ABOVE": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Allays seen when flying",
+      "tip": "How many blocks farther allays begin to show for each block you are over the top of their tree. At 0 flying makes no difference.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
     "TRAIL": {
       "kind": "slider",
       "default": 0.7,
@@ -2730,6 +2850,32 @@
       "min": 0,
       "max": 2000,
       "step": 50
+    }
+  },
+  "WEAR_ICONS": {
+    "FRESH": {
+      "kind": "block",
+      "default": "minecraft:copper_block",
+      "label": "Icon for fresh",
+      "tip": "What cards show next to the words of a building or street that is fresh."
+    },
+    "LIGHT": {
+      "kind": "block",
+      "default": "minecraft:exposed_copper",
+      "label": "Icon for a little worn",
+      "tip": "What cards show next to the words of a building or street that is a little worn."
+    },
+    "WORN": {
+      "kind": "block",
+      "default": "minecraft:weathered_copper",
+      "label": "Icon for worn",
+      "tip": "What cards show next to the words of a building or street that is worn."
+    },
+    "OLD": {
+      "kind": "block",
+      "default": "minecraft:oxidized_copper",
+      "label": "Icon for very worn",
+      "tip": "What cards show next to the words of a building or street that is very worn."
     }
   }
 }

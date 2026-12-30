@@ -9,7 +9,9 @@ import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
+import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
+import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.StreetEras;
 import io.codecity.core.render.BlockRect;
@@ -84,7 +86,7 @@ final class CityStreets {
    * @param era the same from 0 for the oldest of them to 1 for the newest
    */
   record Entrance(
-      StreetPlan street, Vec3 top, double out, Air air, int style, double era) {}
+      StreetPlan street, Vec3 top, double out, Air air, Badge badge, int style, double era) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
@@ -121,9 +123,11 @@ final class CityStreets {
       double out =
           Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
       int style = times == null ? 0 : times.eras().style(times.edits(path(p)));
-      Air air = times == null ? Air.NONE : packs.pack(style, number(p)).draft().air();
+      PackDraft pack = times == null ? null : packs.pack(style, number(p)).draft();
+      Air air = pack == null ? Air.NONE : pack.air();
+      Badge badge = pack == null ? Badge.NONE : pack.badge();
       double era = (double) style / Math.max(1, packs.styles().size() - 1);
-      entrances.add(new Entrance(p, top, out, air, style, era));
+      entrances.add(new Entrance(p, top, out, air, badge, style, era));
       if (piece == null) continue;
       if (p.from() == null) {
         Piece plaza = piece(p, Use.PLAZA, new Turned(city.plaza(), p.entrance()), packs, times);

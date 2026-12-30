@@ -1,5 +1,6 @@
 {
-  "name": "Deco",
+  "name": "Art deco",
+  "icon": "minecraft:clock",
   "beside": 3,
   "air": [
     {
