@@ -3100,7 +3100,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Sparkle shapes",
-      "tip": "Every author's sparkles have a shape of their own, like a star or a ring. In a big repo some share one. Off, all have Minecraft's own glitter."
+      "tip": "Every author's sparkles have one of a few shapes, like a star or a ring, and always the same one. Off, all have Minecraft's own glitter."
     },
     "SPARKLE_WHITE": {
       "kind": "slider",
