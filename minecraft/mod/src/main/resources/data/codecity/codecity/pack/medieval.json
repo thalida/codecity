@@ -77,7 +77,6 @@
     "door",
     "second door",
     "window light",
-    "window back",
     "creeping bush",
     "bush tips",
     "mossy frame",
@@ -198,7 +197,7 @@
     "board shelf",
     "board lamp"
   ],
-  "edits": 0,
+  "edits": 1,
   "palettes": {
     "Slate": {
       "often": 1,
@@ -3422,31 +3421,6 @@
           "100": [
             {
               "block": "air",
-              "percent": 100
-            }
-          ]
-        },
-        "window back": {
-          "patch": 0,
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 50
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -7823,31 +7797,6 @@
             }
           ]
         },
-        "window back": {
-          "patch": 0,
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 50
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "black_concrete",
-              "percent": 100
-            }
-          ]
-        },
         "cobweb": {
           "patch": 3,
           "sure": 15,
@@ -12114,31 +12063,6 @@
             }
           ]
         },
-        "window back": {
-          "patch": 0,
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 50
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "black_concrete",
-              "percent": 100
-            }
-          ]
-        },
         "cobweb": {
           "patch": 3,
           "sure": 15,
@@ -16391,31 +16315,6 @@
           "100": [
             {
               "block": "air",
-              "percent": 100
-            }
-          ]
-        },
-        "window back": {
-          "patch": 0,
-          "0": [
-            {
-              "block": "white_concrete",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 50
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "black_concrete",
               "percent": 100
             }
           ]

@@ -7,6 +7,7 @@ import io.codecity.core.city.FileIcons;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.HoverLook;
+import io.codecity.core.settings.NameFade;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -177,6 +178,7 @@ public final class IconRenderer {
       LevelSubmitContext frame, List<Nearest<CityIcons.Icon>> shown, float half, double eye) {
     var camera = frame.levelState().cameraRenderState;
     double badge = SettingsLoader.badgeDarkness();
+    NameFade fade = SettingsLoader.iconFade();
     Vector3f across = camera.orientation.transform(new Vector3f(half, 0, 0));
     Vector3f upward = camera.orientation.transform(new Vector3f(0, half, 0));
     frame
@@ -186,15 +188,16 @@ public final class IconRenderer {
             RenderTypes.text(SHEET),
             (pose, out) -> {
               for (Nearest<CityIcons.Icon> n : shown) {
+                double clear = n.clear() * fade.clear(n.away(), Hover.of(n.what()));
                 float grown = (float) risen(n.what(), eye + n.at().y, eye);
                 Vector3f right = new Vector3f(across).mul(grown);
                 Vector3f up = new Vector3f(upward).mul(grown);
                 if (badge > 0)
                   square(
-                      out, pose, n.at(), FileIcons.BADGE, WHITE, n.clear() * badge, right, up);
+                      out, pose, n.at(), FileIcons.BADGE, WHITE, clear * badge, right, up);
                 Vector3f nearer = new Vector3f(n.at()).mul(1 - IN_FRONT);
                 FileIcons.Spot icon = FileIcons.spot(n.what().name());
-                square(out, pose, nearer, icon, lit(n.what()), n.clear(), right, up);
+                square(out, pose, nearer, icon, lit(n.what()), clear, right, up);
               }
             });
   }

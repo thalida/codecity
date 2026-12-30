@@ -10,12 +10,13 @@ package io.codecity.core.settings;
  * @param hills how much lighter high land and darker low land is in the dark, from 0 to 1
  * @param detail how many patches across the map the land has at most
  * @param eras how much of its era's color a street has, from 0 to 1
+ * @param trees how much of their own color trees have, from 0, only the ground's, to 1
  * @param tint what the game's own map paper is colored with, white to leave it as it is
  */
 public record MapColors(
     int paper, int ink, int grass, int earth, int page, boolean night, double glow,
     double hills,
-    int detail, double eras, int tint) {
+    int detail, double eras, double trees, int tint) {
   /** A street in the color of its era, or like all the others by day. */
   public int road(int era) {
     return night ? mix(paper, era, eras) : paper;
@@ -44,6 +45,11 @@ public record MapColors(
   /** What nobody has been near. */
   public int faint() {
     return mix(ink, page, 0.73);
+  }
+
+  /** A tree's leaves, fainter still the more the map is for finding your way. */
+  public int leaves(int color, double far) {
+    return quiet(color, 1 - trees * (1 - 0.7 * far));
   }
 
   /** A building's own color with the ground showing through, from 0 to 1. */

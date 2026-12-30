@@ -20,7 +20,7 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Floors:** a file has 1 to 32 floors, most of them 1 to 6. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
-- **Edits:** how many days the file was changed on decides which pack is used, by the **Edit days
+- **Edits:** how many days the file was worked on decides which pack is used, by the **Edit days
   needed** set in each pack. All commits of one day count once. How close it is to the next pack then decides which palettes it can get,
   by each palette's **Part of the era**.
 - **Work days:** the days it was edited decide how weathered the building is. Quiet years wear it, an
@@ -66,8 +66,7 @@ A pack is whole buildings, labels and palettes.
    blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
    A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one,
-   or 0 for what is alike in the whole building and goes through its blocks in turn with age, such as
-   the shade behind the windows.
+   or 0 for what is alike in the whole building and goes through its blocks in turn with age.
    A pack only ever describes those three ages. Everything between them is CodeCity's blending. A
    label with nothing for an age keeps what it had at the age before.
    List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
@@ -172,7 +171,8 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   (glass with a label of its own, such as a hologram, keeps its own color), with the game's invisible light right behind it. Everything else inside is solid black, so a hole
+   (glass with a label of its own, such as a hologram, keeps its own color), with the game's invisible light right behind it. The mod draws the
+   glass glowing, as brightly as that light. Everything else inside is solid black, so a hole
    in an old wall shows black too. Each light fades on its own as the file ages, until the oldest are
    out.
    `tools/write.py` does this for every style, and each palette says how bright the light is at each

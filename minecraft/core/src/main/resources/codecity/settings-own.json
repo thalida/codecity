@@ -197,6 +197,15 @@
       "max": 1,
       "step": 0.05
     },
+    "TREES": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Night map trees",
+      "tip": "How much of their own color trees have on the night map. Lower lets streets and buildings stand out more, and at 0 trees blend into the land.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "INK": {
       "kind": "color",
       "default": "#e2dbff",
@@ -405,24 +414,6 @@
       "label": "Path on cards",
       "tip": "Adds the folder a file is in, or the whole path of a folder, under its name. Nothing is added at the top of the repo."
     },
-    "LONGEST_NAME": {
-      "kind": "slider",
-      "default": 21,
-      "label": "Longest name on cards",
-      "tip": "How long a name can be on a card, in letter heights. In a longer one its start and ending stay and its middle is left out.",
-      "min": 5,
-      "max": 80,
-      "step": 1
-    },
-    "LONGEST_PATH": {
-      "kind": "slider",
-      "default": 21,
-      "label": "Longest path on cards",
-      "tip": "How long a path or a list of authors can be on a card, in letter heights. Longer paths lose folders from their middle, and authors who do not fit are counted.",
-      "min": 5,
-      "max": 80,
-      "step": 1
-    },
     "ERA": {
       "kind": "toggle",
       "default": true,
@@ -478,25 +469,19 @@
       "kind": "color",
       "default": "#ffffff",
       "label": "Card name color",
-      "tip": "The color of the name on a card, and of the authors on it."
+      "tip": "The color of the main thing in each part of a card, such as a name, a style or how worn something is."
     },
     "FACTS": {
       "kind": "color",
       "default": "#c8c8d2",
       "label": "Card facts color",
-      "tip": "The color of everything a card tells about what it is for: its path, how much is in it, its dates, and all of the second card."
+      "tip": "The color of everything else a card tells: a path, how much is in something, its dates, and why it looks the way it does."
     },
     "TITLE": {
       "kind": "color",
       "default": "#8f8f9c",
       "label": "Card heading color",
-      "tip": "The color of the small headings on a card: the word Repo, File, Folder or Commit, and Authors."
-    },
-    "FRONT": {
-      "kind": "color",
-      "default": "#ffd75e",
-      "label": "Card accent color",
-      "tip": "The one bright color on cards: the way to a building's front, and the note about fog on a street."
+      "tip": "The color of the small headings on a card, such as File, Building or Authors."
     },
     "ROOM": {
       "kind": "slider",
@@ -524,15 +509,6 @@
       "default": true,
       "label": "Second card",
       "tip": "Shows a second card under the first that says why a building, street or tree looks the way it does."
-    },
-    "LOOKS_WIDE": {
-      "kind": "slider",
-      "default": 21,
-      "label": "Second card width",
-      "tip": "How wide the second card is, in letter heights. It stays the same whatever it says, and the first card is at least as wide.",
-      "min": 10,
-      "max": 50,
-      "step": 1
     },
     "WHY": {
       "kind": "toggle",
@@ -617,16 +593,16 @@
     },
     "LATER": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 1.6,
       "label": "Second card waits",
       "tip": "How far the first card is in when the second starts to come down from under it, as a share of its slide. At 1 the first is all the way in.",
       "min": 0,
-      "max": 2,
+      "max": 4,
       "step": 0.1
     },
     "DROP": {
       "kind": "slider",
-      "default": 0.08,
+      "default": 0.2,
       "label": "Second card slide",
       "tip": "How many seconds the second card takes to come down from under the first. 0 shows it right away.",
       "min": 0,
@@ -653,14 +629,14 @@
         }
       ]
     },
-    "WIDEST": {
+    "WIDE": {
       "kind": "slider",
-      "default": 0.45,
-      "label": "Widest card",
-      "tip": "How wide the first card can get, as a share of the screen. A line that is too long loses its middle, and a commit's message goes on to the next line.",
-      "min": 0.1,
-      "max": 0.9,
-      "step": 0.05
+      "default": 24,
+      "label": "Card width",
+      "tip": "How wide every card is, in letter heights. Names and paths that are too long lose their middle, and a commit's message goes on to the next line.",
+      "min": 10,
+      "max": 60,
+      "step": 1
     },
     "TALLEST": {
       "kind": "slider",
@@ -673,7 +649,7 @@
     },
     "SLIDE": {
       "kind": "slider",
-      "default": 0.15,
+      "default": 0.3,
       "label": "Card slide",
       "tip": "How many seconds a card takes to slide in and out, like the game's own notifications. 0 shows it right away.",
       "min": 0,
@@ -741,6 +717,53 @@
       "min": 5,
       "max": 500,
       "step": 5
+    },
+    "FADE_FROM": {
+      "kind": "slider",
+      "default": 40,
+      "label": "Icons fade from",
+      "tip": "From how many blocks away icons get fainter. The one you look at is always clear.",
+      "min": 0,
+      "max": 256,
+      "step": 2
+    },
+    "FADE_TO": {
+      "kind": "slider",
+      "default": 160,
+      "label": "Icons faintest at",
+      "tip": "From how many blocks away icons are as faint as they get.",
+      "min": 2,
+      "max": 512,
+      "step": 2
+    },
+    "FAINT": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Faintest icon",
+      "tip": "How much of a faraway icon is left, from 0, none of it, to 1, all of it.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "WINDOWS": {
+    "GLOW": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Window glow",
+      "tip": "How brightly lit windows glow. It fades with the light behind each window as a building ages. At 0 windows look the way the game draws them.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "PALE": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Window whiteness",
+      "tip": "How white the light right behind a lit window's glass is. At 1 it is white, and at 0 it is the file's color.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     }
   },
   "FILE_NAMES": {

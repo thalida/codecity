@@ -90,7 +90,7 @@ record MapPage(
     view.of(t.at())
         .ifPresent(
             b -> {
-              int leaves = colors.quiet(ARGB.opaque(t.color()), 0.3 + 0.5 * quiet);
+              int leaves = colors.leaves(ARGB.opaque(t.color()), quiet);
               crown(b, 4.4f * STEP, ARGB.scaleRGB(leaves, 0.6f));
               double by = (b.right() - b.left()) * 0.14;
               MapView.Box lit = grow(b, -by);

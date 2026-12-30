@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * A file. A null size, line count, date or edit count means "not known", never zero.
  *
- * @param edits how many days it was changed on, after the one it was added
+ * @param edits how many days it was worked on, with the one it was added
  * @param workedOn those days from 1970, latest first, and then the one it was added
  */
 public record FileNode(

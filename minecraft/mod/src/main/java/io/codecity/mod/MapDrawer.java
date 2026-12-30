@@ -138,15 +138,17 @@ public final class MapDrawer {
   /** Draws the map, if it's of a city this game knows. Those in frames always show all of it. */
   public static boolean draw(
       MapId id, PoseStack pose, SubmitNodeCollector out, boolean inFrame) {
-    CityMapSent city = id == null ? null : CITIES.get(id);
-    if (city == null || Minecraft.getInstance().player == null) return false;
+    if (!CityMaps.isOne(id) || Minecraft.getInstance().player == null) return false;
+    CityMapSent city = CITIES.get(id);
     boolean[] drawn = {false};
     Safely.run(
         PART,
         () -> {
           pose.pushPose();
           try {
-            draw(city, pose, out, inFrame);
+            // Until the city is known it's an empty page of the same kind.
+            if (city == null) page(pose, out, inFrame);
+            else draw(city, pose, out, inFrame);
             drawn[0] = true;
           } finally {
             pose.popPose();

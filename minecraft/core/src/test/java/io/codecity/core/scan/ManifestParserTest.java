@@ -62,13 +62,13 @@ class ManifestParserTest {
   @ParameterizedTest
   @CsvSource({
     // Added, and then edited again and again on that same day.
-    "3, '9, 9, 9, 9', 0",
-    "3, '20, 20, 15, 9', 2",
-    "0, '9', 0",
+    "3, '9, 9, 9, 9', 1",
+    "3, '20, 20, 15, 9', 3",
+    "0, '9', 1",
     // The day it was added is no longer among them.
     "80, '20, 20, 15', 2",
     // Nothing says when.
-    "7, '', 7",
+    "7, '', 8",
   })
   void countsEditsOnOneDayOnce(int edits, String days, int counted) throws Exception {
     FileNode f = file("\"edits\": %d, \"worked_on\": [%s]".formatted(edits, days));

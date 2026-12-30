@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -225,22 +226,22 @@ public final class FileCard {
     if (!slides(about)) return;
     // They come in from the side they're on, or from above in the middle.
     double aside = 2 * SettingsLoader.fileCardPlace() - 1;
-    double wide = aside * (g.guiWidth() * SettingsLoader.fileCardWidest() + PAD);
+    int room = g.guiWidth() - 2 * PAD;
+    double wide = aside * (Card.wide(room) + PAD);
     double high = aside == 0 ? -(g.guiHeight() * SettingsLoader.fileCardTallest() + PAD) : 0;
     double slide = SettingsLoader.fileCardSlide();
     double first = out(in, slide);
     // From up in the air there is no way to its front to follow.
     boolean flying = mc.player.getAbilities().flying;
-    int room = g.guiWidth() - 2 * PAD;
     Timeline eras = IconRenderer.here() == null ? Timeline.NONE : IconRenderer.here().eras();
     List<Card.Side> cards =
         switch (shown) {
           case CityIcons.Icon file ->
               cards(
                   file, eras,
-                  flying ? null : toFront(file, eye.getEyePosition(1), eye.getViewYRot(1)));
-          case CityIcons.Street street -> cards(street, eras);
-          case CityForest.Standing standing -> cards(g, standing, room);
+                  flying ? null : toFront(file, eye.getEyePosition(1), eye.getViewYRot(1)), room);
+          case CityIcons.Street street -> cards(street, eras, room);
+          case CityForest.Standing standing -> cards(standing, room);
           default -> List.of();
         };
     g.pose().pushMatrix();
@@ -250,14 +251,14 @@ public final class FileCard {
   }
 
   /**
-   * How far out a card still is, from 1 to 0, the way the game's own notifications come in.
+   * How far out a card still is, from 1 to 0. It gets slower towards its place.
    *
    * @param in for how many seconds it has been coming in
    * @param takes how many seconds that takes in all
    */
   private static double out(double in, double takes) {
     double there = takes == 0 ? (in >= 0 ? 1 : 0) : Math.clamp(in / takes, 0, 1);
-    return 1 - there * there;
+    return (1 - there) * (1 - there);
   }
 
   /** How many seconds after the first card the second starts to come in. */
@@ -304,41 +305,51 @@ public final class FileCard {
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Icon file, Timeline eras, Front front, int left, int top,
       int room) {
-    Card.draw(g, cards(file, eras, front), left, top, room, 0);
+    Card.draw(g, cards(file, eras, front, room), left, top, room, 0);
   }
 
   /** Draws a folder's cards. */
   public static void draw(
       GuiGraphicsExtractor g, CityIcons.Street s, Timeline eras, int left, int top, int room) {
-    Card.draw(g, cards(s, eras), left, top, room, 0);
+    Card.draw(g, cards(s, eras, room), left, top, room, 0);
   }
 
   /** Draws a commit's cards. */
   public static void draw(
       GuiGraphicsExtractor g, CityForest.Standing of, int left, int top, int room) {
-    Card.draw(g, cards(g, of, room), left, top, room, 0);
+    Card.draw(g, cards(of, room), left, top, room, 0);
   }
 
-  /** What something is, and why it looks the way it does. */
+  /**
+   * What something is in the code, and how that looks in the city. Every pair of cards has the same
+   * order and colors: what kind of thing it is, the main thing in white, then all else about it.
+   */
   private static List<Card.Side> cards(
-      Card.Mark icon, List<List<Card.Row>> is, List<List<Card.Row>> looks) {
-    Card.Side first = new Card.Side(icon, is, false);
+      Card.Mark icon, List<Card.Row> is, List<List<Card.Row>> looks) {
+    Card.Side first = new Card.Side(icon, List.of(is));
     return SettingsLoader.fileCardLooks()
-        ? List.of(first, new Card.Side(null, looks, true))
+        ? List.of(first, new Card.Side(null, looks))
         : List.of(first);
   }
 
-  private static List<Card.Side> cards(CityIcons.Icon file, Timeline eras, Front front) {
+  private static List<Card.Side> cards(
+      CityIcons.Icon file, Timeline eras, Front front, int room) {
     List<Card.Row> last = new ArrayList<>();
-    int way = SettingsLoader.fileCardFront();
-    if (!file.built()) last.add(Card.Row.of("This building couldn't be made", way));
+    if (!file.built()) last.add(Card.Row.main(null, "This building couldn't be made", ""));
     else if (front != null && SettingsLoader.fileCardPointsToFront())
-      last.add(new Card.Row(Card.Mark.arrow(front.turn, way), "Front", way, 1));
+      last.add(
+          Card.Row.main(
+              Card.Mark.arrow(front.turn, SettingsLoader.fileCardInk()), "Front", ""));
     return cards(
         Card.Mark.sheet(file.name(), IconRenderer.color(file)),
-        List.of(
-            named("File", List.of(name(file.file())), file.folder()),
-            facts(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated()))),
+        about(
+            "File", List.of(file.file()), "", file.folder(),
+            lines(
+                Stream.of(
+                    file.facts().contents(),
+                    file.facts().dates(SettingsLoader.fileCardCreated())),
+                room),
+            room),
         headed(
             "Building",
             List.of(
@@ -346,22 +357,25 @@ public final class FileCard {
                 wear(file.badge(), file.age(), file.facts().edited()), last)));
   }
 
-  private static List<Card.Side> cards(CityIcons.Street s, Timeline eras) {
+  private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
     boolean fog = CityLife.living(s).fog() > 0 && SettingsLoader.streetFog() > 0;
-    int way = SettingsLoader.fileCardFront();
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
-        List.of(
-            named(
-                s.isMain() ? "Repo" : "Folder", List.of(name(s.name())),
-                s.isMain() || s.path().equals(s.name()) ? null : s.path()),
-            facts(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated()))),
+        about(
+            s.isMain() ? "Repo" : "Folder", List.of(s.name()), "", s.isMain() ? null : s.path(),
+            lines(
+                Stream.of(
+                    s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
+                room),
+            room),
         headed(
             "Street",
             List.of(
                 era(eras, s.looks().badge(), null),
                 wear(s.looks().badge(), s.looks().wear(), s.facts().edited()),
-                fog ? List.of(Card.Row.of(why("Fog", "left alone longest"), way)) : List.of())));
+                fog
+                    ? List.of(Card.Row.main(null, "Fog", why("left alone longest")))
+                    : List.of())));
   }
 
   /** What the gem's icon is drawn in. */
@@ -369,66 +383,70 @@ public final class FileCard {
     return ARGB.opaque(SettingsLoader.gem().faces().getFirst());
   }
 
-  /** With everyone who worked on it. */
-  private static List<Card.Side> cards(
-      GuiGraphicsExtractor g, CityForest.Standing of, int room) {
+  private static List<Card.Side> cards(CityForest.Standing of, int room) {
     Commit commit = of.tree().commit();
     List<String> title = new ArrayList<>();
     Minecraft.getInstance()
         .font
         .getSplitter()
         .splitLines(
-            commit.subject(), Card.widest(g, room, SettingsLoader.fileCardName()), Style.EMPTY,
+            commit.subject(), (int) Card.line(room, SettingsLoader.fileCardName()), Style.EMPTY,
             false, (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
     // Its tree stands with the others of this folder.
-    String where = commit.folder().isEmpty() ? "" : "Mostly in " + commit.folder();
+    String where = commit.folder().isEmpty() ? null : commit.folder();
     return cards(
         Card.Mark.sheet(COMMIT, WHITE),
-        List.of(
-            named("Commit", title, null),
-            people(commit.authors()),
-            facts(List.of(), List.of(FileFacts.made(commit), where))),
+        about("Commit", title, "Mostly in ", where, made(commit, room), room),
         Stream.concat(headed("Tree", grew(of.tree())).stream(),
                 headed(authors(commit.authors()), allays(commit.authors())).stream()).toList());
   }
 
-  private static String name(String whole) {
-    return Shortened.of(
-        whole,
-        Card.pixels(SettingsLoader.fileCardLongestName(), SettingsLoader.fileCardName()),
-        Minecraft.getInstance().font::width);
-  }
-
   /**
+   * What the first card says.
+   *
    * @param kind of thing it is
-   * @param path where it is. Left out if that's empty or null
+   * @param before goes in front of the path
+   * @param path where it is from the top of the repo, or null to leave that out
+   * @param facts what else there is to know, line by line
    */
-  private static List<Card.Row> named(String kind, List<String> name, String path) {
+  private static List<Card.Row> about(
+      String kind, List<String> name, String before, String path, List<String> facts, int room) {
     List<Card.Row> out = new ArrayList<>();
     if (SettingsLoader.fileCardKind()) out.add(header(kind));
     for (String l : name)
-      out.add(new Card.Row(null, l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
-    if (path != null && !path.isEmpty() && SettingsLoader.fileCardPath())
+      out.add(Card.Row.of(l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
+    ToDoubleFunction<String> width = Minecraft.getInstance().font::width;
+    if (path != null && SettingsLoader.fileCardPath())
       out.add(
-          Card.Row.of(
-              Shortened.path(
-                  path, Card.pixels(SettingsLoader.fileCardLongestPath(), 1),
-                  Minecraft.getInstance().font::width),
-              SettingsLoader.fileCardFacts()));
+          Card.Row.fact(
+              before
+                  + Shortened.path(
+                      "/" + path, Card.line(room, 1) - width.applyAsDouble(before), width)));
+    facts.forEach(f -> out.add(Card.Row.fact(f)));
     return out;
   }
 
-  /** @param amount all on one line, as it's about the same thing */
-  private static List<Card.Row> facts(List<String> amount, List<String> more) {
-    return Stream.concat(Stream.of(String.join(BETWEEN, amount)), more.stream())
-        .filter(l -> !l.isEmpty())
-        .map(l -> Card.Row.of(l, SettingsLoader.fileCardFacts()))
-        .toList();
+  /** Facts after each other, on one line as long as they fit. */
+  private static List<String> lines(Stream<List<String>> facts, int room) {
+    return Shortened.lines(
+        facts.flatMap(List::stream).toList(), BETWEEN, Card.line(room, 1),
+        Minecraft.getInstance().font::width);
   }
 
-  /** What something is, and what made it that, unless nobody knows. */
-  private static String why(String is, String why) {
-    return why == null || !SettingsLoader.fileCardWhy() ? is : is + BETWEEN + why;
+  /** Who made a commit, as many as fit in front of the day they did. */
+  private static List<String> made(Commit commit, int room) {
+    ToDoubleFunction<String> width = Minecraft.getInstance().font::width;
+    String day = FileFacts.made(commit);
+    String after = day.isEmpty() || commit.authors().isEmpty() ? day : BETWEEN + day;
+    String who =
+        Shortened.list(
+            commit.authors(), Card.line(room, 1) - width.applyAsDouble(after), width);
+    return (who + after).isEmpty() ? List.of() : List.of(who + after);
+  }
+
+  /** What made something what it is, to go after that, unless nobody knows. */
+  private static String why(String why) {
+    return why == null || !SettingsLoader.fileCardWhy() ? "" : BETWEEN + why;
   }
 
   /**
@@ -440,9 +458,7 @@ public final class FileCard {
     if (now.equals(Badge.NONE) || !SettingsLoader.fileCardEra()) return List.of();
     List<Card.Row> out = new ArrayList<>();
     String made = edits == null ? null : eras.count(edits);
-    out.add(
-        new Card.Row(
-            Card.Mark.item(now.icon()), why(now.era(), made), SettingsLoader.fileCardInk(), 1));
+    out.add(Card.Row.main(Card.Mark.item(now.icon()), now.era(), why(made)));
     List<Card.Step> steps = new ArrayList<>();
     for (Badge b : eras.badges()) {
       String color = (b.at() == now.at() ? now : b).color();
@@ -454,10 +470,9 @@ public final class FileCard {
     int left = eras.left(edits);
     if (left > 0 && SettingsLoader.fileCardNext())
       out.add(
-          Card.Row.of(
+          Card.Row.fact(
               left + (left == 1 ? " more edit day to " : " more edit days to ")
-                  + eras.badges().get(now.at() + 1).era(),
-              SettingsLoader.fileCardFacts()));
+                  + eras.badges().get(now.at() + 1).era()));
     return out;
   }
 
@@ -480,10 +495,9 @@ public final class FileCard {
             .toList();
     List<Card.Row> out = new ArrayList<>();
     out.add(
-        new Card.Row(
-            Card.Mark.item(SettingsLoader.wearIcon(now)),
-            why(now.says(), FileFacts.untouched(edited, LocalDate.now())),
-            SettingsLoader.fileCardInk(), 1));
+        Card.Row.main(
+            Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(),
+            why(FileFacts.untouched(edited, LocalDate.now()))));
     out.add(Card.Row.of(new Card.Bar(steps, age / 100)));
     return out;
   }
@@ -492,7 +506,6 @@ public final class FileCard {
   private static List<List<Card.Row>> grew(CityTree tree) {
     if (!SettingsLoader.fileCardTree()) return List.of();
     TreeLook look = SettingsLoader.trees();
-    int ink = SettingsLoader.fileCardInk();
     String leaves = look.leaves(tree.when());
     String kind = AirNames.item(leaves).getDefaultInstance().getHoverName().getString();
     if (kind.endsWith(LEAVES)) kind = kind.substring(0, kind.length() - LEAVES.length());
@@ -513,19 +526,17 @@ public final class FileCard {
     Card.Mark leaf =
         snowy ? Card.Mark.under(leaves, look.litter(tree.when(), 0.5)) : Card.Mark.item(leaves);
     return List.of(
-        List.of(new Card.Row(leaf, why(kind, "committed in " + month), ink, 1)),
+        List.of(Card.Row.main(leaf, kind, why("committed in " + month))),
         List.of(
-            new Card.Row(
+            Card.Row.main(
+                Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
+                why(FileFacts.age(tree.commit(), LocalDate.now()))),
+            Card.Row.of(new Card.Bar(steps, tree.grown()))),
+        List.of(
+            Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),
-                why(
-                    wide ? "Wide canopy" : "Slim canopy",
-                    FileFacts.count(tree.commit().files(), "file")),
-                ink, 1)),
-        List.of(
-            new Card.Row(
-                Card.Mark.item(SettingsLoader.fileCardSapling()),
-                why(GROWTH.get(at), FileFacts.age(tree.commit(), LocalDate.now())), ink, 1),
-            Card.Row.of(new Card.Bar(steps, tree.grown()))));
+                wide ? "Wide canopy" : "Slim canopy",
+                why(FileFacts.count(tree.commit().files(), "file")))));
   }
 
   /** Whose allays fly around a tree, and what made them the size they are. */
@@ -539,22 +550,18 @@ public final class FileCard {
       String made = commits == 0 ? null : FileFacts.count(commits, "commit");
       out.add(
           List.of(
-              new Card.Row(
-                  Card.Mark.allay(Allays.color(who)), who, SettingsLoader.fileCardInk(), 1),
-              Card.Row.of(why(ALLAYS.get(big), made), SettingsLoader.fileCardFacts())));
+              Card.Row.main(
+                  Card.Mark.allay(Allays.color(who)), who,
+                  BETWEEN + ALLAYS.get(big) + why(made))));
     }
     if (names.size() > most)
-      out.add(
-          List.of(
-              Card.Row.of(
-                  "and " + (names.size() - most) + " more", SettingsLoader.fileCardFacts())));
+      out.add(List.of(Card.Row.fact("and " + (names.size() - most) + " more")));
     return out;
   }
 
   /** What the lines under it are about. */
   private static Card.Row header(String about) {
-    return new Card.Row(
-        null, about, SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize());
+    return Card.Row.of(about, SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize());
   }
 
   /** The parts that have lines, under one header for all of them. */
@@ -568,15 +575,5 @@ public final class FileCard {
 
   private static String authors(List<String> names) {
     return names.size() == 1 ? "Author" : "Authors";
-  }
-
-  /** Everyone who worked on a commit, as many as fit on one line. */
-  private static List<Card.Row> people(List<String> names) {
-    if (names.isEmpty()) return List.of();
-    String who =
-        Shortened.list(
-            names, Card.pixels(SettingsLoader.fileCardLongestPath(), 1),
-            Minecraft.getInstance().font::width);
-    return List.of(Card.Row.of(who, SettingsLoader.fileCardInk()));
   }
 }

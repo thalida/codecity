@@ -11,6 +11,7 @@
   "client": [
     "AllayRendererMixin",
     "ClientLevelMixin",
+    "FirstPersonHandsMixin",
     "HudMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",

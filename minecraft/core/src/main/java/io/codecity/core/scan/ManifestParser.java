@@ -263,11 +263,12 @@ public final class ManifestParser {
     int descendantsCount;
     int childrenCount;
 
-    /** Commits soon after each other are one piece of work, so what counts is the days. */
+    /**
+     * Commits soon after each other are one piece of work, so what counts is the days. The one it
+     * was added on is the first.
+     */
     private Integer changes(List<Integer> days) {
-      if (edits == null || days.isEmpty()) return edits;
-      // A long history comes without its start, and then every day it has is one of changes.
-      return edits < workedOn.size() ? days.size() - 1 : days.size();
+      return edits == null ? null : days.isEmpty() ? Integer.valueOf(edits + 1) : days.size();
     }
 
     TreeNode build() throws ManifestFormatException {

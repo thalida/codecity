@@ -191,14 +191,6 @@ final class Card {
       return DIAMOND;
     }
 
-    /** The least it has to be long, so there's half a diamond's room between any two. */
-    private int least() {
-      double closest = 1;
-      for (int i = 1; i < steps.size(); i++)
-        closest = Math.min(closest, steps.get(i).at - steps.get(i - 1).at);
-      return high() + (int) Math.ceil(1.5 * high() / closest);
-    }
-
     private void draw(GuiGraphicsExtractor g, int wide) {
       int edge = high() / 2;
       int long_ = wide - 2 * edge;
@@ -215,27 +207,42 @@ final class Card {
    * One line.
    *
    * @param mark next to it, or null
+   * @param more what comes after the words in the color of facts
    * @param size how big it is, as a share of the card's other text
    * @param bar goes here instead of words, or null
    */
-  record Row(Mark mark, String says, int color, double size, Bar bar) {
-    Row(Mark mark, String says, int color, double size) {
-      this(mark, says, color, size, null);
-    }
-
+  record Row(Mark mark, String says, String more, int color, double size, Bar bar) {
     static Row of(Bar bar) {
-      return new Row(null, "", 0, 1, bar);
+      return new Row(null, "", "", 0, 1, bar);
     }
 
-    static Row of(String says, int color) {
-      return new Row(null, says, color, 1);
+    static Row of(String says, int color, double size) {
+      return new Row(null, says, "", color, size, null);
     }
 
-    /** @param room how long it can be, in the font's own pixels */
+    /** What the card is for: its size, its place, its dates and whatever else there is to know. */
+    static Row fact(String says) {
+      return of(says, SettingsLoader.fileCardFacts(), 1);
+    }
+
+    /** The main thing about a part of a card, and what there is to know about it. */
+    static Row main(Mark mark, String says, String more) {
+      return new Row(mark, says, more, SettingsLoader.fileCardInk(), 1, null);
+    }
+
+    /** @param room how long it can be, in the font's own pixels. What comes after stays whole */
     private Row within(double room) {
       if (bar != null) return this;
       Font font = Minecraft.getInstance().font;
-      return new Row(mark, Shortened.of(says, room, font::width), color, size);
+      String fits = Shortened.of(says, room - font.width(more), font::width);
+      return new Row(mark, fits, more, color, size, null);
+    }
+
+    private void draw(GuiGraphicsExtractor g, int wide) {
+      Font font = Minecraft.getInstance().font;
+      if (bar != null) bar.draw(g, wide);
+      else g.text(font, says, 0, 0, color, false);
+      g.text(font, more, font.width(says), 0, SettingsLoader.fileCardFacts(), false);
     }
 
     /** How high it is with letters this many times as big. */
@@ -248,20 +255,22 @@ final class Card {
   /** A line where it goes, from the first line on. */
   private record Placed(Row row, float bigger, int y, int high) {}
 
-  /** How long a line can be before it doesn't fit, in the font's own pixels. */
-  static int widest(GuiGraphicsExtractor g, int room, double size) {
+  /** How long every line can be, in the font's own pixels for one of this size. */
+  static double line(int room, double size) {
     double text = scale(SettingsLoader.fileCardSize());
-    return (int) (words(g, room, text) / beside(size, text));
+    return words(room, text) / beside(size, text);
   }
 
-  /** How many of the font's own pixels fit in this many letter heights. */
-  static double pixels(double high, double size) {
-    return high * LINE / beside(size, scale(SettingsLoader.fileCardSize()));
+  /** The same on every card, unless there is less room for it. */
+  private static int words(int room, double text) {
+    double most = room / text - 2 * EDGE - COLUMN - GAP;
+    return (int) Math.max(1, Math.min(most, SettingsLoader.fileCardWide() * LINE));
   }
 
-  private static double words(GuiGraphicsExtractor g, int room, double text) {
-    double most = Math.min(room, g.guiWidth() * SettingsLoader.fileCardWidest()) / text;
-    return Math.max(1, most - 2 * EDGE - COLUMN - GAP);
+  /** How wide a card is on the screen. */
+  static double wide(int room) {
+    double text = scale(SettingsLoader.fileCardSize());
+    return (words(room, text) + 2 * EDGE + COLUMN + GAP) * text;
   }
 
   /**
@@ -269,22 +278,20 @@ final class Card {
    *
    * @param icon of what it's about, next to its first lines, or null
    * @param parts from top to bottom. One without lines isn't there
-   * @param steady whether it is always as wide as the settings say, whatever its lines need
    */
-  record Side(Mark icon, List<List<Row>> parts, boolean steady) {
+  record Side(Mark icon, List<List<Row>> parts) {
     boolean isEmpty() {
       return parts.stream().allMatch(List::isEmpty);
     }
   }
 
   /** A card's lines where they go, and how much room they take. */
-  private record Laid(Mark icon, List<Placed> lines, double words, int high, boolean steady) {
+  private record Laid(Mark icon, List<Placed> lines, int high) {
     /** @param most how long a line can be. One that is longer loses its middle */
     static Laid of(Side side, double most, double text) {
       Font font = Minecraft.getInstance().font;
       int apart = (int) Math.round(LINE * SettingsLoader.fileCardRoom());
       List<Placed> lines = new ArrayList<>();
-      double words = 0;
       int y = 0;
       for (List<Row> part : side.parts) {
         if (part.isEmpty()) continue;
@@ -293,16 +300,13 @@ final class Card {
           float bigger = beside(row.size, text);
           Row fits = row.within(most / bigger);
           lines.add(new Placed(fits, bigger, y, row.high(bigger)));
-          words =
-              Math.max(words, row.bar == null ? font.width(fits.says) * bigger : row.bar.least());
           y += row.high(bigger);
         }
         // Every part ends with its letters, so the room after each is the same.
         y -= LINE - font.lineHeight;
       }
       return new Laid(
-          side.icon, lines, words, 2 * EDGE + Math.max(side.icon == null ? 0 : COLUMN, y),
-          side.steady);
+          side.icon, lines, 2 * EDGE + Math.max(side.icon == null ? 0 : COLUMN, y));
     }
 
     /** Leaves out the last lines of its longest part until it is no higher than this. */
@@ -313,16 +317,15 @@ final class Card {
       for (int gone = 2; all.high > tallest && gone < longest.size(); gone++) {
         List<Row> some = new ArrayList<>(longest.subList(0, longest.size() - gone));
         Row last = longest.getLast();
-        some.add(Row.of(LEFT_OUT, last.color));
+        some.add(Row.of(LEFT_OUT, last.color, 1));
         List<List<Row>> parts = new ArrayList<>(side.parts);
         parts.set(parts.indexOf(longest), some);
-        all = of(new Side(side.icon, parts, side.steady), most, text);
+        all = of(new Side(side.icon, parts), most, text);
       }
       return all;
     }
 
     void draw(GuiGraphicsExtractor g, int wide) {
-      Font font = Minecraft.getInstance().font;
       g.pose().pushMatrix();
       panel(g, wide, high);
       g.pose().translate(EDGE, EDGE);
@@ -337,26 +340,22 @@ final class Card {
         at(
             g, COLUMN + GAP, p.y + (p.row.bar == null ? (p.high - LINE * p.bigger) / 2 : 0),
             p.row.bar == null ? p.bigger : 1,
-            to -> {
-              if (p.row.bar == null) to.text(font, p.row.says, 0, 0, p.row.color, false);
-              else p.row.bar.draw(to, wide - 2 * EDGE - COLUMN - GAP);
-            });
+            to -> p.row.draw(to, wide - 2 * EDGE - COLUMN - GAP));
       }
       g.pose().popMatrix();
     }
   }
 
   /**
-   * Draws two cards under each other where the settings put them in their room. The first grows
-   * with its lines, but is never narrower than the second.
+   * Draws cards of the same width under each other where the settings put them in their room.
    *
    * @param hidden how much of the second is still behind the first, from 0 to 1
    */
   static void draw(
       GuiGraphicsExtractor g, List<Side> sides, int left, int top, int room, double hidden) {
     double text = scale(SettingsLoader.fileCardSize());
-    double most = words(g, room, text);
-    double least = Math.min(most, SettingsLoader.fileCardLooksWide() * LINE);
+    int most = words(room, text);
+    int wide = 2 * EDGE + COLUMN + GAP + most;
     float size = (float) text;
     double tallest = g.guiHeight() * SettingsLoader.fileCardTallest() / text;
     List<Laid> cards = new ArrayList<>();
@@ -364,8 +363,7 @@ final class Card {
     double spare = tallest;
     for (Side s : sides.reversed()) {
       if (s.isEmpty()) continue;
-      double high = s.steady ? tallest : Math.max(tallest / 2, spare);
-      Laid card = Laid.of(s, s.steady ? least : most, text, high);
+      Laid card = Laid.of(s, most, text, Math.max(tallest / 2, spare));
       cards.addFirst(card);
       spare -= card.high + SettingsLoader.fileCardApart();
     }
@@ -373,8 +371,6 @@ final class Card {
     g.pose().translate(left, top);
     for (int i = 0; i < cards.size(); i++) {
       Laid card = cards.get(i);
-      double words = card.steady ? least : Math.max(card.words, cards.size() > 1 ? least : 0);
-      int wide = 2 * EDGE + COLUMN + GAP + (int) Math.ceil(words);
       double tall = card.high * size;
       g.pose().pushMatrix();
       g.pose().translate((float) ((room - wide * size) * SettingsLoader.fileCardPlace()), 0);

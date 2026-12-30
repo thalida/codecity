@@ -99,16 +99,16 @@ public final class CityMaps {
   }
 
   /** Every map of the city, wherever it is, shows this picture from now on. */
-  static void save(ServerPlayer player, CityMapSent map, byte[] picture) {
-    MapItemSavedData saved = player.level().getMapData(map.id());
+  static void save(ServerPlayer player, ResourceKey<Level> world, byte[] picture) {
+    MapItemSavedData saved = player.level().getMapData(id(world));
     if (saved != null
-        && saved.dimension.equals(map.world())
+        && saved.dimension.equals(world)
         && Arrays.equals(saved.colors, picture)) return;
     MapItemSavedData fresh =
-        MapItemSavedData.createFresh(0, 0, (byte) 0, false, false, map.world()).locked();
+        MapItemSavedData.createFresh(0, 0, (byte) 0, false, false, world).locked();
     fresh.colors = picture;
     fresh.setDirty();
-    player.level().setMapData(map.id(), fresh);
+    player.level().setMapData(id(world), fresh);
   }
 
   /**
@@ -127,7 +127,10 @@ public final class CityMaps {
 
   /** Whether it's a city's map, not one of the game's own. */
   public static boolean isOne(ItemStack item) {
-    MapId id = item.get(DataComponents.MAP_ID);
+    return isOne(item.get(DataComponents.MAP_ID));
+  }
+
+  static boolean isOne(MapId id) {
     return id != null && id.id() > Integer.MAX_VALUE / 2;
   }
 

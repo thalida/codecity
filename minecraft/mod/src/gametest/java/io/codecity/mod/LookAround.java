@@ -212,6 +212,10 @@ public final class LookAround implements FabricClientGameTest {
         houses(game, world, System.getProperty("codecity.look.only", "").equals("small"));
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("windows")) {
+        windows(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("forest")) {
         forest(game, world);
         return;
@@ -666,7 +670,8 @@ public final class LookAround implements FabricClientGameTest {
     for (int[] size : sizes)
       for (int style = 0; style < styles; style++) {
         int row = style;
-        int all = world.getServer().computeOnServer(s -> houses(s, row, size[0], size[1]));
+        int all =
+            world.getServer().computeOnServer(s -> houses(s, row, size[0], size[1], "yellow", 5));
         if (all == 0) continue;
         double back = Math.max(all * 0.62, size[1] * 4 + 14);
         fly(game, world, all / 2.0, HIGH + 6 + size[1], size[0] + back, 180, 5);
@@ -674,13 +679,40 @@ public final class LookAround implements FabricClientGameTest {
       }
   }
 
+  /** Every style in the city's own light, new to old, with the windows as the game draws them too. */
+  private static void windows(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++)
+      for (int age : new int[] {0, 50, 100}) {
+        int row = style;
+        String color = age == 50 ? "blue" : "lime";
+        // As the game draws them, glowing in their own color, and white.
+        for (double[] look : new double[][] {{0, 0}, {1, 0.35}, {1, 1}}) {
+          game.runOnClient(
+              mc -> {
+                WorldSettings s = WorldSettings.shipped();
+                s.set(new WorldSettings.Field("WINDOWS", "GLOW"), look[0]);
+                s.set(new WorldSettings.Field("WINDOWS", "PALE"), look[1]);
+                s.use();
+              });
+          int all = world.getServer().computeOnServer(s -> houses(s, row, 15, 3, color, age));
+          if (all == 0) continue;
+          fly(game, world, Math.min(all, 60) / 2.0, HIGH + 7, 46, 180, 0);
+          game.waitTicks(20);
+          shoot(game, "windows-%d-%03d-%.0f".formatted(style, age, 100 * look[0] * (1 + look[1])));
+        }
+      }
+  }
+
   /** @return how wide the row is, or 0 with none */
-  private static int houses(MinecraftServer server, int style, int plot, int floors) {
+  private static int houses(
+      MinecraftServer server, int style, int plot, int floors, String color, int age) {
     BuildingPack pack = packs(server).styles().get(style).getFirst();
     Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
     Map<BlockPos, BlockState> all = new HashMap<>();
     int x = 0;
-    var any = new BuildingPack.Wanted(plot, floors, "yellow", 5, 1);
+    var any = new BuildingPack.Wanted(plot, floors, color, age, 1);
     for (String name : pack.fitting(any)) {
       CodeCityMod.LOG.info("LOOK house {}-{}-{}: {}", plot, floors, style, name);
       BlockPos corner = new BlockPos(x, HIGH + 1, 0);
@@ -1525,6 +1557,12 @@ public final class LookAround implements FabricClientGameTest {
 
   /** What is on the screen from the moment someone arrives. */
   private static void arrive(ClientGameTestContext game) {
+    // Every few ticks from the first sight of the city, for what is there late.
+    game.waitFor(mc -> mc.level != null && CityWorlds.isCity(mc.level.dimension()), WAIT_TICKS);
+    for (int n = 0; n < 8; n++) {
+      game.takeScreenshot(TestScreenshotOptions.of("look-arrive-a" + n).withSize(1600, 1000));
+      game.waitTicks(3);
+    }
     game.waitFor(mc -> CityTitle.isShown(), WAIT_TICKS);
     for (int n = 0; n < 6; n++) {
       game.takeScreenshot(TestScreenshotOptions.of("look-arrive-" + n).withSize(1600, 1000));

@@ -57,6 +57,17 @@ class ShortenedTest {
   }
 
   @Test
+  void factsGoOnToTheNextLineOnlyWhenTheyDoNotFit() {
+    List<String> facts = List.of("12 lines", "3 KB", "today");
+    assertEquals(
+        List.of("12 lines, 3 KB, today"), Shortened.lines(facts, ", ", 21, String::length));
+    assertEquals(
+        List.of("12 lines, 3 KB", "today"), Shortened.lines(facts, ", ", 20, String::length));
+    assertEquals(facts, Shortened.lines(facts, ", ", 1, String::length));
+    assertEquals(List.of(), Shortened.lines(List.of(), ", ", 20, String::length));
+  }
+
+  @Test
   void neverCutsALetterInHalf() {
     String cut = Shortened.of("\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00", 5, String::length);
     assertEquals("\ud83d\ude00\u2026\ud83d\ude00", cut);

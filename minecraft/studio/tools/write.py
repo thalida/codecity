@@ -28,9 +28,9 @@ GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's co
 LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concrete'
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
-# Invisible lights between the glass and what is behind it, and both go dark window by window, until the oldest are black.
+# The invisible light behind the glass says how brightly the mod draws it, and goes dark window by window.
 OWN=('patch','sure')  # what a row says besides its ages
-DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},'window back':{'patch':0,0:['white_concrete'],50:[('light_gray_concrete',50),('gray_concrete',50)],100:['black_concrete']},
+DIMS={'window light':{'patch':1,0:['light[level=15]'],50:[('light[level=11]',30),('light[level=8]',40),('light[level=5]',30)],100:['air']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
@@ -72,9 +72,7 @@ def windows(B,M):
     buried=hidden_(); flush={c for k in panes for c in behind(k)}&(buried|rooms)
     for k in flush: B[k]=LIGHT; M[k]='window light'
     hidden=(rooms|hidden_())-flush
-    for k in hidden:
-        B[k]=BACK; M.pop(k,None)
-        if any(M.get(c)=='window light' for c in side(k)): M[k]='window back'
+    for k in hidden: B[k]=BACK; M.pop(k,None)
     return (len(panes),'panes',len(back)+len(flush),'lights',len(hidden),'black'),out
 WEBS=3  # cobwebs for every 100 places against the outside, so a bigger building gets more
 def scattered(k):

@@ -58,6 +58,22 @@ public final class Shortened {
     return of(names.getFirst(), room - width.applyAsDouble(more), width) + more;
   }
 
+  /**
+   * Puts as many of these on each line as fit, and starts a new line only between two.
+   *
+   * @param between what goes between two on the same line
+   */
+  public static List<String> lines(
+      List<String> facts, String between, double room, ToDoubleFunction<String> width) {
+    List<String> out = new ArrayList<>();
+    for (String fact : facts) {
+      String longer = out.isEmpty() ? null : out.getLast() + between + fact;
+      if (longer != null && width.applyAsDouble(longer) <= room) out.set(out.size() - 1, longer);
+      else out.add(fact);
+    }
+    return out;
+  }
+
   private static String more(int left) {
     return left == 0 ? "" : " and " + left + " more";
   }

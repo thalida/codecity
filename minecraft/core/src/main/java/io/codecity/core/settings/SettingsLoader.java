@@ -197,6 +197,14 @@ public final class SettingsLoader {
     return nameFade("STREET_NAMES");
   }
 
+  public static NameFade iconFade() {
+    return nameFade("FILE_ICONS");
+  }
+
+  public static WindowLook windows() {
+    return new WindowLook(number(world, "WINDOWS", "GLOW"), number(world, "WINDOWS", "PALE"));
+  }
+
   private static NameFade nameFade(String group) {
     return new NameFade(
         number(world, group, "FADE_FROM"), number(world, group, "FADE_TO"),
@@ -254,16 +262,6 @@ public final class SettingsLoader {
   /** Whether reading a street's name on the ground picks that street. */
   public static boolean fileCardOfGroundName() {
     return value(world, "FILE_CARD", "GROUND_NAME").getAsBoolean();
-  }
-
-  /** How long a name can be before it loses its middle, in letter heights. */
-  public static double fileCardLongestName() {
-    return number(world, "FILE_CARD", "LONGEST_NAME");
-  }
-
-  /** How long a path can be before it loses folders from its middle, in letter heights. */
-  public static double fileCardLongestPath() {
-    return number(world, "FILE_CARD", "LONGEST_PATH");
   }
 
   public static boolean fileCardPath() {
@@ -340,9 +338,9 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "CANOPY").getAsString();
   }
 
-  /** How long the lines of the second card can be, in letter heights. */
-  public static double fileCardLooksWide() {
-    return number(world, "FILE_CARD", "LOOKS_WIDE");
+  /** How long the lines of every card can be, in letter heights. */
+  public static double fileCardWide() {
+    return number(world, "FILE_CARD", "WIDE");
   }
 
   /** How clear the mark is that something reaches next, from 0 to 1. */
@@ -395,11 +393,6 @@ public final class SettingsLoader {
   /** The color of the facts on a card. */
   public static int fileCardFacts() {
     return solidRgb("FILE_CARD", "FACTS");
-  }
-
-  /** The color of the way to a building's front. */
-  public static int fileCardFront() {
-    return solidRgb("FILE_CARD", "FRONT");
   }
 
   /** How big what a card is about is written, as a share of its other text. */
@@ -678,11 +671,6 @@ public final class SettingsLoader {
         number(world, own, "SPARKLE_DRIFT"));
   }
 
-  /** How wide a card can get, as a share of the screen. */
-  public static double fileCardWidest() {
-    return number(world, "FILE_CARD", "WIDEST");
-  }
-
   /** How tall a card can get, as a share of the screen. */
   public static double fileCardTallest() {
     return number(world, "FILE_CARD", "TALLEST");
@@ -907,6 +895,7 @@ public final class SettingsLoader {
         night ? number(world, map, "HILLS") : 0,
         night ? (int) number(world, map, "DETAIL") : 1,
         night ? number(world, map, "STREET_ERAS") : 0,
+        night ? number(world, map, "TREES") : 0,
         night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
   }
 

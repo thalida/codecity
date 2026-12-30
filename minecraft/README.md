@@ -89,9 +89,9 @@ block's spot gives that block its label.
 `mod/src/main/java/io/codecity/mod/pack/` turns a pack and a file into blocks, for
 the editor's Preview and for real cities alike.
 
-**Which pack a file gets** goes by how many days it was edited on, so a city is upgraded as
-people work on it: medieval, then Victorian at 2 days, art deco at 4, Modern (the pack
-`tech`) at 8 and Aetherpunk (`neon`) at 16. However many commits a day has, it counts once, and the day a file was added doesn't. Each pack says how many days a file needs for it,
+**Which pack a file gets** goes by how many days it was worked on, so a city is upgraded as
+people work on it: medieval, then Victorian at 3 days, art deco at 5, Modern (the pack
+`tech`) at 9 and Aetherpunk (`neon`) at 17. However many commits a day has, it counts once, and the day a file was added is the first. Each pack says how many days a file needs for it,
 so a new one joins in by having a number, and one without isn't used. A file only ever gets more of them, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.

@@ -32,13 +32,13 @@ def lamp(r, x, z, inward):
 
 
 def lit(wide, entrance, middle=False):
-    """A line of light along each kerb, zebra stripes at the entrance, and dashes down the middle."""
+    """Small lights set apart along each kerb, zebra stripes at the entrance, and dashes down the middle."""
 
     def ground(off, near):
         if off == 0 or near == 0:
             return KERB
-        if off == 1:
-            return LINE
+        if off == 1:  # none in the single row that fills up a road, or they would run together
+            return LINE if (near - entrance) % 4 == 2 else DARK
         if near in (1, 2):
             return STRIPE if off % 2 == 0 else DARK
         return STRIPE if middle and off == wide // 2 and (near - entrance) % 4 in (1, 2) else DARK
@@ -123,9 +123,8 @@ def high_street():
 
 
 def rune(x, z):
-    """A line of light around a cross of crystal."""
-    n = octagon(x, z)
-    return None if n > 3 else LINE if n == 3 else CORE if 0 in (x, z) else GATE
+    """A small star of crystal."""
+    return CORE if abs(x) + abs(z) < 2 else None
 
 
 def avenue():

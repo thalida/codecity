@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Test;
 class TimelineTest {
   private static final Timeline ERAS = new Timeline(
       List.of(new Badge("a", "", "", 0), new Badge("b", "", "", 1), new Badge("c", "", "", 2)),
-      new Eras(List.of(0, 3, 8)));
+      new Eras(List.of(1, 3, 8)));
 
   @Test
   void theEditsLeftTakeAFileToItsNextEra() {
-    for (int edits = 0; edits < 8; edits++) {
+    for (int edits = 1; edits < 8; edits++) {
       int left = ERAS.left(edits);
       int now = ERAS.eras().style(edits);
       assertEquals(now, ERAS.eras().style(edits + left - 1));
@@ -24,7 +24,7 @@ class TimelineTest {
   @Test
   void everyEditGoesFartherAndEachEraStartsAtItsOwnMark() {
     double last = -1;
-    for (int edits = 0; edits <= 8; edits++) {
+    for (int edits = 1; edits <= 8; edits++) {
       Badge now = ERAS.badges().get(ERAS.eras().style(edits));
       double done = ERAS.done(now, edits);
       assertTrue(done > last && done >= ERAS.done(now, null), edits + " edits");
@@ -36,7 +36,6 @@ class TimelineTest {
 
   @Test
   void editsAreCountedUntilTheLastEra() {
-    assertEquals("0 edit days", ERAS.count(0));
     assertEquals("1 edit day", ERAS.count(1));
     assertEquals("7 edit days", ERAS.count(7));
     assertEquals("8+ edit days", ERAS.count(8));

@@ -16,7 +16,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -384,35 +386,50 @@ public final class CityTravel {
     }
     CityMaps.takeBack(player, CityMaps.id(world));
     int number = CityWorlds.number(world);
-    CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool())
+    var found =
+        CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool());
+    // The map is already in view on arrival, so it doesn't wait for anything else.
+    var map = found.thenApplyAsync(f -> f.map(city -> CityMaps.of(world, city)), Util.ioPool());
+    whenIn(
+        player, "map", map, m -> m,
+        (p, m) -> {
+          send(p, m);
+          var seen = services.explored().squares(p.getUUID(), number);
+          send(p, new ExploredSent(world, seen, false));
+          if (SettingsLoader.givesMap()) CityMaps.give(p, m.id(), m.map().name());
+        });
+    whenIn(
+        player, "icons", found, city -> CityIcons.of(world, city), CityTravel::send);
+    whenIn(
+        player, "forest", found, city -> CityForest.of(world, city), CityTravel::send);
+    whenIn(
+        player, "discoveries", found, Discoveries::of,
+        (p, there) -> services.discoveries().put(world, there));
+    whenIn(
+        player, "map's picture", map, m -> CityMaps.picture(m.map()),
+        (p, picture) -> CityMaps.save(p, world, picture));
+  }
+
+  /** Works something out about the player's city, off the game's thread, and then hands it over. */
+  private static <S, T> void whenIn(
+      ServerPlayer player, String what, CompletableFuture<Optional<S>> found, Function<S, T> of,
+      BiConsumer<ServerPlayer, T> then) {
+    ServerLevel level = player.level();
+    ResourceKey<Level> world = level.dimension();
+    found
+        .thenApplyAsync(city -> city.map(of), Util.ioPool())
         .thenAccept(
-            found ->
-                found.ifPresent(
-                    city -> {
-                      CityIcons icons = CityIcons.of(world, city);
-                      CityForest forest = CityForest.of(world, city);
-                      CityMapSent map = CityMaps.of(world, city);
-                      byte[] picture = CityMaps.picture(map.map());
-                      Discoveries there = Discoveries.of(city);
-                      withPlayer(
-                          services.server(),
-                          player.getUUID(),
-                          p -> {
-                            if (p.level().dimension() != world) return;
-                            services.discoveries().put(world, there);
-                            send(p, icons);
-                            send(p, forest);
-                            send(p, map);
-                            var seen = services.explored().squares(p.getUUID(), number);
-                            send(p, new ExploredSent(world, seen, false));
-                            CityMaps.save(p, map, picture);
-                            if (SettingsLoader.givesMap())
-                              CityMaps.give(p, map.id(), city.city().name());
-                          });
-                    }))
+            made ->
+                made.ifPresent(
+                    all ->
+                        withPlayer(
+                            level.getServer(), player.getUUID(),
+                            p -> {
+                              if (p.level().dimension() == world) then.accept(p, all);
+                            })))
         .exceptionally(
             e -> {
-              CodeCityMod.LOG.error("No icons or map for {}", world.identifier(), e);
+              CodeCityMod.LOG.error("No {} for {}", what, world.identifier(), e);
               return null;
             });
   }
