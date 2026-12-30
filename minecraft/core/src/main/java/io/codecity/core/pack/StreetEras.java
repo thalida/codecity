@@ -22,8 +22,8 @@ public final class StreetEras {
 
   /** What made a street the style it is. */
   public enum Why {
-    COMMON("most common inside"),
-    NEAR("closest to most files inside"),
+    COMMON("like most buildings here"),
+    NEAR("a mix of the buildings here"),
     PARENT("like the street it leaves");
 
     private final String says;

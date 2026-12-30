@@ -23,6 +23,7 @@ import io.codecity.core.tree.Swoop;
  * @param small the trail of the smallest one
  * @param big the trail of the biggest. The others are in between, by their size
  * @param shapes whether each author's sparkles have their own shape
+ * @param dim how bright they are around the other trees, from 0 to 1
  * @param lit how many times brighter they are around a tree someone looks at
  * @param white how white it is then, from 0 to 1, before it turns into its own color
  * @param hues how far its color can be from its author's, in degrees
@@ -33,7 +34,7 @@ public record AllayLook(
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, int trees, double dash,
     double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
-    double lit, double white, double hues, double drift) {
+    double dim, double lit, double white, double hues, double drift) {
 
   /**
    * The sparkles behind one allay.
@@ -94,9 +95,9 @@ public record AllayLook(
     return new Swoop(dash * (1 + share) / 2);
   }
 
-  /** How much brighter sparkles are, from 0, not looked at, to 1. */
+  /** @param looked from 0, not looked at, to 1 */
   public double trailLight(double looked) {
-    return 1 + (lit - 1) * looked;
+    return dim * (1 + (lit - 1) * looked);
   }
 
   /** @param phase where in their cycle one starts, so they don't all twinkle together */

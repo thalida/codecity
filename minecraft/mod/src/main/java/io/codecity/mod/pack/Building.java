@@ -156,6 +156,11 @@ public record Building(
     return marks.values().stream().anyMatch(m -> m.getStringOr(LABEL, "").equals(label));
   }
 
+  /** The first spot with a label, or null. */
+  BlockPos first(String label) {
+    return marks.keySet().stream().filter(p -> label(p).equals(label)).findFirst().orElse(null);
+  }
+
   /**
    * How many blocks each row holds, by how far from the left and by how far from the back.
    */

@@ -449,7 +449,7 @@
     },
     "SIZE": {
       "kind": "slider",
-      "default": 2.2,
+      "default": 1.8,
       "label": "Card text size (%)",
       "tip": "How tall a line on a card is, in hundredths of your window's height, so cards grow and shrink with the window. It goes to the nearest size that keeps letters sharp.",
       "min": 1,
@@ -980,7 +980,7 @@
     },
     "TURN": {
       "kind": "slider",
-      "default": 16,
+      "default": 36,
       "label": "Gem turns inside out in",
       "tip": "How many seconds a tesseract takes to turn itself inside out once.",
       "min": 2,
@@ -1301,7 +1301,7 @@
     },
     "HEIGHT": {
       "kind": "slider",
-      "default": 0.8,
+      "default": 0.6,
       "label": "Name height",
       "tip": "How high a street's name hangs, as a share of how tall its entrance is. 1 is level with the top.",
       "min": 0,
@@ -1310,7 +1310,7 @@
     },
     "FRONT": {
       "kind": "slider",
-      "default": 1,
+      "default": 0.5,
       "label": "Name in front",
       "tip": "How many blocks in front of its entrance a street's name hangs, on whichever side you are.",
       "min": 0,
@@ -1817,8 +1817,8 @@
     "GROW": {
       "kind": "slider",
       "default": 1.4,
-      "label": "Name growth when looked at",
-      "tip": "How many times bigger the names of what you look at get. Icons stay as big as they are.",
+      "label": "Allay growth when looked at",
+      "tip": "How many times bigger the allays around a tree get while you look at it. Names and icons stay as big as they are.",
       "min": 1,
       "max": 3,
       "step": 0.1
@@ -3017,7 +3017,7 @@
     },
     "TRAIL": {
       "kind": "slider",
-      "default": 0.85,
+      "default": 0.4,
       "label": "Trail of big allays",
       "tip": "How much of its loop around the tree the sparkles behind the biggest allay cover. At 1 they go all the way around, and at 0 there are none. The others are in between the biggest and the smallest, by their size.",
       "min": 0,
@@ -3026,7 +3026,7 @@
     },
     "TRAIL_SMALL": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.15,
       "label": "Trail of small allays",
       "tip": "The same for the smallest allay, whose author made the fewest commits.",
       "min": 0,
@@ -3035,7 +3035,7 @@
     },
     "TRAIL_LIT": {
       "kind": "slider",
-      "default": 2,
+      "default": 1.5,
       "label": "Trail when looked at",
       "tip": "How many times brighter the trails around a tree get while you look at it.",
       "min": 1,
@@ -3044,7 +3044,7 @@
     },
     "SPARKLES": {
       "kind": "slider",
-      "default": 2.5,
+      "default": 1.5,
       "label": "Sparkles of big allays",
       "tip": "How many sparkles the biggest allay leaves on every block it flies.",
       "min": 0.5,
@@ -3062,7 +3062,7 @@
     },
     "SPARKLE_SIZE": {
       "kind": "slider",
-      "default": 0.22,
+      "default": 0.17,
       "label": "Sparkle size of big allays",
       "tip": "How big a sparkle of the biggest allay starts, in blocks.",
       "min": 0.05,
@@ -3071,7 +3071,7 @@
     },
     "SPARKLE_SMALL": {
       "kind": "slider",
-      "default": 0.11,
+      "default": 0.1,
       "label": "Sparkle size of small allays",
       "tip": "How big a sparkle of the smallest allay starts, in blocks.",
       "min": 0.05,
@@ -3080,7 +3080,7 @@
     },
     "LINGER": {
       "kind": "slider",
-      "default": 1.5,
+      "default": 1,
       "label": "Sparkles of big allays linger",
       "tip": "How long sparkles of the biggest allay stay bright before they go out. At 1 they fade evenly, higher keeps them bright for longer, and lower dims them right away.",
       "min": 0.2,
@@ -3102,9 +3102,18 @@
       "label": "Sparkle shapes",
       "tip": "Every author's sparkles have one of a few shapes, like a star or a ring, and always the same one. Off, all have Minecraft's own glitter."
     },
+    "TRAIL_LIGHT": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Trail brightness",
+      "tip": "How bright trails are while you look at something else, from 0, not there, to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "SPARKLE_WHITE": {
       "kind": "slider",
-      "default": 0.5,
+      "default": 0.25,
       "label": "White in the trail",
       "tip": "How white sparkles start before they turn into their author's color. At 0 they have that color all along.",
       "min": 0,
@@ -3113,7 +3122,7 @@
     },
     "SPARKLE_COLORS": {
       "kind": "slider",
-      "default": 40,
+      "default": 20,
       "label": "Colors in the trail",
       "tip": "How far the colors of single sparkles can be from their author's own, in degrees around the color wheel. At 0 all have the same.",
       "min": 0,
@@ -3122,7 +3131,7 @@
     },
     "SPARKLE_DRIFT": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.15,
       "label": "Sparkle drift",
       "tip": "How far sparkles float away from the path before they go out, in blocks.",
       "min": 0,

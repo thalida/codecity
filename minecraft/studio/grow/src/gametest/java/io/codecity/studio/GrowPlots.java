@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Grows plots with the mod's own code, without opening a window. Jobs are a file of lines
- * `FILE|building|floors|plot|age|color|palette`, or `every` to check all sizes there are, new and ruined.
+ * `FILE|building|floors|plot|age|color|palette`, `every` to check all sizes there are, new and ruined, or `new` for only new ones.
  */
 public class GrowPlots {
   private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -53,8 +53,9 @@ public class GrowPlots {
     List<String> bad = new ArrayList<>();
     System.out.println("STUDIO most floors on each plot " + SIZES);
     pack.buildings().forEach((name, b) -> bad.addAll(Check.drawing(name, b)));
-    if (jobs.equals("every")) {
-      bad.addAll(every(pack, builder));
+    if (jobs.equals("every") || jobs.equals("new")) {
+      List<Integer> ages = jobs.equals("new") ? List.of(0) : List.of(0, 50, 100);
+      bad.addAll(every(pack, builder, ages));
       pack.buildings().forEach(
           (name, b) -> {
             if (b.use() == Building.Use.BUILDING && fits(pack, name).isEmpty())
@@ -135,10 +136,10 @@ public class GrowPlots {
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */
-  private static List<String> every(BuildingPack pack, Builder builder) {
+  private static List<String> every(BuildingPack pack, Builder builder, List<Integer> ages) {
     return SIZES.keySet().stream()
         .flatMap(p -> IntStream.rangeClosed(1, SIZES.get(p)).boxed()
-            .flatMap(f -> Stream.of(0, 50, 100).map(age -> new int[] {p, f, age})))
+            .flatMap(f -> ages.stream().map(age -> new int[] {p, f, age})))
         .toList()
         .parallelStream()
         .flatMap(

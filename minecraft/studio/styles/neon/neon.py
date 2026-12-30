@@ -90,6 +90,6 @@ for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**bo
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {
     "front": {"off": ("vent", "switch", "cloth", "shade", "light tube", "lamp", "potted plant", "pot plants"), "above": 6},
-    "back": {"off": ("grille", "bars", "vent", "switch", "cloth", "light tube", "shade", "shine"), "flat": ("pink light", "warm light", "green light", "white paint", "copper trim"), "small": True, "fill": ("wall color", "stone", "dark panel")},
+    "back": {"off": ("grille", "bars", "vent", "switch", "cloth", "light tube", "shade", "shine"), "flat": ("white paint",), "lines": ("pink light", "warm light", "green light", "copper trim"), "small": True, "fill": ("wall color", "stone", "dark panel")},
     "side": {"off": ("grille", "vent", "cloth", "switch", "shade")},
 }

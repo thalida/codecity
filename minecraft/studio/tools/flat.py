@@ -1,5 +1,5 @@
 """flat.py OUT.png STYLE/NAME ... : draws shipped drawings flat, without starting the game. A building
-shows its front, right side and back; a street shows its entrance and the ground from above."""
+shows its front, right, back and left; a street shows its entrance and the ground from above."""
 
 import gzip
 import json
@@ -129,6 +129,7 @@ def seen(blocks, size, way):
             "front": (x, h - 1 - y, d - 1 - z),
             "back": (w - 1 - x, h - 1 - y, z),
             "right": (d - 1 - z, h - 1 - y, w - 1 - x),
+            "left": (z, h - 1 - y, x),
             "top": (x, z, h - 1 - y),
         }[way]
         if (u, r) not in out or deep < out[u, r][0]:
@@ -161,8 +162,8 @@ def main(out, names):
     for name in names:
         size, blocks = load(name)
         street = any(name.endswith(s) for s in ("lane", "street", "avenue", "crossing", "doorway", "plot", "plaza"))
-        for way in ("front", "top") if street else ("front", "right", "back"):
-            wide = size[2] if way == "right" else size[0]
+        for way in ("front", "top") if street else ("front", "right", "back", "left"):
+            wide = size[2] if way in ("right", "left") else size[0]
             views.append((x, seen(blocks, size, way), size[2] if way == "top" else size[1]))
             x += wide + GAP
     high = max(h for _, _, h in views) + 2 * GAP

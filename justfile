@@ -190,9 +190,9 @@ mc-editor: (_mc ":editor:runClient")
 mc-pack-draw style:
     @cd minecraft/studio && python3 tools/pack.py {{style}}
 
-# Grow every size of a pack, new and ruined, and list what is broken.
-mc-pack-check style: (mc-pack-draw style)
-    @cd minecraft/studio && python3 tools/grow.py {{style}} every
+# Grow every size of a pack and list what is broken: `every` age, or only `new` ones, which is quicker.
+mc-pack-check style ages="every": (mc-pack-draw style)
+    @cd minecraft/studio && python3 tools/grow.py {{style}} {{ages}}
 
 # Grow plots to look at: NAME=building,floors,plot,age,color,palette[,file number from the check]
 mc-pack-grow style +plots: (mc-pack-draw style)

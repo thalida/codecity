@@ -474,6 +474,7 @@ public final class WorldSettings {
           new Field("ALLAYS", "LINGER"),
           new Field("ALLAYS", "LINGER_SMALL"),
           new Field("ALLAYS", "SHAPES"),
+          new Field("ALLAYS", "TRAIL_LIGHT"),
           new Field("ALLAYS", "SPARKLE_WHITE"),
           new Field("ALLAYS", "SPARKLE_COLORS"),
           new Field("ALLAYS", "SPARKLE_DRIFT"),

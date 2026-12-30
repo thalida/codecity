@@ -670,6 +670,7 @@ public final class SettingsLoader {
             number(world, own, "TRAIL"), number(world, own, "SPARKLES"),
             number(world, own, "SPARKLE_SIZE"), number(world, own, "LINGER")),
         value(world, own, "SHAPES").getAsBoolean(),
+        number(world, own, "TRAIL_LIGHT"),
         number(world, own, "TRAIL_LIT"),
         number(world, own, "SPARKLE_WHITE"),
         number(world, own, "SPARKLE_COLORS"),

@@ -6,7 +6,6 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.settings.FileLabels;
-import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.NameFade;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -149,18 +148,16 @@ public final class IconRenderer {
     double front = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
     // It turns to whoever looks, so it has to fit across the street as well.
     double street = widths.getOrDefault(LayoutEngine.parentPath(i.path()), (float) front);
-    HoverLook hover = SettingsLoader.hover();
-    double room = Math.min(front, street) * SettingsLoader.doorLabelRoom() / hover.size(1);
-    double lit = Hover.of(i);
+    double room = Math.min(front, street) * SettingsLoader.doorLabelRoom();
     String file =
-        lit > 0 && SettingsLoader.doorLabelIsFull()
+        Hover.of(i) > 0 && SettingsLoader.doorLabelIsFull()
             ? i.file()
             : FloatingLabel.shortened(i.file(), iconSize, size, room);
     double most = SettingsLoader.doorLabelScreen() * CityName.screenWide() * away;
     double wide = FloatingLabel.wide(file, iconSize / size) * size;
-    double grown = Math.min(hover.size(lit), most / wide);
+    double fits = Math.min(1, most / wide);
     return new FloatingLabel(
-        i.name(), color, iconSize * grown, file, size * grown, color, outline);
+        i.name(), color, iconSize * fits, file, size * fits, color, outline);
   }
 
   static int color(CityIcons.Icon icon) {

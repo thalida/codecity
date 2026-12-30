@@ -22,6 +22,10 @@ fabricApi {
     }
 }
 
+// A folder for each pack, so several can be checked at once.
+def folder = "build/run/${providers.gradleProperty('pack').getOrElse('any')}"
+loom.runs.named('gameTest') { runDir = folder }
+
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += '-Xlint:-classfile'
 }
@@ -30,5 +34,5 @@ tasks.named('runGameTest') {
     ['packs', 'pack', 'jobs'].each {
         systemProperty "studio.$it", providers.gradleProperty(it).getOrElse('')
     }
-    doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
+    doFirst { delete layout.projectDirectory.dir("$folder/world") }
 }

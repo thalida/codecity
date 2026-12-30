@@ -1,7 +1,7 @@
 """Makes a drawing's back plain and its sides a little plainer, so its front is easy to tell. A style's
-PLAIN says how: leave out `off`, turn `flat` into plain wall, and `posts` too but for level lines and
-corners, make windows `small` and close what is left with one of `fill`. A `front` only loses its `off`, and only from
-row `above` up, so the way in keeps all it has."""
+PLAIN says how: leave out `off`, turn `flat` into plain wall, `posts` too but for level lines and corners, and
+`lines` but for corners and level lines along most of the wall, make windows `small` and close what is left with
+one of `fill`. A `front` only loses its `off`, from row `above` up, so the way in keeps all it has."""
 
 from collections import Counter
 
@@ -103,6 +103,23 @@ def unhang(blocks, marks, spots, flat, behind, top, along):
                     marks.pop(n, None)
 
 
+def long(spots, marks, labels, along):
+    """Whatever is part of a level line of one label along most of the wall."""
+    rows, out = {}, set()
+    for k in spots:
+        rows.setdefault(k[1], {})[k[along]] = k
+    for row in rows.values():
+        run = []
+        for u in range(min(row), max(row) + 2):
+            if u in row and marks.get(row[u]) in labels and (not run or marks[run[0]] == marks[row[u]]):
+                run.append(row[u])
+                continue
+            if 3 * len(run) > 2 * len(row):
+                out.update(run)
+            run = [row[u]] if u in row and marks.get(row[u]) in labels else []
+    return out
+
+
 def plain(blocks, marks, rules):
     wall = Counter(blocks[k] for k, m in marks.items() if m == WALL and full(blocks, k)).most_common(1)
     if not wall:
@@ -123,7 +140,7 @@ def plain(blocks, marks, rules):
         for k in windows:
             for u in range(k[along] - 3, k[along] + 4):
                 top[u] = max(top.get(u, 0), k[1])
-        unhang(blocks, marks, sorted(spots), rule.get("flat", ()), behind, top, along)
+        unhang(blocks, marks, sorted(spots), rule.get("flat", ()) + rule.get("lines", ()), behind, top, along)
         spots = {k for k in seen(blocks, out) - front if along == 0 or k[2] <= last - CORNER}
         windows = [k for k in spots if glass(blocks, marks, k)]
         line = lambda k: sum(marks.get(moved(k, d)) == marks[k] for d in SIDES if d[along]) == 2  # noqa: E731
@@ -134,6 +151,10 @@ def plain(blocks, marks, rules):
             edge[k[1]] = min(low, k[along]), max(high, k[along])
         for k in posts:
             if k[1] <= top.get(k[along], -1) and k[along] not in edge[k[1]]:
+                blocks[k], marks[k] = wall[0][0], WALL
+        lines = long(spots, marks, rule.get("lines", ()), along)
+        for k in spots:
+            if marks.get(k) in rule.get("lines", ()) and k not in lines and k[along] not in edge[k[1]] and full(blocks, k) and not juts(blocks, k) and k[1] <= top.get(k[along], -1):
                 blocks[k], marks[k] = wall[0][0], WALL
         for k in spots:
             # What still juts out belongs to the wall round the corner.

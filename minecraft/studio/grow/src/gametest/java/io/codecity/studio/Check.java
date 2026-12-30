@@ -5,6 +5,7 @@ import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.Held;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
@@ -13,10 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Finds what is likely wrong in a grown plot. A line that starts with "look" may be on purpose. */
@@ -46,6 +50,14 @@ final class Check {
     Map<BlockPos, BlockState> young = new HashMap<>(built.blocks());
     young.values().removeIf(s -> s.isAir() || s.is(Blocks.LIGHT));
     if (made != built) loose.removeAll(loose(young));
+    if (made == built) {
+      Map<Block, List<BlockPos>> dark = dark(blocks);
+      dark.forEach(
+          (glass, all) ->
+              out.add(
+                  "look, " + all.size() + " dark " + glass + ", one at "
+                      + all.getFirst().toShortString()));
+    }
     if (!loose.isEmpty()) {
       BlockPos p = loose.iterator().next();
       out.add(
@@ -53,6 +65,34 @@ final class Check {
               + blocks.get(p).getBlock());
     }
     return out;
+  }
+
+  /** Glass someone sees from outside with something solid right behind it, and no light by it. */
+  private static Map<Block, List<BlockPos>> dark(Map<BlockPos, BlockState> blocks) {
+    return blocks.keySet().stream()
+        .filter(p -> glass(blocks.get(p)))
+        .filter(p -> Arrays.stream(Direction.values()).noneMatch(d -> lit(blocks.get(p.relative(d)))))
+        .filter(
+            p ->
+                Direction.Plane.HORIZONTAL.stream()
+                    .anyMatch(
+                        d -> {
+                          BlockState behind = blocks.get(p.relative(d.getOpposite()));
+                          return !blocks.containsKey(p.relative(d))
+                              && behind != null
+                              && !glass(behind)
+                              && behind.canOcclude();
+                        }))
+        .sorted()
+        .collect(Collectors.groupingBy(p -> blocks.get(p).getBlock()));
+  }
+
+  private static boolean lit(BlockState s) {
+    return s != null && s.getLightEmission() > 0;
+  }
+
+  private static boolean glass(BlockState s) {
+    return s.getBlock() instanceof TransparentBlock;
   }
 
   private static Set<BlockPos> loose(Map<BlockPos, BlockState> blocks) {

@@ -54,12 +54,10 @@ public final class StreetNameRenderer {
    * @param name its own, or for someone on it the one of the street it comes out on
    * @param symbol how tall the folder in front is, next to the name, or 0 for none
    * @param height in blocks. A long one is smaller, and so is one right in front of someone
-   * @param most as tall as it gets, however much it grows when looked at
    * @param clear from 0, not there for someone right under it, to 1
    */
   private record Shown(
-      CityIcons.Street street, String name, double symbol, double height, double most,
-      Vec3 middle, double clear) {
+      CityIcons.Street street, String name, double symbol, double height, Vec3 middle, double clear) {
     private static Shown of(CityIcons.Street s, Vec3 eye) {
       boolean leaving = isOn(s, eye);
       String name = leaving ? arrows(s) : s.name();
@@ -70,7 +68,13 @@ public final class StreetNameRenderer {
           FloatingLabel.height(
               name, leaving ? asked * SettingsLoader.crossingName() : asked, s.width() * room);
       double wide = FloatingLabel.wide(name, symbol);
-      double half = full * wide / 2;
+      // One without anything built there counts as tall as its street is wide.
+      double tall = s.y() > s.ground() ? s.y() - s.ground() : s.width();
+      double up = Math.max(tall * SettingsLoader.streetNameHeight(), full);
+      double from = eye.distanceTo(new Vec3(s.x(), s.ground() + up, s.z()));
+      double most = SettingsLoader.streetNameScreen() * CityName.screenWide() * from / wide;
+      double height = Math.min(full, most);
+      double half = height * wide / 2;
       double x = eye.x - s.x();
       double z = eye.z - s.z();
       double away = Math.hypot(x, z);
@@ -79,16 +83,11 @@ public final class StreetNameRenderer {
       // It faces whoever looks, so from the side it needs its own width to stay clear of the stones.
       double front = s.deep() + SettingsLoader.streetNameFront() + half * aside;
       double out = front * Math.clamp(ahead / CROSSES, -1, 1);
-      // One without anything built there counts as tall as its street is wide.
-      double tall = s.y() > s.ground() ? s.y() - s.ground() : s.width();
-      double up = Math.max(tall * SettingsLoader.streetNameHeight(), full);
       Vec3 middle =
           new Vec3(
               s.x() + out * Math.sin(s.way()), s.ground() + up, s.z() + out * Math.cos(s.way()));
-      double most =
-          SettingsLoader.streetNameScreen() * CityName.screenWide() * middle.distanceTo(eye) / wide;
       return new Shown(
-          s, name, symbol, Math.min(full, most), most, middle,
+          s, name, symbol, height, middle,
           Math.clamp((away - front) / SHOWS, 0, 1));
     }
 
@@ -132,8 +131,7 @@ public final class StreetNameRenderer {
     int outline = SettingsLoader.streetNameOutline();
     for (Nearest<Shown> n : near) {
       double lit = Hover.of(n.what().street);
-      double grown = SettingsLoader.hover().size(lit);
-      double size = Math.min(n.what().most, n.what().height * grown);
+      double size = n.what().height;
       new FloatingLabel(
               FileIcons.FOLDER, ARGB.opaque(fill), size * n.what().symbol, n.what().name, size, fill,
               outline)

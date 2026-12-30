@@ -143,6 +143,6 @@ for name, p in PALETTES.items():
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {
-    "back": {"off": ("trim", "rail", "post", "lamp"), "flat": ("trim", "corner stone"), "small": True},
+    "back": {"off": ("trim", "rail", "post", "lamp"), "lines": ("trim", "corner stone"), "small": True},
     "side": {"off": ("trim",)},
 }

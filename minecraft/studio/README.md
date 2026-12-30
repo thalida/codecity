@@ -12,6 +12,7 @@ You need JDK 25, Python 3 and ffmpeg. Everything the tools write goes in
 ```sh
 just mc-pack-draw neon      # draw styles/neon and write its pack into the mod
 just mc-pack-check neon     # grow every size a file can have, new and ruined
+just mc-pack-check neon new # the same for new buildings only, which is quicker
 ```
 
 `styles/<style>/` draws the buildings as blocks and labels, and
@@ -54,7 +55,8 @@ different ones look messy, so authors share them. Change them there and run `jus
 `tools/backs.py` makes a building's back plain and its sides a little plainer, so you can tell
 where the front is. The front stays as drawn. Each style says how in `PLAIN` in its `<style>.py`:
 `off` is trim to leave out, `flat` turns into plain wall, `posts` does too except in level lines and at
-the corners, and `small` shrinks the windows, closing
+the corners, `lines` does except at the corners and in level lines along most of the wall, so a back still
+shows its era, and `small` shrinks the windows, closing
 what is left with one of `fill`. A balcony with a `flat` floor goes completely, with all that stands on
 it. A style without `PLAIN` keeps its walls as drawn.
 
@@ -69,7 +71,7 @@ Each style's `boards.py` draws the frames pictures hang in, with `billboard` fro
 just mc-pack-flat build/flat.png neon/plant victorian/avenue
 ```
 
-This draws shipped drawings as flat pictures in seconds: the front, right side and back of a building,
+This draws shipped drawings as flat pictures in seconds: all four sides of a building,
 or the entrance and ground of a street. It is good for shapes and plain or busy walls. Judge how a
 building looks only in the game.
 

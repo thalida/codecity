@@ -38,6 +38,13 @@ DIMS={'window light':{'patch':3,0:['pearlescent_froglight'],50:[('light_gray_con
 # The light that goes best with each color of glass. A pack can say otherwise in its palettes' own 'lights'.
 LIT={'ochre':('orange','yellow'),'verdant':('lime','green','cyan'),'pearlescent':('red','light_blue','blue','purple','magenta','pink')}
 LIGHTS={c:{**{a:v for a,v in DIMS['window light'].items() if a not in OWN},0:[f'{kind}_froglight']} for kind,colors in LIT.items() for c in colors}
+ON_SHOW=('crystal','vine')  # what may stand right behind glass, to be looked at
+WAYS={(1,0,0):'east',(-1,0,0):'west',(0,0,1):'south',(0,0,-1):'north',(0,1,0):'up',(0,-1,0):'down'}
+def covers(v,way):
+    """Whether a step or half slab still covers the whole side of the block it is on this way from."""
+    toward=WAYS[tuple(-a for a in way)]; low='=bottom' in v
+    if '_slab[' in v or '_stairs[' in v and toward in('up','down'): return toward==('down' if low else 'up')
+    return '_stairs[' in v and f'facing={toward}' in v
 def windows(B,M):
     """All glass without a label of its own in the file's color, a white glow right behind it, and solid black everywhere else inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
@@ -68,15 +75,21 @@ def windows(B,M):
     # Everything nobody can see from outside is black: the rooms, their floors and the backs of the walls.
     full=lambda c:not empty(c) and not any(p in B[c] for p in PARTIAL) and ('[' not in B[c] or '[axis=' in B[c])
     shown=lambda c:not near(c) or c in out or c in B and not full(c) and M.get(c) not in('window','window light')
+    bare=lambda k:any(shown(c) and not covers(B.get(c,''),tuple(a-b for a,b in zip(c,k))) for c in side(k))
     rooms={c for x in range(lo[0],hi[0]) for y in range(lo[1],hi[1]) for z in range(lo[2],hi[2]) if (c:=(x,y,z)) not in out and empty(c)}
-    hidden_=lambda:{k for k in B if full(k) and not any(shown(c) for c in side(k))}
+    hidden_=lambda:{k for k in B if full(k) and not bare(k)}
     # Whatever was drawn right behind the glass makes room for the light too, where that opens no way out.
     behind=lambda k:{tuple(2*a-b for a,b in zip(k,c)) for c in side(k) if shown(c)}
     buried=hidden_(); flush={c for k in panes for c in behind(k)}&(buried|rooms)
     for k in flush: B[k]=LIGHT; M[k]='window light'
+    # A pane no light can go behind, as at a corner of the frame, would stay dark: it is more of what is behind it.
+    blind={k:c for k in panes if not any(M.get(c)=='window light' for c in side(k)) for c in sorted(behind(k)) if c in B and full(c) and not any(s in M.get(c,'') for s in ON_SHOW)}
+    for k,c in blind.items():
+        B[k]=B[c]; M.pop(k)
+        if c in M: M[k]=M[c]
     hidden=(rooms|hidden_())-flush-back
     for k in hidden: B[k]=BACK; M.pop(k,None)
-    return (len(panes),'panes',len(back)+len(flush),'lights',len(hidden),'black'),out
+    return (len(panes),'panes',len(back)+len(flush),'lights',len(blind),'closed',len(hidden),'black'),out
 WEBS=3  # cobwebs for every 100 places against the outside, so a bigger building gets more
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""

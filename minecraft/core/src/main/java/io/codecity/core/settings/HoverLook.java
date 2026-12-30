@@ -3,7 +3,7 @@ package io.codecity.core.settings;
 /**
  * How what someone looks at stands out to them.
  *
- * @param grow how many times bigger its name gets
+ * @param grow how many times bigger the allays around it get
  * @param bright how much whiter its icon and name get, from 0 to 1
  * @param outline whether it gets a line around its whole shape
  * @param color of that line, as RGB
@@ -14,7 +14,7 @@ package io.codecity.core.settings;
 public record HoverLook(
     boolean shown, double grow, double bright, boolean outline, int color, double delay,
     double comes, double goes) {
-  /** How many times bigger a name is, from 0, not looked at, to 1. */
+  /** How many times bigger an allay is, from 0, not looked at, to 1. */
   public double size(double lit) {
     return 1 + (grow - 1) * lit;
   }

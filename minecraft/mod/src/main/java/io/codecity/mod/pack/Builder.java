@@ -78,6 +78,7 @@ public final class Builder {
       Building b, Grown grown, Palette palette, long file) {
     Map<BlockPos, BlockState> out = new HashMap<>();
     Map<BlockPos, BlockPos> spots = grow(b, grown);
+    light(b, spots);
     Map<BlockPos, BlockPos> lamps = lamps(b, spots, palette);
     spots.forEach(
         (to, from) -> {
@@ -140,6 +141,51 @@ public final class Builder {
       for (Direction d : Direction.values()) if (loose.remove(p.relative(d))) held.add(p.relative(d));
     }
     loose.forEach(out::remove);
+  }
+
+  /**
+   * Puts one of the drawing's lights behind every window that had something else there before its
+   * parts were repeated. What someone can see from outside stays as it is.
+   */
+  private static void light(Building b, Map<BlockPos, BlockPos> spots) {
+    BlockPos light = b.first(Palette.LIGHT);
+    if (light == null) return;
+    Set<BlockPos> dark = new HashSet<>();
+    spots.forEach(
+        (p, from) -> {
+          if (!b.label(from).equals(Palette.WINDOW)) return;
+          for (Direction d : Direction.values()) {
+            BlockPos behind = p.relative(d.getOpposite());
+            if (!from.relative(d.getOpposite()).equals(spots.get(behind))
+                && isOpen(b, spots, p.relative(d))
+                && isBuried(b, spots, behind)) dark.add(behind);
+          }
+        });
+    dark.forEach(p -> spots.put(p, light));
+  }
+
+  private static boolean isBuried(Building b, Map<BlockPos, BlockPos> spots, BlockPos p) {
+    return !isOpen(b, spots, p)
+        && !b.label(spots.get(p)).equals(Palette.WINDOW)
+        && Arrays.stream(Direction.values()).noneMatch(d -> isBare(b, spots, p, d));
+  }
+
+  /** Whether nothing covers all of this side of a block. */
+  private static boolean isBare(
+      Building b, Map<BlockPos, BlockPos> spots, BlockPos p, Direction side) {
+    BlockPos next = p.relative(side);
+    return isOpen(b, spots, next)
+        && (!spots.containsKey(next)
+            || !b.blocks()
+                .get(spots.get(next))
+                .isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, side.getOpposite()));
+  }
+
+  /** Whether someone could see through here. Buildings are solid inside, so that is outside. */
+  private static boolean isOpen(Building b, Map<BlockPos, BlockPos> spots, BlockPos p) {
+    BlockPos from = spots.get(p);
+    return from == null
+        || !b.label(from).equals(Palette.WINDOW) && !full(b.blocks().get(from).getBlock());
   }
 
   /** Where each block goes, and the spot in the building as it was built that it comes from. */
