@@ -457,6 +457,7 @@ def make_commit(sha: str = "0" * 40, **overrides: Any) -> CommitEntry:
     fields: dict[str, Any] = {
         "date": "2026-01-01T00:00:00Z",
         "files": 1,
+        "folder": "",
         "sha": sha,
         "authors": [],
         "subject": "",

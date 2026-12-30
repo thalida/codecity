@@ -13,6 +13,7 @@ from typing import NamedTuple
 from api.cache import cache_load_git_history, cache_save_git_history
 from api.git.cmd import git_argv, run_git
 from api.git.edits import EditCounter, FileChange
+from api.git.folders import main_folder
 from api.models.manifest import CommitEntry, RepoInfo
 from api.core.progress import log
 from api.utils.dates import epoch_day, to_utc_iso
@@ -126,11 +127,18 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
     commits = 0
 
     def flush_current() -> None:
-        counter.add_commit(current_changes, epoch_day(current_date))
+        # Before the counter goes past this commit, so its new files still
+        # lead to where they are now.
+        kept = [c for c in current_changes if c.status != "D"]
+        folder = main_folder(counter.paths_today(kept or current_changes))
+        # A merge's files are counted by the commits it brings in.
+        if not current_is_merge:
+            counter.add_commit(current_changes, epoch_day(current_date))
         commits_newest_first.append(
             CommitEntry(
                 date=current_date,
                 files=current_files,
+                folder=folder,
                 sha=current_sha,
                 authors=build_authors_list(current_author, current_trailers),
                 subject=current_subject,
@@ -175,11 +183,11 @@ def _walk_git_log(root: Path, ref: str | None) -> GitHistory:
                 continue
             _, _, old_sha, new_sha, status = meta.split()
             current_files += 1
+            current_changes.append(FileChange(status, path, old_sha, new_sha))
             # A subtree merge re-adds its files; don't let the merge date
             # overwrite each file's real creation/modification.
             if current_is_merge:
                 continue
-            current_changes.append(FileChange(status, path, old_sha, new_sha))
             if path not in modified:
                 modified[path] = current_date
             if status.startswith("A") and path not in created:

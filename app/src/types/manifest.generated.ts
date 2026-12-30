@@ -321,6 +321,11 @@ export interface components {
             date: string;
             /** Files */
             files: number;
+            /**
+             * Folder
+             * @description Deepest folder with over half of the files it changed, by where they are now. Empty for the root, or when spread out. May no longer exist.
+             */
+            folder: string;
             /** Sha */
             sha: string;
             /** Authors */

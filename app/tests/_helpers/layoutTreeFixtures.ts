@@ -236,6 +236,7 @@ export function genCommits(n: number, rng: () => number): CommitEntry[] {
     out.push({
       date,
       files: 1 + Math.floor(rng() * 200),
+      folder: '',
       sha: `${i.toString(16).padStart(8, '0')}beef`.repeat(4).slice(0, 40),
       authors,
       subject: 'x',
