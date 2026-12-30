@@ -311,7 +311,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Kind on cards",
-      "tip": "Starts each card with a line that says whether it is about the repo, a file, a folder or a commit."
+      "tip": "Starts each card with a line that says what it is about, such as a file, a folder, a building or a tree."
     },
     "KIND_SIZE": {
       "kind": "slider",
@@ -341,7 +341,7 @@
       "kind": "slider",
       "default": 21,
       "label": "Longest path on cards",
-      "tip": "How long a path can be on a card, in letter heights. In a longer one folders from its middle are left out.",
+      "tip": "How long a path or a list of authors can be on a card, in letter heights. Longer paths lose folders from their middle, and authors who do not fit are counted.",
       "min": 5,
       "max": 80,
       "step": 1
@@ -363,6 +363,21 @@
       "default": true,
       "label": "Tree on cards",
       "tip": "Says on a commit's second card what kind of tree it is and why it looks that way."
+    },
+    "ALLAYS": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Allays on cards",
+      "tip": "Says on a commit's second card how big each author's allay is, which goes by how many commits they made."
+    },
+    "AUTHORS": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Most allays on cards",
+      "tip": "How many of a commit's authors get a row with their allay. The rest are only counted.",
+      "min": 1,
+      "max": 10,
+      "step": 1
     },
     "SIZE": {
       "kind": "slider",
@@ -531,6 +546,15 @@
       "min": 0,
       "max": 2,
       "step": 0.1
+    },
+    "DROP": {
+      "kind": "slider",
+      "default": 0.08,
+      "label": "Second card slide",
+      "tip": "How many seconds the second card takes to come down from under the first. 0 shows it right away.",
+      "min": 0,
+      "max": 2,
+      "step": 0.01
     },
     "PLACE": {
       "kind": "select",

@@ -44,6 +44,24 @@ public final class Shortened {
     return of(path, room, width);
   }
 
+  /**
+   * Names after each other, as many as fit, and how many more there are. The first is always there,
+   * without its middle if it has to be.
+   */
+  public static String list(List<String> names, double room, ToDoubleFunction<String> width) {
+    for (int kept = names.size(); kept > 0; kept--) {
+      String some = String.join(", ", names.subList(0, kept)) + more(names.size() - kept);
+      if (width.applyAsDouble(some) <= room) return some;
+    }
+    if (names.isEmpty()) return "";
+    String more = more(names.size() - 1);
+    return of(names.getFirst(), room - width.applyAsDouble(more), width) + more;
+  }
+
+  private static String more(int left) {
+    return left == 0 ? "" : " and " + left + " more";
+  }
+
   private static String keeping(int[] letters, int kept) {
     int first = (kept + 1) / 2;
     int last = kept / 2;

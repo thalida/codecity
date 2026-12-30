@@ -48,6 +48,9 @@ import net.minecraft.world.phys.Vec3;
 public final class FileCard {
   /** What a tree is called as its commit gets older. */
   private static final List<String> GROWTH = List.of("Sapling", "Young", "Full grown");
+  /** Evenly over the shares of commits that allays grow with. */
+  private static final List<String> ALLAYS =
+      List.of("Small allay", "Medium allay", "Large allay");
 
   private static final int WHITE = 0xFFFFFFFF;
   /** How far from the edge of the screen cards are. */
@@ -213,11 +216,12 @@ public final class FileCard {
     Entity eye = mc.getCameraEntity();
     if (eye == null) return;
     if (!slides(about)) return;
-    // They come in from the side they're on, or from above in the middle, as far as they can be big.
+    // They come in from the side they're on, or from above in the middle.
     double aside = 2 * SettingsLoader.fileCardPlace() - 1;
     double wide = aside * (g.guiWidth() * SettingsLoader.fileCardWidest() + PAD);
     double high = aside == 0 ? -(g.guiHeight() * SettingsLoader.fileCardTallest() + PAD) : 0;
-    double first = out(in);
+    double slide = SettingsLoader.fileCardSlide();
+    double first = out(in, slide);
     // From up in the air there is no way to its front to follow.
     boolean flying = mc.player.getAbilities().flying;
     int room = g.guiWidth() - 2 * PAD;
@@ -234,23 +238,36 @@ public final class FileCard {
         };
     g.pose().pushMatrix();
     g.pose().translate((float) (first * wide), (float) (first * high));
-    Card.draw(g, cards, PAD, PAD, room, out(in - SettingsLoader.fileCardLater()));
+    Card.draw(g, cards, PAD, PAD, room, out(in - second(), SettingsLoader.fileCardDrop()));
     g.pose().popMatrix();
   }
 
-  /** How far out a card still is, from 1 to 0, slowing down as it gets there. */
-  private static double out(double in) {
-    double there = Math.clamp(in, 0, 1);
+  /**
+   * How far out a card still is, from 1 to 0, the way the game's own notifications come in.
+   *
+   * @param in for how many seconds it has been coming in
+   * @param takes how many seconds that takes in all
+   */
+  private static double out(double in, double takes) {
+    double there = takes == 0 ? (in >= 0 ? 1 : 0) : Math.clamp(in / takes, 0, 1);
     return 1 - there * there;
+  }
+
+  /** How many seconds after the first card the second starts to come in. */
+  private static double second() {
+    return SettingsLoader.fileCardLater() * SettingsLoader.fileCardSlide();
   }
 
   /** Moves the card on towards what it is about now, and says whether any of it shows. */
   private static boolean slides(Object now) {
     long time = Util.getMillis();
-    double part = Math.max(1, time - since) / Math.max(1, 1000 * SettingsLoader.fileCardSlide());
+    double all =
+        Math.max(SettingsLoader.fileCardSlide(), second() + SettingsLoader.fileCardDrop());
+    // At least a moment, so cards that take no time to come in are there right away.
+    double part = Math.max(1, time - since) / 1000.0;
     since = time;
     if (now != null) shown = now;
-    in = Math.clamp(in + (now == null ? -part : part), 0, 1 + SettingsLoader.fileCardLater());
+    in = Math.clamp(in + (now == null ? -part : part), 0, Math.max(all, 0.001));
     return shown != null && in > 0;
   }
 
@@ -315,9 +332,11 @@ public final class FileCard {
         List.of(
             named("File", List.of(name(file.file())), file.folder()),
             facts(file.facts().contents(), file.facts().dates(SettingsLoader.fileCardCreated()))),
-        List.of(
-            era(eras, file.badge(), file.facts().edits()),
-            wear(file.badge(), file.age(), file.facts().edited()), last));
+        headed(
+            "Building",
+            List.of(
+                era(eras, file.badge(), file.facts().edits()),
+                wear(file.badge(), file.age(), file.facts().edited()), last)));
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras) {
@@ -330,10 +349,12 @@ public final class FileCard {
                 s.isMain() ? "Repo" : "Folder", List.of(name(s.name())),
                 s.isMain() || s.path().equals(s.name()) ? null : s.path()),
             facts(s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated()))),
-        List.of(
-            era(eras, s.looks().badge(), null),
-            wear(s.looks().badge(), s.looks().wear(), s.facts().edited()),
-            fog ? List.of(Card.Row.of("Fog: left alone longest", way)) : List.of()));
+        headed(
+            "Street",
+            List.of(
+                era(eras, s.looks().badge(), null),
+                wear(s.looks().badge(), s.looks().wear(), s.facts().edited()),
+                fog ? List.of(Card.Row.of(why("Fog", "left alone longest"), way)) : List.of())));
   }
 
   /** What the gem's icon is drawn in. */
@@ -341,7 +362,7 @@ public final class FileCard {
     return ARGB.opaque(SettingsLoader.gem().faces().getFirst());
   }
 
-  /** With everyone who worked on it next to their color. */
+  /** With everyone who worked on it. */
   private static List<Card.Side> cards(
       GuiGraphicsExtractor g, CityForest.Standing of, int room) {
     Commit commit = of.tree().commit();
@@ -352,15 +373,16 @@ public final class FileCard {
         .splitLines(
             commit.subject(), Card.widest(g, room, SettingsLoader.fileCardName()), Style.EMPTY,
             false, (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
-    List<String> where =
-        commit.folder().isEmpty() ? List.of() : List.of("Mostly in " + commit.folder());
+    // Its tree stands with the others of this folder.
+    String where = commit.folder().isEmpty() ? "" : "Mostly in " + commit.folder();
     return cards(
         Card.Mark.sheet(COMMIT, WHITE),
         List.of(
             named("Commit", title, null),
-            facts(List.of(), Stream.concat(FileFacts.of(commit).stream(), where.stream()).toList()),
-            people(commit.authors())),
-        grew(of.tree()));
+            people(commit.authors()),
+            facts(List.of(), List.of(FileFacts.made(commit), where))),
+        Stream.concat(headed("Tree", grew(of.tree())).stream(),
+                headed(authors(commit.authors()), allays(commit.authors())).stream()).toList());
   }
 
   private static String name(String whole) {
@@ -376,10 +398,7 @@ public final class FileCard {
    */
   private static List<Card.Row> named(String kind, List<String> name, String path) {
     List<Card.Row> out = new ArrayList<>();
-    if (SettingsLoader.fileCardKind())
-      out.add(
-          new Card.Row(
-              null, kind, SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize()));
+    if (SettingsLoader.fileCardKind()) out.add(header(kind));
     for (String l : name)
       out.add(new Card.Row(null, l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
     if (path != null && !path.isEmpty() && SettingsLoader.fileCardPath())
@@ -490,26 +509,67 @@ public final class FileCard {
         List.of(new Card.Row(leaf, why(kind, "committed in " + month), ink, 1)),
         List.of(
             new Card.Row(
-                Card.Mark.item(SettingsLoader.fileCardSapling()),
-                why(GROWTH.get(at), FileFacts.age(tree.commit(), LocalDate.now())), ink, 1),
-            Card.Row.of(new Card.Bar(steps, tree.grown()))),
+                Card.Mark.item(SettingsLoader.fileCardCanopy()),
+                why(
+                    wide ? "Wide canopy" : "Slim canopy",
+                    FileFacts.count(tree.commit().files(), "file")),
+                ink, 1)),
         List.of(
             new Card.Row(
-                Card.Mark.item(SettingsLoader.fileCardCanopy()),
-                why(wide ? "Wide canopy" : "Slim canopy", wide ? "many files" : "few files"), ink,
-                1)));
+                Card.Mark.item(SettingsLoader.fileCardSapling()),
+                why(GROWTH.get(at), FileFacts.age(tree.commit(), LocalDate.now())), ink, 1),
+            Card.Row.of(new Card.Bar(steps, tree.grown()))));
   }
 
-  private static List<Card.Row> people(List<String> names) {
-    List<Card.Row> out = new ArrayList<>();
-    if (names.isEmpty()) return out;
-    out.add(
-        new Card.Row(
-            Card.Mark.allay(), names.size() == 1 ? "Author" : "Authors",
-            SettingsLoader.fileCardTitle(), 1));
-    int ink = SettingsLoader.fileCardInk();
-    for (String who : names)
-      out.add(new Card.Row(Card.Mark.square(Allays.color(who), ink), who, ink, 1));
+  /** Whose allays fly around a tree, and what made them the size they are. */
+  private static List<List<Card.Row>> allays(List<String> names) {
+    if (!SettingsLoader.fileCardAllays()) return List.of();
+    List<List<Card.Row>> out = new ArrayList<>();
+    int most = SettingsLoader.fileCardAuthors();
+    for (String who : names.subList(0, Math.min(most, names.size()))) {
+      int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
+      int commits = Allays.commits(who);
+      String made = commits == 0 ? null : FileFacts.count(commits, "commit");
+      out.add(
+          List.of(
+              new Card.Row(
+                  Card.Mark.allay(Allays.color(who)), who, SettingsLoader.fileCardInk(), 1),
+              Card.Row.of(why(ALLAYS.get(big), made), SettingsLoader.fileCardFacts())));
+    }
+    if (names.size() > most)
+      out.add(
+          List.of(
+              Card.Row.of(
+                  "and " + (names.size() - most) + " more", SettingsLoader.fileCardFacts())));
     return out;
+  }
+
+  /** What the lines under it are about. */
+  private static Card.Row header(String about) {
+    return new Card.Row(
+        null, about, SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize());
+  }
+
+  /** The parts that have lines, under one header for all of them. */
+  private static List<List<Card.Row>> headed(String about, List<List<Card.Row>> parts) {
+    List<List<Card.Row>> out = new ArrayList<>(parts);
+    out.removeIf(List::isEmpty);
+    if (!out.isEmpty() && SettingsLoader.fileCardKind())
+      out.set(0, Stream.concat(Stream.of(header(about)), out.getFirst().stream()).toList());
+    return out;
+  }
+
+  private static String authors(List<String> names) {
+    return names.size() == 1 ? "Author" : "Authors";
+  }
+
+  /** Everyone who worked on a commit, as many as fit on one line. */
+  private static List<Card.Row> people(List<String> names) {
+    if (names.isEmpty()) return List.of();
+    String who =
+        Shortened.list(
+            names, Card.pixels(SettingsLoader.fileCardLongestPath(), 1),
+            Minecraft.getInstance().font::width);
+    return List.of(Card.Row.of(who, SettingsLoader.fileCardInk()));
   }
 }

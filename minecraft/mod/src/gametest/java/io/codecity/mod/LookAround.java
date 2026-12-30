@@ -219,6 +219,10 @@ public final class LookAround implements FabricClientGameTest {
         bar(game, world);
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("slide")) {
+        slide(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("point")) {
         point(game, world);
         return;
@@ -781,23 +785,16 @@ public final class LookAround implements FabricClientGameTest {
     WorldSettings.shipped().use();
   }
 
-  private static void slide(ClientGameTestContext game, double seconds) {
-    game.runOnClient(
-        mc -> {
-          WorldSettings all = WorldSettings.shipped();
-          all.set(new WorldSettings.Field("FILE_CARD", "SLIDE"), seconds);
-          all.use();
-        });
-  }
-
-  /** What pointing at a tree, a road and a small building shows, in a window the size of a screen. */
-  private static void point(ClientGameTestContext game, TestSingleplayerContext world) {
-    game.runOnClient(mc -> mc.options.guiScale().set(3));
-    game.getInput().resizeWindow(1800, 1055);
-    City city = world.getServer().computeOnServer(LookAround::city);
+  /** A city's trees, those that most people made first. */
+  private static List<CityTree> byAuthors(City city) {
     List<CityTree> trees = new ArrayList<>(city.trees());
     trees.sort(Comparator.comparingInt(t -> -t.commit().authors().size()));
-    CityTree t = trees.getFirst();
+    return trees;
+  }
+
+  /** Looks at a tree from the ground, and says where its middle is. */
+  private static Vec3 byTree(
+      ClientGameTestContext game, TestSingleplayerContext world, City city, CityTree t) {
     Vec3 from = clearing(city, t);
     look(game, world, new Vec3(from.x, 30, from.z), new Vec3(t.x() + 0.5, 6, t.z() + 0.5));
     game.waitTicks(100);
@@ -805,6 +802,43 @@ public final class LookAround implements FabricClientGameTest {
         world.getServer().computeOnServer(s -> ground(player(s).level(), (int) from.x, (int) from.z));
     Vec3 middle = new Vec3(t.x() + 0.5, foot + t.height() / 2.0, t.z() + 0.5);
     look(game, world, new Vec3(from.x, foot + 1, from.z), middle.subtract(0, 1.6, 0));
+    return middle;
+  }
+
+  /** The cards on their way in, as slowly as they can go. */
+  private static void slide(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(mc -> mc.options.guiScale().set(3));
+    game.getInput().resizeWindow(1800, 1055);
+    City city = world.getServer().computeOnServer(LookAround::city);
+    byTree(game, world, city, byAuthors(city).getFirst());
+    float tilt = game.computeOnClient(mc -> mc.player.getXRot());
+    game.runOnClient(
+        mc -> {
+          WorldSettings all = WorldSettings.shipped();
+          all.set(new WorldSettings.Field("FILE_CARD", "SLIDE"), 2);
+          all.set(new WorldSettings.Field("FILE_CARD", "DROP"), 2);
+          all.use();
+          mc.player.setXRot(-90);
+        });
+    game.waitTicks(100);
+    game.runOnClient(mc -> mc.player.setXRot(tilt));
+    for (int i = 0; i < 12; i++) {
+      game.waitTicks(4);
+      picture(game, "point-slide-" + i);
+    }
+  }
+
+
+  /** What pointing at a tree, a road and a small building shows, in a window the size of a screen. */
+  private static void point(ClientGameTestContext game, TestSingleplayerContext world) {
+    slide(game, world);
+    game.runOnClient(mc -> WorldSettings.shipped().use());
+    game.runOnClient(mc -> mc.options.guiScale().set(3));
+    game.getInput().resizeWindow(1800, 1055);
+    City city = world.getServer().computeOnServer(LookAround::city);
+    List<CityTree> trees = byAuthors(city);
+    Vec3 middle = byTree(game, world, city, trees.getFirst());
+    double foot = middle.y - trees.getFirst().height() / 2.0;
     pointed(game, "tree-ground", FileCard::tree);
     for (int far : new int[] {60, 110}) {
       look(game, world, middle.add(far * 0.7, far * 0.7, 0), middle.subtract(0, 1.6, 0));
@@ -931,15 +965,6 @@ public final class LookAround implements FabricClientGameTest {
     Vec3 inMain = new Vec3(gem.x(), 1, gem.z()).add(back.scale(-40));
     look(game, world, inMain, inMain.add(back.scale(-2)).subtract(0, 2, 0));
     pointed(game, "main-down", FileCard::street);
-    look(game, world, inMain, inMain.add(0, 20, 0));
-    game.waitTicks(20);
-    slide(game, 2);
-    game.runOnClient(mc -> mc.player.setXRot(60));
-    for (int i = 0; i < 8; i++) {
-      game.waitTicks(8);
-      shoot(game, "point-slide-" + i);
-    }
-    game.runOnClient(mc -> WorldSettings.shipped().use());
     look(game, world, inMain, inMain.add(back.scale(20)));
     pointed(game, "main-to-gem", () -> "the way back");
     CityIcons.Icon deepest =
@@ -2347,6 +2372,11 @@ public final class LookAround implements FabricClientGameTest {
   /** Of a small stage right here, which is all there within a second. */
   private static void snap(ClientGameTestContext game, String name) {
     game.waitTicks(25);
+    picture(game, name);
+  }
+
+  /** Right now, whatever is still on its way. */
+  private static void picture(ClientGameTestContext game, String name) {
     game.takeScreenshot(TestScreenshotOptions.of("look-" + name).withSize(1600, 1000));
   }
 

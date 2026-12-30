@@ -3,6 +3,7 @@ package io.codecity.core.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ShortenedTest {
@@ -40,6 +41,19 @@ class ShortenedTest {
   void aPathOfLongFoldersIsCutLikeAName() {
     String path = "averylongfolder/anotherlongfolder";
     assertEquals(10, Shortened.path(path, 10, String::length).length());
+  }
+
+  @Test
+  void aListNamesAsManyAsFitAndCountsTheRest() {
+    List<String> names = List.of("Ada Lovelace", "Grace Hopper", "Alan Turing");
+    String all = "Ada Lovelace, Grace Hopper, Alan Turing";
+    assertEquals(all, Shortened.list(names, all.length(), String::length));
+    assertEquals(
+        "Ada Lovelace, Grace Hopper and 1 more",
+        Shortened.list(names, all.length() - 1, String::length));
+    assertEquals("Ada Lovelace and 2 more", Shortened.list(names, 30, String::length));
+    assertEquals("Ada\u2026ace and 2 more", Shortened.list(names, 18, String::length));
+    assertEquals("", Shortened.list(List.of(), 30, String::length));
   }
 
   @Test

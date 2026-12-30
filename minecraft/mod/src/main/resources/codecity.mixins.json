@@ -4,9 +4,11 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": ["ItemStackMixin", "MinecraftServerAccessor", "ServerPlayerMixin"],
   "client": [
+    "AllayRendererMixin",
     "ClientLevelMixin",
     "HudMixin",
     "LevelRendererMixin",
+    "LivingEntityRendererMixin",
     "MapRendererMixin",
     "MapRenderStateMixin",
     "SkyRendererMixin"

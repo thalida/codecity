@@ -178,7 +178,8 @@ you look at. `FileCard` finds it from the block in the middle of the screen and 
 `FileFacts` words the numbers, and `Card` draws all three kinds the same way: pictures on the left, words
 from one edge on. A second card comes down from under it and says why the thing looks as it does, and is
 always as wide. A building or street has two bars: how far it got through the eras (`Timeline`, whose
-names, icons and colors come from the packs) and how worn it is. A tree has one for how grown it is. The
+names, icons and colors come from the packs) and how worn it is. A tree has one for how grown it is, and
+a row for each author with an allay in their color and how many commits set its size (`ColoredAllay`). The
 gem and the main street both stand for the repo, so they share one card, one icon and one marker on the
 locator bar. The `FILE_CARD`
 and `WEAR_ICONS` settings turn each part off, move it, or change how far it reaches and how long you have

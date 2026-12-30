@@ -64,7 +64,6 @@ final class Card {
     /** As big as the game draws items, and small enough for a line. */
     private static final int ITEM = 16;
     private static final int SMALL = 12;
-    private static final int SQUARE = 7;
     private static final int ARROW = 9;
     private static final float ALLAY_TURNS = -25;
     /** How many blocks fit in the room for an allay, with wings and all. */
@@ -115,15 +114,6 @@ final class Card {
           });
     }
 
-    static Mark square(int color, int edge) {
-      return new Mark(
-          SQUARE,
-          g -> {
-            g.fill(0, 0, SQUARE, SQUARE, edge);
-            g.fill(1, 1, SQUARE - 1, SQUARE - 1, color);
-          });
-    }
-
     /** @param turn how far to turn clockwise to go where it points, in degrees */
     static Mark arrow(double turn, int color) {
       return new Mark(
@@ -140,12 +130,11 @@ final class Card {
     }
 
     /** One of those that fly around trees, drawn by the game as it draws mobs on its screens. */
-    static Mark allay() {
-      return new Mark(COLUMN, Mark::allay);
+    static Mark allay(int color) {
+      return new Mark(COLUMN, g -> allay(g, new ColoredAllay(color)));
     }
 
-    private static void allay(GuiGraphicsExtractor g) {
-      AllayRenderState state = new AllayRenderState();
+    private static void allay(GuiGraphicsExtractor g, AllayRenderState state) {
       state.entityType = EntityTypes.ALLAY;
       state.bodyRot = 180 + ALLAY_TURNS;
       state.boundingBoxHeight = EntityTypes.ALLAY.getHeight();
@@ -324,7 +313,7 @@ final class Card {
       for (int gone = 2; all.high > tallest && gone < longest.size(); gone++) {
         List<Row> some = new ArrayList<>(longest.subList(0, longest.size() - gone));
         Row last = longest.getLast();
-        some.add(Row.of(last.mark == null ? LEFT_OUT : "and " + gone + " more", last.color));
+        some.add(Row.of(LEFT_OUT, last.color));
         List<List<Row>> parts = new ArrayList<>(side.parts);
         parts.set(parts.indexOf(longest), some);
         all = of(new Side(side.icon, parts, side.steady), most, text);

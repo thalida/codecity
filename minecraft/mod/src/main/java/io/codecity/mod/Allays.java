@@ -116,6 +116,16 @@ public final class Allays {
     return ARGB.opaque(AuthorColors.of(author(author).hue()));
   }
 
+  /** How many commits someone made, or 0 if nobody counted. */
+  static int commits(String author) {
+    return author(author).commits();
+  }
+
+  /** How many commits someone made, as a share of whoever made the most. It sets their size. */
+  static double share(String author) {
+    return (double) commits(author) / Math.max(1, busiest);
+  }
+
   static boolean isShown() {
     return !near.isEmpty();
   }
@@ -264,7 +274,7 @@ public final class Allays {
   }
 
   private static double size(AllayLook look, String who) {
-    return look.size((double) author(who).commits() / Math.max(1, busiest));
+    return look.size(share(who));
   }
 
   private static void fly(
@@ -298,6 +308,12 @@ public final class Allays {
               model(), state, pose, GLOWING, LightCoordsUtil.FULL_BRIGHT,
               OverlayTexture.NO_OVERLAY, -1, null, ARGB.opaque(hover.color()));
     pose.popPose();
+  }
+
+  /** The game's picture of an allay in grays, to be colored. */
+  public static Identifier pale() {
+    model();
+    return PALE;
   }
 
   private static AllayModel model() {

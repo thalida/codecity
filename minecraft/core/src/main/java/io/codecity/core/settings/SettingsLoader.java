@@ -283,6 +283,16 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "TREE").getAsBoolean();
   }
 
+  /** Whether a commit's card says how big each author's allays are, and why. */
+  public static boolean fileCardAllays() {
+    return value(world, "FILE_CARD", "ALLAYS").getAsBoolean();
+  }
+
+  /** How many of a commit's authors its cards name. */
+  public static int fileCardAuthors() {
+    return (int) number(world, "FILE_CARD", "AUTHORS");
+  }
+
   /** Whether a second card says why something looks the way it does. */
   public static boolean fileCardLooks() {
     return value(world, "FILE_CARD", "LOOKS").getAsBoolean();
@@ -348,6 +358,11 @@ public final class SettingsLoader {
   /** How far the second card is under the first. */
   public static int fileCardApart() {
     return (int) number(world, "FILE_CARD", "APART");
+  }
+
+  /** How many seconds the second card takes to come down from under the first. */
+  public static double fileCardDrop() {
+    return number(world, "FILE_CARD", "DROP");
   }
 
   /** How much later the second card comes, as a share of how long the first takes. */
