@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
+import io.codecity.core.render.Relief;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,7 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.STRING_UTF8, CityMap.House::icon,
           ByteBufCodecs.DOUBLE, CityMap.House::age,
           ByteBufCodecs.DOUBLE, CityMap.House::old,
+          ByteBufCodecs.INT, CityMap.House::era,
           CityMap.House::new);
   private static final StreamCodec<ByteBuf, CityMap.Street> STREET =
       StreamCodec.composite(
@@ -37,6 +39,17 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.BOOL, CityMap.Street::along,
           ByteBufCodecs.STRING_UTF8, CityMap.Street::name,
           CityMap.Street::new);
+  private static final StreamCodec<ByteBuf, CityMap.Tree> TREE =
+      StreamCodec.composite(
+          RECT, CityMap.Tree::at, ByteBufCodecs.INT, CityMap.Tree::color, CityMap.Tree::new);
+  private static final StreamCodec<ByteBuf, Relief> RELIEF =
+      StreamCodec.composite(
+          ByteBufCodecs.INT, Relief::west,
+          ByteBufCodecs.INT, Relief::north,
+          ByteBufCodecs.VAR_INT, Relief::step,
+          ByteBufCodecs.VAR_INT, Relief::across,
+          ByteBufCodecs.BYTE_ARRAY, Relief::heights,
+          Relief::new);
   private static final StreamCodec<ByteBuf, CityMap> MAP =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, CityMap::name,
@@ -44,6 +57,8 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           RECT, CityMap::plaza,
           ByteBufCodecs.collection(ArrayList::new, STREET), CityMap::streets,
           ByteBufCodecs.collection(ArrayList::new, HOUSE), CityMap::houses,
+          ByteBufCodecs.collection(ArrayList::new, TREE), CityMap::trees,
+          RELIEF, CityMap::relief,
           CityMap::new);
 
   static final Type<CityMapSent> TYPE = new Type<>(CodeCityMod.id("map"));

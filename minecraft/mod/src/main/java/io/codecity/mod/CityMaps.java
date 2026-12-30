@@ -1,7 +1,12 @@
 package io.codecity.mod;
 
+import io.codecity.core.pack.Badge;
 import io.codecity.core.render.CityMap;
+import io.codecity.core.render.Relief;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.TreeLook;
+import io.codecity.core.tree.CityTree;
+import io.codecity.mod.pack.AirNames;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -35,7 +41,25 @@ final class CityMaps {
   }
 
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
-    return new CityMapSent(world, id(world), CityMap.of(drawing.city()));
+    // You can walk past the land that is the city's own, and the map goes along.
+    Relief relief = drawing.ground().relief((int) SettingsLoader.mapDistance());
+    CityMap map =
+        CityMap.of(
+            drawing.city(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves, relief);
+    return new CityMapSent(world, id(world), map);
+  }
+
+  private static int era(Badge badge) {
+    return badge.color().isEmpty() ? SettingsLoader.fileCardBar() : Integer.decode(badge.color());
+  }
+
+  /** The game's own map color for a tree's leaves, or for the snow on them. */
+  private static int leaves(CityTree t) {
+    TreeLook look = SettingsLoader.trees();
+    boolean snowy = look.form(t.grown(), t.when()).snow() >= 0.5;
+    Block shows = Block.byItem(
+            AirNames.item(snowy ? look.litter(t.when(), 0.5) : look.leaves(t.when())));
+    return shows.defaultMapColor().col;
   }
 
   /** The city's picture in the colors a Minecraft map has. Slow for a big city. */

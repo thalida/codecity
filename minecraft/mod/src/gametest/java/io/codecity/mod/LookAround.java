@@ -2220,6 +2220,12 @@ public final class LookAround implements FabricClientGameTest {
 
   /** Both views of the map, held up at the biggest crossing. */
   private static void maps(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(
+        mc -> {
+          WorldSettings all = WorldSettings.shipped();
+          all.set(new WorldSettings.Field("NIGHT_MAP", "ENABLED"), true);
+          all.use();
+        });
     // A visit may be set to give none.
     world
         .getServer()

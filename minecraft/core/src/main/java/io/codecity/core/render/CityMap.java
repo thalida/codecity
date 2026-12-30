@@ -2,9 +2,12 @@ package io.codecity.core.render;
 
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
+import io.codecity.core.city.CityBuilding;
 import io.codecity.core.layout.Axis;
+import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 /**
  * What a map of a city needs to know about it.
@@ -12,7 +15,8 @@ import java.util.List;
  * @param land the city's own ground. Past it are the plains.
  */
 public record CityMap(
-    String name, BlockRect land, BlockRect plaza, List<Street> streets, List<House> houses) {
+    String name, BlockRect land, BlockRect plaza, List<Street> streets, List<House> houses,
+    List<Tree> trees, Relief relief) {
   public static final int GRASS = 0x7FB238;
   private static final int PAVED = 0xF7E9A3;
   private static final int BARE = 0x976D4D;
@@ -29,9 +33,10 @@ public record CityMap(
    * @param color its icon's
    * @param age how long since the last edit, from 0 (just now) towards 100
    * @param old its place among the city's files, from 0 for the newest to 100 for the oldest
+   * @param era the color of the era it is from
    */
   public record House(
-      BlockRect at, int height, int color, String icon, double age, double old) {
+      BlockRect at, int height, int color, String icon, double age, double old, int era) {
     public double x() {
       return (at.minX() + at.maxX()) / 2.0;
     }
@@ -45,7 +50,23 @@ public record CityMap(
     }
   }
 
-  public static CityMap of(City city) {
+  /** One commit. */
+  public record Tree(BlockRect at, int color) {
+    static Tree of(CityTree t, int color) {
+      int half = Math.max(1, (int) Math.round(t.width() / 2));
+      return new Tree(
+          new BlockRect(t.x() - half, t.z() - half, t.x() + half + 1, t.z() + half + 1), color);
+    }
+  }
+
+  /**
+   * @param era the color of the era a building is from
+   * @param leaves the color of a tree
+   * @param relief the land it lies on
+   */
+  public static CityMap of(
+      City city, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
+      Relief relief) {
     double[] ages = city.buildings().stream().mapToDouble(b -> b.age()).sorted().toArray();
     return new CityMap(
         city.name(),
@@ -60,8 +81,10 @@ public record CityMap(
                     new House(
                         b.base(), b.lot() ? 0 : Math.max(1, b.height()),
                         BuildingColors.ofIcon(b.color()), b.icon(), b.age(),
-                        old(ages, b.age())))
-            .toList());
+                        old(ages, b.age()), era.applyAsInt(b)))
+            .toList(),
+        city.trees().stream().map(t -> Tree.of(t, leaves.applyAsInt(t))).toList(),
+        relief);
   }
 
   /** Files as old as each other share a place, and one in between never makes the rest look alike. */

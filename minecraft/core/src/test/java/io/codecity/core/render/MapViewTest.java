@@ -17,7 +17,7 @@ class MapViewTest {
   private static final double SIZE = 128;
 
   private static CityMap map(City city) {
-    return CityMap.of(city);
+    return CityMap.of(city, b -> 0, t -> 0, null);
   }
 
   private static CityMap.Street street(String name, int minX, int minZ, int maxX, int maxZ) {

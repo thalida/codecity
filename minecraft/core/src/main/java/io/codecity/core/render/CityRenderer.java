@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.IntBinaryOperator;
 import java.util.function.LongConsumer;
 import java.util.function.Predicate;
 
@@ -155,11 +156,24 @@ public final class CityRenderer {
 
   /** How high the ground is where a tree stands, which may be in a chunk that isn't there yet. */
   public int foot(CityTree t) {
-    int cx = t.x() >> 4;
-    int cz = t.z() >> 4;
-    double natural =
-        plains.natural(cx, cz)[(t.z() - cz * CHUNK) * CHUNK + t.x() - cx * CHUNK];
-    return plains.height(t.x(), t.z(), natural, built(cx, cz));
+    return height(t.x() >> 4, t.z() >> 4).applyAsInt(t.x(), t.z());
+  }
+
+  private IntBinaryOperator height(int chunkX, int chunkZ) {
+    double[] natural = plains.natural(chunkX, chunkZ);
+    Set<BlockRect> built = built(chunkX, chunkZ);
+    return (x, z) ->
+        plains.height(
+            x, z, natural[(z - chunkZ * CHUNK) * CHUNK + x - chunkX * CHUNK], built);
+  }
+
+  /** The city's land for its map, which is square, and some more all around. Slow. */
+  public Relief relief(int more) {
+    BlockRect r = land(city);
+    int half = Math.max(r.maxX() - r.minX(), r.maxZ() - r.minZ()) / 2 + more;
+    int x = (r.minX() + r.maxX()) / 2;
+    int z = (r.minZ() + r.maxZ()) / 2;
+    return Relief.of(new BlockRect(x - half, z - half, x + half, z + half), this::height);
   }
 
   private int[] ground(BlockRect chunk, Contents here, BlockSink out) {

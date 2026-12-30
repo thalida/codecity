@@ -169,6 +169,62 @@
       "tip": "Show where everyone else in the city is, on the map in your hand."
     }
   },
+  "NIGHT_MAP": {
+    "ENABLED": {
+      "kind": "toggle",
+      "default": false,
+      "label": "Night map",
+      "tip": "Draws the map as the city and its land look from above at night. Off, it is ink on paper."
+    },
+    "PAGE": {
+      "kind": "color",
+      "default": "#140e33",
+      "label": "Night map dark",
+      "tip": "What the land is darkened with on the night map. Its border is this color."
+    },
+    "PAPER": {
+      "kind": "color",
+      "default": "#7f74cf",
+      "label": "Night map streets",
+      "tip": "The color of the biggest streets on the night map. Smaller ones are dimmer."
+    },
+    "INK": {
+      "kind": "color",
+      "default": "#e2dbff",
+      "label": "Night map ink",
+      "tip": "The color of the night map's names and lines."
+    },
+    "EARTH": {
+      "kind": "color",
+      "default": "#372a63",
+      "label": "Night map plots",
+      "tip": "The color of an empty plot on the night map."
+    },
+    "LIGHT": {
+      "kind": "color",
+      "default": "#ffdc8c",
+      "label": "Night map windows",
+      "tip": "The color of lit windows on the night map."
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Night map glow",
+      "tip": "How much light streets and the gem shed around them on the night map.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GROUND": {
+      "kind": "slider",
+      "default": 0.45,
+      "label": "Night map land",
+      "tip": "How much of the grass's own color shows on the night map. Lower makes the land darker.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
   "DOOR_LABELS": {
     "SHOWN": {
       "kind": "toggle",

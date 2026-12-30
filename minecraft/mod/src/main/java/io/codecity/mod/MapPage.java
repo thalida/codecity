@@ -30,7 +30,8 @@ import net.minecraft.util.LightCoordsUtil;
 @Environment(EnvType.CLIENT)
 record MapPage(
     PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, Explored explored,
-    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors, AgeFade fade, double quiet) {
+    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors,
+    AgeFade fade, double quiet) {
   /** Minecraft's own step between what lies over what on a map. */
   static final float STEP = -0.01f;
 
@@ -51,15 +52,66 @@ record MapPage(
   /** About how often a light goes on or off somewhere in a building. */
   private static final double EVENING = 20;
 
+  /** The page of a night map. */
+  void night(MapView.Box page) {
+    flat(page, STEP, colors.ink());
+    flat(grow(page, -LINE), 1.2f * STEP, colors.page());
+  }
+
   void ground() {
-    land();
-    for (CityMap.Street s : city.streets()) road(s);
+    if (colors.night()) hills();
+    else land();
+    double widest =
+        city.streets().stream().mapToDouble(s -> across(s.at())).max().orElse(1);
+    for (CityMap.Street s : city.streets()) road(s, colors.road(across(s.at()) / widest));
+    if (colors.night()) for (CityMap.Tree t : city.trees()) tree(t);
     view.of(city.plaza())
         .ifPresent(
             b -> {
-              flat(grow(b, LINE), 3 * STEP, colors.ink());
-              flat(b, 5 * STEP, colors.paper());
+              edge(b, grow(b, LINE), colors.ink());
+              flat(b, 4.2f * STEP, colors.paper());
             });
+  }
+
+  private static int across(BlockRect r) {
+    return Math.min(r.maxX() - r.minX(), r.maxZ() - r.minZ());
+  }
+
+  /** What is around a street: a line of ink, or its light on the ground at night. */
+  private void edge(MapView.Box on, MapView.Box line, int ink) {
+    if (!colors.night()) {
+      flat(line, 3 * STEP, ink);
+      return;
+    }
+    double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
+    int light = ARGB.color((int) (255 * colors.glow() * 0.3), colors.paper());
+    for (int i = 1; i <= 3; i++) flat(grow(on, reach * 0.35 * i), (2.6f + 0.1f * i) * STEP, light);
+  }
+
+  /** A commit's tree from above: round leaves, lit from one side. */
+  private void tree(CityMap.Tree t) {
+    if (!explored.has((t.at().minX() + t.at().maxX()) / 2.0, (t.at().minZ() + t.at().maxZ()) / 2.0))
+      return;
+    view.of(t.at())
+        .ifPresent(
+            b -> {
+              int leaves = colors.quiet(ARGB.opaque(t.color()), 0.3 + 0.5 * quiet);
+              crown(b, 4.4f * STEP, ARGB.scaleRGB(leaves, 0.6f));
+              double by = (b.right() - b.left()) * 0.14;
+              MapView.Box lit = grow(b, -by);
+              crown(
+                  new MapView.Box(
+                      lit.left() - by / 2, lit.top() - by / 2, lit.right() - by / 2,
+                      lit.bottom() - by / 2),
+                  4.6f * STEP, leaves);
+            });
+  }
+
+  private void crown(MapView.Box b, float z, int color) {
+    double x = (b.right() - b.left()) * 0.25;
+    double y = (b.bottom() - b.top()) * 0.25;
+    flat(new MapView.Box(b.left() + x, b.top(), b.right() - x, b.bottom()), z, color);
+    flat(new MapView.Box(b.left(), b.top() + y, b.right(), b.bottom() - y), z, color);
   }
 
   /** Washes grass over every square someone has been near, a row at a time. */
@@ -90,6 +142,37 @@ record MapPage(
     }
   }
 
+  /** The world's own land, each spot as light as its slope makes it on any Minecraft map. */
+  private void hills() {
+    MapGround ground = MapGround.of(city.relief(), colors, view.blocks());
+    int cell = ground.cell();
+    double half = view.blocks() / 2;
+    int west = ground.column(view.x() - half);
+    int east = ground.column(view.x() + half);
+    int north = ground.row(view.z() - half);
+    int south = ground.row(view.z() + half);
+    for (int row = north; row <= south; row++) {
+      int top = city.relief().north() + row * cell;
+      int from = west;
+      for (int c = west; c <= east; c++) {
+        int color = land(ground, c, row);
+        if (c < east && land(ground, c + 1, row) == color) continue;
+        int left = city.relief().west();
+        if (color != 0)
+          view.of(new BlockRect(left + from * cell, top, left + (c + 1) * cell, top + cell))
+              .ifPresent(b -> flat(b, 2 * STEP, color));
+        from = c + 1;
+      }
+    }
+  }
+
+  /** @return 0 where nobody has been near */
+  private int land(MapGround ground, int column, int row) {
+    double x = city.relief().west() + (column + 0.5) * ground.cell();
+    double z = city.relief().north() + (row + 0.5) * ground.cell();
+    return explored.has(x, z) ? ground.color(column, row) : 0;
+  }
+
   private static int square(double at) {
     return (int) Math.floor(at / Explored.SQUARE);
   }
@@ -109,7 +192,7 @@ record MapPage(
     }
   }
 
-  private void road(CityMap.Street s) {
+  private void road(CityMap.Street s, int color) {
     BlockRect r = s.at();
     if (view.of(r).isEmpty()) return;
     int side = Explored.SQUARE;
@@ -138,8 +221,9 @@ record MapPage(
                                 on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
                             : new MapView.Box(
                                 on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
-                    flat(wide, 3 * STEP, seen ? colors.ink() : colors.sketch());
-                    flat(on, 4 * STEP, colors.paper());
+                    if (seen) edge(on, wide, colors.ink());
+                    else flat(wide, 3 * STEP, colors.sketch());
+                    flat(on, 4 * STEP, seen || !colors.night() ? color : colors.faint());
                   });
         });
   }
@@ -180,10 +264,18 @@ record MapPage(
       flat(b, 5 * STEP, colors.faint());
       return;
     }
-    flat(new MapView.Box(b.left(), b.top(), b.right(), b.top() + LINE), 5 * STEP, colors.sketch());
-    flat(new MapView.Box(b.left(), b.bottom() - LINE, b.right(), b.bottom()), 5 * STEP, colors.sketch());
-    flat(new MapView.Box(b.left(), b.top(), b.left() + LINE, b.bottom()), 5 * STEP, colors.sketch());
-    flat(new MapView.Box(b.right() - LINE, b.top(), b.right(), b.bottom()), 5 * STEP, colors.sketch());
+    flat(
+        new MapView.Box(b.left(), b.top(), b.right(), b.top() + LINE), 5 * STEP,
+        colors.sketch());
+    flat(
+        new MapView.Box(b.left(), b.bottom() - LINE, b.right(), b.bottom()), 5 * STEP,
+        colors.sketch());
+    flat(
+        new MapView.Box(b.left(), b.top(), b.left() + LINE, b.bottom()), 5 * STEP,
+        colors.sketch());
+    flat(
+        new MapView.Box(b.right() - LINE, b.top(), b.right(), b.bottom()), 5 * STEP,
+        colors.sketch());
   }
 
   private void house(CityMap.House h, MapView.Box b, double high) {
@@ -217,8 +309,14 @@ record MapPage(
     quad(
         b.left(), b.top(), low, b.left(), b.bottom(), low,
         roof.left(), roof.bottom(), z, roof.left(), roof.top(), z, ARGB.scaleRGB(color, 0.75f));
-    flat(roof, z, ARGB.scaleRGB(color, 0.8f));
-    flat(inset(roof), z + STEP, color);
+    if (colors.night()) {
+      // Each era has its own edge around the roof.
+      flat(roof, z, colors.quiet(ARGB.opaque(h.era()), quiet));
+      flat(inset(inset(roof)), z + STEP, color);
+    } else {
+      flat(roof, z, ARGB.scaleRGB(color, 0.8f));
+      flat(inset(roof), z + STEP, color);
+    }
     if (detail(wide) > 0) windows(h, b, high, detail(wide));
   }
 
@@ -298,7 +396,11 @@ record MapPage(
     double tall = size * 0.75;
     double wide = size * 0.5;
     y -= tall + bob;
-    kite(x, y, wide + 0.6, tall + 0.8, z, colors.ink(), colors.ink());
+    if (colors.night()) {
+      int shine = ARGB.color((int) (255 * colors.glow() * 0.35), look.light(seconds, 0));
+      for (double by = 2.5; by > 1; by -= 0.5)
+        kite(x, y, wide * by, tall * by, z, shine, shine);
+    } else kite(x, y, wide + 0.6, tall + 0.8, z, colors.ink(), colors.ink());
     double middle = Math.sin(turn) * wide;
     int a = ARGB.opaque(look.light(seconds, 0));
     int b = ARGB.opaque(look.light(seconds, 0.4));
@@ -319,7 +421,7 @@ record MapPage(
       double tipY = y - Math.cos(turn) * long_;
       double sideX = Math.cos(turn) * size * 0.2;
       double sideY = Math.sin(turn) * size * 0.2;
-      int bright = i == 0 ? 0xFFC0392B : 0xFF8A6A45;
+      int bright = i == 0 ? 0xFFC0392B : colors.night() ? colors.soft() : 0xFF8A6A45;
       quad(
           x, y, z, tipX, tipY, z, x - sideX, y - sideY, z, x - sideX, y - sideY, z, bright);
       quad(
