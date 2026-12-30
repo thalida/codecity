@@ -26,6 +26,5 @@ public final class CodeCityModClient implements ClientModInitializer {
     Landmarks.start();
     CityLife.start();
     PictureRenderer.start();
-    WindowGlow.start();
   }
 }

@@ -25,19 +25,18 @@ def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
 GLASS='cyan_stained_glass'  # drawn in cyan, the way every part in the file's color is
-LIGHT='minecraft:light[level=15,waterlogged=false]'; BACK='minecraft:black_concrete'
+LIGHT='minecraft:pearlescent_froglight'; BACK='minecraft:black_concrete'
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
-# The invisible light behind the glass says how brightly the mod draws it, and goes dark window by window.
 OWN=('patch','sure')  # what a row says besides its ages
-# Windows go dark one after another, and all are by the age the first holes come.
-DIMS={'window light':{'patch':3,0:['light[level=15]'],50:['air'],100:['air']},
+# What glows white right behind the glass is gray and then black with age, one window after another.
+DIMS={'window light':{'patch':3,0:['pearlescent_froglight'],50:[('light_gray_concrete',20),('gray_concrete',40),('black_concrete',40)],100:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
     'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
 def windows(B,M):
-    """All glass without a label of its own in the file's color, an invisible light behind it, and solid black everywhere else inside."""
+    """All glass without a label of its own in the file's color, a white glow right behind it, and solid black everywhere else inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
     side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
     unseen=lambda c:B.get(c,'').startswith('minecraft:light['); empty=lambda c:c not in B or B[c]=='minecraft:air'; air=lambda c:empty(c) or unseen(c)
@@ -72,7 +71,7 @@ def windows(B,M):
     behind=lambda k:{tuple(2*a-b for a,b in zip(k,c)) for c in side(k) if shown(c)}
     buried=hidden_(); flush={c for k in panes for c in behind(k)}&(buried|rooms)
     for k in flush: B[k]=LIGHT; M[k]='window light'
-    hidden=(rooms|hidden_())-flush
+    hidden=(rooms|hidden_())-flush-back
     for k in hidden: B[k]=BACK; M.pop(k,None)
     return (len(panes),'panes',len(back)+len(flush),'lights',len(hidden),'black'),out
 WEBS=3  # cobwebs for every 100 places against the outside, so a bigger building gets more

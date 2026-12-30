@@ -14,10 +14,10 @@ public record Timeline(List<Badge> badges, Eras eras) {
     return next < eras.from().size() ? Math.max(0, eras.from().get(next) - edits) : 0;
   }
 
-  /** How many days a file was edited on. In the last era more change nothing, so only what that takes. */
+  /** How many weeks a file was edited in. In the last era more change nothing, so only what that takes. */
   public String count(int edits) {
     int last = eras.from().getLast();
-    return last > 0 && edits >= last ? last + "+ edit days" : FileFacts.count(edits, "edit day");
+    return last > 0 && edits >= last ? last + "+ edit weeks" : FileFacts.count(edits, "edit week");
   }
 
   /**

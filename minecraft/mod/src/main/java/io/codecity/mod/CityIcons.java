@@ -136,7 +136,7 @@ public record CityIcons(
 
     /** Empty at the top of the repo. */
     String folder() {
-      return path.substring(0, Math.max(0, path.lastIndexOf('/')));
+      return above(path);
     }
 
     static final StreamCodec<ByteBuf, Icon> CODEC =
@@ -185,6 +185,11 @@ public record CityIcons(
     /** Whether it's the main street, which stands for the whole repo, as the gem does. */
     boolean isMain() {
       return path.equals(LayoutEngine.ROOT_PATH);
+    }
+
+    /** The folder its own is in. Empty at the top of the repo. */
+    String folder() {
+      return above(path);
     }
 
     /** The one on its card and in front of its name. */
@@ -296,6 +301,10 @@ public record CityIcons(
               return new Gem((float) e.top().x, (float) y, (float) e.top().z, wide, city.name());
             })
         .orElse(new Gem(0, CityBuildings.STREET, 0, 0, city.name()));
+  }
+
+  private static String above(String path) {
+    return path.substring(0, Math.max(0, path.lastIndexOf('/')));
   }
 
   private static Street street(CityStreets.Entrance e) {

@@ -49,8 +49,6 @@ public final class WorldSettings {
           new Field("DOOR_LABELS", "ROOM"),
           new Field("DOOR_LABELS", "FULL"),
           new Field("DOOR_LABELS", "SCREEN"),
-          new Field("WINDOWS", "GLOW"),
-          new Field("WINDOWS", "PALE"),
           new Field("HOVER", "SHOWN"),
           new Field("HOVER", "GROW"),
           new Field("HOVER", "BRIGHT"),

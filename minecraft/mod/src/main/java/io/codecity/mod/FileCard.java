@@ -363,7 +363,7 @@ public final class FileCard {
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
-            s.isMain() ? "Repo" : "Folder", List.of(s.name()), "", s.isMain() ? null : s.path(),
+            s.isMain() ? "Repo" : "Folder", List.of(s.name()), "", s.isMain() ? null : s.folder(),
             lines(
                 Stream.of(
                     s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
@@ -401,7 +401,7 @@ public final class FileCard {
             "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
             "Mostly in ", where, made(commit, room), room),
         Stream.concat(headed("Tree", grew(of.tree())).stream(),
-                headed(authors(commit.authors()), allays(commit.authors())).stream()).toList());
+                headed(commit.authors().size() == 1 ? "Allay" : "Allays", allays(commit.authors())).stream()).toList());
   }
 
   /**
@@ -474,7 +474,7 @@ public final class FileCard {
     if (left > 0 && SettingsLoader.fileCardNext())
       out.add(
           Card.Row.fact(
-              left + (left == 1 ? " more edit day to " : " more edit days to ")
+              left + (left == 1 ? " more edit week to " : " more edit weeks to ")
                   + eras.badges().get(now.at() + 1).era()));
     return out;
   }
@@ -574,9 +574,5 @@ public final class FileCard {
     if (!out.isEmpty() && SettingsLoader.fileCardKind())
       out.set(0, Stream.concat(Stream.of(header(about)), out.getFirst().stream()).toList());
     return out;
-  }
-
-  private static String authors(List<String> names) {
-    return names.size() == 1 ? "Author" : "Authors";
   }
 }

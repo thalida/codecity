@@ -164,7 +164,7 @@
     "board frame",
     "board light"
   ],
-  "edits": 17,
+  "edits": 12,
   "palettes": {
     "Chrome": {
       "often": 1,
@@ -2487,19 +2487,27 @@
           "patch": 3,
           "0": [
             {
-              "block": "light[level=15]",
+              "block": "pearlescent_froglight",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "air",
-              "percent": 100
+              "block": "light_gray_concrete",
+              "percent": 20
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 40
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "air",
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -6005,19 +6013,27 @@
           "patch": 3,
           "0": [
             {
-              "block": "light[level=15]",
+              "block": "pearlescent_froglight",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "air",
-              "percent": 100
+              "block": "light_gray_concrete",
+              "percent": 20
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 40
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "air",
+              "block": "black_concrete",
               "percent": 100
             }
           ]
@@ -9557,19 +9573,27 @@
           "patch": 3,
           "0": [
             {
-              "block": "light[level=15]",
+              "block": "pearlescent_froglight",
               "percent": 100
             }
           ],
           "50": [
             {
-              "block": "air",
-              "percent": 100
+              "block": "light_gray_concrete",
+              "percent": 20
+            },
+            {
+              "block": "gray_concrete",
+              "percent": 40
+            },
+            {
+              "block": "black_concrete",
+              "percent": 40
             }
           ],
           "100": [
             {
-              "block": "air",
+              "block": "black_concrete",
               "percent": 100
             }
           ]

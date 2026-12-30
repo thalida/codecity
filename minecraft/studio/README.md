@@ -25,14 +25,13 @@ looks good. Check one pack at a time: two at once trip over each other.
 
 ## Windows
 
-`tools/write.py` makes all glass the file's color, puts the game's invisible
-light right behind it, and fills everything else inside with black, the same way in every
-style. The mod draws the glass as bright as that light, so it fades as the file ages. It also adds
+`tools/write.py` makes all glass the file's color, puts a white glowing
+block right behind it, and fills everything else inside with black, the same way in every
+style. That block turns gray and then black as the file ages. It also adds
 cobwebs, moss and creeping bushes for old age. Its labels are
 `window light`, `cobweb`,
-`creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says how bright the light is and how many
-cobwebs there are at each age, such as `light[level=8]`. The editor has a
-Brightness box for the light. A label can have its own patch size there too: 1
+`creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says which blocks are behind the glass and how many
+cobwebs there are at each age, and the editor can change them. A label can have its own patch size there too: 1
 lets every light fade on its own.
 
 ## Backs and sides

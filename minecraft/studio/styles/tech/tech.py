@@ -13,7 +13,7 @@ AIR = [
     {'particle': 'ash', 'new': 0, 'old': 0.6},
     {'particle': '{"type":"dust","color":[0.55,0.27,0.1],"scale":0.8}', 'new': 0, 'old': 0.6},
 ]
-MORE, EDITS = {"name": "Modern", "icon": "minecraft:sea_lantern", "color": "#58cbe8", "beside": 5, "air": AIR, "light": "#c4e4ff", "music": "music.end", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "end_rod"}], "arrival": {"sound": "block.note_block.pling", "notes": [0, 7], "apart": 0.2, "fades": 0.8, "loud": 0.18}}, 9
+MORE, EDITS = {"name": "Modern", "icon": "minecraft:sea_lantern", "color": "#58cbe8", "beside": 5, "air": AIR, "light": "#c4e4ff", "music": "music.end", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "end_rod"}], "arrival": {"sound": "block.note_block.pling", "notes": [0, 7], "apart": 0.2, "fades": 0.8, "loud": 0.18}}, 7
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",

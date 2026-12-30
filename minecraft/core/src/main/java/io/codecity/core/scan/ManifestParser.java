@@ -244,6 +244,9 @@ public final class ManifestParser {
 
   /** A node whose properties are still being read; they can come in any order. */
   private static final class Draft {
+    /** How many days one is. */
+    private static final int WEEK = 7;
+
     final List<TreeNode> children = new ArrayList<>();
     boolean readingChildren;
     String type;
@@ -264,11 +267,28 @@ public final class ManifestParser {
     int childrenCount;
 
     /**
-     * Commits soon after each other are one piece of work, so what counts is the days. The one it
-     * was added on is the first.
+     * Commits soon after each other are one piece of work, so what counts is the weeks. The one it
+     * was added in is the first.
      */
-    private Integer changes(List<Integer> days) {
-      return edits == null ? null : days.isEmpty() ? Integer.valueOf(edits + 1) : days.size();
+    private Integer changes(List<Integer> weeks) {
+      return edits == null ? null : weeks.isEmpty() ? Integer.valueOf(edits + 1) : weeks.size();
+    }
+
+    /**
+     * The last day of work in each week, latest first. A week starts with the first work after the
+     * one before it is over, so a weekend can't make two out of one piece of work.
+     */
+    private static List<Integer> weeks(List<Integer> days) {
+      List<Integer> out = new ArrayList<>();
+      int start = 0;
+      for (int day : days.reversed()) {
+        if (!out.isEmpty() && day < start + WEEK) out.set(out.size() - 1, day);
+        else {
+          out.add(day);
+          start = day;
+        }
+      }
+      return List.copyOf(out.reversed());
     }
 
     TreeNode build() throws ManifestFormatException {
@@ -277,9 +297,9 @@ public final class ManifestParser {
       }
       return switch (type) {
         case "file" -> {
-          List<Integer> days = workedOn.stream().distinct().toList();
+          List<Integer> weeks = weeks(workedOn);
           yield new FileNode(
-              name, path, extension, size, lines, binary, created, modified, changes(days), days,
+              name, path, extension, size, lines, binary, created, modified, changes(weeks), weeks,
               mediaKind, mediaWidth, mediaHeight);
         }
         case "directory" ->

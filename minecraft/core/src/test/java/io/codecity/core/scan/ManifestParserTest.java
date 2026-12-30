@@ -61,19 +61,21 @@ class ManifestParserTest {
 
   @ParameterizedTest
   @CsvSource({
-    // Added, and then edited again and again on that same day.
-    "3, '9, 9, 9, 9', 1",
-    "3, '20, 20, 15, 9', 3",
-    "0, '9', 1",
-    // The day it was added is no longer among them.
-    "80, '20, 20, 15', 2",
+    // Added, and then edited again and again within a week.
+    "3, '9, 9, 9, 9', 1, 9",
+    "3, '15, 12, 9, 9', 1, 15",
+    "3, '30, 16, 15, 9', 3, '30, 16, 15'",
+    "0, '9', 1, 9",
+    // Daily work is a new week every seventh day.
+    "14, '14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0', 3, '14, 13, 6'",
     // Nothing says when.
-    "7, '', 8",
+    "7, '', 8, ''",
   })
-  void countsEditsOnOneDayOnce(int edits, String days, int counted) throws Exception {
+  void countsEditsInOneWeekOnce(int edits, String days, int counted, String last)
+      throws Exception {
     FileNode f = file("\"edits\": %d, \"worked_on\": [%s]".formatted(edits, days));
     assertEquals(counted, f.edits());
-    assertEquals(f.workedOn().stream().distinct().toList(), f.workedOn());
+    assertEquals("[" + last + "]", f.workedOn().toString());
   }
 
   @Test

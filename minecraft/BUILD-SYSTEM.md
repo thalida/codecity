@@ -20,10 +20,10 @@ squeezing a design to fit. The web app's settings stay as they are. Everything e
 - **Floors:** a file has 1 to 32 floors, most of them 1 to 6. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,
   purple, magenta, pink. Never white, black, brown or gray.
-- **Edits:** how many days the file was worked on decides which pack is used, by the **Edit days
-  needed** set in each pack. All commits of one day count once. How close it is to the next pack then decides which palettes it can get,
+- **Edits:** how many weeks the file was worked on decides which pack is used, by the **Edit weeks
+  needed** set in each pack. All commits of one week count once. How close it is to the next pack then decides which palettes it can get,
   by each palette's **Part of the era**.
-- **Work days:** the days it was edited decide how weathered the building is. Quiet years wear it, an
+- **Work weeks:** the weeks it was edited in decide how weathered the building is. Quiet years wear it, an
   edit repairs part of that, and reaching a new era builds it anew.
 - **The front**, with its one main door, faces the street.
 
@@ -172,11 +172,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 1. Only blocks from the plain game, placed the way the game allows. Nothing floats by accident, no accidental
    gaps, nothing that falls or grows.
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
-   (glass with a label of its own, such as a hologram, keeps its own color), with the game's invisible light right behind it. The mod draws the
-   glass glowing, as brightly as that light. Everything else inside is solid black, so a hole
-   in an old wall shows black too. Windows go dark one after another as the
-   file ages, and all are by 50, when the first holes come.
-   `tools/write.py` does this for every style, and each palette says how bright the light is at each
+   (glass with a label of its own, such as a hologram, keeps its own color), with a white glowing block right behind it. Everything else inside is solid black, so a hole
+   in an old wall shows black too. Windows go gray and then black one after
+   another as the file ages. None still glow by 50, when the first holes come.
+   `tools/write.py` does this for every style, and each palette says which blocks are behind the glass at each
    age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
    clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.

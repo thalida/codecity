@@ -89,9 +89,9 @@ block's spot gives that block its label.
 `mod/src/main/java/io/codecity/mod/pack/` turns a pack and a file into blocks, for
 the editor's Preview and for real cities alike.
 
-**Which pack a file gets** goes by how many days it was worked on, so a city is upgraded as
-people work on it: medieval, then Victorian at 3 days, art deco at 5, Modern (the pack
-`tech`) at 9 and Aetherpunk (`neon`) at 17. However many commits a day has, it counts once, and the day a file was added is the first. Each pack says how many days a file needs for it,
+**Which pack a file gets** goes by how many weeks it was worked on, so a city is upgraded as
+people work on it: medieval, then Victorian at 2 weeks, art deco at 4, Modern (the pack
+`tech`) at 7 and Aetherpunk (`neon`) at 12. However many commits a week has, it counts once, and the week a file was added in is the first. A week starts with the first commit after the last one is over. Each pack says how many weeks a file needs for it,
 so a new one joins in by having a number, and one without isn't used. A file only ever gets more of them, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
@@ -99,7 +99,7 @@ is moved.
 **How worn a building is** goes by how long nobody touched its file. Nothing shows until it passes
 **Looks new until**, and until then its card says Fresh. An edit repairs part of that wear (**Wear an edit repairs**), so one fix after three quiet years doesn't make it look
 new but a few do. The edit that takes a file to a new era builds it anew, and it wears from
-that day on. `Wear` works it out from the days CodeCity says each file was worked on.
+that day on. `Wear` works it out from the last day of work in each of those weeks.
 
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
 just got there) to 0 (files about to get to the next). The packs here have an Early and a

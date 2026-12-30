@@ -201,10 +201,6 @@ public final class SettingsLoader {
     return nameFade("FILE_ICONS");
   }
 
-  public static WindowLook windows() {
-    return new WindowLook(number(world, "WINDOWS", "GLOW"), number(world, "WINDOWS", "PALE"));
-  }
-
   private static NameFade nameFade(String group) {
     return new NameFade(
         number(world, group, "FADE_FROM"), number(world, group, "FADE_TO"),

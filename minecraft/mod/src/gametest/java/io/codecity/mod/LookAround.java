@@ -679,29 +679,19 @@ public final class LookAround implements FabricClientGameTest {
       }
   }
 
-  /** Every style in the city's own light, new to old, with the windows as the game draws them too. */
+  /** A few styles up close in the city's own light, as their windows go from new to worn. */
   private static void windows(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
     int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
-    for (int style = 0; style < styles; style++)
-      for (int age : new int[] {0, 50, 100}) {
-        int row = style;
-        String color = age == 50 ? "blue" : "lime";
-        // As the game draws them, glowing in their own color, and white.
-        for (double[] look : new double[][] {{0, 0}, {1, 0.35}, {1, 1}}) {
-          game.runOnClient(
-              mc -> {
-                WorldSettings s = WorldSettings.shipped();
-                s.set(new WorldSettings.Field("WINDOWS", "GLOW"), look[0]);
-                s.set(new WorldSettings.Field("WINDOWS", "PALE"), look[1]);
-                s.use();
-              });
-          int all = world.getServer().computeOnServer(s -> houses(s, row, 15, 3, color, age));
-          if (all == 0) continue;
-          fly(game, world, Math.min(all, 60) / 2.0, HIGH + 7, 46, 180, 0);
-          game.waitTicks(20);
-          shoot(game, "windows-%d-%03d-%.0f".formatted(style, age, 100 * look[0] * (1 + look[1])));
-        }
+    List<String> colors = List.of("yellow", "blue", "pink");
+    for (int n = 0; n < colors.size(); n++)
+      for (int age : new int[] {0, 30, 60}) {
+        int style = n * (styles - 1) / (colors.size() - 1);
+        String color = colors.get(n);
+        int all = world.getServer().computeOnServer(s -> houses(s, style, 15, 3, color, age));
+        if (all == 0) continue;
+        fly(game, world, Math.min(all, 36) / 2.0, HIGH + 8, 38, 180, 0);
+        shoot(game, "windows-%d-%03d".formatted(style, age));
       }
   }
 

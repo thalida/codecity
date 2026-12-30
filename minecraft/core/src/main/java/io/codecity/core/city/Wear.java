@@ -30,7 +30,7 @@ final class Wear {
     return 100 * days / (days + Math.max(1, settings.halfLifeDays()));
   }
 
-  /** The days it was worked on, latest first, back to the one its building went up on. */
+  /** The weeks it was worked on, latest first, back to the one its building went up in. */
   private static List<Integer> sinceBuilt(FileNode file, Eras eras) {
     List<Integer> days = file.workedOn();
     int edits = file.edits() == null ? 0 : file.edits();
