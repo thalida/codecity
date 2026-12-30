@@ -509,12 +509,14 @@ public final class SettingsLoader {
         value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
             ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
             : 0,
+        number(world, own, "RING"),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
         number(world, own, "TRAIL"),
         number(world, own, "SPARKLES"),
         number(world, own, "SPARKLE_SIZE"),
         number(world, own, "SPARKLE_WHITE"),
+        number(world, own, "SPARKLE_COLORS"),
         number(world, own, "SPARKLE_DRIFT"));
   }
 

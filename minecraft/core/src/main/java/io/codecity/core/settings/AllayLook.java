@@ -15,19 +15,22 @@ package io.codecity.core.settings;
  * @param tilt how far their paths can lean, in degrees
  * @param trees how many trees have theirs drawn at once
  * @param line how thick the line along the path of one is, in blocks, or 0 for none
+ * @param ring how solid that line is, from 0 to 1
  * @param growsFrom from this many blocks away sparkles and lines stay as big to the eye
  * @param seen from how many blocks away they begin to show
  * @param trail how much of a whole loop the sparkles go back
  * @param sparkles how many there are on every block of it
  * @param sparkle how big one starts, in blocks
  * @param white how white it is then, from 0 to 1, before it turns into its own color
+ * @param hues how far its color can be from its author's, in degrees
  * @param drift how far one floats off before it goes out, in blocks
  */
 public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double tilt, int trees, double line, double growsFrom,
-    double seen, double trail, double sparkles, double sparkle, double white, double drift) {
+    double near, double far, double tilt, int trees, double line, double ring,
+    double growsFrom, double seen, double trail, double sparkles,
+    double sparkle, double white, double hues, double drift) {
 
   /** How much bigger something thin is drawn this many blocks away. */
   public double grows(double away) {

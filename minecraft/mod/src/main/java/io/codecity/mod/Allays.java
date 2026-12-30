@@ -318,7 +318,7 @@ public final class Allays {
       List<List<Sparkle>> out, AllayLook look, double now, double away, double seen,
       Path path, Vector3f foot) {
     if (look.trail() == 0) return;
-    int color = color(path.who);
+    int hue = author(path.who).hue();
     double loop = 2 * Math.PI * path.orbit.far();
     int places = look.places(loop, away);
     // From its back on, so they don't cover it.
@@ -345,6 +345,8 @@ public final class Allays {
       int clear = (int) (255 * seen * Math.clamp(light, 0, 1));
       if (clear == 0) continue;
       float half = (float) (look.sparkle() * grows * (1 - age / 2) / 2);
+      int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
+      int color = ARGB.opaque(AuthorColors.of(hue + near));
       int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
       out.get((int) (age * GLITTER.size())).add(new Sparkle(at, half, ARGB.color(clear, own)));
     }
@@ -353,7 +355,7 @@ public final class Allays {
   /** The whole path of one, like the line around its tree. */
   private static void line(
       PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vector3f foot, double lit) {
-    int color = ARGB.color((int) (255 * lit), SettingsLoader.hover().color());
+    int color = ARGB.color((int) (255 * lit * look.ring()), SettingsLoader.hover().color());
     Vector3f was = path.at(0).add(foot);
     Vector3f wasOut = side(path, 0, was, look);
     for (int i = 1; i <= PIECES; i++) {

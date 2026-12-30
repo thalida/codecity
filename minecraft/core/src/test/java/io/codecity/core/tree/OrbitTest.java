@@ -16,7 +16,7 @@ class OrbitTest {
   void clearsTheLeavesItPassesAndNoMore() {
     for (int month = 0; month < 12; month++)
       for (double share : new double[] {0.3, 0.6, 0.9})
-        for (double tilt : new double[] {0, 0.25}) {
+        for (double tilt : new double[] {0, 0.25, 0.6}) {
           Set<Spot> tree = Tree.grow(month, 30, 24, LOOK.form(0.9, month + 0.5)).keySet();
           Orbit orbit = Orbit.around(tree, 30 * share, tilt, 1);
           double nearest = Double.MAX_VALUE;
