@@ -28,7 +28,7 @@ public record BlockRect(int minX, int minZ, int maxX, int maxZ) {
   }
 
   /**
-   * What is left of a strip where something wider crosses it, or runs into its end: the longer side.
+   * What is left of a strip that something crosses, or that runs into it: the longer side.
    *
    * @param along whether the strip runs from west to east
    */
