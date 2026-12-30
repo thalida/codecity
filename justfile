@@ -198,6 +198,10 @@ mc-pack-check style: (mc-pack-draw style)
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
 
+# Draw the shapes of allays' sparkles into the mod's picture of them.
+mc-sparkles:
+    @python3 minecraft/studio/tools/sparkles.py
+
 # Draw shipped drawings flat, without the game: OUT.png STYLE/NAME ...
 mc-pack-flat out +names:
     @cd minecraft/studio && python3 tools/flat.py {{out}} {{names}}

@@ -26,7 +26,7 @@
     },
     "NAME_SIZE": {
       "kind": "slider",
-      "default": 6,
+      "default": 5,
       "label": "Map name size",
       "tip": "How tall street names on the map can get. The whole map is 128 tall. At 0 there are none on the ground.",
       "min": 0,
@@ -89,7 +89,7 @@
     },
     "FAR_NAME_SIZE": {
       "kind": "slider",
-      "default": 9,
+      "default": 5,
       "label": "Map name size from above",
       "tip": "How tall street names get as you fly up, or look at the whole city. The biggest streets keep theirs when not all fit.",
       "min": 0,
@@ -3017,9 +3017,18 @@
     },
     "TRAIL": {
       "kind": "slider",
-      "default": 0.7,
-      "label": "Sparkle trail",
-      "tip": "How much of its loop around the tree the sparkles behind an allay cover. At 1 they go all the way around, and at 0 there are none.",
+      "default": 0.85,
+      "label": "Trail of big allays",
+      "tip": "How much of its loop around the tree the sparkles behind the biggest allay cover. At 1 they go all the way around, and at 0 there are none. The others are in between the biggest and the smallest, by their size.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "TRAIL_SMALL": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Trail of small allays",
+      "tip": "The same for the smallest allay, whose author made the fewest commits.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -3035,21 +3044,63 @@
     },
     "SPARKLES": {
       "kind": "slider",
-      "default": 2,
-      "label": "Sparkles per block",
-      "tip": "How many sparkles an allay leaves on every block it flies.",
+      "default": 2.5,
+      "label": "Sparkles of big allays",
+      "tip": "How many sparkles the biggest allay leaves on every block it flies.",
+      "min": 0.5,
+      "max": 8,
+      "step": 0.5
+    },
+    "SPARKLES_SMALL": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Sparkles of small allays",
+      "tip": "How many sparkles the smallest allay leaves on every block it flies.",
       "min": 0.5,
       "max": 8,
       "step": 0.5
     },
     "SPARKLE_SIZE": {
       "kind": "slider",
-      "default": 0.16,
-      "label": "Sparkle size",
-      "tip": "How big a sparkle starts, in blocks.",
+      "default": 0.22,
+      "label": "Sparkle size of big allays",
+      "tip": "How big a sparkle of the biggest allay starts, in blocks.",
       "min": 0.05,
       "max": 1,
       "step": 0.01
+    },
+    "SPARKLE_SMALL": {
+      "kind": "slider",
+      "default": 0.11,
+      "label": "Sparkle size of small allays",
+      "tip": "How big a sparkle of the smallest allay starts, in blocks.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
+    "LINGER": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Sparkles of big allays linger",
+      "tip": "How long sparkles of the biggest allay stay bright before they go out. At 1 they fade evenly, higher keeps them bright for longer, and lower dims them right away.",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.1
+    },
+    "LINGER_SMALL": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Sparkles of small allays linger",
+      "tip": "The same for the smallest allay.",
+      "min": 0.2,
+      "max": 4,
+      "step": 0.1
+    },
+    "SHAPES": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Sparkle shapes",
+      "tip": "Every author's sparkles have a shape of their own, like a star or a ring. In a big repo some share one. Off, all have Minecraft's own glitter."
     },
     "SPARKLE_WHITE": {
       "kind": "slider",

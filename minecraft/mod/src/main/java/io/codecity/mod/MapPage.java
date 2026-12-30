@@ -61,7 +61,7 @@ record MapPage(
                       .findFirst()
                       .map(this::color)
                       .orElse(colors.paper());
-              edge(b, grow(b, LINE), color);
+              edge(b, grow(b, LINE), color, true);
               flat(b, 4.2f * STEP, color);
             });
   }
@@ -73,14 +73,16 @@ record MapPage(
   }
 
   /** What is around a street: a line of ink, or its light on the ground at night. */
-  private void edge(MapView.Box on, MapView.Box line, int road) {
+  private void edge(MapView.Box on, MapView.Box line, int road, boolean along) {
     if (!colors.night()) {
       flat(line, 3 * STEP, colors.ink());
       return;
     }
     double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
     int light = ARGB.color((int) (255 * colors.glow() * 0.3), road);
-    for (int i = 1; i <= 3; i++) flat(grow(on, reach * 0.35 * i), (2.6f + 0.1f * i) * STEP, light);
+    // A street and the one it leaves run different ways, so where they meet neither light flickers.
+    float low = along ? 1.9f : 2.2f;
+    for (int i = 1; i <= 3; i++) flat(grow(on, reach * 0.35 * i), (low + 0.6f * i) * STEP, light);
   }
 
   /** A commit's tree from above: round leaves, lit from one side. */
@@ -216,7 +218,7 @@ record MapPage(
                                 on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
                             : new MapView.Box(
                                 on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
-                    if (seen) edge(on, wide, color);
+                    if (seen) edge(on, wide, color, s.along());
                     else flat(wide, 3 * STEP, colors.sketch());
                     flat(on, 4 * STEP, seen || !colors.night() ? color : colors.faint());
                   });

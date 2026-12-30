@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.codecity.core.city.AuthorColors;
+import io.codecity.core.city.AuthorShapes;
+import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.Trees;
 import io.codecity.core.scan.Author;
 import io.codecity.core.settings.AllayLook;
@@ -15,8 +17,10 @@ import io.codecity.core.tree.CityTree;
 import io.codecity.core.tree.Orbit;
 import io.codecity.core.tree.Swoop;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
@@ -67,6 +71,9 @@ public final class Allays {
           .mapToObj(n -> Identifier.withDefaultNamespace("textures/particle/glitter_" + n + ".png"))
           .toList()
           .reversed();
+  /** Shapes side by side, each as wide as it is high. */
+  private static final Identifier SHAPES = CodeCityMod.id("textures/sparkles.png");
+  private static final FileIcons.Spot WHOLE = new FileIcons.Spot(0, 0, 1, 1);
   static final Identifier BLUE =
       Identifier.withDefaultNamespace("textures/entity/allay/allay.png");
   /** The same without its own blue, which would muddy the color of an author. */
@@ -81,6 +88,8 @@ public final class Allays {
   /** The last one a server told of, or null. */
   private static CityForest forest;
   private static final Map<String, Author> AUTHORS = new HashMap<>();
+  private static final Map<String, Integer> SHAPE_OF = new HashMap<>();
+  private static int shapes;
   private static final Map<CityTree, CityForest.Standing> STANDING = new HashMap<>();
   private static final Map<CityTree, CompletableFuture<List<Path>>> PATHS = new HashMap<>();
   private static AllayLook pathsBy;
@@ -140,14 +149,38 @@ public final class Allays {
     forest = now;
     near = List.of();
     AUTHORS.clear();
+    SHAPE_OF.clear();
     STANDING.clear();
     PATHS.clear();
     now.authors().forEach(a -> AUTHORS.put(a.name(), a));
+    shapes = shapes();
+    SHAPE_OF.putAll(AuthorShapes.of(now.authors(), shapes));
     now.trees().forEach(t -> STANDING.put(t.tree(), t));
     busiest = now.authors().stream().mapToInt(Author::commits).max().orElse(1);
     trees =
         new Trees(
             now.trees().stream().map(CityForest.Standing::tree).toList(), SettingsLoader.trees());
+  }
+
+  /** How many shapes the picture has, as a resource pack can have more. */
+  private static int shapes() {
+    return Safely.make(
+        PART,
+        () -> {
+          try (var in = Minecraft.getInstance().getResourceManager().open(SHAPES);
+              NativeImage all = NativeImage.read(in)) {
+            return Math.max(1, all.getWidth() / all.getHeight());
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        },
+        1);
+  }
+
+  /** The shape of someone's sparkles, on the picture of them all. */
+  private static FileIcons.Spot shape(String author) {
+    int at = SHAPE_OF.computeIfAbsent(author, a -> AuthorShapes.own(a, shapes));
+    return new FileIcons.Spot((float) at / shapes, 0, (at + 1f) / shapes, 1);
   }
 
   private static boolean isHere(CityForest which) {
@@ -222,7 +255,7 @@ public final class Allays {
   }
 
   /** A square that always faces the eye. */
-  private record Sparkle(Vector3f at, float half, int color) {}
+  private record Sparkle(Vector3f at, float half, int color, FileIcons.Spot part) {}
 
   private static void draw(LevelSubmitContext frame) {
     AllayLook look = SettingsLoader.allays();
@@ -231,7 +264,7 @@ public final class Allays {
     double now = Util.getMillis() / 1000.0;
     var nearest = Nearest.of(near, Allays::middle, t -> true, camera.pos, look.trees());
     var shown = Hover.with(nearest, CityForest.Standing.class, Allays::middle, camera.pos);
-    List<List<Sparkle>> sparkles = GLITTER.stream().<List<Sparkle>>map(g -> new ArrayList<>()).toList();
+    Map<Identifier, List<Sparkle>> sparkles = new LinkedHashMap<>();
     for (var n : shown) {
       double lit = Hover.of(n.what());
       double clear = Math.max(lit, Math.min(n.clear(), look.clear(n.away(), over(n))));
@@ -245,13 +278,11 @@ public final class Allays {
     var to = frame.submitNodeCollector();
     Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, 1, 0));
-    for (int i = 0; i < GLITTER.size(); i++) {
-      List<Sparkle> some = sparkles.get(i);
-      if (!some.isEmpty())
-        to.submitCustomGeometry(
-            frame.poseStack(), RenderTypes.text(GLITTER.get(i)),
-            (p, quads) -> some.forEach(s -> square(p, quads, s, right, up)));
-    }
+    sparkles.forEach(
+        (picture, some) ->
+            to.submitCustomGeometry(
+                frame.poseStack(), RenderTypes.text(picture),
+                (p, quads) -> some.forEach(s -> square(p, quads, s, right, up))));
   }
 
   /** How many blocks someone is over the top of a tree. */
@@ -341,12 +372,14 @@ public final class Allays {
 
   /** Sparkles stay where an allay left them, and go out in the order it did. */
   private static void trail(
-      List<List<Sparkle>> out, AllayLook look, double now, double away, double seen,
+      Map<Identifier, List<Sparkle>> out, AllayLook look, double now, double away, double seen,
       Path path, Vector3f foot) {
-    if (look.trail() == 0) return;
+    AllayLook.Trail trail = look.trail(share(path.who));
+    if (trail.length() == 0) return;
+    FileIcons.Spot part = look.shapes() ? shape(path.who) : WHOLE;
     int hue = author(path.who).hue();
     double loop = 2 * Math.PI * path.orbit.far();
-    int places = look.places(loop, away);
+    int places = look.places(trail, loop, away);
     double grows = look.grows(away);
     // As long after each other, so they are farther apart where it flew fast.
     double even = even(look, now, path);
@@ -354,7 +387,7 @@ public final class Allays {
     // From its back on, so they don't cover it.
     double back = path.swoop.turn(even) - size(look, path.who) / 2 / path.orbit.far();
     double from = passed - path.swoop.even(back) / (2 * Math.PI) * places;
-    double many = places * look.trail();
+    double many = places * trail.length();
     for (long place = (long) Math.floor(passed - from); passed - place < many; place--) {
       double age = (passed - place) / many;
       long spot = Math.floorMod(place, (long) places) * (Integer.MAX_VALUE / places);
@@ -369,14 +402,16 @@ public final class Allays {
           (float) (drift * (2 * luck.nextDouble() - 1)),
           (float) (drift * (2 * luck.nextDouble() - 1)),
           (float) (drift * (2 * luck.nextDouble() - 1)));
-      double light = look.light(now, luck.nextDouble(2 * Math.PI)) * (1 - age);
+      double light = look.light(now, luck.nextDouble(2 * Math.PI)) * trail.left(age);
       int clear = (int) (255 * Math.clamp(seen * light, 0, 1));
       if (clear == 0) continue;
-      float half = (float) (look.sparkle() * grows * (1 - age / 2) / 2);
+      float half = (float) (trail.sparkle() * grows * (1 - age / 2) / 2);
       int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
       int color = ARGB.opaque(AuthorColors.of(hue + near));
       int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
-      out.get((int) (age * GLITTER.size())).add(new Sparkle(at, half, ARGB.color(clear, own)));
+      Identifier picture = look.shapes() ? SHAPES : GLITTER.get((int) (age * GLITTER.size()));
+      out.computeIfAbsent(picture, k -> new ArrayList<>())
+          .add(new Sparkle(at, half, ARGB.color(clear, own), part));
     }
   }
 
@@ -390,7 +425,9 @@ public final class Allays {
               p, s.at.x + right.x * x + up.x * y, s.at.y + right.y * x + up.y * y,
               s.at.z + right.z * x + up.z * y)
           .setColor(s.color)
-          .setUv(c[0], 1 - c[1])
+          .setUv(
+              c[0] == 0 ? s.part.left() : s.part.right(),
+              c[1] == 0 ? s.part.bottom() : s.part.top())
           .setLight(LightCoordsUtil.FULL_BRIGHT);
     }
   }

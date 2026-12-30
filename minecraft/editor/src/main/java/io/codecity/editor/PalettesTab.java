@@ -21,6 +21,7 @@ final class PalettesTab extends EditorScreen.Tab {
     PAGES.put(Rows.LABELS, "Blocks");
     PAGES.put(Rows.WALLS, "Wall colors");
     PAGES.put(Rows.WINDOWS, "Window colors");
+    PAGES.put(Rows.LIGHTS, "Window light");
   }
 
   /** One block in the table. */
@@ -118,6 +119,10 @@ final class PalettesTab extends EditorScreen.Tab {
       if (page == Rows.WALLS)
         y = ui.lines(
             "A color left empty uses its own concrete, wool and terracotta.", x, y + 6, w,
+            Look.HINT);
+      if (page == Rows.LIGHTS)
+        y = ui.lines(
+            "A color left empty uses the blocks of the \"window light\" label.", x, y + 6, w,
             Look.HINT);
       ui.button(
           "Use these for every palette", x, y + 6, 160, Ui.Style.PLAIN,

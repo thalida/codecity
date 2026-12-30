@@ -19,6 +19,8 @@ public final class Palette {
   public static final String WALL = "wall color";
 
   public static final String WINDOW = "window";
+  /** What glows behind the glass, which can suit the file's color too. */
+  public static final String LIGHT = "window light";
   private static final String AIR = "air";
 
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
@@ -35,6 +37,7 @@ public final class Palette {
     labels(pack, name);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
+    if (rows.containsKey(LIGHT)) read(pack, name, Rows.LIGHTS, color, LIGHT);
   }
 
   private Palette(double age, int patch) {

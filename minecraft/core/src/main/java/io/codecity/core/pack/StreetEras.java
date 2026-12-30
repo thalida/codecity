@@ -18,7 +18,26 @@ public final class StreetEras {
 
   private final Eras eras;
   private final double near;
-  private final Map<String, Integer> edits = new HashMap<>();
+  private final Map<String, Common> edits = new HashMap<>();
+
+  /** What made a street the style it is. */
+  public enum Why {
+    COMMON("most common inside"),
+    NEAR("closest to most files inside"),
+    PARENT("like the street it leaves");
+
+    private final String says;
+
+    Why(String says) {
+      this.says = says;
+    }
+
+    public String says() {
+      return says;
+    }
+  }
+
+  private record Common(int edits, Why why) {}
 
   /**
    * @param near what a file counts for in a style next to its own, from 0, nothing, to 1, as much as
@@ -40,30 +59,45 @@ public final class StreetEras {
   }
 
   /** The middle one of the counts that are in the style with the highest score. */
-  private int common(List<Integer> counts) {
+  private Common common(List<Integer> counts) {
     Map<Integer, List<Integer>> styles = new HashMap<>();
     for (Integer n : counts) styles.computeIfAbsent(eras.style(n), k -> new ArrayList<>()).add(n);
     int best = -1;
-    double most = 0;
+    double top = 0;
     for (int style : styles.keySet().stream().sorted().toList()) {
       double score = 0;
       for (var other : styles.entrySet())
         score += other.getValue().size() * Math.pow(near, Math.abs(other.getKey() - style));
       // Of two that score the same, the newer one.
-      if (best >= 0 && score < most - SAME) continue;
+      if (best >= 0 && score < top - SAME) continue;
       best = style;
-      most = score;
+      top = score;
     }
     List<Integer> own = styles.get(best).stream().sorted().toList();
-    return own.get(own.size() / 2);
+    int most = styles.values().stream().mapToInt(List::size).max().orElse(0);
+    return new Common(own.get(own.size() / 2), own.size() == most ? Why.COMMON : Why.NEAR);
   }
 
   /** The edits a street goes by. One without files goes by the street it leaves. */
   public Integer edits(String path) {
+    Common found = edits.get(from(path));
+    return found == null ? null : found.edits();
+  }
+
+  /** Why a street has its style, or null if no file says. */
+  public Why why(String path) {
+    String from = from(path);
+    Common found = edits.get(from);
+    if (found == null) return null;
+    return from.equals(path) ? found.why() : Why.PARENT;
+  }
+
+  /** The nearest street it can go by, itself if possible. */
+  private String from(String path) {
     String at = path;
     while (!edits.containsKey(at) && !at.equals(LayoutEngine.ROOT_PATH))
       at = LayoutEngine.parentPath(at);
-    return edits.get(at);
+    return at;
   }
 
   public Eras eras() {

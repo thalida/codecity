@@ -27,6 +27,19 @@ class PaletteTest {
     return pack;
   }
 
+  @Test
+  void theLightInAWindowSuitsTheFilesColor() {
+    PackDraft pack = pack();
+    pack.addLabel(Palette.LIGHT);
+    pack.addRow("One", Palette.LIGHT);
+    pack.setBlocks("One", Rows.LABELS, Palette.LIGHT, 0, List.of(new Choice("plain", 100)));
+    pack.setBlocks("One", Rows.LIGHTS, "red", 0, List.of(new Choice("warm", 100)));
+    for (var lit : Map.of("red", "warm", "blue", "plain").entrySet())
+      assertEquals(
+          Optional.of(lit.getValue()),
+          new Palette(pack, "One", lit.getKey(), 0).block(Palette.LIGHT, 7, 1, 2, 3));
+  }
+
   private static final int SIDE = 40;
 
   private static double share(double age, String label, String block) {

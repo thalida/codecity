@@ -663,10 +663,14 @@ public final class SettingsLoader {
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
         number(world, own, "SEEN_ABOVE"),
-        number(world, own, "TRAIL"),
+        new AllayLook.Trail(
+            number(world, own, "TRAIL_SMALL"), number(world, own, "SPARKLES_SMALL"),
+            number(world, own, "SPARKLE_SMALL"), number(world, own, "LINGER_SMALL")),
+        new AllayLook.Trail(
+            number(world, own, "TRAIL"), number(world, own, "SPARKLES"),
+            number(world, own, "SPARKLE_SIZE"), number(world, own, "LINGER")),
+        value(world, own, "SHAPES").getAsBoolean(),
         number(world, own, "TRAIL_LIT"),
-        number(world, own, "SPARKLES"),
-        number(world, own, "SPARKLE_SIZE"),
         number(world, own, "SPARKLE_WHITE"),
         number(world, own, "SPARKLE_COLORS"),
         number(world, own, "SPARKLE_DRIFT"));

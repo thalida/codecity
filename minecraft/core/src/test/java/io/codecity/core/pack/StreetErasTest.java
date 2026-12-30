@@ -55,6 +55,16 @@ class StreetErasTest {
   }
 
   @Test
+  void aStreetSaysWhyItHasItsStyle() {
+    style(0.5, 4, 3, 3);
+    assertEquals(StreetEras.Why.NEAR, new StreetEras(files, ERAS, 0.5).why("a"));
+    StreetEras plain = new StreetEras(files, ERAS, 0);
+    assertEquals(StreetEras.Why.COMMON, plain.why("a"));
+    assertEquals(StreetEras.Why.PARENT, plain.why("a/empty"));
+    assertEquals(null, new StreetEras(List.of(), ERAS, 0).why("a"));
+  }
+
+  @Test
   void aStreetWithoutFilesGoesByTheOneItLeaves() {
     file("a/one", 3);
     file("b/two", null);

@@ -59,7 +59,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'pond':{100:['mud']},
  'path':{'patch':3,0:[('dirt_path',70),('gravel',15),('coarse_dirt',15)],50:[('dirt_path',35),('gravel',20),('coarse_dirt',30),('moss_block',15)],100:[('dirt_path',20),('gravel',20),('coarse_dirt',30),('moss_block',30)]},
  'path edge':{'patch':2,0:[('dirt_path',35),('coarse_dirt',35),('grass_block',30)],50:[('dirt_path',10),('coarse_dirt',35),('grass_block',55)],100:[('coarse_dirt',35),('grass_block',65)]},
- 'road':{'patch':3,0:[('packed_mud',10),(CO,55),(AN,25),('gravel',10)],50:[('packed_mud',5),(CO,35),(AN,15),('gravel',10),(MC,25),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
+ 'road':{'patch':3,0:[('packed_mud',10),(CO,55),(AN,25),('gravel',10)],50:[('packed_mud',10),(CO,35),(AN,15),('gravel',10),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
  'road edge':{'patch':1,0:[(SB,45),(CO,55)],50:[(SB,25),(CO,30),(CB,25),(MB,20)],100:[(SB,10),(CO,10),(CB,30),(MB,50)]},
  'road middle':{'patch':1,0:[(SB,45),(CO,30),(AN,25)],50:[(SB,25),(CO,20),(AN,15),(CB,25),(MC,15)],100:[(SB,10),(CO,10),(AN,10),(CB,25),(MC,45)]},
  # Moss blocks are part of the road itself, and moss carpet lies over and around them. They share a patch size and moss comes

@@ -20,10 +20,10 @@ import io.codecity.core.tree.Swoop;
  * @param growsFrom from this many blocks away sparkles stay as big to the eye
  * @param seen from how many blocks away they begin to show
  * @param above how many blocks farther for each that someone is over the top of their tree
- * @param trail how much of a whole loop the sparkles go back
+ * @param small the trail of the smallest one
+ * @param big the trail of the biggest. The others are in between, by their size
+ * @param shapes whether each author's sparkles have their own shape
  * @param lit how many times brighter they are around a tree someone looks at
- * @param sparkles how many there are on every block of it
- * @param sparkle how big one starts, in blocks
  * @param white how white it is then, from 0 to 1, before it turns into its own color
  * @param hues how far its color can be from its author's, in degrees
  * @param drift how far one floats off before it goes out, in blocks
@@ -32,8 +32,38 @@ public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, int trees, double dash,
-    double growsFrom, double seen, double above, double trail, double lit, double sparkles,
-    double sparkle, double white, double hues, double drift) {
+    double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
+    double lit, double white, double hues, double drift) {
+
+  /**
+   * The sparkles behind one allay.
+   *
+   * @param length how much of a whole loop they go back
+   * @param sparkles how many there are on every block of it
+   * @param sparkle how big one starts, in blocks
+   * @param lingers how long they stay bright, where 1 is fading evenly
+   */
+  public record Trail(double length, double sparkles, double sparkle, double lingers) {
+    /** How bright one still is, from 1 for a new one to 0. */
+    public double left(double age) {
+      return 1 - Math.pow(Math.clamp(age, 0, 1), lingers);
+    }
+
+    private Trail towards(Trail o, double by) {
+      return new Trail(
+          between(length, o.length, by), between(sparkles, o.sparkles, by),
+          between(sparkle, o.sparkle, by), between(lingers, o.lingers, by));
+    }
+  }
+
+  private static double between(double from, double to, double by) {
+    return from + (to - from) * by;
+  }
+
+  /** @param share how many commits an author has, as a share of whoever has the most */
+  public Trail trail(double share) {
+    return small.towards(big, share);
+  }
 
   /** How much bigger something thin is drawn this many blocks away. */
   public double grows(double away) {
@@ -52,7 +82,7 @@ public record AllayLook(
 
   /** @param share how many commits an author has, as a share of whoever has the most */
   public double size(double share) {
-    return least + (most - least) * share;
+    return between(least, most, share);
   }
 
   /**
@@ -78,10 +108,10 @@ public record AllayLook(
   }
 
   /** How many places for sparkles a loop has, where from afar fewer but bigger ones do. */
-  public int places(double loop, double away) {
+  public int places(Trail trail, double loop, double away) {
     // By halves, so the ones that stay don't move when someone comes closer.
     double halves = Math.floor(log2(grows(away)));
-    double close = Math.round(log2(Math.max(1, loop * sparkles)));
+    double close = Math.round(log2(Math.max(1, loop * trail.sparkles)));
     return 1 << (int) Math.max(2, close - halves);
   }
 

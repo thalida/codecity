@@ -288,6 +288,10 @@ public final class LookAround implements FabricClientGameTest {
         maps(game, world);
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("trails")) {
+        trails(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").equals("card")) {
         cards(game, world);
         return;
@@ -830,6 +834,36 @@ public final class LookAround implements FabricClientGameTest {
     Vec3 middle = new Vec3(t.x() + 0.5, foot + t.height() / 2.0, t.z() + 0.5);
     look(game, world, new Vec3(from.x, foot + 1, from.z), middle.subtract(0, 1.6, 0));
     return middle;
+  }
+
+  /** Trails of a small, a middling and a big allay, an arch pointed at, and the map. */
+  private static void trails(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(mc -> mc.options.guiScale().set(3));
+    game.getInput().resizeWindow(1800, 1055);
+    City city = world.getServer().computeOnServer(LookAround::city);
+    game.waitFor(mc -> Allays.isShown(), WAIT_TICKS);
+    List<CityTree> alone =
+        city.trees().stream()
+            .filter(t -> t.commit().authors().size() == 1)
+            .sorted(Comparator.comparingInt(t -> Allays.commits(t.commit().authors().getFirst())))
+            .toList();
+    for (int i : new int[] {0, alone.size() / 3, alone.size() - 1}) {
+      byTree(game, world, city, alone.get(i));
+      String who = alone.get(i).commit().authors().getFirst();
+      CodeCityMod.LOG.info("LOOK trail {} of {}: {} commits", i, alone.size(), Allays.commits(who));
+      pointed(game, "trail-" + i, FileCard::tree);
+    }
+    CityIcons.Street s =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.streets().stream()
+                    .filter(o -> !o.isMain())
+                    .max(Comparator.comparingDouble(CityIcons.Street::width)).orElseThrow());
+    Vec3 out = new Vec3(Math.sin(s.way()), 0, Math.cos(s.way()));
+    Vec3 gate = new Vec3(s.x(), s.ground(), s.z());
+    look(game, world, gate.add(out.scale(12)), new Vec3(gate.x, s.y() - 2, gate.z));
+    pointed(game, "arch", FileCard::street);
+    maps(game, world);
   }
 
   /** The cards on their way in, as slowly as they can go. */

@@ -354,7 +354,7 @@ public final class FileCard {
         headed(
             "Building",
             List.of(
-                era(eras, file.badge(), file.facts().edits()),
+                era(eras, file.badge(), file.facts().edits(), null),
                 wear(file.badge(), file.age(), file.facts().edited()), last)));
   }
 
@@ -372,7 +372,7 @@ public final class FileCard {
         headed(
             "Street",
             List.of(
-                era(eras, s.looks().badge(), null),
+                era(eras, s.looks().badge(), null, s.looks().why()),
                 wear(s.looks().badge(), s.looks().wear(), s.facts().edited()),
                 fog
                     ? List.of(Card.Row.main(null, "Fog", why("left alone longest")))
@@ -449,18 +449,19 @@ public final class FileCard {
 
   /** What made something what it is, to go after that, unless nobody knows. */
   private static String why(String why) {
-    return why == null || !SettingsLoader.fileCardWhy() ? "" : BETWEEN + why;
+    return why == null || why.isEmpty() || !SettingsLoader.fileCardWhy() ? "" : BETWEEN + why;
   }
 
   /**
    * The era something is from, how far it got through all of them, and what takes it on.
    *
    * @param edits null for something that has none of its own
+   * @param reason what made it that era instead, or null
    */
-  private static List<Card.Row> era(Timeline eras, Badge now, Integer edits) {
+  private static List<Card.Row> era(Timeline eras, Badge now, Integer edits, String reason) {
     if (now.equals(Badge.NONE) || !SettingsLoader.fileCardEra()) return List.of();
     List<Card.Row> out = new ArrayList<>();
-    String made = edits == null ? null : eras.count(edits);
+    String made = edits == null ? reason : eras.count(edits);
     out.add(Card.Row.main(Card.Mark.item(now.icon()), now.era(), why(made)));
     List<Card.Step> steps = new ArrayList<>();
     for (Badge b : eras.badges()) {

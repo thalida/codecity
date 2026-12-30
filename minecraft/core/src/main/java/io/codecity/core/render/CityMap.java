@@ -5,11 +5,14 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.layout.Axis;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 /**
  * What a map of a city needs to know about it.
@@ -26,6 +29,7 @@ public record CityMap(
   /**
    * One folder.
    *
+   * @param at its road, up to the one it leaves, so no two lie over each other
    * @param along whether it runs east to west
    * @param era the color of the era it is from
    * @param old its place among the city's streets, from 0 for the least worn to 100 for the most
@@ -76,6 +80,8 @@ public record CityMap(
       City city, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
       ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, Relief relief) {
     double[] worn = city.streets().stream().mapToDouble(wear).sorted().toArray();
+    Map<String, CityStreet> byPath =
+        city.streets().stream().collect(Collectors.toMap(CityStreet::path, s -> s));
     double[] ages = city.buildings().stream().mapToDouble(b -> b.age()).sorted().toArray();
     return new CityMap(
         city.name(),
@@ -85,7 +91,7 @@ public record CityMap(
             .map(
                 s ->
                     new Street(
-                        s.base(), s.axis() == Axis.X, s.name(), road.applyAsInt(s),
+                        road(s, byPath), s.axis() == Axis.X, s.name(), road.applyAsInt(s),
                         old(worn, wear.applyAsDouble(s))))
             .toList(),
         city.buildings().stream()
@@ -98,6 +104,11 @@ public record CityMap(
             .toList(),
         city.trees().stream().map(t -> Tree.of(t, leaves.applyAsInt(t))).toList(),
         relief);
+  }
+
+  private static BlockRect road(CityStreet s, Map<String, CityStreet> byPath) {
+    CityStreet from = s.root() ? null : byPath.get(LayoutEngine.parentPath(s.path()));
+    return from == null ? s.base() : s.base().upTo(from.base(), s.axis() == Axis.X);
   }
 
   /** Those as old as each other share a place, and one in between never makes the rest look alike. */

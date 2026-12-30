@@ -158,11 +158,16 @@ public record CityIcons(
             Icon::new);
   }
 
-  /** @param wear how worn a street looks, from 0 (as new) to 100 */
-  public record Looks(Badge badge, double wear) {}
+  /**
+   * @param why what made a street the style it is, or empty
+   * @param wear how worn it looks, from 0 (as new) to 100
+   */
+  public record Looks(Badge badge, String why, double wear) {}
 
   private static final StreamCodec<ByteBuf, Looks> LOOKS =
-      StreamCodec.composite(BADGE, Looks::badge, ByteBufCodecs.DOUBLE, Looks::wear, Looks::new);
+      StreamCodec.composite(
+          BADGE, Looks::badge, ByteBufCodecs.STRING_UTF8, Looks::why, ByteBufCodecs.DOUBLE,
+          Looks::wear, Looks::new);
 
   /**
    * One street, and the names over its entrance.
@@ -322,7 +327,7 @@ public record CityIcons(
         (float) e.out(), own.name(),
         (from == null ? own : from).name(), (float) way,
         own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air(),
-        new Looks(e.badge(), e.wear()));
+        new Looks(e.badge(), e.why(), e.wear()));
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

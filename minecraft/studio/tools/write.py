@@ -35,6 +35,9 @@ DIMS={'window light':{'patch':3,0:['pearlescent_froglight'],50:[('light_gray_con
     'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     'bush tips':{0:['air'],50:['air'],100:[('azalea_leaves',70),('spruce_leaves',15),('air',15)]}}
+# The light that goes best with each color of glass. A pack can say otherwise in its palettes' own 'lights'.
+LIT={'ochre':('orange','yellow'),'verdant':('lime','green','cyan'),'pearlescent':('red','light_blue','blue','purple','magenta','pink')}
+LIGHTS={c:{**{a:v for a,v in DIMS['window light'].items() if a not in OWN},0:[f'{kind}_froglight']} for kind,colors in LIT.items() for c in colors}
 def windows(B,M):
     """All glass without a label of its own in the file's color, a white glow right behind it, and solid black everywhere else inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
@@ -232,6 +235,14 @@ def tidy(ages):
         if under is None: less.append(('air',0)); under=-1
         less[under]=(less[under][0],less[under][1]+100-sum(p for _,p in less)); out[a]=[x for x in less if x[1]]
     return out
+PAVING=re.compile(r'(road|edge|path|lane)\b|door path$')
+LOOSE=('packed_mud','mud','gravel','coarse_dirt','rooted_dirt','moss_block','moss_carpet','leaf_litter')
+def swept(label,ages):
+    """A brand-new street has whole paving and nothing lying on it: mud, gravel and leaves only come with wear."""
+    whole=[(b,p) for b,p in shares(ages.get(0) or []) if not b.startswith(LOOSE)] if PAVING.match(label) and ages.get(0) else []
+    if not whole: return ages
+    kept=sum(p for _,p in whole); even=[(b,p*100//kept) for b,p in whole]
+    even[0]=(even[0][0],even[0][1]+100-sum(p for _,p in even)); return {**ages,0:even}
 SHAPED={l for l,rows in MOSS.items() if all('mossy_' in r[100][-1][0] for r in rows)}  # moss itself has no stairs or slabs
 # The file's own wall, going mossy beside a bush.
 OVERGROWN={0:['wall color'],50:[('wall color',85),('mossy_stone_bricks',15)],100:[('wall color',45),('moss_block',20),('mossy_cobblestone',20),('mossy_stone_bricks',15)]}
@@ -239,8 +250,8 @@ def main(version):
     pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'edits':EDITS,'palettes':{}}
     if EDITS is None: del pack['edits']
     for i,p in enumerate(PALETTES.values()): p['blocks'].update({**DIMS,**{'mossy '+l:rows[i] for l,rows in MOSS.items()},'mossy wall':OVERGROWN})
-    for p in PALETTES.values(): p['blocks'].update({l:tidy(p['blocks'][l]) for l in ROADS if PATHS.match(l) and l in p['blocks']})
-    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows') if k in p}}
+    for p in PALETTES.values(): p['blocks'].update({l:swept(l,tidy(p['blocks'][l])) for l in ROADS if PATHS.match(l) and l in p['blocks']}); p['lights']={**LIGHTS,**p.get('lights',{})}
+    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}')
     open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')

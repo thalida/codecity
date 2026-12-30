@@ -34,6 +34,21 @@ cobwebs, moss and creeping bushes for old age. Its labels are
 cobwebs there are at each age, and the editor can change them. A label can have its own patch size there too: 1
 lets every light fade on its own.
 
+Which light is brightest depends on the glass in front of it, so each file color has its own row
+under `lights` in a palette, and `LIT` in `tools/write.py` says which froglight goes with which. A color
+without a row uses the `window light` label's blocks.
+
+## New streets
+
+A street that was just worked on has whole paving with nothing lying on it. `swept` in
+`tools/write.py` takes mud, gravel, moss and leaves out of every road label at age 0, so they only
+come with wear, and a new street never looks older than its card says.
+
+## Sparkles
+
+`tools/sparkles.py` holds the shapes of the allays' sparkles, one for each author until there are no
+more. Add one there and run `just mc-sparkles`: the mod counts how many the picture has.
+
 ## Backs and sides
 
 `tools/backs.py` makes a building's back plain and its sides a little plainer, so you can tell

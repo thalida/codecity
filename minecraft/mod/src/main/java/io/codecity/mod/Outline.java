@@ -104,7 +104,7 @@ final class Outline {
     int ground = Mth.floor(file.doorY());
     int high = Math.max(1, top(level, r) - ground);
     Skin skin = new Skin(r.maxX() - r.minX(), high, r.maxZ() - r.minZ());
-    blocks(level, r, ground, high, skin, r.minX(), r.minZ());
+    blocks(level, r, ground, high, skin, r.minX(), r.minZ(), true);
     return later(new Vec3(r.minX(), ground, r.minZ()), skin);
   }
 
@@ -117,7 +117,7 @@ final class Outline {
     Skin skin = new Skin(gate.maxX() - gate.minX(), high, gate.maxZ() - gate.minZ());
     int x = gate.minX();
     int z = gate.minZ();
-    blocks(level, gate, ground, high, skin, x, z);
+    blocks(level, gate, ground, high, skin, x, z, false);
     skin.add(r.minX() - x, -ROAD, r.minZ() - z, r.maxX() - x, 0, r.maxZ() - z);
     return later(new Vec3(x, ground, z), skin);
   }
@@ -148,16 +148,32 @@ final class Outline {
     return !solid.isEmpty() && (at.getY() > ground || solid.max(Direction.Axis.Y) > THIN);
   }
 
-  /** Everything that stands on some ground. */
+  /** Whether it is too slim to be part of a wall or an arch, like a lamp or its chain. */
+  private static boolean slim(Level level, BlockPos at, BlockState state) {
+    var shape = state.getShape(level, at);
+    if (shape.isEmpty()) return true;
+    AABB b = shape.bounds();
+    return b.getXsize() < 1 && b.getZsize() < 1;
+  }
+
+  /**
+   * Everything that stands on some ground.
+   *
+   * @param hanging whether that goes for lamps and the like that only hang from it too
+   */
   private static void blocks(
-      Level level, BlockRect r, int ground, int high, Skin skin, int left, int back) {
+      Level level, BlockRect r, int ground, int high, Skin skin, int left, int back,
+      boolean hanging) {
     BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
     for (int x = r.minX(); x < r.maxX(); x++)
       for (int z = r.minZ(); z < r.maxZ(); z++) {
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        boolean held = true;
         for (int y = ground; y < Math.min(top, ground + high); y++) {
-          if (!stands(level, at.set(x, y, z), ground)) continue;
-          BlockState state = level.getBlockState(at);
+          BlockState state = level.getBlockState(at.set(x, y, z));
+          // Slim things stand on what is under them, or else they hang from what is above.
+          held = !state.isAir() && (held || !slim(level, at, state));
+          if (!stands(level, at, ground) || !hanging && !held) continue;
           int up = y - ground;
           if (state.isCollisionShapeFullBlock(level, at)) {
             skin.add(x - left, up, z - back);

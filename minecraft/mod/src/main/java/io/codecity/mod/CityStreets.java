@@ -84,11 +84,12 @@ final class CityStreets {
    * @param air what it does around whoever walks it
    * @param wear how worn it looks, from 0 (as new) to 100
    * @param style which of the eras it is from
+   * @param why what made it that one, in words, or empty
    * @param era the same from 0 for the oldest of them to 1 for the newest
    */
   record Entrance(
       StreetPlan street, Vec3 top, double out, Air air, Badge badge, double wear, int style,
-      double era) {}
+      String why, double era) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
@@ -129,8 +130,11 @@ final class CityStreets {
       Air air = pack == null ? Air.NONE : pack.air();
       Badge badge = pack == null ? Badge.NONE : pack.badge(style);
       double era = (double) style / Math.max(1, packs.styles().size() - 1);
+      StreetEras.Why why = times == null ? null : times.why(path(p));
       double wear = p.facts().age() * look.wear();
-      entrances.add(new Entrance(p, top, out, air, badge, wear, style, era));
+      entrances.add(
+          new Entrance(
+              p, top, out, air, badge, wear, style, why == null ? "" : why.says(), era));
       if (piece == null) continue;
       if (p.from() == null) {
         Piece plaza = piece(p, Use.PLAZA, new Turned(city.plaza(), p.entrance()), packs, times);
