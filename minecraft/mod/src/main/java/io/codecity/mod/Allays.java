@@ -58,7 +58,7 @@ public final class Allays {
   private static final int LOOKS_EVERY = 10;
   /** How many more are kept than are drawn, for whoever is quick in between. */
   private static final double SPARE = 1.2;
-  /** How many straight pieces the line along a path is made of. */
+  /** How many straight pieces the line along a path is made of on each round. */
   private static final int PIECES = 96;
   /** The pictures the game's own sparkles go through as they go out. */
   private static final List<Identifier> GLITTER =
@@ -179,11 +179,17 @@ public final class Allays {
     List<Path> out = new ArrayList<>();
     for (String who : tree.commit().authors()) {
       SplittableRandom own = new SplittableRandom(tree.seed() * 31 + who.hashCode());
-      double phase = own.nextDouble(2 * Math.PI);
+      Orbit.Wave wave = look.shapes().pick(own.nextDouble(), tree.height());
+      // One that winds around the whole tree has its middle there too, and leans nowhere.
+      boolean winds = wave.rounds() > 1;
+      double phase = own.nextDouble(2 * Math.PI * wave.rounds());
       double wide = Mth.lerp(own.nextDouble(), look.near(), look.far());
       double high = tree.height() * Mth.lerp(own.nextDouble(), look.low(), look.high());
       double tilt = Math.toRadians(look.tilt() * (2 * own.nextDouble() - 1));
-      Orbit orbit = Orbit.around(parts, high, tilt, own.nextDouble(2 * Math.PI));
+      Orbit orbit =
+          Orbit.around(
+              parts, winds ? tree.height() / 2 : high, winds ? 0 : tilt,
+              own.nextDouble(2 * Math.PI), wave);
       out.add(new Path(who, orbit.times(wide, size(look, who)), phase, own.nextBoolean() ? 1 : -1));
     }
     return out;
@@ -319,21 +325,23 @@ public final class Allays {
       Path path, Vector3f foot) {
     if (look.trail() == 0) return;
     int hue = author(path.who).hue();
-    double loop = 2 * Math.PI * path.orbit.far();
+    double whole = path.orbit.whole();
+    double loop = whole * path.orbit.far();
     int places = look.places(loop, away);
     // From its back on, so they don't cover it.
     double from = size(look, path.who) / 2 / loop * places;
     double grows = look.grows(away);
     // How many places it has passed, whichever way it goes.
-    double passed = turn(look, now, path) * path.way / (2 * Math.PI) * places;
-    double many = places * look.trail();
+    double passed = turn(look, now, path) * path.way / whole * places;
+    // As long as a ring's, however often one goes around.
+    double many = places * look.trail() / path.orbit.wave().rounds();
     for (long place = (long) Math.floor(passed - from); passed - place < many; place--) {
       double age = (passed - place) / many;
       long spot = Math.floorMod(place, (long) places) * (Integer.MAX_VALUE / places);
       SplittableRandom luck = new SplittableRandom(path.who.hashCode() * 31L + spot);
-      double left = now - (passed - place) * 2 * Math.PI / places / Math.max(1e-6, look.speed());
+      double left = now - (passed - place) * whole / places / Math.max(1e-6, look.speed());
       Vector3f at =
-          path.at(path.way * 2 * Math.PI * place / places)
+          path.at(path.way * whole * place / places)
               .add(foot)
               .add(0, bob(look, left, path), 0);
       double drift = look.drift() * age * grows;
@@ -358,7 +366,7 @@ public final class Allays {
     int color = ARGB.color((int) (255 * lit * look.ring()), SettingsLoader.hover().color());
     Vector3f was = path.at(0).add(foot);
     Vector3f wasOut = side(path, 0, was, look);
-    for (int i = 1; i <= PIECES; i++) {
+    for (int i = 1; i <= PIECES * path.orbit.wave().rounds(); i++) {
       double turn = 2 * Math.PI * i / PIECES;
       Vector3f at = path.at(turn).add(foot);
       Vector3f out = side(path, turn, at, look);

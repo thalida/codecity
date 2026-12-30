@@ -1,5 +1,7 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.tree.Orbit;
+
 /**
  * The allays around each tree, one for every author of its commit, and the sparkles behind them.
  *
@@ -13,6 +15,7 @@ package io.codecity.core.settings;
  * @param low how high the lowest ones fly, as a share of their tree's height
  * @param near how close the closest ones circle, where 1 just clears the leaves they pass
  * @param tilt how far their paths can lean, in degrees
+ * @param shapes what their paths look like
  * @param trees how many trees have theirs drawn at once
  * @param line how thick the line along the path of one is, in blocks, or 0 for none
  * @param ring how solid that line is, from 0 to 1
@@ -28,9 +31,30 @@ package io.codecity.core.settings;
 public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double tilt, int trees, double line, double ring,
+    double near, double far, double tilt, Shapes shapes, int trees, double line, double ring,
     double growsFrom, double seen, double trail, double sparkles,
     double sparkle, double white, double hues, double drift) {
+
+  /**
+   * How many of the paths are something else than a plain ring.
+   *
+   * @param wavy the share that goes up and down like a crown
+   * @param waves how often those do
+   * @param waveHigh how far those do, as a share of the tree's height
+   * @param spiral the share that winds up around the tree and back down
+   * @param rounds how many times those go around on the way up
+   * @param spiralHigh how much of the tree's height those cover
+   */
+  public record Shapes(
+      double wavy, int waves, double waveHigh, double spiral, int rounds, double spiralHigh) {
+
+    /** @param luck from 0 to 1, which picks one */
+    public Orbit.Wave pick(double luck, double treeHigh) {
+      if (luck < spiral) return new Orbit.Wave(treeHigh * spiralHigh / 2, 1, 2 * rounds);
+      if (luck < spiral + wavy) return new Orbit.Wave(treeHigh * waveHigh, waves, 1);
+      return Orbit.Wave.NONE;
+    }
+  }
 
   /** How much bigger something thin is drawn this many blocks away. */
   public double grows(double away) {
