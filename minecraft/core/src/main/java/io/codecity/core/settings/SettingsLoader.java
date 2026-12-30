@@ -505,13 +505,6 @@ public final class SettingsLoader {
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
         number(world, own, "TILT"),
-        new AllayLook.Shapes(
-            number(world, own, "WAVY"),
-            value(world, own, "WAVES").getAsInt(),
-            number(world, own, "WAVE_HEIGHT"),
-            number(world, own, "SPIRAL"),
-            value(world, own, "SPIRAL_ROUNDS").getAsInt(),
-            number(world, own, "SPIRAL_HEIGHT")),
         value(world, own, "MOST").getAsInt(),
         value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
             ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
