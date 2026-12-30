@@ -68,9 +68,13 @@ public record Relief(int west, int north, int step, int across, byte[] heights) 
         + (high(c, r + 1) * (1 - right) + high(c + 1, r + 1) * right) * down;
   }
 
-  /** Whether a block is higher (1) or lower (-1) than one north of it, as on any Minecraft map. */
-  public int slope(double x, double z, double apart) {
-    return Long.signum(Math.round(at(x, z)) - Math.round(at(x, z - apart)));
+  /** How far hills and dips are from level with the streets on average, leaving out what is level. */
+  public double usual() {
+    return IntStream.range(0, heights.length)
+        .map(i -> Math.abs(heights[i]))
+        .filter(h -> h > 0)
+        .average()
+        .orElse(0);
   }
 
   // A record compares an array by which one it is, not by what is in it.

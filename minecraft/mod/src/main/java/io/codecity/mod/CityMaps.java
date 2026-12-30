@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Relief;
@@ -8,6 +9,7 @@ import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import io.codecity.mod.pack.AirNames;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,7 +31,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
  * Each city's map, an ordinary Minecraft map with the whole city on it, so it still shows in an item
  * frame or far from the city.
  */
-final class CityMaps {
+public final class CityMaps {
   private static final int SIZE = 128;
   private static final Map<Integer, Byte> NEAREST = new ConcurrentHashMap<>();
 
@@ -43,9 +45,13 @@ final class CityMaps {
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
     // You can walk past the land that is the city's own, and the map goes along.
     Relief relief = drawing.ground().relief((int) SettingsLoader.mapDistance());
+    Map<CityStreet, CityStreets.Entrance> streets = new HashMap<>();
+    drawing.streets().entrances().forEach(e -> streets.put(e.street().street(), e));
     CityMap map =
         CityMap.of(
-            drawing.city(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves, relief);
+            drawing.city(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
+            s -> streets.containsKey(s) ? era(streets.get(s).badge()) : era(Badge.NONE),
+            s -> streets.containsKey(s) ? streets.get(s).wear() : 0, relief);
     return new CityMapSent(world, id(world), map);
   }
 
@@ -113,10 +119,16 @@ final class CityMaps {
   static void takeBack(ServerPlayer player, MapId but) {
     var inventory = player.getInventory();
     for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-      MapId id = inventory.getItem(slot).get(DataComponents.MAP_ID);
-      boolean city = id != null && id.id() > Integer.MAX_VALUE / 2;
-      if (city && !id.equals(but)) inventory.setItem(slot, ItemStack.EMPTY);
+      ItemStack item = inventory.getItem(slot);
+      if (isOne(item) && !item.get(DataComponents.MAP_ID).equals(but))
+        inventory.setItem(slot, ItemStack.EMPTY);
     }
+  }
+
+  /** Whether it's a city's map, not one of the game's own. */
+  public static boolean isOne(ItemStack item) {
+    MapId id = item.get(DataComponents.MAP_ID);
+    return id != null && id.id() > Integer.MAX_VALUE / 2;
   }
 
   /** Puts a map in an empty slot, unless the player already carries one of this city. */

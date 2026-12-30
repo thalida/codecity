@@ -62,6 +62,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -151,7 +152,7 @@ public final class LookAround implements FabricClientGameTest {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
                     "empty", "extras", "ends", "start", "text", "flight", "plaza", "plaza-sizes",
-                    "arch-sizes", "trees")
+                    "arch-sizes", "trees", "arrive")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -192,6 +193,10 @@ public final class LookAround implements FabricClientGameTest {
         game.waitTicks(40);
         untouched(game, "after a visit");
         shoot(game, "gem-home");
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("arrive")) {
+        arrive(game);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("text")) {
@@ -1518,6 +1523,15 @@ public final class LookAround implements FabricClientGameTest {
             });
   }
 
+  /** What is on the screen from the moment someone arrives. */
+  private static void arrive(ClientGameTestContext game) {
+    game.waitFor(mc -> CityTitle.isShown(), WAIT_TICKS);
+    for (int n = 0; n < 6; n++) {
+      game.takeScreenshot(TestScreenshotOptions.of("look-arrive-" + n).withSize(1600, 1000));
+      game.waitTicks(SharedConstants.TICKS_PER_SECOND * 3 / 2);
+    }
+  }
+
   /** On the way in, from under it, from down the main street and from the far side of the city. */
   private static void gem(ClientGameTestContext game, TestSingleplayerContext world) {
     BlockRect all = world.getServer().computeOnServer(LookAround::city).bounds();
@@ -2220,12 +2234,6 @@ public final class LookAround implements FabricClientGameTest {
 
   /** Both views of the map, held up at the biggest crossing. */
   private static void maps(ClientGameTestContext game, TestSingleplayerContext world) {
-    game.runOnClient(
-        mc -> {
-          WorldSettings all = WorldSettings.shipped();
-          all.set(new WorldSettings.Field("NIGHT_MAP", "ENABLED"), true);
-          all.use();
-        });
     // A visit may be set to give none.
     world
         .getServer()

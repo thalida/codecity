@@ -15,7 +15,7 @@ import net.minecraft.util.ARGB;
 
 /** Writes the city's name across the screen of whoever arrives, in the letters it has in the sky. */
 @Environment(EnvType.CLIENT)
-final class CityTitle {
+public final class CityTitle {
   private static final String PART = "The city's name";
   /** Free on both sides, for a name that would be wider than the screen. */
   private static final int EDGE = 16;
@@ -38,7 +38,7 @@ final class CityTitle {
         g -> Safely.run(PART, () -> draw(g)));
   }
 
-  static boolean isShown() {
+  public static boolean isShown() {
     return shown != null;
   }
 

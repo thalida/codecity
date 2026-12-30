@@ -3,10 +3,12 @@ package io.codecity.core.render;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
 /**
@@ -22,9 +24,13 @@ public record CityMap(
   private static final int BARE = 0x976D4D;
 
   /**
+   * One folder.
+   *
    * @param along whether it runs east to west
+   * @param era the color of the era it is from
+   * @param old its place among the city's streets, from 0 for the least worn to 100 for the most
    */
-  public record Street(BlockRect at, boolean along, String name) {}
+  public record Street(BlockRect at, boolean along, String name, int era, double old) {}
 
   /**
    * One file.
@@ -62,18 +68,25 @@ public record CityMap(
   /**
    * @param era the color of the era a building is from
    * @param leaves the color of a tree
+   * @param road the color of the era a street is from
+   * @param wear how worn a street is
    * @param relief the land it lies on
    */
   public static CityMap of(
       City city, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
-      Relief relief) {
+      ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, Relief relief) {
+    double[] worn = city.streets().stream().mapToDouble(wear).sorted().toArray();
     double[] ages = city.buildings().stream().mapToDouble(b -> b.age()).sorted().toArray();
     return new CityMap(
         city.name(),
         CityRenderer.land(city),
         city.plaza(),
         city.streets().stream()
-            .map(s -> new Street(s.base(), s.axis() == Axis.X, s.name()))
+            .map(
+                s ->
+                    new Street(
+                        s.base(), s.axis() == Axis.X, s.name(), road.applyAsInt(s),
+                        old(worn, wear.applyAsDouble(s))))
             .toList(),
         city.buildings().stream()
             .map(
@@ -87,7 +100,7 @@ public record CityMap(
         relief);
   }
 
-  /** Files as old as each other share a place, and one in between never makes the rest look alike. */
+  /** Those as old as each other share a place, and one in between never makes the rest look alike. */
   static double old(double[] sorted, double age) {
     double first = place(sorted, sorted[0]);
     double last = place(sorted, sorted[sorted.length - 1]);

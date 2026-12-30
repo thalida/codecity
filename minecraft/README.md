@@ -157,13 +157,15 @@ height and its light.
 
 **The city's name** floats over the gem (`CityName`), and goes up and down the light to stay where
 you look. It also shows across the screen of whoever arrives (`CityTitle`), as one of the game's own
-titles, while the gem's light washes over it (`ArrivalShimmer`). The `CITY_NAME`, `CITY_TITLE` and `ARRIVAL_GLOW` settings change them.
+titles, while a little of the gem's light washes over it (`ArrivalShimmer`). Nothing else comes up until it
+is gone: no card, no name on the locator bar, and nothing from the game about the map you get. The `CITY_NAME`, `CITY_TITLE` and `ARRIVAL_GLOW` settings change them.
 
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
 Each file's icon is on its roof. Right-click switches between the city around you and all of it, and
 flying higher shows more, with larger street names and icons. The faces of others in the city are on
 it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks,
-and `NIGHT_MAP` draws it dark instead, on the game's own map paper with the world's hills (`Relief`) with every commit's tree. With `REVEAL` above 0 it
+and `NIGHT_MAP`, on unless you turn it off, draws it dark, on the game's own map paper with big flat patches for the
+world's hills (`Relief`), every commit's tree, and streets in the color of their era, duller the more worn. With `REVEAL` above 0 it
 starts as a sketch instead and fills in where a player has been, which the server remembers for each
 player (`ExploredStore`) in the save's `codecity/explored`.
 

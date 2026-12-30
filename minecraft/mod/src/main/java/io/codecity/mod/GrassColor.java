@@ -51,12 +51,8 @@ public final class GrassColor {
   }
 
   public static int at(BlockPos at) {
-    return at(at.getX(), at.getZ());
-  }
-
-  static int at(double x, double z) {
     List<Integer> two = SettingsLoader.wildGrass();
-    double wave = Drifts.wave(KIND, ACROSS, x, z);
+    double wave = Drifts.wave(KIND, ACROSS, at.getX(), at.getZ());
     return ARGB.srgbLerp((float) (wave + 1) / 2, two.getFirst(), two.getLast());
   }
 }

@@ -15,7 +15,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
 
 /** What there is to find in a city. The game's own advancements remember who found it. */
-record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways) {
+record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect plaza) {
   /** Any higher and someone is flying over it. */
   private static final double WALKING = CityBuildings.STREET + 4;
 
@@ -38,7 +38,7 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways) {
                       (r.minX() + r.maxX()) / 2.0, (r.minZ() + r.maxZ()) / 2.0, e.style());
                 })
             .toList();
-    return new Discoveries(files, ways);
+    return new Discoveries(files, ways, drawing.city().plaza());
   }
 
   /** Every building with the most of something, as several can share it. */
@@ -55,6 +55,8 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways) {
     if (player.getY() > WALKING) return;
     double x = player.getX();
     double z = player.getZ();
+    // What is next to where someone arrives isn't found by just arriving.
+    if (away(plaza, x, z) == 0) return;
     double from = SettingsLoader.foundFrom();
     files.forEach(
         (name, places) -> {

@@ -38,6 +38,8 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           RECT, CityMap.Street::at,
           ByteBufCodecs.BOOL, CityMap.Street::along,
           ByteBufCodecs.STRING_UTF8, CityMap.Street::name,
+          ByteBufCodecs.INT, CityMap.Street::era,
+          ByteBufCodecs.DOUBLE, CityMap.Street::old,
           CityMap.Street::new);
   private static final StreamCodec<ByteBuf, CityMap.Tree> TREE =
       StreamCodec.composite(

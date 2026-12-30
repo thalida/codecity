@@ -132,7 +132,11 @@ public final class CityTravel {
                   server,
                   id,
                   p -> {
-                    if (failure == null) enter(p, entry);
+                    if (failure == null) {
+                      // The last step would stay on the screen for a while.
+                      p.sendOverlayMessage(Component.empty());
+                      enter(p, entry);
+                    }
                     else failed(p, repo, failure, saved);
                     watcher.ended(p);
                   });

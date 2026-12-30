@@ -1,6 +1,8 @@
 package io.codecity.core.tree;
 
 import io.codecity.core.city.City;
+import io.codecity.core.city.CityStreet;
+import io.codecity.core.layout.Axis;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.Manifest;
@@ -18,7 +20,8 @@ import java.util.stream.IntStream;
 
 /**
  * Finds a place for every commit of a repo near the street of the folder it was mostly about, the
- * newest right by it and older ones farther out. Those about all of the repo are where it starts.
+ * newest right by it and older ones farther out. Those about no folder line the main street, the
+ * newest where it starts.
  */
 public final class Forest {
   /** How finely places are looked for, in blocks. */
@@ -30,8 +33,15 @@ public final class Forest {
   /** How many squares are looked at together, along each side. */
   private static final int PATCH = 16;
 
-  /** What trees want to be close to. */
-  private record Home(int id, BlockRect at) {}
+  /** How long a part of the main street some of its trees share. */
+  private static final int PART = PATCH * STEP;
+
+  /**
+   * What trees want to be close to.
+   *
+   * @param grove the trees that stand together, which can have more than one home
+   */
+  private record Home(int grove, BlockRect at) {}
 
   /** A tree that has no place yet. */
   private record Seedling(
@@ -57,7 +67,7 @@ public final class Forest {
   /** For each patch the biggest reach that may still fit in it, or 0 for none. */
   private final double[] fits;
   private final int across;
-  private final Map<Integer, Search> searches = new HashMap<>();
+  private final Map<Home, Search> searches = new HashMap<>();
 
   private Forest(City city, List<Seedling> all, TreeLook look, double extra) {
     this.all = all;
@@ -134,6 +144,9 @@ public final class Forest {
     Map<String, BlockRect> streets = new HashMap<>();
     city.streets().forEach(s -> streets.put(s.path(), s.base()));
     Map<BlockRect, Home> homes = new HashMap<>();
+    List<BlockRect> main = mainStreet(city);
+    long lining = dated.stream().filter(d -> street(d.commit.folder(), streets) == null).count();
+    long lined = 0;
     List<Seedling> out = new ArrayList<>(dated.size());
     for (Dated d : dated) {
       double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
@@ -141,20 +154,47 @@ public final class Forest {
       double height = look.height(grown);
       double width = look.width(grown, share);
       double reach = Tree.reach(height, width, look.form(grown, when(d.day)));
+      BlockRect street = street(d.commit.folder(), streets);
       Home home =
-          homes.computeIfAbsent(
-              street(d.commit.folder(), streets, city.plaza()), at -> new Home(homes.size(), at));
+          street == null
+              ? new Home(0, main.get((int) (lined++ * main.size() / lining)))
+              : homes.computeIfAbsent(street, at -> new Home(homes.size() + 1, at));
       out.add(new Seedling(d.commit, home, when(d.day), grown, height, width, reach));
     }
     return out;
   }
 
-  /** A folder's street, or that of the closest one around it that has any. */
-  private static BlockRect street(
-      String folder, Map<String, BlockRect> streets, BlockRect start) {
+  /** The main street in short parts, from where the city starts to its far end. */
+  private static List<BlockRect> mainStreet(City city) {
+    CityStreet street =
+        city.streets().stream().filter(CityStreet::root).findFirst().orElse(null);
+    if (street == null) return List.of(city.plaza());
+    BlockRect r = street.base();
+    boolean along = street.axis() == Axis.X;
+    int from = along ? r.minX() : r.minZ();
+    int till = along ? r.maxX() : r.maxZ();
+    int many = Math.ceilDiv(till - from, PART);
+    List<BlockRect> parts = new ArrayList<>(many);
+    for (int i = 0; i < many; i++) {
+      int a = from + (till - from) * i / many;
+      int b = from + (till - from) * (i + 1) / many;
+      parts.add(
+          along
+              ? new BlockRect(a, r.minZ(), b, r.maxZ())
+              : new BlockRect(r.minX(), a, r.maxX(), b));
+    }
+    BlockRect start = city.plaza();
+    int x = (start.minX() + start.maxX()) / 2;
+    int z = (start.minZ() + start.maxZ()) / 2;
+    boolean starts = parts.getFirst().distance(x, z) <= parts.getLast().distance(x, z);
+    return starts ? parts : parts.reversed();
+  }
+
+  /** A folder's street, or that of the closest one around it that has any, or null. */
+  private static BlockRect street(String folder, Map<String, BlockRect> streets) {
     for (String at = folder; !at.isEmpty(); at = at.substring(0, Math.max(0, at.lastIndexOf('/'))))
       if (streets.containsKey(at)) return streets.get(at);
-    return start;
+    return null;
   }
 
   private static LocalDate day(String date) {
@@ -184,7 +224,7 @@ public final class Forest {
     List<CityTree> out = new ArrayList<>(all.size());
     for (int i = 0; i < all.size(); i++) {
       Seedling s = all.get(i);
-      int at = searches.computeIfAbsent(s.home.id, id -> new Search(s.home)).place(s, least[i]);
+      int at = searches.computeIfAbsent(s.home, Search::new).place(s, least[i]);
       if (at < 0) return null;
       keep(at, s);
       out.add(
@@ -193,7 +233,7 @@ public final class Forest {
     return out.reversed();
   }
 
-  /** Looks for places from one street outwards. */
+  /** Looks for places from one home outwards. */
   private final class Search {
     private final Home home;
     /** The patches that still had room, closest first, and how far away each is. */
@@ -217,7 +257,7 @@ public final class Forest {
       left = patches.length;
     }
 
-    /** From the street to the closest corner or side of a patch. */
+    /** From the home to the closest corner or side of a patch. */
     private double away(int p) {
       int x = room.x(p % across * PATCH);
       int z = room.z(p / across * PATCH * room.wide);
@@ -271,7 +311,7 @@ public final class Forest {
   }
 
   private boolean fits(Seedling s, int n) {
-    float others = whose[n] == s.home.id ? next[n] : closest[n];
+    float others = whose[n] == s.home.grove ? next[n] : closest[n];
     return room.free[n] >= s.reach + 1
         && near[n] >= s.reach * look.together()
         && others >= s.reach * look.apart();
@@ -289,11 +329,11 @@ public final class Forest {
         double away = Math.hypot(i - x, j - z) * room.step;
         near[n] = Math.min(near[n], (float) (away - s.reach * look.together()));
         float left = (float) (away - s.reach * look.apart());
-        if (whose[n] == s.home.id) closest[n] = Math.min(closest[n], left);
+        if (whose[n] == s.home.grove) closest[n] = Math.min(closest[n], left);
         else if (left < closest[n]) {
           next[n] = closest[n];
           closest[n] = left;
-          whose[n] = s.home.id;
+          whose[n] = s.home.grove;
         } else next[n] = Math.min(next[n], left);
       }
   }

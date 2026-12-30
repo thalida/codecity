@@ -64,6 +64,8 @@ public final class FileCard {
   private static Object about;
   /** What someone looks at, which gets picked once that stays the same for long enough. */
   private static Object next;
+  /** What was in view on arrival, which has no card until someone has looked away from it. */
+  private static Object greeted;
   private static int ticks;
   private static List<CityIcons.Icon> seenIn = List.of();
   /** What the card on the screen is about, which it still is while it slides out. */
@@ -98,9 +100,14 @@ public final class FileCard {
       seenIn = city;
       next = null;
       about = null;
+      greeted = null;
       return;
     }
     Object now = target(city, eye, most, flying);
+    // The city's name comes first, and on its own.
+    if (CityTitle.isShown()) greeted = now;
+    else if (now == null || !now.equals(greeted)) greeted = null;
+    if (greeted != null) now = null;
     ticks = now == next ? ticks + 1 : 0;
     next = now;
     // The last one stays until then, so nothing flickers as someone looks around.

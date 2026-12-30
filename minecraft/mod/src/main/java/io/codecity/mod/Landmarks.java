@@ -379,6 +379,7 @@ public final class Landmarks {
     Minecraft mc = Minecraft.getInstance();
     Entity eye = mc.getCameraEntity();
     if (eye == null || SHOWN.isEmpty() || !SettingsLoader.landmarkNames()) return;
+    if (CityTitle.isShown()) return;
     Vec3 from = eye.getEyePosition(1);
     double yaw = eye.getViewYRot(1);
     Landmark facing = facing(from, yaw);

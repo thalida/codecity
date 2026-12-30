@@ -4,22 +4,21 @@ package io.codecity.core.settings;
  * What a city's map is painted with, each solid.
  *
  * @param earth under a house that hasn't risen yet
- * @param light in the windows
- * @param grass the land. At night it is this on the whole, and differs from spot to spot
  * @param page about what lies under everything
  * @param night whether it's the land in the dark with streets that shine, or paper and ink
  * @param glow how much streets shine around them, from 0 to 1
- * @param clear how much of the land's own color shows in the dark, from 0 to 1
- * @param hills how much lighter and darker slopes are in the dark, 1 as on any Minecraft map
+ * @param hills how much lighter high land and darker low land is in the dark, from 0 to 1
+ * @param detail how many patches across the map the land has at most
+ * @param eras how much of its era's color a street has, from 0 to 1
  * @param tint what the game's own map paper is colored with, white to leave it as it is
  */
 public record MapColors(
-    int paper, int ink, int grass, int earth, int light, int page, boolean night, double glow,
-    double clear, double hills,
-    int tint) {
-  /** A street, brighter the wider it is next to the widest, from 0 to 1. By day all match. */
-  public int road(double wide) {
-    return !night ? paper : mix(paper, grass, 0.6 * (1 - wide));
+    int paper, int ink, int grass, int earth, int page, boolean night, double glow,
+    double hills,
+    int detail, double eras, int tint) {
+  /** A street in the color of its era, or like all the others by day. */
+  public int road(int era) {
+    return night ? mix(paper, era, eras) : paper;
   }
 
   /** Every other square of grass. */
@@ -50,11 +49,6 @@ public record MapColors(
   /** A building's own color with the ground showing through, from 0 to 1. */
   public int quiet(int color, double much) {
     return mix(color, grass, much);
-  }
-
-  /** What some color of the land looks like at night. */
-  public int dark(int color) {
-    return mix(page, color, clear);
   }
 
   static int mix(int from, int to, double much) {

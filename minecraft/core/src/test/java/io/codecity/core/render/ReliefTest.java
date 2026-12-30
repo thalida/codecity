@@ -3,6 +3,7 @@ package io.codecity.core.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -23,12 +24,16 @@ class ReliefTest {
         assertEquals(z / 40.0, r.at(x, z), 1 + r.step() / 40.0, x + "," + z + " in " + side);
   }
 
-  @ParameterizedTest
-  @ValueSource(ints = {700, 9000})
-  void saysWhichWayTheLandGoes(int side) {
-    Relief r = hill(new BlockRect(0, 0, side, side));
-    assertEquals(1, r.slope(side / 2.0, side / 2.0, 200));
-    assertEquals(-1, r.slope(side / 2.0, side / 2.0, -200));
-    assertTrue(r.heights().length <= 256 * 256);
+  @Test
+  void knowsHowHighItsHillsUsuallyAre() {
+    BlockRect area = new BlockRect(0, 0, 800, 800);
+    assertEquals(0, Relief.of(area, (cx, cz) -> (x, z) -> 0).usual());
+    // Level ground doesn't make the hills any lower.
+    assertEquals(6, Relief.of(area, (cx, cz) -> (x, z) -> x < 600 ? 0 : z < 400 ? 6 : -6).usual());
+  }
+
+  @Test
+  void aHugeCitysLandStillFitsInOneMessage() {
+    assertTrue(hill(new BlockRect(0, 0, 9000, 9000)).heights().length <= 256 * 256);
   }
 }

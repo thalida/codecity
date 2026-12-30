@@ -9,14 +9,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.MapColor;
 
-/** The land on a night map: the grass you walk on, light where it rises and dark where it falls. */
+/** The land on a night map: one color, with big patches a bit lighter where it is high. */
 @Environment(EnvType.CLIENT)
 final class MapGround {
   private static final int FINEST = 4;
-  /** As many squares across as a Minecraft map has. */
-  private static final int ACROSS = 128;
-  /** Colors this close look the same, and fewer of them are faster to draw. */
-  private static final int ALIKE = 0xFFFEFEFE;
+  /** What a square looks at around it, in squares, so small bumps don't show. */
+  private static final int[] AROUND = {-2, 0, 2};
+  /** How much of its hills' usual height land needs to look high or low. */
+  private static final double STANDS_OUT = 0.4;
   private static final int MOST_KEPT = 8;
 
   private record Key(Relief relief, MapColors colors, int cell) {}
@@ -27,6 +27,8 @@ final class MapGround {
   private final MapColors colors;
   private final int cell;
   private final int across;
+  /** How far from level land has to be to look high or low. */
+  private final double stands;
   /** Worked out when first seen. */
   private final int[] painted;
 
@@ -35,13 +37,14 @@ final class MapGround {
     colors = key.colors;
     cell = key.cell;
     across = Math.ceilDiv(relief.across() * relief.step(), cell);
+    stands = relief.usual() * STANDS_OUT;
     painted = new int[across * across];
   }
 
   /** @param shown how many blocks of it are on the map */
   static MapGround of(Relief relief, MapColors colors, double shown) {
     int cell = FINEST;
-    while (shown / cell > ACROSS) cell *= 2;
+    while (shown / cell > colors.detail()) cell *= 2;
     Key key = new Key(relief, colors, cell);
     if (KEPT.size() >= MOST_KEPT && !KEPT.containsKey(key)) KEPT.clear();
     return KEPT.computeIfAbsent(key, MapGround::new);
@@ -71,16 +74,20 @@ final class MapGround {
   }
 
   private int paint(int column, int row) {
-    double x = relief.west() + (column + 0.5) * cell;
-    double z = relief.north() + (row + 0.5) * cell;
+    double high = 0;
+    for (int right : AROUND)
+      for (int down : AROUND)
+        high +=
+            relief.at(
+                relief.west() + (column + right + 0.5) * cell,
+                relief.north() + (row + down + 0.5) * cell);
+    int looked = AROUND.length * AROUND.length;
     MapColor.Brightness light =
-        switch (relief.slope(x, z, cell)) {
-          case 1 -> MapColor.Brightness.HIGH;
-          case -1 -> MapColor.Brightness.LOW;
-          default -> MapColor.Brightness.NORMAL;
-        };
+        high / looked > stands
+            ? MapColor.Brightness.HIGH
+            : high / looked < -stands ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
     double full = (double) light.modifier / MapColor.Brightness.NORMAL.modifier;
     float bright = (float) (1 + (full - 1) * colors.hills());
-    return ARGB.scaleRGB(ARGB.opaque(colors.dark(GrassColor.at(x, z))), bright) & ALIKE;
+    return ARGB.scaleRGB(ARGB.opaque(colors.grass()), bright);
   }
 }

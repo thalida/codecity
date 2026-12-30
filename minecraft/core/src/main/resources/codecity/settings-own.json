@@ -136,31 +136,25 @@
       "kind": "color",
       "default": "#e9d8ae",
       "label": "Map paper",
-      "tip": "The color of the map's streets. What you haven't been near is this with some ink in it."
+      "tip": "The color of streets on the light map. What you haven't been near is this with some ink in it."
     },
     "INK": {
       "kind": "color",
       "default": "#4a3420",
       "label": "Map ink",
-      "tip": "The color of the map's lines and names."
+      "tip": "The color of lines and names on the light map."
     },
     "GRASS": {
       "kind": "color",
       "default": "#a9b66a",
       "label": "Map grass",
-      "tip": "The color of the ground on the map where you have been."
+      "tip": "The color of the ground on the light map where you have been."
     },
     "EARTH": {
       "kind": "color",
       "default": "#b08a5e",
       "label": "Map plots",
-      "tip": "The color of an empty plot on the map."
-    },
-    "LIGHT": {
-      "kind": "color",
-      "default": "#ffe08a",
-      "label": "Map windows",
-      "tip": "The color of lit windows on the map."
+      "tip": "The color of an empty plot on the light map."
     },
     "FRIENDS": {
       "kind": "toggle",
@@ -172,9 +166,9 @@
   "NIGHT_MAP": {
     "ENABLED": {
       "kind": "toggle",
-      "default": false,
+      "default": true,
       "label": "Night map",
-      "tip": "Draws the map as the city and its land look from above at night. Off, it is ink on paper."
+      "tip": "Draws the map as the city and its land look from above at night. Off, it is ink on light paper."
     },
     "TINT": {
       "kind": "color",
@@ -190,9 +184,18 @@
     },
     "PAPER": {
       "kind": "color",
-      "default": "#7f74cf",
+      "default": "#4b4b5a",
       "label": "Night map streets",
-      "tip": "The color of the biggest streets on the night map. Smaller ones are dimmer."
+      "tip": "The color of streets on the night map, before that of their era is mixed in."
+    },
+    "STREET_ERAS": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Night map street eras",
+      "tip": "How much of its era's color a street has on the night map. The most worn ones are duller and darker. At 0 all have the same color.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     "INK": {
       "kind": "color",
@@ -206,12 +209,6 @@
       "label": "Night map plots",
       "tip": "The color of an empty plot on the night map."
     },
-    "LIGHT": {
-      "kind": "color",
-      "default": "#ffdc8c",
-      "label": "Night map windows",
-      "tip": "The color of lit windows on the night map."
-    },
     "GLOW": {
       "kind": "slider",
       "default": 0.15,
@@ -223,7 +220,7 @@
     },
     "GROUND": {
       "kind": "slider",
-      "default": 0.3,
+      "default": 0.35,
       "label": "Night map land",
       "tip": "How much of the grass's own color shows on the night map. Lower makes the land darker.",
       "min": 0,
@@ -232,12 +229,21 @@
     },
     "HILLS": {
       "kind": "slider",
-      "default": 0.3,
+      "default": 0.5,
       "label": "Night map hills",
-      "tip": "How much lighter rises and darker dips are on the night map. 1 is as on any Minecraft map, and at 0 the land looks flat.",
+      "tip": "How much lighter high land and darker low land is on the night map. At 0 it all looks flat.",
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "DETAIL": {
+      "kind": "slider",
+      "default": 64,
+      "label": "Night map land detail",
+      "tip": "How many squares across the map its land is made of at most. Fewer makes bigger, simpler patches.",
+      "min": 16,
+      "max": 128,
+      "step": 8
     }
   },
   "DOOR_LABELS": {
@@ -1737,7 +1743,7 @@
     },
     "ABOUT": {
       "kind": "toggle",
-      "default": true,
+      "default": false,
       "label": "Line under the name",
       "tip": "Says how many files and folders the city has."
     },
@@ -1752,7 +1758,7 @@
     },
     "STAY": {
       "kind": "slider",
-      "default": 3.5,
+      "default": 2.5,
       "label": "Arrival name stays",
       "tip": "How many seconds the name stays.",
       "min": 0.5,
@@ -1908,7 +1914,7 @@
   "ARRIVAL_GLOW": {
     "STRENGTH": {
       "kind": "slider",
-      "default": 0.45,
+      "default": 0.2,
       "label": "Light on arrival",
       "tip": "How strong the colored light is that washes over your screen as you arrive in a city. At 0 there is none.",
       "min": 0,
@@ -1917,7 +1923,7 @@
     },
     "LASTS": {
       "kind": "slider",
-      "default": 3,
+      "default": 1.5,
       "label": "Light on arrival lasts",
       "tip": "How many seconds it takes to clear.",
       "min": 0,

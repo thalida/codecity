@@ -15,6 +15,7 @@
       "id": "minecraft:filled_map"
     },
     "background": "minecraft:gui/advancements/backgrounds/adventure",
-    "announce_to_chat": false
+    "announce_to_chat": false,
+    "show_toast": false
   }
 }

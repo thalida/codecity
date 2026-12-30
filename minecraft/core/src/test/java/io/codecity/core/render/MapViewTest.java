@@ -17,12 +17,12 @@ class MapViewTest {
   private static final double SIZE = 128;
 
   private static CityMap map(City city) {
-    return CityMap.of(city, b -> 0, t -> 0, null);
+    return CityMap.of(city, b -> 0, t -> 0, s -> 0, s -> 0, null);
   }
 
   private static CityMap.Street street(String name, int minX, int minZ, int maxX, int maxZ) {
     BlockRect r = new BlockRect(minX, minZ, maxX, maxZ);
-    return new CityMap.Street(r, maxX - minX > maxZ - minZ, name);
+    return new CityMap.Street(r, maxX - minX > maxZ - minZ, name, 0, 0);
   }
 
   private static double width(String name) {

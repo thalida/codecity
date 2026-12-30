@@ -894,20 +894,20 @@ public final class SettingsLoader {
   public static MapColors mapColors() {
     boolean night = value(world, "NIGHT_MAP", "ENABLED").getAsBoolean();
     String map = night ? "NIGHT_MAP" : "CITY_MAP";
-    double clear = night ? number(world, map, "GROUND") : 1;
-    int grass = night ? nightGrass(solidRgb(map, "PAGE"), clear) : solidRgb(map, "GRASS");
+    // The first of the grass's two colors. Halfway between them it would look like water.
+    int grass =
+        night
+            ? MapColors.mix(
+                solidRgb(map, "PAGE"), wildGrass().getFirst(), number(world, map, "GROUND"))
+            : solidRgb(map, "GRASS");
     return new MapColors(
         solidRgb(map, "PAPER"), solidRgb(map, "INK"), grass,
-        solidRgb(map, "EARTH"), solidRgb(map, "LIGHT"), solidRgb(map, night ? "PAGE" : "PAPER"),
-        night, night ? number(world, map, "GLOW") : 0, clear,
+        solidRgb(map, "EARTH"), solidRgb(map, night ? "PAGE" : "PAPER"),
+        night, night ? number(world, map, "GLOW") : 0,
         night ? number(world, map, "HILLS") : 0,
+        night ? (int) number(world, map, "DETAIL") : 1,
+        night ? number(world, map, "STREET_ERAS") : 0,
         night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
-  }
-
-  /** Between the two colors the land has. */
-  private static int nightGrass(int page, double clear) {
-    List<Integer> two = wildGrass();
-    return MapColors.mix(page, MapColors.mix(two.getFirst(), two.getLast(), 0.5), clear);
   }
 
   /** How buildings on the map show their age, which ends at the web app's own dullest color. */

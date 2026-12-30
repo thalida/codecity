@@ -45,40 +45,41 @@ record MapPage(
   private static final double SMALL = 1.5;
 
   static final double ROOM_FOR_DETAIL = 4;
-  /** How far apart windows are, in blocks of the city. */
-  private static final double WINDOW = 6;
-  private static final int MOST_WINDOWS = 6;
-
-  /** About how often a light goes on or off somewhere in a building. */
-  private static final double EVENING = 20;
 
   void ground() {
     if (colors.night()) hills();
     else land();
-    double widest =
-        city.streets().stream().mapToDouble(s -> across(s.at())).max().orElse(1);
-    for (CityMap.Street s : city.streets()) road(s, colors.road(across(s.at()) / widest));
+    for (CityMap.Street s : city.streets()) road(s, color(s));
     if (colors.night()) for (CityMap.Tree t : city.trees()) tree(t);
     view.of(city.plaza())
         .ifPresent(
             b -> {
-              edge(b, grow(b, LINE), colors.ink());
-              flat(b, 4.2f * STEP, colors.paper());
+              // It is part of the street that starts there.
+              int color =
+                  city.streets().stream()
+                      .filter(s -> s.at().grow(1).overlaps(city.plaza()))
+                      .findFirst()
+                      .map(this::color)
+                      .orElse(colors.paper());
+              edge(b, grow(b, LINE), color);
+              flat(b, 4.2f * STEP, color);
             });
   }
 
-  private static int across(BlockRect r) {
-    return Math.min(r.maxX() - r.minX(), r.maxZ() - r.minZ());
+  /** A street's color for its era, duller the more worn it is, like a building's. */
+  private int color(CityMap.Street s) {
+    int color = colors.road(s.era());
+    return colors.night() ? fade.of(ARGB.opaque(color), s.old()) : color;
   }
 
   /** What is around a street: a line of ink, or its light on the ground at night. */
-  private void edge(MapView.Box on, MapView.Box line, int ink) {
+  private void edge(MapView.Box on, MapView.Box line, int road) {
     if (!colors.night()) {
-      flat(line, 3 * STEP, ink);
+      flat(line, 3 * STEP, colors.ink());
       return;
     }
     double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
-    int light = ARGB.color((int) (255 * colors.glow() * 0.3), colors.paper());
+    int light = ARGB.color((int) (255 * colors.glow() * 0.3), road);
     for (int i = 1; i <= 3; i++) flat(grow(on, reach * 0.35 * i), (2.6f + 0.1f * i) * STEP, light);
   }
 
@@ -136,7 +137,7 @@ record MapPage(
     }
   }
 
-  /** The world's own land, each spot as light as its slope makes it on any Minecraft map. */
+  /** The world's own land, in patches that are lighter the higher it is. */
   private void hills() {
     MapGround ground = MapGround.of(city.relief(), colors, view.blocks());
     int cell = ground.cell();
@@ -215,7 +216,7 @@ record MapPage(
                                 on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
                             : new MapView.Box(
                                 on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
-                    if (seen) edge(on, wide, colors.ink());
+                    if (seen) edge(on, wide, color);
                     else flat(wide, 3 * STEP, colors.sketch());
                     flat(on, 4 * STEP, seen || !colors.night() ? color : colors.faint());
                   });
@@ -311,48 +312,11 @@ record MapPage(
       flat(roof, z, ARGB.scaleRGB(color, 0.8f));
       flat(inset(roof), z + STEP, color);
     }
-    if (detail(wide) > 0) windows(h, b, high, detail(wide));
   }
 
   /** A building's color for its file's type and age. */
   private int own(CityMap.House h) {
     return colors.quiet(fade.of(ARGB.opaque(h.color()), h.old()), quiet);
-  }
-
-  /** The newer the last edit, the more windows are lit. */
-  private void windows(CityMap.House h, MapView.Box b, double high, double shown) {
-    int across = (int) Math.clamp((h.at().maxX() - h.at().minX()) / WINDOW, 1, MOST_WINDOWS);
-    int floors =
-        (int) Math.clamp(high * view.blocks() / view.size() * LEAN / WINDOW, 0, MOST_WINDOWS);
-    int wall = ARGB.scaleRGB(own(h), 0.62f);
-    double room = (b.right() - b.left()) / across;
-    for (int f = 0; f < floors; f++)
-      for (int i = 0; i < across; i++) {
-        long seed = (h.at().minX() * 31L + h.at().minZ()) * 31 + f * 7L + i;
-        double own = part(seed);
-        long night = (long) Math.floor(seconds / EVENING + own);
-        boolean lit = part(seed * 31 + night) > h.age() / 100;
-        double low = (f + 0.3) / floors;
-        double top = (f + 0.8) / floors;
-        double left = b.left() + (i + 0.28) * room;
-        double right = b.left() + (i + 0.72) * room;
-        int glass = lit ? colors.light() : ARGB.scaleRGB(own(h), 0.3f);
-        onWall(
-            b, high, left, right, low, top,
-            ARGB.srgbLerp((float) shown, wall, colors.quiet(glass, quiet)));
-      }
-  }
-
-  /** A piece of the wall you see, with its height from 0 to 1. */
-  private void onWall(
-      MapView.Box b, double high, double left, double right, double low, double top, int color) {
-    double y = b.bottom() + 0.03;
-    float near = 5 * STEP + STEP;
-    quad(
-        left, y - low * high * LEAN, (float) (near - low * high),
-        right, y - low * high * LEAN, (float) (near - low * high),
-        right, y - top * high * LEAN, (float) (near - top * high),
-        left, y - top * high * LEAN, (float) (near - top * high), color);
   }
 
   /** Each file's icon, on its roof or on a dark badge over it. Needs the icons' own picture. */
@@ -441,12 +405,6 @@ record MapPage(
     flat(new MapView.Box(-out, s + in, s + out, s + out), z, color);
     flat(new MapView.Box(-out, -in, -in, s + in), z, color);
     flat(new MapView.Box(s + in, -in, s + out, s + in), z, color);
-  }
-
-  private static double part(long seed) {
-    long mixed = (seed ^ seed >>> 30) * 0xBF58476D1CE4E5B9L;
-    mixed = (mixed ^ mixed >>> 27) * 0x94D049BB133111EBL;
-    return (mixed >>> 40) / (double) (1 << 24);
   }
 
   private static MapView.Box inset(MapView.Box b) {

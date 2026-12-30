@@ -15,6 +15,7 @@ import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -91,12 +92,16 @@ class ForestTest {
       }
   }
 
+  private static BlockRect main(City c) {
+    return c.streets().stream().filter(CityStreet::root).findAny().orElseThrow().base();
+  }
+
   private static BlockRect home(City c, CityTree t) {
     return c.streets().stream()
         .filter(s -> s.path().equals(t.commit().folder()))
         .map(CityStreet::base)
         .findAny()
-        .orElse(c.plaza());
+        .orElseGet(() -> main(c));
   }
 
   private static double away(City c, CityTree t) {
@@ -117,6 +122,23 @@ class ForestTest {
     double middle = mean(city, trees.subList(200, 400));
     double fresh = mean(city, trees.subList(400, 600));
     assertTrue(fresh < middle && middle < old, fresh + ", " + middle + ", " + old);
+  }
+
+  /** Commits about no folder follow the main street, from the newest at its start to its end. */
+  @Test
+  void treesWithoutAFolderLineTheWholeMainStreet() {
+    City city = CityFactoryTest.city("weighted-200");
+    List<CityTree> trees = Forest.plant(city, repo(90, 6, List.of("")), LOOK).reversed();
+    BlockRect main = main(city);
+    double whole = Math.hypot(main.maxX() - main.minX(), main.maxZ() - main.minZ());
+    double[] far =
+        trees.stream().mapToDouble(t -> city.plaza().distance(t.x(), t.z())).toArray();
+    double before = -1;
+    for (int part = 0; part < 3; part++) {
+      double mean = Arrays.stream(far, 30 * part, 30 * (part + 1)).average().orElseThrow();
+      assertTrue(mean > before + whole / 6, mean + " after " + before + " of " + whole);
+      before = mean;
+    }
   }
 
   @Test
