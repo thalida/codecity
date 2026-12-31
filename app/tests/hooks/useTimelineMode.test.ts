@@ -545,6 +545,9 @@ describe('exclude edit in Timeline routes to a bundle refetch (regression: #128)
     expect(fetchTimelineBundle).toHaveBeenCalledTimes(1);
     const opts = (fetchTimelineBundle as unknown as ReturnType<typeof vi.fn>).mock.calls[0][3];
     expect(opts).toEqual(expect.objectContaining({ exclude: ['vendor'] }));
+    // See the refetch through: it turns the mode on after its paint, so left
+    // running it does that in the middle of a later test.
+    await vi.waitFor(() => expect(f.installScrubController).toHaveBeenCalledTimes(1));
     expect(StubEventSource.instances.length).toBe(0); // Timeline must not fall back to a live re-scan
     dispose();
   });
