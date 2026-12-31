@@ -23,7 +23,7 @@ final class TestPlayer extends ServerPlayer {
   private final MinecraftServer server;
 
   private TestPlayer(MinecraftServer server, CommonListenerCookie cookie) {
-    super(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
+    super(server, CityWorlds.home(server), cookie.gameProfile(), cookie.clientInformation());
     this.server = server;
   }
 

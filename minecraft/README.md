@@ -58,8 +58,10 @@ The mod asks codecity.io for scans. To use a CodeCity on your own computer, add
 ## In the game
 
 CodeCity is a world type: pick it under World Type when you create a world, or set
-`level-type=codecity:codecity` in a new server's `server.properties`. Such a world has no Overworld,
-Nether or End. It starts in a lobby, an observatory on a piece of land floating in space:
+`level-type=codecity:codecity` in a new server's `server.properties`. You start
+in a lobby, an observatory on a piece of land floating in space. Such a world also has the normal
+Overworld, Nether and End, as Minecraft calls a world without them experimental, but nothing leads
+there. In the lobby:
 
 - Right-click the atlas, the table in the middle. It shows the map of every city, the one you
   were in last first: click one to go there.

@@ -73,7 +73,7 @@ public final class CodeCityMod implements ModInitializer {
     Atlas.register();
     CityPictures.register();
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
-    Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("lobby"), CityChunkGenerator.LOBBY);
+    Registry.register(BuiltInRegistries.BIOME_SOURCE, id("normal"), NormalBiomes.CODEC);
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityIcons.TYPE, CityIcons.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
@@ -84,6 +84,7 @@ public final class CodeCityMod implements ModInitializer {
         .registerLarge(ExploredSent.TYPE, ExploredSent.CODEC, CityIcons.MOST_BYTES);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
     ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+          services(server).worlds().openLobby();
           services(server).worlds().openLeft();
           WorldRules.started(server);
         });
@@ -110,12 +111,6 @@ public final class CodeCityMod implements ModInitializer {
     PayloadTypeRegistry.clientboundPlay().register(FriendsSent.TYPE, FriendsSent.CODEC);
     ServerPlayConnectionEvents.JOIN.register(
         (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
-  }
-
-  /** What stands in the lobby of the world that is open. */
-  static Optional<CityDrawing> lobby() {
-    Services now = services;
-    return now == null ? Optional.empty() : Optional.of(now.worlds.lobby());
   }
 
   static CodeCityClient codeCity() {

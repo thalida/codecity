@@ -49,6 +49,9 @@ public final class CityWorlds {
 
   private static final String PATH = "city/";
   private static final int LOBBY = -1;
+  /** Where a CodeCity world starts. Like the cities, it's a place next to the normal ones. */
+  private static final ResourceKey<Level> HOME =
+      ResourceKey.create(Registries.DIMENSION, CodeCityMod.id("lobby"));
   private static final Identifier CITY = CodeCityMod.id("city");
   public static final ResourceKey<DimensionType> TYPE =
       ResourceKey.create(Registries.DIMENSION_TYPE, CITY);
@@ -70,8 +73,8 @@ public final class CityWorlds {
     builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
   }
 
-  /** What stands where a CodeCity world starts. */
-  synchronized CityDrawing lobby() {
+  /** What stands in the lobby. */
+  private synchronized CityDrawing lobby() {
     if (lobby == null)
       lobby =
           CityDrawing.room(
@@ -79,9 +82,21 @@ public final class CityWorlds {
     return lobby;
   }
 
-  /** Whether this is where a CodeCity world starts, which is the one Minecraft has to have. */
+  /** Whether this is where a CodeCity world starts. */
   public static boolean isLobby(Level level) {
-    return level.dimension() == Level.OVERWORLD && level.dimensionTypeRegistration().is(TYPE);
+    return level.dimension() == HOME;
+  }
+
+  /** The lobby, or where any other kind of world starts. */
+  static ServerLevel home(MinecraftServer server) {
+    ServerLevel lobby = server.getLevel(HOME);
+    return lobby == null ? server.overworld() : lobby;
+  }
+
+  /** Opens the lobby, if this is a CodeCity world. Before anyone can join, as they start there. */
+  void openLobby() {
+    var biomes = server.overworld().getChunkSource().getGenerator().getBiomeSource();
+    if (biomes instanceof NormalBiomes) open(HOME, () -> Optional.of(lobby()));
   }
 
   /** Whether this is any place of CodeCity's. */
@@ -101,8 +116,8 @@ public final class CityWorlds {
 
   /**
    * Opens the worlds someone was still in when the game stopped, and deletes what else is left.
-   * Minecraft sends a returning player to the overworld if theirs isn't open yet, so this runs
-   * before anyone can join.
+   * Minecraft sends a returning player to the lobby if theirs isn't open yet, so this runs before
+   * anyone can join.
    */
   void openLeft() {
     Set<Path> kept = new HashSet<>();
@@ -207,7 +222,7 @@ public final class CityWorlds {
   /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */
   Optional<CityDrawing> city(ResourceKey<Level> world) {
     if (isCity(world)) return drawing(number(world)).get();
-    return isLobby(server.overworld()) ? Optional.of(lobby()) : Optional.empty();
+    return world == HOME ? Optional.of(lobby()) : Optional.empty();
   }
 
   /** The world, made the way Minecraft makes its own extra dimensions if it isn't open. */
@@ -224,7 +239,7 @@ public final class CityWorlds {
             access.codecity$storage(),
             new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
             key,
-            new LevelStem(holder(TYPE), new CityChunkGenerator(holder(BIOME), city)),
+            new LevelStem(holder(TYPE), new CityChunkGenerator(holder(BIOME), city, key == HOME)),
             List.of(),
             false);
     level.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());

@@ -45,6 +45,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -54,13 +55,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -152,6 +157,10 @@ public final class LookAround implements FabricClientGameTest {
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
+    if (System.getProperty("codecity.look.only", "").equals("start")) {
+      start(game);
+      return;
+    }
     if (System.getProperty("codecity.look.only", "").equals("lobby")) {
       lobby(game, System.getProperty("codecity.look", "thalida/codecity"));
       return;
@@ -2304,21 +2313,55 @@ public final class LookAround implements FabricClientGameTest {
     game.waitTicks(5);
   }
 
+  private static TestWorldBuilder codeCity(ClientGameTestContext game) {
+    return game.worldBuilder()
+        .adjustSettings(
+            w ->
+                w.setWorldType(
+                    w.getNormalPresetList().stream()
+                        .filter(
+                            t ->
+                                t.preset().unwrapKey().orElseThrow().identifier()
+                                    .equals(CodeCityMod.id("codecity")))
+                        .findFirst()
+                        .orElseThrow()));
+  }
+
+  /** Makes a CodeCity world and opens it again. Neither may ask anything first. */
+  private static void start(ClientGameTestContext game) {
+    List<String> asked = new CopyOnWriteArrayList<>();
+    ScreenEvents.AFTER_INIT.register(
+        (mc, screen, width, height) -> {
+          if (screen instanceof ConfirmScreen || screen instanceof BackupConfirmScreen)
+            asked.add(screen.getTitle().getString());
+        });
+    TestWorldSave save;
+    try (TestSingleplayerContext world = codeCity(game).create()) {
+      game.waitTicks(20);
+      game.runOnClient(
+          mc -> {
+            if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("Not in the lobby");
+          });
+      save = world.getWorldSave();
+    }
+    CodeCityMod.LOG.info("LOOK asked when making a world: {}", asked);
+    try (TestSingleplayerContext again = save.open()) {
+      again.getServer()
+          .runOnServer(s -> { if (!CityWorlds.isLobby(s.findRespawnDimension())) throw new AssertionError("Starts elsewhere"); });
+      game.waitTicks(20);
+      game.runOnClient(
+          mc -> {
+            if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("Not back in the lobby");
+          });
+    }
+    CodeCityMod.LOG.info("LOOK asked by the end: {}", asked);
+    if (!asked.isEmpty()) throw new AssertionError("Minecraft asked: " + asked);
+  }
+
   /** A new CodeCity world, from the lobby into a repo and back, by its atlas and the city's map. */
   private static void lobby(ClientGameTestContext game, String repo) {
     try (TestSingleplayerContext world =
-        game.worldBuilder()
-            .adjustSettings(
-                w ->
-                    w.setWorldType(
-                        w.getNormalPresetList().stream()
-                            .filter(
-                                t ->
-                                    t.preset().unwrapKey().orElseThrow().identifier()
-                                        .equals(CodeCityMod.id("codecity")))
-                            .findFirst()
-                            .orElseThrow()))
-            .create()) {
+        codeCity(game).create()) {
       game.waitTicks(100);
       shoot(game, "lobby-arrival");
       game.runOnClient(

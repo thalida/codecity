@@ -10,7 +10,7 @@ final class WorldRules {
   private WorldRules() {}
 
   static void started(MinecraftServer server) {
-    var lobby = server.overworld();
+    var lobby = CityWorlds.home(server);
     if (!CityWorlds.isLobby(lobby) || lobby.getGameTime() > 0) return;
     CityTravel.Arrival start = CityTravel.arrival(lobby);
     server.setRespawnData(

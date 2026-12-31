@@ -291,7 +291,7 @@ public final class CityTravel {
 
   /** Out of a city into the lobby. */
   static void goBack(ServerPlayer player) {
-    enter(player, player.level().getServer().overworld());
+    enter(player, CityWorlds.home(player.level().getServer()));
   }
 
   /** Whether someone is under every island, where there is nothing more to see. */
@@ -299,12 +299,20 @@ public final class CityTravel {
     return player.getY() < CityWorlds.MIN_Y && !player.isSpectator();
   }
 
+  /**
+   * Someone whose city was gone when they came back. Minecraft puts them at the same spot somewhere
+   * else, which can be inside anything.
+   */
+  private static void returns(ServerPlayer player, CodeCityMod.Services services) {
+    if (inCity(player) || player.removeAttached(AWAY) == null) return;
+    if (!services.was().containsKey(player.getUUID())) goBack(player);
+  }
+
   /** What changes for someone who has come to another place. */
   private static void settles(ServerPlayer player, CodeCityMod.Services services) {
     ResourceKey<Level> world = player.level().dimension();
     ResourceKey<Level> was = services.was().put(player.getUUID(), world);
     if (was == world) return;
-    boolean came = was == null;
     CityGuests.looksAround(player);
     CityMaps.takeBack(player);
     if (inCity(player)) {
@@ -316,8 +324,6 @@ public final class CityTravel {
       return;
     }
     CityGuests.welcome(player);
-    // Minecraft puts them at the same place in here, which can be inside anything.
-    if (player.removeAttached(AWAY) != null && came) enter(player, player.level());
   }
 
   private static void move(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, float pitch) {
@@ -361,8 +367,10 @@ public final class CityTravel {
       if (CityWorlds.isCity(level.dimension())) services.bats().tick(level);
     for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
       if (player.isDeadOrDying()) continue;
+      returns(player, services);
       if (!isHere(player)) {
         services.shown().remove(player.getUUID());
+        services.was().remove(player.getUUID());
         continue;
       }
       if (hasFallen(player) || inCity(player) && MapRoom.isWayBack(player)) goBack(player);
