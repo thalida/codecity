@@ -65,6 +65,8 @@ public final class Allays {
   private static final int LOOKS_EVERY = 10;
   /** How many more are kept than are drawn, for whoever is quick in between. */
   private static final double SPARE = 1.2;
+  /** How many straight pieces the ring along a path is made of. */
+  private static final int PIECES = 96;
   /** The pictures the game's own sparkles go through as they go out. */
   private static final List<Identifier> GLITTER =
       IntStream.rangeClosed(0, 7)
@@ -272,10 +274,21 @@ public final class Allays {
       Vector3f foot = foot(n);
       for (Path path : paths(n.what().tree(), look)) {
         fly(frame, look, now, clear, lit, path, foot);
-        trail(sparkles, look, now, n.away(), clear * look.trailLight(lit), lit, path, foot);
+        trail(sparkles, look, now, n.away(), clear * look.trailLight(lit), path, foot);
       }
     }
     var to = frame.submitNodeCollector();
+    if (look.line() > 0 && look.ring() > 0)
+      to.submitCustomGeometry(
+          frame.poseStack(), RenderTypes.debugQuads(),
+          (p, rings) -> {
+            for (var n : shown) {
+              double lit = Hover.of(n.what());
+              if (lit == 0) continue;
+              for (Path path : paths(n.what().tree(), look))
+                ring(p, rings, look, path, foot(n), lit);
+            }
+          });
     Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, 1, 0));
     sparkles.forEach(
@@ -373,10 +386,9 @@ public final class Allays {
   /** Sparkles stay where an allay left them, and go out in the order it did. */
   private static void trail(
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now, double away, double seen,
-      double lit, Path path, Vector3f foot) {
+      Path path, Vector3f foot) {
     AllayLook.Trail trail = look.trail(share(path.who));
     if (trail.length() == 0) return;
-    HoverLook hover = SettingsLoader.hover();
     FileIcons.Spot part = look.shapes() ? shape(path.who) : WHOLE;
     int hue = author(path.who).hue();
     double loop = 2 * Math.PI * path.orbit.far();
@@ -410,12 +422,39 @@ public final class Allays {
       int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
       int color = ARGB.opaque(AuthorColors.of(hue + near));
       int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
-      // As the line around the allay itself.
-      if (hover.outline()) own = ARGB.srgbLerp((float) lit, own, ARGB.opaque(hover.color()));
       Identifier picture = look.shapes() ? SHAPES : GLITTER.get((int) (age * GLITTER.size()));
       out.computeIfAbsent(picture, k -> new ArrayList<>())
           .add(new Sparkle(at, half, ARGB.color(clear, own), part));
     }
+  }
+
+  /** The whole path of one, in its own color. */
+  private static void ring(
+      PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vector3f foot, double lit) {
+    int color = ARGB.color((int) (255 * lit * look.ring()), color(path.who));
+    Vector3f was = path.at(0).add(foot);
+    Vector3f wasOut = side(path, 0, was, look);
+    for (int i = 1; i <= PIECES; i++) {
+      double turn = 2 * Math.PI * i / PIECES;
+      Vector3f at = path.at(turn).add(foot);
+      Vector3f out = side(path, turn, at, look);
+      for (Vector3f v :
+          new Vector3f[] {
+            new Vector3f(was).sub(wasOut), new Vector3f(was).add(wasOut),
+            new Vector3f(at).add(out), new Vector3f(at).sub(out)
+          }) to.addVertex(p, v.x, v.y, v.z).setColor(color);
+      was = at;
+      wasOut = out;
+    }
+  }
+
+  /** From the middle of the ring's line to its edge, across what the eye sees of it. */
+  private static Vector3f side(Path path, double turn, Vector3f at, AllayLook look) {
+    float step = (float) (2 * Math.PI / PIECES);
+    Vector3f along = path.at(turn + step).sub(path.at(turn - step));
+    double thick = look.line() * look.grows(at.length());
+    Vector3f across = along.cross(at);
+    return across.lengthSquared() == 0 ? across : across.normalize((float) thick / 2);
   }
 
   private static void square(

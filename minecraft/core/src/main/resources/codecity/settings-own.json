@@ -44,12 +44,18 @@
     },
     "MARKER_SIZE": {
       "kind": "slider",
-      "default": 8,
+      "default": 16,
       "label": "Map marker size",
       "tip": "How big the arrow that shows where you are is. The whole map is 128 tall.",
       "min": 2,
       "max": 20,
       "step": 1
+    },
+    "MARKER_COLOR": {
+      "kind": "color",
+      "default": "#ff3b3b",
+      "label": "Map marker color",
+      "tip": "The color of that arrow. A bright one stands out from trees and buildings."
     },
     "TALLNESS": {
       "kind": "slider",
@@ -161,6 +167,15 @@
       "default": true,
       "label": "Friends on the map",
       "tip": "Show where everyone else in the city is, on the map in your hand."
+    },
+    "FRIEND_SIZE": {
+      "kind": "slider",
+      "default": 8,
+      "label": "Friend size on the map",
+      "tip": "How big the faces of everyone else are on the map. The whole map is 128 tall.",
+      "min": 2,
+      "max": 20,
+      "step": 1
     },
     "SHADOW": {
       "kind": "slider",
@@ -575,7 +590,7 @@
     },
     "ROOM": {
       "kind": "slider",
-      "default": 0.5,
+      "default": 1.1,
       "label": "Room between card parts",
       "tip": "How much room is between the parts of a card, as a share of a line.",
       "min": 0,
@@ -739,7 +754,7 @@
     },
     "TALLEST": {
       "kind": "slider",
-      "default": 0.55,
+      "default": 0.6,
       "label": "Tallest card",
       "tip": "How tall both cards can get together, as a share of the screen. What doesn't fit, like a long list of authors, is left out.",
       "min": 0.1,
@@ -1123,9 +1138,18 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.2,
+      "default": 0.25,
       "label": "Street fog",
       "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "FOG_LEAST": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Least street fog",
+      "tip": "How much fog the other streets with fog have at least, as a share of the one left alone the longest.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -1799,41 +1823,41 @@
     "SHOWN": {
       "kind": "toggle",
       "default": true,
-      "label": "Ghast to ride",
-      "tip": "A ghast waits where you arrive. Use it to get on, look where you want to fly, and sneak to get off."
+      "label": "Nautilus to ride",
+      "tip": "Everyone gets a nautilus that swims through the air. It waits where they arrive, and a key calls it from anywhere (V, unless they change it in Minecraft's controls)."
     },
     "SIZE": {
       "kind": "slider",
-      "default": 0.5,
-      "label": "Ghast size",
-      "tip": "How big the ghast is. At 1 it is as big as Minecraft's own, four blocks wide.",
-      "min": 0.3,
-      "max": 1,
+      "default": 1,
+      "label": "Nautilus size",
+      "tip": "How big the nautilus is. At 1 it is as big as Minecraft's own.",
+      "min": 0.5,
+      "max": 2,
       "step": 0.05
     },
     "SPEED": {
       "kind": "slider",
       "default": 12,
-      "label": "Ghast speed",
-      "tip": "How many blocks the ghast flies in a second. Minecraft's own flies between 3 and 4, and you run about 6.",
+      "label": "Nautilus speed",
+      "tip": "How many blocks the nautilus swims in a second. You run about 6.",
       "min": 3,
+      "max": 40,
+      "step": 1
+    },
+    "DASH": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Nautilus dash",
+      "tip": "How many blocks further a full dash takes it. Hold jump and let go to dash. At 0 it can't.",
+      "min": 0,
       "max": 40,
       "step": 1
     },
     "COLOR": {
       "kind": "color",
       "default": "#8a5cd6",
-      "label": "Harness color",
-      "tip": "The color of the cloth the ghast wears."
-    },
-    "STAYS": {
-      "kind": "slider",
-      "default": 48,
-      "label": "Ghast stays for",
-      "tip": "How many blocks you can walk away from the ghast before it goes. A new one always waits where you arrive.",
-      "min": 16,
-      "max": 200,
-      "step": 4
+      "label": "Saddle color",
+      "tip": "The color of the cloth under the saddle."
     }
   },
   "CITY_NAME": {
@@ -3227,6 +3251,15 @@
       "max": 90,
       "step": 1
     },
+    "RING": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Ring strength",
+      "tip": "How solid the ring along an allay's path is while you look at its tree. It has the color of its allay. At 1 you can't see through it.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "DASH": {
       "kind": "slider",
       "default": 0.7,
@@ -3276,7 +3309,7 @@
       "kind": "slider",
       "default": 1.5,
       "label": "Trail when looked at",
-      "tip": "How many times brighter the trails around a tree get while you look at it. They also turn the color of the line around what you look at.",
+      "tip": "How many times brighter the trails around a tree get while you look at it. They keep their color.",
       "min": 1,
       "max": 5,
       "step": 0.25
@@ -3381,7 +3414,7 @@
       "kind": "slider",
       "default": 20,
       "label": "Trail grows from",
-      "tip": "From this many blocks away sparkles get bigger, so they can still be seen from afar.",
+      "tip": "From this many blocks away sparkles and rings get bigger, so they can still be seen from afar.",
       "min": 4,
       "max": 200,
       "step": 2

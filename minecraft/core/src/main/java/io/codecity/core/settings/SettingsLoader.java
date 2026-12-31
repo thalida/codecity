@@ -551,7 +551,12 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "FOG");
   }
 
-  /** For how many seconds the fog changes on the way from one street to another. */
+  /** The least fog a street with any has, as a share of the most forgotten one's. */
+  public static double streetFogLeast() {
+    return number(world, "STREET_LIFE", "FOG_LEAST");
+  }
+
+  /** How many seconds the light of streets takes to change on the way from one to another. */
   public static double streetLightFade() {
     return number(world, "STREET_LIFE", "LIGHT_FADE");
   }
@@ -686,6 +691,10 @@ public final class SettingsLoader {
         number(world, own, "FARTHEST"),
         number(world, own, "TILT"),
         value(world, own, "MOST").getAsInt(),
+        value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
+            ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
+            : 0,
+        number(world, own, "RING"),
         number(world, own, "DASH"),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
@@ -906,7 +915,7 @@ public final class SettingsLoader {
     return value(world, "GUESTS", "FLY").getAsBoolean();
   }
 
-  /** Whether a ghast to ride waits where people arrive. */
+  /** Whether everyone in a city has a nautilus to ride. */
   public static boolean ridesShown() {
     return value(world, "RIDE", "SHOWN").getAsBoolean();
   }
@@ -916,19 +925,19 @@ public final class SettingsLoader {
     return number(world, "RIDE", "SIZE");
   }
 
-  /** How many blocks it flies in a second. */
+  /** How many blocks it swims in a second. */
   public static double rideSpeed() {
     return number(world, "RIDE", "SPEED");
   }
 
-  /** The color of its harness, as red, green and blue. */
+  /** The color of its saddle cloth, as red, green and blue. */
   public static int rideColor() {
     return rgb(value(world, "RIDE", "COLOR"));
   }
 
-  /** How many blocks away everybody has to be for one that was left behind to go. */
-  public static double rideStays() {
-    return number(world, "RIDE", "STAYS");
+  /** How many blocks a dash takes it further, or 0 for none. */
+  public static double rideDash() {
+    return number(world, "RIDE", "DASH");
   }
 
   public static boolean citiesAreApart() {
@@ -1019,6 +1028,16 @@ public final class SettingsLoader {
 
   public static double mapMarkerSize() {
     return number(world, "CITY_MAP", "MARKER_SIZE");
+  }
+
+  /** How big the faces of others are on the map. */
+  public static double mapFriendSize() {
+    return number(world, "CITY_MAP", "FRIEND_SIZE");
+  }
+
+  /** The color of the arrow that shows where someone is on the map, as RGB. */
+  public static int mapMarkerColor() {
+    return rgb(value(world, "CITY_MAP", "MARKER_COLOR"));
   }
 
   /** How high buildings stand up from the map. They lie flat at 0. */

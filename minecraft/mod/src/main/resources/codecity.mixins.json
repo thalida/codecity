@@ -12,7 +12,6 @@
     "AllayRendererMixin",
     "ClientLevelMixin",
     "FirstPersonHandsMixin",
-    "HappyGhastRendererMixin",
     "HudMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",

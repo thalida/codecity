@@ -64,6 +64,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -132,7 +133,7 @@ public final class LookAround implements FabricClientGameTest {
               if (ArrivalShimmer.isShown()) out.add("light on the screen");
               if (!Friends.here().isEmpty()) out.add("friends on a map");
               for (var e : mc.level.entitiesForRendering())
-                if (CityRides.isOne(e)) out.add("a ghast to ride");
+                if (e instanceof Ride) out.add("a nautilus to ride");
               if (mc.player.getAttributeValue(Attributes.MOVEMENT_SPEED)
                   != mc.player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED))
                 out.add("a faster walk");
@@ -1601,38 +1602,58 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
-  /** The ghast that waits on arrival, from all around, and then with someone on it. */
+  /** The nautilus that waits on arrival, from all around, then called, clicked and ridden. */
   private static void ride(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(LookAround::isThere, WAIT_TICKS);
     game.waitTicks(100);
     shoot(game, "ride-arriving");
     Vec3 at =
         world.getServer().computeOnServer(
-            s -> CodeCityMod.services(s).rides().in(player(s).level()).getFirst().position());
-    for (int turn = 0; turn < 360; turn += 90) {
-      Vec3 from = at.add(Vec3.directionFromRotation(0, turn).scale(-4)).add(0, 1.2, 0);
+            s -> CodeCityMod.services(s).rides().of(player(s)).orElseThrow().position());
+    for (int turn = 45; turn < 360; turn += 90) {
+      Vec3 from = at.add(Vec3.directionFromRotation(0, turn).scale(-2.2)).add(0, 0.2, 0);
       fly(game, world, from.x, from.y, from.z, turn, 25);
       game.waitTicks(10);
       shoot(game, "ride-" + turn);
     }
+    world.getServer().runOnServer(s -> player(s).setGameMode(GameType.SURVIVAL));
+    go(world, at.add(0, 0, -30), 180, 0);
+    game.waitTicks(40);
+    game.getInput().pressKey(InputConstants.KEY_V);
+    game.waitTicks(20);
+    shoot(game, "ride-comes");
+    game.waitTicks(100);
+    shoot(game, "ride-came");
     world.getServer().runOnServer(
         s -> {
-          player(s).setGameMode(GameType.SURVIVAL);
-          player(s).startRiding(CodeCityMod.services(s).rides().in(player(s).level()).getFirst());
+          ServerPlayer p = player(s);
+          Vec3 to = CodeCityMod.services(s).rides().of(p).orElseThrow().getBoundingBox().getCenter();
+          p.lookAt(EntityAnchorArgument.Anchor.EYES, to);
         });
-    game.waitFor(mc -> mc.player.isPassenger(), WAIT_TICKS);
+    game.waitTicks(10);
+    game.getInput().pressKey(o -> o.keyUse);
+    game.waitFor(mc -> mc.player.getVehicle() instanceof Ride, WAIT_TICKS);
     game.waitTicks(20);
     shoot(game, "ride-on");
-    // Up over the trees, for a free view of whoever sits on it.
-    game.getInput().holdKeyFor(o -> o.keyJump, 60);
+    game.runOnClient(mc -> mc.player.setXRot(-40));
+    game.getInput().holdKeyFor(o -> o.keyUp, 60);
+    Vec3 up = game.computeOnClient(mc -> mc.player.position());
+    game.getInput().holdKeyFor(o -> o.keyJump, 20);
+    game.waitTicks(30);
+    Vec3 dashed = game.computeOnClient(mc -> mc.player.position());
+    CodeCityMod.LOG.info("LOOK rode up to {}, dashed {}", up, dashed.distanceTo(up));
+    game.runOnClient(mc -> mc.player.setXRot(20));
     game.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
     game.waitTicks(10);
     shoot(game, "ride-behind");
-    game.getInput().holdKeyFor(o -> o.keyUp, 60);
-    shoot(game, "ride-ahead");
     game.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
     game.waitTicks(10);
     shoot(game, "ride-front");
+  }
+
+  private static void go(TestSingleplayerContext world, Vec3 to, float yaw, float pitch) {
+    world.getServer().runOnServer(
+        s -> player(s).teleportTo(player(s).level(), to.x, to.y, to.z, Set.of(), yaw, pitch, true));
   }
 
   /** On the way in, from under it, from down the main street and from the far side of the city. */

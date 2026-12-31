@@ -14,7 +14,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.component.DataComponents;
@@ -27,10 +26,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -407,60 +403,64 @@ public class TravelGameTest {
   }
 
   @GameTest(maxTicks = 700)
-  public void aGhastWaitsToBeRidden(GameTestHelper helper) {
+  public void aNautilusWaitsAndComesWhenCalled(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.setGameMode(GameType.SURVIVAL);
     CityRides rides = CodeCityMod.services(server(helper)).rides();
     ServerLevel home = player.level();
     ServerLevel[] city = {null};
-    HappyGhast[] first = {null};
+    Ride[] ride = {null};
     Vec3[] from = {null};
+    rides.call(player);
+    check(rides.in(home).isEmpty(), "Came outside a city");
     player.run("codecity visit test/" + repo("ridden"));
     helper
         .startSequence()
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
         .thenExecute(() -> city[0] = player.level())
-        .thenWaitUntil(() -> helper.assertTrue(rides.in(city[0]).size() == 1, "No ghast"))
+        .thenWaitUntil(() -> helper.assertTrue(rides.of(player).isPresent(), "No nautilus"))
         .thenExecute(
             () -> {
-              HappyGhast ghast = first[0] = rides.in(city[0]).getFirst();
-              check(player.distanceTo(ghast) < 16, "Far off at " + ghast.position());
-              check(!ghast.getBoundingBox().intersects(player.getBoundingBox()), "In the way");
-              check(city[0].noCollision(ghast), "In a wall at " + ghast.position());
-              check(Math.abs(ghast.getBbWidth() - 4 * SettingsLoader.rideSize()) < 0.01, "Size");
-              from[0] = ghast.position();
+              Ride waits = ride[0] = rides.of(player).get();
+              check(player.distanceTo(waits) < 8, "Far off at " + waits.position());
+              check(!waits.getBoundingBox().intersects(player.getBoundingBox()), "In the way");
+              check(city[0].noCollision(waits), "In a wall at " + waits.position());
+              from[0] = waits.position();
             })
         .thenIdle(60)
         .thenExecute(
             () -> {
-              HappyGhast ghast = first[0];
-              check(ghast.position().distanceTo(from[0]) < 1, "Wandered to " + ghast.position());
-              player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
-              use(player, ghast);
-              check(player.getVehicle() == ghast, "Not on it");
-              check(CityRides.isOne(ghast), "Lost its harness");
-              check(ghast.getControllingPassenger() == player, "Can't steer it");
+              Ride waits = ride[0];
+              check(waits.position().distanceTo(from[0]) < 1, "Wandered to " + waits.position());
+              ItemStack held = new ItemStack(Items.NAME_TAG);
+              player.setItemInHand(InteractionHand.MAIN_HAND, held);
+              player.interactOn(waits, InteractionHand.MAIN_HAND, Vec3.ZERO);
+              check(player.getVehicle() == waits, "Not on it");
+              check(held.getCount() == 1 && !waits.hasCustomName(), "Used up what they held");
+              check(waits.getControllingPassenger() == player, "Can't steer it");
               check(CityRides.isAloft(player), "Not up in the air");
               player.stopRiding();
-              // Away from the plaza, where another one takes its place.
-              ghast.snapTo(from[0].add(0, 30, -30));
-              player.teleportTo(city[0], ghast.getX(), 40, ghast.getZ(), Set.of(), 0, 0, true);
-              double before = ghast.getZ();
-              int ticks = 60;
-              double push = 0.98 * 3.9 * ghast.getAttributeValue(Attributes.FLYING_SPEED);
-              ghast.setYRot(180);
-              for (int i = 0; i < ticks; i++) {
-                before = ghast.getZ();
-                ghast.travel(new Vec3(0, 0, push));
+              waits.snapTo(from[0].add(0, 40, 0));
+              waits.setSpeed(waits.getRiddenSpeed(player));
+              double before = 0;
+              for (int i = 0; i < 80; i++) {
+                before = waits.getZ();
+                waits.travel(new Vec3(0, 0, 0.98));
               }
-              double speed = 20 * Math.abs(ghast.getZ() - before);
-              check(Math.abs(speed - SettingsLoader.rideSpeed()) < 1, "Flies " + speed);
+              double speed = 20 * Math.abs(waits.getZ() - before);
+              check(Math.abs(speed - SettingsLoader.rideSpeed()) < 0.5, "Swims " + speed);
+              rides.call(player);
             })
         .thenWaitUntil(
-            () -> helper.assertTrue(rides.in(city[0]).size() == 2, "No other one waits"))
+            () ->
+                helper.assertTrue(
+                    rides.of(player).filter(r -> player.distanceTo(r) < 5).isPresent(),
+                    "At " + rides.of(player).map(Ride::position) + ", not " + player.position()))
         .thenExecute(
             () -> {
-              use(player, first[0]);
+              check(rides.in(city[0]).size() == 1, "More than one");
+              player.interactOn(rides.of(player).get(), InteractionHand.MAIN_HAND, Vec3.ZERO);
+              check(player.isPassenger(), "Not on it again");
               CityTravel.goHome(player);
             })
         .thenIdle(5)
@@ -468,18 +468,9 @@ public class TravelGameTest {
             () -> {
               check(player.level() == home && !player.isPassenger(), "Took it along");
               check(rides.in(home).isEmpty(), "One came home");
-              HappyGhast own = EntityTypes.HAPPY_GHAST.create(home, EntitySpawnReason.EVENT);
-              check(!CityRides.isOne(own), "Took a normal ghast for one");
               player.leave();
             })
         .thenSucceed();
-  }
-
-  /** As the game does when someone uses an animal. */
-  private static void use(TestPlayer player, HappyGhast ghast) {
-    UseEntityCallback.EVENT
-        .invoker()
-        .interact(player, player.level(), InteractionHand.MAIN_HAND, ghast, null);
   }
 
   private static void go(TestPlayer player, BlockRect to) {

@@ -65,10 +65,12 @@ public final class CityLife {
    * @param rank from 0, the newest, to 1, the most forgotten
    */
   record Living(CityIcons.Street street, double rank) {
-    /** From 1 on the most forgotten street to 0 where the ones with fog end. */
+    /** From 1 on the most forgotten street to the least where the ones with fog end, or 0. */
     double fog() {
       double streets = SettingsLoader.foggyStreets();
-      return streets == 0 ? 0 : Math.max(0, 1 - (1 - rank) / streets);
+      double newer = 1 - rank;
+      if (streets == 0 || newer > streets) return 0;
+      return Mth.lerp(newer / streets, 1, SettingsLoader.streetFogLeast());
     }
 
     double away(Vec3 from) {

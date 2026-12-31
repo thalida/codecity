@@ -223,10 +223,10 @@ fast.
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved.
 
-**A ghast to ride** waits where people arrive (`CityRides`), as nobody flies on their own unless they are in
-creative. The `RIDE` settings set its size, speed and color, and `GUESTS.FLY` lets everyone fly after all. It is
-Minecraft's own happy ghast, known by the harness it wears, so any other ghast stays as it is. `RideRenderer`
-draws its coat, crystals and glowing runes from what `just mc-ghast` makes (`studio/tools/ghast.py`).
+**A nautilus to ride** swims through the air (`Ride`), as nobody flies on their own unless they are in
+creative. Everyone has one (`CityRides`): it waits where they arrive, and a key (V) calls it. The `RIDE` settings
+set its size, speed, dash and color, and `GUESTS.FLY` lets everyone fly after all. It is an animal of the mod's own
+that uses Minecraft's model, so any other nautilus stays as it is. `just mc-ride` draws it (`studio/tools/ride.py`).
 
 **The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
 drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the

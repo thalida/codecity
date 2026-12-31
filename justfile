@@ -198,9 +198,9 @@ mc-pack-check style ages="every": (mc-pack-draw style)
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
 
-# Draw the coat and harness of the ghast people ride. With OUT.png and a color, also show them on it.
-mc-ghast *show:
-    @cd minecraft && python3 studio/tools/ghast.py {{show}}
+# Draw the nautilus people ride. With OUT.png and a color, also show its pictures with a saddle like that.
+mc-ride *show:
+    @cd minecraft && python3 studio/tools/ride.py {{show}}
 
 # Draw the shapes of allays' sparkles into the mod's picture of them.
 mc-sparkles:

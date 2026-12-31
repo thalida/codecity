@@ -1,5 +1,7 @@
 {
   "block.codecity.old_lantern": "Old Lantern",
+  "entity.codecity.ride": "Nautilus",
+  "key.codecity.ride": "Call Your Nautilus",
   "codecity.cities.title": "CodeCity",
   "codecity.cities.hint": "owner/repo or its web address",
   "codecity.cities.visit": "Visit",

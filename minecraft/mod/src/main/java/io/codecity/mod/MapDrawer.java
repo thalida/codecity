@@ -340,7 +340,7 @@ public final class MapDrawer {
   /** Everyone else's face and name, at the page's edge if they are off it. */
   private static void friends(
       Consumer<Drawing> add, PoseStack pose, SubmitNodeCollector out, MapView view) {
-    double half = SettingsLoader.mapMarkerSize() / 2;
+    double half = SettingsLoader.mapFriendSize() / 2;
     for (FriendsSent.Friend f : Friends.here()) {
       double x = Math.clamp(view.x(f.x()), 0, SIZE);
       double y = Math.clamp(view.y(f.z()), 0, SIZE);
@@ -370,7 +370,8 @@ public final class MapDrawer {
         9 * MapPage.STEP);
     pose.rotateDegrees(Axis.ZP, way + 180);
     pose.scale(size, size, -1);
-    letters(pose, out, YOURS, YOU, -YOU_SIZE / 2, -YOU_SIZE / 2, 0xFFFFFFFF);
+    int color = ARGB.opaque(SettingsLoader.mapMarkerColor());
+    letters(pose, out, YOURS, YOU, -YOU_SIZE / 2, -YOU_SIZE / 2, color);
     pose.popPose();
   }
 

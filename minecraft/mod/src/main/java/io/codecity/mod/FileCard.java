@@ -124,13 +124,19 @@ public final class FileCard {
     HitResult hit = eye.pick(most, 1, false);
     BlockPos at =
         hit.getType() == HitResult.Type.BLOCK ? ((BlockHitResult) hit).getBlockPos() : null;
-    CityIcons.Street gem = gem(from, hit.getLocation());
+    Vec3 to = hit.getLocation();
+    Vec3 creature = creature(eye, from, to);
+    if (creature != null) {
+      to = creature;
+      at = null;
+    }
+    CityIcons.Street gem = gem(from, to);
     if (gem != null) return gem;
     CityIcons.Icon file = at == null ? null : file(city, at);
-    CityIcons.Street street = street(from, hit.getLocation(), at);
+    CityIcons.Street street = street(from, to, at);
     // Whichever is nearer, and a street's name hangs in front of the buildings on it.
     CityForest.Standing tree = file != null || at == null ? null : Allays.at(at);
-    boolean sign = street != null && isSign(street, from, hit.getLocation());
+    boolean sign = street != null && isSign(street, from, to);
     if (tree != null && !sign) return tree;
     if (file != null && !sign) return file;
     boolean byRoad = street == null && at != null && flying && SettingsLoader.fileCardOfRoads();
@@ -138,6 +144,19 @@ public final class FileCard {
     return street == null && SettingsLoader.fileCardOfGroundName()
         ? GroundNameRenderer.readOnFoot()
         : street;
+  }
+
+  /** Where someone's look meets a player, an animal or what they ride, or null if none is there. */
+  private static Vec3 creature(Entity eye, Vec3 from, Vec3 to) {
+    return eye
+        .level()
+        .getEntities(eye, new AABB(from, to), e -> e.isPickable() && !e.isInvisible())
+        .stream()
+        .map(Entity::getBoundingBox)
+        .filter(box -> !box.contains(from))
+        .flatMap(box -> box.clip(from, to).stream())
+        .min(Comparator.comparingDouble(from::distanceToSqr))
+        .orElse(null);
   }
 
   /** The main street if someone looks at the gem, as both stand for the repo, or null. */
