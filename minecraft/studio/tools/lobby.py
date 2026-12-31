@@ -92,6 +92,12 @@ def cat(at, asleep, low):
 SIDES = (("west", -1, 0), ("east", 1, 0), ("north", 0, -1), ("south", 0, 1))
 
 
+# The outside goes with the dome's green copper: bare copper along its edge, dark stone under that, and warm windows.
+UPSTAIRS = "polished_blackstone_bricks"
+EDGE = "waxed_cut_copper"
+PANES = "orange_stained_glass"
+
+
 def inside(x, z, half):
     """An octagon this far from its middle to each side."""
     return max(abs(x), abs(z), (abs(x) + abs(z)) / math.sqrt(2)) <= half + 0.3
@@ -230,11 +236,11 @@ def outer(b, cells):
                 frame = skin and flat != half and flat - at in (2, 3)
                 for y in range(WALL + 1):
                     if y in (BAND, WALL) or y == 0 and not skin:
-                        b[x, y, z] = f"spruce_log[axis={beam}]"
+                        b[x, y, z] = f"{'dark_oak' if skin else 'spruce'}_log[axis={beam}]"
                     elif post and (y > BAND or at > 2) or frame and y > BAND:
                         b[x, y, z] = "dark_oak_log[axis=y]"
                     elif y > BAND:
-                        b[x, y, z] = "spruce_planks" if skin else shelf(x, y, z, shown(x, z))
+                        b[x, y, z] = UPSTAIRS if skin else shelf(x, y, z, shown(x, z))
                     else:
                         b[x, y, z] = masonry(x, y, z)
             elif inside(x, z, OUT + 1) and not inside(x, z, OUT):
@@ -242,13 +248,13 @@ def outer(b, cells):
                 b[x, 0, z] = masonry(x, 0, z)
                 b[x, 1, z] = f"{masonry(x, 1, z, 'stairs')}[facing={way},half=bottom]"
                 b[x, BAND, z] = f"dark_oak_stairs[facing={way},half=top]"
-                b[x, WALL, z] = f"polished_blackstone_brick_stairs[facing={way},half=top]"
-                b[x, WALL + 1, z] = "polished_blackstone_brick_slab[type=bottom]"
+                b[x, WALL, z] = f"{EDGE}_stairs[facing={way},half=top]"
+                b[x, WALL + 1, z] = f"{EDGE}_slab[type=bottom]"
                 if flat == OUT + 1 and at in (corner(OUT), 2):
                     for y in range(BAND):
                         b[x, y, z] = masonry(x, y, z)
                     if at > 2:
-                        b[x, WALL, z] = "polished_blackstone_bricks"
+                        b[x, WALL, z] = EDGE
                         b[x, WALL - 1, z] = "lantern[hanging=true]"
 
 
@@ -265,17 +271,17 @@ def climb(b, cells):
 
 
 def windows(b):
-    """One on each of the eight sides, in the gem's color for that side, with a light behind it."""
+    """One on each of the eight sides, three wide, with a light behind it."""
     for turn in range(8):
         a = math.radians(turn * 45)
         for x, z in {(k[0], k[2]) for k in b}:
             along = x * math.cos(a) + z * math.sin(a)
             away = x * math.sin(a) - z * math.cos(a)
-            if inside(x, z, HALF) or not inside(x, z, OUT) or away < HALF - 1 or abs(along) > 1:
+            if inside(x, z, HALF) or not inside(x, z, OUT) or away < HALF - 1 or round(abs(along), 6) > 1:
                 continue
             for y in range(BAND + 1, WALL):
                 if not inside(x, z, HALF + 1):
-                    b[x, y, z] = f"{GEM_COLORS[turn]}_stained_glass"
+                    b[x, y, z] = PANES
                 else:
                     b.pop((x, y, z), None)
                     if y == BAND + 1:
@@ -602,6 +608,34 @@ def paving(x, z):
     return "cobblestone" if spot < 0.4 else "stone" if spot < 0.65 else "andesite" if spot < 0.85 else "stone_bricks"
 
 
+def bed(x, z):
+    """Where flowers are planted: along the foot of the wall, and on both sides of the path and around the lookout, but
+    not where people stand to look out."""
+    foot = inside(x, z, OUT + 2) and not inside(x, z, OUT + 1) and not (z > 0 and abs(x) <= DOOR + 1)
+    beside = any(on_path(x + a, z + c) for a in (-1, 0, 1) for c in (-1, 0, 1)) and z > OUT + 4
+    return not on_path(x, z) and (foot or beside and not (z > GARDEN and abs(x) < 3))
+
+
+def planted(x, z):
+    """Each kind of flower in a clump of its own, the same on the left and the right, with something green between."""
+    x = abs(x)
+    spot = random.Random(f"{x} {z} bed").random()
+    if spot < 0.12:
+        return None
+    if spot < 0.3:
+        return "fern" if spot < 0.22 else "short_grass"
+    clump = math.sin(x * 0.55 + z * 0.35) + math.sin(z * 0.6 - x * 0.4 + 1)
+    kinds = ("allium", "firefly_bush", "blue_orchid", "flowering_azalea", "pink_petals[facing=north,flower_amount=4]",
+             "torchflower", "open_eyeblossom", "azalea")
+    return kinds[math.floor((clump + 2) / 4 * len(kinds)) % len(kinds)]
+
+
+def lamp(b, x, z):
+    b[x, 0, z] = "cobblestone"
+    b[x, 1, z] = "mossy_cobblestone_wall[up=true]"
+    b[x, 2, z] = "lantern[hanging=false]"
+
+
 def rock(b, x, y, z, wide, pick):
     """A smaller island broken off the big one: a ragged edge, a rough underside that hangs lowest off its middle,
     and things growing on it and down from its sides."""
@@ -633,19 +667,30 @@ def rock(b, x, y, z, wide, pick):
 
 
 def garden():
-    """The way around the observatory and out to the lookout, and a few smaller islands around this one. The land
-    itself is the same as around a city, so nothing of it is drawn here."""
+    """The way around the observatory and out to the lookout with its flower beds, lamps and two benches, and a few
+    smaller islands around this one. The land itself is the same as around a city, so nothing of it is drawn here."""
     b, pick = {}, random.Random(8)
     cells = range(-GARDEN - 2, GARDEN + 3)
     for x in cells:
         for z in cells:
             if on_path(x, z):
                 b[x, 0, z] = paving(x, z)
+            elif bed(x, z):
+                b[x, 0, z] = "moss_block"
+                if what := planted(x, z):
+                    b[x, 1, z] = what
+    lie = []
+    for side in (-1, 1):
+        for x, z in ((DOOR + 1, OUT + 5), (4, GARDEN + 1), (OUT + 3, OUT - 4), (OUT + 3, 4 - OUT), (6, -OUT - 3)):
+            lamp(b, side * x, z)
+        for z in range(GARDEN - 4, GARDEN - 1):
+            b[side * 3, 1, z] = "dark_oak_slab[type=bottom]"
+            lie.append(((side * 3, 1.5, z), "purple"))
     for i, (y, wide) in enumerate([(-7, 8), (6, 5), (-13, 6), (11, 6), (-2, 5)]):
         turn = math.radians(35 + 72 * i + 14 * math.sin(4 * i))
         far = ROCKS + 6 * math.sin(5 * i)
         rock(b, round(far * math.cos(turn)), y, round(far * math.sin(turn)), wide, pick)
-    save("garden", b, {}, REACH)
+    save("garden", b, {}, REACH, lie)
     return b
 
 

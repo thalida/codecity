@@ -33,9 +33,8 @@ final class AtlasScreen extends Screen {
   private static final int LINE = 20;
   private static final int GO = 60;
   private static final int ARROW = 20;
-  /** How many cities are side by side where each can be at least so big. */
+  /** How many cities are side by side, where there is room for them. */
   private static final int IN_ROW = 5;
-  private static final int LEAST = 60;
   private static final int APART = 6;
   private static final int NAME = 13;
   private static final float SMALLEST = 0.5f;
@@ -148,14 +147,15 @@ final class AtlasScreen extends Screen {
 
   /** Puts the cities of this page in place, in the rows that fill the most of the screen. */
   private void fill() {
+    int least = SettingsLoader.atlasLeast();
     shown.forEach(this::removeWidget);
     shown.clear();
     int columns = IN_ROW;
-    while (columns > 1 && across(columns) < LEAST) columns--;
+    while (columns > 1 && across(columns) < least) columns--;
     columns = Math.clamp(cities.size(), 1, columns);
     int rows = 1;
     int needed = Math.ceilDiv(cities.size(), columns);
-    for (int more = 2; more <= needed && each(columns, more) >= LEAST; more++)
+    for (int more = 2; more <= needed && each(columns, more) >= least; more++)
       if (more * Math.pow(each(columns, more), 2) > rows * Math.pow(each(columns, rows), 2))
         rows = more;
     int each = each(columns, rows);
@@ -187,7 +187,8 @@ final class AtlasScreen extends Screen {
   }
 
   private int each(int columns, int rows) {
-    return Math.min(across(columns), (high + APART) / rows - NAME - APART);
+    int room = Math.min(across(columns), (high + APART) / rows - NAME - APART);
+    return Math.min(room, SettingsLoader.atlasMost());
   }
 
   private void allow() {

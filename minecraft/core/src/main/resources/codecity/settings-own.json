@@ -965,11 +965,11 @@
     },
     "WIDTH": {
       "kind": "slider",
-      "default": 1,
+      "default": 2,
       "label": "Water width",
-      "tip": "How wide streams, waterfalls and ponds are. 1 is about 3 blocks for a stream. Shows the next time the city is rebuilt.",
+      "tip": "How wide streams, waterfalls and ponds are where the land has room for it. 1 is about 3 blocks for a stream. Shows the next time the city is rebuilt.",
       "min": 0.6,
-      "max": 3,
+      "max": 5,
       "step": 0.1
     },
     "AWAY": {
@@ -1972,6 +1972,24 @@
       "max": 100,
       "step": 1
     },
+    "CALM": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Lobby calm ground",
+      "tip": "How many blocks from the observatory and its path it takes for plants to grow at their fullest in the lobby.",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "PLANTS": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Lobby plants",
+      "tip": "How much more grows in the lobby than around a city, where 1 is as much.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
     "ATLAS_COLOR": {
       "kind": "color",
       "default": "#ffdf94",
@@ -1992,6 +2010,24 @@
       "min": 0,
       "max": 60,
       "step": 1
+    },
+    "ATLAS_LEAST": {
+      "kind": "slider",
+      "default": 60,
+      "label": "Smallest atlas map",
+      "tip": "The smallest a city's map gets in the atlas. A page shows fewer of them before they get any smaller.",
+      "min": 30,
+      "max": 150,
+      "step": 5
+    },
+    "ATLAS_MOST": {
+      "kind": "slider",
+      "default": 100,
+      "label": "Largest atlas map",
+      "tip": "The largest a city's map gets in the atlas, however big the window is.",
+      "min": 60,
+      "max": 300,
+      "step": 5
     }
   },
   "GUESTS": {

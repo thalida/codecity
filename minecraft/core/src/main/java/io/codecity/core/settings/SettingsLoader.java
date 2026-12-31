@@ -593,18 +593,22 @@ public final class SettingsLoader {
   public static Plains.Land plains() {
     return plains(
         number(world, "PLAINS", "LEVEL"), number(world, "PLAINS", "RISE"),
-        number(world, "WORLD", "GROUND_BUFFER_PERCENT"));
+        number(world, "WORLD", "GROUND_BUFFER_PERCENT"), number(world, "WILD", "CALM"));
   }
 
   /** The land the lobby stands on. */
   public static Plains.Land lobbyLand() {
     String own = "LOBBY";
     return plains(
-        number(world, own, "LEVEL"), number(world, own, "RISE"), number(world, own, "GROUND"));
+        number(world, own, "LEVEL"), number(world, own, "RISE"), number(world, own, "GROUND"),
+        number(world, own, "CALM"));
   }
 
-  /** @param buffer how far it goes past what stands on it, in percent of its longest side */
-  private static Plains.Land plains(double level, double rise, double buffer) {
+  /**
+   * @param buffer how far it goes past what stands on it, in percent of its longest side
+   * @param calm how many blocks from what stands on it are plainer
+   */
+  private static Plains.Land plains(double level, double rise, double buffer, double calm) {
     String own = "ISLAND";
     return new Plains.Land(
         (int) level, (int) rise, List.of(),
@@ -623,7 +627,7 @@ public final class SettingsLoader {
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
-            number(world, "WILD", "CALM")));
+            calm));
   }
 
   /** How much mist hangs where a waterfall ends, where 0 is none. */
@@ -674,6 +678,11 @@ public final class SettingsLoader {
   public static ArrivalGlow arrivalGlow() {
     return new ArrivalGlow(
         number(world, "ARRIVAL_GLOW", "STRENGTH"), number(world, "ARRIVAL_GLOW", "LASTS"));
+  }
+
+  /** What grows around the observatory: the same as around a city, but closer to it and more. */
+  public static WildLook lobbyWild() {
+    return wild().with(number(world, "LOBBY", "CALM"), number(world, "LOBBY", "PLANTS"));
   }
 
   public static WildLook wild() {
@@ -897,6 +906,16 @@ public final class SettingsLoader {
   /** How many letters fly into the atlas each second. */
   public static double atlasLetters() {
     return number(world, "LOBBY", "ATLAS_LETTERS");
+  }
+
+  /** The smallest a city's map gets in the atlas. */
+  public static int atlasLeast() {
+    return (int) number(world, "LOBBY", "ATLAS_LEAST");
+  }
+
+  /** The largest a city's map gets in the atlas, and never less than the smallest. */
+  public static int atlasMost() {
+    return Math.max(atlasLeast(), (int) number(world, "LOBBY", "ATLAS_MOST"));
   }
 
   /** How loud the newest streets are, from 0 to 1. */

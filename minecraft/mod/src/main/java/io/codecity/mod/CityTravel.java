@@ -9,7 +9,6 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
-import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -20,12 +19,10 @@ import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -57,28 +54,8 @@ public final class CityTravel {
 
   private CityTravel() {}
 
-  /** Someone goes back to the lobby by the map they hold. */
-  enum Left implements CustomPacketPayload {
-    INSTANCE;
-
-    static final Type<Left> TYPE = new Type<>(CodeCityMod.id("left"));
-    static final StreamCodec<ByteBuf, Left> CODEC = StreamCodec.unit(INSTANCE);
-
-    @Override
-    public Type<Left> type() {
-      return TYPE;
-    }
-  }
-
-  static void register() {
-    PayloadTypeRegistry.serverboundPlay().register(Left.TYPE, Left.CODEC);
-    ServerPlayNetworking.registerGlobalReceiver(
-        Left.TYPE,
-        (left, context) -> {
-          ServerPlayer player = context.player();
-          if (inCity(player) && !player.isDeadOrDying()) goBack(player);
-        });
-  }
+  /** Loads this class, so what it keeps on players is known before any of them comes in. */
+  static void register() {}
 
   /** Someone on their way to a city. Only the last place each player picked counts. */
   static final class Trip {

@@ -3,6 +3,8 @@ package io.codecity.mod;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.WildLook;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -78,6 +80,10 @@ final class CityChunkGenerator extends ChunkGenerator {
         .flatMap(c -> c.streets().entrances().stream())
         .filter(e -> e.street().street().base().distance(x, z) < reach + 12)
         .toList();
+  }
+
+  WildLook wild() {
+    return lobby ? SettingsLoader.lobbyWild() : SettingsLoader.wild();
   }
 
   /** Everything built near a chunk, for what grows around it. */

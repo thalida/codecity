@@ -1,5 +1,6 @@
 package io.codecity.core.settings;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -13,6 +14,13 @@ import java.util.Map;
 public record WildLook(Map<String, Double> amounts, double calm, double drifts, double eras) {
   /** What still grows right beside a building. */
   private static final double BESIDE = 0.25;
+
+  /** The same plants, this many times as many, and at their fullest this close to anything built. */
+  WildLook with(double calm, double more) {
+    Map<String, Double> all = new HashMap<>(amounts);
+    all.replaceAll((kind, much) -> much * more);
+    return new WildLook(all, calm, drifts, eras);
+  }
 
   public double amount(String kind) {
     Double much = amounts.get(kind);

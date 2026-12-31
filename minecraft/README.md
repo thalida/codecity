@@ -69,8 +69,8 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 - Type a repo at the top to go there. If it has no city yet, that adds it.
 - Pick another one while a city is loading and you go there instead.
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
-- To come back, walk through the portal where you arrived, with "Lobby" over it, or open the city's map in your hand
-  and press "Back to the lobby".
+- To come back, walk through the portal where you arrived, with "Lobby" over it.
+- Right-click the map in your hand to see the whole city, and again to fold it up.
 
 Every city is an island of its own, which ends a little past the last tree. An invisible wall farther
 out keeps you near it, and whoever falls off is back in the lobby, unhurt.
@@ -260,7 +260,7 @@ city's map when its page is open. The map is kept when someone comes to the city
 `CityPicture` draws it with the code of the map in your hand. Each player is on one `Trip` (`CityTravel`): a new pick ends
 the last, and `CityLoader` stops a load nobody waits for.
 
-**A city's map** is lent to whoever is in it, and opens large with the button back to the lobby (`MapScreen`). A repo
+**A city's map** is lent to whoever is in it, and opens to show the whole city (`MapScreen`). A repo
 keeps one number for good, and its map's id is counted from that.
 
 **Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer

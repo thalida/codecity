@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.WildLook;
 import java.util.Collection;
 import java.util.List;
@@ -55,7 +54,7 @@ record WildPlants(
   public void modify(
       PlacementContext in, RandomSource random, BlockPos corner, Consumer<BlockPos> out) {
     if (!(in.generator() instanceof CityChunkGenerator city)) return;
-    WildLook look = SettingsLoader.wild();
+    WildLook look = city.wild();
     double tries = count * look.amount(what);
     int whole = (int) tries + (random.nextDouble() < tries % 1 ? 1 : 0);
     if (whole == 0) return;

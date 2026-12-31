@@ -2455,7 +2455,8 @@ public final class LookAround implements FabricClientGameTest {
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
       game.waitTicks(40);
       shoot(game, "atlas-map-held");
-      click(game, w -> w.getMessage().getString().equals("Back to the lobby"));
+      game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      fallOff(world);
       world.getServer().waitFor(s -> !inCity(s));
       game.waitTicks(100);
       look(game, world, "minecraft:enchanting_table");
@@ -2465,7 +2466,12 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
-  /** A new CodeCity world, from the lobby into a repo and back, by its atlas and the city's map. */
+  /** Whoever falls off a city is back in the lobby. */
+  private static void fallOff(TestSingleplayerContext world) {
+    go(world, new Vec3(0, CityWorlds.MIN_Y - 40, 0), 0, 0);
+  }
+
+  /** A new CodeCity world, from the lobby into a repo and back. */
   private static void lobby(ClientGameTestContext game, String repo) {
     try (TestSingleplayerContext world =
         codeCity(game).create()) {
@@ -2522,7 +2528,8 @@ public final class LookAround implements FabricClientGameTest {
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
       game.waitTicks(30);
       shoot(game, "lobby-map-open");
-      click(game, w -> w.getMessage().getString().equals("Back to the lobby"));
+      game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      fallOff(world);
       world.getServer().waitFor(s -> !inCity(s));
       game.waitTicks(100);
       look(game, world, "minecraft:enchanting_table");

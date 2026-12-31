@@ -3,40 +3,16 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Unfolds the map someone holds, with the way out of the city under it. */
+/** Unfolds the map someone holds, to show the whole city. */
 @Environment(EnvType.CLIENT)
 final class MapScreen extends Screen {
-  private static final int WIDE = 150;
-  private static final int HIGH = 20;
-  private static final int APART = 4;
-
   MapScreen(Component name) {
     super(name);
-  }
-
-  @Override
-  protected void init() {
-    int y = height - HIGH - APART;
-    addRenderableWidget(
-        Button.builder(Component.literal("Back to the lobby"), b -> go())
-            .bounds(width / 2 - WIDE - APART / 2, y, WIDE, HIGH)
-            .build());
-    addRenderableWidget(
-        Button.builder(Component.literal("Fold it up"), b -> onClose())
-            .bounds(width / 2 + APART / 2, y, WIDE, HIGH)
-            .build());
-  }
-
-  private void go() {
-    ClientPlayNetworking.send(CityTravel.Left.INSTANCE);
-    onClose();
   }
 
   @Override
