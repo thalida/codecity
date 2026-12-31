@@ -313,12 +313,15 @@ public class CityWorldsGameTest {
 
   @GameTest
   public void everyPaletteBlockExists(GameTestHelper helper) throws IOException {
-    Set<String> names =
-        new HashSet<>(
-            new CityRenderer(
-                    TestCities.build("palette", "edge-files"), 6, SettingsLoader.plains(),
-                    Plains.Shape.FLAT, SettingsLoader.trees(), b -> true)
-                .palette());
+    City city = TestCities.build("palette", "edge-files");
+    CityRenderer drawn =
+        new CityRenderer(
+            city, 6, SettingsLoader.plains(), Plains.Shape.FLAT, SettingsLoader.trees(), b -> true);
+    BlockRect all = drawn.land();
+    Set<String> names = new HashSet<>();
+    for (int x = all.minX() >> 4; x <= all.maxX() >> 4; x++)
+      for (int z = all.minZ() >> 4; z <= all.maxZ() >> 4; z++)
+        drawn.renderChunk(x, z, (a, b, c, block) -> names.add(block));
     try (var in = CityRenderer.class.getResourceAsStream("/codecity/colour-families.json")) {
       String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
       Matcher m = Pattern.compile("minecraft:\\w+").matcher(json);
@@ -373,7 +376,7 @@ public class CityWorldsGameTest {
     ServerLevel level = worlds(helper).open(entry);
     CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
     City city = drawing.city();
-    CityIcons sent = CityIcons.of(level.dimension(), drawing);
+    CityIcons sent = CityIcons.of(level, drawing);
     helper.assertValueEqual(sent.icons().size(), city.buildings().size(), "icons");
     for (int i = 0; i < sent.icons().size(); i++) {
       CityIcons.Icon icon = sent.icons().get(i);

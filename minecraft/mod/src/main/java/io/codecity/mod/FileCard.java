@@ -334,12 +334,6 @@ public final class FileCard {
     Card.draw(g, cards(s, eras, room), left, top, room, 0);
   }
 
-  /** Draws a commit's cards. */
-  public static void draw(
-      GuiGraphicsExtractor g, CityForest.Standing of, int left, int top, int room) {
-    Card.draw(g, cards(of, room), left, top, room, 0);
-  }
-
   /**
    * What something is in the code, and how that looks in the city. Every pair of cards has the same
    * order and colors: what kind of thing it is, the main thing in white, then all else about it.

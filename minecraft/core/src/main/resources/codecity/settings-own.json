@@ -1861,6 +1861,27 @@
       "min": 0,
       "max": 64,
       "step": 1
+    },
+    "ATLAS_COLOR": {
+      "kind": "color",
+      "default": "#ffdf94",
+      "label": "Atlas name",
+      "tip": "The color of the name floating over the atlas."
+    },
+    "ATLAS_EDGE": {
+      "kind": "color",
+      "default": "#4a2509",
+      "label": "Atlas name edge",
+      "tip": "The color around the letters of the name over the atlas."
+    },
+    "ATLAS_LETTERS": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Letters round the atlas",
+      "tip": "How many of the enchanting table's letters fly into the atlas each second. At 0 there are none.",
+      "min": 0,
+      "max": 60,
+      "step": 1
     }
   },
   "GUESTS": {

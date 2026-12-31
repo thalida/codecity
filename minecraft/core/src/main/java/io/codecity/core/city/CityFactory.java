@@ -102,7 +102,6 @@ public final class CityFactory {
     return new City(
         repo.displayName(),
         repo,
-        m.contentSignature(),
         List.copyOf(buildings),
         List.copyOf(streets),
         plaza,

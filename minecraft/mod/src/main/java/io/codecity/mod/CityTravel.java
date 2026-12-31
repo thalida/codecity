@@ -404,7 +404,7 @@ public final class CityTravel {
     var found =
         CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool());
     whenIn(
-        player, "icons", found, city -> CityIcons.of(world, city), CityTravel::send);
+        player, "icons", found, city -> CityIcons.of(player.level(), city), CityTravel::send);
     whenIn(
         player, "forest", found, city -> CityForest.of(world, city), CityTravel::send);
     whenIn(

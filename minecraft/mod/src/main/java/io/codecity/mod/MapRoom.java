@@ -4,15 +4,20 @@ import io.codecity.core.city.City;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -39,7 +44,7 @@ final class MapRoom {
     int west = -size.getX() / 2;
     BlockRect ground = new BlockRect(west, 0, west + size.getX(), size.getZ());
     return new City(
-        NAME, HOME, "", List.of(), List.of(), ground, ground, List.of(), List.of());
+        NAME, HOME, List.of(), List.of(), ground, ground, List.of(), List.of());
   }
 
   /** How high the room gets. */
@@ -82,12 +87,40 @@ final class MapRoom {
             region.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
   }
 
+  /** Keeps what is on the lobby's shelves, which the game lets anyone take. */
+  static void register() {
+    UseBlockCallback.EVENT.register(
+        (player, level, hand, hit) ->
+            CityWorlds.isLobby(level) && !player.mayBuild() && isShelf(level, hit.getBlockPos())
+                ? InteractionResult.FAIL
+                : InteractionResult.PASS);
+  }
+
+  private static boolean isShelf(Level level, BlockPos at) {
+    Block block = level.getBlockState(at).getBlock();
+    return block instanceof ShelfBlock || block instanceof ChiseledBookShelfBlock;
+  }
+
   /** Where the room or the way back stands: at the edge people arrive at, in its middle. */
   static BoundingBox area(MinecraftServer server, BlockRect plaza, boolean lobby) {
     Vec3i size = template(server, lobby ? ROOM : WAY_BACK).getSize();
     int west = Math.floorDiv(plaza.minX() + plaza.maxX(), 2) - size.getX() / 2;
     BlockPos at = new BlockPos(west, lobby ? FLOOR : FLOOR + 1, plaza.maxZ() - size.getZ());
     return BoundingBox.fromCorners(at, at.offset(size).offset(-1, -1, -1));
+  }
+
+  /** What floats over the atlas in the lobby, and over the way back in a city, each sized to it. */
+  static CityIcons.Sign sign(MinecraftServer server, BlockRect plaza, boolean lobby) {
+    BoundingBox all = area(server, plaza, lobby);
+    if (!lobby) return CityIcons.Sign.over(all, "Lobby", all.getXSpan());
+    BlockPos at = new BlockPos(all.minX(), all.minY(), all.minZ());
+    var table =
+        template(server, ROOM)
+            .filterBlocks(at, new StructurePlaceSettings(), Blocks.ENCHANTING_TABLE)
+            .getFirst();
+    // The table is one block wide, too little for a name, so it gets the room beside it too.
+    BoundingBox around = new BoundingBox(table.pos()).inflatedBy(1, 0, 1);
+    return CityIcons.Sign.over(around, Atlas.NAME, around.getXSpan());
   }
 
   /** Whether someone stands in the portal that leads back to the lobby. */

@@ -71,7 +71,10 @@ public record FileFacts(
 
   /** How long ago a commit was made, in its largest whole unit, or null if nobody knows. */
   public static String age(Commit c, LocalDate today) {
-    return age(BuildingColors.day(c.date()), today);
+    Long day = BuildingColors.day(c.date());
+    if (day == null) return null;
+    String ago = ago(day, today);
+    return ago == null ? "new today" : ago + " old";
   }
 
   static List<String> dates(Long edited, Long created) {
@@ -79,17 +82,6 @@ public record FileFacts(
     if (edited != null) out.add("Edited " + DATE.format(LocalDate.ofEpochDay(edited)));
     if (created != null) out.add("Created " + DATE.format(LocalDate.ofEpochDay(created)));
     return out;
-  }
-
-  /** How long ago it was created, in its largest whole unit, or null if nobody knows. */
-  public String age(LocalDate today) {
-    return age(created, today);
-  }
-
-  static String age(Long created, LocalDate today) {
-    if (created == null) return null;
-    String ago = ago(created, today);
-    return ago == null ? "new today" : ago + " old";
   }
 
   /** How long nobody edited it, in the largest whole unit, or null if nobody knows. */

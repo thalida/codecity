@@ -23,7 +23,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,7 +48,7 @@ public final class CityStore {
    *
    * @param build how often it was built again. Each time it gets a new world
    */
-  public record Entry(String key, String name, int number, int build, String savedAt) {
+  public record Entry(String key, String name, int number, int build) {
     /** The key is in lower case for GitHub, so the capitals come from the name. */
     public RepoAddress repo() {
       String[] parts = key.split("#", 2);
@@ -116,10 +115,9 @@ public final class CityStore {
       try {
         SavedCity saved = readSaved(number);
         City city = saved.city;
-        String savedAt = Files.getLastModifiedTime(file(number, "city.json.gz")).toString();
         String key = city.repo().key();
         // A later folder for the same repo replaced this one.
-        found.put(key, new Entry(key, city.name(), number, saved.build, savedAt));
+        found.put(key, new Entry(key, city.name(), number, saved.build));
       } catch (IOException | JsonParseException e) {
         LOG.log(Level.ERROR, "City " + number + " can't be read, so it's left off the list", e);
       }
@@ -169,7 +167,7 @@ public final class CityStore {
     writeCity(number, build, city);
 
     Entry entry =
-        new Entry(key, city.name(), number, build, Instant.now().toString());
+        new Entry(key, city.name(), number, build);
     Index updated = new Index(Math.max(index.next, number + 1), first(entry));
     // Last, so a city is only listed once everything about it is saved.
     writeIndex(updated);

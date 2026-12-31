@@ -86,7 +86,6 @@ class ManifestParserTest {
             {"scanned_at": "2026-12-23T00:00:00Z", "content_signature": "abc",
              "tree": {"name": "r", "path": "r", "type": "directory"}}""");
     assertEquals("2026-12-23T00:00:00Z", m.scannedAt());
-    assertEquals("abc", m.contentSignature());
     assertEquals(0, m.tree().children().size());
   }
 

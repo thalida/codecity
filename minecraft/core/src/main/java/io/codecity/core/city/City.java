@@ -10,7 +10,6 @@ import java.util.List;
 public record City(
     String name,
     RepoAddress repo,
-    String contentSignature,
     List<CityBuilding> buildings,
     List<CityStreet> streets,
     BlockRect plaza,
@@ -24,7 +23,7 @@ public record City(
   }
 
   City with(List<CityTree> planted, List<Author> by) {
-    return new City(name, repo, contentSignature, buildings, streets, plaza, bounds, planted, by);
+    return new City(name, repo, buildings, streets, plaza, bounds, planted, by);
   }
 
   /** Cities saved before streets had names get them from their folders. */
@@ -35,6 +34,6 @@ public record City(
             .map(s -> s.named(s.root() ? name : s.path().substring(s.path().lastIndexOf('/') + 1)))
             .toList();
     return new City(
-        name, repo, contentSignature, buildings, named, plaza, bounds, trees, authors);
+        name, repo, buildings, named, plaza, bounds, trees, authors);
   }
 }

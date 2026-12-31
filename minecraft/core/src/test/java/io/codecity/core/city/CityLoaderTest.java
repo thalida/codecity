@@ -22,7 +22,6 @@ import io.codecity.core.scan.RangeStat;
 import io.codecity.core.scan.TreeNode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -57,7 +56,7 @@ class CityLoaderTest {
     }
     DirNode root = new DirNode("r", ".", list, files, files);
     RangeStat one = new RangeStat(9, 9);
-    return new CodeCityClient.Scan(new Manifest(root, one, one, null, "sig", List.of(), List.of()), new byte[] {1});
+    return new CodeCityClient.Scan(new Manifest(root, one, one, null, List.of(), List.of()), new byte[] {1});
   }
 
   private CompletableFuture<CityLoader.Loaded> load(String name, UUID player) {
@@ -110,11 +109,7 @@ class CityLoaderTest {
             "Resolving source…", "Cloning…", "Cloning… Downloading 42% · 1,310 MB",
             "Scanning files…", "Scanning files… 1,310 files", "Building city…"),
         seen.stream().map(CityLoader.Step::says).toList());
-    assertEquals(
-        List.of(42),
-        seen.stream().map(CityLoader.Step::percent).filter(Objects::nonNull).toList());
     assertEquals(3, c.buildings().size());
-    assertEquals("sig", c.contentSignature());
   }
 
   @Test

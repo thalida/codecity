@@ -190,7 +190,9 @@ final class PreviewTab extends EditorScreen.Tab {
     if (made() == null || made().use() != Use.MAIN) return List.of();
     Vec3 top = made().top();
     return List.of(
-        new CityIcons.Gem((float) top.x, (float) top.y, (float) top.z, wide, "codecity"));
+        new CityIcons.Gem(
+            (float) top.x, (float) top.y, (float) top.z, wide, "codecity",
+            road(top.x, top.z, top.x, top.z)));
   }
 
   private static BlockRect road(double minX, double minZ, double maxX, double maxZ) {

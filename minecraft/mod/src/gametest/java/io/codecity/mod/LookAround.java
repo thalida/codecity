@@ -45,6 +45,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -57,11 +58,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -1382,7 +1386,8 @@ public final class LookAround implements FabricClientGameTest {
         new BlockPos(plazaWide + 12, HIGH + 40, plazaDeep + 12));
     BuildingPack.Entrance top = pack.entrance(gate, road.high());
     return new CityIcons.Gem(
-        plazaWide / 2f, HIGH + 1 + top.high(), (float) -top.top(), road.wide(), "");
+        plazaWide / 2f, HIGH + 1 + top.high(), (float) -top.top(), road.wide(), "",
+        new BlockRect(0, 0, plazaWide, plazaDeep));
   }
 
   private static Packs packs(MinecraftServer server) {
@@ -1964,7 +1969,7 @@ public final class LookAround implements FabricClientGameTest {
                 false, FileFacts.UNKNOWN);
         City city =
             new City(
-                "failed", repo("a/b"), "", List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
+                "failed", repo("a/b"), List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
                 List.of(), List.of());
         CityRenderer r = new CityRenderer(
                 city, 0, SettingsLoader.plains(), Plains.Shape.FLAT, SettingsLoader.trees(), x -> true);
@@ -2305,7 +2310,7 @@ public final class LookAround implements FabricClientGameTest {
 
   private static void openAtlas(ClientGameTestContext game) {
     game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-    game.waitFor(mc -> mc.gui.screen() instanceof AtlasScreen, WAIT_TICKS);
+    game.waitFor(mc -> mc.gui.screen() instanceof AtlasScreen, 100);
     game.waitTicks(5);
   }
 
@@ -2325,6 +2330,12 @@ public final class LookAround implements FabricClientGameTest {
 
   /** Makes a CodeCity world and opens it again. Neither may ask anything first. */
   private static void start(ClientGameTestContext game) {
+    List<String> asked = new CopyOnWriteArrayList<>();
+    ScreenEvents.AFTER_INIT.register(
+        (mc, screen, width, height) -> {
+          if (screen instanceof ConfirmScreen || screen instanceof BackupConfirmScreen)
+            asked.add(screen.getTitle().getString());
+        });
     TestWorldSave save;
     try (TestSingleplayerContext world = codeCity(game).create()) {
       game.waitTicks(20);
@@ -2343,6 +2354,7 @@ public final class LookAround implements FabricClientGameTest {
             if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("Not back in the lobby");
           });
     }
+    if (!asked.isEmpty()) throw new AssertionError("Minecraft asked: " + asked);
   }
 
   /** A new CodeCity world, from the lobby into a repo and back, by its atlas and the city's map. */
@@ -2374,9 +2386,13 @@ public final class LookAround implements FabricClientGameTest {
       game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
       game.waitTicks(60);
       Vec3 at = game.computeOnClient(mc -> mc.player.position());
-      go(world, at, 0, 0);
+      // The city's name in big letters hides the bar's.
+      game.waitFor(mc -> !CityTitle.isShown(), WAIT_TICKS);
+      shoot(game, "lobby-city");
+      go(world, at.add(0, 0, -8), 0, -10);
       game.waitTicks(20);
       shoot(game, "lobby-way-back");
+      go(world, at, 0, 0);
       game.runOnClient(
           mc -> {
             var bag = mc.player.getInventory();
@@ -2461,8 +2477,12 @@ public final class LookAround implements FabricClientGameTest {
               BlockPos at = null;
               for (BlockPos b : BlockPos.withinManhattan(p.blockPosition(), 20))
                 if (at == null && p.level().getBlockState(b).is(wanted)) at = b.immutable();
+              double away = 3;
+              double drop = p.getY() + p.getEyeHeight() - at.getY() - 0.5;
+              float down = (float) Math.toDegrees(Math.atan2(drop, away));
               p.teleportTo(
-                  p.level(), at.getX() + 0.5, p.getY(), at.getZ() + 2.5, Set.of(), 180, 35, true);
+                  p.level(), at.getX() + 0.5, p.getY(), at.getZ() + 0.5 + away, Set.of(), 180, down,
+                  true);
             });
     game.waitTicks(10);
   }

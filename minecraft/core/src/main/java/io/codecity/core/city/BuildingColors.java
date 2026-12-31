@@ -75,10 +75,6 @@ public final class BuildingColors {
     return Integer.parseInt(about.get("icon").getAsString().substring(1), 16);
   }
 
-  static String block(int hue, ColorStep step) {
-    return BLOCKS[family(hue)][step.ordinal()];
-  }
-
   // UTC, so everyone on every server sees the same city.
   static Long day(String iso) {
     Instant t = date(iso);

@@ -59,14 +59,15 @@ The mod asks codecity.io for scans. To use a CodeCity on your own computer, add
 
 CodeCity is a world type: pick it under World Type when you create a world, or set
 `level-type=codecity:codecity` in a new server's `server.properties`. You start
-in a lobby, an observatory on a piece of land floating in space. Minecraft warns that such
-a world uses experimental settings, as it does for any world type that brings a place of its own. The
+in a lobby, an observatory on a piece of land floating in space. Minecraft calls any world type that
+brings a place of its own experimental; the mod hides that warning for CodeCity worlds only. The
 normal Overworld, Nether and End are there too, but nothing leads to them. In the lobby:
 
 - Right-click the atlas, the table in the middle. It shows the map of every city, the one you
   were in last first: click one to go there.
 - Type a repo at the top to find its city, or to add it and go there.
-- To come back, walk through the portal where you arrived, or open the city's map in your hand
+- Sit on a cushion, or look at the shelves. What stands on them stays there.
+- To come back, walk through the portal where you arrived, with "Lobby" over it, or open the city's map in your hand
   and press "Back to the lobby".
 
 Every city is an island of its own, which ends a little past the last tree. An invisible wall farther
@@ -190,7 +191,7 @@ player (`ExploredStore`) in the save's `codecity/explored`.
 
 **Landmarks** use Minecraft's own locator bar: the main street and the nearest streets have a marker over the
 hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would
-come to by walking straight on (`Ahead`), with its name and how far that is. Every other marker points
+come to by walking straight on (`Ahead`), with its name and how far that is. On the landing area you're at the repo already, so its name has no distance there. Every other marker points
 to the nearest part of its street. For the street you're on a small gate points to its entrance
 instead, or the gem on the main street. The `LANDMARKS` settings turn
 them off or change how many there are. `studio/tools/markers.py` draws the markers.
@@ -245,10 +246,11 @@ drifts, fewer beside the city (`WildPlants`), and each names the eras it grows b
 oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
 settings change all of it.
 
-**The lobby** is an old observatory full of maps (`MapRoom`), and for everything else a city with nothing but a plaza, so the gem
+**The lobby** is an old observatory full of books (`MapRoom`), and for everything else a city with nothing but a plaza, so the gem
 works there as it does in a city. It has no locator bar. The room and the moon gate with Minecraft's own portal that
 leads back from each city are Minecraft structures (`data/codecity/structure/lobby`): draw them in `studio/tools/lobby.py` and run
-`just mc-lobby`. They are only put up in new land, so an old world's lobby stays as it was built.
+`just mc-lobby`. They are only put up in new land, so an old
+world's lobby stays as it was built. `PlaceName` floats the names over the portal and the atlas.
 
 **The atlas** is the way in. It's Minecraft's enchanting table with the name "Atlas" (`Atlas`), and right-clicking it in the
 lobby opens `AtlasScreen` instead of the game's own screen. The server sends the list of cities (`CityStore`) at once and each

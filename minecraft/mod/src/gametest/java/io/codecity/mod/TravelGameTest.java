@@ -365,11 +365,11 @@ public class TravelGameTest {
 
   private static BlockPos atlas(ServerLevel lobby) {
     BlockRect room = drawn(lobby).city().plaza();
-    for (int x = room.minX(); x < room.maxX(); x++)
-      for (int z = room.minZ(); z < room.maxZ(); z++) {
-        BlockPos at = new BlockPos(x, CityBuildings.STREET, z);
-        if (Atlas.isOne(lobby, at)) return at;
-      }
+    int top = MapRoom.top(lobby.getServer());
+    for (BlockPos at :
+        BlockPos.betweenClosed(
+            room.minX(), CityBuildings.STREET, room.minZ(), room.maxX() - 1, top, room.maxZ() - 1))
+      if (Atlas.isOne(lobby, at)) return at.immutable();
     throw new IllegalStateException("No atlas");
   }
 

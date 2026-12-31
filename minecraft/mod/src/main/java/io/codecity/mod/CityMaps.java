@@ -63,10 +63,6 @@ public final class CityMaps {
     return new MapId(FIRST - number);
   }
 
-  static int number(MapId id) {
-    return FIRST - id.id();
-  }
-
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
     return new CityMapSent(world, id(world), MAPS.getUnchecked(drawing));
   }

@@ -13,7 +13,7 @@ import common
 from nbt import state, tag
 
 sys.path.insert(0, str(common.__file__).rsplit("/tools/", 1)[0] + "/styles/shared")
-from streets import GEM_COLORS, ring, sector  # noqa: E402
+from streets import GEM_COLORS, sector  # noqa: E402
 
 OUTPUT = common.SHIPPED / "structure/lobby"
 HALF = 10  # the room is this far from its middle to each side, and its wall two thicker
@@ -22,21 +22,25 @@ BAND = 5  # the row of the ledge between the stone below and the plaster above
 WALL = 9  # the row the dome rests on
 DOOR = 2  # the way in is this far from its middle to each side
 DOME = HALF + 2.4  # how far the dome is from its middle all around
+STAR = 6  # the square of the star on the floor is this far from the middle to each side
 SKY = 1  # the strip of glass over the whole dome is this far from its middle to each side
 GARDEN = 26  # the garden is this far from the observatory's middle
 BEDS = 20  # and its crystals about this far
 ROCKS = 62  # smaller islands float about this far from it
 REACH = (80, 34, 80)  # nothing of the garden is farther than this from the middle of the floor
-SHELF = 2  # the shelves around the atlas are this far from it, so its letters fly from them
+ATLAS = 3  # the row the atlas stands in, on its pedestal
+STAGE = 5  # the round step it stands on reaches this far from it to each side
+CASE = 4  # the bookcases are this high
+NOOK = 6  # the post between the two nooks of a corner is this far from the middle to both sides
 
 
 class Place(list):
     """Three numbers the game keeps together."""
 
 
-def save(name, blocks, more, reach=None):
+def save(name, blocks, more, reach=None, cushions=()):
     """Moves everything so its lowest corner is at 0, and writes it. more is what blocks
-    hold, such as a sign's words. With a reach, 0 stays in the middle."""
+    hold, such as a name. With a reach, 0 stays in the middle."""
     low = [-r for r in reach] if reach else [min(k[i] for k in blocks) for i in range(3)]
     high = reach or [max(k[i] for k in blocks) for i in range(3)]
     assert all(low[i] <= k[i] <= high[i] for k in blocks for i in range(3)), name
@@ -52,12 +56,19 @@ def save(name, blocks, more, reach=None):
             | ({"nbt": more[k]} if k in more else {})
             for k in sorted(blocks, key=lambda k: (k[1], k[2], k[0]))
         ],
-        "entities": [],
+        "entities": [cushion(at, color, low) for at, color in cushions],
         "DataVersion": common.save_format(),
     }
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / f"{name}.nbt").write_bytes(gzip.compress(b"\x0a\0\0" + tag(said, Place)[1], mtime=0))
     print(name, size, len(blocks), "blocks")
+
+
+def cushion(at, color, low):
+    x, y, z = (at[k] - low[k] for k in range(3))
+    spot = [x, math.floor(y), z]
+    held = {"id": "minecraft:cushion", "color": color, "block_pos": Place(spot)}
+    return {"pos": [x + 0.5, float(y), z + 0.5], "blockPos": spot, "nbt": held}
 
 
 SIDES = (("west", -1, 0), ("east", 1, 0), ("north", 0, -1), ("south", 0, 1))
@@ -69,17 +80,21 @@ def inside(x, z, half):
 
 
 def floor(x, z):
-    """The gem as a rose window, as where people land in a medieval city, with an orbit through its petals and
-    a gold star wherever that crosses a rib."""
-    far, (side, off) = ring(x, z), sector(x, z)
-    if far > HALF - 1:
+    """A star of two crossed squares, with the atlas on its step in the middle."""
+    square, diamond, tip = max(abs(x), abs(z)), abs(x) + abs(z), math.ceil(STAR * math.sqrt(2))
+    if not inside(x, z, HALF - 1) or square == STAR or diamond == tip:
         return "dark_oak_planks"
-    rib = off < 0.6
-    if far == 6:
-        return "gold_block" if rib else "polished_deepslate"
-    if far in (2, HALF - 1) or far > 2 and rib:
-        return "stone_bricks"
-    return f"{GEM_COLORS[side]}_concrete_powder" if far > 2 else "chiseled_stone_bricks" if far == 0 else "calcite"
+    return "oak_planks" if (square < STAR) != (diamond < tip) else "spruce_planks"
+
+
+def petals(x, z):
+    """The floor of a medieval city's landing area: the gem's eight colors between ribs of stone, pale in the middle
+    and stone where its side shows."""
+    side, off = sector(x, z)
+    if max(abs(x), abs(z)) < 2:
+        return "smooth_quartz"
+    edge = not all(inside(x + i, z + k, STAGE) for i in (-1, 1) for k in (-1, 1))
+    return "stone_bricks" if edge or off < 0.6 else f"{GEM_COLORS[side]}_concrete_powder"
 
 
 def stones(x, y, z, kinds):
@@ -121,6 +136,49 @@ def masonry(x, y, z, shape="bricks"):
     return "stone_bricks"
 
 
+def shelf(x, y, z, open_to):
+    """Part of a wall of books: full ones, and ones with room for six that hold any number of them. Those have a front
+    and plain sides, so they only go where a single side shows."""
+    pick = random.Random(f"{x} {y} {z} shelf")
+    if len(open_to) != 1 or pick.random() < 0.5:
+        return "bookshelf"
+    full = set(pick.sample(range(6), pick.choice((0, 1, 2, 3, 4, 4, 5, 5))))
+    slots = ",".join(f"slot_{i}_occupied={str(i in full).lower()}" for i in range(6))
+    return f"chiseled_bookshelf[facing={open_to[0]},{slots}]"
+
+
+def kept(b):
+    """The real things on the shelves, or the game would show them empty once someone touches one."""
+    held = {}
+    for at, what in b.items():
+        kind = what.split("[")[0]
+        pick = random.Random(f"{at} kept")
+        if kind == "chiseled_bookshelf":
+            many = [i for i in range(6) if f"slot_{i}_occupied=true" in what]
+            things = ["book"] * 5 + ["enchanted_book", "writable_book", "written_book"]
+        elif kind.endswith("_shelf"):
+            kind, many = "shelf", sorted(pick.sample(range(3), pick.choice((2, 3))))
+            things = ["amethyst_shard", "clock", "spyglass", "glass_bottle"]
+            things += ["experience_bottle", "ender_eye", "feather"]
+        else:
+            continue
+        items = [{"Slot": i, "id": f"minecraft:{pick.choice(things)}", "count": 1} for i in many]
+        held[at] = {"id": f"minecraft:{kind}", "Items": items}
+    return held
+
+
+def shown(x, z):
+    """The sides of a block in the wall that show from the room."""
+    return [way for way, i, k in SIDES if inside(x + i, z + k, HALF) and not cased(x + i, z + k)]
+
+
+def cased(x, z):
+    """Where the bookcases stand: in every slanted corner two nooks, side by side, with books on two sides of each."""
+    a, c = abs(x), abs(z)
+    deep = a >= HALF - 1 and c > DOOR or c >= HALF - 1 and a > DOOR or min(a, c) >= NOOK
+    return deep and inside(x, z, HALF)
+
+
 def outer(b, cells):
     """The tower: old stone between buttresses, a ledge, and a timber frame with the plaster
     set back in it."""
@@ -133,15 +191,15 @@ def outer(b, cells):
                 half = OUT if skin else HALF + 1
                 post = flat == half and at in (corner(half), 2)
                 # On a slanted side only beside the window, as its corners have one already.
-                frame = skin and flat != half and flat - at == 3
+                frame = skin and flat != half and flat - at in (2, 3)
                 for y in range(WALL + 1):
                     if y in (BAND, WALL) or y == 0 and not skin:
-                        b[x, y, z] = f"stripped_dark_oak_log[axis={beam}]"
+                        b[x, y, z] = f"spruce_log[axis={beam}]"
                     elif post and (y > BAND or at > 2) or frame and y > BAND:
                         b[x, y, z] = "dark_oak_log[axis=y]"
                     elif y > BAND:
                         if not skin or flat != half or at < 2:
-                            b[x, y, z] = "white_terracotta"
+                            b[x, y, z] = "white_terracotta" if skin else shelf(x, y, z, shown(x, z))
                     else:
                         b[x, y, z] = masonry(x, y, z)
             elif inside(x, z, OUT + 1) and not inside(x, z, OUT):
@@ -149,8 +207,8 @@ def outer(b, cells):
                 b[x, 0, z] = masonry(x, 0, z)
                 b[x, 1, z] = f"{masonry(x, 1, z, 'stairs')}[facing={way},half=bottom]"
                 b[x, BAND, z] = f"dark_oak_stairs[facing={way},half=top]"
-                b[x, WALL, z] = f"deepslate_tile_stairs[facing={way},half=top]"
-                b[x, WALL + 1, z] = "deepslate_tile_slab[type=bottom]"
+                b[x, WALL, z] = f"polished_blackstone_brick_stairs[facing={way},half=top]"
+                b[x, WALL + 1, z] = "polished_blackstone_brick_slab[type=bottom]"
                 if flat == OUT + 1 and at in (corner(OUT), 2):
                     for y in range(BAND):
                         b[x, y, z] = masonry(x, y, z)
@@ -244,50 +302,6 @@ def hang(b, x, z, y, what):
         b[x + i, y + j, z + k] = block
 
 
-def ball(radius, core, skin):
-    """A world: a light with a colored shell around it."""
-    r = math.ceil(radius)
-    spots = [(i, j, k) for i in range(-r, r + 1) for j in range(-r, r + 1) for k in range(-r, r + 1)]
-    return {p: core if math.hypot(*p) < radius - 1 else skin for p in spots if math.hypot(*p) <= radius}
-
-
-def planets(b):
-    """Four worlds, no two alike, at different heights."""
-    glass = [f"{GEM_COLORS[2 * i + 1]}_stained_glass" for i in range(4)]
-    ringed = ball(1.5, "ochre_froglight", glass[1])
-    for i in range(-3, 4):
-        for k in range(-3, 4):
-            if 2.3 < math.hypot(i, k) <= 3.3:
-                ringed[i, 0, k] = "waxed_cut_copper_slab[type=bottom]"
-    moon = ball(1.1, "pearlescent_froglight", glass[2]) | {(2, 1, 0): "calcite", (1, 1, 0): glass[2]}
-    worlds = [
-        (5, -5, WALL + 1, ball(2.3, "pearlescent_froglight", glass[0])),
-        (5, 5, WALL + 1, ringed),
-        (-5, 5, WALL - 1, moon),
-        (-5, -5, WALL + 2, ball(1.1, "verdant_froglight", glass[3])),
-    ]
-    for x, z, y, what in worlds:
-        hang(b, x, z, y, what)
-
-
-def candle(i, many):
-    """Lit candles, in the gem's colors one after the other with a plain one after every third."""
-    color = "" if i % 4 == 3 else f"{GEM_COLORS[(i - i // 4) % 8]}_"
-    return f"{color}candle[candles={many},lit=true]"
-
-
-def lights(b):
-    """Warm and blue lanterns on chains of different lengths, and candles floating up into the dome in a spiral around the atlas."""
-    spots = [(0, 7), (3, 8), (8, 3), (7, 0), (8, -3), (3, -8), (0, -7), (-3, -8), (-8, -3), (-7, 0), (-8, 3), (-3, 8)]
-    for i, (x, z) in enumerate(spots):
-        hang(b, x, z, WALL - 2 + (i * 5) % 6, {(0, 0, 0): f"{'soul_' if i % 5 in (1, 3) else ''}lantern[hanging=true]"})
-    for i in range(26):
-        turn, far = i * 0.62, 2.2 + 2.6 * math.sin(math.pi * i / 25)
-        at = round(far * math.cos(turn)), 5 + round(i * 0.42), round(far * math.sin(turn))
-        # Nothing carries them: Minecraft only checks that when something next to one changes.
-        b.setdefault(at, candle(i, 1 + i * 7 % 3))
-
-
 def way_in(b):
     """An arch as wide as wings need, in carved stone with a gold keystone."""
     for z in range(HALF, OUT + 2):
@@ -309,32 +323,154 @@ def way_in(b):
     b[0, 7, OUT + 1] = "amethyst_cluster[facing=up]"
 
 
-def furnish(b):
-    """The atlas in the middle, open on its table, with shelves around it and in the slanted corners."""
-    b[0, 1, 0] = "enchanting_table"
-    for x in (-SHELF, SHELF):
-        for z in (-SHELF, SHELF):
-            b[x, 1, z] = "bookshelf"
-            b[x, 2, z] = candle((x + 2 * z) // SHELF + 4, 3)
-    tops = ["potted_fern", "", "decorated_pot[facing=south]", "potted_azalea_bush",
-            "dark_oak_slab[type=bottom]", "potted_allium"]
-    count = 0
+def bookcases(b):
+    """Every bookcase is a whole piece between two posts with a dark top. A lantern stands on each post, a blue one on
+    the post between two nooks. A pair of open shelves at eye level shows things that aren't books. Under each slanted
+    window grows something."""
     for x in range(-HALF, HALF + 1):
         for z in range(-HALF, HALF + 1):
-            if inside(x, z, HALF) and not inside(x, z, HALF - 1) and max(abs(x), abs(z)) < HALF:
-                count += 1
-                tops[1] = candle(count // 7, 2)
-                high = 3 if abs(x) == abs(z) else 1 + count % 3
-                for y in range(1, high + 1):
-                    some = (count + 2 * y) % 5 < 2
-                    b[x, y, z] = shelf(inward(x, z), count + y) if some else "bookshelf"
-                b[x, high + 1, z] = "amethyst_cluster[facing=up]" if abs(x) == abs(z) else tops[count % len(tops)]
+            if not cased(x, z):
+                continue
+            a, c = abs(x), abs(z)
+            wall, post, sides = HALF in (a, c), DOOR + 1 in (a, c) or a == c == NOOK, shown(x, z)
+            # The ones against the wall go on up and carry the ledge.
+            high = WALL - 1 if wall and post else CASE
+            for y in range(1, high + 1):
+                if post:
+                    b[x, y, z] = f"{'dark_oak' if wall else 'spruce'}_log[axis=y]"
+                elif y == CASE - 1 and c == NOOK:
+                    b[x, y, z] = f"spruce_shelf[facing={sides[0]}]"
+                else:
+                    b[x, y, z] = shelf(x, y, z, sides) if sides else "dark_oak_planks"
+            if post and not wall:
+                b[x, CASE + 1, z] = f"{'soul_' if a == c else ''}lantern[hanging=false]"
+            elif not post and sides:
+                b[x, CASE + 1, z] = "dark_oak_slab[type=bottom]"
+            elif not post:
+                b[x, CASE + 1, z] = "moss_block"
+                b[x, CASE + 2, z] = "flowering_azalea" if a == c else "fern"
 
 
-def shelf(way, some):
-    """A shelf with a few books missing."""
-    books = ",".join(f"slot_{i}_occupied={'false' if (some * 5 + i * 3) % 7 < 2 else 'true'}" for i in range(6))
-    return f"chiseled_bookshelf[facing={way},{books}]"
+def stage(b):
+    """A wide round step edged in the stone of the walls, with the colorful floor of the cities' landing areas on it.
+    The atlas stands in its middle on amethyst that crystals grow from, between four short pillars with candles in the
+    color of the floor beside them."""
+    for x in range(-STAGE, STAGE + 1):
+        for z in range(-STAGE, STAGE + 1):
+            if not inside(x, z, STAGE):
+                continue
+            up = [w for w, i, k in SIDES if not inside(x - i, z - k, STAGE)]
+            b[x, 1, z] = f"stone_brick_stairs[{rounded(up)},half=bottom]" if up else petals(x, z)
+            if "powder" in b[x, 1, z] and (x + z) % 3 == 0:
+                b[x, 2, z] = "light[level=15]"
+    b[0, 2, 0] = "amethyst_block"
+    # One that points at whoever walks up is only a thin cross, so those in front and behind grow up.
+    for way, x, z in SIDES:
+        b[x, 2, z] = f"amethyst_cluster[facing={way if x else 'up'}]"
+    for x in (-1, 1):
+        b[x, 2, -1] = "large_amethyst_bud[facing=up]"
+        b[x, 2, 1] = "medium_amethyst_bud[facing=up]"
+    b[0, ATLAS, 0] = "enchanting_table"
+    for many, x, z in ((4, 3, 3), (2, -3, 3), (3, -3, -3), (2, 3, -3)):
+        b[x, 2, z] = "chiseled_stone_bricks"
+        b[x, 3, z] = f"{GEM_COLORS[sector(x, z)[0]]}_candle[candles={many},lit=true]"
+
+
+def rounded(up):
+    """How a stair lies that rises to one side, or to the corner between two."""
+    if len(up) == 1:
+        return f"facing={up[0]},shape=straight"
+    right = {"north": "east", "east": "south", "south": "west", "west": "north"}
+    return f"facing={up[0]},shape=outer_{'right' if right[up[0]] == up[1] else 'left'}"
+
+
+def dust(b):
+    """Cobwebs where nobody reaches, each in a corner between two walls and the ledge, or high up in the dome."""
+    for x, y, z in ((-5, 1, -10), (9, 5, -6), (-7, 7, -7)):
+        b.setdefault((x, WALL + y, z), "cobweb")
+
+
+def seats(b):
+    """A bench in the hollow of each side wall, looking at the atlas, with a lantern at both ends. In the two nooks at
+    the back a rug around a low table. Gives the cushions, as the game keeps those as things and not as blocks."""
+    lie = []
+    for side in (-1, 1):
+        for z in range(-DOOR, DOOR + 1):
+            if abs(z) == DOOR:
+                b[side * HALF, 1, z] = "dark_oak_planks"
+                b[side * HALF, 2, z] = "lantern[hanging=false]"
+            else:
+                b[side * HALF, 1, z] = "dark_oak_slab[type=bottom]"
+                lie.append(((side * HALF, 1.5, z), "purple"))
+        x, z = side * (NOOK + 1), 2 - NOOK
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                b[x + a, 1, z + c] = "purple_carpet"
+                if (a == 0) != (c == 0):
+                    lie.append(((x + a, 1 + 1 / 16, z + c), "blue"))
+        b[x, 0, z] = "purple_wool"
+        b[x, 1, z] = "dark_oak_trapdoor[facing=north,half=top,open=false]"
+        b[x, 2, z] = "yellow_candle[candles=3,lit=true]"
+    return lie
+
+
+def vine(down, long):
+    """This row of a hanging vine, with something glowing on every other one."""
+    return f"cave_vines{'' if down == long else '_plant'}[berries={str(down % 2 == 1).lower()}]"
+
+
+def cornice(b):
+    """The ledge the dome stands on, all around."""
+    for x in range(-HALF, HALF + 1):
+        for z in range(-HALF, HALF + 1):
+            if inside(x, z, HALF) and not inside(x, z, HALF - 1):
+                b[x, WALL, z] = "dark_oak_slab[type=bottom]"
+
+
+def clusters(b):
+    """In each corner a small wooden cap with glowing vines, and under it lanterns close together on chains that get
+    longer one after the other all around, the longest in the middle."""
+    cap = WALL + 3
+    for i, k in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        x, z = 5 * i, 5 * k
+        hang(b, x, z, cap, {(0, 0, 0): "dark_oak_planks"})
+        # The short chains hang to the atlas's side, so the ones around it mirror each other.
+        for long, (a, c) in enumerate(((-i, 0), (0, -k), (i, 0), (0, k), (0, 0)), 1):
+            if a or c:
+                b[x + a, cap, z + c] = "dark_oak_slab[type=top]"
+            for down in range(1, long):
+                b[x + a, cap - down, z + c] = "iron_chain[axis=y]"
+            b[x + a, cap - long, z + c] = f"{'soul_' if long in (2, 4) else ''}lantern[hanging=true]"
+        for a, c in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+            b[x + a, cap, z + c] = "spruce_slab[type=top]"
+            long = 1 + (a * i + 2 * c * k) % 3
+            for down in range(1, long + 1):
+                b[x + a, cap - down, z + c] = vine(down, long)
+
+
+def lights(b):
+    """Candles in every color of the gem floating up around the atlas in two spirals, and light without a source
+    wherever it would be dark."""
+    for turn in range(16):
+        a = math.radians(turn * 22.5)
+        for far, y in ((8, 3), (8, 7), (5, WALL + 5)):
+            b.setdefault((round(far * math.cos(a)), y, round(far * math.sin(a))), "light[level=13]")
+    b[0, ATLAS + 2, 0] = "light[level=15]"
+    for i in range(12):
+        for side in (0, math.pi):
+            turn = side + i * math.pi / 4
+            at = round(3 * math.cos(turn)), ATLAS + 3 + i, round(3 * math.sin(turn))
+            # Nothing carries them: Minecraft only checks that when something next to one changes.
+            b.setdefault(at, f"{GEM_COLORS[i % 8]}_candle[candles=3,lit=true]")
+
+
+def furnish(b):
+    """The atlas on its stage, books in the corners, and a reading stand in each nook beside the way in."""
+    stage(b)
+    bookcases(b)
+    cornice(b)
+    for x, way in ((-NOOK - 1, "east"), (NOOK + 1, "west")):
+        b[x, 1, NOOK - 2] = f"lectern[facing={way}]"
 
 
 def niches(b):
@@ -371,10 +507,13 @@ def room():
     climb(b, cells)
     niches(b)
     furnish(b)
-    planets(b)
+    lie = seats(b)
+    clusters(b)
     lights(b)
+    dust(b)
     # The name is what makes the table the atlas, see Atlas.java.
-    save("room", b, {(0, 1, 0): {"id": "minecraft:enchanting_table", "CustomName": "Atlas"}})
+    atlas = {(0, ATLAS, 0): {"id": "minecraft:enchanting_table", "CustomName": "Atlas"}}
+    save("room", b, kept(b) | atlas, cushions=lie)
     return b
 
 
@@ -474,7 +613,8 @@ def rock(b, x, y, z, wide, pick, tint):
                 b[x + a, y - deep - 1, z + c] = "hanging_roots"
     turn = pick.uniform(0, 2 * math.pi)
     i, k = wide * 0.35 * math.cos(turn), wide * 0.35 * math.sin(turn)
-    crystal(b, x + i, y, z + k, round(wide * 0.9), max(1, wide / 6), (0.12 * math.cos(turn), 0.12 * math.sin(turn)), tint)
+    lean = (0.12 * math.cos(turn), 0.12 * math.sin(turn))
+    crystal(b, x + i, y, z + k, round(wide * 0.9), max(1, wide / 6), lean, tint)
     crystal(b, x + i - 2, y, z + k + 2, wide // 3, 1, (-0.15, 0.15), tint)
     for (a, c), up in ground.items():
         near = 1 - min(1, math.hypot(a - i, c - k) / wide)
@@ -513,8 +653,9 @@ def garden():
 
 def way_back():
     """A moon gate: a ring of old dark stone around Minecraft's own portal, with crystals growing out of its cracks, a
-    gold star on top, and a sign beside it on the side people arrive at."""
-    old = ["deepslate_bricks"] * 3 + ["cracked_deepslate_bricks", "polished_deepslate", "deepslate_tiles"]
+    gold star on top. Its name floats over it, see PlaceName.java."""
+    old = ["polished_blackstone_bricks"] * 3 + ["cracked_polished_blackstone_bricks"] * 2
+    old += ["polished_blackstone", "chiseled_polished_blackstone", "blackstone", "gilded_blackstone"]
     b = {}
     for x in range(-3, 4):
         for y in range(6):
@@ -533,11 +674,8 @@ def way_back():
         (-2, 0, -1): "medium_amethyst_bud[facing=north]",
         (-3, 4, 0): "large_amethyst_bud[facing=up]",
         (0, 6, 0): "amethyst_cluster[facing=up]",
-        (3, 2, -1): "dark_oak_wall_sign[facing=north]",
     }
-    says = {"messages": ["", "Back to", "the lobby", ""], "color": "white", "has_glowing_text": True}
-    sign = {"id": "minecraft:sign", "is_waxed": True, "front_text": says}
-    save("way_back", b, {(3, 2, -1): sign})
+    save("way_back", b, {})
     return b
 
 

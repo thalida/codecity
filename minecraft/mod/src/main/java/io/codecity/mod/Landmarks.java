@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import com.mojang.datafixers.util.Either;
+import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.Ahead;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Heading;
@@ -109,6 +110,11 @@ public final class Landmarks {
     double turn(Vec3 from, double yaw, double part) {
       double over = Mth.smoothstep((float) Mth.lerp(part, before, middle));
       return Heading.turn(ground, from.x, from.z, yaw) * (1 - over);
+    }
+
+    /** Whether it stands for the whole repo. */
+    boolean isRepo() {
+      return path.equals(GEM) || path.equals(LayoutEngine.ROOT_PATH);
     }
 
     double away(Vec3 from) {
@@ -387,7 +393,9 @@ public final class Landmarks {
     boolean first = facing.path.equals(ahead);
     double least = first ? 0 : facing.turn(from, yaw, 1);
     Font font = mc.font;
-    long away = Math.round(first ? far : facing.away(from));
+    // Someone where people arrive is at the repo already.
+    boolean arrived = facing.isRepo() && Ahead.isOn(shownIn.gem().landing(), from.x, from.z);
+    long away = arrived ? 0 : Math.round(first ? far : facing.away(from));
     String says = away == 0 ? facing.name : facing.name + "  " + away + " blocks";
     int half = (MARKER + GAP + font.width(says)) / 2;
     int middle = g.guiWidth() / 2 + (int) (least * (ContextualBar.WIDTH - MARKER) / 2 / SIDE);
@@ -400,11 +408,6 @@ public final class Landmarks {
         middle - half, y - (MARKER - font.lineHeight) / 2 - 1, MARKER, MARKER,
         ARGB.opaque(facing.color));
     g.text(font, says, middle - half + MARKER + GAP, y, WHITE, true);
-  }
-
-  /** How many are on the bar. */
-  static int count() {
-    return SHOWN.size();
   }
 
   /** The path of the street the bar has in the middle, or null. */

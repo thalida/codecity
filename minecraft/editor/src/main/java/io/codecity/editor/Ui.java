@@ -235,11 +235,6 @@ abstract class Ui extends Screen {
     spot(x, y, w, BUTTON, id, null);
   }
 
-  String typed(String id) {
-    Field f = fields.get(id);
-    return f == null ? "" : f.box.getValue();
-  }
-
   void type(String id, String value) {
     Field f = fields.get(id);
     if (f != null) f.box.setValue(value);

@@ -2,9 +2,7 @@ package io.codecity.core.tree;
 
 import io.codecity.core.settings.TreeLook;
 import java.util.List;
-import java.util.Set;
 import java.util.SplittableRandom;
-import java.util.TreeSet;
 
 /** What a tree drops on the ground under it: petals, leaves or snow, thickest at its trunk. */
 public final class Litter {
@@ -53,14 +51,6 @@ public final class Litter {
 
   private static double luck(long seed, int x, int z) {
     return new SplittableRandom(seed ^ (x * 19_349_663L ^ z * 83_492_791L)).nextDouble();
-  }
-
-  /** Every block that can lie under a tree with this look. */
-  public static Set<String> palette(TreeLook look) {
-    Set<String> out = new TreeSet<>();
-    for (String block : look.litters())
-      for (int n = 1; n <= MOST; n++) for (String way : WAYS) out.add(block(block, n, way));
-    return out;
   }
 
   private static String block(String block, int pieces, String way) {

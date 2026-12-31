@@ -2,7 +2,6 @@ package io.codecity.core.city;
 
 import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.layout.LayoutEngine;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -90,10 +89,5 @@ public record FolderFacts(
   public List<String> dates(boolean both) {
     Long first = both || edited == null ? created : null;
     return files == 0 ? List.of() : FileFacts.dates(edited, first);
-  }
-
-  /** How long ago its first file was created, or null if nobody knows or there is none. */
-  public String age(LocalDate today) {
-    return files == 0 ? null : FileFacts.age(created, today);
   }
 }

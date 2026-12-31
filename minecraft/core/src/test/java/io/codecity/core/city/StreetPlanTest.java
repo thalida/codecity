@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.codecity.core.Fixtures;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -82,7 +81,6 @@ class StreetPlanTest {
     assertEquals(List.of("1,200 files", "1 folder"), f.contents());
     assertEquals(List.of("Edited Jan 21, 1970", "Created Jan 11, 1970"), f.dates(true));
     assertEquals(List.of("Edited Jan 21, 1970"), f.dates(false));
-    assertEquals("1 year old", f.age(LocalDate.of(1971, 2, 1)));
     // One without files looks like the folder it's in, but has nothing to say about its dates.
     assertEquals(List.of("0 files"), f.empty().contents());
     assertEquals(List.of(), f.empty().dates(true));

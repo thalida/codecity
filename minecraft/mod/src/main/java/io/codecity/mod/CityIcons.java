@@ -23,7 +23,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -32,10 +34,11 @@ import net.minecraft.world.phys.Vec3;
  * @param repo where its files are from
  * @param branch null for the repo's usual one
  * @param eras every one its packs have
+ * @param sign the name over the way to somewhere else
  */
 public record CityIcons(
     ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets,
-    Gem gem, Timeline eras)
+    Gem gem, Timeline eras, Sign sign)
     implements CustomPacketPayload {
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
@@ -260,8 +263,9 @@ public record CityIcons(
    * @param y the top of the gate under it
    * @param street how wide the main street is
    * @param name the city's, floating over it
+   * @param landing the ground people arrive on
    */
-  public record Gem(float x, float y, float z, float street, String name) {
+  public record Gem(float x, float y, float z, float street, String name, BlockRect landing) {
     static final StreamCodec<ByteBuf, Gem> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.FLOAT, Gem::x,
@@ -269,7 +273,30 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Gem::z,
             ByteBufCodecs.FLOAT, Gem::street,
             ByteBufCodecs.STRING_UTF8, Gem::name,
+            BASE, Gem::landing,
             Gem::new);
+  }
+
+  /**
+   * A name that floats over something, right above the middle of its top.
+   *
+   * @param wide how wide a street would be for its name to be this big
+   */
+  public record Sign(String name, float x, float y, float z, float wide) {
+    static final StreamCodec<ByteBuf, Sign> CODEC =
+        StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, Sign::name,
+            ByteBufCodecs.FLOAT, Sign::x,
+            ByteBufCodecs.FLOAT, Sign::y,
+            ByteBufCodecs.FLOAT, Sign::z,
+            ByteBufCodecs.FLOAT, Sign::wide,
+            Sign::new);
+
+    static Sign over(BoundingBox what, String name, float wide) {
+      return new Sign(
+          name, (what.minX() + what.maxX() + 1) / 2f, what.maxY() + 1,
+          (what.minZ() + what.maxZ() + 1) / 2f, wide);
+    }
   }
 
   static final Type<CityIcons> TYPE = new Type<>(CodeCityMod.id("icons"));
@@ -282,11 +309,13 @@ public record CityIcons(
           ByteBufCodecs.collection(ArrayList::new, Street.CODEC), CityIcons::streets,
           Gem.CODEC, CityIcons::gem,
           TIMELINE, CityIcons::eras,
+          Sign.CODEC, CityIcons::sign,
           CityIcons::new);
   /** Sent in parts, and room for a few million files. */
   static final int MOST_BYTES = 1 << 27;
 
-  static CityIcons of(ResourceKey<Level> world, CityDrawing drawing) {
+  static CityIcons of(ServerLevel level, CityDrawing drawing) {
+    ResourceKey<Level> world = level.dimension();
     return new CityIcons(
         world,
         drawing.city().repo().url(),
@@ -296,7 +325,8 @@ public record CityIcons(
             .toList(),
         drawing.streets().entrances().stream().map(CityIcons::street).toList(),
         gem(drawing),
-        drawing.eras());
+        drawing.eras(),
+        MapRoom.sign(level.getServer(), drawing.city().plaza(), !CityWorlds.isCity(world)));
   }
 
   /** Over the gate of the main street, as high as that street is wide if it has none, or over the plaza. */
@@ -310,7 +340,9 @@ public record CityIcons(
               int wide = e.street().street().width();
               boolean open = e.top().y <= CityBuildings.STREET;
               double y = open ? CityBuildings.STREET + wide : e.top().y;
-              return new Gem((float) e.top().x, (float) y, (float) e.top().z, wide, city.name());
+              return new Gem(
+                  (float) e.top().x, (float) y, (float) e.top().z, wide, city.name(),
+                  city.plaza());
             })
         // The lobby. Everyone there knows where they are, so nothing says it.
         .orElseGet(
@@ -318,7 +350,7 @@ public record CityIcons(
               BlockRect on = city.plaza();
               return new Gem(
                   (on.minX() + on.maxX()) / 2f, drawing.top(), (on.minZ() + on.maxZ()) / 2f,
-                  0, "");
+                  0, "", on);
             });
   }
 

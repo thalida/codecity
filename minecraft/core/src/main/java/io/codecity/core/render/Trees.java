@@ -14,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.function.ToIntFunction;
 
 /** The trees around a city as blocks, one chunk at a time. */
@@ -52,18 +51,6 @@ public final class Trees {
     // Roots reach out too, but never farther than the longest branch.
     double tree = Tree.farthest(t.height(), t.width(), look.form(t.grown(), t.when()));
     return (int) Math.ceil(Math.max(tree, Litter.reach(t, look)));
-  }
-
-  /** Every block a tree with this look can have. */
-  static Set<String> palette(TreeLook look) {
-    Set<String> out = new TreeSet<>();
-    for (Axis along : new Axis[] {null, Axis.X, Axis.Y})
-      for (String wood : look.woods()) out.add(wood(wood, along));
-    for (String leaves : look.months()) out.add(leaves(leaves));
-    out.add(light(look));
-    for (int thick = 1; thick <= 8; thick++) out.add(Litter.snow(thick));
-    out.addAll(Litter.palette(look));
-    return out;
   }
 
   /**

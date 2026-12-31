@@ -66,11 +66,6 @@ final class CityChunkGenerator extends ChunkGenerator {
     this.lobby = lobby;
   }
 
-  /** Whether this is the lobby of a CodeCity world. */
-  boolean isLobby() {
-    return lobby;
-  }
-
   Optional<CityDrawing> drawing() {
     return city.get();
   }

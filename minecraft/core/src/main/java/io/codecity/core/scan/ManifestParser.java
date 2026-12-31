@@ -51,7 +51,6 @@ public final class ManifestParser {
     RangeStat lines = SAFE_RANGE;
     RangeStat bytes = SAFE_RANGE;
     String scannedAt = null;
-    String signature = null;
     List<Commit> commits = List.of();
     List<Author> authors = List.of();
     in.beginObject();
@@ -61,7 +60,6 @@ public final class ManifestParser {
       switch (key) {
         case "tree" -> tree = tree();
         case "scanned_at" -> scannedAt = in.nextString();
-        case "content_signature" -> signature = in.nextString();
         case "commits" -> commits = commits();
         case "stats" -> {
           in.beginObject();
@@ -82,7 +80,7 @@ public final class ManifestParser {
     }
     in.endObject();
     if (tree == null) throw new ManifestFormatException("The scan has no files in it");
-    return new Manifest(tree, lines, bytes, scannedAt, signature, commits, authors);
+    return new Manifest(tree, lines, bytes, scannedAt, commits, authors);
   }
 
   private boolean skippedNull() throws IOException {

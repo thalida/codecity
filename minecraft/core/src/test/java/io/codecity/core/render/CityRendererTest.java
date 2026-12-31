@@ -56,7 +56,7 @@ class CityRendererTest {
     for (CityBuilding b : buildings) bounds = bounds.union(b.base());
     for (CityStreet s : streets) bounds = bounds.union(s.base());
     RepoAddress repo = new RepoAddress("https://github.com/a/b", null);
-    return new City("a/b", repo, "sig", buildings, streets, PLAZA, bounds, List.of(), List.of());
+    return new City("a/b", repo, buildings, streets, PLAZA, bounds, List.of(), List.of());
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
@@ -105,8 +105,6 @@ class CityRendererTest {
     for (String name : List.of("one-file", "edge-files", "names", "weighted-200")) {
       City c = CityFactoryTest.city(name);
       Map<Pos, String> blocks = draw(c);
-      CityRenderer r = new CityRenderer(c, HALO, LAND, HILLS, LOOK, b -> true);
-      assertTrue(r.palette().containsAll(blocks.values()), name);
       for (CityBuilding b : c.buildings()) {
         BlockRect inside = b.base().grow(-3);
         if (inside.maxX() <= inside.minX() || inside.maxZ() <= inside.minZ()) continue;
@@ -247,7 +245,7 @@ class CityRendererTest {
         new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, commit);
     City c =
         new City(
-            "a/b", bare.repo(), "sig", bare.buildings(), bare.streets(), bare.plaza(),
+            "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),
             bare.bounds(), List.of(tree), List.of());
     CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
     BlockRect land = r.land();
@@ -296,7 +294,7 @@ class CityRendererTest {
       CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, commit);
       City c =
           new City(
-              "a/b", bare.repo(), "sig", bare.buildings(), bare.streets(), bare.plaza(),
+              "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),
               bare.bounds(), List.of(tree), List.of());
       CityRenderer r = new CityRenderer(c, 0, ENDLESS, HILLS, LOOK, b -> true);
       BlockRect area = new BlockRect(x - 48, -148, x + 48, -52);
@@ -305,7 +303,6 @@ class CityRendererTest {
           draw(new CityRenderer(bare, 0, ENDLESS, HILLS, LOOK, b -> true), area);
       with.keySet().removeAll(without.keySet());
       assertTrue(with.size() > 500, "only " + with.size() + " blocks");
-      assertTrue(r.palette().containsAll(with.values()));
       for (Pos p : with.keySet())
         assertFalse(road.base().contains(p.x, p.z), "over the street");
       int low =
@@ -320,9 +317,8 @@ class CityRendererTest {
 
   @Test
   void everyBlockIsNamespaced() {
-    CityRenderer r = new CityRenderer(CityFactoryTest.city("edge-files"), HALO, LAND, HILLS, LOOK, b -> true);
-    assertFalse(r.palette().isEmpty());
-    for (String block : r.palette()) assertTrue(block.startsWith("minecraft:"), block);
+    for (String block : draw(CityFactoryTest.city("edge-files")).values())
+      assertTrue(block.startsWith("minecraft:"), block);
   }
 
   private static CityStreet street(String path, BlockRect base, Axis axis, int depth) {

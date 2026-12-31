@@ -3,6 +3,7 @@ package io.codecity.core.city;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.scan.MediaKind;
 import java.time.LocalDate;
@@ -50,8 +51,8 @@ class FileFactsTest {
     // A clock that is behind.
     "2024-02-01, new today"
   })
-  void itsAgeCountsFromTheDayItWasCreated(LocalDate today, String age) {
-    assertEquals(age, file(1L, 1, null, null).age(today));
+  void aCommitsAgeCountsFromItsDay(LocalDate today, String age) {
+    assertEquals(age, FileFacts.age(commit("2024-03-01"), today));
   }
 
   @ParameterizedTest
@@ -69,6 +70,10 @@ class FileFactsTest {
     assertEquals(List.of("size unknown"), file(null, null, null, null).contents());
     assertEquals(List.of("Created Mar 1, 2024"), file(1L, 1, null, null).dates(false));
     assertEquals(List.of(), FileFacts.UNKNOWN.dates(true));
-    assertNull(FileFacts.UNKNOWN.age(LocalDate.EPOCH));
+    assertNull(FileFacts.age(commit(null), LocalDate.EPOCH));
+  }
+
+  private static Commit commit(String date) {
+    return new Commit("abc", date, 1, null, List.of(), "");
   }
 }

@@ -44,7 +44,7 @@ class ForestTest {
                 folders.get(random.nextInt(folders.size())), List.of("Ada"), "Fix it"));
     }
     RangeStat one = new RangeStat(1, 1);
-    return new Manifest(null, one, one, NOW.toString(), "sig", all, List.of());
+    return new Manifest(null, one, one, NOW.toString(), all, List.of());
   }
 
   /** Every folder of a city, and one that is gone from it. */
@@ -221,7 +221,7 @@ class ForestTest {
   @Test
   void aRepoWithoutCommitsHasNoTrees() {
     RangeStat one = new RangeStat(1, 1);
-    Manifest none = new Manifest(null, one, one, null, "sig", Collections.emptyList(), List.of());
+    Manifest none = new Manifest(null, one, one, null, Collections.emptyList(), List.of());
     assertTrue(Forest.plant(CityFactoryTest.city("one-file"), none, LOOK).isEmpty());
   }
 }

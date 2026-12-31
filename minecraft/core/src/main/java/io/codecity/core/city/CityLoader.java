@@ -56,11 +56,10 @@ public final class CityLoader implements AutoCloseable {
    * How far a load is.
    *
    * @param detail what is known about this stage, or empty
-   * @param percent how much of what the detail names is done, or null while that isn't known
    */
-  public record Step(Stage stage, String detail, Integer percent) {
+  public record Step(Stage stage, String detail) {
     public Step(Stage stage) {
-      this(stage, "", null);
+      this(stage, "");
     }
 
     /** All of it in one line. */
@@ -223,17 +222,17 @@ public final class CityLoader implements AutoCloseable {
         if (c.percent() != null) parts.add(c.percent() + "%");
         if (c.megabytes() != null)
           parts.add(String.format(Locale.ROOT, "%s%,d MB", parts.isEmpty() ? "" : "· ", c.megabytes()));
-        yield new Step(Stage.CLONING, String.join(" ", parts), c.percent());
+        yield new Step(Stage.CLONING, String.join(" ", parts));
       }
       case ScanProgress.Scanning s ->
           new Step(
               Stage.SCANNING,
-              s.files() == null ? "" : String.format(Locale.ROOT, "%,d files", s.files()), null);
+              s.files() == null ? "" : String.format(Locale.ROOT, "%,d files", s.files()));
     };
   }
 
   private static Step place(int ahead) {
-    return new Step(Stage.RESOLVING, ahead + " ahead of you", null);
+    return new Step(Stage.RESOLVING, ahead + " ahead of you");
   }
 
   /**

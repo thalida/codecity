@@ -1,11 +1,7 @@
 package io.codecity.core.render;
 
 import java.util.List;
-import java.util.Set;
 import java.util.SplittableRandom;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * The piece of land a city floats on, cut the way CodeCity's own is: around everything that stands
@@ -35,13 +31,6 @@ public final class Island {
           "minecraft:pointed_dripstone[vertical_direction=down,thickness=tip]");
   private static final String ROOTS = "minecraft:hanging_roots";
   private static final String GLOW = "minecraft:light[level=%d]";
-  static final Set<String> PALETTE =
-      Stream.of(
-              ROCKS, EARTH, PALE, GROWS, List.of(CRYSTAL, TIP, ROOTS),
-              IntStream.rangeClosed(1, 15).mapToObj(GLOW::formatted).toList())
-          .flatMap(List::stream)
-          .collect(Collectors.toUnmodifiableSet());
-
   /** The lowest any of it reaches, a bit above where Minecraft's world ends. */
   static final int LOWEST = -376;
   private static final int FINEST = 2;

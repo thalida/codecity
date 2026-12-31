@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.function.IntBinaryOperator;
 import java.util.function.LongConsumer;
 import java.util.function.Predicate;
@@ -61,7 +60,6 @@ public final class CityRenderer {
   private final Island island;
   private final Trees trees;
   private final Map<Long, Contents> chunks = new HashMap<>();
-  private final Set<String> palette;
 
   /**
    * @param haloBlocks how far dark ground reaches past everything, or 0 for none
@@ -78,20 +76,12 @@ public final class CityRenderer {
     this.trees = new Trees(city.trees(), look);
     this.island = land.island().shown() ? new Island(standing(look), land.island(), shape) : null;
 
-    Set<String> blocks =
-        new TreeSet<>(
-            List.of(ROAD, PLAZA, LOT, PAVING, GRASS, DIRT, STONE, BEDROCK));
-    blocks.addAll(BARRIER);
-    blocks.addAll(Island.PALETTE);
-    if (!city.trees().isEmpty()) blocks.addAll(Trees.palette(look));
     for (CityBuilding b : city.buildings()) {
       forEachChunk(b.base().grow(halo), key -> contents(key).buildings.add(b));
-      blocks.add(b.wall());
     }
     for (CityStreet s : city.streets()) {
       forEachChunk(s.base().grow(halo), key -> contents(key).streets.add(s));
     }
-    this.palette = Set.copyOf(blocks);
   }
 
   /** Everything the land has to be under, up to the tips of the trees. */
@@ -144,11 +134,6 @@ public final class CityRenderer {
 
   static long key(int chunkX, int chunkZ) {
     return ((long) chunkX << 32) | (chunkZ & 0xffffffffL);
-  }
-
-  /** Every block a chunk of this city can hold. */
-  public Set<String> palette() {
-    return palette;
   }
 
   /** The buildings that stand on a chunk, or whose paving reaches it. */
