@@ -68,13 +68,13 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
   were in last first: click one to go there.
 - Type a repo at the top to go there. If it has no city yet, that adds it. As you type, GitHub suggests public
   repos: click one, or pick it with the arrow keys and Enter.
-- Pick another one while a city is loading and you go there instead.
+- Pick another one while a city is loading and you go there instead. Close the atlas and you go nowhere.
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
 - Press M in a city to see all of it on a map as big as the screen, also while you fly. Scroll to zoom,
   drag to move, and it opens again where you left it. Click a building, tree, street or the portal
-  to go there. It marks the oldest file, the last edited file, the tallest building, an empty file, the oldest, newest
-  and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
+  to go there. It marks the oldest, longest, biggest and most edited file, the newest edit, the biggest, freshest
+  and stalest folder, the oldest, newest and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
 - The map you get in a city goes in your other hand, and shows what is around you.
 
 Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
@@ -248,18 +248,21 @@ Lamps glow in the color a pack gives them (`light`).
 one: the river of stars brightens while the other stars fade, and back. The `SKY_CHANGE` settings say how much and how
 fast.
 
-**On the way to a city** a bar like the ones of bosses shows how far it is, from picking a repo until arriving, in the atlas and out
-of it (`Journey`). A light on it always moves, so a slow step never looks stuck.
+**On the way to a city** a bar like the ones of bosses shows how far it is, from picking a repo in the atlas until arriving (`Journey`).
+Closing the atlas calls the trip off (`CityTravel.stay`), and the city only goes on loading if someone else waits for it. A light on it always moves, so a slow step never looks stuck.
 
 **Places** such as the oldest file or the biggest commit are pins on the map that M opens, with a
-color for each type of place: files, commits, streets and the portal. Cards name them in the same color.
-The busiest street has the most files right on it. The freshest is the one whose own files were worked
-on in the most weeks of the last month before the scan, and has no pin if there are none.
+color for each type of place: files, commits, folders and the portal. Cards name them in the same color.
+They are named after what is in the code, never after what stands for it. The longest file has the most lines, so its building is the
+tallest, and the biggest takes up the most space, which can be a picture. The most edited one was changed by the most commits. The
+biggest folder has the most files right in it. The freshest is the one whose own files were worked on in the most weeks of the
+last month before the scan, and the stalest had no edits anywhere in it for the longest time. What nothing is, has no pin,
+and something that is more than one of them has one pin and lists them all (`Discoveries`).
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
 game only. It circles one of their trees and flies on to the closest it hasn't been to (`Flight`,
-`Loop` and `Trip`). When you look at a tree, everyone who worked on its commit is there at once and
-goes on from it. Every tree has sparkles in the colors of its authors, wherever their allays are. The
+`Loop` and `Trip`). When you look at a tree, everyone who worked on its commit comes there at once, circles
+it and flies on, and lines show their whole way: around the tree and to the next. Every tree has sparkles in the colors of its authors, wherever their allays are. The
 `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
@@ -287,7 +290,9 @@ each player's own game with what they typed and nothing else, and never for a li
 nothing is asked twice, and there are none for a while after that. The `LOBBY` settings can turn them off.
 
 **A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
-when it's zoomed or moved, with everyone's place on top. A click sends the block it is on, and the server (`MapTravel`)
+when it's zoomed or moved, with everyone's place on top. It works like popular map mods: the left button drags, the wheel
+zooms to the mouse, and a press that hardly moves is a click. Pins always point to the real spot, so close ones cover each other.
+File icons only show on roofs as wide as `CITY_MAP.ICON_FROM`, so each is on what a click on it picks. A click sends the block it is on, and the server (`MapTravel`)
 picks a free spot in front of what stands there. The map stays up until the game has drawn what is `CITY_MAP.READY` blocks
 around that spot, so nobody sees it appear bit by bit. A repo
 keeps one number for good, and its map's id is counted from that.

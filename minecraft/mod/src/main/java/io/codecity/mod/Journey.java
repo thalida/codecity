@@ -5,8 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,16 +13,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
 /**
- * The way to a repo's city, from picking it until arriving there. How far it is shows the whole
- * time as the game shows a boss, with a light that always moves so nobody thinks it's stuck.
+ * The way to a repo's city, from picking it until arriving there, all while the atlas is open. How
+ * far it is shows as the game shows a boss, with a light that always moves so nobody thinks it's
+ * stuck.
  */
 @Environment(EnvType.CLIENT)
 final class Journey {
   private static final int WIDE = 182;
   private static final int BAR = 5;
-  /** From the top of the words to the top of the bar, and to the top of the screen. */
+  /** From the top of the words to the top of the bar. */
   private static final int WORDS = 9;
-  private static final int TOP = 3;
   static final int HIGH = WORDS + BAR;
   private static final Identifier EMPTY = sprite("purple_background");
   private static final Identifier FULL = sprite("purple_progress");
@@ -43,13 +41,7 @@ final class Journey {
   static void start() {
     ClientPlayNetworking.registerGlobalReceiver(
         Atlas.Says.TYPE, (news, context) -> hears(news, context.client()));
-    ClientPlayConnectionEvents.DISCONNECT.register((from, mc) -> mc.execute(() -> to = ""));
-    HudElementRegistry.attachElementAfter(
-        VanillaHudElements.CROSSHAIR, CodeCityMod.id("journey"),
-        g -> {
-          if (Minecraft.getInstance().gui.screen() instanceof AtlasScreen) return;
-          draw(g, g.guiWidth() / 2, TOP, g.guiWidth() / 2);
-        });
+    ClientPlayConnectionEvents.DISCONNECT.register((from, mc) -> mc.execute(Journey::ends));
   }
 
   private static Identifier sprite(String part) {
@@ -67,14 +59,17 @@ final class Journey {
     done = -1;
   }
 
-  /** Old news may still arrive after picking another repo. */
+  static void ends() {
+    to = "";
+  }
+
+  /** Old news may still arrive after picking another repo, or none. */
   private static void hears(Atlas.Says news, Minecraft mc) {
-    if (to.isEmpty() && !news.over()) to = news.repo();
     if (!news.repo().equalsIgnoreCase(to)) return;
     says = news.text();
     done = news.done();
     if (!news.over()) return;
-    to = "";
+    ends();
     if (mc.gui.screen() instanceof AtlasScreen open) open.stuck(news.text());
   }
 

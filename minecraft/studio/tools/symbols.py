@@ -16,7 +16,8 @@ FROM = os.path.join(HERE, "../symbols")
 OUT = os.path.join(HERE, "../../mod/src/main/resources/assets/codecity/textures/symbols")
 SETTINGS = os.path.join(HERE, "../../core/src/main/resources/codecity/settings-own.json")
 PLACES = (
-    "OLDEST LATEST TALLEST EMPTY FIRST_COMMIT LAST_COMMIT BIGGEST_COMMIT BUSIEST FRESHEST PORTAL"
+    "OLDEST LATEST MOST_EDITED LONGEST BIGGEST_FILE FIRST_COMMIT LAST_COMMIT BIGGEST_COMMIT "
+    "BIGGEST_FOLDER FRESHEST STALEST PORTAL"
 ).split()
 SIDE = 24
 # How wide one square of their drawings is, in the units of the file.

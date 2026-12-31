@@ -32,7 +32,7 @@ class WearTest {
   private double wear(double fixes, int edits, List<Integer> days, String modified) {
     FileNode file =
         new FileNode(
-            "a", "a", ".c", 9L, 9, false, null, modified, edits, days, null, null, null);
+            "a", "a", ".c", 9L, 9, false, null, modified, null, edits, days, null, null, null);
     return Wear.of(file, ERAS, NOW, settings(fixes));
   }
 

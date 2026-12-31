@@ -328,7 +328,7 @@ public class CityBuildingsGameTest {
       if (advancements.get(CodeCityMod.id(kind.found())) == null) continue;
       t.assertTrue(!there.places().get(kind).isEmpty(), "nothing to find for " + kind);
     }
-    for (String name : List.of("city", "ages", "streets", "oldest", "latest", "tallest", "empty"))
+    for (String name : List.of("city", "ages", "streets", "oldest", "latest", "longest"))
       t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
     t.succeed();
   }

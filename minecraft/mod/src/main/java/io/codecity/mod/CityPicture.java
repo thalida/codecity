@@ -21,7 +21,7 @@ import net.minecraft.util.ARGB;
 /** A city's map on a screen, drawn like the one in your hand, but only when it changes. */
 @Environment(EnvType.CLIENT)
 record CityPicture(
-    CityMap city, MapView view, Explored explored, int found, boolean titled, int x0, int y0, int x1, int y1, ScreenRectangle scissorArea,
+    CityMap city, MapView view, Explored explored, int found, boolean big, int x0, int y0, int x1, int y1, ScreenRectangle scissorArea,
     ScreenRectangle bounds)
     implements PictureInPictureRenderState {
   static void start() {
@@ -36,7 +36,7 @@ record CityPicture(
 
   /** The part of it that is in view, or an empty page while the city is null. */
   static void add(
-      GuiGraphicsExtractor g, CityMap city, MapView view, Explored explored, boolean titled, int x,
+      GuiGraphicsExtractor g, CityMap city, MapView view, Explored explored, boolean big, int x,
       int y, int size) {
     if (city == null) {
       int tint = ARGB.opaque(SettingsLoader.mapColors().tint());
@@ -46,7 +46,7 @@ record CityPicture(
     ScreenRectangle seen = g.scissorStack.peek();
     g.guiRenderState.addPicturesInPictureState(
         new CityPicture(
-            city, view, explored, explored.size(), titled, x, y, x + size, y + size, seen,
+            city, view, explored, explored.size(), big, x, y, x + size, y + size, seen,
             PictureInPictureRenderState.getBounds(x, y, x + size, y + size, seen)));
   }
 
@@ -72,7 +72,7 @@ record CityPicture(
           && picture.view.equals(drawn.view)
           && picture.explored == drawn.explored
           && picture.found == drawn.found
-          && picture.titled == drawn.titled;
+          && picture.big == drawn.big;
     }
 
     @Override
@@ -91,7 +91,7 @@ record CityPicture(
           "A city's picture",
           () ->
               MapDrawer.picture(
-                  picture.city, picture.view, picture.explored, picture.titled, dots, pose, out));
+                  picture.city, picture.view, picture.explored, picture.big, dots, pose, out));
     }
 
     @Override

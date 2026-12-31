@@ -33,8 +33,9 @@ record MapMarks(
   /** @param lit how much of it there is by now, from 0 to 1 */
   record Shown<T>(T what, double lit, double size) {}
 
-  private record Picked(CityMap city, Zoom at, List<MapView.Name> names, List<MapView.Icon> icons) {
-    static final Picked NONE = new Picked(null, null, List.of(), List.of());
+  private record Picked(
+      CityMap city, Zoom at, MapLabels as, List<MapView.Name> names, List<MapView.Icon> icons) {
+    static final Picked NONE = new Picked(null, null, null, List.of(), List.of());
   }
 
   private static final Fading<MapView.Name> NAMES = new Fading<>();
@@ -59,7 +60,7 @@ record MapMarks(
       NAMES.clear();
       ICONS.clear();
     }
-    held = again(held, city, zoom, size);
+    held = again(held, city, zoom, size, SettingsLoader.mapLabels(zoom.above));
     double fade = SettingsLoader.mapFade();
     double by = fade == 0 ? 1 : Math.clamp((now - last) / fade, 0, 1);
     last = now;
@@ -72,13 +73,13 @@ record MapMarks(
 
   /** For a map in a frame, which always shows the same. */
   static MapMarks onWall(CityMap city, Zoom zoom, double size) {
-    wall = again(wall, city, zoom, size);
+    wall = again(wall, city, zoom, size, SettingsLoader.mapLabels(zoom.above));
     return still(wall);
   }
 
   /** For a picture, which is drawn anew only when it zooms or moves. */
-  static MapMarks picked(CityMap city, Zoom zoom, double size) {
-    picture = again(picture, city, zoom, size);
+  static MapMarks picked(CityMap city, Zoom zoom, double size, MapLabels as) {
+    picture = again(picture, city, zoom, size, as);
     return still(picture);
   }
 
@@ -93,12 +94,13 @@ record MapMarks(
     return new MapMarks(names.stream().filter(n -> n.size >= least).toList(), icons);
   }
 
-  private static Picked again(Picked last, CityMap city, Zoom zoom, double size) {
-    return last.city == city && zoom.equals(last.at) ? last : pick(city, zoom, size);
+  private static Picked again(
+      Picked last, CityMap city, Zoom zoom, double size, MapLabels as) {
+    boolean same = last.city == city && zoom.equals(last.at) && as.equals(last.as);
+    return same ? last : pick(city, zoom, size, as);
   }
 
-  private static Picked pick(CityMap city, Zoom zoom, double size) {
-    MapLabels as = SettingsLoader.mapLabels(zoom.above);
+  private static Picked pick(CityMap city, Zoom zoom, double size, MapLabels as) {
     MapView view = new MapView(0, 0, zoom.blocks, size);
     var font = Minecraft.getInstance().font;
     List<MapView.Name> names =
@@ -112,9 +114,9 @@ record MapMarks(
         as.icon() == 0
             ? List.of()
             : view.icons(
-                MapView.biggestFirst(city), as.icon(), as.over(), MapPage.ROOM_FOR_DETAIL, names,
+                MapView.biggestFirst(city), as.icon(), as.over(), as.from(), names,
                 h -> MapPage.lean(h, tall, view));
-    return new Picked(city, zoom, names, icons);
+    return new Picked(city, zoom, as, names, icons);
   }
 
   private static final class Fading<T> {

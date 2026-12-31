@@ -58,6 +58,7 @@ public record CityIcons(
           known(ByteBufCodecs.VAR_INT), FileFacts::high,
           known(ByteBufCodecs.VAR_LONG), FileFacts::created,
           known(ByteBufCodecs.VAR_LONG), FileFacts::edited,
+          known(ByteBufCodecs.VAR_INT), FileFacts::changes,
           known(ByteBufCodecs.VAR_INT), FileFacts::edits,
           ByteBufCodecs.idMapper(i -> Picture.values()[i], Picture::ordinal), FileFacts::picture,
           FileFacts::new);
@@ -202,7 +203,7 @@ public record CityIcons(
 
     /** What its card calls it. */
     String kind() {
-      return isMain() ? "Repo" : "Folder";
+      return isMain() ? "Repo root" : "Folder";
     }
 
     /** The folder its own is in. Empty at the top of the repo. */
@@ -306,13 +307,15 @@ public record CityIcons(
   public enum Kind {
     OLDEST("FILE", "Oldest file"),
     LATEST("FILE", "Newest edit"),
-    TALLEST("FILE", "Tallest building"),
-    EMPTY("FILE", "Empty file"),
+    MOST_EDITED("FILE", "Most edited"),
+    LONGEST("FILE", "Longest file"),
+    BIGGEST_FILE("FILE", "Biggest file"),
     FIRST_COMMIT("COMMIT", "Oldest commit"),
     LAST_COMMIT("COMMIT", "Newest commit"),
     BIGGEST_COMMIT("COMMIT", "Biggest commit"),
-    BUSIEST("STREET", "Busiest street"),
-    FRESHEST("STREET", "Freshest street"),
+    BIGGEST_FOLDER("FOLDER", "Biggest folder"),
+    FRESHEST("FOLDER", "Freshest folder"),
+    STALEST("FOLDER", "Stalest folder"),
     PORTAL("PORTAL", "Lobby portal");
 
     private final String type;

@@ -7,10 +7,10 @@
   },
   "display": {
     "title": {
-      "translate": "advancements.codecity.tallest.title"
+      "translate": "advancements.codecity.longest.title"
     },
     "description": {
-      "translate": "advancements.codecity.tallest.description"
+      "translate": "advancements.codecity.longest.description"
     },
     "icon": {
       "id": "minecraft:lightning_rod"

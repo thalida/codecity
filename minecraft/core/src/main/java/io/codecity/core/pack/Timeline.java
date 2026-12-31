@@ -17,7 +17,8 @@ public record Timeline(List<Badge> badges, Eras eras) {
   /** How many weeks a file was edited in. In the last era more change nothing, so only what that takes. */
   public String count(int edits) {
     int last = eras.from().getLast();
-    return last > 0 && edits >= last ? last + "+ edit weeks" : FileFacts.count(edits, "edit week");
+    return last > 0 && edits >= last ? "edited in " + last + "+ weeks"
+        : "edited in " + FileFacts.count(edits, "week");
   }
 
   /**

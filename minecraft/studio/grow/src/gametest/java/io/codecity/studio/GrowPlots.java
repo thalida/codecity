@@ -132,7 +132,7 @@ public class GrowPlots {
   }
 
   private static FileNode file(long size, int lines, MediaKind kind) {
-    return new FileNode("f", "f", "", size, lines, kind != null, null, null, null, null, kind, 1, 100);
+    return new FileNode("f", "f", "", size, lines, kind != null, null, null, null, null, null, kind, 1, 100);
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */

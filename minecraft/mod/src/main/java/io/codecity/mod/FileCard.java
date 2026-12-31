@@ -420,7 +420,7 @@ public final class FileCard {
         Card.Mark.sheet(COMMIT, WHITE),
         about(
             "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
-            null, made(commit, room), room),
+            null, made(commit, Card.line(room, 1)), room),
         finds(CityMap.Tree.crown(of.tree())),
         Stream.concat(headed("Tree", grew(of.tree())).stream(),
                 headed(commit.authors().size() == 1 ? "Allay" : "Allays", allays(commit.authors())).stream()).toList());
@@ -455,14 +455,14 @@ public final class FileCard {
         Minecraft.getInstance().font::width);
   }
 
-  /** Who made a commit, as many as fit in front of the day they did. */
-  private static List<String> made(Commit commit, int room) {
+  /** Who made a commit, as many as fit on a line in front of the day they did. */
+  static List<String> made(Commit commit, double line) {
     ToDoubleFunction<String> width = Minecraft.getInstance().font::width;
     String day = FileFacts.made(commit);
     String after = day.isEmpty() || commit.authors().isEmpty() ? day : BETWEEN + day;
     String who =
         Shortened.list(
-            commit.authors(), Card.line(room, 1) - width.applyAsDouble(after), width);
+            commit.authors(), line - width.applyAsDouble(after), width);
     return (who + after).isEmpty() ? List.of() : List.of(who + after);
   }
 
@@ -494,7 +494,7 @@ public final class FileCard {
     if (left > 0 && SettingsLoader.fileCardNext())
       out.add(
           Card.Row.fact(
-              left + (left == 1 ? " more edit week to " : " more edit weeks to ")
+              FileFacts.count(left, "more week") + " of edits until "
                   + eras.badges().get(now.at() + 1).era()));
     return out;
   }
@@ -554,7 +554,7 @@ public final class FileCard {
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),
                 CANOPY.get(canopy) + " canopy",
-                why(FileFacts.count(tree.commit().files(), "file")))),
+                why("edited " + FileFacts.count(tree.commit().files(), "file")))),
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
@@ -570,12 +570,12 @@ public final class FileCard {
     for (String who : names.subList(0, Math.min(most, names.size()))) {
       int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
       int commits = Allays.commits(who);
-      String made = commits == 0 ? null : FileFacts.count(commits, "total commit");
+      String made = commits == 0 ? null : "made " + FileFacts.count(commits, "commit");
       out.add(
           List.of(
               Card.Row.main(
                   Card.Mark.allay(Allays.color(who)), who,
-                  why(made) + BETWEEN + ALLAYS.get(big))));
+                  BETWEEN + ALLAYS.get(big) + why(made))));
     }
     if (names.size() > most)
       out.add(List.of(Card.Row.fact("and " + (names.size() - most) + " more")));

@@ -2587,16 +2587,29 @@ public final class LookAround implements FabricClientGameTest {
       game.getInput().typeChars(repo);
       game.waitTick();
       click(game, w -> w.getMessage().getString().equals("Add"));
-      game.waitTicks(10);
-      shoot(game, "lobby-atlas-going");
-      // A city the server still has is there at once, and Escape would open the game menu.
-      if (game.computeOnClient(mc -> mc.gui.screen() instanceof AtlasScreen))
-        game.getInput().pressKey(InputConstants.KEY_ESCAPE);
-      game.waitTicks(3);
-      picture(game, "lobby-going");
+      game.waitTick();
+      picture(game, "lobby-atlas-going");
+      // Closing it calls the trip off.
+      game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      game.waitTicks(100);
+      game.runOnClient(
+          mc -> {
+            if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("Taken there anyway");
+            if (!Journey.to().isEmpty()) throw new AssertionError("Going to " + Journey.to());
+          });
+      openAtlas(game);
+      game.getInput().typeChars(repo);
+      game.waitTick();
+      game.getInput().pressKey(InputConstants.KEY_RETURN);
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
-      game.waitTicks(60);
+      game.waitFor(mc -> CityTitle.isShown(), WAIT_TICKS);
+      game.runOnClient(
+          mc -> {
+            if (CityTitle.after() != 0) throw new AssertionError("Two names at once");
+          });
+      game.waitTicks(40);
+      picture(game, "lobby-title");
       Vec3 at = game.computeOnClient(mc -> mc.player.position());
       // The city's name in big letters hides the bar's.
       game.waitFor(mc -> !CityTitle.isShown(), WAIT_TICKS);
@@ -2635,7 +2648,11 @@ public final class LookAround implements FabricClientGameTest {
                 mc.getWindow().getScreenWidth() / 2.0, mc.getWindow().getScreenHeight() / 2.0});
       game.getInput().setCursorPos(middle[0], middle[1]);
       game.waitTicks(2);
-      for (int i = 0; i < 6; i++) game.getInput().scroll(1);
+      for (int i = 1; i <= 3; i++) {
+        for (int j = 0; j < 2; j++) game.getInput().scroll(1);
+        game.waitTicks(10);
+        shoot(game, "lobby-map-pins-" + i);
+      }
       game.waitTicks(10);
       shoot(game, "lobby-map-closer");
       game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -2646,6 +2663,16 @@ public final class LookAround implements FabricClientGameTest {
       game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
       game.waitTicks(5);
       shoot(game, "lobby-map-dragged");
+      // Faster than the game counts how far the mouse went, which must not be a click.
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.getInput().moveCursor(-60, -90);
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTicks(40);
+      game.runOnClient(
+          mc -> {
+            if (!(mc.gui.screen() instanceof MapScreen))
+              throw new AssertionError("A quick drag went somewhere");
+          });
       game.getInput().pressKey(InputConstants.KEY_ESCAPE);
       game.waitTicks(5);
       game.getInput().pressKey(InputConstants.KEY_M);
@@ -2654,9 +2681,13 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(10);
       for (int i = 0; i < 100; i++) {
         if (game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile())) break;
-        game.getInput().moveCursor(9, 5);
+        // Row by row, as there may be only trees around the middle.
+        game.getInput().setCursorPos(
+            middle[0] + (i % 10 - 5) * 60, middle[1] + (i / 10 - 5) * 60);
         game.waitTicks(2);
       }
+      if (!game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile()))
+        throw new AssertionError("No file on the map");
       shoot(game, "lobby-map-again");
       String over = game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).pointed());
       game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);

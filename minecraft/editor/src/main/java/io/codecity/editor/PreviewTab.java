@@ -65,7 +65,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** What the card says about a made-up file. */
   private static FileFacts facts() {
-    return new FileFacts(120, 4096L, null, null, 19_000L, 20_000L, 0, picture);
+    return new FileFacts(120, 4096L, null, null, 19_000L, 20_000L, 0, 0, picture);
   }
 
   /** The repo the pictures to try are from, and where they are in it. It has no font. */

@@ -4,6 +4,7 @@ import io.codecity.core.tree.Orbit.Place;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.DoubleFunction;
 import java.util.function.Function;
 
 /**
@@ -15,6 +16,9 @@ import java.util.function.Function;
 public final class Flight<T> {
   /** How straight ahead the next tree has to be before it leaves. */
   private static final double AHEAD = 0.8;
+  private static final double TURN = 2 * Math.PI;
+  /** At how many places on a loop it could leave. */
+  private static final int TRIES = 128;
 
   /**
    * @param speed how fast loops go, in radians a second
@@ -28,10 +32,16 @@ public final class Flight<T> {
   private T tree;
   private Loop loop;
   private double even;
-  private double looped;
+  /** Where on its loop it came, and where it is done or looks for another tree again. */
+  private double came;
+  private double done;
   private T next;
+  private double leaves;
   private Trip trip;
+  /** For how many seconds it has been on its way, or less than 0 while it circles. */
   private double passed;
+  private T last;
+  private Trip before;
 
   /** @param even where on its loop it starts, in radians */
   public Flight(T tree, Loop loop, double even) {
@@ -45,11 +55,15 @@ public final class Flight<T> {
   }
 
   private void arrive(T tree, Loop loop) {
+    last = this.tree;
+    before = trip;
     this.tree = tree;
     this.loop = loop;
-    looped = 0;
+    came = even;
+    done = 0;
     next = null;
     trip = null;
+    passed = -1;
     seen.add(tree);
   }
 
@@ -59,11 +73,20 @@ public final class Flight<T> {
   }
 
   public boolean isLooping() {
-    return trip == null;
+    return passed < 0;
   }
 
   public Place at() {
-    return trip == null ? loop.at(even) : trip.at(passed);
+    return isLooping() ? loop.at(even) : trip.at(passed);
+  }
+
+  /**
+   * How it goes on from a tree it is at or just was, from 0, where it leaves its loop, to 1, where
+   * it joins the next. Null while that isn't known.
+   */
+  public DoubleFunction<Place> way(T from) {
+    Trip way = from.equals(tree) ? trip : from.equals(last) ? before : null;
+    return way == null ? null : t -> way.at(t * way.takes());
   }
 
   /**
@@ -71,33 +94,45 @@ public final class Flight<T> {
    *
    * @param trees all it can go to
    * @param loops how it flies around one, or null if nobody knows yet
-   * @param stay whether it can't leave now
    */
-  public void step(
-      double seconds, Rules rules, Collection<T> trees, Function<T, Loop> loops, boolean stay) {
-    if (trip != null) {
-      passed += seconds;
-      if (passed < trip.takes()) return;
-      even = trip.joins() + (passed - trip.takes()) * rules.speed;
-      arrive(next, loops.apply(next));
-      return;
-    }
-    even += seconds * rules.speed;
-    looped += seconds * rules.speed / (2 * Math.PI);
-    if (stay || looped < rules.stays) return;
-    if (next == null) next = next(trees, loops);
-    Loop to = next == null ? null : loops.apply(next);
-    if (to == null) {
+  public void step(double seconds, Rules rules, Collection<T> trees, Function<T, Loop> loops) {
+    if (isLooping()) {
+      even += seconds * rules.speed;
+      if (trip == null) plan(rules, trees, loops);
+      if (trip == null || even < leaves) return;
+      passed = (even - leaves) / rules.speed;
+    } else passed += seconds;
+    if (passed < trip.takes()) return;
+    even = trip.joins() + (passed - trip.takes()) * rules.speed;
+    arrive(next, loops.apply(next));
+  }
+
+  /** Finds out where it goes from here as soon as it can, so its whole way can be shown. */
+  private void plan(Rules rules, Collection<T> trees, Function<T, Loop> loops) {
+    done = Math.max(done, came + rules.stays * TURN);
+    boolean over = even >= done;
+    // A closer one may still be worked out.
+    if (!over && trees.stream().anyMatch(t -> loops.apply(t) == null)) return;
+    next = next(trees, loops);
+    if (next == null) {
       // Nowhere to go, so it looks again after a while.
-      next = null;
-      looped = 0;
+      if (over) done = even + TURN;
       return;
     }
-    Place out = loop.speed(even).times(rules.speed);
+    Loop to = loops.apply(next);
+    leaves = Math.max(even, done);
     // One more loop has every direction in it, but for a tree right above or below.
-    if (to.orbit().middle().minus(at()).along(out) < AHEAD && looped < rules.stays + 1) return;
-    trip = Trip.between(at(), out, to, rules.speed, rules.fast, rules.arch);
-    passed = 0;
+    double latest = leaves + TURN;
+    while (leaves < latest && ahead(to) < AHEAD) leaves += TURN / TRIES;
+    trip =
+        Trip.between(
+            loop.at(leaves), loop.speed(leaves).times(rules.speed), to, rules.speed, rules.fast,
+            rules.arch);
+  }
+
+  /** How straight ahead another tree is where it would leave, from -1 to 1. */
+  private double ahead(Loop to) {
+    return to.orbit().middle().minus(loop.at(leaves)).along(loop.speed(leaves));
   }
 
   private T next(Collection<T> trees, Function<T, Loop> loops) {

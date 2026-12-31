@@ -32,12 +32,12 @@ class DimensionsTest {
   private static final RangeStat BYTES = new RangeStat(100, 50_000);
 
   private static FileNode file(Long size, Integer lines) {
-    return new FileNode("f", "r/f", ".c", size, lines, false, null, null, null, List.of(), null, null, null);
+    return new FileNode("f", "r/f", ".c", size, lines, false, null, null, null, null, List.of(), null, null, null);
   }
 
   private static FileNode media(Integer w, Integer h) {
     return new FileNode(
-        "f", "r/f", ".png", 50_000L, 0, true, null, null, null, List.of(), MediaKind.IMAGE, w, h);
+        "f", "r/f", ".png", 50_000L, 0, true, null, null, null, null, List.of(), MediaKind.IMAGE, w, h);
   }
 
   @Test

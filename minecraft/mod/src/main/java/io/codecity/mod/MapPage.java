@@ -7,6 +7,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
+import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.AgeFade;
 import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.GemLook;
@@ -46,7 +47,7 @@ record MapPage(
   /** Smaller than this on the page, a house is only a dab of color. */
   private static final double SMALL = 1.5;
 
-  static final double ROOM_FOR_DETAIL = 4;
+  private static final double ROOM_FOR_DETAIL = MapLabels.ROOM;
 
   void ground() {
     if (colors.night()) hills();

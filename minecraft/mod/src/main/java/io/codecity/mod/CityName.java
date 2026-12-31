@@ -38,7 +38,8 @@ final class CityName {
 
   static void draw(LevelSubmitContext frame, CityIcons.Gem gem, GemLook light, double now) {
     NameLook look = SettingsLoader.cityName();
-    if (look.size() == 0 || look.opacity() == 0 || gem.name().isEmpty()) return;
+    double shown = look.opacity() * CityTitle.after();
+    if (look.size() == 0 || shown == 0 || gem.name().isEmpty()) return;
     BlockLetters letters = letters(gem.name());
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double aside = Math.hypot(gem.x() - eye.x, gem.z() - eye.z);
@@ -62,7 +63,10 @@ final class CityName {
         .submitNodeCollector()
         .submitCustomGeometry(
             pose, RenderTypes.debugQuads(),
-            (p, to) -> new Drawing(p, to, letters, look, new LetterColors(letters, look, light, time)).all());
+            (p, to) -> {
+              LetterColors colors = new LetterColors(letters, look, light, time);
+              new Drawing(p, to, letters, look, colors, shown).all();
+            });
     pose.popPose();
   }
 
@@ -118,7 +122,7 @@ final class CityName {
   /** One frame of it. Each dot is a block, with only its sides that can be seen. */
   private record Drawing(
       PoseStack.Pose pose, VertexConsumer to, BlockLetters letters, NameLook look,
-      LetterColors colors) {
+      LetterColors colors, double shown) {
     void all() {
       int tall = letters.dots().length;
       for (int row = 0; row < tall; row++)
@@ -163,11 +167,10 @@ final class CityName {
     }
 
     private void side(int color, double bright, float... corners) {
-      int shown =
-          ARGB.color(
-              (int) Math.round(255 * look.opacity()), LetterColors.blend(0, color, bright));
+      int seen =
+          ARGB.color((int) Math.round(255 * shown), LetterColors.blend(0, color, bright));
       for (int i = 0; i < corners.length; i += 3)
-        to.addVertex(pose, corners[i], corners[i + 1], corners[i + 2]).setColor(shown);
+        to.addVertex(pose, corners[i], corners[i + 1], corners[i + 2]).setColor(seen);
     }
   }
 }

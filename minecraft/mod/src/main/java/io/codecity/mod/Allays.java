@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.DoubleFunction;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
@@ -67,7 +68,7 @@ public final class Allays {
   private static final int LOOKS_EVERY = 10;
   /** How many more are kept than are drawn, for whoever is quick in between. */
   private static final double SPARE = 1.2;
-  /** How many straight pieces the ring along a path is made of. */
+  /** How many straight pieces the line along a loop is made of, and one to the next tree. */
   private static final int PIECES = 96;
   /** The pictures the game's own sparkles go through as they go out. */
   private static final List<Identifier> GLITTER =
@@ -108,6 +109,8 @@ public final class Allays {
   /** The trees near you that each of their authors can fly to. */
   private static Map<String, List<CityForest.Standing>> rounds = Map.of();
   private static final Map<String, Flyer> FLYERS = new HashMap<>();
+  /** The tree they last came to because someone looked at it, until its own line is gone. */
+  private static CityForest.Standing called;
   private static double last;
   private static AllayModel model;
   private static Supplier<CityForest> more = () -> null;
@@ -352,7 +355,7 @@ public final class Allays {
       return 2 * luck.nextDouble() - 1;
     }
 
-    private void fly(AllayLook look, double now, double passed, boolean stay) {
+    private void fly(AllayLook look, double now, double passed) {
       AllayLook.Trail behind = look.trail(share(who));
       trail.removeIf(l -> now - l.born >= l.lasts);
       boolean leaves = passed < GAP && behind.lasts() > 0;
@@ -365,8 +368,7 @@ public final class Allays {
             t -> {
               Path p = path(who, t, look);
               return p == null ? null : p.loop;
-            },
-            stay);
+            });
         double when = now - passed + i * each;
         at = bobbing(look, when);
         moved = at.minus(was);
@@ -410,9 +412,8 @@ public final class Allays {
         twinkle(sparkles, look, now, n, clear * look.trailLight(lit), path, camera.pos);
     }
     gather(look, now, camera.pos);
-    var looked = FileCard.lookedAt();
     for (Flyer f : FLYERS.values()) {
-      f.fly(look, now, passed, f.flight.tree().equals(looked));
+      f.fly(look, now, passed);
       double lit = f.flight.isLooping() ? Hover.of(f.flight.tree()) : 0;
       double clear = clear(look, f, camera.pos);
       if (clear > 0) allay(frame, look, now, clear, lit, f, camera.pos);
@@ -422,11 +423,17 @@ public final class Allays {
     if (look.line() > 0 && look.ring() > 0)
       to.submitCustomGeometry(
           frame.poseStack(), RenderTypes.debugQuads(),
-          (p, rings) -> {
+          (p, lines) -> {
             for (var n : shown) {
               double lit = Hover.of(n.what());
               if (lit == 0) continue;
-              for (Path path : paths(n.what(), look)) ring(p, rings, look, path, camera.pos, lit);
+              for (Path path : paths(n.what(), look)) {
+                int color = ARGB.color((int) (255 * lit * look.ring()), color(path.who));
+                line(p, lines, look, color, t -> path.loop.on(2 * Math.PI * t), camera.pos);
+                Flyer f = FLYERS.get(path.who);
+                var on = f == null ? null : f.flight.way(n.what());
+                if (on != null) line(p, lines, look, color, on, camera.pos);
+              }
             }
           });
     Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0));
@@ -438,7 +445,7 @@ public final class Allays {
                 (p, quads) -> some.forEach(s -> square(p, quads, s, right, up))));
   }
 
-  /** Everyone whose trees are near has their allay here, and at the tree someone looks at. */
+  /** Everyone whose trees are near has their allay here. Looking at one of them calls it there. */
   private static void gather(AllayLook look, double now, Vec3 eye) {
     FLYERS.values().removeIf(
         f -> !rounds.containsKey(f.who) && clear(look, f, eye) == 0 && f.trail.isEmpty());
@@ -453,8 +460,13 @@ public final class Allays {
           if (f == null) FLYERS.put(who, new Flyer(who, tree, path, path.phase, now));
           else f.jump(tree, path, path.phase, look, now, false);
         });
+    // Looking past it for a moment doesn't call them back.
+    if (called != null && Hover.of(called) == 0) called = null;
     if (!look.comes() || !(FileCard.lookedAt() instanceof CityForest.Standing tree)) return;
-    for (Path path : paths(tree, look)) {
+    List<Path> paths = paths(tree, look);
+    if (tree.equals(called) || paths.isEmpty()) return;
+    called = tree;
+    for (Path path : paths) {
       Flyer f = FLYERS.get(path.who);
       if (f != null && f.flight.isLooping() && f.flight.tree().equals(tree)) continue;
       // Not behind the tree, where nobody would see it come.
@@ -604,32 +616,33 @@ public final class Allays {
         .add(new Sparkle(at, half, ARGB.color(clear, own), look.shapes() ? shape(who) : WHOLE));
   }
 
-  /** The whole path of one, in its own color. */
-  private static void ring(
-      PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vec3 eye, double lit) {
-    int color = ARGB.color((int) (255 * lit * look.ring()), color(path.who));
-    Vector3f was = from(path.loop.on(0), eye);
+  /** The line along a path, where it is from 0, its start, to 1, its end. */
+  private static void line(
+      PoseStack.Pose p, VertexConsumer to, AllayLook look, int color,
+      DoubleFunction<Orbit.Place> path, Vec3 eye) {
+    Vector3f was = from(path.apply(0), eye);
     Vector3f wasOut = side(path, 0, was, look, eye);
     for (int i = 1; i <= PIECES; i++) {
-      double turn = 2 * Math.PI * i / PIECES;
-      Vector3f at = from(path.loop.on(turn), eye);
-      Vector3f out = side(path, turn, at, look, eye);
+      double at = (double) i / PIECES;
+      Vector3f now = from(path.apply(at), eye);
+      Vector3f out = side(path, at, now, look, eye);
       for (Vector3f v :
           new Vector3f[] {
             new Vector3f(was).sub(wasOut), new Vector3f(was).add(wasOut),
-            new Vector3f(at).add(out), new Vector3f(at).sub(out)
+            new Vector3f(now).add(out), new Vector3f(now).sub(out)
           }) to.addVertex(p, v.x, v.y, v.z).setColor(color);
-      was = at;
+      was = now;
       wasOut = out;
     }
   }
 
-  /** From the middle of the ring's line to its edge, across what the eye sees of it. */
-  private static Vector3f side(Path path, double turn, Vector3f at, AllayLook look, Vec3 eye) {
-    double step = 2 * Math.PI / PIECES;
-    Vector3f along = from(path.loop.on(turn + step), eye).sub(from(path.loop.on(turn - step), eye));
-    double thick = look.line() * look.grows(at.length());
-    Vector3f across = along.cross(at);
+  /** From the middle of the line to its edge, across what the eye sees of it. */
+  private static Vector3f side(
+      DoubleFunction<Orbit.Place> path, double at, Vector3f spot, AllayLook look, Vec3 eye) {
+    double step = 1.0 / PIECES;
+    Vector3f along = from(path.apply(at + step), eye).sub(from(path.apply(at - step), eye));
+    double thick = look.line() * look.grows(spot.length());
+    Vector3f across = along.cross(spot);
     return across.lengthSquared() == 0 ? across : across.normalize((float) thick / 2);
   }
 

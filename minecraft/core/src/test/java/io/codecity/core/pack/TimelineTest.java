@@ -36,11 +36,11 @@ class TimelineTest {
 
   @Test
   void editsAreCountedUntilTheLastEra() {
-    assertEquals("1 edit week", ERAS.count(1));
-    assertEquals("7 edit weeks", ERAS.count(7));
-    assertEquals("8+ edit weeks", ERAS.count(8));
-    assertEquals("8+ edit weeks", ERAS.count(500));
-    assertEquals("5 edit weeks", Timeline.NONE.count(5));
+    assertEquals("edited in 1 week", ERAS.count(1));
+    assertEquals("edited in 7 weeks", ERAS.count(7));
+    assertEquals("edited in 8+ weeks", ERAS.count(8));
+    assertEquals("edited in 8+ weeks", ERAS.count(500));
+    assertEquals("edited in 5 weeks", Timeline.NONE.count(5));
   }
 
   @Test

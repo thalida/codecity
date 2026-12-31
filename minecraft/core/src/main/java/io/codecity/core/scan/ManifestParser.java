@@ -268,7 +268,7 @@ public final class ManifestParser {
      * Commits soon after each other are one piece of work, so what counts is the weeks. The one it
      * was added in is the first.
      */
-    private Integer changes(List<Integer> weeks) {
+    private Integer worked(List<Integer> weeks) {
       return edits == null ? null : weeks.isEmpty() ? Integer.valueOf(edits + 1) : weeks.size();
     }
 
@@ -297,7 +297,8 @@ public final class ManifestParser {
         case "file" -> {
           List<Integer> weeks = weeks(workedOn);
           yield new FileNode(
-              name, path, extension, size, lines, binary, created, modified, changes(weeks), weeks,
+              name, path, extension, size, lines, binary, created, modified, edits,
+              worked(weeks), weeks,
               mediaKind, mediaWidth, mediaHeight);
         }
         case "directory" ->

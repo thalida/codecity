@@ -16,7 +16,7 @@ class FileFactsTest {
   private static FileFacts file(Long size, Integer lines, MediaKind kind, Integer wide) {
     return FileFacts.of(
         new FileNode(
-            "a.b", "x/a.b", ".b", size, lines, kind != null, "2024-03-01T10:00:00Z", null, null,
+            "a.b", "x/a.b", ".b", size, lines, kind != null, "2024-03-01T10:00:00Z", null, null, null,
             List.of(), kind, wide, wide));
   }
 
@@ -40,16 +40,16 @@ class FileFactsTest {
     String extension = name.substring(1);
     FileNode file =
         new FileNode(
-            name, name, extension, 9L, 1, binary, null, null, null, List.of(), null, null, null);
+            name, name, extension, 9L, 1, binary, null, null, null, null, List.of(), null, null, null);
     assertEquals(hangs, FileFacts.of(file).picture());
   }
 
   @ParameterizedTest
   @CsvSource({
-    "2027-03-01, 3 years old", "2027-02-28, 2 years old", "2025-03-01, 1 year old",
-    "2024-10-05, 7 months old", "2024-03-02, 1 day old", "2024-03-01, new today",
+    "2027-03-01, committed 3 years ago", "2027-02-28, committed 2 years ago", "2025-03-01, committed 1 year ago",
+    "2024-10-05, committed 7 months ago", "2024-03-02, committed 1 day ago", "2024-03-01, committed today",
     // A clock that is behind.
-    "2024-02-01, new today"
+    "2024-02-01, committed today"
   })
   void aCommitsAgeCountsFromItsDay(LocalDate today, String age) {
     assertEquals(age, FileFacts.age(commit("2024-03-01"), today));
@@ -57,8 +57,8 @@ class FileFactsTest {
 
   @ParameterizedTest
   @CsvSource({
-    "2026-05-04, untouched 2 years", "2024-04-02, untouched 1 month",
-    "2024-03-02, untouched 1 day", "2024-03-01, edited today"
+    "2026-05-04, no edits for 2 years", "2024-04-02, no edits for 1 month",
+    "2024-03-02, no edits for 1 day", "2024-03-01, edited today"
   })
   void itsCardSaysHowLongNobodyEditedIt(LocalDate today, String says) {
     assertEquals(says, FileFacts.untouched(LocalDate.of(2024, 3, 1).toEpochDay(), today));

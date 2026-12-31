@@ -338,6 +338,15 @@ final class AtlasScreen extends Screen {
     return true;
   }
 
+  /** Nobody is taken anywhere once they closed it. On arrival there is no way left to go. */
+  @Override
+  public void removed() {
+    if (Journey.to().isEmpty()) return;
+    Journey.ends();
+    if (ClientPlayNetworking.canSend(Atlas.Closed.TYPE))
+      ClientPlayNetworking.send(new Atlas.Closed());
+  }
+
   @Override
   public boolean isPauseScreen() {
     return false;

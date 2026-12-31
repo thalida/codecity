@@ -173,23 +173,28 @@ public final class MapDrawer {
   /**
    * Draws a city, or a part of it, on a page of its own, for a picture of it.
    *
-   * @param titled whether its name is under it
+   * @param big whether it's the big map, with its name under it, and not one of the atlas
    * @param dots how many of the picture's dots one of the map's is across
    */
   static void picture(
-      CityMap city, MapView view, Explored explored, boolean titled, double dots, PoseStack pose,
+      CityMap city, MapView view, Explored explored, boolean big, double dots, PoseStack pose,
       SubmitNodeCollector out) {
     MapView all = MapView.whole(city, SIZE);
     double above = above(view, all);
+    MapMarks.Zoom zoom = MapMarks.zoom(view, all, above);
     MapMarks marks =
-        MapMarks.picked(city, MapMarks.zoom(view, all, above), SIZE)
+        MapMarks.picked(city, zoom, SIZE, labels(zoom.above(), big))
             .legible(Minecraft.getInstance().font.lineHeight / dots);
     page(pose, out, false);
     pose.translate(MARGIN, MARGIN, 0);
     city(
         city, view, explored, h -> explored.has(h.x(), h.z()) ? 1 : 0, 0,
-        SettingsLoader.mapLabels(above), marks, pose, out, true);
-    if (titled) title(city, explored, pose, out);
+        labels(above, big), marks, pose, out, true);
+    if (big) title(city, explored, pose, out);
+  }
+
+  private static MapLabels labels(double above, boolean big) {
+    return big ? SettingsLoader.bigMapLabels(above) : SettingsLoader.mapLabels(above);
   }
 
   /** The map of the city in this world, or null until the server has sent it. */

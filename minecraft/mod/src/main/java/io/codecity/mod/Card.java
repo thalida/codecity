@@ -273,6 +273,11 @@ final class Card {
       return new Row(null, says, "", color, size, null, false);
     }
 
+    /** What a card on its own is, from the left edge on like a heading, but white. */
+    static Row title(String says) {
+      return new Row(null, says, "", SettingsLoader.fileCardInk(), 1, null, true);
+    }
+
     static Row heading(String says) {
       return new Row(
           null, says, "", SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize(), null,

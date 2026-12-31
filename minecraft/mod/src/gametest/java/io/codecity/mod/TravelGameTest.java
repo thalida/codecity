@@ -418,6 +418,33 @@ public class TravelGameTest {
   }
 
   @GameTest(maxTicks = 1200)
+  public void nobodyIsTakenAnywhereAfterClosingTheAtlas(GameTestHelper helper) {
+    String repo = repo("slow");
+    TestPlayer player = TestPlayer.join(server(helper));
+    TestPlayer friend = TestPlayer.join(server(helper));
+    player.visit("test/" + repo);
+    friend.visit("test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(FakeCodeCity.requests(repo) == 1, "Hasn't asked yet"))
+        .thenExecute(
+            () -> {
+              CityTravel.stay(player);
+              FakeCodeCity.release(repo);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(inCity(friend), "The friend's load stopped"))
+        .thenIdle(10)
+        .thenExecute(
+            () -> {
+              check(!inCity(player), "Taken there anyway");
+              player.leave();
+              friend.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 1200)
   public void aCityNobodyWaitsForIsNotLoaded(GameTestHelper helper) {
     String first = repo("slow");
     TestPlayer player = TestPlayer.join(server(helper));

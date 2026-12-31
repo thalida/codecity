@@ -37,8 +37,9 @@ record Discoveries(
     places.put(CityIcons.Kind.OLDEST, most(all, base, b -> less(b.facts().created())));
     places.put(CityIcons.Kind.LATEST, most(all, base, b -> b.facts().edited()));
     places.put(
-        CityIcons.Kind.TALLEST, most(all, base, b -> b.lot() ? null : (long) b.height()));
-    places.put(CityIcons.Kind.EMPTY, most(all, base, b -> b.lot() ? 0L : null));
+        CityIcons.Kind.MOST_EDITED, most(all, base, b -> some(b.facts().changes())));
+    places.put(CityIcons.Kind.LONGEST, most(all, base, b -> some(b.facts().lines())));
+    places.put(CityIcons.Kind.BIGGEST_FILE, most(all, base, b -> some(b.facts().size())));
     places.put(
         CityIcons.Kind.FIRST_COMMIT,
         most(trees, crown, t -> less(FileFacts.moment(t.commit()))));
@@ -49,11 +50,19 @@ record Discoveries(
     List<StreetPlan> streets =
         drawing.streets().entrances().stream().map(CityStreets.Entrance::street).toList();
     places.put(
-        CityIcons.Kind.BUSIEST,
+        CityIcons.Kind.BIGGEST_FOLDER,
         most(streets, StreetPlan::road, s -> some(s.street().files())));
     places.put(
         CityIcons.Kind.FRESHEST,
         most(streets, StreetPlan::road, s -> some(s.street().lately())));
+    // One with the newest edit of all in it, like the repo's own, is anything but stale.
+    Long newest = streets.stream()
+        .map(s -> s.facts().edited()).filter(Objects::nonNull).max(Long::compare).orElse(null);
+    places.put(
+        CityIcons.Kind.STALEST,
+        most(
+            streets, StreetPlan::road,
+            s -> Objects.equals(s.facts().edited(), newest) ? null : less(s.facts().edited())));
     List<Way> ways =
         drawing.streets().entrances().stream()
             .map(
@@ -81,8 +90,8 @@ record Discoveries(
   }
 
   /** None at all isn't the most of anything. */
-  private static Long some(int many) {
-    return many == 0 ? null : (long) many;
+  private static Long some(Number many) {
+    return many == null || many.longValue() == 0 ? null : many.longValue();
   }
 
   /** For what has the least of something, or null if nobody knows. */

@@ -1072,8 +1072,16 @@ public final class SettingsLoader {
     double farIcon = number(world, map, "FAR_ICON_SIZE");
     return new MapLabels(
         between(name, far, above), between(least, far, above), least,
-        between(icon, farIcon, above), farIcon * above,
+        between(icon, farIcon, above), farIcon * above, MapLabels.ROOM,
         badgeDarkness() * above, number(world, map, "FAR_QUIET") * above);
+  }
+
+  /** The same for the big map, where icons are only on the roofs they belong to. */
+  public static MapLabels bigMapLabels(double above) {
+    MapLabels held = mapLabels(above);
+    return new MapLabels(
+        held.name(), held.usual(), held.least(), number(world, "CITY_MAP", "FAR_ICON_SIZE"), 0,
+        number(world, "CITY_MAP", "ICON_FROM"), 0, held.quiet());
   }
 
   private static double between(double from, double to, double by) {
@@ -1103,13 +1111,13 @@ public final class SettingsLoader {
   /**
    * The color of the pins of one type of place, which nothing else on the map has.
    *
-   * @param type FILE, COMMIT, STREET or PORTAL
+   * @param type FILE, COMMIT, FOLDER or PORTAL
    */
   public static int mapPinColor(String type) {
     return solidRgb("CITY_MAP", type + "_COLOR");
   }
 
-  /** How many days before its scan count for a city's freshest street. */
+  /** How many days before its scan count for a city's freshest folder. */
   public static int freshDays() {
     return value(world, "CITY_MAP", "FRESH_DAYS").getAsInt();
   }
@@ -1142,7 +1150,7 @@ public final class SettingsLoader {
   /**
    * The name of the symbol on the pin that marks a place on the big map.
    *
-   * @param place OLDEST, LATEST, TALLEST and so on
+   * @param place OLDEST, LATEST, LONGEST and so on
    */
   public static String mapPlace(String place) {
     return value(world, "CITY_MAP", place).getAsString();

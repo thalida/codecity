@@ -42,6 +42,15 @@ public final class CityTitle {
     return shown != null;
   }
 
+  /** How much of the name over the gem shows, from 0 to 1. It only comes once this one is gone. */
+  static double after() {
+    if (shown != null || next != null && next == IconRenderer.here()) return 0;
+    TitleLook look = SettingsLoader.title();
+    double part = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    double at = (ticks + part) / SharedConstants.TICKS_PER_SECOND - 2 * look.fade() - look.stay();
+    return look.fade() == 0 ? 1 : Math.clamp(at / look.fade(), 0, 1);
+  }
+
   static void arrivedIn(CityIcons city) {
     next = city;
   }

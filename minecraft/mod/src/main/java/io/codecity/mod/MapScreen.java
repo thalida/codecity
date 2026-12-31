@@ -13,12 +13,11 @@ import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -44,7 +43,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The map of the city you are in, as big as the screen. A key opens it, whatever is in your hands,
- * it can be zoomed and dragged, and a click on something in it goes there.
+ * the wheel zooms it, it goes along with the mouse while a button is down, and a click goes there.
  */
 @Environment(EnvType.CLIENT)
 final class MapScreen extends Screen {
@@ -61,7 +60,7 @@ final class MapScreen extends Screen {
   private static KeyMapping key;
 
   /** How far a press can move and still be a click, and how far beside something it can be. */
-  private static final double STILL = 3;
+  private static final double STILL = 2;
   private static final double BESIDE = 4;
   private static final int WHITE = 0xFFFFFFFF;
   private static final String BETWEEN = " \u00b7 ";
@@ -79,22 +78,26 @@ final class MapScreen extends Screen {
   /**
    * Something on the map to go to.
    *
+   * @param kind of thing it is
    * @param name of the file or folder
-   * @param finds which of the marked places it is
-   * @param where the folder it is in, or empty
    * @param says what else there is to know about it, line by line
+   * @param finds which of the marked places it is
    * @param to the block that stands for it, or null if any it takes up does
    * @param on what it takes up on the map
    */
   private record Place(
-      String name, String where, List<CityIcons.Kind> finds, List<String> says, BlockRect at,
+      String kind, String name, List<String> says, List<CityIcons.Kind> finds, BlockRect at,
       MapTravel.Go to, MapView.Box on) {}
 
   /** What the mouse is on, which has a line around it, or null. */
   private Place on;
 
-  /** How far the mouse has moved since it was pressed on the map, or less than 0 if it wasn't. */
-  private double moved = -1;
+  /** Where the mouse was pressed on the map, what was in view then and what it was on, or null. */
+  private record Press(double x, double y, MapView view, Place on) {}
+
+  private Press press;
+  /** Whether the mouse has moved so far since then that it can't be a click any more. */
+  private boolean drags;
   /** Since when they are on their way to what they clicked, in milliseconds, or less than 0. */
   private long leaving = -1;
   /** Whether they are there, and for how many ticks everything around them has been drawn. */
@@ -192,29 +195,42 @@ final class MapScreen extends Screen {
     double least = SettingsLoader.mapClosest();
     MapView all = all(city);
     MapView now = view(city).closer(Math.pow(NOTCH, up), atX, atY, least, all);
-    if (now.equals(all)) LAST.remove(city.name());
-    else LAST.put(city.name(), now);
+    show(city, now);
+    // Whoever drags goes on from there.
+    if (press != null) press(city, x, y);
     return true;
   }
 
-  @Override
-  public boolean mouseDragged(MouseButtonEvent click, double right, double down) {
-    CityMap city = city();
-    if (leaving >= 0 || city == null || moved < 0 || !click.isLeftMouse()) return false;
-    moved += Math.hypot(right, down);
-    if (moved > STILL)
-      LAST.put(city.name(), view(city).slid(right / dot(), down / dot(), all(city)));
-    return true;
+  private static void show(CityMap city, MapView now) {
+    if (now.equals(all(city))) LAST.remove(city.name());
+    else LAST.put(city.name(), now);
+  }
+
+  private void press(CityMap city, double x, double y) {
+    press = new Press(x, y, view(city), on);
+  }
+
+  /** Keeps the spot that was pressed under the mouse, all the way from where it was pressed. */
+  private void drag(CityMap city, double x, double y) {
+    double right = x - press.x;
+    double down = y - press.y;
+    drags |= Math.hypot(right, down) > STILL;
+    show(city, press.view.slid(right / dot(), down / dot(), all(city)));
   }
 
   @Override
   public boolean mouseReleased(MouseButtonEvent click) {
     if (!click.isLeftMouse()) return super.mouseReleased(click);
-    boolean still = moved >= 0 && moved <= STILL;
-    moved = -1;
     CityMap city = city();
+    Press was = press;
+    if (was == null || city == null || leaving >= 0) return true;
+    // The game may not have told of the last of the way yet.
+    drag(city, click.x(), click.y());
+    press = null;
+    if (drags) return true;
+    show(city, was.view);
     // Not looked up anew, so it always goes to what has the line around it.
-    Place to = still && city != null && leaving < 0 ? on : null;
+    Place to = was.on;
     if (to == null || !SettingsLoader.mapTravels()) return true;
     if (!ClientPlayNetworking.canSend(MapTravel.Go.TYPE)) return true;
     MapView now = view(city);
@@ -261,7 +277,8 @@ final class MapScreen extends Screen {
     if (icons == null) return null;
     MapView view = view(city);
     Explored explored = MapDrawer.explored(icons.world());
-    for (Mark m : marks(view, all(city), icons, explored, dot())) {
+    // The last one is drawn over the others.
+    for (Mark m : marks(view, all(city), icons, explored, dot()).reversed()) {
       MapView.Box on =
           new MapView.Box(
               m.x - m.wide / 2, m.y - m.wide * Card.Mark.PIN_HIGH, m.x + m.wide / 2, m.y);
@@ -271,7 +288,7 @@ final class MapScreen extends Screen {
         if (s.road().equals(at)) return street(icons, s, on);
       if (m.find.kind() == CityIcons.Kind.PORTAL)
         return new Place(
-            icons.sign().name(), "", List.of(m.find.kind()), List.of(), at, null, on);
+            "Portal", icons.sign().name(), List.of(), List.of(), at, null, on);
       return Allays.trees().stream()
           .map(CityForest.Standing::tree)
           .filter(t -> CityMap.Tree.crown(t).equals(at))
@@ -305,7 +322,7 @@ final class MapScreen extends Screen {
       MapView.Box on = box(view, city.plaza(), 0);
       if (away(on, atX, atY) == 0)
         return new Place(
-            city.name(), "", List.of(), List.of("Where you arrive"), city.plaza(), null, on);
+            "Where you arrive", city.name(), List.of(), List.of(), city.plaza(), null, on);
     }
     for (CityIcons.Street s : icons.streets()) {
       MapView.Box on = box(view, s.road(), 0);
@@ -324,34 +341,27 @@ final class MapScreen extends Screen {
   private static Place file(CityIcons icons, BlockRect at, MapView.Box on) {
     CityIcons.Icon of =
         icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
-    if (of == null) return new Place("", "", List.of(), List.of(), at, null, on);
-    List<String> says = new ArrayList<>();
+    if (of == null) return new Place("File", "", List.of(), List.of(), at, null, on);
+    List<String> says = new ArrayList<>(List.of("/" + of.folder()));
     String left = FileFacts.untouched(of.facts().edited(), LocalDate.now());
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
-    return new Place(of.file(), "/" + of.folder(), icons.findsAt(at), says, at, null, on);
+    return new Place("File", of.file(), says, icons.findsAt(at), at, null, on);
   }
 
   private static Place street(CityIcons icons, CityIcons.Street s, MapView.Box on) {
-    String where = s.isMain() ? "" : "/" + s.folder();
-    return new Place(
-        s.name(), where, icons.findsAt(s.road()), List.of(s.kind()), s.road(), null, on);
+    List<String> says = s.isMain() ? List.of() : List.of("/" + s.folder());
+    return new Place(s.kind(), s.name(), says, icons.findsAt(s.road()), s.road(), null, on);
   }
 
   private Place tree(CityIcons icons, CityTree of, MapView.Box on) {
     Commit commit = of.commit();
     BlockRect at = CityMap.Tree.crown(of);
-    List<String> says =
-        new ArrayList<>(
-            List.of(
-                Stream.of(
-                        "Commit", FileFacts.made(commit), FileFacts.count(commit.files(), "file"))
-                    .filter(s -> !s.isEmpty())
-                    .collect(Collectors.joining(BETWEEN))));
     String name = font.plainSubstrByWidth(commit.subject(), LONGEST);
     if (!name.equals(commit.subject())) name = name.strip() + "...";
     return new Place(
-        name, "", icons.findsAt(at), says, at, new MapTravel.Go(of.x(), of.z()), on);
+        "Commit", name, FileCard.made(commit, LONGEST), icons.findsAt(at), at,
+        new MapTravel.Go(of.x(), of.z()), on);
   }
 
   /** @param lean how far north its roof is drawn */
@@ -374,7 +384,7 @@ final class MapScreen extends Screen {
     return Mth.lerp(near, SettingsLoader.mapFarMarks(), 1);
   }
 
-  /** Those that would cover each other are next to each other. */
+  /** Each with its point where it belongs, however close they are. Those farther south are on top. */
   private static List<Mark> marks(
       MapView view, MapView all, CityIcons icons, Explored explored, float dot) {
     if (!SettingsLoader.mapShowsPlaces()) return List.of();
@@ -384,16 +394,16 @@ final class MapScreen extends Screen {
         square * Math.max(1, Math.round(SettingsLoader.mapPlaceSize() * share(view, all) / square));
     List<Mark> out = new ArrayList<>();
     for (CityIcons.Find f : icons.finds()) {
+      // What is more than one of them has one pin, and says all it is.
+      if (out.stream().anyMatch(m -> m.find.at().equals(f.at()))) continue;
       double blockX = (f.at().minX() + f.at().maxX()) / 2.0;
       double blockZ = (f.at().minZ() + f.at().maxZ()) / 2.0;
       double x = view.x(blockX);
       double y = view.y(blockZ);
       if (Math.min(x, y) < 0 || Math.max(x, y) > MapDrawer.SIZE) continue;
-      if (!explored.has(blockX, blockZ)) continue;
-      for (Mark m : out)
-        if (Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) < size) x = m.x + size;
-      out.add(new Mark(f, x, y, size));
+      if (explored.has(blockX, blockZ)) out.add(new Mark(f, x, y, size));
     }
+    out.sort(Comparator.comparingDouble(Mark::y));
     return out;
   }
 
@@ -416,15 +426,14 @@ final class MapScreen extends Screen {
     int under = top + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.bottom())) * dot());
     g.outline(from - 1, over - 1, to - from + 2, under - over + 2, WHITE);
     if (SettingsLoader.mapTravels()) g.requestCursor(CursorTypes.POINTING_HAND);
-    List<Component> title = new ArrayList<>();
-    title.add(Component.literal(p.name).withStyle(ChatFormatting.BOLD));
-    if (!p.where.isEmpty()) title.add(detail(p.where));
+    List<Component> about = new ArrayList<>();
+    about.add(detail(p.kind));
+    about.add(Component.literal(p.name).withStyle(ChatFormatting.BOLD));
+    p.says.forEach(s -> about.add(detail(s)));
     MapTip.draw(
         g, font,
         List.of(
-            title,
-            p.finds.stream().map(f -> colored(f.says, f.color())).toList(),
-            p.says.stream().map(MapScreen::detail).toList()),
+            about, p.finds.stream().map(f -> colored(f.says, f.color())).toList()),
         x, y);
   }
 
@@ -455,7 +464,8 @@ final class MapScreen extends Screen {
       String weeks = BETWEEN + from.get(b.at()) + "+";
       styles.add(Card.Row.main(Card.Mark.ring(color), b.era(), weeks));
     }
-    Card.Side all = new Card.Side(null, List.of(places, styles));
+    Card.Row title = Card.Row.title("Legend");
+    Card.Side all = new Card.Side(null, List.of(List.of(title), places, styles));
     Card.draw(g, List.of(all), left + size + AWAY, top, room, size, 0);
   }
 
@@ -480,8 +490,10 @@ final class MapScreen extends Screen {
   public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
     boolean onMap =
         click.x() >= left && click.x() < left + size && click.y() >= top && click.y() < top + size;
-    if (click.isLeftMouse() && onMap) {
-      moved = 0;
+    CityMap city = city();
+    if (click.isLeftMouse() && onMap && city != null) {
+      drags = false;
+      press(city, click.x(), click.y());
       return true;
     }
     if (!key.matchesMouse(click)) return super.mouseClicked(click, twice);
@@ -506,6 +518,11 @@ final class MapScreen extends Screen {
       CityPicture.add(g, null, left, top, size);
       return;
     }
+    // Straight from the mouse, as the game only tells a screen of it later.
+    var mouse = minecraft.mouseHandler;
+    var window = minecraft.getWindow();
+    if (press != null && leaving < 0)
+      drag(city, mouse.getScaledXPos(window), mouse.getScaledYPos(window));
     MapView now = view(city);
     MapView all = all(city);
     // Where they are going is drawn bit by bit behind the map, which would flicker.
@@ -525,7 +542,12 @@ final class MapScreen extends Screen {
           g, font, List.of(List.of(detail("On the way..."))), g.mouseX(), g.mouseY());
       return;
     }
-    on = moved > STILL ? null : under(city, g.mouseX(), g.mouseY());
+    if (press != null && drags) {
+      on = null;
+      g.requestCursor(CursorTypes.RESIZE_ALL);
+      return;
+    }
+    on = under(city, g.mouseX(), g.mouseY());
     if (on != null) point(g, on, g.mouseX(), g.mouseY());
   }
 

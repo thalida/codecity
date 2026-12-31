@@ -97,6 +97,13 @@ public final class CityTravel {
         .exceptionallyAsync(failure -> stuck(server, trip, failure), server);
   }
 
+  /** Someone who isn't going anywhere after all. Whoever else waits for the same city still is. */
+  static void stay(ServerPlayer player) {
+    CodeCityMod.Services services = CodeCityMod.services(player.level().getServer());
+    services.going().remove(player.getUUID());
+    services.loader().leave(player.getUUID());
+  }
+
   /** Whoever is on this trip, unless they left the game or are on their way elsewhere by now. */
   private static Optional<ServerPlayer> traveler(MinecraftServer server, Trip trip) {
     if (CodeCityMod.services(server).going().get(trip.player) != trip) return Optional.empty();

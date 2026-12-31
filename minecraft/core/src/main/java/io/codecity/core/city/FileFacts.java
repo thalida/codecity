@@ -16,14 +16,15 @@ import java.util.Locale;
  * @param wide how many pixels across a picture or video is
  * @param created the day the file was first saved, counted from 1970
  * @param edited the day of its last edit
+ * @param changes how many commits changed it since then
  * @param edits how many weeks it was worked on, with the one it was first saved
  * @param picture what hangs on its building, never null
  */
 public record FileFacts(
     Integer lines, Long size, Integer wide, Integer high, Long created, Long edited,
-    Integer edits, Picture picture) {
+    Integer changes, Integer edits, Picture picture) {
   public static final FileFacts UNKNOWN =
-      new FileFacts(null, null, null, null, null, null, null, Picture.NONE);
+      new FileFacts(null, null, null, null, null, null, null, null, Picture.NONE);
 
   private static final long KB = 1024;
   private static final long MB = KB * KB;
@@ -39,6 +40,7 @@ public record FileFacts(
         picture ? f.mediaHeight() : null,
         BuildingColors.day(f.created()),
         BuildingColors.day(f.modified()),
+        f.changes(),
         f.edits(),
         Picture.of(f));
   }
@@ -81,7 +83,7 @@ public record FileFacts(
     Long day = BuildingColors.day(c.date());
     if (day == null) return null;
     String ago = ago(day, today);
-    return ago == null ? "new today" : ago + " old";
+    return ago == null ? "committed today" : "committed " + ago + " ago";
   }
 
   static List<String> dates(Long edited, Long created) {
@@ -95,7 +97,7 @@ public record FileFacts(
   public static String untouched(Long edited, LocalDate today) {
     if (edited == null) return null;
     String ago = ago(edited, today);
-    return ago == null ? "edited today" : "untouched " + ago;
+    return ago == null ? "edited today" : "no edits for " + ago;
   }
 
   /** In the largest whole unit, or null for today. */

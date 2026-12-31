@@ -25,7 +25,7 @@ class StreetErasTest {
     files.add(
         new CityBuilding(
             path, new BlockRect(0, 0, 1, 1), 4, Facing.SOUTH, "red", 0, "x", false,
-            new FileFacts(null, null, null, null, null, null, edits, Picture.NONE)));
+            new FileFacts(null, null, null, null, null, null, null, edits, Picture.NONE)));
   }
 
   /** What a street becomes with this many files of each style. */

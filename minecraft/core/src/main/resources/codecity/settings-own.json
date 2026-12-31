@@ -28,7 +28,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Places on the big map",
-      "tip": "Mark the oldest file, the newest edit, the tallest building, an empty file, the oldest, newest and biggest commit, the busiest and the freshest street and the portal on the map that M opens."
+      "tip": "Mark the oldest, longest and biggest file, the newest edit, the most edited file, the biggest, freshest and stalest folder, the oldest, newest and biggest commit and the portal on the map that M opens."
     },
     "PLACE_SIZE": {
       "kind": "slider",
@@ -60,11 +60,11 @@
       "label": "Pin color for commits",
       "tip": "The color of the pins of commits on the big map, and of what they are called there and on cards."
     },
-    "STREET_COLOR": {
+    "FOLDER_COLOR": {
       "kind": "color",
       "default": "#9cc4ff",
-      "label": "Pin color for streets",
-      "tip": "The color of the pins of streets on the big map, and of what they are called there and on cards."
+      "label": "Pin color for folders",
+      "tip": "The color of the pins of folders on the big map, and of what they are called there and on cards."
     },
     "PORTAL_COLOR": {
       "kind": "color",
@@ -114,6 +114,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -128,6 +132,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -190,6 +198,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -204,6 +216,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -239,11 +255,11 @@
         }
       ]
     },
-    "TALLEST": {
+    "MOST_EDITED": {
       "kind": "select",
-      "default": "building",
-      "label": "Symbol for the tallest building",
-      "tip": "The symbol on the big map's pin for a city's tallest building.",
+      "default": "crown",
+      "label": "Symbol for the most edited file",
+      "tip": "The symbol on the big map's pin for the file that the most commits changed.",
       "options": [
         {
           "value": "building",
@@ -266,6 +282,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -280,6 +300,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -315,11 +339,11 @@
         }
       ]
     },
-    "EMPTY": {
+    "LONGEST": {
       "kind": "select",
-      "default": "file",
-      "label": "Symbol for an empty file",
-      "tip": "The symbol on the big map's pin for the empty file closest to where you arrive.",
+      "default": "file-text",
+      "label": "Symbol for the longest file",
+      "tip": "The symbol on the big map's pin for the file with the most lines.",
       "options": [
         {
           "value": "building",
@@ -342,6 +366,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -356,6 +384,94 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "open",
+          "label": "Open"
+        },
+        {
+          "value": "package",
+          "label": "Package"
+        },
+        {
+          "value": "pencil",
+          "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "tree-pine",
+          "label": "Tree pine"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ]
+    },
+    "BIGGEST_FILE": {
+      "kind": "select",
+      "default": "package",
+      "label": "Symbol for the biggest file",
+      "tip": "The symbol on the big map's pin for the file that takes up the most space, pictures and videos too.",
+      "options": [
+        {
+          "value": "building",
+          "label": "Building"
+        },
+        {
+          "value": "building-community",
+          "label": "Building community"
+        },
+        {
+          "value": "crown",
+          "label": "Crown"
+        },
+        {
+          "value": "door-closed",
+          "label": "Door closed"
+        },
+        {
+          "value": "file",
+          "label": "File"
+        },
+        {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "flag",
+          "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
+        },
+        {
+          "value": "hourglass",
+          "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -395,7 +511,7 @@
       "kind": "select",
       "default": "flag",
       "label": "Symbol for the oldest commit",
-      "tip": "The symbol on the big map's pin for the tree of the oldest commit.",
+      "tip": "The symbol on the big map's pin for the oldest commit.",
       "options": [
         {
           "value": "building",
@@ -418,6 +534,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -432,6 +552,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -471,7 +595,7 @@
       "kind": "select",
       "default": "sparkle",
       "label": "Symbol for the newest commit",
-      "tip": "The symbol on the big map's pin for the tree of the newest commit.",
+      "tip": "The symbol on the big map's pin for the newest commit.",
       "options": [
         {
           "value": "building",
@@ -494,6 +618,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -508,6 +636,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -545,9 +677,9 @@
     },
     "BIGGEST_COMMIT": {
       "kind": "select",
-      "default": "tree-pine",
+      "default": "trophy",
       "label": "Symbol for the biggest commit",
-      "tip": "The symbol on the big map's pin for the tree of the commit that changed the most files.",
+      "tip": "The symbol on the big map's pin for the commit that changed the most files.",
       "options": [
         {
           "value": "building",
@@ -570,6 +702,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -584,6 +720,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -619,11 +759,11 @@
         }
       ]
     },
-    "BUSIEST": {
+    "BIGGEST_FOLDER": {
       "kind": "select",
       "default": "folder",
-      "label": "Symbol for the busiest street",
-      "tip": "The symbol on the big map's pin for the street with the most files right on it.",
+      "label": "Symbol for the biggest folder",
+      "tip": "The symbol on the big map's pin for the folder with the most files right in it.",
       "options": [
         {
           "value": "building",
@@ -646,6 +786,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -660,6 +804,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -698,8 +846,8 @@
     "FRESHEST": {
       "kind": "select",
       "default": "fire",
-      "label": "Symbol for the freshest street",
-      "tip": "The symbol on the big map's pin for the street whose own files were edited the most lately.",
+      "label": "Symbol for the freshest folder",
+      "tip": "The symbol on the big map's pin for the folder whose own files were edited the most lately.",
       "options": [
         {
           "value": "building",
@@ -722,6 +870,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -736,6 +888,94 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
+        },
+        {
+          "value": "open",
+          "label": "Open"
+        },
+        {
+          "value": "package",
+          "label": "Package"
+        },
+        {
+          "value": "pencil",
+          "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "tree-pine",
+          "label": "Tree pine"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ]
+    },
+    "STALEST": {
+      "kind": "select",
+      "default": "moon",
+      "label": "Symbol for the stalest folder",
+      "tip": "The symbol on the big map's pin for the folder where nothing was edited for the longest time.",
+      "options": [
+        {
+          "value": "building",
+          "label": "Building"
+        },
+        {
+          "value": "building-community",
+          "label": "Building community"
+        },
+        {
+          "value": "crown",
+          "label": "Crown"
+        },
+        {
+          "value": "door-closed",
+          "label": "Door closed"
+        },
+        {
+          "value": "file",
+          "label": "File"
+        },
+        {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "flag",
+          "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
+        },
+        {
+          "value": "hourglass",
+          "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -774,8 +1014,8 @@
     "FRESH_DAYS": {
       "kind": "slider",
       "default": 30,
-      "label": "Freshest street goes by",
-      "tip": "How many days before the city was scanned count for its freshest street. If nothing was edited in that time there is no pin for it. Changes a city the next time it is built.",
+      "label": "Freshest folder goes by",
+      "tip": "How many days before the city was scanned count for its freshest folder. If nothing was edited in that time there is no pin for it. Changes a city the next time it is built.",
       "min": 7,
       "max": 365,
       "step": 1
@@ -807,6 +1047,10 @@
           "label": "File"
         },
         {
+          "value": "file-text",
+          "label": "File text"
+        },
+        {
           "value": "fire",
           "label": "Fire"
         },
@@ -821,6 +1065,10 @@
         {
           "value": "hourglass",
           "label": "Hourglass"
+        },
+        {
+          "value": "moon",
+          "label": "Moon"
         },
         {
           "value": "open",
@@ -946,6 +1194,15 @@
       "max": 12,
       "step": 0.5
     },
+    "ICON_FROM": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Big map icons from",
+      "tip": "How wide a building has to be on the big map to have its file icon on its roof. Lower shows them from farther out, but smaller. The whole map is 128 tall.",
+      "min": 2,
+      "max": 30,
+      "step": 1
+    },
     "FAR_HEIGHT": {
       "kind": "slider",
       "default": 60,
@@ -968,7 +1225,7 @@
       "kind": "slider",
       "default": 6,
       "label": "Map icon size from above",
-      "tip": "How wide file icons get as you fly up, or look at the whole city. The biggest buildings keep theirs, and none covers a street's name.",
+      "tip": "How wide file icons get as you fly up with the map in your hand, in the atlas and on the big map. The biggest buildings keep theirs, and none covers a street's name. On the big map they never get wider than their own roofs.",
       "min": 0,
       "max": 20,
       "step": 0.5
@@ -4319,7 +4576,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Allays come when you look",
-      "tip": "When you look at a tree, the allays of everyone who worked on its commit are there right away. They go on from there when you look away."
+      "tip": "When you look at a tree, the allays of everyone who worked on its commit are there right away. They circle it and fly on to their next tree."
     },
     "BURST": {
       "kind": "slider",
@@ -4432,8 +4689,8 @@
     "RING": {
       "kind": "slider",
       "default": 0.25,
-      "label": "Ring strength",
-      "tip": "How solid the ring along an allay's path is while you look at its tree. It has the color of its allay. At 1 you can't see through it.",
+      "label": "Allay path strength",
+      "tip": "How solid the line along an allay's path is while you look at its tree: around it, and on to the allay's next tree. It has the color of its allay. At 1 you can't see through it.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -4592,7 +4849,7 @@
       "kind": "slider",
       "default": 20,
       "label": "Trail grows from",
-      "tip": "From this many blocks away sparkles and rings get bigger, so they can still be seen from afar.",
+      "tip": "From this many blocks away sparkles and paths get bigger, so they can still be seen from afar.",
       "min": 4,
       "max": 200,
       "step": 2

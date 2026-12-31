@@ -108,6 +108,17 @@ public final class Atlas {
     }
   }
 
+  /** A player closed the book, so they don't want to go anywhere after all. */
+  record Closed() implements CustomPacketPayload {
+    static final Type<Closed> TYPE = new Type<>(CodeCityMod.id("atlas_closed"));
+    static final StreamCodec<ByteBuf, Closed> CODEC = StreamCodec.unit(new Closed());
+
+    @Override
+    public Type<Closed> type() {
+      return TYPE;
+    }
+  }
+
   /**
    * How the way to a repo is going.
    *
@@ -141,12 +152,15 @@ public final class Atlas {
     PayloadTypeRegistry.serverboundPlay().register(Wanted.TYPE, Wanted.CODEC);
     PayloadTypeRegistry.serverboundPlay().register(Chosen.TYPE, Chosen.CODEC);
     PayloadTypeRegistry.serverboundPlay().register(Typed.TYPE, Typed.CODEC);
+    PayloadTypeRegistry.serverboundPlay().register(Closed.TYPE, Closed.CODEC);
     ServerPlayNetworking.registerGlobalReceiver(
         Wanted.TYPE, (which, context) -> show(context.player(), which.number));
     ServerPlayNetworking.registerGlobalReceiver(
         Chosen.TYPE, (which, context) -> choose(context.player(), which.number));
     ServerPlayNetworking.registerGlobalReceiver(
         Typed.TYPE, (what, context) -> type(context.player(), what.repo));
+    ServerPlayNetworking.registerGlobalReceiver(
+        Closed.TYPE, (nothing, context) -> CityTravel.stay(context.player()));
     // Only the server knows the table's name, and what it answers is all that counts.
     UseBlockCallback.EVENT.register(
         (player, level, hand, hit) -> {

@@ -25,10 +25,10 @@ import io.codecity.core.tree.Swoop;
  * @param narrow how wide a path is at least, as a share of its tree at its widest
  * @param rise how far a leaning one goes up and down, as a share of its tree's height
  * @param trees how many trees have their sparkles and allays at once
- * @param line how thick the ring along the path of one is, in blocks, or 0 for none
- * @param ring how solid that ring is, from 0 to 1
+ * @param line how thick the line along the path of one is, in blocks, or 0 for none
+ * @param ring how solid that line is, from 0 to 1
  * @param dash how much faster they fly down than up, from 0 to 1
- * @param growsFrom from this many blocks away sparkles and rings stay as big to the eye
+ * @param growsFrom from this many blocks away sparkles and lines stay as big to the eye
  * @param seen from how many blocks away they begin to show
  * @param above how many blocks farther for each that someone is over the top of their tree
  * @param small the trail of the smallest one

@@ -21,7 +21,7 @@ class StreetPlanTest {
   private static CityBuilding file(String path, String color, double age, Long created) {
     return new CityBuilding(
         path, new BlockRect(0, 0, 1, 1), 4, Facing.SOUTH, color, age, "x", false,
-        new FileFacts(null, null, null, null, created, created, null, Picture.NONE));
+        new FileFacts(null, null, null, null, created, created, null, null, Picture.NONE));
   }
 
   @Test
