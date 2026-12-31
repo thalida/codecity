@@ -7,7 +7,6 @@ import { NewProjectForm } from '@/components/sources/NewProjectForm/NewProjectFo
 import * as branchesApi from '@/api/branches';
 import { ScanError } from '@/api/manifest';
 import { SCAN_PROGRESS } from '@/state/stores/progress';
-import { flush, drainAsync } from '../_helpers/preact';
 import { BRANCH_LOOKUP_DEBOUNCE_MS } from '@/components/sources/NewProjectForm/NewProjectForm';
 
 // Label-independent: the source field's label switches on allowLocalRepos.
@@ -22,23 +21,40 @@ function field(container: HTMLElement): HTMLInputElement {
   return container.querySelector<HTMLInputElement>(FIELD)!;
 }
 
-/** Past the form's branch-lookup debounce, then the usual async settle. Waits
- *  on the component's own interval, so it can't drift from a literal here. */
+// Fake time throughout: the debounce starts a frame after the input, so on the
+// real clock a stalled frame made the test read before the lookup had run.
+
+/** A signal- or state-driven re-render, with no frame or timer run. */
+async function flush(): Promise<void> {
+  await vi.advanceTimersByTimeAsync(0);
+}
+
+/** Long enough for a chain of effects, which each run a frame after a render. */
+async function settle(): Promise<void> {
+  await vi.advanceTimersByTimeAsync(200);
+}
+
+/** Past the form's branch-lookup debounce and the renders either side of it. */
 async function drainDebounced(): Promise<void> {
-  await new Promise<void>((resolve) => setTimeout(resolve, BRANCH_LOOKUP_DEBOUNCE_MS + 20));
-  await drainAsync();
+  await vi.advanceTimersByTimeAsync(BRANCH_LOOKUP_DEBOUNCE_MS);
+  await settle();
 }
 
 describe('NewProjectForm', () => {
   let container: HTMLDivElement;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     container = document.createElement('div');
     document.body.appendChild(container);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     render(null, container);
+    // Preact asks for a frame only when its effect queue was empty, so one lost
+    // with the fake clock would stop every later test's effects.
+    await settle();
+    vi.useRealTimers();
     document.body.removeChild(container);
     SCAN_PROGRESS.value = null;
     vi.restoreAllMocks();
@@ -78,7 +94,7 @@ describe('NewProjectForm', () => {
     await flush();
     for (let i = typedFrom + 1; i <= url.length; i++) {
       setInput(field(container), url.slice(0, i));
-      await drainAsync(1, 20);
+      await vi.advanceTimersByTimeAsync(20);
     }
     await drainDebounced();
 
@@ -264,7 +280,7 @@ describe('NewProjectForm', () => {
     expect(container.querySelector('.unreachable')).toBeNull();
 
     arriveAtOther();
-    await drainAsync();
+    await settle();
     expect(container.querySelector('.unreachable')).toBeNull();
   });
 
@@ -281,7 +297,7 @@ describe('NewProjectForm', () => {
     expect(container.querySelector('.unreachable')).not.toBeNull();
 
     setInput(field(container), '/Users/me/code/proj');
-    await drainAsync();
+    await settle();
     expect(container.querySelector('.unreachable')).toBeNull();
   });
 

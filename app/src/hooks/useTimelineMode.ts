@@ -88,6 +88,12 @@ export async function loadTimelineSource({
   const abort = new AbortController();
   let cancelled = false;
   let committed = false;
+  const drop = (): void => {
+    cancelled = true;
+    abort.abort();
+    if (overlay) hideLoadingOverlay();
+    else setRebuildDetail(null);
+  };
 
   // Unoverlaid, the readout is the only progress surface: say so now, and the
   // stage tails land beside it. Overlaid, a cancel has nothing to unwind.
@@ -98,10 +104,7 @@ export async function loadTimelineSource({
     PENDING_SOURCE_LABEL.value =
       SOURCE_INFO.peek().label || RECENTS.peek().find((r) => r.src === src)?.label || null;
     showLoadingOverlay({ kind: srcKind(src), branch, steps: TIMELINE_LOADING_STEPS }, () => {
-      if (committed) return;
-      cancelled = true;
-      abort.abort();
-      hideLoadingOverlay();
+      if (!committed) drop();
     });
   }
 
@@ -144,6 +147,14 @@ export async function loadTimelineSource({
     setLoadingStepTail(step, tail);
   };
 
+  // Leaving Timeline drops the load that was feeding it, however late: finishing
+  // would turn the mode back on, over whatever the user left for.
+  let wasOn = TIMELINE_MODE.peek();
+  const stopWatchingExit = TIMELINE_MODE.subscribe((on) => {
+    if (wasOn && !on) drop();
+    wasOn = on;
+  });
+
   try {
     const bundle = await fetchTimelineBundle(src, branch, onProgress, {
       signal: abort.signal,
@@ -163,12 +174,14 @@ export async function loadTimelineSource({
     beginBuild(buildPlan(handle.buildStagesFor(manifest)));
     enterBuildStage(BuildStage.Replay);
     await nextPaint();
+    if (cancelled) return;
     const timelines = buildPathTimelines(bundle);
     // Before the manifest: the mode is what tells the scene layer whose city to
     // pack, and the commit below would otherwise land as a live one.
     beginTimelineMode();
     commitSource(src, branch, manifest);
     await handle.applyManifest(manifest, [BuildStage.Assembling, BuildStage.Replay]);
+    if (cancelled) return;
     // Flip after the pack: applyManifest rebuilds the street + footprint meshes opaque.
     handle.timeline.setStreetsTransparent(true);
     handle.timeline.setFootprintsTransparent(true);
@@ -183,7 +196,7 @@ export async function loadTimelineSource({
       });
     }
   } catch (err) {
-    if (cancelled) return; // user cancel already aborted the fetch + restored live
+    if (cancelled) return; // dropped: not a failure, and nothing here to restore
     // A failure can predate the controller install, so the effect wouldn't
     // fire: tear down here, best-effort so its own throw can't bury `err`.
     if (!inPlace) {
@@ -198,6 +211,8 @@ export async function loadTimelineSource({
     }
     if (overlay) hideLoadingOverlay();
     markError(err);
+  } finally {
+    stopWatchingExit();
   }
 }
 
