@@ -511,6 +511,60 @@ describe('loadTimelineScene inPlace refetch', () => {
     expect(f.applyManifest).not.toHaveBeenCalled();
     expect(REBUILD_STATUS.value).toBe(RebuildStatus.Idle); // nothing to unwind
   });
+
+  // Every way out only flips the mode, so that is all these do to leave.
+  it('leaving while it is fetching drops it, rather than pulling you back in', async () => {
+    let resolveFetch!: (b: TimelineBundle) => void;
+    let signal!: AbortSignal;
+    (fetchTimelineBundle as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      (_src: string, _branch: string | undefined, _p: unknown, opts: { signal: AbortSignal }) =>
+        new Promise<TimelineBundle>((resolve) => {
+          signal = opts.signal;
+          resolveFetch = resolve;
+        })
+    );
+    const f = fakeHandle();
+    SCENE_HANDLE.value = f.handle as never;
+
+    const refetching = loadTimelineScene({ inPlace: true, noCache: true, overlay: true });
+    await flush();
+    teardownTimelineMode();
+    expect(signal.aborted).toBe(true); // the server can stop walking history
+    expect(LOADING_OVERLAY.value.visible).toBe(false);
+
+    resolveFetch(BUNDLE); // already on its way when the user left
+    await refetching;
+    expect(TIMELINE_MODE.value).toBe(false);
+    expect(TIMELINE_BUNDLE.value).toBeNull();
+    expect(f.applyManifest).not.toHaveBeenCalled();
+  });
+
+  it('leaving before its bundle is packed does not turn the mode back on', async () => {
+    (fetchTimelineBundle as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(BUNDLE);
+    const f = fakeHandle();
+    // The last thing it does before yielding for the paint.
+    f.buildStagesFor.mockImplementation(() => {
+      queueMicrotask(teardownTimelineMode);
+      return [BuildStage.Layout, BuildStage.Assemble];
+    });
+    SCENE_HANDLE.value = f.handle as never;
+
+    await loadTimelineScene({ inPlace: true });
+    expect(TIMELINE_MODE.value).toBe(false);
+    expect(f.applyManifest).not.toHaveBeenCalled();
+  });
+
+  it('leaving while the city is packing leaves no scrubber on the live one', async () => {
+    (fetchTimelineBundle as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(BUNDLE);
+    const f = fakeHandle();
+    f.applyManifest.mockImplementation(async () => teardownTimelineMode());
+    SCENE_HANDLE.value = f.handle as never;
+
+    await loadTimelineScene({ inPlace: true });
+    expect(f.applyManifest).toHaveBeenCalledTimes(1);
+    expect(f.installScrubController).not.toHaveBeenCalled();
+    expect(f.setStreetsTransparent).not.toHaveBeenCalled();
+  });
 });
 
 describe('exclude edit in Timeline routes to a bundle refetch (regression: #128)', () => {
