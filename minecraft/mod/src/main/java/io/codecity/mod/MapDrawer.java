@@ -19,31 +19,26 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector2f;
 
 /** Draws a city's map in place of its small picture: a page that fills in where you have been. */
 @Environment(EnvType.CLIENT)
@@ -51,7 +46,8 @@ public final class MapDrawer {
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
   static final Identifier PAGE =
       Identifier.withDefaultNamespace("textures/map/map_background.png");
-  private static final FormattedCharSequence YOU =
+  /** The game's own arrow, as a letter. */
+  static final FormattedCharSequence YOU =
       Component.literal("\ue000")
           .withStyle(s -> s.withFont(new FontDescription.Resource(CodeCityMod.id("map"))))
           .getVisualOrderText();
@@ -61,7 +57,10 @@ public final class MapDrawer {
   private static final int PAST = 7;
   /** What the page keeps free around the city, for its border and name. */
   private static final double MARGIN = 7;
-  private static final double SIZE = MapRenderer.WIDTH - 2 * MARGIN;
+  static final double SIZE = MapRenderer.WIDTH - 2 * MARGIN;
+
+  /** From the page's edge to the city on it. */
+  static final double EDGE = PAST + MARGIN;
 
   private static final String PART = "The map";
   private static final double TITLE = 5;
@@ -75,7 +74,7 @@ public final class MapDrawer {
   private static final FileIcons.Spot HAT = new FileIcons.Spot(.625f, .125f, .75f, .25f);
   private static final double HAT_SIZE = 1.12;
   /** How high a friend's name is written. */
-  private static final double NAME = 5;
+  static final double NAME = 5;
   /** The game draws text that is fainter than this as if it were solid. */
   private static final double LEAST_LIT = 0.05;
 
@@ -91,13 +90,10 @@ public final class MapDrawer {
   private static final int YOURS = 9;
 
   private static final double RISES_IN = 0.9;
-  private static final double ZOOMS_IN = 0.45;
 
   private static final Map<MapId, CityMapSent> CITIES = new HashMap<>();
   private static final Map<ResourceKey<Level>, Explored> EXPLORED = new HashMap<>();
   private static final Map<Long, Double> FOUND = new HashMap<>();
-  private static boolean whole;
-  private static double turned = Double.NEGATIVE_INFINITY;
 
   private MapDrawer() {}
 
@@ -120,31 +116,6 @@ public final class MapDrawer {
           EXPLORED.clear();
           FOUND.clear();
         });
-    UseItemCallback.EVENT.register(
-        (player, level, hand) -> {
-          ItemStack map = player.getItemInHand(hand);
-          if (!level.isClientSide()
-              || !CityWorlds.isCity(level.dimension())
-              || !CityMaps.id(level.dimension()).equals(map.get(DataComponents.MAP_ID)))
-            return InteractionResult.PASS;
-          Minecraft.getInstance()
-              .gui
-              .setScreen(new MapScreen(map.getHoverName()));
-          return InteractionResult.SUCCESS;
-        });
-  }
-
-  /** Shows the whole city on the map someone holds, or only what is around them again. */
-  static void unfold(boolean all) {
-    whole = all;
-    turned = now();
-    LocalPlayer player = Minecraft.getInstance().player;
-    if (player != null) player.playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
-  }
-
-  /** How far a map that is held up is lowered, from 0 for not at all to 1. */
-  public static float lowered(float usual) {
-    return (float) (usual * (1 - unfolded()));
   }
 
   private static double now() {
@@ -181,16 +152,11 @@ public final class MapDrawer {
     Vec3 you = mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
     MapView all = MapView.whole(city, SIZE);
     MapView view = inFrame || !here ? all : held(all, you);
-    Explored explored =
-        SettingsLoader.mapReveal() == 0
-            ? Explored.EVERYTHING
-            : EXPLORED.getOrDefault(sent.world(), new Explored());
+    Explored explored = explored(sent.world());
     double now = now();
     MapLabels labels = SettingsLoader.mapLabels(inFrame || !here ? 1 : above(you));
-    // While it unfolds or folds up, the marks are those of the whole city.
-    boolean still = here && !inFrame && unfolded() == 0;
     MapMarks.Zoom zoom =
-        still ? MapMarks.zoom(view, all, above(you)) : new MapMarks.Zoom(all.blocks(), 1);
+        here && !inFrame ? MapMarks.zoom(view, all, above(you)) : new MapMarks.Zoom(all.blocks(), 1);
     MapMarks marks =
         inFrame ? MapMarks.onWall(city, zoom, SIZE) : MapMarks.held(city, zoom, SIZE, now);
     ToDoubleFunction<CityMap.House> up =
@@ -205,20 +171,45 @@ public final class MapDrawer {
   }
 
   /**
-   * Draws all of a city on a page of its own, for a picture of it.
+   * Draws a city, or a part of it, on a page of its own, for a picture of it.
    *
+   * @param titled whether its name is under it
    * @param dots how many of the picture's dots one of the map's is across
    */
-  static void whole(CityMap city, double dots, PoseStack pose, SubmitNodeCollector out) {
+  static void picture(
+      CityMap city, MapView view, Explored explored, boolean titled, double dots, PoseStack pose,
+      SubmitNodeCollector out) {
     MapView all = MapView.whole(city, SIZE);
+    double above = above(view, all);
     MapMarks marks =
-        MapMarks.picked(city, new MapMarks.Zoom(all.blocks(), 1), SIZE)
+        MapMarks.picked(city, MapMarks.zoom(view, all, above), SIZE)
             .legible(Minecraft.getInstance().font.lineHeight / dots);
     page(pose, out, false);
     pose.translate(MARGIN, MARGIN, 0);
     city(
-        city, all, Explored.EVERYTHING, h -> 1, 0, SettingsLoader.mapLabels(1), marks, pose, out,
-        true);
+        city, view, explored, h -> explored.has(h.x(), h.z()) ? 1 : 0, 0,
+        SettingsLoader.mapLabels(above), marks, pose, out, true);
+    if (titled) title(city, explored, pose, out);
+  }
+
+  /** The map of the city in this world, or null until the server has sent it. */
+  static CityMap city(ResourceKey<Level> world) {
+    CityMapSent sent = CITIES.get(CityMaps.id(world));
+    return sent == null ? null : sent.map();
+  }
+
+  /** What of a city is on its map. */
+  static Explored explored(ResourceKey<Level> world) {
+    return SettingsLoader.mapReveal() == 0
+        ? Explored.EVERYTHING
+        : EXPLORED.getOrDefault(world, new Explored());
+  }
+
+  /** Where on a map's page something in the city is, in the map's dots. */
+  static Vector2f spot(MapView view, double x, double z) {
+    return new Vector2f(
+        (float) (EDGE + Math.clamp(view.x(x), 0, SIZE)),
+        (float) (EDGE + Math.clamp(view.y(z), 0, SIZE)));
   }
 
   /** How many of a map's dots its page is across. */
@@ -281,30 +272,28 @@ public final class MapDrawer {
 
   private record Drawing(int order, RenderType type, Consumer<MapPage> what) {}
 
-  /** Around you, wider the higher you are, or all of it, gliding from one to the other. */
+  /** Around you, wider the higher you are. */
   private static MapView held(MapView all, Vec3 you) {
     double across = SettingsLoader.mapDistance();
     double up = up(you);
-    MapView near =
-        new MapView(you.x, you.z, across, SIZE)
-            .out(across + up * SettingsLoader.mapHeightZoom(), all);
-    return near.towards(all, unfolded());
+    return new MapView(you.x, you.z, across, SIZE)
+        .out(across + up * SettingsLoader.mapHeightZoom(), all);
   }
 
   private static double up(Vec3 you) {
     return Math.max(0, you.y - CityBuildings.STREET);
   }
 
-  /** From 0, where the map shows what is around you, to 1, where it shows the whole city. */
-  private static double unfolded() {
-    double done = smooth(Math.clamp((now() - turned) / ZOOMS_IN, 0, 1));
-    return whole ? done : 1 - done;
-  }
-
   /** How much the map is for finding your way from above, from 0 to 1. */
   private static double above(Vec3 you) {
-    double high = smooth(Math.min(1, up(you) / SettingsLoader.mapFarHeight()));
-    return Math.max(high, unfolded());
+    return smooth(Math.min(1, up(you) / SettingsLoader.mapFarHeight()));
+  }
+
+  /** The same for a picture, going by how far out it is. */
+  private static double above(MapView view, MapView all) {
+    double near = SettingsLoader.mapDistance();
+    if (all.blocks() <= near) return 1;
+    return Math.clamp(Math.log(view.blocks() / near) / Math.log(all.blocks() / near), 0, 1);
   }
 
   private static double smooth(double x) {
@@ -407,7 +396,6 @@ public final class MapDrawer {
     }
   }
 
-  /** The game's own arrow, as a letter. */
   private static void you(
       PoseStack pose, SubmitNodeCollector out, MapView view, Vec3 you, float way) {
     float size = (float) SettingsLoader.mapMarkerSize() / YOU_SIZE;

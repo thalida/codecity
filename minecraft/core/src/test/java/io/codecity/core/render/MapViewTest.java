@@ -64,18 +64,16 @@ class MapViewTest {
   }
 
   @Test
-  void zoomingOutGoesFromOneViewToTheOther() {
-    MapView near = new MapView(100, 200, 300, SIZE);
-    MapView all = new MapView(-900, 50, 4000, SIZE);
-    assertEquals(near, near.towards(all, 0));
-    assertEquals(all, near.towards(all, 1));
-    double last = near.blocks();
-    for (double by = 0.1; by < 1; by += 0.1) {
-      MapView now = near.towards(all, by);
-      assertTrue(now.blocks() > last && now.blocks() < all.blocks());
-      assertTrue(now.x() < near.x() && now.x() > all.x());
-      last = now.blocks();
-    }
+  void zoomingKeepsWhatIsUnderTheMouseAndSlidingStopsAtTheEdge() {
+    MapView all = new MapView(100, 200, 4000, SIZE);
+    MapView near = all.closer(4, 30, 90, 150, all);
+    assertEquals(1000, near.blocks());
+    assertEquals(30, near.x((30 / SIZE - 0.5) * 4000 + 100), 1e-6);
+    assertEquals(90, near.y((90 / SIZE - 0.5) * 4000 + 200), 1e-6);
+    assertEquals(150, all.closer(1000, 30, 90, 150, all).blocks());
+    assertEquals(all, near.closer(0.001, 5, 5, 150, all));
+    assertEquals(-1400, near.slid(100 * SIZE, 0, all).x());
+    assertEquals(all, all.slid(50, 50, all));
   }
 
   @Test

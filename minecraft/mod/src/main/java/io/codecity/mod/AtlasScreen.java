@@ -16,7 +16,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -292,11 +291,7 @@ final class AtlasScreen extends Screen {
       int x = getX();
       int y = getY();
       CityMap map = maps.get(of.number());
-      if (map == null)
-        g.blit(
-            GuiPipeline.TEXTURED, MapDrawer.PAGE, x, y, 0, 0, size, size, size, size,
-            ARGB.opaque(SettingsLoader.mapColors().tint()));
-      else CityPicture.add(g, map, x, y, size);
+      CityPicture.add(g, map, x, y, size);
       if (isHighlighted()) g.outline(x, y, size, size, LIT);
       name(g, x + size / 2f, y + size + 3 + font.lineHeight / 2f, size);
     }

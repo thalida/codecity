@@ -47,14 +47,29 @@ public record MapView(double x, double z, double blocks, double size) {
     return new MapView((r.minX() + r.maxX()) / 2.0, (r.minZ() + r.maxZ()) / 2.0, across, size);
   }
 
-  /** Part of the way to another view, from 0 to 1. Every step in or out looks as big as the last. */
-  public MapView towards(MapView o, double by) {
-    if (by <= 0) return this;
-    if (by >= 1) return o;
-    double across = blocks * Math.pow(o.blocks / blocks, by);
-    // The middle keeps up with the zoom, or it would rush past while still close.
-    double moved = Math.abs(o.blocks - blocks) < 1 ? by : (across - blocks) / (o.blocks - blocks);
-    return new MapView(x + (o.x - x) * moved, z + (o.z - z) * moved, across, size);
+  /**
+   * So many times closer, with what is at a spot on the map staying there. It never gets closer than
+   * least, nor shows more than all.
+   */
+  public MapView closer(double times, double atX, double atY, double least, MapView all) {
+    double across = Math.clamp(blocks / times, Math.min(least, all.blocks), all.blocks);
+    double less = blocks - across;
+    return new MapView(
+            x + (atX / size - 0.5) * less, z + (atY / size - 0.5) * less, across, size)
+        .within(all);
+  }
+
+  /** Slid along by so much of the map, as far as there is more to see. */
+  public MapView slid(double right, double down, MapView all) {
+    return new MapView(x - right / size * blocks, z - down / size * blocks, blocks, size)
+        .within(all);
+  }
+
+  private MapView within(MapView all) {
+    double spare = Math.max(0, all.blocks - blocks) / 2;
+    return new MapView(
+        Math.clamp(x, all.x - spare, all.x + spare), Math.clamp(z, all.z - spare, all.z + spare),
+        blocks, size);
   }
 
   /** As many blocks across, or all of the city where there are no more. */

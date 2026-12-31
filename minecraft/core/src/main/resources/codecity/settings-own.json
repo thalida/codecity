@@ -4,15 +4,24 @@
       "kind": "toggle",
       "default": true,
       "label": "Give a map",
-      "tip": "Puts a map of the city in your inventory when you arrive, unless you already carry one."
+      "tip": "Puts a map of the city in your other hand when you arrive, or in your inventory if that hand is full, unless you already carry one."
     },
     "DISTANCE": {
       "kind": "slider",
       "default": 500,
       "label": "Map distance",
-      "tip": "How many blocks across the map shows around you. Right-click with the map to see the whole city.",
+      "tip": "How many blocks across the map shows around you. Press M to see the whole city.",
       "min": 100,
       "max": 2000,
+      "step": 50
+    },
+    "CLOSEST": {
+      "kind": "slider",
+      "default": 150,
+      "label": "Closest zoom",
+      "tip": "How many blocks across the big map shows when you have scrolled all the way in. Press M in a city to open it.",
+      "min": 50,
+      "max": 1000,
       "step": 50
     },
     "HEIGHT_ZOOM": {

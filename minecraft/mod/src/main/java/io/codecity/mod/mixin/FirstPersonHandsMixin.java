@@ -1,6 +1,5 @@
 package io.codecity.mod.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.codecity.mod.MapDrawer;
 import net.minecraft.client.Minecraft;
@@ -18,12 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Draws a city's map right away, where the game has a blank page until it gets its picture. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class FirstPersonHandsMixin {
-  /** An unfolded map is held up in front, wherever someone looks. */
-  @ModifyReturnValue(method = "calculateMapTilt", at = @At("RETURN"))
-  private float codecity$heldUp(float lowered) {
-    return MapDrawer.lowered(lowered);
-  }
-
   @Inject(method = "submitMap", at = @At("TAIL"))
   private void codecity$drawAtOnce(
       PoseStack pose, SubmitNodeCollector out, int light, boolean mainHand,

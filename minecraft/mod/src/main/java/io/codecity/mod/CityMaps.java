@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -191,7 +192,9 @@ public final class CityMaps {
             List.of(
                 Component.literal("Yours while you're in this city")
                     .withStyle(ChatFormatting.GRAY))));
-    hand(player, map);
+    // The other hand stays free for a rocket.
+    if (player.getOffhandItem().isEmpty()) player.setItemInHand(InteractionHand.OFF_HAND, map);
+    else hand(player, map);
   }
 
   /** Takes back what was lent anywhere else than where someone is now. */

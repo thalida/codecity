@@ -41,11 +41,12 @@ record MapMarks(
   private static final Fading<MapView.Icon> ICONS = new Fading<>();
   private static Picked held = Picked.NONE;
   private static Picked wall = Picked.NONE;
+  private static Picked picture = Picked.NONE;
   private static double last;
 
   /** The zoom to pick for, never closer than the map itself, or they would touch. */
   static Zoom zoom(MapView view, MapView all, double above) {
-    double near = Math.min(SettingsLoader.mapDistance(), all.blocks());
+    double near = Math.min(SettingsLoader.mapDistance(), view.blocks());
     double steps = Math.ceil(Math.log(view.blocks() / near) / Math.log(STEP) - SPARE);
     double blocks = near * Math.pow(STEP, Math.max(0, steps) + SPARE);
     double height = Math.ceil(above * HEIGHTS - SPARE) / HEIGHTS;
@@ -75,9 +76,10 @@ record MapMarks(
     return still(wall);
   }
 
-  /** For a picture, which is drawn only once. */
+  /** For a picture, which is drawn anew only when it zooms or moves. */
   static MapMarks picked(CityMap city, Zoom zoom, double size) {
-    return still(pick(city, zoom, size));
+    picture = again(picture, city, zoom, size);
+    return still(picture);
   }
 
   private static MapMarks still(Picked all) {

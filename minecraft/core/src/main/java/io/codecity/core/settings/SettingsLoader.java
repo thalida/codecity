@@ -1051,6 +1051,11 @@ public final class SettingsLoader {
     return from + (to - from) * by;
   }
 
+  /** How many blocks across the big map is at its closest. */
+  public static double mapClosest() {
+    return number(world, "CITY_MAP", "CLOSEST");
+  }
+
   /** How many blocks up the map is at its plainest. */
   public static double mapFarHeight() {
     return number(world, "CITY_MAP", "FAR_HEIGHT");

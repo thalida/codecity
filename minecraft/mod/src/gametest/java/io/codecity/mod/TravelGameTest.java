@@ -575,6 +575,7 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               check(maps(player) == 1, "Has " + maps(player));
+              check(CityMaps.isOne(player.getOffhandItem()), "Map not in the other hand");
               there[0] = CityMaps.id(player.level().dimension());
               check(carries(player, there[0]), "Another city's map");
               for (int i = 0; i < player.getInventory().getContainerSize(); i++)

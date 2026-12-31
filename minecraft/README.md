@@ -70,7 +70,9 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 - Pick another one while a city is loading and you go there instead.
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
-- Right-click the map in your hand to see the whole city, and again to fold it up.
+- Press M in a city to see all of it on a map as big as the screen, also while you fly. Scroll to zoom,
+  drag to move. M or Esc closes it, and the key is under Controls.
+- The map you get in a city goes in your other hand, and shows what is around you.
 
 Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
 city from a hill.
@@ -186,7 +188,7 @@ titles, while a little of the gem's light washes over it (`ArrivalShimmer`). Not
 is gone: no card, no name on the locator bar, and nothing from the game about the map you get. The `CITY_NAME`, `CITY_TITLE` and `ARRIVAL_GLOW` settings change them.
 
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
-Each file's icon is on its roof. Right-click switches between the city around you and all of it, and
+Each file's icon is on its roof. It shows the city around you, and
 flying higher shows more, with larger street names and icons. The faces of others in the city are on
 it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks,
 and `NIGHT_MAP`, on unless you turn it off, draws it dark, on the game's own map paper with big flat patches for the
@@ -263,7 +265,8 @@ city's map when its page is open. The map is kept when someone comes to the city
 `CityPicture` draws it with the code of the map in your hand. Each player is on one `Trip` (`CityTravel`): a new pick ends
 the last, and `CityLoader` stops a load nobody waits for.
 
-**A city's map** is lent to whoever is in it, and opens to show the whole city (`MapScreen`). A repo
+**A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
+when it's zoomed or moved, with everyone's place on top. A repo
 keeps one number for good, and its map's id is counted from that.
 
 **Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer

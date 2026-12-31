@@ -60,8 +60,9 @@ def save(name, blocks, more, reach=None, cushions=(), cats=()):
         "entities": [cushion(at, color, low) for at, color in cushions] + [cat(at, asleep, low) for at, asleep in cats],
         "DataVersion": common.save_format(),
     }
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / f"{name}.nbt").write_bytes(gzip.compress(b"\x0a\0\0" + tag(said, Place)[1], mtime=0))
+    to = OUTPUT / f"{name}.nbt"
+    to.parent.mkdir(parents=True, exist_ok=True)
+    to.write_bytes(gzip.compress(b"\x0a\0\0" + tag(said, Place)[1], mtime=0))
     print(name, size, len(blocks), "blocks")
 
 
@@ -97,6 +98,11 @@ SIDES = (("west", -1, 0), ("east", 1, 0), ("north", 0, -1), ("south", 0, 1))
 UPSTAIRS = "polished_blackstone_bricks"
 EDGE = "waxed_cut_copper"
 PANES = "orange_stained_glass"
+# The wood of each kind of bench and its cushions. The first two stand in the garden.
+BENCHES = (
+    ("dark_oak", "purple"), ("spruce", "orange"), ("mangrove", "yellow"), ("cherry", "pink"), ("warped", "blue"),
+    ("oak", "green"), ("pale_oak", "light_blue"), ("jungle", "red"), ("crimson", "magenta"),
+)
 
 
 def inside(x, z, half):
@@ -612,14 +618,26 @@ def bed(x, z):
     in front of those."""
     foot = inside(x, z, OUT + 2) and not inside(x, z, OUT + 1) and not (z > 0 and abs(x) <= DOOR + 1)
     beside = any(on_path(x + a, z + c) for a in (-1, 0, 1) for c in (-1, 0, 1)) and OUT + 4 < z < GARDEN
-    around = 2 <= abs(x) <= SEAT + 3 and GARDEN - 3 <= z <= GARDEN + 1
+    around = 2 <= abs(x) <= SEAT + 4 and GARDEN - 4 <= z <= GARDEN + 3
     return not on_path(x, z) and (foot or beside or around)
+
+
+def mossy(x, z):
+    """Whether moss grows in a bed. Around a bench it is a patch with a ragged edge that thins out into the grass."""
+    if z < GARDEN - 4 or abs(x) < 2:
+        return True
+    a, c = abs(x) - SEAT, z - GARDEN + 0.4
+    turn = math.atan2(c, a)
+    edge = 1 + 0.2 * math.sin(2 * turn + 0.6) + 0.17 * math.sin(3 * turn + 2.6)
+    return math.hypot(a / 3.4, c / 3.1) + 0.2 * random.Random(f"{abs(x)} {z} moss").random() < edge
 
 
 def planted(x, z):
     """Each kind of flower in a clump of its own, the same on the left and the right, with something green between."""
     x = abs(x)
     spot = random.Random(f"{x} {z} bed").random()
+    if not mossy(x, z):
+        return "short_grass" if spot < 0.4 else None
     if spot < 0.12:
         return None
     if spot < 0.3:
@@ -630,25 +648,26 @@ def planted(x, z):
     return kinds[math.floor((clump + 2) / 4 * len(kinds)) % len(kinds)]
 
 
-def bench(b, lie, x, y, z, lamp=-2):
+def bench(b, lie, x, y, z, wood, color, lamp=-2):
     """A seat for three that looks south: cushions on wood, with trapdoors standing up around them and a lamp behind one
     end. The middle of the seat is at x, z."""
     for i in (-1, 0, 1):
-        b[x + i, y, z] = "dark_oak_slab[type=bottom]"
-        b[x + i, y, z - 1] = "dark_oak_trapdoor[facing=north,half=bottom,open=true]"
-        lie.append(((x + i, y + 0.5, z), "purple"))
-    b[x - 2, y, z] = "dark_oak_trapdoor[facing=west,half=bottom,open=true]"
-    b[x + 2, y, z] = "dark_oak_trapdoor[facing=east,half=bottom,open=true]"
+        b[x + i, y, z] = f"{wood}_slab[type=bottom]"
+        b[x + i, y, z - 1] = f"{wood}_trapdoor[facing=north,half=bottom,open=true]"
+        lie.append(((x + i, y + 0.5, z), color))
+    b[x - 2, y, z] = f"{wood}_trapdoor[facing=west,half=bottom,open=true]"
+    b[x + 2, y, z] = f"{wood}_trapdoor[facing=east,half=bottom,open=true]"
     b[x + lamp, y, z - 1] = "mossy_cobblestone_wall[up=true]"
     b[x + lamp, y + 1, z - 1] = "lantern[hanging=false]"
 
 
-def one_bench():
-    """What stands wherever a city has a good view, turned to face it. MapRoom.java knows where its middle is."""
-    b, lie = {}, []
-    bench(b, lie, 0, 0, 0)
-    save("bench", b, {}, cushions=lie)
-    return b
+def benches():
+    """What stands wherever a city has a good view, turned to face it. MapRoom.java picks from all that are in the
+    folder, and knows where their middle is."""
+    for wood, color in BENCHES:
+        b, lie = {}, []
+        bench(b, lie, 0, 0, 0, wood, color)
+        save(f"bench/{wood}", b, {}, cushions=lie)
 
 
 def lamp(b, x, z):
@@ -697,7 +716,7 @@ def garden():
             if on_path(x, z):
                 b[x, 0, z] = paving(x, z)
             elif bed(x, z):
-                b[x, 0, z] = "moss_block"
+                b[x, 0, z] = "moss_block" if mossy(x, z) else "grass_block"
                 front = z >= GARDEN - 1 and abs(abs(x) - SEAT) <= 2
                 if not front and (what := planted(x, z)):
                     b[x, 1, z] = what
@@ -705,7 +724,7 @@ def garden():
     for side in (-1, 1):
         for x, z in ((DOOR + 1, OUT + 5), (OUT + 3, OUT - 4), (OUT + 3, 4 - OUT), (6, -OUT - 3)):
             lamp(b, side * x, z)
-        bench(b, lie, side * SEAT, 1, GARDEN - 1, side * 2)
+        bench(b, lie, side * SEAT, 1, GARDEN - 1, *BENCHES[side > 0], side * 2)
     for i, (y, wide) in enumerate([(-7, 8), (6, 5), (-13, 6), (11, 6), (-2, 5)]):
         turn = math.radians(35 + 72 * i + 14 * math.sin(4 * i))
         far = ROCKS + 6 * math.sin(5 * i)
@@ -715,29 +734,69 @@ def garden():
 
 
 def way_back():
-    """A moon gate: a ring of old dark stone around Minecraft's own portal, with crystals growing out of its cracks, a
-    gold star on top. Its name floats over it, see PlaceName.java."""
-    old = ["polished_blackstone_bricks"] * 3 + ["cracked_polished_blackstone_bricks"] * 2
-    old += ["polished_blackstone", "chiseled_polished_blackstone", "blackstone", "gilded_blackstone"]
+    """A moon gate as old as the land: a thick, craggy ring of dark stone around Minecraft's own portal, boulders at its
+    feet and cracks that glow purple, eight carved stones set around it like the gem's sides, crystals growing out of it
+    and a gold star on top. Its name floats over it, see PlaceName.java."""
+    middle, open_to = 3, 3.45
+    rough = ["blackstone"] * 4 + ["cracked_polished_blackstone_bricks"] * 3 + ["polished_blackstone_bricks"] * 3
+    rough += ["gilded_blackstone"]
     b = {}
-    for x in range(-3, 4):
-        for y in range(6):
-            far = math.hypot(x, y - 2)
-            if far <= 2.4:
+
+    def crag(turn, z):
+        """How far out the ring goes in a direction: in big lumps with small ones on them, less in front."""
+        lumps = 0.6 * math.sin(3 * turn + 0.8) + 0.45 * math.sin(7 * turn + 2 + z) + 0.25 * math.sin(13 * turn - z)
+        return 5.1 + lumps + 0.5 * z
+
+    for x in range(-6, 7):
+        for y in range(0, 10):
+            far, turn = math.hypot(x, y - middle), math.atan2(y - middle, x)
+            if far <= open_to:
                 b[x, y, 0] = "nether_portal[axis=x]"
-            elif far <= 3.4:
-                b[x, y, 0] = stones(x, y, 3, old)
-    for x, y in ((-3, 3), (2, 4), (3, 1), (-2, 0)):
-        b[x, y, 0] = "amethyst_block"
-    b[0, 5, 0] = "gold_block"
-    b |= {
-        (-3, 3, -1): "amethyst_cluster[facing=north]",
-        (2, 4, -1): "large_amethyst_bud[facing=north]",
-        (2, 5, 0): "amethyst_cluster[facing=up]",
-        (-2, 0, -1): "medium_amethyst_bud[facing=north]",
-        (-3, 4, 0): "large_amethyst_bud[facing=up]",
-        (0, 6, 0): "amethyst_cluster[facing=up]",
-    }
+            for z in (0, -1):
+                if open_to - 0.4 * z < far <= max(open_to + 1, crag(turn, z)):
+                    crack = abs(math.sin(2.5 * turn + 0.9 * far + 0.6 * z)) < 0.13
+                    b[x, y, z] = "crying_obsidian" if crack else stones(x, y, z + 3, rough)
+    # Boulders the ring stands between, lower and smaller toward the front and the path through the middle.
+    for x in range(-7, 8):
+        for z in (0, -1, -2, -3):
+            lump = 1.1 * math.sin(x * 1.3 + 0.5) + 0.8 * math.sin(x * 2.9 + z * 1.7)
+            # Highest next to the ring, and down to loose stones at both ends.
+            high = 4.9 + 0.9 * z - 1.05 * max(0, abs(x) - 3.5) + 0.45 * lump
+            for y in range(max(0, math.floor(high)) if abs(x) >= 3 else 0):
+                b.setdefault((x, y, z), stones(x, y, z + 5, rough))
+            if abs(x) >= 3 and high > 0 and high % 1 >= 0.5:
+                b.setdefault((x, math.floor(high), z), "blackstone_slab[type=bottom]")
+    for i in range(8):
+        turn = math.radians(22.5 + 45 * i)
+        x, y = round(4.4 * math.cos(turn)), round(middle + 4.4 * math.sin(turn))
+        if (x, y, -1) in b:
+            b[x, y, -1] = "chiseled_polished_blackstone"
+    top = max(y for x, y, z in b if x == 0)
+    b[0, top, -1] = "gold_block"
+    b[0, top, 0] = "gold_block"
+    b[0, top + 1, 0] = "amethyst_cluster[facing=up]"
+    # A cold light on the highest boulder of each side.
+    solid = {k for k in b if "portal" not in b[k] and "gold" not in b[k] and "cluster" not in b[k]
+             and "slab" not in b[k]}
+    tops = [k for k in sorted(solid) if k[2] <= -2 and (k[0], k[1] + 1, k[2]) not in b]
+    for side in (-1, 1):
+        x, y, z = max((k for k in tops if k[0] * side >= 3), key=lambda k: (k[1], -abs(k[0])))
+        b[x, y + 1, z] = "soul_lantern[hanging=false]"
+    # Crystals break out where there is air over or in front of the stone, the biggest in the middle of each bunch.
+    for x, y, z, big in ((-5, 6, -1, 2), (4, 7, -1, 2), (5, 1, -2, 1), (-3, 0, -3, 1), (-2, 8, 0, 1), (5, 5, -1, 1)):
+        for k in sorted(solid):
+            away = math.dist(k, (x, y, z))
+            if away > big or away > 1 and sum(k) % 2:
+                continue
+            if away <= big / 2:
+                b[k] = "amethyst_block"
+            size = "amethyst_cluster" if away < 1 else "large_amethyst_bud" if away < 1.5 else "medium_amethyst_bud"
+            for at, way in (((k[0], k[1] + 1, k[2]), "up"), ((k[0], k[1], k[2] - 1), "north")):
+                if at[2] >= -3:
+                    b.setdefault(at, f"{size}[facing={way}]")
+    for x, y, z in tops:
+        if (x + z) % 3 and "amethyst" not in b[x, y, z]:
+            b.setdefault((x, y + 1, z), "moss_carpet")
     save("way_back", b, {})
     return b
 
@@ -746,4 +805,4 @@ if __name__ == "__main__":
     room()
     garden()
     way_back()
-    one_bench()
+    benches()

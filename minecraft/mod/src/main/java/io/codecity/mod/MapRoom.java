@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -34,7 +35,8 @@ final class MapRoom {
   private static final Identifier ROOM = CodeCityMod.id("lobby/room");
   private static final Identifier GARDEN = CodeCityMod.id("lobby/garden");
   private static final Identifier WAY_BACK = CodeCityMod.id("lobby/way_back");
-  private static final Identifier BENCH = CodeCityMod.id("lobby/bench");
+  /** One drawing for each kind of bench. */
+  private static final String BENCHES = "lobby/bench/";
   /** The middle of a bench's seat in its structure, where whoever sits looks south. */
   private static final BlockPos SEAT = new BlockPos(2, 0, 1);
   private static final String NAME = "CodeCity";
@@ -90,6 +92,8 @@ final class MapRoom {
   /** Puts up the benches in one new chunk, each turned to its view. */
   static void sit(WorldGenRegion region, ChunkPos chunk, List<Benches.Bench> benches) {
     for (Benches.Bench b : benches) {
+      if (!within(chunk).intersects(space(b))) continue;
+      List<Identifier> kinds = kinds(region.getServer());
       Rotation turn =
           switch (b.facing()) {
             case SOUTH -> Rotation.NONE;
@@ -99,10 +103,19 @@ final class MapRoom {
           };
       BlockPos seat = new BlockPos(b.x(), b.y(), b.z());
       place(
-          region, chunk, BENCH, space(b),
+          region, chunk, kinds.get(RandomSource.create(seat.asLong()).nextInt(kinds.size())), space(b),
           seat.subtract(SEAT),
           new StructurePlaceSettings().setRotation(turn).setRotationPivot(SEAT));
     }
+  }
+
+  private static List<Identifier> kinds(MinecraftServer server) {
+    return server.getStructureTemplateManager()
+        .listTemplates()
+        .filter(id -> id.getNamespace().equals(CodeCityMod.ID) && id.getPath().startsWith(BENCHES))
+        .distinct()
+        .sorted()
+        .toList();
   }
 
   /** The garden and what floats around it, which have the middle of the room's floor as theirs. */
@@ -122,10 +135,7 @@ final class MapRoom {
   private static void place(
       WorldGenRegion region, ChunkPos chunk, Identifier which, BoundingBox all, BlockPos at,
       StructurePlaceSettings how) {
-    BoundingBox here =
-        new BoundingBox(
-            chunk.getMinBlockX(), CityWorlds.MIN_Y, chunk.getMinBlockZ(), chunk.getMaxBlockX(),
-            CityWorlds.MIN_Y + CityWorlds.HEIGHT - 1, chunk.getMaxBlockZ());
+    BoundingBox here = within(chunk);
     if (!here.intersects(all)) return;
     template(region.getServer(), which)
         .placeInWorld(
@@ -135,6 +145,12 @@ final class MapRoom {
                 .setKnownShape(true)
                 .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING),
             region.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+  }
+
+  private static BoundingBox within(ChunkPos chunk) {
+    return new BoundingBox(
+        chunk.getMinBlockX(), CityWorlds.MIN_Y, chunk.getMinBlockZ(), chunk.getMaxBlockX(),
+        CityWorlds.MIN_Y + CityWorlds.HEIGHT - 1, chunk.getMaxBlockZ());
   }
 
   /** Keeps what is on the lobby's shelves, which the game lets anyone take. */
@@ -162,8 +178,19 @@ final class MapRoom {
   /** What floats over the atlas in the lobby, and over the way back in a city, each sized to it. */
   static CityIcons.Sign sign(MinecraftServer server, BlockRect plaza, boolean lobby) {
     BoundingBox all = area(server, plaza, lobby);
-    if (!lobby) return CityIcons.Sign.over(all, "Lobby", all.getXSpan());
     BlockPos at = new BlockPos(all.minX(), all.minY(), all.minZ());
+    if (!lobby) {
+      // The stones around the portal don't make its name any bigger.
+      int wide =
+          template(server, WAY_BACK)
+              .filterBlocks(at, new StructurePlaceSettings(), Blocks.NETHER_PORTAL)
+              .stream()
+              .map(b -> new BoundingBox(b.pos()))
+              .reduce(BoundingBox::encapsulating)
+              .orElse(all)
+              .getXSpan();
+      return CityIcons.Sign.over(all, "Lobby", wide);
+    }
     var table =
         template(server, ROOM)
             .filterBlocks(at, new StructurePlaceSettings(), Blocks.ENCHANTING_TABLE)

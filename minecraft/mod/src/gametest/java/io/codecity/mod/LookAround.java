@@ -1961,8 +1961,7 @@ public final class LookAround implements FabricClientGameTest {
               CityMaps.lend(player(s), CityMaps.id(player(s).level().dimension()), "city");
               player(s).setGameMode(GameType.CREATIVE);
             });
-    game.waitFor(mc -> slot(mc) >= 0);
-    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+    holdMap(game);
     world.getServer()
         .runOnServer(
             s -> player(s).teleportTo(player(s).level(), at.x, 1, at.z, Set.of(), -45, 60, true));
@@ -2222,8 +2221,7 @@ public final class LookAround implements FabricClientGameTest {
         .getServer()
         .runOnServer(
             s -> CityMaps.lend(player(s), CityMaps.id(player(s).level().dimension()), "city"));
-    game.waitFor(mc -> slot(mc) >= 0);
-    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+    holdMap(game);
     StreetPlan side = world.getServer().computeOnServer(s -> crossing(city(s)));
     Turned road = new Turned(side.road(), side.entrance());
     Vec3 sign = road.place(road.wide() / 2.0, 1, road.deep());
@@ -2271,8 +2269,7 @@ public final class LookAround implements FabricClientGameTest {
 
   /** The map in hand, a picture a step, while really flying: along, up, and turning. */
   private static void flight(ClientGameTestContext game, TestSingleplayerContext world) {
-    game.waitFor(mc -> slot(mc) >= 0);
-    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+    holdMap(game);
     world
         .getServer()
         .runOnServer(
@@ -2315,10 +2312,14 @@ public final class LookAround implements FabricClientGameTest {
     return walk;
   }
 
-  private static int slot(Minecraft mc) {
-    for (int i = 0; i < 9; i++)
-      if (mc.player.getInventory().getItem(i).has(DataComponents.MAP_ID)) return i;
-    return -1;
+  /** Takes the map from the other hand into an empty one, to hold it with both. */
+  private static void holdMap(ClientGameTestContext game) {
+    if (game.computeOnClient(mc -> CityMaps.isOne(mc.player.getMainHandItem()))) return;
+    game.waitFor(mc -> CityMaps.isOne(mc.player.getOffhandItem()));
+    game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(8));
+    game.waitTicks(5);
+    game.getInput().pressKey(InputConstants.KEY_F);
+    game.waitFor(mc -> CityMaps.isOne(mc.player.getMainHandItem()));
   }
 
   /** A player who quits in a city must come back to it. */
@@ -2479,9 +2480,9 @@ public final class LookAround implements FabricClientGameTest {
       if (!there.equals(repo.displayName())) throw new AssertionError("In " + there);
       game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
       game.waitTicks(60);
-      game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+      holdMap(game);
       game.waitTicks(20);
-      game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+      game.getInput().pressKey(InputConstants.KEY_M);
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
       game.waitTicks(40);
       shoot(game, "atlas-map-held");
@@ -2544,20 +2545,25 @@ public final class LookAround implements FabricClientGameTest {
       }
       world.getServer().runOnServer(s -> player(s).setGameMode(GameType.ADVENTURE));
       go(world, at, 0, 0);
-      game.runOnClient(
-          mc -> {
-            var bag = mc.player.getInventory();
-            for (int i = 0; i < 9; i++)
-              if (CityMaps.isOne(bag.getItem(i))) bag.setSelectedSlot(i);
-          });
+      game.waitTicks(20);
+      shoot(game, "lobby-map-other-hand");
+      holdMap(game);
       game.waitTicks(20);
       shoot(game, "lobby-map-held");
       go(world, at, 180, -10);
       game.waitTicks(10);
-      game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+      game.getInput().pressKey(InputConstants.KEY_M);
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
       game.waitTicks(30);
       shoot(game, "lobby-map-open");
+      game.runOnClient(
+          mc -> {
+            var map = mc.gui.screen();
+            for (int i = 0; i < 6; i++)
+              map.mouseScrolled(map.width / 2.0, map.height / 2.0, 0, 1);
+          });
+      game.waitTicks(10);
+      shoot(game, "lobby-map-closer");
       game.getInput().pressKey(InputConstants.KEY_ESCAPE);
       fallOff(world);
       world.getServer().waitFor(s -> !inCity(s));
@@ -2595,6 +2601,9 @@ public final class LookAround implements FabricClientGameTest {
       fly(game, world, 20, 22, 46, 142, 22);
       game.waitTicks(20);
       shoot(game, "lobby-above");
+      fly(game, world, 0.5, 8, 48, 180, 40);
+      game.waitTicks(20);
+      shoot(game, "lobby-benches");
       fly(game, world, 16, 5, 34, 155, 8);
       shoot(game, "lobby-garden");
       fly(game, world, -24, 14, -24, -45, 18);
