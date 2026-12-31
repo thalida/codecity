@@ -25,7 +25,8 @@ class ExploredTest {
   @Test
   void walkingEverywhereFindsEveryFile() {
     CityMap city =
-        CityMap.of(CityFactoryTest.city("weighted-200"), b -> 0, t -> 0, s -> 0, s -> 0, null);
+        CityMap.of(
+            CityFactoryTest.city("weighted-200"), new BlockRect(0, 0, 1, 1), b -> 0, t -> 0, s -> 0, s -> 0, null);
     Explored e = new Explored();
     assertEquals(0, e.share(city));
     assertEquals(1, Explored.EVERYTHING.share(city));

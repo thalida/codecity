@@ -24,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -39,6 +40,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
@@ -120,15 +122,29 @@ public final class MapDrawer {
         });
     UseItemCallback.EVENT.register(
         (player, level, hand) -> {
-          MapId id = player.getItemInHand(hand).get(DataComponents.MAP_ID);
-          if (!level.isClientSide() || id == null) return InteractionResult.PASS;
-          CityMapSent city = CITIES.get(id);
-          if (city == null || city.world() != level.dimension()) return InteractionResult.PASS;
-          whole = !whole;
-          turned = now();
-          player.playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
+          ItemStack map = player.getItemInHand(hand);
+          if (!level.isClientSide()
+              || !CityWorlds.isCity(level.dimension())
+              || !CityMaps.id(level.dimension()).equals(map.get(DataComponents.MAP_ID)))
+            return InteractionResult.PASS;
+          Minecraft.getInstance()
+              .gui
+              .setScreen(new MapScreen(map.getHoverName()));
           return InteractionResult.SUCCESS;
         });
+  }
+
+  /** Shows the whole city on the map someone holds, or only what is around them again. */
+  static void unfold(boolean all) {
+    whole = all;
+    turned = now();
+    LocalPlayer player = Minecraft.getInstance().player;
+    if (player != null) player.playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
+  }
+
+  /** How far a map that is held up is lowered, from 0 for not at all to 1. */
+  public static float lowered(float usual) {
+    return (float) (usual * (1 - unfolded()));
   }
 
   private static double now() {

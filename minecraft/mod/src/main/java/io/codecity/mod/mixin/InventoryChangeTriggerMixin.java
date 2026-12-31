@@ -1,5 +1,6 @@
 package io.codecity.mod.mixin;
 
+import io.codecity.mod.CityGuests;
 import io.codecity.mod.CityMaps;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Keeps a city's map from unlocking the game's recipes for maps, and from saying so. */
+/** Keeps what people are given from counting as something they found, and from saying so. */
 @Mixin(InventoryChangeTrigger.class)
 abstract class InventoryChangeTriggerMixin {
   @Inject(
@@ -20,8 +21,8 @@ abstract class InventoryChangeTriggerMixin {
               + "Lnet/minecraft/world/item/ItemStack;)V",
       at = @At("HEAD"),
       cancellable = true)
-  private void codecity$notForACitysMap(
+  private void codecity$notForGifts(
       ServerPlayer player, Inventory inventory, ItemStack changed, CallbackInfo ci) {
-    if (CityMaps.isOne(changed)) ci.cancel();
+    if (CityMaps.isOne(changed) || CityGuests.isGift(changed)) ci.cancel();
   }
 }

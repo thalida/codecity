@@ -59,17 +59,26 @@ The mod asks codecity.io for scans. To use a CodeCity on your own computer, add
 
 CodeCity is a world type: pick it under World Type when you create a world, or set
 `level-type=codecity:codecity` in a new server's `server.properties`. Such a world has no Overworld,
-Nether or End. It starts in a lobby, with a gate for each repo that was added and one that adds a
-repo. A portal in each city leads back.
+Nether or End. It starts in a lobby, an observatory on a piece of land floating in space:
+
+- Right-click the atlas, the table in the middle. It shows the map of every city, the one you
+  were in last first: click one to go there.
+- Type a repo at the top to find its city, or to add it and go there.
+- To come back, walk through the portal where you arrived, or open the city's map in your hand
+  and press "Back to the lobby".
+
+Every city is an island of its own, which ends a little past the last tree. An invisible wall farther
+out keeps you near it, and whoever falls off is back in the lobby, unhurt.
 
 Playing there is normal Minecraft, with these rules of our own:
 
 - Nobody gets hungry.
-- Whoever comes into the lobby gets wings, a rocket that never runs out and a map, whichever
-  they don't have. The map shows wherever they are.
+- Whoever comes into the lobby gets wings and a rocket that never runs out, if they don't have
+  them.
+- Whoever is in a city without its map is lent one until they leave.
 - Only bats live in a city, around its oldest buildings.
-- Cities are for exploring: who plays in Survival is in Adventure mode there. The lobby is for
-  building, and keeps what people build.
+- It's all for looking around: who plays in Survival is in Adventure mode everywhere. Play in
+  Creative to change the lobby, which keeps what is built there.
 - A city is built again when someone comes to it and nobody else is there. Anything left in it is
   gone.
 
@@ -234,12 +243,21 @@ drifts, fewer beside the city (`WildPlants`), and each names the eras it grows b
 oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
 settings change all of it.
 
-**The lobby** is laid out as a small city without buildings (`Lobby`): a street, and a side street with a
-gate for each repo in the style, width and wear of that city's main street (`RepoFront`, saved with the city). So
-streets, names, cards and the map work there as they do in a city. Gates keep their order, so none ever moves. When
-a repo is added, `CityLobby` changes only the blocks that are still as it drew them. `Portals` fills each
-gate with Minecraft's own portal block, and `CityTravel` takes whoever goes through. `AddRepo` asks for a repo in
-one of Minecraft's dialogs. The `LOBBY` settings change its sizes.
+**The lobby** is an old observatory full of maps (`MapRoom`), and for everything else a city with nothing but a plaza, so the gem
+works there as it does in a city. It has no locator bar. The room and the moon gate with Minecraft's own portal that
+leads back from each city are Minecraft structures (`data/codecity/structure/lobby`): draw them in `studio/tools/lobby.py` and run
+`just mc-lobby`. They are only put up in new land, so an old world's lobby stays as it was built.
+
+**The atlas** is the way in. It's Minecraft's enchanting table with the name "Atlas" (`Atlas`), and right-clicking it in the
+lobby opens `AtlasScreen` instead of the game's own screen. The server sends the list of cities (`CityStore`) at once and each
+picture when its page is open. A city gets into it, with a new picture, when it's built.
+
+**A city's map** is lent to whoever is in it, and opens large with the button back to the lobby (`MapScreen`). A repo
+keeps one number for good, and its map's id is counted from that.
+
+**Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer
+and in the shape its island settings give, with crystals below. The lobby's is as big as `LOBBY` says. Minecraft's world border, which isn't drawn here, is
+the wall around it: a square, `PLAINS.WALL` blocks past the island. It has no top. Below the world's lowest block `CityTravel` takes people back.
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
 does it, with grass and flowers but no water, trees or animals. `Plains` brings it level with what

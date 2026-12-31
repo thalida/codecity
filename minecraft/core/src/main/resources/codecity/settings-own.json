@@ -933,6 +933,53 @@
       "min": 0.25,
       "max": 4,
       "step": 0.05
+    },
+    "WALL": {
+      "kind": "slider",
+      "default": 48,
+      "label": "Invisible wall",
+      "tip": "How many blocks past an island's edge you can fly before an invisible wall stops you. Shows the next time someone comes to the city.",
+      "min": 0,
+      "max": 500,
+      "step": 4
+    }
+  },
+  "UNDERSIDE": {
+    "CRYSTALS": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Crystals below",
+      "tip": "How many crystals hang from the rock under an island. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Glow below",
+      "tip": "How brightly the underside of the island is lit. At 0 it is dark. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 15,
+      "step": 1
+    },
+    "ROUGH": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Rough rock below",
+      "tip": "How many ledges the rock under an island has, and how mixed its stones are. At 0 it is smooth. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 2,
+      "step": 0.1
+    },
+    "GROWTH": {
+      "kind": "slider",
+      "default": 0.12,
+      "label": "Growth below",
+      "tip": "How much of the rock under an island has lichen, roots or drips of stone on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.02
     }
   },
   "WILD": {
@@ -959,6 +1006,15 @@
       "default": 1,
       "label": "Wild glades",
       "tip": "How many teal and violet glades the land has. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "MOSS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Moss and azaleas",
+      "tip": "How many mossy patches with azaleas and ferns the land has. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 3,
       "step": 0.1
@@ -1788,65 +1844,23 @@
     }
   },
   "LOBBY": {
-    "STREET": {
+    "GROUND": {
       "kind": "slider",
-      "default": 11,
-      "label": "Lobby street width",
-      "tip": "How many blocks wide the street in the lobby is.",
-      "min": 5,
-      "max": 21,
-      "step": 1
+      "default": 60,
+      "label": "Lobby ground",
+      "tip": "How far the lobby's island goes past the observatory, as a percentage of its longest side.",
+      "min": 0,
+      "max": 300,
+      "step": 5
     },
-    "FIRST": {
+    "LEVEL": {
       "kind": "slider",
-      "default": 16,
-      "label": "First gates",
-      "tip": "How many blocks down the lobby's street the first gates are.",
-      "min": 10,
-      "max": 48,
+      "default": 14,
+      "label": "Lobby level ground",
+      "tip": "How many blocks around the observatory stay level, so its garden stands on the ground.",
+      "min": 0,
+      "max": 64,
       "step": 1
-    },
-    "APART": {
-      "kind": "slider",
-      "default": 22,
-      "label": "Between gates",
-      "tip": "How many blocks it is from the middle of one repo's gate to the next on the same side.",
-      "min": 12,
-      "max": 48,
-      "step": 1
-    },
-    "DEEP": {
-      "kind": "slider",
-      "default": 12,
-      "label": "Behind a gate",
-      "tip": "How many blocks deep the ground behind each repo's gate is.",
-      "min": 4,
-      "max": 32,
-      "step": 1
-    },
-    "LEAST": {
-      "kind": "slider",
-      "default": 7,
-      "label": "Narrowest gate",
-      "tip": "How many blocks wide the gate of a small repo is. Others are as wide as their city's main street.",
-      "min": 5,
-      "max": 15,
-      "step": 1
-    },
-    "DOOR_HIGH": {
-      "kind": "slider",
-      "default": 5,
-      "label": "Portal height",
-      "tip": "How many blocks high the portal is in a gate with nothing over it.",
-      "min": 3,
-      "max": 16,
-      "step": 1
-    },
-    "FRAME": {
-      "kind": "block",
-      "default": "minecraft:crying_obsidian",
-      "label": "Frame of the way back",
-      "tip": "What the portal back to the lobby is framed with, in every city."
     }
   },
   "GUESTS": {

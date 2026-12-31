@@ -6,7 +6,6 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
-import io.codecity.core.city.Lobby;
 import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
@@ -195,16 +194,9 @@ public record CityIcons(
       return path.equals(LayoutEngine.ROOT_PATH);
     }
 
-    /** Whether it's one of the lobby's, which lead to a repo or add one. */
-    boolean isGate() {
-      return Lobby.isRepo(path) || path.equals(Lobby.ADD);
-    }
-
     /** What its card calls it. */
-    String kind(boolean inLobby) {
-      if (isMain()) return inLobby ? "Lobby" : "Repo";
-      if (path.equals(Lobby.ADD)) return "Gate";
-      return Lobby.isRepo(path) ? "Repo" : "Folder";
+    String kind() {
+      return isMain() ? "Repo" : "Folder";
     }
 
     /** The folder its own is in. Empty at the top of the repo. */
@@ -214,7 +206,7 @@ public record CityIcons(
 
     /** The one on its card and in front of its name. */
     String icon() {
-      return isMain() || isGate() ? FileIcons.GEM : FileIcons.FOLDER;
+      return isMain() ? FileIcons.GEM : FileIcons.FOLDER;
     }
 
     /** Whether someone is up over its entrance's top, or as high over a street without any. */
@@ -307,7 +299,7 @@ public record CityIcons(
         drawing.eras());
   }
 
-  /** Over the gate of the main street, or as high as that street is wide if it has none. */
+  /** Over the gate of the main street, as high as that street is wide if it has none, or over the plaza. */
   private static Gem gem(CityDrawing drawing) {
     City city = drawing.city();
     return drawing.streets().entrances().stream()
@@ -320,7 +312,14 @@ public record CityIcons(
               double y = open ? CityBuildings.STREET + wide : e.top().y;
               return new Gem((float) e.top().x, (float) y, (float) e.top().z, wide, city.name());
             })
-        .orElse(new Gem(0, CityBuildings.STREET, 0, 0, city.name()));
+        // The lobby. Everyone there knows where they are, so nothing says it.
+        .orElseGet(
+            () -> {
+              BlockRect on = city.plaza();
+              return new Gem(
+                  (on.minX() + on.maxX()) / 2f, drawing.top(), (on.minZ() + on.maxZ()) / 2f,
+                  0, "");
+            });
   }
 
   private static String above(String path) {

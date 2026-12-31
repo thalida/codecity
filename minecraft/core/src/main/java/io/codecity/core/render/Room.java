@@ -1,22 +1,21 @@
-package io.codecity.core.tree;
+package io.codecity.core.render;
 
-import io.codecity.core.render.BlockRect;
 import java.util.Arrays;
 import java.util.List;
 
 /** The ground around a city in small squares, with how far each is from anything built. */
-final class Room {
+public final class Room {
   private static final float FAR = 1e12f;
 
-  final int step;
-  final int wide;
-  final int deep;
+  public final int step;
+  public final int wide;
+  public final int deep;
   private final int minX;
   private final int minZ;
   /** In blocks, and 0 where something stands. */
-  final float[] free;
+  public final float[] free;
 
-  Room(BlockRect area, List<BlockRect> built, int step) {
+  public Room(BlockRect area, List<BlockRect> built, int step) {
     this.step = step;
     minX = area.minX();
     minZ = area.minZ();
@@ -28,25 +27,59 @@ final class Room {
       for (int i = Math.max(0, column(r.minX())); i <= Math.min(wide - 1, column(r.maxX() - 1)); i++)
         for (int j = Math.max(0, row(r.minZ())); j <= Math.min(deep - 1, row(r.maxZ() - 1)); j++)
           free[j * wide + i] = 0;
+    spread();
+  }
+
+  /** The same squares, with how far each is from any that is farther than this from what's built. */
+  private Room(Room of, double away) {
+    step = of.step;
+    minX = of.minX;
+    minZ = of.minZ;
+    wide = of.wide;
+    deep = of.deep;
+    free = new float[wide * deep];
+    for (int n = 0; n < free.length; n++) free[n] = of.free[n] > away ? 0 : FAR;
+    spread();
+  }
+
+  Room within(double away) {
+    return new Room(this, away);
+  }
+
+  /** How far a spot is, evened out between the squares around it, or 0 past all of them. */
+  double at(int x, int z) {
+    double column = (x - minX + 0.5) / step - 0.5;
+    double row = (z - minZ + 0.5) / step - 0.5;
+    int c = (int) Math.floor(column);
+    int r = (int) Math.floor(row);
+    if (c < 0 || r < 0 || c + 1 >= wide || r + 1 >= deep) return 0;
+    double right = column - c;
+    double down = row - r;
+    int n = r * wide + c;
+    return (free[n] * (1 - right) + free[n + 1] * right) * (1 - down)
+        + (free[n + wide] * (1 - right) + free[n + wide + 1] * right) * down;
+  }
+
+  private void spread() {
     float[] line = new float[Math.max(wide, deep)];
     for (int j = 0; j < deep; j++) spread(line, j * wide, 1, wide);
     for (int i = 0; i < wide; i++) spread(line, i, wide, deep);
     for (int n = 0; n < free.length; n++) free[n] = (float) Math.sqrt(free[n]) * step;
   }
 
-  int column(double x) {
+  public int column(double x) {
     return (int) Math.floor((x - minX) / step);
   }
 
-  int row(double z) {
+  public int row(double z) {
     return (int) Math.floor((z - minZ) / step);
   }
 
-  int x(int n) {
+  public int x(int n) {
     return minX + n % wide * step + step / 2;
   }
 
-  int z(int n) {
+  public int z(int n) {
     return minZ + n / wide * step + step / 2;
   }
 

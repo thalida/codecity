@@ -6,6 +6,7 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.settings.MapColors;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 /**
  * What a map of a city needs to know about it.
  *
- * @param land the city's own ground. Past it are the plains.
+ * @param land what its island covers
  */
 public record CityMap(
     String name, BlockRect land, BlockRect plaza, List<Street> streets, List<House> houses,
@@ -70,6 +71,7 @@ public record CityMap(
   }
 
   /**
+   * @param land what its island covers
    * @param era the color of the era a building is from
    * @param leaves the color of a tree
    * @param road the color of the era a street is from
@@ -77,7 +79,7 @@ public record CityMap(
    * @param relief the land it lies on
    */
   public static CityMap of(
-      City city, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
+      City city, BlockRect land, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
       ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, Relief relief) {
     double[] worn = city.streets().stream().mapToDouble(wear).sorted().toArray();
     Map<String, CityStreet> byPath =
@@ -85,7 +87,7 @@ public record CityMap(
     double[] ages = city.buildings().stream().mapToDouble(b -> b.age()).sorted().toArray();
     return new CityMap(
         city.name(),
-        CityRenderer.land(city),
+        land,
         city.plaza(),
         city.streets().stream()
             .map(
@@ -144,15 +146,31 @@ public record CityMap(
 
   public record Spot(double x, double z) {}
 
-  /** The whole city as a square picture, north up, a row at a time. */
+  /** The whole city as a square picture, north up, a row at a time, for a map of the game's own. */
   public int[] picture(int size, int empty) {
+    return picture(size, empty, GRASS, PAVED, BARE, s -> PAVED, List.of());
+  }
+
+  /** The same in the colors of the city's own map, with its trees. */
+  public int[] picture(int size, int empty, MapColors in) {
+    return picture(
+        size, empty, in.grass(), in.road(in.paper()), in.earth(), s -> in.road(s.era), trees);
+  }
+
+  private int[] picture(
+      int size, int empty, int grass, int plaza, int bare, ToIntFunction<Street> road,
+      List<Tree> trees) {
     int[] dots = new int[size * size];
     Arrays.fill(dots, empty);
     MapView view = MapView.whole(this, size);
-    paint(dots, size, view, land, GRASS);
-    paint(dots, size, view, plaza, PAVED);
-    for (Street s : streets) paint(dots, size, view, s.at, PAVED);
-    for (House h : houses) paint(dots, size, view, h.at, h.height == 0 ? BARE : h.color);
+    double dot = view.blocks() / size;
+    for (int i = 0; i < dots.length; i++)
+      if (relief.has(view.x() + (i % size + 0.5 - size / 2.0) * dot,
+          view.z() + (i / size + 0.5 - size / 2.0) * dot)) dots[i] = grass;
+    for (Tree t : trees) paint(dots, size, view, t.at, t.color);
+    paint(dots, size, view, this.plaza, plaza);
+    for (Street s : streets) paint(dots, size, view, s.at, road.applyAsInt(s));
+    for (House h : houses) paint(dots, size, view, h.at, h.height == 0 ? bare : h.color);
     return dots;
   }
 

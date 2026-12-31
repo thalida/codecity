@@ -8,63 +8,63 @@ there is nothing left to try. Update it when the mod or the game changes.
 
 ## The land and the air
 
-| What the game has                                                                                     | In the mod                                 |                                                                         |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
-| Dimensions, their height, light and rules                                                             | Uses                                       | Each city is a world of its own                                         |
-| Terrain noise                                                                                         | Uses                                       | The hills around a city                                                 |
-| Biomes: plants, grass and leaf colors                                                                 | Uses                                       | One biome of our own, whose plants follow the era of the nearest street |
-| Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color                                         |
-| Timelines and world clocks: any of those, changing over time                                          | Uses                                       | The sky, stars and fog slowly rise and fade by the world's clock        |
-| Weather                                                                                               | No                                         | Rain hides the sky, and snow would cover the streets                    |
-| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city, and no water                                      |
-| Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                           |
-| Structure files                                                                                       | Uses                                       | Every building and street in a pack is one                              |
-| Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                          |
-| World presets on the Create World screen                                                              | Used                                       | The CodeCity world type, which starts in the lobby                      |
-| World border                                                                                          | No                                         | A city can be any size                                                  |
+| What the game has                                                                                     | In the mod                                 |                                                                               |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
+| Dimensions, their height, light and rules                                                             | Uses                                       | Each city is a world of its own                                               |
+| Terrain noise                                                                                         | Uses                                       | The hills around a city                                                       |
+| Biomes: plants, grass and leaf colors                                                                 | Uses                                       | One biome of our own, whose plants follow the era of the nearest street       |
+| Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color                                               |
+| Timelines and world clocks: any of those, changing over time                                          | Uses                                       | The sky, stars and fog slowly rise and fade by the world's clock              |
+| Weather                                                                                               | No                                         | Rain hides the sky, and snow would cover the streets                          |
+| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city, and no water                                            |
+| Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                                 |
+| Structure files                                                                                       | Uses                                       | Every building and street in a pack is one, and so is the lobby's observatory |
+| Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                                |
+| World presets on the Create World screen                                                              | Used                                       | The CodeCity world type, which starts in the lobby                            |
+| World border                                                                                          | Uses                                       | An unseen wall a little past each island, so nobody flies off for good        |
 
 ## Things that move or can be touched
 
-| What the game has                                                       | In the mod               |                                                                                                                 |
-| ----------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Block, item and text displays: any block, any size, turning and gliding | No                       | Buildings stay still                                                                                            |
-| Interaction boxes                                                       | Could                    | Only where something needs a click                                                                              |
-| Animals and other creatures                                             | Uses                     | Bats at the buildings left alone the longest. Allays fly around trees, drawn only, and nothing spawns by chance |
-| Mannequins, armor stands, villagers                                     | No                       | No people                                                                                                       |
-| Minecarts, boats, mounts                                                | No                       | You can fly, and a rail ride was not picked                                                                     |
-| Paintings and item frames                                               | Uses frames, for the map | The repo's own pictures hang as billboards                                                                      |
-| Banners with your own patterns                                          | No                       | Folder colors on streets were taken out                                                                         |
-| Copper that ages, bulbs that dim, candles, campfires                    | Uses                     |                                                                                                                 |
-| Sculk sensors and vibrations                                            | No                       | Loud, and streets answer you already                                                                            |
-| Redstone, pistons, command blocks                                       | No                       | Slower and easier to break than the mod itself                                                                  |
-| Beacons, end crystals                                                   | Uses a beam              | Only for the gem                                                                                                |
+| What the game has                                                       | In the mod  |                                                                                                                 |
+| ----------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| Block, item and text displays: any block, any size, turning and gliding | No          | Buildings stay still                                                                                            |
+| Interaction boxes                                                       | Could       | Only where something needs a click                                                                              |
+| Animals and other creatures                                             | Uses        | Bats at the buildings left alone the longest. Allays fly around trees, drawn only, and nothing spawns by chance |
+| Mannequins, armor stands, villagers                                     | No          | No people                                                                                                       |
+| Minecarts, boats, mounts                                                | No          | You can fly, and a rail ride was not picked                                                                     |
+| Paintings and item frames                                               | No          | The repo's own pictures hang as billboards                                                                      |
+| Banners with your own patterns                                          | No          | Folder colors on streets were taken out                                                                         |
+| Copper that ages, bulbs that dim, candles, campfires                    | Uses        |                                                                                                                 |
+| Sculk sensors and vibrations                                            | No          | Loud, and streets answer you already                                                                            |
+| Redstone, pistons, command blocks                                       | No          | Slower and easier to break than the mod itself                                                                  |
+| Beacons, end crystals                                                   | Uses a beam | Only for the gem                                                                                                |
 
 ## What you see and hear
 
-| What the game has                          | In the mod              |                                                            |
-| ------------------------------------------ | ----------------------- | ---------------------------------------------------------- |
-| 120 kinds of particles                     | Uses                    | Each era has its own, set in its pack                      |
-| The trail particle, which flies to a place | Could                   | Leads to a file picked in the guidebook, once there is one |
-| Music, sound events, note sounds           | Uses                    |                                                            |
-| Shaders for the sky                        | Uses                    |                                                            |
-| Effects over the whole screen              | Uses                    | Light washes over the screen on arrival                    |
-| Block sounds for footsteps                 | Uses                    | They come with the blocks                                  |
-| Titles, the bar over the hotbar, boss bars | Uses a title of its own | The card says more than a boss bar can                     |
-| The locator bar and its own icons          | Uses                    | The repo, the street ahead, nearby ones, your way out      |
-| Maps                                       | Uses                    | Drawn by the mod, with everyone in the city on them        |
-| Fonts                                      | Uses                    | The gem's name and the map's arrow                         |
+| What the game has                          | In the mod              |                                                                         |
+| ------------------------------------------ | ----------------------- | ----------------------------------------------------------------------- |
+| 120 kinds of particles                     | Uses                    | Each era has its own, set in its pack                                   |
+| The trail particle, which flies to a place | Could                   | Leads to a file picked in the guidebook, once there is one              |
+| Music, sound events, note sounds           | Uses                    |                                                                         |
+| Shaders for the sky                        | Uses                    |                                                                         |
+| Effects over the whole screen              | Uses                    | Light washes over the screen on arrival                                 |
+| Block sounds for footsteps                 | Uses                    | They come with the blocks                                               |
+| Titles, the bar over the hotbar, boss bars | Uses a title of its own | The card says more than a boss bar can                                  |
+| The locator bar and its own icons          | Uses                    | The repo, the street ahead, nearby ones, your way out; not in the lobby |
+| Maps                                       | Uses                    | Drawn by the mod, with everyone in the city on them                     |
+| Fonts                                      | Uses                    | The gem's name and the map's arrow                                      |
 
 ## Telling and asking players
 
-| What the game has                                                                    | In the mod |                                                                           |
-| ------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------- |
-| Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could      | The portal's repo form and a list of files, with the portal and guidebook |
-| Written books and lecterns                                                           | Planned    | The guidebook                                                             |
-| Advancements                                                                         | Uses       |                                                                           |
-| Statistics, scoreboards, teams                                                       | No         | A city is not a contest                                                   |
-| Commands with suggestions as you type                                                | Uses       |                                                                           |
-| Loot, recipes, trades, enchantments, potions                                         | No         | A city may not change your own game                                       |
-| Chat that opens a page                                                               | No         | Reading a file was not picked                                             |
+| What the game has                                                                    | In the mod                |                                                             |
+| ------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------- |
+| Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could                     | A list of files could come with the guidebook               |
+| Written books and lecterns                                                           | Planned                   | The guidebook                                               |
+| Advancements                                                                         | Uses                      |                                                             |
+| Statistics, scoreboards, teams                                                       | No                        | A city is not a contest                                     |
+| Commands with suggestions as you type                                                | Uses                      |                                                             |
+| Loot, recipes, trades, enchantments, potions                                         | Uses the enchanting table | It's the lobby's atlas. A city may not change your own game |
+| Chat that opens a page                                                               | No                        | Reading a file was not picked                               |
 
 ## The player
 

@@ -6,12 +6,10 @@ import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.LoadException.Reason;
 import io.codecity.core.client.RepoAddress;
-import io.codecity.core.layout.Facing;
-import io.codecity.core.city.Lobby;
 import io.codecity.core.layout.Axis;
-import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
+import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -22,11 +20,12 @@ import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -39,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Takes players from the lobby into cities and back again. */
 public final class CityTravel {
-  /** How far in from the plaza's back edge players arrive, leaving room for what's behind them. */
+  /** How far in from the plaza's back edge players arrive, leaving room for the way back. */
   private static final double FROM_BACK = 3.5;
   private static final float EAST = -90;
   private static final float NORTH = 180;
@@ -52,28 +51,34 @@ public final class CityTravel {
   private static final int CLOSES_EVERY = 100;
   static final int TELLS_EVERY = 5;
 
-  /** How far in front of its gate someone comes back out of a city. */
-  private static final double OUT_OF_GATE = 3;
-  /** In blocks. A look at every spot on someone's way would miss no portal, however fast. */
-  private static final double STEP = 0.5;
-  /** Farther than this in a tick is a jump, not a way. */
-  private static final double JUMP = 10;
-  private static final int LIGHTS_EVERY = 20;
-
-  /**
-   * Where someone was a tick ago.
-   *
-   * @param to where the portal they were in leads, or null
-   */
-  record Was(ResourceKey<Level> world, Vec3 at, String to) {}
-
   /** On someone's own save while they are in a city, as it may be gone when they are back. */
   private static final AttachmentType<Boolean> AWAY =
       AttachmentRegistry.createPersistent(CodeCityMod.id("away"), Codec.BOOL);
 
   private CityTravel() {}
 
-  static void register() {}
+  /** Someone goes back to the lobby by the map they hold. */
+  enum Left implements CustomPacketPayload {
+    INSTANCE;
+
+    static final Type<Left> TYPE = new Type<>(CodeCityMod.id("left"));
+    static final StreamCodec<ByteBuf, Left> CODEC = StreamCodec.unit(INSTANCE);
+
+    @Override
+    public Type<Left> type() {
+      return TYPE;
+    }
+  }
+
+  static void register() {
+    PayloadTypeRegistry.serverboundPlay().register(Left.TYPE, Left.CODEC);
+    ServerPlayNetworking.registerGlobalReceiver(
+        Left.TYPE,
+        (left, context) -> {
+          ServerPlayer player = context.player();
+          if (inCity(player) && !player.isDeadOrDying()) goBack(player);
+        });
+  }
 
   /**
    * Builds the repo's city as it is now and sends the player there. If others are in it they are
@@ -104,7 +109,7 @@ public final class CityTravel {
                   server,
                   id,
                   p -> {
-                    p.sendSystemMessage(says(reason(repo, failure)));
+                    tell(p, reason(repo, failure));
                     over(p);
                   });
               return null;
@@ -130,7 +135,6 @@ public final class CityTravel {
             (entry, failure) -> {
               if (failure == null) {
                 moveIn(server, entry, id);
-                CodeCityMod.services(server).worlds().lobby().refresh();
               }
               withPlayer(
                   server,
@@ -164,7 +168,7 @@ public final class CityTravel {
     String why = reason(repo, failure);
     boolean busy = cause(failure) instanceof LoadException e && e.reason() == Reason.BUSY;
     if (saved.isEmpty() || busy) {
-      player.sendSystemMessage(says(why));
+      tell(player, why);
       return;
     }
     player.sendSystemMessage(says(why + ". This is the city as it was last built"));
@@ -174,6 +178,12 @@ public final class CityTravel {
 
   private static Component says(String text) {
     return Component.literal(text);
+  }
+
+  /** Why someone stays where they are, also in the atlas if they still have it open. */
+  private static void tell(ServerPlayer player, String why) {
+    player.sendSystemMessage(says(why));
+    send(player, new Atlas.Says(why, true));
   }
 
   /** The city if it's saved and can be read. Off the game's thread, since a big one takes a while. */
@@ -198,7 +208,10 @@ public final class CityTravel {
             step ->
                 withPlayer(
                     server, player,
-                    p -> p.sendOverlayMessage(Component.literal(step.says()))))
+                    p -> {
+                      p.sendOverlayMessage(says(step.says()));
+                      send(p, new Atlas.Says(step.says(), false));
+                    }))
         .thenApplyAsync(loaded -> save(services.cities(), loaded), Util.ioPool());
   }
 
@@ -241,7 +254,17 @@ public final class CityTravel {
       player.sendSystemMessage(Component.literal(entry.name() + " is ready to visit"));
       return;
     }
-    enter(player, CodeCityMod.services(player.level().getServer()).worlds().open(entry));
+    CodeCityMod.Services services = CodeCityMod.services(player.level().getServer());
+    enter(player, services.worlds().open(entry));
+    Util.ioPool().execute(() -> visited(services.cities(), entry));
+  }
+
+  private static void visited(CityStore cities, CityStore.Entry entry) {
+    try {
+      cities.visited(entry.number());
+    } catch (IOException e) {
+      CodeCityMod.LOG.error("Can't put {} before the other cities", entry.name(), e);
+    }
   }
 
   static void enter(ServerPlayer player, ServerLevel city) {
@@ -266,95 +289,40 @@ public final class CityTravel {
         : new Arrival(new Vec3(0.5, 1, city.plaza().maxZ() - FROM_BACK), NORTH);
   }
 
-  /** Out of a city into the lobby, in front of the gate that leads there. */
+  /** Out of a city into the lobby. */
   static void goBack(ServerPlayer player) {
-    MinecraftServer server = player.level().getServer();
-    CodeCityMod.Services services = CodeCityMod.services(server);
-    ServerLevel lobby = server.overworld();
-    Arrival start =
-        services
-            .cities()
-            .entry(CityWorlds.number(player.level().dimension()))
-            .flatMap(e -> gate(services, lobby, e.key()))
-            .orElseGet(() -> arrival(lobby));
-    move(player, lobby, start.at, start.yaw, 0);
+    enter(player, player.level().getServer().overworld());
   }
 
-  private static Optional<Arrival> gate(
-      CodeCityMod.Services services, ServerLevel lobby, String repo) {
-    return services.worlds().city(lobby.dimension()).stream()
-        .flatMap(d -> d.streets().entrances().stream())
-        .map(CityStreets.Entrance::street)
-        .filter(p -> p.street().path().equals(repo))
-        .findFirst()
-        .map(
-            p -> {
-              BlockRect r = p.road();
-              boolean east = p.entrance() == Facing.WEST;
-              double x = east ? r.minX() - OUT_OF_GATE : r.maxX() + OUT_OF_GATE;
-              Vec3 at = new Vec3(x, CityBuildings.STREET, (r.minZ() + r.maxZ()) / 2.0);
-              return new Arrival(at, east ? -EAST : EAST);
-            });
+  /** Whether someone is under every island, where there is nothing more to see. */
+  private static boolean hasFallen(ServerPlayer player) {
+    return player.getY() < CityWorlds.MIN_Y && !player.isSpectator();
   }
 
-  /** Takes whoever went into a portal where it leads, and welcomes who came to the lobby. */
-  private static void portals(ServerPlayer player, CodeCityMod.Services services) {
+  /** What changes for someone who has come to another place. */
+  private static void settles(ServerPlayer player, CodeCityMod.Services services) {
     ResourceKey<Level> world = player.level().dimension();
-    Vec3 now = player.position();
-    Was was = services.was().get(player.getUUID());
-    boolean away = inCity(player);
-    // Only on the way in, so whoever is given another game mode in here keeps it.
-    if (away && (was == null || !player.hasAttached(AWAY))) CityGuests.explores(player);
-    if (away && !player.hasAttached(AWAY)) player.setAttached(AWAY, true);
-    if (!away) CityGuests.explored(player);
-    if (CityWorlds.isLobby(player.level()) && (was == null || was.world != world))
-      CityGuests.welcome(player);
+    ResourceKey<Level> was = services.was().put(player.getUUID(), world);
+    if (was == world) return;
+    boolean came = was == null;
+    CityGuests.looksAround(player);
+    CityMaps.takeBack(player);
+    if (inCity(player)) {
+      player.setAttached(AWAY, true);
+      services
+          .cities()
+          .entry(CityWorlds.number(world))
+          .ifPresent(e -> CityMaps.lend(player, CityMaps.id(world), e.name()));
+      return;
+    }
+    CityGuests.welcome(player);
     // Minecraft puts them at the same place in here, which can be inside anything.
-    if (!away && player.removeAttached(AWAY) != null && was == null) {
-      Arrival start = arrival(player.level());
-      move(player, player.level(), start.at, start.yaw, 0);
-      now = player.position();
-    }
-    String to = null;
-    if (player.level().getChunkSource().getGenerator() instanceof CityChunkGenerator made) {
-      Portals all = made.drawing().map(CityDrawing::portals).orElse(null);
-      if (all != null) {
-        if (player.level().getGameTime() % LIGHTS_EVERY == 0) all.light(player.level());
-        boolean came = was != null && was.world == world && was.at.closerThan(now, JUMP);
-        to = through(all, came ? was.at : now, now);
-      }
-    }
-    services.was().put(player.getUUID(), new Was(world, now, to));
-    // Only on the way in, or they would go again and again while they stand there.
-    if (to == null || was != null && was.world == world && to.equals(was.to)) return;
-    if (to.equals(Lobby.BACK)) goBack(player);
-    else if (to.equals(Lobby.ADD)) {
-      // Out of the portal first, or the screen would swim behind the question.
-      gate(services, player.level(), to)
-          .ifPresent(g -> move(player, player.level(), g.at, player.getYRot(), player.getXRot()));
-      AddRepo.ask(player);
-    }
-    else {
-      String key = to;
-      services.cities().list().stream()
-          .filter(e -> e.key().equals(key))
-          .findFirst()
-          .ifPresent(e -> visit(player, e.repo()));
-    }
-  }
-
-  private static String through(Portals all, Vec3 from, Vec3 to) {
-    int steps = (int) Math.ceil(from.distanceTo(to) / STEP);
-    for (int i = 0; i <= steps; i++) {
-      BlockPos feet = BlockPos.containing(steps == 0 ? to : from.lerp(to, (double) i / steps));
-      String way = all.ways().getOrDefault(feet, all.ways().get(feet.above()));
-      if (way != null) return way;
-    }
-    return null;
+    if (player.removeAttached(AWAY) != null && came) enter(player, player.level());
   }
 
   private static void move(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, float pitch) {
     p.resetFallDistance();
+    p.stopFallFlying();
     p.teleport(
         new TeleportTransition(to, at, Vec3.ZERO, yaw, pitch, TeleportTransition.DO_NOTHING));
   }
@@ -397,12 +365,12 @@ public final class CityTravel {
         services.shown().remove(player.getUUID());
         continue;
       }
+      if (hasFallen(player) || inCity(player) && MapRoom.isWayBack(player)) goBack(player);
+      settles(player, services);
       CityGuests.tick(player);
       if (server.getTickCount() % TELLS_EVERY == 0) tellFriends(player, services);
       showCity(player, services);
       if (server.getTickCount() % EXPLORES_EVERY == 0) explore(player, services);
-      // Last, as it may take them somewhere else.
-      portals(player, services);
     }
   }
 
@@ -427,7 +395,16 @@ public final class CityTravel {
     int number = CityWorlds.number(world);
     var found =
         CompletableFuture.supplyAsync(() -> services.worlds().city(world), Util.ioPool());
-    // The map is already in view on arrival, so it doesn't wait for anything else.
+    whenIn(
+        player, "icons", found, city -> CityIcons.of(world, city), CityTravel::send);
+    whenIn(
+        player, "forest", found, city -> CityForest.of(world, city), CityTravel::send);
+    whenIn(
+        player, "wall", found, city -> city.ground().land(), (p, land) -> CityWorlds.fence(p.level(), land));
+    if (!inCity(player)) return;
+    whenIn(
+        player, "discoveries", found, Discoveries::of,
+        (p, there) -> services.discoveries().put(world, there));
     var map = found.thenApplyAsync(f -> f.map(city -> CityMaps.of(world, city)), Util.ioPool());
     whenIn(
         player, "map", map, m -> m,
@@ -435,19 +412,20 @@ public final class CityTravel {
           send(p, m);
           var seen = services.explored().squares(p.getUUID(), number);
           send(p, new ExploredSent(world, seen, false));
-          CityMaps.turn(p, m.id(), m.map().name(), !inCity(p));
         });
-    whenIn(
-        player, "icons", found, city -> CityIcons.of(world, city), CityTravel::send);
-    whenIn(
-        player, "forest", found, city -> CityForest.of(world, city), CityTravel::send);
-    if (inCity(player))
-      whenIn(
-          player, "discoveries", found, Discoveries::of,
-          (p, there) -> services.discoveries().put(world, there));
+    map.thenAcceptAsync(m -> m.ifPresent(is -> keep(services.cities(), number, is)), Util.ioPool());
     whenIn(
         player, "map's picture", map, m -> CityMaps.picture(m.map()),
         (p, picture) -> CityMaps.save(p, world, picture));
+  }
+
+  /** For the atlas. */
+  private static void keep(CityStore cities, int number, CityMapSent map) {
+    try {
+      cities.savePicture(number, Atlas.draw(map.map()));
+    } catch (IOException e) {
+      CodeCityMod.LOG.error("Can't save the picture of {}", map.map().name(), e);
+    }
   }
 
   /** Works something out about the player's city, off the game's thread, and then hands it over. */
@@ -474,7 +452,7 @@ public final class CityTravel {
             });
   }
 
-  private static void send(ServerPlayer player, CustomPacketPayload news) {
+  static void send(ServerPlayer player, CustomPacketPayload news) {
     if (ServerPlayNetworking.canSend(player, news.type())) ServerPlayNetworking.send(player, news);
   }
 

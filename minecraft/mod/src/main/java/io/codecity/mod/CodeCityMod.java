@@ -46,7 +46,7 @@ public final class CodeCityMod implements ModInitializer {
       CityLoader loader,
       CityWorlds worlds,
       Set<UUID> going,
-      Map<UUID, CityTravel.Was> was,
+      Map<UUID, ResourceKey<Level>> was,
       Map<UUID, ResourceKey<Level>> shown,
       Map<ResourceKey<Level>, Discoveries> discoveries,
       CityBats bats,
@@ -70,6 +70,7 @@ public final class CodeCityMod implements ModInitializer {
     WildPlants.register();
     CityGuests.register();
     CityTravel.register();
+    Atlas.register();
     CityPictures.register();
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("lobby"), CityChunkGenerator.LOBBY);
@@ -114,7 +115,7 @@ public final class CodeCityMod implements ModInitializer {
   /** What stands in the lobby of the world that is open. */
   static Optional<CityDrawing> lobby() {
     Services now = services;
-    return now == null ? Optional.empty() : now.worlds.lobby().drawing();
+    return now == null ? Optional.empty() : Optional.of(now.worlds.lobby());
   }
 
   static CodeCityClient codeCity() {

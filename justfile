@@ -202,6 +202,10 @@ mc-pack-grow style +plots: (mc-pack-draw style)
 mc-sparkles:
     @python3 minecraft/studio/tools/sparkles.py
 
+# Draw the map room a CodeCity world starts in, and the way back to it in every city.
+mc-lobby:
+    @python3 minecraft/studio/tools/lobby.py
+
 # Draw shipped drawings flat, without the game: OUT.png STYLE/NAME ...
 mc-pack-flat out +names:
     @cd minecraft/studio && python3 tools/flat.py {{out}} {{names}}

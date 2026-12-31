@@ -6,7 +6,6 @@ import com.google.gson.JsonParseException;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityLoader;
-import io.codecity.core.city.RepoFront;
 import io.codecity.core.city.Styles;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.scan.ManifestParser;
@@ -49,9 +48,8 @@ public final class CityStore {
    * A saved city. Its number is never given to another.
    *
    * @param build how often it was built again. Each time it gets a new world
-   * @param front what its gate in the lobby looks like
    */
-  public record Entry(String key, String name, int number, int build, String savedAt, RepoFront front) {
+  public record Entry(String key, String name, int number, int build, String savedAt) {
     /** The key is in lower case for GitHub, so the capitals come from the name. */
     public RepoAddress repo() {
       String[] parts = key.split("#", 2);
@@ -60,6 +58,7 @@ public final class CityStore {
     }
   }
 
+  /** @param cities the one someone went to last first */
   private record Index(int next, List<Entry> cities) {}
 
   /** Raise when a saved {@link City} can no longer be read as one. */
@@ -69,6 +68,7 @@ public final class CityStore {
 
   /** The file that lists a world's cities. */
   static final String INDEX = "cities.json";
+  private static final String PICTURE = "map.png";
 
   private final Path indexFile;
   private final Path citiesDir;
@@ -119,7 +119,7 @@ public final class CityStore {
         String savedAt = Files.getLastModifiedTime(file(number, "city.json.gz")).toString();
         String key = city.repo().key();
         // A later folder for the same repo replaced this one.
-        found.put(key, new Entry(key, city.name(), number, saved.build, savedAt, front(city)));
+        found.put(key, new Entry(key, city.name(), number, saved.build, savedAt));
       } catch (IOException | JsonParseException e) {
         LOG.log(Level.ERROR, "City " + number + " can't be read, so it's left off the list", e);
       }
@@ -146,8 +146,8 @@ public final class CityStore {
   }
 
   /**
-   * Saves a city, replacing an earlier save of the same repo. If that save is lost the city gets a
-   * new number. Players who waited for it together all save it, which counts once.
+   * Saves a city, replacing an earlier save of the same repo, even a lost one. Players who waited
+   * for it together all save it, which counts once.
    */
   public synchronized Entry save(CityLoader.Loaded loaded) throws IOException {
     if (closed) throw new IOException("The world has closed");
@@ -156,8 +156,8 @@ public final class CityStore {
     Optional<Entry> earlier = find(city.repo());
     Optional<City> now = earlier.flatMap(e -> city(e.number));
     if (now.isPresent() && now.get() == city) return earlier.get();
-    int number = now.isPresent() ? earlier.get().number : index.next;
-    int build = now.isPresent() ? earlier.get().build + 1 : 0;
+    int number = earlier.map(Entry::number).orElse(index.next);
+    int build = earlier.map(e -> e.build + 1).orElse(0);
 
     SafeFiles.write(
         file(number, "scan.json.gz"),
@@ -169,10 +169,8 @@ public final class CityStore {
     writeCity(number, build, city);
 
     Entry entry =
-        new Entry(key, city.name(), number, build, Instant.now().toString(), front(city));
-    List<Entry> cities = new ArrayList<>(index.cities);
-    earlier.ifPresentOrElse(e -> cities.set(cities.indexOf(e), entry), () -> cities.add(entry));
-    Index updated = new Index(Math.max(index.next, number + 1), List.copyOf(cities));
+        new Entry(key, city.name(), number, build, Instant.now().toString());
+    Index updated = new Index(Math.max(index.next, number + 1), first(entry));
     // Last, so a city is only listed once everything about it is saved.
     writeIndex(updated);
     read.put(number, Optional.of(city));
@@ -180,8 +178,21 @@ public final class CityStore {
     return entry;
   }
 
-  private RepoFront front(City city) {
-    return RepoFront.of(city, styles.eras());
+  /** All cities, with this one before the others. */
+  private List<Entry> first(Entry entry) {
+    List<Entry> cities = new ArrayList<>(index.cities);
+    cities.removeIf(e -> e.number == entry.number);
+    cities.addFirst(entry);
+    return List.copyOf(cities);
+  }
+
+  /** Someone goes to a city again, which puts it before the others. */
+  public synchronized void visited(int number) throws IOException {
+    Optional<Entry> to = entry(number);
+    if (closed || to.isEmpty() || index.cities.getFirst().number == number) return;
+    Index updated = new Index(index.next, first(to.get()));
+    writeIndex(updated);
+    index = updated;
   }
 
   /** Refuses saves from now on, once any that is under way has finished. */
@@ -194,9 +205,27 @@ public final class CityStore {
     return index.cities.stream().filter(e -> e.key.equals(key)).findFirst();
   }
 
-  /** In the order they were first saved. */
+  /** The one someone went to last first. */
   public List<Entry> list() {
     return index.cities;
+  }
+
+  /** Keeps a small picture of a city, so it can be shown without reading the whole city for it. */
+  public void savePicture(int number, byte[] png) throws IOException {
+    if (entry(number).isPresent() && !closed)
+      SafeFiles.write(file(number, PICTURE), out -> out.write(png));
+  }
+
+  /** The picture of a city, or empty if nobody has seen it yet. */
+  public Optional<byte[]> picture(int number) {
+    try {
+      return Optional.of(Files.readAllBytes(file(number, PICTURE)));
+    } catch (NoSuchFileException e) {
+      return Optional.empty();
+    } catch (IOException e) {
+      LOG.log(Level.WARNING, "The picture of city " + number + " can't be read", e);
+      return Optional.empty();
+    }
   }
 
   /** The city with this number, or empty if there is none or it is damaged past rebuilding. */

@@ -114,6 +114,7 @@ final class CityChunkGenerator extends ChunkGenerator {
                   c -> {
                     c.draw(x, z, (at, state) -> put(chunk, at, state));
                     CityPictures.put(chunk, c.pictures(x, z));
+                    MapRoom.place(region, chunk.getPos(), c.city().plaza(), lobby);
                   });
           return null;
         },

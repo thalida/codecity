@@ -1,16 +1,15 @@
 package io.codecity.mod;
 
-import com.mojang.serialization.Codec;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.List;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -21,30 +20,21 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.GameType;
 
 /**
- * What everyone in a CodeCity world gets: wings, a rocket that never runs out, and no hunger. Cities
- * are for looking around, so nobody in Survival changes one.
+ * What everyone in a CodeCity world gets: wings, a rocket that never runs out, and no hunger. It's
+ * all for looking around, so only who plays in Creative changes anything.
  */
-final class CityGuests {
+public final class CityGuests {
   private static final int FULL = 20;
+  /** How near the wall someone who hits it is, in blocks. */
+  private static final double AT_WALL = 2;
   /** Marks what we gave, as only our rocket never runs out. */
   private static final String OURS = "codecity.gift";
 
-  /** On who played in Survival before they came to a city, even if they die there. */
-  private static final AttachmentType<Boolean> SURVIVES =
-      AttachmentRegistry.create(
-          CodeCityMod.id("survives"), b -> b.persistent(Codec.BOOL).copyOnDeath());
-
   private CityGuests() {}
 
-  static void explores(ServerPlayer player) {
-    if (player.gameMode() != GameType.SURVIVAL) return;
-    player.setAttached(SURVIVES, true);
-    player.setGameMode(GameType.ADVENTURE);
-  }
-
-  static void explored(ServerPlayer player) {
-    if (player.removeAttached(SURVIVES) != null && player.gameMode() == GameType.ADVENTURE)
-      player.setGameMode(GameType.SURVIVAL);
+  /** Each time they come somewhere, so whoever changes it themselves keeps that for a while. */
+  static void looksAround(ServerPlayer player) {
+    if (player.gameMode() == GameType.SURVIVAL) player.setGameMode(GameType.ADVENTURE);
   }
 
   static void register() {
@@ -52,6 +42,12 @@ final class CityGuests {
         (before, player, alive) -> {
           if (!alive) CityTravel.arrivesAgain(player);
         });
+    // The wall around an island is there to turn people back, not to hurt them.
+    ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+        (entity, source, amount) ->
+            !source.is(DamageTypes.FLY_INTO_WALL)
+                || !CityWorlds.isOurs(entity.level())
+                || entity.level().getWorldBorder().getDistanceToBorder(entity) > AT_WALL);
     // The game takes one away right after these.
     ItemEvents.USE.register(
         (level, player, hand) -> {
@@ -77,8 +73,12 @@ final class CityGuests {
   }
 
   private static boolean isOurs(ItemStack item, Item what) {
+    return item.is(what) && isGift(item);
+  }
+
+  public static boolean isGift(ItemStack item) {
     CustomData data = item.get(DataComponents.CUSTOM_DATA);
-    return item.is(what) && data != null && data.copyTag().contains(OURS);
+    return data != null && data.copyTag().contains(OURS);
   }
 
   /** Gives whatever of it someone doesn't have, each time they come into the lobby. */

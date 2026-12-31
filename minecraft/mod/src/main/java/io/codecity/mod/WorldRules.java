@@ -25,5 +25,6 @@ final class WorldRules {
     rules.set(GameRules.SPAWN_PATROLS, false, server);
     rules.set(GameRules.SPAWN_WANDERING_TRADERS, false, server);
     rules.set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, 0, server);
+    rules.set(GameRules.SPREAD_VINES, false, server);
   }
 }

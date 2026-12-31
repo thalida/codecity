@@ -72,6 +72,8 @@ final class MapGround {
   }
 
   private int paint(int column, int row) {
+    if (!relief.has(relief.west() + (column + 0.5) * cell, relief.north() + (row + 0.5) * cell))
+      return 0;
     double high = 0;
     for (int right : AROUND)
       for (int down : AROUND)

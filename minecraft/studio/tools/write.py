@@ -3,24 +3,9 @@ import heapq,gzip,hashlib,multiprocessing,re,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,ERA=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','ERA'))
 from backs import plain
+from nbt import state,tag
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
-# ---- the few tag kinds a building needs
 Ints=look.Ints
-def tag(v):
-    if isinstance(v,bool): return 1,struct.pack('>b',v)
-    if isinstance(v,int): return 3,struct.pack('>i',v)
-    if isinstance(v,float): return 6,struct.pack('>d',v)
-    if isinstance(v,str): b=v.encode(); return 8,struct.pack('>H',len(b))+b
-    if isinstance(v,Ints): return 11,struct.pack('>i',len(v))+b''.join(struct.pack('>i',i) for i in v)
-    if isinstance(v,list):
-        t=[tag(i) for i in v]; return 9,struct.pack('>bi',t[0][0] if t else 0,len(t))+b''.join(b for _,b in t)
-    out=b''
-    for k,w in v.items(): t,b=tag(w); n=k.encode(); out+=struct.pack('>bH',t,len(n))+n+b
-    return 10,out+b'\0'
-def state(s):
-    n,_,p=s.partition('['); d={'id':n}
-    if p: d['properties']=dict(q.split('=') for q in p[:-1].split(','))
-    return d
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
 SIDES=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
@@ -272,7 +257,7 @@ def main(version):
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building
         for said in all_cores.starmap(one,[(name,src,about,version) for name,(src,about) in BUILDINGS.items()],1): print(said)
     for name,draw in STREETS.items(): save(name,road(draw,version)); print(name,'street piece')
-def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d)[1],mtime=0))
+def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d,Ints)[1],mtime=0))
 def one(name,src,about,version):
     d=building(src,about,version); save(name,d)
     return f"{name} {d['size']} {len(d['blocks'])} blocks {len(d['entities'])-1} labels {about}"

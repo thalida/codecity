@@ -4,6 +4,7 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.Room;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.settings.TreeLook;

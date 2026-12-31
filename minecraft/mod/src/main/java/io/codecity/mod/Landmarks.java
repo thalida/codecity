@@ -213,7 +213,7 @@ public final class Landmarks {
     for (CityIcons.Street s : city.streets()) if (isOn(s, eye)) on.add(s.path());
     moved |= !on.equals(under);
     under = on;
-    if (!SettingsLoader.landmarks()) wanted = Set.of();
+    if (!SettingsLoader.landmarks() || CityWorlds.isLobby(mc.level)) wanted = Set.of();
     else if (moved || wanted.isEmpty() || eye.tickCount % LOOKS_EVERY == 0) choose(by, city, eye);
     double fade = step(SettingsLoader.landmarkFade());
     double slide = step(SettingsLoader.landmarkSlide());
@@ -316,8 +316,7 @@ public final class Landmarks {
             s -> {
               now.add(s.path());
               show(by, s.path(), () ->
-                  new Landmark(s.path(), s.name(), s.isGate() ? "gem" : "folder",
-                      s.isGate() ? "gem" : "folder_0", rarest(colors),
+                  new Landmark(s.path(), s.name(), "folder", "folder_0", rarest(colors),
                       s.road(), s.ground()));
             });
     wanted = now;

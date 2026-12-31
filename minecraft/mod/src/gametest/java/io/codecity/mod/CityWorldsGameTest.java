@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -52,6 +53,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -89,8 +91,8 @@ public class CityWorldsGameTest {
   public void cityWorldOpensWhileRunning(GameTestHelper helper) {
     CityStore.Entry entry = TestCities.save(server(helper), "opens", "one-file");
     ServerLevel level = worlds(helper).open(entry);
-    helper.assertValueEqual(level.getMinY(), -128, "lowest block");
-    helper.assertValueEqual(level.getHeight(), 1024, "height");
+    helper.assertValueEqual(level.getMinY(), CityWorlds.MIN_Y, "lowest block");
+    helper.assertValueEqual(level.getHeight(), CityWorlds.HEIGHT, "height");
     helper.assertTrue(
         server(helper).getLevel(level.dimension()) == level, "The server doesn't know the world");
     helper.assertValueEqual(
@@ -161,6 +163,7 @@ public class CityWorldsGameTest {
     double tallest =
         city.buildings().stream().mapToDouble(b -> drawing.buildings().top(b).y).max().orElseThrow();
     int seen = 0;
+    var wayBack = MapRoom.area(server(helper), city.plaza(), false);
     BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++) {
       for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
@@ -170,6 +173,7 @@ public class CityWorldsGameTest {
         for (int i = 0; i < 256; i++) {
           for (int y = -10; y <= tallest + 2; y++) {
             pos.set(cx * 16 + i % 16, y, cz * 16 + i / 16);
+            if (wayBack.isInside(pos)) continue;
             Block wanted = expected.getOrDefault(pos, Blocks.AIR);
             if (wanted == Blocks.AIR && grew(chunk, pos)) continue;
             Block actual = chunk.getBlockState(pos).getBlock();
@@ -322,7 +326,8 @@ public class CityWorldsGameTest {
     }
     helper.assertTrue(names.size() > 30, "Only " + names.size() + " names");
     for (String name : names) {
-      helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(Identifier.parse(name)), name);
+      Identifier block = Identifier.parse(name.replaceAll("\\[.*", ""));
+      helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(block), name);
     }
     helper.succeed();
   }
@@ -550,10 +555,31 @@ public class CityWorldsGameTest {
     CityMapSent.CODEC.encode(wire, sent);
     helper.assertValueEqual(CityMapSent.CODEC.decode(wire), sent, "what arrived");
     Set<Byte> colors = new HashSet<>();
-    for (byte b : CityMaps.picture(sent.map())) colors.add(b);
+    byte[] dots = CityMaps.picture(sent.map());
+    for (byte b : dots) colors.add(b);
     helper.assertTrue(colors.size() > 4, "Only has the colors " + colors);
-    helper.assertFalse(colors.contains((byte) 0), "Has holes");
+    helper.assertFalse(hasHoles(dots), "Has holes");
     helper.succeed();
+  }
+
+  /** Whether anything is empty that the space around the island doesn't reach. */
+  private static boolean hasHoles(byte[] dots) {
+    int size = (int) Math.sqrt(dots.length);
+    boolean[] around = new boolean[dots.length];
+    ArrayDeque<Integer> next = new ArrayDeque<>();
+    for (int i = 0; i < size; i++)
+      next.addAll(List.of(i, dots.length - 1 - i, i * size, i * size + size - 1));
+    while (!next.isEmpty()) {
+      int at = next.pop();
+      if (around[at] || dots[at] != 0) continue;
+      around[at] = true;
+      if (at % size > 0) next.add(at - 1);
+      if (at % size < size - 1) next.add(at + 1);
+      if (at >= size) next.add(at - size);
+      if (at < dots.length - size) next.add(at + size);
+    }
+    for (int i = 0; i < dots.length; i++) if (dots[i] == 0 && !around[i]) return true;
+    return false;
   }
 
   /** Whether the building's upper part reaches to every side of the spot under its icon. */
@@ -604,6 +630,7 @@ public class CityWorldsGameTest {
     var shape = level.getBlockState(p).getCollisionShape(level, p);
     return shape.isEmpty()
         || shape.max(Direction.Axis.Y) < 0.1
+        || level.getBlockState(p).getBlock() instanceof VegetationBlock
         || level.getBlockState(p).getBlock() instanceof AmethystClusterBlock;
   }
 }

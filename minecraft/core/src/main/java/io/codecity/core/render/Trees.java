@@ -40,13 +40,18 @@ public final class Trees {
   public Trees(List<CityTree> trees, TreeLook look) {
     this.look = look;
     for (CityTree t : trees) {
-      // Roots reach out too, but never farther than the longest branch.
-      int out = (int) Math.ceil(Tree.farthest(t.height(), t.width(), look.form(t.grown(), t.when())));
-      out = Math.max(out, (int) Math.ceil(Litter.reach(t, look)));
+      int out = reach(t, look);
       for (int cx = (t.x() - out) >> 4; cx <= (t.x() + out) >> 4; cx++)
         for (int cz = (t.z() - out) >> 4; cz <= (t.z() + out) >> 4; cz++)
           chunks.computeIfAbsent(CityRenderer.key(cx, cz), k -> new ArrayList<>()).add(t);
     }
+  }
+
+  /** How far from its trunk any of a tree is, and what lies under it. */
+  static int reach(CityTree t, TreeLook look) {
+    // Roots reach out too, but never farther than the longest branch.
+    double tree = Tree.farthest(t.height(), t.width(), look.form(t.grown(), t.when()));
+    return (int) Math.ceil(Math.max(tree, Litter.reach(t, look)));
   }
 
   /** Every block a tree with this look can have. */

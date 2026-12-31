@@ -5,8 +5,6 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.Lobby;
-import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
@@ -106,26 +104,8 @@ final class CityStreets {
   private final LoadingCache<Piece, Done> made;
 
   CityStreets(City city, Packs packs, Builder builder, CityBuildings buildings) {
-    this(
-        city, StreetPlan.of(city), packs.isEmpty() ? null : times(city, packs), packs, builder,
-        buildings);
-  }
-
-  /** The lobby's, where each street takes after a whole repo. */
-  CityStreets(Lobby lobby, Packs packs, Builder builder, CityBuildings none) {
-    this(
-        lobby.city(), lobby.plans(),
-        packs.isEmpty()
-            ? null
-            : new StreetEras(
-                lobby.edits(), packs.eras(), SettingsLoader.streetLook().nearEras()),
-        packs, builder, none);
-  }
-
-  /** @param times null without any packs */
-  private CityStreets(
-      City city, List<StreetPlan> plans, StreetEras times, Packs packs, Builder builder,
-      CityBuildings buildings) {
+    List<StreetPlan> plans = StreetPlan.of(city);
+    StreetEras times = packs.isEmpty() ? null : times(city, packs);
     this.builder = builder;
     made =
         CacheBuilder.newBuilder()

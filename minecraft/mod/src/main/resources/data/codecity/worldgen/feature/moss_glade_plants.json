@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:moss_carpet",
+        "weight": 10
+      },
+      {
+        "data": "minecraft:fern",
+        "weight": 8
+      },
+      {
+        "data": "minecraft:short_grass",
+        "weight": 8
+      },
+      {
+        "data": "minecraft:azalea",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:flowering_azalea",
+        "weight": 4
+      },
+      {
+        "data": "minecraft:bush",
+        "weight": 3
+      }
+    ]
+  }
+}

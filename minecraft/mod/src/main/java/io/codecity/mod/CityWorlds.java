@@ -1,6 +1,8 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.City;
+import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import io.codecity.mod.pack.Builder;
@@ -21,27 +23,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ExplosionParticleInfo;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Util;
-import net.minecraft.util.random.WeightedList;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.DerivedLevelData;
@@ -53,8 +44,8 @@ import org.apache.commons.io.FileUtils;
  */
 public final class CityWorlds {
   // Must match data/codecity/dimension_type/city.json.
-  static final int MIN_Y = -128;
-  static final int HEIGHT = 1024;
+  static final int MIN_Y = -384;
+  static final int HEIGHT = 1280;
 
   private static final String PATH = "city/";
   private static final int LOBBY = -1;
@@ -67,7 +58,7 @@ public final class CityWorlds {
   private final CityStore cities;
   private final Packs packs;
   private final Builder builder;
-  private final CityLobby lobby;
+  private CityDrawing lobby;
   private final Map<Integer, Supplier<Optional<CityDrawing>>> drawings = new ConcurrentHashMap<>();
   /** The open worlds someone has been in, as one just opened is still waiting for its visitor. */
   private final Set<ResourceKey<Level>> visited = new HashSet<>();
@@ -77,15 +68,19 @@ public final class CityWorlds {
     this.cities = cities;
     this.packs = packs;
     builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
-    lobby = new CityLobby(server, cities, packs, builder);
   }
 
-  CityLobby lobby() {
+  /** What stands where a CodeCity world starts. */
+  synchronized CityDrawing lobby() {
+    if (lobby == null)
+      lobby =
+          CityDrawing.room(
+              MapRoom.city(server), MapRoom.top(server), packs, builder, server.registryAccess());
     return lobby;
   }
 
   /** Whether this is where a CodeCity world starts, which is the one Minecraft has to have. */
-  static boolean isLobby(Level level) {
+  public static boolean isLobby(Level level) {
     return level.dimension() == Level.OVERWORLD && level.dimensionTypeRegistration().is(TYPE);
   }
 
@@ -212,7 +207,7 @@ public final class CityWorlds {
   /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */
   Optional<CityDrawing> city(ResourceKey<Level> world) {
     if (isCity(world)) return drawing(number(world)).get();
-    return isLobby(server.overworld()) ? lobby.drawing() : Optional.empty();
+    return isLobby(server.overworld()) ? Optional.of(lobby()) : Optional.empty();
   }
 
   /** The world, made the way Minecraft makes its own extra dimensions if it isn't open. */
@@ -241,6 +236,18 @@ public final class CityWorlds {
     access.codecity$setLevels(levels);
     ServerLevelEvents.LOAD.invoker().onLevelLoad(server, level);
     return level;
+  }
+
+  /** Keeps people within reach of an island, with Minecraft's own world border. */
+  static void fence(ServerLevel level, BlockRect land) {
+    if (!SettingsLoader.plains().island().shown()) return;
+    WorldBorder border = level.getWorldBorder();
+    double across = Math.max(land.maxX() - land.minX(), land.maxZ() - land.minZ());
+    border.setCenter((land.minX() + land.maxX()) / 2.0, (land.minZ() + land.maxZ()) / 2.0);
+    border.setSize(across + 2 * SettingsLoader.wall());
+    border.setDamagePerBlock(0);
+    border.setWarningBlocks(0);
+    border.setWarningTime(0);
   }
 
   private <T> Holder<T> holder(ResourceKey<T> key) {

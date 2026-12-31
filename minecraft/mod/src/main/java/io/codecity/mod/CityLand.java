@@ -38,23 +38,26 @@ final class CityLand implements Plains.Shape {
 
   /** The setting at which hills are as the game has them. */
   private static final double NATURAL = 10;
+  /** How far apart two cities' rough edges can be, so they aren't the same. */
+  private static final long FAR = 100_000;
 
   private final DensitySampler rough;
   private final DensitySampler broad;
   private final double strong;
   private final double wide;
+  private final long seed;
 
-  private CityLand(DensitySampler rough, DensitySampler broad, double strong, double wide) {
+  private CityLand(DensitySampler rough, DensitySampler broad, double strong, double wide, long seed) {
     this.rough = rough;
     this.broad = broad;
     this.strong = strong;
     this.wide = wide;
+    this.seed = seed;
   }
 
   /** @param seed which stretch of plains this is */
   static Plains.Shape of(HolderLookup.Provider game, long seed) {
     double hills = SettingsLoader.plainsHills();
-    if (hills == 0) return FLAT;
     HolderGetter<DensityFunction> functions = game.lookupOrThrow(Registries.DENSITY_FUNCTION);
     RandomState random =
         RandomState.createForTesting(
@@ -65,7 +68,7 @@ final class CityLand implements Plains.Shape {
     return new CityLand(
         random.getSampler(functions.getOrThrow(ROUGH).value()),
         random.getSampler(functions.getOrThrow(NoiseRouterData.RIDGES).value()),
-        hills / NATURAL, SettingsLoader.plainsWidth());
+        hills / NATURAL, SettingsLoader.plainsWidth(), seed);
   }
 
   @Override
@@ -88,6 +91,11 @@ final class CityLand implements Plains.Shape {
     for (int z = 0; z < CHUNK; z++)
       for (int x = 0; x < CHUNK; x++) out[z * CHUNK + x] = top(solid, x, z, layers);
     return out;
+  }
+
+  @Override
+  public double wave(int kind, double across, double x, double z) {
+    return Drifts.wave(kind, across, x + seed % FAR, z);
   }
 
   /** The highest solid block of a column. */

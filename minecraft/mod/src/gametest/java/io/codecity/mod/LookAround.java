@@ -3,7 +3,6 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.Lobby;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
@@ -61,11 +60,12 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -1765,7 +1765,7 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "land-out");
     fly(game, world, all.minX() - 90, 14, all.minZ() / 2.0, -90, 8);
     shoot(game, "land-to-city");
-    fly(game, world, all.maxX() + 40, 60, all.minZ() / 2.0, -90, 30);
+    fly(game, world, all.minX() - 90, 50, all.minZ() / 2.0, -120, 30);
     shoot(game, "land-above");
     fly(game, world, all.maxX() + 20, 110, all.maxZ() + 60, 135, 35);
     shoot(game, "land-high");
@@ -1773,6 +1773,10 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "land-near");
     stroll(game, world, all.maxX() + 12, all.maxZ() / 2, 90);
     shoot(game, "land-edge");
+    fly(game, world, all.minX() - 100, -25, all.minZ() / 2.0 + 20, -130, 0);
+    shoot(game, "land-over-edge");
+    fly(game, world, all.minX() - 100, -90, all.minZ() / 2.0 + 20, -130, -25);
+    shoot(game, "land-under");
   }
 
   /** The long streets of every era, each known by its light. */
@@ -1860,7 +1864,7 @@ public final class LookAround implements FabricClientGameTest {
     world.getServer()
         .runOnServer(
             s -> {
-              CityMaps.turn(player(s), CityMaps.id(player(s).level().dimension()), "city", true);
+              CityMaps.lend(player(s), CityMaps.id(player(s).level().dimension()), "city");
               player(s).setGameMode(GameType.CREATIVE);
             });
     game.waitFor(mc -> slot(mc) >= 0);
@@ -2123,7 +2127,7 @@ public final class LookAround implements FabricClientGameTest {
     world
         .getServer()
         .runOnServer(
-            s -> CityMaps.turn(player(s), CityMaps.id(player(s).level().dimension()), "city", true));
+            s -> CityMaps.lend(player(s), CityMaps.id(player(s).level().dimension()), "city"));
     game.waitFor(mc -> slot(mc) >= 0);
     game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
     StreetPlan side = world.getServer().computeOnServer(s -> crossing(city(s)));
@@ -2294,7 +2298,13 @@ public final class LookAround implements FabricClientGameTest {
     player.teleportTo(player.level().getServer().overworld(), 0, 100, 0, Set.of(), 0, 0, true);
   }
 
-  /** A new CodeCity world, from the lobby into a repo and back, by its own gates and dialog. */
+  private static void openAtlas(ClientGameTestContext game) {
+    game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+    game.waitFor(mc -> mc.gui.screen() instanceof AtlasScreen, WAIT_TICKS);
+    game.waitTicks(5);
+  }
+
+  /** A new CodeCity world, from the lobby into a repo and back, by its atlas and the city's map. */
   private static void lobby(ClientGameTestContext game, String repo) {
     try (TestSingleplayerContext world =
         game.worldBuilder()
@@ -2309,22 +2319,27 @@ public final class LookAround implements FabricClientGameTest {
                             .findFirst()
                             .orElseThrow()))
             .create()) {
-      game.waitFor(mc -> !IconRenderer.streets().isEmpty(), WAIT_TICKS);
-      game.waitTicks(60);
+      game.waitTicks(100);
       shoot(game, "lobby-arrival");
       game.runOnClient(
           mc -> {
             if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("not in the lobby");
           });
-      world.getServer().runOnServer(s -> into(player(s), Lobby.ADD));
-      game.waitFor(mc -> mc.gui.screen() != null, WAIT_TICKS);
-      game.waitTicks(10);
-      shoot(game, "lobby-asks");
-      click(game, w -> w instanceof EditBox);
+      look(game, world, "minecraft:enchanting_table");
+      game.waitTicks(30);
+      shoot(game, "lobby-table");
+      openAtlas(game);
+      game.getInput().typeChars("not a repo");
+      game.getInput().pressKey(InputConstants.KEY_RETURN);
+      game.waitTicks(20);
+      shoot(game, "lobby-atlas-empty");
+      for (int i = 0; i < "not a repo".length(); i++)
+        game.getInput().pressKey(InputConstants.KEY_BACKSPACE);
       game.getInput().typeChars(repo);
       game.waitTick();
-      shoot(game, "lobby-typed");
-      click(game, w -> w.getMessage().getString().equals("Go there"));
+      click(game, w -> w.getMessage().getString().equals("Add"));
+      game.waitTicks(10);
+      shoot(game, "lobby-atlas-going");
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
       game.waitTicks(60);
@@ -2332,13 +2347,51 @@ public final class LookAround implements FabricClientGameTest {
       go(world, at, 0, 0);
       game.waitTicks(20);
       shoot(game, "lobby-way-back");
-      world.getServer().runOnServer(s -> into(player(s), Lobby.BACK));
+      game.runOnClient(
+          mc -> {
+            var bag = mc.player.getInventory();
+            for (int i = 0; i < 9; i++)
+              if (CityMaps.isOne(bag.getItem(i))) bag.setSelectedSlot(i);
+          });
+      game.waitTicks(20);
+      shoot(game, "lobby-map-held");
+      go(world, at, 180, -10);
+      game.waitTicks(10);
+      game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+      game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+      game.waitTicks(30);
+      shoot(game, "lobby-map-open");
+      click(game, w -> w.getMessage().getString().equals("Back to the lobby"));
       world.getServer().waitFor(s -> !inCity(s));
       game.waitTicks(100);
+      look(game, world, "minecraft:enchanting_table");
+      openAtlas(game);
+      game.waitTicks(20);
+      shoot(game, "lobby-atlas");
+      game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      game.waitTicks(10);
       shoot(game, "lobby-back");
-      fly(game, world, 0, 45, 20, 180, 35);
+      fly(game, world, 0.5, 1, 22, 180, -45);
+      game.waitTicks(20);
+      shoot(game, "lobby-dome");
+      fly(game, world, 0.5, 8, 19, 180, 60);
+      game.waitTicks(20);
+      shoot(game, "lobby-floor");
+      fly(game, world, 0.5, 3, 52, 180, -12);
       game.waitTicks(40);
+      shoot(game, "lobby-front");
+      fly(game, world, 20, 22, 46, 142, 22);
+      game.waitTicks(20);
       shoot(game, "lobby-above");
+      fly(game, world, 16, 5, 34, 155, 8);
+      shoot(game, "lobby-garden");
+      fly(game, world, -24, 14, -24, -45, 18);
+      shoot(game, "lobby-behind");
+      fly(game, world, 26, 4, -9, 70, -2);
+      shoot(game, "lobby-side");
+      fly(game, world, 58, -16, -22, 69, -8);
+      game.waitTicks(20);
+      shoot(game, "lobby-island");
     }
   }
 
@@ -2368,14 +2421,19 @@ public final class LookAround implements FabricClientGameTest {
                     c instanceof ContainerEventHandler more ? within(more) : Stream.empty()));
   }
 
-  private static void into(ServerPlayer player, String way) {
-    BlockPos at =
-        CodeCityMod.services(player.level().getServer())
-            .worlds().city(player.level().dimension()).orElseThrow()
-            .portals().ways().entrySet().stream()
-            .filter(e -> e.getValue().equals(way) && e.getKey().getY() == CityBuildings.STREET)
-            .findFirst().orElseThrow().getKey();
-    player.teleportTo(
-        player.level(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), 0, 0, true);
+  /** Turns to the nearest block of a kind, near enough to use it. */
+  private static void look(ClientGameTestContext game, TestSingleplayerContext world, String kind) {
+    world.getServer()
+        .runOnServer(
+            s -> {
+              ServerPlayer p = player(s);
+              var wanted = BuiltInRegistries.BLOCK.getValue(Identifier.parse(kind));
+              BlockPos at = null;
+              for (BlockPos b : BlockPos.withinManhattan(p.blockPosition(), 20))
+                if (at == null && p.level().getBlockState(b).is(wanted)) at = b.immutable();
+              p.teleportTo(
+                  p.level(), at.getX() + 0.5, p.getY(), at.getZ() + 2.5, Set.of(), 180, 35, true);
+            });
+    game.waitTicks(10);
   }
 }

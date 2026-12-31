@@ -381,12 +381,10 @@ public final class FileCard {
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
-    boolean inLobby = CityWorlds.isLobby(Minecraft.getInstance().level);
-    boolean whole = s.isMain() || s.isGate();
     return cards(
-        Card.Mark.sheet(s.icon(), whole ? gemColor() : WHITE),
+        Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
-            s.kind(inLobby), List.of(s.name()), "", whole ? null : s.folder(),
+            s.kind(), List.of(s.name()), "", s.isMain() ? null : s.folder(),
             lines(
                 Stream.of(
                     s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),

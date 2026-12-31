@@ -15,6 +15,7 @@ public final class CodeCityModClient implements ClientModInitializer {
     GemRenderer.start();
     CityTitle.start();
     ArrivalShimmer.start();
+    AtlasScreen.start();
     Friends.start();
     Allays.start();
     Hover.start();

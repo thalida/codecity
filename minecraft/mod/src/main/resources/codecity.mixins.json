@@ -5,7 +5,7 @@
   "mixins": [
     "InventoryChangeTriggerMixin",
     "MinecraftServerAccessor",
-    "ServerCommonPacketListenerImplMixin"
+    "PlayerSpawnFinderMixin"
   ],
   "client": [
     "AllayRendererMixin",
@@ -14,10 +14,10 @@
     "HudMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
-    "LocalPlayerMixin",
     "MapRendererMixin",
     "MapRenderStateMixin",
-    "SkyRendererMixin"
+    "SkyRendererMixin",
+    "WorldBorderRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

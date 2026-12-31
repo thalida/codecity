@@ -28,7 +28,10 @@ import org.junit.jupiter.api.Test;
 
 class CityRendererTest {
   private static final int HALO = 6;
-  private static final Plains.Land LAND = new Plains.Land(2, 32);
+  private static final Plains.Land LAND =
+      new Plains.Land(2, 32, new Island.Look(true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 1, 0.12, 13));
+  private static final Plains.Land ENDLESS =
+      new Plains.Land(2, 32, new Island.Look(false, 0.3, 0, 1, 0, 0, 0, 0, 0, 0));
   /** Steep steps, so anything that isn't brought level shows. */
   private static final Plains.Shape HILLS =
       (cx, cz) -> {
@@ -74,8 +77,8 @@ class CityRendererTest {
             (x, y, z, block) -> {
               assertEquals(chunkX, x >> 4);
               assertEquals(chunkZ, z >> 4);
-              assertTrue(y >= CityRenderer.BOTTOM && y <= 895, "y " + y);
-              if (y < DEEP && y > CityRenderer.BOTTOM) return;
+              assertTrue(y >= Island.LOWEST && y <= 895, "y " + y);
+              if (y < DEEP && y != CityRenderer.BOTTOM) return;
               assertNull(out.put(new Pos(x, y, z), block), "painted twice");
             });
       }
@@ -165,7 +168,7 @@ class CityRendererTest {
   @Test
   void groundInLayers() {
     City c = city(List.of(), List.of());
-    CityRenderer r = new CityRenderer(c, HALO, LAND, Plains.Shape.FLAT, LOOK, b -> true);
+    CityRenderer r = new CityRenderer(c, HALO, ENDLESS, Plains.Shape.FLAT, LOOK, b -> true);
     Map<Pos, String> blocks = draw(r, c.bounds().grow(80));
     assertEquals("minecraft:smooth_stone", blocks.get(new Pos(-56, 0, -24)));
     assertEquals("minecraft:black_concrete", blocks.get(new Pos(-62, 0, 0)));
@@ -214,7 +217,7 @@ class CityRendererTest {
 
   @Test
   void theLandIsAllGrassWithNoLakes() {
-    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, LAND, HILLS, LOOK, b -> true);
+    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, ENDLESS, HILLS, LOOK, b -> true);
     Map<Pos, String> blocks = draw(r, new BlockRect(-600, 200, 600, 1000));
     assertEquals(
         Set.of("minecraft:grass_block", "minecraft:dirt", "minecraft:stone", "minecraft:bedrock"),
@@ -223,8 +226,64 @@ class CityRendererTest {
 
   @Test
   void theLandNeverEnds() {
-    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, LAND, HILLS, LOOK, b -> true);
+    CityRenderer r = new CityRenderer(city(List.of(), List.of()), HALO, ENDLESS, HILLS, LOOK, b -> true);
     assertFalse(draw(r, new BlockRect(29_000_000, 0, 29_000_016, 16)).isEmpty());
+  }
+
+  /** What a column holds, from the top down, with nothing kept back. */
+  private static Map<Pos, String> all(CityRenderer r, BlockRect area) {
+    Map<Pos, String> out = new HashMap<>();
+    for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++)
+      for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++)
+        r.renderChunk(cx, cz, (x, y, z, block) -> out.put(new Pos(x, y, z), block));
+    return out;
+  }
+
+  @Test
+  void anIslandEndsPastTheLastTreeAndHasNoHoles() {
+    City bare = CityFactoryTest.city("edge-files");
+    Commit commit = new Commit("abc123", "2020-05-01", 3, "", List.of("Ada"), "Start");
+    CityTree tree =
+        new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, commit);
+    City c =
+        new City(
+            "a/b", bare.repo(), "sig", bare.buildings(), bare.streets(), bare.plaza(),
+            bare.bounds(), List.of(tree), List.of());
+    CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
+    BlockRect land = r.land();
+    Map<Pos, String> blocks = all(r, land.grow(32));
+    Set<Integer> skies = new HashSet<>();
+    int half = (int) (tree.width() / 2);
+    for (int x = tree.x() - half; x <= tree.x() + half; x++)
+      for (int z = tree.z() - half; z <= tree.z() + half; z++)
+        assertTrue(blocks.containsKey(new Pos(x, 0, z)), "no land under the tree at " + x + "," + z);
+    for (int z = land.minZ(); z < land.maxZ(); z++) {
+      int edges = 0;
+      for (int x = land.minX() - 32; x < land.maxX() + 32; x++) {
+        boolean here = blocks.containsKey(new Pos(x, 0, z));
+        if (here != blocks.containsKey(new Pos(x - 1, 0, z))) edges++;
+        if (!here) skies.add(x);
+      }
+      assertTrue(edges <= 4, edges + " edges along " + z);
+    }
+    assertTrue(skies.contains(land.minX() - 1) && skies.contains(land.maxX()), "it never ends");
+    for (Pos p : blocks.keySet())
+      assertTrue(land.contains(p.x, p.z), "land outside its bounds at " + p);
+  }
+
+  @Test
+  void anIslandIsDeepestInItsMiddle() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
+    BlockRect land = r.land();
+    Map<Integer, Integer> low = new HashMap<>();
+    int z = (land.minZ() + land.maxZ()) / 2;
+    all(r, land).keySet().stream()
+        .filter(p -> p.z == z)
+        .forEach(p -> low.merge(p.x, p.y, Math::min));
+    int middle = low.get((land.minX() + land.maxX()) / 2);
+    int edge = low.get(low.keySet().stream().min(Integer::compare).orElseThrow());
+    assertTrue(middle < 3 * edge, middle + " in the middle and " + edge + " at the edge");
   }
 
   /** On hills, across chunks and beside a street, a tree is whole and hangs over nothing built. */
@@ -239,11 +298,11 @@ class CityRendererTest {
           new City(
               "a/b", bare.repo(), "sig", bare.buildings(), bare.streets(), bare.plaza(),
               bare.bounds(), List.of(tree), List.of());
-      CityRenderer r = new CityRenderer(c, 0, LAND, HILLS, LOOK, b -> true);
+      CityRenderer r = new CityRenderer(c, 0, ENDLESS, HILLS, LOOK, b -> true);
       BlockRect area = new BlockRect(x - 48, -148, x + 48, -52);
       Map<Pos, String> with = draw(r, area);
       Map<Pos, String> without =
-          draw(new CityRenderer(bare, 0, LAND, HILLS, LOOK, b -> true), area);
+          draw(new CityRenderer(bare, 0, ENDLESS, HILLS, LOOK, b -> true), area);
       with.keySet().removeAll(without.keySet());
       assertTrue(with.size() > 500, "only " + with.size() + " blocks");
       assertTrue(r.palette().containsAll(with.values()));

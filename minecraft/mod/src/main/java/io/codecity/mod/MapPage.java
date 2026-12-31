@@ -129,17 +129,22 @@ record MapPage(
       double z = (row + 0.5) * side;
       int top = row * side;
       for (int c = west + (west + row & 1); near > 0 && c <= east; c += 2)
-        if (explored.has((c + 0.5) * side, z))
+        if (seen((c + 0.5) * side, z))
           view.of(new BlockRect(c * side, top, c * side + side, top + side))
               .ifPresent(b -> flat(b, 2.5f * STEP, mown));
       runs(
-          west, east, c -> explored.has((c + 0.5) * side, z),
+          west, east, c -> seen((c + 0.5) * side, z),
           (from, till, seen) -> {
             if (seen)
               view.of(new BlockRect(from * side, top, till * side, top + side))
                   .ifPresent(b -> flat(b, 2 * STEP, colors.grass()));
           });
     }
+  }
+
+  /** Whether there is land here that someone has been near. */
+  private boolean seen(double x, double z) {
+    return city.relief().has(x, z) && explored.has(x, z);
   }
 
   /** The world's own land, in patches that are lighter the higher it is. */

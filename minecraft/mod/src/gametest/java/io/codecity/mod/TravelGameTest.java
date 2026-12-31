@@ -1,7 +1,6 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.Lobby;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
@@ -9,18 +8,20 @@ import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.Optional;
 import java.util.Set;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.PlayerSpawnFinder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -319,20 +320,6 @@ public class TravelGameTest {
     return CodeCityMod.services(level.getServer()).worlds().city(level.dimension()).orElseThrow();
   }
 
-  /** The middle of the way through to somewhere, at someone's feet. */
-  private static Optional<Vec3> way(ServerLevel level, String to) {
-    var all =
-        drawn(level).portals().ways().entrySet().stream()
-            .filter(e -> e.getValue().equals(to) && e.getKey().getY() == CityBuildings.STREET)
-            .map(e -> Vec3.atBottomCenterOf(e.getKey()))
-            .toList();
-    return all.isEmpty() ? Optional.empty() : Optional.of(all.get(all.size() / 2));
-  }
-
-  private static String key(String repo) {
-    return new RepoAddress("https://github.com/test/" + repo, null).key();
-  }
-
   private static long has(TestPlayer player, Item what) {
     int all = 0;
     for (ItemStack s : player.getInventory()) if (s.is(what)) all += s.getCount();
@@ -357,84 +344,108 @@ public class TravelGameTest {
     Vec3 at = CityTravel.arrival(lobby).at();
     helper.assertFalse(
         lobby.getBlockState(BlockPos.containing(at).below()).isAir(), "Nothing to stand on");
+    Vec3 starts = PlayerSpawnFinder.findSpawn(lobby, BlockPos.containing(at)).getNow(Vec3.ZERO);
+    helper.assertTrue(starts.distanceTo(at) < 1, "Starts at " + starts + ", not " + at);
     helper.succeed();
   }
 
-  /** The gate is put up while someone is there, and leads into the city and out again. */
+  private static BlockPos portal(TestPlayer player) {
+    var plaza = worlds(player).city(player.level().dimension()).orElseThrow().city().plaza();
+    BlockPos at = MapRoom.area(player.level().getServer(), plaza, false).getCenter().atY(1);
+    for (BlockPos b : BlockPos.withinManhattan(at, 3))
+      if (player.level().getBlockState(b).is(Blocks.NETHER_PORTAL)) return b.immutable();
+    throw new IllegalStateException("No portal");
+  }
+
+  private static BlockPos atlas(ServerLevel lobby) {
+    BlockRect room = drawn(lobby).city().plaza();
+    for (int x = room.minX(); x < room.maxX(); x++)
+      for (int z = room.minZ(); z < room.maxZ(); z++) {
+        BlockPos at = new BlockPos(x, CityBuildings.STREET, z);
+        if (Atlas.isOne(lobby, at)) return at;
+      }
+    throw new IllegalStateException("No atlas");
+  }
+
+  /** The atlas adds a repo and leads there. The portal there leads back, and then it's listed. */
   @GameTest(maxTicks = 1200)
-  public void aRepoGetsAGateThatLeadsThereAndBack(GameTestHelper helper) {
-    String repo = repo("gate");
+  public void theAtlasLeadsThereAndAPortalBack(GameTestHelper helper) {
+    String repo = "test/" + repo("atlas");
     TestPlayer player = TestPlayer.join(server(helper));
-    TestPlayer watcher = TestPlayer.join(server(helper));
-    start(player);
-    start(watcher);
-    ServerLevel[] city = {null};
-    check(way(lobby(helper), key(repo)).isEmpty(), "Has a gate already");
-    check(way(lobby(helper), Lobby.ADD).isPresent(), "No way to add one");
-    player.visit("test/" + repo);
+    BlockPos at = atlas(lobby(helper));
+    var used =
+        UseBlockCallback.EVENT
+            .invoker()
+            .interact(
+                player, player.level(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+    check(used == InteractionResult.SUCCESS, "The atlas did nothing");
+    Atlas.type(player, "nonsense");
+    Atlas.type(player, repo);
     helper
         .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(() -> city[0] = player.level())
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "Not in the city"))
+        .thenExecute(
+            () -> {
+              check(maps(player) == 1, "Lent " + maps(player));
+              BlockPos back = portal(player);
+              player.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(!inCity(player), "The portal leads nowhere"))
+        .thenIdle(3)
+        .thenExecute(() -> check(maps(player) == 0, "Kept what was lent"))
         .thenWaitUntil(
             () -> {
-              Optional<Vec3> gate = way(lobby(helper), key(repo));
-              helper.assertTrue(gate.isPresent(), "No gate");
-              helper.assertTrue(
-                  lobby(helper).getBlockState(BlockPos.containing(gate.get()))
-                      .is(Blocks.NETHER_PORTAL),
-                  "No portal in it");
+              Atlas.City city =
+                  Atlas.cities(player).stream()
+                      .filter(c -> c.name().equals(repo)).findFirst().orElseThrow();
+              var cities = CodeCityMod.services(server(helper)).cities();
+              helper.assertTrue(cities.picture(city.number()).isPresent(), "No picture");
             })
         .thenExecute(
-            () -> {
-              Vec3 back = way(player.level(), Lobby.BACK).orElseThrow();
-              player.snapTo(back.add(0, 0, -2));
-            })
-        .thenIdle(3)
-        // In one step, as fast as wings are.
-        .thenExecute(() -> player.snapTo(player.position().add(0, 0, 4)))
-        .thenWaitUntil(() -> helper.assertTrue(!inCity(player), "Still in the city"))
-        .thenExecute(
-            () -> {
-              Vec3 gate = way(lobby(helper), key(repo)).orElseThrow();
-              check(player.position().distanceTo(gate) < 8, "At " + player.position());
-              check(way(player.level(), Lobby.ADD).isPresent(), "Lost the other gate");
-            })
-        .thenIdle(3)
-        .thenExecute(
-            () -> {
-              check(!inCity(player), "Went straight in again");
-              player.snapTo(way(lobby(helper), key(repo)).orElseThrow());
-            })
-        .thenWaitUntil(
             () ->
-                helper.assertTrue(
-                    inCity(player) && player.level() != city[0], "Not in the city again"))
-        .thenExecute(
-            () -> {
-              player.leave();
-              watcher.leave();
-            })
+                Atlas.choose(
+                    player,
+                    Atlas.cities(player).stream()
+                        .filter(c -> c.name().equals(repo)).findFirst().orElseThrow().number()))
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not there again"))
+        .thenExecute(player::leave)
         .thenSucceed();
   }
 
   @GameTest(maxTicks = 1200)
-  public void whatPeopleBuildInTheLobbyStays(GameTestHelper helper) {
-    ServerLevel lobby = lobby(helper);
-    BlockRect plaza = drawn(lobby).city().plaza();
-    BlockPos at = new BlockPos(plaza.minX() + 1, CityBuildings.STREET + 3, plaza.maxZ() - 1);
-    lobby.setBlock(at, Blocks.GOLD_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-    String repo = repo("beside");
+  public void whoFallsOffAnIslandIsBackInTheLobby(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
-    player.visit("test/" + repo);
+    player.visit("test/" + repo("fall"));
     helper
         .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
         .thenWaitUntil(
-            () -> helper.assertTrue(way(lobby, key(repo)).isPresent(), "No gate"))
+            () ->
+                helper.assertTrue(
+                    player.level().getWorldBorder().getSize() < 10_000, "No wall around it"))
         .thenExecute(
             () -> {
-              check(lobby.getBlockState(at).is(Blocks.GOLD_BLOCK), "Gone");
-              lobby.removeBlock(at, false);
+              BlockRect land = drawn(player.level()).ground().land();
+              var wall = player.level().getWorldBorder();
+              check(wall.getMinX() < land.minX() && wall.getMaxX() > land.maxX(), "Too near");
+              player.hasLoaded();
+              player.setGameMode(GameType.ADVENTURE);
+              var crash = player.damageSources().flyIntoWall();
+              player.teleportTo(wall.getMaxX() - 1, 60, wall.getCenterZ());
+              check(!player.hurtServer(player.level(), crash, 5), "The wall hurts");
+              player.teleportTo(wall.getCenterX(), 60, wall.getCenterZ());
+              check(player.hurtServer(player.level(), crash, 5), "A crash into a house doesn't");
+              player.setHealth(player.getMaxHealth());
+              player.teleportTo(land.minX() - 5, CityWorlds.MIN_Y - 5, land.minZ() - 5);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(!inCity(player), "Still falling"))
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              Vec3 start = CityTravel.arrival(lobby(helper)).at();
+              check(player.position().distanceTo(start) < 1, "At " + player.position());
+              check(player.getHealth() == player.getMaxHealth(), "Hurt");
               player.leave();
             })
         .thenSucceed();
@@ -448,11 +459,15 @@ public class TravelGameTest {
     MapId[] there = {null};
     helper
         .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(maps(player) == 1, "Has " + maps(player)))
+        .thenWaitUntil(
+            () -> helper.assertTrue(has(player, Items.FIREWORK_ROCKET) == 1, "No rocket"))
         .thenExecute(
             () -> {
+              check(maps(player) == 0, "Has a map of nothing");
               check(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA), "No wings on");
-              check(has(player, Items.FIREWORK_ROCKET) == 1, "No rocket");
+              var found = server(helper).getAdvancements()
+                  .get(Identifier.withDefaultNamespace("end/elytra"));
+              check(!player.getAdvancements().getOrStartProgress(found).isDone(), "Praised for it");
               player.getInventory().add(bread);
               player.visit("test/" + repo("gifts"));
             })
@@ -461,16 +476,15 @@ public class TravelGameTest {
             () -> {
               check(maps(player) == 1, "Has " + maps(player));
               there[0] = CityMaps.id(player.level().dimension());
-              check(carries(player, there[0]), "The map stayed on the lobby");
+              check(carries(player, there[0]), "Another city's map");
               for (int i = 0; i < player.getInventory().getContainerSize(); i++)
                 if (!player.getInventory().getItem(i).is(Items.BREAD))
                   player.getInventory().setItem(i, ItemStack.EMPTY);
               CityTravel.goBack(player);
             })
-        .thenWaitUntil(() -> helper.assertTrue(maps(player) == 1, "Has " + maps(player)))
+        .thenIdle(3)
         .thenExecute(
             () -> {
-              check(!carries(player, there[0]), "The map stayed on the city");
               check(has(player, Items.ELYTRA) == 1, "No new wings");
               check(has(player, Items.FIREWORK_ROCKET) == 1, "No new rocket");
               check(has(player, Items.BREAD) == 5, "Lost their own things");
@@ -573,7 +587,7 @@ public class TravelGameTest {
         .thenIdle(3)
         .thenExecute(
             () -> {
-              check(again[0].gameMode() == GameType.SURVIVAL, "In " + again[0].gameMode());
+              check(again[0].gameMode() == GameType.ADVENTURE, "In " + again[0].gameMode());
               server(helper).getPlayerList().remove(again[0]);
             })
         .thenSucceed();
@@ -581,7 +595,7 @@ public class TravelGameTest {
 
   /** Cities are for looking around: doors open, but nothing is built or broken. */
   @GameTest(maxTicks = 600)
-  public void whoSurvivesInTheLobbyExploresTheCities(GameTestHelper helper) {
+  public void nobodyInSurvivalChangesAnything(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.setGameMode(GameType.SURVIVAL);
     player.visit("test/" + repo("explore"));
@@ -608,7 +622,7 @@ public class TravelGameTest {
         .thenIdle(3)
         .thenExecute(
             () -> {
-              check(player.gameMode() == GameType.SURVIVAL, "In " + player.gameMode());
+              check(player.gameMode() == GameType.ADVENTURE, "In " + player.gameMode());
               player.leave();
             })
         .thenSucceed();
@@ -621,19 +635,13 @@ public class TravelGameTest {
         new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
   }
 
-  @GameTest(maxTicks = 400)
-  public void aMistypedRepoIsAskedForAgain(GameTestHelper helper) {
+  @GameTest
+  public void aMistypedRepoLeadsNowhere(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
-    CompoundTag typed = new CompoundTag();
-    typed.putString("repo", "file:///etc/passwd");
-    AddRepo.answered(player, CodeCityMod.id("add_repo"), Optional.of(typed));
-    check(player.asked != null, "Not asked again");
-    typed.putString("repo", "test/" + repo("typed"));
-    AddRepo.answered(player, CodeCityMod.id("add_repo"), Optional.of(typed));
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(player::leave)
-        .thenSucceed();
+    Atlas.type(player, "file:///etc/passwd");
+    var going = CodeCityMod.services(server(helper)).going();
+    check(!going.contains(player.getUUID()), "On the way to it");
+    player.leave();
+    helper.succeed();
   }
 }

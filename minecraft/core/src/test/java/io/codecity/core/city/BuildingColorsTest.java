@@ -8,7 +8,6 @@ import io.codecity.core.Fixtures;
 import io.codecity.core.settings.PaletteSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;

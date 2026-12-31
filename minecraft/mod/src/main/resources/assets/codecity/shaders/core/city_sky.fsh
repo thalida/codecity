@@ -136,8 +136,8 @@ vec3 codecitySky(vec3 dir) {
   float full = 0.0;
   if (uAuroraIntensity > 0.0) {
     vec3 c = river(dir, full);
-    // Far magic behind the forest.
-    float low = exp(-max(dir.y, 0.0) / 0.10);
+    // Far magic all around the island.
+    float low = exp(-abs(dir.y) / 0.10);
     c += mix(uEdge, uMiddle, 0.5 + 0.5 * noise(dir * 2.0 + 60.0)) * low * uHorizon;
     color += c * uAuroraIntensity;
   }
@@ -156,10 +156,10 @@ vec3 aces(vec3 c) {
   c = clamp(O * c, 0.0, 1.0); return mix(pow(c, vec3(0.41666)) * 1.055 - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308))));
 }
 
-// The city fades into the fog's color, so the sky starts in it and clears higher up.
+// The city fades into the fog's color, so the sky does too, and clears above and below.
 vec3 hazy(vec3 c, float up) {
   if (uFogStrength <= 0.0) return c;
-  return mix(c, uFogColor, exp(-max(up, 0.0) / (uFogStrength * 0.25)));
+  return mix(c, uFogColor, exp(-abs(up) / (uFogStrength * 0.25)));
 }
 
 void main() {

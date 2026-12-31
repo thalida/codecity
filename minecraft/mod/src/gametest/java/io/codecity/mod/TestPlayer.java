@@ -7,12 +7,10 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.NameAndId;
@@ -22,8 +20,6 @@ import net.minecraft.world.level.storage.TagValueInput;
 /** A player with nobody behind it, who remembers what they were told. */
 final class TestPlayer extends ServerPlayer {
   final List<String> told = new ArrayList<>();
-  /** The last thing they were asked in a dialog, or null. */
-  Dialog asked;
   private final MinecraftServer server;
 
   private TestPlayer(MinecraftServer server, CommonListenerCookie cookie) {
@@ -79,10 +75,5 @@ final class TestPlayer extends ServerPlayer {
   public void sendSystemMessage(Component message, boolean overlay) {
     told.add(message.getString());
     super.sendSystemMessage(message, overlay);
-  }
-
-  @Override
-  public void openDialog(Holder<Dialog> dialog) {
-    asked = dialog.value();
   }
 }

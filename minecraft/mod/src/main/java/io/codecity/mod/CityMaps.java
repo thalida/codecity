@@ -18,11 +18,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -36,6 +39,11 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
  */
 public final class CityMaps {
   private static final int SIZE = 128;
+  /** The first city's map. The others are counted down from it, far from the game's own. */
+  private static final int FIRST = Integer.MAX_VALUE - 1;
+  /** Where a map shows nothing but its paper. */
+  private static final int SKY = -1;
+  private static final String LENT = "codecity.lent";
   private static final Map<Integer, Byte> NEAREST = new ConcurrentHashMap<>();
 
   /** Slow for a big city, and the same for everyone who comes to it. */
@@ -48,7 +56,15 @@ public final class CityMaps {
 
   /** Counted down from the top, far from the numbers a world gives its own maps. */
   static MapId id(ResourceKey<Level> world) {
-    return new MapId(Integer.MAX_VALUE - 1 - CityWorlds.number(world));
+    return id(CityWorlds.number(world));
+  }
+
+  static MapId id(int number) {
+    return new MapId(FIRST - number);
+  }
+
+  static int number(MapId id) {
+    return FIRST - id.id();
   }
 
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
@@ -61,7 +77,7 @@ public final class CityMaps {
     Map<CityStreet, CityStreets.Entrance> streets = new HashMap<>();
     drawing.streets().entrances().forEach(e -> streets.put(e.street().street(), e));
     return CityMap.of(
-        drawing.city(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
+        drawing.city(), drawing.ground().land(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
         s -> streets.containsKey(s) ? era(streets.get(s).badge()) : era(Badge.NONE),
         s -> streets.containsKey(s) ? streets.get(s).wear() : 0, relief);
   }
@@ -85,10 +101,10 @@ public final class CityMaps {
   }
 
   private static byte[] paint(CityMap map) {
-    int[] dots = map.picture(SIZE, CityMap.GRASS);
+    int[] dots = map.picture(SIZE, SKY);
     byte[] colors = new byte[dots.length];
     for (int i = 0; i < dots.length; i++)
-      colors[i] = NEAREST.computeIfAbsent(dots[i], CityMaps::nearest);
+      if (dots[i] != SKY) colors[i] = NEAREST.computeIfAbsent(dots[i], CityMaps::nearest);
     return colors;
   }
 
@@ -135,34 +151,51 @@ public final class CityMaps {
     return id != null && id.id() > Integer.MAX_VALUE / 2;
   }
 
-  /**
-   * Turns the map a player carries to where they are now.
-   *
-   * @param gives whether they get one if they have none
-   */
-  static void turn(ServerPlayer player, MapId id, String city, boolean gives) {
-    boolean has = false;
-    for (ItemStack item : player.getInventory())
-      if (isOne(item)) {
-        show(item, id, city);
-        has = true;
-      }
-    if (has || !gives || !SettingsLoader.givesMap()) return;
+  /** A repo's map, which works the same on a wall and in someone's hand. */
+  static ItemStack item(MapId id, String repo) {
     ItemStack map = new ItemStack(Items.FILLED_MAP);
-    show(map, id, city);
+    map.set(DataComponents.MAP_ID, id);
+    map.set(
+        DataComponents.CUSTOM_NAME, Component.literal(repo).withStyle(s -> s.withItalic(false)));
+    return map;
+  }
+
+  static boolean has(ServerPlayer player, MapId id) {
+    return player.getInventory().contains(i -> id.equals(i.get(DataComponents.MAP_ID)));
+  }
+
+  /** Puts something in someone's hands, or at their feet if they have no room. */
+  static void hand(ServerPlayer player, ItemStack item) {
+    player.getInventory().placeItemBackInInventory(item, Prediction.SERVER_ONLY);
+  }
+
+  /** Whoever is in a city without its map gets one for as long as they are there. */
+  static void lend(ServerPlayer player, MapId id, String repo) {
+    if (!SettingsLoader.givesMap() || has(player, id)) return;
+    ItemStack map = item(id, repo);
+    CompoundTag lent = new CompoundTag();
+    lent.putBoolean(LENT, true);
+    map.set(DataComponents.CUSTOM_DATA, CustomData.of(lent));
     map.set(
         DataComponents.LORE,
         new ItemLore(
             List.of(
-                Component.literal(
-                        (SettingsLoader.mapReveal() > 0 ? "Fills in as you walk. " : "")
-                            + "Right-click for all of it")
+                Component.literal("Yours while you're in this city")
                     .withStyle(ChatFormatting.GRAY))));
-    player.getInventory().add(map);
+    hand(player, map);
   }
 
-  private static void show(ItemStack map, MapId id, String city) {
-    map.set(DataComponents.MAP_ID, id);
-    map.set(DataComponents.ITEM_NAME, Component.literal("Map of " + city));
+  /** Takes back what was lent anywhere else than where someone is now. */
+  static void takeBack(ServerPlayer player) {
+    MapId here = id(player.level().dimension());
+    var all = player.getInventory();
+    for (int i = 0; i < all.getContainerSize(); i++)
+      if (isLent(all.getItem(i)) && !here.equals(all.getItem(i).get(DataComponents.MAP_ID)))
+        all.setItem(i, ItemStack.EMPTY);
+  }
+
+  private static boolean isLent(ItemStack item) {
+    CustomData data = item.get(DataComponents.CUSTOM_DATA);
+    return isOne(item) && data != null && data.copyTag().contains(LENT);
   }
 }

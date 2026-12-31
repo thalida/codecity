@@ -1,0 +1,17 @@
+{
+  "feature": "codecity:moss_glade",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "MOSS",
+      "count": 1.5,
+      "drift": 45,
+      "share": 0.6,
+      "edge": 7
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    }
+  ]
+}

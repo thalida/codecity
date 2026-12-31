@@ -203,11 +203,34 @@ class CityStoreTest {
     damage(number, "scan.json.gz");
     CityStore store = new CityStore(dir, Styles.NONE);
     assertTrue(store.city(number).isEmpty());
-    // Its old world holds streets that the repo may no longer have.
+    // Its old world holds streets that the repo may no longer have, but its maps stay good.
     CityStore.Entry again = store.save(loaded("x", "weighted-200"));
-    assertTrue(again.number() > number);
+    assertEquals(number, again.number());
+    assertEquals(1, again.build());
     assertEquals(List.of(again), store.list());
     assertTrue(new CityStore(dir, Styles.NONE).city(again.number()).isPresent());
+  }
+
+  @Test
+  void theLatestCityIsFirst() throws IOException {
+    CityStore store = new CityStore(dir, Styles.NONE);
+    CityStore.Entry x = store.save(loaded("x", "one-file"));
+    CityStore.Entry y = store.save(loaded("y", "one-file"));
+    assertEquals(List.of(y, x), store.list());
+    store.visited(x.number());
+    assertEquals(List.of(x, y), new CityStore(dir, Styles.NONE).list());
+    CityStore.Entry again = store.save(loaded("y", "weighted-200"));
+    assertEquals(List.of(again, x), store.list());
+  }
+
+  @Test
+  void aCityKeepsItsPicture() throws IOException {
+    CityStore store = new CityStore(dir, Styles.NONE);
+    int number = store.save(loaded("x", "one-file")).number();
+    assertTrue(store.picture(number).isEmpty());
+    store.savePicture(number, new byte[] {1, 2, 3});
+    byte[] read = new CityStore(dir, Styles.NONE).picture(number).orElseThrow();
+    assertEquals(3, read.length);
   }
 
   @Test

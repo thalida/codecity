@@ -40,19 +40,6 @@ public final class StreetEras {
     inside.forEach((path, counts) -> edits.put(path, common(counts)));
   }
 
-  /**
-   * For streets that stand for whole repos.
-   *
-   * @param each what every one of them goes by. The main street takes after them
-   */
-  public StreetEras(Map<String, Integer> each, Eras eras, double near) {
-    this.eras = eras;
-    this.near = near;
-    each.forEach((path, n) -> edits.put(path, new Common(n, Why.COMMON)));
-    if (!each.isEmpty())
-      edits.put(LayoutEngine.ROOT_PATH, common(List.copyOf(each.values())));
-  }
-
   /** The middle one of the counts that are in the most common style. */
   private Common common(List<Integer> counts) {
     Map<Integer, Integer> styles = new HashMap<>();

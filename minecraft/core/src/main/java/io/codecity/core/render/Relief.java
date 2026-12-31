@@ -16,6 +16,8 @@ public record Relief(int west, int north, int step, int across, byte[] heights) 
   private static final int FINEST = 4;
   /** The most measures along a side, so a big city's land still fits in one message. */
   private static final int MOST = 256;
+  /** In place of a height, where there is no land. */
+  static final int NOTHING = Integer.MIN_VALUE;
 
   /** The top block of the ground at any spot of one chunk. */
   @FunctionalInterface
@@ -49,11 +51,21 @@ public record Relief(int west, int north, int step, int across, byte[] heights) 
                     if (at < 0 || at >= across) continue;
                     int high = in.applyAsInt(x, row * apart);
                     heights[at * across + (x - west) / apart] =
-                        (byte) Math.clamp(high, Byte.MIN_VALUE, Byte.MAX_VALUE);
+                        high == NOTHING
+                            ? Byte.MIN_VALUE
+                            : (byte) Math.clamp(high, Byte.MIN_VALUE + 1, Byte.MAX_VALUE);
                   }
               }
             });
     return new Relief(west, north, step, across, heights);
+  }
+
+  /** Whether there is any land here, and not only sky. */
+  public boolean has(double x, double z) {
+    long column = Math.round((x - west) / step);
+    long row = Math.round((z - north) / step);
+    return column >= 0 && row >= 0 && column < across && row < across
+        && heights[(int) (row * across + column)] != Byte.MIN_VALUE;
   }
 
   /** How high the land is, evened out between the spots where it was measured. */
@@ -71,7 +83,7 @@ public record Relief(int west, int north, int step, int across, byte[] heights) 
   /** How far hills and dips are from level with the streets on average, leaving out what is level. */
   public double usual() {
     return IntStream.range(0, heights.length)
-        .map(i -> Math.abs(heights[i]))
+        .map(i -> heights[i] == Byte.MIN_VALUE ? 0 : Math.abs(heights[i]))
         .filter(h -> h > 0)
         .average()
         .orElse(0);
@@ -95,6 +107,7 @@ public record Relief(int west, int north, int step, int across, byte[] heights) 
   }
 
   private int high(int column, int row) {
-    return heights[row * across + column];
+    byte high = heights[row * across + column];
+    return high == Byte.MIN_VALUE ? 0 : high;
   }
 }

@@ -1,6 +1,7 @@
 package io.codecity.core.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,18 @@ class ReliefTest {
     assertEquals(0, Relief.of(area, (cx, cz) -> (x, z) -> 0).usual());
     // Level ground doesn't make the hills any lower.
     assertEquals(6, Relief.of(area, (cx, cz) -> (x, z) -> x < 600 ? 0 : z < 400 ? 6 : -6).usual());
+  }
+
+  @Test
+  void knowsWhereThereIsNoLand() {
+    Relief r =
+        Relief.of(
+            new BlockRect(0, 0, 400, 400),
+            (cx, cz) -> (x, z) -> x < 200 ? -300 : Relief.NOTHING);
+    assertTrue(r.has(100, 100));
+    assertFalse(r.has(300, 100));
+    assertFalse(r.has(9000, 100));
+    assertEquals(0, r.at(300, 100));
   }
 
   @Test

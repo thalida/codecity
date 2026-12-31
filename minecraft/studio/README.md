@@ -50,6 +50,13 @@ come with wear, and a new street never looks older than its card says.
 `tools/sparkles.py` holds the shapes of the allays' sparkles. There are few on purpose, as many
 different ones look messy, so authors share them. Change them there and run `just mc-sparkles`: the mod counts how many the picture has.
 
+## The lobby
+
+`tools/lobby.py` draws the observatory a CodeCity world starts in, the garden and small islands around it, and the moon gate that leads back to it from every city.
+The atlas stands in its middle: an enchanting table named "Atlas", which the mod goes by, with shelves placed so the game's letters fly to it.
+The observatory's floor is the gem laid out like a medieval city's landing area, and each of its eight sides has windows in one of the gem's colors.
+Change them there and run `just mc-lobby`. They show in new worlds, and in a city once it is built again.
+
 ## Backs and sides
 
 `tools/backs.py` makes a building's back plain and its sides a little plainer, so you can tell

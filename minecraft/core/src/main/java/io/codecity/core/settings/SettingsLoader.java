@@ -8,6 +8,7 @@ import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.tree.TreeForm;
+import io.codecity.core.render.Island;
 import io.codecity.core.render.Plains;
 import java.io.IOException;
 import java.io.InputStream;
@@ -94,18 +95,6 @@ public final class SettingsLoader {
     return new StartArea(
         number(world, "PLAZA", "WIDTH") * BlockGrid.UNITS_PER_BLOCK,
         number(world, "PLAZA", "DEPTH") * BlockGrid.UNITS_PER_BLOCK);
-  }
-
-  public static LobbyLook lobby() {
-    String group = "LOBBY";
-    return new LobbyLook(
-        (int) number(world, group, "STREET"),
-        (int) number(world, group, "FIRST"),
-        (int) number(world, group, "APART"),
-        (int) number(world, group, "DEEP"),
-        (int) number(world, group, "LEAST"),
-        (int) number(world, group, "DOOR_HIGH"),
-        value(world, group, "FRAME").getAsString());
   }
 
   /** The gem at the start of a city. */
@@ -598,16 +587,35 @@ public final class SettingsLoader {
     return on ? BlockGrid.edge(number(world, "FOOTPRINT", "HALO_WIDTH")) : 0;
   }
 
-  /** How far the city's land goes past it on its map, as a share of the city's longest side. */
-  public static double worldGround() {
-    return number(world, "WORLD", "GROUND_BUFFER_PERCENT") / 100;
+  /** How level the land is around what is built, and how it ends. */
+  public static Plains.Land plains() {
+    return plains((int) number(world, "PLAINS", "LEVEL"), number(world, "WORLD", "GROUND_BUFFER_PERCENT"));
   }
 
-  /** How level the land is around what is built. */
-  public static Plains.Land plains() {
+  /** The land the lobby stands on. */
+  public static Plains.Land lobbyLand() {
+    String own = "LOBBY";
+    return plains((int) number(world, own, "LEVEL"), number(world, own, "GROUND"));
+  }
+
+  /** @param buffer how far it goes past what stands on it, in percent of its longest side */
+  private static Plains.Land plains(int level, double buffer) {
+    String own = "ISLAND";
     return new Plains.Land(
-        (int) number(world, "PLAINS", "LEVEL"),
-        (int) number(world, "PLAINS", "RISE"));
+        level,
+        (int) number(world, "PLAINS", "RISE"),
+        new Island.Look(
+            value(world, own, "ENABLED").getAsBoolean(), buffer / 100,
+            number(world, own, "IRREGULARITY"), number(world, own, "DEPTH"),
+            number(world, own, "ROUNDNESS"), number(world, own, "GRASS_THICKNESS"),
+            number(world, "UNDERSIDE", "CRYSTALS"),
+            number(world, "UNDERSIDE", "ROUGH"), number(world, "UNDERSIDE", "GROWTH"),
+            (int) number(world, "UNDERSIDE", "GLOW")));
+  }
+
+  /** How far past an island's edge people can fly. */
+  public static double wall() {
+    return number(world, "PLAINS", "WALL");
   }
 
   public static SkyChange skyChange() {
@@ -657,7 +665,8 @@ public final class SettingsLoader {
             "FLOWERS", number(world, own, "FLOWERS"),
             "GLOW", number(world, own, "GLOW"),
             "GRASS", number(world, own, "GRASS"),
-            "GLADES", number(world, own, "GLADES")),
+            "GLADES", number(world, own, "GLADES"),
+            "MOSS", number(world, own, "MOSS")),
         number(world, own, "CALM"),
         number(world, own, "DRIFTS"),
         number(world, own, "ERAS"));

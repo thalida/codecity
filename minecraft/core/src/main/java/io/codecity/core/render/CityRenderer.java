@@ -3,7 +3,6 @@ package io.codecity.core.render;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
-import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import java.util.ArrayList;
@@ -29,11 +28,12 @@ public final class CityRenderer {
   static final String LOT = "minecraft:coarse_dirt";
   private static final String PAVING = "minecraft:black_concrete";
   static final String GRASS = "minecraft:grass_block";
-  private static final String DIRT = "minecraft:dirt";
-  private static final String STONE = "minecraft:stone";
+  static final String DIRT = "minecraft:dirt";
+  static final String STONE = "minecraft:stone";
   private static final String BEDROCK = "minecraft:bedrock";
 
   private static final int DIRT_DEPTH = 3;
+  /** Where land that never ends goes down to. */
   static final int BOTTOM = -64;
 
   /** Slanted stripes around a building that couldn't be made, as this has to work without a pack. */
@@ -58,6 +58,7 @@ public final class CityRenderer {
   private final Predicate<CityBuilding> box;
   private final int reach;
   private final Plains plains;
+  private final Island island;
   private final Trees trees;
   private final Map<Long, Contents> chunks = new HashMap<>();
   private final Set<String> palette;
@@ -75,11 +76,13 @@ public final class CityRenderer {
     this.reach = land.reach();
     this.plains = new Plains(land, shape);
     this.trees = new Trees(city.trees(), look);
+    this.island = land.island().shown() ? new Island(standing(look), land.island(), shape) : null;
 
     Set<String> blocks =
         new TreeSet<>(
             List.of(ROAD, PLAZA, LOT, PAVING, GRASS, DIRT, STONE, BEDROCK));
     blocks.addAll(BARRIER);
+    blocks.addAll(Island.PALETTE);
     if (!city.trees().isEmpty()) blocks.addAll(Trees.palette(look));
     for (CityBuilding b : city.buildings()) {
       forEachChunk(b.base().grow(halo), key -> contents(key).buildings.add(b));
@@ -91,11 +94,22 @@ public final class CityRenderer {
     this.palette = Set.copyOf(blocks);
   }
 
+  /** Everything the land has to be under, up to the tips of the trees. */
+  private List<BlockRect> standing(TreeLook look) {
+    List<BlockRect> out = new ArrayList<>(List.of(city.plaza()));
+    for (CityStreet s : city.streets()) out.add(s.base());
+    for (CityBuilding b : city.buildings()) out.add(b.base());
+    for (CityTree t : city.trees())
+      out.add(new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1).grow(Trees.reach(t, look)));
+    return out;
+  }
+
   /** The land that belongs to the city, for its map. */
-  static BlockRect land(City city) {
+  public BlockRect land() {
+    if (island != null) return island.bounds();
     BlockRect r = city.bounds();
     int longest = Math.max(r.maxX() - r.minX(), r.maxZ() - r.minZ());
-    return r.grow((int) Math.round(longest * SettingsLoader.worldGround()));
+    return r.grow((int) Math.round(longest * plains.island().buffer()));
   }
 
   private Set<BlockRect> built(BlockRect chunk) {
@@ -167,13 +181,18 @@ public final class CityRenderer {
             x, z, natural[(z - chunkZ * CHUNK) * CHUNK + x - chunkX * CHUNK], built);
   }
 
+  private IntBinaryOperator landHeight(int chunkX, int chunkZ) {
+    IntBinaryOperator high = height(chunkX, chunkZ);
+    return (x, z) -> island == null || island.has(x, z) ? high.applyAsInt(x, z) : Relief.NOTHING;
+  }
+
   /** The city's land for its map, which is square, and some more all around. Slow. */
   public Relief relief(int more) {
-    BlockRect r = land(city);
+    BlockRect r = land();
     int half = Math.max(r.maxX() - r.minX(), r.maxZ() - r.minZ()) / 2 + more;
     int x = (r.minX() + r.maxX()) / 2;
     int z = (r.minZ() + r.maxZ()) / 2;
-    return Relief.of(new BlockRect(x - half, z - half, x + half, z + half), this::height);
+    return Relief.of(new BlockRect(x - half, z - half, x + half, z + half), this::landHeight);
   }
 
   private int[] ground(BlockRect chunk, Contents here, BlockSink out) {
@@ -199,10 +218,15 @@ public final class CityRenderer {
       int height = 0;
       heights[i] = BUILT;
       if (top[i] == null) {
+        if (island != null && !island.has(x, z)) continue;
         height = heights[i] = plains.height(x, z, natural[i], built);
         top[i] = GRASS;
       }
       out.set(x, height, z, top[i]);
+      if (island != null) {
+        island.under(x, height, z, out);
+        continue;
+      }
       for (int y = height - 1; y > BOTTOM; y--)
         out.set(x, y, z, y >= height - DIRT_DEPTH ? DIRT : STONE);
       out.set(x, BOTTOM, z, BEDROCK);
