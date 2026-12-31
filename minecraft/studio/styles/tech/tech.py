@@ -70,6 +70,8 @@ MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "m
 NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", "served", "drums", "crossed", "capsule", "workshop", "lift_house", "stair_house", "gallery", "rounded")
 BUILDINGS = every(NAMES, MOST)
 
+# What lies in the holes of an old road.
+HOLES = "andesite_slab"
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
 for name, p in PALETTES.items():

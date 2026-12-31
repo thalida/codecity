@@ -178,19 +178,27 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    `tools/write.py` does this for every style, and each palette says which blocks are behind the glass at each
    age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
-   clearly worn. 100 is the extreme: holes in the roof and walls, rotten timber.
-   That leaves room for the ages between. Even a ruin stands: nothing floats, and it still
-   shows its file's color.
-   A worn block stays close to the new one's color: sandstone wears to end stone bricks, never to
-   gray stone, and a wall only to blocks of its own hue (`WORN` in `styles/shared/packing.py`).
-   Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
-   building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
-   the ground, clear of windows and doors, and stone, brick and wood right around them turn
-   mossy. Moss also spreads over the walls (`GROWS` and `FAR`), but only from damp places: up from the
-   ground, and down from ledges and roof edges. Most walls stay clear, so the file color still shows
-   (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over
-   (Thalida). The mod leaves out anything that came with age and has nothing to hold on
-   to.
+   clearly worn, halfway to a ruin. 100 is the extreme: holes in the roof and walls, rotten timber.
+   Fresh, worn and very worn have to be easy to tell apart at a glance, on buildings, roads, gates and
+   everything else (Thalida). Between 50 and 100 a spot is only part of the way there, so a mild 50 makes
+   a very worn street look new: `harsher` in `tools/write.py` takes care of it for every style.
+   Even a ruin stands: nothing floats, and it still shows its file's color.
+   - **Lights go out** (Thalida). Nothing glows at 100, and `lit` in `tools/write.py` stops the drawing if
+     something does.
+   - **Old roads have holes** (Thalida): bare earth, and rubble half a block down that anyone can walk over
+     (`crumbled`, `BARE`, and `HOLES` in the style). Pieces of curb are gone too (`CURBS`).
+   - **Old gates have gaps** (Thalida) you can see through (`chipped`, `CHIPS`), but keep their shape. The mod
+     puts back any stone that something else still rests on (`Held.keep`).
+     A worn block stays close to the new one's color: sandstone wears to end stone bricks, never to
+     gray stone, and a wall only to blocks of its own hue (`WORN` in `styles/shared/packing.py`).
+     Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
+     building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
+     the ground, clear of windows and doors, and stone, brick and wood right around them turn
+     mossy. Moss also spreads over the walls (`GROWS` and `FAR`), but only from damp places: up from the
+     ground, and down from ledges and roof edges. Most walls stay clear, so the file color still shows
+     (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over
+     (Thalida). The mod leaves out anything that came with age and has nothing to hold on
+     to.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every
    building, whatever its style, so a pack never has to draw one. The file color on

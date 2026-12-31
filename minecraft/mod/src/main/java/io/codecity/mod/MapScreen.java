@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
@@ -10,7 +11,6 @@ import io.codecity.core.render.MapView;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
-import io.codecity.mod.pack.AirNames;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,7 +39,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,8 +55,8 @@ final class MapScreen extends Screen {
   private static final int FACE = 8;
   /** How much closer one notch of the mouse wheel is. */
   private static final double NOTCH = 1.25;
-  /** How big the game draws items, and the least room there has to be for the key. */
-  private static final int ITEM = 16;
+  /** How wide a pin is drawn, and the least room there has to be for the key. */
+  private static final int PIN = Card.Mark.PIN;
   private static final int LEAST_KEY = 140;
   private static KeyMapping key;
 
@@ -81,12 +80,15 @@ final class MapScreen extends Screen {
    * Something on the map to go to.
    *
    * @param name of the file or folder
+   * @param finds which of the marked places it is
+   * @param where the folder it is in, or empty
    * @param says what else there is to know about it, line by line
    * @param to the block that stands for it, or null if any it takes up does
    * @param on what it takes up on the map
    */
   private record Place(
-      String name, List<String> says, BlockRect at, MapTravel.Go to, MapView.Box on) {}
+      String name, String where, List<CityIcons.Kind> finds, List<String> says, BlockRect at,
+      MapTravel.Go to, MapView.Box on) {}
 
   /** What the mouse is on, which has a line around it, or null. */
   private Place on;
@@ -259,12 +261,15 @@ final class MapScreen extends Screen {
     if (icons == null) return null;
     MapView view = view(city);
     Explored explored = MapDrawer.explored(icons.world());
-    for (Mark m : marks(view, all(city), icons, explored)) {
-      if (Math.max(Math.abs(m.x - atX), Math.abs(m.y - atY)) > m.half) continue;
-      MapView.Box on = new MapView.Box(m.x - m.half, m.y - m.half, m.x + m.half, m.y + m.half);
+    for (Mark m : marks(view, all(city), icons, explored, dot())) {
+      MapView.Box on =
+          new MapView.Box(
+              m.x - m.wide / 2, m.y - m.wide * Card.Mark.PIN_HIGH, m.x + m.wide / 2, m.y);
+      if (away(on, atX, atY) > 0) continue;
       BlockRect at = m.find.at();
       if (m.find.kind() == CityIcons.Kind.PORTAL)
-        return new Place(icons.sign().name(), List.of(m.find.kind().says), at, null, on);
+        return new Place(
+            icons.sign().name(), "", List.of(m.find.kind()), List.of(), at, null, on);
       return Allays.trees().stream()
           .map(CityForest.Standing::tree)
           .filter(t -> CityMap.Tree.crown(t).equals(at))
@@ -297,14 +302,15 @@ final class MapScreen extends Screen {
     if (least > 0) {
       MapView.Box on = box(view, city.plaza(), 0);
       if (away(on, atX, atY) == 0)
-        return new Place(city.name(), List.of("Where you arrive"), city.plaza(), null, on);
+        return new Place(
+            city.name(), "", List.of(), List.of("Where you arrive"), city.plaza(), null, on);
     }
     for (CityIcons.Street s : icons.streets()) {
       MapView.Box on = box(view, s.road(), 0);
       double away = away(on, atX, atY);
       if (away >= least) continue;
-      List<String> says = s.isMain() ? List.of(s.kind()) : List.of("/" + s.folder(), s.kind());
-      best = new Place(s.name(), says, s.road(), null, on);
+      String where = s.isMain() ? "" : "/" + s.folder();
+      best = new Place(s.name(), where, List.of(), List.of(s.kind()), s.road(), null, on);
       least = away;
     }
     return best;
@@ -317,13 +323,12 @@ final class MapScreen extends Screen {
   private static Place file(CityIcons icons, BlockRect at, MapView.Box on) {
     CityIcons.Icon of =
         icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
-    if (of == null) return new Place("", List.of(), at, null, on);
-    List<String> says = new ArrayList<>(List.of("/" + of.folder()));
-    says.addAll(finds(icons, at));
+    if (of == null) return new Place("", "", List.of(), List.of(), at, null, on);
+    List<String> says = new ArrayList<>();
     String left = FileFacts.untouched(of.facts().edited(), LocalDate.now());
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
-    return new Place(of.file(), says, at, null, on);
+    return new Place(of.file(), "/" + of.folder(), icons.findsAt(at), says, at, null, on);
   }
 
   private Place tree(CityIcons icons, CityTree of, MapView.Box on) {
@@ -336,15 +341,10 @@ final class MapScreen extends Screen {
                         "Commit", FileFacts.made(commit), FileFacts.count(commit.files(), "file"))
                     .filter(s -> !s.isEmpty())
                     .collect(Collectors.joining(BETWEEN))));
-    says.addAll(finds(icons, at));
     String name = font.plainSubstrByWidth(commit.subject(), LONGEST);
     if (!name.equals(commit.subject())) name = name.strip() + "...";
-    return new Place(name, says, at, new MapTravel.Go(of.x(), of.z()), on);
-  }
-
-  /** What there is to find here, one to a line. */
-  private static List<String> finds(CityIcons icons, BlockRect at) {
-    return icons.finds().stream().filter(f -> f.at().equals(at)).map(f -> f.kind().says).toList();
+    return new Place(
+        name, "", icons.findsAt(at), says, at, new MapTravel.Go(of.x(), of.z()), on);
   }
 
   /** @param lean how far north its roof is drawn */
@@ -358,8 +358,8 @@ final class MapScreen extends Screen {
         x - Math.clamp(x, b.left(), b.right()), y - Math.clamp(y, b.top(), b.bottom()));
   }
 
-  /** One of the marks of what there is to find, in the map's dots. */
-  private record Mark(CityIcons.Find find, double x, double y, double half) {}
+  /** A pin of what there is to find, with its point at a spot on the map, in the map's dots. */
+  private record Mark(CityIcons.Find find, double x, double y, double wide) {}
 
   /** How big marks are, next to how big they are on the closest map. */
   private static double share(MapView view, MapView all) {
@@ -369,9 +369,12 @@ final class MapScreen extends Screen {
 
   /** Those that would cover each other are next to each other. */
   private static List<Mark> marks(
-      MapView view, MapView all, CityIcons icons, Explored explored) {
+      MapView view, MapView all, CityIcons icons, Explored explored, float dot) {
     if (!SettingsLoader.mapShowsPlaces()) return List.of();
-    double size = SettingsLoader.mapPlaceSize() * share(view, all);
+    double square = PIN / (dot * Minecraft.getInstance().getWindow().getGuiScale());
+    // Every square of a pin is a whole number of the screen's pixels, which keeps it sharp.
+    double size =
+        square * Math.max(1, Math.round(SettingsLoader.mapPlaceSize() * share(view, all) / square));
     List<Mark> out = new ArrayList<>();
     for (CityIcons.Find f : icons.finds()) {
       double blockX = (f.at().minX() + f.at().maxX()) / 2.0;
@@ -382,20 +385,18 @@ final class MapScreen extends Screen {
       if (!explored.has(blockX, blockZ)) continue;
       for (Mark m : out)
         if (Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) < size) x = m.x + size;
-      out.add(new Mark(f, x, y, size / 2));
+      out.add(new Mark(f, x, y, size));
     }
     return out;
   }
 
   private static void mark(GuiGraphicsExtractor g, Mark m) {
-    float size = (float) (2 * m.half / (ITEM + 4));
     g.pose().pushMatrix();
-    g.pose().translate((float) (MapDrawer.EDGE + m.x), (float) (MapDrawer.EDGE + m.y)).scale(size);
-    ItemStack item = AirNames.item(SettingsLoader.mapPlace(m.find.kind().name())).getDefaultInstance();
-    int edge = ITEM / 2 + 2;
-    g.fill(-edge, -edge, edge, edge, ARGB.opaque(SettingsLoader.mapMarkerColor()));
-    g.fill(1 - edge, 1 - edge, edge - 1, edge - 1, Card.INSIDE);
-    g.fakeItem(item, -ITEM / 2, -ITEM / 2);
+    g.pose().translate(
+        (float) (MapDrawer.EDGE + m.x - m.wide / 2),
+        (float) (MapDrawer.EDGE + m.y - m.wide * Card.Mark.PIN_HIGH));
+    g.pose().scale((float) m.wide / PIN);
+    Card.Mark.pin(g, m.find.kind());
     g.pose().popMatrix();
   }
 
@@ -407,14 +408,25 @@ final class MapScreen extends Screen {
     int to = left + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.right())) * dot());
     int under = top + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.bottom())) * dot());
     g.outline(from - 1, over - 1, to - from + 2, under - over + 2, WHITE);
-    List<Component> says = new ArrayList<>(List.of(Component.literal(p.name)));
-    p.says.forEach(l -> says.add(gray(l)));
-    if (SettingsLoader.mapTravels()) says.add(gray("Click to go there"));
-    g.setComponentTooltipForNextFrame(font, says, x, y);
+    if (SettingsLoader.mapTravels()) g.requestCursor(CursorTypes.POINTING_HAND);
+    List<Component> title = new ArrayList<>();
+    title.add(Component.literal(p.name).withStyle(ChatFormatting.BOLD));
+    if (!p.where.isEmpty()) title.add(detail(p.where));
+    MapTip.draw(
+        g, font,
+        List.of(
+            title,
+            p.finds.stream().map(f -> colored(f.says, f.color())).toList(),
+            p.says.stream().map(MapScreen::detail).toList()),
+        x, y);
   }
 
-  private static Component gray(String says) {
-    return Component.literal(says).withStyle(ChatFormatting.GRAY);
+  private static Component detail(String says) {
+    return colored(says, SettingsLoader.mapDetailColor());
+  }
+
+  private static Component colored(String says, int color) {
+    return Component.literal(says).withStyle(s -> s.withColor(ARGB.transparent(color)));
   }
 
   /** What the icons and the lines around buildings mean, beside the map where there is room. */
@@ -427,7 +439,7 @@ final class MapScreen extends Screen {
       for (CityIcons.Find f : icons.finds())
         places.add(
             Card.Row.main(
-                Card.Mark.item(SettingsLoader.mapPlace(f.kind().name())), f.kind().says, ""));
+                Card.Mark.pin(f.kind()), f.kind().says, ""));
     if (places.size() == 1) places.clear();
     List<Card.Row> styles = new ArrayList<>(List.of(Card.Row.heading("Styles by edit weeks")));
     List<Integer> from = icons.eras().eras().from();
@@ -495,15 +507,15 @@ final class MapScreen extends Screen {
     g.pose().pushMatrix();
     g.pose().translate(left, top).scale(dot());
     CityIcons icons = IconRenderer.here();
-    if (icons != null) marks(now, all, icons, MapDrawer.explored(world)).forEach(m -> mark(g, m));
+    if (icons != null) marks(now, all, icons, MapDrawer.explored(world), dot()).forEach(m -> mark(g, m));
     if (SettingsLoader.mapShowsFriends())
       for (FriendsSent.Friend f : Friends.here()) friend(g, now, f);
     you(g, now, share(now, all));
     g.pose().popMatrix();
     key(g);
     if (leaving >= 0) {
-      g.setComponentTooltipForNextFrame(
-          font, List.of(gray("On the way...")), g.mouseX(), g.mouseY());
+      MapTip.draw(
+          g, font, List.of(List.of(detail("On the way..."))), g.mouseX(), g.mouseY());
       return;
     }
     on = moved > STILL ? null : under(city, g.mouseX(), g.mouseY());

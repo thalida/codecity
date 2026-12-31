@@ -7,6 +7,8 @@ BUILDINGS={'hut':('o',grown('o',most=3)),'cottage':('g',grown('g')),'townhouse':
  'great_tower':('w',grown('w')),'manor':('l',grown('l',most=7)),
  'bothy':('bothy',grown('bothy',most=3)),'loft':('loft',grown('loft',most=3)),'slim_house':('gable',grown('gable')),'turret_house':('turret',grown('turret')),'inn':('inn',grown('inn',most=12))}
 import boards,street
+# What lies in the holes of an old road.
+HOLES = "cobblestone_slab"
 STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='

@@ -51,6 +51,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -285,7 +286,17 @@ public class CityWorldsGameTest {
               Block now = level.getBlockState(p).getBlock();
               if (mayGrow(s.getBlock(), level, p) && grew(level, p)) return;
               if (s.is(Blocks.GRASS_BLOCK) && !level.getBlockState(p).isAir()) return;
-              if (now != s.getBlock()) changed.merge(s.getBlock() + " to " + now, 1, Integer::sum);
+              if (now != s.getBlock())
+                changed.merge(
+                    s.getBlock()
+                        + " to "
+                        + now
+                        + " over "
+                        + level.getBlockState(p.below()).getBlock()
+                        + ", lit "
+                        + level.getBrightness(LightLayer.BLOCK, p),
+                    1,
+                    Integer::sum);
               else if (s.hasBlockEntity()
                   && !(s.getBlock() instanceof SignBlock)
                   && level.getBlockEntity(p) == null)

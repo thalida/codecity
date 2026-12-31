@@ -94,6 +94,23 @@ public final class Palette {
     rows.put(label, ages);
   }
 
+  /** The same without anything falling out, for the parts something else still rests on. */
+  public Palette unbroken() {
+    Palette out = new Palette(age, patch);
+    out.patches.putAll(patches);
+    out.sure.putAll(sure);
+    rows.forEach(
+        (label, ages) ->
+            out.rows.put(
+                label, comesWithAge(label) ? ages : ages.stream().map(Palette::filled).toList()));
+    return out;
+  }
+
+  private static List<Choice> filled(List<Choice> choices) {
+    List<Choice> left = choices.stream().filter(c -> !c.block().equals(AIR)).toList();
+    return left.isEmpty() ? choices : left;
+  }
+
   /** Whether a new building can go without it, because it gathers there with age. */
   public boolean comesWithAge(String label) {
     List<Choice> brandNew = rows.getOrDefault(label, List.of(List.of())).getFirst();

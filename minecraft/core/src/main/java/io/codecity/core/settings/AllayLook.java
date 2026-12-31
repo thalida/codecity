@@ -15,6 +15,8 @@ import io.codecity.core.tree.Swoop;
  * @param low how high the lowest ones fly, as a share of their tree's height
  * @param near how close the closest ones circle, where 1 just clears the leaves they pass
  * @param tilt how far their paths can lean, in degrees
+ * @param narrow how wide a path is at least, as a share of its tree at its widest
+ * @param rise how far a leaning one goes up and down, as a share of its tree's height
  * @param trees how many trees have theirs drawn at once
  * @param line how thick the ring along the path of one is, in blocks, or 0 for none
  * @param ring how solid that ring is, from 0 to 1
@@ -34,7 +36,8 @@ import io.codecity.core.tree.Swoop;
 public record AllayLook(
     boolean shown, double least, double most, double speed, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double tilt, int trees, double line, double ring, double dash,
+    double near, double far, double tilt, double narrow, double rise,
+    int trees, double line, double ring, double dash,
     double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
     double dim, double lit, double white, double hues, double drift) {
 

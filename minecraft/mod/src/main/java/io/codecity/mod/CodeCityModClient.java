@@ -17,6 +17,7 @@ public final class CodeCityModClient implements ClientModInitializer {
     CityTitle.start();
     ArrivalShimmer.start();
     AtlasScreen.start();
+    Journey.start();
     CityPicture.start();
     Friends.start();
     Allays.start();

@@ -20,7 +20,7 @@ def big_screen():
 
 PIECES = pieces(big_screen)
 ROWS = {
-    "picture": {"patch": 1, 0: ["sea_lantern"], 50: [("sea_lantern", 80), ("gray_concrete", 20)], 100: [("sea_lantern", 25), ("black_concrete", 75)]},
+    "picture": {"patch": 1, 0: ["sea_lantern"], 50: [("sea_lantern", 55), ("gray_concrete", 45)], 100: ["black_concrete"]},
     "board frame": {0: ["black_concrete"], 100: [("black_concrete", 80), ("gray_concrete", 20)]},
     "board light": board_lights("pearlescent_froglight"),
 }

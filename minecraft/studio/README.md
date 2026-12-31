@@ -50,6 +50,12 @@ come with wear, and a new street never looks older than its card says.
 `tools/sparkles.py` holds the shapes of the allays' sparkles. There are few on purpose, as many
 different ones look messy, so authors share them. Change them there and run `just mc-sparkles`: the mod counts how many the picture has.
 
+## Symbols on the map
+
+The pins on the big map have symbols from [Pixelarticons](https://pixelarticons.com) (MIT license,
+`symbols/LICENSE`). To add one, put its SVG file in `symbols/` and run `just mc-symbols`: it fills in
+its shape, draws the picture for the mod and adds it to the choices in the editor. Pick ones that are easy to read when tiny.
+
 ## The lobby
 
 `tools/lobby.py` draws the observatory a CodeCity world starts in, the paths, flower beds and small islands around it (the land itself is the same as a city's), the moon gate that leads back to it from every city, and the bench that stands wherever a city has a good view.

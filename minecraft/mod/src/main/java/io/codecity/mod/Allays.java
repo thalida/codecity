@@ -239,9 +239,11 @@ public final class Allays {
       double wide = Mth.lerp(own.nextDouble(), look.near(), look.far());
       double high = tree.height() * Mth.lerp(own.nextDouble(), look.low(), look.high());
       double tilt = Math.toRadians(look.tilt() * (2 * own.nextDouble() - 1));
-      Orbit orbit = Orbit.around(parts, high, tilt, own.nextDouble(2 * Math.PI));
+      Orbit orbit = Orbit.around(
+          parts, high, tilt, own.nextDouble(2 * Math.PI), look.narrow(),
+          look.rise() * tree.height());
       orbit = orbit.times(wide, size(look, who));
-      out.add(new Path(who, orbit, look.swoop(tilt), phase, own.nextBoolean() ? 1 : -1));
+      out.add(new Path(who, orbit, look.swoop(orbit.tilt()), phase, own.nextBoolean() ? 1 : -1));
     }
     return out;
   }

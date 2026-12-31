@@ -43,7 +43,7 @@ final class Card {
   private static final int PANEL_HIGH = 32;
   private static final int CORNER = 4;
   static final int INSIDE = 0xFF212121;
-  private static final int EDGE = 8;
+  static final int EDGE = 8;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
 
@@ -58,9 +58,14 @@ final class Card {
   /**
    * A picture in the left column.
    *
+   * @param size how wide it is
    * @param draw draws it from its upper left corner on
    */
-  record Mark(int size, Consumer<GuiGraphicsExtractor> draw) {
+  record Mark(int size, double high, Consumer<GuiGraphicsExtractor> draw) {
+    Mark(int size, Consumer<GuiGraphicsExtractor> draw) {
+      this(size, size, draw);
+    }
+
     /** A square ring, like the one around a building on the map. */
     static Mark ring(int color) {
       return new Mark(
@@ -78,6 +83,42 @@ final class Card {
     private static final float ALLAY_TURNS = -25;
     /** How many blocks fit in the room for an allay, with wings and all. */
     private static final float ALLAY_BLOCKS = 0.8f;
+
+    /** How wide a pin is, and how high with its point. */
+    static final int PIN = 16;
+    static final double PIN_HIGH = 19.0 / PIN;
+    /** How big its symbol is with the room around it, so one square of it is one of the pin's. */
+    private static final int SYMBOL = 12;
+
+    /** What marks a place on the map: a pin in a color nothing else there has. */
+    static Mark pin(CityIcons.Kind kind) {
+      return new Mark(
+          PIN, PIN * PIN_HIGH, g -> pin(g, kind));
+    }
+
+    /** At its own size, from the upper left corner on. Its point is in the middle at the bottom. */
+    static void pin(GuiGraphicsExtractor g, CityIcons.Kind kind) {
+      pin(g, 0, AROUND);
+      pin(g, 1, kind.color());
+      String symbol = SettingsLoader.mapPlace(kind.name());
+      int in = (PIN - SYMBOL) / 2;
+      g.blit(
+          GuiPipeline.TEXTURED, CodeCityMod.id("textures/symbols/" + symbol + ".png"), in, in, 0, 0,
+          SYMBOL, SYMBOL, SYMBOL, SYMBOL,
+          ARGB.scaleRGB(kind.color(), (float) SettingsLoader.mapSymbolShade()));
+    }
+
+    /** @param in how far inside its edge */
+    private static void pin(GuiGraphicsExtractor g, int in, int color) {
+      double round = PIN / 2.0;
+      for (int y = in; y < PIN * PIN_HIGH - 1.5 * in; y++) {
+        double off = y + 0.5 - round;
+        double circle = Math.sqrt(Math.max(0, (round - in) * (round - in) - off * off));
+        int half = (int) Math.round(Math.max(circle, off < 0 ? 0 : PIN * PIN_HIGH - 1.5 * in - y));
+        half = (int) Math.min(half, round - in);
+        g.fill(PIN / 2 - half, y, PIN / 2 + half, y + 1, color);
+      }
+    }
 
     /** One of the icons of files, on its badge. */
     static Mark sheet(String icon, int color) {
@@ -248,6 +289,12 @@ final class Card {
       return new Row(mark, says, more, SettingsLoader.fileCardInk(), 1, null, false);
     }
 
+    /** That something is one of the places the map marks, in the color it marks them in. */
+    static Row find(CityIcons.Kind kind) {
+      return new Row(
+          Mark.pin(kind), kind.says, "", kind.color(), 1, null, false);
+    }
+
     /** @param room how long it can be, in the font's own pixels. What comes after stays whole */
     private Row within(double room) {
       if (bar != null) return this;
@@ -266,12 +313,20 @@ final class Card {
     /** How high it is with letters this many times as big. */
     private int high(float bigger) {
       // A taller picture reaches a bit over and under its line, so lines stay evenly apart.
-      return bar != null ? bar.high() + 2 : (int) Math.ceil(LINE * bigger);
+      if (bar != null) return bar.high() + 2;
+      // Except one that would touch the next.
+      double least = mark != null && mark.high > COLUMN ? mark.high : 0;
+      return (int) Math.ceil(Math.max(LINE * bigger, least));
     }
   }
 
   /** A line where it goes, from the first line on. */
-  private record Placed(Row row, float bigger, int y, int high) {}
+  private record Placed(Row row, float bigger, int y, int high) {
+    /** Where its picture starts. Letters have a pixel of room over them and two under. */
+    double markAt() {
+      return y + (high - row.mark.high) / 2 - 1;
+    }
+  }
 
   /** How long every line can be, in the font's own pixels for one of this size. */
   static double line(int room, double size) {
@@ -312,6 +367,7 @@ final class Card {
       int apart = between + (int) Math.round(LINE * SettingsLoader.fileCardRoom());
       List<Placed> lines = new ArrayList<>();
       int y = 0;
+      double lowest = 0;
       for (List<Row> part : side.parts) {
         if (part.isEmpty()) continue;
         if (y > 0) y += apart;
@@ -319,7 +375,9 @@ final class Card {
           if (row != part.getFirst()) y += between;
           float bigger = beside(row.size, text);
           Row fits = row.within(most / bigger);
-          lines.add(new Placed(fits, bigger, y, row.high(bigger)));
+          Placed line = new Placed(fits, bigger, y, row.high(bigger));
+          lines.add(line);
+          if (row.mark != null) lowest = Math.max(lowest, line.markAt() + row.mark.high);
           y += row.high(bigger);
         }
         // Every part ends with its letters, so the room after each is the same.
@@ -328,7 +386,9 @@ final class Card {
       // Next to the first line that is about the thing itself.
       int icon = lines.stream().filter(p -> !p.row.heading).findFirst().map(Placed::y).orElse(0);
       return new Laid(
-          side.icon, icon, lines, 2 * EDGE + Math.max(side.icon == null ? 0 : icon + COLUMN, y));
+          side.icon, icon, lines,
+          2 * EDGE
+              + (int) Math.ceil(Math.max(side.icon == null ? 0 : icon + COLUMN, Math.max(y, lowest))));
     }
 
     /** Leaves out the last lines of its longest part until it is no higher than this. */
@@ -354,11 +414,8 @@ final class Card {
       if (icon != null) at(g, 0, iconY, 1, icon.draw);
       for (Placed p : lines) {
         Mark mark = p.row.mark;
-        if (mark != null) {
-          // Letters have a pixel of room over them and two under.
-          float over = (p.high - mark.size) / 2f - 1;
-          at(g, (COLUMN - mark.size) / 2f, p.y + over, 1, mark.draw);
-        }
+        if (mark != null)
+          at(g, (COLUMN - mark.size) / 2f, (float) p.markAt(), 1, mark.draw);
         at(
             g, p.row.heading ? 0 : COLUMN + GAP, p.y + (p.row.bar == null ? (p.high - LINE * p.bigger) / 2 : 0),
             p.row.bar == null ? p.bigger : 1,

@@ -665,7 +665,7 @@ ROWS = gem_rows("concrete_powder") | {
     "small crystals": {100: ["small_amethyst_bud"]},
     "hanging flower": {100: ["air"]},
     "glow vines": {"patch": 3, 0: [("cave_vines_plant[berries=true]", 60), ("air", 40)], 50: [("cave_vines_plant[berries=true]", 35), ("cave_vines_plant[berries=false]", 25), ("air", 40)], 100: [("pale_hanging_moss", 60), ("air", 40)]},
-    "glow lichen": {"patch": 2, 0: [("glow_lichen", 35), ("air", 65)], 50: [("glow_lichen", 45), ("air", 55)], 100: [("glow_lichen", 60), ("air", 40)]},
+    "glow lichen": {"patch": 2, 0: [("glow_lichen", 35), ("air", 65)], 50: [("glow_lichen", 20), ("air", 80)], 100: ["air"]},
     "mushrooms": {"patch": 1, 0: [("brown_mushroom", 35), ("red_mushroom", 30), ("air", 35)]},
     "road inlay": mossy(["cobbled_deepslate"], [("cobbled_deepslate", 100)], [("cobbled_deepslate", 60), ("tuff", 40)]),
     "wayside plants": {

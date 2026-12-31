@@ -79,4 +79,47 @@ public class BuilderGameTest {
     t.assertTrue(read.bulk().across()[0][0] == 1, "measured wrong");
     t.succeed();
   }
+
+  /** A gap in a thin leg stays closed, or the whole arch over it would be gone too. */
+  @GameTest
+  public void whatHoldsSomethingUpNeverWearsAway(GameTestHelper t) {
+    var stone = Blocks.STONE.defaultBlockState();
+    var air = Blocks.AIR.defaultBlockState();
+    var whole = new LinkedHashMap<BlockPos, BlockState>();
+    for (int y = 0; y < 6; y++) whole.put(new BlockPos(0, y, 0), stone);
+    whole.put(new BlockPos(1, 5, 0), stone);
+    whole.put(new BlockPos(1, 0, 0), stone);
+    var worn = new LinkedHashMap<>(whole);
+    for (BlockPos gap : List.of(new BlockPos(0, 2, 0), new BlockPos(0, 3, 0), new BlockPos(1, 0, 0)))
+      worn.put(gap, air);
+    Held.keep(worn, whole, Set.of());
+    Held.drop(worn, Set.of());
+    for (int y = 0; y < 6; y++)
+      t.assertTrue(worn.get(new BlockPos(0, y, 0)) == stone, "nothing at " + y);
+    t.assertTrue(worn.get(new BlockPos(1, 5, 0)) == stone, "the arch is gone");
+    t.assertTrue(worn.get(new BlockPos(1, 0, 0)) == air, "closed a gap that nothing rests on");
+    t.succeed();
+  }
+
+  /** One of two legs would still hold the beam, but the rest of the other would dangle from it. */
+  @GameTest
+  public void noLegDanglesOverAGap(GameTestHelper t) {
+    var stone = Blocks.STONE.defaultBlockState();
+    var air = Blocks.AIR.defaultBlockState();
+    var whole = new LinkedHashMap<BlockPos, BlockState>();
+    for (int y = 0; y < 5; y++)
+      for (int x : new int[] {0, 4, 5}) whole.put(new BlockPos(x, y, 0), stone);
+    for (int x = 0; x < 6; x++) whole.put(new BlockPos(x, 5, 0), stone);
+    whole.put(new BlockPos(2, 4, 0), stone);
+    var worn = new LinkedHashMap<>(whole);
+    BlockPos thin = new BlockPos(0, 1, 0);
+    BlockPos chip = new BlockPos(4, 2, 0);
+    BlockPos hangs = new BlockPos(2, 4, 0);
+    for (BlockPos gap : List.of(thin, chip, hangs)) worn.put(gap, air);
+    Held.keep(worn, whole, Set.of());
+    t.assertTrue(worn.get(thin) == stone, "a gap right through a leg");
+    t.assertTrue(worn.get(chip) == air, "closed a gap in only a part of a leg");
+    t.assertTrue(worn.get(hangs) == air, "put back what only hung there");
+    t.succeed();
+  }
 }

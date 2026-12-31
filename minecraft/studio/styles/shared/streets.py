@@ -294,7 +294,7 @@ def gem_rows(material):
     """What age does to the gem's colors: glass clouds over, the ground fades, and the lights over it dim."""
     clouded = lambda c: {"patch": 1, 0: [c], 50: [(c, 85), ("gray_stained_glass", 15)], 100: [(c, 60), ("gray_stained_glass", 40)]}
     faded = lambda c, old: {"patch": 3, 0: [c], 50: [(c, 80), (old, 20)], 100: [(c, 35), (old, 65)]}
-    lit = {0: ["light[level=15]"], 50: ["light[level=13]"], 100: ["light[level=9]"]}
+    lit = {0: ["light[level=15]"], 50: ["light[level=11]"], 100: ["light[level=4]"]}
     floor = {label: faded(new, f"{c}_terracotta") for c, (new, label) in zip(GEM_COLORS, gem_floor(material))}
     return {label: clouded(glass) for glass, label in GEM_SIDES} | floor | {OVER[1]: lit, INSIDE[1]: bulbs(INSIDE[0])}
 
@@ -479,20 +479,20 @@ def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
 
 
 def lanterns():
-    """A lantern burns lower and blue as its road gets old."""
-    return {"patch": 1, 0: ["lantern"], 50: [("lantern", 40), ("soul_lantern", 60)], 100: ["soul_lantern"]}
+    """A lantern burns lower and blue as its road gets old, and in the end nobody lights or keeps it."""
+    return {"patch": 1, 0: ["lantern"], 50: [("lantern", 30), ("soul_lantern", 45), ("air", 25)], 100: ["air"]}
 
 
 def bulbs(new):
-    """The same for a block of light: copper bulbs dim as they weather, and some go out."""
+    """The same for a block of light: copper bulbs dim as they weather, then all go out."""
     weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
-    return {"patch": 1, 0: [new], 50: [(new, 60), (weathered, 40)], 100: [(new, 5), (weathered, 25), (oxidized + "true]", 35), (oxidized + "false]", 35)]}
+    return {"patch": 1, 0: [new], 50: [(new, 25), (weathered, 30), (oxidized + "true]", 20), (oxidized + "false]", 25)], 100: [oxidized + "false]"]}
 
 
 def board_lights(new):
     """The same for the frame of a billboard, which goes dark sooner, like the picture in it."""
     weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
-    return {"patch": 1, 0: [new], 50: [(weathered, 30), (oxidized + "true]", 35), (oxidized + "false]", 35)], 100: [(oxidized + "true]", 10), (oxidized + "false]", 90)]}
+    return {"patch": 1, 0: [new], 50: [(weathered, 30), (oxidized + "true]", 35), (oxidized + "false]", 35)], 100: [oxidized + "false]"]}
 
 
 def thing(wide, deep, blocks, often=1):

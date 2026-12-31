@@ -248,9 +248,16 @@ Lamps glow in the color a pack gives them (`light`).
 one: the river of stars brightens while the other stars fade, and back. The `SKY_CHANGE` settings say how much and how
 fast.
 
+**On the way to a city** a bar like the ones of bosses shows how far it is, from picking a repo until arriving, in the atlas and out
+of it (`Journey`). A light on it always moves, so a slow step never looks stuck.
+
+**Places** such as the oldest file or the biggest commit are pins on the map that M opens, with a
+color for each type of place: files, commits and the portal. The cards of their buildings and trees name them in the same color.
+
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
-near a player and takes them away again, so none are ever saved. They keep a block off walls, and
-`BatRendererMixin` lights them, as they are as dark as the sky.
+near a player and takes them away again, so none are ever saved. They keep a block off walls.
+
+**Snow** on winter trees never melts beside a lamp (`SnowMixin`), as no new snow ever falls.
 
 **The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
 drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the

@@ -10,8 +10,10 @@ import java.util.Collection;
  * @param high how high its middle is
  * @param tilt how far it leans, in radians
  * @param way where it is level, as an angle around the vertical
+ * @param rise how far it may go up and down from its middle
  */
-public record Orbit(double x, double z, double far, double high, double tilt, double way) {
+public record Orbit(
+    double x, double z, double far, double high, double tilt, double way, double rise) {
   /** How often it is widened for what a wider one passes. Leaning ones soon settle. */
   private static final int TRIES = 8;
 
@@ -20,17 +22,37 @@ public record Orbit(double x, double z, double far, double high, double tilt, do
 
   public record Place(double x, double y, double z) {}
 
-  /** The closest one that clears every part of the tree it passes. */
-  public static Orbit around(Collection<Spot> tree, double high, double tilt, double way) {
-    Orbit now = new Orbit(0, 0, 1, high, tilt, way);
-    for (int i = 0; i < TRIES; i++) now = now.widened(tree).lifted();
+  /**
+   * The closest one that clears every part of the tree it passes, and fits the tree as a whole.
+   *
+   * @param narrow how wide it is at least, as a share of the tree at its widest
+   * @param rise how far it goes up and down at most, so a wide one leans less
+   */
+  public static Orbit around(
+      Collection<Spot> tree, double high, double tilt, double way, double narrow, double rise) {
+    double least = Math.max(1, narrow * widest(tree));
+    Orbit now = new Orbit(0, 0, least, high, tilt, way, rise).leveled();
+    for (int i = 0; i < TRIES; i++) now = now.widened(tree).leveled().lifted();
     return now;
+  }
+
+  /** Half of how wide a tree is at its widest, from any side. */
+  private static double widest(Collection<Spot> tree) {
+    var x = tree.stream().mapToDouble(Spot::x).summaryStatistics();
+    var z = tree.stream().mapToDouble(Spot::z).summaryStatistics();
+    return tree.isEmpty() ? 0 : (Math.max(x.getMax() - x.getMin(), z.getMax() - z.getMin()) + 1) / 2;
+  }
+
+  /** Leaning no more than its rise allows. */
+  private Orbit leveled() {
+    double most = Math.asin(Math.min(1, rise / far));
+    return new Orbit(x, z, far, high, Math.clamp(tilt, -most, most), way, rise);
   }
 
   /** As high as it has to be for its lowest side to stay over the ground. */
   private Orbit lifted() {
     double least = LOWEST + far * Math.abs(Math.sin(tilt));
-    return new Orbit(x, z, far, Math.max(high, least), tilt, way);
+    return new Orbit(x, z, far, Math.max(high, least), tilt, way, rise);
   }
 
   private Orbit widened(Collection<Spot> tree) {
@@ -55,12 +77,12 @@ public record Orbit(double x, double z, double far, double high, double tilt, do
         most = Math.max(
             most, Math.hypot(Math.abs(s.x() - midX) + 0.5, Math.abs(s.z() - midZ) + 0.5));
     // Never narrower again, or one that was lifted past some leaves could sink back into them.
-    return new Orbit(midX, midZ, Math.max(far, most), high, tilt, way);
+    return new Orbit(midX, midZ, Math.max(far, most), high, tilt, way, rise);
   }
 
   /** The same one so many times wider, with room for half of whatever flies along it. */
   public Orbit times(double wider, double size) {
-    return new Orbit(x, z, far * wider + size / 2, high, tilt, way).lifted();
+    return new Orbit(x, z, far * wider + size / 2, high, tilt, way, rise).leveled().lifted();
   }
 
   /** Where it is lowest, in radians. */

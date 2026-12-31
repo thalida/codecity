@@ -32,6 +32,8 @@ import java.util.TreeMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -168,6 +170,72 @@ public class CityBuildingsGameTest {
             }
           }
     t.assertTrue(hung[0] > 0, "no pictures");
+    t.succeed();
+  }
+
+  /** An old gate has gaps, but it is as wide and as high as a new one, and nothing on it floats. */
+  @GameTest
+  public void everyOldGateHasGapsAndStillStands(GameTestHelper t) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style) {
+        // Together, since the smallest gate is so few blocks that some keep them all.
+        int[] all = new int[2];
+        for (var tier : SettingsLoader.worldLayout().tiers()) {
+          int wide = BlockGrid.edge(tier.width());
+          int[] stones = new int[2];
+          int[] tops = new int[2];
+          Set<BlockPos> built = new HashSet<>();
+          for (int old = 0; old < 2; old++) {
+            Ground road = new Ground(wide, 40, 100 * old, 0);
+            String name = pack.piece(Use.STREET, road).orElseThrow();
+            for (var b :
+                pack.lay(name, road, Optional.empty(), new Builder(blocks)).blocks().entrySet()) {
+              // Curbs and what lies on the road are lower than this, and lights go out with age.
+              if (b.getKey().getY() < 2 || b.getValue().isAir()) continue;
+              if (old == 0 && b.getValue().getLightEmission() == 0) built.add(b.getKey());
+              if (!built.contains(b.getKey())) continue;
+              stones[old]++;
+              tops[old] = Math.max(tops[old], b.getKey().getY());
+            }
+          }
+          String what =
+              pack.draft().name() + " " + wide + " wide: " + stones[0] + " blocks, then " + stones[1];
+          if (tops[0] < 3) continue;
+          for (int old = 0; old < 2; old++) all[old] += stones[old];
+          t.assertTrue(stones[1] > 0.6 * stones[0], what);
+          t.assertTrue(
+              tops[1] >= tops[0] - 2, what + ", from " + tops[0] + " to " + tops[1] + " high");
+        }
+        t.assertTrue(
+            all[1] < 0.98 * all[0], pack.draft().name() + ": " + all[0] + ", then " + all[1]);
+      }
+    t.succeed();
+  }
+
+  /** Nothing on a road floats over a hole in it. */
+  @GameTest
+  public void nothingFloatsOverAHoleInARoad(GameTestHelper t) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    int holes = 0;
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (var tier : SettingsLoader.worldLayout().tiers())
+          for (int seed = 0; seed < 5; seed++) {
+            Ground road = new Ground(BlockGrid.edge(tier.width()), 40, 100, seed);
+            String name = pack.piece(Use.STREET, road).orElseThrow();
+            var laid = pack.lay(name, road, Optional.empty(), new Builder(blocks)).blocks();
+            for (var b : laid.entrySet()) {
+              if (b.getKey().getY() != -1 || !b.getValue().hasProperty(SlabBlock.TYPE)) continue;
+              if (b.getValue().getValue(SlabBlock.TYPE) != SlabType.BOTTOM) continue;
+              holes++;
+              BlockState over = laid.get(b.getKey().above());
+              t.assertTrue(
+                  over == null || over.isAir() || over.is(Blocks.LIGHT),
+                  pack.draft().name() + " has " + over + " over a hole at " + b.getKey());
+            }
+          }
+    t.assertTrue(holes > 100, "only " + holes + " holes");
     t.succeed();
   }
 

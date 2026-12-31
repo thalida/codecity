@@ -164,6 +164,8 @@ public final class LookAround implements FabricClientGameTest {
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
+    // Clicking on another window would open the game menu over the pictures.
+    game.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
     if (System.getProperty("codecity.look.only", "").equals("start")) {
       start(game);
       return;
@@ -454,11 +456,18 @@ public final class LookAround implements FabricClientGameTest {
   /** The card about a file, seen from the front, one side and the back of its building. */
   private static void cards(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+    // What someone looks at under the city's name has no card until they look away.
+    game.waitFor(mc -> CityTitle.isShown(), WAIT_TICKS);
+    game.waitFor(mc -> !CityTitle.isShown(), WAIT_TICKS);
     // The one with the most room around it, or others would be in the way.
     List<CityBuilding> all = world.getServer().computeOnServer(LookAround::city).buildings();
+    CityIcons here = game.computeOnClient(mc -> IconRenderer.here());
     CityBuilding b =
         all.stream()
             .filter(o -> !o.lot())
+            .filter(o -> !here.findsAt(o.base()).isEmpty())
+            // Any higher and its middle is too far away for a card.
+            .filter(o -> o.height() < SettingsLoader.fileCardDistance(false))
             .max(Comparator.comparingDouble(o -> room(o, all)))
             .orElseThrow();
     CityIcons.Icon file =
@@ -2548,6 +2557,11 @@ public final class LookAround implements FabricClientGameTest {
       click(game, w -> w.getMessage().getString().equals("Add"));
       game.waitTicks(10);
       shoot(game, "lobby-atlas-going");
+      // A city the server still has is there at once, and Escape would open the game menu.
+      if (game.computeOnClient(mc -> mc.gui.screen() instanceof AtlasScreen))
+        game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      game.waitTicks(3);
+      picture(game, "lobby-going");
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
       game.waitTicks(60);

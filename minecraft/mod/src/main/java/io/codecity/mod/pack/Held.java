@@ -1,10 +1,14 @@
 package io.codecity.mod.pack;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +62,76 @@ public final class Held {
     hanging.removeAll(meant);
     clear(blocks, hanging);
     clear(blocks, unhung(blocks));
+  }
+
+  /**
+   * Puts back what has worn away between something and what held it, a little at a time, so the rest
+   * of the holes stay.
+   *
+   * @param whole the same blocks before any fell out
+   * @param meant what was drawn hanging, which needs no hold
+   */
+  public static void keep(
+      Map<BlockPos, BlockState> blocks, Map<BlockPos, BlockState> whole, Set<BlockPos> meant) {
+    for (Set<BlockPos> leg : legs(whole))
+      if (leg.stream().allMatch(p -> blocks.containsKey(p) && !solid(blocks.get(p))))
+        leg.forEach(p -> blocks.put(p, whole.get(p)));
+    while (true) {
+      Set<BlockPos> hanging = loose(blocks);
+      hanging.removeAll(meant);
+      Map<BlockPos, BlockState> back = new HashMap<>();
+      for (BlockPos p : hanging)
+        for (Direction d : Direction.values()) {
+          BlockPos to = p.relative(d);
+          BlockState was = whole.get(to);
+          if (was != null && solid(was) && blocks.containsKey(to) && !solid(blocks.get(to)))
+            back.put(to, was);
+        }
+      if (back.isEmpty()) return;
+      blocks.putAll(back);
+    }
+  }
+
+  /**
+   * Every slice of what goes from the ground up to something over it. Without all of one, what is
+   * over it would dangle, even where it holds on to something else.
+   */
+  private static List<Set<BlockPos>> legs(Map<BlockPos, BlockState> blocks) {
+    TreeMap<Integer, Set<BlockPos>> rows = new TreeMap<>();
+    blocks.forEach(
+        (p, s) -> {
+          if (solid(s)) rows.computeIfAbsent(p.getY(), y -> new HashSet<>()).add(p);
+        });
+    List<Set<BlockPos>> out = new ArrayList<>();
+    Set<BlockPos> under = new HashSet<>();
+    int row = 0;
+    for (; rows.containsKey(row); row++) {
+      Set<BlockPos> over = rows.getOrDefault(row + 1, Set.of());
+      Set<BlockPos> left = new HashSet<>(rows.get(row));
+      Set<BlockPos> standing = new HashSet<>();
+      while (!left.isEmpty()) {
+        Set<BlockPos> slice = slice(left);
+        if (row > 0 && slice.stream().noneMatch(p -> under.contains(p.below()))) continue;
+        standing.addAll(slice);
+        if (slice.stream().anyMatch(p -> over.contains(p.above()))) out.add(slice);
+      }
+      under.clear();
+      under.addAll(standing);
+    }
+    return out;
+  }
+
+  /** Takes out all that is joined to one of them in the same row. */
+  private static Set<BlockPos> slice(Set<BlockPos> left) {
+    Set<BlockPos> out = new HashSet<>();
+    Deque<BlockPos> next = new ArrayDeque<>(Set.of(left.iterator().next()));
+    while (!next.isEmpty()) {
+      BlockPos p = next.remove();
+      if (!left.remove(p)) continue;
+      out.add(p);
+      Direction.Plane.HORIZONTAL.forEach(d -> next.add(p.relative(d)));
+    }
+    return out;
   }
 
   static void clear(Map<BlockPos, BlockState> blocks, Set<BlockPos> gone) {

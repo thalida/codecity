@@ -6,6 +6,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import boards  # noqa: E402
 import street  # noqa: E402
+from streets import lanterns  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
 
 AIR = [
@@ -49,7 +50,7 @@ ROWS = {
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
     "porch floor": worn("spruce_planks", ("spruce_planks", 75), ("dark_oak_planks", 25), gone=(("spruce_planks", 45), ("dark_oak_planks", 30), ("coarse_dirt", 25))),
     "path": worn("smooth_stone", ("smooth_stone", 65), ("andesite", 35), gone=(("smooth_stone", 15), ("andesite", 50), ("cobblestone", 35))),
-    "lamp": {100: ["air"]},
+    "lamp": lanterns(),
     "tame vines": street.ROWS["tame vines"],
     "glowing pot": {
         "patch": 1,
@@ -136,6 +137,8 @@ NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block",
 OFTEN = {"terrace": 6, "porch_house": 6, "bay_house": 6, "bay_house_low": 6, "corner_block": 6, "flats": 6, "kiosk": 1}
 BUILDINGS = {n: (src, about | {"frequency": OFTEN.get(n, 2)}) for n, (src, about) in every(NAMES, MOST).items()}
 
+# What lies in the holes of an old road.
+HOLES = "mud_brick_slab"
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
 for name, p in PALETTES.items():

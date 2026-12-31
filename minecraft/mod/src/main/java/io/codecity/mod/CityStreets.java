@@ -48,6 +48,8 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.LeafLitterBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 
 /** What the packs lay on one city's streets, each piece made when a chunk under it is drawn. */
@@ -551,10 +553,26 @@ final class CityStreets {
                   BlockPos to = at.place(from).above(CityBuildings.STREET);
                   if (!state.isAir()) put(out, to, state.rotate(at.turn()));
                 });
+        level(p, road, x, z, size, out);
         BlockPos.betweenClosed(x, 0, z, x + size.getZ() - 1, 0, z + size.getX() - 1)
             .forEach(b -> taken.add(b.immutable()));
         break;
       }
+  }
+
+  /** Fills the holes in the paving under something that stands there. */
+  private static void level(
+      Piece p, Map<BlockPos, BlockState> road, int x, int z, Vec3i size,
+      Map<Long, List<Spot>> out) {
+    BlockPos.betweenClosed(x, -1, z, x + size.getZ() - 1, -1, z + size.getX() - 1)
+        .forEach(
+            b -> {
+              BlockState s = road.get(b);
+              if (s == null || !s.hasProperty(BlockStateProperties.SLAB_TYPE)) return;
+              put(
+                  out, p.at.place(b.immutable()).above(CityBuildings.STREET),
+                  s.setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE));
+            });
   }
 
   /** Leaves and flat moss are only something to walk over. */

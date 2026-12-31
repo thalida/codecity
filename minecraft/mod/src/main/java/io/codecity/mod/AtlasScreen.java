@@ -61,10 +61,8 @@ final class AtlasScreen extends Screen {
   private String typed = "";
   private int page;
   private int last;
+  /** What went wrong the last time. */
   private String says = "";
-  private boolean wrong;
-  /** The repo someone is on their way to, or empty. */
-  private String going = "";
 
   private static final int ROW = 14;
   private static final int PAD = 4;
@@ -95,20 +93,11 @@ final class AtlasScreen extends Screen {
           if (context.client().gui.screen() instanceof AtlasScreen open)
             open.maps.put(city.number(), city.map());
         });
-    ClientPlayNetworking.registerGlobalReceiver(
-        Atlas.Says.TYPE,
-        (news, context) -> {
-          if (context.client().gui.screen() instanceof AtlasScreen open) open.hears(news);
-        });
   }
 
-  /** Old news may still arrive after picking another repo. A book opened on the way has none yet. */
-  private void hears(Atlas.Says news) {
-    if (going.isEmpty()) going = news.repo();
-    if (!news.repo().equalsIgnoreCase(going)) return;
-    says = news.text();
-    wrong = news.over();
-    if (news.over()) going = "";
+  /** Someone who was on their way stays here. @param why empty if they got there */
+  void stuck(String why) {
+    says = why;
   }
 
   @Override
@@ -125,7 +114,7 @@ final class AtlasScreen extends Screen {
     line.setResponder(
         text -> {
           typed = text;
-          if (going.isEmpty()) says = "";
+          says = "";
           suggest();
           allow();
           found = List.of();
@@ -159,12 +148,12 @@ final class AtlasScreen extends Screen {
     if (asks.isEmpty() || Util.getMillis() < asksAt) return;
     String typed = asks;
     asks = "";
-    if (!SettingsLoader.atlasSearches() || !going.isEmpty()) return;
+    if (!SettingsLoader.atlasSearches() || !Journey.to().isEmpty()) return;
     GITHUB
         .find(typed, SettingsLoader.atlasSuggests())
         .thenAcceptAsync(
             f -> {
-              if (typed.equals(this.typed) && going.isEmpty()) found = f;
+              if (typed.equals(this.typed) && Journey.to().isEmpty()) found = f;
             },
             minecraft);
   }
@@ -193,6 +182,12 @@ final class AtlasScreen extends Screen {
     return super.mouseClicked(click, twice);
   }
 
+  /** As much of a name as there is room for. */
+  private String cut(String name, int room) {
+    if (font.width(name) <= room) return name;
+    return font.plainSubstrByWidth(name, room - font.width("...")) + "...";
+  }
+
   /** The repos GitHub knows, under the line and over the maps. */
   private void suggestions(GuiGraphicsExtractor g) {
     if (found.isEmpty()) return;
@@ -207,8 +202,9 @@ final class AtlasScreen extends Screen {
       int at = y + i * ROW + (ROW - font.lineHeight) / 2 + 1;
       String stars = FileFacts.count(f.stars(), "star");
       int end = right - PAD - font.width(stars);
-      int from = x + PAD + font.width(f.name()) + 2 * PAD;
-      g.text(font, f.name(), x + PAD, at, i == on || i == picked ? LIT : -1);
+      String name = cut(f.name(), end - x - 3 * PAD);
+      int from = x + PAD + font.width(name) + 2 * PAD;
+      g.text(font, name, x + PAD, at, i == on || i == picked ? LIT : -1);
       g.text(font, stars, end, at, SOFT);
       int room = end - from - 2 * PAD;
       if (room > 0) g.text(font, font.plainSubstrByWidth(f.about(), room), from, at, SOFT);
@@ -290,7 +286,6 @@ final class AtlasScreen extends Screen {
       leaves(repo, new Atlas.Typed(typed));
     } catch (LoadException e) {
       says = e.getMessage();
-      wrong = true;
     }
   }
 
@@ -308,12 +303,11 @@ final class AtlasScreen extends Screen {
 
   /** To this repo now, wherever they were still on their way to. */
   private void leaves(String repo, CustomPacketPayload how) {
-    if (repo.equalsIgnoreCase(going)) return;
-    going = repo;
+    if (repo.equalsIgnoreCase(Journey.to())) return;
+    Journey.leaves(repo);
     found = List.of();
     asks = "";
-    wrong = false;
-    says = "On the way...";
+    says = "";
     ClientPlayNetworking.send(how);
   }
 
@@ -360,9 +354,12 @@ final class AtlasScreen extends Screen {
         font.split(Component.literal(says), wide - 2 * (ARROW + APART));
     int y = height - AWAY / 2 - ARROW / 2 - parts.size() * font.lineHeight / 2;
     for (FormattedCharSequence part : parts) {
-      g.centeredText(font, part, width / 2, y, wrong ? WRONG : -1);
+      g.centeredText(font, part, width / 2, y, WRONG);
       y += font.lineHeight;
     }
+    Journey.draw(
+        g, width / 2, height - AWAY / 2 - ARROW / 2 - Journey.HIGH / 2,
+        wide - 2 * (ARROW + APART));
     suggestions(g);
   }
 
@@ -392,8 +389,7 @@ final class AtlasScreen extends Screen {
     private void name(GuiGraphicsExtractor g, float x, float y, int room) {
       String name = of.name();
       float small = Math.clamp((float) room / font.width(name), SMALLEST, 1);
-      if (font.width(name) * small > room)
-        name = font.plainSubstrByWidth(name, (int) (room / small) - font.width("...")) + "...";
+      name = cut(name, (int) Math.ceil(room / small));
       g.pose().pushMatrix();
       g.pose().translate(x, y).scale(small);
       g.centeredText(font, name, 0, -font.lineHeight / 2, isHighlighted() ? LIT : -1);

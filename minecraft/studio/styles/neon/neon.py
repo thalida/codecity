@@ -27,11 +27,11 @@ C=lambda *a:list(a)
 SOLID={**WORN,'white':'light_gray_concrete'}
 CS='cobbled_deepslate'
 R={**{k:street.ROWS[k] for k in('hologram','crystal','crystal tip','glow vines')},
- 'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:C(('sea_lantern',8),('gray_concrete',92))},
- 'warm light':{50:C(('ochre_froglight',48),('gray_concrete',52)),100:C(('ochre_froglight',8),('gray_concrete',92))},
- 'green light':{50:C(('verdant_froglight',48),('gray_concrete',52)),100:C(('verdant_froglight',8),('gray_concrete',92))},
- 'pink light':{50:C(('pearlescent_froglight',48),('gray_concrete',52)),100:C(('pearlescent_froglight',8),('gray_concrete',92))},
- 'shine':{50:C(('light',50),('air',50)),100:C(('light',5),('air',95))},
+ 'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:['gray_concrete']},
+ 'warm light':{50:C(('ochre_froglight',48),('gray_concrete',52)),100:['gray_concrete']},
+ 'green light':{50:C(('verdant_froglight',48),('gray_concrete',52)),100:['gray_concrete']},
+ 'pink light':{50:C(('pearlescent_froglight',48),('gray_concrete',52)),100:['gray_concrete']},
+ 'shine':{50:C(('light',50),('air',50)),100:['air']},
  'panel':{50:C(('light_gray_concrete',60),('light_gray_terracotta',15),('andesite',25)),100:C(('andesite',45),('tuff',35),('cobblestone',20))},
  'frame':{50:C(('gray_concrete',80),('tuff',20)),100:C(('gray_concrete',50),('tuff',28),(CS,17),('air',5))},
  'dark panel':{100:C(('black_concrete',80),('gray_concrete',20))},
@@ -75,6 +75,8 @@ PALETTES={k:{**p,'part':(0,90)} for k,p in PALETTES.items()}
 PALETTES['Early']=for_part(PALETTES['Glacier'],EARLY,
  panel={0:['smooth_quartz'],50:C(('smooth_quartz',62),('polished_diorite',38)),100:C(('smooth_quartz',20),('polished_diorite',38),('diorite',42))},
  warm_light=cool('warm light','white light'),green_light=cool('green light','white light'))
+# What lies in the holes of an old road.
+HOLES = "cobbled_deepslate_slab"
 STREETS=street.PIECES | boards.PIECES; ROAD_LABELS=[*street.LABELS, *boards.ROWS]
 for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**boards.ROWS,**street.PARTS.get(k,{})})
 

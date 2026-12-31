@@ -355,7 +355,7 @@ ROWS = gem_rows("concrete") | {
     "plot crystal": {"patch": 1, 0: [("amethyst_cluster", 65), ("large_amethyst_bud", 35)], 50: [("amethyst_cluster", 35), ("medium_amethyst_bud", 65)], 100: [("medium_amethyst_bud", 45), ("small_amethyst_bud", 55)]},
     "site cap": {"patch": 1, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 60), ("cobbled_deepslate_slab", 40)], 100: [("polished_blackstone_slab", 20), ("cobbled_deepslate_slab", 80)]},
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
-    "site stones": {"patch": 1, 0: ["pearlescent_froglight"], 50: [("pearlescent_froglight", 75), ("purple_concrete", 25)], 100: [("pearlescent_froglight", 30), ("purple_concrete", 30), ("purple_terracotta", 40)]},
+    "site stones": {"patch": 1, 0: ["pearlescent_froglight"], 50: [("pearlescent_froglight", 45), ("purple_concrete", 55)], 100: [("purple_concrete", 40), ("purple_terracotta", 60)]},
     "site step": {"patch": 2, 0: ["polished_blackstone_slab"], 100: [("polished_blackstone_slab", 40), ("cobbled_deepslate_slab", 60)]},
     "site post": {"patch": 2, 0: ["polished_blackstone"], 100: [("polished_blackstone", 40), ("cobbled_deepslate", 60)]},
     "site goods": {"patch": 2, 0: ["amethyst_block"], 100: [("amethyst_block", 45), ("tuff", 55)]},

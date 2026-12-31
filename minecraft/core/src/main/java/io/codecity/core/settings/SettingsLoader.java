@@ -251,6 +251,10 @@ public final class SettingsLoader {
   }
 
   /** Whether cards start with what kind of thing they're about. */
+  public static boolean fileCardFinds() {
+    return value(world, "FILE_CARD", "FINDS").getAsBoolean();
+  }
+
   public static boolean fileCardKind() {
     return value(world, "FILE_CARD", "KIND").getAsBoolean();
   }
@@ -670,11 +674,6 @@ public final class SettingsLoader {
     return number(world, "BATS", "ROAM");
   }
 
-  /** How brightly lit they are at least, from 0 to 15. */
-  public static int batsLight() {
-    return (int) number(world, "BATS", "LIGHT");
-  }
-
   /** How long ago a building was last edited to have one, from 0 (just now) to 100. */
   public static double batsFrom() {
     return number(world, "BATS", "FROM");
@@ -727,6 +726,8 @@ public final class SettingsLoader {
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
         number(world, own, "TILT"),
+        number(world, own, "LEAST"),
+        number(world, own, "RISE"),
         value(world, own, "MOST").getAsInt(),
         value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
             ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
@@ -1090,6 +1091,25 @@ public final class SettingsLoader {
     return number(world, "CITY_MAP", "FAR_MARKS");
   }
 
+  /**
+   * The color of the pins of one type of place, which nothing else on the map has.
+   *
+   * @param type FILE, COMMIT or PORTAL
+   */
+  public static int mapPinColor(String type) {
+    return solidRgb("CITY_MAP", type + "_COLOR");
+  }
+
+  /** How bright the symbol on a pin is, as a share of the pin's color. */
+  public static double mapSymbolShade() {
+    return number(world, "CITY_MAP", "SYMBOL_SHADE");
+  }
+
+  /** What it says about something is written in. */
+  public static int mapDetailColor() {
+    return solidRgb("CITY_MAP", "DETAIL_COLOR");
+  }
+
   /** How many blocks around someone have to be drawn before the big map closes on arrival. */
   public static double mapReady() {
     return number(world, "CITY_MAP", "READY");
@@ -1106,9 +1126,9 @@ public final class SettingsLoader {
   }
 
   /**
-   * The game's name for the item that marks a place on the big map.
+   * The name of the symbol on the pin that marks a place on the big map.
    *
-   * @param place OLDEST, LATEST, TALLEST or EMPTY
+   * @param place OLDEST, LATEST, TALLEST and so on
    */
   public static String mapPlace(String place) {
     return value(world, "CITY_MAP", place).getAsString();

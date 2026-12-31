@@ -15,7 +15,7 @@ def wall_screen():
 
 PIECES = pieces(wall_screen)
 ROWS = {
-    "picture": {"patch": 1, 0: ["sea_lantern"], 50: [("sea_lantern", 80), ("gray_concrete", 20)], 100: [("sea_lantern", 25), ("gray_concrete", 75)]},
+    "picture": {"patch": 1, 0: ["sea_lantern"], 50: [("sea_lantern", 55), ("gray_concrete", 45)], 100: ["gray_concrete"]},
     "board frame": {0: ["light_gray_concrete"], 50: [("light_gray_concrete", 70), ("andesite", 30)], 100: [("light_gray_concrete", 30), ("andesite", 40), ("tuff", 30)]},
     "board light": board_lights("verdant_froglight"),
 }

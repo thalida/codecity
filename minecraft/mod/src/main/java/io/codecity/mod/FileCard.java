@@ -5,6 +5,7 @@ import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Heading;
 import io.codecity.core.render.Shortened;
 import io.codecity.core.scan.Commit;
@@ -340,11 +341,18 @@ public final class FileCard {
    * order and colors: what kind of thing it is, the main thing in white, then all else about it.
    */
   private static List<Card.Side> cards(
-      Card.Mark icon, List<Card.Row> is, List<List<Card.Row>> looks) {
-    Card.Side first = new Card.Side(icon, List.of(is));
+      Card.Mark icon, List<Card.Row> is, List<Card.Row> finds, List<List<Card.Row>> looks) {
+    Card.Side first = new Card.Side(icon, List.of(is, finds));
     return SettingsLoader.fileCardLooks()
         ? List.of(first, new Card.Side(null, looks))
         : List.of(first);
+  }
+
+  /** Which of the places the map marks something is. */
+  private static List<Card.Row> finds(BlockRect at) {
+    CityIcons here = IconRenderer.here();
+    if (here == null || !SettingsLoader.fileCardFinds()) return List.of();
+    return here.findsAt(at).stream().map(Card.Row::find).toList();
   }
 
   private static List<Card.Side> cards(
@@ -365,6 +373,7 @@ public final class FileCard {
                     file.facts().dates(SettingsLoader.fileCardCreated())),
                 room),
             room),
+        finds(file.base()),
         headed(
             "Building",
             List.of(
@@ -385,6 +394,7 @@ public final class FileCard {
                     s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
                 room),
             room),
+        List.of(),
         headed(
             "Street",
             List.of(
@@ -411,6 +421,7 @@ public final class FileCard {
         about(
             "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
             null, made(commit, room), room),
+        finds(CityMap.Tree.crown(of.tree())),
         Stream.concat(headed("Tree", grew(of.tree())).stream(),
                 headed(commit.authors().size() == 1 ? "Allay" : "Allays", allays(commit.authors())).stream()).toList());
   }

@@ -1,8 +1,8 @@
 package io.codecity.mod.pack;
 
 import io.codecity.core.pack.Choose;
-import io.codecity.core.pack.Grow;
 import io.codecity.core.pack.Grow.Span;
+import io.codecity.core.pack.Grow;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.Shape.Grown;
@@ -28,8 +28,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -341,8 +344,17 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     // Where the road itself wears away, the plain ground under it shows, not a hole.
     blocks.entrySet().removeIf(e -> e.getKey().getY() < 0 && e.getValue().isAir());
     Map<BlockPos, BlockState> above = above(blocks);
+    Map<BlockPos, BlockState> whole = new HashMap<>();
+    builder.build(b, grown, paint.unbroken(), g.seed).forEach((p, s) -> whole.put(p.offset(at), s));
+    Held.keep(above, whole, meantToHang(b, grown, at, paint, true, whole));
     Held.drop(above, meantToHang(b, grown, at, paint, true, above));
     blocks.putAll(above);
+    Set<BlockPos> gathers = new HashSet<>();
+    Builder.grow(b, grown)
+        .forEach((to, from) -> {
+          if (paint.comesWithAge(b.label(from))) gathers.add(to.offset(at));
+        });
+    fit(blocks, gathers);
     Set<BlockPos> own = new HashSet<>();
     List<Set<BlockPos>> standing = new ArrayList<>();
     Builder.grow(b, grown)
@@ -358,6 +370,18 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
             });
     while (!own.isEmpty()) standing.add(together(own));
     return new Laid(blocks, standing);
+  }
+
+  /** Nothing floats over a hole in the paving: what gathers there goes, and other things fill it. */
+  private static void fit(Map<BlockPos, BlockState> blocks, Set<BlockPos> gathers) {
+    for (BlockPos p : List.copyOf(blocks.keySet())) {
+      BlockState s = blocks.get(p);
+      if (p.getY() != -1 || !s.hasProperty(BlockStateProperties.SLAB_TYPE)) continue;
+      BlockState over = blocks.get(p.above());
+      if (over == null || !Held.solid(over)) continue;
+      if (gathers.contains(p.above())) blocks.put(p.above(), Blocks.AIR.defaultBlockState());
+      else blocks.put(p, s.setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE));
+    }
   }
 
   /** Whether you can walk up onto it without a jump. */

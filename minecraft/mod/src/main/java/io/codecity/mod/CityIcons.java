@@ -304,19 +304,26 @@ public record CityIcons(
 
   /** What there is to find in every city, in the order the map's key has them. */
   public enum Kind {
-    OLDEST("Oldest file"),
-    LATEST("Last edited file"),
-    TALLEST("Tallest building"),
-    EMPTY("Empty file"),
-    FIRST_COMMIT("Oldest commit"),
-    LAST_COMMIT("Newest commit"),
-    BIGGEST_COMMIT("Biggest commit"),
-    PORTAL("Portal to the lobby");
+    OLDEST("FILE", "Oldest file"),
+    LATEST("FILE", "Last edited file"),
+    TALLEST("FILE", "Tallest building"),
+    EMPTY("FILE", "Empty file"),
+    FIRST_COMMIT("COMMIT", "Oldest commit"),
+    LAST_COMMIT("COMMIT", "Newest commit"),
+    BIGGEST_COMMIT("COMMIT", "Biggest commit"),
+    PORTAL("PORTAL", "Portal to the lobby");
 
+    private final String type;
     final String says;
 
-    Kind(String says) {
+    Kind(String type, String says) {
+      this.type = type;
       this.says = says;
+    }
+
+    /** What its pin and its name have. All places of one type share it. */
+    int color() {
+      return SettingsLoader.mapPinColor(type);
     }
 
     /** What the advancement for it is called, if there is one. */
@@ -366,6 +373,11 @@ public record CityIcons(
         drawing.eras(),
         sign,
         finds(level, drawing));
+  }
+
+  /** What there is to find at the ground of a building or under the crown of a tree. */
+  List<Kind> findsAt(BlockRect at) {
+    return finds.stream().filter(f -> f.at.equals(at)).map(Find::kind).toList();
   }
 
   private static List<Find> finds(ServerLevel level, CityDrawing drawing) {

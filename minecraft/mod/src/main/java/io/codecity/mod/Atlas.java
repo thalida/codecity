@@ -108,13 +108,19 @@ public final class Atlas {
     }
   }
 
-  /** How the way to a repo is going. @param over whether it ended without getting there */
-  record Says(String repo, String text, boolean over) implements CustomPacketPayload {
+  /**
+   * How the way to a repo is going.
+   *
+   * @param done how much of this step is done, from 0 to 1, or less than 0 if nobody knows
+   * @param over whether it ended, where the text says why they didn't get there, if they didn't
+   */
+  record Says(String repo, String text, float done, boolean over) implements CustomPacketPayload {
     static final Type<Says> TYPE = new Type<>(CodeCityMod.id("atlas_says"));
     static final StreamCodec<ByteBuf, Says> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, Says::repo,
             ByteBufCodecs.STRING_UTF8, Says::text,
+            ByteBufCodecs.FLOAT, Says::done,
             ByteBufCodecs.BOOL, Says::over,
             Says::new);
 
@@ -193,7 +199,7 @@ public final class Atlas {
     try {
       CityTravel.visit(player, RepoAddress.parse(repo, null));
     } catch (LoadException e) {
-      CityTravel.send(player, new Says(repo, e.getMessage(), true));
+      CityTravel.send(player, new Says(repo, e.getMessage(), -1, true));
     }
   }
 

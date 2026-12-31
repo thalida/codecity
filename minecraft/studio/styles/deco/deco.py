@@ -6,6 +6,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import boards  # noqa: E402
 import street  # noqa: E402
+from streets import lanterns  # noqa: E402
 from small import SMALL  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
 
@@ -37,7 +38,7 @@ ROWS = {
     "roof": stone("polished_andesite", "andesite", "cobblestone"),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
     "hedge": worn("azalea_leaves", ("azalea_leaves", 55), ("spruce_leaves", 20), ("air", 25), gone=(("spruce_leaves", 22), ("mangrove_roots", 13), ("air", 65))),
-    "door light": {100: [("lantern", 35), ("air", 65)]},
+    "door light": lanterns(),
     **{label: {0: [first], **street.ROWS[label]} for label, first in (("gold", "gold_block"), ("crystal", "amethyst_block"), ("crystal tip", "amethyst_cluster"))},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
@@ -77,6 +78,8 @@ BUILDINGS = every([*NAMES, *SMALL], MOST | {name: most for name, (*_, most) in S
 for name in NAMES if BUILDINGS else ():  # where a small one fits as well, the bigger ones come up more
     BUILDINGS[name][1]["frequency"] = 3
 
+# What lies in the holes of an old road.
+HOLES = "sandstone_slab"
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
 for name, p in PALETTES.items():

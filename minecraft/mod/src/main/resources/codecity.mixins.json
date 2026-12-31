@@ -7,11 +7,11 @@
     "InventoryChangeTriggerMixin",
     "MinecraftServerAccessor",
     "PlayerSpawnFinderMixin",
-    "PortalsMixin"
+    "PortalsMixin",
+    "SnowMixin"
   ],
   "client": [
     "AllayRendererMixin",
-    "BatRendererMixin",
     "ClientLevelMixin",
     "FirstPersonHandsMixin",
     "FogRendererMixin",

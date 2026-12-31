@@ -91,7 +91,7 @@ public final class CityTravel {
                             return;
                           }
                           over(server, trip);
-                          arrive(p, saved.get());
+                          arrive(p, trip, saved.get());
                         }),
             server)
         .exceptionallyAsync(failure -> stuck(server, trip, failure), server);
@@ -107,9 +107,8 @@ public final class CityTravel {
     CodeCityMod.services(server).going().remove(trip.player, trip);
   }
 
-  private static void arrive(ServerPlayer player, CityStore.Entry city) {
-    // The last step would stay on the screen for a while.
-    player.sendOverlayMessage(Component.empty());
+  private static void arrive(ServerPlayer player, Trip trip, CityStore.Entry city) {
+    send(player, new Atlas.Says(trip.repo.displayName(), "", -1, true));
     enter(player, city);
   }
 
@@ -136,7 +135,7 @@ public final class CityTravel {
               over(server, trip);
               player.ifPresent(
                   p -> {
-                    if (failure == null) arrive(p, entry);
+                    if (failure == null) arrive(p, trip, entry);
                     else failed(p, trip, failure, saved);
                   });
               return (Void) null;
@@ -166,7 +165,8 @@ public final class CityTravel {
     }
     player.sendSystemMessage(says(why + ". This is the city as it was last built"));
     ResourceKey<Level> world = CityWorlds.key(saved.get());
-    if (!player.level().dimension().equals(world)) enter(player, saved.get());
+    if (!player.level().dimension().equals(world)) arrive(player, trip, saved.get());
+    else send(player, new Atlas.Says(trip.repo.displayName(), "", -1, true));
   }
 
   private static Component says(String text) {
@@ -176,7 +176,7 @@ public final class CityTravel {
   /** Why someone stays where they are, also in the atlas if they still have it open. */
   private static void tell(ServerPlayer player, Trip trip, String why) {
     player.sendSystemMessage(says(why));
-    send(player, new Atlas.Says(trip.repo.displayName(), why, true));
+    send(player, new Atlas.Says(trip.repo.displayName(), why, -1, true));
   }
 
   /** The city if it's saved and can be read. Off the game's thread, since a big one takes a while. */
@@ -203,8 +203,9 @@ public final class CityTravel {
   }
 
   private static void steps(ServerPlayer player, Trip trip, CityLoader.Step step) {
-    player.sendOverlayMessage(says(step.says()));
-    send(player, new Atlas.Says(trip.repo.displayName(), step.says(), false));
+    send(
+        player,
+        new Atlas.Says(trip.repo.displayName(), step.says(), (float) step.done(), false));
   }
 
   private static CityStore.Entry save(CityStore cities, CityLoader.Loaded loaded) {

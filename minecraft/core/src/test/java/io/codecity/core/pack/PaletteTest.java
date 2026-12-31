@@ -205,4 +205,16 @@ class PaletteTest {
           Optional.empty(),
           Palette.uncolored(pack, Optional.of("One"), 0).block(label, 7, 1, 2, 3));
   }
+
+  /** What holds something up is drawn from this one, so it may never have a hole. */
+  @Test
+  void unbrokenHasEverythingButTheHoles() {
+    PackDraft pack = pack();
+    pack.setBlocks(
+        "One", Rows.LABELS, "frame", 100, List.of(new Choice("old", 60), new Choice("air", 40)));
+    assertTrue(share(pack, 100, "frame", "air") > 0.2);
+    Palette whole = new Palette(pack, "One", "red", 100).unbroken();
+    assertEquals(0, spots().filter(s -> is(whole, "frame", "air", s, 0)).count());
+    assertEquals(spots().count(), spots().filter(s -> is(whole, "frame", "old", s, 0)).count());
+  }
 }

@@ -202,6 +202,10 @@ mc-pack-grow style +plots: (mc-pack-draw style)
 mc-sparkles:
     @python3 minecraft/studio/tools/sparkles.py
 
+# Turn the symbols in studio/symbols into pictures for the pins on the mod's big map.
+mc-symbols:
+    @python3 minecraft/studio/tools/symbols.py
+
 # Draw the map room a CodeCity world starts in, and the way back to it in every city.
 mc-lobby:
     @python3 minecraft/studio/tools/lobby.py
