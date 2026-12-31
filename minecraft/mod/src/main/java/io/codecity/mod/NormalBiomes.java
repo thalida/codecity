@@ -11,8 +11,9 @@ import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 /**
- * The normal Overworld's biomes, under a name of our own. It changes nothing there: it's how a saved
- * world is known to be a CodeCity one, as Minecraft doesn't keep which world type was picked.
+ * The normal Overworld's biomes, under our own name so a saved world is known to be a CodeCity one.
+ * With the lobby in the world type's file instead, Minecraft calls the world experimental, unless
+ * every world gets a lobby.
  */
 final class NormalBiomes extends BiomeSource {
   static final MapCodec<NormalBiomes> CODEC =
