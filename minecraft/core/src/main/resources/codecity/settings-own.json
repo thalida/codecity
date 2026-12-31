@@ -1138,30 +1138,12 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.25,
+      "default": 0.3,
       "label": "Street fog",
-      "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
+      "tip": "How thick the fog is when you walk a street that is as worn as can be. The less worn a street is, the less fog it has, and a fresh one has none. 0 is no fog anywhere.",
       "min": 0,
       "max": 1,
       "step": 0.05
-    },
-    "FOG_LEAST": {
-      "kind": "slider",
-      "default": 0.6,
-      "label": "Least street fog",
-      "tip": "How much fog the other streets with fog have at least, as a share of the one left alone the longest.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "FOG_STREETS": {
-      "kind": "slider",
-      "default": 20,
-      "label": "Streets with fog",
-      "tip": "How many of a city's streets have fog, in percent. The ones left alone the longest do.",
-      "min": 0,
-      "max": 100,
-      "step": 5
     },
     "FOG_PALE": {
       "kind": "slider",

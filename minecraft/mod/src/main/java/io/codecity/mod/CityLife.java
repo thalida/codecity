@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
-/** Brings streets to life: each style has its own air, and forgotten ones have fog and creaks. */
+/** Brings streets to life: each style has its own air, worn ones have fog, and forgotten ones creak. */
 @Environment(EnvType.CLIENT)
 public final class CityLife {
   /** The oldest anything gets. */
@@ -65,12 +65,9 @@ public final class CityLife {
    * @param rank from 0, the newest, to 1, the most forgotten
    */
   record Living(CityIcons.Street street, double rank) {
-    /** From 1 on the most forgotten street to the least where the ones with fog end, or 0. */
+    /** By how worn the street is, from 0 to 1. */
     double fog() {
-      double streets = SettingsLoader.foggyStreets();
-      double newer = 1 - rank;
-      if (streets == 0 || newer > streets) return 0;
-      return Mth.lerp(newer / streets, 1, SettingsLoader.streetFogLeast());
+      return street.looks().wear() / OLDEST;
     }
 
     double away(Vec3 from) {
@@ -155,12 +152,6 @@ public final class CityLife {
         .filter(b -> b.street.away(at) <= SettingsLoader.streetAirReach());
   }
 
-  /** How a street compares with the others. */
-  static Living living(CityIcons.Street s) {
-    int i = city.indexOf(s);
-    return new Living(s, i < 0 ? s.facts().age() / OLDEST : ranks[i]);
-  }
-
   private static void tick(Minecraft mc) {
     if (mc.level == null) near = List.of();
     if (mc.level == null || mc.isPaused()) return;
@@ -181,7 +172,7 @@ public final class CityLife {
     shine(eye, reach);
     ArchSounds.tick(mc, streets);
     CityTouch.tick(mc, breath(eye).map(b -> b.street.street.air()));
-    // Only the street someone is on, or a forgotten one would fill a busy one beside it with fog.
+    // Only the street someone is on, or a worn one would fill a fresh one beside it with fog.
     double thickest =
         reach == 0
             ? 0

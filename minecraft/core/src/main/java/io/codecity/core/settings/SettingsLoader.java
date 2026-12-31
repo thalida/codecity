@@ -546,14 +546,9 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "FOG_SIGHT");
   }
 
-  /** From 0, no fog on forgotten streets, to 1, as thick as it gets. */
+  /** How thick fog is on the most worn street there can be, from 0 to 1. */
   public static double streetFog() {
     return number(world, "STREET_LIFE", "FOG");
-  }
-
-  /** The least fog a street with any has, as a share of the most forgotten one's. */
-  public static double streetFogLeast() {
-    return number(world, "STREET_LIFE", "FOG_LEAST");
   }
 
   /** How many seconds the light of streets takes to change on the way from one to another. */
@@ -568,11 +563,6 @@ public final class SettingsLoader {
 
   public static double streetFogFade() {
     return number(world, "STREET_LIFE", "FOG_FADE");
-  }
-
-  /** The share of a city's streets that have fog. */
-  public static double foggyStreets() {
-    return number(world, "STREET_LIFE", "FOG_STREETS") / 100;
   }
 
   /** From 0, fog on streets in the color of the city's, to 1, white fog. */

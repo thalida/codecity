@@ -381,7 +381,6 @@ public final class FileCard {
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
-    boolean fog = CityLife.living(s).fog() > 0 && SettingsLoader.streetFog() > 0;
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
@@ -395,10 +394,7 @@ public final class FileCard {
             "Street",
             List.of(
                 era(eras, s.looks().badge(), null, s.looks().why()),
-                wear(s.looks().badge(), s.looks().wear(), s.facts().why().says()),
-                fog
-                    ? List.of(Card.Row.main(null, "Fog", why("left alone longest")))
-                    : List.of())));
+                wear(s.looks().badge(), s.looks().wear(), s.facts().why().says()))));
   }
 
   /** What the gem's icon is drawn in. */

@@ -116,8 +116,6 @@ public final class WorldSettings {
           new Field("STREET_LIFE", "MUSIC"),
           new Field("STREET_LIFE", "REACH"),
           new Field("STREET_LIFE", "FOG"),
-          new Field("STREET_LIFE", "FOG_LEAST"),
-          new Field("STREET_LIFE", "FOG_STREETS"),
           new Field("STREET_LIFE", "FOG_PALE"),
           new Field("STREET_LIFE", "FOG_SIGHT"),
           new Field("STREET_LIFE", "FOG_FADE"),

@@ -26,7 +26,7 @@ just mc-look owner/repo small # every small building of every era side by side
 just mc-look owner/repo houses # the same for bigger ones
 just mc-look owner/repo text # only the card, a door's name and the name on the road, on a real screen's size
 just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width at three ages
-just mc-look owner/repo life # only the air of a street in every style, and fog on the oldest
+just mc-look owner/repo life # only the air of a street in every style, and fog on worn ones
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
 just mc-look owner/repo gem # only the gem at the start, from near and far
 just mc-look owner/repo arch-sizes # arches of each width with few and many buildings, in every era
@@ -209,9 +209,9 @@ nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, 
 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
 (`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`),
-going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`), and dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on the streets left alone
-the longest. `CityLife` ranks a city's streets against each other, so every city has some. The newest
-streets also hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
+going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`), and dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on worn streets,
+thicker the more worn they are. `CityLife` ranks a city's streets by how long they were left alone:
+the newest hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
 for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
 Lamps glow in the color a pack gives them (`light`), and wide streets are faster to walk (`StreetPace`).
