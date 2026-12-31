@@ -3,8 +3,11 @@ package io.codecity.mod;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -314,6 +317,96 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
+  @GameTest(maxTicks = 1200)
+  public void theLastCityPickedIsTheOneTheyComeTo(GameTestHelper helper) {
+    String first = repo("slow");
+    String last = repo("last");
+    TestPlayer player = TestPlayer.join(server(helper));
+    TestPlayer friend = TestPlayer.join(server(helper));
+    player.visit("test/" + first);
+    friend.visit("test/" + first);
+    ServerLevel[] there = {null};
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(FakeCodeCity.requests(first) == 1, "Hasn't asked yet"))
+        .thenExecute(() -> player.visit("test/" + last))
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              there[0] = player.level();
+              check(name(player).equals("test/" + last), "In " + name(player));
+              check(!inCity(friend), "The friend came along");
+              FakeCodeCity.release(first);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(inCity(friend), "The friend's load stopped"))
+        .thenIdle(5)
+        .thenExecute(
+            () -> {
+              check(name(friend).equals("test/" + first), "In " + name(friend));
+              check(player.level() == there[0], "Moved on to the first city");
+              player.leave();
+              friend.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 1200)
+  public void aCityNobodyWaitsForIsNotLoaded(GameTestHelper helper) {
+    String first = repo("slow");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.visit("test/" + first);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(FakeCodeCity.requests(first) == 1, "Hasn't asked yet"))
+        .thenExecute(
+            () -> {
+              player.visit("test/" + repo("last"));
+              FakeCodeCity.release(first);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenIdle(10)
+        .thenExecute(
+            () -> {
+              check(!saved(server(helper), first), "Loaded it anyway");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  private static String name(TestPlayer player) {
+    return worlds(player).city(player.level().dimension()).orElseThrow().city().name();
+  }
+
+  /** The book has a city's map even if the one that was kept can't be read. */
+  @GameTest(maxTicks = 600)
+  public void aBrokenMapIsDrawnAgain(GameTestHelper helper) {
+    MinecraftServer server = server(helper);
+    TestPlayer player = TestPlayer.join(server);
+    player.visit("test/" + repo("drawn"));
+    var cities = CodeCityMod.services(server).cities();
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
+        .thenExecute(
+            () -> {
+              int number = CityWorlds.number(player.level().dimension());
+              CityMap before = Atlas.map(server, number).orElseThrow();
+              try {
+                cities.saveMap(number, new byte[] {1, 2, 3});
+              } catch (IOException e) {
+                throw new UncheckedIOException(e);
+              }
+              check(Atlas.kept(cities, number).isEmpty(), "Read a broken map");
+              CityMap again = Atlas.map(server, number).orElseThrow();
+              check(again.houses().equals(before.houses()), "Another city");
+              check(Atlas.kept(cities, number).isPresent(), "Didn't keep it");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
   private static ServerLevel lobby(GameTestHelper helper) {
     return CityWorlds.home(server(helper));
   }
@@ -410,7 +503,7 @@ public class TravelGameTest {
                   Atlas.cities(player).stream()
                       .filter(c -> c.name().equals(repo)).findFirst().orElseThrow();
               var cities = CodeCityMod.services(server(helper)).cities();
-              helper.assertTrue(cities.picture(city.number()).isPresent(), "No picture");
+              helper.assertTrue(Atlas.kept(cities, city.number()).isPresent(), "No map");
             })
         .thenExecute(
             () ->
@@ -441,12 +534,9 @@ public class TravelGameTest {
               check(wall.getMinX() < land.minX() && wall.getMaxX() > land.maxX(), "Too near");
               player.hasLoaded();
               player.setGameMode(GameType.ADVENTURE);
-              var crash = player.damageSources().flyIntoWall();
-              player.teleportTo(wall.getMaxX() - 1, 60, wall.getCenterZ());
-              check(!player.hurtServer(player.level(), crash, 5), "The wall hurts");
-              player.teleportTo(wall.getCenterX(), 60, wall.getCenterZ());
-              check(player.hurtServer(player.level(), crash, 5), "A crash into a house doesn't");
-              player.setHealth(player.getMaxHealth());
+              var hurts = player.damageSources();
+              for (var by : List.of(hurts.flyIntoWall(), hurts.fall(), hurts.lava()))
+                check(!player.hurtServer(player.level(), by, 5), by + " hurts");
               player.teleportTo(land.minX() - 5, CityWorlds.MIN_Y - 5, land.minZ() - 5);
             })
         .thenWaitUntil(() -> helper.assertTrue(!inCity(player), "Still falling"))
@@ -650,7 +740,7 @@ public class TravelGameTest {
     TestPlayer player = TestPlayer.join(server(helper));
     Atlas.type(player, "file:///etc/passwd");
     var going = CodeCityMod.services(server(helper)).going();
-    check(!going.contains(player.getUUID()), "On the way to it");
+    check(!going.containsKey(player.getUUID()), "On the way to it");
     player.leave();
     helper.succeed();
   }

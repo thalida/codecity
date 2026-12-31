@@ -1,6 +1,7 @@
 package io.codecity.core.render;
 
 import java.util.Collection;
+import java.util.List;
 
 /** The natural ground in and around a city, brought level with whatever is built on it. */
 public final class Plains {
@@ -10,9 +11,16 @@ public final class Plains {
   /**
    * @param level how many blocks around anything built stay level
    * @param rise how many blocks after that the land takes to get back to its own height
+   * @param kept what else on it has to stay level and dry
    * @param island how it ends
    */
-  public record Land(int level, int rise, Island.Look island) {
+  public record Land(
+      int level, int rise, List<BlockRect> kept, Island.Look island, Waters.Look water,
+      Cover.Look cover) {
+    public Land keeping(List<BlockRect> more) {
+      return new Land(level, rise, more, island, water, cover);
+    }
+
     /** How far from anything built the land is still held down by it. */
     public int reach() {
       return level + rise;
@@ -36,6 +44,11 @@ public final class Plains {
     default double wave(int kind, double across, double x, double z) {
       return 0;
     }
+
+    /** Which of its two colors the grass here has, from -1 to 1. */
+    default double tint(double x, double z) {
+      return 0;
+    }
   }
 
   Plains(Land land, Shape shape) {
@@ -43,8 +56,12 @@ public final class Plains {
     this.shape = shape;
   }
 
-  Island.Look island() {
-    return land.island;
+  Land land() {
+    return land;
+  }
+
+  Shape shape() {
+    return shape;
   }
 
   double[] natural(int chunkX, int chunkZ) {
@@ -58,9 +75,14 @@ public final class Plains {
    * @param built what the ground has to be level with
    */
   int height(int x, int z, double natural, Collection<BlockRect> built) {
+    double far = Math.clamp((away(x, z, built) - land.level) / Math.max(1, land.rise), 0, 1);
+    return (int) Math.round(natural * far * far * (3 - 2 * far));
+  }
+
+  /** How many blocks it is to anything built, or as far as that holds the land down if more. */
+  double away(int x, int z, Collection<BlockRect> built) {
     double near = land.reach();
     for (BlockRect r : built) near = Math.min(near, r.distance(x, z));
-    double far = Math.clamp((near - land.level) / Math.max(1, land.rise), 0, 1);
-    return (int) Math.round(natural * far * far * (3 - 2 * far));
+    return near;
   }
 }

@@ -712,6 +712,7 @@
           ]
         },
         "plants": {
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -721,21 +722,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 65
+              "percent": 50
             },
             {
               "block": "pale_oak_leaves",
-              "percent": 35
+              "percent": 22
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "pale_oak_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "mangrove_roots",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -5314,6 +5323,7 @@
           ]
         },
         "plants": {
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -5323,21 +5333,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 65
+              "percent": 50
             },
             {
               "block": "pale_oak_leaves",
-              "percent": 35
+              "percent": 22
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "pale_oak_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "mangrove_roots",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -9810,6 +9828,7 @@
           ]
         },
         "plants": {
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -9819,21 +9838,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 65
+              "percent": 50
             },
             {
               "block": "pale_oak_leaves",
-              "percent": 35
+              "percent": 22
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "pale_oak_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "mangrove_roots",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -14340,6 +14367,7 @@
           ]
         },
         "plants": {
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -14349,21 +14377,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 65
+              "percent": 50
             },
             {
               "block": "pale_oak_leaves",
-              "percent": 35
+              "percent": 22
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "pale_oak_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "mangrove_roots",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },

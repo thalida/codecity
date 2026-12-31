@@ -50,7 +50,7 @@ public final class FakeCodeCity implements ModInitializer {
             try (OutputStream out = exchange.getResponseBody()) {
               if (repo.startsWith("down") || repo.startsWith("once") && asked > 1) return;
               if (repo.startsWith("slow")) {
-                HELD.computeIfAbsent(repo, r -> new CountDownLatch(1)).await(20, TimeUnit.SECONDS);
+                HELD.computeIfAbsent(repo, r -> new CountDownLatch(1)).await(5, TimeUnit.MINUTES);
               }
               String files = repo.startsWith("lively") ? "weighted-200" : "one-file";
               String data = "{\"manifest\": " + TestCities.manifest(files) + "}";

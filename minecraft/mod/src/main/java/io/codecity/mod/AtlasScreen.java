@@ -1,79 +1,68 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.NativeImage;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.settings.SettingsLoader;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.texture.MipmapStrategy;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.renderer.texture.TextureProvider2d;
-import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 
-/** The atlas: the map of every city side by side, and a line to find or add one. */
+/** The atlas: the map of every city side by side, and a line to go to any repo. */
 @Environment(EnvType.CLIENT)
 final class AtlasScreen extends Screen {
-  /** How far everything stays from the screen's sides, and how much of a wide one it uses. */
-  private static final int AWAY = 12;
-  private static final int WIDEST = 640;
+  private static final int AWAY = 8;
   private static final int LINE = 20;
   private static final int GO = 60;
   private static final int ARROW = 20;
-  /** How big a city's map is at least and at most, and what is under and between them. */
-  private static final int LEAST = 88;
-  private static final int MOST = 160;
-  private static final int APART = 8;
+  /** How many cities are side by side where each can be at least so big. */
+  private static final int IN_ROW = 5;
+  private static final int LEAST = 60;
+  private static final int APART = 6;
   private static final int NAME = 13;
+  private static final float SMALLEST = 0.5f;
   private static final int LONGEST = 512;
 
-  /** The same page as a map in the hand, and how much of it is the torn edge. */
-  private static final Identifier PAGE =
-      Identifier.withDefaultNamespace("textures/map/map_background.png");
-  private static final double TORN = 7 / 142.0;
+  private static final String HINT = "Enter a repo URL or owner/repo";
 
   private static final int WRONG = ARGB.opaque(0xFF7070);
   private static final int LIT = ARGB.opaque(0xFFD24A);
   private static final int SOFT = ARGB.opaque(0xA0A0A0);
 
-  private static final Map<Integer, Identifier> PICTURES = new HashMap<>();
-
   private final List<Atlas.City> cities;
   private final List<City> shown = new ArrayList<>();
+  private final Set<Integer> asked = new HashSet<>();
+  private final Map<Integer, CityMap> maps = new HashMap<>();
   private EditBox line;
   private Button go;
   private Button back;
   private Button on;
   private String typed = "";
   private int page;
-  private int perPage = 1;
+  private int last;
   private String says = "";
   private boolean wrong;
-  private boolean leaving;
+  /** The repo someone is on their way to, or empty. */
+  private String going = "";
 
-  private int left;
   private int top;
   private int wide;
   private int high;
@@ -88,9 +77,10 @@ final class AtlasScreen extends Screen {
         Atlas.Opened.TYPE,
         (atlas, context) -> context.client().gui.setScreen(new AtlasScreen(atlas.cities())));
     ClientPlayNetworking.registerGlobalReceiver(
-        Atlas.Picture.TYPE,
-        (picture, context) -> {
-          if (context.client().gui.screen() instanceof AtlasScreen) keep(context.client(), picture);
+        Atlas.Shown.TYPE,
+        (city, context) -> {
+          if (context.client().gui.screen() instanceof AtlasScreen open)
+            open.maps.put(city.number(), city.map());
         });
     ClientPlayNetworking.registerGlobalReceiver(
         Atlas.Says.TYPE,
@@ -99,67 +89,49 @@ final class AtlasScreen extends Screen {
         });
   }
 
-  private static void keep(Minecraft mc, Atlas.Picture picture) {
-    Identifier id = CodeCityMod.id("atlas/" + picture.number());
-    if (PICTURES.put(picture.number(), id) != null) mc.getTextureManager().release(id);
-    mc.getTextureManager()
-        .registerProvider(
-            id,
-            new TextureProvider2d() {
-              @Override
-              public TextureContents prepareState(ResourceManager all, Identifier which)
-                  throws IOException {
-                return new TextureContents(
-                    NativeImage.read(picture.png()),
-                    new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0));
-              }
-            });
-  }
-
+  /** Old news may still arrive after picking another repo. A book opened on the way has none yet. */
   private void hears(Atlas.Says news) {
+    if (going.isEmpty()) going = news.repo();
+    if (!news.repo().equalsIgnoreCase(going)) return;
     says = news.text();
     wrong = news.over();
-    leaving = !news.over();
-    allow();
+    if (news.over()) going = "";
   }
 
   @Override
   protected void init() {
-    wide = Math.min(width - 2 * AWAY, WIDEST);
-    left = (width - wide) / 2;
+    wide = width - 2 * AWAY;
     top = AWAY + LINE + APART;
     high = height - top - AWAY - ARROW;
     line =
         new EditBox(
-            font, left, AWAY, wide - GO - APART / 2, LINE,
-            Component.literal("Find a city or add a repo"));
+            font, AWAY, AWAY, wide - GO - APART / 2, LINE, Component.literal(HINT));
     line.setMaxLength(LONGEST);
     line.setValue(typed);
     suggest();
     line.setResponder(
         text -> {
           typed = text;
-          page = 0;
-          if (!leaving) says = "";
+          if (going.isEmpty()) says = "";
           suggest();
-          fill();
+          allow();
         });
     addRenderableWidget(line);
     go =
         addRenderableWidget(
             Button.builder(Component.literal("Go"), b -> enter())
-                .bounds(left + wide - GO, line.getY(), GO, LINE)
+                .bounds(AWAY + wide - GO, line.getY(), GO, LINE)
                 .build());
     int foot = height - AWAY / 2 - ARROW;
     back =
         addRenderableWidget(
             Button.builder(Component.literal("<"), b -> turn(-1))
-                .bounds(left, foot, ARROW, ARROW)
+                .bounds(AWAY, foot, ARROW, ARROW)
                 .build());
     on =
         addRenderableWidget(
             Button.builder(Component.literal(">"), b -> turn(1))
-                .bounds(left + wide - ARROW, foot, ARROW, ARROW)
+                .bounds(AWAY + wide - ARROW, foot, ARROW, ARROW)
                 .build());
     fill();
   }
@@ -171,28 +143,28 @@ final class AtlasScreen extends Screen {
 
   /** The game's own hint hides while someone can type, and here that is always. */
   private void suggest() {
-    line.setSuggestion(typed.isEmpty() ? "Find a city, or type owner/repo to add one" : "");
+    line.setSuggestion(typed.isEmpty() ? HINT : "");
   }
 
-  private List<Atlas.City> found() {
-    String text = repo().orElse(typed.strip()).toLowerCase(Locale.ROOT);
-    return cities.stream().filter(c -> c.name().toLowerCase(Locale.ROOT).contains(text)).toList();
-  }
-
-  /** Puts the cities of this page in place, as big as all that were found allow. */
+  /** Puts the cities of this page in place, in the rows that fill the most of the screen. */
   private void fill() {
     shown.forEach(this::removeWidget);
     shown.clear();
-    List<Atlas.City> all = found();
-    int each = MOST;
-    while (each > LEAST && columns(each) * rows(each) < all.size()) each--;
-    each = Math.min(each, Math.min(wide, high - NAME));
-    int columns = columns(each);
-    perPage = columns * rows(each);
-    page = Math.clamp(page, 0, Math.max(0, (all.size() - 1) / perPage));
+    int columns = IN_ROW;
+    while (columns > 1 && across(columns) < LEAST) columns--;
+    columns = Math.clamp(cities.size(), 1, columns);
+    int rows = 1;
+    int needed = Math.ceilDiv(cities.size(), columns);
+    for (int more = 2; more <= needed && each(columns, more) >= LEAST; more++)
+      if (more * Math.pow(each(columns, more), 2) > rows * Math.pow(each(columns, rows), 2))
+        rows = more;
+    int each = each(columns, rows);
+    int perPage = columns * rows;
+    last = Math.max(0, (cities.size() - 1) / perPage);
+    page = Math.clamp(page, 0, last);
     List<Atlas.City> here =
-        all.subList(page * perPage, Math.min(all.size(), (page + 1) * perPage));
-    int deep = (here.size() + columns - 1) / columns * (each + NAME + APART) - APART;
+        cities.subList(page * perPage, Math.min(cities.size(), (page + 1) * perPage));
+    int deep = Math.ceilDiv(here.size(), columns) * (each + NAME + APART) - APART;
     for (int i = 0; i < here.size(); i++) {
       int row = i / columns;
       int inRow = Math.min(columns, here.size() - row * columns);
@@ -201,27 +173,27 @@ final class AtlasScreen extends Screen {
       City city = new City(x, y, each, here.get(i));
       shown.add(city);
       addRenderableWidget(city);
-      if (!PICTURES.containsKey(city.of.number()))
+      if (asked.add(city.of.number()))
         ClientPlayNetworking.send(new Atlas.Wanted(city.of.number()));
     }
     back.setVisible(page > 0);
-    on.setVisible((page + 1) * perPage < all.size());
+    on.setVisible(page < last);
     allow();
   }
 
-  private int columns(int each) {
-    return Math.max(1, (wide + APART) / (each + APART));
+  /** How big a city's map is with so many side by side. */
+  private int across(int columns) {
+    return (wide + APART) / columns - APART;
   }
 
-  private int rows(int each) {
-    return Math.max(1, (high + APART) / (each + NAME + APART));
+  private int each(int columns, int rows) {
+    return Math.min(across(columns), (high + APART) / rows - NAME - APART);
   }
 
   private void allow() {
-    shown.forEach(c -> c.active = !leaving);
-    go.active = !leaving && !typed.isBlank();
-    boolean here = repo().map(this::has).orElse(!found().isEmpty());
-    go.setMessage(Component.literal(here || typed.isBlank() ? "Go" : "Add"));
+    go.active = !typed.isBlank();
+    boolean isNew = repo().filter(r -> !has(r)).isPresent();
+    go.setMessage(Component.literal(isNew ? "Add" : "Go"));
   }
 
   private void turn(int by) {
@@ -229,19 +201,17 @@ final class AtlasScreen extends Screen {
     fill();
   }
 
-  /** To the repo that was typed, or else to the first city it could mean. */
   private void enter() {
-    if (leaving || typed.isBlank()) return;
-    List<Atlas.City> all = found();
-    if (!all.isEmpty() && repo().isEmpty()) {
-      choose(all.getFirst());
-      return;
+    if (typed.isBlank()) return;
+    try {
+      String repo = RepoAddress.parse(typed, null).displayName();
+      leaves(repo, new Atlas.Typed(typed));
+    } catch (LoadException e) {
+      says = e.getMessage();
+      wrong = true;
     }
-    leaves();
-    ClientPlayNetworking.send(new Atlas.Typed(typed));
   }
 
-  /** The name of what was typed, if that's a whole repo and not only part of a name. */
   private Optional<String> repo() {
     try {
       return Optional.of(RepoAddress.parse(typed, null).displayName());
@@ -254,16 +224,13 @@ final class AtlasScreen extends Screen {
     return cities.stream().anyMatch(c -> c.name().equalsIgnoreCase(repo));
   }
 
-  private void choose(Atlas.City city) {
-    leaves();
-    ClientPlayNetworking.send(new Atlas.Chosen(city.number()));
-  }
-
-  private void leaves() {
-    leaving = true;
+  /** To this repo now, wherever they were still on their way to. */
+  private void leaves(String repo, CustomPacketPayload how) {
+    if (repo.equalsIgnoreCase(going)) return;
+    going = repo;
     wrong = false;
     says = "On the way...";
-    allow();
+    ClientPlayNetworking.send(how);
   }
 
   @Override
@@ -287,13 +254,6 @@ final class AtlasScreen extends Screen {
   }
 
   @Override
-  public void removed() {
-    PICTURES.values().forEach(minecraft.getTextureManager()::release);
-    PICTURES.clear();
-    super.removed();
-  }
-
-  @Override
   public boolean isPauseScreen() {
     return false;
   }
@@ -301,9 +261,8 @@ final class AtlasScreen extends Screen {
   @Override
   public void extractRenderState(GuiGraphicsExtractor g) {
     super.extractRenderState(g);
-    if (shown.isEmpty()) {
-      String empty = cities.isEmpty() ? "No cities yet" : "No city by that name yet";
-      g.centeredText(font, empty, width / 2, top + high / 2 - font.lineHeight, -1);
+    if (cities.isEmpty()) {
+      g.centeredText(font, "No cities yet", width / 2, top + high / 2 - font.lineHeight, -1);
       g.centeredText(font, "Type a repo above to add it", width / 2, top + high / 2 + 2, SOFT);
     }
     List<FormattedCharSequence> parts =
@@ -321,9 +280,9 @@ final class AtlasScreen extends Screen {
 
     City(int x, int y, int size, Atlas.City of) {
       super(
-          x, y, size, size + NAME, Component.literal(of.name()), b -> choose(of), DEFAULT_NARRATION);
+          x, y, size, size + NAME, Component.literal(of.name()),
+          b -> leaves(of.name(), new Atlas.Chosen(of.number())), DEFAULT_NARRATION);
       this.of = of;
-      setTooltip(Tooltip.create(Component.literal(of.name())));
     }
 
     @Override
@@ -331,24 +290,26 @@ final class AtlasScreen extends Screen {
       int size = getWidth();
       int x = getX();
       int y = getY();
-      g.blit(
-          GuiPipeline.TEXTURED, PAGE, x, y, 0, 0, size, size, size, size,
-          ARGB.opaque(SettingsLoader.mapColors().tint()));
-      int torn = (int) Math.ceil(size * TORN);
-      Identifier picture = PICTURES.get(of.number());
-      if (picture != null)
-        g.blit(picture, x + torn, y + torn, x + size - torn, y + size - torn, 0, 1, 0, 1);
+      CityMap map = maps.get(of.number());
+      if (map == null)
+        g.blit(
+            GuiPipeline.TEXTURED, MapDrawer.PAGE, x, y, 0, 0, size, size, size, size,
+            ARGB.opaque(SettingsLoader.mapColors().tint()));
+      else CityPicture.add(g, map, x, y, size);
       if (isHighlighted()) g.outline(x, y, size, size, LIT);
-      g.centeredText(
-          font, fits(size), x + size / 2, y + size + 3, isHighlighted() ? LIT : -1);
+      name(g, x + size / 2f, y + size + 3 + font.lineHeight / 2f, size);
     }
 
-    /** All of the name, or only the repo's own, or as much of that as there is room for. */
-    private String fits(int room) {
-      if (font.width(of.name()) <= room) return of.name();
-      String own = of.name().substring(of.name().lastIndexOf('/') + 1);
-      if (font.width(own) <= room) return own;
-      return font.plainSubstrByWidth(own, room - font.width("...")) + "...";
+    /** A long name is written smaller, as far as it can still be read. */
+    private void name(GuiGraphicsExtractor g, float x, float y, int room) {
+      String name = of.name();
+      float small = Math.clamp((float) room / font.width(name), SMALLEST, 1);
+      if (font.width(name) * small > room)
+        name = font.plainSubstrByWidth(name, (int) (room / small) - font.width("...")) + "...";
+      g.pose().pushMatrix();
+      g.pose().translate(x, y).scale(small);
+      g.centeredText(font, name, 0, -font.lineHeight / 2, isHighlighted() ? LIT : -1);
+      g.pose().popMatrix();
     }
   }
 }

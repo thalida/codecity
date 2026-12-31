@@ -75,6 +75,7 @@
   "FIREFLIES": {
     "SCALE_MIN": 1.6,
     "SCALE_MAX": 3,
-    "EMISSION_STRENGTH": 1.1
+    "EMISSION_STRENGTH": 1.1,
+    "ORBIT_RING_THICKNESS": 0.06
   }
 }

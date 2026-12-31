@@ -52,7 +52,7 @@ different ones look messy, so authors share them. Change them there and run `jus
 
 ## The lobby
 
-`tools/lobby.py` draws the observatory a CodeCity world starts in, the garden and small islands around it, and the moon gate that leads back to it from every city.
+`tools/lobby.py` draws the observatory a CodeCity world starts in, the paths and small islands around it (the land itself is the same as a city's), and the moon gate that leads back to it from every city.
 The atlas stands in its middle: an enchanting table named "Atlas", which the mod goes by, with shelves placed so the game's letters fly to it.
 The observatory's floor is the gem laid out like a medieval city's landing area, and each of its eight sides has windows in one of the gem's colors.
 Change them there and run `just mc-lobby`. They show in new worlds, and in a city once it is built again.

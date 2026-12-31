@@ -72,9 +72,23 @@ record MapMarks(
   /** For a map in a frame, which always shows the same. */
   static MapMarks onWall(CityMap city, Zoom zoom, double size) {
     wall = again(wall, city, zoom, size);
+    return still(wall);
+  }
+
+  /** For a picture, which is drawn only once. */
+  static MapMarks picked(CityMap city, Zoom zoom, double size) {
+    return still(pick(city, zoom, size));
+  }
+
+  private static MapMarks still(Picked all) {
     return new MapMarks(
-        wall.names.stream().map(n -> new Shown<>(n, 1, n.high())).toList(),
-        wall.icons.stream().map(i -> new Shown<>(i, 1, i.half())).toList());
+        all.names.stream().map(n -> new Shown<>(n, 1, n.high())).toList(),
+        all.icons.stream().map(i -> new Shown<>(i, 1, i.half())).toList());
+  }
+
+  /** Without the names that are smaller than this. */
+  MapMarks legible(double least) {
+    return new MapMarks(names.stream().filter(n -> n.size >= least).toList(), icons);
   }
 
   private static Picked again(Picked last, CityMap city, Zoom zoom, double size) {

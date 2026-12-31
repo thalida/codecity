@@ -16,7 +16,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color                                               |
 | Timelines and world clocks: any of those, changing over time                                          | Uses                                       | The sky, stars and fog slowly rise and fade by the world's clock              |
 | Weather                                                                                               | No                                         | Rain hides the sky, and snow would cover the streets                          |
-| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city, and no water                                            |
+| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city. Its ponds and streams are the mod's own                 |
 | Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                                 |
 | Structure files                                                                                       | Uses                                       | Every building and street in a pack is one, and so is the lobby's observatory |
 | Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                                |
@@ -25,19 +25,19 @@ there is nothing left to try. Update it when the mod or the game changes.
 
 ## Things that move or can be touched
 
-| What the game has                                                       | In the mod  |                                                                                                                 |
-| ----------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| Block, item and text displays: any block, any size, turning and gliding | No          | Buildings stay still                                                                                            |
-| Interaction boxes                                                       | Could       | Only where something needs a click                                                                              |
-| Animals and other creatures                                             | Uses        | Bats at the buildings left alone the longest. Allays fly around trees, drawn only, and nothing spawns by chance |
-| Mannequins, armor stands, villagers                                     | No          | No people                                                                                                       |
-| Minecarts, boats, mounts                                                | No          | You can fly, and a rail ride was not picked                                                                     |
-| Paintings and item frames                                               | No          | The repo's own pictures hang as billboards                                                                      |
-| Banners with your own patterns                                          | No          | Folder colors on streets were taken out                                                                         |
-| Copper that ages, bulbs that dim, candles, campfires                    | Uses        |                                                                                                                 |
-| Sculk sensors and vibrations                                            | No          | Loud, and streets answer you already                                                                            |
-| Redstone, pistons, command blocks                                       | No          | Slower and easier to break than the mod itself                                                                  |
-| Beacons, end crystals                                                   | Uses a beam | Only for the gem                                                                                                |
+| What the game has                                                       | In the mod  |                                                                                                                                        |
+| ----------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Block, item and text displays: any block, any size, turning and gliding | No          | Buildings stay still                                                                                                                   |
+| Interaction boxes                                                       | Could       | Only where something needs a click                                                                                                     |
+| Animals and other creatures                                             | Uses        | Bats at the buildings left alone the longest. Two cats in the lobby. Allays fly around trees, drawn only, and nothing spawns by chance |
+| Mannequins, armor stands, villagers                                     | No          | No people                                                                                                                              |
+| Minecarts, boats, mounts                                                | No          | You can fly, and a rail ride was not picked                                                                                            |
+| Paintings and item frames                                               | No          | The repo's own pictures hang as billboards                                                                                             |
+| Banners with your own patterns                                          | No          | Folder colors on streets were taken out                                                                                                |
+| Copper that ages, bulbs that dim, candles, campfires                    | Uses        |                                                                                                                                        |
+| Sculk sensors and vibrations                                            | No          | Loud, and streets answer you already                                                                                                   |
+| Redstone, pistons, command blocks                                       | No          | Slower and easier to break than the mod itself                                                                                         |
+| Beacons, end crystals                                                   | Uses a beam | Only for the gem                                                                                                                       |
 
 ## What you see and hear
 

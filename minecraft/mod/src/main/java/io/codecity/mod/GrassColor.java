@@ -14,9 +14,6 @@ import net.minecraft.util.ARGB;
 /** Colors the grass of a city, drifting from one color to another across the land. */
 @Environment(EnvType.CLIENT)
 public final class GrassColor {
-  private static final int KIND = 7;
-  private static final double ACROSS = 90;
-
   /** The world and colors the grass was last drawn for. */
   private static ClientLevel level;
   private static List<Integer> colors = List.of();
@@ -52,7 +49,7 @@ public final class GrassColor {
 
   public static int at(BlockPos at) {
     List<Integer> two = SettingsLoader.wildGrass();
-    double wave = Drifts.wave(KIND, ACROSS, at.getX(), at.getZ());
-    return ARGB.srgbLerp((float) (wave + 1) / 2, two.getFirst(), two.getLast());
+    float along = (float) (Drifts.grass(at.getX(), at.getZ()) + 1) / 2;
+    return ARGB.srgbLerp(along, two.getFirst(), two.getLast());
   }
 }

@@ -224,12 +224,12 @@ class CityStoreTest {
   }
 
   @Test
-  void aCityKeepsItsPicture() throws IOException {
+  void aCityKeepsItsMap() throws IOException {
     CityStore store = new CityStore(dir, Styles.NONE);
     int number = store.save(loaded("x", "one-file")).number();
-    assertTrue(store.picture(number).isEmpty());
-    store.savePicture(number, new byte[] {1, 2, 3});
-    byte[] read = new CityStore(dir, Styles.NONE).picture(number).orElseThrow();
+    assertTrue(store.map(number).isEmpty());
+    store.saveMap(number, new byte[] {1, 2, 3});
+    byte[] read = new CityStore(dir, Styles.NONE).map(number).orElseThrow();
     assertEquals(3, read.length);
   }
 

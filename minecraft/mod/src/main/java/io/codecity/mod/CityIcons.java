@@ -14,6 +14,7 @@ import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -316,6 +317,8 @@ public record CityIcons(
 
   static CityIcons of(ServerLevel level, CityDrawing drawing) {
     ResourceKey<Level> world = level.dimension();
+    Sign sign =
+        MapRoom.sign(level.getServer(), drawing.city().plaza(), !CityWorlds.isCity(world));
     return new CityIcons(
         world,
         drawing.city().repo().url(),
@@ -324,13 +327,13 @@ public record CityIcons(
             .map(b -> icon(b, drawing.buildings()))
             .toList(),
         drawing.streets().entrances().stream().map(CityIcons::street).toList(),
-        gem(drawing),
+        gem(drawing, sign),
         drawing.eras(),
-        MapRoom.sign(level.getServer(), drawing.city().plaza(), !CityWorlds.isCity(world)));
+        sign);
   }
 
-  /** Over the gate of the main street, as high as that street is wide if it has none, or over the plaza. */
-  private static Gem gem(CityDrawing drawing) {
+  /** Over the gate of the main street, as high as that street is wide if it has none, or under the lobby's dome. */
+  private static Gem gem(CityDrawing drawing, Sign atlas) {
     City city = drawing.city();
     return drawing.streets().entrances().stream()
         .filter(e -> e.street().from() == null)
@@ -344,13 +347,12 @@ public record CityIcons(
                   (float) e.top().x, (float) y, (float) e.top().z, wide, city.name(),
                   city.plaza());
             })
-        // The lobby. Everyone there knows where they are, so nothing says it.
+        // Halfway from the atlas to the top of the dome, among the candles, see lobby.py.
         .orElseGet(
             () -> {
-              BlockRect on = city.plaza();
-              return new Gem(
-                  (on.minX() + on.maxX()) / 2f, drawing.top(), (on.minZ() + on.maxZ()) / 2f,
-                  0, "", on);
+              double middle = (atlas.y() + drawing.top()) / 2;
+              double low = middle - SettingsLoader.gem().radius(0);
+              return new Gem(atlas.x(), (float) low, atlas.z(), 0, "", city.plaza());
             });
   }
 

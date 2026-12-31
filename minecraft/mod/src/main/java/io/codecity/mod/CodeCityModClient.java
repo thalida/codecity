@@ -17,6 +17,7 @@ public final class CodeCityModClient implements ClientModInitializer {
     CityTitle.start();
     ArrivalShimmer.start();
     AtlasScreen.start();
+    CityPicture.start();
     Friends.start();
     Allays.start();
     Hover.start();
@@ -26,5 +27,6 @@ public final class CodeCityModClient implements ClientModInitializer {
     Landmarks.start();
     CityLife.start();
     PictureRenderer.start();
+    Mist.start();
   }
 }

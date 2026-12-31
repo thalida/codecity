@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import io.codecity.core.city.City;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.CityMap;
@@ -11,6 +12,7 @@ import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import io.codecity.mod.pack.AirNames;
+import io.codecity.mod.pack.Builder;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -18,9 +20,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
@@ -65,6 +69,15 @@ public final class CityMaps {
 
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
     return new CityMapSent(world, id(world), MAPS.getUnchecked(drawing));
+  }
+
+  /** Of a saved city that nobody is in, so nothing big is held on to for it. */
+  static CityMap of(MinecraftServer server, City city) {
+    var blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
+    return draw(
+        CityDrawing.of(
+            city, CodeCityMod.services(server).packs(), new Builder(blocks),
+            server.registryAccess()));
   }
 
   private static CityMap draw(CityDrawing drawing) {

@@ -61,6 +61,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -175,7 +176,7 @@ public class CityWorldsGameTest {
             pos.set(cx * 16 + i % 16, y, cz * 16 + i / 16);
             if (wayBack.isInside(pos)) continue;
             Block wanted = expected.getOrDefault(pos, Blocks.AIR);
-            if (wanted == Blocks.AIR && grew(chunk, pos)) continue;
+            if (mayGrow(wanted, chunk, pos) && grew(chunk, pos)) continue;
             Block actual = chunk.getBlockState(pos).getBlock();
             // The land's own glades change what is on top of it.
             if (wanted == Blocks.GRASS_BLOCK && actual != Blocks.AIR) continue;
@@ -266,7 +267,7 @@ public class CityWorldsGameTest {
         expected.forEach(
             (p, s) -> {
               Block now = level.getBlockState(p).getBlock();
-              if (s.isAir() && grew(level, p)) return;
+              if (mayGrow(s.getBlock(), level, p) && grew(level, p)) return;
               if (s.is(Blocks.GRASS_BLOCK) && !level.getBlockState(p).isAir()) return;
               if (now != s.getBlock()) changed.merge(s.getBlock() + " to " + now, 1, Integer::sum);
               else if (s.hasBlockEntity()
@@ -626,6 +627,12 @@ public class CityWorldsGameTest {
 
   private static Stream<BlockPos> at(BlockRect r, int y) {
     return BlockPos.betweenClosedStream(r.minX(), y, r.minZ(), r.maxX() - 1, y, r.maxZ() - 1);
+  }
+
+  /** Plants come up in the open, and in still water that stays water. */
+  private static boolean mayGrow(Block wanted, BlockGetter level, BlockPos p) {
+    return wanted == Blocks.AIR
+        || wanted == Blocks.WATER && level.getFluidState(p).isSourceOfType(Fluids.WATER);
   }
 
   /** Whether grass, a flower or another wild plant has come up here. */

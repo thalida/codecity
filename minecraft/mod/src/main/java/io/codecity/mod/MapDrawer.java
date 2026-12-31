@@ -186,13 +186,52 @@ public final class MapDrawer {
             ? Explored.EVERYTHING
             : EXPLORED.getOrDefault(sent.world(), new Explored());
     double now = now();
-    double tall = SettingsLoader.mapTallness();
     MapLabels labels = SettingsLoader.mapLabels(inFrame || !here ? 1 : above(you));
+    // While it unfolds or folds up, the marks are those of the whole city.
+    boolean still = here && !inFrame && unfolded() == 0;
+    MapMarks.Zoom zoom =
+        still ? MapMarks.zoom(view, all, above(you)) : new MapMarks.Zoom(all.blocks(), 1);
+    MapMarks marks =
+        inFrame ? MapMarks.onWall(city, zoom, SIZE) : MapMarks.held(city, zoom, SIZE, now);
     ToDoubleFunction<CityMap.House> up =
         h -> explored.has(h.x(), h.z()) ? risen(h, now) : 0;
 
     page(pose, out, inFrame);
     pose.translate(MARGIN, MARGIN, 0);
+    Consumer<Drawing> add = city(city, view, explored, up, now, labels, marks, pose, out, inFrame);
+    if (here && !inFrame && SettingsLoader.mapShowsFriends()) friends(add, pose, out, view);
+    if (here && !inFrame) you(pose, out, view, you, mc.player.getYRot());
+    title(city, explored, pose, out);
+  }
+
+  /**
+   * Draws all of a city on a page of its own, for a picture of it.
+   *
+   * @param dots how many of the picture's dots one of the map's is across
+   */
+  static void whole(CityMap city, double dots, PoseStack pose, SubmitNodeCollector out) {
+    MapView all = MapView.whole(city, SIZE);
+    MapMarks marks =
+        MapMarks.picked(city, new MapMarks.Zoom(all.blocks(), 1), SIZE)
+            .legible(Minecraft.getInstance().font.lineHeight / dots);
+    page(pose, out, false);
+    pose.translate(MARGIN, MARGIN, 0);
+    city(
+        city, all, Explored.EVERYTHING, h -> 1, 0, SettingsLoader.mapLabels(1), marks, pose, out,
+        true);
+  }
+
+  /** How many of a map's dots its page is across. */
+  static int across() {
+    return MapRenderer.WIDTH + 2 * PAST;
+  }
+
+  /** The city itself with its marks. @return adds more to the same map */
+  private static Consumer<Drawing> city(
+      CityMap city, MapView view, Explored explored, ToDoubleFunction<CityMap.House> up,
+      double now, MapLabels labels, MapMarks marks, PoseStack pose, SubmitNodeCollector out,
+      boolean inFrame) {
+    double tall = SettingsLoader.mapTallness();
     Consumer<Drawing> add =
         d ->
             out.order(d.order)
@@ -215,12 +254,6 @@ public final class MapDrawer {
               p.houses(tall);
               p.border(6 * MapPage.STEP);
             }));
-    // While it unfolds or folds up, the marks are those of the whole city.
-    boolean still = here && !inFrame && unfolded() == 0;
-    MapMarks.Zoom zoom =
-        still ? MapMarks.zoom(view, all, above(you)) : new MapMarks.Zoom(all.blocks(), 1);
-    MapMarks marks =
-        inFrame ? MapMarks.onWall(city, zoom, SIZE) : MapMarks.held(city, zoom, SIZE, now);
     if (!marks.icons().isEmpty()) {
       // Badges can be wider than their roofs, and a taller one next to them would cut into them.
       boolean lifted = labels.over() > 0;
@@ -243,9 +276,7 @@ public final class MapDrawer {
               p.gem(GEM, over + MapPage.STEP);
               p.compass(SIZE - COMPASS - 1, SIZE - COMPASS - 1, COMPASS, over);
             }));
-    if (here && !inFrame && SettingsLoader.mapShowsFriends()) friends(add, pose, out, view);
-    if (here && !inFrame) you(pose, out, view, you, mc.player.getYRot());
-    title(city, explored, pose, out);
+    return add;
   }
 
   private record Drawing(int order, RenderType type, Consumer<MapPage> what) {}

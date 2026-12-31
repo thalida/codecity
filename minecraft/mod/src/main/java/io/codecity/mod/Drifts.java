@@ -10,6 +10,9 @@ final class Drifts {
   /** How far from its middle to its edge a patch thins out, next to how far apart they rise. */
   private static final double SOFT = 0.45;
 
+  private static final int GRASS = 7;
+  private static final double GRASS_ACROSS = 90;
+
   private static final Map<Integer, SimplexNoise> KINDS = new ConcurrentHashMap<>();
 
   private Drifts() {}
@@ -21,6 +24,11 @@ final class Drifts {
     double broad = noise.get(x / across, z / across);
     double fine = noise.get(x / across * 3 + 50, z / across * 3 + 50);
     return Math.clamp(broad * 0.8 + fine * 0.2, -1, 1);
+  }
+
+  /** Which of its two colors grass has here, from -1 for the first to 1 for the second. */
+  static double grass(double x, double z) {
+    return wave(GRASS, GRASS_ACROSS, x, z);
   }
 
   /**

@@ -357,7 +357,7 @@ public final class FileCard {
     return cards(
         Card.Mark.sheet(file.name(), IconRenderer.color(file)),
         about(
-            "File", List.of(file.file()), "", file.folder(),
+            "File", List.of(file.file()), file.folder(),
             lines(
                 Stream.of(
                     file.facts().contents(),
@@ -378,7 +378,7 @@ public final class FileCard {
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
-            s.kind(), List.of(s.name()), "", s.isMain() ? null : s.folder(),
+            s.kind(), List.of(s.name()), s.isMain() ? null : s.folder(),
             lines(
                 Stream.of(
                     s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
@@ -405,13 +405,11 @@ public final class FileCard {
         .splitLines(
             commit.subject(), (int) line, Style.EMPTY,
             false, (style, from, to) -> title.add(commit.subject().substring(from, to).strip()));
-    // Its tree stands with the others of this folder.
-    String where = commit.folder().isEmpty() ? null : commit.folder();
     return cards(
         Card.Mark.sheet(COMMIT, WHITE),
         about(
             "Commit", Shortened.start(title, SettingsLoader.fileCardMessage(), line, font::width),
-            "Mostly in ", where, made(commit, room), room),
+            null, made(commit, room), room),
         Stream.concat(headed("Tree", grew(of.tree())).stream(),
                 headed(commit.authors().size() == 1 ? "Allay" : "Allays", allays(commit.authors())).stream()).toList());
   }
@@ -420,23 +418,20 @@ public final class FileCard {
    * What the first card says.
    *
    * @param kind of thing it is
-   * @param before goes in front of the path
    * @param path where it is from the top of the repo, or null to leave that out
    * @param facts what else there is to know, line by line
    */
   private static List<Card.Row> about(
-      String kind, List<String> name, String before, String path, List<String> facts, int room) {
+      String kind, List<String> name, String path, List<String> facts, int room) {
     List<Card.Row> out = new ArrayList<>();
     if (SettingsLoader.fileCardKind()) out.add(Card.Row.heading(kind));
     for (String l : name)
       out.add(Card.Row.of(l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
-    ToDoubleFunction<String> width = Minecraft.getInstance().font::width;
     if (path != null && SettingsLoader.fileCardPath())
       out.add(
           Card.Row.fact(
-              before
-                  + Shortened.path(
-                      "/" + path, Card.line(room, 1) - width.applyAsDouble(before), width)));
+              Shortened.path(
+                  "/" + path, Card.line(room, 1), Minecraft.getInstance().font::width)));
     facts.forEach(f -> out.add(Card.Row.fact(f)));
     return out;
   }

@@ -944,19 +944,84 @@
       "step": 4
     }
   },
+  "WATER": {
+    "STREAMS": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Streams",
+      "tip": "How many streams run off a middling island and fall from its edge. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 16,
+      "step": 1
+    },
+    "PONDS": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Ponds",
+      "tip": "How many ponds of their own a middling island has. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 16,
+      "step": 1
+    },
+    "WIDTH": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Water width",
+      "tip": "How wide streams, waterfalls and ponds are. 1 is about 3 blocks for a stream. Shows the next time the city is rebuilt.",
+      "min": 0.6,
+      "max": 3,
+      "step": 0.1
+    },
+    "AWAY": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Water stays away",
+      "tip": "How many blocks water stays off streets, buildings and trees. Shows the next time the city is rebuilt.",
+      "min": 2,
+      "max": 40,
+      "step": 1
+    },
+    "FALL": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Waterfall length",
+      "tip": "How far water falls off an island's edge. 1 is as far down as the island goes. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.05
+    },
+    "MIST": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Waterfall mist",
+      "tip": "How much mist there is where a waterfall thins out. At 0 there is none.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    }
+  },
   "UNDERSIDE": {
     "CRYSTALS": {
       "kind": "slider",
-      "default": 0.6,
+      "default": 0.05,
       "label": "Crystals below",
       "tip": "How many crystals hang from the rock under an island. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
       "step": 0.05
     },
+    "TUFTS": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Hanging gardens",
+      "tip": "How many round tufts of moss and azalea hang from the rock under an island. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "GLOW": {
       "kind": "slider",
-      "default": 15,
+      "default": 8,
       "label": "Glow below",
       "tip": "How brightly the underside of the island is lit. At 0 it is dark. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -972,14 +1037,41 @@
       "max": 2,
       "step": 0.1
     },
+    "ROUND": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Round rock below",
+      "tip": "How much the rock under an island hangs in soft lumps instead of points. At 0 it is pointed. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "GROWTH": {
       "kind": "slider",
       "default": 0.12,
       "label": "Growth below",
-      "tip": "How much of the rock under an island has lichen, roots or drips of stone on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "tip": "How much of the rock under an island has lichen, moss, roots or a hanging blossom on it. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
       "step": 0.02
+    },
+    "VINES": {
+      "kind": "slider",
+      "default": 0.02,
+      "label": "Berry vines below",
+      "tip": "How much of the rock under an island has a vine with glowing berries on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01
+    },
+    "LANTERNS": {
+      "kind": "slider",
+      "default": 0.006,
+      "label": "Lanterns below",
+      "tip": "How much of the rock under an island has a small lantern on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.05,
+      "step": 0.002
     }
   },
   "WILD": {
@@ -1005,7 +1097,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Wild glades",
-      "tip": "How many teal and violet glades the land has. At 0 there are none. Shows the next time the city is rebuilt.",
+      "tip": "How much of the land is teal and violet ground: teal in low places and by water, violet on hills. At 0 there is none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 3,
       "step": 0.1
@@ -1014,10 +1106,19 @@
       "kind": "slider",
       "default": 1,
       "label": "Moss and azaleas",
-      "tip": "How many mossy patches with azaleas and ferns the land has. At 0 there are none. Shows the next time the city is rebuilt.",
+      "tip": "How much of the land by the forest is moss, with azaleas and ferns. At 0 there is none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 3,
       "step": 0.1
+    },
+    "SOFT": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Soft ground edges",
+      "tip": "About how many blocks it takes for one kind of ground to fade into the next. Lower makes sharper edges. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 40,
+      "step": 1
     },
     "GRASS": {
       "kind": "slider",
@@ -1041,7 +1142,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Drift size",
-      "tip": "How big the patches that flowers and plants grow in are. 1 is about 30 blocks. Shows the next time the city is rebuilt.",
+      "tip": "How big the patches of flowers and plants are, and the areas of moss. 1 is about 30 blocks for flowers. Shows the next time the city is rebuilt.",
       "min": 0.25,
       "max": 4,
       "step": 0.05
@@ -1050,7 +1151,7 @@
       "kind": "slider",
       "default": 48,
       "label": "Land follows each era",
-      "tip": "How many blocks from a street the plants of its own era grow best, like fireflies by old streets and teal glades by the newest. At 0 every plant grows everywhere. Shows the next time the city is rebuilt.",
+      "tip": "How many blocks from a street the plants of its own era grow best, like fireflies by old streets and glowing lichen by the newest. At 0 every plant grows everywhere. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 120,
       "step": 4
@@ -1194,7 +1295,7 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.3,
+      "default": 0.15,
       "label": "Street fog",
       "tip": "How thick the fog is when you walk a street that is as worn as can be. The less worn a street is, the less fog it has, and a fresh one has none. 0 is no fog anywhere.",
       "min": 0,
@@ -1855,11 +1956,20 @@
     },
     "LEVEL": {
       "kind": "slider",
-      "default": 14,
+      "default": 1,
       "label": "Lobby level ground",
-      "tip": "How many blocks around the observatory stay level, so its garden stands on the ground.",
+      "tip": "How many blocks around the observatory, its path and the lookout stay level.",
       "min": 0,
       "max": 64,
+      "step": 1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Lobby hill distance",
+      "tip": "How many blocks past its level ground the lobby's land takes to get back to its own height. Lower makes it steeper.",
+      "min": 4,
+      "max": 100,
       "step": 1
     },
     "ATLAS_COLOR": {
@@ -1885,6 +1995,12 @@
     }
   },
   "GUESTS": {
+    "HURT": {
+      "kind": "toggle",
+      "default": false,
+      "label": "Get hurt",
+      "tip": "Whether falls, crashes and anything else hurt people in a CodeCity world. Falling off an island never does."
+    },
     "HUNGER": {
       "kind": "toggle",
       "default": false,

@@ -45,6 +45,7 @@ just mc-look owner/repo point # only what cards, outlines, names and allays do a
 just mc-look owner/repo sky # only the sky
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era
 just mc-look owner/repo lobby # a new CodeCity world, from the lobby into the repo and back
+just mc-look owner/repo atlas # the atlas with few and many cities, then the repo picked over another
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-update              # put the mod in the Modrinth app on this Mac
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
@@ -65,7 +66,8 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 
 - Right-click the atlas, the table in the middle. It shows the map of every city, the one you
   were in last first: click one to go there.
-- Type a repo at the top to find its city, or to add it and go there.
+- Type a repo at the top to go there. If it has no city yet, that adds it.
+- Pick another one while a city is loading and you go there instead.
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it, or open the city's map in your hand
   and press "Back to the lobby".
@@ -75,11 +77,11 @@ out keeps you near it, and whoever falls off is back in the lobby, unhurt.
 
 Playing there is normal Minecraft, with these rules of our own:
 
-- Nobody gets hungry.
+- Nobody gets hungry, and nothing hurts anyone: not a fall, a crash or lava. `/kill` still works.
 - Whoever comes into the lobby gets wings and a rocket that never runs out, if they don't have
   them.
 - Whoever is in a city without its map is lent one until they leave.
-- Only bats live in a city, around its oldest buildings.
+- Only bats live in a city, around its oldest buildings, and two black cats in the lobby.
 - It's all for looking around: who plays in Survival is in Adventure mode everywhere. Play in
   Creative to change the lobby, which keeps what is built there.
 - A city is built again when someone comes to it and nobody else is there. Anything left in it is
@@ -254,18 +256,25 @@ world's lobby stays as it was built. `PlaceName` floats the names over the porta
 
 **The atlas** is the way in. It's Minecraft's enchanting table with the name "Atlas" (`Atlas`), and right-clicking it in the
 lobby opens `AtlasScreen` instead of the game's own screen. The server sends the list of cities (`CityStore`) at once and each
-picture when its page is open. A city gets into it, with a new picture, when it's built.
+city's map when its page is open. The map is kept when someone comes to the city, or made when the atlas first asks for it, and
+`CityPicture` draws it with the code of the map in your hand. Each player is on one `Trip` (`CityTravel`): a new pick ends
+the last, and `CityLoader` stops a load nobody waits for.
 
 **A city's map** is lent to whoever is in it, and opens large with the button back to the lobby (`MapScreen`). A repo
 keeps one number for good, and its map's id is counted from that.
 
 **Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer
-and in the shape its island settings give, with crystals below. The lobby's is as big as `LOBBY` says. Minecraft's world border, which isn't drawn here, is
+and in the shape its island settings give. Under it hang moss, blossoms, berry vines and lanterns, as `UNDERSIDE` says. The lobby's is as big as `LOBBY` says. Minecraft's world border, which isn't drawn here, is
 the wall around it: a square, `PLAINS.WALL` blocks past the island. It has no top. Below the world's lowest block `CityTravel` takes people back.
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
-does it, with grass and flowers but no water, trees or animals. `Plains` brings it level with what
+does it, with no animals, and no trees but the commits. `Plains` brings it level with what
 is built. The `PLAINS` settings change how much it rises and how soon.
+Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills, moss by the forest, grass on the rest.
+
+**Water** (`Waters`): ponds, and streams that run off the island's edge, only outside the outline of everything that stands there.
+Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
+(`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`), and

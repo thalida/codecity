@@ -80,44 +80,68 @@ public final class CityTravel {
         });
   }
 
+  /** Someone on their way to a city. Only the last place each player picked counts. */
+  static final class Trip {
+    private final UUID player;
+    private final RepoAddress repo;
+
+    private Trip(UUID player, RepoAddress repo) {
+      this.player = player;
+      this.repo = repo;
+    }
+  }
+
   /**
-   * Builds the repo's city as it is now and sends the player there. If others are in it they are
-   * joined instead, so nothing changes around them.
+   * Builds the repo's city as it is now and sends the player there, instead of anywhere they were
+   * still on the way to. If others are in it they are joined, so nothing changes around them.
    */
   static void visit(ServerPlayer player, RepoAddress repo) {
-    if (!CodeCityMod.services(player.level().getServer()).going().add(player.getUUID())) return;
     MinecraftServer server = player.level().getServer();
-    UUID id = player.getUUID();
+    CodeCityMod.Services services = CodeCityMod.services(server);
+    Trip last = services.going().get(player.getUUID());
+    if (last != null && last.repo.key().equals(repo.key())) return;
+    Trip trip = new Trip(player.getUUID(), repo);
+    services.going().put(trip.player, trip);
+    services.loader().leave(trip.player);
     find(server, repo)
         .thenAcceptAsync(
             saved ->
-                withPlayer(
-                    server,
-                    id,
-                    p -> {
-                      if (saved.isEmpty() || !othersIn(p, saved.get())) {
-                        build(p, repo, saved);
-                        return;
-                      }
-                      enter(p, saved.get());
-                      over(p);
-                    }),
+                traveler(server, trip)
+                    .ifPresent(
+                        p -> {
+                          if (saved.isEmpty() || !othersIn(p, saved.get())) {
+                            build(server, trip, saved);
+                            return;
+                          }
+                          over(server, trip);
+                          arrive(p, saved.get());
+                        }),
             server)
-        .exceptionally(
-            failure -> {
-              withPlayer(
-                  server,
-                  id,
-                  p -> {
-                    tell(p, reason(repo, failure));
-                    over(p);
-                  });
-              return null;
-            });
+        .exceptionallyAsync(failure -> stuck(server, trip, failure), server);
   }
 
-  private static void over(ServerPlayer player) {
-    CodeCityMod.services(player.level().getServer()).going().remove(player.getUUID());
+  /** Whoever is on this trip, unless they left the game or are on their way elsewhere by now. */
+  private static Optional<ServerPlayer> traveler(MinecraftServer server, Trip trip) {
+    if (CodeCityMod.services(server).going().get(trip.player) != trip) return Optional.empty();
+    return Optional.ofNullable(server.getPlayerList().getPlayer(trip.player));
+  }
+
+  private static void over(MinecraftServer server, Trip trip) {
+    CodeCityMod.services(server).going().remove(trip.player, trip);
+  }
+
+  private static void arrive(ServerPlayer player, CityStore.Entry city) {
+    // The last step would stay on the screen for a while.
+    player.sendOverlayMessage(Component.empty());
+    enter(player, city);
+  }
+
+  private static Void stuck(MinecraftServer server, Trip trip, Throwable failure) {
+    Optional<ServerPlayer> player = traveler(server, trip);
+    over(server, trip);
+    String why = reason(trip.repo, failure);
+    player.ifPresent(p -> tell(p, trip, why));
+    return null;
   }
 
   private static boolean othersIn(ServerPlayer player, CityStore.Entry city) {
@@ -126,30 +150,22 @@ public final class CityTravel {
   }
 
   /** @param saved the city as it was, for when it can't be built now */
-  private static void build(
-      ServerPlayer player, RepoAddress repo, Optional<CityStore.Entry> saved) {
-    MinecraftServer server = player.level().getServer();
-    UUID id = player.getUUID();
-    load(server, repo, id)
-        .whenCompleteAsync(
+  private static void build(MinecraftServer server, Trip trip, Optional<CityStore.Entry> saved) {
+    load(server, trip)
+        .handleAsync(
             (entry, failure) -> {
-              if (failure == null) {
-                moveIn(server, entry, id);
-              }
-              withPlayer(
-                  server,
-                  id,
+              if (failure == null) moveIn(server, entry, trip.player);
+              Optional<ServerPlayer> player = traveler(server, trip);
+              over(server, trip);
+              player.ifPresent(
                   p -> {
-                    if (failure == null) {
-                      // The last step would stay on the screen for a while.
-                      p.sendOverlayMessage(Component.empty());
-                      enter(p, entry);
-                    }
-                    else failed(p, repo, failure, saved);
-                    over(p);
+                    if (failure == null) arrive(p, entry);
+                    else failed(p, trip, failure, saved);
                   });
+              return (Void) null;
             },
-            server);
+            server)
+        .exceptionallyAsync(failure -> stuck(server, trip, failure), server);
   }
 
   /** Takes everyone in the city as it was to the new one. */
@@ -164,11 +180,11 @@ public final class CityTravel {
   }
 
   private static void failed(
-      ServerPlayer player, RepoAddress repo, Throwable failure, Optional<CityStore.Entry> saved) {
-    String why = reason(repo, failure);
+      ServerPlayer player, Trip trip, Throwable failure, Optional<CityStore.Entry> saved) {
+    String why = reason(trip.repo, failure);
     boolean busy = cause(failure) instanceof LoadException e && e.reason() == Reason.BUSY;
     if (saved.isEmpty() || busy) {
-      tell(player, why);
+      tell(player, trip, why);
       return;
     }
     player.sendSystemMessage(says(why + ". This is the city as it was last built"));
@@ -181,9 +197,9 @@ public final class CityTravel {
   }
 
   /** Why someone stays where they are, also in the atlas if they still have it open. */
-  private static void tell(ServerPlayer player, String why) {
+  private static void tell(ServerPlayer player, Trip trip, String why) {
     player.sendSystemMessage(says(why));
-    send(player, new Atlas.Says(why, true));
+    send(player, new Atlas.Says(trip.repo.displayName(), why, true));
   }
 
   /** The city if it's saved and can be read. Off the game's thread, since a big one takes a while. */
@@ -197,22 +213,21 @@ public final class CityTravel {
     return cities.find(repo).filter(e -> cities.city(e.number()).isPresent());
   }
 
-  private static CompletableFuture<CityStore.Entry> load(
-      MinecraftServer server, RepoAddress repo, UUID player) {
+  private static CompletableFuture<CityStore.Entry> load(MinecraftServer server, Trip trip) {
     CodeCityMod.Services services = CodeCityMod.services(server);
     return services
         .loader()
         .load(
-            repo,
-            player,
+            trip.repo, trip.player,
             step ->
-                withPlayer(
-                    server, player,
-                    p -> {
-                      p.sendOverlayMessage(says(step.says()));
-                      send(p, new Atlas.Says(step.says(), false));
-                    }))
+                server.execute(
+                    () -> traveler(server, trip).ifPresent(p -> steps(p, trip, step))))
         .thenApplyAsync(loaded -> save(services.cities(), loaded), Util.ioPool());
+  }
+
+  private static void steps(ServerPlayer player, Trip trip, CityLoader.Step step) {
+    player.sendOverlayMessage(says(step.says()));
+    send(player, new Atlas.Says(trip.repo.displayName(), step.says(), false));
   }
 
   private static CityStore.Entry save(CityStore cities, CityLoader.Loaded loaded) {
@@ -421,19 +436,11 @@ public final class CityTravel {
           var seen = services.explored().squares(p.getUUID(), number);
           send(p, new ExploredSent(world, seen, false));
         });
-    map.thenAcceptAsync(m -> m.ifPresent(is -> keep(services.cities(), number, is)), Util.ioPool());
+    map.thenAcceptAsync(
+        m -> m.ifPresent(is -> Atlas.keep(services.cities(), number, is.map())), Util.ioPool());
     whenIn(
         player, "map's picture", map, m -> CityMaps.picture(m.map()),
         (p, picture) -> CityMaps.save(p, world, picture));
-  }
-
-  /** For the atlas. */
-  private static void keep(CityStore cities, int number, CityMapSent map) {
-    try {
-      cities.savePicture(number, Atlas.draw(map.map()));
-    } catch (IOException e) {
-      CodeCityMod.LOG.error("Can't save the picture of {}", map.map().name(), e);
-    }
   }
 
   /** Works something out about the player's city, off the game's thread, and then hands it over. */

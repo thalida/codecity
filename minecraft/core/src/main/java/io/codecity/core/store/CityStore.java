@@ -67,7 +67,7 @@ public final class CityStore {
 
   /** The file that lists a world's cities. */
   static final String INDEX = "cities.json";
-  private static final String PICTURE = "map.png";
+  private static final String MAP = "map.bin";
 
   private final Path indexFile;
   private final Path citiesDir;
@@ -208,20 +208,20 @@ public final class CityStore {
     return index.cities;
   }
 
-  /** Keeps a small picture of a city, so it can be shown without reading the whole city for it. */
-  public void savePicture(int number, byte[] png) throws IOException {
+  /** Keeps a city's map, so it can be shown without reading the whole city for it. */
+  public void saveMap(int number, byte[] map) throws IOException {
     if (entry(number).isPresent() && !closed)
-      SafeFiles.write(file(number, PICTURE), out -> out.write(png));
+      SafeFiles.write(file(number, MAP), out -> out.write(map));
   }
 
-  /** The picture of a city, or empty if nobody has seen it yet. */
-  public Optional<byte[]> picture(int number) {
+  /** The map of a city, or empty if none was kept yet. */
+  public Optional<byte[]> map(int number) {
     try {
-      return Optional.of(Files.readAllBytes(file(number, PICTURE)));
+      return Optional.of(Files.readAllBytes(file(number, MAP)));
     } catch (NoSuchFileException e) {
       return Optional.empty();
     } catch (IOException e) {
-      LOG.log(Level.WARNING, "The picture of city " + number + " can't be read", e);
+      LOG.log(Level.WARNING, "The map of city " + number + " can't be read", e);
       return Optional.empty();
     }
   }

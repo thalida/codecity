@@ -46,7 +46,7 @@ R={**{k:street.ROWS[k] for k in('hologram','crystal','crystal tip','glow vines')
  'grille':{50:C(('iron_trapdoor',85),('air',15)),100:C(('iron_trapdoor',72),('air',28))},'bars':{50:C(('iron_bars',85),('air',15)),100:C(('iron_bars',75),('air',25))},
  'vent':{50:['waxed_exposed_copper_trapdoor'],100:C(('waxed_weathered_copper_trapdoor',60),('air',40))},'shade':{50:C(('warped_trapdoor',75),('air',25)),100:C(('warped_trapdoor',35),('air',65))},
  'smoke':{50:['air']},'beacon':{100:['air']},'beacon block':{0:['amethyst_block'],100:C(('amethyst_block',50),('tuff',50))},
- 'pot plants':{50:['dead_bush'],100:['air']},'potted plant':{0:['potted_open_eyeblossom'],50:['potted_fern'],100:['potted_dead_bush']},
+ 'pot plants':{50:['dead_bush'],100:['air']},'potted plant':{0:['potted_open_eyeblossom'],50:['potted_fern'],100:C(('potted_dead_bush',40),('flower_pot',60))},
  'crate':{100:C(('barrel',40),('spruce_planks',25),('air',35))},
  'lamp':{100:['air']},'switch':{100:['air']},'light tube':{100:['waxed_weathered_lightning_rod']},'machine':{100:['dispenser']},'cloth':{100:['air']},'green copper':{100:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',18),('air',12))}}
 for c in ACC: R[c.replace('_',' ')+' paint']={50:C((c+'_concrete',70),(SOLID[c],30)),100:C((c+'_concrete',30),(SOLID[c],70))}

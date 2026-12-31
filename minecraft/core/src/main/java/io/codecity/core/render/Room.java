@@ -46,13 +46,20 @@ public final class Room {
     return new Room(this, away);
   }
 
-  /** How far a spot is, evened out between the squares around it, or 0 past all of them. */
-  double at(int x, int z) {
+  /** Whether a spot is in here, and not right at the end of it. */
+  boolean has(int x, int z) {
     double column = (x - minX + 0.5) / step - 0.5;
     double row = (z - minZ + 0.5) / step - 0.5;
-    int c = (int) Math.floor(column);
-    int r = (int) Math.floor(row);
-    if (c < 0 || r < 0 || c + 1 >= wide || r + 1 >= deep) return 0;
+    return column >= 0 && row >= 0 && column < wide - 1 && row < deep - 1;
+  }
+
+  /** How far a spot is, evened out between the squares around it, or 0 past all of them. */
+  double at(int x, int z) {
+    if (!has(x, z)) return 0;
+    double column = (x - minX + 0.5) / step - 0.5;
+    double row = (z - minZ + 0.5) / step - 0.5;
+    int c = (int) column;
+    int r = (int) row;
     double right = column - c;
     double down = row - r;
     int n = r * wide + c;

@@ -24,14 +24,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import org.junit.jupiter.api.Test;
 
 class CityRendererTest {
   private static final int HALO = 6;
   private static final Plains.Land LAND =
-      new Plains.Land(2, 32, new Island.Look(true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 1, 0.12, 13));
+      new Plains.Land(
+          2, 32, List.of(),
+          new Island.Look(
+              true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 0.35, 1, 0.8, 0.12, 0.05, 0.02, 13),
+          new Waters.Look(6, 6, 1, 4, 0.8), new Cover.Look(1, 1, 1, 10, 24));
   private static final Plains.Land ENDLESS =
-      new Plains.Land(2, 32, new Island.Look(false, 0.3, 0, 1, 0, 0, 0, 0, 0, 0));
+      new Plains.Land(
+          2, 32, List.of(), new Island.Look(false, 0.3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+          Waters.Look.NONE, Cover.Look.NONE);
   /** Steep steps, so anything that isn't brought level shows. */
   private static final Plains.Shape HILLS =
       (cx, cz) -> {
@@ -228,13 +235,12 @@ class CityRendererTest {
     assertFalse(draw(r, new BlockRect(29_000_000, 0, 29_000_016, 16)).isEmpty());
   }
 
-  /** What a column holds, from the top down, with nothing kept back. */
-  private static Map<Pos, String> all(CityRenderer r, BlockRect area) {
-    Map<Pos, String> out = new HashMap<>();
+  /** Every block of an island, one after another, as all at once are too many to keep. */
+  private static void each(CityRenderer r, BiConsumer<Pos, String> use) {
+    BlockRect area = r.land().grow(16);
     for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++)
       for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++)
-        r.renderChunk(cx, cz, (x, y, z, block) -> out.put(new Pos(x, y, z), block));
-    return out;
+        r.renderChunk(cx, cz, (x, y, z, block) -> use.accept(new Pos(x, y, z), block));
   }
 
   @Test
@@ -249,24 +255,30 @@ class CityRendererTest {
             bare.bounds(), List.of(tree), List.of());
     CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
     BlockRect land = r.land();
-    Map<Pos, String> blocks = all(r, land.grow(32));
+    Set<Pos> blocks = new HashSet<>();
+    each(
+        r,
+        (p, block) -> {
+          // Water falls past the edge, and what ends it is around that.
+          boolean past = block.startsWith("minecraft:water") || block.equals("minecraft:structure_void");
+          assertTrue(past || land.contains(p.x, p.z), "land outside its bounds at " + p);
+          if (p.y == 0 && (!past || block.equals("minecraft:water"))) blocks.add(p);
+        });
     Set<Integer> skies = new HashSet<>();
     int half = (int) (tree.width() / 2);
     for (int x = tree.x() - half; x <= tree.x() + half; x++)
       for (int z = tree.z() - half; z <= tree.z() + half; z++)
-        assertTrue(blocks.containsKey(new Pos(x, 0, z)), "no land under the tree at " + x + "," + z);
+        assertTrue(blocks.contains(new Pos(x, 0, z)), "no land under the tree at " + x + "," + z);
     for (int z = land.minZ(); z < land.maxZ(); z++) {
       int edges = 0;
       for (int x = land.minX() - 32; x < land.maxX() + 32; x++) {
-        boolean here = blocks.containsKey(new Pos(x, 0, z));
-        if (here != blocks.containsKey(new Pos(x - 1, 0, z))) edges++;
+        boolean here = blocks.contains(new Pos(x, 0, z));
+        if (here != blocks.contains(new Pos(x - 1, 0, z))) edges++;
         if (!here) skies.add(x);
       }
       assertTrue(edges <= 4, edges + " edges along " + z);
     }
     assertTrue(skies.contains(land.minX() - 1) && skies.contains(land.maxX()), "it never ends");
-    for (Pos p : blocks.keySet())
-      assertTrue(land.contains(p.x, p.z), "land outside its bounds at " + p);
   }
 
   @Test
@@ -276,12 +288,79 @@ class CityRendererTest {
     BlockRect land = r.land();
     Map<Integer, Integer> low = new HashMap<>();
     int z = (land.minZ() + land.maxZ()) / 2;
-    all(r, land).keySet().stream()
-        .filter(p -> p.z == z)
-        .forEach(p -> low.merge(p.x, p.y, Math::min));
+    each(
+        r,
+        (p, block) -> {
+          if (p.z == z) low.merge(p.x, p.y, Math::min);
+        });
     int middle = low.get((land.minX() + land.maxX()) / 2);
     int edge = low.get(low.keySet().stream().min(Integer::compare).orElseThrow());
     assertTrue(middle < 3 * edge, middle + " in the middle and " + edge + " at the edge");
+  }
+
+  /** Rolling land that is different everywhere, as a real city's is. */
+  private static final Plains.Shape ROLLING =
+      new Plains.Shape() {
+        @Override
+        public double[] heights(int chunkX, int chunkZ) {
+          double[] out = new double[256];
+          for (int i = 0; i < out.length; i++)
+            out[i] = 6 * wave(0, 40, chunkX * 16 + i % 16, chunkZ * 16 + i / 16);
+          return out;
+        }
+
+        @Override
+        public double wave(int kind, double across, double x, double z) {
+          return Math.sin(3 * x / across + kind) * Math.cos(3 * z / across - kind);
+        }
+      };
+
+  /** The game moves any water that has air beside or under it. */
+  @Test
+  void waterLiesStillOutsideTheCityAndFallsOffTheEdge() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    Map<Pos, String> water = new HashMap<>();
+    each(
+        r,
+        (p, block) -> {
+          if (block.startsWith("minecraft:water")) water.put(p, block);
+        });
+    Set<Pos> closed = new HashSet<>();
+    water.forEach(
+        (p, block) -> {
+          for (CityStreet s : c.streets()) assertTrue(s.base().distance(p.x, p.z) >= 4, "by a street");
+          for (CityBuilding b : c.buildings())
+            assertTrue(b.base().distance(p.x, p.z) >= 4, "by a house");
+          Pos below = new Pos(p.x, p.y - 1, p.z);
+          closed.add(below);
+          // Falling water with more of it below only goes down.
+          if (!block.equals("minecraft:water") && water.containsKey(below)) return;
+          for (int[] side : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+            closed.add(new Pos(p.x + side[0], p.y, p.z + side[1]));
+        });
+    each(r, (p, block) -> closed.remove(p));
+    assertEquals(Set.of(), closed);
+    long still = water.values().stream().filter("minecraft:water"::equals).count();
+    long falls = water.values().stream().filter("minecraft:water[level=1]"::equals).count();
+    assertTrue(still > 40 && falls > 2, still + " blocks of water, " + falls + " columns falling");
+  }
+
+  @Test
+  void theGroundFollowsTheLand() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    Map<String, List<Integer>> heights = new HashMap<>();
+    each(r, (p, block) -> {
+          if (block.equals(Cover.TEAL) || block.equals(Cover.VIOLET))
+            heights.computeIfAbsent(block, k -> new ArrayList<>()).add(p.y);
+        });
+    assertEquals(2, heights.size());
+    assertTrue(average(heights.get(Cover.TEAL)) < average(heights.get(Cover.VIOLET)));
+  }
+
+  private static double average(List<Integer> of) {
+    return of.stream().mapToInt(i -> i).average().orElseThrow();
   }
 
   /** On hills, across chunks and beside a street, a tree is whole and hangs over nothing built. */

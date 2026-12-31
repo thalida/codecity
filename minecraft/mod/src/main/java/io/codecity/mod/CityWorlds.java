@@ -79,7 +79,7 @@ public final class CityWorlds {
     if (lobby == null)
       lobby =
           CityDrawing.room(
-              MapRoom.city(server), MapRoom.top(server), packs, builder, server.registryAccess());
+              MapRoom.city(server), MapRoom.paths(server), MapRoom.top(server), packs, builder, server.registryAccess());
     return lobby;
   }
 

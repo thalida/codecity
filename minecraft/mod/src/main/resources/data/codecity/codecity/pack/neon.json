@@ -780,7 +780,11 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },
@@ -4554,7 +4558,11 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },
@@ -8366,7 +8374,11 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },

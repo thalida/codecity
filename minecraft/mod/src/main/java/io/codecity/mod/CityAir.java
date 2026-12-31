@@ -5,8 +5,10 @@ import java.util.function.BooleanSupplier;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
@@ -33,7 +35,7 @@ public final class CityAir {
     add(layers, level, EnvironmentAttributes.FOG_COLOR, was -> color());
     // The game mixes this into the fog too.
     add(layers, level, EnvironmentAttributes.SKY_COLOR, was -> color());
-    add(layers, level, EnvironmentAttributes.FOG_START_DISTANCE, was -> 0f);
+    add(layers, level, EnvironmentAttributes.FOG_START_DISTANCE, was -> above());
     add(layers, level, EnvironmentAttributes.FOG_END_DISTANCE, was -> end());
     add(layers, level, EnvironmentAttributes.AMBIENT_LIGHT_COLOR,
         was -> new Vector3f(was).mul(brightness()));
@@ -70,7 +72,24 @@ public final class CityAir {
 
   private static float end() {
     double strength = strength();
-    return strength == 0 ? Float.MAX_VALUE : (float) (sight() / strength);
+    return strength == 0 ? Float.MAX_VALUE : (float) (above() + sight() / strength);
+  }
+
+  /** How far the eye is over or under the streets. Fog lies on the ground, so this much is clear. */
+  private static float above() {
+    return above(Minecraft.getInstance().gameRenderer.mainCamera());
+  }
+
+  private static float above(Camera camera) {
+    return (float) Math.abs(camera.position().y - CityBuildings.STREET);
+  }
+
+  /** Keeps a city in sight for someone who is farther up than chunks are shown. */
+  public static void seenFromAbove(FogData fog, Camera camera, ClientLevel level) {
+    if (!CitySky.isOver(level)) return;
+    float more = Math.max(0, above(camera) - fog.renderDistanceStart);
+    fog.renderDistanceStart += more;
+    fog.renderDistanceEnd += more;
   }
 
   private static double sight() {

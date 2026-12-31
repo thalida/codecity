@@ -36,7 +36,7 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'rubble':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
  'damp rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,35),(AN,20),(MC,45)],100:[(CO,15),(AN,10),(MC,75)]},
  'rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
- 'plants':{0:['flowering_azalea_leaves'],50:[('azalea_leaves',65),('pale_oak_leaves',35)],100:[('pale_oak_leaves',60),('mangrove_roots',40)]},
+ 'plants':{'patch':3,0:['flowering_azalea_leaves'],50:[('azalea_leaves',50),('pale_oak_leaves',22),('air',28)],100:[('pale_oak_leaves',20),('mangrove_roots',15),('air',65)]},
  'overgrowth':{0:['air'],50:['azalea_leaves'],100:[('azalea_leaves',15),('pale_oak_leaves',55),('mangrove_roots',30)]},
  'climbing weeds':{0:['air'],100:[('azalea_leaves',15),('pale_oak_leaves',50),('mangrove_roots',35)]},
  'fallen stones':{0:['air'],100:[('cobbled_deepslate',50),('mossy_cobblestone',50)]},

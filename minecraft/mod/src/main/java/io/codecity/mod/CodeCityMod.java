@@ -20,13 +20,17 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -45,7 +49,8 @@ public final class CodeCityMod implements ModInitializer {
       ExploredStore walked,
       CityLoader loader,
       CityWorlds worlds,
-      Set<UUID> going,
+      Packs packs,
+      Map<UUID, CityTravel.Trip> going,
       Map<UUID, ResourceKey<Level>> was,
       Map<UUID, ResourceKey<Level>> shown,
       Map<ResourceKey<Level>, Discoveries> discoveries,
@@ -107,10 +112,19 @@ public final class CodeCityMod implements ModInitializer {
           if (entity instanceof ServerPlayer)
             services(level.getServer()).worlds().entered(level);
           else services(level.getServer()).bats().loaded(entity);
+          if (entity instanceof Cat cat && CityWorlds.isLobby(level))
+            LobbyCats.loaded(cat, services(level.getServer()).worlds().lobby().city().plaza());
         });
     PayloadTypeRegistry.clientboundPlay().register(FriendsSent.TYPE, FriendsSent.CODEC);
     ServerPlayConnectionEvents.JOIN.register(
         (connection, sender, server) -> CityTravel.joined(connection.getPlayer()));
+  }
+
+  /** Where a bat that picked this spot flies. Only those that live at a building fly elsewhere. */
+  public static BlockPos batFliesTo(Bat bat, ServerLevel level, BlockPos picked) {
+    return CityWorlds.isCity(level.dimension())
+        ? services(level.getServer()).bats().around(bat, picked)
+        : picked;
   }
 
   /** What stands in the lobby of the world that is open. */
@@ -139,7 +153,8 @@ public final class CodeCityMod implements ModInitializer {
         new ExploredStore(dir, "walked"),
         new CityLoader(codeCity(), LOADS_AT_ONCE, styles),
         new CityWorlds(server, cities, packs),
-        new HashSet<>(),
+        packs,
+        new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),

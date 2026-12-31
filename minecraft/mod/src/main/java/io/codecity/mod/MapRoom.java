@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,20 @@ final class MapRoom {
     BlockRect ground = new BlockRect(west, 0, west + size.getX(), size.getZ());
     return new City(
         NAME, HOME, List.of(), List.of(), ground, ground, List.of(), List.of());
+  }
+
+  /** What lies in the lobby's land, which has to be level there. */
+  static List<BlockRect> paths(MinecraftServer server) {
+    BoundingBox all = garden(server, area(server, city(server).plaza(), true));
+    // The game only lets go of what is in a structure by saving it.
+    return template(server, GARDEN).save(new CompoundTag())
+        .getListOrEmpty(StructureTemplate.BLOCKS_TAG)
+        .compoundStream()
+        .map(b -> b.getListOrEmpty(StructureTemplate.BLOCK_TAG_POS))
+        .filter(at -> all.minY() + at.getIntOr(1, 0) == FLOOR)
+        .map(at -> new BlockPos(all.minX() + at.getIntOr(0, 0), FLOOR, all.minZ() + at.getIntOr(2, 0)))
+        .map(at -> new BlockRect(at.getX(), at.getZ(), at.getX() + 1, at.getZ() + 1))
+        .toList();
   }
 
   /** How high the room gets. */

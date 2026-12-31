@@ -3,6 +3,7 @@ package io.codecity.mod;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.pack.Timeline;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.render.Plains;
 import io.codecity.core.settings.SettingsLoader;
@@ -34,12 +35,17 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
         packs.timeline());
   }
 
-  /** The lobby, where only the map room stands. */
+  /**
+   * The lobby, where only the map room stands.
+   *
+   * @param garden what else has to stay level there
+   */
   static CityDrawing room(
-      City lobby, int top, Packs packs, Builder builder, HolderLookup.Provider game) {
+      City lobby, List<BlockRect> garden, int top, Packs packs, Builder builder, HolderLookup.Provider game) {
     CityBuildings none = new CityBuildings(lobby, packs, builder, Map.of());
     return new CityDrawing(
-        lobby, ground(lobby, none, SettingsLoader.lobbyLand(), game), none, new CityStreets(lobby, packs, builder, none), top,
+        lobby, ground(lobby, none, SettingsLoader.lobbyLand().keeping(garden), game), none,
+        new CityStreets(lobby, packs, builder, none), top,
         packs.timeline());
   }
 

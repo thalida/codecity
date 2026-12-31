@@ -8,8 +8,8 @@ import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Unit;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -20,13 +20,11 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.GameType;
 
 /**
- * What everyone in a CodeCity world gets: wings, a rocket that never runs out, and no hunger. It's
- * all for looking around, so only who plays in Creative changes anything.
+ * What everyone in a CodeCity world gets: wings, a rocket that never runs out, and no hunger or harm.
+ * It's all for looking around, so only who plays in Creative changes anything.
  */
 public final class CityGuests {
   private static final int FULL = 20;
-  /** How near the wall someone who hits it is, in blocks. */
-  private static final double AT_WALL = 2;
   /** Marks what we gave, as only our rocket never runs out. */
   private static final String OURS = "codecity.gift";
 
@@ -42,12 +40,13 @@ public final class CityGuests {
         (before, player, alive) -> {
           if (!alive) CityTravel.arrivesAgain(player);
         });
-    // The wall around an island is there to turn people back, not to hurt them.
+    // There is nothing to heal with. What the game lets through Creative, like /kill, still works.
     ServerLivingEntityEvents.ALLOW_DAMAGE.register(
         (entity, source, amount) ->
-            !source.is(DamageTypes.FLY_INTO_WALL)
+            !(entity instanceof Player)
                 || !CityWorlds.isOurs(entity.level())
-                || entity.level().getWorldBorder().getDistanceToBorder(entity) > AT_WALL);
+                || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || SettingsLoader.peopleGetHurt());
     // The game takes one away right after these.
     ItemEvents.USE.register(
         (level, player, hand) -> {
@@ -63,7 +62,10 @@ public final class CityGuests {
   }
 
   private static void spare(Player player, ItemStack item) {
-    if (!player.hasInfiniteMaterials() && isOurs(item, Items.FIREWORK_ROCKET)) item.setCount(2);
+    // Only the server takes one away, so someone's own game would go on showing two.
+    if (player instanceof ServerPlayer
+        && !player.hasInfiniteMaterials()
+        && isOurs(item, Items.FIREWORK_ROCKET)) item.setCount(2);
   }
 
   static void tick(ServerPlayer player) {

@@ -47,7 +47,7 @@ public final class CitySky {
   }
 
   public static boolean isOver(ClientLevel level) {
-    return where.test(level);
+    return level != null && where.test(level);
   }
 
   /** The world's own clock, so everyone in a city sees the same sky. */

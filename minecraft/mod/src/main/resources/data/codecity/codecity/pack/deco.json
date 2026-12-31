@@ -233,25 +233,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 70
+              "percent": 55
             },
             {
               "block": "spruce_leaves",
-              "percent": 30
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 25
             }
           ],
           "100": [
             {
               "block": "spruce_leaves",
-              "percent": 50
+              "percent": 22
             },
             {
               "block": "mangrove_roots",
-              "percent": 20
+              "percent": 13
             },
             {
               "block": "air",
-              "percent": 30
+              "percent": 65
             }
           ]
         },
@@ -3265,25 +3269,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 70
+              "percent": 55
             },
             {
               "block": "spruce_leaves",
-              "percent": 30
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 25
             }
           ],
           "100": [
             {
               "block": "spruce_leaves",
-              "percent": 50
+              "percent": 22
             },
             {
               "block": "mangrove_roots",
-              "percent": 20
+              "percent": 13
             },
             {
               "block": "air",
-              "percent": 30
+              "percent": 65
             }
           ]
         },
@@ -6293,25 +6301,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 70
+              "percent": 55
             },
             {
               "block": "spruce_leaves",
-              "percent": 30
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 25
             }
           ],
           "100": [
             {
               "block": "spruce_leaves",
-              "percent": 50
+              "percent": 22
             },
             {
               "block": "mangrove_roots",
-              "percent": 20
+              "percent": 13
             },
             {
               "block": "air",
-              "percent": 30
+              "percent": 65
             }
           ]
         },
@@ -9309,25 +9321,29 @@
           "50": [
             {
               "block": "azalea_leaves",
-              "percent": 70
+              "percent": 55
             },
             {
               "block": "spruce_leaves",
-              "percent": 30
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 25
             }
           ],
           "100": [
             {
               "block": "spruce_leaves",
-              "percent": 50
+              "percent": 22
             },
             {
               "block": "mangrove_roots",
-              "percent": 20
+              "percent": 13
             },
             {
               "block": "air",
-              "percent": 30
+              "percent": 65
             }
           ]
         },

@@ -36,9 +36,9 @@
     [],
     [],
     [
-      "codecity:teal_glade",
-      "codecity:violet_glade",
-      "codecity:moss_glade",
+      "codecity:teal_glade_plants",
+      "codecity:violet_glade_plants",
+      "codecity:moss_glade_plants",
       "codecity:wild_grass",
       "codecity:eyeblossoms",
       "codecity:petals",
@@ -47,7 +47,10 @@
       "codecity:torchflowers",
       "codecity:fireflies",
       "codecity:glowing_ground",
-      "codecity:crystals"
+      "codecity:crystals",
+      "codecity:lily_pads",
+      "codecity:sea_pickles",
+      "codecity:seagrass"
     ]
   ],
   "has_precipitation": false,

@@ -31,6 +31,18 @@ public final class CityRenderer {
   static final String STONE = "minecraft:stone";
   private static final String BEDROCK = "minecraft:bedrock";
 
+  private static final String WATER = "minecraft:water";
+  private static final String SPILLING = "minecraft:water[level=1]";
+  private static final String FALLING = "minecraft:water[level=8]";
+  /** Holds water back, and can't be seen or felt. Mist hangs around it, see Mist.java. */
+  private static final String END = "minecraft:structure_void";
+  private static final List<String> BED =
+      List.of("minecraft:mud", "minecraft:clay", "minecraft:gravel", "minecraft:sand", DIRT);
+  private static final List<String> SHORE =
+      List.of(Cover.MOSS, GRASS, GRASS, "minecraft:gravel", GRASS, Cover.MOSS);
+  private static final int BEDS = 15;
+  private static final double BED_PATCH = 6;
+
   private static final int DIRT_DEPTH = 3;
   /** Where land that never ends goes down to. */
   static final int BOTTOM = -64;
@@ -44,11 +56,16 @@ public final class CityRenderer {
   private static final int BARRIER_HEIGHT = 2;
   private static final int BARRIER_ROOM = 3;
   static final int CHUNK = 16;
+  /** Finer than this over a big city would take too long. */
+  private static final double MOST_SQUARES = 1e6;
   /** In place of a height, where a city has something of its own. */
   static final int BUILT = Integer.MAX_VALUE;
 
   /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
+
+  /** The water on the land, and what grows on top of it for that. */
+  private record Wet(Waters waters, Cover cover) {}
 
   private static final Contents NOTHING = new Contents(List.of(), List.of());
 
@@ -59,6 +76,9 @@ public final class CityRenderer {
   private final Plains plains;
   private final Island island;
   private final Trees trees;
+  private final TreeLook look;
+  /** Worked out when the first chunk needs them, as that takes a moment. */
+  private Wet wet;
   private final Map<Long, Contents> chunks = new HashMap<>();
 
   /**
@@ -73,6 +93,7 @@ public final class CityRenderer {
     this.box = box;
     this.reach = land.reach();
     this.plains = new Plains(land, shape);
+    this.look = look;
     this.trees = new Trees(city.trees(), look);
     this.island = land.island().shown() ? new Island(standing(look), land.island(), shape) : null;
 
@@ -84,13 +105,38 @@ public final class CityRenderer {
     }
   }
 
+  private synchronized Wet wet() {
+    if (wet != null) return wet;
+    Plains.Land land = plains.land();
+    Map<Long, IntBinaryOperator> dry = new HashMap<>();
+    Waters waters =
+        new Waters(
+            land.water(), island, plains.shape(), land.kept(),
+            (x, z) ->
+                dry.computeIfAbsent(key(x >> 4, z >> 4), k -> height(x >> 4, z >> 4))
+                    .applyAsInt(x, z),
+            city.name().hashCode());
+    BlockRect all = land().grow(CHUNK);
+    int step = Math.max(2, (int) Math.ceil(Math.sqrt(all.area() / MOST_SQUARES)));
+    List<BlockRect> forest = new ArrayList<>();
+    for (CityTree t : city.trees()) forest.add(under(t, look));
+    Cover cover =
+        new Cover(
+            land.cover(), plains.shape(), new Room(all, waters.still(), step),
+            new Room(all, forest, step));
+    return wet = new Wet(waters, cover);
+  }
+
+  private static BlockRect under(CityTree t, TreeLook look) {
+    return new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1).grow(Trees.reach(t, look));
+  }
+
   /** Everything the land has to be under, up to the tips of the trees. */
   private List<BlockRect> standing(TreeLook look) {
     List<BlockRect> out = new ArrayList<>(List.of(city.plaza()));
     for (CityStreet s : city.streets()) out.add(s.base());
     for (CityBuilding b : city.buildings()) out.add(b.base());
-    for (CityTree t : city.trees())
-      out.add(new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1).grow(Trees.reach(t, look)));
+    for (CityTree t : city.trees()) out.add(under(t, look));
     return out;
   }
 
@@ -99,7 +145,7 @@ public final class CityRenderer {
     if (island != null) return island.bounds();
     BlockRect r = city.bounds();
     int longest = Math.max(r.maxX() - r.minX(), r.maxZ() - r.minZ());
-    return r.grow((int) Math.round(longest * plains.island().buffer()));
+    return r.grow((int) Math.round(longest * plains.land().island().buffer()));
   }
 
   private Set<BlockRect> built(BlockRect chunk) {
@@ -111,6 +157,7 @@ public final class CityRenderer {
         for (CityBuilding b : c.buildings) out.add(b.base().grow(halo));
         for (CityStreet s : c.streets) out.add(s.base().grow(halo));
       }
+    out.addAll(plains.land().kept());
     out.removeIf(r -> !r.overlaps(around));
     return out;
   }
@@ -168,7 +215,12 @@ public final class CityRenderer {
 
   private IntBinaryOperator landHeight(int chunkX, int chunkZ) {
     IntBinaryOperator high = height(chunkX, chunkZ);
-    return (x, z) -> island == null || island.has(x, z) ? high.applyAsInt(x, z) : Relief.NOTHING;
+    Waters waters = wet().waters;
+    return (x, z) -> {
+      if (island != null && !island.has(x, z)) return Relief.NOTHING;
+      Waters.Column water = waters.at(x, z);
+      return water != null ? water.top() : waters.shaped(x, z, high.applyAsInt(x, z));
+    };
   }
 
   /** The city's land for its map, which is square, and some more all around. Slow. */
@@ -197,19 +249,32 @@ public final class CityRenderer {
     double[] natural =
         open ? plains.natural(chunk.minX() / CHUNK, chunk.minZ() / CHUNK) : new double[top.length];
     int[] heights = new int[top.length];
+    Wet wet = wet();
     for (int i = 0; i < top.length; i++) {
       int x = chunk.minX() + i % CHUNK;
       int z = chunk.minZ() + i / CHUNK;
       int height = 0;
       heights[i] = BUILT;
       if (top[i] == null) {
-        if (island != null && !island.has(x, z)) continue;
-        height = heights[i] = plains.height(x, z, natural[i], built);
-        top[i] = GRASS;
+        Waters.Column water = wet.waters.at(x, z);
+        if (island != null && !island.has(x, z)) {
+          if (water != null) pour(x, z, wet.waters, out);
+          hold(x, z, Integer.MAX_VALUE, wet.waters, out);
+          continue;
+        }
+        height = plains.height(x, z, natural[i], built);
+        height = heights[i] = wet.waters.shaped(x, z, height);
+        if (water != null) {
+          heights[i] = water.top();
+          height = water.bottom();
+          for (int y = height + 1; y <= water.top(); y++) out.set(x, y, z, WATER);
+          top[i] = patch(BED, x, z);
+        } else if (wet.waters.isShore(x, z)) top[i] = patch(SHORE, x, z);
+        else top[i] = wet.cover.at(x, z, height, plains.away(x, z, built));
       }
       out.set(x, height, z, top[i]);
       if (island != null) {
-        island.under(x, height, z, out);
+        hold(x, z, island.under(x, height, z, out), wet.waters, out);
         continue;
       }
       for (int y = height - 1; y > BOTTOM; y--)
@@ -217,6 +282,31 @@ public final class CityRenderer {
       out.set(x, BOTTOM, z, BEDROCK);
     }
     return heights;
+  }
+
+  /** Water on its way down, the way the game leaves it once it has settled. */
+  private void pour(int x, int z, Waters water, BlockSink out) {
+    Waters.Column here = water.at(x, z);
+    out.set(x, here.top(), z, SPILLING);
+    for (int y = here.top() - 1; y >= here.bottom(); y--) out.set(x, y, z, FALLING);
+    int glow = plains.land().island().glow();
+    // Under what holds the water, so its mist can be seen.
+    int under = here.bottom() - 2;
+    if (glow > 0 && !water.ends(x, z).contains(under)) out.set(x, under, z, Island.GLOW.formatted(glow));
+  }
+
+  /** Around the end of a waterfall, or the game would let it go on once anything touches it. */
+  private static void hold(int x, int z, int below, Waters waters, BlockSink out) {
+    Waters.Column here = waters.at(x, z);
+    for (int y : waters.ends(x, z)) {
+      boolean wet = here != null && here.falling() && y <= here.top() && y >= here.bottom();
+      if (y < below && !wet) out.set(x, y, z, END);
+    }
+  }
+
+  private String patch(List<String> of, int x, int z) {
+    double at = (1 + plains.shape().wave(BEDS, BED_PATCH, x, z)) / 2;
+    return of.get(Math.clamp((int) (at * of.size()), 0, of.size() - 1));
   }
 
   private static void fill(String[] top, BlockRect chunk, BlockRect area, String block) {

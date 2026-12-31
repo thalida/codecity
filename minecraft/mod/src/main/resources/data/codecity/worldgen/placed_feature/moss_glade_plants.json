@@ -1,0 +1,34 @@
+{
+  "feature": "codecity:moss_glade_plants",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "MOSS",
+      "count": 130,
+      "drift": 24,
+      "share": 0.85,
+      "edge": 2
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": "minecraft:moss_block"
+          }
+        ]
+      }
+    }
+  ]
+}

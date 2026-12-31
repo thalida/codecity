@@ -18,17 +18,17 @@ from streets import GEM_COLORS, sector  # noqa: E402
 OUTPUT = common.SHIPPED / "structure/lobby"
 HALF = 10  # the room is this far from its middle to each side, and its wall two thicker
 OUT = HALF + 2
-BAND = 5  # the row of the ledge between the stone below and the plaster above
+BAND = 5  # the row of the ledge between the stone below and the wood above
 WALL = 9  # the row the dome rests on
 DOOR = 2  # the way in is this far from its middle to each side
 DOME = HALF + 2.4  # how far the dome is from its middle all around
 STAR = 6  # the square of the star on the floor is this far from the middle to each side
 SKY = 1  # the strip of glass over the whole dome is this far from its middle to each side
 GARDEN = 26  # the garden is this far from the observatory's middle
-BEDS = 20  # and its crystals about this far
 ROCKS = 62  # smaller islands float about this far from it
 REACH = (80, 34, 80)  # nothing of the garden is farther than this from the middle of the floor
-ATLAS = 3  # the row the atlas stands in, on its pedestal
+CUSHION = 0.25  # the game's cushion is this thick
+ATLAS = 2  # the row the atlas stands in, right on the floor of its step
 STAGE = 5  # the round step it stands on reaches this far from it to each side
 CASE = 4  # the bookcases are this high
 NOOK = 6  # the post between the two nooks of a corner is this far from the middle to both sides
@@ -38,7 +38,7 @@ class Place(list):
     """Three numbers the game keeps together."""
 
 
-def save(name, blocks, more, reach=None, cushions=()):
+def save(name, blocks, more, reach=None, cushions=(), cats=()):
     """Moves everything so its lowest corner is at 0, and writes it. more is what blocks
     hold, such as a name. With a reach, 0 stays in the middle."""
     low = [-r for r in reach] if reach else [min(k[i] for k in blocks) for i in range(3)]
@@ -56,7 +56,7 @@ def save(name, blocks, more, reach=None, cushions=()):
             | ({"nbt": more[k]} if k in more else {})
             for k in sorted(blocks, key=lambda k: (k[1], k[2], k[0]))
         ],
-        "entities": [cushion(at, color, low) for at, color in cushions],
+        "entities": [cushion(at, color, low) for at, color in cushions] + [cat(at, asleep, low) for at, asleep in cats],
         "DataVersion": common.save_format(),
     }
     OUTPUT.mkdir(parents=True, exist_ok=True)
@@ -69,6 +69,24 @@ def cushion(at, color, low):
     spot = [x, math.floor(y), z]
     held = {"id": "minecraft:cushion", "color": color, "block_pos": Place(spot)}
     return {"pos": [x + 0.5, float(y), z + 0.5], "blockPos": spot, "nbt": held}
+
+
+def cat(at, asleep, low):
+    """A black cat that belongs here, so it isn't afraid of anyone and never leaves. One that sleeps is laid down by
+    LobbyCats.java, as the game doesn't keep that."""
+    x, y, z = (at[k] - low[k] for k in range(3))
+    held = {
+        "id": "minecraft:cat",
+        "variant": "minecraft:all_black",
+        "CollarColor": 10,  # the game counts the dyes, and this is purple
+        "Owner": Place([0, 0, 0, 1]),
+        "Invulnerable": True,
+        "PersistenceRequired": True,
+        "NoAI": asleep,
+        "Silent": asleep,
+        "Tags": ["codecity.asleep" if asleep else "codecity.awake"],
+    }
+    return {"pos": [x + 0.5, float(y), z + 0.5], "blockPos": [x, math.floor(y), z], "nbt": held}
 
 
 SIDES = (("west", -1, 0), ("east", 1, 0), ("north", 0, -1), ("south", 0, 1))
@@ -94,12 +112,30 @@ def petals(x, z):
     if max(abs(x), abs(z)) < 2:
         return "smooth_quartz"
     edge = not all(inside(x + i, z + k, STAGE) for i in (-1, 1) for k in (-1, 1))
-    return "stone_bricks" if edge or off < 0.6 else f"{GEM_COLORS[side]}_concrete_powder"
+    return worn(x, z) if edge or off < 0.6 else f"{GEM_COLORS[side]}_concrete_powder"
 
 
 def stones(x, y, z, kinds):
     """One of these, mixed the same way every time."""
     return kinds[(x * 31 + y * 17 + z * 13 + x * y * 7 + y * z * 5) % len(kinds)]
+
+
+def worn(x, z, shape=""):
+    """Stone brick people have walked on for ages: cracked and mossy in patches that run on over the steps."""
+    patch = math.sin(x * 1.1 + z * 0.6) + math.sin(z * 1.3 - x * 0.5 + 1)
+    spot = random.Random(f"{x} {z} worn").random()
+    if shape:
+        kind = "mossy_stone_brick" if patch > 0.5 else "cobblestone" if patch < -0.9 and spot < 0.6 else "stone_brick"
+        return f"{kind}_{shape}"
+    if patch > 0.5 and spot < 0.75:
+        return "mossy_stone_bricks"
+    return "cracked_stone_bricks" if patch < -0.3 and spot < 0.6 else "stone_bricks"
+
+
+def full(b, at):
+    """Whether something can lie flat against this block, as the game would have it."""
+    thin = ("slab", "stairs", "glass", "vine", "lantern", "light", "wall", "chain", "cluster", "candle")
+    return at in b and not any(t in b[at] for t in thin)
 
 
 def inward(x, z):
@@ -180,8 +216,8 @@ def cased(x, z):
 
 
 def outer(b, cells):
-    """The tower: old stone between buttresses, a ledge, and a timber frame with the plaster
-    set back in it."""
+    """The tower: old stone between buttresses, a ledge, and a timber frame filled with
+    planks. The books inside have those behind them."""
     for x in cells:
         for z in cells:
             at, flat = min(abs(x), abs(z)), max(abs(x), abs(z))
@@ -198,8 +234,7 @@ def outer(b, cells):
                     elif post and (y > BAND or at > 2) or frame and y > BAND:
                         b[x, y, z] = "dark_oak_log[axis=y]"
                     elif y > BAND:
-                        if not skin or flat != half or at < 2:
-                            b[x, y, z] = "white_terracotta" if skin else shelf(x, y, z, shown(x, z))
+                        b[x, y, z] = "spruce_planks" if skin else shelf(x, y, z, shown(x, z))
                     else:
                         b[x, y, z] = masonry(x, y, z)
             elif inside(x, z, OUT + 1) and not inside(x, z, OUT):
@@ -213,6 +248,7 @@ def outer(b, cells):
                     for y in range(BAND):
                         b[x, y, z] = masonry(x, y, z)
                     if at > 2:
+                        b[x, WALL, z] = "polished_blackstone_bricks"
                         b[x, WALL - 1, z] = "lantern[hanging=true]"
 
 
@@ -223,7 +259,7 @@ def climb(b, cells):
             if not inside(x, z, OUT + 1) or inside(x, z, OUT):
                 continue
             for y in range(2, min(round(damp(x, z)), WALL - 1) + 1):
-                sides = [w for w, i, k in SIDES if (x + i, y, z + k) in b and "glass" not in b[x + i, y, z + k]]
+                sides = [w for w, i, k in SIDES if full(b, (x + i, y, z + k))]
                 if (x, y, z) not in b and sides:
                     b[x, y, z] = f"vine[{','.join(f'{w}=true' for w in sides)}]"
 
@@ -264,21 +300,26 @@ def rib(b, x, y, z):
 
 def dome(b):
     """Green copper on eight ribs, open to the sky along one strip that goes all the way over, as observatories
-    are, with a round window at the top for the gem that floats there."""
+    are, with a round window at the top that the light of the gem inside goes out through."""
     far = math.ceil(DOME)
     within = lambda x, y, z: math.sqrt(x * x + y * y + z * z) <= DOME
     sides = ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0))
+    shows = lambda x, y, z: within(x, y, z) and not all(within(x + i, y + j, z + k) for i, j, k in sides)
+    strip = [(y, z) for y in range(far + 1) for z in range(far + 1) if shows(0, y, z)]
+    strip.sort(key=lambda at: math.atan2(at[1], at[0]))
     for y in range(far + 1):
         for x in range(-far, far + 1):
             for z in range(-far, far + 1):
-                if not within(x, y, z) or all(within(x + i, y + j, z + k) for i, j, k in sides):
+                if not shows(x, y, z):
                     continue
                 round_ = math.hypot(x, z)
                 _, off = sector(x, z)
                 if 3.4 < round_ <= 4.5 and y > DOME / 2:
                     block = "gold_block"
-                elif round_ <= 3.4 and y > DOME / 2 or abs(x) <= SKY and y > 1:
-                    block = "glass"
+                elif round_ <= 3.4 and y > DOME / 2:
+                    block = star(x, z)
+                elif abs(x) <= SKY and y > 1:
+                    block = diamonds(x, min(range(len(strip)), key=lambda i: math.dist(strip[i], (y, abs(z)))))
                 elif abs(x) == SKY + 1 and y > 0:
                     block = "waxed_cut_copper"
                 elif y == 0 or off < 0.8:
@@ -290,6 +331,17 @@ def dome(b):
                 b[x, WALL + 1 + y, z] = block
                 if off < 0.8 and abs(x) > SKY + 1 and y > 0 and round_ > 5:
                     rib(b, x, WALL + 1 + y, z)
+
+
+def star(x, z):
+    """The star of the floor again, in white glass around a clear middle."""
+    a, c = sorted((abs(x), abs(z)))
+    return "white_stained_glass" if a == 0 and c > 1 or a == c == 1 else "glass"
+
+
+def diamonds(x, along):
+    """A chain of white diamonds in the clear glass, each as wide as the strip."""
+    return "white_stained_glass" if along % 4 in (0, 2) and (x == 0) == (along % 4 == 0) else "glass"
 
 
 def hang(b, x, z, y, what):
@@ -352,24 +404,29 @@ def bookcases(b):
 
 
 def stage(b):
-    """A wide round step edged in the stone of the walls, with the colorful floor of the cities' landing areas on it.
-    The atlas stands in its middle on amethyst that crystals grow from, between four short pillars with candles in the
+    """A wide round step of worn stone, with the colorful floor of the cities' landing areas on it. The atlas stands
+    in its middle, on amethyst set into the floor that crystals grow from beside and behind it, between four short pillars with candles in the
     color of the floor beside them."""
     for x in range(-STAGE, STAGE + 1):
         for z in range(-STAGE, STAGE + 1):
             if not inside(x, z, STAGE):
                 continue
             up = [w for w, i, k in SIDES if not inside(x - i, z - k, STAGE)]
-            b[x, 1, z] = f"stone_brick_stairs[{rounded(up)},half=bottom]" if up else petals(x, z)
+            b[x, 1, z] = f"{worn(x, z, 'stairs')}[{rounded(up)},half=bottom]" if up else petals(x, z)
             if "powder" in b[x, 1, z] and (x + z) % 3 == 0:
                 b[x, 2, z] = "light[level=15]"
-    b[0, 2, 0] = "amethyst_block"
-    # One that points at whoever walks up is only a thin cross, so those in front and behind grow up.
-    for way, x, z in SIDES:
-        b[x, 2, z] = f"amethyst_cluster[facing={way if x else 'up'}]"
-    for x in (-1, 1):
-        b[x, 2, -1] = "large_amethyst_bud[facing=up]"
-        b[x, 2, 1] = "medium_amethyst_bud[facing=up]"
+    for x in range(-STAGE - 1, STAGE + 2):
+        for z in range(-STAGE - 1, STAGE + 2):
+            if inside(x, z, STAGE + 1) and not inside(x, z, STAGE):
+                at, flat = min(abs(x), abs(z)), max(abs(x), abs(z))
+                b[x, 0, z] = "chiseled_stone_bricks" if at == 0 or at == corner(STAGE + 1) else worn(x, z)
+    # Nothing grows in front, where people stand to read.
+    grown = {(0, -1): "amethyst_cluster", (-1, 0): "amethyst_cluster", (1, 0): "amethyst_cluster"}
+    grown |= {(x, -1): "large_amethyst_bud" for x in (-1, 1)} | {(x, 1): "medium_amethyst_bud" for x in (-1, 1)}
+    b[0, 1, 0] = "amethyst_block"
+    for (x, z), what in grown.items():
+        b[x, 1, z] = "amethyst_block"
+        b[x, 2, z] = f"{what}[facing=up]"
     b[0, ATLAS, 0] = "enchanting_table"
     for many, x, z in ((4, 3, 3), (2, -3, 3), (3, -3, -3), (2, 3, -3)):
         b[x, 2, z] = "chiseled_stone_bricks"
@@ -437,12 +494,12 @@ def clusters(b):
         # The short chains hang to the atlas's side, so the ones around it mirror each other.
         for long, (a, c) in enumerate(((-i, 0), (0, -k), (i, 0), (0, k), (0, 0)), 1):
             if a or c:
-                b[x + a, cap, z + c] = "dark_oak_slab[type=top]"
+                b[x + a, cap, z + c] = "dark_oak_slab[type=bottom]"
             for down in range(1, long):
                 b[x + a, cap - down, z + c] = "iron_chain[axis=y]"
             b[x + a, cap - long, z + c] = f"{'soul_' if long in (2, 4) else ''}lantern[hanging=true]"
         for a, c in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
-            b[x + a, cap, z + c] = "spruce_slab[type=top]"
+            b[x + a, cap, z + c] = "spruce_slab[type=bottom]"
             long = 1 + (a * i + 2 * c * k) % 3
             for down in range(1, long + 1):
                 b[x + a, cap - down, z + c] = vine(down, long)
@@ -451,6 +508,7 @@ def clusters(b):
 def lights(b):
     """Candles in every color of the gem floating up around the atlas in two spirals, and light without a source
     wherever it would be dark."""
+    # Lower than the gem, which floats between the spirals, see MapRoom.java.
     for turn in range(16):
         a = math.radians(turn * 22.5)
         for far, y in ((8, 3), (8, 7), (5, WALL + 5)):
@@ -459,7 +517,7 @@ def lights(b):
     for i in range(12):
         for side in (0, math.pi):
             turn = side + i * math.pi / 4
-            at = round(3 * math.cos(turn)), ATLAS + 3 + i, round(3 * math.sin(turn))
+            at = round(3 * math.cos(turn)), ATLAS + 4 + i, round(3 * math.sin(turn))
             # Nothing carries them: Minecraft only checks that when something next to one changes.
             b.setdefault(at, f"{GEM_COLORS[i % 8]}_candle[candles=3,lit=true]")
 
@@ -513,62 +571,17 @@ def room():
     dust(b)
     # The name is what makes the table the atlas, see Atlas.java.
     atlas = {(0, ATLAS, 0): {"id": "minecraft:enchanting_table", "CustomName": "Atlas"}}
-    save("room", b, kept(b) | atlas, cushions=lie)
+    side = NOOK + 1
+    cats = [((-side, 1 + 1 / 16 + CUSHION, 3 - NOOK), True), ((3, 1, HALF - 2), False)]
+    save("room", b, kept(b) | atlas, cushions=lie, cats=cats)
     return b
 
 
-def crystal(b, x, y, z, tall, wide, lean, tint):
-    """One big crystal, leaning, with a tip of colored glass that shines."""
-    last = None
-    for t in range(tall + 1):
-        i, k = x + lean[0] * t, z + lean[1] * t
-        # As wide as it gets, then a slim cross, then a single block to the tip, the only part in color.
-        far = wide if t < tall * 0.4 else min(wide, 1) if t < tall * 0.65 else 0
-        i, k = round(i), round(k)
-        for a in range(-2, 3):
-            for c in range(-2, 3):
-                if math.hypot(a, c) <= far:
-                    b[i + a, y + t, k + c] = "amethyst_block" if far else f"{tint}_stained_glass"
-        if not far:
-            b.setdefault((i + 1, y + t, k), "light[level=14]")
-        # Where it steps to the side, both blocks stay, so nothing hangs loose.
-        if last and last != (round(i), round(k)):
-            b[last[0], y + t, last[1]] = b[round(i), y + t, round(k)]
-        last = round(i), round(k)
-    b[last[0], y + tall + 1, last[1]] = "amethyst_cluster[facing=up]"
-
-
-def grow(b, x, y, z, pick, near):
-    """What grows on one block, lusher and brighter the nearer to a crystal."""
-    if (x, y + 1, z) in b or pick.random() > 0.35 + 0.5 * near:
+def grow(b, x, y, z, pick):
+    """What grows on one block of a small island."""
+    if (x, y + 1, z) in b or pick.random() > 0.45:
         return
-    low = ["short_grass", "fern", "moss_carpet", "bush"]
-    lush = ["flowering_azalea", "azalea", "fern", "firefly_bush", "open_eyeblossom", "allium", "torchflower"]
-    what = pick.choice(lush if pick.random() < 0.25 + 0.6 * near else low + ["large_fern"])
-    if what == "large_fern":
-        b[x, y + 2, z] = "large_fern[half=upper]"
-        what += "[half=lower]"
-    b[x, y + 1, z] = what
-
-
-def bed(b, x, z, pick, turn, tall, tint):
-    """Crystals growing out of moss, with a soft light on everything around them."""
-    out = (math.cos(turn), math.sin(turn))
-    crystal(b, x, 0, z, tall, 1.5, (out[0] * 0.15, out[1] * 0.15), tint)
-    for side in (-1, 1):
-        i, k = x - side * out[1] * 2.2, z + side * out[0] * 2.2
-        lean = (-side * out[1] * 0.2, side * out[0] * 0.2)
-        crystal(b, i, 0, k, pick.randint(3, tall // 2 + 1), 1, lean, tint)
-    for a in range(-6, 7):
-        for c in range(-6, 7):
-            i, k, far = round(x) + a, round(z) + c, math.hypot(a, c)
-            if far > 5.5 + pick.random() or inside(i, k, OUT + 1) or on_path(i, k):
-                continue
-            b.setdefault((i, 0, k), "calcite" if far < 2.6 else "moss_block")
-            if b[i, 0, k] == "moss_block":
-                grow(b, i, 0, k, pick, 1 - far / 7)
-    for a, c in ((3, 0), (-3, 0), (0, 3), (0, -3)):
-        b.setdefault((round(x) + a, 2, round(z) + c), "light[level=12]")
+    b[x, y + 1, z] = pick.choice(["short_grass", "fern", "bush", "allium", "azalea", "flowering_azalea", "firefly_bush"])
 
 
 def on_path(x, z):
@@ -589,9 +602,9 @@ def paving(x, z):
     return "cobblestone" if spot < 0.4 else "stone" if spot < 0.65 else "andesite" if spot < 0.85 else "stone_bricks"
 
 
-def rock(b, x, y, z, wide, pick, tint):
-    """A smaller island broken off the big one: a ragged edge, a rough underside that hangs lowest off its middle, and
-    a crystal bed on top."""
+def rock(b, x, y, z, wide, pick):
+    """A smaller island broken off the big one: a ragged edge, a rough underside that hangs lowest off its middle,
+    and things growing on it and down from its sides."""
     shift = pick.uniform(0, 6)
     wave = lambda a, c, size: math.sin(a / size + shift) + math.sin(c / size * 1.3 - shift) + math.sin((a + c) / size)
     ground = {}
@@ -609,44 +622,29 @@ def rock(b, x, y, z, wide, pick, tint):
             for d in range(-up, deep + 1):
                 kind = "grass_block[snowy=false]" if d == -up else "dirt" if d < 2 and far < 0.9 else "stone"
                 b[x + a, y - d, z + c] = "deepslate" if d > wide * 0.8 else kind
+            long = pick.randint(1, 4)
             if far > 0.55 and pick.random() < 0.12:
+                for down in range(1, long + 1):
+                    b[x + a, y - deep - down, z + c] = vine(down, long)
+            elif far > 0.4 and pick.random() < 0.12:
                 b[x + a, y - deep - 1, z + c] = "hanging_roots"
-    turn = pick.uniform(0, 2 * math.pi)
-    i, k = wide * 0.35 * math.cos(turn), wide * 0.35 * math.sin(turn)
-    lean = (0.12 * math.cos(turn), 0.12 * math.sin(turn))
-    crystal(b, x + i, y, z + k, round(wide * 0.9), max(1, wide / 6), lean, tint)
-    crystal(b, x + i - 2, y, z + k + 2, wide // 3, 1, (-0.15, 0.15), tint)
     for (a, c), up in ground.items():
-        near = 1 - min(1, math.hypot(a - i, c - k) / wide)
-        if b[x + a, y + up, z + c] != "amethyst_block":
-            if near > 0.62:
-                b[x + a, y + up, z + c] = "moss_block"
-            grow(b, x + a, y + up, z + c, pick, near)
-    b.setdefault((round(x + i) + 2, y + 4, round(z + k) - 2), "light[level=13]")
+        grow(b, x + a, y + up, z + c, pick)
 
 
 def garden():
-    """Eight crystals around the observatory, one between every two windows, in beds that run into each other, and a few
-    smaller islands around this one."""
+    """The way around the observatory and out to the lookout, and a few smaller islands around this one. The land
+    itself is the same as around a city, so nothing of it is drawn here."""
     b, pick = {}, random.Random(8)
     cells = range(-GARDEN - 2, GARDEN + 3)
     for x in cells:
         for z in cells:
             if on_path(x, z):
                 b[x, 0, z] = paving(x, z)
-    for i in range(8):
-        turn = math.radians(22.5 + 45 * i)
-        far = BEDS + (1.5 if i % 2 else 0)
-        bed(b, far * math.cos(turn), far * math.sin(turn), pick, turn, (11, 7, 9, 6)[i % 4], GEM_COLORS[(i + 2) % 8])
-    for x in cells:
-        for z in cells:
-            if math.hypot(x, z) <= GARDEN and not inside(x, z, OUT + 1) and (x, 0, z) not in b:
-                b[x, 0, z] = "grass_block[snowy=false]"
-                grow(b, x, 0, z, pick, 0.15)
     for i, (y, wide) in enumerate([(-7, 8), (6, 5), (-13, 6), (11, 6), (-2, 5)]):
         turn = math.radians(35 + 72 * i + 14 * math.sin(4 * i))
         far = ROCKS + 6 * math.sin(5 * i)
-        rock(b, round(far * math.cos(turn)), y, round(far * math.sin(turn)), wide, pick, GEM_COLORS[(3 * i) % 8])
+        rock(b, round(far * math.cos(turn)), y, round(far * math.sin(turn)), wide, pick)
     save("garden", b, {}, REACH)
     return b
 

@@ -63,6 +63,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -77,6 +78,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -151,7 +153,7 @@ public final class LookAround implements FabricClientGameTest {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
-                    "arch-sizes", "trees", "arrive")
+                    "arch-sizes", "trees", "arrive", "atlas", "lobby-land")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -163,6 +165,16 @@ public final class LookAround implements FabricClientGameTest {
     }
     if (System.getProperty("codecity.look.only", "").equals("lobby")) {
       lobby(game, System.getProperty("codecity.look", "thalida/codecity"));
+      return;
+    }
+    if (System.getProperty("codecity.look.only", "").equals("lobby-land")) {
+      try (TestSingleplayerContext world = codeCity(game).create()) {
+        land(game, world, "lobby-land");
+      }
+      return;
+    }
+    if (System.getProperty("codecity.look.only", "").equals("atlas")) {
+      atlas(game, repo);
       return;
     }
     TestWorldSave save;
@@ -256,7 +268,7 @@ public final class LookAround implements FabricClientGameTest {
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("land")) {
-        land(game, world);
+        land(game, world, "land");
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("life")) {
@@ -1759,34 +1771,76 @@ public final class LookAround implements FabricClientGameTest {
     fly(game, world, x, y + 2, z, yaw, 14);
   }
 
-  /** The country around the city, from the ground, from the air and as numbers. */
-  private static void land(ClientGameTestContext game, TestSingleplayerContext world) {
-    BlockRect all = world.getServer().computeOnServer(LookAround::city).bounds();
-    var natural =
+  /** The land around what stands on it, from the air, from the ground, at its water and below. */
+  private static void land(
+      ClientGameTestContext game, TestSingleplayerContext world, String name) {
+    game.runOnClient(mc -> mc.options.renderDistance().set(24));
+    CityRenderer ground =
         world.getServer().computeOnServer(
-            s -> CityLand.of(s.registryAccess(), city(s).name().hashCode()));
-    TreeMap<Integer, Integer> found = new TreeMap<>();
-    for (int cx = -40; cx < 40; cx++)
-      for (int cz = -40; cz < 40; cz++)
-        for (double h : natural.heights(cx, cz)) found.merge((int) h, 1, Integer::sum);
-    CodeCityMod.LOG.info("LOOK land heights {}", found);
+            s ->
+                ((CityChunkGenerator) player(s).level().getChunkSource().getGenerator())
+                    .drawing()
+                    .orElseThrow()
+                    .ground());
+    BlockRect all = ground.land();
+    List<BlockPos> falls = new ArrayList<>();
+    List<BlockPos> still = new ArrayList<>();
+    Map<String, Integer> tops = new TreeMap<>();
+    int[] low = {0};
+    for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++)
+      for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++)
+        ground.renderChunk(
+            cx, cz,
+            (x, y, z, block) -> {
+              BlockPos at = new BlockPos(x, y, z);
+              low[0] = Math.min(low[0], y);
+              if (block.equals("minecraft:water[level=1]")) falls.add(at);
+              if (block.equals("minecraft:water")) still.add(at);
+              if (y > -12) tops.merge(block, 1, Integer::sum);
+            });
+    CodeCityMod.LOG.info(
+        "LOOK {} is {} and {} deep, with {} columns of waterfall and {} blocks of water: {}",
+        name, all, low[0], falls.size(), still.size(), tops);
     double x = (all.minX() + all.maxX()) / 2.0;
-    fly(game, world, all.maxX() + 60, 12, x, -90, 5);
-    shoot(game, "land-out");
-    fly(game, world, all.minX() - 90, 14, all.minZ() / 2.0, -90, 8);
-    shoot(game, "land-to-city");
-    fly(game, world, all.minX() - 90, 50, all.minZ() / 2.0, -120, 30);
-    shoot(game, "land-above");
-    fly(game, world, all.maxX() + 20, 110, all.maxZ() + 60, 135, 35);
-    shoot(game, "land-high");
-    stroll(game, world, all.maxX() + 70, all.minZ() / 2, -60);
-    shoot(game, "land-near");
-    stroll(game, world, all.maxX() + 12, all.maxZ() / 2, 90);
-    shoot(game, "land-edge");
-    fly(game, world, all.minX() - 100, -25, all.minZ() / 2.0 + 20, -130, 0);
-    shoot(game, "land-over-edge");
-    fly(game, world, all.minX() - 100, -90, all.minZ() / 2.0 + 20, -130, -25);
-    shoot(game, "land-under");
+    double z = (all.minZ() + all.maxZ()) / 2.0;
+    double far = (all.maxX() - all.minX()) / 2.0;
+    double seen = Math.min(far * 1.3, 330);
+    from(game, world, name + "-over", new Vec3(x, 0, z), new Vec3(1, Math.min(200, seen * 2), 1));
+    for (int i = 0; i < 2; i++) {
+      double side = i == 0 ? 1 : -1;
+      from(
+          game, world, name + "-air-" + i, new Vec3(x + side * far * 0.7, 0, z + far * 0.3),
+          new Vec3(-side * Math.min(seen, 90), Math.min(seen, 130), 40));
+      from(
+          game, world, name + "-below-" + i, new Vec3(x, low[0] / 2.5, z),
+          new Vec3(side * seen * 1.1, -seen * 0.35, side * seen * 0.9));
+    }
+    from(
+        game, world, name + "-under", new Vec3(x + far * 0.6, low[0] / 4.0, z),
+        new Vec3(24, -20, 14));
+    for (int i = 0; i < Math.min(3, falls.size()); i++) {
+      Vec3 at = Vec3.atCenterOf(falls.get(i * falls.size() / 3));
+      Vec3 out = new Vec3(at.x - x, 0, at.z - z).normalize();
+      from(game, world, name + "-fall-" + i, at.add(0, -8, 0), out.scale(26).add(8, 12, 0));
+      from(game, world, name + "-lip-" + i, at, out.scale(-14).add(0, 7, 0));
+      from(game, world, name + "-over-fall-" + i, at, out.scale(-60).add(0, 110, 0));
+    }
+    for (int i = 0; i < Math.min(4, still.size()); i++) {
+      Vec3 at = Vec3.atCenterOf(still.get((2 * i + 1) * still.size() / 8));
+      from(game, world, name + "-water-" + i, at, new Vec3(9, 7, 9));
+    }
+  }
+
+  /** A picture of one spot from another, which is this far from it. */
+  private static void from(
+      ClientGameTestContext game, TestSingleplayerContext world, String name, Vec3 at, Vec3 away) {
+    double flat = away.horizontalDistance();
+    float yaw = (float) Math.toDegrees(Math.atan2(away.x, -away.z));
+    float pitch = (float) Math.toDegrees(Math.atan2(away.y, flat));
+    fly(game, world, at.x + away.x, at.y + away.y, at.z + away.z, yaw, pitch);
+    // New land takes a while to come, and looks done before any of it does.
+    game.waitTicks(160);
+    shoot(game, name);
   }
 
   /** The long streets of every era, each known by its light. */
@@ -2357,6 +2411,60 @@ public final class LookAround implements FabricClientGameTest {
     if (!asked.isEmpty()) throw new AssertionError("Minecraft asked: " + asked);
   }
 
+  /** The atlas with ever more cities, and another one picked while one is loading. */
+  private static void atlas(ClientGameTestContext game, RepoAddress repo) {
+    List<String> kinds = List.of("weighted-200", "nested-600", "edge-files", "weighted-2000");
+    // As big as the pictures, or the screen would fill only a part of them.
+    game.getInput().resizeWindow(1600, 1000);
+    try (TestSingleplayerContext world = codeCity(game).create()) {
+      game.waitTicks(100);
+      look(game, world, "minecraft:enchanting_table");
+      int made = 0;
+      for (int cities : new int[] {1, 4, 7, 23}) {
+        for (; made < cities; made++) {
+          int i = made;
+          world
+              .getServer()
+              .runOnServer(s -> TestCities.save(s, "city-" + i, kinds.get(i % kinds.size())));
+        }
+        openAtlas(game);
+        game.waitTicks(400);
+        game.getInput().setCursorPos(400, 300);
+        shoot(game, "atlas-" + cities);
+        if (cities < 23) game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        game.waitTicks(5);
+      }
+      for (String picked : List.of("octocat/Hello-World", repo.displayName())) {
+        game.runOnClient(
+            mc ->
+                within(mc.gui.screen())
+                    .filter(EditBox.class::isInstance)
+                    .forEach(w -> ((EditBox) w).setValue(picked)));
+        game.getInput().pressKey(InputConstants.KEY_RETURN);
+        game.waitTicks(3);
+        picture(game, "atlas-to-" + picked.replace('/', '-'));
+      }
+      world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
+      String there = world.getServer().computeOnServer(s -> city(s).name());
+      if (!there.equals(repo.displayName())) throw new AssertionError("In " + there);
+      game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+      game.waitTicks(60);
+      game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
+      game.waitTicks(20);
+      game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+      game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+      game.waitTicks(40);
+      shoot(game, "atlas-map-held");
+      click(game, w -> w.getMessage().getString().equals("Back to the lobby"));
+      world.getServer().waitFor(s -> !inCity(s));
+      game.waitTicks(100);
+      look(game, world, "minecraft:enchanting_table");
+      openAtlas(game);
+      game.waitTicks(60);
+      shoot(game, "atlas-real");
+    }
+  }
+
   /** A new CodeCity world, from the lobby into a repo and back, by its atlas and the city's map. */
   private static void lobby(ClientGameTestContext game, String repo) {
     try (TestSingleplayerContext world =
@@ -2392,6 +2500,13 @@ public final class LookAround implements FabricClientGameTest {
       go(world, at.add(0, 0, -8), 0, -10);
       game.waitTicks(20);
       shoot(game, "lobby-way-back");
+      for (int up : new int[] {300, 900}) {
+        fly(game, world, at.x, up, at.z - 40, 180, 90);
+        game.waitTicks(20);
+        game.waitFor(mc -> mc.levelRenderer.hasRenderedAllSections(), WAIT_TICKS);
+        shoot(game, "lobby-city-from-" + up);
+      }
+      world.getServer().runOnServer(s -> player(s).setGameMode(GameType.ADVENTURE));
       go(world, at, 0, 0);
       game.runOnClient(
           mc -> {
@@ -2417,6 +2532,20 @@ public final class LookAround implements FabricClientGameTest {
       game.getInput().pressKey(InputConstants.KEY_ESCAPE);
       game.waitTicks(10);
       shoot(game, "lobby-back");
+      List<Vec3> cats =
+          game.computeOnClient(
+              mc ->
+                  mc.level
+                      .getEntitiesOfClass(Cat.class, mc.player.getBoundingBox().inflate(32))
+                      .stream()
+                      .map(Cat::position)
+                      .toList());
+      for (Vec3 cat : cats) {
+        Vec3 from = cat.add(new Vec3(0.5 - cat.x, 0, 13.5 - cat.z).normalize().scale(2.5));
+        go(world, from, (float) Math.toDegrees(Math.atan2(from.x - cat.x, cat.z - from.z)), 20);
+        game.waitTicks(10);
+        shoot(game, "lobby-cat");
+      }
       fly(game, world, 0.5, 1, 22, 180, -45);
       game.waitTicks(20);
       shoot(game, "lobby-dome");

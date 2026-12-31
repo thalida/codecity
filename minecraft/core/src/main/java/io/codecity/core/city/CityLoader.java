@@ -26,8 +26,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
- * Loads cities on its own threads, a few at a time. Each player loads one at a time, and players
- * asking for the same repo share the work.
+ * Loads cities on its own threads, a few at a time. Each player loads one at a time, the last they
+ * asked for, and players asking for the same repo share the work.
  */
 public final class CityLoader implements AutoCloseable {
   private static final System.Logger LOG = System.getLogger(CityLoader.class.getName());
@@ -76,11 +76,13 @@ public final class CityLoader implements AutoCloseable {
           "resolving", "Unpacking",
           "updating", "Writing files");
 
+  /** Someone who waits for a job. */
+  private record Waiter(UUID player, Consumer<Step> status, CompletableFuture<Loaded> result) {}
+
   private static final class Job {
     final RepoAddress repo;
-    final CompletableFuture<Loaded> result = new CompletableFuture<>();
-    final List<Consumer<Step>> listeners = new CopyOnWriteArrayList<>();
-    final Set<UUID> players = new HashSet<>();
+    final List<Waiter> waiters = new CopyOnWriteArrayList<>();
+    Thread thread;
     volatile Step status;
 
     Job(RepoAddress repo) {
@@ -91,13 +93,23 @@ public final class CityLoader implements AutoCloseable {
     synchronized void say(Step step) {
       if (status != null && step.stage.compareTo(status.stage) < 0) return;
       status = step;
-      for (Consumer<Step> listener : listeners) tell(listener, step);
+      for (Waiter w : waiters) tell(w.status, step);
     }
 
-    // Shares say's lock, so a status is never told twice or missed.
-    synchronized void follow(Consumer<Step> listener) {
-      listeners.add(listener);
-      if (status != null) tell(listener, status);
+    // These share say's lock, so a status is never told twice, missed, or told to someone who left.
+    synchronized void join(Waiter waiter) {
+      waiters.add(waiter);
+      if (status != null) tell(waiter.status, status);
+    }
+
+    synchronized List<Waiter> leave(UUID player) {
+      List<Waiter> left = waiters.stream().filter(w -> w.player.equals(player)).toList();
+      waiters.removeAll(left);
+      return left;
+    }
+
+    void fail(LoadException why) {
+      for (Waiter w : waiters) w.result.completeExceptionally(why);
     }
 
     static void tell(Consumer<Step> listener, Step step) {
@@ -129,34 +141,55 @@ public final class CityLoader implements AutoCloseable {
   }
 
   /**
-   * Starts loading, or joins a load of the same repo. The result and the status arrive on another
-   * thread; a failure is a {@link LoadException} written for the player.
+   * Starts loading, or joins a load of the same repo, and leaves any other the player waited for.
+   * The result and the status arrive on another thread; a failure is a {@link LoadException}
+   * written for the player.
    */
   public CompletableFuture<Loaded> load(RepoAddress repo, UUID player, Consumer<Step> status) {
-    Job job;
+    CompletableFuture<Loaded> result = new CompletableFuture<>();
+    List<Waiter> left = List.of();
     synchronized (this) {
-      if (closed) return refused("The server is stopping");
+      if (closed) return CompletableFuture.failedFuture(stopping());
       Job mine = byPlayer.get(player);
-      if (mine != null && !mine.repo.key().equals(repo.key())) {
-        return refused("You're already loading " + mine.repo.displayName());
-      }
-      job = jobs.get(repo.key());
+      if (mine != null && !mine.repo.key().equals(repo.key())) left = drop(player);
+      Job job = jobs.get(repo.key());
       boolean isNew = job == null;
       if (isNew) {
         job = new Job(repo);
         jobs.put(repo.key(), job);
       }
-      job.players.add(player);
       byPlayer.put(player, job);
       boolean startNow = isNew && running.size() < parallel;
       if (isNew && !startNow) {
         waiting.add(job);
         job.status = place(waiting.size());
       }
-      job.follow(status);
+      job.join(new Waiter(player, status, result));
       if (startNow) start(job);
     }
-    return job.result.copy();
+    left.forEach(w -> w.result.cancel(false));
+    return result;
+  }
+
+  /** The player no longer waits for anything. A load that nobody else waits for stops. */
+  public void leave(UUID player) {
+    List<Waiter> left;
+    synchronized (this) {
+      left = drop(player);
+    }
+    left.forEach(w -> w.result.cancel(false));
+  }
+
+  private synchronized List<Waiter> drop(UUID player) {
+    Job job = byPlayer.remove(player);
+    if (job == null) return List.of();
+    List<Waiter> left = job.leave(player);
+    if (job.waiters.isEmpty()) {
+      jobs.remove(job.repo.key());
+      if (waiting.remove(job)) tellPlaces();
+      else job.thread.interrupt();
+    }
+    return left;
   }
 
   private void start(Job job) {
@@ -164,32 +197,34 @@ public final class CityLoader implements AutoCloseable {
         new Thread(null, () -> run(job), "CodeCity loader " + job.repo.displayName(),
             CityFactory.STACK_BYTES);
     thread.setDaemon(true);
+    job.thread = thread;
     running.add(thread);
     thread.start();
   }
 
   private void run(Job job) {
     Loaded loaded = null;
-    Throwable failure = null;
+    LoadException failure = null;
     try {
       loaded = build(job);
     } catch (LoadException e) {
       failure = e;
     } catch (InterruptedException e) {
-      failure = new LoadException(Reason.BUSY, "The server is stopping", e);
+      failure = stopping();
     } catch (Throwable t) {
       // Even a stack overflow must free the slot and tell the player.
       failure = new LoadException(Reason.BAD_RESPONSE, "Something went wrong building it", t);
     }
     // Layout can't be interrupted, so it may finish after the world it was for has closed.
-    if (!finish(job)) failure = new LoadException(Reason.BUSY, "The server is stopping");
-    if (failure == null) job.result.complete(loaded);
-    else job.result.completeExceptionally(failure);
+    if (!finish(job)) failure = stopping();
+    if (failure != null) job.fail(failure);
+    else for (Waiter w : job.waiters) w.result.complete(loaded);
   }
 
   private Loaded build(Job job) throws LoadException, InterruptedException {
     job.say(new Step(Stage.RESOLVING));
     CodeCityClient.Scan scan = source.fetch(job.repo, p -> job.say(describe(p)));
+    if (Thread.interrupted()) throw new InterruptedException();
     long scanned = System.nanoTime();
     job.say(new Step(Stage.BUILDING));
     City city =
@@ -240,19 +275,24 @@ public final class CityLoader implements AutoCloseable {
    * has closed.
    */
   private synchronized boolean finish(Job job) {
-    jobs.remove(job.repo.key());
-    job.players.forEach(byPlayer::remove);
+    // Nobody waits for a stopped load, and the same repo may be loading again by now.
+    jobs.remove(job.repo.key(), job);
+    job.waiters.forEach(w -> byPlayer.remove(w.player, job));
     running.remove(Thread.currentThread());
     if (closed) return false;
     Job next = waiting.poll();
     if (next != null) start(next);
-    int ahead = 1;
-    for (Job still : waiting) still.say(place(ahead++));
+    tellPlaces();
     return true;
   }
 
-  private static CompletableFuture<Loaded> refused(String why) {
-    return CompletableFuture.failedFuture(new LoadException(Reason.BUSY, why));
+  private void tellPlaces() {
+    int ahead = 1;
+    for (Job still : waiting) still.say(place(ahead++));
+  }
+
+  private static LoadException stopping() {
+    return new LoadException(Reason.BUSY, "The server is stopping");
   }
 
   /** Stops every load. Anyone still waiting is told the server is stopping. */
@@ -266,9 +306,6 @@ public final class CityLoader implements AutoCloseable {
       waiting.clear();
       running.forEach(Thread::interrupt);
     }
-    for (Job job : abandoned) {
-      job.result.completeExceptionally(
-          new LoadException(Reason.BUSY, "The server is stopping"));
-    }
+    for (Job job : abandoned) job.fail(stopping());
   }
 }

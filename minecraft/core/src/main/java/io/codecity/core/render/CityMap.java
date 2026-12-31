@@ -6,7 +6,6 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.LayoutEngine;
-import io.codecity.core.settings.MapColors;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
@@ -148,29 +147,16 @@ public record CityMap(
 
   /** The whole city as a square picture, north up, a row at a time, for a map of the game's own. */
   public int[] picture(int size, int empty) {
-    return picture(size, empty, GRASS, PAVED, BARE, s -> PAVED, List.of());
-  }
-
-  /** The same in the colors of the city's own map, with its trees. */
-  public int[] picture(int size, int empty, MapColors in) {
-    return picture(
-        size, empty, in.grass(), in.road(in.paper()), in.earth(), s -> in.road(s.era), trees);
-  }
-
-  private int[] picture(
-      int size, int empty, int grass, int plaza, int bare, ToIntFunction<Street> road,
-      List<Tree> trees) {
     int[] dots = new int[size * size];
     Arrays.fill(dots, empty);
     MapView view = MapView.whole(this, size);
     double dot = view.blocks() / size;
     for (int i = 0; i < dots.length; i++)
       if (relief.has(view.x() + (i % size + 0.5 - size / 2.0) * dot,
-          view.z() + (i / size + 0.5 - size / 2.0) * dot)) dots[i] = grass;
-    for (Tree t : trees) paint(dots, size, view, t.at, t.color);
-    paint(dots, size, view, this.plaza, plaza);
-    for (Street s : streets) paint(dots, size, view, s.at, road.applyAsInt(s));
-    for (House h : houses) paint(dots, size, view, h.at, h.height == 0 ? bare : h.color);
+          view.z() + (i / size + 0.5 - size / 2.0) * dot)) dots[i] = GRASS;
+    paint(dots, size, view, plaza, PAVED);
+    for (Street s : streets) paint(dots, size, view, s.at, PAVED);
+    for (House h : houses) paint(dots, size, view, h.at, h.height == 0 ? BARE : h.color);
     return dots;
   }
 

@@ -22,20 +22,6 @@
         "weight": 4
       },
       {
-        "name": "minecraft:block.wooden_door.open",
-        "type": "event",
-        "volume": 0.5,
-        "pitch": 0.5,
-        "weight": 1
-      },
-      {
-        "name": "minecraft:block.wooden_trapdoor.close",
-        "type": "event",
-        "volume": 0.4,
-        "pitch": 0.5,
-        "weight": 1
-      },
-      {
         "name": "minecraft:block.hanging_sign.step",
         "type": "event",
         "volume": 0.8,

@@ -7,13 +7,16 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** A bat over each building nobody has touched for the longest, while someone is near to see it. */
@@ -21,8 +24,10 @@ final class CityBats {
   private static final int LOOKS_EVERY = 20;
   /** How many times farther off than where one shows up it is gone again. */
   private static final double FAR = 1.6;
-  private static final double OVER = 3;
-  private static final double TURNS = 0.06;
+  private static final int OVER = 3;
+  /** How far a bat looks for its next spot, as in the game, and how often. */
+  private static final int REACH = 6;
+  private static final int TRIES = 10;
   private static final String OURS = "codecity.bat";
 
   private final Map<Bat, CityBuilding> homes = new HashMap<>();
@@ -36,7 +41,6 @@ final class CityBats {
       double far = FAR * SettingsLoader.batsNear();
       if (most == 0 || city.players().stream().noneMatch(p -> away(e.getValue(), p) < far))
         bat.discard();
-      else stay(bat, e.getValue());
     }
     if (most == 0 || city.getServer().getTickCount() % LOOKS_EVERY != 0) return;
     if (!(city.getChunkSource().getGenerator() instanceof CityChunkGenerator made)) return;
@@ -95,20 +99,51 @@ final class CityBats {
     return (from + to) / 2;
   }
 
-  /** The game's bats fly anywhere. This turns one around when it gets too far from its building. */
-  private static void stay(Bat bat, CityBuilding home) {
+  /** Where a bat flies next: near where it lives, with no wall in between if there is such a spot. */
+  BlockPos around(Bat bat, BlockPos picked) {
+    CityBuilding home = homes.get(bat);
+    if (home == null) return picked;
+    BlockPos to = near(home, bat, picked);
+    for (int i = 0; i < TRIES && !clear(bat, to); i++)
+      to = near(home, bat, some(bat));
+    return to;
+  }
+
+  private static BlockPos some(Bat bat) {
+    return BlockPos.randomInCube(bat.getRandom(), 1, bat.blockPosition(), REACH).iterator().next();
+  }
+
+  private static boolean clear(Bat bat, BlockPos to) {
+    ClipContext way =
+        new ClipContext(
+            bat.position(),
+            Vec3.atCenterOf(to),
+            ClipContext.Block.COLLIDER,
+            ClipContext.Fluid.NONE,
+            bat);
+    return bat.level().clip(way).getType() == HitResult.Type.MISS;
+  }
+
+  /** The nearest place to this that is close enough to the building and not inside it. */
+  private static BlockPos near(CityBuilding home, Bat bat, BlockPos picked) {
     BlockRect b = home.base();
-    double roams = SettingsLoader.batsRoam();
-    double top = CityBuildings.STREET + home.height() + roams;
-    double low = CityBuildings.STREET + OVER;
-    Vec3 to =
-        new Vec3(
-            Math.clamp(bat.getX(), b.minX() - roams, b.maxX() + roams),
-            Math.clamp(bat.getY(), Math.min(low, top), top),
-            Math.clamp(bat.getZ(), b.minZ() - roams, b.maxZ() + roams));
-    Vec3 back = to.subtract(bat.position());
-    if (back.lengthSqr() == 0) return;
-    if (bat.isResting()) bat.setResting(false);
-    bat.setDeltaMovement(bat.getDeltaMovement().add(back.normalize().scale(TURNS)));
+    int roams = (int) SettingsLoader.batsRoam();
+    int roof = CityBuildings.STREET + home.height();
+    int x = Math.clamp(picked.getX(), b.minX() - roams, b.maxX() + roams);
+    int y = Math.clamp(picked.getY(), CityBuildings.STREET + OVER, roof + roams);
+    int z = Math.clamp(picked.getZ(), b.minZ() - roams, b.maxZ() + roams);
+    // A spot inside the building would only make it bump into the wall.
+    if (y > roof || !b.contains(x, z)) return new BlockPos(x, y, z);
+    int west = x - b.minX();
+    int east = b.maxX() - x;
+    int north = z - b.minZ();
+    int south = b.maxZ() - z;
+    int out = 1 + bat.getRandom().nextInt(Math.max(1, roams));
+    int least = Math.min(Math.min(west, east), Math.min(north, south));
+    if (least == west) x = b.minX() - out;
+    else if (least == east) x = b.maxX() + out;
+    else if (least == north) z = b.minZ() - out;
+    else z = b.maxZ() + out;
+    return new BlockPos(x, y, z);
   }
 }

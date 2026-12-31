@@ -3,15 +3,19 @@ package io.codecity.mod;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.CityMap;
-import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import io.netty.buffer.ByteBuf;
-import java.awt.image.BufferedImage;
+import io.netty.buffer.Unpooled;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.imageio.ImageIO;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -19,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
@@ -31,9 +36,6 @@ import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
  */
 public final class Atlas {
   static final String NAME = "Atlas";
-  /** How many dots a picture is across. */
-  private static final int SIZE = 256;
-  private static final int SKY = 0;
   private static final int LONGEST = 512;
 
   /** A city in the book. @param build how often it was built again, as its picture changes then */
@@ -70,16 +72,14 @@ public final class Atlas {
     }
   }
 
-  record Picture(int number, byte[] png) implements CustomPacketPayload {
-    static final Type<Picture> TYPE = new Type<>(CodeCityMod.id("atlas_picture"));
-    static final StreamCodec<ByteBuf, Picture> CODEC =
+  record Shown(int number, CityMap map) implements CustomPacketPayload {
+    static final Type<Shown> TYPE = new Type<>(CodeCityMod.id("atlas_shown"));
+    static final StreamCodec<ByteBuf, Shown> CODEC =
         StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, Picture::number,
-            ByteBufCodecs.BYTE_ARRAY, Picture::png,
-            Picture::new);
+            ByteBufCodecs.VAR_INT, Shown::number, CityMapSent.MAP, Shown::map, Shown::new);
 
     @Override
-    public Type<Picture> type() {
+    public Type<Shown> type() {
       return TYPE;
     }
   }
@@ -108,12 +108,15 @@ public final class Atlas {
     }
   }
 
-  /** How the way there is going. @param over whether it ended without getting there */
-  record Says(String text, boolean over) implements CustomPacketPayload {
+  /** How the way to a repo is going. @param over whether it ended without getting there */
+  record Says(String repo, String text, boolean over) implements CustomPacketPayload {
     static final Type<Says> TYPE = new Type<>(CodeCityMod.id("atlas_says"));
     static final StreamCodec<ByteBuf, Says> CODEC =
         StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, Says::text, ByteBufCodecs.BOOL, Says::over, Says::new);
+            ByteBufCodecs.STRING_UTF8, Says::repo,
+            ByteBufCodecs.STRING_UTF8, Says::text,
+            ByteBufCodecs.BOOL, Says::over,
+            Says::new);
 
     @Override
     public Type<Says> type() {
@@ -127,7 +130,7 @@ public final class Atlas {
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(Opened.TYPE, Opened.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
-        .registerLarge(Picture.TYPE, Picture.CODEC, CityIcons.MOST_BYTES);
+        .registerLarge(Shown.TYPE, Shown.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay().register(Says.TYPE, Says.CODEC);
     PayloadTypeRegistry.serverboundPlay().register(Wanted.TYPE, Wanted.CODEC);
     PayloadTypeRegistry.serverboundPlay().register(Chosen.TYPE, Chosen.CODEC);
@@ -169,11 +172,15 @@ public final class Atlas {
 
   private static void show(ServerPlayer player, int number) {
     if (!CityWorlds.isLobby(player.level())) return;
-    CityStore cities = store(player);
-    CompletableFuture.supplyAsync(() -> cities.picture(number), Util.ioPool())
+    MinecraftServer server = player.level().getServer();
+    CompletableFuture.supplyAsync(() -> map(server, number), Util.ioPool())
         .thenAcceptAsync(
-            png -> png.ifPresent(is -> CityTravel.send(player, new Picture(number, is))),
-            player.level().getServer());
+            map -> map.ifPresent(is -> CityTravel.send(player, new Shown(number, is))), server)
+        .exceptionally(
+            e -> {
+              CodeCityMod.LOG.error("No map for city {}", number, e);
+              return null;
+            });
   }
 
   static void choose(ServerPlayer player, int number) {
@@ -186,18 +193,54 @@ public final class Atlas {
     try {
       CityTravel.visit(player, RepoAddress.parse(repo, null));
     } catch (LoadException e) {
-      CityTravel.send(player, new Says(e.getMessage(), true));
+      CityTravel.send(player, new Says(repo, e.getMessage(), true));
     }
   }
 
-  /** A city's map as a small picture for the book. Slow, so off the game's thread. */
-  static byte[] draw(CityMap map) throws IOException {
-    int[] dots = map.picture(SIZE, SKY, SettingsLoader.mapColors());
-    BufferedImage image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
-    for (int i = 0; i < dots.length; i++)
-      image.setRGB(i % SIZE, i / SIZE, dots[i] == SKY ? SKY : dots[i] | 0xFF000000);
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    ImageIO.write(image, "png", out);
-    return out.toByteArray();
+  /** Keeps a city's map, so the book needn't build the whole city for it. */
+  static void keep(CityStore cities, int number, CityMap map) {
+    ByteBuf plain = Unpooled.buffer();
+    CityMapSent.MAP.encode(plain, map);
+    ByteArrayOutputStream packed = new ByteArrayOutputStream();
+    try {
+      try (OutputStream out = new DeflaterOutputStream(packed)) {
+        plain.readBytes(out, plain.readableBytes());
+      }
+      cities.saveMap(number, packed.toByteArray());
+    } catch (IOException e) {
+      CodeCityMod.LOG.error("Can't save the map of {}", map.name(), e);
+    }
+  }
+
+  /** The map that was kept, or empty if there is none or another version of the mod wrote it. */
+  static Optional<CityMap> kept(CityStore cities, int number) {
+    return cities.map(number).flatMap(Atlas::read);
+  }
+
+  private static Optional<CityMap> read(byte[] packed) {
+    try (InputStream in = new InflaterInputStream(new ByteArrayInputStream(packed))) {
+      ByteBuf plain = Unpooled.wrappedBuffer(in.readAllBytes());
+      CityMap map = CityMapSent.MAP.decode(plain);
+      return plain.isReadable() ? Optional.empty() : Optional.of(map);
+    } catch (IOException | RuntimeException e) {
+      return Optional.empty();
+    }
+  }
+
+  /** Slow for a city without a map, which has to be built for it. They are big, so one at a time. */
+  static Optional<CityMap> map(MinecraftServer server, int number) {
+    CityStore cities = CodeCityMod.services(server).cities();
+    Optional<CityMap> kept = kept(cities, number);
+    if (kept.isPresent()) return kept;
+    synchronized (Atlas.class) {
+      Optional<CityMap> since = kept(cities, number);
+      if (since.isPresent()) return since;
+      Optional<CityMap> made = cities.city(number).map(city -> CityMaps.of(server, city));
+      made.ifPresent(map -> keep(cities, number, map));
+      boolean open =
+          cities.entry(number).filter(e -> server.getLevel(CityWorlds.key(e)) != null).isPresent();
+      if (!open) cities.rest(number);
+      return made;
+    }
   }
 }

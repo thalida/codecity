@@ -36,7 +36,7 @@ ROWS = {
     "panel": stone("polished_blackstone", "polished_blackstone_bricks", "blackstone"),
     "roof": stone("polished_andesite", "andesite", "cobblestone"),
     "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
-    "hedge": worn("azalea_leaves", ("azalea_leaves", 70), ("spruce_leaves", 30), gone=(("spruce_leaves", 50), ("mangrove_roots", 20), ("air", 30))),
+    "hedge": worn("azalea_leaves", ("azalea_leaves", 55), ("spruce_leaves", 20), ("air", 25), gone=(("spruce_leaves", 22), ("mangrove_roots", 13), ("air", 65))),
     "door light": {100: [("lantern", 35), ("air", 65)]},
     **{label: {0: [first], **street.ROWS[label]} for label, first in (("gold", "gold_block"), ("crystal", "amethyst_block"), ("crystal tip", "amethyst_cluster"))},
 }

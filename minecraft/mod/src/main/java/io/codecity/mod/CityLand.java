@@ -98,6 +98,11 @@ final class CityLand implements Plains.Shape {
     return Drifts.wave(kind, across, x + seed % FAR, z);
   }
 
+  @Override
+  public double tint(double x, double z) {
+    return Drifts.grass(x, z);
+  }
+
   /** The highest solid block of a column. */
   private static int top(double[][][] solid, int x, int z, int layers) {
     int cx = x / WIDE;

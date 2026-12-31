@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.client.CodeCityClient;
@@ -20,6 +21,7 @@ import io.codecity.core.scan.FileNode;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.scan.TreeNode;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -129,17 +131,80 @@ class CityLoaderTest {
     }
   }
 
+  /** One load at a time, where every repo but the last one never finishes by itself. */
+  private void onlyFinishes(String last) {
+    loader =
+        new CityLoader(
+            (r, progress) -> {
+              fetches.incrementAndGet();
+              progress.accept(new ScanProgress.Scanning(fetches.get()));
+              if (!r.displayName().equals("a/" + last)) release.await();
+              return scan(3);
+            },
+            1,
+            Styles.NONE);
+  }
+
+  private void awaitFetches(int count) {
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(5),
+        () -> {
+          while (fetches.get() < count) Thread.sleep(5);
+        });
+  }
+
   @Test
-  void oneLoadPerPlayer() {
+  void pickingAnotherRepoStopsTheFirst() {
+    onlyFinishes("z");
+    List<CityLoader.Step> ofFirst = new CopyOnWriteArrayList<>();
+    CompletableFuture<?> first = loader.load(repo("x"), ada, ofFirst::add);
+    awaitFetches(1);
+    CompletableFuture<?> second = load("y", ada);
+    int heard = ofFirst.size();
+    awaitFetches(2);
+    CompletableFuture<CityLoader.Loaded> third = load("z", ada);
+    // There is only one slot, so this ends only if the others gave theirs up.
+    assertEquals("a/z", third.orTimeout(5, TimeUnit.SECONDS).join().city().name());
+    assertTrue(first.isCancelled());
+    assertTrue(second.isCancelled());
+    assertEquals(heard, ofFirst.size());
+  }
+
+  @Test
+  void pickingAnotherRepoKeepsTheFirstForOthers() throws Exception {
     slowLoader();
-    CompletableFuture<?> first = load("x", ada);
-    assertEquals(Reason.BUSY, failure(load("y", ada)).reason());
-    CompletableFuture<?> again = load("x", ada);
+    CompletableFuture<?> left = load("x", ada);
+    CompletableFuture<CityLoader.Loaded> stays = load("x", bo);
+    CompletableFuture<CityLoader.Loaded> other = load("y", ada);
+    assertTrue(left.isCancelled());
+    assertTrue(bothBusy.await(5, TimeUnit.SECONDS));
     release.countDown();
-    first.join();
-    again.join();
-    load("y", ada).join();
+    assertEquals("a/x", stays.join().city().name());
+    assertEquals("a/y", other.join().city().name());
     assertEquals(2, fetches.get());
+  }
+
+  @Test
+  void aRepoLeftAndPickedAgainLoads() {
+    slowLoader();
+    load("x", ada);
+    load("y", ada);
+    CompletableFuture<CityLoader.Loaded> again = load("x", ada);
+    release.countDown();
+    assertEquals("a/x", again.orTimeout(5, TimeUnit.SECONDS).join().city().name());
+  }
+
+  @Test
+  void whoLeavesTheLineMakesRoomInIt() throws Exception {
+    slowLoader();
+    load("x", ada);
+    load("y", bo);
+    assertTrue(bothBusy.await(5, TimeUnit.SECONDS));
+    List<String> behind = new CopyOnWriteArrayList<>();
+    load("z", cy);
+    loader.load(repo("w"), di, s -> behind.add(s.says()));
+    loader.leave(cy);
+    assertEquals("Resolving source… 1 ahead of you", behind.getLast());
   }
 
   @Test

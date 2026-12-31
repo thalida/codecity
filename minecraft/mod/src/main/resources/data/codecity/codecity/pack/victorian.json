@@ -373,12 +373,16 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },
         "planting": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -392,21 +396,29 @@
           "50": [
             {
               "block": "flowering_azalea_leaves",
-              "percent": 20
+              "percent": 15
             },
             {
               "block": "azalea_leaves",
-              "percent": 80
+              "percent": 57
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "azalea_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "spruce_leaves",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -3879,12 +3891,16 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },
         "planting": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -3898,21 +3914,29 @@
           "50": [
             {
               "block": "flowering_azalea_leaves",
-              "percent": 20
+              "percent": 15
             },
             {
               "block": "azalea_leaves",
-              "percent": 80
+              "percent": 57
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "azalea_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "spruce_leaves",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -7365,12 +7389,16 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },
         "planting": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -7384,21 +7412,29 @@
           "50": [
             {
               "block": "flowering_azalea_leaves",
-              "percent": 20
+              "percent": 15
             },
             {
               "block": "azalea_leaves",
-              "percent": 80
+              "percent": 57
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "azalea_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "spruce_leaves",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },
@@ -10892,12 +10928,16 @@
           "100": [
             {
               "block": "potted_dead_bush",
-              "percent": 100
+              "percent": 40
+            },
+            {
+              "block": "flower_pot",
+              "percent": 60
             }
           ]
         },
         "planting": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "flowering_azalea_leaves",
@@ -10911,21 +10951,29 @@
           "50": [
             {
               "block": "flowering_azalea_leaves",
-              "percent": 20
+              "percent": 15
             },
             {
               "block": "azalea_leaves",
-              "percent": 80
+              "percent": 57
+            },
+            {
+              "block": "air",
+              "percent": 28
             }
           ],
           "100": [
             {
               "block": "azalea_leaves",
-              "percent": 60
+              "percent": 20
             },
             {
               "block": "spruce_leaves",
-              "percent": 40
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 65
             }
           ]
         },

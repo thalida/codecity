@@ -8,8 +8,10 @@ import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.tree.TreeForm;
+import io.codecity.core.render.Cover;
 import io.codecity.core.render.Island;
 import io.codecity.core.render.Plains;
+import io.codecity.core.render.Waters;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -589,28 +591,44 @@ public final class SettingsLoader {
 
   /** How level the land is around what is built, and how it ends. */
   public static Plains.Land plains() {
-    return plains((int) number(world, "PLAINS", "LEVEL"), number(world, "WORLD", "GROUND_BUFFER_PERCENT"));
+    return plains(
+        number(world, "PLAINS", "LEVEL"), number(world, "PLAINS", "RISE"),
+        number(world, "WORLD", "GROUND_BUFFER_PERCENT"));
   }
 
   /** The land the lobby stands on. */
   public static Plains.Land lobbyLand() {
     String own = "LOBBY";
-    return plains((int) number(world, own, "LEVEL"), number(world, own, "GROUND"));
+    return plains(
+        number(world, own, "LEVEL"), number(world, own, "RISE"), number(world, own, "GROUND"));
   }
 
   /** @param buffer how far it goes past what stands on it, in percent of its longest side */
-  private static Plains.Land plains(int level, double buffer) {
+  private static Plains.Land plains(double level, double rise, double buffer) {
     String own = "ISLAND";
     return new Plains.Land(
-        level,
-        (int) number(world, "PLAINS", "RISE"),
+        (int) level, (int) rise, List.of(),
         new Island.Look(
             value(world, own, "ENABLED").getAsBoolean(), buffer / 100,
             number(world, own, "IRREGULARITY"), number(world, own, "DEPTH"),
             number(world, own, "ROUNDNESS"), number(world, own, "GRASS_THICKNESS"),
-            number(world, "UNDERSIDE", "CRYSTALS"),
-            number(world, "UNDERSIDE", "ROUGH"), number(world, "UNDERSIDE", "GROWTH"),
-            (int) number(world, "UNDERSIDE", "GLOW")));
+            number(world, "UNDERSIDE", "CRYSTALS"), number(world, "UNDERSIDE", "TUFTS"),
+            number(world, "UNDERSIDE", "ROUGH"), number(world, "UNDERSIDE", "ROUND"),
+            number(world, "UNDERSIDE", "GROWTH"), number(world, "UNDERSIDE", "VINES"),
+            number(world, "UNDERSIDE", "LANTERNS"), (int) number(world, "UNDERSIDE", "GLOW")),
+        new Waters.Look(
+            number(world, "WATER", "STREAMS"), number(world, "WATER", "PONDS"),
+            number(world, "WATER", "WIDTH"), number(world, "WATER", "AWAY"),
+            number(world, "WATER", "FALL")),
+        new Cover.Look(
+            number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
+            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
+            number(world, "WILD", "CALM")));
+  }
+
+  /** How much mist hangs where a waterfall ends, where 0 is none. */
+  public static double mist() {
+    return number(world, "WATER", "MIST");
   }
 
   /** How far past an island's edge people can fly. */
@@ -923,6 +941,10 @@ public final class SettingsLoader {
         value(world, own, "ABOUT").getAsBoolean(),
         number(world, own, "FADE"),
         number(world, own, "STAY"));
+  }
+
+  public static boolean peopleGetHurt() {
+    return value(world, "GUESTS", "HURT").getAsBoolean();
   }
 
   public static boolean peopleGetHungry() {

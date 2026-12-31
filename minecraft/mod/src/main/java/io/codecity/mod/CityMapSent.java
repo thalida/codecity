@@ -52,7 +52,7 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.VAR_INT, Relief::across,
           ByteBufCodecs.BYTE_ARRAY, Relief::heights,
           Relief::new);
-  private static final StreamCodec<ByteBuf, CityMap> MAP =
+  static final StreamCodec<ByteBuf, CityMap> MAP =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, CityMap::name,
           RECT, CityMap::land,
