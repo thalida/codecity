@@ -318,7 +318,7 @@ public final class CityTravel {
     CityGuests.welcome(player);
   }
 
-  private static void move(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, float pitch) {
+  static void move(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, float pitch) {
     p.resetFallDistance();
     p.stopFallFlying();
     p.teleport(

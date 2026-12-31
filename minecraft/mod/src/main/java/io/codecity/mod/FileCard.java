@@ -49,6 +49,7 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public final class FileCard {
   /** What a tree is called as its commit gets older, where the last is only for a full bar. */
+  private static final List<String> CANOPY = List.of("Slim", "Medium", "Wide");
   private static final List<String> GROWTH = List.of("Sapling", "Young", "Full grown");
   /** How big an allay is, evenly over the shares of commits that allays grow with. */
   private static final List<String> ALLAYS =
@@ -524,7 +525,7 @@ public final class FileCard {
     if (snowy) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    boolean wide = look.share(tree.grown(), tree.width()) >= 0.5;
+    int canopy = (int) (look.share(tree.grown(), tree.width()) * (CANOPY.size() - 0.01));
     int at = (int) (tree.grown() * (GROWTH.size() - 1));
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();
@@ -541,7 +542,7 @@ public final class FileCard {
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),
-                wide ? "Wide canopy" : "Slim canopy",
+                CANOPY.get(canopy) + " canopy",
                 why(FileFacts.count(tree.commit().files(), "file")))),
         List.of(
             Card.Row.main(

@@ -18,6 +18,7 @@ import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -36,10 +37,11 @@ import net.minecraft.world.phys.Vec3;
  * @param branch null for the repo's usual one
  * @param eras every one its packs have
  * @param sign the name over the way to somewhere else
+ * @param finds what the map marks
  */
 public record CityIcons(
     ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets,
-    Gem gem, Timeline eras, Sign sign)
+    Gem gem, Timeline eras, Sign sign, List<Find> finds)
     implements CustomPacketPayload {
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
@@ -300,6 +302,34 @@ public record CityIcons(
     }
   }
 
+  /** What there is to find in every city, in the order the map's key has them. */
+  public enum Kind {
+    OLDEST("Oldest file"),
+    LATEST("Last edited file"),
+    TALLEST("Tallest building"),
+    EMPTY("Empty file");
+
+    final String says;
+
+    Kind(String says) {
+      this.says = says;
+    }
+
+    /** What the advancement for it is called. */
+    String found() {
+      return name().toLowerCase(Locale.ENGLISH);
+    }
+  }
+
+  /** @param at the ground of the building it is */
+  public record Find(Kind kind, BlockRect at) {
+    static final StreamCodec<ByteBuf, Find> CODEC =
+        StreamCodec.composite(
+            ByteBufCodecs.idMapper(i -> Kind.values()[i], Kind::ordinal), Find::kind,
+            BASE, Find::at,
+            Find::new);
+  }
+
   static final Type<CityIcons> TYPE = new Type<>(CodeCityMod.id("icons"));
   static final StreamCodec<ByteBuf, CityIcons> CODEC =
       StreamCodec.composite(
@@ -311,6 +341,7 @@ public record CityIcons(
           Gem.CODEC, CityIcons::gem,
           TIMELINE, CityIcons::eras,
           Sign.CODEC, CityIcons::sign,
+          ByteBufCodecs.collection(ArrayList::new, Find.CODEC), CityIcons::finds,
           CityIcons::new);
   /** Sent in parts, and room for a few million files. */
   static final int MOST_BYTES = 1 << 27;
@@ -329,7 +360,8 @@ public record CityIcons(
         drawing.streets().entrances().stream().map(CityIcons::street).toList(),
         gem(drawing, sign),
         drawing.eras(),
-        sign);
+        sign,
+        Discoveries.of(drawing).finds());
   }
 
   /** Over the gate of the main street, as high as that street is wide if it has none, or under the lobby's dome. */

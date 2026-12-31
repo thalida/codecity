@@ -1056,6 +1056,35 @@ public final class SettingsLoader {
     return number(world, "CITY_MAP", "CLOSEST");
   }
 
+  /** Whether the big map marks what there is to find. */
+  public static boolean mapShowsPlaces() {
+    return value(world, "CITY_MAP", "PLACES").getAsBoolean();
+  }
+
+  /** How big those marks are, in the map's dots. */
+  public static double mapPlaceSize() {
+    return number(world, "CITY_MAP", "PLACE_SIZE");
+  }
+
+  /** Whether a click on the big map takes someone there. */
+  public static boolean mapTravels() {
+    return value(world, "CITY_MAP", "TRAVEL").getAsBoolean();
+  }
+
+  /** Whether what the big map shows is explained next to it. */
+  public static boolean mapShowsKey() {
+    return value(world, "CITY_MAP", "KEY").getAsBoolean();
+  }
+
+  /**
+   * The game's name for the item that marks a place on the big map.
+   *
+   * @param place OLDEST, LATEST, TALLEST or EMPTY
+   */
+  public static String mapPlace(String place) {
+    return value(world, "CITY_MAP", place).getAsString();
+  }
+
   /** How many blocks up the map is at its plainest. */
   public static double mapFarHeight() {
     return number(world, "CITY_MAP", "FAR_HEIGHT");

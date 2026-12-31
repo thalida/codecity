@@ -4,6 +4,7 @@ import io.codecity.core.city.CityBuilding;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Explored;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -25,10 +27,10 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect
   static Discoveries of(CityDrawing drawing) {
     List<CityBuilding> all = drawing.city().buildings();
     Map<String, List<BlockRect>> files = new HashMap<>();
-    files.put("oldest", most(all, b -> b.facts().created() == null ? null : -b.facts().created()));
-    files.put("latest", most(all, b -> b.facts().edited()));
-    files.put("tallest", most(all, b -> b.lot() ? null : (long) b.height()));
-    files.put("empty", most(all, b -> b.lot() ? 0L : null));
+    files.put(CityIcons.Kind.OLDEST.found(), most(all, b -> b.facts().created() == null ? null : -b.facts().created()));
+    files.put(CityIcons.Kind.LATEST.found(), most(all, b -> b.facts().edited()));
+    files.put(CityIcons.Kind.TALLEST.found(), most(all, b -> b.lot() ? null : (long) b.height()));
+    files.put(CityIcons.Kind.EMPTY.found(), most(all, b -> b.lot() ? 0L : null));
     List<Way> ways =
         drawing.streets().entrances().stream()
             .map(
@@ -39,6 +41,20 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect
                 })
             .toList();
     return new Discoveries(files, ways, drawing.city().plaza());
+  }
+
+  /** One place for each kind there is, the closest to where people arrive, for the map. */
+  List<CityIcons.Find> finds() {
+    double x = (plaza.minX() + plaza.maxX()) / 2.0;
+    double z = (plaza.minZ() + plaza.maxZ()) / 2.0;
+    return Stream.of(CityIcons.Kind.values())
+        .flatMap(
+            k ->
+                files.get(k.found()).stream()
+                    .min(Comparator.comparingDouble(r -> away(r, x, z)))
+                    .map(r -> new CityIcons.Find(k, r))
+                    .stream())
+        .toList();
   }
 
   /** Every building with the most of something, as several can share it. */

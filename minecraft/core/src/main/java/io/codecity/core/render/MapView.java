@@ -49,27 +49,28 @@ public record MapView(double x, double z, double blocks, double size) {
 
   /**
    * So many times closer, with what is at a spot on the map staying there. It never gets closer than
-   * least, nor shows more than all.
+   * least, and all the way out it is all of the city again, wherever it was before.
    */
   public MapView closer(double times, double atX, double atY, double least, MapView all) {
     double across = Math.clamp(blocks / times, Math.min(least, all.blocks), all.blocks);
+    if (across == all.blocks) return all;
     double less = blocks - across;
     return new MapView(
             x + (atX / size - 0.5) * less, z + (atY / size - 0.5) * less, across, size)
         .within(all);
   }
 
-  /** Slid along by so much of the map, as far as there is more to see. */
+  /** Slid along by so much of the map, with some of the city always in its middle. */
   public MapView slid(double right, double down, MapView all) {
     return new MapView(x - right / size * blocks, z - down / size * blocks, blocks, size)
         .within(all);
   }
 
   private MapView within(MapView all) {
-    double spare = Math.max(0, all.blocks - blocks) / 2;
+    double spare = all.blocks / 2;
     return new MapView(
         Math.clamp(x, all.x - spare, all.x + spare), Math.clamp(z, all.z - spare, all.z + spare),
-        blocks, size);
+        Math.min(blocks, all.blocks), size);
   }
 
   /** As many blocks across, or all of the city where there are no more. */
@@ -87,6 +88,16 @@ public record MapView(double x, double z, double blocks, double size) {
 
   public double y(double blockZ) {
     return ((blockZ - z) / blocks + 0.5) * size;
+  }
+
+  /** Which block is at a spot on the map, from west to east. */
+  public double blockX(double at) {
+    return x + (at / size - 0.5) * blocks;
+  }
+
+  /** The same from north to south. */
+  public double blockZ(double at) {
+    return z + (at / size - 0.5) * blocks;
   }
 
   /** The part of some ground that's on the map, if any is. */
@@ -156,14 +167,6 @@ public record MapView(double x, double z, double blocks, double size) {
       }
     }
     return names;
-  }
-
-  private double blockX(double onMap) {
-    return (onMap / size - 0.5) * blocks + x;
-  }
-
-  private double blockZ(double onMap) {
-    return (onMap / size - 0.5) * blocks + z;
   }
 
   /** What is taken so far, by where it is, as a big city has too much to try one by one. */

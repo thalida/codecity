@@ -76,6 +76,7 @@ public final class CodeCityMod implements ModInitializer {
     CityGuests.register();
     CityTravel.register();
     Atlas.register();
+    MapTravel.register();
     MapRoom.register();
     CityPictures.register();
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);

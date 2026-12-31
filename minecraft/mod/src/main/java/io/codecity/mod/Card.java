@@ -42,7 +42,7 @@ final class Card {
   private static final int PANEL_WIDE = 160;
   private static final int PANEL_HIGH = 32;
   private static final int CORNER = 4;
-  private static final int INSIDE = 0xFF212121;
+  static final int INSIDE = 0xFF212121;
   private static final int EDGE = 8;
   /** One icon's part of the sheet, in pixels of any size, since only its share of it counts. */
   private static final int CELL = 128;
@@ -61,6 +61,16 @@ final class Card {
    * @param draw draws it from its upper left corner on
    */
   record Mark(int size, Consumer<GuiGraphicsExtractor> draw) {
+    /** A square ring, like the one around a building on the map. */
+    static Mark ring(int color) {
+      return new Mark(
+          ARROW,
+          g -> {
+            g.fill(0, 0, ARROW, ARROW, ARGB.opaque(color));
+            g.fill(2, 2, ARROW - 2, ARROW - 2, INSIDE);
+          });
+    }
+
     /** As big as the game draws items, and small enough for a line. */
     private static final int ITEM = 16;
     private static final int SMALL = 12;

@@ -24,6 +24,57 @@
       "max": 1000,
       "step": 50
     },
+    "PLACES": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Places on the big map",
+      "tip": "Mark the oldest file, the last edited file, the tallest building and an empty file on the map that M opens."
+    },
+    "PLACE_SIZE": {
+      "kind": "slider",
+      "default": 9,
+      "label": "Place size on the big map",
+      "tip": "How big the icons of those places are. The whole map is 128 tall.",
+      "min": 2,
+      "max": 20,
+      "step": 1
+    },
+    "OLDEST": {
+      "kind": "block",
+      "default": "minecraft:mossy_cobblestone",
+      "label": "Icon for the oldest file",
+      "tip": "What the big map marks a city's oldest file with."
+    },
+    "LATEST": {
+      "kind": "block",
+      "default": "minecraft:oxeye_daisy",
+      "label": "Icon for the last edit",
+      "tip": "What the big map marks the file that was edited last with."
+    },
+    "TALLEST": {
+      "kind": "block",
+      "default": "minecraft:lightning_rod",
+      "label": "Icon for the tallest building",
+      "tip": "What the big map marks a city's tallest building with."
+    },
+    "EMPTY": {
+      "kind": "block",
+      "default": "minecraft:dead_bush",
+      "label": "Icon for an empty file",
+      "tip": "What the big map marks the empty file closest to where you arrive with."
+    },
+    "TRAVEL": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Travel by map",
+      "tip": "Click a building, street or place on the big map to go there."
+    },
+    "KEY": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Map key",
+      "tip": "Explain the icons and colors of the big map next to it, where the window has room."
+    },
     "HEIGHT_ZOOM": {
       "kind": "slider",
       "default": 5,

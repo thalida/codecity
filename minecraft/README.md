@@ -71,7 +71,8 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
 - Press M in a city to see all of it on a map as big as the screen, also while you fly. Scroll to zoom,
-  drag to move. M or Esc closes it, and the key is under Controls.
+  drag to move, and it opens again where you left it. Click a building or street to go there. It marks the oldest file,
+  the last edited file, the tallest building and an empty file. M or Esc closes it, and the key is under Controls.
 - The map you get in a city goes in your other hand, and shows what is around you.
 
 Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
@@ -266,7 +267,8 @@ city's map when its page is open. The map is kept when someone comes to the city
 the last, and `CityLoader` stops a load nobody waits for.
 
 **A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
-when it's zoomed or moved, with everyone's place on top. A repo
+when it's zoomed or moved, with everyone's place on top. A click sends the block it is on, and the server (`MapTravel`)
+picks a free spot in front of what stands there. A repo
 keeps one number for good, and its map's id is counted from that.
 
 **Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer

@@ -167,11 +167,12 @@ final class MapRoom {
     return block instanceof ShelfBlock || block instanceof ChiseledBookShelfBlock;
   }
 
-  /** Where the room or the way back stands: at the edge people arrive at, in its middle. */
+  /** Where the room or the portal back stands: at the edge people arrive at, in its middle. */
   static BoundingBox area(MinecraftServer server, BlockRect plaza, boolean lobby) {
     Vec3i size = template(server, lobby ? ROOM : WAY_BACK).getSize();
     int west = Math.floorDiv(plaza.minX() + plaza.maxX(), 2) - size.getX() / 2;
-    BlockPos at = new BlockPos(west, lobby ? FLOOR : FLOOR + 1, plaza.maxZ() - size.getZ());
+    int south = plaza.maxZ() - (lobby ? size.getZ() : portal(server, BlockPos.ZERO).maxZ() + 1);
+    BlockPos at = new BlockPos(west, lobby ? FLOOR : FLOOR + 1, south);
     return BoundingBox.fromCorners(at, at.offset(size).offset(-1, -1, -1));
   }
 
@@ -181,15 +182,7 @@ final class MapRoom {
     BlockPos at = new BlockPos(all.minX(), all.minY(), all.minZ());
     if (!lobby) {
       // The stones around the portal don't make its name any bigger.
-      int wide =
-          template(server, WAY_BACK)
-              .filterBlocks(at, new StructurePlaceSettings(), Blocks.NETHER_PORTAL)
-              .stream()
-              .map(b -> new BoundingBox(b.pos()))
-              .reduce(BoundingBox::encapsulating)
-              .orElse(all)
-              .getXSpan();
-      return CityIcons.Sign.over(all, "Lobby", wide);
+      return CityIcons.Sign.over(all, "Lobby", portal(server, at).getXSpan());
     }
     var table =
         template(server, ROOM)
@@ -198,6 +191,16 @@ final class MapRoom {
     // The table is one block wide, too little for a name, so it gets the room beside it too.
     BoundingBox around = new BoundingBox(table.pos()).inflatedBy(1, 0, 1);
     return CityIcons.Sign.over(around, Atlas.NAME, around.getXSpan());
+  }
+
+  /** The portal in the way back, for when that stands here. */
+  private static BoundingBox portal(MinecraftServer server, BlockPos at) {
+    return template(server, WAY_BACK)
+        .filterBlocks(at, new StructurePlaceSettings(), Blocks.NETHER_PORTAL)
+        .stream()
+        .map(b -> new BoundingBox(b.pos()))
+        .reduce(BoundingBox::encapsulating)
+        .orElseThrow();
   }
 
   /** Whether someone stands in the portal that leads back to the lobby. */

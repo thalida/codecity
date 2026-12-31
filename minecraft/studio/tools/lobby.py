@@ -735,55 +735,56 @@ def garden():
 
 def way_back():
     """A moon gate as old as the land: a thick, craggy ring of dark stone around Minecraft's own portal, boulders at its
-    feet and cracks that glow purple, eight carved stones set around it like the gem's sides, crystals growing out of it
-    and a gold star on top. Its name floats over it, see PlaceName.java."""
+    feet on both sides, veins of gold and cracks that glow purple, eight carved stones set around it like the gem's
+    sides and crystals growing out of it. Its name floats over it, see PlaceName.java."""
     middle, open_to = 3, 3.45
     rough = ["blackstone"] * 4 + ["cracked_polished_blackstone_bricks"] * 3 + ["polished_blackstone_bricks"] * 3
-    rough += ["gilded_blackstone"]
     b = {}
+
+    def rock(x, y, z):
+        """Mostly plain, with gold in veins that run on from one stone to the next."""
+        vein = math.sin(0.9 * x + 0.75 * y + 0.4) + math.sin(1.1 * y - 1.3 * z - 0.45 * x + 2)
+        return "gilded_blackstone" if abs(vein) < 0.42 else stones(x, y, z + 5, rough)
 
     def crag(turn, z):
         """How far out the ring goes in a direction: in big lumps with small ones on them, less in front."""
         lumps = 0.6 * math.sin(3 * turn + 0.8) + 0.45 * math.sin(7 * turn + 2 + z) + 0.25 * math.sin(13 * turn - z)
-        return 5.1 + lumps + 0.5 * z
+        return 5.1 + lumps - 0.5 * abs(z)
 
     for x in range(-6, 7):
         for y in range(0, 10):
             far, turn = math.hypot(x, y - middle), math.atan2(y - middle, x)
             if far <= open_to:
                 b[x, y, 0] = "nether_portal[axis=x]"
-            for z in (0, -1):
-                if open_to - 0.4 * z < far <= max(open_to + 1, crag(turn, z)):
+            for z in (0, -1, 1):
+                if open_to + 0.4 * abs(z) < far <= max(open_to + 1, crag(turn, z)):
                     crack = abs(math.sin(2.5 * turn + 0.9 * far + 0.6 * z)) < 0.13
-                    b[x, y, z] = "crying_obsidian" if crack else stones(x, y, z + 3, rough)
-    # Boulders the ring stands between, lower and smaller toward the front and the path through the middle.
+                    b[x, y, z] = "crying_obsidian" if crack else rock(x, y, z)
+    # Boulders the ring stands between, lower and smaller away from it and toward the way through the middle.
     for x in range(-7, 8):
-        for z in (0, -1, -2, -3):
+        for z in range(-3, 4):
             lump = 1.1 * math.sin(x * 1.3 + 0.5) + 0.8 * math.sin(x * 2.9 + z * 1.7)
             # Highest next to the ring, and down to loose stones at both ends.
-            high = 4.9 + 0.9 * z - 1.05 * max(0, abs(x) - 3.5) + 0.45 * lump
+            high = 4.9 - 0.9 * abs(z) - 1.05 * max(0, abs(x) - 3.5) + 0.45 * lump
             for y in range(max(0, math.floor(high)) if abs(x) >= 3 else 0):
-                b.setdefault((x, y, z), stones(x, y, z + 5, rough))
+                b.setdefault((x, y, z), rock(x, y, z))
             if abs(x) >= 3 and high > 0 and high % 1 >= 0.5:
                 b.setdefault((x, math.floor(high), z), "blackstone_slab[type=bottom]")
     for i in range(8):
         turn = math.radians(22.5 + 45 * i)
         x, y = round(4.4 * math.cos(turn)), round(middle + 4.4 * math.sin(turn))
-        if (x, y, -1) in b:
-            b[x, y, -1] = "chiseled_polished_blackstone"
-    top = max(y for x, y, z in b if x == 0)
-    b[0, top, -1] = "gold_block"
-    b[0, top, 0] = "gold_block"
-    b[0, top + 1, 0] = "amethyst_cluster[facing=up]"
+        for z in (-1, 1):
+            if (x, y, z) in b:
+                b[x, y, z] = "chiseled_polished_blackstone"
     # A cold light on the highest boulder of each side.
-    solid = {k for k in b if "portal" not in b[k] and "gold" not in b[k] and "cluster" not in b[k]
-             and "slab" not in b[k]}
-    tops = [k for k in sorted(solid) if k[2] <= -2 and (k[0], k[1] + 1, k[2]) not in b]
-    for side in (-1, 1):
-        x, y, z = max((k for k in tops if k[0] * side >= 3), key=lambda k: (k[1], -abs(k[0])))
+    solid = {k for k in b if "portal" not in b[k] and "slab" not in b[k]}
+    tops = [k for k in sorted(solid) if abs(k[2]) >= 2 and (k[0], k[1] + 1, k[2]) not in b]
+    for side, back in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        x, y, z = max((k for k in tops if k[0] * side >= 3 and k[2] * back > 0), key=lambda k: (k[1], -abs(k[0])))
         b[x, y + 1, z] = "soul_lantern[hanging=false]"
     # Crystals break out where there is air over or in front of the stone, the biggest in the middle of each bunch.
-    for x, y, z, big in ((-5, 6, -1, 2), (4, 7, -1, 2), (5, 1, -2, 1), (-3, 0, -3, 1), (-2, 8, 0, 1), (5, 5, -1, 1)):
+    for x, y, z, big in ((-5, 6, -1, 2), (4, 7, -1, 2), (5, 1, -2, 1), (-3, 0, -3, 1), (-2, 8, 0, 1), (5, 5, -1, 1),
+                         (5, 6, 1, 2), (-4, 7, 1, 2), (-5, 1, 2, 1), (3, 0, 3, 1)):
         for k in sorted(solid):
             away = math.dist(k, (x, y, z))
             if away > big or away > 1 and sum(k) % 2:
@@ -791,8 +792,9 @@ def way_back():
             if away <= big / 2:
                 b[k] = "amethyst_block"
             size = "amethyst_cluster" if away < 1 else "large_amethyst_bud" if away < 1.5 else "medium_amethyst_bud"
-            for at, way in (((k[0], k[1] + 1, k[2]), "up"), ((k[0], k[1], k[2] - 1), "north")):
-                if at[2] >= -3:
+            for at, way in (((k[0], k[1] + 1, k[2]), "up"), ((k[0], k[1], k[2] - 1), "north"),
+                            ((k[0], k[1], k[2] + 1), "south")):
+                if abs(at[2]) <= 3:
                     b.setdefault(at, f"{size}[facing={way}]")
     for x, y, z in tops:
         if (x + z) % 3 and "amethyst" not in b[x, y, z]:

@@ -45,7 +45,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | What the game has                          | In the mod              |                                                                         |
 | ------------------------------------------ | ----------------------- | ----------------------------------------------------------------------- |
 | 120 kinds of particles                     | Uses                    | Each era has its own, set in its pack                                   |
-| The trail particle, which flies to a place | Could                   | Leads to a file picked in the guidebook, once there is one              |
+| The trail particle, which flies to a place | Could                   | Could lead to a file, but the big map already takes you there           |
 | Music, sound events, note sounds           | Uses                    |                                                                         |
 | Shaders for the sky                        | Uses                    |                                                                         |
 | Effects over the whole screen              | Uses                    | Light washes over the screen on arrival                                 |
@@ -59,8 +59,8 @@ there is nothing left to try. Update it when the mod or the game changes.
 
 | What the game has                                                                    | In the mod                |                                                             |
 | ------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------- |
-| Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could                     | A list of files could come with the guidebook               |
-| Written books and lecterns                                                           | Planned                   | The guidebook                                               |
+| Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could                     | A list of files; the big map covers finding places          |
+| Written books and lecterns                                                           | No                        | The big map does what a guidebook would                     |
 | Advancements                                                                         | Uses                      |                                                             |
 | Statistics, scoreboards, teams                                                       | No                        | A city is not a contest                                     |
 | Commands with suggestions as you type                                                | Uses                      |                                                             |

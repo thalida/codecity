@@ -2537,6 +2537,9 @@ public final class LookAround implements FabricClientGameTest {
       go(world, at.add(0, 0, -8), 0, -10);
       game.waitTicks(20);
       shoot(game, "lobby-way-back");
+      go(world, at.add(9, 1, 15), 150, 5);
+      game.waitTicks(20);
+      shoot(game, "lobby-way-back-behind");
       for (int up : new int[] {300, 900}) {
         fly(game, world, at.x, up, at.z - 40, 180, 90);
         game.waitTicks(20);
@@ -2551,20 +2554,52 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(20);
       shoot(game, "lobby-map-held");
       go(world, at, 180, -10);
+      // The key only shows where there is room beside the map.
+      game.runOnClient(mc -> mc.options.guiScale().set(2));
+      game.getInput().resizeWindow(1600, 1000);
       game.waitTicks(10);
       game.getInput().pressKey(InputConstants.KEY_M);
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
       game.waitTicks(30);
       shoot(game, "lobby-map-open");
-      game.runOnClient(
-          mc -> {
-            var map = mc.gui.screen();
-            for (int i = 0; i < 6; i++)
-              map.mouseScrolled(map.width / 2.0, map.height / 2.0, 0, 1);
-          });
+      double[] middle =
+          game.computeOnClient(
+              mc -> new double[] {
+                mc.getWindow().getScreenWidth() / 2.0, mc.getWindow().getScreenHeight() / 2.0});
+      game.getInput().setCursorPos(middle[0], middle[1]);
+      game.waitTicks(2);
+      for (int i = 0; i < 6; i++) game.getInput().scroll(1);
       game.waitTicks(10);
       shoot(game, "lobby-map-closer");
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      for (int i = 0; i < 10; i++) {
+        game.getInput().moveCursor(8, 12);
+        game.waitTick();
+      }
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTicks(5);
+      shoot(game, "lobby-map-dragged");
       game.getInput().pressKey(InputConstants.KEY_ESCAPE);
+      game.waitTicks(5);
+      game.getInput().pressKey(InputConstants.KEY_M);
+      game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+      game.getInput().setCursorPos(middle[0], middle[1]);
+      game.waitTicks(10);
+      for (int i = 0; i < 100; i++) {
+        if (game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile())) break;
+        game.getInput().moveCursor(9, 5);
+        game.waitTicks(2);
+      }
+      shoot(game, "lobby-map-again");
+      String over = game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).pointed());
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTick();
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitFor(mc -> mc.gui.screen() == null);
+      game.waitTicks(40);
+      shoot(game, "lobby-map-went");
+      String to = game.computeOnClient(mc -> FileCard.file() == null ? "" : FileCard.file().file());
+      if (!to.equals(over)) throw new AssertionError("Clicked " + over + ", went to " + to);
       fallOff(world);
       world.getServer().waitFor(s -> !inCity(s));
       game.waitTicks(100);

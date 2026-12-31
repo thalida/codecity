@@ -69,6 +69,7 @@
     "OPACITY": 1
   },
   "TREES": {
+    "MIN_WIDTH": 40,
     "WIDTH_AGE_FLOOR": 0.25,
     "CITY_CLEARANCE_PERCENT": 0
   },

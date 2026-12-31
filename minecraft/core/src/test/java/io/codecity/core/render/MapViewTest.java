@@ -64,7 +64,7 @@ class MapViewTest {
   }
 
   @Test
-  void zoomingKeepsWhatIsUnderTheMouseAndSlidingStopsAtTheEdge() {
+  void zoomingKeepsWhatIsUnderTheMouseAndSlidingKeepsTheCityInSight() {
     MapView all = new MapView(100, 200, 4000, SIZE);
     MapView near = all.closer(4, 30, 90, 150, all);
     assertEquals(1000, near.blocks());
@@ -72,8 +72,13 @@ class MapViewTest {
     assertEquals(90, near.y((90 / SIZE - 0.5) * 4000 + 200), 1e-6);
     assertEquals(150, all.closer(1000, 30, 90, 150, all).blocks());
     assertEquals(all, near.closer(0.001, 5, 5, 150, all));
-    assertEquals(-1400, near.slid(100 * SIZE, 0, all).x());
-    assertEquals(all, all.slid(50, 50, all));
+    assertEquals(near.x() - 500, near.slid(SIZE / 2, 0, all).x(), 1e-6);
+    assertEquals(-1900, near.slid(100 * SIZE, 0, all).x());
+    // Also while all of the city is shown, or dragging would seem broken.
+    assertEquals(all.x() - 2000 / 2.0, all.slid(SIZE / 4, 0, all).x(), 1e-6);
+    assertEquals(near.x(), near.blockX(SIZE / 2), 1e-6);
+    assertEquals(near.blocks(), all.slid(0, 0, near).blocks());
+    assertEquals(40, near.y(near.blockZ(40)), 1e-6);
   }
 
   @Test

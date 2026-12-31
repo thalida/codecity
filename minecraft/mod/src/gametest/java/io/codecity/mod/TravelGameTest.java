@@ -98,6 +98,50 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
+  @GameTest(maxTicks = 400)
+  public void aClickOnTheMapGoesThere(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.visit("test/" + repo("click"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(
+            () -> {
+              CityDrawing city = worlds(player).city(player.level().dimension()).orElseThrow();
+              for (CityBuilding b : city.city().buildings()) {
+                click(player, b.base());
+                Vec3 door = city.buildings().door(b);
+                check(player.position().distanceTo(door) < 8, b.path() + ": " + player.position());
+                check(standsFree(player), "Stuck at " + b.path());
+                Vec3 ahead = player.position().add(player.getLookAngle());
+                check(ahead.distanceTo(door) < player.position().distanceTo(door), "Looks away");
+              }
+              for (CityStreets.Entrance e : city.streets().entrances()) {
+                BlockRect road = e.street().road();
+                click(player, road);
+                check(road.grow(6).contains(player.getBlockX(), player.getBlockZ()), "Off a street");
+                check(standsFree(player), "Stuck on " + e.street().street().path());
+              }
+              click(player, city.city().plaza());
+              check(fromPlaza(player) < 7, "At " + player.position());
+              Vec3 was = player.position();
+              MapTravel.go(player, new MapTravel.Go(1_000_000, 1_000_000));
+              check(player.position().equals(was), "Went where nothing is");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  private static void click(TestPlayer player, BlockRect at) {
+    MapTravel.go(
+        player,
+        new MapTravel.Go((at.minX() + at.maxX()) / 2, (at.minZ() + at.maxZ()) / 2));
+  }
+
+  private static boolean standsFree(TestPlayer player) {
+    return player.level().noCollision(player.getBoundingBox());
+  }
+
   private static boolean onMainStreet(TestPlayer player, Vec3 at) {
     return worlds(player).city(player.level().dimension()).orElseThrow().city().streets().stream()
         .anyMatch(
