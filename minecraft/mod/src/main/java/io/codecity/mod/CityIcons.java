@@ -305,13 +305,15 @@ public record CityIcons(
   /** What there is to find in every city, in the order the map's key has them. */
   public enum Kind {
     OLDEST("FILE", "Oldest file"),
-    LATEST("FILE", "Last edited file"),
+    LATEST("FILE", "Newest edit"),
     TALLEST("FILE", "Tallest building"),
     EMPTY("FILE", "Empty file"),
     FIRST_COMMIT("COMMIT", "Oldest commit"),
     LAST_COMMIT("COMMIT", "Newest commit"),
     BIGGEST_COMMIT("COMMIT", "Biggest commit"),
-    PORTAL("PORTAL", "Portal to the lobby");
+    BUSIEST("STREET", "Busiest street"),
+    FRESHEST("STREET", "Freshest street"),
+    PORTAL("PORTAL", "Lobby portal");
 
     private final String type;
     final String says;
@@ -332,7 +334,7 @@ public record CityIcons(
     }
   }
 
-  /** @param at the ground it takes up, which is a tree's whole crown */
+  /** @param at the ground it takes up, which is a tree's whole crown or a street's road */
   public record Find(Kind kind, BlockRect at) {
     static final StreamCodec<ByteBuf, Find> CODEC =
         StreamCodec.composite(
@@ -375,7 +377,7 @@ public record CityIcons(
         finds(level, drawing));
   }
 
-  /** What there is to find at the ground of a building or under the crown of a tree. */
+  /** What there is to find at the ground of a building or street or under the crown of a tree. */
   List<Kind> findsAt(BlockRect at) {
     return finds.stream().filter(f -> f.at.equals(at)).map(Find::kind).toList();
   }

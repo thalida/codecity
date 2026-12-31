@@ -17,8 +17,10 @@ import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.TreeNode;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PaletteSettings;
+import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.Forest;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -95,7 +97,9 @@ public final class CityFactory {
               BlockGrid.of(turned(s.rect())),
               s.axis().other(),
               depths.get(s.dir()),
-              s.root());
+              s.root(),
+              own(s.dir()).size(),
+              lately(s.dir(), scanned));
       streets.add(built);
       bounds = bounds.union(built.base());
     }
@@ -108,6 +112,21 @@ public final class CityFactory {
         bounds,
         List.of(),
         List.of());
+  }
+
+  /** The files right in a folder. */
+  private static List<FileNode> own(DirNode dir) {
+    return dir.children().stream()
+        .filter(FileNode.class::isInstance)
+        .map(FileNode.class::cast)
+        .toList();
+  }
+
+  /** In how many weeks someone worked on each of a folder's own files lately, added up. */
+  private static int lately(DirNode dir, Instant scanned) {
+    long from = Duration.between(Instant.EPOCH, scanned).toDays() - SettingsLoader.freshDays();
+    return (int)
+        own(dir).stream().flatMap(f -> f.workedOn().stream()).filter(day -> day > from).count();
   }
 
   static BlockRect plaza(StartArea start) {

@@ -14,8 +14,9 @@ import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
+import io.codecity.core.tree.Flight;
+import io.codecity.core.tree.Loop;
 import io.codecity.core.tree.Orbit;
-import io.codecity.core.tree.Swoop;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -55,8 +56,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Flies one of the game's allays around each tree for everyone who worked on its commit, in their
- * own color, with sparkles behind it. They are only drawn, so nothing can happen to them.
+ * Flies one of the game's allays for everyone who made commits, in their own color, from one of
+ * their trees near you to the next. The trees they worked on have sparkles in that color too.
+ * They are only drawn, so nothing can happen to them.
  */
 @Environment(EnvType.CLIENT)
 public final class Allays {
@@ -84,6 +86,10 @@ public final class Allays {
   /** How fast the game's own ones are taken to fly, which makes them lean ahead a little. */
   private static final float LEANS = 0.15f;
   private static final int TICKS = 20;
+  /** How long the pieces of its way are that leave sparkles, in seconds. */
+  private static final double STEP = 0.05;
+  /** After this many seconds without a picture, a trail isn't worth catching up on. */
+  private static final double GAP = 0.5;
   /** Where the game's models have their feet, upside down. */
   private static final float FEET = -1.501f;
 
@@ -93,11 +99,16 @@ public final class Allays {
   private static final Map<String, Integer> SHAPE_OF = new HashMap<>();
   private static int shapes;
   private static final Map<CityTree, CityForest.Standing> STANDING = new HashMap<>();
-  private static final Map<CityTree, CompletableFuture<List<Path>>> PATHS = new HashMap<>();
+  private static final Map<CityForest.Standing, CompletableFuture<List<Path>>> PATHS =
+      new HashMap<>();
   private static AllayLook pathsBy;
   private static Trees trees;
   private static int busiest;
   private static List<CityForest.Standing> near = List.of();
+  /** The trees near you that each of their authors can fly to. */
+  private static Map<String, List<CityForest.Standing>> rounds = Map.of();
+  private static final Map<String, Flyer> FLYERS = new HashMap<>();
+  private static double last;
   private static AllayModel model;
   private static Supplier<CityForest> more = () -> null;
 
@@ -142,6 +153,12 @@ public final class Allays {
     return (double) commits(author) / Math.max(1, busiest);
   }
 
+  /** Where someone's allay is, or null while it is nowhere near. */
+  static Vec3 place(String author) {
+    Flyer f = FLYERS.get(author);
+    return f == null ? null : new Vec3(f.at.x(), f.at.y(), f.at.z());
+  }
+
   static boolean isShown() {
     return !near.isEmpty();
   }
@@ -155,6 +172,8 @@ public final class Allays {
   private static void use(CityForest now) {
     forest = now;
     near = List.of();
+    rounds = Map.of();
+    FLYERS.clear();
     AUTHORS.clear();
     SHAPE_OF.clear();
     STANDING.clear();
@@ -202,15 +221,26 @@ public final class Allays {
     boolean here = eye != null && isHere(forest) && (other != null || IconRenderer.here() != null);
     if (!here) {
       near = List.of();
+      rounds = Map.of();
+      FLYERS.clear();
       return;
     }
     if (!near.isEmpty() && eye.tickCount % LOOKS_EVERY != 0) return;
-    int most = (int) (SettingsLoader.allays().trees() * SPARE);
+    AllayLook look = SettingsLoader.allays();
+    int most = (int) (look.trees() * SPARE);
     near =
         Nearest.of(forest.trees(), Allays::middle, t -> true, eye.getEyePosition(1), most)
             .stream()
             .map(Nearest::what)
             .toList();
+    Map<String, List<CityForest.Standing>> all = new HashMap<>();
+    for (CityForest.Standing t : near) {
+      Vec3 from = middle(t).subtract(eye.getEyePosition(1));
+      if (look.clear(from.length(), -from.y - t.tree().height() / 2) == 0) continue;
+      for (String who : t.tree().commit().authors())
+        all.computeIfAbsent(who, k -> new ArrayList<>()).add(t);
+    }
+    rounds = all;
   }
 
   private static Vec3 middle(CityForest.Standing t) {
@@ -218,19 +248,11 @@ public final class Allays {
         t.tree().x() + 0.5, t.foot() + 1 + t.tree().height() / 2, t.tree().z() + 0.5);
   }
 
-  /**
-   * The way one flies: around its tree, starting somewhere, and either way around.
-   *
-   * @param swoop how it speeds up and slows down, counted from the lowest part of its orbit
-   */
-  private record Path(String who, Orbit orbit, Swoop swoop, double phase, int way) {
-    Vector3f at(double turn) {
-      Orbit.Place at = orbit.at(orbit.lowest() + way * turn);
-      return new Vector3f((float) at.x() + 0.5f, (float) at.y(), (float) at.z() + 0.5f);
-    }
-  }
+  /** How someone's allay circles one tree, starting somewhere. */
+  private record Path(String who, Loop loop, double phase) {}
 
-  private static List<Path> paths(CityTree tree, TreeLook shape, AllayLook look) {
+  private static List<Path> paths(CityForest.Standing at, TreeLook shape, AllayLook look) {
+    CityTree tree = at.tree();
     var parts = Trees.shape(tree, shape).keySet();
     List<Path> out = new ArrayList<>();
     for (String who : tree.commit().authors()) {
@@ -240,16 +262,18 @@ public final class Allays {
       double high = tree.height() * Mth.lerp(own.nextDouble(), look.low(), look.high());
       double tilt = Math.toRadians(look.tilt() * (2 * own.nextDouble() - 1));
       Orbit orbit = Orbit.around(
-          parts, high, tilt, own.nextDouble(2 * Math.PI), look.narrow(),
-          look.rise() * tree.height());
-      orbit = orbit.times(wide, size(look, who));
-      out.add(new Path(who, orbit, look.swoop(orbit.tilt()), phase, own.nextBoolean() ? 1 : -1));
+              parts, high, tilt, own.nextDouble(2 * Math.PI), look.narrow(),
+              look.rise() * tree.height())
+          .times(wide, size(look, who))
+          .from(tree.x() + 0.5, at.foot() + 1, tree.z() + 0.5);
+      Loop loop = new Loop(orbit, look.swoop(orbit.tilt()), own.nextBoolean() ? 1 : -1);
+      out.add(new Path(who, loop, phase));
     }
     return out;
   }
 
   /** Worked out apart from the game's own work, so nothing stutters, and empty until then. */
-  private static List<Path> paths(CityTree tree, AllayLook look) {
+  private static List<Path> paths(CityForest.Standing tree, AllayLook look) {
     if (!look.equals(pathsBy)) PATHS.clear();
     pathsBy = look;
     var paths =
@@ -263,14 +287,118 @@ public final class Allays {
     return paths.isCompletedExceptionally() ? List.of() : paths.getNow(List.of());
   }
 
+  /** How someone circles a tree, or null if it isn't theirs or not worked out yet. */
+  private static Path path(String who, CityForest.Standing tree, AllayLook look) {
+    for (Path p : paths(tree, look)) if (p.who.equals(who)) return p;
+    return null;
+  }
+
+  /**
+   * A sparkle an allay left.
+   *
+   * @param drift how far it floats off until it is gone
+   * @param lasts how many seconds that takes
+   * @param luck when it twinkles, and which ones still show from afar
+   */
+  private record Left(
+      Orbit.Place at, Orbit.Place drift, double born, double lasts, int color, int luck) {}
+
+  /** Someone's allay, and what it left behind. */
+  private static final class Flyer {
+    private final String who;
+    private final Flight<CityForest.Standing> flight;
+    private final List<Left> trail = new ArrayList<>();
+    private final SplittableRandom luck;
+    private Orbit.Place at;
+    private Orbit.Place moved = new Orbit.Place(0, 0, 0);
+    private double fast;
+    /** How far it is from where its next sparkle goes. */
+    private double due;
+    private double came;
+
+    private Flyer(String who, CityForest.Standing tree, Path path, double even, double now) {
+      this.who = who;
+      flight = new Flight<>(tree, path.loop, even);
+      luck = new SplittableRandom(who.hashCode());
+      at = flight.at();
+      came = now;
+    }
+
+    /** Goes to a tree at once, with a burst of sparkles at both ends that someone can see. */
+    private void jump(
+        CityForest.Standing tree, Path path, double even, AllayLook look, double now,
+        boolean seen) {
+      if (seen) burst(look, now);
+      flight.put(tree, path.loop, even);
+      at = flight.at();
+      came = now;
+      if (seen) burst(look, now);
+    }
+
+    private void burst(AllayLook look, double now) {
+      for (int i = 0; i < look.burst(); i++)
+        leave(look, at, size(look, who), now, look.burstLasts());
+    }
+
+    private void leave(AllayLook look, Orbit.Place from, double drift, double now, double lasts) {
+      int hue = author(who).hue() + (int) Math.round(look.hues() * side());
+      trail.add(
+          new Left(
+              from, new Orbit.Place(drift * side(), drift * side(), drift * side()), now,
+              lasts, ARGB.opaque(AuthorColors.of(hue)), luck.nextInt(Integer.MAX_VALUE)));
+    }
+
+    private double side() {
+      return 2 * luck.nextDouble() - 1;
+    }
+
+    private void fly(AllayLook look, double now, double passed, boolean stay) {
+      AllayLook.Trail behind = look.trail(share(who));
+      trail.removeIf(l -> now - l.born >= l.lasts);
+      boolean leaves = passed < GAP && behind.lasts() > 0;
+      int steps = leaves ? Math.max(1, (int) Math.ceil(passed / STEP)) : 1;
+      double each = passed / steps;
+      for (int i = 1; i <= steps && each > 0; i++) {
+        Orbit.Place was = at;
+        flight.step(
+            each, look.flies(), rounds.getOrDefault(who, List.of()),
+            t -> {
+              Path p = path(who, t, look);
+              return p == null ? null : p.loop;
+            },
+            stay);
+        double when = now - passed + i * each;
+        at = bobbing(look, when);
+        moved = at.minus(was);
+        double far = moved.length();
+        fast = far / each;
+        if (!leaves || far == 0) continue;
+        double apart = 1 / behind.sparkles();
+        // From its back, so they don't cover it.
+        double back = size(look, who) / 2 / far;
+        for (; due < far; due += apart)
+          leave(look, was.plus(moved, due / far - back), look.drift(), when, behind.lasts());
+        due -= far;
+      }
+    }
+
+    private Orbit.Place bobbing(AllayLook look, double when) {
+      Orbit.Place at = flight.at();
+      double up = Math.sin(when * look.bobSpeed() + who.hashCode() % TICKS) * look.bob();
+      return new Orbit.Place(at.x(), at.y() + up, at.z());
+    }
+  }
+
   /** A square that always faces the eye. */
   private record Sparkle(Vector3f at, float half, int color, FileIcons.Spot part) {}
 
   private static void draw(LevelSubmitContext frame) {
+    double now = Util.getMillis() / 1000.0;
+    double passed = now - last;
+    last = now;
     AllayLook look = SettingsLoader.allays();
     if (!look.shown() || near.isEmpty()) return;
     var camera = frame.levelState().cameraRenderState;
-    double now = Util.getMillis() / 1000.0;
     var nearest = Nearest.of(near, Allays::middle, t -> true, camera.pos, look.trees());
     var shown = Hover.with(nearest, CityForest.Standing.class, Allays::middle, camera.pos);
     Map<Identifier, List<Sparkle>> sparkles = new LinkedHashMap<>();
@@ -278,11 +406,17 @@ public final class Allays {
       double lit = Hover.of(n.what());
       double clear = Math.max(lit, Math.min(n.clear(), look.clear(n.away(), over(n))));
       if (clear == 0) continue;
-      Vector3f foot = foot(n);
-      for (Path path : paths(n.what().tree(), look)) {
-        fly(frame, look, now, clear, lit, path, foot);
-        trail(sparkles, look, now, n.away(), clear * look.trailLight(lit), path, foot);
-      }
+      for (Path path : paths(n.what(), look))
+        twinkle(sparkles, look, now, n, clear * look.trailLight(lit), path, camera.pos);
+    }
+    gather(look, now, camera.pos);
+    var looked = FileCard.lookedAt();
+    for (Flyer f : FLYERS.values()) {
+      f.fly(look, now, passed, f.flight.tree().equals(looked));
+      double lit = f.flight.isLooping() ? Hover.of(f.flight.tree()) : 0;
+      double clear = clear(look, f, camera.pos);
+      if (clear > 0) allay(frame, look, now, clear, lit, f, camera.pos);
+      trail(sparkles, look, now, f, look.trailLight(lit), camera.pos);
     }
     var to = frame.submitNodeCollector();
     if (look.line() > 0 && look.ring() > 0)
@@ -292,8 +426,7 @@ public final class Allays {
             for (var n : shown) {
               double lit = Hover.of(n.what());
               if (lit == 0) continue;
-              for (Path path : paths(n.what().tree(), look))
-                ring(p, rings, look, path, foot(n), lit);
+              for (Path path : paths(n.what(), look)) ring(p, rings, look, path, camera.pos, lit);
             }
           });
     Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0));
@@ -305,52 +438,76 @@ public final class Allays {
                 (p, quads) -> some.forEach(s -> square(p, quads, s, right, up))));
   }
 
+  /** Everyone whose trees are near has their allay here, and at the tree someone looks at. */
+  private static void gather(AllayLook look, double now, Vec3 eye) {
+    FLYERS.values().removeIf(
+        f -> !rounds.containsKey(f.who) && clear(look, f, eye) == 0 && f.trail.isEmpty());
+    rounds.forEach(
+        (who, trees) -> {
+          Flyer f = FLYERS.get(who);
+          if (f != null && clear(look, f, eye) > 0) return;
+          // The last one is the nearest.
+          CityForest.Standing tree = trees.getLast();
+          Path path = path(who, tree, look);
+          if (path == null) return;
+          if (f == null) FLYERS.put(who, new Flyer(who, tree, path, path.phase, now));
+          else f.jump(tree, path, path.phase, look, now, false);
+        });
+    if (!look.comes() || !(FileCard.lookedAt() instanceof CityForest.Standing tree)) return;
+    for (Path path : paths(tree, look)) {
+      Flyer f = FLYERS.get(path.who);
+      if (f != null && f.flight.isLooping() && f.flight.tree().equals(tree)) continue;
+      // Not behind the tree, where nobody would see it come.
+      double even = path.loop.closest(new Orbit.Place(eye.x, eye.y, eye.z));
+      if (f == null) FLYERS.put(path.who, new Flyer(path.who, tree, path, even, now));
+      else f.jump(tree, path, even, look, now, true);
+    }
+  }
+
+  /** How much of someone's allay there is to see. */
+  private static double clear(AllayLook look, Flyer f, Vec3 eye) {
+    double lit = f.flight.isLooping() ? Hover.of(f.flight.tree()) : 0;
+    if (f.flight.tree().equals(FileCard.lookedAt())) return 1;
+    Vector3f from = from(f.at, eye);
+    return Math.max(lit, look.clear(from.length(), -from.y));
+  }
+
+  private static Vector3f from(Orbit.Place at, Vec3 eye) {
+    return new Vec3(at.x(), at.y(), at.z()).subtract(eye).toVector3f();
+  }
+
   /** How many blocks someone is over the top of a tree. */
   private static double over(Nearest<CityForest.Standing> n) {
     return -n.at().y - n.what().tree().height() / 2;
-  }
-
-  /** Its trunk's foot, seen from the eye. */
-  private static Vector3f foot(Nearest<CityForest.Standing> n) {
-    return new Vector3f(n.at()).sub(0.5f, (float) n.what().tree().height() / 2, 0.5f);
-  }
-
-  /** How far along it would be at one speed. */
-  private static double even(AllayLook look, double now, Path path) {
-    return path.phase + now * look.speed();
-  }
-
-  private static float bob(AllayLook look, double now, Path path) {
-    return (float) (Math.sin(now * look.bobSpeed() + path.phase) * look.bob());
   }
 
   private static double size(AllayLook look, String who) {
     return look.size(share(who));
   }
 
-  private static void fly(
-      LevelSubmitContext frame, AllayLook look, double now, double clear, double lit,
-      Path path, Vector3f foot) {
-    double turn = path.swoop.turn(even(look, now, path));
-    Vector3f at = path.at(turn).add(foot).add(0, bob(look, now, path), 0);
-    Vector3f ahead = path.at(turn + 0.01).sub(path.at(turn));
-    double high = size(look, path.who) * SettingsLoader.hover().size(lit);
+  private static void allay(
+      LevelSubmitContext frame, AllayLook look, double now, double clear, double lit, Flyer f,
+      Vec3 eye) {
+    HoverLook hover = SettingsLoader.hover();
+    double here = hover.comes() == 0 ? 1 : Math.clamp((now - f.came) / hover.comes(), 0, 1);
+    if (here == 0) return;
+    Vector3f at = from(f.at, eye);
+    double high = size(look, f.who) * hover.size(lit) * here;
     float size = (float) high / EntityTypes.ALLAY.getHeight();
     AllayRenderState state = new AllayRenderState();
-    state.ageInTicks = (float) ((now + path.phase) * TICKS % 100_000);
-    state.walkAnimationSpeed = LEANS * (float) path.swoop.pace(turn);
+    state.ageInTicks = (float) (now * TICKS % 100_000) + f.who.hashCode() % 1000;
+    state.walkAnimationSpeed = LEANS * (float) (f.fast / look.flies().fast());
     PoseStack pose = frame.poseStack();
     pose.pushPose();
     pose.translate(at.x, at.y - high / 2, at.z);
-    pose.rotateDegrees(Axis.YP, (float) Math.toDegrees(Math.atan2(ahead.x, ahead.z)) + 180);
+    pose.rotateDegrees(Axis.YP, (float) Math.toDegrees(Math.atan2(f.moved.x(), f.moved.z())) + 180);
     pose.scale(-size, -size, size);
     pose.translate(0, FEET, 0);
     frame
         .submitNodeCollector()
         .submitModel(
             model(), state, pose, RenderTypes.eyes(PALE), LightCoordsUtil.FULL_BRIGHT,
-            OverlayTexture.NO_OVERLAY, ARGB.color((int) (255 * clear), color(path.who)), null, 0);
-    HoverLook hover = SettingsLoader.hover();
+            OverlayTexture.NO_OVERLAY, ARGB.color((int) (255 * clear), color(f.who)), null, 0);
     // The game's own line can't fade, so it comes and goes halfway, with the one around its tree.
     if (hover.outline() && lit >= 0.5)
       frame
@@ -392,59 +549,71 @@ public final class Allays {
 
   /** Sparkles stay where an allay left them, and go out in the order it did. */
   private static void trail(
-      Map<Identifier, List<Sparkle>> out, AllayLook look, double now, double away, double seen,
-      Path path, Vector3f foot) {
-    AllayLook.Trail trail = look.trail(share(path.who));
-    if (trail.length() == 0) return;
-    FileIcons.Spot part = look.shapes() ? shape(path.who) : WHOLE;
-    int hue = author(path.who).hue();
-    double loop = 2 * Math.PI * path.orbit.far();
-    int places = look.places(trail, loop, away);
-    double grows = look.grows(away);
-    // As long after each other, so they are farther apart where it flew fast.
-    double even = even(look, now, path);
-    double passed = even / (2 * Math.PI) * places;
-    // From its back on, so they don't cover it.
-    double back = path.swoop.turn(even) - size(look, path.who) / 2 / path.orbit.far();
-    double from = passed - path.swoop.even(back) / (2 * Math.PI) * places;
-    double many = places * trail.length();
-    for (long place = (long) Math.floor(passed - from); passed - place < many; place--) {
-      double age = (passed - place) / many;
-      long spot = Math.floorMod(place, (long) places) * (Integer.MAX_VALUE / places);
-      SplittableRandom luck = new SplittableRandom(path.who.hashCode() * 31L + spot);
-      double left = now - (passed - place) * 2 * Math.PI / places / Math.max(1e-6, look.speed());
-      Vector3f at =
-          path.at(path.swoop.turn(2 * Math.PI * place / places))
-              .add(foot)
-              .add(0, bob(look, left, path), 0);
-      double drift = look.drift() * age * grows;
-      at.add(
-          (float) (drift * (2 * luck.nextDouble() - 1)),
-          (float) (drift * (2 * luck.nextDouble() - 1)),
-          (float) (drift * (2 * luck.nextDouble() - 1)));
-      double light = look.light(now, luck.nextDouble(2 * Math.PI)) * trail.left(age);
-      int clear = (int) (255 * Math.clamp(seen * light, 0, 1));
-      if (clear == 0) continue;
-      float half = (float) (trail.sparkle() * grows * (1 - age / 2) / 2);
-      int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
-      int color = ARGB.opaque(AuthorColors.of(hue + near));
-      int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
-      Identifier picture = look.shapes() ? SHAPES : GLITTER.get((int) (age * GLITTER.size()));
-      out.computeIfAbsent(picture, k -> new ArrayList<>())
-          .add(new Sparkle(at, half, ARGB.color(clear, own), part));
+      Map<Identifier, List<Sparkle>> out, AllayLook look, double now, Flyer f, double bright,
+      Vec3 eye) {
+    AllayLook.Trail trail = look.trail(share(f.who));
+    boolean looked = f.flight.tree().equals(FileCard.lookedAt());
+    for (Left l : f.trail) {
+      double age = Math.clamp((now - l.born) / l.lasts, 0, 1);
+      Vector3f at = from(l.at.plus(l.drift, age), eye);
+      double seen = looked && l.born >= f.came ? 1 : look.clear(at.length(), -at.y);
+      sparkle(
+          out, look, now, f.who, at, trail.sparkle(), l.color, l.luck, age,
+          seen * bright * trail.left(age));
     }
+  }
+
+  /** Sparkles that come and go around a tree, each time somewhere else, for who worked on it. */
+  private static void twinkle(
+      Map<Identifier, List<Sparkle>> out, AllayLook look, double now,
+      Nearest<CityForest.Standing> tree, double bright, Path path, Vec3 eye) {
+    int hue = author(path.who).hue();
+    for (int i = 0; i < look.left(); i++) {
+      double turns = now / look.stay() + path.phase + (double) i / look.left();
+      long turn = (long) Math.floor(turns);
+      double age = turns - turn;
+      long own = tree.what().tree().seed() * 31 + path.who.hashCode();
+      SplittableRandom luck = new SplittableRandom(own * 31 + turn * look.left() + i);
+      Orbit.Place on = path.loop.on(luck.nextDouble(2 * Math.PI));
+      double up = path.loop.orbit().rise() * (2 * luck.nextDouble() - 1) + look.drift() * age;
+      int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
+      sparkle(
+          out, look, now, path.who, from(new Orbit.Place(on.x(), on.y() + up, on.z()), eye),
+          look.leftSize(),
+          ARGB.opaque(AuthorColors.of(hue + near)), i, age, bright * Math.sin(Math.PI * age));
+    }
+  }
+
+  /**
+   * @param big how big it starts, in blocks
+   * @param luck when it twinkles, and which ones still show from afar
+   * @param age from 0, new, to 1, gone
+   */
+  private static void sparkle(
+      Map<Identifier, List<Sparkle>> out, AllayLook look, double now, String who, Vector3f at,
+      double big, int color, int luck, double age, double bright) {
+    double away = at.length();
+    if (luck % look.skips(away) != 0) return;
+    int clear = (int) (255 * Math.clamp(bright * look.light(now, luck % 1000), 0, 1));
+    if (clear == 0) return;
+    float half = (float) (big * look.grows(away) * (1 - age / 2) / 2);
+    int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
+    int step = Math.min(GLITTER.size() - 1, (int) (age * GLITTER.size()));
+    Identifier picture = look.shapes() ? SHAPES : GLITTER.get(step);
+    out.computeIfAbsent(picture, k -> new ArrayList<>())
+        .add(new Sparkle(at, half, ARGB.color(clear, own), look.shapes() ? shape(who) : WHOLE));
   }
 
   /** The whole path of one, in its own color. */
   private static void ring(
-      PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vector3f foot, double lit) {
+      PoseStack.Pose p, VertexConsumer to, AllayLook look, Path path, Vec3 eye, double lit) {
     int color = ARGB.color((int) (255 * lit * look.ring()), color(path.who));
-    Vector3f was = path.at(0).add(foot);
-    Vector3f wasOut = side(path, 0, was, look);
+    Vector3f was = from(path.loop.on(0), eye);
+    Vector3f wasOut = side(path, 0, was, look, eye);
     for (int i = 1; i <= PIECES; i++) {
       double turn = 2 * Math.PI * i / PIECES;
-      Vector3f at = path.at(turn).add(foot);
-      Vector3f out = side(path, turn, at, look);
+      Vector3f at = from(path.loop.on(turn), eye);
+      Vector3f out = side(path, turn, at, look, eye);
       for (Vector3f v :
           new Vector3f[] {
             new Vector3f(was).sub(wasOut), new Vector3f(was).add(wasOut),
@@ -456,9 +625,9 @@ public final class Allays {
   }
 
   /** From the middle of the ring's line to its edge, across what the eye sees of it. */
-  private static Vector3f side(Path path, double turn, Vector3f at, AllayLook look) {
-    float step = (float) (2 * Math.PI / PIECES);
-    Vector3f along = path.at(turn + step).sub(path.at(turn - step));
+  private static Vector3f side(Path path, double turn, Vector3f at, AllayLook look, Vec3 eye) {
+    double step = 2 * Math.PI / PIECES;
+    Vector3f along = from(path.loop.on(turn + step), eye).sub(from(path.loop.on(turn - step), eye));
     double thick = look.line() * look.grows(at.length());
     Vector3f across = along.cross(at);
     return across.lengthSquared() == 0 ? across : across.normalize((float) thick / 2);

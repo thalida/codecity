@@ -267,6 +267,8 @@ final class MapScreen extends Screen {
               m.x - m.wide / 2, m.y - m.wide * Card.Mark.PIN_HIGH, m.x + m.wide / 2, m.y);
       if (away(on, atX, atY) > 0) continue;
       BlockRect at = m.find.at();
+      for (CityIcons.Street s : icons.streets())
+        if (s.road().equals(at)) return street(icons, s, on);
       if (m.find.kind() == CityIcons.Kind.PORTAL)
         return new Place(
             icons.sign().name(), "", List.of(m.find.kind()), List.of(), at, null, on);
@@ -309,8 +311,7 @@ final class MapScreen extends Screen {
       MapView.Box on = box(view, s.road(), 0);
       double away = away(on, atX, atY);
       if (away >= least) continue;
-      String where = s.isMain() ? "" : "/" + s.folder();
-      best = new Place(s.name(), where, List.of(), List.of(s.kind()), s.road(), null, on);
+      best = street(icons, s, on);
       least = away;
     }
     return best;
@@ -329,6 +330,12 @@ final class MapScreen extends Screen {
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
     return new Place(of.file(), "/" + of.folder(), icons.findsAt(at), says, at, null, on);
+  }
+
+  private static Place street(CityIcons icons, CityIcons.Street s, MapView.Box on) {
+    String where = s.isMain() ? "" : "/" + s.folder();
+    return new Place(
+        s.name(), where, icons.findsAt(s.road()), List.of(s.kind()), s.road(), null, on);
   }
 
   private Place tree(CityIcons icons, CityTree of, MapView.Box on) {
@@ -449,7 +456,7 @@ final class MapScreen extends Screen {
       styles.add(Card.Row.main(Card.Mark.ring(color), b.era(), weeks));
     }
     Card.Side all = new Card.Side(null, List.of(places, styles));
-    Card.draw(g, List.of(all), left + size + AWAY, top, room, 0);
+    Card.draw(g, List.of(all), left + size + AWAY, top, room, size, 0);
   }
 
   private static void rustle(Minecraft mc) {

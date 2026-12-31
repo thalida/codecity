@@ -1,13 +1,20 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.tree.Flight;
 import io.codecity.core.tree.Swoop;
 
 /**
- * The allays around each tree, one for every author of its commit, and the sparkles behind them.
+ * The allays, one for every author, and the sparkles behind them and on the trees they worked on.
  *
  * @param least how tall the one of someone with hardly any commits is, in blocks
  * @param most the same for whoever has the most
- * @param speed how fast they circle, in radians a second
+ * @param flies how they get around
+ * @param comes whether they are at once where someone looks at a tree of theirs
+ * @param burst how many sparkles show where one comes or goes at once
+ * @param burstLasts how many seconds those stay
+ * @param left how many sparkles are on each tree for each of its authors
+ * @param leftSize how big one of those starts, in blocks
+ * @param stay how many seconds one of those takes to come and go
  * @param bob how far they drift up and down, in blocks
  * @param light how bright their sparkles are, where 1 is their own color
  * @param pulse how much of that comes and goes, from 0 to 1
@@ -17,7 +24,7 @@ import io.codecity.core.tree.Swoop;
  * @param tilt how far their paths can lean, in degrees
  * @param narrow how wide a path is at least, as a share of its tree at its widest
  * @param rise how far a leaning one goes up and down, as a share of its tree's height
- * @param trees how many trees have theirs drawn at once
+ * @param trees how many trees have their sparkles and allays at once
  * @param line how thick the ring along the path of one is, in blocks, or 0 for none
  * @param ring how solid that ring is, from 0 to 1
  * @param dash how much faster they fly down than up, from 0 to 1
@@ -27,14 +34,15 @@ import io.codecity.core.tree.Swoop;
  * @param small the trail of the smallest one
  * @param big the trail of the biggest. The others are in between, by their size
  * @param shapes whether each author's sparkles have their own shape
- * @param dim how bright they are around the other trees, from 0 to 1
+ * @param dim how bright sparkles are around the other trees, from 0 to 1
  * @param lit how many times brighter they are around a tree someone looks at
  * @param white how white it is then, from 0 to 1, before it turns into its own color
  * @param hues how far its color can be from its author's, in degrees
  * @param drift how far one floats off before it goes out, in blocks
  */
 public record AllayLook(
-    boolean shown, double least, double most, double speed, double bob, double bobSpeed,
+    boolean shown, double least, double most, Flight.Rules flies, boolean comes, int burst,
+    double burstLasts, int left, double leftSize, double stay, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, double narrow, double rise,
     int trees, double line, double ring, double dash,
@@ -44,12 +52,12 @@ public record AllayLook(
   /**
    * The sparkles behind one allay.
    *
-   * @param length how much of a whole loop they go back
-   * @param sparkles how many there are on every block of it
+   * @param lasts how many seconds each stays
+   * @param sparkles how many it leaves on every block it flies
    * @param sparkle how big one starts, in blocks
    * @param lingers how long they stay bright, where 1 is fading evenly
    */
-  public record Trail(double length, double sparkles, double sparkle, double lingers) {
+  public record Trail(double lasts, double sparkles, double sparkle, double lingers) {
     /** How bright one still is, from 1 for a new one to 0. */
     public double left(double age) {
       return 1 - Math.pow(Math.clamp(age, 0, 1), lingers);
@@ -57,7 +65,7 @@ public record AllayLook(
 
     private Trail towards(Trail o, double by) {
       return new Trail(
-          between(length, o.length, by), between(sparkles, o.sparkles, by),
+          between(lasts, o.lasts, by), between(sparkles, o.sparkles, by),
           between(sparkle, o.sparkle, by), between(lingers, o.lingers, by));
     }
   }
@@ -113,15 +121,9 @@ public record AllayLook(
     return light * pulsing * (1 - flicker * blink);
   }
 
-  /** How many places for sparkles a loop has, where from afar fewer but bigger ones do. */
-  public int places(Trail trail, double loop, double away) {
-    // By halves, so the ones that stay don't move when someone comes closer.
-    double halves = Math.floor(log2(grows(away)));
-    double close = Math.round(log2(Math.max(1, loop * trail.sparkles)));
-    return 1 << (int) Math.max(2, close - halves);
-  }
-
-  private static double log2(double x) {
-    return Math.log(x) / Math.log(2);
+  /** Only one of this many sparkles shows from there, where fewer but bigger ones do. */
+  public int skips(double away) {
+    // By halves, so the ones that stay are the same when someone comes closer.
+    return 1 << (int) (Math.log(grows(away)) / Math.log(2));
   }
 }

@@ -94,11 +94,12 @@ def cat(at, asleep, low):
 SIDES = (("west", -1, 0), ("east", 1, 0), ("north", 0, -1), ("south", 0, 1))
 
 
-# The outside goes with the dome's green copper: bare copper along its edge, dark stone under that, and warm windows.
+# The outside goes with the dome's green copper: bare copper along its edge, dark stone under that, and windows in blue and purple.
 UPSTAIRS = "polished_blackstone_bricks"
 EDGE = "waxed_cut_copper"
-PANES = "orange_stained_glass"
-# The wood of each kind of bench and its cushions. The first two stand in the garden.
+PANES = ("purple_stained_glass", "blue_stained_glass")
+# The wood and cushions of the two benches in the garden, and of each kind there is in cities.
+GARDEN_BENCHES = (("dark_oak", "purple"), ("spruce", "blue"))
 BENCHES = (
     ("dark_oak", "purple"), ("spruce", "orange"), ("mangrove", "yellow"), ("cherry", "pink"), ("warped", "blue"),
     ("oak", "green"), ("pale_oak", "light_blue"), ("jungle", "red"), ("crimson", "magenta"),
@@ -288,7 +289,8 @@ def windows(b):
                 continue
             for y in range(BAND + 1, WALL):
                 if not inside(x, z, HALF + 1):
-                    b[x, y, z] = PANES
+                    # Blue between purple corners and a purple middle, so it is the same from every side.
+                    b[x, y, z] = PANES[(round(abs(along)) + y - BAND) % 2]
                 else:
                     b.pop((x, y, z), None)
                     if y == BAND + 1:
@@ -471,7 +473,7 @@ def seats(b):
                 b[side * HALF, 2, z] = "lantern[hanging=false]"
             else:
                 b[side * HALF, 1, z] = "dark_oak_slab[type=bottom]"
-                lie.append(((side * HALF, 1.5, z), "purple"))
+                lie.append(((side * HALF, 1.5, z), "yellow" if z % 2 else "purple"))
         x, z = side * (NOOK + 1), 2 - NOOK
         for a in (-1, 0, 1):
             for c in (-1, 0, 1):
@@ -724,7 +726,7 @@ def garden():
     for side in (-1, 1):
         for x, z in ((DOOR + 1, OUT + 5), (OUT + 3, OUT - 4), (OUT + 3, 4 - OUT), (6, -OUT - 3)):
             lamp(b, side * x, z)
-        bench(b, lie, side * SEAT, 1, GARDEN - 1, *BENCHES[side > 0], side * 2)
+        bench(b, lie, side * SEAT, 1, GARDEN - 1, *GARDEN_BENCHES[side > 0], side * 2)
     for i, (y, wide) in enumerate([(-7, 8), (6, 5), (-13, 6), (11, 6), (-2, 5)]):
         turn = math.radians(35 + 72 * i + 14 * math.sin(4 * i))
         far = ROCKS + 6 * math.sin(5 * i)

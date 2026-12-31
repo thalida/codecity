@@ -394,7 +394,7 @@ public final class FileCard {
                     s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
                 room),
             room),
-        List.of(),
+        finds(s.road()),
         headed(
             "Street",
             List.of(

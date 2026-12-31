@@ -1,3 +1,5 @@
 accessWidener v2 official
 # So a whole street can be on the locator bar, not only a spot.
 accessible method net/minecraft/world/waypoints/TrackedWaypoint <init> (Lcom/mojang/datafixers/util/Either;Lnet/minecraft/world/waypoints/Waypoint$Icon;Lnet/minecraft/world/waypoints/TrackedWaypoint$Type;)V
+# So the gem can hide the glass behind it.
+accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;

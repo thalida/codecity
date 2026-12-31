@@ -1,21 +1,32 @@
 package io.codecity.mod;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -42,6 +53,27 @@ public final class GemRenderer {
   private static final int[][] SIDES = {
     {-1, -1, 1, -1}, {1, -1, 1, 1}, {1, 1, -1, 1}, {-1, 1, -1, -1}
   };
+
+  /** Colors nothing, but hides what is drawn after it and is further away. */
+  private static final RenderType COVER =
+      RenderType.create(
+          "codecity_gem_cover",
+          RenderSetup.nonOitBuilder(
+                  RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                      .withLocation(CodeCityMod.id("pipeline/gem_cover"))
+                      .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                      .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                      .withVertexShader("core/position_color")
+                      .withFragmentShader("core/position_color")
+                      .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                      .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                      .withCull(false)
+                      .withColorTargetState(
+                          new ColorTargetState(
+                              Optional.of(BlendFunction.TRANSLUCENT), ColorTargetState.WRITE_NONE))
+                      .withDepthStencilState(DepthStencilState.DEFAULT)
+                      .build())
+              .createRenderSetup());
 
   private static Supplier<List<CityIcons.Gem>> more = List::of;
 
@@ -172,6 +204,23 @@ public final class GemRenderer {
         shape.edges().stream()
             .map(e -> new Vector3f[] {corners.get(e[0]).at(), corners.get(e[1]).at()})
             .toList());
+    cover(frame, sides.stream().map(Side::at).toList());
+  }
+
+  /** The game draws glass after the gem, so the frames of panes behind it would show on top of it. */
+  private static void cover(LevelSubmitContext frame, List<Vector3f[]> sides) {
+    // With this on, the game sorts everything clear by itself.
+    if (Minecraft.getInstance().gameRenderer.useImprovedTransparency()) return;
+    frame
+        .submitNodeCollector()
+        .order(1)
+        .submitCustomGeometry(
+            frame.poseStack(), COVER,
+            (p, to) -> {
+              for (Vector3f[] f : sides)
+                for (int i = 0; i < 4; i++)
+                  to.addVertex(p, f[Math.min(i, f.length - 1)]).setColor(ARGB.opaque(0));
+            });
   }
 
   /** How far the middle of a side is from the eye. */
@@ -213,6 +262,7 @@ public final class GemRenderer {
           }
         });
     lines(frame, look, shape.edges());
+    if (clear < 255) cover(frame, shape.faces());
   }
 
   private static void lines(LevelSubmitContext frame, GemLook look, List<Vector3f[]> edges) {

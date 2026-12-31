@@ -9,8 +9,10 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.Manifest;
+import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
+import java.io.StringReader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +64,29 @@ public class CityFactoryTest {
     assertEquals(main.minX() + main.maxX(), c.plaza().minX() + c.plaza().maxX(), "off center");
     assertEquals(0, main.maxZ(), "it runs north from the plaza");
     assertTrue(main.minZ() < 0);
+  }
+
+  @Test
+  void eachStreetCountsItsOwnFilesAndTheirRecentWork() throws Exception {
+    // Day 20000 is 2024-10-04.
+    String scan =
+        """
+        {"scanned_at": "2024-10-04T00:00:00Z", "tree": {"name": "r", "path": "r", "type": "directory",
+          "children": [%s, {"name": "a", "path": "r/a", "type": "directory", "children": [%s, %s]}]}}"""
+            .formatted(file("r/one", "100"), file("r/a/two", "19999, 19985, 100"),
+                file("r/a/three", "19990"));
+    City c = city(ManifestParser.parse(new StringReader(scan)));
+    CityStreet main = c.streets().stream().filter(CityStreet::root).findFirst().orElseThrow();
+    CityStreet side = c.streets().stream().filter(s -> !s.root()).findFirst().orElseThrow();
+    assertEquals(List.of(1, 0), List.of(main.files(), main.lately()));
+    assertEquals(List.of(2, 3), List.of(side.files(), side.lately()));
+  }
+
+  private static String file(String path, String days) {
+    return """
+        {"name": "%s", "path": "%s", "type": "file", "extension": ".c", "size": 10, "lines": 5,
+         "edits": 1, "worked_on": [%s]}"""
+        .formatted(path.substring(path.lastIndexOf('/') + 1), path, days);
   }
 
   @Test

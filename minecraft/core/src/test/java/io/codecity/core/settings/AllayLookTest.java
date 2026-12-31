@@ -12,7 +12,7 @@ class AllayLookTest {
     for (double share = 0.1; share <= 1; share += 0.1) {
       AllayLook.Trail less = look.trail(share - 0.1);
       AllayLook.Trail more = look.trail(share);
-      assertTrue(more.length() > less.length());
+      assertTrue(more.lasts() > less.lasts());
       assertTrue(more.sparkles() > less.sparkles());
       assertTrue(more.sparkle() > less.sparkle());
       assertTrue(more.left(0.5) > less.left(0.5));

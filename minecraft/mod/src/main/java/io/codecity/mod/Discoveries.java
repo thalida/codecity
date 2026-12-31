@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.city.StreetPlan;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
@@ -45,6 +46,14 @@ record Discoveries(
         CityIcons.Kind.LAST_COMMIT, most(trees, crown, t -> FileFacts.moment(t.commit())));
     places.put(
         CityIcons.Kind.BIGGEST_COMMIT, most(trees, crown, t -> (long) t.commit().files()));
+    List<StreetPlan> streets =
+        drawing.streets().entrances().stream().map(CityStreets.Entrance::street).toList();
+    places.put(
+        CityIcons.Kind.BUSIEST,
+        most(streets, StreetPlan::road, s -> some(s.street().files())));
+    places.put(
+        CityIcons.Kind.FRESHEST,
+        most(streets, StreetPlan::road, s -> some(s.street().lately())));
     List<Way> ways =
         drawing.streets().entrances().stream()
             .map(
@@ -69,6 +78,11 @@ record Discoveries(
                     .map(r -> new CityIcons.Find(e.getKey(), r))
                     .stream())
         .toList();
+  }
+
+  /** None at all isn't the most of anything. */
+  private static Long some(int many) {
+    return many == 0 ? null : (long) many;
   }
 
   /** For what has the least of something, or null if nobody knows. */

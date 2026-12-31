@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
+import io.codecity.core.tree.Flight;
 import io.codecity.core.tree.TreeForm;
 import io.codecity.core.render.Cover;
 import io.codecity.core.render.Island;
@@ -714,7 +715,15 @@ public final class SettingsLoader {
         value(world, web, "ENABLED").getAsBoolean(),
         number(world, web, "SCALE_MIN") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "SCALE_MAX") / BlockGrid.UNITS_PER_BLOCK,
-        number(world, web, "ORBIT_SPEED"),
+        new Flight.Rules(
+            number(world, web, "ORBIT_SPEED"), number(world, own, "STAYS"),
+            number(world, own, "TRAVEL"), number(world, own, "ARCH")),
+        value(world, own, "COMES").getAsBoolean(),
+        value(world, own, "BURST").getAsInt(),
+        number(world, own, "BURST_LASTS"),
+        value(world, own, "LEFT").getAsInt(),
+        number(world, own, "LEFT_SIZE"),
+        number(world, own, "LEFT_STAY"),
         number(world, web, "BOB_AMPLITUDE") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "BOB_SPEED"),
         number(world, web, "EMISSION_STRENGTH"),
@@ -738,10 +747,10 @@ public final class SettingsLoader {
         number(world, own, "SEEN"),
         number(world, own, "SEEN_ABOVE"),
         new AllayLook.Trail(
-            number(world, own, "TRAIL_SMALL"), number(world, own, "SPARKLES_SMALL"),
+            number(world, own, "TRAIL_SMALL_LASTS"), number(world, own, "SPARKLES_SMALL"),
             number(world, own, "SPARKLE_SMALL"), number(world, own, "LINGER_SMALL")),
         new AllayLook.Trail(
-            number(world, own, "TRAIL"), number(world, own, "SPARKLES"),
+            number(world, own, "TRAIL_LASTS"), number(world, own, "SPARKLES"),
             number(world, own, "SPARKLE_SIZE"), number(world, own, "LINGER")),
         value(world, own, "SHAPES").getAsBoolean(),
         number(world, own, "TRAIL_LIGHT"),
@@ -1094,10 +1103,15 @@ public final class SettingsLoader {
   /**
    * The color of the pins of one type of place, which nothing else on the map has.
    *
-   * @param type FILE, COMMIT or PORTAL
+   * @param type FILE, COMMIT, STREET or PORTAL
    */
   public static int mapPinColor(String type) {
     return solidRgb("CITY_MAP", type + "_COLOR");
+  }
+
+  /** How many days before its scan count for a city's freshest street. */
+  public static int freshDays() {
+    return value(world, "CITY_MAP", "FRESH_DAYS").getAsInt();
   }
 
   /** How bright the symbol on a pin is, as a share of the pin's color. */

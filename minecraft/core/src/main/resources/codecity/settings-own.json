@@ -28,7 +28,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Places on the big map",
-      "tip": "Mark the oldest file, the last edited file, the tallest building, an empty file, the oldest, newest and biggest commit and the portal on the map that M opens."
+      "tip": "Mark the oldest file, the newest edit, the tallest building, an empty file, the oldest, newest and biggest commit, the busiest and the freshest street and the portal on the map that M opens."
     },
     "PLACE_SIZE": {
       "kind": "slider",
@@ -59,6 +59,12 @@
       "default": "#8fe388",
       "label": "Pin color for commits",
       "tip": "The color of the pins of commits on the big map, and of what they are called there and on cards."
+    },
+    "STREET_COLOR": {
+      "kind": "color",
+      "default": "#9cc4ff",
+      "label": "Pin color for streets",
+      "tip": "The color of the pins of streets on the big map, and of what they are called there and on cards."
     },
     "PORTAL_COLOR": {
       "kind": "color",
@@ -108,8 +114,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -126,6 +140,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -148,7 +166,7 @@
     "LATEST": {
       "kind": "select",
       "default": "pencil",
-      "label": "Symbol for the last edit",
+      "label": "Symbol for the newest edit",
       "tip": "The symbol on the big map's pin for the file that was edited last.",
       "options": [
         {
@@ -172,8 +190,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -190,6 +216,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -236,8 +266,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -254,6 +292,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -300,8 +342,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -318,6 +368,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -364,8 +418,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -382,6 +444,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -428,8 +494,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -446,6 +520,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -492,8 +570,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -512,6 +598,10 @@
           "label": "Pencil"
         },
         {
+          "value": "road-sign",
+          "label": "Road sign"
+        },
+        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -528,6 +618,167 @@
           "label": "Trophy"
         }
       ]
+    },
+    "BUSIEST": {
+      "kind": "select",
+      "default": "folder",
+      "label": "Symbol for the busiest street",
+      "tip": "The symbol on the big map's pin for the street with the most files right on it.",
+      "options": [
+        {
+          "value": "building",
+          "label": "Building"
+        },
+        {
+          "value": "building-community",
+          "label": "Building community"
+        },
+        {
+          "value": "crown",
+          "label": "Crown"
+        },
+        {
+          "value": "door-closed",
+          "label": "Door closed"
+        },
+        {
+          "value": "file",
+          "label": "File"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "flag",
+          "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
+        },
+        {
+          "value": "hourglass",
+          "label": "Hourglass"
+        },
+        {
+          "value": "open",
+          "label": "Open"
+        },
+        {
+          "value": "package",
+          "label": "Package"
+        },
+        {
+          "value": "pencil",
+          "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "tree-pine",
+          "label": "Tree pine"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ]
+    },
+    "FRESHEST": {
+      "kind": "select",
+      "default": "fire",
+      "label": "Symbol for the freshest street",
+      "tip": "The symbol on the big map's pin for the street whose own files were edited the most lately.",
+      "options": [
+        {
+          "value": "building",
+          "label": "Building"
+        },
+        {
+          "value": "building-community",
+          "label": "Building community"
+        },
+        {
+          "value": "crown",
+          "label": "Crown"
+        },
+        {
+          "value": "door-closed",
+          "label": "Door closed"
+        },
+        {
+          "value": "file",
+          "label": "File"
+        },
+        {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
+          "value": "flag",
+          "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
+        },
+        {
+          "value": "hourglass",
+          "label": "Hourglass"
+        },
+        {
+          "value": "open",
+          "label": "Open"
+        },
+        {
+          "value": "package",
+          "label": "Package"
+        },
+        {
+          "value": "pencil",
+          "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
+        },
+        {
+          "value": "sparkle",
+          "label": "Sparkle"
+        },
+        {
+          "value": "star",
+          "label": "Star"
+        },
+        {
+          "value": "tree-pine",
+          "label": "Tree pine"
+        },
+        {
+          "value": "trophy",
+          "label": "Trophy"
+        }
+      ]
+    },
+    "FRESH_DAYS": {
+      "kind": "slider",
+      "default": 30,
+      "label": "Freshest street goes by",
+      "tip": "How many days before the city was scanned count for its freshest street. If nothing was edited in that time there is no pin for it. Changes a city the next time it is built.",
+      "min": 7,
+      "max": 365,
+      "step": 1
     },
     "PORTAL": {
       "kind": "select",
@@ -556,8 +807,16 @@
           "label": "File"
         },
         {
+          "value": "fire",
+          "label": "Fire"
+        },
+        {
           "value": "flag",
           "label": "Flag"
+        },
+        {
+          "value": "folder",
+          "label": "Folder"
         },
         {
           "value": "hourglass",
@@ -574,6 +833,10 @@
         {
           "value": "pencil",
           "label": "Pencil"
+        },
+        {
+          "value": "road-sign",
+          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -4025,11 +4288,89 @@
     }
   },
   "ALLAYS": {
+    "STAYS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Loops around a tree",
+      "tip": "Everyone who made commits near you flies as one allay, from one of their trees to the next. How many times it circles a tree before it goes on.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "TRAVEL": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Allay travel speed",
+      "tip": "How many blocks a second an allay flies on its way to the next tree.",
+      "min": 1,
+      "max": 30,
+      "step": 1
+    },
+    "ARCH": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Allay travel height",
+      "tip": "How much higher than straight there an allay flies to the next tree, as a share of how far that is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "COMES": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Allays come when you look",
+      "tip": "When you look at a tree, the allays of everyone who worked on its commit are there right away. They go on from there when you look away."
+    },
+    "BURST": {
+      "kind": "slider",
+      "default": 18,
+      "label": "Sparkles when they come",
+      "tip": "How many sparkles burst out where an allay vanishes and where it shows up when it comes to a tree you look at.",
+      "min": 0,
+      "max": 100,
+      "step": 2
+    },
+    "BURST_LASTS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Those sparkles last",
+      "tip": "How many seconds the sparkles of such a burst take to go out.",
+      "min": 0.1,
+      "max": 10,
+      "step": 0.1
+    },
+    "LEFT": {
+      "kind": "slider",
+      "default": 24,
+      "label": "Sparkles on trees",
+      "tip": "How many sparkles twinkle around each tree for everyone who worked on its commit, in the color of their allay, also while the allay is somewhere else.",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "LEFT_SIZE": {
+      "kind": "slider",
+      "default": 0.28,
+      "label": "Sparkle size on trees",
+      "tip": "How big one of those starts, in blocks.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01
+    },
+    "LEFT_STAY": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Sparkles on trees last",
+      "tip": "How many seconds one of those takes to come and go.",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5
+    },
     "LOWEST": {
       "kind": "slider",
       "default": 0.25,
       "label": "Lowest allays",
-      "tip": "Every author flies around the trees of their commits as an allay. How high the lowest fly, as a share of their tree's height.",
+      "tip": "How high the lowest allays circle, as a share of their tree's height.",
       "min": 0,
       "max": 2,
       "step": 0.05
@@ -4038,7 +4379,7 @@
       "kind": "slider",
       "default": 0.9,
       "label": "Highest allays",
-      "tip": "How high the highest allays fly, as a share of their tree's height.",
+      "tip": "How high the highest allays circle, as a share of their tree's height.",
       "min": 0,
       "max": 2,
       "step": 0.05
@@ -4110,7 +4451,7 @@
       "kind": "slider",
       "default": 96,
       "label": "Allays seen from",
-      "tip": "How many blocks away allays begin to show. They fade in on the way, and are all there halfway to their tree. The ones of a tree you look at always show.",
+      "tip": "How many blocks away allays and the sparkles on trees begin to show. They fade in on the way, and are all there from halfway. Those of a tree you look at always show.",
       "min": 8,
       "max": 512,
       "step": 8
@@ -4119,28 +4460,28 @@
       "kind": "slider",
       "default": 4,
       "label": "Allays seen when flying",
-      "tip": "How many blocks farther allays begin to show for each block you are over the top of their tree. At 0 flying makes no difference.",
+      "tip": "How many blocks farther they begin to show for each block you are over the top of their tree. At 0 flying makes no difference.",
       "min": 0,
       "max": 10,
       "step": 0.5
     },
-    "TRAIL": {
+    "TRAIL_LASTS": {
       "kind": "slider",
-      "default": 0.55,
+      "default": 8,
       "label": "Trail of big allays",
-      "tip": "How much of its loop around the tree the sparkles behind the biggest allay cover. At 1 they go all the way around, and at 0 there are none. The others are in between the biggest and the smallest, by their size.",
+      "tip": "How many seconds the sparkles behind the biggest allay stay. At 0 there are none. The others are in between the biggest and the smallest, by their size.",
       "min": 0,
-      "max": 1,
-      "step": 0.05
+      "max": 30,
+      "step": 0.5
     },
-    "TRAIL_SMALL": {
+    "TRAIL_SMALL_LASTS": {
       "kind": "slider",
-      "default": 0.2,
+      "default": 4,
       "label": "Trail of small allays",
       "tip": "The same for the smallest allay, whose author made the fewest commits.",
       "min": 0,
-      "max": 1,
-      "step": 0.05
+      "max": 30,
+      "step": 0.5
     },
     "TRAIL_LIT": {
       "kind": "slider",
@@ -4259,8 +4600,8 @@
     "MOST": {
       "kind": "slider",
       "default": 300,
-      "label": "Trees with allays",
-      "tip": "How many trees, nearest first, have their allays drawn at once.",
+      "label": "Trees with sparkles",
+      "tip": "How many trees, nearest first, have sparkles and allays at once.",
       "min": 0,
       "max": 2000,
       "step": 50

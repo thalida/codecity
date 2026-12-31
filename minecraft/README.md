@@ -252,7 +252,15 @@ fast.
 of it (`Journey`). A light on it always moves, so a slow step never looks stuck.
 
 **Places** such as the oldest file or the biggest commit are pins on the map that M opens, with a
-color for each type of place: files, commits and the portal. The cards of their buildings and trees name them in the same color.
+color for each type of place: files, commits, streets and the portal. Cards name them in the same color.
+The busiest street has the most files right on it. The freshest is the one whose own files were worked
+on in the most weeks of the last month before the scan, and has no pin if there are none.
+
+**An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
+game only. It circles one of their trees and flies on to the closest it hasn't been to (`Flight`,
+`Loop` and `Trip`). When you look at a tree, everyone who worked on its commit is there at once and
+goes on from it. Every tree has sparkles in the colors of its authors, wherever their allays are. The
+`ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved. They keep a block off walls.

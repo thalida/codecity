@@ -155,7 +155,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
+        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
                     "benches")
@@ -312,6 +312,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("map")) {
         maps(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("allays")) {
+        allays(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("trails")) {
@@ -897,6 +901,34 @@ public final class LookAround implements FabricClientGameTest {
     look(game, world, gate.add(out.scale(12)), new Vec3(gate.x, s.y() - 2, gate.z));
     pointed(game, "arch", FileCard::street);
     maps(game, world);
+  }
+
+  /** One allay as it comes to a tree someone looks at, and on its way from there to the next. */
+  private static void allays(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(mc -> mc.options.guiScale().set(3));
+    game.getInput().resizeWindow(1800, 1055);
+    City city = world.getServer().computeOnServer(LookAround::city);
+    game.waitFor(mc -> Allays.isShown(), WAIT_TICKS);
+    CityTree t = byAuthors(city).getFirst();
+    String who = t.commit().authors().getFirst();
+    byTree(game, world, city, t);
+    pointed(game, "allay-warm", FileCard::tree);
+    float at = game.computeOnClient(mc -> mc.player.getXRot());
+    game.runOnClient(mc -> mc.player.setXRot(60));
+    game.waitTicks(400);
+    game.takeScreenshot("look-allay-0-elsewhere");
+    game.runOnClient(mc -> mc.player.setXRot(at));
+    for (int i = 0; i < 8; i++) {
+      game.waitTicks(3);
+      game.takeScreenshot("look-allay-1-comes-" + i);
+    }
+    for (int i = 0; i < 40; i++) {
+      game.waitTicks(30);
+      Vec3 now = game.computeOnClient(mc -> Allays.place(who));
+      CodeCityMod.LOG.info("LOOK allay {} at {}", i, now);
+      game.runOnClient(mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES, now));
+      if (i % 4 == 0) game.takeScreenshot("look-allay-2-goes-" + i / 4);
+    }
   }
 
   /** The cards on their way in, as slowly as they can go. */

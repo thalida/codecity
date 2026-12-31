@@ -432,11 +432,18 @@ final class Card {
    */
   static void draw(
       GuiGraphicsExtractor g, List<Side> sides, int left, int top, int room, double hidden) {
+    draw(g, sides, left, top, room, g.guiHeight() * SettingsLoader.fileCardTallest(), hidden);
+  }
+
+  /** @param high how high all of them can get */
+  static void draw(
+      GuiGraphicsExtractor g, List<Side> sides, int left, int top, int room, double high,
+      double hidden) {
     double text = scale(SettingsLoader.fileCardSize());
     int most = words(room, text);
     int wide = 2 * EDGE + COLUMN + GAP + most;
     float size = (float) text;
-    double tallest = g.guiHeight() * SettingsLoader.fileCardTallest() / text;
+    double tallest = high / text;
     List<Laid> cards = new ArrayList<>();
     // From the last on, as the first gets what room is left, and at least half of it.
     double spare = tallest;
