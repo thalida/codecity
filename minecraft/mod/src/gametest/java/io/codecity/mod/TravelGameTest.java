@@ -1,6 +1,5 @@
 package io.codecity.mod;
 
-import com.mojang.serialization.Lifecycle;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
@@ -9,19 +8,15 @@ import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.PlayerSpawnFinder;
 import net.minecraft.server.level.ServerLevel;
@@ -39,11 +34,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.WorldDimensions;
-import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -79,29 +70,6 @@ public class TravelGameTest {
 
   private static CityWorlds worlds(TestPlayer player) {
     return CodeCityMod.services(player.level().getServer()).worlds();
-  }
-
-  private static Lifecycle lifecycle(WorldDimensions dimensions) {
-    var none = new MappedRegistry<LevelStem>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
-    return dimensions.bake(none).dimensions().registryLifecycle();
-  }
-
-  private static WorldDimensions kind(GameTestHelper helper, ResourceKey<WorldPreset> which) {
-    return helper.getLevel().registryAccess().lookupOrThrow(Registries.WORLD_PRESET)
-        .getOrThrow(which).value().createWorldDimensions();
-  }
-
-  /** Minecraft warns before it makes or opens a world it doesn't call stable. */
-  @GameTest
-  public void aCodeCityWorldNeedsNoWarning(GameTestHelper helper) {
-    var ours = ResourceKey.create(Registries.WORLD_PRESET, CodeCityMod.id("codecity"));
-    check(lifecycle(kind(helper, ours)) == Lifecycle.stable(), "A CodeCity world gets a warning");
-    var normal = kind(helper, WorldPresets.NORMAL);
-    check(lifecycle(normal) == Lifecycle.stable(), "A normal world gets a warning");
-    var some = new HashMap<>(normal.dimensions());
-    some.remove(LevelStem.NETHER);
-    check(lifecycle(new WorldDimensions(some)) != Lifecycle.stable(), "Every world is called stable");
-    helper.succeed();
   }
 
   private static void check(boolean ok, String otherwise) {

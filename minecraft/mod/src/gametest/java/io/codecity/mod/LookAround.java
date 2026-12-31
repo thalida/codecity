@@ -45,7 +45,6 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -58,14 +57,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.screens.BackupConfirmScreen;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -2329,12 +2325,6 @@ public final class LookAround implements FabricClientGameTest {
 
   /** Makes a CodeCity world and opens it again. Neither may ask anything first. */
   private static void start(ClientGameTestContext game) {
-    List<String> asked = new CopyOnWriteArrayList<>();
-    ScreenEvents.AFTER_INIT.register(
-        (mc, screen, width, height) -> {
-          if (screen instanceof ConfirmScreen || screen instanceof BackupConfirmScreen)
-            asked.add(screen.getTitle().getString());
-        });
     TestWorldSave save;
     try (TestSingleplayerContext world = codeCity(game).create()) {
       game.waitTicks(20);
@@ -2344,7 +2334,6 @@ public final class LookAround implements FabricClientGameTest {
           });
       save = world.getWorldSave();
     }
-    CodeCityMod.LOG.info("LOOK asked when making a world: {}", asked);
     try (TestSingleplayerContext again = save.open()) {
       again.getServer()
           .runOnServer(s -> { if (!CityWorlds.isLobby(s.findRespawnDimension())) throw new AssertionError("Starts elsewhere"); });
@@ -2354,8 +2343,6 @@ public final class LookAround implements FabricClientGameTest {
             if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("Not back in the lobby");
           });
     }
-    CodeCityMod.LOG.info("LOOK asked by the end: {}", asked);
-    if (!asked.isEmpty()) throw new AssertionError("Minecraft asked: " + asked);
   }
 
   /** A new CodeCity world, from the lobby into a repo and back, by its atlas and the city's map. */

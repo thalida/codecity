@@ -6,11 +6,8 @@
         "type": "minecraft:noise",
         "settings": "minecraft:overworld",
         "biome_source": {
-          "type": "codecity:normal",
-          "biomes": {
-            "type": "minecraft:multi_noise",
-            "preset": "minecraft:overworld"
-          }
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:overworld"
         }
       }
     },
@@ -33,6 +30,13 @@
         "biome_source": {
           "type": "minecraft:the_end"
         }
+      }
+    },
+    "codecity:lobby": {
+      "type": "codecity:city",
+      "generator": {
+        "type": "codecity:lobby",
+        "biome": "codecity:city"
       }
     }
   }

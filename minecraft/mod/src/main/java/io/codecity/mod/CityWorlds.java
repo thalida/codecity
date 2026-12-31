@@ -49,7 +49,7 @@ public final class CityWorlds {
 
   private static final String PATH = "city/";
   private static final int LOBBY = -1;
-  /** Where a CodeCity world starts. Like the cities, it's a place next to the normal ones. */
+  /** Where a CodeCity world starts. Must match the world type's file, worldgen/world_preset. */
   private static final ResourceKey<Level> HOME =
       ResourceKey.create(Registries.DIMENSION, CodeCityMod.id("lobby"));
   private static final Identifier CITY = CodeCityMod.id("city");
@@ -74,7 +74,7 @@ public final class CityWorlds {
   }
 
   /** What stands in the lobby. */
-  private synchronized CityDrawing lobby() {
+  synchronized CityDrawing lobby() {
     if (lobby == null)
       lobby =
           CityDrawing.room(
@@ -91,12 +91,6 @@ public final class CityWorlds {
   static ServerLevel home(MinecraftServer server) {
     ServerLevel lobby = server.getLevel(HOME);
     return lobby == null ? server.overworld() : lobby;
-  }
-
-  /** Opens the lobby, if this is a CodeCity world. Before anyone can join, as they start there. */
-  void openLobby() {
-    var biomes = server.overworld().getChunkSource().getGenerator().getBiomeSource();
-    if (biomes instanceof NormalBiomes) open(HOME, () -> Optional.of(lobby()));
   }
 
   /** Whether this is any place of CodeCity's. */
@@ -239,7 +233,7 @@ public final class CityWorlds {
             access.codecity$storage(),
             new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
             key,
-            new LevelStem(holder(TYPE), new CityChunkGenerator(holder(BIOME), city, key == HOME)),
+            new LevelStem(holder(TYPE), new CityChunkGenerator(holder(BIOME), city)),
             List.of(),
             false);
     level.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());
