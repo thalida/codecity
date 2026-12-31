@@ -1,15 +1,13 @@
 """Great tower for the tallest files: a broad stone foot with four corner turrets, timber floors between them, a roofed step, a narrower shaft and a wide lookout."""
 from roofs3 import *
 from grow import *
-import random
 b=B(); C='cobblestone'; X=Z=13
+rough=rubble('w')
 OUTW={'s':(0,1),'n':(0,-1),'e':(1,0),'w':(-1,0)}; IN={'s':'north','n':'south','e':'west','w':'east'}; FACE={'s':'south','n':'north','e':'east','w':'west'}
 SIDE={'s':('west','east'),'n':('west','east'),'e':('north','south'),'w':('north','south')}
 def f(s,u,y,d,v):
     """One block on a side: u along it, d out from the tower's middle."""
     i,j=OUTW[s]; b.p(X+(u if j else i*d),y,Z+(u if i else j*d),v)
-def rough(x,y,z):
-    r=random.Random(f'w{x//2}{y}{z//2}').random(); return STONE if r<.5 else C if r<.8 else 'andesite'
 def ring(y,d,to):
     for s in OUTW:
         for u in range(-to,to+1): f(s,u,y,d,log(LOG,'x' if s in 'sn' else 'z'))

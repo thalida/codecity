@@ -7,7 +7,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../sha
 import boards  # noqa: E402
 import street  # noqa: E402
 from small import SMALL  # noqa: E402
-from packing import EARLY, LATE, MIDDLE, Ints, every, for_part, look, stone, worn  # noqa: E402,F401
+from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
 
 AIR = [
     {'particle': '{"type":"dust","color":[1,0.8,0.3],"scale":0.6}', 'new': 0.2, 'old': 0},

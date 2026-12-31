@@ -1,11 +1,9 @@
 """Hut for one-floor files: low timber walls under one big curved roof, an eyebrow window over the front, a broad stone chimney on the end."""
+from functools import partial
 from roofs3 import *
 from grow import *
 b=B(); p=b.p; C='cobblestone'
-def bx(y,z,x0,x1):
-    for x in range(x0,x1+1): p(x,y,z,log(LOG,'x'))
-def bz(y,x,z0,z1):
-    for z in range(z0,z1+1): p(x,y,z,log(LOG,'z'))
+bx,bz=partial(bx,b),partial(bz,b)
 # ---------- stone foot with a step round it, posts in front, panels one block behind
 b.box(3,0,3,15,0,11,STONE); b.box(5,0,5,13,0,9,FL); b.box(4,4,4,14,4,10,FL)
 for x in range(3,16): p(x,0,12,st(STB,'north')); p(x,0,2,st(STB,'south'))

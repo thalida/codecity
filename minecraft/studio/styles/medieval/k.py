@@ -1,14 +1,10 @@
 """Market hall: a stone front with the door under a big jettied gable, open market arches beside it, and a low stone kitchen wing at the far end."""
+from functools import partial
 from roofs3 import *
 from grow import *
 import random
 b=B(); p=b.p; C='cobblestone'
-def rough(x,y,z):
-    r=random.Random(f'k{x//2}{y}{z//2}').random(); return STONE if r<.55 else 'stone' if r<.75 else C
-def bx(y,z,x0,x1):
-    for x in range(x0,x1+1): p(x,y,z,log(LOG,'x'))
-def bz(y,x,z0,z1):
-    for z in range(z0,z1+1): p(x,y,z,log(LOG,'z'))
+rough=rubble('k',.55,.2,'stone',C); bx,bz=partial(bx,b),partial(bz,b)
 # ---------- ground: rooms at the back, arcade in front
 b.box(0,0,1,16,0,13,lambda x,y,z:STONE if z==13 or x in(0,16) or z==1 else C if random.Random(f'{x}{z}').random()<.6 else 'andesite')
 b.box(0,1,1,16,4,9,rough); b.box(1,1,2,15,4,8,None); b.box(1,0,2,15,0,8,FL)

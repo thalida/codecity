@@ -74,11 +74,6 @@ class Roofs3:
         v=r['sag'](a); k=d==0; return round((P[abs(d)]+v*k)*2)/2  # only the ridge moves, so the slopes stay clean
     def top(s,x,z): return s.col.get((x,z),(None,))[0]
     def under(s,x,z,ex,ez): return min(s.seen[(x,z)],s.seen.get((ex,ez),99))
-def sag(a0,a1,up=.5,down=0):
-    """The ridge has settled in the middle, but still stands above both slopes."""
-    def f(a):
-        t=abs((a-a0)/(a1-a0)*2-1); return up if t>.45 else down
-    return f
 def sway(a0,a1,up):
     """A deep, even sag: low in the middle, sweeping up to both tips in half steps."""
     return lambda a:round(2*up*abs((a-a0)/(a1-a0)*2-1)**2)/2

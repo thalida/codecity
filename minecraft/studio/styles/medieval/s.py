@@ -1,15 +1,10 @@
 """Tall tower, NAME u for 6 to 9 floors, v for 10 and up: the watch tower alone, with whole plaster floors in the shaft that repeat."""
 import sys
 NAME=sys.argv[1]; UP=12
+from functools import partial
 from roofs3 import *
-import random
-b=B(); p=b.p; C='cobblestone'
-def rough(x,y,z):
-    r=random.Random(f't{x//2}{y}{z//2}').random(); return STONE if r<.5 else C if r<.8 else 'andesite'
-def bx(y,z,x0,x1):
-    for x in range(x0,x1+1): p(x,y,z,log(LOG,'x'))
-def bz(y,x,z0,z1):
-    for z in range(z0,z1+1): p(x,y,z,log(LOG,'z'))
+b=B(); p=b.p
+rough=rubble('t'); bx,bz=partial(bx,b),partial(bz,b)
 # ---------- shaft, 9 x 9
 for y in range(0,20+UP):
     for x in range(4,13):
@@ -68,14 +63,6 @@ def window(y,front=1,sides=1,low=0):
             for q in rows: p(x,q,6,PANE)
             p(x,rest,6,log(LOG,'z'))
             if not low: p(o,rest,6,st(BM,'east' if o==3 else 'west','top'))
-def panel(y):
-    """A plaster floor from y without a window: one post in the middle of each wall and stepped braces."""
-    for z in(2,10):
-        for q in range(y,y+3): p(8,q,z,LOG)
-        for x,f in((7,'east'),(9,'west')): p(x,y+2,z,st(BM,f,'top')); 
-    for x in(4,12):
-        for q in range(y,y+3): p(x,q,6,LOG)
-        for z,f in((5,'south'),(7,'north')): p(x,y+2,z,st(BM,f,'top'))
 window(9,low=1); ring(12)
 # each of these ends in its own beam, so any number of them stack
 def pair(y):

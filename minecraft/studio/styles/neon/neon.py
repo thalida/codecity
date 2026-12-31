@@ -1,7 +1,6 @@
 """The neon pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,re,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,for_part; import boards,street
-class Ints(list): pass
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import grown,EARLY,WORN,for_part; import boards,street
 HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'name':'Aetherpunk','icon':'minecraft:amethyst_shard','color':'#b57bff','night':True,'beside':4,'air':[
     {'particle': 'warped_spore', 'new': 0.3, 'old': 0},
     {'particle': 'glow', 'new': 0.06, 'old': 0},
@@ -9,7 +8,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'name':'Aetherpunk','icon
     {'particle': '{"type":"dust","color":[0.4,0.08,0.08],"scale":0.9}', 'new': 0, 'old': 0.4},
 ],"light": "#b495ff", 'music':'music.overworld.lush_caves', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "glow"}], "arrival": {"sound": "block.note_block.chime", "notes": [4, 11, 4, 11, 4, 11], "apart": 0.25, "fades": 0.65, "loud": 0.25}}; ERA=5
 # a block's label says what it is; each palette says what that becomes
-ACC=['magenta','orange','lime','yellow','light_blue','red','white']; GL=['light_blue','yellow','orange','magenta','lime','pink','gray','purple']
+ACC=['magenta','orange','lime','yellow','light_blue','red','white']
 BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'white light','ochre_froglight':'warm light','verdant_froglight':'green light','pearlescent_froglight':'pink light','light':'shine',
  'light_gray_concrete':'panel','gray_concrete':'frame','black_concrete':'dark panel','polished_deepslate':'stone','deepslate_tiles':'base','smooth_stone':'ledge',
  'waxed_copper_block':'copper joint','waxed_cut_copper':'copper trim','waxed_exposed_cut_copper':'copper trim','waxed_oxidized_cut_copper':'green copper','waxed_lightning_rod':'pipe','waxed_copper_bulb':'copper lamp','waxed_copper_grate':'copper grate',
@@ -26,7 +25,7 @@ def base(v):
     return n
 C=lambda *a:list(a)
 SOLID={**WORN,'white':'light_gray_concrete'}
-ST,CS,TI='polished_deepslate','cobbled_deepslate','deepslate_tiles'
+CS='cobbled_deepslate'
 R={**{k:street.ROWS[k] for k in('hologram','crystal','crystal tip','glow vines')},
  'white light':{50:C(('sea_lantern',50),('light_gray_concrete',50)),100:C(('sea_lantern',8),('gray_concrete',92))},
  'warm light':{50:C(('ochre_froglight',48),('gray_concrete',52)),100:C(('ochre_froglight',8),('gray_concrete',92))},
@@ -57,21 +56,13 @@ def marks(B):
     """Every block's label."""
     L={k:l for k,v in B.items() if (l:=BY.get(base(v))) and (l in R or l in('wall color','window'))}
     print('  labels',len(L)); return L
-FIRST={'gray_stained_glass':1,'iron_bars':2,'air':99}
-def g(src,often=1,most=None):
-    G=eval(open(f'pk/{src}.grow').read()); d={'floors':Ints(G['floors'])} if G['floors'] else {}
-    for k,a in(('across','x'),('back','z'),('up','y')):
-        if G[a]: d[k]=Ints(v for s in sorted(G[a]) for v in s)
-    if most: d['most floors']=most
-    if often!=1: d['frequency']=often
-    return d
 if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks','pod','slope','rounded','blade','garden','hall')):
     # The big ones come up more often where both fit, so what is meant for small plots stays mostly there.
-    big=lambda src,most=None: (src,g(src,3,most))
+    big=lambda src,most=None: (src,grown(src,3,most))
     BUILDINGS={'glow_garden':big('shop',2),'crystal_works':big('plant',8),'crystal_works_tall':big('plant_tall',14),'stacks':big('crates',9),'stacks_even':big('crates_even',8),
      'sky_bridges':big('branch',14),'vine_wall':big('screen',20),'towers':big('racks'),'towers_slim':big('racks_slim'),
-     'pod':('pod',g('pod',most=3)),'glass_slope':('slope',g('slope',most=3)),'round_top':('rounded',g('rounded')),'blade':('blade',g('blade')),
-     'hanging_garden':('garden',g('garden',most=12)),'fin_hall':('hall',g('hall',most=4))}
+     'pod':('pod',grown('pod',most=3)),'glass_slope':('slope',grown('slope',most=3)),'round_top':('rounded',grown('rounded')),'blade':('blade',grown('blade')),
+     'hanging_garden':('garden',grown('garden',most=12)),'fin_hall':('hall',grown('hall',most=4))}
 def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',70),(WORN[c],30)),100:C((c+'_concrete',30),(WORN[c],62),('air',8))} for c in HUES},'windows':{c:{0:[c+'_stained_glass'],100:C((c+'_stained_glass',86),('air',14))} for c in HUES}}
 COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','pink light':'white light','warm light':'green light'}
 def cool(k,to):

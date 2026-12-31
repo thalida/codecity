@@ -5,14 +5,6 @@ from roofs3 import *
 from grow import *
 arch2.light=lambda b:None  # no lamps inside: write.py lights the windows and fills the rooms
 C='cobblestone'; HUNG='lantern[hanging=true]'; AZ,FL_AZ=leaf('azalea'),leaf('flowering_azalea')
-def rubble(seed,stone=.5):
-    def f(x,y,z):
-        r=random.Random(f'{seed}{x//2}{y}{z//2}').random(); return STONE if r<stone else C if r<stone+.3 else 'andesite'
-    return f
-def bx(b,y,z,x0,x1):
-    for x in range(x0,x1+1): b.p(x,y,z,log(LOG,'x'))
-def bz(b,y,x,z0,z1):
-    for z in range(z0,z1+1): b.p(x,y,z,log(LOG,'z'))
 def post(b,x,y,z,h=3):
     for q in range(y,y+h): b.p(x,q,z,LOG)
 def door(b,x,z):

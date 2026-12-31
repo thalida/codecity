@@ -3,8 +3,7 @@ from roofs3 import *
 from grow import *
 import random,re,math
 b=B(); p=b.p
-def rough(x,y,z):
-    r=random.Random(f'l{x//2}{y}{z//2}').random(); return STONE if r<.55 else 'stone' if r<.75 else 'cobblestone'
+rough=rubble('l',.55,.2,'stone','cobblestone')
 XE=37; ZE=36; REP=(5,9,13); A=17; A2=21  # the wing to the side ends at 17, the one to the street a floor higher
 W=('z',0,1,'west'); C=('z',10,9,'east'); N=('x',0,1,'north'); K=('x',8,7,'south'); E_=('z',XE,XE-1,'east'); S=('x',ZE,ZE-1,'south'); S2=('x',ZE+1,ZE,'south')
 pz=[16,20,24,32,36]; px=[18,22,26,34,37]

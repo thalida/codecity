@@ -1,14 +1,10 @@
 """Townhouse over a cart passage: a tall gabled part that leans out twice, and a low wing bridging the way through to the yard."""
+from functools import partial
 from roofs3 import *
 from grow import *
 import random
 b=B(); p=b.p; C='cobblestone'
-def rough(x,y,z):
-    r=random.Random(f'h{x//2}{y}{z//2}').random(); return STONE if r<.62 else 'stone' if r<.8 else C
-def bx(y,z,x0,x1):
-    for x in range(x0,x1+1): p(x,y,z,log(LOG,'x'))
-def bz(y,x,z0,z1):
-    for z in range(z0,z1+1): p(x,y,z,log(LOG,'z'))
+rough=rubble('h',.62,.18,'stone',C); bx,bz=partial(bx,b),partial(bz,b)
 def door(x,z):
     p(x,1,z,'spruce_door[facing=north,half=lower]'); p(x,2,z,'spruce_door[facing=north,half=upper]')
 # ---------- ground: main part 9 x 13, stone

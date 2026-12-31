@@ -4,7 +4,6 @@ on a slim house, two blades, a house floating over its garden, and a hall with c
 from nkit import *
 from p4 import pane,WIN,WHITE
 DOOR='warped_door'
-WAYS=('south','north','east','west')
 def sides(b,x0,x1,z0,z1): return Side(b,'south',z1,x0,x1),Side(b,'north',z0,x0,x1),Side(b,'east',x1,z0,z1),Side(b,'west',x0,z0,z1)
 def door(s,u,o,over=EDGE,leaf=DOOR,right=False):
     """One leaf in the wall o out, the way in front of it open."""
@@ -15,9 +14,6 @@ def spikes(b,x,y,z,*highs):
     """A clump of crystals growing up from one spot: one of each height, in the middle and then around it."""
     for (i,j),h in zip(((0,0),(1,0),(0,1),(-1,0),(0,-1)),highs):
         if h: b.box(x+i,y,z+j,x+i,y+h-2,z+j,CRYSTAL) if h>1 else None; b.p(x+i,y+h-1,z+j,TIP)
-def vines(s,us,y,long=2):
-    """Glowing vines hanging in front of the wall from the ledge over them, the first ones longest."""
-    for i,u in enumerate(us): s.box(u,u,y-max(0,long-1-i),y,1,1,VINE)
 def bay(s,kind,a,z,y0,y1):
     """What fills the wall between two ribs, a floor at a time so that any floor can repeat."""
     if kind=='plate':

@@ -1,20 +1,11 @@
 """The medieval pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
 import os,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,for_part
-class Ints(list): pass
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,for_part,grown
 LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
-def g(src,often=1,most=None):
-    """A building whose repeats and floors come from its design."""
-    G=eval(open(f'pk/{src}.grow').read()); d={'floors':Ints(G['floors'])} if G['floors'] else {}
-    for k,a in(('across','x'),('back','z'),('up','y')):
-        if G[a]: d[k]=Ints(v for s in sorted(G[a]) for v in s)
-    if most: d['most floors']=most
-    if often!=1: d['frequency']=often
-    return d
-BUILDINGS={'hut':('o',g('o',most=3)),'cottage':('g',g('g')),'townhouse':('h',g('h',most=6)),'hall':('k',g('k',most=5)),
- 'tower':('t',g('t')),'tall_tower':('u',g('u',most=14)),
- 'great_tower':('w',g('w')),'manor':('l',g('l',most=7)),
- 'bothy':('bothy',g('bothy',most=3)),'loft':('loft',g('loft',most=3)),'slim_house':('gable',g('gable')),'turret_house':('turret',g('turret')),'inn':('inn',g('inn',most=12))}
+BUILDINGS={'hut':('o',grown('o',most=3)),'cottage':('g',grown('g')),'townhouse':('h',grown('h',most=6)),'hall':('k',grown('k',most=5)),
+ 'tower':('t',grown('t')),'tall_tower':('u',grown('u',most=14)),
+ 'great_tower':('w',grown('w')),'manor':('l',grown('l',most=7)),
+ 'bothy':('bothy',grown('bothy',most=3)),'loft':('loft',grown('loft',most=3)),'slim_house':('gable',grown('gable')),'turret_house':('turret',grown('turret')),'inn':('inn',grown('inn',most=12))}
 import boards,street
 STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)

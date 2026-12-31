@@ -80,15 +80,16 @@ def write(name, blocks, by, x=(), z=(), y=(), floors=()):
     print(name, len(at))
 
 
-def grown(src, most=None):
+def grown(src, often=1, most=None):
+    """A building whose repeats and floors come from its design."""
     g = eval(Path(f"pk/{src}.grow").read_text())
     about = {"floors": Ints(g["floors"])} if g["floors"] else {}
     about |= {k: Ints(v for part in sorted(g[a]) for v in part) for k, a in (("across", "x"), ("back", "z"), ("up", "y")) if g[a]}
-    return about | ({"most floors": most} if most else {})
+    return about | ({"most floors": most} if most else {}) | ({"frequency": often} if often != 1 else {})
 
 
 def every(names, most):
     """All of a style's buildings, once each has been drawn."""
     if not all(os.path.exists(f"pk/{n}.grow") for n in names):
         return {}
-    return {n: (n, grown(n, most.get(n))) for n in names}
+    return {n: (n, grown(n, most=most.get(n))) for n in names}

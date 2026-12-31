@@ -1,15 +1,11 @@
 """One old house: the roof falls steep, then flares, and on the left runs down low over an open store. Stone stair turret at the back right."""
+from functools import partial
 from roofs3 import *
 from arch2 import *
 from grow import save
 import random,math
 b=B(); p=b.p; C='cobblestone'
-def rough(x,y,z):
-    r=random.Random(f'g{x//2}{y}{z//2}').random(); return C if r<.6 else 'andesite' if r<.8 else STONE
-def beamx(y,z,x0,x1):
-    for x in range(x0,x1+1): p(x,y,z,log(LOG,'x'))
-def beamz(y,x,z0,z1):
-    for z in range(z0,z1+1): p(x,y,z,log(LOG,'z'))
+rough=rubble('g',.6,.2,'andesite',STONE,C); bx,bz=partial(bx,b),partial(bz,b)
 # ---------- stone ground floor, 9 x 11
 b.box(5,0,2,13,3,12,rough); b.box(6,1,3,12,3,11,None); b.box(6,0,3,12,0,11,FL)
 for x in(5,13):
@@ -34,12 +30,12 @@ for x in(6,9):
 for x in(7,8): p(x,0,13,STONE); p(x,0,14,STONE); p(x,0,15,st(STB,'north'))
 p(10,3,13,'lantern[hanging=true]')
 # one low window with a sill to the right of it, one at the back
-p(11,2,12,PANE); p(12,2,12,PANE); beamx(3,12,10,13); p(11,1,13,st(STB,'north','top')); p(12,1,13,st(STB,'north','top'))
+p(11,2,12,PANE); p(12,2,12,PANE); bx(3,12,10,13); p(11,1,13,st(STB,'north','top')); p(12,1,13,st(STB,'north','top'))
 for x in(11,12): p(x,1,13,st(C,'north','top')) if 0 else None
-p(11,2,2,PANE); p(12,2,2,PANE); beamx(3,2,10,13); p(11,1,1,st(STB,'south','top')); p(12,1,1,st(STB,'south','top'))
+p(11,2,2,PANE); p(12,2,2,PANE); bx(3,2,10,13); p(11,1,1,st(STB,'south','top')); p(12,1,1,st(STB,'south','top'))
 # ---------- timber floor, one step out; on the front the panels sit back behind the frame
 b.box(5,4,2,13,4,12,FL); b.box(5,8,2,13,8,12,FL)
-for y in(4,8): beamx(y,13,4,14); beamx(y,1,4,14); beamz(y,4,2,12); beamz(y,14,2,12)
+for y in(4,8): bx(y,13,4,14); bx(y,1,4,14); bz(y,4,2,12); bz(y,14,2,12)
 for y in(5,6,7):
     for x in range(5,14): p(x,y,12,WALL)
     for x in(4,7,11,14): p(x,y,13,LOG)
@@ -118,7 +114,7 @@ p(9,14,14,'lantern[hanging=true]'); p(9,14,0,'lantern[hanging=true]')
 for z in(2,7,12):
     p(-1,0,z,STONE)
     for y in range(1,und(-1,z)): p(-1,y,z,LOG)
-beamz(5,-1,2,12)
+bz(5,-1,2,12)
 b.box(0,0,2,4,0,12,lambda x,y,z:C if random.Random(f'{x}{z}').random()<.7 else 'andesite')
 for x in range(0,5):
     for y in range(1,seen[(x,2)]): p(x,y,2,rough(x,y,2) if y<4 else BP)

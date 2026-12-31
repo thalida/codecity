@@ -2,7 +2,7 @@
 import sys,os,re
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.append(HERE+'../shared')
 from kit import B,st,sl,td,log
-WALL='cyan_concrete'; FR='gray_concrete'; EDGE='polished_deepslate'; BASE='deepslate_tiles'; PLAIN='light_gray_concrete'; SIGN='black_concrete'
+WALL='cyan_concrete'; FR='gray_concrete'; EDGE='polished_deepslate'; BASE='deepslate_tiles'; SIGN='black_concrete'
 PANE='light_blue_stained_glass'; DARK='gray_stained_glass'; CU='waxed_cut_copper'; PIPE='waxed_copper_block'; BOX='smooth_stone'; LIT='sea_lantern'
 HOLO='magenta_stained_glass'; CRYSTAL='amethyst_block'; TIP='amethyst_cluster[facing=up]'; VINE='cave_vines_plant[berries=true]'
 PINK='pearlescent_froglight'; GOLD='ochre_froglight'; LIME='verdant_froglight'
@@ -100,11 +100,6 @@ def crystal(b,x,y,z,r):
                 if abs(dx)+abs(dz)==wide: b.p(x+dx,y+j,z+dz,HOLO)
         b.p(x,y+j,z,CRYSTAL)
     b.p(x,y+2*r+1,z,TIP)
-def cable(b,x0,x1,y,z,lights=('soul_lantern[hanging=true]','lantern[hanging=true]')):
-    """A line hung between two walls with lamps on it."""
-    for x in range(x0,x1+1):
-        b.p(x,y,z,'iron_chain[axis=x]')
-        if x%3==0: b.p(x,y-1,z,lights[x//3%len(lights)])
 BK='black_concrete'
 def works(s,u0,u1,T,first=0):
     """A back wall's machinery from one column to another, bottom to top: two fat ducts, and fans or lit grates between them."""
@@ -124,12 +119,6 @@ def works(s,u0,u1,T,first=0):
             for u in range(m,m+5): s.p(u,y,1,'iron_bars[east=true,west=true]')
         elif k==1: s.panel(m,y); s.cooler(m+3,y+1)
         else: s.vents(m,m+4,y); s.box(m,m+4,y+3,y+3,1,1,sl('smooth_stone','top'))
-def picture(b,x0,y0,z,rows,key,back):
-    """A sign face drawn as letters, top row first; whatever is lit stands on a dark backing."""
-    n=len(rows)
-    for j,r in enumerate(rows):
-        for i,c in enumerate(r):
-            b.p(x0+i,y0+n-1-j,z-1,back); b.p(x0+i,y0+n-1-j,z,key.get(c))
 GLOW=re.compile(r'froglight|sea_lantern|(cyan|lime|magenta|orange|pink|yellow|light_blue|purple|red|white)_(concrete|stained_glass)$')
 def glow(b,every=3,room=1):
     """Signs and lit windows shine on what's around them: light with no lamp to see, in the air in front of them.

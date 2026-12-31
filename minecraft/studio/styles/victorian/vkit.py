@@ -60,13 +60,6 @@ class Side:
         s.box(u, u + w - 1, q + h, q + h, o, o, STAIN)
         s.box(u, u + w - 1, q + h, q + h, o - 1, o - 1, LAMP)
 
-    def hooded(s, u, q, o=0, w=1):
-        """A shorter window under a stone cap on two brackets, over a sill."""
-        s.window(u, q, 2, o, w)
-        s.box(u, u + w - 1, q + 3, q + 3, o, o, TRIM)
-        s.box(u - 1, u + w, q + 3, q + 3, o + 1, o + 1, sl(TRIM))
-        s.box(u, u + w - 1, q, q, o + 1, o + 1, sl(TRIM, "top"))
-
     def framed(s, u, q, w=2, sill=True):
         """A tall window with a pale post on each side and a ledge under it."""
         s.box(u - 1, u + w, q + 1, q + 3, 0, 0, TRIM), s.window(u, q, 3, 0, w)
@@ -184,25 +177,6 @@ def ring(b, x0, x1, z0, z1, y, v):
         s.box(0, s.n - 1, y, y, 0, 0, v)
 
 
-def slope(b, x0, x1, z0, z1, y, rows, steep=2, ends=True):
-    """Slate rising inward from the edge: `steep` rows up for each one in. Returns how far in it got."""
-    for i in range(rows):
-        j = i // steep
-        a, c = (x0 + j, x1 - j) if ends else (x0, x1)
-        for s in sides(b, a, c, z0 + j, z1 - j):
-            if ends or s.way in ("north", "south"):
-                last = i % steep == steep - 1
-                s.box(0, s.n - 1, y + i, y + i, 0, 0, st(SLATE_, "in") if last else SLATE)
-                s.box(1, s.n - 2, y + i, y + i, -1, -1, SLATE) if last and i + 1 < rows else None
-    return (rows - 1) // steep
-
-
-def dome(b, cx, cz, r, y, v=DOME, tall=1.0, tip=1):
-    n = int(r * tall)
-    spire(b, cx, cz, y, [max(0, 1 - (i / (n + 0.5)) ** 2) ** 0.5 * r for i in range(n + 1)], v, tip)
-    return y + n
-
-
 def crowned(b, cx, cz, r, y):
     """A full round dome with a little glass turret on top."""
     n = r + 1
@@ -286,19 +260,6 @@ def shaped(s, u0, y, o=0, deep=3, h=4):
 def pier(s, u, y0, y1, o=1):
     """A flat stone pier up a wall, on a wider foot."""
     s.box(u, u, y0 + 1, y1, o, o, QUOIN), s.p(u, y0, o, FOOT)
-
-
-def portal(s, u, wide=2, o=1, cap=True):
-    """A front door under a round stone arch. u is the left leaf; a wide one has two leaves."""
-    a, c = u - 1, u + wide
-    s.box(a, c, 1, 4, 0, o, TRIM), s.box(u, c - 1, 1, 3, 0, o, None)
-    s.p(u, 3, o, st(TRIM, "left", "top")), s.p(c - 1, 3, o, st(TRIM, "right", "top"))
-    if wide == 1:
-        s.p(u, 3, o, None)
-    s.door(u, 1), s.door(c - 1, 1, hinge="right") if wide > 1 else None
-    s.box(u, c - 1, 3, 3, 0, 0, STAIN), s.box(u, c - 1, 3, 3, -1, -1, LAMP)
-    s.box(a, c, 0, 0, o, o, FOOT), s.box(a, c, 5, 5, o, o, sl(TRIM)) if cap else None
-    s.box(u, c - 1, 0, 0, o + 1, o + 1, st("stone_brick", "in"))
 
 
 def porch(s, m):

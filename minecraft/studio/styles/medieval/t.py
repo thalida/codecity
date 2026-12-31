@@ -1,14 +1,9 @@
 """Watch tower: a buttressed stone foot, a plain plastered shaft with stone corners, a wide timber lookout on top, and a low house leaning on its side."""
+from functools import partial
 from roofs3 import *
 from grow import *
-import random
 b=B(); p=b.p; C='cobblestone'
-def rough(x,y,z):
-    r=random.Random(f't{x//2}{y}{z//2}').random(); return STONE if r<.5 else C if r<.8 else 'andesite'
-def bx(y,z,x0,x1):
-    for x in range(x0,x1+1): p(x,y,z,log(LOG,'x'))
-def bz(y,x,z0,z1):
-    for z in range(z0,z1+1): p(x,y,z,log(LOG,'z'))
+rough=rubble('t'); bx,bz=partial(bx,b),partial(bz,b)
 # ---------- shaft, 9 x 9
 for y in range(0,20):
     for x in range(4,13):

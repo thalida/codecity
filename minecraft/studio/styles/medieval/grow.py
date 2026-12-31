@@ -1,7 +1,5 @@
 from arch2 import *
 """Adds slices to a finished design, copied from others, and remembers which parts repeat."""
-class Spans(dict):
-    pass
 def spans(b):
     if not hasattr(b,'spans'): b.spans={'x':[],'y':[],'z':[]}
     return b.spans
