@@ -14,5 +14,6 @@
     ],
     "fabric-client-gametest": ["io.codecity.mod.LookAround"]
   },
+  "mixins": ["codecity-test.mixins.json"],
   "depends": { "codecity": "*" }
 }

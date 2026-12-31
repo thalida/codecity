@@ -23,9 +23,6 @@ import java.util.Map;
 public record StreetPlan(
     CityStreet street, CityStreet from, BlockRect road, Facing entrance, FolderFacts facts,
     List<StreetPlan> leaving) {
-  private static final FolderFacts EMPTY =
-      new FolderFacts(0, MostCommon.Why.COMMON, null, null, 0, 0);
-
   /** Every street, each after the one it leaves. */
   public static List<StreetPlan> of(City city) {
     Map<String, FolderFacts> facts = 
@@ -42,7 +39,7 @@ public record StreetPlan(
       CityStreet from = s.root() ? null : streets.get(above);
       FolderFacts own =
           facts.getOrDefault(
-              s.path(), plans.containsKey(above) ? plans.get(above).facts.empty() : EMPTY);
+              s.path(), plans.containsKey(above) ? plans.get(above).facts.empty() : FolderFacts.EMPTY);
       StreetPlan plan = of(s, from, own);
       plans.put(s.path(), plan);
       if (from != null) plans.get(above).leaving.add(plan);
@@ -51,7 +48,7 @@ public record StreetPlan(
     return out;
   }
 
-  private static StreetPlan of(CityStreet s, CityStreet from, FolderFacts facts) {
+  static StreetPlan of(CityStreet s, CityStreet from, FolderFacts facts) {
     BlockRect r = s.base();
     boolean along = s.axis() == Axis.X;
     if (from == null)

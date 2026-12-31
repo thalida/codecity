@@ -1,7 +1,6 @@
 package io.codecity.editor;
 
 import io.codecity.core.pack.Palette;
-import io.codecity.mod.OldLantern;
 import io.codecity.mod.pack.Building;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +37,7 @@ final class Pictures {
   }
 
   static boolean isLight(String block) {
-    return block(block) == Blocks.LIGHT || block(block) == OldLantern.BLOCK;
+    return block(block) == Blocks.LIGHT;
   }
 
   /** How bright a palette's light is, from 0 to 15. */

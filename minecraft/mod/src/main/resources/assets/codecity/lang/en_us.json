@@ -1,12 +1,4 @@
 {
-  "block.codecity.old_lantern": "Old Lantern",
-  "entity.codecity.ride": "Nautilus",
-  "key.codecity.ride": "Call Your Nautilus",
-  "codecity.cities.title": "CodeCity",
-  "codecity.cities.hint": "owner/repo or its web address",
-  "codecity.cities.visit": "Visit",
-  "codecity.cities.building": "Building %s...",
-  "codecity.cities.visited": "Cities you've visited",
   "subtitles.codecity.street.hum": "Street hums",
   "subtitles.codecity.street.old": "Old street creaks",
   "advancements.codecity.city.title": "CodeCity",
@@ -22,5 +14,6 @@
   "advancements.codecity.ages.title": "Through the Ages",
   "advancements.codecity.ages.description": "Walk a street from every age a city has",
   "advancements.codecity.streets.title": "Every Last Street",
-  "advancements.codecity.streets.description": "Walk every street of a city"
+  "advancements.codecity.streets.description": "Walk every street of a city",
+  "generator.codecity.codecity": "CodeCity"
 }

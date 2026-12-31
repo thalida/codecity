@@ -63,12 +63,7 @@ public final class CityFactory {
             dir ->
                 (dir == m.tree() ? settings.rootEndPad() : settings.parentJoinPad())
                     + gates.getOrDefault(dir.path(), 0) * BlockGrid.UNITS_PER_BLOCK);
-    BlockRect plaza =
-        new BlockRect(
-            BlockGrid.edge(-start.width() / 2),
-            0,
-            BlockGrid.edge(start.width() / 2),
-            BlockGrid.edge(start.depth()));
+    BlockRect plaza = plaza(start);
     List<FileNode> files = layout.buildings().stream().map(PlacedBuilding::file).toList();
     Instant scanned = scannedAt(m, files);
     BlockRect bounds = plaza;
@@ -114,6 +109,14 @@ public final class CityFactory {
         bounds,
         List.of(),
         List.of());
+  }
+
+  static BlockRect plaza(StartArea start) {
+    return new BlockRect(
+        BlockGrid.edge(-start.width() / 2),
+        0,
+        BlockGrid.edge(start.width() / 2),
+        BlockGrid.edge(start.depth()));
   }
 
   private static Rect turned(Rect r) {

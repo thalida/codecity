@@ -43,15 +43,33 @@ final class CityChunkGenerator extends ChunkGenerator {
           i ->
               i.group(Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome))
                   .apply(i, biome -> new CityChunkGenerator(biome, Optional::empty)));
+  /** The lobby's, which a world is saved with. What stands there comes from the running game. */
+  static final MapCodec<CityChunkGenerator> LOBBY =
+      RecordCodecBuilder.mapCodec(
+          i ->
+              i.group(Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome))
+                  .apply(i, biome -> new CityChunkGenerator(biome, CodeCityMod::lobby, true)));
 
   private final Holder<Biome> biome;
   private final Supplier<Optional<CityDrawing>> city;
+  private final boolean lobby;
 
   CityChunkGenerator(
       Holder<Biome> biome, Supplier<Optional<CityDrawing>> city) {
+    this(biome, city, false);
+  }
+
+  private CityChunkGenerator(
+      Holder<Biome> biome, Supplier<Optional<CityDrawing>> city, boolean lobby) {
     super(new FixedBiomeSource(biome));
     this.biome = biome;
     this.city = city;
+    this.lobby = lobby;
+  }
+
+  /** Whether this is the lobby of a CodeCity world. */
+  boolean isLobby() {
+    return lobby;
   }
 
   Optional<CityDrawing> drawing() {
@@ -75,7 +93,7 @@ final class CityChunkGenerator extends ChunkGenerator {
 
   @Override
   protected MapCodec<? extends ChunkGenerator> codec() {
-    return CODEC;
+    return lobby ? LOBBY : CODEC;
   }
 
   @Override

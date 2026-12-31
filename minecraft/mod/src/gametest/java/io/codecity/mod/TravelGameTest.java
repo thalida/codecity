@@ -1,37 +1,39 @@
 package io.codecity.mod;
 
-import com.mojang.brigadier.CommandDispatcher;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.CityStreet;
+import io.codecity.core.city.Lobby;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
-import io.codecity.core.store.TravelStore;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.List;
+import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.stats.Stats;
-import net.minecraft.util.Prediction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class TravelGameTest {
@@ -74,7 +76,7 @@ public class TravelGameTest {
   @GameTest(maxTicks = 400)
   public void visitBuildsAndEnters(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo("visit"));
+    player.visit("test/" + repo("visit"));
     helper
         .startSequence()
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
@@ -109,51 +111,12 @@ public class TravelGameTest {
         && player.level().getMapData(CityMaps.id(player.level().dimension())) != null;
   }
 
-  @GameTest(maxTicks = 400)
-  public void aVisitGivesAMapOnlyIfItIsSetTo(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo("mapped"));
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
-        .thenExecute(
-            () -> {
-              int given = SettingsLoader.givesMap() ? 1 : 0;
-              check(maps(player) == given, "Has " + maps(player));
-              MapId id = CityMaps.id(player.level().dimension());
-              CityMaps.give(player, id, "mapped");
-              CityMaps.give(player, id, "mapped");
-              check(maps(player) == 1, "Has " + maps(player));
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
-  @GameTest(maxTicks = 400)
-  public void aFullInventoryKeepsWhatItHas(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    while (player.getInventory().getFreeSlot() >= 0)
-      player.getInventory().add(new ItemStack(Items.DIRT, 64));
-    player.run("codecity visit test/" + repo("full"));
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
-        .thenExecute(
-            () -> {
-              CityMaps.give(player, CityMaps.id(player.level().dimension()), "full");
-              check(player.wasTold("No room"), "Not told");
-              check(maps(player) == 0, "Got one anyway");
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
   /** The old world goes too, or every visit would leave one behind. */
   @GameTest(maxTicks = 1200)
   public void visitingAgainBuildsTheCityAgain(GameTestHelper helper) {
     String repo = repo("again");
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo);
+    player.visit("test/" + repo);
     ServerLevel[] first = new ServerLevel[1];
     helper
         .startSequence()
@@ -161,9 +124,9 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               first[0] = player.level();
-              player.run("codecity home");
+              CityTravel.goBack(player);
               check(!inCity(player), "Still in the city");
-              player.run("codecity visit https://github.com/Test/" + repo + ".git");
+              player.visit("https://github.com/Test/" + repo + ".git");
             })
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not back in the city"))
         .thenExecute(
@@ -187,7 +150,7 @@ public class TravelGameTest {
   @GameTest(maxTicks = 1200)
   public void aCityIsLostOnceEveryoneLeft(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo("lost"));
+    player.visit("test/" + repo("lost"));
     ServerLevel[] first = new ServerLevel[1];
     helper
         .startSequence()
@@ -195,7 +158,7 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               first[0] = player.level();
-              player.run("codecity visit test/" + repo("next"));
+              player.visit("test/" + repo("next"));
             })
         .thenWaitUntil(
             () ->
@@ -227,27 +190,16 @@ public class TravelGameTest {
     String repo = repo("friends");
     TestPlayer player = TestPlayer.join(server(helper));
     TestPlayer friend = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo);
+    player.visit("test/" + repo);
     helper
         .startSequence()
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(() -> friend.run("codecity visit test/" + repo))
+        .thenExecute(() -> friend.visit("test/" + repo))
         .thenWaitUntil(() -> helper.assertTrue(inCity(friend), "The friend isn't there"))
         .thenExecute(
             () -> {
               check(friend.level() == player.level(), "Not together");
               check(FakeCodeCity.requests(repo) == 1, "Built it again around them");
-              friend.run("codecity rebuild");
-            })
-        .thenWaitUntil(
-            () -> helper.assertTrue(player.wasTold("was built again"), "" + player.told))
-        // Whoever asked for it goes in a moment after everyone else.
-        .thenWaitUntil(
-            () -> helper.assertTrue(friend.level() == player.level(), "Not together after it"))
-        .thenExecute(
-            () -> {
-              check(FakeCodeCity.requests(repo) == 2, "Didn't ask the server again");
-              check(fromPlaza(player) < 0.5, "At " + player.position());
               player.leave();
               friend.leave();
             })
@@ -258,14 +210,14 @@ public class TravelGameTest {
   public void withoutCodeCityTheSavedCityOpens(GameTestHelper helper) {
     String repo = repo("once");
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo);
+    player.visit("test/" + repo);
     helper
         .startSequence()
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
         .thenExecute(
             () -> {
-              player.run("codecity home");
-              player.run("codecity visit test/" + repo);
+              CityTravel.goBack(player);
+              player.visit("test/" + repo);
             })
         .thenWaitUntil(
             () -> helper.assertTrue(player.wasTold("as it was last built"), "" + player.told))
@@ -277,104 +229,19 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 400)
-  public void aCityLeavesYourOwnGameAsItWas(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.setGameMode(GameType.SURVIVAL);
-    var bag = player.getInventory();
-    player.getFoodData().setFoodLevel(9);
-    player.getFoodData().setSaturation(1.5f);
-    player.setHealth(7);
-    ItemStack wings = new ItemStack(Items.ELYTRA);
-    bag.setItem(0, new ItemStack(Items.BREAD, 5));
-    bag.setItem(1, wings);
-    player.run("codecity visit test/" + repo("apart"));
-    // Given late, as it would run down while the city is built.
-    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 5000));
-    int[] left = new int[1];
-    helper
-        .startSequence()
-        .thenWaitUntil(
-            () -> {
-              if (!inCity(player)) left[0] = player.getEffect(MobEffects.NIGHT_VISION).getDuration();
-              helper.assertTrue(
-                  mapped(player) && player.getAbilities().invulnerable, "Not safe in the city");
-            })
-        .thenIdle(40)
-        .thenExecute(
-            () -> {
-              check(!player.getAbilities().mayfly, "Can fly on their own");
-              ServerLevel city = player.level();
-              var harm = city.damageSources();
-              for (var how : List.of(harm.fall(), harm.starve(), harm.genericKill()))
-                player.hurtServer(city, how, Float.MAX_VALUE);
-              check(player.isAlive(), "Died");
-              player.causeFoodExhaustion(100);
-              var used = bag.getItem(0).use(city, player, InteractionHand.MAIN_HAND);
-              check(!used.consumesAction(), "Ate");
-              wings.hurtAndBreak(10, city, player, i -> {});
-              player.awardStat(Stats.JUMP);
-              player.drop(bag.removeItem(0, 2), true, Prediction.SERVER_ONLY);
-              check(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "Another mode");
-              check(player.getActiveEffects().isEmpty(), "Still has effects");
-              player.getAbilities().flying = true;
-              player.run("codecity home");
-            })
-        .thenIdle(3)
-        .thenExecute(
-            () -> {
-              var has = player.getAbilities();
-              check(!has.mayfly && !has.flying && !has.invulnerable, "Kept it at home");
-              check(player.getHealth() == 7, "Health " + player.getHealth());
-              var food = player.getFoodData();
-              check(food.getFoodLevel() == 9, "Food " + food.getFoodLevel());
-              check(food.getSaturationLevel() == 1.5f, "Fed " + food.getSaturationLevel());
-              int now = player.getEffect(MobEffects.NIGHT_VISION).getDuration();
-              check(left[0] - now < 20, "Lost " + (left[0] - now) + " ticks");
-              check(bag.countItem(Items.BREAD) == 5, "Bread " + bag.countItem(Items.BREAD));
-              check(!wings.isDamaged(), "Worn");
-              int jumps = player.getStats().getValue(Stats.CUSTOM.get(Stats.JUMP));
-              check(jumps == 0, "Counted " + jumps);
-              check(maps(player) == 0, "Kept the map");
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
   @GameTest(maxTicks = 600)
-  public void bigStreetsAreFasterAndOldBuildingsHaveBats(GameTestHelper helper) {
+  public void oldBuildingsHaveBats(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     CityBats bats = CodeCityMod.services(server(helper)).bats();
     ServerLevel[] city = {null};
-    player.run("codecity visit test/" + repo("lively"));
+    player.visit("test/" + repo("lively"));
     helper
         .startSequence()
         .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
         .thenExecute(
             () -> {
               city[0] = player.level();
-              CityStreet main =
-                  worlds(player).city(city[0].dimension()).orElseThrow().city().streets().stream()
-                      .filter(CityStreet::root)
-                      .findFirst()
-                      .orElseThrow();
-              go(player, main.base());
             })
-        .thenIdle(5)
-        .thenExecute(
-            () -> {
-              check(pace(player) == 0, "Faster without running");
-              player.setSprinting(true);
-            })
-        .thenWaitUntil(() -> helper.assertTrue(pace(player) > 0, "No faster on the main street"))
-        .thenExecute(() -> player.getAbilities().flying = true)
-        .thenIdle(5)
-        .thenExecute(
-            () -> {
-              check(pace(player) == 0, "Faster while flying");
-              player.getAbilities().flying = false;
-            })
-        .thenWaitUntil(() -> helper.assertTrue(pace(player) > 0, "No faster after landing"))
         .thenExecute(
             () ->
                 go(
@@ -386,88 +253,15 @@ public class TravelGameTest {
                         .orElseThrow()
                         .base()))
         .thenWaitUntil(() -> helper.assertFalse(bats.homes(city[0]).isEmpty(), "No bats"))
-        .thenWaitUntil(() -> helper.assertTrue(pace(player) == 0, "Still faster off the street"))
         .thenExecute(
             () -> {
               for (CityBuilding b : bats.homes(city[0]))
                 check(b.age() >= SettingsLoader.batsFrom(), "A bat at " + b);
-              CityTravel.goHome(player);
+              CityTravel.goBack(player);
             })
         .thenWaitUntil(() -> helper.assertTrue(bats.homes(city[0]).isEmpty(), "Bats stayed"))
         .thenExecute(
             () -> {
-              check(pace(player) == 0, "Faster at home");
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
-  @GameTest(maxTicks = 700)
-  public void aNautilusWaitsAndComesWhenCalled(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.setGameMode(GameType.SURVIVAL);
-    CityRides rides = CodeCityMod.services(server(helper)).rides();
-    ServerLevel home = player.level();
-    ServerLevel[] city = {null};
-    Ride[] ride = {null};
-    Vec3[] from = {null};
-    rides.call(player);
-    check(rides.in(home).isEmpty(), "Came outside a city");
-    player.run("codecity visit test/" + repo("ridden"));
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(() -> city[0] = player.level())
-        .thenWaitUntil(() -> helper.assertTrue(rides.of(player).isPresent(), "No nautilus"))
-        .thenExecute(
-            () -> {
-              Ride waits = ride[0] = rides.of(player).get();
-              check(player.distanceTo(waits) < 8, "Far off at " + waits.position());
-              check(!waits.getBoundingBox().intersects(player.getBoundingBox()), "In the way");
-              check(city[0].noCollision(waits), "In a wall at " + waits.position());
-              from[0] = waits.position();
-            })
-        .thenIdle(60)
-        .thenExecute(
-            () -> {
-              Ride waits = ride[0];
-              check(waits.position().distanceTo(from[0]) < 1, "Wandered to " + waits.position());
-              ItemStack held = new ItemStack(Items.NAME_TAG);
-              player.setItemInHand(InteractionHand.MAIN_HAND, held);
-              player.interactOn(waits, InteractionHand.MAIN_HAND, Vec3.ZERO);
-              check(player.getVehicle() == waits, "Not on it");
-              check(held.getCount() == 1 && !waits.hasCustomName(), "Used up what they held");
-              check(waits.getControllingPassenger() == player, "Can't steer it");
-              check(CityRides.isAloft(player), "Not up in the air");
-              player.stopRiding();
-              waits.snapTo(from[0].add(0, 40, 0));
-              waits.setSpeed(waits.getRiddenSpeed(player));
-              double before = 0;
-              for (int i = 0; i < 80; i++) {
-                before = waits.getZ();
-                waits.travel(new Vec3(0, 0, 0.98));
-              }
-              double speed = 20 * Math.abs(waits.getZ() - before);
-              check(Math.abs(speed - SettingsLoader.rideSpeed()) < 0.5, "Swims " + speed);
-              rides.call(player);
-            })
-        .thenWaitUntil(
-            () ->
-                helper.assertTrue(
-                    rides.of(player).filter(r -> player.distanceTo(r) < 5).isPresent(),
-                    "At " + rides.of(player).map(Ride::position) + ", not " + player.position()))
-        .thenExecute(
-            () -> {
-              check(rides.in(city[0]).size() == 1, "More than one");
-              player.interactOn(rides.of(player).get(), InteractionHand.MAIN_HAND, Vec3.ZERO);
-              check(player.isPassenger(), "Not on it again");
-              CityTravel.goHome(player);
-            })
-        .thenIdle(5)
-        .thenExecute(
-            () -> {
-              check(player.level() == home && !player.isPassenger(), "Took it along");
-              check(rides.in(home).isEmpty(), "One came home");
               player.leave();
             })
         .thenSucceed();
@@ -479,114 +273,11 @@ public class TravelGameTest {
         0, 0, true);
   }
 
-  /** How much faster the street makes someone, besides what running itself does. */
-  private static double pace(TestPlayer player) {
-    var more = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(StreetPace.ID);
-    return more == null ? 0 : more.amount();
-  }
-
-  @GameTest
-  public void rebuildOutsideACity(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity rebuild");
-    helper.assertTrue(player.wasTold("You're not in a city"), "Told " + player.told);
-    player.leave();
-    helper.succeed();
-  }
-
-  @GameTest(maxTicks = 400)
-  public void homeIsExact(GameTestHelper helper) {
-    ServerLevel nether = server(helper).getLevel(Level.NETHER);
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.teleportTo(nether, 12.34, 200.5, -56.78, Set.of(), 33.5f, -12.25f, true);
-    Vec3 before = player.position();
-    player.run("codecity visit test/" + repo("exact"));
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(
-            () -> {
-              player.run("codecity home");
-              check(player.level() == nether, "In " + player.level().dimension());
-              // They fall a little while the city loads, since nothing is under them.
-              check(Math.abs(player.getX() - before.x) < 0.01, "At " + player.position());
-              check(Math.abs(player.getZ() - before.z) < 0.01, "At " + player.position());
-              check(player.getYRot() == 33.5f && player.getXRot() == -12.25f, "Turned");
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
-  @GameTest(maxTicks = 400)
-  public void homeSurvivesCityHops(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    Vec3 before = player.position();
-    player.run("codecity visit test/" + repo("hop-a"));
-    ServerLevel[] first = new ServerLevel[1];
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(
-            () -> {
-              first[0] = player.level();
-              player.run("codecity visit test/" + repo("hop-b"));
-            })
-        .thenWaitUntil(
-            () ->
-                helper.assertTrue(
-                    inCity(player) && player.level() != first[0], "Not in the next city"))
-        .thenExecute(
-            () -> {
-              player.run("codecity home");
-              check(player.level() == server(helper).overworld(), "Not in the overworld");
-              check(player.position().distanceTo(before) < 2, "At " + player.position());
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
-  @GameTest
-  public void homeOutsideACity(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    Vec3 before = player.position();
-    player.run("codecity home");
-    helper.assertTrue(player.wasTold("You're not in a city"), "Told " + player.told);
-    helper.assertTrue(player.position().equals(before), "Moved");
-    player.leave();
-    helper.succeed();
-  }
-
-  @GameTest(maxTicks = 400)
-  public void fallingReturnsToThePlaza(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo("fall"));
-    float[] health = new float[1];
-    helper
-        .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
-        .thenExecute(
-            () -> {
-              health[0] = player.getHealth();
-              player.fallDistance = 200;
-              player.teleportTo(500, -101, 500);
-            })
-        .thenIdle(3)
-        .thenExecute(
-            () -> {
-              check(inCity(player), "Left the city");
-              check(fromPlaza(player) < 0.5, "At " + player.position());
-              check(player.fallDistance < 5, "Still falling");
-              check(player.getHealth() == health[0], "Hurt");
-              player.leave();
-            })
-        .thenSucceed();
-  }
-
   @GameTest(maxTicks = 400)
   public void failedLoadMovesNobody(GameTestHelper helper) {
     String repo = repo("down");
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo);
+    player.visit("test/" + repo);
     helper
         .startSequence()
         .thenWaitUntil(
@@ -604,7 +295,7 @@ public class TravelGameTest {
   public void leftWhileLoading(GameTestHelper helper) {
     String repo = repo("slow");
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo);
+    player.visit("test/" + repo);
     helper
         .startSequence()
         .thenWaitUntil(
@@ -620,83 +311,329 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest
-  public void onlyOperatorsVisitForNow(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    var dispatcher = new CommandDispatcher<CommandSourceStack>();
-    CodeCityCommands.register(dispatcher);
-    var command = dispatcher.getRoot().getChild("codecity");
-    var anyone = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
-    helper.assertFalse(command.getChild("visit").canUse(anyone), "Anyone can visit");
-    helper.assertTrue(command.getChild("visit").canUse(player.operator()), "Operators can't");
-    helper.assertFalse(command.getChild("rebuild").canUse(anyone), "Anyone can rebuild");
-    helper.assertTrue(command.canUse(anyone), "Nobody can use it");
-    helper.assertTrue(command.getChild("home").canUse(anyone), "Can't get home");
-    player.leave();
-    helper.succeed();
+  private static ServerLevel lobby(GameTestHelper helper) {
+    return server(helper).overworld();
+  }
+
+  private static CityDrawing drawn(ServerLevel level) {
+    return CodeCityMod.services(level.getServer()).worlds().city(level.dimension()).orElseThrow();
+  }
+
+  /** The middle of the way through to somewhere, at someone's feet. */
+  private static Optional<Vec3> way(ServerLevel level, String to) {
+    var all =
+        drawn(level).portals().ways().entrySet().stream()
+            .filter(e -> e.getValue().equals(to) && e.getKey().getY() == CityBuildings.STREET)
+            .map(e -> Vec3.atBottomCenterOf(e.getKey()))
+            .toList();
+    return all.isEmpty() ? Optional.empty() : Optional.of(all.get(all.size() / 2));
+  }
+
+  private static String key(String repo) {
+    return new RepoAddress("https://github.com/test/" + repo, null).key();
+  }
+
+  private static long has(TestPlayer player, Item what) {
+    int all = 0;
+    for (ItemStack s : player.getInventory()) if (s.is(what)) all += s.getCount();
+    return all;
+  }
+
+  private static void start(TestPlayer player) {
+    Vec3 at = CityTravel.arrival(player.level()).at();
+    player.teleportTo(player.level(), at.x, at.y, at.z, Set.of(), 180, 0, true);
   }
 
   @GameTest
-  public void badAddressSaysSo(GameTestHelper helper) {
-    TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit file:///etc/passwd");
-    helper.assertTrue(player.wasTold("doesn't look like a repo"), "Told " + player.told);
-    player.leave();
+  public void aNewWorldIsSetUpOnce(GameTestHelper helper) {
+    ServerLevel lobby = lobby(helper);
+    helper.assertTrue(CityWorlds.isLobby(lobby), "Not a lobby");
+    helper.assertTrue(lobby.dimensionType().hasFixedTime(), "Not always night");
+    helper.assertTrue(server(helper).getLevel(Level.NETHER) == null, "Has a nether");
+    helper.assertTrue(server(helper).getLevel(Level.END) == null, "Has an end");
+    var rules = server(helper).getGameRules();
+    helper.assertFalse(rules.get(GameRules.SPAWN_PHANTOMS), "Phantoms");
+    helper.assertTrue(rules.get(GameRules.KEEP_INVENTORY), "Loses things");
+    Vec3 at = CityTravel.arrival(lobby).at();
+    helper.assertFalse(
+        lobby.getBlockState(BlockPos.containing(at).below()).isAir(), "Nothing to stand on");
     helper.succeed();
   }
 
-  @GameTest(maxTicks = 400)
-  public void listNamesCities(GameTestHelper helper) {
-    String repo = repo("listed");
-    TestCities.save(server(helper), repo, "one-file");
+  /** The gate is put up while someone is there, and leads into the city and out again. */
+  @GameTest(maxTicks = 1200)
+  public void aRepoGetsAGateThatLeadsThereAndBack(GameTestHelper helper) {
+    String repo = repo("gate");
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity list");
-    helper.assertTrue(player.wasTold("test/" + repo), "Told " + player.told);
-    player.leave();
-    helper.succeed();
-  }
-
-  /** Minecraft puts a player whose world is missing in the overworld, often inside stone. */
-  @GameTest
-  public void joiningWithoutTheirCityGoesHome(GameTestHelper helper) {
-    UUID id = UUID.randomUUID();
-    TravelStore travel = CodeCityMod.services(server(helper)).travel();
-    travel.setHome(id, new TravelStore.Place("minecraft:overworld", 321.5, 90, -45.5, 10, 20));
-    travel.setInCity(id, true);
-    TestPlayer player = TestPlayer.join(server(helper), id);
+    TestPlayer watcher = TestPlayer.join(server(helper));
+    start(player);
+    start(watcher);
+    ServerLevel[] city = {null};
+    check(way(lobby(helper), key(repo)).isEmpty(), "Has a gate already");
+    check(way(lobby(helper), Lobby.ADD).isPresent(), "No way to add one");
+    player.visit("test/" + repo);
     helper
         .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(() -> city[0] = player.level())
+        .thenWaitUntil(
+            () -> {
+              Optional<Vec3> gate = way(lobby(helper), key(repo));
+              helper.assertTrue(gate.isPresent(), "No gate");
+              helper.assertTrue(
+                  lobby(helper).getBlockState(BlockPos.containing(gate.get()))
+                      .is(Blocks.NETHER_PORTAL),
+                  "No portal in it");
+            })
+        .thenExecute(
+            () -> {
+              Vec3 back = way(player.level(), Lobby.BACK).orElseThrow();
+              player.snapTo(back.add(0, 0, -2));
+            })
+        .thenIdle(3)
+        // In one step, as fast as wings are.
+        .thenExecute(() -> player.snapTo(player.position().add(0, 0, 4)))
+        .thenWaitUntil(() -> helper.assertTrue(!inCity(player), "Still in the city"))
+        .thenExecute(
+            () -> {
+              Vec3 gate = way(lobby(helper), key(repo)).orElseThrow();
+              check(player.position().distanceTo(gate) < 8, "At " + player.position());
+              check(way(player.level(), Lobby.ADD).isPresent(), "Lost the other gate");
+            })
         .thenIdle(3)
         .thenExecute(
             () -> {
-              Vec3 at = player.position();
-              check(Math.abs(at.x - 321.5) < 0.1 && Math.abs(at.z + 45.5) < 0.1, "At " + at);
-              check(!travel.inCity(id), "Still thought to be in a city");
-              check(travel.home(id).isEmpty(), "Home not cleared");
+              check(!inCity(player), "Went straight in again");
+              player.snapTo(way(lobby(helper), key(repo)).orElseThrow());
+            })
+        .thenWaitUntil(
+            () ->
+                helper.assertTrue(
+                    inCity(player) && player.level() != city[0], "Not in the city again"))
+        .thenExecute(
+            () -> {
+              player.leave();
+              watcher.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 1200)
+  public void whatPeopleBuildInTheLobbyStays(GameTestHelper helper) {
+    ServerLevel lobby = lobby(helper);
+    BlockRect plaza = drawn(lobby).city().plaza();
+    BlockPos at = new BlockPos(plaza.minX() + 1, CityBuildings.STREET + 3, plaza.maxZ() - 1);
+    lobby.setBlock(at, Blocks.GOLD_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+    String repo = repo("beside");
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.visit("test/" + repo);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(way(lobby, key(repo)).isPresent(), "No gate"))
+        .thenExecute(
+            () -> {
+              check(lobby.getBlockState(at).is(Blocks.GOLD_BLOCK), "Gone");
+              lobby.removeBlock(at, false);
               player.leave();
             })
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 400)
-  public void knowsWhoIsInACityHoweverTheyLeave(GameTestHelper helper) {
-    TravelStore travel = CodeCityMod.services(server(helper)).travel();
+  @GameTest(maxTicks = 1200)
+  public void theLobbyGivesBackWhatIsMissing(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
-    player.run("codecity visit test/" + repo("track"));
+    player.setGameMode(GameType.SURVIVAL);
+    ItemStack bread = new ItemStack(Items.BREAD, 5);
+    MapId[] there = {null};
     helper
         .startSequence()
-        .thenWaitUntil(() -> helper.assertTrue(travel.inCity(player.getUUID()), "Not noticed"))
+        .thenWaitUntil(() -> helper.assertTrue(maps(player) == 1, "Has " + maps(player)))
         .thenExecute(
-            () ->
-                player.teleportTo(
-                    server(helper).overworld(), 0, 100, 0, Set.of(), 0, 0, true))
+            () -> {
+              check(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA), "No wings on");
+              check(has(player, Items.FIREWORK_ROCKET) == 1, "No rocket");
+              player.getInventory().add(bread);
+              player.visit("test/" + repo("gifts"));
+            })
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
+        .thenExecute(
+            () -> {
+              check(maps(player) == 1, "Has " + maps(player));
+              there[0] = CityMaps.id(player.level().dimension());
+              check(carries(player, there[0]), "The map stayed on the lobby");
+              for (int i = 0; i < player.getInventory().getContainerSize(); i++)
+                if (!player.getInventory().getItem(i).is(Items.BREAD))
+                  player.getInventory().setItem(i, ItemStack.EMPTY);
+              CityTravel.goBack(player);
+            })
+        .thenWaitUntil(() -> helper.assertTrue(maps(player) == 1, "Has " + maps(player)))
+        .thenExecute(
+            () -> {
+              check(!carries(player, there[0]), "The map stayed on the city");
+              check(has(player, Items.ELYTRA) == 1, "No new wings");
+              check(has(player, Items.FIREWORK_ROCKET) == 1, "No new rocket");
+              check(has(player, Items.BREAD) == 5, "Lost their own things");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 1200)
+  public void whoLeftInACityThatIsGoneStartsInTheLobby(GameTestHelper helper) {
+    MinecraftServer server = server(helper);
+    TestPlayer player = TestPlayer.join(server);
+    TestPlayer[] again = {null};
+    player.visit("test/" + repo("gone"));
+    ServerLevel[] city = {null};
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
         .thenIdle(3)
         .thenExecute(
             () -> {
-              check(!inCity(player), "Didn't leave");
-              check(!travel.inCity(player.getUUID()), "Still thought to be in a city");
+              city[0] = player.level();
+              player.snapTo(300, -20, 300);
               player.leave();
             })
+        .thenWaitUntil(
+            () ->
+                helper.assertTrue(
+                    server.getLevel(city[0].dimension()) == null, "The city is still there"))
+        .thenExecute(() -> again[0] = TestPlayer.join(server, player.getUUID()))
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              Vec3 at = again[0].position();
+              check(at.distanceTo(CityTravel.arrival(lobby(helper)).at()) < 1, "At " + at);
+              again[0].leave();
+            })
+        .thenSucceed();
+  }
+
+  private static boolean carries(TestPlayer player, MapId id) {
+    return player.getInventory().contains(i -> id.equals(i.get(DataComponents.MAP_ID)));
+  }
+
+  @GameTest(maxTicks = 200)
+  public void theRocketNeverRunsOutAndNobodyGetsHungry(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.setGameMode(GameType.SURVIVAL);
+    helper
+        .startSequence()
+        .thenWaitUntil(
+            () -> helper.assertTrue(has(player, Items.FIREWORK_ROCKET) == 1, "No rocket"))
+        .thenExecute(
+            () -> {
+              int slot = 0;
+              while (!player.getInventory().getItem(slot).is(Items.FIREWORK_ROCKET)) slot++;
+              player.getInventory().setSelectedSlot(slot);
+              player.getFoodData().setFoodLevel(3);
+              player.startFallFlying();
+              for (int i = 0; i < 3; i++) {
+                ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+                var used = player.gameMode.useItem(
+                    player, player.level(), held, InteractionHand.MAIN_HAND);
+                check(used.consumesAction(), "Didn't fire");
+              }
+            })
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              check(has(player, Items.FIREWORK_ROCKET) == 1, "Has " + has(player, Items.FIREWORK_ROCKET));
+              check(player.getFoodData().getFoodLevel() == 20, "Hungry");
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  @GameTest(maxTicks = 600)
+  public void whoDiesInACityStartsOverInTheLobby(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.setGameMode(GameType.SURVIVAL);
+    player.getInventory().add(new ItemStack(Items.BREAD));
+    ServerPlayer[] again = {null};
+    player.visit("test/" + repo("death"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(mapped(player), "No map"))
+        .thenExecute(
+            () -> {
+              player.hasLoaded();
+              player.hurtServer(
+                  player.level(), player.damageSources().genericKill(), Float.MAX_VALUE);
+              check(!player.isAlive(), "Can't die");
+              ServerPlayer now =
+                  server(helper).getPlayerList()
+                      .respawn(player, false, Entity.RemovalReason.KILLED);
+              check(CityWorlds.isLobby(now.level()), "In " + now.level().dimension());
+              check(now.getInventory().contains(i -> i.is(Items.BREAD)), "Lost their things");
+              again[0] = now;
+            })
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              check(again[0].gameMode() == GameType.SURVIVAL, "In " + again[0].gameMode());
+              server(helper).getPlayerList().remove(again[0]);
+            })
+        .thenSucceed();
+  }
+
+  /** Cities are for looking around: doors open, but nothing is built or broken. */
+  @GameTest(maxTicks = 600)
+  public void whoSurvivesInTheLobbyExploresTheCities(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    player.setGameMode(GameType.SURVIVAL);
+    player.visit("test/" + repo("explore"));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              check(player.gameMode() == GameType.ADVENTURE, "In " + player.gameMode());
+              ServerLevel city = player.level();
+              BlockPos ground = player.blockPosition().below().north(2);
+              click(player, ground, new ItemStack(Items.STONE));
+              check(city.getBlockState(ground.above()).isAir(), "Built in a city");
+              player.gameMode.destroyBlock(ground);
+              check(!city.getBlockState(ground).isAir(), "Broke a city");
+              BlockPos door = ground.above();
+              city.setBlock(door, Blocks.OAK_FENCE_GATE.defaultBlockState(), Block.UPDATE_ALL);
+              click(player, door, ItemStack.EMPTY);
+              check(
+                  city.getBlockState(door).getValue(BlockStateProperties.OPEN), "Can't open things");
+              CityTravel.goBack(player);
+            })
+        .thenIdle(3)
+        .thenExecute(
+            () -> {
+              check(player.gameMode() == GameType.SURVIVAL, "In " + player.gameMode());
+              player.leave();
+            })
+        .thenSucceed();
+  }
+
+  private static void click(TestPlayer player, BlockPos at, ItemStack with) {
+    player.setItemInHand(InteractionHand.MAIN_HAND, with);
+    player.gameMode.useItemOn(
+        player, player.level(), with, InteractionHand.MAIN_HAND,
+        new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+  }
+
+  @GameTest(maxTicks = 400)
+  public void aMistypedRepoIsAskedForAgain(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(server(helper));
+    CompoundTag typed = new CompoundTag();
+    typed.putString("repo", "file:///etc/passwd");
+    AddRepo.answered(player, CodeCityMod.id("add_repo"), Optional.of(typed));
+    check(player.asked != null, "Not asked again");
+    typed.putString("repo", "test/" + repo("typed"));
+    AddRepo.answered(player, CodeCityMod.id("add_repo"), Optional.of(typed));
+    helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(inCity(player), "Not in a city"))
+        .thenExecute(player::leave)
         .thenSucceed();
   }
 }

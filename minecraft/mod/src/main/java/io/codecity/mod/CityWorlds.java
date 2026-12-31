@@ -57,6 +57,7 @@ public final class CityWorlds {
   static final int HEIGHT = 1024;
 
   private static final String PATH = "city/";
+  private static final int LOBBY = -1;
   private static final Identifier CITY = CodeCityMod.id("city");
   public static final ResourceKey<DimensionType> TYPE =
       ResourceKey.create(Registries.DIMENSION_TYPE, CITY);
@@ -66,6 +67,7 @@ public final class CityWorlds {
   private final CityStore cities;
   private final Packs packs;
   private final Builder builder;
+  private final CityLobby lobby;
   private final Map<Integer, Supplier<Optional<CityDrawing>>> drawings = new ConcurrentHashMap<>();
   /** The open worlds someone has been in, as one just opened is still waiting for its visitor. */
   private final Set<ResourceKey<Level>> visited = new HashSet<>();
@@ -75,6 +77,21 @@ public final class CityWorlds {
     this.cities = cities;
     this.packs = packs;
     builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    lobby = new CityLobby(server, cities, packs, builder);
+  }
+
+  CityLobby lobby() {
+    return lobby;
+  }
+
+  /** Whether this is where a CodeCity world starts, which is the one Minecraft has to have. */
+  static boolean isLobby(Level level) {
+    return level.dimension() == Level.OVERWORLD && level.dimensionTypeRegistration().is(TYPE);
+  }
+
+  /** Whether this is any place of CodeCity's. */
+  public static boolean isOurs(Level level) {
+    return isCity(level.dimension()) || isLobby(level);
   }
 
   static ResourceKey<Level> key(CityStore.Entry city) {
@@ -186,14 +203,16 @@ public final class CityWorlds {
     return open(key(entry), drawing(entry.number()));
   }
 
+  /** Never changes for a city. The lobby's is before all of them. */
   static int number(ResourceKey<Level> world) {
+    if (!isCity(world)) return LOBBY;
     return Integer.parseInt(world.identifier().getPath().substring(PATH.length()).split("-")[0]);
   }
 
   /** What stands in a world. Reads a saved city if nobody has yet, which can take a while. */
   Optional<CityDrawing> city(ResourceKey<Level> world) {
-    if (!isCity(world)) return Optional.empty();
-    return drawing(number(world)).get();
+    if (isCity(world)) return drawing(number(world)).get();
+    return isLobby(server.overworld()) ? lobby.drawing() : Optional.empty();
   }
 
   /** The world, made the way Minecraft makes its own extra dimensions if it isn't open. */
@@ -212,41 +231,7 @@ public final class CityWorlds {
             key,
             new LevelStem(holder(TYPE), new CityChunkGenerator(holder(BIOME), city)),
             List.of(),
-            false) {
-          /** Without the slow changes, like grass spreading, that would undo how a file looks. */
-          @Override
-          public void tickChunk(LevelChunk chunk, int tickSpeed) {
-            super.tickChunk(chunk, 0);
-          }
-
-          /** Whoever asks: a fence may join its neighbor, but nothing breaks, opens or is built. */
-          @Override
-          public boolean setBlock(BlockPos at, BlockState state, int flags, int more) {
-            BlockState is = getBlockState(at);
-            return state.is(is.getBlock())
-                && state
-                    .getOptionalValue(BlockStateProperties.OPEN)
-                    .equals(is.getOptionalValue(BlockStateProperties.OPEN))
-                && super.setBlock(at, state, flags, more);
-          }
-
-          @Override
-          public boolean addFreshEntity(Entity entity) {
-            if (entity instanceof ItemEntity dropped && CityGuests.givesBack(dropped)) return false;
-            return super.addFreshEntity(entity);
-          }
-
-          @Override
-          public void explode(
-              Entity by, DamageSource how, ExplosionDamageCalculator damage, double x, double y,
-              double z, float size, boolean fire, ExplosionInteraction blocks, ParticleOptions small,
-              ParticleOptions large, WeightedList<ExplosionParticleInfo> dust,
-              Holder<SoundEvent> sound) {
-            super.explode(
-                by, how, damage, x, y, z, size, false, ExplosionInteraction.NONE, small, large, dust,
-                sound);
-          }
-        };
+            false);
     level.getWorldBorder().setAbsoluteMaxSize(server.getAbsoluteMaxWorldSize());
     server.getPlayerList().addWorldborderListener(level);
 

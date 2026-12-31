@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityLoader;
+import io.codecity.core.city.RepoFront;
 import io.codecity.core.city.Styles;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.scan.ManifestParser;
@@ -48,8 +49,9 @@ public final class CityStore {
    * A saved city. Its number is never given to another.
    *
    * @param build how often it was built again. Each time it gets a new world
+   * @param front what its gate in the lobby looks like
    */
-  public record Entry(String key, String name, int number, int build, String savedAt) {
+  public record Entry(String key, String name, int number, int build, String savedAt, RepoFront front) {
     /** The key is in lower case for GitHub, so the capitals come from the name. */
     public RepoAddress repo() {
       String[] parts = key.split("#", 2);
@@ -117,7 +119,7 @@ public final class CityStore {
         String savedAt = Files.getLastModifiedTime(file(number, "city.json.gz")).toString();
         String key = city.repo().key();
         // A later folder for the same repo replaced this one.
-        found.put(key, new Entry(key, city.name(), number, saved.build, savedAt));
+        found.put(key, new Entry(key, city.name(), number, saved.build, savedAt, front(city)));
       } catch (IOException | JsonParseException e) {
         LOG.log(Level.ERROR, "City " + number + " can't be read, so it's left off the list", e);
       }
@@ -166,7 +168,8 @@ public final class CityStore {
         });
     writeCity(number, build, city);
 
-    Entry entry = new Entry(key, city.name(), number, build, Instant.now().toString());
+    Entry entry =
+        new Entry(key, city.name(), number, build, Instant.now().toString(), front(city));
     List<Entry> cities = new ArrayList<>(index.cities);
     earlier.ifPresentOrElse(e -> cities.set(cities.indexOf(e), entry), () -> cities.add(entry));
     Index updated = new Index(Math.max(index.next, number + 1), List.copyOf(cities));
@@ -175,6 +178,10 @@ public final class CityStore {
     read.put(number, Optional.of(city));
     index = updated;
     return entry;
+  }
+
+  private RepoFront front(City city) {
+    return RepoFront.of(city, styles.eras());
   }
 
   /** Refuses saves from now on, once any that is under way has finished. */

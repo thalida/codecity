@@ -479,9 +479,8 @@ def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
 
 
 def lanterns():
-    """A lantern burns lower as its road gets old, and some go out."""
-    old = "codecity:old_lantern[level="
-    return {"patch": 1, 0: ["lantern"], 50: [("lantern", 40), (old + "10]", 35), (old + "6]", 25)], 100: [(old + "6]", 30), (old + "3]", 30), (old + "0]", 40)]}
+    """A lantern burns lower and blue as its road gets old."""
+    return {"patch": 1, 0: ["lantern"], 50: [("lantern", 40), ("soul_lantern", 60)], 100: ["soul_lantern"]}
 
 
 def bulbs(new):

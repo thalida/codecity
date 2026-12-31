@@ -5,6 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.Lobby;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.StreetPlan;
@@ -105,6 +106,26 @@ final class CityStreets {
   private final LoadingCache<Piece, Done> made;
 
   CityStreets(City city, Packs packs, Builder builder, CityBuildings buildings) {
+    this(
+        city, StreetPlan.of(city), packs.isEmpty() ? null : times(city, packs), packs, builder,
+        buildings);
+  }
+
+  /** The lobby's, where each street takes after a whole repo. */
+  CityStreets(Lobby lobby, Packs packs, Builder builder, CityBuildings none) {
+    this(
+        lobby.city(), lobby.plans(),
+        packs.isEmpty()
+            ? null
+            : new StreetEras(
+                lobby.edits(), packs.eras(), SettingsLoader.streetLook().nearEras()),
+        packs, builder, none);
+  }
+
+  /** @param times null without any packs */
+  private CityStreets(
+      City city, List<StreetPlan> plans, StreetEras times, Packs packs, Builder builder,
+      CityBuildings buildings) {
     this.builder = builder;
     made =
         CacheBuilder.newBuilder()
@@ -115,9 +136,7 @@ final class CityStreets {
             .build(
                 CacheLoader.from(
                     p -> Safely.make("the street " + path(p.street), () -> make(p), new Done())));
-    List<StreetPlan> plans = StreetPlan.of(city);
     if (plans.isEmpty()) return;
-    StreetEras times = packs.isEmpty() ? null : times(city, packs);
     List<Piece> crossings = new ArrayList<>();
     for (StreetPlan p : plans) {
       Turned road = new Turned(p.road(), p.entrance());
@@ -559,7 +578,7 @@ final class CityStreets {
   }
 
   /** Leaves and flat moss are only something to walk over. */
-  private static boolean stops(BlockState s) {
+  static boolean stops(BlockState s) {
     if (s == null) return false;
     var shape = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     return !shape.isEmpty() && shape.max(Direction.Axis.Y) > STEP;

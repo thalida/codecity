@@ -6,6 +6,7 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
+import io.codecity.core.city.Lobby;
 import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
@@ -194,6 +195,18 @@ public record CityIcons(
       return path.equals(LayoutEngine.ROOT_PATH);
     }
 
+    /** Whether it's one of the lobby's, which lead to a repo or add one. */
+    boolean isGate() {
+      return Lobby.isRepo(path) || path.equals(Lobby.ADD);
+    }
+
+    /** What its card calls it. */
+    String kind(boolean inLobby) {
+      if (isMain()) return inLobby ? "Lobby" : "Repo";
+      if (path.equals(Lobby.ADD)) return "Gate";
+      return Lobby.isRepo(path) ? "Repo" : "Folder";
+    }
+
     /** The folder its own is in. Empty at the top of the repo. */
     String folder() {
       return above(path);
@@ -201,7 +214,7 @@ public record CityIcons(
 
     /** The one on its card and in front of its name. */
     String icon() {
-      return isMain() ? FileIcons.GEM : FileIcons.FOLDER;
+      return isMain() || isGate() ? FileIcons.GEM : FileIcons.FOLDER;
     }
 
     /** Whether someone is up over its entrance's top, or as high over a street without any. */

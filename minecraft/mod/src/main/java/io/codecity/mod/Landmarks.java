@@ -258,7 +258,7 @@ public final class Landmarks {
    */
   private static CityIcons.Street straightAhead(CityIcons city, Entity eye) {
     CityIcons.Street seen = FileCard.street();
-    boolean flying = eye instanceof Player p && CityRides.isAloft(p);
+    boolean flying = eye instanceof Player p && isAloft(p);
     double yaw = eye.getViewYRot(1);
     if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !isOn(seen, eye)
         && Ahead.to(seen.road(), eye.getX(), eye.getZ(), yaw).isPresent()) return seen;
@@ -316,7 +316,8 @@ public final class Landmarks {
             s -> {
               now.add(s.path());
               show(by, s.path(), () ->
-                  new Landmark(s.path(), s.name(), "folder", "folder_0", rarest(colors),
+                  new Landmark(s.path(), s.name(), s.isGate() ? "gem" : "folder",
+                      s.isGate() ? "gem" : "folder_0", rarest(colors),
                       s.road(), s.ground()));
             });
     wanted = now;
@@ -420,5 +421,10 @@ public final class Landmarks {
   /** The paths of all that are staying on the bar. */
   static Set<String> marked() {
     return wanted;
+  }
+
+  /** Whether someone looks at the city from the air. */
+  static boolean isAloft(Player player) {
+    return player.getAbilities().flying || player.isFallFlying();
   }
 }

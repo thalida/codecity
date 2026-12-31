@@ -96,6 +96,18 @@ public final class SettingsLoader {
         number(world, "PLAZA", "DEPTH") * BlockGrid.UNITS_PER_BLOCK);
   }
 
+  public static LobbyLook lobby() {
+    String group = "LOBBY";
+    return new LobbyLook(
+        (int) number(world, group, "STREET"),
+        (int) number(world, group, "FIRST"),
+        (int) number(world, group, "APART"),
+        (int) number(world, group, "DEEP"),
+        (int) number(world, group, "LEAST"),
+        (int) number(world, group, "DOOR_HIGH"),
+        value(world, group, "FRAME").getAsString());
+  }
+
   /** The gem at the start of a city. */
   public static GemLook gem() {
     String store = "GEM";
@@ -629,16 +641,6 @@ public final class SettingsLoader {
     return number(world, "BATS", "FROM");
   }
 
-  /** How much faster you walk on a city's widest street, where 1 is twice as fast. */
-  public static double bigStreetPace() {
-    return number(world, "WALKING", "BIG_STREETS");
-  }
-
-  /** In how many seconds someone gets up to that. */
-  public static double bigStreetEase() {
-    return number(world, "WALKING", "EASE");
-  }
-
   public static boolean mapShowsFriends() {
     return value(world, "CITY_MAP", "FRIENDS").getAsBoolean();
   }
@@ -901,37 +903,13 @@ public final class SettingsLoader {
         number(world, own, "STAY"));
   }
 
-  public static boolean citiesLetYouFly() {
-    return value(world, "GUESTS", "FLY").getAsBoolean();
+  public static boolean peopleGetHungry() {
+    return value(world, "GUESTS", "HUNGER").getAsBoolean();
   }
 
-  /** Whether everyone in a city has a nautilus to ride. */
-  public static boolean ridesShown() {
-    return value(world, "RIDE", "SHOWN").getAsBoolean();
-  }
-
-  /** How big it is, where 1 is as big as Minecraft's own. */
-  public static double rideSize() {
-    return number(world, "RIDE", "SIZE");
-  }
-
-  /** How many blocks it swims in a second. */
-  public static double rideSpeed() {
-    return number(world, "RIDE", "SPEED");
-  }
-
-  /** The color of its saddle cloth, as red, green and blue. */
-  public static int rideColor() {
-    return rgb(value(world, "RIDE", "COLOR"));
-  }
-
-  /** How many blocks a dash takes it further, or 0 for none. */
-  public static double rideDash() {
-    return number(world, "RIDE", "DASH");
-  }
-
-  public static boolean citiesAreApart() {
-    return value(world, "GUESTS", "APART").getAsBoolean();
+  /** Whether everyone gets wings and a rocket. */
+  public static boolean givesWings() {
+    return value(world, "GUESTS", "GIFTS").getAsBoolean();
   }
 
   public static boolean givesMap() {

@@ -13,7 +13,7 @@ public final class Plains {
    */
   public record Land(int level, int rise) {
     /** How far from anything built the land is still held down by it. */
-    int reach() {
+    public int reach() {
       return level + rise;
     }
   }

@@ -13,8 +13,6 @@ public final class CodeCityModClient implements ClientModInitializer {
     StreetNameRenderer.start();
     GroundNameRenderer.start();
     GemRenderer.start();
-    CitiesScreen.start();
-    ComingIn.start();
     CityTitle.start();
     ArrivalShimmer.start();
     Friends.start();
@@ -26,6 +24,5 @@ public final class CodeCityModClient implements ClientModInitializer {
     Landmarks.start();
     CityLife.start();
     PictureRenderer.start();
-    RideRenderer.start();
   }
 }

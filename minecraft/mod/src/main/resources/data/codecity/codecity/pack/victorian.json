@@ -29,7 +29,7 @@
       "particle": "wax_off"
     },
     {
-      "blocks": "#minecraft:lanterns, codecity:old_lantern",
+      "blocks": "#minecraft:lanterns",
       "particle": "small_flame"
     }
   ],
@@ -1778,26 +1778,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -2063,26 +2051,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -2397,26 +2373,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -5316,26 +5280,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -5601,26 +5553,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -5935,26 +5875,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -8863,26 +8791,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -9154,26 +9070,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -9490,26 +9394,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -12401,26 +12293,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -12692,26 +12572,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },
@@ -13026,26 +12894,14 @@
               "percent": 40
             },
             {
-              "block": "codecity:old_lantern[level=10]",
-              "percent": 35
-            },
-            {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 25
+              "block": "soul_lantern",
+              "percent": 60
             }
           ],
           "100": [
             {
-              "block": "codecity:old_lantern[level=6]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=3]",
-              "percent": 30
-            },
-            {
-              "block": "codecity:old_lantern[level=0]",
-              "percent": 40
+              "block": "soul_lantern",
+              "percent": 100
             }
           ]
         },

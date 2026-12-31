@@ -13,7 +13,7 @@ public record MostCommon(int step, Why why) {
 
   /** What made a street the way it is. */
   public enum Why {
-    COMMON("most common"),
+    COMMON(""),
     NEAR("a mix"),
     PARENT("like its parent street");
 

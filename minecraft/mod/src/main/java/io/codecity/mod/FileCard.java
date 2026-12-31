@@ -94,7 +94,7 @@ public final class FileCard {
 
   private static void look(Minecraft mc) {
     List<CityIcons.Icon> city = IconRenderer.inCity();
-    boolean flying = mc.player != null && CityRides.isAloft(mc.player);
+    boolean flying = mc.player != null && Landmarks.isAloft(mc.player);
     double most = SettingsLoader.fileCardDistance(flying);
     Entity eye = mc.getCameraEntity();
     if (city != seenIn || city.isEmpty()) in = 0;
@@ -252,7 +252,7 @@ public final class FileCard {
     double slide = SettingsLoader.fileCardSlide();
     double first = out(in, slide);
     // From up in the air there is no way to its front to follow.
-    boolean flying = CityRides.isAloft(mc.player);
+    boolean flying = Landmarks.isAloft(mc.player);
     Timeline eras = IconRenderer.here() == null ? Timeline.NONE : IconRenderer.here().eras();
     List<Card.Side> cards =
         switch (shown) {
@@ -381,10 +381,12 @@ public final class FileCard {
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
+    boolean inLobby = CityWorlds.isLobby(Minecraft.getInstance().level);
+    boolean whole = s.isMain() || s.isGate();
     return cards(
-        Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
+        Card.Mark.sheet(s.icon(), whole ? gemColor() : WHITE),
         about(
-            s.isMain() ? "Repo" : "Folder", List.of(s.name()), "", s.isMain() ? null : s.folder(),
+            s.kind(inLobby), List.of(s.name()), "", whole ? null : s.folder(),
             lines(
                 Stream.of(
                     s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),

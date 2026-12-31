@@ -1,156 +1,108 @@
 package io.codecity.mod;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.ItemEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.Fireworks;
+import net.minecraft.world.level.GameType;
 
 /**
- * Keeps a city apart from each player's own game: nothing there hurts them or uses up what they
- * carry, they may be let to fly, and they leave exactly as they came.
+ * What everyone in a CodeCity world gets: wings, a rocket that never runs out, and no hunger. Cities
+ * are for looking around, so nobody in Survival changes one.
  */
-public final class CityGuests {
+final class CityGuests {
   private static final int FULL = 20;
+  /** Marks what we gave, as only our rocket never runs out. */
+  private static final String OURS = "codecity.gift";
 
-  /** How a player was when they arrived. */
-  private record Before(
-      float health,
-      float absorption,
-      CompoundTag food,
-      int air,
-      int fire,
-      int frozen,
-      List<MobEffectInstance> effects) {
-    static final Codec<Before> CODEC =
-        RecordCodecBuilder.create(
-            i ->
-                i.group(
-                        Codec.FLOAT.fieldOf("health").forGetter(Before::health),
-                        Codec.FLOAT.fieldOf("absorption").forGetter(Before::absorption),
-                        CompoundTag.CODEC.fieldOf("food").forGetter(Before::food),
-                        Codec.INT.fieldOf("air").forGetter(Before::air),
-                        Codec.INT.fieldOf("fire").forGetter(Before::fire),
-                        Codec.INT.fieldOf("frozen").forGetter(Before::frozen),
-                        MobEffectInstance.CODEC.listOf().fieldOf("effects").forGetter(
-                            Before::effects))
-                    .apply(i, Before::new));
-  }
-
-  // Both are saved with the player, so quitting in a city changes nothing.
-  private static final AttachmentType<Before> BEFORE =
-      AttachmentRegistry.createPersistent(CodeCityMod.id("before_city"), Before.CODEC);
-  private static final AttachmentType<Boolean> GIVEN =
-      AttachmentRegistry.createPersistent(CodeCityMod.id("city_abilities"), Codec.BOOL);
+  /** On who played in Survival before they came to a city, even if they die there. */
+  private static final AttachmentType<Boolean> SURVIVES =
+      AttachmentRegistry.create(
+          CodeCityMod.id("survives"), b -> b.persistent(Codec.BOOL).copyOnDeath());
 
   private CityGuests() {}
 
+  static void explores(ServerPlayer player) {
+    if (player.gameMode() != GameType.SURVIVAL) return;
+    player.setAttached(SURVIVES, true);
+    player.setGameMode(GameType.ADVENTURE);
+  }
+
+  static void explored(ServerPlayer player) {
+    if (player.removeAttached(SURVIVES) != null && player.gameMode() == GameType.ADVENTURE)
+      player.setGameMode(GameType.SURVIVAL);
+  }
+
   static void register() {
-    ServerLivingEntityEvents.ALLOW_DAMAGE.register(
-        (who, how, much) -> !(who instanceof ServerPlayer && apart(who.level())));
+    ServerPlayerEvents.AFTER_RESPAWN.register(
+        (before, player, alive) -> {
+          if (!alive) CityTravel.arrivesAgain(player);
+        });
+    // The game takes one away right after these.
     ItemEvents.USE.register(
         (level, player, hand) -> {
-          ItemStack held = player.getItemInHand(hand);
-          boolean looks = held.has(DataComponents.MAP_ID) || held.is(Items.SPYGLASS);
-          return apart(level) && !looks ? InteractionResult.FAIL : null;
+          if (player.isFallFlying()) spare(player, player.getItemInHand(hand));
+          return null;
+        });
+    ItemEvents.USE_ON.register(
+        use -> {
+          Player player = use.getPlayer();
+          if (player != null && !player.isFallFlying()) spare(player, use.getItemInHand());
+          return null;
         });
   }
 
-  /** Whether nothing in this world may change a player's own game. */
-  public static boolean apart(Level level) {
-    return CityWorlds.isCity(level.dimension()) && SettingsLoader.citiesAreApart();
-  }
-
-  /** Someone who quit in a city that let them fly may be back in one that doesn't. */
-  static void joined(ServerPlayer player) {
-    if (player.hasAttached(GIVEN)) likeTheirMode(player);
-  }
-
-  private static void likeTheirMode(ServerPlayer player) {
-    player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
-    player.onUpdateAbilities();
+  private static void spare(Player player, ItemStack item) {
+    if (!player.hasInfiniteMaterials() && isOurs(item, Items.FIREWORK_ROCKET)) item.setCount(2);
   }
 
   static void tick(ServerPlayer player) {
-    if (CityWorlds.isCity(player.level().dimension())) inside(player);
-    else outside(player);
+    if (!SettingsLoader.peopleGetHungry()) player.getFoodData().setFoodLevel(FULL);
+    for (ItemStack item : player.getInventory())
+      if (item.getCount() > 1 && isOurs(item, Items.FIREWORK_ROCKET)) item.setCount(1);
   }
 
-  private static void inside(ServerPlayer player) {
-    if (apart(player.level()) && !player.hasAttached(BEFORE)) {
-      player.setAttached(BEFORE, before(player));
-      player.removeAllEffects();
-      player.setHealth(player.getMaxHealth());
-      // Someone hungry can't run.
-      player.getFoodData().setFoodLevel(FULL);
-      player.clearFire();
-      player.setTicksFrozen(0);
-      player.setAirSupply(player.getMaxAirSupply());
+  private static boolean isOurs(ItemStack item, Item what) {
+    CustomData data = item.get(DataComponents.CUSTOM_DATA);
+    return item.is(what) && data != null && data.copyTag().contains(OURS);
+  }
+
+  /** Gives whatever of it someone doesn't have, each time they come into the lobby. */
+  static void welcome(ServerPlayer player) {
+    if (!SettingsLoader.givesWings()) return;
+    var inventory = player.getInventory();
+    if (!inventory.contains(i -> isOurs(i, Items.ELYTRA))) {
+      ItemStack wings = gift(Items.ELYTRA);
+      wings.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+      if (player.getItemBySlot(EquipmentSlot.CHEST).isEmpty())
+        player.setItemSlot(EquipmentSlot.CHEST, wings);
+      else inventory.add(wings);
     }
-    Abilities has = player.getAbilities();
-    boolean fly = SettingsLoader.citiesLetYouFly() && !has.mayfly;
-    // The game never makes anyone it calls this hungry.
-    boolean safe = apart(player.level()) && !has.invulnerable;
-    if (!fly && !safe) return;
-    has.mayfly |= fly;
-    has.invulnerable |= safe;
-    player.setAttached(GIVEN, true);
-    player.onUpdateAbilities();
+    if (inventory.contains(i -> isOurs(i, Items.FIREWORK_ROCKET))) return;
+    ItemStack rocket = gift(Items.FIREWORK_ROCKET);
+    rocket.set(DataComponents.FIREWORKS, new Fireworks(1, List.of()));
+    inventory.add(rocket);
   }
 
-  private static void outside(ServerPlayer player) {
-    if (player.removeAttached(GIVEN) != null) likeTheirMode(player);
-    Before was = player.removeAttached(BEFORE);
-    if (was == null) return;
-    player.removeAllEffects();
-    // First, as some of these change how much health there can be.
-    for (MobEffectInstance e : was.effects) player.addEffect(new MobEffectInstance(e));
-    player.setAbsorptionAmount(was.absorption);
-    player.setHealth(was.health);
-    player
-        .getFoodData()
-        .readAdditionalSaveData(
-            TagValueInput.create(
-                ProblemReporter.DISCARDING, player.registryAccess(), was.food));
-    player.setAirSupply(was.air);
-    player.setRemainingFireTicks(was.fire);
-    player.setTicksFrozen(was.frozen);
-  }
-
-  private static Before before(ServerPlayer player) {
-    TagValueOutput food = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
-    player.getFoodData().addAdditionalSaveData(food);
-    return new Before(
-        player.getHealth(),
-        player.getAbsorptionAmount(),
-        food.buildResult(),
-        player.getAirSupply(),
-        player.getRemainingFireTicks(),
-        player.getTicksFrozen(),
-        player.getActiveEffects().stream().map(MobEffectInstance::new).toList());
-  }
-
-  /** Gives back what someone drops, as a city's world is deleted when it's built again. */
-  static boolean givesBack(ItemEntity dropped) {
-    if (!(dropped.getOwner() instanceof ServerPlayer player) || !apart(player.level())) return false;
-    if (!player.getInventory().add(dropped.getItem().copy())) return false;
-    player.containerMenu.sendAllDataToRemote();
-    return true;
+  private static ItemStack gift(Item what) {
+    CompoundTag ours = new CompoundTag();
+    ours.putBoolean(OURS, true);
+    ItemStack item = new ItemStack(what);
+    item.set(DataComponents.CUSTOM_DATA, CustomData.of(ours));
+    return item;
   }
 }

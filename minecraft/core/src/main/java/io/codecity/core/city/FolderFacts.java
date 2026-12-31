@@ -22,6 +22,8 @@ import java.util.Set;
  */
 public record FolderFacts(
     double age, Why why, Long created, Long edited, int files, int folders) {
+  static final FolderFacts EMPTY = new FolderFacts(0, Why.COMMON, null, null, 0, 0);
+
   /** Adds up one folder's files. */
   private static final class Sum {
     private final Map<Integer, Integer> many = new HashMap<>();

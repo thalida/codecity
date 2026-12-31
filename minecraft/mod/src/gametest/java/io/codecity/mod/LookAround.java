@@ -3,7 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.CityLoader;
+import io.codecity.core.city.Lobby;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
@@ -31,11 +31,7 @@ import io.codecity.mod.pack.Held;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,7 +46,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -61,20 +57,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.InactivityFpsLimit;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -133,7 +124,6 @@ public final class LookAround implements FabricClientGameTest {
               if (ArrivalShimmer.isShown()) out.add("light on the screen");
               if (!Friends.here().isEmpty()) out.add("friends on a map");
               for (var e : mc.level.entitiesForRendering())
-                if (e instanceof Ride) out.add("a nautilus to ride");
               if (mc.player.getAttributeValue(Attributes.MOVEMENT_SPEED)
                   != mc.player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED))
                 out.add("a faster walk");
@@ -155,15 +145,15 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
-                    "empty", "extras", "ends", "start", "text", "flight", "plaza", "plaza-sizes",
-                    "arch-sizes", "trees", "arrive", "ride")
+                    "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
+                    "arch-sizes", "trees", "arrive")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
     LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
-    if (System.getProperty("codecity.look.only", "").equals("start")) {
-      start(game, System.getProperty("codecity.look", "thalida/codecity"));
+    if (System.getProperty("codecity.look.only", "").equals("lobby")) {
+      lobby(game, System.getProperty("codecity.look", "thalida/codecity"));
       return;
     }
     TestWorldSave save;
@@ -192,15 +182,11 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("gem")) {
         gem(game, world);
-        world.getServer().runOnServer(s -> CityTravel.goHome(player(s)));
+        world.getServer().runOnServer(s -> leave(player(s)));
         world.getServer().waitFor(s -> !inCity(s));
         game.waitTicks(40);
         untouched(game, "after a visit");
         shoot(game, "gem-home");
-        return;
-      }
-      if (System.getProperty("codecity.look.only", "").equals("ride")) {
-        ride(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("arrive")) {
@@ -344,7 +330,7 @@ public final class LookAround implements FabricClientGameTest {
       }
       CodeCityMod.LOG.info("LOOK slowest average tick while flying: {} ms", slowest);
 
-      world.getServer().runOnServer(s -> CityTravel.goHome(player(s)));
+      world.getServer().runOnServer(s -> leave(player(s)));
       world.getServer().waitFor(s -> !inCity(s));
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
@@ -1094,29 +1080,6 @@ public final class LookAround implements FabricClientGameTest {
     int[][] windows = {{1800, 1055}, {960, 720}};
     for (int[] window : windows) {
       game.getInput().resizeWindow(window[0], window[1]);
-      game.runOnClient(mc -> mc.gui.setScreen(new Waiting()));
-      game.waitTicks(10);
-      game.takeScreenshot("look-point-loading-" + window[0]);
-    }
-  }
-
-  /** A download that stays as far as it is. */
-  private static final class Waiting extends Screen {
-    Waiting() {
-      super(Component.literal("Waiting"));
-    }
-
-    @Override
-    protected void init() {
-      addRenderableWidget(LoadingLook.cancel(width, height, this::onClose));
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
-      super.extractRenderState(g);
-      LoadingLook.draw(
-          g, font, "torvalds/linux",
-          new CityLoader.Step(CityLoader.Stage.CLONING, "Downloading 38% · 1,310 MB", 38));
     }
   }
 
@@ -1602,55 +1565,6 @@ public final class LookAround implements FabricClientGameTest {
     }
   }
 
-  /** The nautilus that waits on arrival, from all around, then called, clicked and ridden. */
-  private static void ride(ClientGameTestContext game, TestSingleplayerContext world) {
-    game.waitFor(LookAround::isThere, WAIT_TICKS);
-    game.waitTicks(100);
-    shoot(game, "ride-arriving");
-    Vec3 at =
-        world.getServer().computeOnServer(
-            s -> CodeCityMod.services(s).rides().of(player(s)).orElseThrow().position());
-    for (int turn = 45; turn < 360; turn += 90) {
-      Vec3 from = at.add(Vec3.directionFromRotation(0, turn).scale(-2.2)).add(0, 0.2, 0);
-      fly(game, world, from.x, from.y, from.z, turn, 25);
-      game.waitTicks(10);
-      shoot(game, "ride-" + turn);
-    }
-    world.getServer().runOnServer(s -> player(s).setGameMode(GameType.SURVIVAL));
-    go(world, at.add(0, 0, -30), 180, 0);
-    game.waitTicks(40);
-    game.getInput().pressKey(InputConstants.KEY_V);
-    game.waitTicks(20);
-    shoot(game, "ride-comes");
-    game.waitTicks(100);
-    shoot(game, "ride-came");
-    world.getServer().runOnServer(
-        s -> {
-          ServerPlayer p = player(s);
-          Vec3 to = CodeCityMod.services(s).rides().of(p).orElseThrow().getBoundingBox().getCenter();
-          p.lookAt(EntityAnchorArgument.Anchor.EYES, to);
-        });
-    game.waitTicks(10);
-    game.getInput().pressKey(o -> o.keyUse);
-    game.waitFor(mc -> mc.player.getVehicle() instanceof Ride, WAIT_TICKS);
-    game.waitTicks(20);
-    shoot(game, "ride-on");
-    game.runOnClient(mc -> mc.player.setXRot(-40));
-    game.getInput().holdKeyFor(o -> o.keyUp, 60);
-    Vec3 up = game.computeOnClient(mc -> mc.player.position());
-    game.getInput().holdKeyFor(o -> o.keyJump, 20);
-    game.waitTicks(30);
-    Vec3 dashed = game.computeOnClient(mc -> mc.player.position());
-    CodeCityMod.LOG.info("LOOK rode up to {}, dashed {}", up, dashed.distanceTo(up));
-    game.runOnClient(mc -> mc.player.setXRot(20));
-    game.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-    game.waitTicks(10);
-    shoot(game, "ride-behind");
-    game.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-    game.waitTicks(10);
-    shoot(game, "ride-front");
-  }
-
   private static void go(TestSingleplayerContext world, Vec3 to, float yaw, float pitch) {
     world.getServer().runOnServer(
         s -> player(s).teleportTo(player(s).level(), to.x, to.y, to.z, Set.of(), yaw, pitch, true));
@@ -1861,159 +1775,6 @@ public final class LookAround implements FabricClientGameTest {
     shoot(game, "land-edge");
   }
 
-  /** From the title screen into a city, out again, and back in through the visited cities. */
-  private static void start(ClientGameTestContext game, String repo) {
-    String older = System.getProperty("codecity.look.save", "");
-    if (!older.isEmpty()) game.runOnClient(mc -> bring(mc, Path.of(older)));
-    game.setScreen(TitleScreen::new);
-    game.waitTicks(60);
-    game.runOnClient(mc -> showRealmsIcons(mc.gui.screen()));
-    menu(game, "title");
-    double[] gem = game.computeOnClient(mc -> middleOf(mc, "codecity.cities.title"));
-    game.getInput().setCursorPos(gem[0], gem[1]);
-    game.waitTicks(20);
-    menu(game, "pointed");
-    game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-    game.waitForScreen(CitiesScreen.class);
-    game.getInput().typeChars("not a repo");
-    game.clickScreenButton("codecity.cities.visit");
-    game.waitTicks(5);
-    menu(game, "mistyped");
-    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
-    game.getInput().typeChars(repo);
-    game.clickScreenButton("codecity.cities.visit");
-    game.waitTicks(3);
-    menu(game, "loading");
-    arrive(game, "city");
-
-    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
-    game.waitTicks(5);
-    menu(game, "visited");
-    // Past the box, Visit and into the list, where the city just left is on top.
-    for (int i = 0; i < 2; i++) game.getInput().pressKey(InputConstants.KEY_TAB);
-    game.waitTicks(5);
-    menu(game, "picked");
-    game.getInput().pressKey(InputConstants.KEY_RETURN);
-    game.waitFor(LookAround::isThere, WAIT_TICKS);
-    // Left in the normal world, high up, which is where the game puts them back at first.
-    game.runOnClient(
-        mc ->
-            mc.getSingleplayerServer()
-                .execute(
-                    () -> {
-                      CityTravel.goHome(player(mc.getSingleplayerServer()));
-                      ServerPlayer p = player(mc.getSingleplayerServer());
-                      p.teleportTo(p.level(), 0.5, 250, 0.5, Set.of(), 0, 0, true);
-                    }));
-    game.waitFor(mc -> isElsewhere(mc) && mc.player.getY() > 200, WAIT_TICKS);
-    game.runOnClient(Minecraft::disconnectWithSavingScreen);
-    game.waitFor(mc -> mc.getSingleplayerServer() == null, WAIT_TICKS);
-    game.waitTicks(20);
-    int[] seen = {0, 0};
-    LevelRenderEvents.COLLECT_SUBMITS.register(
-        frame -> {
-          Minecraft mc = Minecraft.getInstance();
-          if (isElsewhere(mc)) seen[mc.gui.screen() == null ? 0 : 1]++;
-        });
-    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
-    game.getInput().typeChars(repo);
-    game.clickScreenButton("codecity.cities.visit");
-    game.waitFor(mc -> mc.gui.screen() instanceof ComingIn.Waiting, WAIT_TICKS);
-    menu(game, "waiting");
-    arrive(game, "from-the-air");
-    CodeCityMod.LOG.info(
-        "LOOK the old place showed in {} pictures, and was behind a screen in {}", seen[0], seen[1]);
-    if (seen[0] > 0) throw new AssertionError("the old place showed on the way in");
-
-    // One that isn't there never leaves the menus.
-    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
-    game.getInput().typeChars("nobody-here/no-such-repo-at-all");
-    game.clickScreenButton("codecity.cities.visit");
-    game.waitTicks(100);
-    menu(game, "no-such-repo");
-
-    // Changing their mind takes them back to the menus.
-    game.setScreen(() -> new CitiesScreen(new TitleScreen()));
-    game.getInput().typeChars(repo);
-    game.clickScreenButton("codecity.cities.visit");
-    game.waitFor(mc -> mc.gui.screen() instanceof ComingIn.Waiting, WAIT_TICKS);
-    game.clickScreenButton("gui.cancel");
-    game.waitFor(mc -> mc.getSingleplayerServer() == null && mc.level == null, WAIT_TICKS);
-    game.waitTicks(40);
-    CodeCityMod.LOG.info("LOOK cancel went back to the menus");
-    game.setScreen(TitleScreen::new);
-  }
-
-  private static double[] middleOf(Minecraft mc, String button) {
-    AbstractWidget w =
-        Screens.getWidgets(mc.gui.screen()).stream()
-            .filter(b -> b.getMessage().equals(Component.translatable(button)))
-            .findFirst()
-            .orElseThrow();
-    double scale = mc.getWindow().getGuiScale();
-    return new double[] {
-      (w.getX() + w.getWidth() / 2.0) * scale, (w.getY() + w.getHeight() / 2.0) * scale
-    };
-  }
-
-  /** The icons only show to someone signed in with news to read, which a test never is. */
-  private static void showRealmsIcons(Screen title) {
-    try {
-      Object icons = field(title.getClass(), "realmsNotificationsScreen").get(title);
-      field(icons.getClass(), "validClient").set(icons, CompletableFuture.completedFuture(true));
-      for (String has : List.of("hasUnseenNotifications", "hasUnreadNews", "trialAvailable"))
-        field(icons.getClass(), has).setBoolean(null, true);
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException(e);
-    }
-  }
-
-  private static Field field(Class<?> in, String name) throws NoSuchFieldException {
-    Field field = in.getDeclaredField(name);
-    field.setAccessible(true);
-    return field;
-  }
-
-  /** A copy of a save as the mod's own world, as if an older mod had made it. */
-  private static void bring(Minecraft mc, Path save) {
-    Path to = mc.getLevelSource().getBaseDir().resolve(StartInCity.WORLD);
-    try (Stream<Path> files = Files.walk(save)) {
-      for (Path f : files.filter(Files::isRegularFile).toList()) {
-        if (f.endsWith("session.lock")) continue;
-        Path copy = to.resolve(save.relativize(f).toString());
-        Files.createDirectories(copy.getParent());
-        Files.copy(f, copy);
-      }
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-  }
-
-  private static void menu(ClientGameTestContext game, String name) {
-    game.takeScreenshot(TestScreenshotOptions.of("look-start-" + name).withSize(1600, 1000));
-  }
-
-  /** Whether the way in is over, and not still in a city from before. */
-  private static boolean isThere(Minecraft mc) {
-    return mc.level != null && StartInCity.going() == null && !IconRenderer.inCity().isEmpty();
-  }
-
-  private static boolean isElsewhere(Minecraft mc) {
-    StartInCity.Going going = StartInCity.going();
-    return going == null
-        ? !CityWorlds.isCity(mc.level.dimension())
-        : mc.level.dimension() != going.to();
-  }
-
-  private static void arrive(ClientGameTestContext game, String name) {
-    game.waitFor(LookAround::isThere, WAIT_TICKS);
-    game.waitTicks(60);
-    shoot(game, "start-" + name);
-    game.runOnClient(Minecraft::disconnectWithSavingScreen);
-    game.waitFor(mc -> mc.getSingleplayerServer() == null, WAIT_TICKS);
-    game.waitTicks(20);
-  }
-
   /** The long streets of every era, each known by its light. */
   private static Map<String, List<StreetPlan>> eras(ClientGameTestContext game, City city) {
     List<CityIcons.Street> shown = game.computeOnClient(mc -> List.copyOf(IconRenderer.streets()));
@@ -2099,7 +1860,7 @@ public final class LookAround implements FabricClientGameTest {
     world.getServer()
         .runOnServer(
             s -> {
-              CityMaps.give(player(s), CityMaps.id(player(s).level().dimension()), "city");
+              CityMaps.turn(player(s), CityMaps.id(player(s).level().dimension()), "city", true);
               player(s).setGameMode(GameType.CREATIVE);
             });
     game.waitFor(mc -> slot(mc) >= 0);
@@ -2362,7 +2123,7 @@ public final class LookAround implements FabricClientGameTest {
     world
         .getServer()
         .runOnServer(
-            s -> CityMaps.give(player(s), CityMaps.id(player(s).level().dimension()), "city"));
+            s -> CityMaps.turn(player(s), CityMaps.id(player(s).level().dimension()), "city", true));
     game.waitFor(mc -> slot(mc) >= 0);
     game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot(mc)));
     StreetPlan side = world.getServer().computeOnServer(s -> crossing(city(s)));
@@ -2467,7 +2228,7 @@ public final class LookAround implements FabricClientGameTest {
     try (TestSingleplayerContext again = save.open()) {
       boolean back = again.getServer().computeOnServer(LookAround::inCity);
       if (!back) throw new AssertionError("Quit in a city, came back somewhere else");
-      again.getServer().runOnServer(s -> CityTravel.goHome(player(s)));
+      again.getServer().runOnServer(s -> leave(player(s)));
       again.getServer().waitFor(s -> !inCity(s));
       CodeCityMod.LOG.info("LOOK quit in a city, came back to it, and still got home");
     }
@@ -2526,5 +2287,95 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(40);
     }
     game.takeScreenshot(TestScreenshotOptions.of("look-" + name).withSize(1600, 1000));
+  }
+
+  /** Back to the normal world, which only a test comes from. */
+  private static void leave(ServerPlayer player) {
+    player.teleportTo(player.level().getServer().overworld(), 0, 100, 0, Set.of(), 0, 0, true);
+  }
+
+  /** A new CodeCity world, from the lobby into a repo and back, by its own gates and dialog. */
+  private static void lobby(ClientGameTestContext game, String repo) {
+    try (TestSingleplayerContext world =
+        game.worldBuilder()
+            .adjustSettings(
+                w ->
+                    w.setWorldType(
+                        w.getNormalPresetList().stream()
+                            .filter(
+                                t ->
+                                    t.preset().unwrapKey().orElseThrow().identifier()
+                                        .equals(CodeCityMod.id("codecity")))
+                            .findFirst()
+                            .orElseThrow()))
+            .create()) {
+      game.waitFor(mc -> !IconRenderer.streets().isEmpty(), WAIT_TICKS);
+      game.waitTicks(60);
+      shoot(game, "lobby-arrival");
+      game.runOnClient(
+          mc -> {
+            if (!CityWorlds.isLobby(mc.level)) throw new AssertionError("not in the lobby");
+          });
+      world.getServer().runOnServer(s -> into(player(s), Lobby.ADD));
+      game.waitFor(mc -> mc.gui.screen() != null, WAIT_TICKS);
+      game.waitTicks(10);
+      shoot(game, "lobby-asks");
+      click(game, w -> w instanceof EditBox);
+      game.getInput().typeChars(repo);
+      game.waitTick();
+      shoot(game, "lobby-typed");
+      click(game, w -> w.getMessage().getString().equals("Go there"));
+      world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
+      game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
+      game.waitTicks(60);
+      Vec3 at = game.computeOnClient(mc -> mc.player.position());
+      go(world, at, 0, 0);
+      game.waitTicks(20);
+      shoot(game, "lobby-way-back");
+      world.getServer().runOnServer(s -> into(player(s), Lobby.BACK));
+      world.getServer().waitFor(s -> !inCity(s));
+      game.waitTicks(100);
+      shoot(game, "lobby-back");
+      fly(game, world, 0, 45, 20, 180, 35);
+      game.waitTicks(40);
+      shoot(game, "lobby-above");
+    }
+  }
+
+  /** Clicks something on the open screen with the mouse, also what is inside a scrolling part. */
+  private static void click(ClientGameTestContext game, Predicate<AbstractWidget> which) {
+    double[] at =
+        game.computeOnClient(
+            mc -> {
+              AbstractWidget w = within(mc.gui.screen()).filter(which).findFirst().orElseThrow();
+              var window = mc.getWindow();
+              double scale = (double) window.getScreenWidth() / window.getGuiScaledWidth();
+              return new double[] {
+                (w.getX() + w.getWidth() / 2.0) * scale, (w.getY() + w.getHeight() / 2.0) * scale
+              };
+            });
+    game.getInput().setCursorPos(at[0], at[1]);
+    game.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+    game.waitTick();
+  }
+
+  private static Stream<AbstractWidget> within(ContainerEventHandler all) {
+    return all.children().stream()
+        .flatMap(
+            c ->
+                Stream.concat(
+                    c instanceof AbstractWidget w ? Stream.of(w) : Stream.empty(),
+                    c instanceof ContainerEventHandler more ? within(more) : Stream.empty()));
+  }
+
+  private static void into(ServerPlayer player, String way) {
+    BlockPos at =
+        CodeCityMod.services(player.level().getServer())
+            .worlds().city(player.level().dimension()).orElseThrow()
+            .portals().ways().entrySet().stream()
+            .filter(e -> e.getValue().equals(way) && e.getKey().getY() == CityBuildings.STREET)
+            .findFirst().orElseThrow().getKey();
+    player.teleportTo(
+        player.level(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), 0, 0, true);
   }
 }

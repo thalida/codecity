@@ -50,11 +50,6 @@ come with wear, and a new street never looks older than its card says.
 `tools/sparkles.py` holds the shapes of the allays' sparkles. There are few on purpose, as many
 different ones look messy, so authors share them. Change them there and run `just mc-sparkles`: the mod counts how many the picture has.
 
-## The nautilus
-
-`tools/ride.py` draws the shell, saddle and crystals of the nautilus people ride. Change it there and run
-`just mc-ride`, or `just mc-ride build/ride.png '#8a5cd6'` to also see the pictures with a saddle of that color.
-
 ## Backs and sides
 
 `tools/backs.py` makes a building's back plain and its sides a little plainer, so you can tell

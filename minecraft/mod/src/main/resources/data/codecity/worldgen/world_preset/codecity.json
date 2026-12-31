@@ -1,0 +1,11 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "codecity:city",
+      "generator": {
+        "type": "codecity:lobby",
+        "biome": "codecity:city"
+      }
+    }
+  }
+}

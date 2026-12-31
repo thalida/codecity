@@ -44,7 +44,7 @@
     },
     "MARKER_SIZE": {
       "kind": "slider",
-      "default": 16,
+      "default": 11,
       "label": "Map marker size",
       "tip": "How big the arrow that shows where you are is. The whole map is 128 tall.",
       "min": 2,
@@ -53,7 +53,7 @@
     },
     "MARKER_COLOR": {
       "kind": "color",
-      "default": "#ff3b3b",
+      "default": "#fff6c9",
       "label": "Map marker color",
       "tip": "The color of that arrow. A bright one stands out from trees and buildings."
     },
@@ -1787,59 +1787,80 @@
       "step": 1
     }
   },
-  "GUESTS": {
-    "FLY": {
-      "kind": "toggle",
-      "default": false,
-      "label": "Fly in cities",
-      "tip": "Lets everyone fly on their own while they are in a city, in any game mode. In creative you always can."
+  "LOBBY": {
+    "STREET": {
+      "kind": "slider",
+      "default": 11,
+      "label": "Lobby street width",
+      "tip": "How many blocks wide the street in the lobby is.",
+      "min": 5,
+      "max": 21,
+      "step": 1
+    },
+    "FIRST": {
+      "kind": "slider",
+      "default": 16,
+      "label": "First gates",
+      "tip": "How many blocks down the lobby's street the first gates are.",
+      "min": 10,
+      "max": 48,
+      "step": 1
     },
     "APART": {
-      "kind": "toggle",
-      "default": true,
-      "label": "Leave your game alone",
-      "tip": "Nothing in a city hurts you, makes you hungry or uses up your things. You leave exactly as you came."
+      "kind": "slider",
+      "default": 22,
+      "label": "Between gates",
+      "tip": "How many blocks it is from the middle of one repo's gate to the next on the same side.",
+      "min": 12,
+      "max": 48,
+      "step": 1
+    },
+    "DEEP": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Behind a gate",
+      "tip": "How many blocks deep the ground behind each repo's gate is.",
+      "min": 4,
+      "max": 32,
+      "step": 1
+    },
+    "LEAST": {
+      "kind": "slider",
+      "default": 7,
+      "label": "Narrowest gate",
+      "tip": "How many blocks wide the gate of a small repo is. Others are as wide as their city's main street.",
+      "min": 5,
+      "max": 15,
+      "step": 1
+    },
+    "DOOR_HIGH": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Portal height",
+      "tip": "How many blocks high the portal is in a gate with nothing over it.",
+      "min": 3,
+      "max": 16,
+      "step": 1
+    },
+    "FRAME": {
+      "kind": "block",
+      "default": "minecraft:crying_obsidian",
+      "label": "Frame of the way back",
+      "tip": "What the portal back to the lobby is framed with, in every city."
     }
   },
-  "RIDE": {
-    "SHOWN": {
+  "GUESTS": {
+    "HUNGER": {
+      "kind": "toggle",
+      "default": false,
+      "label": "Get hungry",
+      "tip": "Whether anyone gets hungry in a CodeCity world. There is no food in a city."
+    },
+    "GIFTS": {
       "kind": "toggle",
       "default": true,
-      "label": "Nautilus to ride",
-      "tip": "Everyone gets a nautilus that swims through the air. It waits where they arrive, and a key calls it from anywhere (V, unless they change it in Minecraft's controls)."
-    },
-    "SIZE": {
-      "kind": "slider",
-      "default": 1,
-      "label": "Nautilus size",
-      "tip": "How big the nautilus is. At 1 it is as big as Minecraft's own.",
-      "min": 0.5,
-      "max": 2,
-      "step": 0.05
-    },
-    "SPEED": {
-      "kind": "slider",
-      "default": 12,
-      "label": "Nautilus speed",
-      "tip": "How many blocks the nautilus swims in a second. You run about 6.",
-      "min": 3,
-      "max": 40,
-      "step": 1
-    },
-    "DASH": {
-      "kind": "slider",
-      "default": 12,
-      "label": "Nautilus dash",
-      "tip": "How many blocks further a full dash takes it. Hold jump and let go to dash. At 0 it can't.",
-      "min": 0,
-      "max": 40,
-      "step": 1
-    },
-    "COLOR": {
-      "kind": "color",
-      "default": "#8a5cd6",
-      "label": "Saddle color",
-      "tip": "The color of the cloth under the saddle."
+      "label": "Wings and rocket",
+      "tip": "Everyone who comes into the lobby gets wings that never wear out and a rocket that never runs out, if they don't have them."
     }
   },
   "CITY_NAME": {
@@ -2137,26 +2158,6 @@
       "min": 0,
       "max": 32,
       "step": 1
-    }
-  },
-  "WALKING": {
-    "BIG_STREETS": {
-      "kind": "slider",
-      "default": 0.15,
-      "label": "Run faster on big streets",
-      "tip": "How much faster you run on a city's widest streets. 1 is twice as fast. Narrower streets get less, and the narrowest none. Walking and flying stay as they are.",
-      "min": 0,
-      "max": 1.5,
-      "step": 0.05
-    },
-    "EASE": {
-      "kind": "slider",
-      "default": 0.6,
-      "label": "Time to speed up",
-      "tip": "How many seconds it takes to reach the full speed of a wider street, so the change is smooth.",
-      "min": 0,
-      "max": 3,
-      "step": 0.1
     }
   },
   "ARRIVAL_GLOW": {

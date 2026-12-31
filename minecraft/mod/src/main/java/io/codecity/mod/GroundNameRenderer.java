@@ -154,7 +154,7 @@ public final class GroundNameRenderer {
     pose.rotate(Axis.XP.rotation((float) (-Math.PI / 2)));
     int fill = SettingsLoader.streetNameColor();
     new FloatingLabel(
-            on.icon(), on.isMain() ? FileCard.gemColor() : ARGB.opaque(fill), size * symbol, on.name(), size, fill,
+            on.icon(), on.isMain() || on.isGate() ? FileCard.gemColor() : ARGB.opaque(fill), size * symbol, on.name(), size, fill,
             SettingsLoader.streetNameOutline())
         .write(frame, look.opacity() * clear);
     pose.popPose();

@@ -1,5 +1,8 @@
 package io.codecity.mod;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.CityMap;
@@ -35,24 +38,32 @@ public final class CityMaps {
   private static final int SIZE = 128;
   private static final Map<Integer, Byte> NEAREST = new ConcurrentHashMap<>();
 
+  /** Slow for a big city, and the same for everyone who comes to it. */
+  private static final LoadingCache<CityDrawing, CityMap> MAPS =
+      CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(CityMaps::draw));
+  private static final LoadingCache<CityMap, byte[]> PICTURES =
+      CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(CityMaps::paint));
+
   private CityMaps() {}
 
   /** Counted down from the top, far from the numbers a world gives its own maps. */
   static MapId id(ResourceKey<Level> world) {
-    return new MapId(Integer.MAX_VALUE - CityWorlds.number(world));
+    return new MapId(Integer.MAX_VALUE - 1 - CityWorlds.number(world));
   }
 
   static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
+    return new CityMapSent(world, id(world), MAPS.getUnchecked(drawing));
+  }
+
+  private static CityMap draw(CityDrawing drawing) {
     // You can walk past the land that is the city's own, and the map goes along.
     Relief relief = drawing.ground().relief((int) SettingsLoader.mapDistance());
     Map<CityStreet, CityStreets.Entrance> streets = new HashMap<>();
     drawing.streets().entrances().forEach(e -> streets.put(e.street().street(), e));
-    CityMap map =
-        CityMap.of(
-            drawing.city(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
-            s -> streets.containsKey(s) ? era(streets.get(s).badge()) : era(Badge.NONE),
-            s -> streets.containsKey(s) ? streets.get(s).wear() : 0, relief);
-    return new CityMapSent(world, id(world), map);
+    return CityMap.of(
+        drawing.city(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
+        s -> streets.containsKey(s) ? era(streets.get(s).badge()) : era(Badge.NONE),
+        s -> streets.containsKey(s) ? streets.get(s).wear() : 0, relief);
   }
 
   private static int era(Badge badge) {
@@ -68,8 +79,12 @@ public final class CityMaps {
     return shows.defaultMapColor().col;
   }
 
-  /** The city's picture in the colors a Minecraft map has. Slow for a big city. */
+  /** The city's picture in the colors a Minecraft map has. */
   static byte[] picture(CityMap map) {
+    return PICTURES.getUnchecked(map).clone();
+  }
+
+  private static byte[] paint(CityMap map) {
     int[] dots = map.picture(SIZE, CityMap.GRASS);
     byte[] colors = new byte[dots.length];
     for (int i = 0; i < dots.length; i++)
@@ -111,20 +126,6 @@ public final class CityMaps {
     player.level().setMapData(id(world), fresh);
   }
 
-  /**
-   * Takes cities' maps from a player, who gets a new one on each visit.
-   *
-   * @param but the one to leave, or null
-   */
-  static void takeBack(ServerPlayer player, MapId but) {
-    var inventory = player.getInventory();
-    for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-      ItemStack item = inventory.getItem(slot);
-      if (isOne(item) && !item.get(DataComponents.MAP_ID).equals(but))
-        inventory.setItem(slot, ItemStack.EMPTY);
-    }
-  }
-
   /** Whether it's a city's map, not one of the game's own. */
   public static boolean isOne(ItemStack item) {
     return isOne(item.get(DataComponents.MAP_ID));
@@ -134,18 +135,21 @@ public final class CityMaps {
     return id != null && id.id() > Integer.MAX_VALUE / 2;
   }
 
-  /** Puts a map in an empty slot, unless the player already carries one of this city. */
-  static void give(ServerPlayer player, MapId id, String city) {
-    var inventory = player.getInventory();
-    if (inventory.contains(s -> id.equals(s.get(DataComponents.MAP_ID)))) return;
-    if (inventory.getFreeSlot() < 0) {
-      player.sendSystemMessage(
-          Component.literal("No room for the city's map. Empty a slot and visit again"));
-      return;
-    }
+  /**
+   * Turns the map a player carries to where they are now.
+   *
+   * @param gives whether they get one if they have none
+   */
+  static void turn(ServerPlayer player, MapId id, String city, boolean gives) {
+    boolean has = false;
+    for (ItemStack item : player.getInventory())
+      if (isOne(item)) {
+        show(item, id, city);
+        has = true;
+      }
+    if (has || !gives || !SettingsLoader.givesMap()) return;
     ItemStack map = new ItemStack(Items.FILLED_MAP);
-    map.set(DataComponents.MAP_ID, id);
-    map.set(DataComponents.ITEM_NAME, Component.literal("Map of " + city));
+    show(map, id, city);
     map.set(
         DataComponents.LORE,
         new ItemLore(
@@ -154,6 +158,11 @@ public final class CityMaps {
                         (SettingsLoader.mapReveal() > 0 ? "Fills in as you walk. " : "")
                             + "Right-click for all of it")
                     .withStyle(ChatFormatting.GRAY))));
-    inventory.add(map);
+    player.getInventory().add(map);
+  }
+
+  private static void show(ItemStack map, MapId id, String city) {
+    map.set(DataComponents.MAP_ID, id);
+    map.set(DataComponents.ITEM_NAME, Component.literal("Map of " + city));
   }
 }

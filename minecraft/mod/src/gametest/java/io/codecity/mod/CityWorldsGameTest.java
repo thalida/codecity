@@ -42,7 +42,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -60,7 +59,6 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -113,61 +111,6 @@ public class CityWorldsGameTest {
   /** Past the city's own refusal to change. */
   private static void put(ServerLevel level, BlockPos at, Block block) {
     level.getChunkAt(at).setBlockState(at, block.defaultBlockState(), Block.UPDATE_CLIENTS);
-  }
-
-  @GameTest
-  public void nobodyChangesACity(GameTestHelper helper) {
-    MinecraftServer server = server(helper);
-    ServerLevel level = worlds(helper).open(TestCities.save(server, "kept", "one-file"));
-    BlockPos ground = BlockPos.containing(CityTravel.arrival(level).at()).below();
-    BlockState before = level.getBlockState(ground);
-    BlockState above = level.getBlockState(ground.above());
-    helper.assertFalse(before.isAir(), "Nothing there");
-    TestPlayer player = TestPlayer.join(server);
-    player.setGameMode(GameType.CREATIVE);
-    player.teleportTo(
-        level, ground.getX() + 0.5, ground.getY() + 1, ground.getZ() + 0.5, Set.of(), 0, 0, true);
-
-    player.gameMode.destroyBlock(ground);
-    helper.assertValueEqual(level.getBlockState(ground), before, "after breaking it");
-    BlockHitResult top =
-        new BlockHitResult(Vec3.atCenterOf(ground), Direction.UP, ground, false);
-    for (Item item : List.of(Items.STONE, Items.FLINT_AND_STEEL, Items.LAVA_BUCKET, Items.TNT))
-      player.gameMode.useItemOn(
-          player, level, new ItemStack(item), InteractionHand.MAIN_HAND, top);
-    helper.assertValueEqual(level.getBlockState(ground.above()), above, "after building on it");
-    level.explode(
-        null, ground.getX(), ground.getY() + 1, ground.getZ(), 8, true,
-        Level.ExplosionInteraction.TNT);
-    helper.assertValueEqual(level.getBlockState(ground), before, "after blowing it up");
-    player.leave();
-    helper.succeed();
-  }
-
-  /** Every way there is to open one, with the real packs' own doors. */
-  @GameTest(maxTicks = 1200)
-  public void nothingInACityOpens(GameTestHelper helper) {
-    MinecraftServer server = server(helper);
-    ServerLevel city = worlds(helper).open(TestCities.save(server, "shut", "one-file"));
-    ServerLevel normal = helper.getLevel();
-    TestPlayer player = TestPlayer.join(server);
-    BlockPos away = helper.absolutePos(new BlockPos(1, 1, 1));
-    for (Block block :
-        List.of(
-            Blocks.IRON_DOOR, Blocks.DARK_OAK_DOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.OAK_FENCE_GATE)) {
-      BlockPos at = new BlockPos(-20, 5, 0);
-      put(city, at, block);
-      BlockState shut = city.getBlockState(at);
-      use(player, city, at);
-      city.setBlock(at, shut.setValue(BlockStateProperties.OPEN, true), Block.UPDATE_ALL);
-      helper.assertValueEqual(city.getBlockState(at), shut, "in a city");
-    }
-    normal.setBlock(away, Blocks.OAK_FENCE_GATE.defaultBlockState(), Block.UPDATE_ALL);
-    use(player, normal, away);
-    helper.assertTrue(
-        normal.getBlockState(away).getValue(BlockStateProperties.OPEN), "Shut in the normal world");
-    player.leave();
-    helper.succeed();
   }
 
   /** The game joins these to their neighbors once a chunk is live. */
@@ -385,15 +328,26 @@ public class CityWorldsGameTest {
   }
 
   @GameTest
-  public void otherDimensionsUntouched(GameTestHelper helper) {
-    ServerLevel overworld = server(helper).overworld();
+  public void inCreativePeopleCanBuildInACity(GameTestHelper helper) {
+    MinecraftServer server = server(helper);
+    ServerLevel city = worlds(helper).open(TestCities.save(server, "built", "one-file"));
+    BlockPos ground = BlockPos.containing(CityTravel.arrival(city).at()).below();
+    TestPlayer player = TestPlayer.join(server);
+    player.setGameMode(GameType.CREATIVE);
+    player.teleportTo(
+        city, ground.getX() + 0.5, ground.getY() + 1, ground.getZ() + 0.5, Set.of(), 0, 0, true);
+    BlockPos next = ground.east(2);
+    BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(next), Direction.UP, next, false);
+    player.gameMode.useItemOn(
+        player, city, new ItemStack(Items.STONE), InteractionHand.MAIN_HAND, top);
+    helper.assertTrue(city.getBlockState(next.above()).is(Blocks.STONE), "Can't build");
+    player.gameMode.destroyBlock(next.above());
+    helper.assertTrue(city.getBlockState(next.above()).isAir(), "Can't break");
+    put(city, next.above(), Blocks.OAK_FENCE_GATE);
+    use(player, city, next.above());
     helper.assertTrue(
-        overworld.dimensionTypeRegistration().is(BuiltinDimensionTypes.OVERWORLD),
-        "The overworld's type changed");
-    helper.assertValueEqual(overworld.getMinY(), -64, "overworld's lowest block");
-    helper.assertFalse(
-        overworld.getChunkSource().getGenerator() instanceof CityChunkGenerator,
-        "The overworld is a city");
+        city.getBlockState(next.above()).getValue(BlockStateProperties.OPEN), "Can't open");
+    player.leave();
     helper.succeed();
   }
 
@@ -451,7 +405,6 @@ public class CityWorldsGameTest {
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);
     helper.assertValueEqual(CityIcons.CODEC.decode(wire), sent, "what arrived");
-    helper.assertTrue(worlds(helper).city(Level.OVERWORLD).isEmpty(), "A city in the overworld");
     helper.succeed();
   }
 

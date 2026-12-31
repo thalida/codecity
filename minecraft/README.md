@@ -44,8 +44,7 @@ just mc-look owner/repo bar # compares the locator bar with what is really ahead
 just mc-look owner/repo point # only what cards, outlines, names and allays do as you look at things
 just mc-look owner/repo sky # only the sky
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era
-just mc-look owner/repo start # go in from the title screen, twice
-just mc-look owner/repo start /a/save # the same with a copy of a save an older mod made
+just mc-look owner/repo lobby # a new CodeCity world, from the lobby into the repo and back
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
 just mc-update              # put the mod in the Modrinth app on this Mac
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
@@ -56,19 +55,26 @@ just mc-export-check        # fail if that is out of date
 The mod asks codecity.io for scans. To use a CodeCity on your own computer, add
 `-Dcodecity.server=http://localhost:<port>` to the game's Java arguments.
 
-In the game, operators can use:
+## In the game
 
-| Command                           | Does                                                                         |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| `/codecity visit <repo> [branch]` | Builds the repo's city as it is now and enters it, or joins whoever is in it |
-| `/codecity rebuild`               | Builds the city you are in again, for everyone there                         |
-| `/codecity home`                  | Back to where you came from (anyone can)                                     |
-| `/codecity list`                  | Names the cities in this save (anyone can)                                   |
+CodeCity is a world type: pick it under World Type when you create a world, or set
+`level-type=codecity:codecity` in a new server's `server.properties`. Such a world has no Overworld,
+Nether or End. It starts in a lobby, with a gate for each repo that was added and one that adds a
+repo. A portal in each city leads back.
 
-A city never touches your own game. Nothing there hurts anyone or uses up
-what they carry. Health, hunger and effects go back to what they were
-when you leave, and the city's map stays behind. Once the last person has left, the
-city's world is deleted. Only its layout and where everyone has been are kept.
+Playing there is normal Minecraft, with these rules of our own:
+
+- Nobody gets hungry.
+- Whoever comes into the lobby gets wings, a rocket that never runs out and a map, whichever
+  they don't have. The map shows wherever they are.
+- Only bats live in a city, around its oldest buildings.
+- Cities are for exploring: who plays in Survival is in Adventure mode there. The lobby is for
+  building, and keeps what people build.
+- A city is built again when someone comes to it and nobody else is there. Anything left in it is
+  gone.
+
+The rest are Minecraft's own game rules, which `WorldRules` sets once when the world is new, so
+`/gamerule` can change any of them.
 
 ## The building packs
 
@@ -214,7 +220,7 @@ thicker the more worn they are. `CityLife` ranks a city's streets by how long th
 the newest hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
 for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
-Lamps glow in the color a pack gives them (`light`), and wide streets are faster to walk (`StreetPace`).
+Lamps glow in the color a pack gives them (`light`).
 
 **The sky changes** slowly by the world's own clock (`SkyChange`), so everyone in a city sees the same
 one: the river of stars brightens while the other stars fade, and back. The `SKY_CHANGE` settings say how much and how
@@ -223,20 +229,17 @@ fast.
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved.
 
-**A nautilus to ride** swims through the air (`Ride`), as nobody flies on their own unless they are in
-creative. Everyone has one (`CityRides`): it waits where they arrive, and a key (V) calls it. The `RIDE` settings
-set its size, speed, dash and color, and `GUESTS.FLY` lets everyone fly after all. It is an animal of the mod's own
-that uses Minecraft's model, so any other nautilus stays as it is. `just mc-ride` draws it (`studio/tools/ride.py`).
-
 **The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
 drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the
 oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
 settings change all of it.
 
-**The gem button** in the title screen's row of icons (`CitiesScreen`) takes a repo or a city visited before, and goes
-straight in (`StartInCity`). All of them share one world the mod keeps, in the folder `codecity-cities`.
-A visit always builds the city again, so that world lives through updates. `VisitedCities` gathers the list
-from every world, only reading them, and keeps it in `codecity/visited.json`.
+**The lobby** is laid out as a small city without buildings (`Lobby`): a street, and a side street with a
+gate for each repo in the style, width and wear of that city's main street (`RepoFront`, saved with the city). So
+streets, names, cards and the map work there as they do in a city. Gates keep their order, so none ever moves. When
+a repo is added, `CityLobby` changes only the blocks that are still as it drew them. `Portals` fills each
+gate with Minecraft's own portal block, and `CityTravel` takes whoever goes through. `AddRepo` asks for a repo in
+one of Minecraft's dialogs. The `LOBBY` settings change its sizes.
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
 does it, with grass and flowers but no water, trees or animals. `Plains` brings it level with what
@@ -251,8 +254,6 @@ that has some. The drawings bring their own curbs, and `CityStreets` leaves thos
 and where streets meet. It also puts a style's `thing` pieces, like carts or parcel lockers,
 beside its roads, clear of doors and with room to walk.
 
-**Nobody can change a city,** in any game mode: `CityWorlds` and `CodeCityMod` refuse it.
-
 ## Why it is the way it is
 
 **Every city is its own world.** Nothing is next door, so a city can grow as much
@@ -260,7 +261,7 @@ as it needs. Minecraft has no public way to add a world to a running server, so
 `MinecraftServerAccessor` reaches in for the list of worlds and `CityWorlds`
 builds one the way `MinecraftServer.createLevels` does. Check both first when
 updating Minecraft. All saved cities open as the server starts, because a player
-whose world isn't open yet is sent to the overworld.
+whose world isn't open yet is sent to the lobby.
 
 **Nothing is added to a registry that is sent to players,** so people without the
 mod can join a server that has it. That rules out new blocks, items and entities.
@@ -283,7 +284,4 @@ with the Modrinth app and it sets up an instance with Minecraft, Fabric, Fabric
 API and the mod. When you update Fabric API, update `fabric_api_modrinth_id` in
 `gradle.properties` too.
 
-**Before removing the mod**, everyone should run `/codecity home`. Minecraft puts
-a player whose world is missing in the overworld at the same coordinates, which
-can be inside stone. If the mod is still there and only the city is gone, it
-sends them home by itself.
+A CodeCity world needs the mod: without it, Minecraft can't open the world.
