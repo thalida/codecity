@@ -18,7 +18,8 @@
     "MapRendererMixin",
     "MapRenderStateMixin",
     "SkyRendererMixin",
-    "WorldBorderRendererMixin"
+    "WorldBorderRendererMixin",
+    "WorldOpenFlowsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

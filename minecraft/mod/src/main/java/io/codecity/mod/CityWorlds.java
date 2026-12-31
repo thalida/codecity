@@ -35,6 +35,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import org.apache.commons.io.FileUtils;
 
@@ -91,6 +92,11 @@ public final class CityWorlds {
   static ServerLevel home(MinecraftServer server) {
     ServerLevel lobby = server.getLevel(HOME);
     return lobby == null ? server.overworld() : lobby;
+  }
+
+  /** Whether a world that isn't open, or not made yet, is of the CodeCity type. */
+  public static boolean isOurs(WorldDimensions places) {
+    return places.get(Registries.levelToLevelStem(HOME)).isPresent();
   }
 
   /** Whether this is any place of CodeCity's. */
