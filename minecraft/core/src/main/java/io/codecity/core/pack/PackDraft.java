@@ -25,7 +25,7 @@ public final class PackDraft {
 
   private static final String FREQUENCY = "often";
   private static final String PART = "part";
-  private static final String EDITS = "edits";
+  private static final String ERA = "era";
   private static final String PATCH = "patch";
   private static final String SURE = "sure";
 
@@ -416,13 +416,13 @@ public final class PackDraft {
         });
   }
 
-  /** How many edits a file needs to get this pack, or nothing if it isn't used yet. */
-  public Optional<Integer> edits() {
-    return pack.has(EDITS) ? Optional.of(pack.get(EDITS).getAsInt()) : Optional.empty();
+  /** Its era's place among those of all packs, or nothing if cities don't use it yet. */
+  public Optional<Integer> era() {
+    return pack.has(ERA) ? Optional.of(pack.get(ERA).getAsInt()) : Optional.empty();
   }
 
-  public void setEdits(Optional<Integer> edits) {
-    setBlocks(EDITS, edits);
+  public void setEra(Optional<Integer> era) {
+    setBlocks(ERA, era);
   }
 
   private static JsonObject range(int from, int to) {

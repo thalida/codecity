@@ -23,8 +23,8 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 
 /**
- * Keeps a city apart from each player's own game: they can fly, nothing there hurts them or uses up
- * what they carry, and they leave exactly as they came.
+ * Keeps a city apart from each player's own game: nothing there hurts them or uses up what they
+ * carry, they may be let to fly, and they leave exactly as they came.
  */
 public final class CityGuests {
   private static final int FULL = 20;
@@ -77,6 +77,16 @@ public final class CityGuests {
     return CityWorlds.isCity(level.dimension()) && SettingsLoader.citiesAreApart();
   }
 
+  /** Someone who quit in a city that let them fly may be back in one that doesn't. */
+  static void joined(ServerPlayer player) {
+    if (player.hasAttached(GIVEN)) likeTheirMode(player);
+  }
+
+  private static void likeTheirMode(ServerPlayer player) {
+    player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
+    player.onUpdateAbilities();
+  }
+
   static void tick(ServerPlayer player) {
     if (CityWorlds.isCity(player.level().dimension())) inside(player);
     else outside(player);
@@ -105,10 +115,7 @@ public final class CityGuests {
   }
 
   private static void outside(ServerPlayer player) {
-    if (player.removeAttached(GIVEN) != null) {
-      player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
-      player.onUpdateAbilities();
-    }
+    if (player.removeAttached(GIVEN) != null) likeTheirMode(player);
     Before was = player.removeAttached(BEFORE);
     if (was == null) return;
     player.removeAllEffects();

@@ -26,8 +26,6 @@ final class StreetSounds {
   /** As far as the game plays its own sounds, in blocks. */
   private static final double HEARD_FROM = 16;
   private static final int TICKS = 20;
-  /** How much of the way to its new loudness the hum gets each tick. */
-  private static final float EASE = 0.05f;
 
   private static Hum hum;
   private static int creaks;
@@ -49,7 +47,8 @@ final class StreetSounds {
 
     @Override
     public void tick() {
-      volume = Mth.lerp(EASE, volume, wanted);
+      double ease = CityLife.ease(SettingsLoader.streetSoundFade());
+      volume = (float) Mth.lerp(ease, volume, wanted);
     }
   }
 

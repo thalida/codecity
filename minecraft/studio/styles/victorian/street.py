@@ -256,9 +256,9 @@ def high_street():
 
 
 def tiles(x, z):
-    """A round of pale and dark floor tiles in a stone rim."""
+    """A round of pale floor tiles in a dark ring and a stone rim."""
     n = octagon(x, z)
-    return None if n > 3 else KERB if n == 3 else TILE if (x + z) % 2 else SLATE
+    return None if n > 3 else KERB if n == 3 else SLATE if n == 2 else TILE
 
 
 def avenue():
@@ -315,7 +315,7 @@ def avenue():
 
 
 def crossing():
-    return square(lambda a, b: KERB if a == b == 4 else SETT if min(a, b) == 2 else BRICK, KERB, CURB)
+    return square(lambda a, b: KERB if a == b == 4 else BRICK, KERB, CURB)
 
 
 def doorway():
@@ -585,7 +585,7 @@ ROWS = gem_rows("concrete") | {
     "lane": mossy(["mud_bricks"], [("mud_bricks", 65), ("coarse_dirt", 35)], [("mud_bricks", 30), ("coarse_dirt", 70)]),
     "road": mossy(["bricks"], [("bricks", 75), ("mud_bricks", 25)], [("bricks", 45), ("mud_bricks", 55)]),
     "road middle": STONES,
-    "road edge": {"patch": 1, 0: ["smooth_stone"], 50: [("smooth_stone", 60), ("andesite", 40)], 100: [("smooth_stone", 15), ("andesite", 45), ("mossy_cobblestone", 40)]},
+    "road edge": {"patch": 3, 0: ["smooth_stone"], 50: [("smooth_stone", 60), ("andesite", 40)], 100: [("smooth_stone", 15), ("andesite", 45), ("mossy_cobblestone", 40)]},
     "pale tiles": mossy(["polished_diorite"], [("polished_diorite", 80), ("diorite", 20)], [("polished_diorite", 30), ("diorite", 70)]),
     "dark tiles": mossy(["polished_blackstone"], [("polished_blackstone", 80), ("blackstone", 20)], [("polished_blackstone", 40), ("blackstone", 60)]),
     "lamp foot": {},
@@ -627,16 +627,15 @@ ROWS = gem_rows("concrete") | {
     },
     **overgrown(),
 }
-# What the palettes for one part of the era have instead: rough stone among the first bricks, cream edges by the last.
+# What the palettes for one part of the era have instead: rough stone beside the first bricks, cream edges by the last.
 PARTS = {
     "Early": {
-        "road": mossy([("bricks", 75), ("cobblestone", 25)], [("bricks", 65), ("cobblestone", 35)], [("bricks", 45), ("cobblestone", 55)]),
-        "road edge": {"patch": 1, 0: [("cobblestone", 60), ("stone_bricks", 40)], 50: [("cobblestone", 45), ("stone_bricks", 25), ("mossy_cobblestone", 30)], 100: [("cobblestone", 25), ("mossy_cobblestone", 75)]},
+        "road edge": {"patch": 3, 0: [("cobblestone", 60), ("stone_bricks", 40)], 50: [("cobblestone", 45), ("stone_bricks", 25), ("mossy_cobblestone", 30)], 100: [("cobblestone", 25), ("mossy_cobblestone", 75)]},
         "gate copper": {"patch": 2, 0: ["deepslate_tiles"], 50: [("deepslate_tiles", 72), ("cracked_deepslate_tiles", 28)], 100: [("deepslate_tiles", 40), ("cracked_deepslate_tiles", 60)]},
         "curb": {"patch": 2, 0: ["cobblestone_slab"], 50: [("cobblestone_slab", 65), ("mossy_cobblestone_slab", 35)], 100: [("cobblestone_slab", 30), ("mossy_cobblestone_slab", 70)]},
     },
     "Late": {
-        "road edge": {"patch": 1, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]},
+        "road edge": {"patch": 3, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 40), ("sandstone", 60)]},
         "gate copper": {"patch": 2, 0: ["waxed_oxidized_cut_copper"], 50: [("waxed_oxidized_cut_copper", 80), ("dark_prismarine", 20)], 100: [("waxed_oxidized_cut_copper", 55), ("dark_prismarine", 45)]},
     },
 }

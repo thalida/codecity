@@ -12,13 +12,15 @@ package io.codecity.core.settings;
  * @param down how many degrees someone has to look down to see it after that
  * @param off how many blocks from a street they can be
  * @param opacity from 0 to 1
+ * @param growsFrom from this many blocks up it grows, so it stays as big to the eye
+ * @param fade how many seconds it takes to come and go
+ * @param slides how fast it gets to a new place, in shares of the way a second
+ * @param givesWay it goes once the name over the entrance is this share of its size to the eye
  */
 public record GroundName(
     double size, double room, double screen, double ahead, double below, double stays,
-    double down, double off, double opacity) {
-  /** From this many blocks up it grows, so it stays as big to the eye. */
-  private static final double GROWS_FROM = 5;
-
+    double down, double off, double opacity, double growsFrom, double fade, double slides,
+    double givesWay) {
   /** Someone who picks this many seconds always sees it. */
   private static final double ALWAYS = 60;
 
@@ -41,6 +43,6 @@ public record GroundName(
 
   /** How tall it is at most for someone this far above the road. */
   public double seenFrom(double up) {
-    return size * Math.max(1, up / GROWS_FROM);
+    return size * Math.max(1, up / growsFrom);
   }
 }

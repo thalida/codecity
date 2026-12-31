@@ -59,6 +59,7 @@ public final class CodeCityMod implements ModInitializer {
       Map<UUID, ResourceKey<Level>> shown,
       Map<ResourceKey<Level>, Discoveries> discoveries,
       CityBats bats,
+      CityRides rides,
       Set<UUID> accompanied) {}
 
   private static volatile Services services;
@@ -79,6 +80,7 @@ public final class CodeCityMod implements ModInitializer {
     OldLantern.register();
     WildPlants.register();
     CityGuests.register();
+    CityRides.register();
     CityPictures.register();
     Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("city"), CityChunkGenerator.CODEC);
     PayloadTypeRegistry.clientboundPlay()
@@ -124,7 +126,10 @@ public final class CodeCityMod implements ModInitializer {
         (entity, level) -> {
           if (entity instanceof ServerPlayer)
             services(level.getServer()).worlds().entered(level);
-          else services(level.getServer()).bats().loaded(entity);
+          else {
+            services(level.getServer()).bats().loaded(entity);
+            services(level.getServer()).rides().loaded(entity);
+          }
         });
     PayloadTypeRegistry.clientboundPlay().register(FriendsSent.TYPE, FriendsSent.CODEC);
     ServerPlayConnectionEvents.JOIN.register(
@@ -166,6 +171,7 @@ public final class CodeCityMod implements ModInitializer {
         new HashMap<>(),
         new HashMap<>(),
         new CityBats(),
+        new CityRides(),
         new HashSet<>());
   }
 }

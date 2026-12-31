@@ -51,8 +51,8 @@ def nbt(data):
     return value(kind)
 
 
-def pixels(png):
-    """The average color of a texture's solid pixels."""
+def decode(png):
+    """A texture's rows of pixels, each a color and how solid it is."""
     at, idat, palette, clear = 8, b"", None, b""
     while at < len(png):
         n, kind = struct.unpack_from(">I4s", png, at)
@@ -68,7 +68,7 @@ def pixels(png):
         at += 12 + n
     raw, many = zlib.decompress(idat), {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[mode]
     row, step = (w * many * depth + 7) // 8, max(1, many * depth // 8)
-    last, total, count = bytearray(row), [0, 0, 0], 0
+    last, out = bytearray(row), []
     for y in range(h):
         kind, line = raw[y * (row + 1)], bytearray(raw[y * (row + 1) + 1 : (y + 1) * (row + 1)])
         for i in range(row):
@@ -78,6 +78,7 @@ def pixels(png):
             near = min((abs(p - a), 0, a), (abs(p - b), 1, b), (abs(p - c), 2, c))[2]
             line[i] = (line[i] + (0, a, b, (a + b) // 2, near)[kind]) & 255
         last = line
+        out.append([])
         for x in range(w):
             if depth < 8:
                 v = line[x * depth // 8] >> (8 - depth - x * depth % 8) & ((1 << depth) - 1)
@@ -90,9 +91,14 @@ def pixels(png):
                 rgb, a = (v, v, v), line[x * step + step // 2] if mode == 4 else 255
             else:
                 rgb, a = line[x * step : x * step + 3], line[x * step + 3] if mode == 6 else 255
-            if a > 100:
-                total, count = [t + c for t, c in zip(total, rgb)], count + 1
-    return tuple(t // max(count, 1) for t in total)
+            out[-1].append((tuple(rgb), a))
+    return out
+
+
+def pixels(png):
+    """The average color of a texture's solid pixels."""
+    solid = [rgb for line in decode(png) for rgb, a in line if a > 100]
+    return tuple(sum(c) // len(solid) for c in zip(*solid)) if solid else (0, 0, 0)
 
 
 class Colors:
@@ -109,6 +115,10 @@ class Colors:
     def find(self, name):
         if "leaves" in name or name in ("grass_block", "fern", "short_grass"):
             return (74, 104, 48)
+        return next((pixels(self.jar.read(f)) for f in self.files(name)), (200, 0, 200))
+
+    def files(self, name):
+        """The textures a block's top may have, likeliest first."""
         base = next((name[: -len(s)] for s in SHAPES if name.endswith(s)), name)
         tries = [name, base, base + "s", base + "_planks", base + "_block", base.replace("stained_glass", "concrete")]
         tries += [base.removeprefix("smooth_") + "_top", base.removeprefix("smooth_") + "_block_bottom", base + "_side"]
@@ -116,8 +126,7 @@ class Colors:
             for end in ("", "_top", "_front"):
                 f = f"assets/minecraft/textures/block/{t}{end}.png"
                 if f in self.names:
-                    return pixels(self.jar.read(f))
-        return (200, 0, 200)
+                    yield f
 
 
 def seen(blocks, size, way):

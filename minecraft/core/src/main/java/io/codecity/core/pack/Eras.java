@@ -1,5 +1,6 @@
 package io.codecity.core.pack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,6 +12,20 @@ import java.util.List;
 public record Eras(List<Integer> from) {
   /** The part of an era where nothing is known, and for what borrows from another era. */
   public static final double MIDDLE = 50;
+
+  /**
+   * As many eras as there are packs for, each about as many times longer than the one before it.
+   *
+   * @param last how many weeks take a file to the last one
+   */
+  public static Eras spaced(int many, int last) {
+    List<Integer> from = new ArrayList<>();
+    for (int i = 0; i < many; i++) {
+      int at = (int) Math.round(Math.pow(Math.max(1, last), (double) i / Math.max(1, many - 1)));
+      from.add(i == 0 ? at : Math.max(at, from.getLast() + 1));
+    }
+    return new Eras(List.copyOf(from));
+  }
 
   /** The place in the list of the style for a file. One nobody counted is as good as new. */
   public int style(Integer edits) {

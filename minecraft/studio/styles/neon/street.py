@@ -38,10 +38,10 @@ def lit(wide, entrance, middle=False):
         if off == 0 or near == 0:
             return KERB
         if off == 1:  # none in the single row that fills up a road, or they would run together
-            return LINE if (near - entrance) % 4 == 2 else DARK
+            return LINE if (near - entrance) % 8 == 4 else DARK
         if near in (1, 2):
             return STRIPE if off % 2 == 0 else DARK
-        return STRIPE if middle and off == wide // 2 and (near - entrance) % 4 in (1, 2) else DARK
+        return STRIPE if middle and off == wide // 2 and (near - entrance) % 8 in (3, 4, 5) else DARK
 
     return ground
 
@@ -180,13 +180,8 @@ def avenue_end():
 
 
 def crossing():
-    """Zebra stripes on every side."""
-
-    def ground(a, b):
-        near, along = min(a, b), max(a, b)
-        return STRIPE if near in (1, 2) and along > 2 and along % 2 == 0 else DARK
-
-    return square(ground, KERB, CURB)
+    """Plain dark ground with a light in its middle."""
+    return square(lambda a, b: LINE if a == b == 4 else DARK, KERB, CURB)
 
 
 def doorway():
@@ -365,14 +360,14 @@ ROWS = gem_rows("concrete") | {
     "site post": {"patch": 2, 0: ["polished_blackstone"], 100: [("polished_blackstone", 40), ("cobbled_deepslate", 60)]},
     "site goods": {"patch": 2, 0: ["amethyst_block"], 100: [("amethyst_block", 45), ("tuff", 55)]},
     "road": mossy(
-        [("polished_deepslate", 45), ("gray_concrete", 30), ("deepslate_tiles", 25)],
-        [("polished_deepslate", 30), ("gray_concrete", 25), ("deepslate_tiles", 25), ("cobbled_deepslate", 20)],
-        [("polished_deepslate", 10), ("gray_concrete", 15), ("deepslate_tiles", 20), ("cobbled_deepslate", 55)],
+        ["polished_deepslate"],
+        [("polished_deepslate", 70), ("cobbled_deepslate", 30)],
+        [("polished_deepslate", 35), ("cobbled_deepslate", 65)],
         0.6,
     ),
     "road edge": {100: [("black_concrete", 70), ("cobbled_deepslate", 30)]},
     "road light": bulbs("sea_lantern"),
-    "road paint": {"patch": 1, 50: [("light_gray_concrete", 65), ("andesite", 35)], 100: [("light_gray_concrete", 20), ("andesite", 40), ("cobbled_deepslate", 40)]},
+    "road paint": {"patch": 3, 50: [("light_gray_concrete", 65), ("andesite", 35)], 100: [("light_gray_concrete", 20), ("andesite", 40), ("cobbled_deepslate", 40)]},
     "lamp post": {},
     "lamp arm": {},
     "street lamp": bulbs("sea_lantern"),

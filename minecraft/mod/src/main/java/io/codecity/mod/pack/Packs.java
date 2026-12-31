@@ -5,6 +5,7 @@ import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Timeline;
+import io.codecity.core.settings.SettingsLoader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -23,10 +24,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The packs cities are built from, by the edits a file needs for each, fewest first. A pack without
- * a number of edits isn't used.
+ * The packs cities are built from, by their eras, oldest first. A pack without an era isn't used.
  */
-public record Packs(Eras eras, List<List<BuildingPack>> styles) {
+public record Packs(List<List<BuildingPack>> styles) {
   private static final Logger LOG = LoggerFactory.getLogger("CodeCity");
   private static final String PACK = "codecity/pack";
   private static final String JSON = ".json";
@@ -41,13 +41,18 @@ public record Packs(Eras eras, List<List<BuildingPack>> styles) {
               try {
                 BuildingPack pack = pack(data, blocks, id, file);
                 pack.draft()
-                    .edits()
+                    .era()
                     .ifPresent(n -> found.computeIfAbsent(n, k -> new ArrayList<>()).add(pack));
               } catch (IOException | RuntimeException e) {
                 LOG.error("Can't read the building pack {}", id, e);
               }
             });
-    return new Packs(new Eras(List.copyOf(found.keySet())), List.copyOf(found.values()));
+    return new Packs(List.copyOf(found.values()));
+  }
+
+  /** In how many weeks a file has to be edited for each. */
+  public Eras eras() {
+    return isEmpty() ? Timeline.NONE.eras() : Eras.spaced(styles.size(), SettingsLoader.lastEra());
   }
 
   private static BuildingPack pack(
@@ -81,14 +86,14 @@ public record Packs(Eras eras, List<List<BuildingPack>> styles) {
     List<Badge> all = new ArrayList<>();
     for (List<BuildingPack> style : styles)
       all.add(style.getFirst().draft().badge(all.size()));
-    return isEmpty() ? Timeline.NONE : new Timeline(all, eras);
+    return isEmpty() ? Timeline.NONE : new Timeline(all, eras());
   }
 
   public boolean isEmpty() {
     return styles.isEmpty();
   }
 
-  /** The pack for a file in this style. Packs for as many edits share its files evenly. */
+  /** The pack for a file in this style. Packs of the same era share its files evenly. */
   public BuildingPack pack(int style, long file) {
     return Choose.one(styles.get(style), p -> 1, file, 4).orElseThrow();
   }

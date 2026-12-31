@@ -29,13 +29,13 @@ def lamp(r, x, z, inward):
 
 
 def slabs(entrance):
-    """Slabs four long with a seam between them, and a light in the edge at every seam."""
+    """Slabs eight long with a seam between them, and a light in the edge at every seam."""
 
     def ground(off, near):
-        seam = near > entrance and (near - entrance) % 4 == 0
+        seam = near > entrance and (near - entrance) % 8 == 0
         if off == 0:
             return SPOT if seam or near == 0 else EDGE
-        return SEAM if seam or near == 0 or off == 3 else SLAB
+        return SEAM if seam or near == 0 else SLAB
 
     return ground
 
@@ -193,7 +193,7 @@ def avenue():
 
 
 def crossing():
-    return square(lambda a, b: SPOT if a == b == 2 else SEAM if 3 in (a, b) else SLAB, EDGE, CURB)
+    return square(lambda a, b: SPOT if a == b == 2 else SLAB, EDGE, CURB)
 
 
 def doorway():
@@ -318,7 +318,7 @@ def plaza():
             return FLOOR[side] if far > 4 else FLOOR[(side + 4) % 8]
         if abs(x) == 3:
             return SPOT if z % 4 == 1 else SEAM
-        return SEAM if abs(x) > 3 and z % 6 == 0 else SLAB
+        return SLAB
 
     r = court(rounded(6), ground, EDGE, CURB)
     for x, z in ((1, 7), (1, 17), (4, 26)):
@@ -435,7 +435,7 @@ ROWS = gem_rows("concrete") | {
     "site goods": {"patch": 2, 0: ["light_gray_concrete"], 100: [("light_gray_concrete", 45), ("andesite", 55)]},
     "road": mossy(["light_gray_concrete"], [("light_gray_concrete", 70), ("andesite", 30)], [("light_gray_concrete", 35), ("andesite", 65)], 0.8),
     "road line": {50: [("smooth_stone", 65), ("stone", 35)], 100: [("smooth_stone", 20), ("stone", 35), ("cobblestone", 45)]},
-    "road edge": {"patch": 1, 50: PALE[0], 100: PALE[1]},
+    "road edge": {"patch": 3, 50: PALE[0], 100: PALE[1]},
     "ground light": bulbs("sea_lantern"),
     "lamp post": {},
     "lamp arm": {},

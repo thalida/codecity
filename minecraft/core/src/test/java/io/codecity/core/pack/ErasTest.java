@@ -43,6 +43,18 @@ class ErasTest {
   }
 
   @Test
+  void erasSpaceThemselvesOutEachLongerThanTheLast() {
+    assertEquals(List.of(1, 2, 3, 6, 12), Eras.spaced(5, 12).from());
+    for (int many = 1; many < 9; many++) {
+      List<Integer> from = Eras.spaced(many, 12).from();
+      assertEquals(many, from.size());
+      for (int i = 1; i < many; i++) assertTrue(from.get(i) > from.get(i - 1));
+      if (many > 1) assertEquals(12, from.getLast());
+    }
+    assertEquals(List.of(1, 2, 3), Eras.spaced(3, 1).from());
+  }
+
+  @Test
   void oneStyleIsForEveryFile() {
     Eras one = new Eras(List.of(4));
     assertEquals(0, one.style(0));

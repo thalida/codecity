@@ -76,7 +76,7 @@ class BuildingColorsTest {
   }
 
   private static String python(String color) {
-    PaletteSettings own = new PaletteSettings(90, 0.5, 0, P.hueByExtension(), Map.of(".py", color));
+    PaletteSettings own = new PaletteSettings(P.aging(), 0, P.hueByExtension(), Map.of(".py", color));
     return BuildingColors.color(".py", own);
   }
 
@@ -85,17 +85,6 @@ class BuildingColorsTest {
     for (String type :
         List.of("", ".", ".nobody-knows", ".\u6f22\u5b57", ".\ud83d\ude00", "Makefile"))
       assertTrue(BuildingColors.families().contains(BuildingColors.color(type, P)), type);
-  }
-
-  @Test
-  void recencyCurve() {
-    assertEquals(1.0, BuildingColors.recency(NOW.toString(), NOW, 90), 1e-9);
-    assertEquals(
-        0.5, BuildingColors.recency(NOW.minus(90, ChronoUnit.DAYS).toString(), NOW, 90), 1e-9);
-    assertEquals(
-        1.0, BuildingColors.recency(NOW.plus(9, ChronoUnit.DAYS).toString(), NOW, 90), 1e-9);
-    assertEquals(0.5, BuildingColors.recency(null, NOW, 90));
-    assertEquals(0.5, BuildingColors.recency("yesterday-ish", NOW, 90));
   }
 
   @Test

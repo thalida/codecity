@@ -5,11 +5,10 @@ package io.codecity.core.settings;
  *
  * @param amount how much it changes, from 0, never, to 1
  * @param minutes how long it takes to come round
+ * @param stars how much the other stars change next to the river, from 0 to 1
+ * @param fog the same for the fog
  */
-public record SkyChange(double amount, double minutes) {
-  /** Next to the aurora's, how much the stars and the fog change. */
-  private static final double STARS = 0.6;
-  private static final double FOG = 0.3;
+public record SkyChange(double amount, double minutes, double stars, double fog) {
   /** So the fog doesn't always come with the same sky. */
   private static final double FOG_LASTS = 1.7;
 
@@ -18,11 +17,11 @@ public record SkyChange(double amount, double minutes) {
   }
 
   public double stars(double seconds) {
-    return 1 - amount * STARS * wave(seconds, 1);
+    return 1 - amount * stars * wave(seconds, 1);
   }
 
   public double fog(double seconds) {
-    return 1 + amount * FOG * wave(seconds, FOG_LASTS);
+    return 1 + amount * fog * wave(seconds, FOG_LASTS);
   }
 
   private double wave(double seconds, double lasts) {

@@ -210,14 +210,22 @@ final class Card {
    * @param more what comes after the words in the color of facts
    * @param size how big it is, as a share of the card's other text
    * @param bar goes here instead of words, or null
+   * @param heading whether it says what the lines under it are about, from the left edge on
    */
-  record Row(Mark mark, String says, String more, int color, double size, Bar bar) {
+  record Row(
+      Mark mark, String says, String more, int color, double size, Bar bar, boolean heading) {
     static Row of(Bar bar) {
-      return new Row(null, "", "", 0, 1, bar);
+      return new Row(null, "", "", 0, 1, bar, false);
     }
 
     static Row of(String says, int color, double size) {
-      return new Row(null, says, "", color, size, null);
+      return new Row(null, says, "", color, size, null, false);
+    }
+
+    static Row heading(String says) {
+      return new Row(
+          null, says, "", SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize(), null,
+          true);
     }
 
     /** What the card is for: its size, its place, its dates and whatever else there is to know. */
@@ -227,7 +235,7 @@ final class Card {
 
     /** The main thing about a part of a card, and what there is to know about it. */
     static Row main(Mark mark, String says, String more) {
-      return new Row(mark, says, more, SettingsLoader.fileCardInk(), 1, null);
+      return new Row(mark, says, more, SettingsLoader.fileCardInk(), 1, null, false);
     }
 
     /** @param room how long it can be, in the font's own pixels. What comes after stays whole */
@@ -235,7 +243,7 @@ final class Card {
       if (bar != null) return this;
       Font font = Minecraft.getInstance().font;
       String fits = Shortened.of(says, room - font.width(more), font::width);
-      return new Row(mark, fits, more, color, size, null);
+      return new Row(mark, fits, more, color, size, null, heading);
     }
 
     private void draw(GuiGraphicsExtractor g, int wide) {
@@ -286,17 +294,19 @@ final class Card {
   }
 
   /** A card's lines where they go, and how much room they take. */
-  private record Laid(Mark icon, List<Placed> lines, int high) {
+  private record Laid(Mark icon, int iconY, List<Placed> lines, int high) {
     /** @param most how long a line can be. One that is longer loses its middle */
     static Laid of(Side side, double most, double text) {
       Font font = Minecraft.getInstance().font;
-      int apart = (int) Math.round(LINE * SettingsLoader.fileCardRoom());
+      int between = (int) Math.round(LINE * SettingsLoader.fileCardLines());
+      int apart = between + (int) Math.round(LINE * SettingsLoader.fileCardRoom());
       List<Placed> lines = new ArrayList<>();
       int y = 0;
       for (List<Row> part : side.parts) {
         if (part.isEmpty()) continue;
         if (y > 0) y += apart;
         for (Row row : part) {
+          if (row != part.getFirst()) y += between;
           float bigger = beside(row.size, text);
           Row fits = row.within(most / bigger);
           lines.add(new Placed(fits, bigger, y, row.high(bigger)));
@@ -305,8 +315,10 @@ final class Card {
         // Every part ends with its letters, so the room after each is the same.
         y -= LINE - font.lineHeight;
       }
+      // Next to the first line that is about the thing itself.
+      int icon = lines.stream().filter(p -> !p.row.heading).findFirst().map(Placed::y).orElse(0);
       return new Laid(
-          side.icon, lines, 2 * EDGE + Math.max(side.icon == null ? 0 : COLUMN, y));
+          side.icon, icon, lines, 2 * EDGE + Math.max(side.icon == null ? 0 : icon + COLUMN, y));
     }
 
     /** Leaves out the last lines of its longest part until it is no higher than this. */
@@ -329,7 +341,7 @@ final class Card {
       g.pose().pushMatrix();
       panel(g, wide, high);
       g.pose().translate(EDGE, EDGE);
-      if (icon != null) icon.draw.accept(g);
+      if (icon != null) at(g, 0, iconY, 1, icon.draw);
       for (Placed p : lines) {
         Mark mark = p.row.mark;
         if (mark != null) {
@@ -338,7 +350,7 @@ final class Card {
           at(g, (COLUMN - mark.size) / 2f, p.y + over, 1, mark.draw);
         }
         at(
-            g, COLUMN + GAP, p.y + (p.row.bar == null ? (p.high - LINE * p.bigger) / 2 : 0),
+            g, p.row.heading ? 0 : COLUMN + GAP, p.y + (p.row.bar == null ? (p.high - LINE * p.bigger) / 2 : 0),
             p.row.bar == null ? p.bigger : 1,
             to -> p.row.draw(to, wide - 2 * EDGE - COLUMN - GAP));
       }

@@ -1,5 +1,6 @@
 package io.codecity.core.city;
 
+import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.layout.LayoutEngine;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -13,15 +14,18 @@ import java.util.Set;
 /**
  * What a folder's street looks like and its card says, from everything in it at any depth.
  *
- * @param age of its latest edit, from 0 (just now) towards 100
+ * @param age how worn its street is, from 0 to 100: as much as most of its buildings
+ * @param why what made it that worn
  * @param created the day its first file was saved, or null if nobody knows
  * @param edited the day of its latest edit, or null if nobody knows
  * @param folders how many there are with any files
  */
-public record FolderFacts(double age, Long created, Long edited, int files, int folders) {
+public record FolderFacts(
+    double age, Why why, Long created, Long edited, int files, int folders) {
   /** Adds up one folder's files. */
   private static final class Sum {
-    private double age = Double.MAX_VALUE;
+    private final Map<Integer, Integer> many = new HashMap<>();
+    private final Map<Integer, Double> ages = new HashMap<>();
     private Long created;
     private Long edited;
     private int files;
@@ -29,7 +33,9 @@ public record FolderFacts(double age, Long created, Long edited, int files, int 
 
     private void add(CityBuilding b) {
       files++;
-      age = Math.min(age, b.age());
+      int worn = WearWords.of(b.age()).ordinal();
+      many.merge(worn, 1, Integer::sum);
+      ages.merge(worn, b.age(), Double::sum);
       Long first = b.facts().created();
       if (first != null)
         created = created == null ? first : Long.valueOf(Math.min(created, first));
@@ -37,13 +43,19 @@ public record FolderFacts(double age, Long created, Long edited, int files, int 
       if (last != null) edited = edited == null ? last : Long.valueOf(Math.max(edited, last));
     }
 
-    private FolderFacts facts() {
-      return new FolderFacts(age, created, edited, files, folders.size());
+    private FolderFacts facts(double near) {
+      MostCommon most = MostCommon.of(many, near, false);
+      double age = ages.get(most.step()) / many.get(most.step());
+      return new FolderFacts(age, most.why(), created, edited, files, folders.size());
     }
   }
 
-  /** By folder. One without any files isn't there. */
-  public static Map<String, FolderFacts> of(Collection<CityBuilding> files) {
+  /**
+   * By folder. One without any files isn't there.
+   *
+   * @param near what a building counts for next to how worn it is, from 0 to 1
+   */
+  public static Map<String, FolderFacts> of(Collection<CityBuilding> files, double near) {
     Map<String, Sum> sums = new HashMap<>();
     for (CityBuilding b : files) {
       List<String> below = new ArrayList<>();
@@ -57,13 +69,13 @@ public record FolderFacts(double age, Long created, Long edited, int files, int 
       } while (!at.equals(LayoutEngine.ROOT_PATH));
     }
     Map<String, FolderFacts> out = new HashMap<>();
-    sums.forEach((path, sum) -> out.put(path, sum.facts()));
+    sums.forEach((path, sum) -> out.put(path, sum.facts(near)));
     return out;
   }
 
   /** A folder with no files, which looks like the one it's in. */
   FolderFacts empty() {
-    return new FolderFacts(age, created, null, 0, 0);
+    return new FolderFacts(age, Why.PARENT, created, null, 0, 0);
   }
 
   public List<String> contents() {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.FileFacts;
+import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
@@ -57,10 +58,10 @@ class StreetErasTest {
   @Test
   void aStreetSaysWhyItHasItsStyle() {
     style(0.5, 4, 3, 3);
-    assertEquals(StreetEras.Why.NEAR, new StreetEras(files, ERAS, 0.5).why("a"));
+    assertEquals(MostCommon.Why.NEAR, new StreetEras(files, ERAS, 0.5).why("a"));
     StreetEras plain = new StreetEras(files, ERAS, 0);
-    assertEquals(StreetEras.Why.COMMON, plain.why("a"));
-    assertEquals(StreetEras.Why.PARENT, plain.why("a/empty"));
+    assertEquals(MostCommon.Why.COMMON, plain.why("a"));
+    assertEquals(MostCommon.Why.PARENT, plain.why("a/empty"));
     assertEquals(null, new StreetEras(List.of(), ERAS, 0).why("a"));
   }
 

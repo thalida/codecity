@@ -26,7 +26,7 @@ class SettingsLoaderTest {
         s.tiers().stream().map(LayoutSettings.Tier::minDescendants).toList());
 
     PaletteSettings p = SettingsLoader.paletteDefaults();
-    assertEquals(90, p.halfLifeDays());
+    assertEquals(90, p.aging().half());
     assertEquals(52, p.hueByExtension().get(".py"));
   }
 

@@ -48,11 +48,11 @@ import net.minecraft.world.phys.Vec3;
  */
 @Environment(EnvType.CLIENT)
 public final class FileCard {
-  /** What a tree is called as its commit gets older. */
+  /** What a tree is called as its commit gets older, where the last is only for a full bar. */
   private static final List<String> GROWTH = List.of("Sapling", "Young", "Full grown");
-  /** Evenly over the shares of commits that allays grow with. */
+  /** How big an allay is, evenly over the shares of commits that allays grow with. */
   private static final List<String> ALLAYS =
-      List.of("Small allay", "Medium allay", "Large allay");
+      List.of("small", "medium", "large");
 
   private static final int WHITE = 0xFFFFFFFF;
   /** How far from the edge of the screen cards are. */
@@ -94,7 +94,7 @@ public final class FileCard {
 
   private static void look(Minecraft mc) {
     List<CityIcons.Icon> city = IconRenderer.inCity();
-    boolean flying = mc.player != null && mc.player.getAbilities().flying;
+    boolean flying = mc.player != null && CityRides.isAloft(mc.player);
     double most = SettingsLoader.fileCardDistance(flying);
     Entity eye = mc.getCameraEntity();
     if (city != seenIn || city.isEmpty()) in = 0;
@@ -233,7 +233,7 @@ public final class FileCard {
     double slide = SettingsLoader.fileCardSlide();
     double first = out(in, slide);
     // From up in the air there is no way to its front to follow.
-    boolean flying = mc.player.getAbilities().flying;
+    boolean flying = CityRides.isAloft(mc.player);
     Timeline eras = IconRenderer.here() == null ? Timeline.NONE : IconRenderer.here().eras();
     List<Card.Side> cards =
         switch (shown) {
@@ -355,7 +355,10 @@ public final class FileCard {
             "Building",
             List.of(
                 era(eras, file.badge(), file.facts().edits(), null),
-                wear(file.badge(), file.age(), file.facts().edited()), last)));
+                wear(
+                    file.badge(), file.age(),
+                    FileFacts.untouched(file.facts().edited(), LocalDate.now())),
+                last)));
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
@@ -373,7 +376,7 @@ public final class FileCard {
             "Street",
             List.of(
                 era(eras, s.looks().badge(), null, s.looks().why()),
-                wear(s.looks().badge(), s.looks().wear(), s.facts().edited()),
+                wear(s.looks().badge(), s.looks().wear(), s.facts().why().says()),
                 fog
                     ? List.of(Card.Row.main(null, "Fog", why("left alone longest")))
                     : List.of())));
@@ -415,7 +418,7 @@ public final class FileCard {
   private static List<Card.Row> about(
       String kind, List<String> name, String before, String path, List<String> facts, int room) {
     List<Card.Row> out = new ArrayList<>();
-    if (SettingsLoader.fileCardKind()) out.add(header(kind));
+    if (SettingsLoader.fileCardKind()) out.add(Card.Row.heading(kind));
     for (String l : name)
       out.add(Card.Row.of(l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
     ToDoubleFunction<String> width = Minecraft.getInstance().font::width;
@@ -482,9 +485,9 @@ public final class FileCard {
 
   /**
    * @param age how worn it looks, from 0 to 100
-   * @param edited the day of its last edit, or null if nobody knows
+   * @param reason what made it that, or null if nobody knows
    */
-  private static List<Card.Row> wear(Badge of, double age, Long edited) {
+  private static List<Card.Row> wear(Badge of, double age, String reason) {
     if (of.equals(Badge.NONE) || !SettingsLoader.fileCardWear()) return List.of();
     WearWords now = WearWords.of(age);
     int fresh = SettingsLoader.fileCardFresh();
@@ -501,7 +504,7 @@ public final class FileCard {
     out.add(
         Card.Row.main(
             Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(),
-            why(FileFacts.untouched(edited, LocalDate.now()))));
+            why(reason)));
     out.add(Card.Row.of(new Card.Bar(steps, age / 100)));
     return out;
   }
@@ -518,15 +521,15 @@ public final class FileCard {
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     boolean wide = look.share(tree.grown(), tree.width()) >= 0.5;
-    int at = Math.min(GROWTH.size() - 1, (int) (tree.grown() * GROWTH.size()));
+    int at = (int) (tree.grown() * (GROWTH.size() - 1));
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();
     List<Card.Step> steps = new ArrayList<>();
     for (int i = 0; i < GROWTH.size(); i++)
       steps.add(
           new Card.Step(
-              ARGB.srgbLerp(i / (GROWTH.size() - 1f), first, last), (double) i / GROWTH.size(),
-              i - at));
+              ARGB.srgbLerp(i / (GROWTH.size() - 1f), first, last),
+              i / (GROWTH.size() - 1.0), i - at));
     Card.Mark leaf =
         snowy ? Card.Mark.under(leaves, look.litter(tree.when(), 0.5)) : Card.Mark.item(leaves);
     return List.of(
@@ -551,21 +554,16 @@ public final class FileCard {
     for (String who : names.subList(0, Math.min(most, names.size()))) {
       int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
       int commits = Allays.commits(who);
-      String made = commits == 0 ? null : FileFacts.count(commits, "commit");
+      String made = commits == 0 ? null : FileFacts.count(commits, "total commit");
       out.add(
           List.of(
               Card.Row.main(
                   Card.Mark.allay(Allays.color(who)), who,
-                  BETWEEN + ALLAYS.get(big) + why(made))));
+                  why(made) + BETWEEN + ALLAYS.get(big))));
     }
     if (names.size() > most)
       out.add(List.of(Card.Row.fact("and " + (names.size() - most) + " more")));
     return out;
-  }
-
-  /** What the lines under it are about. */
-  private static Card.Row header(String about) {
-    return Card.Row.of(about, SettingsLoader.fileCardTitle(), SettingsLoader.fileCardKindSize());
   }
 
   /** The parts that have lines, under one header for all of them. */
@@ -573,7 +571,7 @@ public final class FileCard {
     List<List<Card.Row>> out = new ArrayList<>(parts);
     out.removeIf(List::isEmpty);
     if (!out.isEmpty() && SettingsLoader.fileCardKind())
-      out.set(0, Stream.concat(Stream.of(header(about)), out.getFirst().stream()).toList());
+      out.set(0, Stream.concat(Stream.of(Card.Row.heading(about)), out.getFirst().stream()).toList());
     return out;
   }
 }

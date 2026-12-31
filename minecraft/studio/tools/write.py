@@ -1,7 +1,7 @@
 """write.py OUT : writes a style's pack files (labels, palettes, buildings) the way the editor saves them, from pk/."""
 import heapq,gzip,hashlib,multiprocessing,re,struct,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
-sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,EDITS=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','EDITS'))
+sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,ERA=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','ERA'))
 from backs import plain
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 # ---- the few tag kinds a building needs
@@ -261,8 +261,8 @@ SHAPED={l for l,rows in MOSS.items() if all('mossy_' in r[100][-1][0] for r in r
 # The file's own wall, going mossy beside a bush.
 OVERGROWN={0:['wall color'],50:[('wall color',85),('mossy_stone_bricks',15)],100:[('wall color',45),('moss_block',20),('mossy_cobblestone',20),('mossy_stone_bricks',15)]}
 def main(version):
-    pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'edits':EDITS,'palettes':{}}
-    if EDITS is None: del pack['edits']
+    pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'era':ERA,'palettes':{}}
+    if ERA is None: del pack['era']
     for i,p in enumerate(PALETTES.values()): p['blocks'].update({**DIMS,**{'mossy '+l:rows[i] for l,rows in MOSS.items()},'mossy wall':OVERGROWN})
     for p in PALETTES.values(): p['blocks'].update({l:swept(l,tidy(p['blocks'][l])) for l in ROADS if PATHS.match(l) and l in p['blocks']}); p['lights']={**LIGHTS,**p.get('lights',{})}
     for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}

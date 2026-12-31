@@ -272,7 +272,7 @@ public final class Allays {
       Vector3f foot = foot(n);
       for (Path path : paths(n.what().tree(), look)) {
         fly(frame, look, now, clear, lit, path, foot);
-        trail(sparkles, look, now, n.away(), clear * look.trailLight(lit), path, foot);
+        trail(sparkles, look, now, n.away(), clear * look.trailLight(lit), lit, path, foot);
       }
     }
     var to = frame.submitNodeCollector();
@@ -373,9 +373,10 @@ public final class Allays {
   /** Sparkles stay where an allay left them, and go out in the order it did. */
   private static void trail(
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now, double away, double seen,
-      Path path, Vector3f foot) {
+      double lit, Path path, Vector3f foot) {
     AllayLook.Trail trail = look.trail(share(path.who));
     if (trail.length() == 0) return;
+    HoverLook hover = SettingsLoader.hover();
     FileIcons.Spot part = look.shapes() ? shape(path.who) : WHOLE;
     int hue = author(path.who).hue();
     double loop = 2 * Math.PI * path.orbit.far();
@@ -409,6 +410,8 @@ public final class Allays {
       int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
       int color = ARGB.opaque(AuthorColors.of(hue + near));
       int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
+      // As the line around the allay itself.
+      if (hover.outline()) own = ARGB.srgbLerp((float) lit, own, ARGB.opaque(hover.color()));
       Identifier picture = look.shapes() ? SHAPES : GLITTER.get((int) (age * GLITTER.size()));
       out.computeIfAbsent(picture, k -> new ArrayList<>())
           .add(new Sparkle(at, half, ARGB.color(clear, own), part));

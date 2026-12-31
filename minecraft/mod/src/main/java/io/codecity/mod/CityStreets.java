@@ -6,6 +6,7 @@ import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.FolderFacts;
+import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
@@ -130,7 +131,7 @@ final class CityStreets {
       Air air = pack == null ? Air.NONE : pack.air();
       Badge badge = pack == null ? Badge.NONE : pack.badge(style);
       double era = (double) style / Math.max(1, packs.styles().size() - 1);
-      StreetEras.Why why = times == null ? null : times.why(path(p));
+      MostCommon.Why why = times == null ? null : times.why(path(p));
       double wear = p.facts().age() * look.wear();
       entrances.add(
           new Entrance(

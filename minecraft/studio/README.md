@@ -50,6 +50,11 @@ come with wear, and a new street never looks older than its card says.
 `tools/sparkles.py` holds the shapes of the allays' sparkles. There are few on purpose, as many
 different ones look messy, so authors share them. Change them there and run `just mc-sparkles`: the mod counts how many the picture has.
 
+## The ghast
+
+`tools/ghast.py` draws the coat and harness of the ghast people ride. Change it there and run
+`just mc-ghast`, or `just mc-ghast build/ghast.png '#8a5cd6'` to also see it with a harness of that color.
+
 ## Backs and sides
 
 `tools/backs.py` makes a building's back plain and its sides a little plainer, so you can tell
@@ -70,6 +75,7 @@ Each style's `boards.py` draws the frames pictures hang in, with `billboard` fro
 ```sh
 just mc-pack-flat build/flat.png neon/plant victorian/avenue
 just mc-pack-corner build/corner.png neon/pod neon/blade
+just mc-pack-roads build/roads.png deco neon:Early # every road from above, new to very worn, and how busy it is
 ```
 
 This draws shipped drawings as flat pictures in seconds: all four sides of a building,

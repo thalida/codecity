@@ -336,13 +336,17 @@ public final class CityTravel {
     if (services.travel().inCity(player.getUUID()) && !inCity(player)) {
       services.stranded().add(player.getUUID());
     }
+    CityGuests.joined(player);
   }
 
   static void tick(MinecraftServer server) {
     CodeCityMod.Services services = CodeCityMod.services(server);
     if (server.getTickCount() % CLOSES_EVERY == 0) services.worlds().closeLeft();
     for (ServerLevel level : server.getAllLevels())
-      if (CityWorlds.isCity(level.dimension())) services.bats().tick(level);
+      if (CityWorlds.isCity(level.dimension())) {
+        services.bats().tick(level);
+        services.rides().tick(level);
+      }
     for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
       if (player.isDeadOrDying()) continue;
       if (services.stranded().remove(player.getUUID())) sendHome(player);

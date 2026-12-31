@@ -164,7 +164,7 @@
     "board frame",
     "board light"
   ],
-  "edits": 12,
+  "era": 5,
   "palettes": {
     "Chrome": {
       "often": 1,
@@ -1243,7 +1243,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -1272,7 +1272,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -1301,7 +1301,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -1330,7 +1330,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -1359,7 +1359,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -1388,7 +1388,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -1417,7 +1417,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -1446,7 +1446,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -1890,33 +1890,17 @@
           "0": [
             {
               "block": "polished_deepslate",
-              "percent": 45
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 30
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 25
+              "percent": 100
             }
           ],
           "50": [
             {
               "block": "polished_deepslate",
-              "percent": 33
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 23
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 23
+              "percent": 69
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 18
+              "percent": 28
             },
             {
               "block": "moss_block",
@@ -1926,19 +1910,11 @@
           "100": [
             {
               "block": "polished_deepslate",
-              "percent": 19
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 12
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 16
+              "percent": 39
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 45
+              "percent": 53
             },
             {
               "block": "moss_block",
@@ -1996,7 +1972,7 @@
           ]
         },
         "road paint": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "light_gray_concrete",
@@ -2229,7 +2205,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -2270,7 +2246,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -5065,7 +5041,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -5094,7 +5070,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -5123,7 +5099,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -5152,7 +5128,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -5181,7 +5157,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -5210,7 +5186,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -5239,7 +5215,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -5268,7 +5244,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -5712,33 +5688,17 @@
           "0": [
             {
               "block": "polished_deepslate",
-              "percent": 45
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 30
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 25
+              "percent": 100
             }
           ],
           "50": [
             {
               "block": "polished_deepslate",
-              "percent": 33
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 23
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 23
+              "percent": 69
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 18
+              "percent": 28
             },
             {
               "block": "moss_block",
@@ -5748,19 +5708,11 @@
           "100": [
             {
               "block": "polished_deepslate",
-              "percent": 19
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 12
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 16
+              "percent": 39
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 45
+              "percent": 53
             },
             {
               "block": "moss_block",
@@ -5818,7 +5770,7 @@
           ]
         },
         "road paint": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "light_gray_concrete",
@@ -6051,7 +6003,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -6092,7 +6044,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -8901,7 +8853,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -8930,7 +8882,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -8959,7 +8911,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -8988,7 +8940,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -9017,7 +8969,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -9046,7 +8998,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -9075,7 +9027,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -9104,7 +9056,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -9548,33 +9500,17 @@
           "0": [
             {
               "block": "polished_deepslate",
-              "percent": 45
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 30
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 25
+              "percent": 100
             }
           ],
           "50": [
             {
               "block": "polished_deepslate",
-              "percent": 33
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 23
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 23
+              "percent": 69
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 18
+              "percent": 28
             },
             {
               "block": "moss_block",
@@ -9584,19 +9520,11 @@
           "100": [
             {
               "block": "polished_deepslate",
-              "percent": 19
-            },
-            {
-              "block": "gray_concrete",
-              "percent": 12
-            },
-            {
-              "block": "deepslate_tiles",
-              "percent": 16
+              "percent": 39
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 45
+              "percent": 53
             },
             {
               "block": "moss_block",
@@ -9670,7 +9598,7 @@
           ]
         },
         "road paint": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "light_gray_concrete",
@@ -9913,7 +9841,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -9954,7 +9882,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",

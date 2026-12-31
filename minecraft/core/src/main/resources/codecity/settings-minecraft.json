@@ -8,7 +8,7 @@
     "FULL_WIDTH_KB": 512
   },
   "STREET_LAYOUT": {
-    "BUILDING_GAP": 0
+    "BUILDING_GAP": 4
   },
   "SCENE": {
     "AURORA_INTENSITY": 0.05,
@@ -69,7 +69,6 @@
     "OPACITY": 1
   },
   "TREES": {
-    "HALF_LIFE_DAYS": 60,
     "WIDTH_AGE_FLOOR": 0.25,
     "CITY_CLEARANCE_PERCENT": 0
   },

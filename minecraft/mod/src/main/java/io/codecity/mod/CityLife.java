@@ -34,9 +34,7 @@ public final class CityLife {
 
   /** The game puts particles no farther from the player than this. */
   private static final double SEEN_FROM = 32;
-  /** How much of the way to its new color the light gets each tick. */
-  private static final double EASE = 0.03;
-  /** What is left of the fog's change when it counts as done. */
+  /** What is left of a change when it counts as done. */
   private static final double DONE = 0.05;
 
   /** By what a pack calls them, or empty where the game has nothing like it. */
@@ -118,8 +116,9 @@ public final class CityLife {
         sum.add(
             ARGB.vector3fFromRGB24(Integer.parseInt(color.substring(1), 16)).mul((float) here));
     }
-    if (all > 0) LIGHT.lerp(sum.div((float) all), lit == 0 ? 1 : (float) EASE);
-    lit = Mth.lerp(EASE, lit, Math.min(1, all));
+    double ease = ease(SettingsLoader.streetLightFade());
+    if (all > 0) LIGHT.lerp(sum.div((float) all), lit == 0 ? 1 : (float) ease);
+    lit = Mth.lerp(ease, lit, Math.min(1, all));
   }
 
   /** What drifts through the air here. Where streets meet it is some of each, by how near they are. */
@@ -185,8 +184,15 @@ public final class CityLife {
         reach == 0
             ? 0
             : breath(eye).map(b -> b.street.fog() * (1 - b.street.away(eye) / reach)).orElse(0.0);
-    double ticks = SettingsLoader.streetFogFade() * SharedConstants.TICKS_PER_SECOND;
-    fog = Mth.lerp(ticks == 0 ? 1 : 1 - Math.pow(DONE, 1 / ticks), fog, thickest * SettingsLoader.streetFog());
+    fog =
+        Mth.lerp(
+            ease(SettingsLoader.streetFogFade()), fog, thickest * SettingsLoader.streetFog());
+  }
+
+  /** How much of what is left of a change happens each tick, for one that takes this long. */
+  static double ease(double seconds) {
+    double ticks = seconds * SharedConstants.TICKS_PER_SECOND;
+    return ticks == 0 ? 1 : 1 - Math.pow(DONE, 1 / ticks);
   }
 
   private static Breath breath(Living s) {

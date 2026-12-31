@@ -30,12 +30,6 @@ public final class GroundNameRenderer {
   private static final double OVER_PLANTS = 1.3;
   /** How far it moves at a time to find room between plants, in blocks. */
   private static final double STEP = 0.5;
-  /** How fast it gets there, in shares of the way a second. */
-  private static final double SLIDES = 6;
-  /** How long a new name takes to show, in seconds. */
-  private static final double SHOWS = 0.3;
-  /** The name over the entrance does instead from this share of its size to the eye. */
-  private static final double AS_BIG = 0.3;
   private static final double NOWHERE = Double.NEGATIVE_INFINITY;
   /** What a curb takes on each side of a road. */
   private static final double CURB = 1;
@@ -143,13 +137,13 @@ public final class GroundNameRenderer {
     }
     double passed = time - last;
     last = time;
-    lies = lies == NOWHERE ? ahead : lies + (ahead - lies) * Math.min(1, passed * SLIDES);
+    lies = lies == NOWHERE ? ahead : lies + (ahead - lies) * Math.min(1, passed * look.slides());
     // The same name twice in view is once too often.
     boolean shows =
         look.isShown(time - since, camera.xRot, above)
-            && !StreetNameRenderer.isRead(on, camera, size / away * AS_BIG);
+            && !StreetNameRenderer.isRead(on, camera, size / away * look.givesWay());
     reads = shows && !above && look.isLookedAt(camera.xRot);
-    clear = Math.clamp(clear + (shows ? passed : -passed) / SHOWS, 0, 1);
+    clear = Math.clamp(clear + (shows ? passed : -passed) / Math.max(0.001, look.fade()), 0, 1);
     if (clear == 0) return;
     Vec3 at = place(eye, yaw, lies, r, sideX, sideZ);
     PoseStack pose = frame.poseStack();

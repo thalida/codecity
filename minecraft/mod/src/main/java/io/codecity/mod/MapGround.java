@@ -15,8 +15,6 @@ final class MapGround {
   private static final int FINEST = 4;
   /** What a square looks at around it, in squares, so small bumps don't show. */
   private static final int[] AROUND = {-2, 0, 2};
-  /** How much of its hills' usual height land needs to look high or low. */
-  private static final double STANDS_OUT = 0.4;
   private static final int MOST_KEPT = 8;
 
   private record Key(Relief relief, MapColors colors, int cell) {}
@@ -37,7 +35,7 @@ final class MapGround {
     colors = key.colors;
     cell = key.cell;
     across = Math.ceilDiv(relief.across() * relief.step(), cell);
-    stands = relief.usual() * STANDS_OUT;
+    stands = relief.usual() * colors.patches();
     painted = new int[across * across];
   }
 

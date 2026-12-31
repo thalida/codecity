@@ -19,7 +19,7 @@ import boards,street
 STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 LEAF='leaf_litter[segment_amount='
-EDITS=1  # in how many weeks a file has to be worked on to get the pack
+ERA=1  # its place among the eras, oldest first
 MORE={'icon':'minecraft:iron_sword','color':'#d98a3a','beside':4,'air':[
     {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.6},
@@ -59,14 +59,14 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'pond':{100:['mud']},
  'path':{'patch':3,0:[('dirt_path',70),('gravel',15),('coarse_dirt',15)],50:[('dirt_path',35),('gravel',20),('coarse_dirt',30),('moss_block',15)],100:[('dirt_path',20),('gravel',20),('coarse_dirt',30),('moss_block',30)]},
  'path edge':{'patch':2,0:[('dirt_path',35),('coarse_dirt',35),('grass_block',30)],50:[('dirt_path',10),('coarse_dirt',35),('grass_block',55)],100:[('coarse_dirt',35),('grass_block',65)]},
- 'road':{'patch':3,0:[('packed_mud',10),(CO,55),(AN,25),('gravel',10)],50:[('packed_mud',10),(CO,35),(AN,15),('gravel',10),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
- 'road edge':{'patch':1,0:[(SB,45),(CO,55)],50:[(SB,25),(CO,30),(CB,25),(MB,20)],100:[(SB,10),(CO,10),(CB,30),(MB,50)]},
+ 'road':{'patch':3,0:[(CO,65),(AN,25),('gravel',10)],50:[(CO,40),(AN,20),('gravel',10),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
+ 'road edge':{'patch':3,0:[(SB,45),(CO,55)],50:[(SB,25),(CO,30),(CB,25),(MB,20)],100:[(SB,10),(CO,10),(CB,30),(MB,50)]},
  'road middle':{'patch':1,0:[(SB,45),(CO,30),(AN,25)],50:[(SB,25),(CO,20),(AN,15),(CB,25),(MC,15)],100:[(SB,10),(CO,10),(AN,10),(CB,25),(MC,45)]},
  # Moss blocks are part of the road itself, and moss carpet lies over and around them. They share a patch size and moss comes
  # last in each list, so both come up in the same spots. The leaves between the carpet let the lower moss show.
  'road moss':{'patch':3,0:['air'],50:[('air',80),('moss_carpet',20)],100:[('air',50),('moss_carpet',50)]},
  'edge moss':{'patch':3,0:['air'],50:[('air',65),('moss_carpet',35)],100:[('air',30),('moss_carpet',70)]},
- 'road leaves':{'patch':1,0:[('air',84),(LEAF+'1]',10),(LEAF+'2]',6)],50:[('air',55),(LEAF+'1]',15),(LEAF+'2]',15),(LEAF+'3]',15)],100:[('air',25),(LEAF+'2]',20),(LEAF+'3]',25),(LEAF+'4]',30)]},
+ 'road leaves':{'patch':3,0:[('air',84),(LEAF+'1]',10),(LEAF+'2]',6)],50:[('air',55),(LEAF+'1]',15),(LEAF+'2]',15),(LEAF+'3]',15)],100:[('air',25),(LEAF+'2]',20),(LEAF+'3]',25),(LEAF+'4]',30)]},
  'edge leaves':{'patch':1,0:[('air',55),(LEAF+'1]',20),(LEAF+'2]',15),(LEAF+'3]',10)],50:[('air',25),(LEAF+'2]',25),(LEAF+'3]',25),(LEAF+'4]',25)],100:[('air',8),(LEAF+'3]',32),(LEAF+'4]',60)]},
  'plot ground':{'patch':3,0:['air'],50:[('air',75),('coarse_dirt',10),('moss_block',15)],100:[('air',40),('coarse_dirt',20),('moss_block',40)]},
  'post foot':{0:[CO],50:[(CO,50),(MC,50)],100:[MC]},

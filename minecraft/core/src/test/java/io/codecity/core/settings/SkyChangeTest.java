@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class SkyChangeTest {
   @Test
   void theSkyComesRoundAndNeverGoesDark() {
-    SkyChange change = new SkyChange(1, 5);
+    SkyChange change = new SkyChange(1, 5, 0.6, 0.3);
     boolean more = false;
     boolean less = false;
     for (int s = 0; s < 1000; s++) {
@@ -22,7 +22,7 @@ class SkyChangeTest {
 
   @Test
   void aSkySetToStayStays() {
-    SkyChange none = new SkyChange(0, 5);
+    SkyChange none = new SkyChange(0, 5, 0.6, 0.3);
     assertEquals(1, none.aurora(77));
     assertEquals(1, none.stars(77));
     assertEquals(1, none.fog(77));

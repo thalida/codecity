@@ -32,6 +32,7 @@ import java.util.stream.Stream;
  */
 public final class SettingsLoader {
   /** The web app rounds widths to a tenth of a unit. */
+  private static final double DAYS_PER_YEAR = 365;
   private static final double WEB_STEPS = 10;
   /** How many colors the web app has for its sides. */
   private static final int GEM_COLORS = 8;
@@ -401,7 +402,12 @@ public final class SettingsLoader {
     return number(world, "FILE_CARD", "KIND_SIZE");
   }
 
-  /** How much room is between the parts of a card, as a share of a line. */
+  /** How much room is between a card's lines, as a share of a line. */
+  public static double fileCardLines() {
+    return number(world, "FILE_CARD", "LINES");
+  }
+
+  /** How much more is between the parts of a card, as a share of a line. */
   public static double fileCardRoom() {
     return number(world, "FILE_CARD", "ROOM");
   }
@@ -432,7 +438,8 @@ public final class SettingsLoader {
         number(world, own, "SIZE"), number(world, own, "ROOM"), number(world, own, "SCREEN"),
         number(world, own, "AHEAD"), number(world, own, "BELOW"),
         number(world, own, "STAYS"), number(world, own, "DOWN"), number(world, own, "OFF"),
-        number(world, own, "OPACITY"));
+        number(world, own, "OPACITY"), number(world, own, "GROWS"), number(world, own, "FADE"),
+        number(world, own, "SLIDE"), number(world, own, "GIVES_WAY"));
   }
 
   /** Where a card goes in its room, from 0, all the way left, to 1, all the way right. */
@@ -545,6 +552,15 @@ public final class SettingsLoader {
   }
 
   /** For how many seconds the fog changes on the way from one street to another. */
+  public static double streetLightFade() {
+    return number(world, "STREET_LIFE", "LIGHT_FADE");
+  }
+
+  /** How many seconds a street's sounds take to come and go. */
+  public static double streetSoundFade() {
+    return number(world, "STREET_LIFE", "SOUND_FADE");
+  }
+
   public static double streetFogFade() {
     return number(world, "STREET_LIFE", "FOG_FADE");
   }
@@ -589,7 +605,8 @@ public final class SettingsLoader {
 
   public static SkyChange skyChange() {
     return new SkyChange(
-        number(world, "SKY_CHANGE", "AMOUNT"), number(world, "SKY_CHANGE", "MINUTES"));
+        number(world, "SKY_CHANGE", "AMOUNT"), number(world, "SKY_CHANGE", "MINUTES"),
+        number(world, "SKY_CHANGE", "STARS"), number(world, "SKY_CHANGE", "FOG"));
   }
 
   /** How much of a street's own color its lamps' light has, from 0 to 1. */
@@ -600,6 +617,16 @@ public final class SettingsLoader {
   /** How many bats there are around one player at most. */
   public static int mostBats() {
     return (int) number(world, "BATS", "MOST");
+  }
+
+  /** How many blocks from a player to its building one shows up. */
+  public static double batsNear() {
+    return number(world, "BATS", "NEAR");
+  }
+
+  /** How many blocks past its building one flies before it turns back. */
+  public static double batsRoam() {
+    return number(world, "BATS", "ROAM");
   }
 
   /** How long ago a building was last edited to have one, from 0 (just now) to 100. */
@@ -690,7 +717,8 @@ public final class SettingsLoader {
         value(world, web, "ENABLED").getAsBoolean(),
         number(world, web, "MIN_HEIGHT") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "MAX_HEIGHT") / BlockGrid.UNITS_PER_BLOCK,
-        number(world, web, "HALF_LIFE_DAYS"),
+        aging(world),
+        number(world, own, "GROWN_AT") / 100,
         number(world, web, "MIN_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "MAX_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "WIDTH_AGE_FLOOR"),
@@ -878,6 +906,31 @@ public final class SettingsLoader {
     return value(world, "GUESTS", "FLY").getAsBoolean();
   }
 
+  /** Whether a ghast to ride waits where people arrive. */
+  public static boolean ridesShown() {
+    return value(world, "RIDE", "SHOWN").getAsBoolean();
+  }
+
+  /** How big it is, where 1 is as big as Minecraft's own. */
+  public static double rideSize() {
+    return number(world, "RIDE", "SIZE");
+  }
+
+  /** How many blocks it flies in a second. */
+  public static double rideSpeed() {
+    return number(world, "RIDE", "SPEED");
+  }
+
+  /** The color of its harness, as red, green and blue. */
+  public static int rideColor() {
+    return rgb(value(world, "RIDE", "COLOR"));
+  }
+
+  /** How many blocks away everybody has to be for one that was left behind to go. */
+  public static double rideStays() {
+    return number(world, "RIDE", "STAYS");
+  }
+
   public static boolean citiesAreApart() {
     return value(world, "GUESTS", "APART").getAsBoolean();
   }
@@ -903,6 +956,14 @@ public final class SettingsLoader {
         night ? (int) number(world, map, "DETAIL") : 1,
         night ? number(world, map, "STREET_ERAS") : 0,
         night ? number(world, map, "TREES") : 0,
+        night ? number(world, map, "TREES_FAR") : 0,
+        night ? number(world, map, "STREET_FADE") : 0,
+        night ? number(world, map, "GLOW_REACH") : 0,
+        night ? number(world, map, "PATCHES") : 0,
+        new MapColors.Faint(
+            number(world, "CITY_MAP", "MOWN"), number(world, "CITY_MAP", "SHADOW"),
+            number(world, "CITY_MAP", "SOFT"), number(world, "CITY_MAP", "SKETCH"),
+            number(world, "CITY_MAP", "UNSEEN")),
         night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
   }
 
@@ -1097,6 +1158,17 @@ public final class SettingsLoader {
         List.copyOf(tiers));
   }
 
+  private static Aging aging(JsonObject all) {
+    return new Aging(
+        number(all, "BUILDINGS", "HALF_LIFE_DAYS"), number(all, "WEAR", "RUIN") * DAYS_PER_YEAR,
+        number(all, "WEAR", "FIXES"));
+  }
+
+  /** In how many edit weeks a file gets to the last era. */
+  public static int lastEra() {
+    return (int) number(world, "ERAS", "LAST");
+  }
+
   static PaletteSettings palette(JsonObject all) {
     Map<String, Integer> hues = new HashMap<>();
     value(all, "BUILDINGS", "HUE_EXT_MAP")
@@ -1108,8 +1180,7 @@ public final class SettingsLoader {
         .entrySet()
         .forEach(e -> colors.put(e.getKey(), e.getValue().getAsString()));
     return new PaletteSettings(
-        number(all, "BUILDINGS", "HALF_LIFE_DAYS"),
-        number(all, "WEAR", "REPAIR"),
+        aging(all),
         number(all, "WEAR", "FRESH"),
         Map.copyOf(hues),
         Map.copyOf(colors));

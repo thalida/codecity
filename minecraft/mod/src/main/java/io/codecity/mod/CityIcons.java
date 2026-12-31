@@ -6,6 +6,7 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
+import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
@@ -58,6 +59,7 @@ public record CityIcons(
   private static final StreamCodec<ByteBuf, FolderFacts> FOLDER_FACTS =
       StreamCodec.composite(
           ByteBufCodecs.DOUBLE, FolderFacts::age,
+          ByteBufCodecs.idMapper(i -> Why.values()[i], Why::ordinal), FolderFacts::why,
           known(ByteBufCodecs.VAR_LONG), FolderFacts::created,
           known(ByteBufCodecs.VAR_LONG), FolderFacts::edited,
           ByteBufCodecs.VAR_INT, FolderFacts::files,

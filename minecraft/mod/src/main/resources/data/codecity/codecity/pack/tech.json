@@ -118,7 +118,7 @@
     "board frame",
     "board light"
   ],
-  "edits": 7,
+  "era": 4,
   "palettes": {
     "Steel": {
       "often": 1,
@@ -631,7 +631,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -660,7 +660,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -689,7 +689,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -718,7 +718,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -747,7 +747,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -776,7 +776,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -805,7 +805,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -834,7 +834,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -1393,7 +1393,7 @@
           ]
         },
         "road edge": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "smooth_quartz",
@@ -1753,7 +1753,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -1794,7 +1794,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -3687,7 +3687,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -3716,7 +3716,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -3745,7 +3745,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -3774,7 +3774,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -3803,7 +3803,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -3832,7 +3832,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -3861,7 +3861,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -3890,7 +3890,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -4449,7 +4449,7 @@
           ]
         },
         "road edge": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "smooth_quartz",
@@ -4809,7 +4809,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -4850,7 +4850,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -6749,7 +6749,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -6778,7 +6778,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -6807,7 +6807,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -6836,7 +6836,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -6865,7 +6865,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -6894,7 +6894,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -6923,7 +6923,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -6952,7 +6952,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -7517,7 +7517,7 @@
           ]
         },
         "road edge": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "smooth_quartz",
@@ -7877,7 +7877,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -7918,7 +7918,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -9813,7 +9813,7 @@
           ]
         },
         "gem pink floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "pink_concrete",
@@ -9842,7 +9842,7 @@
           ]
         },
         "gem orange floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "orange_concrete",
@@ -9871,7 +9871,7 @@
           ]
         },
         "gem yellow floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "yellow_concrete",
@@ -9900,7 +9900,7 @@
           ]
         },
         "gem lime floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "lime_concrete",
@@ -9929,7 +9929,7 @@
           ]
         },
         "gem cyan floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "cyan_concrete",
@@ -9958,7 +9958,7 @@
           ]
         },
         "gem light blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "light_blue_concrete",
@@ -9987,7 +9987,7 @@
           ]
         },
         "gem blue floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "blue_concrete",
@@ -10016,7 +10016,7 @@
           ]
         },
         "gem magenta floor": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "magenta_concrete",
@@ -10575,7 +10575,7 @@
           ]
         },
         "road edge": {
-          "patch": 1,
+          "patch": 3,
           "50": [
             {
               "block": "smooth_quartz",
@@ -10937,7 +10937,7 @@
           ]
         },
         "road leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",
@@ -10978,7 +10978,7 @@
           ]
         },
         "edge leaves": {
-          "patch": 1,
+          "patch": 3,
           "0": [
             {
               "block": "air",

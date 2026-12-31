@@ -37,6 +37,8 @@ record MapPage(
 
   private static final int WHITE = 0xFFFFFFFF;
   private static final double LINE = 0.35;
+  /** How many steps the light around a street goes out in. */
+  private static final int RINGS = 3;
 
   /** How far north a roof leans for how high it is, so the walls facing you show. */
   private static final double LEAN = 0.6;
@@ -69,7 +71,7 @@ record MapPage(
   /** A street's color for its era, duller the more worn it is, like a building's. */
   private int color(CityMap.Street s) {
     int color = colors.road(s.era());
-    return colors.night() ? fade.of(ARGB.opaque(color), s.old()) : color;
+    return colors.night() ? fade.of(ARGB.opaque(color), s.old() * colors.streetFade()) : color;
   }
 
   /** What is around a street: a line of ink, or its light on the ground at night. */
@@ -79,10 +81,11 @@ record MapPage(
       return;
     }
     double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
-    int light = ARGB.color((int) (255 * colors.glow() * 0.3), road);
+    int light = ARGB.color((int) (255 * colors.glow() / RINGS), road);
     // A street and the one it leaves run different ways, so where they meet neither light flickers.
     float low = along ? 1.9f : 2.2f;
-    for (int i = 1; i <= 3; i++) flat(grow(on, reach * 0.35 * i), (low + 0.6f * i) * STEP, light);
+    for (int i = 1; i <= RINGS; i++)
+      flat(grow(on, reach * colors.glowReach() * i), (low + 0.6f * i) * STEP, light);
   }
 
   /** A commit's tree from above: round leaves, lit from one side. */
@@ -220,7 +223,7 @@ record MapPage(
                                 on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
                     if (seen) edge(on, wide, color, s.along());
                     else flat(wide, 3 * STEP, colors.sketch());
-                    flat(on, 4 * STEP, seen || !colors.night() ? color : colors.faint());
+                    flat(on, 4 * STEP, seen || !colors.night() ? color : colors.unseen());
                   });
         });
   }
@@ -258,7 +261,7 @@ record MapPage(
   private void sketch(MapView.Box on) {
     MapView.Box b = inset(on);
     if (Math.min(b.right() - b.left(), b.bottom() - b.top()) < ROOM_FOR_DETAIL / 2) {
-      flat(b, 5 * STEP, colors.faint());
+      flat(b, 5 * STEP, colors.unseen());
       return;
     }
     flat(

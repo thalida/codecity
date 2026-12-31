@@ -17,7 +17,6 @@ import java.util.List;
 
 /** The color each file type has, as close to the web app's as Minecraft comes, and its blocks. */
 public final class BuildingColors {
-  private static final double SECONDS_PER_DAY = 86_400;
   private static final JsonArray FAMILIES = loadFamilies();
   private static final List<String> NAMES = names();
   private static final String[][] BLOCKS = blocks();
@@ -58,15 +57,6 @@ public final class BuildingColors {
 
   private static int fromHue(int family) {
     return FAMILIES.get(family).getAsJsonObject().get("from_hue").getAsInt();
-  }
-
-  /** 1 for just edited, 0.5 at the half-life or when the date is unknown. */
-  public static double recency(String modified, Instant scannedAt, double halfLifeDays) {
-    Instant edited = date(modified);
-    if (edited == null) return 0.5;
-    double seconds = scannedAt.getEpochSecond() - edited.getEpochSecond();
-    double days = Math.max(0, seconds / SECONDS_PER_DAY);
-    return 1 / (1 + days / Math.max(1, halfLifeDays));
   }
 
   /** A file type's color, always one of {@link #families}: its own if set, else its hue's. */

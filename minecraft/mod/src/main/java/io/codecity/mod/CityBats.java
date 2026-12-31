@@ -19,11 +19,8 @@ import net.minecraft.world.phys.Vec3;
 /** A bat over each building nobody has touched for the longest, while someone is near to see it. */
 final class CityBats {
   private static final int LOOKS_EVERY = 20;
-  /** From a player to its building, along the ground, where one shows up and where it's gone again. */
-  private static final double NEAR = 40;
-  private static final double FAR = 64;
-  /** How far past its building one flies before it turns back. */
-  private static final double ROAMS = 6;
+  /** How many times farther off than where one shows up it is gone again. */
+  private static final double FAR = 1.6;
   private static final double OVER = 3;
   private static final double TURNS = 0.06;
   private static final String OURS = "codecity.bat";
@@ -36,7 +33,8 @@ final class CityBats {
     for (Map.Entry<Bat, CityBuilding> e : Map.copyOf(homes).entrySet()) {
       Bat bat = e.getKey();
       if (bat.level() != city) continue;
-      if (most == 0 || city.players().stream().noneMatch(p -> away(e.getValue(), p) < FAR))
+      double far = FAR * SettingsLoader.batsNear();
+      if (most == 0 || city.players().stream().noneMatch(p -> away(e.getValue(), p) < far))
         bat.discard();
       else stay(bat, e.getValue());
     }
@@ -49,7 +47,7 @@ final class CityBats {
             .toList();
     for (ServerPlayer p : city.players())
       old.stream()
-          .filter(b -> away(b, p) < NEAR)
+          .filter(b -> away(b, p) < SettingsLoader.batsNear())
           .sorted(Comparator.comparingDouble(b -> away(b, p)))
           .limit(most)
           .filter(b -> !homes.containsValue(b))
@@ -100,13 +98,14 @@ final class CityBats {
   /** The game's bats fly anywhere. This turns one around when it gets too far from its building. */
   private static void stay(Bat bat, CityBuilding home) {
     BlockRect b = home.base();
-    double top = CityBuildings.STREET + home.height() + ROAMS;
+    double roams = SettingsLoader.batsRoam();
+    double top = CityBuildings.STREET + home.height() + roams;
     double low = CityBuildings.STREET + OVER;
     Vec3 to =
         new Vec3(
-            Math.clamp(bat.getX(), b.minX() - ROAMS, b.maxX() + ROAMS),
+            Math.clamp(bat.getX(), b.minX() - roams, b.maxX() + roams),
             Math.clamp(bat.getY(), Math.min(low, top), top),
-            Math.clamp(bat.getZ(), b.minZ() - ROAMS, b.maxZ() + ROAMS));
+            Math.clamp(bat.getZ(), b.minZ() - roams, b.maxZ() + roams));
     Vec3 back = to.subtract(bat.position());
     if (back.lengthSqr() == 0) return;
     if (bat.isResting()) bat.setResting(false);

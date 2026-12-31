@@ -690,10 +690,9 @@ ROWS = gem_rows("concrete_powder") | {
     "barrel": {"patch": 1, 100: [("barrel", 75), ("air", 25)]},
     "hay": {"patch": 2, 50: [("hay_block", 80), ("moss_block", 20)], 100: [("hay_block", 35), ("moss_block", 45), ("air", 20)]},
 }
-# What the palettes for one part of the era have instead: the last medieval roads already have some brick.
+# What the palettes for one part of the era have instead: the last medieval gates already stand on brick.
 PARTS = {
     "Late": {
-        "road": mossy([(CO, 50), (SB + "s", 30), ("bricks", 20)], [(CO, 55), (SB + "s", 25), ("bricks", 20)], [(CO, 60), ("cracked_" + SB + "s", 25), ("bricks", 15)]),
         "curb": {"patch": 2, 0: [(SB + "_slab", 100)], 50: [(SB + "_slab", 65), ("mossy_" + SB + "_slab", 35)], 100: [(SB + "_slab", 30), ("mossy_" + SB + "_slab", 70)]},
         "gate foot": {0: ["bricks"], 50: [("bricks", 80), ("mud_bricks", 20)], 100: [("bricks", 50), ("mud_bricks", 50)]},
     }

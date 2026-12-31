@@ -2,6 +2,7 @@ package io.codecity.core.city;
 
 import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.FileNode;
+import io.codecity.core.settings.Aging;
 import io.codecity.core.settings.PaletteSettings;
 import java.time.Instant;
 import java.util.List;
@@ -12,10 +13,12 @@ import java.util.List;
  */
 final class Wear {
   private static final double SECONDS_PER_DAY = 86400;
+  /** For a file without any date. */
+  private static final double UNKNOWN = 50;
 
   private Wear() {}
 
-  /** From 0 for new to nearly 100. A file git knows nothing about goes by its date. */
+  /** From 0 for new to 100. A file git knows nothing about goes by its date. */
   static double of(FileNode file, Eras eras, Instant now, PaletteSettings settings) {
     double all = all(file, eras, now, settings);
     // Nothing shows at first, and then it catches up at twice the pace.
@@ -23,11 +26,14 @@ final class Wear {
   }
 
   private static double all(FileNode file, Eras eras, Instant now, PaletteSettings settings) {
-    if (file.workedOn().isEmpty()) {
-      return 100 * (1 - BuildingColors.recency(file.modified(), now, settings.halfLifeDays()));
-    }
-    double days = neglect(sinceBuilt(file, eras), now, settings.repair());
-    return 100 * days / (days + Math.max(1, settings.halfLifeDays()));
+    Aging aging = settings.aging();
+    if (!file.workedOn().isEmpty()) return 100 * left(sinceBuilt(file, eras), now, aging);
+    Instant edited = BuildingColors.date(file.modified());
+    return edited == null ? UNKNOWN : 100 * aging.worn(days(edited.getEpochSecond(), now));
+  }
+
+  private static double days(long since, Instant now) {
+    return Math.max(0, now.getEpochSecond() - since) / SECONDS_PER_DAY;
   }
 
   /** The weeks it was worked on, latest first, back to the one its building went up in. */
@@ -38,12 +44,16 @@ final class Wear {
     return days.subList(0, Math.min(days.size(), repairs + 1));
   }
 
-  /** How many days of nobody touching it still show. */
-  private static double neglect(List<Integer> days, Instant now, double repair) {
-    double left = 0;
-    for (int i = days.size() - 1; i > 0; i--) {
-      left = (left + Math.max(0, days.get(i - 1) - days.get(i))) * (1 - repair);
-    }
-    return left + Math.max(0, now.getEpochSecond() / SECONDS_PER_DAY - days.getFirst());
+  /** How worn it is now, after what every edit since took off. */
+  private static double left(List<Integer> days, Instant now, Aging aging) {
+    double worn = 0;
+    for (int i = days.size() - 1; i > 0; i--)
+      worn = aging.repaired(on(worn, Math.max(0, days.get(i - 1) - days.get(i)), aging));
+    return on(worn, days((long) (days.getFirst() * SECONDS_PER_DAY), now), aging);
+  }
+
+  /** Something repaired goes on as if it had only ever been left alone until it was this worn. */
+  private static double on(double worn, double days, Aging aging) {
+    return aging.worn(aging.days(worn) + days);
   }
 }

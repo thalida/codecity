@@ -65,8 +65,8 @@ In the game, operators can use:
 | `/codecity home`                  | Back to where you came from (anyone can)                                     |
 | `/codecity list`                  | Names the cities in this save (anyone can)                                   |
 
-A city never touches your own game. Everyone can fly there, and nothing hurts them
-or uses up what they carry. Health, hunger and effects go back to what they were
+A city never touches your own game. Nothing there hurts anyone or uses up
+what they carry. Health, hunger and effects go back to what they were
 when you leave, and the city's map stays behind. Once the last person has left, the
 city's world is deleted. Only its layout and where everyone has been are kept.
 
@@ -90,15 +90,17 @@ block's spot gives that block its label.
 the editor's Preview and for real cities alike.
 
 **Which pack a file gets** goes by how many weeks it was worked on, so a city is upgraded as
-people work on it: medieval, then Victorian at 2 weeks, art deco at 4, Modern (the pack
-`tech`) at 7 and Aetherpunk (`neon`) at 12. However many commits a week has, it counts once, and the week a file was added in is the first. A week starts with the first commit after the last one is over. Each pack says how many weeks a file needs for it,
-so a new one joins in by having a number, and one without isn't used. A file only ever gets more of them, so a
+people work on it: medieval, then Victorian at 2 weeks, art deco at 3, Modern (the pack
+`tech`) at 6 and Aetherpunk (`neon`) at 12. However many commits a week has, it counts once, and the week a file was added in is the first. A week starts with the first commit after the last one is over. Each pack only says its era's place among the others (**Era**), and `Eras.spaced`
+spreads them out up to **Weeks to the last era**, each taking longer than the one before. So a new one
+joins in by having a place, and one without isn't used. A file only ever gets more of them, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
 
 **How worn a building is** goes by how long nobody touched its file. Nothing shows until it passes
-**Looks new until**, and until then its card says Fresh. An edit repairs part of that wear (**Wear an edit repairs**), so one fix after three quiet years doesn't make it look
-new but a few do. The edit that takes a file to a new era builds it anew, and it wears from
+**Looks new until**, and until then its card says Fresh. It wears fast at first and ever slower (`Aging`): half
+after the half-life of 2 years, and all the way after **Years to a full ruin**. An edit repairs part of that,
+the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file to a new era builds it anew, and it wears from
 that day on. `Wear` works it out from the last day of work in each of those weeks.
 
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
@@ -221,6 +223,11 @@ fast.
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved.
 
+**A ghast to ride** waits where people arrive (`CityRides`), as nobody flies on their own unless they are in
+creative. The `RIDE` settings set its size, speed and color, and `GUESTS.FLY` lets everyone fly after all. It is
+Minecraft's own happy ghast, known by the harness it wears, so any other ghast stays as it is. `RideRenderer`
+draws its coat, crystals and glowing runes from what `just mc-ghast` makes (`studio/tools/ghast.py`).
+
 **The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
 drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the
 oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
@@ -237,7 +244,7 @@ is built. The `PLAINS` settings change how much it rises and how soon.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`), and
-its latest edit the wear. They have no file color. `StreetPlan` says
+how worn most of its buildings are the wear. Both pick with `MostCommon`. They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style
 that has some. The drawings bring their own curbs, and `CityStreets` leaves those open at doors

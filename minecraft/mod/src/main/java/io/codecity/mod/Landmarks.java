@@ -258,7 +258,7 @@ public final class Landmarks {
    */
   private static CityIcons.Street straightAhead(CityIcons city, Entity eye) {
     CityIcons.Street seen = FileCard.street();
-    boolean flying = eye instanceof Player p && p.getAbilities().flying;
+    boolean flying = eye instanceof Player p && CityRides.isAloft(p);
     double yaw = eye.getViewYRot(1);
     if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !isOn(seen, eye)
         && Ahead.to(seen.road(), eye.getX(), eye.getZ(), yaw).isPresent()) return seen;

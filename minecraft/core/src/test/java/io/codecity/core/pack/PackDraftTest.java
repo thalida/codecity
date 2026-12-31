@@ -111,13 +111,13 @@ class PackDraftTest {
   }
 
   @Test
-  void aPackSaysHowManyEditsAFileNeedsForIt() {
-    assertTrue(pack.edits().isEmpty());
-    pack.setEdits(Optional.of(8));
-    assertEquals(Optional.of(8), pack.edits());
-    assertThrows(IllegalArgumentException.class, () -> pack.setEdits(Optional.of(-1)));
-    pack.setEdits(Optional.empty());
-    assertTrue(pack.edits().isEmpty());
+  void aPackSaysWhichEraItIsFor() {
+    assertTrue(pack.era().isEmpty());
+    pack.setEra(Optional.of(8));
+    assertEquals(Optional.of(8), pack.era());
+    assertThrows(IllegalArgumentException.class, () -> pack.setEra(Optional.of(-1)));
+    pack.setEra(Optional.empty());
+    assertTrue(pack.era().isEmpty());
   }
 
   @Test
@@ -235,10 +235,10 @@ class PackDraftTest {
   void savingAndOpeningKeepsEverythingIncludingWhatTheEditorDoesNotKnow() {
     pack.addRow("Oak", "wood");
     pack.setBlocks("Oak", Rows.LABELS, "wood", 0, MIXED);
-    pack.setEdits(Optional.of(4));
+    pack.setEra(Optional.of(4));
     PackDraft opened = PackDraft.read(pack.write());
     assertEquals(MIXED, opened.blocks("Oak", Rows.LABELS, "wood", 0));
-    assertEquals(Optional.of(4), opened.edits());
+    assertEquals(Optional.of(4), opened.era());
     assertEquals(pack.write(), opened.write());
 
     PackDraft extra = PackDraft.read("{\"name\":\"A\",\"made by\":\"someone\"}");

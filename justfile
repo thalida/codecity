@@ -198,6 +198,10 @@ mc-pack-check style ages="every": (mc-pack-draw style)
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}
 
+# Draw the coat and harness of the ghast people ride. With OUT.png and a color, also show them on it.
+mc-ghast *show:
+    @cd minecraft && python3 studio/tools/ghast.py {{show}}
+
 # Draw the shapes of allays' sparkles into the mod's picture of them.
 mc-sparkles:
     @python3 minecraft/studio/tools/sparkles.py
@@ -205,6 +209,10 @@ mc-sparkles:
 # Draw shipped drawings flat, without the game: OUT.png STYLE/NAME ...
 mc-pack-flat out +names:
     @cd minecraft/studio && python3 tools/flat.py {{out}} {{names}}
+
+# Draw every road of a style from above, new to very worn, and say how busy each is: OUT.png STYLE ...
+mc-pack-roads out +styles:
+    @cd minecraft/studio && python3 tools/roads.py {{out}} {{styles}}
 
 # Draw shipped drawings from two corners, without the game: OUT.png STYLE/NAME ...
 mc-pack-corner out +names:

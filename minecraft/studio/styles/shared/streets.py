@@ -293,7 +293,7 @@ def gem_floor(material):
 def gem_rows(material):
     """What age does to the gem's colors: glass clouds over, the ground fades, and the lights over it dim."""
     clouded = lambda c: {"patch": 1, 0: [c], 50: [(c, 85), ("gray_stained_glass", 15)], 100: [(c, 60), ("gray_stained_glass", 40)]}
-    faded = lambda c, old: {"patch": 1, 0: [c], 50: [(c, 80), (old, 20)], 100: [(c, 35), (old, 65)]}
+    faded = lambda c, old: {"patch": 3, 0: [c], 50: [(c, 80), (old, 20)], 100: [(c, 35), (old, 65)]}
     lit = {0: ["light[level=15]"], 50: ["light[level=13]"], 100: ["light[level=9]"]}
     floor = {label: faded(new, f"{c}_terracotta") for c, (new, label) in zip(GEM_COLORS, gem_floor(material))}
     return {label: clouded(glass) for glass, label in GEM_SIDES} | floor | {OVER[1]: lit, INSIDE[1]: bulbs(INSIDE[0])}
@@ -546,7 +546,7 @@ def overgrown(much=1.0):
             few, some, many = (round(n * much) for n in (few, some, many))
             found = [(LEAF + n, p) for n, p in (("1]", few), ("2]", some), ("4]", many)) if p]
             rows[age] = [("air", 100 - few - some - many), *found]
-        return {"patch": 1, **rows}
+        return {"patch": 3, **rows}
 
     def moss(half, old):
         half, old = round(half * much), round(old * much)

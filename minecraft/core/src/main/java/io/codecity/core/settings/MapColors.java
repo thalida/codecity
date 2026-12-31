@@ -11,12 +11,28 @@ package io.codecity.core.settings;
  * @param detail how many patches across the map the land has at most
  * @param eras how much of its era's color a street has, from 0 to 1
  * @param trees how much of their own color trees have, from 0, only the ground's, to 1
+ * @param treesFar how much of that is gone on a map for finding your way, from 0 to 1
+ * @param streetFade how much streets fade as they wear next to buildings, from 0 to 1
+ * @param glowReach how far their light goes, as a share of how wide they are
+ * @param patches how much of its hills' usual height land needs to look high or low
+ * @param faint how much of something else is in what matters less
  * @param tint what the game's own map paper is colored with, white to leave it as it is
  */
 public record MapColors(
     int paper, int ink, int grass, int earth, int page, boolean night, double glow,
     double hills,
-    int detail, double eras, double trees, int tint) {
+    int detail, double eras, double trees, double treesFar, double streetFade,
+    double glowReach, double patches, Faint faint, int tint) {
+
+  /**
+   * @param mown how much darker every other square of grass is, each from 0 to 1
+   * @param shadow how dark shadows are
+   * @param soft how much of the page is in writing that matters less
+   * @param sketch the same for lines around what nobody has been near
+   * @param unseen the same for what is inside them
+   */
+  public record Faint(double mown, double shadow, double soft, double sketch, double unseen) {}
+
   /** A street in the color of its era, or like all the others by day. */
   public int road(int era) {
     return night ? mix(paper, era, eras) : paper;
@@ -24,32 +40,32 @@ public record MapColors(
 
   /** Every other square of grass. */
   public int mown() {
-    return mix(grass, 0, 0.06);
+    return mix(grass, 0, faint.mown);
   }
 
   /** What buildings cast on the grass. */
   public int shadow() {
-    return mix(grass, 0, 0.25);
+    return mix(grass, 0, faint.shadow);
   }
 
   /** Writing that matters less. */
   public int soft() {
-    return mix(ink, page, 0.3);
+    return mix(ink, page, faint.soft);
   }
 
   /** Lines around what nobody has been near. */
   public int sketch() {
-    return mix(ink, page, 0.55);
+    return mix(ink, page, faint.sketch);
   }
 
   /** What nobody has been near. */
-  public int faint() {
-    return mix(ink, page, 0.73);
+  public int unseen() {
+    return mix(ink, page, faint.unseen);
   }
 
   /** A tree's leaves, fainter still the more the map is for finding your way. */
   public int leaves(int color, double far) {
-    return quiet(color, 1 - trees * (1 - 0.7 * far));
+    return quiet(color, 1 - trees * (1 - treesFar * far));
   }
 
   /** A building's own color with the ground showing through, from 0 to 1. */

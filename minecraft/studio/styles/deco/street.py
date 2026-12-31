@@ -1,4 +1,4 @@
-"""The Art deco streets: cream stone with black chevrons, stepped pylons, and tall square lamps."""
+"""The Art deco streets: plain cream stone between black curbs, stepped pylons, and tall square lamps."""
 
 from math import atan2, pi
 
@@ -34,18 +34,9 @@ def lamp(r, x, z):
     r.put(x, 5, z, *CAP)
 
 
-def chevrons(entrance):
-    """Black arrows pointing along the road. The row right behind the entrance repeats alone, so it
-    has none."""
-
-    def ground(off, near):
-        if off == 0:
-            return KERB
-        if near <= entrance:
-            return BLACK if near == 0 or off == 1 else CREAM
-        return BLACK if off == 1 or (near - entrance + off) % 4 == 0 else CREAM
-
-    return ground
+def plain(off, near):
+    """Pale stone, which its black curbs edge on both sides, and one black line across where it starts."""
+    return KERB if off == 0 else BLACK if near == 0 else CREAM
 
 
 def lane():
@@ -79,7 +70,7 @@ def lane():
 
 def street():
     """A doorway inside a doorway: gold, then green copper, then pale stone, each a step lower."""
-    r = paved(7, LAMPS, 5, chevrons(5), KERB, CURB)
+    r = paved(7, LAMPS, 5, plain, KERB, CURB)
     lamp(r, 0, 5)
     lamp(r, 6, 13)
     m = r.deep - 3
@@ -132,7 +123,7 @@ def low_street():
 
 def main_street():
     """A sunrise over the road: gold rays with sea-green glass between them, in a stepped frame."""
-    r = paved(9, LAMPS, 5, chevrons(5), KERB, CURB)
+    r = paved(9, LAMPS, 5, plain, KERB, CURB)
     lamp(r, 0, 5)
     lamp(r, 8, 13)
     m = r.deep - 3
@@ -180,7 +171,7 @@ def rings(r, m, middle, up, layers):
 
 def high_street():
     """Three round arches one behind another, the innermost of light, under three ribs with a crystal."""
-    r = paved(11, LAMPS, 6, chevrons(6), KERB, CURB)
+    r = paved(11, LAMPS, 6, plain, KERB, CURB)
     lamp(r, 0, 5)
     lamp(r, 10, 13)
     m = r.deep - 3
@@ -221,10 +212,7 @@ def sunburst(x, z):
 
 def avenue():
     """Two ribbed towers with a sunrise between them, a lit canopy over the road, and a crystal under glass on top."""
-    def ground(off, near):
-        return BLACK if off == 5 and near > 7 else CREAM if off >= 6 else chevrons(7)(off, near)
-
-    r = paved(15, LAMPS, 7, ground, KERB, CURB)
+    r = paved(15, LAMPS, 7, plain, KERB, CURB)
     lamp(r, 0, 5)
     lamp(r, 14, 13)
     r.inlay(7, 3, sunburst)
@@ -272,8 +260,8 @@ def avenue():
 
 
 def crossing():
-    """A star in black on cream."""
-    return square(lambda a, b: BLACK if a == b or a + b == 5 else CREAM, BLACK, CURB)
+    """Plain cream with gold in its middle."""
+    return square(lambda a, b: GOLD if a == b == 4 else CREAM, BLACK, CURB)
 
 
 def doorway():
@@ -390,8 +378,8 @@ FLOOR = gem_floor("concrete")
 
 
 def plaza():
-    """The gem as a sunburst: eight rays of its colors in black, with gold around the middle, and black arrows that
-    point to the gate."""
+    """The gem as a sunburst: eight rays of its colors in black, with gold around the middle, and a plain way to
+    the gate between two black lines."""
     def ground(x, z):
         far = ring(x, z)
         side, off = sector(x, z)
@@ -401,7 +389,7 @@ def plaza():
             middle = abs((atan2(x, -z) / (2 * pi) * 8) % 1 - 0.5)
             return BLACK if far == 9 or middle > 0.27 or far < 3 else FLOOR[side]
         if abs(x) < 4:
-            return BLACK if abs(x) == 3 or (z + abs(x)) % 4 == 3 else CREAM
+            return BLACK if abs(x) == 3 else CREAM
         return KERB if abs(x) == 10 else CREAM
 
     r = court(stepped(2, 2), ground, BLACK, CURB)
@@ -505,7 +493,7 @@ CITY_GATES = {
 
 
 PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
-CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]
+CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 25), ("sandstone", 45), ("cut_sandstone", 30)]
 ROWS = gem_rows("concrete") | {
     "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("blackstone", 30), ("blackstone_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("blackstone", 25), ("blackstone_slab", 30)]},
     "plot weeds": {"patch": 1, 0: [("air", 50), ("short_grass", 40), ("dandelion", 10)], 50: [("air", 30), ("short_grass", 50), ("fern", 20)], 100: [("short_grass", 45), ("fern", 20), ("moss_carpet", 20), ("dead_bush", 15)]},
@@ -523,7 +511,7 @@ ROWS = gem_rows("concrete") | {
     "site goods": {"patch": 2, 0: ["polished_blackstone"], 100: [("polished_blackstone", 40), ("blackstone", 60)]},
     "road": mossy(["smooth_sandstone"], *CREAMS),
     "road line": {50: [("polished_blackstone", 70), ("polished_blackstone_bricks", 30)], 100: [("polished_blackstone", 25), ("polished_blackstone_bricks", 35), ("blackstone", 40)]},
-    "road edge": {"patch": 1, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 20), ("sandstone", 40), ("end_stone_bricks", 40)]},
+    "road edge": {"patch": 3, 0: ["cut_sandstone"], 50: [("cut_sandstone", 60), ("sandstone", 40)], 100: [("cut_sandstone", 40), ("sandstone", 60)]},
     "lamp foot": {100: [("polished_blackstone", 50), ("polished_blackstone_bricks", 50)]},
     "lamp post": {},
     "street lamp": bulbs("ochre_froglight"),
@@ -558,7 +546,7 @@ ROWS = gem_rows("concrete") | {
 # What the palettes for one part of the era have instead: brick along the first roads, white curbs along the last.
 PARTS = {
     "Early": {
-        "road edge": {"patch": 1, 0: ["bricks"], 50: [("bricks", 75), ("mud_bricks", 25)], 100: [("bricks", 45), ("mud_bricks", 55)]},
+        "road edge": {"patch": 3, 0: ["bricks"], 50: [("bricks", 75), ("mud_bricks", 25)], 100: [("bricks", 45), ("mud_bricks", 55)]},
         "gem glass": {"patch": 2, 0: ["glass"], 50: [("glass", 75), ("white_stained_glass", 25)], 100: [("glass", 35), ("white_stained_glass", 30), ("light_gray_stained_glass", 35)]},
     },
     "Late": {

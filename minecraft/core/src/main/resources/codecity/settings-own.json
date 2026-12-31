@@ -161,6 +161,51 @@
       "default": true,
       "label": "Friends on the map",
       "tip": "Show where everyone else in the city is, on the map in your hand."
+    },
+    "SHADOW": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Map shadows",
+      "tip": "How dark the shadows of buildings on the map are.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "MOWN": {
+      "kind": "slider",
+      "default": 0.06,
+      "label": "Map grass squares",
+      "tip": "How much darker every other square of grass on the light map is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "SOFT": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Faint map writing",
+      "tip": "How faint writing that matters less is on the map. 0 is as strong as names.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "SKETCH": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Faint map lines",
+      "tip": "How faint the lines around places you have not been near are. Only shows when the map fills in as you walk.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "UNSEEN": {
+      "kind": "slider",
+      "default": 0.73,
+      "label": "Faint map places",
+      "tip": "The same for what is inside those lines.",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
     }
   },
   "NIGHT_MAP": {
@@ -190,18 +235,36 @@
     },
     "STREET_ERAS": {
       "kind": "slider",
-      "default": 0.65,
+      "default": 0.9,
       "label": "Night map street eras",
       "tip": "How much of its era's color a street has on the night map. The most worn ones are duller and darker. At 0 all have the same color.",
       "min": 0,
       "max": 1,
       "step": 0.05
     },
+    "STREET_FADE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Old map streets fade",
+      "tip": "How much a worn street on the night map gets duller, next to an equally worn building. At 0 old streets are as bright as new ones.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "TREES": {
       "kind": "slider",
-      "default": 0.35,
+      "default": 0.55,
       "label": "Night map trees",
       "tip": "How much of their own color trees have on the night map. Lower lets streets and buildings stand out more, and at 0 trees blend into the land.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "TREES_FAR": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Map trees fade from above",
+      "tip": "How much more trees fade behind the names and icons as you fly up, from 0 to 1.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -227,6 +290,15 @@
       "max": 1,
       "step": 0.05
     },
+    "GLOW_REACH": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Night map glow width",
+      "tip": "How far the light around a street on the night map goes, next to how wide the street is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "GROUND": {
       "kind": "slider",
       "default": 0.35,
@@ -243,6 +315,15 @@
       "tip": "How much lighter high land and darker low land is on the night map. At 0 it all looks flat.",
       "min": 0,
       "max": 1,
+      "step": 0.05
+    },
+    "PATCHES": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Night map patches",
+      "tip": "How high or low land has to be to show as a patch on the night map. Higher leaves fewer patches.",
+      "min": 0,
+      "max": 2,
       "step": 0.05
     },
     "DETAIL": {
@@ -483,6 +564,15 @@
       "label": "Card heading color",
       "tip": "The color of the small headings on a card, such as File, Building or Authors."
     },
+    "LINES": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Room between card lines",
+      "tip": "How much room is between the lines of a card, as a share of a line. Letters stay as big.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
     "ROOM": {
       "kind": "slider",
       "default": 0.5,
@@ -514,7 +604,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Reasons on cards",
-      "tip": "Says next to an era in how many weeks edits made it that, and next to the wear how long nobody touched it."
+      "tip": "Says next to an era or to how worn something is what made it that."
     },
     "NEXT": {
       "kind": "toggle",
@@ -649,7 +739,7 @@
     },
     "TALLEST": {
       "kind": "slider",
-      "default": 0.45,
+      "default": 0.55,
       "label": "Tallest card",
       "tip": "How tall both cards can get together, as a share of the screen. What doesn't fit, like a long list of authors, is left out.",
       "min": 0.1,
@@ -1033,7 +1123,7 @@
     },
     "FOG": {
       "kind": "slider",
-      "default": 0.1,
+      "default": 0.2,
       "label": "Street fog",
       "tip": "How thick the fog is when you walk a street that was left alone the longest. 0 is none.",
       "min": 0,
@@ -1165,6 +1255,24 @@
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "LIGHT_FADE": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Street light change time",
+      "tip": "How many seconds lamp light takes to change color when you go from one street to another.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+    },
+    "SOUND_FADE": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Street sound change time",
+      "tip": "How many seconds the sounds of a street take to come and go.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
     }
   },
   "STREET_LOOK": {
@@ -1172,7 +1280,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Street wear",
-      "tip": "How much a street cracks and grows over when nothing in its folder has changed for long. At 0 every street looks new.",
+      "tip": "How much a street cracks and grows over along with most of the buildings in its folder. At 0 every street looks new.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -1180,8 +1288,8 @@
     "NEAR_ERAS": {
       "kind": "slider",
       "default": 0.33,
-      "label": "Pull of nearby eras",
-      "tip": "A street gets the era most of its buildings are from. This is how much each building also counts for the eras next to its own. At 0 only the most common era counts.",
+      "label": "Pull of nearby eras and wear",
+      "tip": "A street gets the era and the wear most of its buildings have. This is how much each building also counts for those next to its own. At 0 only the most common ones count.",
       "min": 0,
       "max": 1,
       "step": 0.01
@@ -1480,6 +1588,42 @@
       "min": 0.1,
       "max": 1,
       "step": 0.05
+    },
+    "GROWS": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Ground name grows from",
+      "tip": "From this many blocks up the name on the ground gets bigger, so it can still be read.",
+      "min": 1,
+      "max": 64,
+      "step": 1
+    },
+    "FADE": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Ground name fade",
+      "tip": "How many seconds the name on the ground takes to come and go.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "SLIDE": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Ground name speed",
+      "tip": "How fast the name on the ground follows you.",
+      "min": 1,
+      "max": 20,
+      "step": 1
+    },
+    "GIVES_WAY": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Ground name gives way",
+      "tip": "The name on the ground goes when the one over the entrance looks at least this big next to it, so you never read it twice.",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
     }
   },
   "STREET_SPACE": {
@@ -1640,15 +1784,56 @@
   "GUESTS": {
     "FLY": {
       "kind": "toggle",
-      "default": true,
+      "default": false,
       "label": "Fly in cities",
-      "tip": "Lets everyone fly while they are in a city, in any game mode."
+      "tip": "Lets everyone fly on their own while they are in a city, in any game mode. In creative you always can."
     },
     "APART": {
       "kind": "toggle",
       "default": true,
       "label": "Leave your game alone",
       "tip": "Nothing in a city hurts you, makes you hungry or uses up your things. You leave exactly as you came."
+    }
+  },
+  "RIDE": {
+    "SHOWN": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Ghast to ride",
+      "tip": "A ghast waits where you arrive. Use it to get on, look where you want to fly, and sneak to get off."
+    },
+    "SIZE": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Ghast size",
+      "tip": "How big the ghast is. At 1 it is as big as Minecraft's own, four blocks wide.",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.05
+    },
+    "SPEED": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Ghast speed",
+      "tip": "How many blocks the ghast flies in a second. Minecraft's own flies between 3 and 4, and you run about 6.",
+      "min": 3,
+      "max": 40,
+      "step": 1
+    },
+    "COLOR": {
+      "kind": "color",
+      "default": "#8a5cd6",
+      "label": "Harness color",
+      "tip": "The color of the cloth the ghast wears."
+    },
+    "STAYS": {
+      "kind": "slider",
+      "default": 48,
+      "label": "Ghast stays for",
+      "tip": "How many blocks you can walk away from the ghast before it goes. A new one always waits where you arrive.",
+      "min": 16,
+      "max": 200,
+      "step": 4
     }
   },
   "CITY_NAME": {
@@ -1890,6 +2075,24 @@
       "min": 1,
       "max": 30,
       "step": 1
+    },
+    "STARS": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Stars change",
+      "tip": "How much the other stars change next to the river of stars.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "FOG": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Fog changes",
+      "tip": "How much the fog changes next to the river of stars.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     }
   },
   "BATS": {
@@ -1910,6 +2113,24 @@
       "min": 0,
       "max": 100,
       "step": 5
+    },
+    "NEAR": {
+      "kind": "slider",
+      "default": 40,
+      "label": "Bats show up from",
+      "tip": "How many blocks from its building you have to be for a bat to show up.",
+      "min": 8,
+      "max": 128,
+      "step": 4
+    },
+    "ROAM": {
+      "kind": "slider",
+      "default": 6,
+      "label": "Bats roam",
+      "tip": "How many blocks past its building a bat flies before it turns back.",
+      "min": 0,
+      "max": 32,
+      "step": 1
     }
   },
   "WALKING": {
@@ -1962,14 +2183,23 @@
       "max": 50,
       "step": 1
     },
-    "REPAIR": {
+    "RUIN": {
       "kind": "slider",
-      "default": 0.5,
-      "label": "Wear an edit repairs",
-      "tip": "How much of a building's wear goes away with each edit of its file. At 1 any edit makes it look new. An edit that takes the file to a new era always does.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
+      "default": 10,
+      "label": "Years to a full ruin",
+      "tip": "After how many years without an edit a building or street is worn all the way. It wears fast at first and slower later, and is half worn after the half-life.",
+      "min": 1,
+      "max": 50,
+      "step": 1
+    },
+    "FIXES": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Edits to fix a ruin",
+      "tip": "How many edits in a row make a full ruin look new. The first repairs the most and each one after it less. At 1 any edit makes a building look new, and one that takes its file to a new era always does.",
+      "min": 1,
+      "max": 20,
+      "step": 1
     }
   },
   "FOREST": {
@@ -1999,6 +2229,15 @@
       "min": 0,
       "max": 2,
       "step": 0.1
+    },
+    "GROWN_AT": {
+      "kind": "slider",
+      "default": 50,
+      "label": "Trees full grown at (%)",
+      "tip": "How worn a building is when a tree as old as it is full grown, so trees grow while buildings age. A tree is half grown when that building is half as worn.",
+      "min": 0,
+      "max": 100,
+      "step": 5
     }
   },
   "LEAVES": {
@@ -3017,7 +3256,7 @@
     },
     "TRAIL": {
       "kind": "slider",
-      "default": 0.4,
+      "default": 0.55,
       "label": "Trail of big allays",
       "tip": "How much of its loop around the tree the sparkles behind the biggest allay cover. At 1 they go all the way around, and at 0 there are none. The others are in between the biggest and the smallest, by their size.",
       "min": 0,
@@ -3026,7 +3265,7 @@
     },
     "TRAIL_SMALL": {
       "kind": "slider",
-      "default": 0.15,
+      "default": 0.2,
       "label": "Trail of small allays",
       "tip": "The same for the smallest allay, whose author made the fewest commits.",
       "min": 0,
@@ -3037,14 +3276,14 @@
       "kind": "slider",
       "default": 1.5,
       "label": "Trail when looked at",
-      "tip": "How many times brighter the trails around a tree get while you look at it.",
+      "tip": "How many times brighter the trails around a tree get while you look at it. They also turn the color of the line around what you look at.",
       "min": 1,
       "max": 5,
       "step": 0.25
     },
     "SPARKLES": {
       "kind": "slider",
-      "default": 1.5,
+      "default": 2,
       "label": "Sparkles of big allays",
       "tip": "How many sparkles the biggest allay leaves on every block it flies.",
       "min": 0.5,
@@ -3062,7 +3301,7 @@
     },
     "SPARKLE_SIZE": {
       "kind": "slider",
-      "default": 0.17,
+      "default": 0.19,
       "label": "Sparkle size of big allays",
       "tip": "How big a sparkle of the biggest allay starts, in blocks.",
       "min": 0.05,
@@ -3080,7 +3319,7 @@
     },
     "LINGER": {
       "kind": "slider",
-      "default": 1,
+      "default": 1.2,
       "label": "Sparkles of big allays linger",
       "tip": "How long sparkles of the biggest allay stay bright before they go out. At 1 they fade evenly, higher keeps them bright for longer, and lower dims them right away.",
       "min": 0.2,
@@ -3104,7 +3343,7 @@
     },
     "TRAIL_LIGHT": {
       "kind": "slider",
-      "default": 0.55,
+      "default": 0.75,
       "label": "Trail brightness",
       "tip": "How bright trails are while you look at something else, from 0, not there, to 1.",
       "min": 0,
@@ -3181,6 +3420,17 @@
       "default": "minecraft:cobweb",
       "label": "Icon for very worn",
       "tip": "What cards show next to the words of a building or street that is very worn."
+    }
+  },
+  "ERAS": {
+    "LAST": {
+      "kind": "slider",
+      "default": 12,
+      "label": "Weeks to the last era",
+      "tip": "In how many weeks a file has to be edited to get to the newest era. Those before it are spread out, each taking longer than the last. All edits in one week count once.",
+      "min": 2,
+      "max": 104,
+      "step": 1
     }
   }
 }

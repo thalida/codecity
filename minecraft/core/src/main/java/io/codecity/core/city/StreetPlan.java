@@ -4,6 +4,7 @@ import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -22,11 +23,13 @@ import java.util.Map;
 public record StreetPlan(
     CityStreet street, CityStreet from, BlockRect road, Facing entrance, FolderFacts facts,
     List<StreetPlan> leaving) {
-  private static final FolderFacts EMPTY = new FolderFacts(0, null, null, 0, 0);
+  private static final FolderFacts EMPTY =
+      new FolderFacts(0, MostCommon.Why.COMMON, null, null, 0, 0);
 
   /** Every street, each after the one it leaves. */
   public static List<StreetPlan> of(City city) {
-    Map<String, FolderFacts> facts = FolderFacts.of(city.buildings());
+    Map<String, FolderFacts> facts = 
+        FolderFacts.of(city.buildings(), SettingsLoader.streetLook().nearEras());
     Map<String, CityStreet> streets = new HashMap<>();
     for (CityStreet s : city.streets()) streets.put(s.path(), s);
     Map<String, StreetPlan> plans = new HashMap<>();

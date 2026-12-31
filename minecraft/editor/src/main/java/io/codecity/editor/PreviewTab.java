@@ -3,12 +3,12 @@ package io.codecity.editor;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
+import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
-import io.codecity.core.pack.StreetEras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.FileLabels;
@@ -118,17 +118,23 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** Every pack open here that cities use, as in a city that has them all. */
   private static Timeline eras() {
-    TreeMap<Integer, PackDraft> by = new TreeMap<>();
-    for (PackState s : EditorScreen.shown().packs().values())
-      s.draft().edits().ifPresent(n -> by.putIfAbsent(n, s.draft()));
+    TreeMap<Integer, PackDraft> by = used();
     if (by.isEmpty()) return Timeline.NONE;
     List<Badge> all = new ArrayList<>();
     for (PackDraft d : by.values()) all.add(d.badge(all.size()));
-    return new Timeline(all, new Eras(List.copyOf(by.keySet())));
+    return new Timeline(all, Eras.spaced(all.size(), SettingsLoader.lastEra()));
+  }
+
+  /** One pack of every era. */
+  private static TreeMap<Integer, PackDraft> used() {
+    TreeMap<Integer, PackDraft> by = new TreeMap<>();
+    for (PackState s : EditorScreen.shown().packs().values())
+      s.draft().era().ifPresent(n -> by.putIfAbsent(n, s.draft()));
+    return by;
   }
 
   private Badge badge() {
-    return ui.draft().badge(ui.draft().edits().map(eras().eras()::style).orElse(0));
+    return ui.draft().badge(ui.draft().era().map(n -> used().headMap(n).size()).orElse(0));
   }
 
   private static String path(String name) {
@@ -157,7 +163,7 @@ final class PreviewTab extends EditorScreen.Tab {
               main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
               road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
               folder(), ui.draft().air(),
-              new CityIcons.Looks(badge(), StreetEras.Why.COMMON.says(), age)));
+              new CityIcons.Looks(badge(), MostCommon.Why.COMMON.says(), age)));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
@@ -167,7 +173,7 @@ final class PreviewTab extends EditorScreen.Tab {
             width, 0, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
             folder(), ui.draft().air(),
-            new CityIcons.Looks(badge(), StreetEras.Why.COMMON.says(), age)));
+            new CityIcons.Looks(badge(), MostCommon.Why.COMMON.says(), age)));
   }
 
   private static boolean isRoad(Use use) {
@@ -193,7 +199,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   private static FolderFacts folder() {
     FileFacts of = facts();
-    return new FolderFacts(age, of.created(), of.edited(), 24, 3);
+    return new FolderFacts(age, MostCommon.Why.COMMON, of.created(), of.edited(), 24, 3);
   }
 
   @Override
