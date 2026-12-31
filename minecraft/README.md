@@ -72,6 +72,9 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
 - Right-click the map in your hand to see the whole city, and again to fold it up.
 
+Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
+city from a hill.
+
 Every city is an island of its own, which ends a little past the last tree. An invisible wall farther
 out keeps you near it, and whoever falls off is back in the lobby, unhurt.
 
@@ -271,6 +274,9 @@ the wall around it: a square, `PLAINS.WALL` blocks past the island. It has no to
 does it, with no animals, and no trees but the commits. `Plains` brings it level with what
 is built. The `PLAINS` settings change how much it rises and how soon.
 Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills, moss by the forest, grass on the rest.
+
+**Benches** (`Benches`) stand on level open land in three kinds of places: beside water, at the island's edge, and on hills facing the city.
+The `BENCHES` settings say how many there are and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
 **Water** (`Waters`): ponds, and streams that run off the island's edge, only outside the outline of everything that stands there.
 Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks

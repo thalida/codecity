@@ -4,6 +4,7 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.Facing;
+import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.render.Plains;
@@ -24,6 +25,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -53,6 +55,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -165,6 +169,7 @@ public class CityWorldsGameTest {
         city.buildings().stream().mapToDouble(b -> drawing.buildings().top(b).y).max().orElseThrow();
     int seen = 0;
     var wayBack = MapRoom.area(server(helper), city.plaza(), false);
+    List<Benches.Bench> benches = drawing.ground().benches();
     BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     for (int cx = area.minX() >> 4; cx <= area.maxX() >> 4; cx++) {
       for (int cz = area.minZ() >> 4; cz <= area.maxZ() >> 4; cz++) {
@@ -175,6 +180,7 @@ public class CityWorldsGameTest {
           for (int y = -10; y <= tallest + 2; y++) {
             pos.set(cx * 16 + i % 16, y, cz * 16 + i / 16);
             if (wayBack.isInside(pos)) continue;
+            if (benches.stream().anyMatch(b -> MapRoom.space(b).isInside(pos))) continue;
             Block wanted = expected.getOrDefault(pos, Blocks.AIR);
             if (mayGrow(wanted, chunk, pos) && grew(chunk, pos)) continue;
             Block actual = chunk.getBlockState(pos).getBlock();
@@ -187,6 +193,16 @@ public class CityWorldsGameTest {
       }
     }
     helper.assertTrue(seen > 10_000, "Only " + seen + " blocks");
+    helper.assertTrue(!benches.isEmpty(), "Nowhere to sit");
+    for (Benches.Bench b : benches) {
+      Direction ahead = Direction.byName(b.facing().name().toLowerCase(Locale.ROOT));
+      BlockPos seat = new BlockPos(b.x(), b.y(), b.z());
+      helper.assertTrue(
+          level.getBlockState(seat).getBlock() instanceof SlabBlock
+              && level.getBlockState(seat.relative(ahead.getOpposite())).getBlock()
+                  instanceof TrapDoorBlock,
+          "No bench at " + b);
+    }
     helper.succeed();
   }
 

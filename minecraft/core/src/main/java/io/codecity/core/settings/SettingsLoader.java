@@ -11,6 +11,7 @@ import io.codecity.core.tree.TreeForm;
 import io.codecity.core.render.Cover;
 import io.codecity.core.render.Island;
 import io.codecity.core.render.Plains;
+import io.codecity.core.render.Benches;
 import io.codecity.core.render.Waters;
 import java.io.IOException;
 import java.io.InputStream;
@@ -593,22 +594,24 @@ public final class SettingsLoader {
   public static Plains.Land plains() {
     return plains(
         number(world, "PLAINS", "LEVEL"), number(world, "PLAINS", "RISE"),
-        number(world, "WORLD", "GROUND_BUFFER_PERCENT"), number(world, "WILD", "CALM"));
+        number(world, "WORLD", "GROUND_BUFFER_PERCENT"), number(world, "WILD", "CALM"),
+        new Benches.Look(number(world, "BENCHES", "MANY"), number(world, "BENCHES", "APART")));
   }
 
-  /** The land the lobby stands on. */
+  /** The land the lobby stands on, whose benches are drawn with its garden. */
   public static Plains.Land lobbyLand() {
     String own = "LOBBY";
     return plains(
         number(world, own, "LEVEL"), number(world, own, "RISE"), number(world, own, "GROUND"),
-        number(world, own, "CALM"));
+        number(world, own, "CALM"), Benches.Look.NONE);
   }
 
   /**
    * @param buffer how far it goes past what stands on it, in percent of its longest side
    * @param calm how many blocks from what stands on it are plainer
    */
-  private static Plains.Land plains(double level, double rise, double buffer, double calm) {
+  private static Plains.Land plains(
+      double level, double rise, double buffer, double calm, Benches.Look benches) {
     String own = "ISLAND";
     return new Plains.Land(
         (int) level, (int) rise, List.of(),
@@ -627,7 +630,8 @@ public final class SettingsLoader {
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
-            calm));
+            calm),
+        benches);
   }
 
   /** How much mist hangs where a waterfall ends, where 0 is none. */

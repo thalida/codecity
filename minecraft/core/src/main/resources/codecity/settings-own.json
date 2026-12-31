@@ -1000,6 +1000,26 @@
       "step": 0.1
     }
   },
+  "BENCHES": {
+    "MANY": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Benches",
+      "tip": "How many benches a middling island has, beside water, at its edge and on hills that look over the city. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 30,
+      "step": 1
+    },
+    "APART": {
+      "kind": "slider",
+      "default": 30,
+      "label": "Benches apart",
+      "tip": "How many blocks there are at least from one bench to the next. Shows the next time the city is rebuilt.",
+      "min": 5,
+      "max": 200,
+      "step": 5
+    }
+  },
   "UNDERSIDE": {
     "CRYSTALS": {
       "kind": "slider",
@@ -1958,7 +1978,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Lobby level ground",
-      "tip": "How many blocks around the observatory, its path and the lookout stay level.",
+      "tip": "How many blocks around the observatory, its path and its benches stay level.",
       "min": 0,
       "max": 64,
       "step": 1

@@ -64,8 +64,8 @@ public final class CityRenderer {
   /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
 
-  /** The water on the land, and what grows on top of it for that. */
-  private record Wet(Waters waters, Cover cover) {}
+  /** The water on the land, what grows on top of it for that, and where to sit and look at it. */
+  private record Wet(Waters waters, Cover cover, List<Benches.Bench> benches) {}
 
   private static final Contents NOTHING = new Contents(List.of(), List.of());
 
@@ -109,22 +109,29 @@ public final class CityRenderer {
     if (wet != null) return wet;
     Plains.Land land = plains.land();
     Map<Long, IntBinaryOperator> dry = new HashMap<>();
+    IntBinaryOperator high =
+        (x, z) ->
+            dry.computeIfAbsent(key(x >> 4, z >> 4), k -> height(x >> 4, z >> 4)).applyAsInt(x, z);
     Waters waters =
         new Waters(
-            land.water(), island, plains.shape(), land.kept(),
-            (x, z) ->
-                dry.computeIfAbsent(key(x >> 4, z >> 4), k -> height(x >> 4, z >> 4))
-                    .applyAsInt(x, z),
-            city.name().hashCode());
+            land.water(), island, plains.shape(), land.kept(), high, city.name().hashCode());
     BlockRect all = land().grow(CHUNK);
     int step = Math.max(2, (int) Math.ceil(Math.sqrt(all.area() / MOST_SQUARES)));
     List<BlockRect> forest = new ArrayList<>();
     for (CityTree t : city.trees()) forest.add(under(t, look));
+    Room trees = new Room(all, forest, step);
     Cover cover =
         new Cover(
-            land.cover(), plains.shape(), new Room(all, waters.still(), step),
-            new Room(all, forest, step));
-    return wet = new Wet(waters, cover);
+            land.cover(), plains.shape(), new Room(all, waters.still(), step), trees);
+    Benches benches =
+        new Benches(
+            land.benches(), island, waters, new Room(all, standing(), step), trees,
+            (x, z) -> {
+              Waters.Column water = waters.at(x, z);
+              return water != null ? water.top() : waters.shaped(x, z, high.applyAsInt(x, z));
+            },
+            city.name().hashCode());
+    return wet = new Wet(waters, cover, benches.all());
   }
 
   private static BlockRect under(CityTree t, TreeLook look) {
@@ -133,11 +140,21 @@ public final class CityRenderer {
 
   /** Everything the land has to be under, up to the tips of the trees. */
   private List<BlockRect> standing(TreeLook look) {
+    List<BlockRect> out = standing();
+    for (CityTree t : city.trees()) out.add(under(t, look));
+    return out;
+  }
+
+  private List<BlockRect> standing() {
     List<BlockRect> out = new ArrayList<>(List.of(city.plaza()));
     for (CityStreet s : city.streets()) out.add(s.base());
     for (CityBuilding b : city.buildings()) out.add(b.base());
-    for (CityTree t : city.trees()) out.add(under(t, look));
     return out;
+  }
+
+  /** Where there is a bench to look at the view from. */
+  public List<Benches.Bench> benches() {
+    return wet().benches;
   }
 
   /** The land that belongs to the city, for its map. */

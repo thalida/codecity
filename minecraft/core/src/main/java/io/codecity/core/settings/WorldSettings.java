@@ -334,6 +334,8 @@ public final class WorldSettings {
           new Field("WATER", "AWAY"),
           new Field("WATER", "FALL"),
           new Field("WATER", "MIST"),
+          new Field("BENCHES", "MANY"),
+          new Field("BENCHES", "APART"),
           new Field("SKY_CHANGE", "AMOUNT"),
           new Field("SKY_CHANGE", "MINUTES"),
           new Field("SKY_CHANGE", "STARS"),

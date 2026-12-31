@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
 import java.util.List;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
@@ -25,13 +27,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * The room a CodeCity world starts in, its garden, and the way back to it in each city. All are Minecraft
- * structures, so they can be drawn anew without touching any code.
+ * The room a CodeCity world starts in, its garden, and in each city the way back to it and the
+ * benches. All are Minecraft structures, so they can be drawn anew without touching any code.
  */
 final class MapRoom {
   private static final Identifier ROOM = CodeCityMod.id("lobby/room");
   private static final Identifier GARDEN = CodeCityMod.id("lobby/garden");
   private static final Identifier WAY_BACK = CodeCityMod.id("lobby/way_back");
+  private static final Identifier BENCH = CodeCityMod.id("lobby/bench");
+  /** The middle of a bench's seat in its structure, where whoever sits looks south. */
+  private static final BlockPos SEAT = new BlockPos(2, 0, 1);
   private static final String NAME = "CodeCity";
   private static final RepoAddress HOME = new RepoAddress("https://codecity.io", null);
   /** The room's lowest blocks are its floor, and the way back stands on a city's. */
@@ -75,6 +80,31 @@ final class MapRoom {
     place(region, chunk, lobby ? ROOM : WAY_BACK, all);
   }
 
+  /** All the room a bench may take up, whichever way it is turned. */
+  static BoundingBox space(Benches.Bench b) {
+    int side = SEAT.getX();
+    return new BoundingBox(
+        b.x() - side, b.y(), b.z() - side, b.x() + side, b.y() + 1, b.z() + side);
+  }
+
+  /** Puts up the benches in one new chunk, each turned to its view. */
+  static void sit(WorldGenRegion region, ChunkPos chunk, List<Benches.Bench> benches) {
+    for (Benches.Bench b : benches) {
+      Rotation turn =
+          switch (b.facing()) {
+            case SOUTH -> Rotation.NONE;
+            case WEST -> Rotation.CLOCKWISE_90;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+          };
+      BlockPos seat = new BlockPos(b.x(), b.y(), b.z());
+      place(
+          region, chunk, BENCH, space(b),
+          seat.subtract(SEAT),
+          new StructurePlaceSettings().setRotation(turn).setRotationPivot(SEAT));
+    }
+  }
+
   /** The garden and what floats around it, which have the middle of the room's floor as theirs. */
   private static BoundingBox garden(MinecraftServer server, BoundingBox room) {
     Vec3i size = template(server, GARDEN).getSize();
@@ -85,18 +115,23 @@ final class MapRoom {
 
   private static void place(
       WorldGenRegion region, ChunkPos chunk, Identifier which, BoundingBox all) {
+    BlockPos at = new BlockPos(all.minX(), all.minY(), all.minZ());
+    place(region, chunk, which, all, at, new StructurePlaceSettings());
+  }
+
+  private static void place(
+      WorldGenRegion region, ChunkPos chunk, Identifier which, BoundingBox all, BlockPos at,
+      StructurePlaceSettings how) {
     BoundingBox here =
         new BoundingBox(
             chunk.getMinBlockX(), CityWorlds.MIN_Y, chunk.getMinBlockZ(), chunk.getMaxBlockX(),
             CityWorlds.MIN_Y + CityWorlds.HEIGHT - 1, chunk.getMaxBlockZ());
     if (!here.intersects(all)) return;
-    BlockPos at = new BlockPos(all.minX(), all.minY(), all.minZ());
     template(region.getServer(), which)
         .placeInWorld(
             region, at, at,
             // Working out water reads the chunks next to this one, which may not be there yet.
-            new StructurePlaceSettings()
-                .setBoundingBox(here)
+            how.setBoundingBox(here)
                 .setKnownShape(true)
                 .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING),
             region.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

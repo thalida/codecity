@@ -24,6 +24,7 @@ DOOR = 2  # the way in is this far from its middle to each side
 DOME = HALF + 2.4  # how far the dome is from its middle all around
 STAR = 6  # the square of the star on the floor is this far from the middle to each side
 SKY = 1  # the strip of glass over the whole dome is this far from its middle to each side
+SEAT = 5  # how far the middle of each bench is from the path's
 GARDEN = 26  # the garden is this far from the observatory's middle
 ROCKS = 62  # smaller islands float about this far from it
 REACH = (80, 34, 80)  # nothing of the garden is farther than this from the middle of the floor
@@ -591,16 +592,14 @@ def grow(b, x, y, z, pick):
 
 
 def on_path(x, z):
-    """Around the observatory, and from its door to a round place to look out from."""
+    """Around the observatory, and from its door out to the benches, where it thins out into the grass."""
     around = inside(x, z, OUT + 4) and not inside(x, z, OUT + 2)
-    return around or z > OUT + 1 and abs(x) <= DOOR and z <= GARDEN or math.hypot(x, z - GARDEN + 3) <= 4.3
+    worn = random.Random(f"{abs(x)} {z} worn").random() > (z - GARDEN + 5) / 7
+    return around or z > OUT + 1 and abs(x) <= DOOR and z <= GARDEN and worn
 
 
 def paving(x, z):
-    """Worn stones, grown over at the edges, and a gold star in the floor of the lookout."""
-    i, k = abs(x), abs(z - GARDEN + 3)
-    if i + k <= 1 or min(i, k) == 0 and i + k == 2:
-        return "gold_block" if i + k < 2 else "calcite"
+    """Worn stones, grown over at the edges."""
     spot = random.Random(f"{x} {z} path").random()
     edge = any(not on_path(x + a, z + c) for _, a, c in SIDES)
     if edge and spot < 0.55:
@@ -609,11 +608,12 @@ def paving(x, z):
 
 
 def bed(x, z):
-    """Where flowers are planted: along the foot of the wall, and on both sides of the path and around the lookout, but
-    not where people stand to look out."""
+    """Where flowers are planted: along the foot of the wall, on both sides of the path and around the benches, but not
+    in front of those."""
     foot = inside(x, z, OUT + 2) and not inside(x, z, OUT + 1) and not (z > 0 and abs(x) <= DOOR + 1)
-    beside = any(on_path(x + a, z + c) for a in (-1, 0, 1) for c in (-1, 0, 1)) and z > OUT + 4
-    return not on_path(x, z) and (foot or beside and not (z > GARDEN and abs(x) < 3))
+    beside = any(on_path(x + a, z + c) for a in (-1, 0, 1) for c in (-1, 0, 1)) and OUT + 4 < z < GARDEN
+    around = 2 <= abs(x) <= SEAT + 3 and GARDEN - 3 <= z <= GARDEN + 1
+    return not on_path(x, z) and (foot or beside or around)
 
 
 def planted(x, z):
@@ -628,6 +628,27 @@ def planted(x, z):
     kinds = ("allium", "firefly_bush", "blue_orchid", "flowering_azalea", "pink_petals[facing=north,flower_amount=4]",
              "torchflower", "open_eyeblossom", "azalea")
     return kinds[math.floor((clump + 2) / 4 * len(kinds)) % len(kinds)]
+
+
+def bench(b, lie, x, y, z, lamp=-2):
+    """A seat for three that looks south: cushions on wood, with trapdoors standing up around them and a lamp behind one
+    end. The middle of the seat is at x, z."""
+    for i in (-1, 0, 1):
+        b[x + i, y, z] = "dark_oak_slab[type=bottom]"
+        b[x + i, y, z - 1] = "dark_oak_trapdoor[facing=north,half=bottom,open=true]"
+        lie.append(((x + i, y + 0.5, z), "purple"))
+    b[x - 2, y, z] = "dark_oak_trapdoor[facing=west,half=bottom,open=true]"
+    b[x + 2, y, z] = "dark_oak_trapdoor[facing=east,half=bottom,open=true]"
+    b[x + lamp, y, z - 1] = "mossy_cobblestone_wall[up=true]"
+    b[x + lamp, y + 1, z - 1] = "lantern[hanging=false]"
+
+
+def one_bench():
+    """What stands wherever a city has a good view, turned to face it. MapRoom.java knows where its middle is."""
+    b, lie = {}, []
+    bench(b, lie, 0, 0, 0)
+    save("bench", b, {}, cushions=lie)
+    return b
 
 
 def lamp(b, x, z):
@@ -667,7 +688,7 @@ def rock(b, x, y, z, wide, pick):
 
 
 def garden():
-    """The way around the observatory and out to the lookout with its flower beds, lamps and two benches, and a few
+    """The way around the observatory and out to two benches with a view, flower beds and lamps, and a few
     smaller islands around this one. The land itself is the same as around a city, so nothing of it is drawn here."""
     b, pick = {}, random.Random(8)
     cells = range(-GARDEN - 2, GARDEN + 3)
@@ -677,15 +698,14 @@ def garden():
                 b[x, 0, z] = paving(x, z)
             elif bed(x, z):
                 b[x, 0, z] = "moss_block"
-                if what := planted(x, z):
+                front = z >= GARDEN - 1 and abs(abs(x) - SEAT) <= 2
+                if not front and (what := planted(x, z)):
                     b[x, 1, z] = what
     lie = []
     for side in (-1, 1):
-        for x, z in ((DOOR + 1, OUT + 5), (4, GARDEN + 1), (OUT + 3, OUT - 4), (OUT + 3, 4 - OUT), (6, -OUT - 3)):
+        for x, z in ((DOOR + 1, OUT + 5), (OUT + 3, OUT - 4), (OUT + 3, 4 - OUT), (6, -OUT - 3)):
             lamp(b, side * x, z)
-        for z in range(GARDEN - 4, GARDEN - 1):
-            b[side * 3, 1, z] = "dark_oak_slab[type=bottom]"
-            lie.append(((side * 3, 1.5, z), "purple"))
+        bench(b, lie, side * SEAT, 1, GARDEN - 1, side * 2)
     for i, (y, wide) in enumerate([(-7, 8), (6, 5), (-13, 6), (11, 6), (-2, 5)]):
         turn = math.radians(35 + 72 * i + 14 * math.sin(4 * i))
         far = ROCKS + 6 * math.sin(5 * i)
@@ -726,3 +746,4 @@ if __name__ == "__main__":
     room()
     garden()
     way_back()
+    one_bench()

@@ -12,6 +12,7 @@ import io.codecity.core.layout.Facing;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Eras;
+import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.render.Plains;
@@ -39,6 +40,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -68,6 +70,7 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -153,7 +156,8 @@ public final class LookAround implements FabricClientGameTest {
     boolean brief =
         Set.of("map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
-                    "arch-sizes", "trees", "arrive", "atlas", "lobby-land")
+                    "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
+                    "benches")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
@@ -269,6 +273,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("land")) {
         land(game, world, "land");
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("benches")) {
+        benches(game, world, "city", ground(world));
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("life")) {
@@ -1775,13 +1783,7 @@ public final class LookAround implements FabricClientGameTest {
   private static void land(
       ClientGameTestContext game, TestSingleplayerContext world, String name) {
     game.runOnClient(mc -> mc.options.renderDistance().set(24));
-    CityRenderer ground =
-        world.getServer().computeOnServer(
-            s ->
-                ((CityChunkGenerator) player(s).level().getChunkSource().getGenerator())
-                    .drawing()
-                    .orElseThrow()
-                    .ground());
+    CityRenderer ground = ground(world);
     BlockRect all = ground.land();
     List<BlockPos> falls = new ArrayList<>();
     List<BlockPos> still = new ArrayList<>();
@@ -1828,6 +1830,34 @@ public final class LookAround implements FabricClientGameTest {
     for (int i = 0; i < Math.min(4, still.size()); i++) {
       Vec3 at = Vec3.atCenterOf(still.get((2 * i + 1) * still.size() / 8));
       from(game, world, name + "-water-" + i, at, new Vec3(9, 7, 9));
+    }
+    benches(game, world, name, ground);
+  }
+
+  private static CityRenderer ground(TestSingleplayerContext world) {
+    return world.getServer().computeOnServer(
+        s ->
+            ((CityChunkGenerator) player(s).level().getChunkSource().getGenerator())
+                .drawing()
+                .orElseThrow()
+                .ground());
+  }
+
+  /** Each bench from the front, and over its back at what it looks at. */
+  private static void benches(
+      ClientGameTestContext game, TestSingleplayerContext world, String name, CityRenderer ground) {
+    List<Benches.Bench> benches = ground.benches();
+    CodeCityMod.LOG.info("LOOK {} has {} benches: {}", name, benches.size(), benches);
+    Map<Benches.View, Integer> seen = new TreeMap<>();
+    for (Benches.Bench b : benches) {
+      int n = seen.merge(b.view(), 1, Integer::sum);
+      if (n > 3) continue;
+      String i = b.view().name().toLowerCase(Locale.ROOT) + "-" + n;
+      Vec3 seat = new Vec3(b.x() + 0.5, b.y() + 1, b.z() + 0.5);
+      Vec3 ahead = Vec3.atLowerCornerOf(Direction.byName(b.facing().name().toLowerCase(Locale.ROOT)).getUnitVec3i());
+      Vec3 beside = new Vec3(ahead.z, 0, ahead.x);
+      from(game, world, name + "-bench-" + i, seat, ahead.scale(5).add(beside.scale(3)).add(0, 2, 0));
+      from(game, world, name + "-bench-view-" + i, seat.add(ahead.scale(4)), ahead.scale(-10).add(0, 4, 0));
     }
   }
 

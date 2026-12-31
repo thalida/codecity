@@ -16,9 +16,9 @@ public final class Plains {
    */
   public record Land(
       int level, int rise, List<BlockRect> kept, Island.Look island, Waters.Look water,
-      Cover.Look cover) {
+      Cover.Look cover, Benches.Look benches) {
     public Land keeping(List<BlockRect> more) {
-      return new Land(level, rise, more, island, water, cover);
+      return new Land(level, rise, more, island, water, cover, benches);
     }
 
     /** How far from anything built the land is still held down by it. */

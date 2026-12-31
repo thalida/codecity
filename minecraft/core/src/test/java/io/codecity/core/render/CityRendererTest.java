@@ -34,11 +34,12 @@ class CityRendererTest {
           2, 32, List.of(),
           new Island.Look(
               true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 0.35, 1, 0.8, 0.12, 0.05, 0.02, 13),
-          new Waters.Look(6, 6, 1, 4, 0.8), new Cover.Look(1, 1, 1, 10, 24));
+          new Waters.Look(6, 6, 1, 4, 0.8), new Cover.Look(1, 1, 1, 10, 24),
+          new Benches.Look(12, 10));
   private static final Plains.Land ENDLESS =
       new Plains.Land(
           2, 32, List.of(), new Island.Look(false, 0.3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-          Waters.Look.NONE, Cover.Look.NONE);
+          Waters.Look.NONE, Cover.Look.NONE, Benches.Look.NONE);
   /** Steep steps, so anything that isn't brought level shows. */
   private static final Plains.Shape HILLS =
       (cx, cz) -> {
@@ -344,6 +345,26 @@ class CityRendererTest {
     long still = water.values().stream().filter("minecraft:water"::equals).count();
     long falls = water.values().stream().filter("minecraft:water[level=1]"::equals).count();
     assertTrue(still > 40 && falls > 2, still + " blocks of water, " + falls + " columns falling");
+  }
+
+  @Test
+  void benchesStandOnLevelLandApartFromEachOther() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    List<Benches.Bench> benches = r.benches();
+    assertTrue(benches.size() > 3, benches.size() + " benches");
+    Map<Pos, String> land = new HashMap<>();
+    each(r, land::put);
+    for (Benches.Bench b : benches) {
+      for (int x = b.x() - 1; x <= b.x() + 1; x++)
+        for (int z = b.z() - 1; z <= b.z() + 1; z++) {
+          String under = land.get(new Pos(x, b.y() - 1, z));
+          assertTrue(under != null && !under.startsWith("minecraft:water"), b + " on " + under);
+          assertNull(land.get(new Pos(x, b.y(), z)), b + " is in something");
+        }
+      for (Benches.Bench other : benches)
+        assertTrue(b == other || Math.hypot(b.x() - other.x(), b.z() - other.z()) >= 10);
+    }
   }
 
   @Test
