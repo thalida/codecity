@@ -256,13 +256,11 @@ public class CityBuildingsGameTest {
     var city = TestCities.build("whole", "edge-files");
     Discoveries there = Discoveries.of(CityDrawing.of(city, packs(t), null, t.getLevel().registryAccess()));
     var advancements = t.getLevel().getServer().getAdvancements();
-    there.files()
-        .forEach(
-            (name, places) -> {
-              t.assertTrue(!places.isEmpty(), "nothing to find for " + name);
-              t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
-            });
-    for (String name : List.of("city", "ages", "streets"))
+    for (CityIcons.Kind kind : CityIcons.Kind.values()) {
+      if (advancements.get(CodeCityMod.id(kind.found())) == null) continue;
+      t.assertTrue(!there.places().get(kind).isEmpty(), "nothing to find for " + kind);
+    }
+    for (String name : List.of("city", "ages", "streets", "oldest", "latest", "tallest", "empty"))
       t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
     t.succeed();
   }

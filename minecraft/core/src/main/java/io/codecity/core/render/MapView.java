@@ -82,6 +82,12 @@ public record MapView(double x, double z, double blocks, double size) {
     return new MapView(x + (all.x - x) * by, z + (all.z - z) * by, blocks + more * by, size);
   }
 
+  /** How far in it is between two others, from 0 for the wide one to 1 for the close one. */
+  public double near(double wide, double close) {
+    if (close >= wide) return 0;
+    return Math.clamp(Math.log(wide / blocks) / Math.log(wide / close), 0, 1);
+  }
+
   public double x(double blockX) {
     return ((blockX - x) / blocks + 0.5) * size;
   }

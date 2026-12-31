@@ -2,6 +2,7 @@ package io.codecity.core.city;
 
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.FileNode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
@@ -67,6 +68,12 @@ public record FileFacts(
   public static String made(Commit c) {
     Long day = BuildingColors.day(c.date());
     return day == null ? "" : DATE.format(LocalDate.ofEpochDay(day));
+  }
+
+  /** When a commit was made, in seconds, or null if nobody knows. */
+  public static Long moment(Commit c) {
+    Instant at = BuildingColors.date(c.date());
+    return at == null ? null : at.getEpochSecond();
   }
 
   /** How long ago a commit was made, in its largest whole unit, or null if nobody knows. */

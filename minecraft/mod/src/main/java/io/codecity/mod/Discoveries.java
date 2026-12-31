@@ -1,23 +1,26 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.tree.CityTree;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
 
 /** What there is to find in a city. The game's own advancements remember who found it. */
-record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect plaza) {
+record Discoveries(
+    Map<CityIcons.Kind, List<BlockRect>> places, List<Way> ways, BlockRect plaza) {
   /** Any higher and someone is flying over it. */
   private static final double WALKING = CityBuildings.STREET + 4;
 
@@ -26,11 +29,22 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect
 
   static Discoveries of(CityDrawing drawing) {
     List<CityBuilding> all = drawing.city().buildings();
-    Map<String, List<BlockRect>> files = new HashMap<>();
-    files.put(CityIcons.Kind.OLDEST.found(), most(all, b -> b.facts().created() == null ? null : -b.facts().created()));
-    files.put(CityIcons.Kind.LATEST.found(), most(all, b -> b.facts().edited()));
-    files.put(CityIcons.Kind.TALLEST.found(), most(all, b -> b.lot() ? null : (long) b.height()));
-    files.put(CityIcons.Kind.EMPTY.found(), most(all, b -> b.lot() ? 0L : null));
+    List<CityTree> trees = drawing.city().trees();
+    Function<CityBuilding, BlockRect> base = CityBuilding::base;
+    Function<CityTree, BlockRect> crown = CityMap.Tree::crown;
+    Map<CityIcons.Kind, List<BlockRect>> places = new EnumMap<>(CityIcons.Kind.class);
+    places.put(CityIcons.Kind.OLDEST, most(all, base, b -> less(b.facts().created())));
+    places.put(CityIcons.Kind.LATEST, most(all, base, b -> b.facts().edited()));
+    places.put(
+        CityIcons.Kind.TALLEST, most(all, base, b -> b.lot() ? null : (long) b.height()));
+    places.put(CityIcons.Kind.EMPTY, most(all, base, b -> b.lot() ? 0L : null));
+    places.put(
+        CityIcons.Kind.FIRST_COMMIT,
+        most(trees, crown, t -> less(FileFacts.moment(t.commit()))));
+    places.put(
+        CityIcons.Kind.LAST_COMMIT, most(trees, crown, t -> FileFacts.moment(t.commit())));
+    places.put(
+        CityIcons.Kind.BIGGEST_COMMIT, most(trees, crown, t -> (long) t.commit().files()));
     List<Way> ways =
         drawing.streets().entrances().stream()
             .map(
@@ -40,28 +54,34 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect
                       (r.minX() + r.maxX()) / 2.0, (r.minZ() + r.maxZ()) / 2.0, e.style());
                 })
             .toList();
-    return new Discoveries(files, ways, drawing.city().plaza());
+    return new Discoveries(places, ways, drawing.city().plaza());
   }
 
   /** One place for each kind there is, the closest to where people arrive, for the map. */
   List<CityIcons.Find> finds() {
     double x = (plaza.minX() + plaza.maxX()) / 2.0;
     double z = (plaza.minZ() + plaza.maxZ()) / 2.0;
-    return Stream.of(CityIcons.Kind.values())
+    return places.entrySet().stream()
         .flatMap(
-            k ->
-                files.get(k.found()).stream()
+            e ->
+                e.getValue().stream()
                     .min(Comparator.comparingDouble(r -> away(r, x, z)))
-                    .map(r -> new CityIcons.Find(k, r))
+                    .map(r -> new CityIcons.Find(e.getKey(), r))
                     .stream())
         .toList();
   }
 
-  /** Every building with the most of something, as several can share it. */
-  private static List<BlockRect> most(List<CityBuilding> all, Function<CityBuilding, Long> of) {
+  /** For what has the least of something, or null if nobody knows. */
+  private static Long less(Long of) {
+    return of == null ? null : -of;
+  }
+
+  /** All with the most of something, as several can share it. */
+  private static <T> List<BlockRect> most(
+      List<T> all, Function<T, BlockRect> at, Function<T, Long> of) {
     Long best = all.stream().map(of).filter(Objects::nonNull).max(Long::compare).orElse(null);
     if (best == null) return List.of();
-    return all.stream().filter(b -> best.equals(of.apply(b))).map(CityBuilding::base).toList();
+    return all.stream().filter(t -> best.equals(of.apply(t))).map(at).toList();
   }
 
   /** Looks at where a player is now. */
@@ -74,9 +94,9 @@ record Discoveries(Map<String, List<BlockRect>> files, List<Way> ways, BlockRect
     // What is next to where someone arrives isn't found by just arriving.
     if (away(plaza, x, z) == 0) return;
     double from = SettingsLoader.foundFrom();
-    files.forEach(
-        (name, places) -> {
-          if (places.stream().anyMatch(r -> away(r, x, z) <= from)) award(player, name);
+    places.forEach(
+        (kind, at) -> {
+          if (at.stream().anyMatch(r -> away(r, x, z) <= from)) award(player, kind.found());
         });
     int city = CityWorlds.number(player.level().dimension());
     if (services.walked().visit(player.getUUID(), city, x, z, 0).isEmpty()) return;

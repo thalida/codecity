@@ -1,8 +1,10 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.client.RepoSearch;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -20,10 +22,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 /** The atlas: the map of every city side by side, and a line to go to any repo. */
 @Environment(EnvType.CLIENT)
@@ -60,6 +65,16 @@ final class AtlasScreen extends Screen {
   private boolean wrong;
   /** The repo someone is on their way to, or empty. */
   private String going = "";
+
+  private static final int ROW = 14;
+  private static final int PAD = 4;
+  private static final RepoSearch GITHUB = RepoSearch.onGitHub();
+  /** Repos that what was typed may be the start of, and the one picked with the keys, or -1. */
+  private List<RepoSearch.Found> found = List.of();
+  private int picked = -1;
+  /** What to look for next, and as of when, in milliseconds. */
+  private String asks = "";
+  private long asksAt;
 
   private int top;
   private int wide;
@@ -113,6 +128,10 @@ final class AtlasScreen extends Screen {
           if (going.isEmpty()) says = "";
           suggest();
           allow();
+          found = List.of();
+          picked = -1;
+          asks = text;
+          asksAt = Util.getMillis() + (long) (1000 * SettingsLoader.atlasSearchesAfter());
         });
     addRenderableWidget(line);
     go =
@@ -132,6 +151,69 @@ final class AtlasScreen extends Screen {
                 .bounds(AWAY + wide - ARROW, foot, ARROW, ARROW)
                 .build());
     fill();
+  }
+
+  /** Asks GitHub once someone has stopped typing for a moment. */
+  @Override
+  public void tick() {
+    if (asks.isEmpty() || Util.getMillis() < asksAt) return;
+    String typed = asks;
+    asks = "";
+    if (!SettingsLoader.atlasSearches() || !going.isEmpty()) return;
+    GITHUB
+        .find(typed, SettingsLoader.atlasSuggests())
+        .thenAcceptAsync(
+            f -> {
+              if (typed.equals(this.typed) && going.isEmpty()) found = f;
+            },
+            minecraft);
+  }
+
+  /** Which suggestion is at a spot on the screen, or -1. */
+  private int suggestion(double x, double y) {
+    int row = Mth.floor((y - line.getBottom()) / ROW);
+    boolean on = x >= line.getX() && x < line.getRight() && row >= 0 && row < found.size();
+    return on ? row : -1;
+  }
+
+  private void take(int which) {
+    String name = found.get(which).name();
+    line.setValue(name);
+    leaves(name, new Atlas.Typed(name));
+  }
+
+  @Override
+  public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
+    int on = suggestion(click.x(), click.y());
+    if (on >= 0 && click.isLeftMouse()) {
+      take(on);
+      return true;
+    }
+    found = List.of();
+    return super.mouseClicked(click, twice);
+  }
+
+  /** The repos GitHub knows, under the line and over the maps. */
+  private void suggestions(GuiGraphicsExtractor g) {
+    if (found.isEmpty()) return;
+    g.nextStratum();
+    int x = line.getX();
+    int y = line.getBottom();
+    int right = line.getRight();
+    int on = suggestion(g.mouseX(), g.mouseY());
+    g.fill(x, y, right, y + found.size() * ROW, Card.INSIDE);
+    for (int i = 0; i < found.size(); i++) {
+      RepoSearch.Found f = found.get(i);
+      int at = y + i * ROW + (ROW - font.lineHeight) / 2 + 1;
+      String stars = FileFacts.count(f.stars(), "star");
+      int end = right - PAD - font.width(stars);
+      int from = x + PAD + font.width(f.name()) + 2 * PAD;
+      g.text(font, f.name(), x + PAD, at, i == on || i == picked ? LIT : -1);
+      g.text(font, stars, end, at, SOFT);
+      int room = end - from - 2 * PAD;
+      if (room > 0) g.text(font, font.plainSubstrByWidth(f.about(), room), from, at, SOFT);
+    }
+    g.outline(x, y, right - x, found.size() * ROW, SOFT);
   }
 
   @Override
@@ -228,6 +310,8 @@ final class AtlasScreen extends Screen {
   private void leaves(String repo, CustomPacketPayload how) {
     if (repo.equalsIgnoreCase(going)) return;
     going = repo;
+    found = List.of();
+    asks = "";
     wrong = false;
     says = "On the way...";
     ClientPlayNetworking.send(how);
@@ -237,7 +321,14 @@ final class AtlasScreen extends Screen {
   public boolean keyPressed(KeyEvent key) {
     if (getFocused() == line
         && (key.key() == InputConstants.KEY_RETURN || key.key() == InputConstants.KEY_NUMPADENTER)) {
-      enter();
+      if (picked >= 0 && picked < found.size()) take(picked);
+      else enter();
+      return true;
+    }
+    if (!found.isEmpty()
+        && (key.key() == InputConstants.KEY_DOWN || key.key() == InputConstants.KEY_UP)) {
+      int by = key.key() == InputConstants.KEY_DOWN ? 1 : -1;
+      picked = Math.clamp(picked + by, -1, found.size() - 1);
       return true;
     }
     if (key.key() == InputConstants.KEY_PAGEUP && back.isVisible()) turn(-1);
@@ -272,6 +363,7 @@ final class AtlasScreen extends Screen {
       g.centeredText(font, part, width / 2, y, wrong ? WRONG : -1);
       y += font.lineHeight;
     }
+    suggestions(g);
   }
 
   /** One city: its map, with its name under it. */

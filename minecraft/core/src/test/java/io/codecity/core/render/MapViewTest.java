@@ -219,4 +219,13 @@ class MapViewTest {
       assertTrue(now.y(-700) >= 0 && now.y(-700) <= SIZE);
     }
   }
+
+  @Test
+  void aMapIsNearFromFarOutToClose() {
+    assertEquals(0, new MapView(0, 0, 1600, SIZE).near(1600, 100));
+    assertEquals(0.5, new MapView(0, 0, 400, SIZE).near(1600, 100), 1e-9);
+    assertEquals(1, new MapView(0, 0, 100, SIZE).near(1600, 100));
+    // All of a small city may be as close as a map gets.
+    assertEquals(0, new MapView(0, 0, 80, SIZE).near(80, 100));
+  }
 }

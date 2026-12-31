@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import static java.time.temporal.ChronoUnit.DAYS;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.city.City;
@@ -43,7 +44,23 @@ final class TestCities {
             .getAsJsonObject()
             .getAsJsonObject("manifest");
     date(manifest.getAsJsonObject("tree"), 0);
+    if (!manifest.has("commits")) manifest.add("commits", commits());
     return manifest.toString();
+  }
+
+  /** A few years of them, each a bit bigger than the last. */
+  private static JsonArray commits() {
+    JsonArray all = new JsonArray();
+    for (int i = 0; i < 24; i++) {
+      JsonObject commit = new JsonObject();
+      commit.addProperty("sha", String.format("%040x", 7919L * (i + 1)));
+      commit.addProperty(
+          "date", Instant.parse("2020-01-01T00:00:00Z").plus(60L * i, DAYS).toString());
+      commit.addProperty("files", i + 1);
+      commit.addProperty("subject", "Commit " + i);
+      all.add(commit);
+    }
+    return all;
   }
 
   /** Spreads the files over ten years, a folder's own ones together, for every style and age. */

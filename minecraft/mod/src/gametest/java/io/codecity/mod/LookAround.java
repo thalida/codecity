@@ -80,6 +80,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.level.GameType;
@@ -1937,15 +1938,28 @@ public final class LookAround implements FabricClientGameTest {
                     .map(b -> b.path() + " " + Math.round(b.age()))
                     .toList());
     CodeCityMod.LOG.info("LOOK {} is {}, bats at {}", old.path(), old.age(), bats);
-    // Up close, since they are small and never still.
-    game.computeOnClient(
-            mc ->
-                mc.level
-                    .getEntitiesOfClass(Bat.class, mc.player.getBoundingBox().inflate(64)).stream()
-                    .map(Bat::position)
-                    .findFirst())
-        .ifPresent(p -> fly(game, world, p.x + 5, p.y - 1, p.z + 5, 135, 0));
-    shoot(game, "extras-bats");
+    // Up close, since they are small and never still, and from the side away from their building.
+    Vec3 home =
+        new Vec3(
+            (old.base().minX() + old.base().maxX()) / 2.0, 0,
+            (old.base().minZ() + old.base().maxZ()) / 2.0);
+    for (int i = 0; i < 8; i++) {
+      Optional<Vec3> bat =
+          game.computeOnClient(
+              mc ->
+                  mc.level
+                      .getEntitiesOfClass(Bat.class, mc.player.getBoundingBox().inflate(64))
+                      .stream()
+                      .map(Bat::position)
+                      .min(Comparator.comparingDouble(p -> p.multiply(1, 0, 1).distanceTo(home))));
+      if (bat.isEmpty()) break;
+      Vec3 p = bat.get();
+      Vec3 out = p.multiply(1, 0, 1).subtract(home).normalize().scale(2.2);
+      float yaw = (float) Math.toDegrees(Math.atan2(out.x, -out.z));
+      fly(game, world, p.x + out.x, p.y - 1.4, p.z + out.z, yaw, 0);
+      picture(game, "extras-bats-" + i);
+      game.waitTicks(20);
+    }
     Vec3 at = game.computeOnClient(mc -> mc.player.position());
     game.runOnClient(
         mc ->
@@ -2516,6 +2530,13 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(30);
       shoot(game, "lobby-table");
       openAtlas(game);
+      game.getInput().typeChars("openai/whis");
+      game.waitTicks(80);
+      game.getInput().pressKey(InputConstants.KEY_DOWN);
+      game.waitTicks(2);
+      shoot(game, "lobby-atlas-suggests");
+      for (int i = 0; i < "openai/whis".length(); i++)
+        game.getInput().pressKey(InputConstants.KEY_BACKSPACE);
       game.getInput().typeChars("not a repo");
       game.getInput().pressKey(InputConstants.KEY_RETURN);
       game.waitTicks(20);
@@ -2600,6 +2621,26 @@ public final class LookAround implements FabricClientGameTest {
       shoot(game, "lobby-map-went");
       String to = game.computeOnClient(mc -> FileCard.file() == null ? "" : FileCard.file().file());
       if (!to.equals(over)) throw new AssertionError("Clicked " + over + ", went to " + to);
+      game.getInput().pressKey(InputConstants.KEY_M);
+      game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+      game.getInput().setCursorPos(middle[0] - 200, middle[1] - 300);
+      for (int i = 0; i < 200; i++) {
+        if (game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onTree())) break;
+        game.getInput().moveCursor(4, 5);
+        game.waitTicks(2);
+      }
+      shoot(game, "lobby-map-tree");
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTick();
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      int ticks = 0;
+      for (; game.computeOnClient(mc -> mc.gui.screen() != null); ticks++) {
+        if (ticks == 3) picture(game, "lobby-map-leaving");
+        game.waitTick();
+      }
+      // As it is the moment the map closes, which has to be a whole place already.
+      picture(game, "lobby-map-tree-went");
+      CodeCityMod.LOG.info("LOOK it took {} ticks to a tree", ticks);
       fallOff(world);
       world.getServer().waitFor(s -> !inCity(s));
       game.waitTicks(100);

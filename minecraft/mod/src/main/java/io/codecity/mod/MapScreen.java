@@ -1,18 +1,24 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.codecity.core.city.FileFacts;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
+import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.tree.CityTree;
 import io.codecity.mod.pack.AirNames;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -27,11 +33,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -56,6 +65,14 @@ final class MapScreen extends Screen {
   private static final double STILL = 3;
   private static final double BESIDE = 4;
   private static final int WHITE = 0xFFFFFFFF;
+  private static final String BETWEEN = " \u00b7 ";
+  /** How wide the name of something can be. */
+  private static final int LONGEST = 200;
+
+  /** The game draws a place in several goes, and this many ticks without any mean it's done. */
+  private static final int DONE = 4;
+  /** Nobody waits longer than this for it, in milliseconds. */
+  private static final long PATIENCE = 5000;
 
   /** What part of each repo's city was shown last, so it's still there when the map opens again. */
   private static final Map<String, MapView> LAST = new HashMap<>();
@@ -64,16 +81,23 @@ final class MapScreen extends Screen {
    * Something on the map to go to.
    *
    * @param name of the file or folder
-   * @param what else it is, or null
+   * @param says what else there is to know about it, line by line
+   * @param to the block that stands for it, or null if any it takes up does
    * @param on what it takes up on the map
    */
-  private record Place(String name, String what, BlockRect at, MapView.Box on) {}
+  private record Place(
+      String name, List<String> says, BlockRect at, MapTravel.Go to, MapView.Box on) {}
 
   /** What the mouse is on, which has a line around it, or null. */
   private Place on;
 
   /** How far the mouse has moved since it was pressed on the map, or less than 0 if it wasn't. */
   private double moved = -1;
+  /** Since when they are on their way to what they clicked, in milliseconds, or less than 0. */
+  private long leaving = -1;
+  /** Whether they are there, and for how many ticks everything around them has been drawn. */
+  private boolean there;
+  private int drawn;
   private int size;
   private int left;
   private int top;
@@ -83,6 +107,11 @@ final class MapScreen extends Screen {
   }
 
   static void start() {
+    ClientPlayNetworking.registerGlobalReceiver(
+        MapTravel.There.TYPE,
+        (arrived, context) -> {
+          if (context.client().gui.screen() instanceof MapScreen open) open.there = true;
+        });
     var ours = KeyMapping.Category.register(CodeCityMod.id("codecity"));
     key = KeyMappingHelper.registerKeyMapping(new KeyMapping(KEY, InputConstants.KEY_M, ours));
     ClientTickEvents.END_CLIENT_TICK.register(
@@ -101,6 +130,34 @@ final class MapScreen extends Screen {
     size = Math.min(width, height) - 2 * AWAY;
     left = (width - size) / 2;
     top = (height - size) / 2;
+  }
+
+  /** Closes on arrival, once there is something to see. */
+  @Override
+  public void tick() {
+    if (leaving < 0) return;
+    drawn = there && isDrawn() ? drawn + 1 : 0;
+    boolean ready = there && SettingsLoader.mapReady() == 0;
+    if (ready || drawn >= DONE || Util.getMillis() - leaving > PATIENCE) onClose();
+  }
+
+  /** Whether the game has drawn everything it can see near the player. */
+  private boolean isDrawn() {
+    if (minecraft.level == null || minecraft.player == null) return true;
+    double near = SettingsLoader.mapReady();
+    ChunkPos at = minecraft.player.chunkPosition();
+    int around = Math.min(Mth.ceil(near / 16), minecraft.options.getEffectiveRenderDistance() - 1);
+    for (int x = -around; x <= around; x++)
+      for (int z = -around; z <= around; z++)
+        if (x * x + z * z <= around * around
+            && !minecraft.level.getChunkSource().hasChunk(at.x() + x, at.z() + z)) return false;
+    var sections = minecraft.levelRenderer.visibleSections();
+    if (sections.isEmpty()) return false;
+    for (var s : sections)
+      if (s.getSectionMesh() == CompiledSectionMesh.UNCOMPILED
+          && s.getRenderOrigin().closerToCenterThan(minecraft.player.position(), near))
+        return false;
+    return true;
   }
 
   /** How big one of the map's dots is. */
@@ -127,7 +184,7 @@ final class MapScreen extends Screen {
   @Override
   public boolean mouseScrolled(double x, double y, double sideways, double up) {
     CityMap city = city();
-    if (city == null) return false;
+    if (leaving >= 0 || city == null) return false;
     double atX = Math.clamp((x - left) / dot() - MapDrawer.EDGE, 0, MapDrawer.SIZE);
     double atY = Math.clamp((y - top) / dot() - MapDrawer.EDGE, 0, MapDrawer.SIZE);
     double least = SettingsLoader.mapClosest();
@@ -141,8 +198,7 @@ final class MapScreen extends Screen {
   @Override
   public boolean mouseDragged(MouseButtonEvent click, double right, double down) {
     CityMap city = city();
-    if (city == null || click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-    if (moved < 0) return false;
+    if (leaving >= 0 || city == null || moved < 0 || !click.isLeftMouse()) return false;
     moved += Math.hypot(right, down);
     if (moved > STILL)
       LAST.put(city.name(), view(city).slid(right / dot(), down / dot(), all(city)));
@@ -156,7 +212,7 @@ final class MapScreen extends Screen {
     moved = -1;
     CityMap city = city();
     // Not looked up anew, so it always goes to what has the line around it.
-    Place to = still && city != null ? on : null;
+    Place to = still && city != null && leaving < 0 ? on : null;
     if (to == null || !SettingsLoader.mapTravels()) return true;
     if (!ClientPlayNetworking.canSend(MapTravel.Go.TYPE)) return true;
     MapView now = view(city);
@@ -164,10 +220,12 @@ final class MapScreen extends Screen {
     int z = Mth.floor(now.blockZ(across(click.y(), top)));
     // A click can be a little beside it, or on a roof that is drawn over other ground.
     ClientPlayNetworking.send(
-        new MapTravel.Go(
-            Math.clamp(x, to.at.minX(), to.at.maxX() - 1),
-            Math.clamp(z, to.at.minZ(), to.at.maxZ() - 1)));
-    onClose();
+        to.to != null
+            ? to.to
+            : new MapTravel.Go(
+                Math.clamp(x, to.at.minX(), to.at.maxX() - 1),
+                Math.clamp(z, to.at.minZ(), to.at.maxZ() - 1)));
+    leaving = Util.getMillis();
     return true;
   }
 
@@ -175,6 +233,11 @@ final class MapScreen extends Screen {
   boolean onFile() {
     CityMap city = city();
     return on != null && city != null && city.houses().stream().anyMatch(h -> h.at().equals(on.at));
+  }
+
+  /** Whether the mouse is on a tree. */
+  boolean onTree() {
+    return on != null && on.to != null;
   }
 
   /** The name of what the mouse is on, or null. */
@@ -196,57 +259,92 @@ final class MapScreen extends Screen {
     if (icons == null) return null;
     MapView view = view(city);
     Explored explored = MapDrawer.explored(icons.world());
-    for (Mark m : marks(view, icons, explored)) {
+    for (Mark m : marks(view, all(city), icons, explored)) {
       if (Math.max(Math.abs(m.x - atX), Math.abs(m.y - atY)) > m.half) continue;
       MapView.Box on = new MapView.Box(m.x - m.half, m.y - m.half, m.x + m.half, m.y + m.half);
       BlockRect at = m.find.at();
-      return new Place(file(icons, at), m.find.kind().says, at, on);
+      if (m.find.kind() == CityIcons.Kind.PORTAL)
+        return new Place(icons.sign().name(), List.of(m.find.kind().says), at, null, on);
+      return Allays.trees().stream()
+          .map(CityForest.Standing::tree)
+          .filter(t -> CityMap.Tree.crown(t).equals(at))
+          .findFirst()
+          .map(t -> tree(icons, t, on))
+          .orElseGet(() -> file(icons, at, on));
     }
     double tall = SettingsLoader.mapTallness();
     Place best = null;
     double least = BESIDE / dot();
+    CityMap.House house = null;
     for (CityMap.House h : city.houses()) {
       if (!explored.has(h.x(), h.z())) continue;
-      MapView.Box on = box(view, h.at(), MapPage.lean(h, tall, view));
-      double away = away(on, atX, atY);
+      double away = away(roof(view, h, tall), atX, atY);
       // Those farther south are drawn over the roofs of those behind them.
-      boolean over = best != null && away == least && h.at().maxZ() > best.at.maxZ();
+      boolean over = house != null && away == least && h.at().maxZ() > house.at().maxZ();
       if (away >= least && !over) continue;
-      best = new Place("", null, h.at(), on);
+      house = h;
       least = away;
     }
-    if (best != null) best = new Place(file(icons, best.at), finds(icons, best.at), best.at, best.on);
+    if (house != null) best = file(icons, house.at(), roof(view, house, tall));
+    CityTree tree = null;
+    for (CityForest.Standing s : Allays.trees()) {
+      double away = away(box(view, CityMap.Tree.crown(s.tree()), 0), atX, atY);
+      if (away >= least || !explored.has(s.tree().x(), s.tree().z())) continue;
+      tree = s.tree();
+      least = away;
+    }
+    if (tree != null) best = tree(icons, tree, box(view, CityMap.Tree.crown(tree), 0));
     if (least > 0) {
       MapView.Box on = box(view, city.plaza(), 0);
       if (away(on, atX, atY) == 0)
-        return new Place(city.name(), "Where you arrive", city.plaza(), on);
+        return new Place(city.name(), List.of("Where you arrive"), city.plaza(), null, on);
     }
     for (CityIcons.Street s : icons.streets()) {
       MapView.Box on = box(view, s.road(), 0);
       double away = away(on, atX, atY);
       if (away >= least) continue;
-      best = new Place(s.name(), s.kind(), s.road(), on);
+      List<String> says = s.isMain() ? List.of(s.kind()) : List.of("/" + s.folder(), s.kind());
+      best = new Place(s.name(), says, s.road(), null, on);
       least = away;
     }
     return best;
   }
 
-  private static String file(CityIcons icons, BlockRect at) {
-    return icons.icons().stream()
-        .filter(i -> i.base().equals(at))
-        .findFirst()
-        .map(CityIcons.Icon::file)
-        .orElse("");
+  private static MapView.Box roof(MapView view, CityMap.House h, double tall) {
+    return box(view, h.at(), MapPage.lean(h, tall, view));
   }
 
-  /** What there is to find in a building, or null. */
-  private static String finds(CityIcons icons, BlockRect at) {
-    String all =
-        icons.finds().stream()
-            .filter(f -> f.at().equals(at))
-            .map(f -> f.kind().says)
-            .collect(Collectors.joining(", "));
-    return all.isEmpty() ? null : all;
+  private static Place file(CityIcons icons, BlockRect at, MapView.Box on) {
+    CityIcons.Icon of =
+        icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
+    if (of == null) return new Place("", List.of(), at, null, on);
+    List<String> says = new ArrayList<>(List.of("/" + of.folder()));
+    says.addAll(finds(icons, at));
+    String left = FileFacts.untouched(of.facts().edited(), LocalDate.now());
+    if (left != null)
+      says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
+    return new Place(of.file(), says, at, null, on);
+  }
+
+  private Place tree(CityIcons icons, CityTree of, MapView.Box on) {
+    Commit commit = of.commit();
+    BlockRect at = CityMap.Tree.crown(of);
+    List<String> says =
+        new ArrayList<>(
+            List.of(
+                Stream.of(
+                        "Commit", FileFacts.made(commit), FileFacts.count(commit.files(), "file"))
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.joining(BETWEEN))));
+    says.addAll(finds(icons, at));
+    String name = font.plainSubstrByWidth(commit.subject(), LONGEST);
+    if (!name.equals(commit.subject())) name = name.strip() + "...";
+    return new Place(name, says, at, new MapTravel.Go(of.x(), of.z()), on);
+  }
+
+  /** What there is to find here, one to a line. */
+  private static List<String> finds(CityIcons icons, BlockRect at) {
+    return icons.finds().stream().filter(f -> f.at().equals(at)).map(f -> f.kind().says).toList();
   }
 
   /** @param lean how far north its roof is drawn */
@@ -263,10 +361,17 @@ final class MapScreen extends Screen {
   /** One of the marks of what there is to find, in the map's dots. */
   private record Mark(CityIcons.Find find, double x, double y, double half) {}
 
+  /** How big marks are, next to how big they are on the closest map. */
+  private static double share(MapView view, MapView all) {
+    double near = view.near(all.blocks(), SettingsLoader.mapClosest());
+    return Mth.lerp(near, SettingsLoader.mapFarMarks(), 1);
+  }
+
   /** Those that would cover each other are next to each other. */
-  private static List<Mark> marks(MapView view, CityIcons icons, Explored explored) {
+  private static List<Mark> marks(
+      MapView view, MapView all, CityIcons icons, Explored explored) {
     if (!SettingsLoader.mapShowsPlaces()) return List.of();
-    double size = SettingsLoader.mapPlaceSize();
+    double size = SettingsLoader.mapPlaceSize() * share(view, all);
     List<Mark> out = new ArrayList<>();
     for (CityIcons.Find f : icons.finds()) {
       double blockX = (f.at().minX() + f.at().maxX()) / 2.0;
@@ -303,7 +408,7 @@ final class MapScreen extends Screen {
     int under = top + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.bottom())) * dot());
     g.outline(from - 1, over - 1, to - from + 2, under - over + 2, WHITE);
     List<Component> says = new ArrayList<>(List.of(Component.literal(p.name)));
-    if (p.what != null) says.add(gray(p.what));
+    p.says.forEach(l -> says.add(gray(l)));
     if (SettingsLoader.mapTravels()) says.add(gray("Click to go there"));
     g.setComponentTooltipForNextFrame(font, says, x, y);
   }
@@ -312,7 +417,7 @@ final class MapScreen extends Screen {
     return Component.literal(says).withStyle(ChatFormatting.GRAY);
   }
 
-  /** What the icons and colors mean, beside the map where there is room. */
+  /** What the icons and the lines around buildings mean, beside the map where there is room. */
   private void key(GuiGraphicsExtractor g) {
     CityIcons icons = IconRenderer.here();
     int room = left - 2 * AWAY;
@@ -328,16 +433,10 @@ final class MapScreen extends Screen {
     List<Integer> from = icons.eras().eras().from();
     for (Badge b : icons.eras().badges()) {
       int color = b.color().isEmpty() ? SettingsLoader.fileCardBar() : Integer.decode(b.color());
-      String weeks = " \u00b7 " + from.get(b.at()) + "+";
+      String weeks = BETWEEN + from.get(b.at()) + "+";
       styles.add(Card.Row.main(Card.Mark.ring(color), b.era(), weeks));
     }
-    List<Card.Row> colors =
-        List.of(
-            Card.Row.heading("Colors"),
-            Card.Row.main(null, "Building", " \u00b7 file type"),
-            Card.Row.main(null, "Duller", " \u00b7 older edits"),
-            Card.Row.main(null, "Tree", " \u00b7 a commit"));
-    Card.Side all = new Card.Side(null, List.of(places, styles, colors));
+    Card.Side all = new Card.Side(null, List.of(places, styles));
     Card.draw(g, List.of(all), left + size + AWAY, top, room, 0);
   }
 
@@ -389,24 +488,32 @@ final class MapScreen extends Screen {
       return;
     }
     MapView now = view(city);
+    MapView all = all(city);
+    // Where they are going is drawn bit by bit behind the map, which would flicker.
+    if (leaving >= 0) g.fill(0, 0, width, height, Card.INSIDE);
     CityPicture.add(g, city, now, MapDrawer.explored(world), true, left, top, size);
     g.pose().pushMatrix();
     g.pose().translate(left, top).scale(dot());
     CityIcons icons = IconRenderer.here();
-    if (icons != null) marks(now, icons, MapDrawer.explored(world)).forEach(m -> mark(g, m));
+    if (icons != null) marks(now, all, icons, MapDrawer.explored(world)).forEach(m -> mark(g, m));
     if (SettingsLoader.mapShowsFriends())
       for (FriendsSent.Friend f : Friends.here()) friend(g, now, f);
-    you(g, now);
+    you(g, now, share(now, all));
     g.pose().popMatrix();
     key(g);
+    if (leaving >= 0) {
+      g.setComponentTooltipForNextFrame(
+          font, List.of(gray("On the way...")), g.mouseX(), g.mouseY());
+      return;
+    }
     on = moved > STILL ? null : under(city, g.mouseX(), g.mouseY());
     if (on != null) point(g, on, g.mouseX(), g.mouseY());
   }
 
-  private void you(GuiGraphicsExtractor g, MapView view) {
+  private void you(GuiGraphicsExtractor g, MapView view, double share) {
     float now = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
     Vec3 at = minecraft.player.getPosition(now);
-    float size = (float) SettingsLoader.mapMarkerSize() / ARROW;
+    float size = (float) (SettingsLoader.mapMarkerSize() * share) / ARROW;
     g.pose().pushMatrix();
     g.pose().translate(MapDrawer.spot(view, at.x, at.z));
     g.pose().rotate((minecraft.player.getViewYRot(now) + 180) * Mth.DEG_TO_RAD).scale(size);

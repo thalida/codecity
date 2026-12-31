@@ -670,6 +670,11 @@ public final class SettingsLoader {
     return number(world, "BATS", "ROAM");
   }
 
+  /** How brightly lit they are at least, from 0 to 15. */
+  public static int batsLight() {
+    return (int) number(world, "BATS", "LIGHT");
+  }
+
   /** How long ago a building was last edited to have one, from 0 (just now) to 100. */
   public static double batsFrom() {
     return number(world, "BATS", "FROM");
@@ -922,6 +927,20 @@ public final class SettingsLoader {
     return Math.max(atlasLeast(), (int) number(world, "LOBBY", "ATLAS_MOST"));
   }
 
+  /** Whether the atlas asks GitHub for repos while someone types. */
+  public static boolean atlasSearches() {
+    return value(world, "LOBBY", "SEARCH").getAsBoolean();
+  }
+
+  public static int atlasSuggests() {
+    return (int) number(world, "LOBBY", "SEARCH_MOST");
+  }
+
+  /** How many seconds after someone stops typing. */
+  public static double atlasSearchesAfter() {
+    return number(world, "LOBBY", "SEARCH_WAIT");
+  }
+
   /** How loud the newest streets are, from 0 to 1. */
   public static double streetHum() {
     return number(world, "STREET_LIFE", "HUM");
@@ -1064,6 +1083,16 @@ public final class SettingsLoader {
   /** How big those marks are, in the map's dots. */
   public static double mapPlaceSize() {
     return number(world, "CITY_MAP", "PLACE_SIZE");
+  }
+
+  /** How big its marks are when it shows the whole city, as a share of how big they are up close. */
+  public static double mapFarMarks() {
+    return number(world, "CITY_MAP", "FAR_MARKS");
+  }
+
+  /** How many blocks around someone have to be drawn before the big map closes on arrival. */
+  public static double mapReady() {
+    return number(world, "CITY_MAP", "READY");
   }
 
   /** Whether a click on the big map takes someone there. */

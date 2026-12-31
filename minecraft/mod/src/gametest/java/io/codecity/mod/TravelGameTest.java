@@ -5,6 +5,7 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.tree.CityTree;
 import io.codecity.mod.mixin.MinecraftServerAccessor;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -124,6 +125,22 @@ public class TravelGameTest {
               }
               click(player, city.city().plaza());
               check(fromPlaza(player) < 7, "At " + player.position());
+              BlockRect portal = MapRoom.wayBack(player.level().getServer(), city.city().plaza());
+              click(player, portal);
+              Vec3 middle =
+                  new Vec3(
+                      (portal.minX() + portal.maxX()) / 2.0, player.getY(),
+                      (portal.minZ() + portal.maxZ()) / 2.0);
+              check(looksAt(player, middle) && standsFree(player), "Not at the portal");
+              check(!MapRoom.isWayBack(player), "Already in the portal");
+              check(!city.city().trees().isEmpty(), "No trees");
+              for (CityTree t : city.city().trees()) {
+                MapTravel.go(player, new MapTravel.Go(t.x(), t.z()));
+                Vec3 trunk = new Vec3(t.x() + 0.5, player.getY(), t.z() + 0.5);
+                double far = player.position().distanceTo(trunk);
+                check(far > t.width() / 2 && far < t.width() + t.height() + 10, "Far off: " + far);
+                check(looksAt(player, trunk) && standsFree(player), "Stuck at " + t);
+              }
               Vec3 was = player.position();
               MapTravel.go(player, new MapTravel.Go(1_000_000, 1_000_000));
               check(player.position().equals(was), "Went where nothing is");
@@ -136,6 +153,11 @@ public class TravelGameTest {
     MapTravel.go(
         player,
         new MapTravel.Go((at.minX() + at.maxX()) / 2, (at.minZ() + at.maxZ()) / 2));
+  }
+
+  private static boolean looksAt(TestPlayer player, Vec3 at) {
+    Vec3 to = at.subtract(player.position()).normalize();
+    return player.getLookAngle().multiply(1, 0, 1).normalize().dot(to) > 0.9;
   }
 
   private static boolean standsFree(TestPlayer player) {

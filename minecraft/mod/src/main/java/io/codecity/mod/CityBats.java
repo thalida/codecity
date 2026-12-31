@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,6 +26,8 @@ final class CityBats {
   /** How many times farther off than where one shows up it is gone again. */
   private static final double FAR = 1.6;
   private static final int OVER = 3;
+  /** How far from any wall it aims, or its wings would go into them. */
+  private static final int CLEAR = 1;
   /** How far a bat looks for its next spot, as in the game, and how often. */
   private static final int REACH = 6;
   private static final int TRIES = 10;
@@ -121,14 +124,15 @@ final class CityBats {
             ClipContext.Block.COLLIDER,
             ClipContext.Fluid.NONE,
             bat);
-    return bat.level().clip(way).getType() == HitResult.Type.MISS;
+    return bat.level().clip(way).getType() == HitResult.Type.MISS
+        && bat.level().noCollision(bat, new AABB(to).inflate(CLEAR));
   }
 
   /** The nearest place to this that is close enough to the building and not inside it. */
   private static BlockPos near(CityBuilding home, Bat bat, BlockPos picked) {
-    BlockRect b = home.base();
+    BlockRect b = home.base().grow(CLEAR);
     int roams = (int) SettingsLoader.batsRoam();
-    int roof = CityBuildings.STREET + home.height();
+    int roof = CityBuildings.STREET + home.height() + CLEAR;
     int x = Math.clamp(picked.getX(), b.minX() - roams, b.maxX() + roams);
     int y = Math.clamp(picked.getY(), CityBuildings.STREET + OVER, roof + roams);
     int z = Math.clamp(picked.getZ(), b.minZ() - roams, b.maxZ() + roams);

@@ -176,6 +176,12 @@ final class MapRoom {
     return BoundingBox.fromCorners(at, at.offset(size).offset(-1, -1, -1));
   }
 
+  /** What the way back takes up in a city. */
+  static BlockRect wayBack(MinecraftServer server, BlockRect plaza) {
+    BoundingBox all = area(server, plaza, false);
+    return new BlockRect(all.minX(), all.minZ(), all.maxX() + 1, all.maxZ() + 1);
+  }
+
   /** What floats over the atlas in the lobby, and over the way back in a city, each sized to it. */
   static CityIcons.Sign sign(MinecraftServer server, BlockRect plaza, boolean lobby) {
     BoundingBox all = area(server, plaza, lobby);

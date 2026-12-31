@@ -307,7 +307,11 @@ public record CityIcons(
     OLDEST("Oldest file"),
     LATEST("Last edited file"),
     TALLEST("Tallest building"),
-    EMPTY("Empty file");
+    EMPTY("Empty file"),
+    FIRST_COMMIT("Oldest commit"),
+    LAST_COMMIT("Newest commit"),
+    BIGGEST_COMMIT("Biggest commit"),
+    PORTAL("Portal to the lobby");
 
     final String says;
 
@@ -315,13 +319,13 @@ public record CityIcons(
       this.says = says;
     }
 
-    /** What the advancement for it is called. */
+    /** What the advancement for it is called, if there is one. */
     String found() {
       return name().toLowerCase(Locale.ENGLISH);
     }
   }
 
-  /** @param at the ground of the building it is */
+  /** @param at the ground it takes up, which is a tree's whole crown */
   public record Find(Kind kind, BlockRect at) {
     static final StreamCodec<ByteBuf, Find> CODEC =
         StreamCodec.composite(
@@ -361,7 +365,14 @@ public record CityIcons(
         gem(drawing, sign),
         drawing.eras(),
         sign,
-        Discoveries.of(drawing).finds());
+        finds(level, drawing));
+  }
+
+  private static List<Find> finds(ServerLevel level, CityDrawing drawing) {
+    List<Find> out = new ArrayList<>(Discoveries.of(drawing).finds());
+    if (CityWorlds.isCity(level.dimension()))
+      out.add(new Find(Kind.PORTAL, MapRoom.wayBack(level.getServer(), drawing.city().plaza())));
+    return out;
   }
 
   /** Over the gate of the main street, as high as that street is wide if it has none, or under the lobby's dome. */

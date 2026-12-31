@@ -66,13 +66,15 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 
 - Right-click the atlas, the table in the middle. It shows the map of every city, the one you
   were in last first: click one to go there.
-- Type a repo at the top to go there. If it has no city yet, that adds it.
+- Type a repo at the top to go there. If it has no city yet, that adds it. As you type, GitHub suggests public
+  repos: click one, or pick it with the arrow keys and Enter.
 - Pick another one while a city is loading and you go there instead.
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
 - Press M in a city to see all of it on a map as big as the screen, also while you fly. Scroll to zoom,
-  drag to move, and it opens again where you left it. Click a building or street to go there. It marks the oldest file,
-  the last edited file, the tallest building and an empty file. M or Esc closes it, and the key is under Controls.
+  drag to move, and it opens again where you left it. Click a building, tree, street or the portal
+  to go there. It marks the oldest file, the last edited file, the tallest building, an empty file, the oldest, newest
+  and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
 - The map you get in a city goes in your other hand, and shows what is around you.
 
 Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
@@ -247,7 +249,8 @@ one: the river of stars brightens while the other stars fade, and back. The `SKY
 fast.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
-near a player and takes them away again, so none are ever saved.
+near a player and takes them away again, so none are ever saved. They keep a block off walls, and
+`BatRendererMixin` lights them, as they are as dark as the sky.
 
 **The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
 drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the
@@ -264,11 +267,14 @@ world's lobby stays as it was built. `PlaceName` floats the names over the porta
 lobby opens `AtlasScreen` instead of the game's own screen. The server sends the list of cities (`CityStore`) at once and each
 city's map when its page is open. The map is kept when someone comes to the city, or made when the atlas first asks for it, and
 `CityPicture` draws it with the code of the map in your hand. Each player is on one `Trip` (`CityTravel`): a new pick ends
-the last, and `CityLoader` stops a load nobody waits for.
+the last, and `CityLoader` stops a load nobody waits for. Suggestions come from GitHub's public search (`RepoSearch`), asked by
+each player's own game with what they typed and nothing else, and never for a link. GitHub answers 10 times a minute, so
+nothing is asked twice, and there are none for a while after that. The `LOBBY` settings can turn them off.
 
 **A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
 when it's zoomed or moved, with everyone's place on top. A click sends the block it is on, and the server (`MapTravel`)
-picks a free spot in front of what stands there. A repo
+picks a free spot in front of what stands there. The map stays up until the game has drawn what is `CITY_MAP.READY` blocks
+around that spot, so nobody sees it appear bit by bit. A repo
 keeps one number for good, and its map's id is counted from that.
 
 **Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer

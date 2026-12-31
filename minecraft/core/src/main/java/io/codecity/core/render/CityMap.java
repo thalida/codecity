@@ -63,9 +63,13 @@ public record CityMap(
   /** One commit. */
   public record Tree(BlockRect at, int color) {
     static Tree of(CityTree t, int color) {
+      return new Tree(crown(t), color);
+    }
+
+    /** What a tree takes up on the map. */
+    public static BlockRect crown(CityTree t) {
       int half = Math.max(1, (int) Math.round(t.width() / 2));
-      return new Tree(
-          new BlockRect(t.x() - half, t.z() - half, t.x() + half + 1, t.z() + half + 1), color);
+      return new BlockRect(t.x() - half, t.z() - half, t.x() + half + 1, t.z() + half + 1);
     }
   }
 

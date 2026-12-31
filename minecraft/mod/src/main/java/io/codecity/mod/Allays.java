@@ -122,6 +122,11 @@ public final class Allays {
     return tree == null ? null : STANDING.get(tree);
   }
 
+  /** Every tree of the city you are in. */
+  static List<CityForest.Standing> trees() {
+    return isHere(forest) ? forest.trees() : List.of();
+  }
+
   /** The color someone's allays have in every city. */
   static int color(String author) {
     return ARGB.opaque(AuthorColors.of(author(author).hue()));
