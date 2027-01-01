@@ -108,6 +108,88 @@ shader files move there. The rain is not touched.
 
 All words in the game are in `en_us.json`, and screen colors in one list.
 
+## Everything in the world
+
+What each thing uses, and what is fixed in it today and can be chosen afterwards. Nothing here looks different
+unless it is under "You will see". The audit has every row behind this.
+
+### The city
+
+| Thing                   | Shared parts it uses                     | Fixed today, a choice after                                                | Settings                                                        |
+| ----------------------- | ---------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Buildings               | wear, patches                            | height of a floor, what stands in for one that can't be made               | BUILDING_DIMENSIONS, FILE_SIZES, BUILDINGS, ERAS, WEAR          |
+| Windows and their light | wear                                     | none of its own, it follows its material                                   | WEAR                                                            |
+| Pictures and billboards | too many at once, wear, coming and going | how far a picture may go round an uneven wall, its gaps to doors and edges | PICTURES, BUILDINGS                                             |
+| Streets and door paths  | wear, patches, placing                   | the five widths, how an era is picked where streets meet                   | STREET_TIERS, STREET_LAYOUT, STREET_SPACE, STREET_LOOK, STREETS |
+| Gates and dead ends     | wear                                     | how high one is, per pack. The main gate stays as it is                    | STREET_LOOK                                                     |
+| Lamps, carts, barrels   | placing, wear                            | how they age, per pack                                                     | STREET_LOOK                                                     |
+| Plaza you arrive on     | placing                                  | its shape and ground                                                       | PLAZA                                                           |
+| Gem, its glow and beam  | coming and going, sky                    | how the glow is built up, where the beam ends                              | GEM, GEM_SIZING, START_GEM                                      |
+| City's name in the sky  | names, words and colors                  | its letters' shape and shine                                               | REPO_LABEL, CITY_NAME, CITY_TITLE                               |
+| Portal to the lobby     | placing, patches                         | its size, its stones and crystals, its lights                              |                                                                 |
+
+### What lives in it
+
+| Thing                     | Shared parts it uses               | Fixed today, a choice after                                                              | Settings          |
+| ------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- | ----------------- |
+| Allays                    | too many at once, coming and going | how size follows commits, which tree someone starts at, how far they lean, how they glow | ALLAYS, FIREFLIES |
+| Their trails and sparkles | too many at once, coming and going | how far a burst goes, which way sparkles float, how small they get, their first color    | ALLAYS            |
+| Bats                      | wear, placing, too many at once    | how far they keep off walls, which animal it is, per pack                                | BATS              |
+| Lobby cats                | placing                            | how close they come to the walls                                                         |                   |
+| Other people              | names, too many at once            | how often the map hears where they are                                                   | CITY_MAP          |
+| What can happen to you    |                                    | which rules of the game a city sets, and when                                            | GUESTS            |
+
+### The land
+
+| Thing                              | Shared parts it uses                | Fixed today, a choice after                                                                                                 | Settings                                                                                                        |
+| ---------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Benches                            | placing                             | how many look at water, over the edge and at the city, how open the view must be, how far from the city, how far from water | BENCHES                                                                                                         |
+| Trees                              | placing, patches, ground and plants | about 30 rules of their shape                                                                                               | TREES, FOREST, LEAVES, TREE_WOOD, TREE_LIGHT, YOUNG_TREES, WINTER_TREES, SPRING_TREES, SUMMER_TREES, FALL_TREES |
+| What lies under trees              | patches                             | how thick it is and how uneven                                                                                              | TREE_LITTER                                                                                                     |
+| Old groves                         | placing                             | how far apart they are                                                                                                      | FOREST                                                                                                          |
+| Lakes and waterfalls               | placing, patches                    | how round and deep they are, how wide gaps may get, the mist                                                                | WATER, POND                                                                                                     |
+| Hills and the invisible wall       | placing                             | how the land comes back to its own height                                                                                   | PLAINS, WORLD                                                                                                   |
+| Ground colors, glades, marshes     | patches, ground and plants          | the share and width of each, its blocks                                                                                     | WILD                                                                                                            |
+| Flowers, mushrooms, boulders, logs | ground and plants, placing          | the mix of each, where it grows, which eras                                                                                 | WILD                                                                                                            |
+| The island and its underside       | patches, placing                    | sizes of its layers, seams, gems and gardens                                                                                | ISLAND, UNDERSIDE, FOOTPRINT                                                                                    |
+
+### Sky and air
+
+| Thing                            | Shared parts it uses   | Fixed today, a choice after         | Settings                                                          |
+| -------------------------------- | ---------------------- | ----------------------------------- | ----------------------------------------------------------------- |
+| Day, night and their colors      | sky                    | about 45 numbers in the sky's files | DAY, TWILIGHT_SKY, SUNRISE_SKY, DAY_SKY, SUNSET_SKY, NIGHT, SCENE |
+| Stars and the river of stars     | sky                    | their sizes, colors and twinkling   | STAR_RIVER, SKY_CHANGE                                            |
+| Rain and storms                  |                        | nothing. The rain stays as it is    | RAIN_SKY                                                          |
+| Fog, drifting specks, lamp light | wear, coming and going | per pack                            | STREET_LIFE                                                       |
+| Sounds, music, chimes, arches    | wear, coming and going | which sounds and how high, per pack | STREET_LIFE                                                       |
+| Arrival light                    | coming and going       | how it washes over the screen       | ARRIVAL_GLOW                                                      |
+
+### Finding your way
+
+| Thing                         | Shared parts it uses                         | Fixed today, a choice after                                          | Settings                               |
+| ----------------------------- | -------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| Map in your hand and big map  | words and colors, too many at once, who wins | how buildings lean and are shaded, outlines, when names jump in size | CITY_MAP, NIGHT_MAP                    |
+| Pins and the legend           | who wins, words and colors                   | where a pin sits on its place                                        | CITY_MAP                               |
+| Going somewhere by map        | coming and going                             | how far from a place you land and how you face                       | CITY_MAP                               |
+| Cards                         | who wins, coming and going, words and colors | room around the text, the order of things                            | FILE_CARD, WEAR_ICONS                  |
+| Street, door and ground names | names, too many at once, who wins            | one set of rules for them all                                        | STREET_NAMES, DOOR_LABELS, GROUND_NAME |
+| File icons                    | too many at once, coming and going           | the colors and icons of 96 file types                                | FILE_ICONS                             |
+| Bar over your hotbar          | too many at once, coming and going           | how big its markers get, and from how far                            | LANDMARKS                              |
+| Outline and lighting up       | coming and going                             | how thick the line is                                                | HOVER                                  |
+
+### The lobby and getting in
+
+| Thing                       | Shared parts it uses       | Fixed today, a choice after                          | Settings |
+| --------------------------- | -------------------------- | ---------------------------------------------------- | -------- |
+| Room, garden and path       | placing, ground and plants | controls in the editor, as it has almost none        | LOBBY    |
+| Atlas, its maps and letters | names, words and colors    | page layout, how letters fly                         | LOBBY    |
+| Adding a repo               | words and colors           | how long it waits, what it says when something fails | LOBBY    |
+| Trip into a city and back   | coming and going           | the loading bar's colors and speed, sound on arrival |          |
+| When a city is built again  |                            | nothing. It stays as agreed                          |          |
+
+CodeCity's website has more settings that do nothing in the game, such as its camera (CAMERA, RAINBOW, BLOOM,
+HOME_BACKDROP, RUINS, SCRUBBER, LIVE_UPDATES). They stay out, and the list of them will be made from the code.
+
 ## The packs and the editor
 
 - A pack also says its floor height, its lamps, its sounds and what sparkles.
@@ -123,11 +205,11 @@ Each part is finished before the next begins: the tests pass, I have looked at i
 
 - [ ] **Wear**, with the before and after check first
 - [ ] **Packs:** materials, shared rows, lamps
-- [ ] **Too many at once**
+- [ ] **Too many at once, and coming and going:** icons, pictures, allays and their sparkles, bats, the bar over your hotbar
 - [ ] **File colors and types** in the editor
-- [ ] **Placing, patches, ground and plants,** then streets and trees
-- [ ] **Sky, light and the lobby**
-- [ ] **Names, coming and going, who wins, words and colors**
+- [ ] **Placing, patches, ground and plants:** benches, lakes, flowers, boulders, the island, then streets and trees
+- [ ] **Sky, light and the lobby:** also the gem, the portal, the atlas, the cats and the trip into a city
+- [ ] **Names, who wins, words and colors:** cards, maps, pins and every floating name
 - [ ] **The editor's own fixed parts**
 - [ ] **Every rule listed by name,** with the count
 
