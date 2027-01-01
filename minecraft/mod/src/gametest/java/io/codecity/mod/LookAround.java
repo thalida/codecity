@@ -1424,20 +1424,20 @@ public final class LookAround implements FabricClientGameTest {
   private static boolean isCorner(List<CityIcons.Street> all, Vec3 at, double look) {
     double far = Landmarks.far() + 1e-6;
     return all.stream()
-        .filter(s -> s.path().equals(Landmarks.ahead()) && !covers(s.road(), at.x, at.z))
-        .anyMatch(s -> covers(s.road(), at.x - Math.sin(look) * far, at.z + Math.cos(look) * far));
+        .filter(s -> s.path().equals(Landmarks.ahead()) && !s.grounds().isOn(at.x, at.z))
+        .anyMatch(s -> s.grounds().isOn(at.x - Math.sin(look) * far, at.z + Math.cos(look) * far));
   }
 
   /** Null with nothing ahead and nothing said, empty if the bar is right, or what's wrong. */
   private static String compare(List<CityIcons.Street> all, Vec3 at, double yaw) {
-    List<CityIcons.Street> on = all.stream().filter(s -> covers(s.road(), at.x, at.z)).toList();
+    List<CityIcons.Street> on = all.stream().filter(s -> s.grounds().isOn(at.x, at.z)).toList();
     for (CityIcons.Street s : on)
       if (Landmarks.marked().contains(s.path())) return "has " + s.path() + ", which it's on";
     boolean onMain = on.stream().anyMatch(CityIcons.Street::isMain);
-    if (!Landmarks.marked().contains(onMain ? Landmarks.GEM : LayoutEngine.ROOT_PATH))
-      return "doesn't say where the repo is";
-    if (Landmarks.marked().contains(onMain ? LayoutEngine.ROOT_PATH : Landmarks.GEM))
-      return "says twice where the repo is";
+    if (!Landmarks.marked().contains(onMain ? Landmarks.PORTAL : LayoutEngine.ROOT_PATH))
+      return "doesn't say where the repo or the portal is";
+    if (Landmarks.marked().contains(onMain ? LayoutEngine.ROOT_PATH : Landmarks.PORTAL))
+      return "says where the portal is from outside, or the repo on it";
     long starts = Landmarks.marked().stream().filter(p -> p.startsWith("start:")).count();
     boolean onSide = on.stream().anyMatch(s -> !s.isMain());
     if (starts != (onSide ? 1 : 0)) return "has " + starts + " ways to an entrance";
@@ -1448,7 +1448,7 @@ public final class LookAround implements FabricClientGameTest {
       double z = at.z + Math.cos(look) * far;
       List<String> there =
           all.stream()
-              .filter(s -> !on.contains(s) && covers(s.road(), x, z))
+              .filter(s -> !on.contains(s) && s.grounds().isOn(x, z))
               .map(CityIcons.Street::path)
               .toList();
       if (there.isEmpty()) continue;
@@ -1459,10 +1459,6 @@ public final class LookAround implements FabricClientGameTest {
       return same ? "" : there + " is " + far + " away, not " + Landmarks.far();
     }
     return Landmarks.ahead() == null ? null : isCorner(all, at, look) ? "" : "says " + Landmarks.ahead() + " and there's nothing";
-  }
-
-  private static boolean covers(BlockRect r, double x, double z) {
-    return x >= r.minX() && x < r.maxX() && z >= r.minZ() && z < r.maxZ();
   }
 
   private static void pointed(ClientGameTestContext game, String name, Supplier<Object> at) {

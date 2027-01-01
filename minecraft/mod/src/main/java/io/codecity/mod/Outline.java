@@ -108,9 +108,8 @@ final class Outline {
     return later(new Vec3(r.minX(), ground, r.minZ()), skin);
   }
 
-  /** Its road, and what stands over the start of it. */
+  /** Its ground, and what stands over the start of it. */
   private static CompletableFuture<Sides> street(Level level, CityIcons.Street s) {
-    BlockRect r = s.road();
     BlockRect gate = s.entrance();
     int ground = Mth.floor(s.ground());
     int high = Math.max(1, Math.min(top(level, gate), Mth.floor(s.y()) + 1) - ground);
@@ -118,7 +117,8 @@ final class Outline {
     int x = gate.minX();
     int z = gate.minZ();
     blocks(level, gate, ground, high, skin, x, z, false);
-    skin.add(r.minX() - x, -ROAD, r.minZ() - z, r.maxX() - x, 0, r.maxZ() - z);
+    for (BlockRect r : s.grounds().parts())
+      skin.add(r.minX() - x, -ROAD, r.minZ() - z, r.maxX() - x, 0, r.maxZ() - z);
     return later(new Vec3(x, ground, z), skin);
   }
 

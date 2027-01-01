@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -86,11 +87,11 @@ final class MapScreen extends Screen {
    * @param says what else there is to know about it, line by line
    * @param finds which of the marked places it is
    * @param to the block that stands for it, or null if any it takes up does
-   * @param on what it takes up on the map
+   * @param on what it takes up on the map, which can be more than one piece
    */
   private record Place(
       String kind, String name, List<String> says, List<CityIcons.Kind> finds, BlockRect at,
-      MapTravel.Go to, MapView.Box on) {}
+      MapTravel.Go to, List<MapView.Box> on) {}
 
   /** What the mouse is on, which has a line around it, or null. */
   private Place on;
@@ -303,10 +304,10 @@ final class MapScreen extends Screen {
       if (away(on, atX, atY) > 0) continue;
       BlockRect at = m.find.at();
       for (CityIcons.Street s : icons.streets())
-        if (s.road().equals(at)) return street(icons, s, on);
+        if (s.road().equals(at)) return street(icons, s, at, List.of(on));
       if (m.find.kind() == CityIcons.Kind.PORTAL)
         return new Place(
-            "Portal", icons.sign().name(), List.of(), List.of(), at, null, on);
+            "Portal", icons.sign().name(), List.of(), List.of(), at, null, List.of(on));
       return Allays.trees().stream()
           .map(CityForest.Standing::tree)
           .filter(t -> CityMap.Tree.crown(t).equals(at))
@@ -335,17 +336,13 @@ final class MapScreen extends Screen {
       least = away;
     }
     if (tree != null) best = tree(icons, tree, box(view, CityMap.Tree.crown(tree), 0));
-    if (least > 0) {
-      MapView.Box on = box(view, city.plaza(), 0);
-      if (away(on, atX, atY) == 0)
-        return new Place(
-            "Where you arrive", city.name(), List.of(), List.of(), city.plaza(), null, on);
-    }
     for (CityIcons.Street s : icons.streets()) {
-      MapView.Box on = box(view, s.road(), 0);
-      double away = away(on, atX, atY);
+      List<MapView.Box> on = s.grounds().parts().stream().map(r -> box(view, r, 0)).toList();
+      MapView.Box nearest =
+          on.stream().min(Comparator.comparingDouble(b -> away(b, atX, atY))).orElseThrow();
+      double away = away(nearest, atX, atY);
       if (away >= least) continue;
-      best = street(icons, s, on);
+      best = street(icons, s, s.grounds().parts().get(on.indexOf(nearest)), on);
       least = away;
     }
     return best;
@@ -358,17 +355,19 @@ final class MapScreen extends Screen {
   private static Place file(CityIcons icons, BlockRect at, MapView.Box on) {
     CityIcons.Icon of =
         icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
-    if (of == null) return new Place("File", "", List.of(), List.of(), at, null, on);
+    if (of == null) return new Place("File", "", List.of(), List.of(), at, null, List.of(on));
     List<String> says = new ArrayList<>(List.of("/" + of.folder()));
     String left = FileFacts.untouched(of.facts().edited(), FileFacts.today());
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
-    return new Place("File", of.file(), says, icons.findsAt(at), at, null, on);
+    return new Place("File", of.file(), says, icons.findsAt(at), at, null, List.of(on));
   }
 
-  private static Place street(CityIcons icons, CityIcons.Street s, MapView.Box on) {
+  /** @param at the part of it that the mouse is on */
+  private static Place street(
+      CityIcons icons, CityIcons.Street s, BlockRect at, List<MapView.Box> on) {
     List<String> says = s.isMain() ? List.of() : List.of("/" + s.folder());
-    return new Place(s.kind(), s.name(), says, icons.findsAt(s.road()), s.road(), null, on);
+    return new Place(s.kind(), s.name(), says, icons.findsAt(s.road()), at, null, on);
   }
 
   private Place tree(CityIcons icons, CityTree of, MapView.Box on) {
@@ -378,7 +377,7 @@ final class MapScreen extends Screen {
     if (!name.equals(commit.subject())) name = name.strip() + "...";
     return new Place(
         "Commit", name, FileCard.made(commit, LONGEST), icons.findsAt(at), at,
-        new MapTravel.Go(of.x(), of.z()), on);
+        new MapTravel.Go(of.x(), of.z()), List.of(on));
   }
 
   /** @param lean how far north its roof is drawn */
@@ -431,14 +430,40 @@ final class MapScreen extends Screen {
     g.pose().popMatrix();
   }
 
-  /** A line around what the mouse is on. */
+  /** A line around what the mouse is on, without one between the pieces of it. */
   private void line(GuiGraphicsExtractor g, Place p) {
-    int from = left + Math.round((float) (MapDrawer.EDGE + Math.max(0, p.on.left())) * dot());
-    int over = top + Math.round((float) (MapDrawer.EDGE + Math.max(0, p.on.top())) * dot());
+    List<ScreenRectangle> all =
+        p.on.stream().map(this::onScreen).filter(r -> r.width() > 0 && r.height() > 0).toList();
+    for (ScreenRectangle r : all) {
+      int right = r.right();
+      int bottom = r.bottom();
+      for (int y : new int[] {r.top() - 1, bottom})
+        for (int x = r.left() - 1, to; x <= right; x = to + 1) {
+          to = x;
+          while (to <= right && isFree(all, to, y)) to++;
+          if (to > x) g.fill(x, y, to, y + 1, WHITE);
+        }
+      for (int x : new int[] {r.left() - 1, right})
+        for (int y = r.top(), to; y < bottom; y = to + 1) {
+          to = y;
+          while (to < bottom && isFree(all, x, to)) to++;
+          if (to > y) g.fill(x, y, x + 1, to, WHITE);
+        }
+    }
+  }
+
+  private static boolean isFree(List<ScreenRectangle> all, int x, int y) {
+    return all.stream().noneMatch(r -> r.containsPoint(x, y));
+  }
+
+  /** The bit of a box on the map that is in view. */
+  private ScreenRectangle onScreen(MapView.Box b) {
     double most = MapDrawer.SIZE;
-    int to = left + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.right())) * dot());
-    int under = top + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.bottom())) * dot());
-    g.outline(from - 1, over - 1, to - from + 2, under - over + 2, WHITE);
+    int from = Math.round((float) (MapDrawer.EDGE + Math.clamp(b.left(), 0, most)) * dot());
+    int over = Math.round((float) (MapDrawer.EDGE + Math.clamp(b.top(), 0, most)) * dot());
+    int to = Math.round((float) (MapDrawer.EDGE + Math.clamp(b.right(), 0, most)) * dot());
+    int under = Math.round((float) (MapDrawer.EDGE + Math.clamp(b.bottom(), 0, most)) * dot());
+    return new ScreenRectangle(left + from, top + over, to - from, under - over);
   }
 
   /** That line, and what it is. */

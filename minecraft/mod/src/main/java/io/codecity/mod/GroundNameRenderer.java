@@ -83,23 +83,16 @@ public final class GroundNameRenderer {
 
   /** The street someone is on or over, or else the nearest that is near enough. */
   private static CityIcons.Street under(Vec3 eye, double off) {
-    if (on != null && IconRenderer.streets().contains(on) && away(on, eye) == 0) return on;
+    if (on != null && IconRenderer.streets().contains(on) && on.grounds().isOn(eye.x, eye.z)) return on;
     CityIcons.Street best = null;
     double nearest = off;
     for (CityIcons.Street s : IconRenderer.streets()) {
-      double away = away(s, eye);
+      double away = s.grounds().away(eye.x, eye.z);
       if (away > nearest || best != null && away == nearest && s.width() >= best.width()) continue;
       best = s;
       nearest = away;
     }
     return best;
-  }
-
-  private static double away(CityIcons.Street s, Vec3 eye) {
-    BlockRect r = s.road();
-    double x = Math.max(0, Math.max(r.minX() - eye.x, eye.x - r.maxX()));
-    double z = Math.max(0, Math.max(r.minZ() - eye.z, eye.z - r.maxZ()));
-    return Math.hypot(x, z);
   }
 
   private static void lay(

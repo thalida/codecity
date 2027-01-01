@@ -62,8 +62,14 @@ class WearTest {
   }
 
   @Test
-  void eachWordIsOnTheBarWhereItIsSaid() {
-    for (WearWords w : WearWords.values()) assertEquals(w, WearWords.of(100 * w.at()));
+  void sharesNeverSayMoreThanTheirWord() {
+    assertEquals("Fresh", WearWords.FRESH.says(0));
+    for (double age = 0.1; age <= 100; age += 0.1) {
+      WearWords w = WearWords.of(age);
+      int says = Integer.parseInt(w.says(age).replaceAll("\\D", ""));
+      assertTrue(says >= 1 && says <= 100, age + " says " + says);
+      assertEquals(w, WearWords.of(Math.max(says, w.from())), age + " says " + says);
+    }
   }
 
   @Test

@@ -23,6 +23,15 @@ X+X...X+X
 X+X...X+X
 X-X...X-X
 XXX...XXX""",
+portal="""..XXXXX..
+.X#####X.
+X##+++##X
+X#+---+#X
+X#+---+#X
+X#+---+#X
+X#+---+#X
+X#+---+#X
+XXXXXXXXX""",
 folder_0=""".........
 XXXX.....
 X##XXXXXX

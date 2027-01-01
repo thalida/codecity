@@ -8,7 +8,7 @@
     },
     "DISTANCE": {
       "kind": "slider",
-      "default": 200,
+      "default": 300,
       "label": "Map distance",
       "tip": "How many blocks across the map in your hand shows around you.",
       "min": 100,
@@ -17,7 +17,7 @@
     },
     "OPENS": {
       "kind": "slider",
-      "default": 400,
+      "default": 600,
       "label": "Big map opens at",
       "tip": "How many blocks across the big map shows around you when you press M.",
       "min": 100,
@@ -3087,6 +3087,15 @@
       "max": 4,
       "step": 0.25
     },
+    "LEAST": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Old pictures keep",
+      "tip": "How much of its light a picture or billboard keeps on the most worn building. At 0 it goes black.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
     "UNEVEN": {
       "kind": "slider",
       "default": 1.5,
@@ -3490,7 +3499,7 @@
     },
     "DELAY": {
       "kind": "slider",
-      "default": 0.2,
+      "default": 0.4,
       "label": "Wait before it lights up",
       "tip": "How many seconds you have to look at something before anything happens: its outline, its card and the allays of a tree. 0 is right away.",
       "min": 0,
@@ -4690,15 +4699,15 @@
     "STAYS": {
       "kind": "slider",
       "default": 1,
-      "label": "Loops around a tree",
-      "tip": "Everyone who made commits near you flies as one allay, from one of their trees to the next. How many times it circles a tree before it goes on.",
-      "min": 0,
+      "label": "Turns around a tree",
+      "tip": "Everyone who made commits near you flies as one allay, from one of their trees to the next. How many times it goes around a tree as it spirals up it.",
+      "min": 0.5,
       "max": 10,
       "step": 0.5
     },
     "TRAVEL": {
       "kind": "slider",
-      "default": 5,
+      "default": 10,
       "label": "Allay travel speed",
       "tip": "How many blocks a second an allay flies on its way to the next tree.",
       "min": 1,
@@ -4800,18 +4809,18 @@
     },
     "LOWEST": {
       "kind": "slider",
-      "default": 0.25,
-      "label": "Lowest allays",
-      "tip": "How high the lowest allays circle, as a share of their tree's height.",
+      "default": 0.15,
+      "label": "Spiral starts at",
+      "tip": "How high allays are when they come to a tree and start to spiral up it, as a share of its height.",
       "min": 0,
       "max": 2,
       "step": 0.05
     },
     "HIGHEST": {
       "kind": "slider",
-      "default": 0.9,
-      "label": "Highest allays",
-      "tip": "How high the highest allays circle, as a share of their tree's height.",
+      "default": 0.95,
+      "label": "Spiral ends at",
+      "tip": "How high allays are when they have spiraled up a tree and fly on, as a share of its height. They can leave a bit sooner, where the next tree is ahead.",
       "min": 0,
       "max": 2,
       "step": 0.05
@@ -4834,38 +4843,11 @@
       "max": 3,
       "step": 0.05
     },
-    "TILT": {
-      "kind": "slider",
-      "default": 50,
-      "label": "Allay path tilt",
-      "tip": "How far the path of an allay can lean, in degrees. At 0 all of them are level. One that would touch the ground flies higher instead.",
-      "min": 0,
-      "max": 90,
-      "step": 1
-    },
     "LEAST": {
       "kind": "slider",
       "default": 0.75,
       "label": "Smallest allay paths",
-      "tip": "How wide the path of an allay is at least, as a share of its tree at its widest, so one around a thin part isn't tiny.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "RISE": {
-      "kind": "slider",
-      "default": 0.25,
-      "label": "Allay path rise",
-      "tip": "How far a leaning path goes up and down from its middle at most, as a share of its tree's height. A wide one leans less.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "DASH": {
-      "kind": "slider",
-      "default": 0.7,
-      "label": "Allay swoops",
-      "tip": "How much allays slow down on the way up their path and dash on the way down. Steeper paths do it more. At 0 they always fly at the same speed.",
+      "tip": "How wide the spiral of an allay is at least, as a share of its tree at its widest, so it isn't tiny around the trunk.",
       "min": 0,
       "max": 1,
       "step": 0.05

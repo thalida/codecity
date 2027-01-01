@@ -13,6 +13,7 @@ import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.Grounds;
 import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -118,6 +119,10 @@ public record CityIcons(
           t -> new ArrayList<>(t.eras().from()),
           (badges, from) -> new Timeline(badges, new Eras(from)));
 
+  private static final StreamCodec<ByteBuf, Grounds> GROUNDS =
+      ByteBufCodecs.collection(ArrayList::new, BASE)
+          .map(Grounds::new, g -> new ArrayList<>(g.parts()));
+
   /** Something that is null when nobody knows it. */
   private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
     return ByteBufCodecs.optional(is).map(o -> o.orElse(null), Optional::ofNullable);
@@ -185,17 +190,21 @@ public record CityIcons(
    * @param out the one it comes out on
    * @param way the direction out, as an angle around the vertical
    * @param path its folder's, from the top of the repo
-   * @param road its ground
+   * @param grounds its road, and for the main street the ground people arrive on too
    * @param ground right on top of its road
    * @param air what its style fills the air with
    * @param looks what its card says about how it looks
    */
   public record Street(
       float x, float y, float z, float width, float deep, String name, String out, float way,
-      String path, BlockRect road, float ground, FolderFacts facts, Air air, Looks looks) {
+      String path, Grounds grounds, float ground, FolderFacts facts, Air air, Looks looks) {
     /** Whether it's the main street, which stands for the whole repo, as the gem does. */
     boolean isMain() {
       return path.equals(LayoutEngine.ROOT_PATH);
+    }
+
+    BlockRect road() {
+      return grounds.main();
     }
 
     /** What its card calls it. */
@@ -220,6 +229,7 @@ public record CityIcons(
 
     /** The ground of what stands at its start. */
     BlockRect entrance() {
+      BlockRect road = road();
       double half = width / 2;
       return new BlockRect(
           Math.max(road.minX(), (int) Math.ceil(x - half - 0.5)),
@@ -250,7 +260,7 @@ public record CityIcons(
             ByteBufCodecs.STRING_UTF8, Street::out,
             ByteBufCodecs.FLOAT, Street::way,
             ByteBufCodecs.STRING_UTF8, Street::path,
-            BASE, Street::road,
+            GROUNDS, Street::grounds,
             ByteBufCodecs.FLOAT, Street::ground,
             FOLDER_FACTS, Street::facts,
             AIR, Street::air,
@@ -365,7 +375,7 @@ public record CityIcons(
         drawing.city().buildings().stream()
             .map(b -> icon(b, drawing.buildings()))
             .toList(),
-        drawing.streets().entrances().stream().map(CityIcons::street).toList(),
+        drawing.streets().entrances().stream().map(e -> street(e, drawing.city().plaza())).toList(),
         gem(drawing, sign),
         drawing.eras(),
         sign,
@@ -412,7 +422,7 @@ public record CityIcons(
     return path.substring(0, Math.max(0, path.lastIndexOf('/')));
   }
 
-  private static Street street(CityStreets.Entrance e) {
+  private static Street street(CityStreets.Entrance e, BlockRect plaza) {
     CityStreet own = e.street().street();
     CityStreet from = e.street().from();
     double way =
@@ -422,11 +432,12 @@ public record CityIcons(
           case NORTH -> Math.PI;
           case WEST -> -Math.PI / 2;
         };
+    BlockRect road = e.street().road();
     return new Street(
         (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(),
         (float) e.out(), own.name(),
         (from == null ? own : from).name(), (float) way,
-        own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air(),
+        own.path(), from == null ? Grounds.of(road, plaza) : Grounds.of(road), CityBuildings.STREET, e.street().facts(), e.air(),
         new Looks(e.badge(), e.edits(), e.wear()));
   }
 

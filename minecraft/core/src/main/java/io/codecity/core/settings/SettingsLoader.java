@@ -701,8 +701,8 @@ public final class SettingsLoader {
         number(world, web, "SCALE_MIN") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "SCALE_MAX") / BlockGrid.UNITS_PER_BLOCK,
         new Flight.Rules(
-            number(world, web, "ORBIT_SPEED"), number(world, own, "STAYS"),
-            number(world, own, "TRAVEL"), number(world, own, "ARCH")),
+            number(world, web, "ORBIT_SPEED"), number(world, own, "TRAVEL"),
+            number(world, own, "ARCH")),
         value(world, own, "COMES").getAsBoolean(),
         value(world, own, "MOVES").getAsBoolean(),
         value(world, own, "AMONG").getAsInt(),
@@ -719,15 +719,13 @@ public final class SettingsLoader {
         number(world, web, "PULSE_AMPLITUDE"),
         number(world, web, "PULSE_SPEED"),
         number(world, web, "FLICKER_AMOUNT"),
+        number(world, own, "STAYS"),
         number(world, own, "LOWEST"),
         number(world, own, "HIGHEST"),
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
-        number(world, own, "TILT"),
         number(world, own, "LEAST"),
-        number(world, own, "RISE"),
         value(world, own, "MOST").getAsInt(),
-        number(world, own, "DASH"),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
         number(world, own, "SEEN_ABOVE"),
@@ -971,6 +969,7 @@ public final class SettingsLoader {
         (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
         number(world, own, "DIMS"),
+        number(world, own, "LEAST"),
         number(world, own, "UNEVEN"));
   }
 

@@ -11,6 +11,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.Grounds;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
@@ -166,7 +167,7 @@ final class PreviewTab extends EditorScreen.Tab {
           new CityIcons.Street(
               (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(),
               main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
-              road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
+              Grounds.of(road(plot.minX, plot.minZ, plot.maxX, plot.maxZ)), (float) plot.minY + 1,
               folder(), ui.draft().air(),
               new CityIcons.Looks(badge(), facts().edits(), age)));
     }
@@ -176,7 +177,7 @@ final class PreviewTab extends EditorScreen.Tab {
         new CityIcons.Street(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
             width, 0, "src", "src", 0, FOLDER,
-            road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
+            Grounds.of(road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width)), (float) plot.minY + 1,
             folder(), ui.draft().air(),
             new CityIcons.Looks(badge(), facts().edits(), age)));
   }

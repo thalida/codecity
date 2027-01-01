@@ -1,7 +1,6 @@
 package io.codecity.core.settings;
 
 import io.codecity.core.tree.Flight;
-import io.codecity.core.tree.Swoop;
 
 /**
  * The allays, one for every author, and the sparkles behind them and on the trees they worked on.
@@ -23,13 +22,12 @@ import io.codecity.core.tree.Swoop;
  * @param light how bright their sparkles are, where 1 is their own color
  * @param pulse how much of that comes and goes, from 0 to 1
  * @param flicker how much they twinkle on top of it, from 0 to 1
- * @param low how high the lowest ones fly, as a share of their tree's height
+ * @param turns how often they go around a tree before they fly on
+ * @param low how high they start around a tree, as a share of its height
+ * @param high the same for where they leave it
  * @param near how close the closest ones circle, where 1 just clears the leaves they pass
- * @param tilt how far their paths can lean, in degrees
  * @param narrow how wide a path is at least, as a share of its tree at its widest
- * @param rise how far a leaning one goes up and down, as a share of its tree's height
  * @param trees how many trees have their sparkles and allays at once
- * @param dash how much faster they fly down than up, from 0 to 1
  * @param growsFrom from this many blocks away sparkles stay as big to the eye
  * @param seen from how many blocks away they begin to show
  * @param above how many blocks farther for each that someone is over the top of their tree
@@ -47,9 +45,8 @@ public record AllayLook(
     int among, double behind,
     int burst,
     double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
-    double light, double pulse, double pulseSpeed, double flicker, double low, double high,
-    double near, double far, double tilt, double narrow, double rise,
-    int trees, double dash,
+    double light, double pulse, double pulseSpeed, double flicker, double turns,
+    double low, double high, double near, double far, double narrow, int trees,
     double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
     double dim, double lit, double white, double hues, double drift) {
 
@@ -110,15 +107,6 @@ public record AllayLook(
   /** @param share how many commits an author has, as a share of whoever has the most */
   public double size(double share) {
     return between(least, most, share);
-  }
-
-  /**
-   * How much one on a path that leans this far speeds up and slows down. A level one has no way
-   * down, so it does half as much as the steepest.
-   */
-  public Swoop swoop(double leans) {
-    double share = tilt == 0 ? 0 : Math.abs(leans) / Math.toRadians(tilt);
-    return new Swoop(dash * (1 + share) / 2);
   }
 
   /** Whether this one of the sparkles on a tree is there without an allay. They are spread out. */

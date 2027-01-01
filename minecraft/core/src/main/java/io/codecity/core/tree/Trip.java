@@ -1,43 +1,42 @@
 package io.codecity.core.tree;
 
-import io.codecity.core.tree.Orbit.Place;
-
 /**
- * The way from one tree to the next, which starts and ends as the loops there go on.
+ * The way from one tree to the start of the spiral around the next, which bends neither where it
+ * leaves nor where it arrives.
  *
  * @param out how it flies as it leaves, in blocks a second
  * @param in the same as it arrives
  * @param takes how many seconds it is on the way
  * @param arch how many blocks higher than straight there it gets
- * @param joins where on the next loop it arrives, as {@link Loop#at} counts it
+ * @param joins the spiral there, which starts where this ends
  */
-record Trip(Place from, Place out, Place to, Place in, double takes, double arch, double joins) {
-  /** How many places on the next loop it tries. */
+record Trip(Place from, Place out, Place to, Place in, double takes, double arch, Spiral joins) {
+  /** From how many sides it tries the next tree. */
   private static final int TRIES = 32;
   private static final double LEAST = 0.1;
 
   /**
-   * @param speed how fast loops go, in radians a second
+   * @param speed how fast spirals go, in radians a second
    * @param fast how fast it flies there, in blocks a second
    * @param arch how high it goes, as a share of how far
    */
-  static Trip between(Place from, Place out, Loop to, double speed, double fast, double arch) {
-    double best = 0;
+  static Trip between(Place from, Place out, Spiral to, double speed, double fast, double arch) {
+    Spiral best = to;
     double least = Double.MAX_VALUE;
+    double wide = 2 * to.rings().getFirst().far();
     for (int i = 0; i < TRIES; i++) {
-      double even = 2 * Math.PI * i / TRIES;
-      Place way = to.at(even).minus(from);
-      // Joining a loop the way it goes is worth a longer trip to its far side.
-      double costs = way.length() - 2 * to.orbit().far() * way.along(to.speed(even));
+      Spiral next = to.starting(2 * Math.PI * i / TRIES);
+      Place way = next.at(0).minus(from);
+      // Joining a spiral the way it goes is worth a longer trip to its far side.
+      double costs = way.length() - wide * way.along(next.speed(0));
       if (costs >= least) continue;
       least = costs;
-      best = even;
+      best = next;
     }
-    Place end = to.at(best);
+    Place end = best.at(0);
     double far = end.minus(from).length();
     return new Trip(
-        from, out, end, to.speed(best).times(speed), Math.max(LEAST, far / fast), arch * far,
-        best);
+        from, out, end, best.speed(0).times(speed), Math.max(LEAST, far / fast), arch * far, best);
   }
 
   /** @param passed for how many seconds it has been on the way */

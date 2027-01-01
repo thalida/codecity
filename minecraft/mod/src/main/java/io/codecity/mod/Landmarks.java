@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.Ahead;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.Grounds;
 import io.codecity.core.render.Heading;
 import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
@@ -56,8 +57,8 @@ public final class Landmarks {
   private static final int MARKER = 9;
   private static final int WHITE = 0xFFFFFFFF;
 
-  /** What the gem goes by, which no folder does. */
-  static final String GEM = "";
+  /** What the portal goes by, which no folder does. */
+  static final String PORTAL = "";
 
   /** Goes before the path of a street for the way to its own start. */
   private static final String START = "start:";
@@ -74,7 +75,7 @@ public final class Landmarks {
     final String name;
     final String picture;
     final int color;
-    final BlockRect ground;
+    final Grounds ground;
     final double y;
     /** How much of it there is to see, from 0 to 1. */
     double clear;
@@ -82,7 +83,7 @@ public final class Landmarks {
     double middle;
     double before;
 
-    Landmark(String path, String name, String style, String picture, int color, BlockRect ground,
+    Landmark(String path, String name, String style, String picture, int color, Grounds ground,
         double y) {
       UUID id = UUID.nameUUIDFromBytes(("codecity:" + path).getBytes(StandardCharsets.UTF_8));
       super(Either.left(id), new Waypoint.Icon(), null);
@@ -109,30 +110,25 @@ public final class Landmarks {
     /** How far aside its marker is, in degrees. */
     double turn(Vec3 from, double yaw, double part) {
       double over = Mth.smoothstep((float) Mth.lerp(part, before, middle));
-      return Heading.turn(ground, from.x, from.z, yaw) * (1 - over);
-    }
-
-    /** Whether it stands for the whole repo. */
-    boolean isRepo() {
-      return path.equals(GEM) || path.equals(LayoutEngine.ROOT_PATH);
+      return Heading.turn(ground.closest(from.x, from.z), from.x, from.z, yaw) * (1 - over);
     }
 
     double away(Vec3 from) {
-      return Math.hypot(nearest(from).x - from.x, nearest(from).z - from.z);
+      return ground.away(from.x, from.z);
     }
 
     /** The bit of it that is closest to someone. */
     private Vec3 nearest(Vec3 to) {
+      BlockRect r = ground.closest(to.x, to.z);
       return new Vec3(
-          Math.clamp(to.x, ground.minX(), ground.maxX()), y,
-          Math.clamp(to.z, ground.minZ(), ground.maxZ()));
+          Math.clamp(to.x, r.minX(), r.maxX()), y, Math.clamp(to.z, r.minZ(), r.maxZ()));
     }
 
     /** Where its marker points, which for the one ahead is the spot someone faces. */
     private Vec3 spot(Entity eye) {
       Vec3 from = eye.getEyePosition(1);
       double yaw = eye.getViewYRot(1);
-      var far = path.equals(ahead) ? Ahead.to(ground, from.x, from.z, yaw) : OptionalDouble.empty();
+      var far = path.equals(ahead) ? ground.ahead(from.x, from.z, yaw) : OptionalDouble.empty();
       if (far.isEmpty()) return nearest(from);
       double look = Math.toRadians(yaw);
       return new Vec3(
@@ -255,7 +251,7 @@ public final class Landmarks {
   }
 
   private static double far(CityIcons.Street s, Entity eye) {
-    return Ahead.to(s.road(), eye.getX(), eye.getZ(), eye.getViewYRot(1)).orElse(0);
+    return s.grounds().ahead(eye.getX(), eye.getZ(), eye.getViewYRot(1)).orElse(0);
   }
 
   /**
@@ -267,13 +263,13 @@ public final class Landmarks {
     boolean flying = eye instanceof Player p && isAloft(p);
     double yaw = eye.getViewYRot(1);
     if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !isOn(seen, eye)
-        && Ahead.to(seen.road(), eye.getX(), eye.getZ(), yaw).isPresent()) return seen;
+        && seen.grounds().ahead(eye.getX(), eye.getZ(), yaw).isPresent()) return seen;
     CityIcons.Street first = null;
     double least = Double.POSITIVE_INFINITY;
     for (CityIcons.Street s : city.streets()) {
       if (isOn(s, eye)) continue;
       double away =
-          Ahead.to(s.road(), eye.getX(), eye.getZ(), yaw).orElse(Double.POSITIVE_INFINITY);
+          s.grounds().ahead(eye.getX(), eye.getZ(), yaw).orElse(Double.POSITIVE_INFINITY);
       if (away >= least) continue;
       first = s;
       least = away;
@@ -282,29 +278,28 @@ public final class Landmarks {
   }
 
   private static boolean isOn(CityIcons.Street s, Entity eye) {
-    return Ahead.isOn(s.road(), eye.getX(), eye.getZ());
+    return s.grounds().isOn(eye.getX(), eye.getZ());
   }
 
   /**
-   * The repo, the street ahead, and those that are the closest for how much is in them. The
-   * repo is its main street, and for someone on that the gem at its start.
+   * The repo, the street ahead, and those that are the closest for how much is in them. Someone
+   * who is at the repo already, which is its main street, gets the way to the portal instead.
    */
   private static void choose(ClientPacketListener by, CityIcons city, Entity eye) {
     // The gem's own colors, the first for the gem and the rest for streets.
     List<Integer> colors = SettingsLoader.gem().faces();
     Set<String> now = new HashSet<>();
-    CityIcons.Gem gem = city.gem();
-    BlockPos at = BlockPos.containing(gem.x(), gem.y(), gem.z());
     Optional<CityIcons.Street> main =
-        city.streets().stream().filter(s -> s.isMain() && !isOn(s, eye)).findFirst();
-    String repo = main.map(CityIcons.Street::path).orElse(GEM);
-    BlockRect ground =
-        main.map(CityIcons.Street::road)
-            .orElse(new BlockRect(at.getX(), at.getZ(), at.getX() + 1, at.getZ() + 1));
-    now.add(repo);
-    show(by, repo, () ->
-        new Landmark(repo, gem.name(), "gem", "gem", colors.getFirst(), ground,
-            main.map(s -> (double) s.ground()).orElse((double) gem.y())));
+        city.streets().stream().filter(CityIcons.Street::isMain).findFirst();
+    if (main.isPresent() && isOn(main.get(), eye)) portal(by, city, main.get()).ifPresent(now::add);
+    else
+      main.ifPresent(
+          s -> {
+            now.add(s.path());
+            show(by, s.path(), () ->
+                new Landmark(
+                    s.path(), s.name(), "gem", "gem", colors.getFirst(), s.grounds(), s.ground()));
+          });
     if (SettingsLoader.landmarkStarts()) start(by, city, eye).ifPresent(now::add);
     double pull = SettingsLoader.landmarkPull();
     BlockPos here = eye.blockPosition();
@@ -323,14 +318,29 @@ public final class Landmarks {
               now.add(s.path());
               show(by, s.path(), () ->
                   new Landmark(s.path(), s.name(), "folder", "folder_0", rarest(colors),
-                      s.road(), s.ground()));
+                      s.grounds(), s.ground()));
             });
     wanted = now;
   }
 
+  private static Optional<String> portal(
+      ClientPacketListener by, CityIcons city, CityIcons.Street main) {
+    return city.finds().stream()
+        .filter(f -> f.kind() == CityIcons.Kind.PORTAL)
+        .findFirst()
+        .map(
+            f -> {
+              show(by, PORTAL, () ->
+                  new Landmark(
+                      PORTAL, f.kind().says, "portal", "portal", f.kind().color(),
+                      Grounds.of(f.at()), main.ground()));
+              return PORTAL;
+            });
+  }
+
   /**
    * Shows the way to the entrance of the street someone is on, the smaller one where two meet. The
-   * main street has the gem for that.
+   * main street has the portal for that.
    */
   private static Optional<String> start(ClientPacketListener by, CityIcons city, Entity eye) {
     return city.streets().stream()
@@ -344,7 +354,7 @@ public final class Landmarks {
               show(by, key, () ->
                   new Landmark(
                       key, s.name() + " entrance", "gate", "gate", 0xFFFFFF,
-                      new BlockRect(x, z, x + 1, z + 1), s.ground()));
+                      Grounds.of(new BlockRect(x, z, x + 1, z + 1)), s.ground()));
               return key;
             });
   }
@@ -393,9 +403,7 @@ public final class Landmarks {
     boolean first = facing.path.equals(ahead);
     double least = first ? 0 : facing.turn(from, yaw, 1);
     Font font = mc.font;
-    // Someone where people arrive is at the repo already.
-    boolean arrived = facing.isRepo() && Ahead.isOn(shownIn.gem().landing(), from.x, from.z);
-    long away = arrived ? 0 : Math.round(first ? far : facing.away(from));
+    long away = Math.round(first ? far : facing.away(from));
     String says = away == 0 ? facing.name : facing.name + "  " + away + " blocks";
     int half = (MARKER + GAP + font.width(says)) / 2;
     int middle = g.guiWidth() / 2 + (int) (least * (ContextualBar.WIDTH - MARKER) / 2 / SIDE);

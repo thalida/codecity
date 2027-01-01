@@ -174,10 +174,10 @@ public final class FileCard {
         .orElse(null);
   }
 
-  /** The street whose road someone points at, or null. Where two meet, it's the smaller one. */
+  /** The street whose ground someone points at, or null. Where two meet, it's the smaller one. */
   private static CityIcons.Street road(BlockPos at) {
     return IconRenderer.streets().stream()
-        .filter(s -> s.road().contains(at.getX(), at.getZ()))
+        .filter(s -> s.grounds().isOn(at.getX(), at.getZ()))
         .min(Comparator.comparingLong(s -> s.road().area()))
         .orElse(null);
   }
@@ -502,16 +502,18 @@ public final class FileCard {
     int worn = SettingsLoader.fileCardWorn();
     List<Card.Step> steps =
         Stream.of(WearWords.values())
+            // Fresh and a little worn start at the same spot, so only one of them has a mark.
+            .filter(w -> w.from() > 0 || w == now || w == WearWords.FRESH && now != WearWords.LIGHT)
             .map(
                 w ->
                     new Card.Step(
-                        ARGB.srgbLerp((float) w.at(), fresh, worn), w.at(),
+                        ARGB.srgbLerp((float) w.from() / 100, fresh, worn), w.from() / 100,
                         w.ordinal() - now.ordinal()))
             .toList();
     List<Card.Row> out = new ArrayList<>();
     out.add(
         Card.Row.main(
-            Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(),
+            Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(age),
             why(reason)));
     out.add(Card.Row.of(new Card.Bar(steps, age / 100)));
     return out;

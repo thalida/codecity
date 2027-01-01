@@ -17,9 +17,9 @@ public enum WearWords {
     return says;
   }
 
-  /** Where it is on a bar from 0 to 1: in the middle of the ages it is for. */
-  public double at() {
-    return Math.max(0, (ordinal() - 0.5) / (values().length - 1));
+  /** The same with how worn it is, which is never rounded up to what the next word is for. */
+  public String says(double age) {
+    return this == FRESH ? says : says + " " + Math.max(1, (int) age) + "%";
   }
 
   /** The least worn this is said of, from 0 to 100. Fresh is only 0, and the others share the rest. */
