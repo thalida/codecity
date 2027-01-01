@@ -151,20 +151,6 @@ final class Card {
           });
     }
 
-    /** A block with something flat lying on top of it. */
-    static Mark under(String block, String cover) {
-      Mark one = item(block);
-      Mark other = item(cover);
-      return new Mark(
-          SMALL,
-          g -> {
-            one.draw.accept(g);
-            // How tall the side of a block is on the game's screens, seen from half above.
-            double high = SMALL * 0.625 * Math.cos(Math.toRadians(30));
-            at(g, 0, (float) -high, 1, other.draw);
-          });
-    }
-
     /** @param turn how far to turn clockwise to go where it points, in degrees */
     static Mark arrow(double turn, int color) {
       return new Mark(

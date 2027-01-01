@@ -539,10 +539,8 @@ public final class FileCard {
           new Card.Step(
               ARGB.srgbLerp(i / (GROWTH.size() - 1f), first, last),
               i / (GROWTH.size() - 1.0), i - at));
-    Card.Mark leaf =
-        snowy ? Card.Mark.under(leaves, look.litter(tree.when(), 0.5)) : Card.Mark.item(leaves);
     return List.of(
-        List.of(Card.Row.main(leaf, kind, why("committed in " + month))),
+        List.of(Card.Row.main(Card.Mark.item(leaves), kind, why("committed in " + month))),
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),

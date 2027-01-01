@@ -178,6 +178,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
    clearly worn, halfway to a ruin. 100 is the extreme: holes in the roof and walls, rotten timber.
+   What something looks like always agrees with the word on its card (Thalida): nothing is missing while it
+   is only "A little worn". Holes start small at "Worn" and have their full size at "Very worn", whatever a
+   palette says for 50. `WearWords` is the one place those steps are, and `WearTest` checks every style.
    Fresh, worn and very worn have to be easy to tell apart at a glance, on buildings, roads, gates and
    everything else (Thalida). Between 50 and 100 a spot is only part of the way there, so a mild 50 makes
    a very worn street look new: `harsher` in `tools/write.py` takes care of it for every style.

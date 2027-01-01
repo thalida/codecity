@@ -2,6 +2,7 @@ package io.codecity.core.pack;
 
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.ColorStep;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.ArrayList;
@@ -22,6 +23,8 @@ public final class Palette {
   /** What glows behind the glass, which can suit the file's color too. */
   public static final String LIGHT = "window light";
   private static final String AIR = "air";
+  /** Lower than what was there, as where paving broke up. */
+  private static final String SLAB = "_slab";
 
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
@@ -136,8 +139,9 @@ public final class Palette {
     if (ages == null) return Optional.empty();
     int size = patches.getOrDefault(label, patch);
     if (size == PackDraft.WHOLE)
-      return inTurn(ages).map(b -> b.equals(WALL) ? wall(file, x, y, z) : b);
-    long spot = patchAt(size, file, x, y, z);
+      return inTurn(label, ages).map(b -> b.equals(WALL) ? wall(file, x, y, z) : b);
+    Patch in = patchAt(size, file, x, y, z);
+    long spot = in.spot;
     double turn = part(spot, 1);
     int at = 0;
     for (int i = 1; i < PackDraft.AGES.size(); i++) {
@@ -145,33 +149,58 @@ public final class Palette {
       double to = PackDraft.AGES.get(i);
       if ((age - from) / (to - from) > turn || age >= to) at = i;
     }
-    List<Choice> choices = ages.get(at);
-    double all = choices.stream().mapToInt(Choice::percent).sum();
-    double left = part(spot, 2) * all;
+    double broken = WearWords.broken(age);
+    Optional<String> now = pick(ages.get(at), part(spot, 2));
+    if (now.isPresent() && broken < 1 && in.out >= broken && isGone(label, now.get()))
+      now = pick(whole(label, ages, at), part(spot, 6));
+    return now.flatMap(
+        b -> b.equals(WALL) && !label.equals(WALL) ? block(WALL, file, x, y, z) : Optional.of(b));
+  }
+
+  /** @param which from 0 up to 1 */
+  private static Optional<String> pick(List<Choice> choices, double which) {
+    double left = which * choices.stream().mapToInt(Choice::percent).sum();
     for (Choice c : choices) {
       left -= c.percent();
-      if (left >= 0) continue;
-      return c.block().equals(WALL) && !label.equals(WALL)
-          ? block(WALL, file, x, y, z)
-          : Optional.of(c.block());
+      if (left < 0) return Optional.of(c.block());
     }
     return Optional.empty();
   }
 
+  /** Whether a block leaves a hole in what was there when it was new. */
+  private boolean isGone(String label, String block) {
+    if (comesWithAge(label)) return false;
+    if (block.equals(AIR)) return true;
+    List<Choice> brandNew = rows.get(label).getFirst();
+    // Without any of its own, a new one is as it was drawn, which may well be a slab.
+    return isSlab(block)
+        && !brandNew.isEmpty()
+        && brandNew.stream().noneMatch(c -> isSlab(c.block()));
+  }
+
+  private static boolean isSlab(String block) {
+    return block.split("\\[", 2)[0].endsWith(SLAB);
+  }
+
+  /** What is there at an age besides holes, or at the last one before it that isn't all holes. */
+  private List<Choice> whole(String label, List<List<Choice>> ages, int at) {
+    for (int i = at; i >= 0; i--) {
+      List<Choice> left = ages.get(i).stream().filter(c -> !isGone(label, c.block())).toList();
+      if (!left.isEmpty() || ages.get(i).isEmpty()) return left;
+    }
+    return ages.get(at);
+  }
+
   /** Each age's blocks one after another, for the time halfway from the age before to the next. */
-  private Optional<String> inTurn(List<List<Choice>> ages) {
+  private Optional<String> inTurn(String label, List<List<Choice>> ages) {
     double from = 0;
     for (int i = 0; i < ages.size(); i++) {
       boolean last = i == ages.size() - 1;
       double to = last ? 100 : (PackDraft.AGES.get(i) + PackDraft.AGES.get(i + 1)) / 2.0;
       if (age < to || last) {
-        double all = ages.get(i).stream().mapToInt(Choice::percent).sum();
-        double left = (age - from) / (to - from) * all;
-        for (Choice c : ages.get(i)) {
-          left -= c.percent();
-          if (left < 0) return Optional.of(c.block());
-        }
-        return ages.get(i).stream().reduce((a, b) -> b).map(Choice::block);
+        List<Choice> now = WearWords.broken(age) > 0 ? ages.get(i) : whole(label, ages, i);
+        return pick(now, (age - from) / (to - from))
+            .or(() -> now.stream().reduce((a, b) -> b).map(Choice::block));
       }
       from = to;
     }
@@ -182,12 +211,18 @@ public final class Palette {
     return block(WALL, file, x, y, z).orElseThrow();
   }
 
+  /** @param out how far from its middle a spot is, where 1 is as far as a patch is wide */
+  private record Patch(long spot, double out) {}
+
   /**
    * The patch a spot is in. Every cube of the patch size has one middle, somewhere inside it, and a
    * spot joins the nearest one, so patches come out uneven but never overlap.
    */
-  private static long patchAt(int patch, long file, int x, int y, int z) {
-    if (patch == 1) return spot(file, x, y, z);
+  private static Patch patchAt(int patch, long file, int x, int y, int z) {
+    if (patch == 1) {
+      long own = spot(file, x, y, z);
+      return new Patch(own, part(own, 7));
+    }
     long nearest = 0;
     double least = Double.MAX_VALUE;
     for (int i = -1; i <= 1; i++)
@@ -205,7 +240,7 @@ public final class Palette {
           least = far;
           nearest = cube;
         }
-    return nearest;
+    return new Patch(nearest, Math.sqrt(least) / patch);
   }
 
   private static long spot(long file, int x, int y, int z) {

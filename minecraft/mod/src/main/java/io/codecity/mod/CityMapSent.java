@@ -30,7 +30,6 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.INT, CityMap.House::color,
           ByteBufCodecs.STRING_UTF8, CityMap.House::icon,
           ByteBufCodecs.DOUBLE, CityMap.House::age,
-          ByteBufCodecs.DOUBLE, CityMap.House::old,
           ByteBufCodecs.INT, CityMap.House::era,
           CityMap.House::new);
   private static final StreamCodec<ByteBuf, CityMap.Street> STREET =
@@ -39,7 +38,7 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.BOOL, CityMap.Street::along,
           ByteBufCodecs.STRING_UTF8, CityMap.Street::name,
           ByteBufCodecs.INT, CityMap.Street::era,
-          ByteBufCodecs.DOUBLE, CityMap.Street::old,
+          ByteBufCodecs.DOUBLE, CityMap.Street::worn,
           CityMap.Street::new);
   private static final StreamCodec<ByteBuf, CityMap.Tree> TREE =
       StreamCodec.composite(

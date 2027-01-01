@@ -63,8 +63,10 @@ final class MapScreen extends Screen {
   private static final int HAND = 15;
   private static KeyMapping key;
 
-  /** How far a press can move and still be a click, and how far beside something it can be. */
-  private static final double STILL = 2;
+  /** How far a press can move and how long it can take to still be a click, in milliseconds. */
+  private static final double STILL = 1;
+  private static final long QUICK = 400;
+  /** How far beside something a click can be. */
   private static final double BESIDE = 4;
   private static final int WHITE = 0xFFFFFFFF;
   private static final String BETWEEN = " \u00b7 ";
@@ -96,11 +98,12 @@ final class MapScreen extends Screen {
   /** What the mouse is on, which has a line around it, or null. */
   private Place on;
 
-  /** Where the mouse was pressed on the map, what was in view then and what it was on, or null. */
-  private record Press(double x, double y, MapView view, Place on) {}
+  /** Where and when the mouse was pressed on the map, what was in view then and what it was on. */
+  private record Press(double x, double y, long when, MapView view, Place on) {}
 
   private Press press;
-  /** Whether the mouse has moved so far since then that it can't be a click any more. */
+  /** Whether the mouse has moved since then, and so far that it can't be a click any more. */
+  private boolean moved;
   private boolean drags;
   /** Since when they are on their way to what they clicked, in milliseconds, or less than 0. */
   private long leaving = -1;
@@ -178,10 +181,18 @@ final class MapScreen extends Screen {
     return MapView.whole(city, MapDrawer.SIZE);
   }
 
+  /** What was shown last, or what is around the player the first time. */
   MapView view(CityMap city) {
-    // The city may have changed since, so what was shown last still has to be a part of it.
     MapView all = all(city);
-    return LAST.getOrDefault(city.name(), all).slid(0, 0, all);
+    MapView last =
+        LAST.computeIfAbsent(
+            city.name(),
+            k ->
+                new MapView(
+                    minecraft.player.getX(), minecraft.player.getZ(),
+                    SettingsLoader.mapDistance(), MapDrawer.SIZE));
+    // The city may have changed since, so that still has to be a part of it.
+    return last.slid(0, 0, all);
   }
 
   private CityMap city() {
@@ -206,18 +217,18 @@ final class MapScreen extends Screen {
   }
 
   private static void show(CityMap city, MapView now) {
-    if (now.equals(all(city))) LAST.remove(city.name());
-    else LAST.put(city.name(), now);
+    LAST.put(city.name(), now);
   }
 
   private void press(CityMap city, double x, double y) {
-    press = new Press(x, y, view(city), on);
+    press = new Press(x, y, Util.getMillis(), view(city), on);
   }
 
   /** Keeps the spot that was pressed under the mouse, all the way from where it was pressed. */
   private void drag(CityMap city, double x, double y) {
     double right = x - press.x;
     double down = y - press.y;
+    moved |= right != 0 || down != 0;
     drags |= Math.hypot(right, down) > STILL;
     show(city, press.view.slid(right / dot(), down / dot(), all(city)));
   }
@@ -231,7 +242,7 @@ final class MapScreen extends Screen {
     // The game may not have told of the last of the way yet.
     drag(city, click.x(), click.y());
     press = null;
-    if (drags) return true;
+    if (drags || Util.getMillis() - was.when > QUICK) return true;
     show(city, was.view);
     // Not looked up anew, so it always goes to what has the line around it.
     Place to = was.on;
@@ -497,7 +508,7 @@ final class MapScreen extends Screen {
         click.x() >= left && click.x() < left + size && click.y() >= top && click.y() < top + size;
     CityMap city = city();
     if (click.isLeftMouse() && onMap && city != null) {
-      drags = false;
+      moved = drags = false;
       press(city, click.x(), click.y());
       return true;
     }
@@ -529,7 +540,7 @@ final class MapScreen extends Screen {
       drag(city, hand.x(), hand.y());
     }
     // Drawn with the map it can't get ahead of it, as the computer's own always does.
-    boolean held = hand != null && drags;
+    boolean held = hand != null && moved;
     LiveMouse.hide(held);
     MapView now = view(city);
     MapView all = all(city);

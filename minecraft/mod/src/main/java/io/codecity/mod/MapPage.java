@@ -93,7 +93,7 @@ record MapPage(
   /** A street's color for its era, duller the more worn it is, like a building's. */
   private int color(CityMap.Street s) {
     int color = colors.road(s.era());
-    return colors.night() ? fade.of(ARGB.opaque(color), s.old() * colors.streetFade()) : color;
+    return colors.night() ? fade.of(ARGB.opaque(color), s.worn() * colors.streetFade()) : color;
   }
 
   /** What is around a street: a line of ink, or its light on the ground at night. */
@@ -277,7 +277,7 @@ record MapPage(
 
   /** A building's color for its file's type and age. */
   private int own(CityMap.House h) {
-    return colors.quiet(fade.of(ARGB.opaque(h.color()), h.old()), quiet);
+    return colors.quiet(fade.of(ARGB.opaque(h.color()), h.age()), quiet);
   }
 
   /** Each file's icon, on its roof or on a dark badge over it. Needs the icons' own picture. */

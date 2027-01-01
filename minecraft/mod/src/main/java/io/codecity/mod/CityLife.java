@@ -1,6 +1,5 @@
 package io.codecity.mod;
 
-import io.codecity.core.city.Ranks;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
@@ -11,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -46,9 +46,6 @@ public final class CityLife {
 
   private static Supplier<List<CityIcons.Street>> more = List::of;
 
-  private static List<CityIcons.Street> city = List.of();
-  /** From 0, its newest street, to 1, its most forgotten one. */
-  private static double[] ranks = {};
 
   /** The streets whose air can be seen from here. */
   private static List<Breath> near = List.of();
@@ -59,14 +56,10 @@ public final class CityLife {
   private static final Vector3f LIGHT = new Vector3f(1);
   private static double lit;
 
-  /**
-   * A street, and how it compares with the others.
-   *
-   * @param rank from 0, the newest, to 1, the most forgotten
-   */
-  record Living(CityIcons.Street street, double rank) {
-    /** By how worn the street is, from 0 to 1. */
-    double fog() {
+  /** A street that someone can be on. */
+  record Living(CityIcons.Street street) {
+    /** How worn it is, from 0 to 1. */
+    double worn() {
       return street.looks().wear() / OLDEST;
     }
 
@@ -156,14 +149,10 @@ public final class CityLife {
     if (mc.level == null) near = List.of();
     if (mc.level == null || mc.isPaused()) return;
     Vec3 eye = mc.gameRenderer.mainCamera().position();
-    if (city != IconRenderer.streets()) {
-      city = IconRenderer.streets();
-      ranks = Ranks.of(city.stream().mapToDouble(s -> s.facts().age()).toArray());
-    }
-    List<Living> streets = new ArrayList<>();
-    for (int i = 0; i < ranks.length; i++) streets.add(new Living(city.get(i), ranks[i]));
-    for (CityIcons.Street s : more.get())
-      streets.add(new Living(s, s.facts().age() / OLDEST));
+    List<Living> streets =
+        Stream.concat(IconRenderer.streets().stream(), more.get().stream())
+            .map(Living::new)
+            .toList();
     StreetSounds.tick(mc, eye, streets);
     double reach = SettingsLoader.streetAirReach();
     // Any corner of the box the game fills, which is farther than its sides.
@@ -176,7 +165,7 @@ public final class CityLife {
     double thickest =
         reach == 0
             ? 0
-            : breath(eye).map(b -> b.street.fog() * (1 - b.street.away(eye) / reach)).orElse(0.0);
+            : breath(eye).map(b -> b.street.worn() * (1 - b.street.away(eye) / reach)).orElse(0.0);
     fog =
         Mth.lerp(
             ease(SettingsLoader.streetFogFade()), fog, thickest * SettingsLoader.streetFog());
@@ -193,7 +182,7 @@ public final class CityLife {
     double many = SettingsLoader.streetParticles() / 100;
     List<AmbientParticle> particles = new ArrayList<>();
     for (Air.Drift d : air.drifts()) {
-      double much = Math.min(1, d.percent(s.street.facts().age() / OLDEST) * many);
+      double much = Math.min(1, d.percent(s.worn()) * many);
       if (much > 0)
         PARTICLES
             .apply(d.particle())

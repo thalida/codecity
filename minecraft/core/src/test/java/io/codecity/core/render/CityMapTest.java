@@ -10,14 +10,6 @@ import org.junit.jupiter.api.Test;
 
 class CityMapTest {
   @Test
-  void oneNewFileDoesNotMakeTheRestLookAlike() {
-    double[] ages = {1, 40, 41, 42, 43};
-    assertEquals(0, CityMap.old(ages, 1));
-    assertEquals(100, CityMap.old(ages, 43));
-    assertTrue(CityMap.old(ages, 42) - CityMap.old(ages, 40) > 25);
-  }
-
-  @Test
   void noTwoRoadsLieOverEachOther() {
     City city = CityFactoryTest.city("weighted-2000");
     List<CityMap.Street> roads =
@@ -29,8 +21,14 @@ class CityMapTest {
     }
   }
 
+  /** One number for how worn something is, so the map can't disagree with a building or its card. */
   @Test
-  void filesOfOneDayAreAllNew() {
-    assertEquals(0, CityMap.old(new double[] {30, 30, 30}, 30));
+  void theMapShowsHowWornThingsAre() {
+    City city = CityFactoryTest.city("weighted-200");
+    CityMap map =
+        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 42, List.of(), null);
+    for (int i = 0; i < city.buildings().size(); i++)
+      assertEquals(city.buildings().get(i).age(), map.houses().get(i).age());
+    assertTrue(map.streets().stream().allMatch(s -> s.worn() == 42));
   }
 }

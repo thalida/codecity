@@ -34,21 +34,20 @@ public record CityMap(
    * @param at its road, up to the one it leaves, so no two lie over each other
    * @param along whether it runs east to west
    * @param era the color of the era it is from
-   * @param old its place among the city's streets, from 0 for the least worn to 100 for the most
+   * @param worn how worn it is, from 0 to 100
    */
-  public record Street(BlockRect at, boolean along, String name, int era, double old) {}
+  public record Street(BlockRect at, boolean along, String name, int era, double worn) {}
 
   /**
    * One file.
    *
    * @param height in blocks, or 0 for an empty file, which is only ground
    * @param color its icon's
-   * @param age how long since the last edit, from 0 (just now) towards 100
-   * @param old its place among the city's files, from 0 for the newest to 100 for the oldest
+   * @param age how worn it is, from 0 to 100
    * @param era the color of the era it is from
    */
   public record House(
-      BlockRect at, int height, int color, String icon, double age, double old, int era) {
+      BlockRect at, int height, int color, String icon, double age, int era) {
     public double x() {
       return (at.minX() + at.maxX()) / 2.0;
     }
@@ -107,10 +106,8 @@ public record CityMap(
       City city, BlockRect land, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
       ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, List<Thing> things,
       Relief relief) {
-    double[] worn = city.streets().stream().mapToDouble(wear).sorted().toArray();
     Map<String, CityStreet> byPath =
         city.streets().stream().collect(Collectors.toMap(CityStreet::path, s -> s));
-    double[] ages = city.buildings().stream().mapToDouble(b -> b.age()).sorted().toArray();
     return new CityMap(
         city.name(),
         land,
@@ -120,7 +117,7 @@ public record CityMap(
                 s ->
                     new Street(
                         road(s, byPath), s.axis() == Axis.X, s.name(), road.applyAsInt(s),
-                        old(worn, wear.applyAsDouble(s))))
+                        wear.applyAsDouble(s)))
             .toList(),
         city.buildings().stream()
             .map(
@@ -128,7 +125,7 @@ public record CityMap(
                     new House(
                         b.base(), b.lot() ? 0 : Math.max(1, b.height()),
                         BuildingColors.ofIcon(b.color()), b.icon(), b.age(),
-                        old(ages, b.age()), era.applyAsInt(b)))
+                        era.applyAsInt(b)))
             .toList(),
         city.trees().stream().map(t -> Tree.of(t, leaves.applyAsInt(t))).toList(),
         things,
@@ -138,29 +135,6 @@ public record CityMap(
   private static BlockRect road(CityStreet s, Map<String, CityStreet> byPath) {
     CityStreet from = s.root() ? null : byPath.get(LayoutEngine.parentPath(s.path()));
     return from == null ? s.base() : s.base().upTo(from.base(), s.axis() == Axis.X);
-  }
-
-  /** Those as old as each other share a place, and one in between never makes the rest look alike. */
-  static double old(double[] sorted, double age) {
-    double first = place(sorted, sorted[0]);
-    double last = place(sorted, sorted[sorted.length - 1]);
-    return first == last ? 0 : 100 * (place(sorted, age) - first) / (last - first);
-  }
-
-  private static double place(double[] sorted, double age) {
-    return (before(sorted, age) + before(sorted, Math.nextUp(age))) / 2.0;
-  }
-
-  /** How many are less than this. */
-  private static int before(double[] sorted, double age) {
-    int from = 0;
-    int to = sorted.length;
-    while (from < to) {
-      int middle = (from + to) / 2;
-      if (sorted[middle] < age) from = middle + 1;
-      else to = middle;
-    }
-    return from;
   }
 
   /** Where the main street begins, at the edge of the plaza. */
