@@ -3,7 +3,6 @@ package io.codecity.core.settings;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.tree.CityTree;
 import io.codecity.core.tree.TreeForm;
-import io.codecity.core.tree.TreeHabit;
 import java.util.List;
 
 /**
@@ -25,8 +24,7 @@ import java.util.List;
  * @param months the leaves of each month, from January to December
  * @param young the shape of all of them when they're new
  * @param old the shape of each season's when it's old, from winter to fall
- * @param habits the ways any of them can grow
- * @param vary how far any two that grow the same way can be from each other, where 0 is not at all
+ * @param vary how far any two of one season can be from each other, where 0 is not at all
  * @param oldGrove how many trees of folders that are gone stand together
  * @param light how bright the air around them is, from 0 to 15
  * @param lightEvery how many blocks apart that light is
@@ -38,7 +36,7 @@ public record TreeLook(
     boolean shown, double low, double high, Aging aging, double grownAt,
     double narrow, double wide, double youngWidth, double clear, double hug, double apart, double together,
     double blend, List<List<String>> woods, List<String> months, TreeForm young, List<TreeForm> old,
-    List<TreeHabit> habits, double vary, int oldGrove, int light, int lightEvery,
+    double vary, int oldGrove, int light, int lightEvery,
     List<String> litters, double litterAmount, double litterReach) {
 
   /** How grown a tree is after so many days, from 0 to 1. */
@@ -63,11 +61,11 @@ public record TreeLook(
 
   /** The shape of one tree, which is like its season's in its own way. */
   public TreeForm form(CityTree t) {
-    return form(t.grown(), t.when(), t.habit(), t.seed());
+    return form(t.grown(), t.when(), t.seed());
   }
 
-  public TreeForm form(double grown, double when, int habit, long seed) {
-    return habits.get(habit).of(form(grown, when), seed, vary);
+  public TreeForm form(double grown, double when, long seed) {
+    return form(grown, when).varied(seed, vary);
   }
 
   /** @param when in which part of the year its commit was made, from 0 to 12 */

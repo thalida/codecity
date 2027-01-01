@@ -4,7 +4,6 @@ import io.codecity.core.city.CityLoader;
 import io.codecity.core.city.Styles;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.store.CityStore;
-import io.codecity.core.store.ExploredStore;
 import io.codecity.mod.pack.Packs;
 import java.net.URI;
 import java.nio.file.Path;
@@ -45,14 +44,12 @@ public final class CodeCityMod implements ModInitializer {
   public record Services(
       MinecraftServer server,
       CityStore cities,
-      ExploredStore walked,
       CityLoader loader,
       CityWorlds worlds,
       Packs packs,
       Map<UUID, CityTravel.Trip> going,
       Map<UUID, ResourceKey<Level>> was,
       Map<UUID, ResourceKey<Level>> shown,
-      Map<ResourceKey<Level>, Discoveries> discoveries,
       CityBats bats,
       Set<UUID> accompanied) {}
 
@@ -95,11 +92,6 @@ public final class CodeCityMod implements ModInitializer {
         server -> {
           services(server).loader().close();
           services(server).cities().close();
-          services(server).walked().save();
-        });
-    ServerLifecycleEvents.AFTER_SAVE.register(
-        (server, flush, force) -> {
-          services(server).walked().save();
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
     ServerTickEvents.END_SERVER_TICK.register(CityTravel::tick);
@@ -145,11 +137,9 @@ public final class CodeCityMod implements ModInitializer {
     return new Services(
         server,
         cities,
-        new ExploredStore(dir, "walked"),
         new CityLoader(codeCity(), LOADS_AT_ONCE, styles),
         new CityWorlds(server, cities, packs),
         packs,
-        new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),
         new HashMap<>(),

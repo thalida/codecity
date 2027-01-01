@@ -86,6 +86,11 @@ final class CityChunkGenerator extends ChunkGenerator {
     return lobby ? SettingsLoader.lobbyWild() : SettingsLoader.wild();
   }
 
+  /** How many blocks it is to the closest pond, or endless where none is near. */
+  double pond(int x, int z) {
+    return city.get().map(c -> c.ground().pond(x, z)).orElse(Double.POSITIVE_INFINITY);
+  }
+
   /** Everything built near a chunk, for what grows around it. */
   Collection<BlockRect> built(int chunkX, int chunkZ) {
     return city.get().map(c -> c.ground().built(chunkX, chunkZ)).orElse(Set.of());

@@ -318,21 +318,6 @@ public class CityBuildingsGameTest {
     t.succeed();
   }
 
-  /** One nobody can earn, or that the game lacks, would never be noticed. */
-  @GameTest
-  public void everyAdvancementCanBeEarned(GameTestHelper t) {
-    var city = TestCities.build("whole", "edge-files");
-    Discoveries there = Discoveries.of(CityDrawing.of(city, packs(t), null, t.getLevel().registryAccess()));
-    var advancements = t.getLevel().getServer().getAdvancements();
-    for (CityIcons.Kind kind : CityIcons.Kind.values()) {
-      if (advancements.get(CodeCityMod.id(kind.found())) == null) continue;
-      t.assertTrue(!there.places().get(kind).isEmpty(), "nothing to find for " + kind);
-    }
-    for (String name : List.of("city", "ages", "streets", "oldest", "latest", "longest"))
-      t.assertTrue(advancements.get(CodeCityMod.id(name)) != null, "no " + name);
-    t.succeed();
-  }
-
   /** Whatever a pack says a building has for sure, at the first age that has it. */
   @GameTest
   public void everyWornBuildingHasWhatItsPackPromises(GameTestHelper t) {

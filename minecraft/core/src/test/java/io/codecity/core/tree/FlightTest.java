@@ -55,6 +55,18 @@ class FlightTest {
   }
 
   @Test
+  void leavesATreeItShouldNoLongerBeAt() {
+    Flight<Integer> f = new Flight<>(0, LOOPS.apply(0), 0);
+    List<Integer> near = List.of(200, 240);
+    double left = 0;
+    for (; f.isLooping() && left < 60; left += STEP) f.step(STEP, RULES, near, LOOPS);
+    // It only waits until it faces the right way, not for the lap it would stay otherwise.
+    assertTrue(left < 2 * Math.PI / RULES.speed(), "After " + left);
+    List<Integer> after = round(f, near, 200);
+    assertEquals(List.of(200, 240, 200), after.subList(1, 4));
+  }
+
+  @Test
   void goesOnFromWhereItIsPut() {
     Flight<Integer> f = new Flight<>(0, LOOPS.apply(0), 0);
     f.put(75, LOOPS.apply(75), 1);

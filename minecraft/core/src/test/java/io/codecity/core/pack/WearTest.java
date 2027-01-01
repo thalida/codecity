@@ -58,6 +58,25 @@ class WearTest {
     assertTrue(lost > 0, "Nothing ever breaks");
   }
 
+  /** Files of every color look equally worn in every style. Wool looks like new concrete. */
+  @ParameterizedTest
+  @MethodSource("packs")
+  void everyColorWearsAsMuchAsAnyOther(Path file) throws IOException {
+    PackDraft pack = PackDraft.read(Files.readString(file));
+    for (String name : pack.palettes())
+      for (String color : PackDraft.FILE_COLORS) {
+        Palette half = new Palette(pack, name, color, 50);
+        int fresh = 0;
+        for (int i = 0; i < SIDE * SIDE * SIDE; i++) {
+          String now =
+              half.block(Palette.WALL, 7, i % SIDE, i / SIDE % SIDE, i / SIDE / SIDE)
+                  .orElseThrow();
+          if (now.endsWith("_concrete") || now.endsWith("_wool")) fresh++;
+        }
+        assertEquals(0.45, (double) fresh / (SIDE * SIDE * SIDE), 0.12, name + " " + color);
+      }
+  }
+
   @Test
   void everyWordBeginsWhereTheOneBeforeItEnds() {
     for (WearWords w : WearWords.values()) {

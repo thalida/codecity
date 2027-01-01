@@ -46,7 +46,6 @@ public record CityForest(ResourceKey<Level> world, List<Standing> trees, List<Au
           ByteBufCodecs.DOUBLE, CityTree::width,
           ByteBufCodecs.DOUBLE, CityTree::grown,
           ByteBufCodecs.DOUBLE, CityTree::when,
-          ByteBufCodecs.VAR_INT, CityTree::habit,
           COMMIT, CityTree::commit,
           CityTree::new);
 

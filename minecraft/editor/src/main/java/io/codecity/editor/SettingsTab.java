@@ -41,8 +41,7 @@ final class SettingsTab extends EditorScreen.Tab {
   void draw() {
     switch (open.group()) {
       case "TREES", "FOREST", "TREE_LIGHT", "TREE_LITTER", "FIREFLIES", "ALLAYS", "YOUNG_TREES",
-          "SUMMER_TREES", "UPRIGHT_TREES", "SPREADING_TREES", "LEANING_TREES", "FORKED_TREES",
-          "CLUMPED_TREES", "GNARLED_TREES", "STOUT_TREES" -> ui.preview.askTrees(Month.JULY);
+          "SUMMER_TREES" -> ui.preview.askTrees(Month.JULY);
       case "WINTER_TREES" -> ui.preview.askTrees(Month.JANUARY);
       case "SPRING_TREES" -> ui.preview.askTrees(Month.APRIL);
       case "FALL_TREES" -> ui.preview.askTrees(Month.OCTOBER);

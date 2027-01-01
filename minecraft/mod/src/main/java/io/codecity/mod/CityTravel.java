@@ -42,8 +42,6 @@ public final class CityTravel {
   /** Where people arrive, and which way they look. */
   record Arrival(Vec3 at, float yaw) {}
 
-  /** In ticks. */
-  private static final int LOOKS_EVERY = 5;
   private static final int CLOSES_EVERY = 100;
   static final int TELLS_EVERY = 5;
 
@@ -377,14 +375,7 @@ public final class CityTravel {
       CityGuests.tick(player);
       if (server.getTickCount() % TELLS_EVERY == 0) tellFriends(player, services);
       showCity(player, services);
-      if (server.getTickCount() % LOOKS_EVERY == 0) look(player, services);
     }
-  }
-
-  /** Sees whether the player has found anything. */
-  private static void look(ServerPlayer player, CodeCityMod.Services services) {
-    Discoveries there = services.discoveries().get(player.level().dimension());
-    if (there != null) Safely.run("Discoveries", () -> there.look(player, services));
   }
 
   /** Gives the player's game the city's icons and map, once each time they come to it. */
@@ -401,9 +392,6 @@ public final class CityTravel {
     whenIn(
         player, "wall", found, city -> city.ground().land(), (p, land) -> CityWorlds.fence(p.level(), land));
     if (!inCity(player)) return;
-    whenIn(
-        player, "discoveries", found, Discoveries::of,
-        (p, there) -> services.discoveries().put(world, there));
     var map = found.thenApplyAsync(f -> f.map(city -> CityMaps.of(player.level().getServer(), world, city)), Util.ioPool());
     whenIn(player, "map", map, m -> m, CityTravel::send);
     map.thenAcceptAsync(

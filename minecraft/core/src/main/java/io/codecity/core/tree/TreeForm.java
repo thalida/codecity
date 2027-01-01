@@ -1,5 +1,7 @@
 package io.codecity.core.tree;
 
+import io.codecity.core.pack.Palette;
+
 /**
  * How a kind of tree grows, whatever its size.
  *
@@ -20,9 +22,6 @@ package io.codecity.core.tree;
  * @param layers how many skirts of branches stand on each other, as on an evergreen, for each block
  *     of height, where 0 is a crown of round bunches
  * @param snow how much of its top has snow on it, from 0 to 1
- * @param stems how many trunks it has
- * @param split where they part, from 0, at the ground, to 1, where the lowest branches are
- * @param dead how much of its crown, from below, only has short branches without leaves
  */
 public record TreeForm(
     double lean,
@@ -40,10 +39,7 @@ public record TreeForm(
     double strands,
     double roots,
     double layers,
-    double snow,
-    int stems,
-    double split,
-    double dead) {
+    double snow) {
 
   /** Partway between a young tree and an old one. One in layers has them from the start. */
   public static TreeForm between(TreeForm young, TreeForm old, double t) {
@@ -64,14 +60,31 @@ public record TreeForm(
         mix(young.strands, old.strands, t),
         mix(young.roots, old.roots, t),
         mix(young.layers, old.layers, t),
-        mix(young.snow, old.snow, t),
-        old.stems, old.split, old.dead);
+        mix(young.snow, old.snow, t));
   }
 
   public TreeForm withSnow(double much) {
     return new TreeForm(
         lean, twist, bare, trunk, limbsPerBlock, rise, clump, ragged, widest, round, flat, drape,
-        strands, roots, layers, much, stems, split, dead);
+        strands, roots, layers, much);
+  }
+
+  /**
+   * The same kind of tree, but one of its own: a little taller below its leaves, more bent, or with
+   * its branches elsewhere. Its crown keeps its outline, so it still looks like its season.
+   *
+   * @param much how far its numbers can be from the usual ones, where 0 is not at all
+   */
+  public TreeForm varied(long seed, double much) {
+    return new TreeForm(
+        lean * luck(seed, 1, much), twist * luck(seed, 2, much), bare * luck(seed, 3, much),
+        trunk * luck(seed, 4, much), limbsPerBlock * luck(seed, 5, much),
+        rise * luck(seed, 6, much), clump, ragged, widest, round, flat, drape, strands,
+        roots * luck(seed, 7, much), layers * luck(seed, 8, much), snow);
+  }
+
+  private static double luck(long seed, int which, double much) {
+    return 1 + much * (2 * Palette.part(seed, which) - 1);
   }
 
   private static double mix(double a, double b, double t) {

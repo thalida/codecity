@@ -3,6 +3,7 @@ package io.codecity.mod;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
@@ -14,6 +15,7 @@ import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.render.CityMap;
 import io.codecity.core.render.CityRenderer;
 import io.codecity.core.render.MapView;
 import io.codecity.core.render.Plains;
@@ -50,6 +52,7 @@ import java.util.SplittableRandom;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -71,6 +74,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -613,6 +617,68 @@ public final class LookAround implements FabricClientGameTest {
       throw new AssertionError(after + " went somewhere");
   }
 
+  /**
+   * How long every picture takes around the start of a drag, in a window that waits for the screen
+   * like most do, and how long it takes the map to go along once the mouse moves.
+   */
+  private static void dragStarts(ClientGameTestContext game) {
+    game.runOnClient(
+        mc -> {
+          mc.options.enableVsync().set(true);
+          mc.options.framerateLimit().set(120);
+          mc.options.renderDistance().set(16);
+        });
+    for (int n = 0; n < 4; n++) {
+      game.getInput().pressKey(InputConstants.KEY_M);
+      game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+      game.waitTicks(30);
+      List<String> each = new ArrayList<>();
+      long[] last = {0, 0};
+      int[] count = {0};
+      MapView[] was = {null};
+      game.runOnClient(
+          mc -> {
+            var window = mc.getWindow();
+            double x = window.getScreenWidth() / 2.0;
+            double y = window.getScreenHeight() / 2.0;
+            CityMap city = MapDrawer.city(mc.level.dimension());
+            MapScreen map = (MapScreen) mc.gui.screen();
+            eachPicture =
+                () -> {
+                  long now = System.nanoTime();
+                  int i = count[0]++;
+                  boolean moved = was[0] != null && !map.view(city).equals(was[0]);
+                  was[0] = map.view(city);
+                  if (i > 6 && i < 50)
+                    each.add((i == 11 ? "press " : "") + tenths((now - last[0]) / 1e6) + (moved ? "*" : ""));
+                  last[0] = now;
+                  if (i == 10) {
+                    last[1] = now;
+                    mc.mouseHandler.onButton(
+                        window.handle(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0),
+                        InputConstants.PRESS);
+                  }
+                  // The hand rests for a moment before it moves.
+                  double since = (now - last[1]) / 1e9 - 0.1;
+                  if (i > 10 && since > 0)
+                    mc.mouseHandler.onMove(window.handle(), x + 300 * since, y + 100 * since, 0, 0);
+                };
+          });
+      game.waitTicks(40);
+      String size =
+          game.computeOnClient(
+              mc -> {
+                eachPicture = () -> {};
+                return mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight();
+              });
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      CodeCityMod.LOG.info("LOOK start {} in {}: {}", n, size, String.join(" ", each));
+      game.waitTicks(5);
+      game.getInput().pressKey(InputConstants.KEY_M);
+      game.waitTicks(5);
+    }
+  }
+
   /** How long a picture takes while the big map lies still, and while it is dragged, at each zoom. */
   private static void dragging(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(
@@ -625,6 +691,9 @@ public final class LookAround implements FabricClientGameTest {
     game.waitFor(mc -> MapDrawer.city(mc.level.dimension()) != null, WAIT_TICKS);
     game.waitTicks(200);
     timed(game, world, "without a map", () -> game.waitTicks(60));
+    dragStarts(game);
+    game.runOnClient(mc -> mc.options.enableVsync().set(false));
+    game.runOnClient(mc -> mc.options.framerateLimit().set(260));
     game.getInput().pressKey(InputConstants.KEY_M);
     game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
     double[] middle =
@@ -980,15 +1049,48 @@ public final class LookAround implements FabricClientGameTest {
               everyone.stream().map(Allays::place).filter(Objects::nonNull).toList();
           for (int within : new int[] {24, 48, 96})
             CodeCityMod.LOG.info(
-                "LOOK arrive {}: {} of {} people's allays within {} blocks, {} of them in front",
+                "LOOK arrive {}: {} allays of {} people with trees within {} blocks, {} of them in front",
                 when, there.stream().filter(a -> a.distanceTo(eye) < within).count(),
-                everyone.size(), within,
+                city.trees().stream()
+                    .filter(t -> Math.hypot(t.x() - eye.x, t.z() - eye.z) < within)
+                    .flatMap(t -> t.commit().authors().stream())
+                    .distinct()
+                    .count(),
+                within,
                 there.stream()
                     .filter(a -> a.distanceTo(eye) < within)
                     .filter(
                         a -> a.subtract(eye).normalize().dot(mc.player.getViewVector(1)) > 0.6)
                     .count());
         });
+  }
+
+  private static int longer(BlockRect at) {
+    return Math.max(at.maxX() - at.minX(), at.maxZ() - at.minZ());
+  }
+
+  /** How many allays stay around someone who walks down the two longest streets. */
+  private static void walk(ClientGameTestContext game, TestSingleplayerContext world, City city) {
+    double y = game.computeOnClient(mc -> mc.player.getY()) + 1;
+    List<CityStreet> longest =
+        city.streets().stream()
+            .sorted(Comparator.comparingInt(t -> -longer(t.base())))
+            .limit(2).toList();
+    for (CityStreet street : longest) {
+      BlockRect at = street.base();
+      boolean along = at.maxX() - at.minX() > at.maxZ() - at.minZ();
+      int far = Math.min(120, longer(at));
+      for (int n = 0; n <= far * 4; n++) {
+        double to = n / 4.0;
+        double x = along ? at.minX() + to : (at.minX() + at.maxX()) / 2.0;
+        double z = along ? (at.minZ() + at.maxZ()) / 2.0 : at.minZ() + to;
+        if (n == 0) fly(game, world, x, y, z, along ? -90 : 0, -5);
+        else game.runOnClient(mc -> mc.player.setPos(x, y, z));
+        game.waitTick();
+        if (n % 60 == 59) flying(game, city, n / 60);
+        if (n % 160 == 159) game.takeScreenshot("look-allay-walk-" + longest.indexOf(street) + "-" + n / 160);
+      }
+    }
   }
 
   /** One allay as it comes to a tree someone looks at, and on its way from there to the next. */
@@ -1002,6 +1104,7 @@ public final class LookAround implements FabricClientGameTest {
       game.takeScreenshot("look-allay-arrive-" + i);
       game.waitTicks(60);
     }
+    walk(game, world, city);
     CityTree t = byAuthors(city).getFirst();
     String who = t.commit().authors().getFirst();
     byTree(game, world, city, t);
@@ -1424,8 +1527,7 @@ public final class LookAround implements FabricClientGameTest {
       fly(game, world, ages.get(3).x() + 8, HIGH + 12, 28, 180, 8);
       shoot(game, "trees-" + seasons[i] + "-close");
       List<CityTree> ways = new ArrayList<>();
-      for (int habit = 0; habit < look.habits().size(); habit++)
-        ways.add(tree(look, 12 + 24 * habit, 0, 0.8, 0.45, when[i], habit));
+      for (int n = 0; n < 7; n++) ways.add(tree(look, 12 + 24 * n, 0, 0.8, 0.45, when[i]));
       stand(world, look, ways);
       fly(game, world, 12 * ways.size(), HIGH + 14, 74, 180, 2);
       shoot(game, "trees-" + seasons[i] + "-ways");
@@ -1454,14 +1556,9 @@ public final class LookAround implements FabricClientGameTest {
 
   private static CityTree tree(
       TreeLook look, int x, int z, double grown, double share, double when) {
-    return tree(look, x, z, grown, share, when, Math.abs(x) % look.habits().size());
-  }
-
-  private static CityTree tree(
-      TreeLook look, int x, int z, double grown, double share, double when, int habit) {
     Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, "", List.of(), "");
     return new CityTree(
-        x, z, look.height(grown), look.width(grown, share), grown, when, habit, commit);
+        x, z, look.height(grown), look.width(grown, share), grown, when, commit);
   }
 
   private static void stand(TestSingleplayerContext world, TreeLook look, List<CityTree> trees) {
@@ -1978,6 +2075,31 @@ public final class LookAround implements FabricClientGameTest {
       Vec3 at = Vec3.atCenterOf(still.get((2 * i + 1) * still.size() / 8));
       from(game, world, name + "-water-" + i, at, new Vec3(9, 7, 9));
     }
+    List<BlockRect> ponds = new ArrayList<>();
+    for (BlockPos p : still)
+      if (ground.pond(p.getX(), p.getZ()) == 0
+          && ponds.stream().allMatch(r -> r.distance(p.getX(), p.getZ()) > 200))
+        ponds.add(new BlockRect(p.getX(), p.getZ(), p.getX() + 1, p.getZ() + 1));
+    for (int i = 0; i < ponds.size(); i++) {
+      BlockRect first = ponds.get(i);
+      List<BlockPos> in =
+          still.stream().filter(p -> first.distance(p.getX(), p.getZ()) <= 140
+              && ground.pond(p.getX(), p.getZ()) == 0).toList();
+      Vec3 at =
+          new Vec3(
+              in.stream().mapToInt(BlockPos::getX).average().orElseThrow(),
+              in.stream().mapToInt(BlockPos::getY).max().orElseThrow(),
+              in.stream().mapToInt(BlockPos::getZ).average().orElseThrow());
+      double wide =
+          in.stream().mapToInt(BlockPos::getX).max().orElseThrow()
+              - in.stream().mapToInt(BlockPos::getX).min().orElseThrow();
+      CodeCityMod.LOG.info("LOOK pond {} is {} blocks wide", i, wide);
+      from(game, world, name + "-pond-" + i, at, new Vec3(wide * 0.75, wide * 0.5, 4));
+      from(
+          game, world, name + "-pond-" + i + "-shore", at.add(wide * 0.45, 0, 0),
+          new Vec3(-7, 5, 9));
+      from(game, world, name + "-pond-" + i + "-top", at, new Vec3(1, Math.max(30, wide), 1));
+    }
     benches(game, world, name, ground);
   }
 
@@ -2313,17 +2435,6 @@ public final class LookAround implements FabricClientGameTest {
           game.computeOnClient(mc -> ArchSounds.heard()) - arches);
       if (most > 0) shoot(game, "life-" + n + "-walked");
     }
-    CodeCityMod.LOG.info(
-        "LOOK earned {}", world.getServer().computeOnServer(LookAround::earned));
-  }
-
-  /** What the player has been given for looking around. */
-  private static List<String> earned(MinecraftServer server) {
-    return server.getAdvancements().getAllAdvancements().stream()
-        .filter(a -> a.id().getNamespace().equals(CodeCityMod.ID))
-        .filter(a -> player(server).getAdvancements().getOrStartProgress(a).isDone())
-        .map(a -> a.id().getPath())
-        .toList();
   }
 
   private static int length(StreetPlan p) {
@@ -2641,6 +2752,21 @@ public final class LookAround implements FabricClientGameTest {
     go(world, new Vec3(0, CityWorlds.MIN_Y - 40, 0), 0, 0);
   }
 
+  /** Moves the mouse onto a file of the open map. */
+  private static void toFile(ClientGameTestContext game, double[] middle) {
+    game.getInput().setCursorPos(middle[0], middle[1]);
+    game.waitTicks(10);
+    for (int i = 0; i < 100; i++) {
+      if (game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile())) break;
+      // Row by row, as there may be only trees around the middle.
+      game.getInput().setCursorPos(
+          middle[0] + (i % 10 - 5) * 60, middle[1] + (i / 10 - 5) * 60);
+      game.waitTicks(2);
+    }
+    if (!game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile()))
+      throw new AssertionError("No file on the map");
+  }
+
   /** A new CodeCity world, from the lobby into a repo and back. */
   private static void lobby(ClientGameTestContext game, String repo) {
     try (TestSingleplayerContext world =
@@ -2763,17 +2889,7 @@ public final class LookAround implements FabricClientGameTest {
             if (Math.hypot(now.x() - mc.player.getX(), now.z() - mc.player.getZ()) > 1)
               throw new AssertionError("The map opened somewhere else");
           });
-      game.getInput().setCursorPos(middle[0], middle[1]);
-      game.waitTicks(10);
-      for (int i = 0; i < 100; i++) {
-        if (game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile())) break;
-        // Row by row, as there may be only trees around the middle.
-        game.getInput().setCursorPos(
-            middle[0] + (i % 10 - 5) * 60, middle[1] + (i / 10 - 5) * 60);
-        game.waitTicks(2);
-      }
-      if (!game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile()))
-        throw new AssertionError("No file on the map");
+      toFile(game, middle);
       shoot(game, "lobby-map-again");
       // A short drag, and a press that takes a while, which are no clicks either.
       double scale = game.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
@@ -2788,6 +2904,19 @@ public final class LookAround implements FabricClientGameTest {
       game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
       game.waitTicks(40);
       stillOpen(game, "A slow press");
+      // While the game stands still, everything the hand does arrives at once, or the end of it late.
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.runOnClient(mc -> LockSupport.parkNanos(400_000_000L));
+      game.getInput().moveCursor(20 * scale, 0);
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTicks(40);
+      stillOpen(game, "A drag while the game was stuck");
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.getInput().moveCursor(-20 * scale, 0);
+      game.waitTicks(40);
+      stillOpen(game, "A drag that arrived after its end");
+      toFile(game, middle);
       String over = game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).pointed());
       game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
       game.waitTick();

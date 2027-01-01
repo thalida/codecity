@@ -10,8 +10,9 @@ import io.codecity.core.tree.Swoop;
  * @param most the same for whoever has the most
  * @param flies how they get around
  * @param comes whether they are at once where someone looks at a tree of theirs
- * @param moves after how many seconds out of sight one is at the nearest of their trees, or 0 for
- *     never
+ * @param moves whether one that nobody can see is at once at one of their trees near someone
+ * @param among between how many of their trees one flies, always the closest to someone
+ * @param behind how many times farther away trees behind someone count as
  * @param burst how many sparkles show where one comes or goes at once
  * @param burstLasts how many seconds those stay
  * @param left how many sparkles are around a tree for each that circles it
@@ -42,7 +43,8 @@ import io.codecity.core.tree.Swoop;
  * @param drift how far one floats off before it goes out, in blocks
  */
 public record AllayLook(
-    boolean shown, double least, double most, Flight.Rules flies, boolean comes, double moves,
+    boolean shown, double least, double most, Flight.Rules flies, boolean comes, boolean moves,
+    int among, double behind,
     int burst,
     double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
@@ -84,6 +86,15 @@ public record AllayLook(
   /** How much bigger something thin is drawn this many blocks away. */
   public double grows(double away) {
     return Math.max(1, away / growsFrom);
+  }
+
+  /**
+   * How far away a tree counts as when it is about which ones are closest to someone.
+   *
+   * @param ahead how straight ahead it is, from -1 to 1
+   */
+  public double counts(double away, double ahead) {
+    return away * between(behind, 1, (ahead + 1) / 2);
   }
 
   /**

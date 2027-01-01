@@ -17,7 +17,6 @@ import io.codecity.core.settings.SettingsLoader;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -327,11 +326,6 @@ public record CityIcons(
     /** What its pin and its name have. All places of one type share it. */
     int color() {
       return SettingsLoader.mapPinColor(type);
-    }
-
-    /** What the advancement for it is called, if there is one. */
-    String found() {
-      return name().toLowerCase(Locale.ENGLISH);
     }
   }
 

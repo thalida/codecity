@@ -36,17 +36,16 @@ public final class CityRenderer {
   private static final String FALLING = "minecraft:water[level=8]";
   /** Holds water back, and can't be seen or felt. Mist hangs around it, see Mist.java. */
   private static final String END = "minecraft:structure_void";
-  /** From the shallows down, so that deep water looks dark. */
-  private static final List<String> BED =
-      List.of(
-          "minecraft:sand", "minecraft:gravel", "minecraft:clay", DIRT, "minecraft:mud",
-          "minecraft:deepslate", "minecraft:blackstone");
   /** How much of that a patch can be off from how deep it is. */
   private static final double BED_MIX = 0.25;
   private static final List<String> SHORE =
       List.of(Cover.MOSS, GRASS, GRASS, "minecraft:gravel", GRASS, Cover.MOSS);
   private static final int BEDS = 15;
   private static final double BED_PATCH = 6;
+  private static final int POND_PATCHES = 16;
+  /** How deep into a pond its shallows and its middle go, as a share of its deepest. */
+  private static final double SHALLOW = 0.4;
+  private static final double MIDDLE = 0.8;
 
   private static final int DIRT_DEPTH = 3;
   /** Where land that never ends goes down to. */
@@ -162,9 +161,14 @@ public final class CityRenderer {
     return wet().benches;
   }
 
-  /** The ponds and streams on the land. */
+  /** The ponds on the land. */
   public List<BlockRect> water() {
     return BlockRect.joined(wet().waters.still());
+  }
+
+  /** How many blocks it is to the closest pond, 0 in it, or endless where none is near. */
+  public double pond(int x, int z) {
+    return wet().waters.pond(x, z);
   }
 
   /** Where water falls off the edge. */
@@ -300,9 +304,9 @@ public final class CityRenderer {
           heights[i] = water.top();
           height = water.bottom();
           for (int y = height + 1; y <= water.top(); y++) out.set(x, y, z, WATER);
-          double deep = (double) (water.top() - water.bottom()) / Waters.DEEPEST;
-          top[i] = pick(BED, deep + BED_MIX * plains.shape().wave(BEDS, BED_PATCH, x, z));
-        } else if (wet.waters.isShore(x, z)) top[i] = patch(SHORE, x, z);
+          top[i] = bed(water, x, z);
+        } else if (isMuddy(x, z)) top[i] = patch(plains.land().water().bed().beside(), x, z);
+        else if (wet.waters.isShore(x, z)) top[i] = patch(SHORE, x, z);
         else top[i] = wet.cover.at(x, z, height, plains.away(x, z, built));
       }
       out.set(x, height, z, top[i]);
@@ -315,6 +319,21 @@ public final class CityRenderer {
       out.set(x, BOTTOM, z, BEDROCK);
     }
     return heights;
+  }
+
+  /** What is under water, in patches that change with how deep it is. */
+  private String bed(Waters.Column water, int x, int z) {
+    double off = BED_MIX * plains.shape().wave(BEDS, BED_PATCH, x, z);
+    Waters.Bed of = plains.land().water().bed();
+    double deep = water.pond() + off;
+    List<String> here = deep < SHALLOW ? of.shallow() : deep < MIDDLE ? of.middle() : of.deep();
+    return pick(here, (1 + plains.shape().wave(POND_PATCHES, BED_PATCH, x, z)) / 2);
+  }
+
+  /** Whether a pond's wet ground gets this far here, which is not as far on every side. */
+  private boolean isMuddy(int x, int z) {
+    double far = plains.land().water().bed().shore();
+    return pond(x, z) <= far * (1 + plains.shape().wave(POND_PATCHES, 2 * BED_PATCH, x, z));
   }
 
   /** Water on its way down, the way the game leaves it once it has settled. */

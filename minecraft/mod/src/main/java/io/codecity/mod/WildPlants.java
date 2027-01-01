@@ -27,9 +27,11 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
  * @param edge how many blocks it stays off anything built
  * @param from the oldest streets it grows beside, where 0 is the first era and 1 the last
  * @param to the newest streets it grows beside
+ * @param pond how many blocks from a pond it may grow, where 0 is only in one and -1 is anywhere
  */
 record WildPlants(
-    String what, double count, double drift, double share, double edge, double from, double to)
+    String what, double count, double drift, double share, double edge, double from, double to,
+    double pond)
     implements PlacementModifier {
   private static final MapCodec<WildPlants> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -41,7 +43,8 @@ record WildPlants(
                       Codec.DOUBLE.fieldOf("share").forGetter(WildPlants::share),
                       Codec.DOUBLE.fieldOf("edge").forGetter(WildPlants::edge),
                       Codec.DOUBLE.optionalFieldOf("from", 0.0).forGetter(WildPlants::from),
-                      Codec.DOUBLE.optionalFieldOf("to", 1.0).forGetter(WildPlants::to))
+                      Codec.DOUBLE.optionalFieldOf("to", 1.0).forGetter(WildPlants::to),
+                      Codec.DOUBLE.optionalFieldOf("pond", -1.0).forGetter(WildPlants::pond))
                   .apply(i, WildPlants::new));
 
   private static final int CHUNK = 16;
@@ -68,6 +71,7 @@ record WildPlants(
       int x = corner.getX() + random.nextInt(CHUNK);
       int z = corner.getZ() + random.nextInt(CHUNK);
       double chance = random.nextDouble();
+      if (pond >= 0 && city.pond(x, z) > pond) continue;
       double away = Double.POSITIVE_INFINITY;
       for (BlockRect r : built) away = Math.min(away, r.distance(x, z));
       if (away < edge) continue;

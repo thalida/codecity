@@ -78,6 +78,8 @@ public final class Workshop {
   private static final int UNDO_STEPS = 200;
   /** How many ages of a tree stand side by side. */
   private static final int AGES = 4;
+  /** And how many trees of one season. */
+  private static final int ALIKE = 5;
   /** Whose allays circle the trees shown, from hardly any commits to the most. */
   private static final List<Author> AUTHORS =
       List.of(new Author("Ada", 1, 30), new Author("Grace", 50, 150), new Author("Linus", 100, 280));
@@ -409,15 +411,14 @@ public final class Workshop {
 
   /**
    * Trees as commits grow them, in rows: every month of a year, or those of one month from new to
-   * old, with a row for each way they can grow.
+   * old, with a few rows to see how much they differ.
    */
   void previewTrees(TreeLook look, Month month) {
     boolean year = month == null;
     clearPreview();
     int gap = 4;
     double x0 = 0;
-    int habits = look.habits().size();
-    int many = year ? 12 : AGES * habits;
+    int many = year ? 12 : AGES * ALIKE;
     int row = year ? 4 : AGES;
     double deep = look.width(1, 0.5) + gap;
     Map<BlockPos, BlockState> blocks = new HashMap<>();
@@ -427,11 +428,11 @@ public final class Workshop {
       double wide = look.width(grown, 0.5);
       if (n % row == 0) x0 = 0;
       // The same tree at every age, as one commit's would grow.
-      Commit commit = new Commit("tree" + (year ? n : ""), "", 0, "", NAMES, "");
+      Commit commit = new Commit("tree" + (year ? n : n / row), "", 0, "", NAMES, "");
       CityTree tree =
           new CityTree(
               (int) (x0 + wide / 2), (int) (n / row * deep), look.height(grown), wide, grown,
-              year ? n + 0.5 : month.ordinal() + 0.5, (year ? n : n / row) % habits, commit);
+              year ? n + 0.5 : month.ordinal() + 0.5, commit);
       trees.add(tree);
       Trees.alone(tree, look)
           .forEach(
@@ -461,7 +462,7 @@ public final class Workshop {
                     new CityForest.Standing(
                         new CityTree(
                             t.x() + dx, t.z() + dz, t.height(), t.width(), t.grown(), t.when(),
-                            t.habit(), t.commit()),
+                            t.commit()),
                         GROUND))
             .toList();
     preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle, new CityForest(world.dimension(), standing, AUTHORS));

@@ -63,7 +63,10 @@ final class MapScreen extends Screen {
 
   /** How far a press can move and how long it can take to still be a click, in milliseconds. */
   private static final double STILL = 1;
-  private static final long QUICK = 400;
+  private static final long QUICK = 300;
+  /** For how long after it the mouse has to stay about there, as a drag can start late. */
+  private static final long SETTLES = 120;
+  private static final double SLIPS = 4;
   /** How far beside something a click can be. */
   private static final double BESIDE = 4;
   private static final int WHITE = 0xFFFFFFFF;
@@ -99,8 +102,12 @@ final class MapScreen extends Screen {
   /** What it shows, or null until it opens, which is always around the player. */
   private MapView shown;
   private Press press;
-  /** Whether the mouse has moved since then, and so far that it can't be a click any more. */
-  private boolean moved;
+
+  /** A click that only counts once the mouse has stayed where it was for a moment. */
+  private record Click(double x, double y, long when, MapTravel.Go to) {}
+
+  private Click click;
+  /** Whether the mouse has moved so far since then that it can't be a click any more. */
   private boolean drags;
   /** Since when they are on their way to what they clicked, in milliseconds, or less than 0. */
   private long leaving = -1;
@@ -182,7 +189,7 @@ final class MapScreen extends Screen {
     if (shown == null)
       shown =
           new MapView(
-                  minecraft.player.getX(), minecraft.player.getZ(), SettingsLoader.mapDistance(),
+                  minecraft.player.getX(), minecraft.player.getZ(), SettingsLoader.mapOpens(),
                   MapDrawer.SIZE)
               .slid(0, 0, all(city));
     return shown;
@@ -217,19 +224,18 @@ final class MapScreen extends Screen {
   private void drag(CityMap city, double x, double y) {
     double right = x - press.x;
     double down = y - press.y;
-    moved |= right != 0 || down != 0;
     drags |= Math.hypot(right, down) > STILL;
     shown = press.view.slid(right / dot(), down / dot(), all(city));
   }
 
   @Override
-  public boolean mouseReleased(MouseButtonEvent click) {
-    if (!click.isLeftMouse()) return super.mouseReleased(click);
+  public boolean mouseReleased(MouseButtonEvent up) {
+    if (!up.isLeftMouse()) return super.mouseReleased(up);
     CityMap city = city();
     Press was = press;
     if (was == null || city == null || leaving >= 0) return true;
     // The game may not have told of the last of the way yet.
-    drag(city, click.x(), click.y());
+    drag(city, up.x(), up.y());
     press = null;
     if (drags || Util.getMillis() - was.when > QUICK) return true;
     shown = was.view;
@@ -238,17 +244,27 @@ final class MapScreen extends Screen {
     if (to == null || !SettingsLoader.mapTravels()) return true;
     if (!ClientPlayNetworking.canSend(MapTravel.Go.TYPE)) return true;
     MapView now = view(city);
-    int x = Mth.floor(now.blockX(across(click.x(), left)));
-    int z = Mth.floor(now.blockZ(across(click.y(), top)));
+    int x = Mth.floor(now.blockX(across(up.x(), left)));
+    int z = Mth.floor(now.blockZ(across(up.y(), top)));
     // A click can be a little beside it, or on a roof that is drawn over other ground.
-    ClientPlayNetworking.send(
+    MapTravel.Go there =
         to.to != null
             ? to.to
             : new MapTravel.Go(
                 Math.clamp(x, to.at.minX(), to.at.maxX() - 1),
-                Math.clamp(z, to.at.minZ(), to.at.maxZ() - 1)));
-    leaving = Util.getMillis();
+                Math.clamp(z, to.at.minZ(), to.at.maxZ() - 1));
+    click = new Click(up.x(), up.y(), Util.getMillis(), there);
     return true;
+  }
+
+  /** Goes where someone clicked, unless the mouse turned out to be on its way somewhere. */
+  private void settle() {
+    LiveMouse.Spot now = LiveMouse.now(minecraft);
+    if (Math.hypot(now.x() - click.x, now.y() - click.y) > SLIPS) click = null;
+    if (click == null || Util.getMillis() - click.when < SETTLES) return;
+    ClientPlayNetworking.send(click.to);
+    click = null;
+    leaving = Util.getMillis();
   }
 
   /** Whether the mouse is on a building. */
@@ -416,14 +432,19 @@ final class MapScreen extends Screen {
     g.pose().popMatrix();
   }
 
-  /** A line around what the mouse is on, and what it is. */
-  private void point(GuiGraphicsExtractor g, Place p, int x, int y) {
+  /** A line around what the mouse is on. */
+  private void line(GuiGraphicsExtractor g, Place p) {
     int from = left + Math.round((float) (MapDrawer.EDGE + Math.max(0, p.on.left())) * dot());
     int over = top + Math.round((float) (MapDrawer.EDGE + Math.max(0, p.on.top())) * dot());
     double most = MapDrawer.SIZE;
     int to = left + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.right())) * dot());
     int under = top + Math.round((float) (MapDrawer.EDGE + Math.min(most, p.on.bottom())) * dot());
     g.outline(from - 1, over - 1, to - from + 2, under - over + 2, WHITE);
+  }
+
+  /** That line, and what it is. */
+  private void point(GuiGraphicsExtractor g, Place p, int x, int y) {
+    line(g, p);
     if (SettingsLoader.mapTravels()) g.requestCursor(CursorTypes.POINTING_HAND);
     List<Component> about = new ArrayList<>();
     about.add(detail(p.kind));
@@ -497,7 +518,8 @@ final class MapScreen extends Screen {
         click.x() >= left && click.x() < left + size && click.y() >= top && click.y() < top + size;
     CityMap city = city();
     if (click.isLeftMouse() && onMap && city != null) {
-      moved = drags = false;
+      drags = false;
+      this.click = null;
       press(city, click.x(), click.y());
       return true;
     }
@@ -528,8 +550,10 @@ final class MapScreen extends Screen {
       hand = LiveMouse.now(minecraft);
       drag(city, hand.x(), hand.y());
     }
-    // Drawn with the map it can't get ahead of it, as the computer's own always does.
-    boolean held = hand != null && moved;
+    if (click != null) settle();
+    // Drawn with the map it can't get ahead of it, as the computer's own always does. Already when
+    // it is pressed, as changing one for the other on the way would look like a late start.
+    boolean held = hand != null;
     LiveMouse.hide(held);
     MapView now = view(city);
     MapView all = all(city);
@@ -551,7 +575,8 @@ final class MapScreen extends Screen {
       return;
     }
     if (held) {
-      on = null;
+      if (drags) on = null;
+      if (on != null) line(g, on);
       g.pose().pushMatrix();
       g.pose().translate((float) hand.x() - HAND / 2f, (float) hand.y() - HAND / 2f);
       g.blitSprite(GuiPipeline.TEXTURED, MOVE, 0, 0, HAND, HAND);

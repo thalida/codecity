@@ -198,10 +198,7 @@ public final class Island {
     int depth = depth(x, z);
     Hanging hangs = hanging(x, z, depth);
     int more = hangs.length;
-    // Follows the hills on top near the edge, or every hill there would end in a wall.
-    double follows = 1 - Math.clamp(inland(x, z) / deepest, 0, 1);
-    int under = (int) Math.round(top * follows) - depth;
-    int bottom = Math.max(LOWEST, Math.min(under, top - 1) - more);
+    int bottom = Math.max(LOWEST, rock(x, top, z, depth) - more);
     int rock = bottom + more;
     double deep = -Math.min(deepest, PALE_FROM) * (0.45 + 0.12 * shape.wave(SEAM, 3 * CRAG, x, z));
     int soil = top - Math.clamp((top - rock) / ROCKY, 1, earth);
@@ -225,6 +222,17 @@ public final class Island {
     if (low == bottom && low > LOWEST && look.glow() > 0 && middle(x, z))
       out.set(x, --low, z, GLOW.formatted(look.glow()));
     return low;
+  }
+
+  /** The lowest rock in a column, without what hangs from it. */
+  int rock(int x, int top, int z) {
+    return rock(x, top, z, depth(x, z));
+  }
+
+  private int rock(int x, int top, int z, int depth) {
+    // Follows the hills on top near the edge, or every hill there would end in a wall.
+    double follows = 1 - Math.clamp(inland(x, z) / deepest, 0, 1);
+    return Math.min((int) Math.round(top * follows) - depth, top - 1);
   }
 
   /** What hangs from the lowest block of a column, if anything, and how many blocks long it is. */

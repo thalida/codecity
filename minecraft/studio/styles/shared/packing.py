@@ -4,9 +4,15 @@ import os
 from pathlib import Path
 
 HUES = "red orange yellow green lime cyan light_blue blue purple magenta pink".split()
-# What each file color's walls wear into: the closest block to its own hue. Terracotta where it is
-# close, wool where terracotta would turn gray or brown.
-WORN = {c: f"{c}_{'terracotta' if c in ('red', 'orange', 'yellow', 'green', 'pink') else 'wool'}" for c in HUES}
+# What each file color's walls wear into: a block of its own hue that is plain to tell from the new
+# one. Where terracotta would turn gray or brown it is another block, as wool looks like new.
+WORN = {c: f"{c}_terracotta" for c in HUES} | {
+    "cyan": "prismarine",
+    "light_blue": "packed_ice",
+    "blue": "lapis_block",
+    "purple": "amethyst_block",
+    "magenta": "purpur_block",
+}
 FORMS = ("_slab", "_stairs", "_wall")
 PLACED_LAST = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
 

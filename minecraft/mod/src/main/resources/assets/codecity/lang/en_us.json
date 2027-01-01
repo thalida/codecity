@@ -3,17 +3,5 @@
   "key.codecity.map": "Open the City Map",
   "subtitles.codecity.street.hum": "Street hums",
   "subtitles.codecity.street.old": "Old street creaks",
-  "advancements.codecity.city.title": "CodeCity",
-  "advancements.codecity.city.description": "Visit a city grown from code",
-  "advancements.codecity.oldest.title": "Where It All Began",
-  "advancements.codecity.oldest.description": "Find a city's oldest file",
-  "advancements.codecity.latest.title": "Fresh Paint",
-  "advancements.codecity.latest.description": "Find the file that was edited last",
-  "advancements.codecity.longest.title": "Look Up",
-  "advancements.codecity.longest.description": "Find the file with the most lines",
-  "advancements.codecity.ages.title": "Through the Ages",
-  "advancements.codecity.ages.description": "Walk a street from every age a city has",
-  "advancements.codecity.streets.title": "Every Last Street",
-  "advancements.codecity.streets.description": "Walk every street of a city",
   "generator.codecity.codecity": "CodeCity"
 }

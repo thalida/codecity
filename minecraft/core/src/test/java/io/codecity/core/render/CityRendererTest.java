@@ -29,12 +29,16 @@ import org.junit.jupiter.api.Test;
 
 class CityRendererTest {
   private static final int HALO = 6;
+  private static final Waters.Bed BED =
+      new Waters.Bed(
+          2, List.of("minecraft:pond_shore"), List.of("minecraft:pond_shallow"),
+          List.of("minecraft:pond_middle"), List.of("minecraft:pond_deep"));
   private static final Plains.Land LAND =
       new Plains.Land(
           2, 32, List.of(),
           new Island.Look(
               true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 0.35, 1, 0.8, 0.12, 0.05, 0.02, 13),
-          new Waters.Look(6, 6, 0.03, 0.09, 4, 0.8), new Cover.Look(1, 1, 1, 10, 24),
+          new Waters.Look(6, 6, 0.09, 2, 0.12, 4, 0.8, BED), new Cover.Look(1, 1, 1, 10, 24),
           new Benches.Look(12, 10));
   private static final Plains.Land ENDLESS =
       new Plains.Land(
@@ -256,7 +260,7 @@ class CityRendererTest {
     City bare = CityFactoryTest.city("edge-files");
     Commit commit = new Commit("abc123", "2020-05-01", 3, "", List.of("Ada"), "Start");
     CityTree tree =
-        new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, 0, commit);
+        new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, commit);
     City c =
         new City(
             "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),
@@ -354,6 +358,42 @@ class CityRendererTest {
   }
 
   @Test
+  void pondsAtTheEdgeFallOffItAndOthersHaveLandAllAround() {
+    City c = CityFactoryTest.city("edge-files");
+    assertEquals(0, falls(c, new Waters.Look(6, 0, 0.09, 2, 0.12, 4, 0.8, BED)));
+    int one = falls(c, new Waters.Look(0, 6, 0.09, 1, 0.12, 4, 0.8, BED));
+    int two = falls(c, new Waters.Look(0, 6, 0.09, 2, 0.12, 4, 0.8, BED));
+    assertTrue(one > 0 && two > one, one + " with one gap, " + two + " with two");
+  }
+
+  private static int falls(City c, Waters.Look water) {
+    Plains.Land land =
+        new Plains.Land(
+            LAND.level(), LAND.rise(), LAND.kept(), LAND.island(), water, LAND.cover(),
+            LAND.benches());
+    CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
+    assertFalse(r.water().isEmpty());
+    return r.falls().stream().mapToInt(f -> (int) f.area()).sum();
+  }
+
+  @Test
+  void pondsHaveAMuddyShoreAndABedThatGetsDeeper() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    Map<String, List<Integer>> found = new HashMap<>();
+    each(
+        r,
+        (p, block) -> {
+          double away = r.pond(p.x, p.z);
+          if (BED.beside().contains(block)) assertTrue(away > 0 && away <= 4, "shore at " + away);
+          else if (block.startsWith("minecraft:pond_")) assertEquals(0, away);
+          else return;
+          found.computeIfAbsent(block, b -> new ArrayList<>()).add(p.y);
+        });
+    assertEquals(4, found.size(), found.keySet().toString());
+  }
+
+  @Test
   void benchesStandOnLevelLandApartFromEachOther() {
     City c = CityFactoryTest.city("edge-files");
     CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
@@ -397,7 +437,7 @@ class CityRendererTest {
     CityStreet road = street("root", new BlockRect(-4, -200, 4, 0), Axis.Y, 0);
     City bare = city(List.of(), List.of(road));
     for (int x : new int[] {12, 90}) {
-      CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, 1, commit);
+      CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, commit);
       City c =
           new City(
               "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),

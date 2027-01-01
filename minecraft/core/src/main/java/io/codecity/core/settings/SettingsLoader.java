@@ -9,7 +9,6 @@ import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.tree.Flight;
 import io.codecity.core.tree.TreeForm;
-import io.codecity.core.tree.TreeHabit;
 import io.codecity.core.render.Cover;
 import io.codecity.core.render.Island;
 import io.codecity.core.render.Plains;
@@ -524,15 +523,6 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "WAKE_RISE");
   }
 
-  public static boolean advancements() {
-    return value(world, "DISCOVERIES", "SHOWN").getAsBoolean();
-  }
-
-  /** How near a building counts as found, in blocks. */
-  public static double foundFrom() {
-    return number(world, "DISCOVERIES", "NEAR");
-  }
-
   /** How far you see in the thickest fog on a street, in blocks. */
   public static double streetFogSight() {
     return number(world, "STREET_LIFE", "FOG_SIGHT");
@@ -612,14 +602,25 @@ public final class SettingsLoader {
             number(world, "UNDERSIDE", "GROWTH"), number(world, "UNDERSIDE", "VINES"),
             number(world, "UNDERSIDE", "LANTERNS"), (int) number(world, "UNDERSIDE", "GLOW")),
         new Waters.Look(
-            value(world, "WATER", "STREAMS").getAsInt(), value(world, "WATER", "PONDS").getAsInt(),
-            number(world, "WATER", "WIDTH") / 100, number(world, "WATER", "POND_WIDTH") / 100,
-            number(world, "WATER", "AWAY"), number(world, "WATER", "FALL")),
+            value(world, "WATER", "PONDS").getAsInt(), value(world, "WATER", "SPILLING").getAsInt(),
+            number(world, "WATER", "WIDTH") / 100, value(world, "WATER", "GAPS").getAsInt(),
+            number(world, "WATER", "GAP_WIDTH") / 100, number(world, "WATER", "AWAY"),
+            number(world, "WATER", "FALL"),
+            new Waters.Bed(
+                number(world, "POND", "SHORE"), ponds("BESIDE"), ponds("SHALLOW"),
+                ponds("MIDDLE"), ponds("DEEP"))),
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
             calm),
         benches);
+  }
+
+  /** What one part of a pond is made of, which has a setting for each of its blocks. */
+  private static List<String> ponds(String part) {
+    return Stream.of(part, part + "_2", part + "_3", part + "_4")
+        .map(k -> value(world, "POND", k).getAsString())
+        .toList();
   }
 
   /** How much mist hangs where a waterfall ends, where 0 is none. */
@@ -685,7 +686,8 @@ public final class SettingsLoader {
             "GLOW", number(world, own, "GLOW"),
             "GRASS", number(world, own, "GRASS"),
             "GLADES", number(world, own, "GLADES"),
-            "MOSS", number(world, own, "MOSS")),
+            "MOSS", number(world, own, "MOSS"),
+            "POND", number(world, "POND", "PLANTS")),
         number(world, own, "CALM"),
         number(world, own, "DRIFTS"),
         number(world, own, "ERAS"));
@@ -702,7 +704,9 @@ public final class SettingsLoader {
             number(world, web, "ORBIT_SPEED"), number(world, own, "STAYS"),
             number(world, own, "TRAVEL"), number(world, own, "ARCH")),
         value(world, own, "COMES").getAsBoolean(),
-        number(world, own, "MOVES"),
+        value(world, own, "MOVES").getAsBoolean(),
+        value(world, own, "AMONG").getAsInt(),
+        number(world, own, "BEHIND"),
         value(world, own, "BURST").getAsInt(),
         number(world, own, "BURST_LASTS"),
         value(world, own, "LEFT").getAsInt(),
@@ -778,9 +782,6 @@ public final class SettingsLoader {
         Stream.of("WINTER_TREES", "SPRING_TREES", "SUMMER_TREES", "FALL_TREES")
             .map(s -> treeForm(s, number(world, s, "LAYERS"), number(world, s, "SNOW")))
             .toList(),
-        Stream.of("UPRIGHT", "SPREADING", "LEANING", "FORKED", "CLUMPED", "GNARLED", "STOUT")
-            .map(s -> treeHabit(s + "_TREES"))
-            .toList(),
         number(world, own, "VARY"),
         value(world, own, "OLD_GROVE").getAsInt(),
         value(world, "TREE_LIGHT", "LEVEL").getAsInt(),
@@ -799,15 +800,7 @@ public final class SettingsLoader {
         number(world, own, "CLUMPS"), number(world, own, "RAGGED"), number(world, own, "WIDEST"),
         number(world, own, "ROUND"), number(world, own, "FLAT"), number(world, own, "DRAPE"),
         number(world, own, "STRANDS"), number(world, own, "ROOTS"),
-        layers, snow, 1, 0, 0);
-  }
-
-  private static TreeHabit treeHabit(String own) {
-    return new TreeHabit(
-        number(world, own, "OFTEN"), number(world, own, "LEAN"), number(world, own, "TWIST"),
-        number(world, own, "BARE"), number(world, own, "TRUNK"), number(world, own, "BRANCHES"),
-        number(world, own, "RISE"), number(world, own, "WIDEST"), number(world, own, "ROOTS"),
-        value(world, own, "STEMS").getAsInt(), number(world, own, "DEAD"));
+        layers, snow);
   }
 
   /** The two colors a city's grass goes between. */
@@ -999,6 +992,11 @@ public final class SettingsLoader {
     return value(world, "GUESTS", "HUNGER").getAsBoolean();
   }
 
+  /** For how long their rocket pushes them, as the game counts it. */
+  public static int rocketLasts() {
+    return value(world, "GUESTS", "ROCKET").getAsInt();
+  }
+
   /** Whether everyone gets wings and a rocket. */
   public static boolean givesWings() {
     return value(world, "GUESTS", "GIFTS").getAsBoolean();
@@ -1052,9 +1050,14 @@ public final class SettingsLoader {
     return 0xFF000000 | rgb(value(world, group, key));
   }
 
-  /** How many blocks across the map around a player is. */
+  /** How many blocks across the map in a player's hand is. */
   public static double mapDistance() {
     return number(world, "CITY_MAP", "DISTANCE");
+  }
+
+  /** The same for the big one as it opens. */
+  public static double mapOpens() {
+    return number(world, "CITY_MAP", "OPENS");
   }
 
   /**

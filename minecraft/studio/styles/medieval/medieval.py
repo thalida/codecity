@@ -115,6 +115,7 @@ WEAR=['pumpkin','lantern','polished_calcite','calcite','diorite','polished_andes
 def wear(v):
     n=v[0]
     if n in WEAR: return WEAR.index(n)
+    if n in WORN.values(): return WEAR.index('terracotta')
     return WEAR.index(n.rsplit('_',1)[1])
 for P in PALETTES.values():
     for rows in [P['blocks'],*P['walls'].values(),*P['windows'].values()]:

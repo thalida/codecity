@@ -61,7 +61,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | ------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------- |
 | Dialogs: screens with text, fields, lists and buttons, also on the quick actions key | Could                     | A list of files; the big map covers finding places          |
 | Written books and lecterns                                                           | No                        | The big map does what a guidebook would                     |
-| Advancements                                                                         | Uses                      |                                                             |
+| Advancements                                                                         | No                        | The pins on the big map show what there is to find          |
 | Statistics, scoreboards, teams                                                       | No                        | A city is not a contest                                     |
 | Commands with suggestions as you type                                                | Uses                      |                                                             |
 | Loot, recipes, trades, enchantments, potions                                         | Uses the enchanting table | It's the lobby's atlas. A city may not change your own game |

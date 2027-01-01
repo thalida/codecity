@@ -3,6 +3,7 @@ package io.codecity.core.render;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,25 +14,45 @@ import java.util.SplittableRandom;
 import java.util.function.IntBinaryOperator;
 
 /**
- * Ponds, and streams that run off an island's edge, all outside the outline of what stands on it.
- * Each lies at one height with solid ground or more water on every side, so none of it ever moves.
+ * Ponds outside the outline of what stands on an island. Some lie at its edge and fall off it
+ * through gaps in their shore. Each lies at one height with solid ground or more water on every
+ * side, so none of it ever moves.
  */
 public final class Waters {
   /**
-   * @param streams how many run off an island
-   * @param ponds how many more ponds it has
-   * @param wide how wide streams are, as a share of how far the island is from side to side
-   * @param across the same for ponds
+   * @param ponds how many an island has with land all around them
+   * @param spilling how many more lie at its edge and fall off it
+   * @param across how wide they are, as a share of how far the island is from side to side
+   * @param gaps how many gaps each of those at the edge has in its shore
+   * @param gap how wide one of them is, as a share of its pond
    * @param away how many blocks they stay off everything that stands on the island
    * @param fall how far water falls off the edge, as a share of how deep the island is
+   * @param bed what ponds are made of
    */
   public record Look(
-      int streams, int ponds, double wide, double across, double away, double fall) {
-    static final Look NONE = new Look(0, 0, 0, 0, 0, 0);
+      int ponds, int spilling, double across, int gaps, double gap, double away, double fall,
+      Bed bed) {
+    static final Look NONE = new Look(0, 0, 0, 0, 0, 0, 0, Bed.NONE);
   }
 
-  /** One column of water with the ground under it, or of water falling past the edge. */
-  record Column(int top, int bottom, boolean falling) {}
+  /**
+   * The ground in and around a pond. Blocks beside each other in a list also lie beside each other,
+   * and those in the middle of it are the most common.
+   *
+   * @param shore about how many blocks of wet ground there are around it
+   */
+  public record Bed(
+      double shore, List<String> beside, List<String> shallow, List<String> middle,
+      List<String> deep) {
+    static final Bed NONE = new Bed(0, List.of(), List.of(), List.of(), List.of());
+  }
+
+  /**
+   * One column of water with the ground under it, or of water falling past the edge.
+   *
+   * @param pond how deep it is for the pond it is in, up to 1 at its deepest
+   */
+  record Column(int top, int bottom, boolean falling, double pond) {}
 
   private static final int TRIES = 24;
   /** How much narrower water may get to fit in. */
@@ -42,13 +63,15 @@ public final class Waters {
   };
   /** An island smaller than this from middle to edge has less water, as it would be all water. */
   private static final double SMALL = 100;
-  /** The narrowest streams and ponds where there is room, from their middle to each side. */
-  private static final double STREAM = 2.6;
-  private static final double POND = 8;
-  /** How many steps a stream takes, and how many it should, if there is anywhere it can. */
-  private static final int SHORTEST = 7;
-  private static final int WANTED = 28;
-  private static final int LONGEST = 70;
+  /** The narrowest ponds where there is room, from their middle to each side. */
+  private static final double POND = 6;
+  /** How far one at the edge is from it, as a share of how far it reaches. */
+  private static final double OFF = 0.7;
+  /** How many blocks of land are between it and the edge, at least and at most. */
+  private static final double RIM = 2;
+  private static final double WIDE_RIM = 5;
+  /** How much of the side toward the edge has gaps, as a share of how far it reaches. */
+  private static final double OPEN = 0.5;
   /** How far the ground slopes down to the water at least and at most. */
   private static final int BANK = 9;
   private static final int LONG_BANK = 24;
@@ -67,9 +90,8 @@ public final class Waters {
 
   /** How much farther than round a pond gets where its shore is farthest out. */
   private static final double SHORE = 1.35;
-  private static final int BENDS = 10;
-  private static final int WIDTHS = 11;
   private static final int SHORES = 12;
+  private static final int RIMS = 11;
 
   private final Look look;
   private final Island island;
@@ -79,13 +101,39 @@ public final class Waters {
   private final Map<Long, Column> columns = new HashMap<>();
   /** How high the land may be beside water. */
   private final Map<Long, Integer> banks = new HashMap<>();
+  /** How far the land around ponds is from their water. */
+  private final Map<Long, Double> beside = new HashMap<>();
   /** What holds each waterfall up where it ends, by column. */
   private final Map<Long, Set<Integer>> ends = new HashMap<>();
   /** Too close to other water for more of it. */
   private final Set<Long> taken = new HashSet<>();
 
-  /** A middle of water, and how far it reaches from there. */
-  private record Drop(double x, double z, double reach, boolean pond) {}
+  /** A gap in a shore: how far along it from the closest edge, and how far to each side it goes. */
+  private record Gap(double along, double half) {}
+
+  /**
+   * @param edge the closest spot on the island's edge
+   * @param in the way from there to its middle
+   */
+  private record Pond(
+      double x, double z, double reach, int[] edge, double[] in, List<Gap> gaps) {
+    /** How far along the edge a spot is from the closest one. */
+    double along(int x, int z) {
+      return (z - edge[1]) * in[0] - (x - edge[0]) * in[1];
+    }
+
+    /** Whether a spot is between the edge and the middle in one of the gaps. */
+    boolean isOpen(int x, int z) {
+      double from = (x - edge[0]) * in[0] + (z - edge[1]) * in[1];
+      return from < OFF * reach && across(x, z) <= 1;
+    }
+
+    /** How far from the middle of the closest gap a spot is, where 1 is its side. */
+    double across(int x, int z) {
+      double along = along(x, z);
+      return gaps.stream().mapToDouble(g -> Math.abs(along - g.along) / g.half).min().orElse(2);
+    }
+  }
 
   /**
    * @param island what the water is on, or null for land that never ends, which has none
@@ -102,12 +150,10 @@ public final class Waters {
     this.ground = ground;
     if (island == null) return;
     SplittableRandom random = new SplittableRandom(seed);
-    // Ponds first, as they need the most room.
     double share = Math.min(1, Math.sqrt(island.radius() / SMALL));
-    int ponds = (int) Math.round(look.ponds * share);
-    int streams = (int) Math.round(look.streams * share);
-    around(random, ponds, Math.max(POND, look.across * island.radius()), false);
-    around(random, streams, Math.max(STREAM, look.wide * island.radius()), true);
+    double wide = Math.max(POND, look.across * island.radius());
+    around(random, (int) Math.round(look.ponds * share), wide, false);
+    around(random, (int) Math.round(look.spilling * share), wide, true);
   }
 
   /** The water in a column, or null for none. */
@@ -125,6 +171,13 @@ public final class Waters {
     for (int right = -1; right <= 1; right++)
       for (int down = -1; down <= 1; down++) if (at(x + right, z + down) != null) return true;
     return false;
+  }
+
+  /** How many blocks it is to the closest pond, 0 in it, or endless where none is near. */
+  double pond(int x, int z) {
+    Column here = at(x, z);
+    if (here != null) return here.falling ? Double.POSITIVE_INFINITY : 0;
+    return beside.getOrDefault(CityRenderer.key(x, z), Double.POSITIVE_INFINITY);
   }
 
   /** Where in a column something has to hold up the end of a waterfall. */
@@ -152,7 +205,7 @@ public final class Waters {
   }
 
   /** Tries to find room for each in its own part of the island, a little narrower every time. */
-  private void around(SplittableRandom random, int many, double wide, boolean stream) {
+  private void around(SplittableRandom random, int many, double wide, boolean spills) {
     double turned = random.nextDouble();
     for (int i = 0; i < many; i++)
       for (int n = 0; n < TRIES; n++) {
@@ -160,10 +213,8 @@ public final class Waters {
         int[] edge = edge(turn);
         if (edge == null) continue;
         double reach = wide * (1 - NARROWER * n / TRIES);
-        int least = WANTED - (WANTED - SHORTEST) * n / (TRIES - 1);
-        List<Drop> drops =
-            stream ? stream(edge, reach, least, random) : pond(edge, reach, random);
-        if (fill(drops, edge, reach, random)) break;
+        Pond pond = spills ? spilling(edge, reach, random) : pond(edge, reach, random);
+        if (pond != null && fill(pond, random)) break;
       }
   }
 
@@ -180,56 +231,30 @@ public final class Waters {
     return null;
   }
 
-  private List<Drop> pond(int[] edge, double most, SplittableRandom random) {
-    double[] in = inward(edge[0], edge[1], AROUND);
-    double wide = wide(edge[0], edge[1]);
+  private Pond pond(int[] edge, double most, SplittableRandom random) {
+    double[] in = inward(edge[0], edge[1]);
     // Its shore is uneven, so it needs more than it is wide.
-    double free = (wide - look.away) / 2 / SHORE - 1;
+    double free = (wide(edge[0], edge[1]) - look.away) / 2 / SHORE - 1;
     double reach = Math.min(free, most * random.nextDouble(0.75, 1.25));
-    if (reach < 2) return List.of();
+    if (reach < 2) return null;
     double far = 1 + SHORE * (reach + random.nextDouble() * 2 * (free - reach));
-    return List.of(new Drop(edge[0] + far * in[0], edge[1] + far * in[1], reach, true));
+    return new Pond(edge[0] + far * in[0], edge[1] + far * in[1], reach, edge, in, List.of());
   }
 
-  /** From just past the edge inward, then along the open land, to a small pond it comes from. */
-  private List<Drop> stream(int[] edge, double half, int least, SplittableRandom random) {
-    // A wide stream is a narrow one seen from closer up, so its steps and bends are longer.
-    double step = Math.max(1, half / STREAM);
-    int around = (int) Math.round(AROUND * step);
-    double[] in = inward(edge[0], edge[1], around);
-    double x = edge[0] - 3 * step * in[0];
-    double z = edge[1] - 3 * step * in[1];
-    double side = random.nextBoolean() ? 1 : -1;
-    double keep = random.nextDouble(0.4, 0.65);
-    int most = (int) (least + (LONGEST - least) * Math.pow(random.nextDouble(), 1.3));
-    double headX = in[0];
-    double headZ = in[1];
-    List<Drop> out = new ArrayList<>();
-    for (int n = 0; n < most + 3; n++) {
-      double bend = 1 + 0.45 * shape.wave(WIDTHS, 9 * step, x, z);
-      // Wider where it pours over the edge.
-      double reach = half * bend * (1 + Math.max(0, 1 - n / 8.0));
-      if (n > 5 && !dry(x, z, reach)) break;
-      out.add(new Drop(x, z, reach, false));
-      in = inward(x, z, around);
-      double depth = island.inland((int) Math.round(x), (int) Math.round(z));
-      double toward = n < 6 ? 3 : Math.clamp((keep * wide(x, z) - depth) / (4 * step), -1.2, 1.2);
-      double sway = 0.9 * shape.wave(BENDS, 16 * step, x, z);
-      double nextX = in[0] * (toward + sway) - in[1] * side;
-      double nextZ = in[1] * (toward + sway) + in[0] * side;
-      double full = Math.max(0.01, Math.hypot(nextX, nextZ));
-      headX = 0.7 * headX + 0.3 * nextX / full;
-      headZ = 0.7 * headZ + 0.3 * nextZ / full;
-      double head = Math.max(0.01, Math.hypot(headX, headZ));
-      x += step * headX / head;
-      z += step * headZ / head;
+  /** One so close to the edge that only a narrow strip of land with gaps is left there. */
+  private Pond spilling(int[] edge, double most, SplittableRandom random) {
+    double[] in = inward(edge[0], edge[1]);
+    double free = (wide(edge[0], edge[1]) - look.away) / (OFF + SHORE);
+    double reach = Math.min(free, most * random.nextDouble(0.75, 1.25));
+    if (reach < 2) return null;
+    List<Gap> gaps = new ArrayList<>();
+    for (int i = 0; i < look.gaps; i++) {
+      double at = 2 * (i + random.nextDouble(0.25, 0.75)) / look.gaps - 1;
+      double half = Math.max(1, look.gap * reach * random.nextDouble(0.6, 1.4));
+      gaps.add(new Gap(OPEN * reach * at, half));
     }
-    if (out.size() < least) return List.of();
-    Drop last = out.getLast();
-    double spring = half * random.nextDouble(1.5, 2.5);
-    while (spring > last.reach && !dry(last.x, last.z, spring * SHORE)) spring -= 0.5;
-    if (spring > last.reach) out.add(new Drop(last.x, last.z, spring, true));
-    return out;
+    double far = OFF * reach;
+    return new Pond(edge[0] + far * in[0], edge[1] + far * in[1], reach, edge, in, gaps);
   }
 
   /** How many blocks of open land there are here from what stands on the island to its edge. */
@@ -239,42 +264,36 @@ public final class Waters {
     return island.out(atX, atZ) + island.inland(atX, atZ);
   }
 
-  /** @param around how many blocks apart the spots are that tell which way the edge is */
-  private double[] inward(double x, double z, int around) {
-    int atX = (int) Math.round(x);
-    int atZ = (int) Math.round(z);
-    double right = island.out(atX - around, atZ) - island.out(atX + around, atZ);
-    double down = island.out(atX, atZ - around) - island.out(atX, atZ + around);
+  /** Which way the middle of the island is from a spot near its edge. */
+  private double[] inward(int atX, int atZ) {
+    double right = island.out(atX - AROUND, atZ) - island.out(atX + AROUND, atZ);
+    double down = island.out(atX, atZ - AROUND) - island.out(atX, atZ + AROUND);
     double full = Math.hypot(right, down);
     return full == 0 ? new double[] {1, 0} : new double[] {right / full, down / full};
   }
 
-  /** Whether water that reaches this far from a spot leaves everything around it dry. */
-  private boolean dry(double x, double z, double reach) {
-    int atX = (int) Math.round(x);
-    int atZ = (int) Math.round(z);
-    double away = look.away + reach;
-    return island.out(atX, atZ) >= away
-        && kept.stream().allMatch(r -> r.distance(atX, atZ) >= Math.min(away, reach + 3));
+  private boolean isDry(int x, int z) {
+    return island.out(x, z) >= look.away
+        && kept.stream().allMatch(r -> r.distance(x, z) >= Math.min(look.away, 3));
   }
 
   /** Puts water in, unless the land here is too steep or taken. */
-  private boolean fill(
-      List<Drop> drops, int[] edge, double half, SplittableRandom random) {
-    int deepest = Math.clamp((long) (half / 3), DEEP, DEEPEST);
-    int bank = Math.clamp((long) half, BANK, LONG_BANK);
+  private boolean fill(Pond pond, SplittableRandom random) {
+    int deepest = Math.clamp((long) (pond.reach / 3), DEEP, DEEPEST);
+    int bank = Math.clamp((long) pond.reach, BANK, LONG_BANK);
     Map<Long, Integer> wet = new HashMap<>();
-    for (Drop d : drops) {
-      int far = (int) Math.ceil(d.reach * 1.4);
-      for (int x = (int) d.x - far; x <= d.x + far + 1; x++)
-        for (int z = (int) d.z - far; z <= d.z + far + 1; z++) {
-          double bend = d.pond ? 1 + 0.35 * shape.wave(SHORES, 1.6 * d.reach, x, z) : 1;
-          double in = 1 - Math.hypot(x - d.x, z - d.z) / (d.reach * bend);
-          if (in < 0 || !island.has(x, z)) continue;
-          if (!dry(x, z, 0)) return false;
-          wet.merge(CityRenderer.key(x, z), 1 + (int) (in * d.reach * 0.8), Math::max);
-        }
-    }
+    int far = (int) Math.ceil(pond.reach * 1.4);
+    for (int x = (int) pond.x - far; x <= pond.x + far + 1; x++)
+      for (int z = (int) pond.z - far; z <= pond.z + far + 1; z++) {
+        double inland = island.inland(x, z);
+        if (inland <= 0) continue;
+        double bend = 1 + 0.35 * shape.wave(SHORES, 1.6 * pond.reach, x, z);
+        double in = 1 - Math.hypot(x - pond.x, z - pond.z) / (pond.reach * bend);
+        double rim = RIM + (WIDE_RIM - RIM) * (1 + shape.wave(RIMS, pond.reach, x, z)) / 2;
+        if (!pond.isOpen(x, z) && (in < 0 || inland < rim)) continue;
+        if (!isDry(x, z)) return false;
+        wet.put(CityRenderer.key(x, z), 1 + (int) (Math.max(0, in) * pond.reach * 0.8));
+      }
     if (wet.isEmpty() || wet.keySet().stream().anyMatch(taken::contains)) return false;
     List<Long> shore =
         wet.keySet().stream().filter(k -> isShore(wet, x(k), z(k))).toList();
@@ -290,16 +309,29 @@ public final class Waters {
         }
     if (high - low > bank / SLOPE + STEEP) return false;
     int level = low;
+    double most = Math.min(deepest, Collections.max(wet.values()));
     wet.forEach(
-        (key, deep) ->
-            columns.put(key, new Column(level, level - Math.min(deepest, deep), false)));
+        (key, full) -> {
+          int deep = Math.clamp(holds(x(key), z(key), level), 1, Math.min(deepest, full));
+          columns.put(key, new Column(level, level - deep, false, deep / most));
+        });
     taken.addAll(wet.keySet());
     slope(shore, level, bank);
     for (long key : shore)
       for (int[] side : BESIDE)
         if (!island.has(x(key) + side[0], z(key) + side[1]))
-          spill(x(key) + side[0], z(key) + side[1], level, edge, half, random);
+          spill(x(key) + side[0], z(key) + side[1], level, pond, random);
     return true;
+  }
+
+  /** How deep water can be before it runs out of the side of an island this thin. */
+  private int holds(int x, int z, int level) {
+    int deep = level - island.rock(x, level, z);
+    for (int[] side : BESIDE)
+      if (island.has(x + side[0], z + side[1]))
+        // The land beside it can be a little higher, and its rock with it.
+        deep = Math.min(deep, level - island.rock(x + side[0], level + 2, z + side[1]));
+    return deep;
   }
 
   private static boolean isShore(Map<Long, Integer> wet, int x, int z) {
@@ -330,6 +362,7 @@ public final class Waters {
         (key, from) -> {
           taken.add(key);
           double far = far(from, key);
+          beside.merge(key, far, Math::min);
           if (far <= bank && island.out(x(key), z(key)) > 1)
             banks.merge(key, level + (int) ((far - 1) / SLOPE), Math::min);
         });
@@ -341,14 +374,14 @@ public final class Waters {
 
   /** Water falling past the edge: longest in its middle, and every part ending somewhere else. */
   private void spill(
-      int x, int z, int level, int[] edge, double half, SplittableRandom random) {
+      int x, int z, int level, Pond pond, SplittableRandom random) {
     long key = CityRenderer.key(x, z);
     if (columns.containsKey(key)) return;
-    double aside = Math.hypot(x - edge[0], z - edge[1]) / (3 * half);
+    double aside = pond.across(x, z);
     double part = (1 - SIDES * Math.min(1, aside * aside)) * (1 - UNEVEN * random.nextDouble());
     int bottom =
         Math.max(Island.LOWEST, level - Math.max(2, (int) (island.deep() * look.fall * part)));
-    columns.put(key, new Column(level, bottom, true));
+    columns.put(key, new Column(level, bottom, true, 0));
     end(x, z, bottom - 1);
     end(x + 1, z, bottom);
     end(x - 1, z, bottom);

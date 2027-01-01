@@ -78,12 +78,13 @@ public final class Flight<T> {
   /**
    * Flies on for a moment.
    *
-   * @param trees all it can go to
+   * @param trees all it can go to. From one that isn't among them it leaves as soon as it can
    * @param loops how it flies around one, or null if nobody knows yet
    */
   public void step(double seconds, Rules rules, Collection<T> trees, Function<T, Loop> loops) {
     if (isLooping()) {
       even += seconds * rules.speed;
+      if (trip != null && !trees.contains(next)) trip = null;
       if (trip == null) plan(rules, trees, loops);
       if (trip == null || even < leaves) return;
       passed = (even - leaves) / rules.speed;
@@ -95,7 +96,8 @@ public final class Flight<T> {
 
   /** Finds out where it goes from here, which can take a moment to work out. */
   private void plan(Rules rules, Collection<T> trees, Function<T, Loop> loops) {
-    done = Math.max(done, came + rules.stays * TURN);
+    boolean stays = trees.isEmpty() || trees.contains(tree);
+    done = stays ? Math.max(done, came + rules.stays * TURN) : even;
     boolean over = even >= done;
     // A closer one may still be worked out.
     if (!over && trees.stream().anyMatch(t -> loops.apply(t) == null)) return;

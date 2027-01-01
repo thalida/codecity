@@ -120,38 +120,53 @@ def bushes(B,M,out,street):
         if M.get(k)=='wall color' and not any(p in B[k] for p in PARTIAL): M[k]='mossy wall'; green+=1
         elif (l:=M.get(k)) in MOSS and k in B and (l in SHAPED or not any(p in B[k] for p in PARTIAL)): M[k]='mossy '+l; green+=1
     return len(new),'leaves',green,'mossy'
-GROWS,FAR=(.45,.25),(3,11)  # how many stretches of the ground and of ledges something grows from, and how far it gets
+GREEN,BAND=.42,12  # how much of every wall is overgrown in the end, in each stretch so many blocks high
+FAR=(3,11)  # how far one growth gets
 def growth(B,M,out,street):
     """Moss and leaves for old age, spreading over the walls from damp places: up from the ground, and down from ledges and the edges of roofs.
-    It finds its own way along the wall, slower where that is dry, with leaves where it is oldest and only mossy stone at its tips."""
+    It finds its own way along the wall, slower where that is dry, with leaves where it is oldest and only mossy stone at its tips.
+    Every side and height gets as much of it as any other, so a building looks equally old from everywhere, and so do two beside each other."""
     size=[max(k[i] for k in B) for i in range(3)]; full=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and not any(p in B[c] for p in PARTIAL)
     doors={(k[0]+a,k[1]+b,k[2]+c) for k,v in B.items() if '_door[' in v for a in range(-2,3) for b in(-1,0,1,2) for c in range(-3,4)}
     ring=lambda k:[(k[0]+a,k[1]+b,k[2]+c) for a,b,c in SIDES]
-    skin={k for k in B if k[1]>=street and full(k) and M.get(k)!='window' and any(c in out and c not in B for c in ring(k))}
-    near=[(a,b,c) for a in(-1,0,1) for b in(-1,0,1) for c in(-1,0,1) if 0<abs(a)+abs(b)+abs(c)<3]; starts={}
+    grown=lambda c:M.get(c) in('creeping bush','bush tips'); open_=lambda c:c in out and (c not in B or grown(c))
+    skin={k for k in B if k[1]>=street and full(k) and not grown(k) and M.get(k)!='window' and any(map(open_,ring(k)))}
+    parts={}; of={}
     for k in skin:
-        low=k[1]<=street+1; above=(k[0],k[1]+1,k[2])
-        if low or above in out and above not in B:
-            cell=(low,*(v//6 for v in k)); starts[cell]=min(starts.get(cell,k),k,key=lambda c:scattered((c,'start')))
-    new=0; green=0
-    for cell,s in sorted(starts.items()):
-        low=cell[0]
-        if scattered((cell,'grows'))>GROWS[not low]: continue
-        far=FAR[0]+(FAR[1]-FAR[0])*scattered((s,'far'))**2; cost={}; todo=[(0,s)]
-        while todo:
+        of[k]=[((a,c),(k[1]-street)//BAND) for a,b,c in SIDES if not b and open_((k[0]+a,k[1],k[2]+c))]
+        for part in of[k]: parts.setdefault(part,set()).add(k)
+    isgreen=lambda k:str(M.get(k)).startswith('mossy') or any(grown(c) for c in ring(k))
+    have={part:sum(map(isgreen,ks)) for part,ks in parts.items()}
+    near=[(a,b,c) for a in(-1,0,1) for b in(-1,0,1) for c in(-1,0,1) if 0<abs(a)+abs(b)+abs(c)<3]; new=green=0
+    def spread(s,low,far,part):
+        """One growth, which stops once its own wall has enough."""
+        nonlocal new,green
+        cost={}; todo=[(0,s)]
+        while todo and have[part]<GREEN*len(parts[part]):
             spent,k=heapq.heappop(todo)
             if k in cost: continue
-            cost[k]=spent
+            cost[k]=spent; was=isgreen(k); l=M.get(k); to='mossy wall' if l=='wall color' else 'mossy '+l if l in MOSS else None
+            if to: M[k]=to; green+=1
+            if spent<=far*.55:
+                for c in ring(k):
+                    if c in B or c not in out or c in doors or c[1]<street or not all(0<=n<=most for n,most in zip(c,size)) or any(M.get(o)=='window' for o in ring(c)): continue
+                    beside=[o for o in ring(c) if o in skin and o!=k and not isgreen(o)]
+                    B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*.25 else 'bush tips'; new+=1
+                    for o in beside:
+                        for other in of[o]: have[other]+=1
+            if not was and isgreen(k):
+                for other in of[k]: have[other]+=1
             for a,b,c in near:
                 to=(k[0]+a,k[1]+b,k[2]+c); step=(1.3 if b>0 else .9) if low else (.7 if b<0 else 3 if b>0 else 1.2)
                 if to in skin and to not in cost and (then:=spent+step*(.6+scattered((to,'dry'))))<=far: heapq.heappush(todo,(then,to))
-        for k,spent in cost.items():
-            l=M.get(k); to='mossy wall' if l=='wall color' else 'mossy '+l if l in MOSS else None
-            if to: M[k]=to; green+=1
-            if spent>far*.55: continue
-            for c in ring(k):
-                if c in B or c not in out or c in doors or c[1]<street or not all(0<=c[i]<=size[i] for i in(0,2)) or any(M.get(o)=='window' for o in ring(c)): continue
-                B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*.25 else 'bush tips'; new+=1
+    for part,ks in sorted(parts.items()):
+        ground=lambda k:k[1]<=street+1
+        damp=[k for k in ks if ground(k) or (above:=(k[0],k[1]+1,k[2])) in out and above not in B]
+        # Where a stretch has nothing damp of its own, it comes down from the one over it.
+        starts=sorted(damp or [k for k in ks if k[1]==max(o[1] for o in ks)],key=lambda k:scattered((k,'start')))
+        for s in starts:
+            if have[part]>=GREEN*len(ks): break
+            if not isgreen(s): spread(s,ground(s),FAR[0]+(FAR[1]-FAR[0])*scattered((s,'far')),part)
     return new,'leaves',green,'mossy, of',len(skin)
 def webs(B,M,out,street,grow):
     """Cobwebs for old age: on the outside, clear of doorways, and most of all in corners and under ledges."""
@@ -235,9 +250,13 @@ def tidy(ages):
     for a,c in ages.items():
         if a in OWN: out[a]=c; continue
         l=shares(c); less=[(b,round(p*STREET_GROWTH[a]) if b.startswith(GATHERS) else p) for b,p in l]
-        under=next((i for i,(b,_) in enumerate(less) if not b.startswith(GATHERS)),None)
-        if under is None: less.append(('air',0)); under=-1
-        less[under]=(less[under][0],less[under][1]+100-sum(p for _,p in less)); out[a]=[x for x in less if x[1]]
+        # Worn paving where there is some, or an old street would look newer for having less moss on it.
+        new=[b for b,_ in shares(ages[0])] if ages.get(0) else []; bare=[b for b,_ in less if not b.startswith(GATHERS)]
+        worn=[b for b in bare if b not in (*new,'air','coarse_dirt',look.HOLES)] if a else []
+        under=worn or bare[:1]
+        if not under: less.append(('air',0)); under=['air']
+        free=100-sum(p for _,p in less); all_=sum(p for b,p in less if b in under)
+        out[a]=whole([(b,p+(free*(p/all_ if all_ else 1/len(under)) if b in under else 0)) for b,p in less])
     return out
 PAVING=re.compile(r'(road|edge|path|lane)\b|door path$')
 LOOSE=('packed_mud','mud','gravel','coarse_dirt','rooted_dirt','moss_block','moss_carpet','leaf_litter')
@@ -250,23 +269,25 @@ def swept(label,ages):
 SHAPED={l for l,rows in MOSS.items() if all('mossy_' in r[100][-1][0] for r in rows)}  # moss itself has no stairs or slabs
 # The file's own wall, going mossy beside a bush.
 OVERGROWN={0:['wall color'],50:[('wall color',65),('mossy_stone_bricks',35)],100:[('wall color',25),('moss_block',30),('mossy_cobblestone',25),('mossy_stone_bricks',20)]}
-KEEPS=.3  # how much of what still looks new at 100 is left of what the style asks for
+NEW={50:45,100:10}  # how much of anything still looks new by then, the same for every material in every style
 FALLS=2  # how many times over old age gets to knock out what the style says can fall
 def harsher(ages,holes=True):
-    """A row's wear made plain to see: by 50 it is halfway to a ruin, and by 100 hardly anything looks new."""
+    """A row's wear made plain to see: by 50 half of it has changed, and by 100 hardly anything looks new."""
     was={a:shares(ages[a]) for a in(0,50,100) if ages.get(a)}
     new={b for b,_ in was[0]} if 0 in was else {next(iter(was.values()))[0][0]}
     if 100 not in was or 'air' in new or any(g in b for l in was.values() for b,_ in l for g in GLOWS): return ages
     old=dict(was[100]); gone=old.get('air',0); more=round(100*(1-(1-gone/100)**FALLS)) if holes else gone
-    left={b:p*(KEEPS if b in new and len(old.keys()-new-{'air'}) else 1) for b,p in old.items() if b!='air'}
-    old={b:p*(100-more)/sum(left.values()) for b,p in left.items()}|({'air':more} if more else {})
-    half=dict(was.get(50) or was.get(0) or [(next(iter(new)),100)])
-    order=list(half); at=0
-    for b in old:  # in the order of both, so a spot only ever gets older
-        if b in order: at=order.index(b)+1
-        else: order.insert(at,b); at+=1
-    if 'air' in order: order.remove('air'); order.append('air')
-    return {**ages,50:whole([(b,(half.get(b,0)+old.get(b,0))/2) for b in order]),100:whole(list(old.items()))}
+    fresh={b:p for b,p in was.get(0,[(next(iter(new)),100)])}
+    def at(a,parts,air):
+        """So much of it new, so much gone, and the rest worn."""
+        worn={b:p for b,p in parts.items() if b not in new and b!='air'}; keep=NEW[a] if worn else 100-air
+        keep=min(keep,100-air); rest=100-air-keep
+        return {b:p*keep/sum(fresh.values()) for b,p in fresh.items()}|{b:p*rest/sum(worn.values()) for b,p in worn.items()}|({'air':air} if air else {})
+    mid=dict(was.get(50) or []); half={b:(mid.get(b,0)+old.get(b,0))/2 for b in [*mid,*(b for b in old if b not in mid)]}
+    out={50:at(50,half,(mid.get('air',0)+more)/2),100:at(100,old,more)}
+    order=list(out[50]); order=[b for b in order if b!='air']+(['air'] if 'air' in order else [])
+    tail=[b for b in out[100] if b!='air']+(['air'] if more else [])
+    return {**ages,50:whole([(b,out[50][b]) for b in order]),100:whole([(b,out[100][b]) for b in tail])}
 def whole(parts):
     """Shares as whole numbers that still add up to 100."""
     out=[(b,round(p)) for b,p in parts]; i=max(range(len(out)),key=lambda i:out[i][1])

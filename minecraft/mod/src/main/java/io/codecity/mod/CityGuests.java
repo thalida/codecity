@@ -70,8 +70,13 @@ public final class CityGuests {
 
   static void tick(ServerPlayer player) {
     if (!SettingsLoader.peopleGetHungry()) player.getFoodData().setFoodLevel(FULL);
-    for (ItemStack item : player.getInventory())
-      if (item.getCount() > 1 && isOurs(item, Items.FIREWORK_ROCKET)) item.setCount(1);
+    for (ItemStack item : player.getInventory()) {
+      if (!isOurs(item, Items.FIREWORK_ROCKET)) continue;
+      item.setCount(1);
+      // Someone may still have a weaker one from before.
+      if (!pushes().equals(item.get(DataComponents.FIREWORKS)))
+        item.set(DataComponents.FIREWORKS, pushes());
+    }
   }
 
   private static boolean isOurs(ItemStack item, Item what) {
@@ -96,8 +101,12 @@ public final class CityGuests {
     }
     if (inventory.contains(i -> isOurs(i, Items.FIREWORK_ROCKET))) return;
     ItemStack rocket = gift(Items.FIREWORK_ROCKET);
-    rocket.set(DataComponents.FIREWORKS, new Fireworks(1, List.of()));
+    rocket.set(DataComponents.FIREWORKS, pushes());
     inventory.add(rocket);
+  }
+
+  private static Fireworks pushes() {
+    return new Fireworks(SettingsLoader.rocketLasts(), List.of());
   }
 
   private static ItemStack gift(Item what) {

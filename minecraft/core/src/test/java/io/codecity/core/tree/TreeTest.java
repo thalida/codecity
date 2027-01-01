@@ -20,15 +20,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class TreeTest {
-  private static final TreeForm FORM = new TreeForm(0.15, 0.06, 0.25, 0.09, 0.3, 28, 0.4, 0.45, 0.5, 2, 0.6, 0.3, 0.3, 2, 0, 0, 1, 0, 0);
-  private static final TreeForm EVERGREEN = new TreeForm(0.02, 0.01, 0.12, 0.07, 0.3, -18, 0.4, 0.28, 0, 1.15, 0.6, 0, 0, 1.6, 0.17, 0.75, 1, 0, 0);
+  private static final TreeForm FORM = new TreeForm(0.15, 0.06, 0.25, 0.09, 0.3, 28, 0.4, 0.45, 0.5, 2, 0.6, 0.3, 0.3, 2, 0, 0);
+  private static final TreeForm EVERGREEN = new TreeForm(0.02, 0.01, 0.12, 0.07, 0.3, -18, 0.4, 0.28, 0, 1.15, 0.6, 0, 0, 1.6, 0.17, 0.75);
 
-  /** Both, and every season's in every way it can grow. */
+  /** Both, and every season's as one commit has it. */
   private static List<TreeForm> forms(long seed) {
     TreeLook look = SettingsLoader.trees();
     List<TreeForm> out = new ArrayList<>(List.of(FORM, EVERGREEN));
-    for (int habit = 0; habit < look.habits().size(); habit++)
-      for (int month = 0; month < 12; month += 3) out.add(look.form(0.9, month + 0.5, habit, seed));
+    for (int month = 0; month < 12; month += 3) out.add(look.form(0.9, month + 0.5, seed));
     return out;
   }
 
@@ -36,6 +35,17 @@ class TreeTest {
   void theSameCommitGrowsTheSameTree() {
     assertEquals(Tree.grow(7, 20, 16, FORM), Tree.grow(7, 20, 16, FORM));
     assertNotEquals(Tree.grow(7, 20, 16, FORM), Tree.grow(8, 20, 16, FORM));
+  }
+
+  @Test
+  void twoTreesOfOneSeasonDifferALittle() {
+    TreeForm other = FORM.varied(3, 0.3);
+    assertNotEquals(FORM, other);
+    assertEquals(other, FORM.varied(3, 0.3));
+    assertNotEquals(other, FORM.varied(4, 0.3));
+    assertEquals(FORM, FORM.varied(3, 0));
+    assertEquals(FORM.trunk(), other.trunk(), FORM.trunk() * 0.3);
+    assertEquals(FORM.round(), other.round());
   }
 
   @ParameterizedTest
@@ -70,6 +80,27 @@ class TreeTest {
             }
       }
       assertTrue(left.isEmpty(), left.size() + " of " + all + " float in tree " + seed);
+    }
+  }
+
+  /** From the ground to the lowest limb, a trunk climbs by whole sides, never by a corner. */
+  @Test
+  void aThinTrunkNeverHangsByACorner() {
+    for (long seed = 0; seed < 50; seed++) for (TreeForm form : forms(seed)) {
+      Map<Spot, Part> tree = Tree.grow(seed, 19, 8, form);
+      Set<Spot> held = new HashSet<>(Set.of(new Spot(0, 0, 0)));
+      Deque<Spot> next = new ArrayDeque<>(held);
+      int top = 0;
+      while (!next.isEmpty()) {
+        Spot at = next.remove();
+        top = Math.max(top, at.y());
+        for (Spot to : List.of(
+            new Spot(at.x() + 1, at.y(), at.z()), new Spot(at.x() - 1, at.y(), at.z()),
+            new Spot(at.x(), at.y() + 1, at.z()), new Spot(at.x(), at.y() - 1, at.z()),
+            new Spot(at.x(), at.y(), at.z() + 1), new Spot(at.x(), at.y(), at.z() - 1)))
+          if (tree.get(to) instanceof Part.Wood && held.add(to)) next.add(to);
+      }
+      assertTrue(top > 19 * 0.6, "Tree " + seed + " breaks off at " + top);
     }
   }
 

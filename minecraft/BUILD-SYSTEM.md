@@ -77,7 +77,7 @@ A pack is whole buildings, labels and palettes.
    A label can also say "at least one from age": from then on every building has one, in sight of
    the street. Cobwebs do, so small worn buildings aren't left without.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
-   and walls a pack says nothing about get that hue's own concrete, wool and terracotta. So every
+   and walls a pack says nothing about get that hue's own concrete and wool, and what those wear into. So every
    building needs some blocks labeled "wall color".
 7. Every other block stays as it was built.
 
@@ -183,7 +183,10 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    palette says for 50. `WearWords` is the one place those steps are, and `WearTest` checks every style.
    Fresh, worn and very worn have to be easy to tell apart at a glance, on buildings, roads, gates and
    everything else (Thalida). Between 50 and 100 a spot is only part of the way there, so a mild 50 makes
-   a very worn street look new: `harsher` in `tools/write.py` takes care of it for every style.
+   a very worn street look new: `harsher` in `tools/write.py` takes care of it for every style. It gives every
+   material the same share that still looks new at 50 and at 100 (`NEW`), so no style, wall or file color looks
+   younger than another with the same wear. Wool looks like new concrete, so no wall wears into it. Check it
+   from every side.
    Even a ruin stands: nothing floats, and it still shows its file's color.
    - **Lights go out** (Thalida). Nothing glows at 100, and `lit` in `tools/write.py` stops the drawing if
      something does.
@@ -196,8 +199,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
      Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
      building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
      the ground, clear of windows and doors, and stone, brick and wood right around them turn
-     mossy. Moss also spreads over the walls (`GROWS` and `FAR`), but only from damp places: up from the
-     ground, and down from ledges and roof edges. Most walls stay clear, so the file color still shows
+     mossy. Moss also spreads over the walls (`GREEN`, `BAND` and `FAR`), but only from damp places: up from the
+     ground, and down from ledges and roof edges. Every side and height gets the same share, so a building looks
+     equally old from everywhere. Most walls stay clear, so the file color still shows
      (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over
      (Thalida). The mod leaves out anything that came with age and has nothing to hold on
      to.

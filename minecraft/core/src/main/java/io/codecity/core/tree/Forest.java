@@ -34,9 +34,6 @@ public final class Forest {
   /** How many squares are looked at together, along each side. */
   private static final int PATCH = 16;
 
-  /** How many trees after each other near one place all grow another way. */
-  private static final int UNLIKE = 2;
-
   /** How long a part of the main street some of its trees share. */
   private static final int PART = PATCH * STEP;
 
@@ -49,7 +46,7 @@ public final class Forest {
 
   /** A tree that has no place yet. */
   private record Seedling(
-      Commit commit, Home home, int habit, double when, double grown, double height, double width,
+      Commit commit, Home home, double when, double grown, double height, double width,
       double reach) {}
 
   /** Newest first. */
@@ -159,7 +156,6 @@ public final class Forest {
                 .filter(f -> !f.isEmpty() && street(f, streets) == null)
                 .toList(),
             look.oldGrove(), PART);
-    Map<Home, List<Integer>> beside = new HashMap<>();
     List<Seedling> out = new ArrayList<>(dated.size());
     for (Dated d : dated) {
       double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
@@ -173,12 +169,8 @@ public final class Forest {
       else if (street == null) home = new Home(-1 - gone.which(folder), gone.next(folder));
       else home = homes.computeIfAbsent(street, at -> new Home(homes.size() + 1, at));
       long seed = CityTree.seed(d.commit);
-      List<Integer> last = beside.computeIfAbsent(home, h -> new ArrayList<>());
-      int habit = TreeHabit.pick(look.habits(), seed, last);
-      last.add(habit);
-      if (last.size() > UNLIKE) last.removeFirst();
-      double reach = Tree.reach(height, width, look.form(grown, when(d.day), habit, seed));
-      out.add(new Seedling(d.commit, home, habit, when(d.day), grown, height, width, reach));
+      double reach = Tree.reach(height, width, look.form(grown, when(d.day), seed));
+      out.add(new Seedling(d.commit, home, when(d.day), grown, height, width, reach));
     }
     return out;
   }
@@ -247,7 +239,7 @@ public final class Forest {
       if (at < 0) return null;
       keep(at, s);
       out.add(
-          new CityTree(room.x(at), room.z(at), s.height, s.width, s.grown, s.when, s.habit, s.commit));
+          new CityTree(room.x(at), room.z(at), s.height, s.width, s.grown, s.when, s.commit));
     }
     return out.reversed();
   }

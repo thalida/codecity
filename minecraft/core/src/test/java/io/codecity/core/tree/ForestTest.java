@@ -17,7 +17,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -193,23 +192,6 @@ class ForestTest {
       sides[flat ? t.x() > x ? 0 : 1 : t.z() > z ? 2 : 3]++;
     }
     for (int side : sides) assertTrue(side > trees.size() / 12, Arrays.toString(sides));
-  }
-
-  @Test
-  void treesBesideEachOtherGrowInDifferentWays() {
-    City city = CityFactoryTest.city("weighted-200");
-    List<CityTree> trees = Forest.plant(city, repo(400, 6, folders(city)), LOOK);
-    int alike = 0;
-    for (CityTree t : trees) {
-      CityTree closest =
-          trees.stream()
-              .filter(o -> o != t)
-              .min(Comparator.comparingDouble(o -> apart(o, t)))
-              .orElseThrow();
-      if (closest.habit() == t.habit()) alike++;
-    }
-    assertTrue(alike < trees.size() / 7, alike + " of " + trees.size());
-    assertEquals(LOOK.habits().size(), trees.stream().map(CityTree::habit).distinct().count());
   }
 
   @Test

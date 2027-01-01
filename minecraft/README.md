@@ -260,10 +260,9 @@ and something that is more than one of them has one pin and lists them all (`Dis
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
 game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, circles it and flies on to the
-closest it hasn't been to (`Flight`, `Loop` and `Trip`). When you look at a tree, everyone who worked on
+closest it hasn't been to (`Flight`, `Loop` and `Trip`), but only among the few of its trees closest to you, so it keeps up as you walk. When you look at a tree, everyone who worked on
 its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
-flew. One you haven't seen for a few seconds is at the nearest of its person's trees, just out of your
-sight. Every tree has a few sparkles in the colors of its authors, and many more while their
+flew. One you can't see is at once at the nearest of its person's trees. One you can see always flies. Every tree has a few sparkles in the colors of its authors, and many more while their
 allays are there. The `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
@@ -273,8 +272,7 @@ near a player and takes them away again, so none are ever saved. They keep a blo
 newest closest. Commits about no folder line the main street. Those about folders that are gone are the old
 forest (`OldForest`): groves all the way around the city, with a stretch for each old main folder that is as long as it has
 commits. A tree's season picks its leaves and one of three woods, its age how tall and its files how wide it is.
-Its commit picks one of several ways to grow (`TreeHabit`), never the same as the two before it there. The `..._TREES`
-settings have one group for each.
+Its commit makes it differ a little from all others (`TreeForm.varied`): how bent, how thick, where its branches sit.
 
 **Snow** on winter trees never melts beside a lamp (`SnowMixin`), as no new snow ever falls.
 
@@ -299,7 +297,7 @@ nothing is asked twice, and there are none for a while after that. The `LOBBY` s
 
 **A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
 when it's zoomed or moved, with everyone's place on top. It works like popular map mods: the left button drags, the wheel
-zooms to the mouse, and a press that hardly moves is a click. While it's dragged, the mouse is read again right before
+zooms to the mouse, and a press that hardly moves is a click, if the mouse also stays there for a moment after it. While it's dragged, the mouse is read again right before
 it's drawn, and the cursor is drawn with the map, so neither can get ahead of the other (`LiveMouse`). Pins always point to the real spot, so close ones cover each other.
 File icons only show on roofs as wide as `CITY_MAP.ICON_FROM`, so each is on what a click on it picks. A click sends the block it is on, and the server (`MapTravel`)
 picks a free spot in front of what stands there. The map stays up until the game has drawn what is `CITY_MAP.READY` blocks
@@ -318,9 +316,13 @@ Its top (`Cover`) goes by where it is: teal in low places and by water, violet o
 **Benches** (`Benches`) stand on level open land in three kinds of places: beside water, at the island's edge, and on hills facing the city.
 The `BENCHES` settings say how many there are and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
-**Water** (`Waters`): a few ponds, and rivers that run off the island's edge, only outside the outline of everything that stands there.
+**Water** (`Waters`): a few lakes, only outside the outline of everything that stands there. Some have land all around them. Others lie at the
+island's edge, with a narrow shore there that has gaps in it, and fall off through those.
 How wide they are is a share of the island's own size. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
 (`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
+Their bed is in patches: pale and muddy in the shallows, dark at the deepest, with wet ground around them. The `POND` settings
+hold every block of that. Reeds, ferns, tall grass and firefly bushes grow around them and dripleaves in them: those plants
+say how far from a pond they may be (`pond` in `WildPlants`).
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
 (`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`), and
