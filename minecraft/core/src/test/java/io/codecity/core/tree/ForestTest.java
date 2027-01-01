@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -67,7 +68,7 @@ class ForestTest {
   }
 
   private static double reach(CityTree t) {
-    return Tree.reach(t.height(), t.width(), LOOK.form(t.grown(), t.when()));
+    return Tree.reach(t.height(), t.width(), LOOK.form(t));
   }
 
   @ParameterizedTest
@@ -86,10 +87,14 @@ class ForestTest {
       for (int j = 0; j < i; j++) {
         CityTree a = trees.get(i);
         CityTree b = trees.get(j);
-        boolean one = home(city, a).equals(home(city, b));
+        boolean one = isGone(a) == isGone(b) && home(city, a).equals(home(city, b));
         double room = (reach(a) + reach(b)) * (one ? LOOK.together() : LOOK.apart());
         assertTrue(apart(a, b) >= room - 1e-3, "too close");
       }
+  }
+
+  private static boolean isGone(CityTree t) {
+    return t.commit().folder().startsWith("gone");
   }
 
   private static BlockRect main(City c) {
@@ -144,7 +149,8 @@ class ForestTest {
   @Test
   void treesStandNearerToTheirOwnFolderThanToOthers() {
     City city = CityFactoryTest.city("weighted-200");
-    List<CityTree> trees = Forest.plant(city, repo(400, 6, folders(city)), LOOK);
+    List<CityTree> trees =
+        Forest.plant(city, repo(400, 6, folders(city)), LOOK).stream().filter(t -> !isGone(t)).toList();
     double own = mean(city, trees);
     double any =
         trees.stream()
@@ -170,6 +176,40 @@ class ForestTest {
       assertEquals(there.get(i).x(), gone.get(i).x());
       assertEquals(there.get(i).z(), gone.get(i).z());
     }
+  }
+
+  /** They used to crowd the main street, as if they were about the whole repo. */
+  @Test
+  void commitsOfFoldersThatAreGoneStandAllAroundTheCity() {
+    City city = CityFactoryTest.city("weighted-200");
+    List<CityTree> trees =
+        Forest.plant(city, repo(300, 6, List.of("old app/src", "old app", "posts")), LOOK);
+    BlockRect b = city.bounds();
+    double x = (b.minX() + b.maxX()) / 2.0;
+    double z = (b.minZ() + b.maxZ()) / 2.0;
+    int[] sides = new int[4];
+    for (CityTree t : trees) {
+      boolean flat = Math.abs(t.x() - x) * (b.maxZ() - z) > Math.abs(t.z() - z) * (b.maxX() - x);
+      sides[flat ? t.x() > x ? 0 : 1 : t.z() > z ? 2 : 3]++;
+    }
+    for (int side : sides) assertTrue(side > trees.size() / 12, Arrays.toString(sides));
+  }
+
+  @Test
+  void treesBesideEachOtherGrowInDifferentWays() {
+    City city = CityFactoryTest.city("weighted-200");
+    List<CityTree> trees = Forest.plant(city, repo(400, 6, folders(city)), LOOK);
+    int alike = 0;
+    for (CityTree t : trees) {
+      CityTree closest =
+          trees.stream()
+              .filter(o -> o != t)
+              .min(Comparator.comparingDouble(o -> apart(o, t)))
+              .orElseThrow();
+      if (closest.habit() == t.habit()) alike++;
+    }
+    assertTrue(alike < trees.size() / 7, alike + " of " + trees.size());
+    assertEquals(LOOK.habits().size(), trees.stream().map(CityTree::habit).distinct().count());
   }
 
   @Test

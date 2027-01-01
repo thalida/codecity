@@ -20,6 +20,9 @@ package io.codecity.core.tree;
  * @param layers how many skirts of branches stand on each other, as on an evergreen, for each block
  *     of height, where 0 is a crown of round bunches
  * @param snow how much of its top has snow on it, from 0 to 1
+ * @param stems how many trunks it has
+ * @param split where they part, from 0, at the ground, to 1, where the lowest branches are
+ * @param dead how much of its crown, from below, only has short branches without leaves
  */
 public record TreeForm(
     double lean,
@@ -37,7 +40,10 @@ public record TreeForm(
     double strands,
     double roots,
     double layers,
-    double snow) {
+    double snow,
+    int stems,
+    double split,
+    double dead) {
 
   /** Partway between a young tree and an old one. One in layers has them from the start. */
   public static TreeForm between(TreeForm young, TreeForm old, double t) {
@@ -58,13 +64,14 @@ public record TreeForm(
         mix(young.strands, old.strands, t),
         mix(young.roots, old.roots, t),
         mix(young.layers, old.layers, t),
-        mix(young.snow, old.snow, t));
+        mix(young.snow, old.snow, t),
+        old.stems, old.split, old.dead);
   }
 
   public TreeForm withSnow(double much) {
     return new TreeForm(
         lean, twist, bare, trunk, limbsPerBlock, rise, clump, ragged, widest, round, flat, drape,
-        strands, roots, layers, much);
+        strands, roots, layers, much, stems, split, dead);
   }
 
   private static double mix(double a, double b, double t) {

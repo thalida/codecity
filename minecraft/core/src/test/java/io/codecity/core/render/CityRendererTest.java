@@ -34,7 +34,7 @@ class CityRendererTest {
           2, 32, List.of(),
           new Island.Look(
               true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 0.35, 1, 0.8, 0.12, 0.05, 0.02, 13),
-          new Waters.Look(6, 6, 1, 4, 0.8), new Cover.Look(1, 1, 1, 10, 24),
+          new Waters.Look(6, 6, 0.03, 0.09, 4, 0.8), new Cover.Look(1, 1, 1, 10, 24),
           new Benches.Look(12, 10));
   private static final Plains.Land ENDLESS =
       new Plains.Land(
@@ -244,12 +244,19 @@ class CityRendererTest {
         r.renderChunk(cx, cz, (x, y, z, block) -> use.accept(new Pos(x, y, z), block));
   }
 
+  /** Water falls past the edge, and what ends it and lights its mist is around that. */
+  private static boolean isPast(String block) {
+    return block.startsWith("minecraft:water")
+        || block.startsWith("minecraft:light[")
+        || block.equals("minecraft:structure_void");
+  }
+
   @Test
   void anIslandEndsPastTheLastTreeAndHasNoHoles() {
     City bare = CityFactoryTest.city("edge-files");
     Commit commit = new Commit("abc123", "2020-05-01", 3, "", List.of("Ada"), "Start");
     CityTree tree =
-        new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, commit);
+        new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, 0, commit);
     City c =
         new City(
             "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),
@@ -260,8 +267,7 @@ class CityRendererTest {
     each(
         r,
         (p, block) -> {
-          // Water falls past the edge, and what ends it is around that.
-          boolean past = block.startsWith("minecraft:water") || block.equals("minecraft:structure_void");
+          boolean past = isPast(block);
           assertTrue(past || land.contains(p.x, p.z), "land outside its bounds at " + p);
           if (p.y == 0 && (!past || block.equals("minecraft:water"))) blocks.add(p);
         });
@@ -292,7 +298,7 @@ class CityRendererTest {
     each(
         r,
         (p, block) -> {
-          if (p.z == z) low.merge(p.x, p.y, Math::min);
+          if (p.z == z && !isPast(block)) low.merge(p.x, p.y, Math::min);
         });
     int middle = low.get((land.minX() + land.maxX()) / 2);
     int edge = low.get(low.keySet().stream().min(Integer::compare).orElseThrow());
@@ -391,7 +397,7 @@ class CityRendererTest {
     CityStreet road = street("root", new BlockRect(-4, -200, 4, 0), Axis.Y, 0);
     City bare = city(List.of(), List.of(road));
     for (int x : new int[] {12, 90}) {
-      CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, commit);
+      CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, 1, commit);
       City c =
           new City(
               "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),

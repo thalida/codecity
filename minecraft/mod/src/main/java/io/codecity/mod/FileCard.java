@@ -525,8 +525,7 @@ public final class FileCard {
     String leaves = look.leaves(tree.when());
     String kind = AirNames.item(leaves).getDefaultInstance().getHoverName().getString();
     if (kind.endsWith(LEAVES)) kind = kind.substring(0, kind.length() - LEAVES.length());
-    boolean snowy = look.form(tree.grown(), tree.when()).snow() > 0;
-    if (snowy) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
+    if (look.isSnowy(tree)) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     int canopy = (int) (look.share(tree.grown(), tree.width()) * (CANOPY.size() - 0.01));

@@ -49,7 +49,7 @@ public final class Trees {
   /** How far from its trunk any of a tree is, and what lies under it. */
   static int reach(CityTree t, TreeLook look) {
     // Roots reach out too, but never farther than the longest branch.
-    double tree = Tree.farthest(t.height(), t.width(), look.form(t.grown(), t.when()));
+    double tree = Tree.farthest(t.height(), t.width(), look.form(t));
     return (int) Math.ceil(Math.max(tree, Litter.reach(t, look)));
   }
 
@@ -131,7 +131,7 @@ public final class Trees {
 
   /** Every part of a tree, counted from its trunk on the ground. */
   public static Map<Spot, Part> shape(CityTree t, TreeLook look) {
-    return Tree.grow(t.seed(), t.height(), t.width(), look.form(t.grown(), t.when()));
+    return Tree.grow(t.seed(), t.height(), t.width(), look.form(t));
   }
 
   /** The outside of a tree over the ground, counted from the block its trunk stands in. */
@@ -201,7 +201,7 @@ public final class Trees {
 
   private static String block(Part part, CityTree t, TreeLook look) {
     return switch (part) {
-      case Part.Wood w -> wood(look.wood(t.when()), w.along());
+      case Part.Wood w -> wood(look.wood(t), w.along());
       case Part.Snow s -> Litter.snow(s.thick());
       case Part.Leaves l -> leaves(look.leaves(t.when()));
     };

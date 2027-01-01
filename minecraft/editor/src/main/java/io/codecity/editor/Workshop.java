@@ -407,26 +407,31 @@ public final class Workshop {
     show();
   }
 
-  /** Trees as commits grow them, in rows: every month of a year, or one month from new to old. */
+  /**
+   * Trees as commits grow them, in rows: every month of a year, or those of one month from new to
+   * old, with a row for each way they can grow.
+   */
   void previewTrees(TreeLook look, Month month) {
     boolean year = month == null;
     clearPreview();
     int gap = 4;
     double x0 = 0;
-    int many = year ? 12 : AGES;
-    int row = year ? 4 : many;
+    int habits = look.habits().size();
+    int many = year ? 12 : AGES * habits;
+    int row = year ? 4 : AGES;
+    double deep = look.width(1, 0.5) + gap;
     Map<BlockPos, BlockState> blocks = new HashMap<>();
     List<CityTree> trees = new ArrayList<>();
     for (int n = 0; n < many; n++) {
-      double grown = year ? YOUNG : (double) n / (many - 1);
+      double grown = year ? YOUNG : (double) (n % row) / (row - 1);
       double wide = look.width(grown, 0.5);
       if (n % row == 0) x0 = 0;
       // The same tree at every age, as one commit's would grow.
       Commit commit = new Commit("tree" + (year ? n : ""), "", 0, "", NAMES, "");
       CityTree tree =
           new CityTree(
-              (int) (x0 + wide / 2), (int) (n / row * (wide + gap)), look.height(grown), wide, grown,
-              year ? n + 0.5 : month.ordinal() + 0.5, commit);
+              (int) (x0 + wide / 2), (int) (n / row * deep), look.height(grown), wide, grown,
+              year ? n + 0.5 : month.ordinal() + 0.5, (year ? n : n / row) % habits, commit);
       trees.add(tree);
       Trees.alone(tree, look)
           .forEach(
@@ -456,7 +461,7 @@ public final class Workshop {
                     new CityForest.Standing(
                         new CityTree(
                             t.x() + dx, t.z() + dz, t.height(), t.width(), t.grown(), t.when(),
-                            t.commit()),
+                            t.habit(), t.commit()),
                         GROUND))
             .toList();
     preview = new Preview(Use.EMPTY, all, all, "", "", middle, 0, middle, new CityForest(world.dimension(), standing, AUTHORS));

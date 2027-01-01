@@ -2025,9 +2025,9 @@
   "WATER": {
     "STREAMS": {
       "kind": "slider",
-      "default": 4,
-      "label": "Streams",
-      "tip": "How many streams run off a middling island and fall from its edge. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+      "default": 5,
+      "label": "Rivers",
+      "tip": "How many rivers run off an island and fall from its edge. Very small ones have fewer. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 16,
       "step": 1
@@ -2036,19 +2036,28 @@
       "kind": "slider",
       "default": 3,
       "label": "Ponds",
-      "tip": "How many ponds of their own a middling island has. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+      "tip": "How many ponds of their own an island has. Very small ones have fewer. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 16,
       "step": 1
     },
     "WIDTH": {
       "kind": "slider",
-      "default": 2,
-      "label": "Water width",
-      "tip": "How wide streams, waterfalls and ponds are where the land has room for it. 1 is about 3 blocks for a stream. Shows the next time the city is rebuilt.",
-      "min": 0.6,
-      "max": 5,
-      "step": 0.1
+      "default": 3,
+      "label": "River width",
+      "tip": "How wide rivers and waterfalls are where the land has room for it, in percent of the island's own width. Shows the next time the city is rebuilt.",
+      "min": 0.5,
+      "max": 10,
+      "step": 0.25
+    },
+    "POND_WIDTH": {
+      "kind": "slider",
+      "default": 9,
+      "label": "Pond width",
+      "tip": "The same for ponds. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 25,
+      "step": 0.5
     },
     "AWAY": {
       "kind": "slider",
@@ -3542,6 +3551,24 @@
       "min": 0,
       "max": 100,
       "step": 5
+    },
+    "VARY": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Tree variety",
+      "tip": "How much trees that grow the same way still differ from each other. At 0 only their branches do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    },
+    "OLD_GROVE": {
+      "kind": "slider",
+      "default": 8,
+      "label": "Trees per old grove",
+      "tip": "Commits about folders that are gone grow around the whole city, in groves of about this many trees. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 100,
+      "step": 1
     }
   },
   "LEAVES": {
@@ -3625,11 +3652,35 @@
       "label": "Winter wood",
       "tip": "The trunks, branches and roots of commits made in December, January and February. Shows the next time the city is rebuilt."
     },
+    "WINTER_2": {
+      "kind": "block",
+      "default": "minecraft:dark_oak_wood",
+      "label": "Winter wood 2",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
+    },
+    "WINTER_3": {
+      "kind": "block",
+      "default": "minecraft:pale_oak_wood",
+      "label": "Winter wood 3",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
+    },
     "SPRING": {
       "kind": "block",
       "default": "minecraft:cherry_wood",
       "label": "Spring wood",
       "tip": "The trunks, branches and roots of commits made in March, April and May. Shows the next time the city is rebuilt."
+    },
+    "SPRING_2": {
+      "kind": "block",
+      "default": "minecraft:birch_wood",
+      "label": "Spring wood 2",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
+    },
+    "SPRING_3": {
+      "kind": "block",
+      "default": "minecraft:cherry_wood",
+      "label": "Spring wood 3",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
     },
     "SUMMER": {
       "kind": "block",
@@ -3637,11 +3688,35 @@
       "label": "Summer wood",
       "tip": "The trunks, branches and roots of commits made in June, July and August. Shows the next time the city is rebuilt."
     },
+    "SUMMER_2": {
+      "kind": "block",
+      "default": "minecraft:oak_wood",
+      "label": "Summer wood 2",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
+    },
+    "SUMMER_3": {
+      "kind": "block",
+      "default": "minecraft:jungle_wood",
+      "label": "Summer wood 3",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
+    },
     "FALL": {
       "kind": "block",
       "default": "minecraft:poplar_wood",
       "label": "Fall wood",
       "tip": "The trunks, branches and roots of commits made in September, October and November. Shows the next time the city is rebuilt."
+    },
+    "FALL_2": {
+      "kind": "block",
+      "default": "minecraft:dark_oak_wood",
+      "label": "Fall wood 2",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
+    },
+    "FALL_3": {
+      "kind": "block",
+      "default": "minecraft:acacia_wood",
+      "label": "Fall wood 3",
+      "tip": "Another wood for commits made in the same months. Each tree has one of the three, by its commit. Shows the next time the city is rebuilt."
     }
   },
   "TREE_LIGHT": {
@@ -4420,6 +4495,713 @@
       "step": 0.1
     }
   },
+  "UPRIGHT_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Upright: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Upright: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Upright: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 1.3,
+      "label": "Upright: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Upright: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Upright: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Upright: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Upright: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Upright: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Upright: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Upright: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
+  "SPREADING_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Spreading: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Spreading: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Spreading: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Spreading: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 1.25,
+      "label": "Spreading: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Spreading: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": -18,
+      "label": "Spreading: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": -0.15,
+      "label": "Spreading: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Spreading: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Spreading: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Spreading: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
+  "LEANING_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Leaning: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 2.4,
+      "label": "Leaning: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Leaning: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Leaning: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Leaning: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Leaning: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Leaning: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Leaning: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Leaning: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Leaning: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0.15,
+      "label": "Leaning: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
+  "FORKED_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Forked: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Forked: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Forked: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 1.1,
+      "label": "Forked: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.85,
+      "label": "Forked: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 1.2,
+      "label": "Forked: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 8,
+      "label": "Forked: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Forked: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Forked: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Forked: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Forked: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
+  "CLUMPED_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Many-trunked: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Many-trunked: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Many-trunked: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Many-trunked: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Many-trunked: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 1.4,
+      "label": "Many-trunked: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 10,
+      "label": "Many-trunked: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Many-trunked: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Many-trunked: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Many-trunked: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Many-trunked: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
+  "GNARLED_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Gnarled: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 1.3,
+      "label": "Gnarled: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Gnarled: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Gnarled: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 1.35,
+      "label": "Gnarled: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Gnarled: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": -8,
+      "label": "Gnarled: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Gnarled: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 1.4,
+      "label": "Gnarled: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Gnarled: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0.25,
+      "label": "Gnarled: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
+  "STOUT_TREES": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Stout: how many",
+      "tip": "How many trees grow like this, next to the other ways. At 0 none do. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    "LEAN": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Stout: lean",
+      "tip": "How many times as far as usual for the season they lean. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "TWIST": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Stout: twist",
+      "tip": "How many times as much as usual for the season they wind on their way up. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "BARE": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Stout: bare trunk",
+      "tip": "How many times as long as usual for the season the trunk without branches is. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "TRUNK": {
+      "kind": "slider",
+      "default": 1.6,
+      "label": "Stout: trunk width",
+      "tip": "How many times as wide as usual for the season the trunk is. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05
+    },
+    "BRANCHES": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Stout: branches",
+      "tip": "How many times as many big branches as usual for the season they have. Shows the next time the city is rebuilt.",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    "RISE": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Stout: branch angle",
+      "tip": "How many degrees steeper than usual for the season branches climb. Shows the next time the city is rebuilt.",
+      "min": -40,
+      "max": 40,
+      "step": 1
+    },
+    "WIDEST": {
+      "kind": "slider",
+      "default": -0.1,
+      "label": "Stout: widest part",
+      "tip": "How much farther up than usual for the season the crown is widest, as a share of its height. Shows the next time the city is rebuilt.",
+      "min": -1,
+      "max": 1,
+      "step": 0.05
+    },
+    "ROOTS": {
+      "kind": "slider",
+      "default": 1.7,
+      "label": "Stout: roots",
+      "tip": "How many times as far as usual for the season roots reach. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "STEMS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Stout: trunks",
+      "tip": "How many trunks they have, which part below the crown. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    "DEAD": {
+      "kind": "slider",
+      "default": 0,
+      "label": "Stout: dead branches",
+      "tip": "How much of the crown, from below, only has short branches without leaves, from 0 to 1. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 0.8,
+      "step": 0.05
+    }
+  },
   "STAR_RIVER": {
     "EDGE": {
       "kind": "color",
@@ -4518,6 +5300,42 @@
       "default": true,
       "label": "Allays come when you look",
       "tip": "When you look at a tree, the allays of everyone who worked on its commit are there right away. They circle it and fly on to their next tree."
+    },
+    "MOVES": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Allays catch up after",
+      "tip": "When you haven't seen an allay for this many seconds, it is at the nearest of its person's trees, just out of your sight. At 0 they only ever fly.",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "COMPANY": {
+      "kind": "slider",
+      "default": 8,
+      "label": "Allays around you",
+      "tip": "If fewer people than this have trees near you, others who made commits come by. They fly around the gem and along streets, and then home to their own trees. At 0 nobody does.",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "VISIT": {
+      "kind": "slider",
+      "default": 90,
+      "label": "Visits last",
+      "tip": "How many seconds someone who came by stays before they fly home.",
+      "min": 10,
+      "max": 600,
+      "step": 10
+    },
+    "STREET": {
+      "kind": "slider",
+      "default": 5,
+      "label": "Visitors over streets",
+      "tip": "How high they fly along streets, in blocks.",
+      "min": 2,
+      "max": 40,
+      "step": 1
     },
     "BURST": {
       "kind": "slider",

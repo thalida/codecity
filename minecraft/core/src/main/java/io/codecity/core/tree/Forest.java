@@ -22,7 +22,7 @@ import java.util.stream.IntStream;
 /**
  * Finds a place for every commit of a repo near the street of the folder it was mostly about, the
  * newest right by it and older ones farther out. Those about no folder line the main street, the
- * newest where it starts.
+ * newest where it starts. Those about folders that are gone are the old forest around the city.
  */
 public final class Forest {
   /** How finely places are looked for, in blocks. */
@@ -33,6 +33,9 @@ public final class Forest {
   private static final double FILLED = 0.5;
   /** How many squares are looked at together, along each side. */
   private static final int PATCH = 16;
+
+  /** How many trees after each other near one place all grow another way. */
+  private static final int UNLIKE = 2;
 
   /** How long a part of the main street some of its trees share. */
   private static final int PART = PATCH * STEP;
@@ -46,7 +49,7 @@ public final class Forest {
 
   /** A tree that has no place yet. */
   private record Seedling(
-      Commit commit, Home home, double when, double grown, double height, double width,
+      Commit commit, Home home, int habit, double when, double grown, double height, double width,
       double reach) {}
 
   /** Newest first. */
@@ -146,21 +149,36 @@ public final class Forest {
     city.streets().forEach(s -> streets.put(s.path(), s.base()));
     Map<BlockRect, Home> homes = new HashMap<>();
     List<BlockRect> main = mainStreet(city);
-    long lining = dated.stream().filter(d -> street(d.commit.folder(), streets) == null).count();
+    long lining = dated.stream().filter(d -> d.commit.folder().isEmpty()).count();
     long lined = 0;
+    OldForest gone =
+        new OldForest(
+            city,
+            dated.stream()
+                .map(d -> d.commit.folder())
+                .filter(f -> !f.isEmpty() && street(f, streets) == null)
+                .toList(),
+            look.oldGrove(), PART);
+    Map<Home, List<Integer>> beside = new HashMap<>();
     List<Seedling> out = new ArrayList<>(dated.size());
     for (Dated d : dated) {
       double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
       double share = high > low ? (Math.log1p(d.commit.files()) - low) / (high - low) : 0.5;
       double height = look.height(grown);
       double width = look.width(grown, share);
-      double reach = Tree.reach(height, width, look.form(grown, when(d.day)));
-      BlockRect street = street(d.commit.folder(), streets);
-      Home home =
-          street == null
-              ? new Home(0, main.get((int) (lined++ * main.size() / lining)))
-              : homes.computeIfAbsent(street, at -> new Home(homes.size() + 1, at));
-      out.add(new Seedling(d.commit, home, when(d.day), grown, height, width, reach));
+      String folder = d.commit.folder();
+      BlockRect street = street(folder, streets);
+      Home home;
+      if (folder.isEmpty()) home = new Home(0, main.get((int) (lined++ * main.size() / lining)));
+      else if (street == null) home = new Home(-1 - gone.which(folder), gone.next(folder));
+      else home = homes.computeIfAbsent(street, at -> new Home(homes.size() + 1, at));
+      long seed = CityTree.seed(d.commit);
+      List<Integer> last = beside.computeIfAbsent(home, h -> new ArrayList<>());
+      int habit = TreeHabit.pick(look.habits(), seed, last);
+      last.add(habit);
+      if (last.size() > UNLIKE) last.removeFirst();
+      double reach = Tree.reach(height, width, look.form(grown, when(d.day), habit, seed));
+      out.add(new Seedling(d.commit, home, habit, when(d.day), grown, height, width, reach));
     }
     return out;
   }
@@ -229,7 +247,7 @@ public final class Forest {
       if (at < 0) return null;
       keep(at, s);
       out.add(
-          new CityTree(room.x(at), room.z(at), s.height, s.width, s.grown, s.when, s.commit));
+          new CityTree(room.x(at), room.z(at), s.height, s.width, s.grown, s.when, s.habit, s.commit));
     }
     return out.reversed();
   }

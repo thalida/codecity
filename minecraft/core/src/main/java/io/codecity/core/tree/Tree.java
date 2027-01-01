@@ -23,6 +23,10 @@ public final class Tree {
   /** How many of the eight layers in a block snow on a tree can get. */
   private static final int DEEPEST = 3;
 
+  /** How far out the tips of several trunks are, as a share of the crown, and how unlike in height. */
+  private static final double OUTWARD = 0.5;
+  private static final double LOWER = 0.09;
+
   private static final int[][] SIDES = {
     {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
   };
@@ -47,6 +51,11 @@ public final class Tree {
 
     Point towards(Point o, double t) {
       return new Point(x + (o.x - x) * t, y + (o.y - y) * t, z + (o.z - z) * t);
+    }
+
+    /** How many blocks apart, one direction after the other. */
+    double far(Point o) {
+      return Math.abs(x - o.x) + Math.abs(y - o.y) + Math.abs(z - o.z);
     }
 
     Spot spot() {
@@ -107,15 +116,21 @@ public final class Tree {
   /** An evergreen: skirts of branches, each narrower than the one under it, with trunk between. */
   private void layered(double way, double phase) {
     double top = height - 2;
-    for (double y = 0; y <= top; y += 0.5) disc(trunk(y, way, phase), thick(y));
-    roots();
+    trunks(top, way, phase);
+    roots(way, phase);
     double base = height * form.bare();
     int many = (int) Math.max(2, Math.round((height - base) * form.layers()));
     double each = (height - base) / many;
     for (int n = 0; n < many; n++) {
       double y = base + each * n;
+      boolean last = n == many - 1;
       double wide = Math.max(1.6, reach * outline((double) n / many));
-      skirt(up -> trunk(y + up, way, phase), wide, n == many - 1 ? height - y : each * 0.8);
+      for (int s = 0; s < form.stems(); s++) {
+        int stem = s;
+        double own = wide * (1 - apart(y) / reach);
+        double high = last ? top(height, s) - y : each * 0.8;
+        skirt(up -> stem(stem, y + up, way, phase), Math.max(1.6, own), Math.max(1, high));
+      }
     }
   }
 
@@ -166,8 +181,8 @@ public final class Tree {
     double top = height - Math.max(1.2, bunch * (0.55 + 0.45 * outline(1)) * form.flat());
     int limbs = (int) Math.max(3, Math.round(2 + height * form.limbsPerBlock()));
     double turn = random.nextDouble(2 * Math.PI);
-    for (double y = 0; y <= top; y += 0.5) disc(trunk(y, way, phase), thick(y));
-    roots();
+    trunks(top, way, phase);
+    roots(way, phase);
     double base = height * form.bare();
     for (int n = 0; n < limbs; n++) {
       double up = (n + random.nextDouble(0.2, 0.8)) / limbs;
@@ -179,9 +194,14 @@ public final class Tree {
       // Branches leave the trunk low enough to climb to where their leaves are.
       double climb = far * Math.tan(Math.toRadians(form.rise() * random.nextDouble(0.7, 1.3)));
       double from = Math.clamp(high - climb, Math.min(base * 0.7, top), top);
-      limb(trunk(from, way, phase), turn, far, high, size);
+      int stem = nearest(turn, way);
+      Point foot = stem(stem, Math.min(from, top(top, stem)), way, phase);
+      if (up < form.dead()) stump(foot, turn, far, high);
+      else limb(foot, trunk(from, way, phase), turn, far, high, size);
     }
-    bunches.add(new Bunch(trunk(top, way, phase), bunch * (0.55 + 0.45 * outline(1))));
+    for (int s = 0; s < form.stems(); s++)
+      bunches.add(
+          new Bunch(stem(s, top(top, s), way, phase), bunch * (0.55 + 0.45 * outline(1))));
     for (Bunch b : bunches) leaves(b);
   }
 
@@ -214,6 +234,50 @@ public final class Tree {
         Math.cos(way) * lean + Math.cos(turn) * wind, y, Math.sin(way) * lean + Math.sin(turn) * wind);
   }
 
+  /** Every trunk, each up to a height of its own. */
+  private void trunks(double top, double way, double phase) {
+    for (int s = 0; s < form.stems(); s++) {
+      // Those of a tree with many are thinner, as they share what feeds them.
+      for (double y = 0; y <= top(top, s); y += 0.5) {
+        double share = y < parts() ? 1 : 1.1 / Math.sqrt(form.stems());
+        disc(stem(s, y, way, phase), thick(y) * Math.min(1, share));
+      }
+    }
+  }
+
+  private double top(double top, int stem) {
+    return top * (1 - LOWER * stem);
+  }
+
+  /** How high up the trunks part. */
+  private double parts() {
+    return height * form.bare() * form.split();
+  }
+
+  /** How far from the middle of them all each of several trunks is. */
+  private double apart(double y) {
+    if (form.stems() == 1 || y <= parts()) return 0;
+    return reach * OUTWARD * Math.pow((y - parts()) / (height - parts()), 0.75);
+  }
+
+  private static double way(int stem, int stems, double way) {
+    return way + 2 * Math.PI * (stem + 0.5) / stems;
+  }
+
+  private Point stem(int stem, double y, double way, double phase) {
+    double to = way(stem, form.stems(), way);
+    return trunk(y, way, phase).plus(Math.cos(to) * apart(y), 0, Math.sin(to) * apart(y));
+  }
+
+  /** The trunk on the side a branch grows to. */
+  private int nearest(double turn, double way) {
+    int best = 0;
+    for (int s = 1; s < form.stems(); s++)
+      if (Math.cos(turn - way(s, form.stems(), way)) > Math.cos(turn - way(best, form.stems(), way)))
+        best = s;
+    return best;
+  }
+
   /** From the middle of the trunk to its bark. */
   private double thick(double y) {
     double t = y / height;
@@ -230,7 +294,7 @@ public final class Tree {
   }
 
   /** Only a trunk wider than a block has any that show. */
-  private void roots() {
+  private void roots(double lean, double phase) {
     double foot = thick(0);
     if (foot < 1) return;
     int many = 4 + random.nextInt(2);
@@ -239,7 +303,8 @@ public final class Tree {
       double way = turn + 2 * Math.PI * n / many + random.nextDouble(-0.3, 0.3);
       double far = foot * (1 + form.roots() * random.nextDouble(0.5, 1));
       double high = foot * random.nextDouble(0.7, 1.3);
-      Point from = new Point(Math.cos(way) * foot * 0.6, high, Math.sin(way) * foot * 0.6);
+      Point from =
+          trunk(high, lean, phase).plus(Math.cos(way) * foot * 0.6, 0, Math.sin(way) * foot * 0.6);
       Point bend = new Point(Math.cos(way) * foot * 1.1, 0.4, Math.sin(way) * foot * 1.1);
       branch(from, bend, new Point(Math.cos(way) * far, -0.5, Math.sin(way) * far), 0);
     }
@@ -257,8 +322,17 @@ public final class Tree {
     return Math.max(0.15, Math.pow(1 - Math.pow(t, form.round()), 1 / form.round()));
   }
 
-  private void limb(Point from, double way, double far, double high, double size) {
-    Point tip = new Point(from.x + Math.cos(way) * far, high, from.z + Math.sin(way) * far);
+  /** What is left of a branch that died. */
+  private void stump(Point from, double way, double far, double high) {
+    double out = thick(from.y) + far * random.nextDouble(0.25, 0.5);
+    Point tip =
+        new Point(from.x + Math.cos(way) * out, (from.y + high) / 2, from.z + Math.sin(way) * out);
+    branch(from, from.towards(tip, 0.5), tip, 0);
+  }
+
+  /** @param middle of the whole tree where the branch starts, which its crown is around */
+  private void limb(Point from, Point middle, double way, double far, double high, double size) {
+    Point tip = new Point(middle.x + Math.cos(way) * far, high, middle.z + Math.sin(way) * far);
     double aside = far * form.twist() * random.nextDouble(-5, 5);
     Point bend =
         from.towards(tip, 0.55)
@@ -285,8 +359,8 @@ public final class Tree {
 
   /** @param thick from its middle to its bark where it starts, down to one block at its end */
   private void branch(Point a, Point bend, Point b, double thick) {
-    double far = Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z);
-    double step = 0.5 / Math.max(1, far);
+    // By way of its bend, as one that curves a lot is much longer than it is far.
+    double step = 0.5 / Math.max(1, a.far(bend) + bend.far(b));
     Point was = a;
     for (double t = 0; t <= 1; t += step) {
       Point now = along(a, bend, b, t);

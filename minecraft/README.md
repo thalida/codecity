@@ -262,11 +262,20 @@ and something that is more than one of them has one pin and lists them all (`Dis
 game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, circles it and flies on to the
 closest it hasn't been to (`Flight`, `Loop` and `Trip`). When you look at a tree, everyone who worked on
 its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
-flew. Every tree has a few sparkles in the colors of its authors, and many more while their allays are
+flew. One you haven't seen for a few seconds is at the nearest of its person's trees, just out of your
+sight. Where few people have trees, others come by for a while: they circle the gem and fly along streets
+(`Stop.Perch`), never around someone else's tree, and then fly home. Every tree has a few sparkles in the colors of its authors, and many more while their allays are
 there. The `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved. They keep a block off walls.
+
+**The forest** (`Forest`) has a tree for every commit, beside the street of the folder it was mostly about,
+newest closest. Commits about no folder line the main street. Those about folders that are gone are the old
+forest (`OldForest`): groves all the way around the city, with a stretch for each old main folder that is as long as it has
+commits. A tree's season picks its leaves and one of three woods, its age how tall and its files how wide it is.
+Its commit picks one of several ways to grow (`TreeHabit`), never the same as the two before it there. The `..._TREES`
+settings have one group for each.
 
 **Snow** on winter trees never melts beside a lamp (`SnowMixin`), as no new snow ever falls.
 
@@ -310,8 +319,8 @@ Its top (`Cover`) goes by where it is: teal in low places and by water, violet o
 **Benches** (`Benches`) stand on level open land in three kinds of places: beside water, at the island's edge, and on hills facing the city.
 The `BENCHES` settings say how many there are and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
-**Water** (`Waters`): ponds, and streams that run off the island's edge, only outside the outline of everything that stands there.
-Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
+**Water** (`Waters`): a few ponds, and rivers that run off the island's edge, only outside the outline of everything that stands there.
+How wide they are is a share of the island's own size. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
 (`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
 
 **Streets** follow the same rules as buildings, with a folder in place of a file

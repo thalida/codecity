@@ -10,6 +10,11 @@ import io.codecity.core.tree.Swoop;
  * @param most the same for whoever has the most
  * @param flies how they get around
  * @param comes whether they are at once where someone looks at a tree of theirs
+ * @param moves after how many seconds out of sight one is at the nearest of their trees, or 0 for
+ *     never
+ * @param company how many there are around someone at least, if need be with visitors
+ * @param visit how many seconds one of those stays
+ * @param street how high visitors fly over streets, in blocks
  * @param burst how many sparkles show where one comes or goes at once
  * @param burstLasts how many seconds those stay
  * @param left how many sparkles are around a tree for each that circles it
@@ -40,8 +45,8 @@ import io.codecity.core.tree.Swoop;
  * @param drift how far one floats off before it goes out, in blocks
  */
 public record AllayLook(
-    boolean shown, double least, double most, Flight.Rules flies, boolean comes, int burst,
-    double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
+    boolean shown, double least, double most, Flight.Rules flies, boolean comes, double moves,
+    int company, double visit, double street, int burst, double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, double narrow, double rise,
     int trees, double dash,

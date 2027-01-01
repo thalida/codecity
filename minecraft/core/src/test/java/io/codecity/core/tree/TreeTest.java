@@ -6,7 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.tree.Tree.Part;
 import io.codecity.core.tree.Tree.Spot;
+import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.TreeLook;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -17,8 +20,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class TreeTest {
-  private static final TreeForm FORM = new TreeForm(0.15, 0.06, 0.25, 0.09, 0.3, 28, 0.4, 0.45, 0.5, 2, 0.6, 0.3, 0.3, 2, 0, 0);
-  private static final TreeForm EVERGREEN = new TreeForm(0.02, 0.01, 0.12, 0.07, 0.3, -18, 0.4, 0.28, 0, 1.15, 0.6, 0, 0, 1.6, 0.17, 0.75);
+  private static final TreeForm FORM = new TreeForm(0.15, 0.06, 0.25, 0.09, 0.3, 28, 0.4, 0.45, 0.5, 2, 0.6, 0.3, 0.3, 2, 0, 0, 1, 0, 0);
+  private static final TreeForm EVERGREEN = new TreeForm(0.02, 0.01, 0.12, 0.07, 0.3, -18, 0.4, 0.28, 0, 1.15, 0.6, 0, 0, 1.6, 0.17, 0.75, 1, 0, 0);
+
+  /** Both, and every season's in every way it can grow. */
+  private static List<TreeForm> forms(long seed) {
+    TreeLook look = SettingsLoader.trees();
+    List<TreeForm> out = new ArrayList<>(List.of(FORM, EVERGREEN));
+    for (int habit = 0; habit < look.habits().size(); habit++)
+      for (int month = 0; month < 12; month += 3) out.add(look.form(0.9, month + 0.5, habit, seed));
+    return out;
+  }
 
   @Test
   void theSameCommitGrowsTheSameTree() {
@@ -29,7 +41,7 @@ class TreeTest {
   @ParameterizedTest
   @CsvSource({"8, 5", "8, 9", "13, 11", "19, 21", "32, 20", "32, 35"})
   void staysInTheRoomItWasGiven(double height, double width) {
-    for (TreeForm form : List.of(FORM, EVERGREEN)) for (long seed = 0; seed < 50; seed++) {
+    for (long seed = 0; seed < 50; seed++) for (TreeForm form : forms(seed)) {
       Map<Spot, Part> tree = Tree.grow(seed, height, width, form);
       int top = tree.keySet().stream().mapToInt(Spot::y).max().orElseThrow();
       assertTrue(top <= height && top > height * 0.7, height + " grew to " + top);
@@ -43,7 +55,7 @@ class TreeTest {
   @ParameterizedTest
   @CsvSource({"8, 5", "13, 11", "19, 21", "32, 35"})
   void isAllOnePiece(double height, double width) {
-    for (TreeForm form : List.of(FORM, EVERGREEN)) for (long seed = 0; seed < 50; seed++) {
+    for (long seed = 0; seed < 50; seed++) for (TreeForm form : forms(seed)) {
       Set<Spot> left = new HashSet<>(Tree.grow(seed, height, width, form).keySet());
       int all = left.size();
       Deque<Spot> next = new ArrayDeque<>(Set.of(new Spot(0, 0, 0)));

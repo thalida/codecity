@@ -607,6 +607,11 @@ public final class LookAround implements FabricClientGameTest {
         tenths(each[each.length - 1]), tenths(step));
   }
 
+  private static void stillOpen(ClientGameTestContext game, String after) {
+    if (!game.computeOnClient(mc -> mc.gui.screen() instanceof MapScreen))
+      throw new AssertionError(after + " went somewhere");
+  }
+
   /** How long a picture takes while the big map lies still, and while it is dragged, at each zoom. */
   private static void dragging(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(
@@ -629,6 +634,17 @@ public final class LookAround implements FabricClientGameTest {
     for (int zoom = 0; zoom < 4; zoom++) {
       game.waitTicks(20);
       timed(game, world, "map " + zoom + " still", () -> game.waitTicks(60));
+      timed(
+          game, world, "map " + zoom + " pressed",
+          () -> {
+            game.waitTicks(5);
+            game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            game.getInput().moveCursor(9, 0);
+            game.waitTicks(5);
+            game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            game.waitTicks(5);
+          });
+      game.getInput().setCursorPos(middle[0], middle[1]);
       game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
       game.waitTick();
       long from = System.nanoTime();
@@ -974,6 +990,45 @@ public final class LookAround implements FabricClientGameTest {
         });
   }
 
+  /** Who is near for a while, how high over the ground, and what those do that nobody looks at. */
+  private static void company(
+      ClientGameTestContext game, TestSingleplayerContext world, City city) {
+    List<String> everyone =
+        city.trees().stream().flatMap(t -> t.commit().authors().stream()).distinct().toList();
+    for (int i = 0; i < 24; i++) {
+      // More than have trees here, so that others come by.
+      if (i == 12)
+        game.runOnClient(
+            mc -> {
+              WorldSettings all = WorldSettings.shipped();
+              all.set(new WorldSettings.Field("ALLAYS", "COMPANY"), 20);
+              all.set(new WorldSettings.Field("ALLAYS", "VISIT"), 20);
+              all.use();
+            });
+      // On down the street, where whoever has trees all over has to come along.
+      if (i == 20) world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~-70");
+      game.waitTicks(60);
+      boolean back = i % 8 == 7;
+      if (back) game.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 180));
+      int when = i;
+      game.runOnClient(
+          mc -> {
+            StringBuilder out = new StringBuilder();
+            for (String who : everyone) {
+              Vec3 at = Allays.place(who);
+              if (at == null) continue;
+              Vec3 from = at.subtract(mc.player.getEyePosition(1));
+              if (from.length() > 96) continue;
+              boolean front = from.normalize().dot(mc.player.getViewVector(1)) > 0.6;
+              out.append(everyone.indexOf(who)).append(front ? " seen " : " ")
+                  .append(Math.round(from.length())).append(", ");
+            }
+            CodeCityMod.LOG.info("LOOK company {}: {}", when, out);
+          });
+      if (i % 4 == 0) game.takeScreenshot("look-allay-company-" + i / 4);
+    }
+  }
+
   /** One allay as it comes to a tree someone looks at, and on its way from there to the next. */
   private static void allays(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(mc -> mc.options.guiScale().set(3));
@@ -985,6 +1040,7 @@ public final class LookAround implements FabricClientGameTest {
       game.takeScreenshot("look-allay-arrive-" + i);
       game.waitTicks(60);
     }
+    company(game, world, city);
     CityTree t = byAuthors(city).getFirst();
     String who = t.commit().authors().getFirst();
     byTree(game, world, city, t);
@@ -1406,6 +1462,12 @@ public final class LookAround implements FabricClientGameTest {
       shoot(game, "trees-" + seasons[i]);
       fly(game, world, ages.get(3).x() + 8, HIGH + 12, 28, 180, 8);
       shoot(game, "trees-" + seasons[i] + "-close");
+      List<CityTree> ways = new ArrayList<>();
+      for (int habit = 0; habit < look.habits().size(); habit++)
+        ways.add(tree(look, 12 + 24 * habit, 0, 0.8, 0.45, when[i], habit));
+      stand(world, look, ways);
+      fly(game, world, 12 * ways.size(), HIGH + 14, 74, 180, 2);
+      shoot(game, "trees-" + seasons[i] + "-ways");
     }
     world.getServer().runCommand("effect clear @a");
     List<CityTree> four = new ArrayList<>();
@@ -1431,8 +1493,14 @@ public final class LookAround implements FabricClientGameTest {
 
   private static CityTree tree(
       TreeLook look, int x, int z, double grown, double share, double when) {
+    return tree(look, x, z, grown, share, when, Math.abs(x) % look.habits().size());
+  }
+
+  private static CityTree tree(
+      TreeLook look, int x, int z, double grown, double share, double when, int habit) {
     Commit commit = new Commit("tree " + x + when, "2026-01-01", 1, "", List.of(), "");
-    return new CityTree(x, z, look.height(grown), look.width(grown, share), grown, when, commit);
+    return new CityTree(
+        x, z, look.height(grown), look.width(grown, share), grown, when, habit, commit);
   }
 
   private static void stand(TestSingleplayerContext world, TreeLook look, List<CityTree> trees) {
@@ -2722,11 +2790,7 @@ public final class LookAround implements FabricClientGameTest {
       game.getInput().moveCursor(-60, -90);
       game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
       game.waitTicks(40);
-      game.runOnClient(
-          mc -> {
-            if (!(mc.gui.screen() instanceof MapScreen))
-              throw new AssertionError("A quick drag went somewhere");
-          });
+      stillOpen(game, "A quick drag");
       game.getInput().pressKey(InputConstants.KEY_ESCAPE);
       game.waitTicks(5);
       game.getInput().pressKey(InputConstants.KEY_M);
@@ -2743,6 +2807,19 @@ public final class LookAround implements FabricClientGameTest {
       if (!game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).onFile()))
         throw new AssertionError("No file on the map");
       shoot(game, "lobby-map-again");
+      // A short drag, and a press that takes a while, which are no clicks either.
+      double scale = game.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.getInput().moveCursor(2 * scale, 0);
+      game.waitTick();
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTicks(40);
+      stillOpen(game, "A short drag");
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTicks(12);
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTicks(40);
+      stillOpen(game, "A slow press");
       String over = game.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).pointed());
       game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
       game.waitTick();

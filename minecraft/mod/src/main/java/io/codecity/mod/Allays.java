@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import io.codecity.core.city.AuthorColors;
 import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Trees;
 import io.codecity.core.scan.Author;
 import io.codecity.core.settings.AllayLook;
@@ -19,9 +20,12 @@ import io.codecity.core.tree.Loop;
 import io.codecity.core.tree.Orbit;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -41,6 +45,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.animal.allay.AllayModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -56,12 +61,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
  * Flies one of the game's allays for everyone who made commits, in their own color, from one of
- * their trees near you to the next. The trees they worked on have sparkles in that color too.
+ * their trees near you to the next. The trees they worked on have sparkles in that color too. Where
+ * few have any, others come by for a while.
  * They are only drawn, so nothing can happen to them.
  */
 @Environment(EnvType.CLIENT)
@@ -92,6 +101,12 @@ public final class Allays {
   private static final double STEP = 0.05;
   /** After this many seconds without a picture, a trail isn't worth catching up on. */
   private static final double GAP = 0.5;
+  /** How much room an allay needs to come without any of it showing, in blocks. */
+  private static final double ROOM = 2;
+  /** In how many places on a loop to look for one that is out of sight. */
+  private static final int SPOTS = 8;
+  /** How far along a street visitors fly straight on, in how many times as far as it is wide. */
+  private static final double STRAIGHT = 2.5;
   /** Where the game's models have their feet, upside down. */
   private static final float FEET = -1.501f;
 
@@ -114,6 +129,15 @@ public final class Allays {
   private static final Set<String> STARTED = new HashSet<>();
   /** The tree they last came to because someone looked at it, until nobody does. */
   private static CityForest.Standing called;
+  /** The trees of everyone who has any, and who of them came by when. */
+  private static final Map<String, List<CityForest.Standing>> HOMES = new HashMap<>();
+  private static final Map<String, Double> VISITS = new HashMap<>();
+  /** Everyone who can come by, whoever it is the longest ago for first. */
+  private static final Deque<String> WAITING = new ArrayDeque<>();
+  /** Where visitors fly near you. */
+  private static List<Stop.Perch> perches = List.of();
+  /** What was in the picture last, or null before the first. */
+  private static Frustum view;
   private static double last;
   private static AllayModel model;
   private static Supplier<CityForest> more = () -> null;
@@ -181,6 +205,9 @@ public final class Allays {
     rounds = Map.of();
     FLYERS.clear();
     STARTED.clear();
+    HOMES.clear();
+    VISITS.clear();
+    WAITING.clear();
     AUTHORS.clear();
     SHAPE_OF.clear();
     STANDING.clear();
@@ -189,6 +216,12 @@ public final class Allays {
     shapes = shapes();
     SHAPE_OF.putAll(AuthorShapes.of(now.authors(), shapes));
     now.trees().forEach(t -> STANDING.put(t.tree(), t));
+    for (CityForest.Standing t : now.trees())
+      for (String who : t.tree().commit().authors())
+        HOMES.computeIfAbsent(who, k -> new ArrayList<>()).add(t);
+    List<String> all = new ArrayList<>(HOMES.keySet());
+    Collections.shuffle(all);
+    WAITING.addAll(all);
     busiest = now.authors().stream().mapToInt(Author::commits).max().orElse(1);
     trees =
         new Trees(
@@ -230,6 +263,7 @@ public final class Allays {
       near = List.of();
       rounds = Map.of();
       FLYERS.clear();
+      VISITS.clear();
       return;
     }
     if (!near.isEmpty() && eye.tickCount % LOOKS_EVERY != 0) return;
@@ -248,6 +282,131 @@ public final class Allays {
         all.computeIfAbsent(who, k -> new ArrayList<>()).add(t);
     }
     rounds = all;
+    double now = Util.getMillis() / 1000.0;
+    perches = perches(look, eye.getEyePosition(1));
+    catchUp(look, now, eye);
+    invite(look, now, eye);
+  }
+
+  /** The gem and the spots along streets that are close enough to you to see someone there. */
+  private static List<Stop.Perch> perches(AllayLook look, Vec3 eye) {
+    CityIcons here = IconRenderer.here();
+    if (here == null || look.company() == 0) return List.of();
+    List<Stop.Perch> out = new ArrayList<>();
+    CityIcons.Gem gem = here.gem();
+    double wide = SettingsLoader.gem().radius(gem.street());
+    out.add(
+        new Stop.Perch(new Orbit.Place(gem.x(), gem.y() + 2 * wide, gem.z()), 2 * wide, true));
+    for (CityIcons.Street s : here.streets()) {
+      BlockRect road = s.road();
+      double x = road.maxX() - road.minX();
+      double z = road.maxZ() - road.minZ();
+      double narrow = Math.min(x, z);
+      int many = (int) Math.ceil(Math.max(x, z) / (STRAIGHT * narrow));
+      for (int i = 0; i < many; i++) {
+        double along = (i + 0.5) / many;
+        out.add(
+            new Stop.Perch(
+                new Orbit.Place(
+                    road.minX() + x * (x > z ? along : 0.5), s.ground() + look.street(),
+                    road.minZ() + z * (x > z ? 0.5 : along)),
+                narrow / 4, false));
+      }
+    }
+    out.removeIf(p -> look.clear(from(p.at(), eye).length(), 0) == 0);
+    return out;
+  }
+
+  /** Brings those who have been out of sight for a while to the nearest of their trees. */
+  private static void catchUp(AllayLook look, double now, Entity eye) {
+    for (Flyer f : FLYERS.values()) {
+      if (!isHidden(f.at, eye)) f.noticed = now;
+      if (look.moves() == 0 || now - f.noticed < look.moves()) continue;
+      double far = from(f.at, eye.getEyePosition(1)).length();
+      // The last one is the nearest.
+      for (CityForest.Standing t : rounds.getOrDefault(f.who, List.of()).reversed()) {
+        Path path = path(f.who, t, look);
+        if (path == null || t.equals(f.flight.tree())) break;
+        Double even = hidden(path.loop, eye);
+        if (even == null) continue;
+        if (from(path.loop.at(even), eye.getEyePosition(1)).length() >= far) break;
+        f.jump(t, path.loop, even, look, now, false);
+        break;
+      }
+    }
+  }
+
+  /** Has someone without any trees near you come by, one after the other, if few others are here. */
+  private static void invite(AllayLook look, double now, Entity eye) {
+    VISITS.keySet().removeIf(who -> rounds.containsKey(who) || !FLYERS.containsKey(who));
+    long staying = VISITS.values().stream().filter(came -> now - came < look.visit()).count();
+    if (perches.isEmpty() || rounds.size() + staying >= look.company()) return;
+    for (String who : WAITING) {
+      if (rounds.containsKey(who) || FLYERS.containsKey(who)) continue;
+      WAITING.remove(who);
+      WAITING.add(who);
+      // Out of sight, or else from as far as anyone can be seen.
+      Stop.Perch from = null;
+      double even = 0;
+      double most = -1;
+      for (Stop.Perch p : perches) {
+        Loop loop = p.loop(who, look);
+        Double hidden = hidden(loop, eye);
+        double far = from(p.at(), eye.getEyePosition(1)).length();
+        if (hidden == null && far <= most) continue;
+        from = p;
+        even = hidden == null ? 0 : hidden;
+        most = far;
+        if (hidden != null) break;
+      }
+      FLYERS.put(who, new Flyer(who, from, from.loop(who, look), even, now));
+      VISITS.put(who, now);
+      return;
+    }
+  }
+
+  /** Where someone can go from where they are. */
+  private static Collection<Stop> stops(Flyer f, AllayLook look, double now) {
+    List<CityForest.Standing> own = rounds.get(f.who);
+    Double came = VISITS.get(f.who);
+    if (own != null) return List.copyOf(own);
+    if (came == null) return List.of();
+    if (now - came < look.visit()) return List.copyOf(perches);
+    Vec3 at = new Vec3(f.at.x(), f.at.y(), f.at.z());
+    return List.of(
+        Collections.min(
+            HOMES.get(f.who), Comparator.comparingDouble(t -> middle(t).distanceToSqr(at))));
+  }
+
+  /** How someone flies around a stop, or null if nobody knows yet. */
+  private static Loop loop(String who, Stop at, AllayLook look) {
+    return switch (at) {
+      case Stop.Perch p -> p.loop(who, look);
+      case CityForest.Standing t -> {
+        Path path = path(who, t, look);
+        yield path == null ? null : path.loop;
+      }
+    };
+  }
+
+  /** A spot on a loop that you can't see, or null if you can see all of it. */
+  private static Double hidden(Loop loop, Entity eye) {
+    for (int i = 0; i < SPOTS; i++) {
+      double even = 2 * Math.PI * i / SPOTS;
+      if (isHidden(loop.at(even), eye)) return even;
+    }
+    return null;
+  }
+
+  /** Whether an allay there would be out of the picture or behind something. */
+  private static boolean isHidden(Orbit.Place at, Entity eye) {
+    if (view == null) return false;
+    Vec3 there = new Vec3(at.x(), at.y(), at.z());
+    if (!view.isVisible(AABB.ofSize(there, ROOM, ROOM, ROOM))) return true;
+    var look =
+        new ClipContext(
+            eye.getEyePosition(1), there, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eye);
+    return eye.level().clip(look).getType() != HitResult.Type.MISS;
   }
 
   private static Vec3 middle(CityForest.Standing t) {
@@ -311,7 +470,7 @@ public final class Allays {
       Orbit.Place at, Orbit.Place drift, double born, double lasts, int color, int luck) {}
 
   /** When someone's allay circled a tree. Until it leaves, nobody knows till when. */
-  private record Visit(CityForest.Standing tree, double from, double till) {
+  private record Visit(Stop tree, double from, double till) {
     private boolean had(CityForest.Standing tree, double when) {
       return tree.equals(this.tree) && when >= from && when < till;
     }
@@ -324,7 +483,7 @@ public final class Allays {
   /** Someone's allay, and what it left behind. */
   private static final class Flyer {
     private final String who;
-    private final Flight<CityForest.Standing> flight;
+    private final Flight<Stop> flight;
     private final List<Left> trail = new ArrayList<>();
     private final SplittableRandom luck;
     private Orbit.Place at;
@@ -333,15 +492,17 @@ public final class Allays {
     /** How far it is from where its next sparkle goes. */
     private double due;
     private double came;
+    /** When you could last see it. */
+    private double noticed;
     private Visit visit;
     private Visit before;
 
-    private Flyer(String who, CityForest.Standing tree, Path path, double even, double now) {
+    private Flyer(String who, Stop tree, Loop loop, double even, double now) {
       this.who = who;
-      flight = new Flight<>(tree, path.loop, even);
+      flight = new Flight<>(tree, loop, even);
       luck = new SplittableRandom(who.hashCode());
       at = flight.at();
-      came = now;
+      came = noticed = now;
       visit = before = new Visit(tree, now, Double.MAX_VALUE);
     }
 
@@ -362,12 +523,11 @@ public final class Allays {
 
     /** Goes to a tree at once, with a burst of sparkles at both ends that someone can see. */
     private void jump(
-        CityForest.Standing tree, Path path, double even, AllayLook look, double now,
-        boolean seen) {
+        Stop tree, Loop loop, double even, AllayLook look, double now, boolean seen) {
       if (seen) burst(look, now);
-      flight.put(tree, path.loop, even);
+      flight.put(tree, loop, even);
       at = flight.at();
-      came = now;
+      came = noticed = now;
       visit(now);
       if (seen) burst(look, now);
     }
@@ -398,11 +558,7 @@ public final class Allays {
       for (int i = 1; i <= steps && each > 0; i++) {
         Orbit.Place was = at;
         flight.step(
-            each, look.flies(), rounds.getOrDefault(who, List.of()),
-            t -> {
-              Path p = path(who, t, look);
-              return p == null ? null : p.loop;
-            });
+            each, rules(look), stops(this, look, now), t -> loop(who, t, look));
         double when = now - passed + i * each;
         visit(when);
         at = bobbing(look, when);
@@ -417,6 +573,13 @@ public final class Allays {
           leave(look, was.plus(moved, due / far - back), look.drift(), when, behind.lasts());
         due -= far;
       }
+    }
+
+    private Flight.Rules rules(AllayLook look) {
+      Flight.Rules flies = look.flies();
+      // Over a street they don't circle, they fly along it.
+      boolean along = flight.tree() instanceof Stop.Perch p && !p.isGem();
+      return along ? new Flight.Rules(flies.speed(), 0, flies.fast(), 0) : flies;
     }
 
     private Orbit.Place bobbing(AllayLook look, double when) {
@@ -436,6 +599,7 @@ public final class Allays {
     AllayLook look = SettingsLoader.allays();
     if (!look.shown() || near.isEmpty()) return;
     var camera = frame.levelState().cameraRenderState;
+    view = new Frustum(camera.cullFrustum);
     var nearest = Nearest.of(near, Allays::middle, t -> true, camera.pos, look.trees());
     var shown = Hover.with(nearest, CityForest.Standing.class, Allays::middle, camera.pos);
     Map<Identifier, List<Sparkle>> sparkles = new LinkedHashMap<>();
@@ -477,8 +641,8 @@ public final class Allays {
           Path path = path(who, tree, look);
           if (path == null) return;
           STARTED.add(who);
-          if (f == null) FLYERS.put(who, new Flyer(who, tree, path, path.phase, now));
-          else f.jump(tree, path, path.phase, look, now, false);
+          if (f == null) FLYERS.put(who, new Flyer(who, tree, path.loop, path.phase, now));
+          else f.jump(tree, path.loop, path.phase, look, now, false);
         });
     // Looking past it for a moment doesn't call them back.
     if (called != null && Hover.of(called) == 0) called = null;
@@ -491,8 +655,8 @@ public final class Allays {
       if (f != null && f.flight.isLooping() && f.flight.tree().equals(tree)) continue;
       // Not behind the tree, where nobody would see it come.
       double even = path.loop.closest(new Orbit.Place(eye.x, eye.y, eye.z));
-      if (f == null) FLYERS.put(path.who, new Flyer(path.who, tree, path, even, now));
-      else f.jump(tree, path, even, look, now, true);
+      if (f == null) FLYERS.put(path.who, new Flyer(path.who, tree, path.loop, even, now));
+      else f.jump(tree, path.loop, even, look, now, true);
     }
   }
 

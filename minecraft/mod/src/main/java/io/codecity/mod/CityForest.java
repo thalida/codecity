@@ -21,7 +21,7 @@ public record CityForest(ResourceKey<Level> world, List<Standing> trees, List<Au
    *
    * @param foot how high the ground under its trunk is
    */
-  public record Standing(CityTree tree, int foot) {
+  public record Standing(CityTree tree, int foot) implements Stop {
     static final StreamCodec<ByteBuf, Standing> CODEC =
         StreamCodec.composite(
             TREE, Standing::tree, ByteBufCodecs.VAR_INT, Standing::foot, Standing::new);
@@ -46,6 +46,7 @@ public record CityForest(ResourceKey<Level> world, List<Standing> trees, List<Au
           ByteBufCodecs.DOUBLE, CityTree::width,
           ByteBufCodecs.DOUBLE, CityTree::grown,
           ByteBufCodecs.DOUBLE, CityTree::when,
+          ByteBufCodecs.VAR_INT, CityTree::habit,
           COMMIT, CityTree::commit,
           CityTree::new);
 

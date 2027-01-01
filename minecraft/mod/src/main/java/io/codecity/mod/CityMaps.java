@@ -126,7 +126,7 @@ public final class CityMaps {
   /** The game's own map color for a tree's leaves, or for the snow on them. */
   private static int leaves(CityTree t) {
     TreeLook look = SettingsLoader.trees();
-    boolean snowy = look.form(t.grown(), t.when()).snow() >= 0.5;
+    boolean snowy = look.isSnowy(t);
     Block shows = Block.byItem(
             AirNames.item(snowy ? look.litter(t.when(), 0.5) : look.leaves(t.when())));
     return shows.defaultMapColor().col;

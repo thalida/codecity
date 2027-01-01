@@ -9,6 +9,7 @@ import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.tree.Flight;
 import io.codecity.core.tree.TreeForm;
+import io.codecity.core.tree.TreeHabit;
 import io.codecity.core.render.Cover;
 import io.codecity.core.render.Island;
 import io.codecity.core.render.Plains;
@@ -611,9 +612,9 @@ public final class SettingsLoader {
             number(world, "UNDERSIDE", "GROWTH"), number(world, "UNDERSIDE", "VINES"),
             number(world, "UNDERSIDE", "LANTERNS"), (int) number(world, "UNDERSIDE", "GLOW")),
         new Waters.Look(
-            number(world, "WATER", "STREAMS"), number(world, "WATER", "PONDS"),
-            number(world, "WATER", "WIDTH"), number(world, "WATER", "AWAY"),
-            number(world, "WATER", "FALL")),
+            value(world, "WATER", "STREAMS").getAsInt(), value(world, "WATER", "PONDS").getAsInt(),
+            number(world, "WATER", "WIDTH") / 100, number(world, "WATER", "POND_WIDTH") / 100,
+            number(world, "WATER", "AWAY"), number(world, "WATER", "FALL")),
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
@@ -701,6 +702,10 @@ public final class SettingsLoader {
             number(world, web, "ORBIT_SPEED"), number(world, own, "STAYS"),
             number(world, own, "TRAVEL"), number(world, own, "ARCH")),
         value(world, own, "COMES").getAsBoolean(),
+        number(world, own, "MOVES"),
+        value(world, own, "COMPANY").getAsInt(),
+        number(world, own, "VISIT"),
+        number(world, own, "STREET"),
         value(world, own, "BURST").getAsInt(),
         number(world, own, "BURST_LASTS"),
         value(world, own, "LEFT").getAsInt(),
@@ -763,7 +768,11 @@ public final class SettingsLoader {
         number(world, own, "TOGETHER"),
         number(world, own, "BLEND"),
         Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
-            .map(s -> value(world, "TREE_WOOD", s).getAsString())
+            .map(
+                s ->
+                    Stream.of(s, s + "_2", s + "_3")
+                        .map(k -> value(world, "TREE_WOOD", k).getAsString())
+                        .toList())
             .toList(),
         Arrays.stream(Month.values())
             .map(m -> value(world, "LEAVES", m.name()).getAsString())
@@ -772,6 +781,11 @@ public final class SettingsLoader {
         Stream.of("WINTER_TREES", "SPRING_TREES", "SUMMER_TREES", "FALL_TREES")
             .map(s -> treeForm(s, number(world, s, "LAYERS"), number(world, s, "SNOW")))
             .toList(),
+        Stream.of("UPRIGHT", "SPREADING", "LEANING", "FORKED", "CLUMPED", "GNARLED", "STOUT")
+            .map(s -> treeHabit(s + "_TREES"))
+            .toList(),
+        number(world, own, "VARY"),
+        value(world, own, "OLD_GROVE").getAsInt(),
         value(world, "TREE_LIGHT", "LEVEL").getAsInt(),
         value(world, "TREE_LIGHT", "EVERY").getAsInt(),
         Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
@@ -788,7 +802,15 @@ public final class SettingsLoader {
         number(world, own, "CLUMPS"), number(world, own, "RAGGED"), number(world, own, "WIDEST"),
         number(world, own, "ROUND"), number(world, own, "FLAT"), number(world, own, "DRAPE"),
         number(world, own, "STRANDS"), number(world, own, "ROOTS"),
-        layers, snow);
+        layers, snow, 1, 0, 0);
+  }
+
+  private static TreeHabit treeHabit(String own) {
+    return new TreeHabit(
+        number(world, own, "OFTEN"), number(world, own, "LEAN"), number(world, own, "TWIST"),
+        number(world, own, "BARE"), number(world, own, "TRUNK"), number(world, own, "BRANCHES"),
+        number(world, own, "RISE"), number(world, own, "WIDEST"), number(world, own, "ROOTS"),
+        value(world, own, "STEMS").getAsInt(), number(world, own, "DEAD"));
   }
 
   /** The two colors a city's grass goes between. */
