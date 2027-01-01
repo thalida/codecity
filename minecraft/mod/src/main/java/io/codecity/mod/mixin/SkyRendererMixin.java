@@ -36,6 +36,11 @@ abstract class SkyRendererMixin {
     if (codecity$overCity) CitySky.prepare();
   }
 
+  @Inject(method = "prepare", at = @At("HEAD"))
+  private void codecity$underShaders(SkyRenderState state, CallbackInfo ci) {
+    if (codecity$overCity) CitySky.underShaders();
+  }
+
   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
   private void codecity$draw(
       SkyRenderState state, RenderPass pass, Vector4f fogColor, CallbackInfo ci) {
@@ -43,13 +48,12 @@ abstract class SkyRendererMixin {
     CitySky.draw(pass);
     PoseStack pose = new PoseStack();
     pose.rotateDegrees(Axis.YP, -90);
-    float turn = CityDay.angle() - (float) (Math.PI / 2);
     pose.pushPose();
-    pose.rotate(Axis.XP, turn);
+    pose.rotate(Axis.XP, state.sunAngle);
     renderSun(pass, CityDay.sun(), pose);
     pose.popPose();
-    pose.rotate(Axis.XP, turn + (float) Math.PI);
-    renderMoon(pass, CityDay.phase(), CityDay.moon(), pose);
+    pose.rotate(Axis.XP, state.moonAngle);
+    renderMoon(pass, state.moonPhase, CityDay.moon(), pose);
     ci.cancel();
   }
 }

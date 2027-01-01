@@ -46,6 +46,11 @@ public final class CityDay {
     return now - Math.floor(now);
   }
 
+  /** Minecraft's own count, with the time that shows. */
+  public static long ticks() {
+    return Math.round((Math.floor(days()) + turn()) * TICKS);
+  }
+
   private static double rain() {
     ClientLevel level = Minecraft.getInstance().level;
     return asked.get().map(Shown::rain).orElseGet(
@@ -65,6 +70,11 @@ public final class CityDay {
   /** How high the sun is: 0 where it comes up, a quarter turn at noon. */
   public static float angle() {
     return (float) (2 * Math.PI * turn());
+  }
+
+  /** The same as Minecraft counts it: in degrees, with 0 at noon. */
+  static float sunAngle() {
+    return (float) Math.toDegrees(angle()) - 90;
   }
 
   public static float sun() {

@@ -32,7 +32,8 @@ public final class Safely {
     if (OFF.contains(part)) return;
     try {
       action.run();
-    } catch (RuntimeException e) {
+      // The second is what another mod's update looks like to code that uses it.
+    } catch (RuntimeException | LinkageError e) {
       FAILED.incrementAndGet();
       OFF.add(part);
       CodeCityMod.LOG.error("{} stopped working, and is off until the game restarts", part, e);

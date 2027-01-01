@@ -42,6 +42,8 @@ just mc-look owner/repo card # only the card about one file, from three sides
 just mc-look owner/repo bar # compares the locator bar with what is really ahead, all over the city
 just mc-look owner/repo point # only what cards, outlines, names and allays do as you look at things
 just mc-look owner/repo sky # only the sky
+just mc-look owner/repo day # a whole day, then rain
+just mc-look owner/repo day "" PROFILE/shaderpacks/PACK.zip # the same under a shader pack, from a game with Iris
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era
 just mc-look owner/repo lobby # a new CodeCity world, from the lobby into the repo and back
 just mc-look owner/repo atlas # the atlas with few and many cities, then the repo picked over another
@@ -368,6 +370,12 @@ includes ICU4J but dedicated servers don't.
 
 **`StrictMath` is used in the layout,** because `Math` may give slightly different
 answers on different computers, and one rounding can move a street.
+
+**The sky is painted again under shader packs.** Iris leaves out what a mod draws with its
+own shaders, so `ShaderSky` paints onto the picture a pack starts from, and `CityAir` and
+`LevelMixin` tell the pack where the sun is and what time it is. Packs are never changed, and
+their clouds stay a choice in their own settings. A pack that makes its whole sky at the end
+would still cover ours.
 
 ## Playing it in the Modrinth app
 

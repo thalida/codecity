@@ -9,6 +9,13 @@ evaluationDependsOn(':core')
 
 base { archivesName = 'codecity' }
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 // Loom hides the game's own libraries from development servers, going by file, so a copy is needed
 // for them to have the one the finished mod bundles.
 configurations {
@@ -27,11 +34,17 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     packed "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     implementation project(':core')
+    // Only to build against: whoever wants shaders adds it themselves.
+    compileOnly "maven.modrinth:iris:${iris_modrinth_id}"
     // Sorts names as the web app does. Only the game ships it, not the dedicated server.
     include "com.ibm.icu:icu4j:${icu4j_version}"
     serverIcu "com.ibm.icu:icu4j:${icu4j_version}"
     runtimeOnly fileTree(layout.buildDirectory.dir('server-icu')) { builtBy copyServerIcu }
 }
+
+// Try a shader pack with -Pshaders=PROFILE/shaderpacks/PACK.zip, from a game that has Iris.
+def shaderPack = providers.gradleProperty('shaders').getOrElse('')
+def shaders = shaderPack ? file(shaderPack) : null
 
 loom { accessWidenerPath = file('src/main/resources/codecity.accesswidener') }
 
@@ -43,6 +56,8 @@ fabricApi {
         enableClientGameTests = true
         // Accepting Minecraft's licence is for whoever runs a server, not the build.
         eula = false
+        // The pack is put there before the game starts.
+        clearRunDirectory = shaders == null
     }
 }
 
@@ -73,6 +88,17 @@ tasks.named('runGameTest') {
 
 // The real server, and whichever repo `just mc-look` was given.
 tasks.named('runClientGameTest') {
+    if (shaders != null) doFirst {
+        def run = layout.buildDirectory.dir('run/clientGameTest').get().asFile
+        delete run
+        copy {
+            from(shaders.parentFile.parentFile) { include 'mods/iris-*.jar', 'mods/sodium-*.jar' }
+            into run
+        }
+        copy { from shaders; into new File(run, 'shaderpacks') }
+        new File(run, 'config').mkdirs()
+        new File(run, 'config/iris.properties').text = "enableShaders=true\nshaderPack=${shaders.name}\n"
+    }
     jvmArgs "-Dcodecity.look=${providers.gradleProperty('look').getOrElse('thalida/codecity')}"
     jvmArgs "-Dcodecity.look.save=${providers.gradleProperty('save').getOrElse('')}"
     jvmArgs "-Dcodecity.look.only=${providers.gradleProperty('only').getOrElse('')}"

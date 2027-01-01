@@ -17,6 +17,7 @@
     "FirstPersonHandsMixin",
     "FogRendererMixin",
     "HudMixin",
+    "LevelMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
     "MapRendererMixin",

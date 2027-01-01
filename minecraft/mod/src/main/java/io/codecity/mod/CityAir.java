@@ -43,6 +43,10 @@ public final class CityAir {
     add(layers, level, EnvironmentAttributes.AMBIENT_LIGHT_COLOR,
         was -> new Vector3f(was).mul(brightness()));
     add(layers, level, EnvironmentAttributes.BLOCK_LIGHT_TINT, CityLife::light);
+    // Shader packs light the city from wherever the game says these are.
+    add(layers, level, EnvironmentAttributes.SUN_ANGLE, was -> CityDay.sunAngle());
+    add(layers, level, EnvironmentAttributes.MOON_ANGLE, was -> CityDay.sunAngle() + 180);
+    add(layers, level, EnvironmentAttributes.MOON_PHASE, was -> CityDay.phase());
     // The night's own, as the game has dimmed what it hands over while it rains.
     var night =
         level.registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE)

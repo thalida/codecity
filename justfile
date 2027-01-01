@@ -181,7 +181,7 @@ mc-update profile="CodeCity": mc-pack
 mc-editor-look clicks="Settings": (_mc ":editor:runClientGameTest" ("-Pclick=" + quote(clicks)))
 
 # Tour a repo's city in the real game and save pictures of it to look at.
-mc-look repo="thalida/codecity" only="" save="": (_mc ":mod:runClientGameTest" ("-Plook=" + repo) ("-Ponly=" + only) ("-Psave=" + save))
+mc-look repo="thalida/codecity" only="" save="" shaders="": (_mc ":mod:runClientGameTest" ("-Plook=" + repo) ("-Ponly=" + only) ("-Psave=" + save) ("-Pshaders=" + quote(shaders)))
 
 # Edit the Minecraft building packs in this project, in the game. Never part of what ships.
 mc-editor: (_mc ":editor:runClient")
