@@ -581,7 +581,9 @@ public class CityWorldsGameTest {
     CityStore.Entry entry = TestCities.save(server(helper), "map", "edge-files");
     ServerLevel level = worlds(helper).open(entry);
     CityMapSent sent =
-        CityMaps.of(level.dimension(), worlds(helper).city(level.dimension()).orElseThrow());
+        CityMaps.of(
+            server(helper), level.dimension(),
+            worlds(helper).city(level.dimension()).orElseThrow());
     ByteBuf wire = Unpooled.buffer();
     CityMapSent.CODEC.encode(wire, sent);
     helper.assertValueEqual(CityMapSent.CODEC.decode(wire), sent, "what arrived");

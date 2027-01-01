@@ -1,23 +1,28 @@
 package io.codecity.mod;
 
+import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.pack.Badge;
+import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
+import io.codecity.core.render.CityMap.Kind;
 import io.codecity.core.render.Relief;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import io.codecity.mod.pack.AirNames;
 import io.codecity.mod.pack.Builder;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -52,8 +57,8 @@ public final class CityMaps {
   private static final Map<Integer, Byte> NEAREST = new ConcurrentHashMap<>();
 
   /** Slow for a big city, and the same for everyone who comes to it. */
-  private static final LoadingCache<CityDrawing, CityMap> MAPS =
-      CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(CityMaps::draw));
+  private static final Cache<CityDrawing, CityMap> MAPS =
+      CacheBuilder.newBuilder().weakKeys().build();
   private static final LoadingCache<CityMap, byte[]> PICTURES =
       CacheBuilder.newBuilder().weakKeys().build(CacheLoader.from(CityMaps::paint));
 
@@ -68,20 +73,26 @@ public final class CityMaps {
     return new MapId(FIRST - number);
   }
 
-  static CityMapSent of(ResourceKey<Level> world, CityDrawing drawing) {
-    return new CityMapSent(world, id(world), MAPS.getUnchecked(drawing));
+  static CityMapSent of(
+      MinecraftServer server, ResourceKey<Level> world, CityDrawing drawing) {
+    try {
+      return new CityMapSent(world, id(world), MAPS.get(drawing, () -> draw(server, drawing)));
+    } catch (ExecutionException e) {
+      throw new IllegalStateException("The map can't be drawn", e);
+    }
   }
 
   /** Of a saved city that nobody is in, so nothing big is held on to for it. */
   static CityMap of(MinecraftServer server, City city) {
     var blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
     return draw(
+        server,
         CityDrawing.of(
             city, CodeCityMod.services(server).packs(), new Builder(blocks),
             server.registryAccess()));
   }
 
-  private static CityMap draw(CityDrawing drawing) {
+  private static CityMap draw(MinecraftServer server, CityDrawing drawing) {
     // You can walk past the land that is the city's own, and the map goes along.
     Relief relief = drawing.ground().relief((int) SettingsLoader.mapDistance());
     Map<CityStreet, CityStreets.Entrance> streets = new HashMap<>();
@@ -89,7 +100,23 @@ public final class CityMaps {
     return CityMap.of(
         drawing.city(), drawing.ground().land(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
         s -> streets.containsKey(s) ? era(streets.get(s).badge()) : era(Badge.NONE),
-        s -> streets.containsKey(s) ? streets.get(s).wear() : 0, relief);
+        s -> streets.containsKey(s) ? streets.get(s).wear() : 0,
+        things(server, drawing), relief);
+  }
+
+  /** What else there is in the world that helps someone find their way. */
+  private static List<CityMap.Thing> things(MinecraftServer server, CityDrawing drawing) {
+    List<CityMap.Thing> out = new ArrayList<>();
+    drawing.ground().water().forEach(r -> out.add(new CityMap.Thing(Kind.WATER, r)));
+    drawing.ground().falls().forEach(r -> out.add(new CityMap.Thing(Kind.FALLS, r)));
+    for (CityStreets.Entrance e : drawing.streets().entrances()) {
+      BlockRect at = drawing.gates().get(e.street().street().path());
+      if (at != null) out.add(new CityMap.Thing(Kind.GATE, at, era(e.badge())));
+    }
+    out.add(
+        new CityMap.Thing(Kind.PORTAL, MapRoom.wayBack(server, drawing.city().plaza())));
+    drawing.ground().benches().forEach(b -> out.add(new CityMap.Thing(Kind.BENCH, b.seat())));
+    return out;
   }
 
   private static int era(Badge badge) {

@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, plot_marks, ring, rounded, sector, square, thing, whole
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, thing, whole
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -275,29 +275,6 @@ def avenue_end():
 
 ENDS = pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end)
 
-MARKS = [
-    (4, [(0, 0, 0, "diorite", "plot stone")]),
-    (4, [(0, 0, 0, "diorite_slab[type=bottom]", "plot slab")]),
-    (3, [(0, 0, 0, "diorite_wall", "plot post")]),
-    (3, [(0, 0, 0, "diorite", "plot stone"), (0, 1, 0, "end_rod[facing=up]", "plot light")]),
-    (3, [(0, 0, 0, "lightning_rod[facing=up]", "plot rod")]),
-    (2, [(0, 0, 0, "diorite", "plot stone"), (1, 0, 0, "diorite_slab[type=bottom]", "plot slab")]),
-    (2, [(0, 0, 0, "stone_button[face=floor,facing=north]", "plot pebbles"), (1, 0, 1, "stone_button[face=floor,facing=east]", "plot pebbles")]),
-    *boulders(("diorite", "plot stone"), ("diorite_slab[type=bottom]", "plot slab")),
-]
-
-
-def plot_marks_a():
-    return plot_marks(MARKS, 2)
-
-
-def plot_marks_b():
-    return plot_marks(MARKS, 13)
-
-
-def plot_marks_c():
-    return plot_marks(MARKS, 41)
-
 
 def empty():
     return empty_plot(("smooth_quartz", "door path"), ("smooth_quartz_slab[type=bottom]", "site stones"), ("smooth_stone_slab[type=bottom]", "site step"), ("smooth_quartz", "site post"), ("smooth_quartz_slab[type=bottom]", "site stones"), lambda way: ("end_rod[facing=" + ("east" if way == "x" else "south") + "]", "site rope"), ("light_gray_concrete", "site goods"))
@@ -413,19 +390,11 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | ENDS | pieces(lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | ENDS | pieces(lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 PALE = [("smooth_quartz", 60), ("polished_diorite", 40)], [("smooth_quartz", 20), ("polished_diorite", 35), ("diorite", 45)]
 
 
 ROWS = gem_rows("concrete") | {
-    "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("diorite", 30), ("diorite_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("andesite", 25), ("andesite_slab", 30)]},
-    "plot weeds": {"patch": 1, 0: [("air", 55), ("short_grass", 45)], 50: [("air", 30), ("short_grass", 55), ("fern", 15)], 100: [("short_grass", 50), ("fern", 15), ("moss_carpet", 20), ("dead_bush", 15)]},
-    "plot stone": {"patch": 1, 0: [("diorite", 40), ("calcite", 35), ("light_gray_concrete", 25)], 50: [("diorite", 50), ("calcite", 20), ("andesite", 30)], 100: [("diorite", 30), ("andesite", 45), ("tuff", 25)]},
-    "plot slab": {"patch": 1, 0: [("diorite_slab", 70), ("smooth_quartz_slab", 30)], 50: [("diorite_slab", 70), ("andesite_slab", 30)], 100: [("diorite_slab", 30), ("andesite_slab", 45), ("tuff_slab", 25)]},
-    "plot post": {"patch": 1, 0: ["diorite_wall"], 50: [("diorite_wall", 65), ("andesite_wall", 35)], 100: [("diorite_wall", 30), ("andesite_wall", 45), ("tuff_wall", 25)]},
-    "plot light": {"patch": 1, 0: ["end_rod"], 50: [("end_rod", 45), ("lightning_rod", 55)], 100: ["lightning_rod"]},
-    "plot rod": {"patch": 1, 0: ["lightning_rod"], 50: ["exposed_lightning_rod"], 100: [("weathered_lightning_rod", 50), ("oxidized_lightning_rod", 50)]},
-    "plot pebbles": {"patch": 1, 0: ["stone_button"]},
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
     "site stones": {"patch": 2, 0: ["smooth_quartz_slab"], 50: [("smooth_quartz_slab", 65), ("polished_diorite_slab", 35)], 100: [("smooth_quartz_slab", 25), ("diorite_slab", 75)]},
     "site step": {"patch": 2, 0: ["smooth_stone_slab"], 100: [("smooth_stone_slab", 40), ("andesite_slab", 60)]},

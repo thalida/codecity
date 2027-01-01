@@ -35,13 +35,11 @@ class StreetPlanTest {
                 file("top", "red", 90, 5L)),
             0);
     FolderFacts deep = facts.get("a/b");
-    assertEquals(10L, deep.created());
     assertEquals(10L, deep.edited());
     assertEquals(2, deep.files());
     assertEquals(20L, facts.get("a").edited());
     assertEquals(3, facts.get("a").files());
     assertEquals(1, facts.get("a").folders());
-    assertEquals(5L, facts.get(".").created());
     assertEquals(4, facts.get(".").files());
     assertEquals(2, facts.get(".").folders());
   }
@@ -56,11 +54,8 @@ class StreetPlanTest {
   @Test
   void aStreetIsAsWornAsMostOfItsBuildings() {
     // One fresh building doesn't make an old street new, nor the other way around.
-    FolderFacts old = worn(0.33, 0, 80, 90, 100);
-    assertEquals(90, old.age(), 1e-9);
-    assertEquals(MostCommon.Why.COMMON, old.why());
+    assertEquals(90, worn(0.33, 0, 80, 90, 100).age(), 1e-9);
     assertEquals(0, worn(0.33, 0, 0, 0, 90).age());
-    assertEquals(MostCommon.Why.PARENT, old.empty().why());
     // Of as many fresh as very worn ones it's the fresh ones, and never something in between.
     assertEquals(0, worn(0.33, 0, 100).age());
   }
@@ -68,22 +63,33 @@ class StreetPlanTest {
   @Test
   void buildingsWornAlmostAsMuchPullAStreetTowardsThem() {
     double[] ages = {0, 0, 0, 20, 30, 40, 50};
-    assertEquals(MostCommon.Why.COMMON, worn(0, ages).why());
     assertEquals(0, worn(0, ages).age());
-    FolderFacts mixed = worn(0.6, ages);
-    assertEquals(MostCommon.Why.NEAR, mixed.why());
-    assertEquals(25, mixed.age(), 1e-9);
+    assertEquals(25, worn(0.6, ages).age(), 1e-9);
+  }
+
+  @Test
+  void aStreetWasLeftAloneAsLongAsTheBuildingsThatMakeItWorn() {
+    FolderFacts facts =
+        FolderFacts.of(
+                List.of(
+                    file("a/new", "red", 0, 900L), file("a/one", "red", 80, 100L),
+                    file("a/two", "red", 90, 300L), file("a/unknown", "red", 95, null)),
+                0)
+            .get("a");
+    assertEquals(200L, facts.usual());
+    assertEquals(900L, facts.edited());
+    // A street without files looks like the one it's on, so it says the same.
+    assertEquals(200L, facts.empty().usual());
   }
 
   @Test
   void aCardSaysWhatIsInAFolder() {
-    FolderFacts f = new FolderFacts(30, MostCommon.Why.COMMON, 10L, 20L, 1200, 1);
+    FolderFacts f = new FolderFacts(30, 10L, 20L, 1200, 1);
     assertEquals(List.of("1,200 files", "1 folder"), f.contents());
-    assertEquals(List.of("Edited Jan 21, 1970", "Created Jan 11, 1970"), f.dates(true));
-    assertEquals(List.of("Edited Jan 21, 1970"), f.dates(false));
+    assertEquals(List.of("Edited Jan 21, 1970"), f.dates());
     // One without files looks like the folder it's in, but has nothing to say about its dates.
     assertEquals(List.of("0 files"), f.empty().contents());
-    assertEquals(List.of(), f.empty().dates(true));
+    assertEquals(List.of(), f.empty().dates());
   }
 
   @ParameterizedTest

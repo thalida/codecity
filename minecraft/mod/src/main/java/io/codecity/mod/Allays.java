@@ -20,13 +20,15 @@ import io.codecity.core.tree.Orbit;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.DoubleFunction;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
@@ -68,8 +70,6 @@ public final class Allays {
   private static final int LOOKS_EVERY = 10;
   /** How many more are kept than are drawn, for whoever is quick in between. */
   private static final double SPARE = 1.2;
-  /** How many straight pieces the line along a loop is made of, and one to the next tree. */
-  private static final int PIECES = 96;
   /** The pictures the game's own sparkles go through as they go out. */
   private static final List<Identifier> GLITTER =
       IntStream.rangeClosed(0, 7)
@@ -109,7 +109,9 @@ public final class Allays {
   /** The trees near you that each of their authors can fly to. */
   private static Map<String, List<CityForest.Standing>> rounds = Map.of();
   private static final Map<String, Flyer> FLYERS = new HashMap<>();
-  /** The tree they last came to because someone looked at it, until its own line is gone. */
+  /** Who has flown here before. The first time, each starts by the gem. */
+  private static final Set<String> STARTED = new HashSet<>();
+  /** The tree they last came to because someone looked at it, until nobody does. */
   private static CityForest.Standing called;
   private static double last;
   private static AllayModel model;
@@ -177,6 +179,7 @@ public final class Allays {
     near = List.of();
     rounds = Map.of();
     FLYERS.clear();
+    STARTED.clear();
     AUTHORS.clear();
     SHAPE_OF.clear();
     STANDING.clear();
@@ -306,6 +309,17 @@ public final class Allays {
   private record Left(
       Orbit.Place at, Orbit.Place drift, double born, double lasts, int color, int luck) {}
 
+  /** When someone's allay circled a tree. Until it leaves, nobody knows till when. */
+  private record Visit(CityForest.Standing tree, double from, double till) {
+    private boolean had(CityForest.Standing tree, double when) {
+      return tree.equals(this.tree) && when >= from && when < till;
+    }
+
+    private Visit until(double when) {
+      return new Visit(tree, from, Math.min(till, when));
+    }
+  }
+
   /** Someone's allay, and what it left behind. */
   private static final class Flyer {
     private final String who;
@@ -318,6 +332,8 @@ public final class Allays {
     /** How far it is from where its next sparkle goes. */
     private double due;
     private double came;
+    private Visit visit;
+    private Visit before;
 
     private Flyer(String who, CityForest.Standing tree, Path path, double even, double now) {
       this.who = who;
@@ -325,6 +341,22 @@ public final class Allays {
       luck = new SplittableRandom(who.hashCode());
       at = flight.at();
       came = now;
+      visit = before = new Visit(tree, now, Double.MAX_VALUE);
+    }
+
+    /** Keeps in mind where it has been, as sparkles it brought stay for a moment. */
+    private void visit(double now) {
+      boolean open = visit.till == Double.MAX_VALUE;
+      if (open && flight.isLooping() && visit.tree.equals(flight.tree())) return;
+      visit = visit.until(now);
+      if (!flight.isLooping()) return;
+      before = visit;
+      visit = new Visit(flight.tree(), now, Double.MAX_VALUE);
+    }
+
+    /** Whether it was at a tree at some moment not long ago. */
+    private boolean was(CityForest.Standing tree, double when) {
+      return visit.had(tree, when) || before.had(tree, when);
     }
 
     /** Goes to a tree at once, with a burst of sparkles at both ends that someone can see. */
@@ -335,6 +367,7 @@ public final class Allays {
       flight.put(tree, path.loop, even);
       at = flight.at();
       came = now;
+      visit(now);
       if (seen) burst(look, now);
     }
 
@@ -370,6 +403,7 @@ public final class Allays {
               return p == null ? null : p.loop;
             });
         double when = now - passed + i * each;
+        visit(when);
         at = bobbing(look, when);
         moved = at.minus(was);
         double far = moved.length();
@@ -420,22 +454,6 @@ public final class Allays {
       trail(sparkles, look, now, f, look.trailLight(lit), camera.pos);
     }
     var to = frame.submitNodeCollector();
-    if (look.line() > 0 && look.ring() > 0)
-      to.submitCustomGeometry(
-          frame.poseStack(), RenderTypes.debugQuads(),
-          (p, lines) -> {
-            for (var n : shown) {
-              double lit = Hover.of(n.what());
-              if (lit == 0) continue;
-              for (Path path : paths(n.what(), look)) {
-                int color = ARGB.color((int) (255 * lit * look.ring()), color(path.who));
-                line(p, lines, look, color, t -> path.loop.on(2 * Math.PI * t), camera.pos);
-                Flyer f = FLYERS.get(path.who);
-                var on = f == null ? null : f.flight.way(n.what());
-                if (on != null) line(p, lines, look, color, on, camera.pos);
-              }
-            }
-          });
     Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0));
     Vector3f up = camera.orientation.transform(new Vector3f(0, 1, 0));
     sparkles.forEach(
@@ -454,9 +472,10 @@ public final class Allays {
           Flyer f = FLYERS.get(who);
           if (f != null && clear(look, f, eye) > 0) return;
           // The last one is the nearest.
-          CityForest.Standing tree = trees.getLast();
+          CityForest.Standing tree = STARTED.contains(who) ? trees.getLast() : byGem(trees);
           Path path = path(who, tree, look);
           if (path == null) return;
+          STARTED.add(who);
           if (f == null) FLYERS.put(who, new Flyer(who, tree, path, path.phase, now));
           else f.jump(tree, path, path.phase, look, now, false);
         });
@@ -474,6 +493,16 @@ public final class Allays {
       if (f == null) FLYERS.put(path.who, new Flyer(path.who, tree, path, even, now));
       else f.jump(tree, path, even, look, now, true);
     }
+  }
+
+  /** The tree closest to the gem, or to you where there is none. */
+  private static CityForest.Standing byGem(List<CityForest.Standing> trees) {
+    CityIcons here = IconRenderer.here();
+    if (here == null) return trees.getLast();
+    Vec3 gem = new Vec3(here.gem().x(), here.gem().y(), here.gem().z());
+    return trees.stream()
+        .min(Comparator.comparingDouble(t -> middle(t).distanceToSqr(gem)))
+        .orElseThrow();
   }
 
   /** How much of someone's allay there is to see. */
@@ -575,15 +604,21 @@ public final class Allays {
     }
   }
 
-  /** Sparkles that come and go around a tree, each time somewhere else, for who worked on it. */
+  /**
+   * Sparkles that come and go around a tree, each time somewhere else, for who worked on it. Most
+   * only come while their allay circles it.
+   */
   private static void twinkle(
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now,
       Nearest<CityForest.Standing> tree, double bright, Path path, Vec3 eye) {
     int hue = author(path.who).hue();
+    Flyer flyer = FLYERS.get(path.who);
     for (int i = 0; i < look.left(); i++) {
       double turns = now / look.stay() + path.phase + (double) i / look.left();
       long turn = (long) Math.floor(turns);
       double age = turns - turn;
+      double born = now - age * look.stay();
+      if (!look.stays(i) && (flyer == null || !flyer.was(tree.what(), born))) continue;
       long own = tree.what().tree().seed() * 31 + path.who.hashCode();
       SplittableRandom luck = new SplittableRandom(own * 31 + turn * look.left() + i);
       Orbit.Place on = path.loop.on(luck.nextDouble(2 * Math.PI));
@@ -614,36 +649,6 @@ public final class Allays {
     Identifier picture = look.shapes() ? SHAPES : GLITTER.get(step);
     out.computeIfAbsent(picture, k -> new ArrayList<>())
         .add(new Sparkle(at, half, ARGB.color(clear, own), look.shapes() ? shape(who) : WHOLE));
-  }
-
-  /** The line along a path, where it is from 0, its start, to 1, its end. */
-  private static void line(
-      PoseStack.Pose p, VertexConsumer to, AllayLook look, int color,
-      DoubleFunction<Orbit.Place> path, Vec3 eye) {
-    Vector3f was = from(path.apply(0), eye);
-    Vector3f wasOut = side(path, 0, was, look, eye);
-    for (int i = 1; i <= PIECES; i++) {
-      double at = (double) i / PIECES;
-      Vector3f now = from(path.apply(at), eye);
-      Vector3f out = side(path, at, now, look, eye);
-      for (Vector3f v :
-          new Vector3f[] {
-            new Vector3f(was).sub(wasOut), new Vector3f(was).add(wasOut),
-            new Vector3f(now).add(out), new Vector3f(now).sub(out)
-          }) to.addVertex(p, v.x, v.y, v.z).setColor(color);
-      was = now;
-      wasOut = out;
-    }
-  }
-
-  /** From the middle of the line to its edge, across what the eye sees of it. */
-  private static Vector3f side(
-      DoubleFunction<Orbit.Place> path, double at, Vector3f spot, AllayLook look, Vec3 eye) {
-    double step = 1.0 / PIECES;
-    Vector3f along = from(path.apply(at + step), eye).sub(from(path.apply(at - step), eye));
-    double thick = look.line() * look.grows(spot.length());
-    Vector3f across = along.cross(spot);
-    return across.lengthSquared() == 0 ? across : across.normalize((float) thick / 2);
   }
 
   private static void square(

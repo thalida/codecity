@@ -21,7 +21,7 @@ class CityMapTest {
   void noTwoRoadsLieOverEachOther() {
     City city = CityFactoryTest.city("weighted-2000");
     List<CityMap.Street> roads =
-        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 0, null).streets();
+        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 0, List.of(), null).streets();
     assertEquals(city.streets().size(), roads.size());
     for (CityMap.Street a : roads) {
       assertTrue(a.at().area() > 0, a.name());

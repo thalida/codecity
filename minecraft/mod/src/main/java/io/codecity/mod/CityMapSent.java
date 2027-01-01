@@ -44,6 +44,13 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
   private static final StreamCodec<ByteBuf, CityMap.Tree> TREE =
       StreamCodec.composite(
           RECT, CityMap.Tree::at, ByteBufCodecs.INT, CityMap.Tree::color, CityMap.Tree::new);
+  private static final StreamCodec<ByteBuf, CityMap.Thing> THING =
+      StreamCodec.composite(
+          ByteBufCodecs.idMapper(i -> CityMap.Kind.values()[i], CityMap.Kind::ordinal),
+          CityMap.Thing::kind,
+          RECT, CityMap.Thing::at,
+          ByteBufCodecs.INT, CityMap.Thing::era,
+          CityMap.Thing::new);
   private static final StreamCodec<ByteBuf, Relief> RELIEF =
       StreamCodec.composite(
           ByteBufCodecs.INT, Relief::west,
@@ -60,6 +67,7 @@ public record CityMapSent(ResourceKey<Level> world, MapId id, CityMap map)
           ByteBufCodecs.collection(ArrayList::new, STREET), CityMap::streets,
           ByteBufCodecs.collection(ArrayList::new, HOUSE), CityMap::houses,
           ByteBufCodecs.collection(ArrayList::new, TREE), CityMap::trees,
+          ByteBufCodecs.collection(ArrayList::new, THING), CityMap::things,
           RELIEF, CityMap::relief,
           CityMap::new);
 

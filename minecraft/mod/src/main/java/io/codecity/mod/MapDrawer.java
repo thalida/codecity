@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.CityMap;
-import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
 import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.SettingsLoader;
@@ -14,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.ToDoubleFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -40,7 +38,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
 
-/** Draws a city's map in place of its small picture: a page that fills in where you have been. */
+/** Draws a city's map in place of the small picture the game has of it. */
 @Environment(EnvType.CLIENT)
 public final class MapDrawer {
   private static final Identifier WHITE = CodeCityMod.id("textures/white.png");
@@ -89,32 +87,18 @@ public final class MapDrawer {
   private static final int FRIENDS = 7;
   private static final int YOURS = 9;
 
-  private static final double RISES_IN = 0.9;
-
   private static final Map<MapId, CityMapSent> CITIES = new HashMap<>();
-  private static final Map<ResourceKey<Level>, Explored> EXPLORED = new HashMap<>();
-  private static final Map<Long, Double> FOUND = new HashMap<>();
 
   private MapDrawer() {}
 
   static void start() {
     ClientPlayNetworking.registerGlobalReceiver(
         CityMapSent.TYPE, (map, context) -> CITIES.put(map.id(), map));
-    ClientPlayNetworking.registerGlobalReceiver(
-        ExploredSent.TYPE,
-        (sent, context) -> {
-          EXPLORED.computeIfAbsent(sent.world(), w -> new Explored()).add(sent.squares());
-          if (!sent.now()) return;
-          FOUND.values().removeIf(at -> now() - at > RISES_IN);
-          sent.squares().forEach(s -> FOUND.put(s, now()));
-        });
     // Another world's cities have the same numbers.
     ClientPlayConnectionEvents.DISCONNECT.register(
         (connection, mc) -> {
           CITIES.clear();
           MapGround.forget();
-          EXPLORED.clear();
-          FOUND.clear();
         });
   }
 
@@ -152,22 +136,19 @@ public final class MapDrawer {
     Vec3 you = mc.player.getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
     MapView all = MapView.whole(city, SIZE);
     MapView view = inFrame || !here ? all : held(all, you);
-    Explored explored = explored(sent.world());
     double now = now();
     MapLabels labels = SettingsLoader.mapLabels(inFrame || !here ? 1 : above(you));
     MapMarks.Zoom zoom =
         here && !inFrame ? MapMarks.zoom(view, all, above(you)) : new MapMarks.Zoom(all.blocks(), 1);
     MapMarks marks =
         inFrame ? MapMarks.onWall(city, zoom, SIZE) : MapMarks.held(city, zoom, SIZE, now);
-    ToDoubleFunction<CityMap.House> up =
-        h -> explored.has(h.x(), h.z()) ? risen(h, now) : 0;
 
     page(pose, out, inFrame);
     pose.translate(MARGIN, MARGIN, 0);
-    Consumer<Drawing> add = city(city, view, explored, up, now, labels, marks, pose, out, inFrame);
+    Consumer<Drawing> add = city(city, view, now, labels, marks, pose, out, inFrame);
     if (here && !inFrame && SettingsLoader.mapShowsFriends()) friends(add, pose, out, view);
     if (here && !inFrame) you(pose, out, view, you, mc.player.getYRot());
-    title(city, explored, pose, out);
+    title(city, pose, out);
   }
 
   /**
@@ -177,7 +158,7 @@ public final class MapDrawer {
    * @param dots how many of the picture's dots one of the map's is across
    */
   static void picture(
-      CityMap city, MapView view, Explored explored, boolean big, double dots, PoseStack pose,
+      CityMap city, MapView view, boolean big, double dots, PoseStack pose,
       SubmitNodeCollector out) {
     MapView all = MapView.whole(city, SIZE);
     double above = above(view, all);
@@ -187,10 +168,8 @@ public final class MapDrawer {
             .legible(Minecraft.getInstance().font.lineHeight / dots);
     page(pose, out, false);
     pose.translate(MARGIN, MARGIN, 0);
-    city(
-        city, view, explored, h -> explored.has(h.x(), h.z()) ? 1 : 0, 0,
-        labels(above, big), marks, pose, out, true);
-    if (big) title(city, explored, pose, out);
+    city(city, view, 0, labels(above, big), marks, pose, out, true);
+    if (big) title(city, pose, out);
   }
 
   private static MapLabels labels(double above, boolean big) {
@@ -201,13 +180,6 @@ public final class MapDrawer {
   static CityMap city(ResourceKey<Level> world) {
     CityMapSent sent = CITIES.get(CityMaps.id(world));
     return sent == null ? null : sent.map();
-  }
-
-  /** What of a city is on its map. */
-  static Explored explored(ResourceKey<Level> world) {
-    return SettingsLoader.mapReveal() == 0
-        ? Explored.EVERYTHING
-        : EXPLORED.getOrDefault(world, new Explored());
   }
 
   /** Where on a map's page something in the city is, in the map's dots. */
@@ -224,9 +196,8 @@ public final class MapDrawer {
 
   /** The city itself with its marks. @return adds more to the same map */
   private static Consumer<Drawing> city(
-      CityMap city, MapView view, Explored explored, ToDoubleFunction<CityMap.House> up,
-      double now, MapLabels labels, MapMarks marks, PoseStack pose, SubmitNodeCollector out,
-      boolean inFrame) {
+      CityMap city, MapView view, double now, MapLabels labels, MapMarks marks, PoseStack pose,
+      SubmitNodeCollector out, boolean inFrame) {
     double tall = SettingsLoader.mapTallness();
     Consumer<Drawing> add =
         d ->
@@ -239,7 +210,7 @@ public final class MapDrawer {
                             PART,
                             () ->
                                 d.what.accept(
-                                    new MapPage(at, to, city, view, explored, up, now,
+                                    new MapPage(at, to, city, view, now,
                                         SettingsLoader.mapColors(), SettingsLoader.mapAging(),
                                         labels.quiet()))));
     add.accept(
@@ -305,25 +276,6 @@ public final class MapDrawer {
     return x * x * (3 - 2 * x);
   }
 
-  /** Buildings you have just come near spring up, a little too far at first. */
-  private static double risen(CityMap.House h, double now) {
-    Double found = FOUND.get(Explored.square(h.x(), h.z()));
-    double t = found == null ? 1 : Math.clamp((now - found) / RISES_IN, 0.01, 1);
-    double left = t - 1;
-    return t == 1 ? 1 : 1 + 2.7 * left * left * left + 1.7 * left * left;
-  }
-
-  /** Counting a big city's files takes too long to do for every picture. */
-  private record Share(CityMap city, Explored explored, int size, double share) {}
-
-  private static Share share = new Share(null, null, 0, 0);
-
-  private static double share(CityMap city, Explored explored) {
-    if (share.city != city || share.explored != explored || share.size != explored.size())
-      share = new Share(city, explored, explored.size(), explored.share(city));
-    return share.share;
-  }
-
   /** The game's own page, as bright as the rest of the map. */
   private static void page(PoseStack pose, SubmitNodeCollector out, boolean inFrame) {
     int whole = MapRenderer.WIDTH;
@@ -334,7 +286,7 @@ public final class MapDrawer {
     out.submitCustomGeometry(
         pose, RenderTypes.text(PAGE),
         (at, to) ->
-            new MapPage(at, to, null, null, null, null, 0, null, null, 0)
+            new MapPage(at, to, null, null, 0, null, null, 0)
                 .picture(
                     part, whole / 2.0, whole / 2.0, half, MapPage.STEP, tint, 0));
   }
@@ -415,16 +367,13 @@ public final class MapDrawer {
     pose.popPose();
   }
 
-  /** The city's name and how much of it you have found, under the city. */
-  private static void title(
-      CityMap city, Explored explored, PoseStack pose, SubmitNodeCollector out) {
+  /** The city's name, under the city. */
+  private static void title(CityMap city, PoseStack pose, SubmitNodeCollector out) {
     Font font = Minecraft.getInstance().font;
-    long found = (long) (share(city, explored) * 100);
-    String text = city.name() + (found == 100 ? "" : "  " + found + "% explored");
-    double size = Math.min(TITLE / font.lineHeight, SIZE / font.width(text));
+    double size = Math.min(TITLE / font.lineHeight, SIZE / font.width(city.name()));
     pose.pushPose();
     pose.translate(SIZE / 2, SIZE + MARGIN / 2 + 0.6, 6 * MapPage.STEP);
-    write(pose, out, NAMES, text, size, Font.DisplayMode.POLYGON_OFFSET, 1);
+    write(pose, out, NAMES, city.name(), size, Font.DisplayMode.POLYGON_OFFSET, 1);
     pose.popPose();
   }
 

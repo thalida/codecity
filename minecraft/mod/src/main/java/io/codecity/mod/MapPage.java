@@ -5,38 +5,37 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
-import io.codecity.core.render.Explored;
+import io.codecity.core.render.CityMap.Kind;
 import io.codecity.core.render.MapView;
 import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.AgeFade;
 import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.EnumSet;
 import java.util.List;
-import java.util.function.DoublePredicate;
-import java.util.function.ToDoubleFunction;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 
 /**
- * Draws a city on a map's page. What you have not been near is a faint sketch; the rest is painted,
- * and its buildings stand up from the page.
+ * Draws a city on a map's page, with buildings that stand up from it.
  *
- * @param up how far a house has risen, from 0 where nobody has been to 1
  * @param fade how a building shows its age
  * @param quiet how much buildings fade into the ground, from 0 to 1
  */
 @Environment(EnvType.CLIENT)
 record MapPage(
-    PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, Explored explored,
-    ToDoubleFunction<CityMap.House> up, double seconds, MapColors colors,
-    AgeFade fade, double quiet) {
+    PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, double seconds,
+    MapColors colors, AgeFade fade, double quiet) {
   /** Minecraft's own step between what lies over what on a map. */
   static final float STEP = -0.01f;
 
   private static final int WHITE = 0xFFFFFFFF;
+  /** How many blocks across a square of grass is. */
+  private static final int SQUARE = 16;
   private static final double LINE = 0.35;
   /** How many steps the light around a street goes out in. */
   private static final int RINGS = 3;
@@ -52,6 +51,7 @@ record MapPage(
   void ground() {
     if (colors.night()) hills();
     else land();
+    things(EnumSet.of(Kind.WATER, Kind.FALLS));
     for (CityMap.Street s : city.streets()) road(s, color(s));
     if (colors.night()) for (CityMap.Tree t : city.trees()) tree(t);
     view.of(city.plaza())
@@ -67,6 +67,27 @@ record MapPage(
               edge(b, grow(b, LINE), color, true);
               flat(b, 4.2f * STEP, color);
             });
+    things(EnumSet.of(Kind.GATE, Kind.PORTAL, Kind.BENCH));
+  }
+
+  private void things(Set<Kind> kinds) {
+    MapColors.Things as = colors.things();
+    double small = colors.small(view.blocks());
+    for (CityMap.Thing t : city.things()) {
+      if (!kinds.contains(t.kind())) continue;
+      if (small == 0 && t.kind() == Kind.BENCH) continue;
+      view.of(t.at())
+          .ifPresent(
+              b -> {
+                switch (t.kind()) {
+                  case WATER -> flat(b, 2.3f * STEP, as.water());
+                  case FALLS -> flat(b, 2.3f * STEP, as.falls());
+                  case GATE -> flat(b, 4.3f * STEP, colors.gate(colors.road(t.era())));
+                  case PORTAL -> flat(b, 4.3f * STEP, as.portal());
+                  case BENCH -> flat(b, 4.3f * STEP, ARGB.color((int) (255 * small), as.bench()));
+                }
+              });
+    }
   }
 
   /** A street's color for its era, duller the more worn it is, like a building's. */
@@ -91,8 +112,6 @@ record MapPage(
 
   /** A commit's tree from above: round leaves, lit from one side. */
   private void tree(CityMap.Tree t) {
-    if (!explored.has((t.at().minX() + t.at().maxX()) / 2.0, (t.at().minZ() + t.at().maxZ()) / 2.0))
-      return;
     view.of(t.at())
         .ifPresent(
             b -> {
@@ -115,37 +134,37 @@ record MapPage(
     flat(new MapView.Box(b.left(), b.top() + y, b.right(), b.bottom() - y), z, color);
   }
 
-  /** Washes grass over every square someone has been near, a row at a time. */
+  /** Grass in two greens, a row of squares at a time. */
   private void land() {
     double half = view.blocks() / 2;
-    int side = Explored.SQUARE;
     BlockRect all = city.land();
     int west = square(Math.max(all.minX(), view.x() - half));
     int east = square(Math.min(all.maxX(), view.x() + half) - 1);
     int north = square(Math.max(all.minZ(), view.z() - half));
     int south = square(Math.min(all.maxZ(), view.z() + half) - 1);
-    double near = detail(side * view.size() / view.blocks());
+    double near = detail(SQUARE * view.size() / view.blocks());
     int mown = ARGB.srgbLerp((float) near, colors.grass(), colors.mown());
     for (int row = north; row <= south; row++) {
-      double z = (row + 0.5) * side;
-      int top = row * side;
-      for (int c = west + (west + row & 1); near > 0 && c <= east; c += 2)
-        if (seen((c + 0.5) * side, z))
-          view.of(new BlockRect(c * side, top, c * side + side, top + side))
-              .ifPresent(b -> flat(b, 2.5f * STEP, mown));
-      runs(
-          west, east, c -> seen((c + 0.5) * side, z),
-          (from, till, seen) -> {
-            if (seen)
-              view.of(new BlockRect(from * side, top, till * side, top + side))
-                  .ifPresent(b -> flat(b, 2 * STEP, colors.grass()));
-          });
+      int from = west;
+      for (int c = west; c <= east; c++) {
+        boolean here = isLand(c, row);
+        if (here && near > 0 && (c + row & 1) == 0)
+          view.of(squares(c, c + 1, row)).ifPresent(b -> flat(b, 2.5f * STEP, mown));
+        // Neighbors that are alike are joined, so there is less to draw.
+        if (c < east && isLand(c + 1, row) == here) continue;
+        if (here)
+          view.of(squares(from, c + 1, row)).ifPresent(b -> flat(b, 2 * STEP, colors.grass()));
+        from = c + 1;
+      }
     }
   }
 
-  /** Whether there is land here that someone has been near. */
-  private boolean seen(double x, double z) {
-    return city.relief().has(x, z) && explored.has(x, z);
+  private boolean isLand(int column, int row) {
+    return city.relief().has((column + 0.5) * SQUARE, (row + 0.5) * SQUARE);
+  }
+
+  private static BlockRect squares(int from, int till, int row) {
+    return new BlockRect(from * SQUARE, row * SQUARE, till * SQUARE, (row + 1) * SQUARE);
   }
 
   /** The world's own land, in patches that are lighter the higher it is. */
@@ -161,8 +180,8 @@ record MapPage(
       int top = city.relief().north() + row * cell;
       int from = west;
       for (int c = west; c <= east; c++) {
-        int color = land(ground, c, row);
-        if (c < east && land(ground, c + 1, row) == color) continue;
+        int color = ground.color(c, row);
+        if (c < east && ground.color(c + 1, row) == color) continue;
         int left = city.relief().west();
         if (color != 0)
           view.of(new BlockRect(left + from * cell, top, left + (c + 1) * cell, top + cell))
@@ -172,78 +191,29 @@ record MapPage(
     }
   }
 
-  /** @return 0 where nobody has been near */
-  private int land(MapGround ground, int column, int row) {
-    double x = city.relief().west() + (column + 0.5) * ground.cell();
-    double z = city.relief().north() + (row + 0.5) * ground.cell();
-    return explored.has(x, z) ? ground.color(column, row) : 0;
-  }
-
   private static int square(double at) {
-    return (int) Math.floor(at / Explored.SQUARE);
-  }
-
-  private interface Run {
-    void draw(int from, int till, boolean seen);
-  }
-
-  /** Joins neighbors that are alike, so there is less to draw. */
-  private static void runs(int first, int last, DoublePredicate seen, Run run) {
-    int from = first;
-    for (int at = first; at <= last; at++) {
-      boolean now = seen.test(at);
-      if (at < last && seen.test(at + 1) == now) continue;
-      run.draw(from, at + 1, now);
-      from = at + 1;
-    }
+    return (int) Math.floor(at / SQUARE);
   }
 
   private void road(CityMap.Street s, int color) {
-    BlockRect r = s.at();
-    if (view.of(r).isEmpty()) return;
-    int side = Explored.SQUARE;
-    double middle = s.along() ? (r.minZ() + r.maxZ()) / 2.0 : (r.minX() + r.maxX()) / 2.0;
-    int start = s.along() ? r.minX() : r.minZ();
-    int end = s.along() ? r.maxX() : r.maxZ();
-    runs(
-        square(start), square(end - 1),
-        c -> {
-          double at = (c + 0.5) * side;
-          return s.along() ? explored.has(at, middle) : explored.has(middle, at);
-        },
-        (from, till, seen) -> {
-          int a = Math.max(start, from * side);
-          int b = Math.min(end, till * side);
-          BlockRect part =
-              s.along()
-                  ? new BlockRect(a, r.minZ(), b, r.maxZ())
-                  : new BlockRect(r.minX(), a, r.maxX(), b);
-          view.of(part)
-              .ifPresent(
-                  on -> {
-                    MapView.Box wide =
-                        s.along()
-                            ? new MapView.Box(
-                                on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
-                            : new MapView.Box(
-                                on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
-                    if (seen) edge(on, wide, color, s.along());
-                    else flat(wide, 3 * STEP, colors.sketch());
-                    flat(on, 4 * STEP, seen || !colors.night() ? color : colors.unseen());
-                  });
-        });
+    view.of(s.at())
+        .ifPresent(
+            on -> {
+              MapView.Box line =
+                  s.along()
+                      ? new MapView.Box(
+                          on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
+                      : new MapView.Box(
+                          on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
+              edge(on, line, color, s.along());
+              flat(on, 4 * STEP, color);
+            });
   }
 
   /** Every house that's on the page, from the north so nearer ones cover farther ones. */
   void houses(double tall) {
     for (CityMap.House h : city.houses())
-      view.of(h.at())
-          .ifPresent(
-              b -> {
-                double risen = up.applyAsDouble(h);
-                if (risen == 0) sketch(b);
-                else house(h, inset(b), rise(h, tall) * risen);
-              });
+      view.of(h.at()).ifPresent(b -> house(h, inset(b), rise(h, tall)));
   }
 
   /** How high a house stands on the page. Tall ones are held back, or they would hide the rest. */
@@ -262,26 +232,6 @@ record MapPage(
   /** How much small things show on something this wide, from 0 to 1, so they never pop up. */
   private static double detail(double wide) {
     return Math.clamp(2 * (wide / ROOM_FOR_DETAIL - 1), 0, 1);
-  }
-
-  private void sketch(MapView.Box on) {
-    MapView.Box b = inset(on);
-    if (Math.min(b.right() - b.left(), b.bottom() - b.top()) < ROOM_FOR_DETAIL / 2) {
-      flat(b, 5 * STEP, colors.unseen());
-      return;
-    }
-    flat(
-        new MapView.Box(b.left(), b.top(), b.right(), b.top() + LINE), 5 * STEP,
-        colors.sketch());
-    flat(
-        new MapView.Box(b.left(), b.bottom() - LINE, b.right(), b.bottom()), 5 * STEP,
-        colors.sketch());
-    flat(
-        new MapView.Box(b.left(), b.top(), b.left() + LINE, b.bottom()), 5 * STEP,
-        colors.sketch());
-    flat(
-        new MapView.Box(b.right() - LINE, b.top(), b.right(), b.bottom()), 5 * STEP,
-        colors.sketch());
   }
 
   private void house(CityMap.House h, MapView.Box b, double high) {
@@ -334,7 +284,6 @@ record MapPage(
   void icons(List<MapMarks.Shown<MapView.Icon>> icons, double tall, double badge, float over) {
     for (MapMarks.Shown<MapView.Icon> i : icons) {
       CityMap.House h = i.what().house();
-      if (up.applyAsDouble(h) != 1) continue;
       double x = view.x(h.x());
       double y = view.y(h.z()) - lean(h, tall, view);
       float shown = (float) (i.lit() * view.within(x, y, i.size()));

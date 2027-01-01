@@ -1,9 +1,43 @@
 package io.codecity.core.render;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /** Ground covered in blocks. The max edges are not included. */
 public record BlockRect(int minX, int minZ, int maxX, int maxZ) {
   public boolean contains(int x, int z) {
     return x >= minX && x < maxX && z >= minZ && z < maxZ;
+  }
+
+  /** The same ground as so many single blocks, in far fewer pieces that don't overlap. */
+  public static List<BlockRect> joined(Collection<BlockRect> blocks) {
+    List<BlockRect> rows = new ArrayList<>();
+    for (BlockRect b :
+        blocks.stream()
+            .distinct()
+            .sorted(Comparator.comparingInt(BlockRect::minZ).thenComparingInt(BlockRect::minX))
+            .toList()) {
+      BlockRect last = rows.isEmpty() ? null : rows.getLast();
+      if (last != null && last.minZ == b.minZ && last.maxX == b.minX)
+        rows.set(rows.size() - 1, last.union(b));
+      else rows.add(b);
+    }
+    // Rows that are as wide as the one north of them go together with it.
+    Map<BlockRect, BlockRect> open = new HashMap<>();
+    List<BlockRect> out = new ArrayList<>();
+    for (BlockRect row : rows) {
+      BlockRect over =
+          open.remove(new BlockRect(row.minX, row.minZ - 1, row.maxX, row.minZ));
+      if (over != null) out.remove(over);
+      BlockRect all = over == null ? row : over.union(row);
+      out.add(all);
+      open.put(row, all);
+    }
+    return out;
   }
 
   public long area() {

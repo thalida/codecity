@@ -66,10 +66,25 @@ class FileFactsTest {
   }
 
   @Test
+  void aStreetsCardSaysHowLongThatWasOnAverage() {
+    LocalDate today = LocalDate.of(2026, 5, 4);
+    assertEquals(
+        "avg 2 years without edits", FileFacts.average(today.toEpochDay() - 800, today));
+    assertEquals("edited today", FileFacts.average(today.toEpochDay(), today));
+    assertNull(FileFacts.average(null, today));
+  }
+
+  @Test
+  void aMergeCanChangeNoFiles() {
+    assertEquals("no files changed", FileFacts.changed(0));
+    assertEquals("edited 1 file", FileFacts.changed(1));
+  }
+
+  @Test
   void whatNobodyKnowsIsNeverAZero() {
     assertEquals(List.of("size unknown"), file(null, null, null, null).contents());
-    assertEquals(List.of("Created Mar 1, 2024"), file(1L, 1, null, null).dates(false));
-    assertEquals(List.of(), FileFacts.UNKNOWN.dates(true));
+    assertEquals(List.of("Created Mar 1, 2024"), file(1L, 1, null, null).dates());
+    assertEquals(List.of(), FileFacts.UNKNOWN.dates());
     assertNull(FileFacts.age(commit(null), LocalDate.EPOCH));
   }
 

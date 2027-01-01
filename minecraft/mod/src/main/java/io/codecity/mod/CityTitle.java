@@ -21,7 +21,6 @@ public final class CityTitle {
   private static final int EDGE = 16;
   /** Where the middle of the name is, as a share of the screen, clear of what you look at. */
   private static final double DOWN = 0.36;
-  private static final int UNDER = 8;
   /** Text the game would have to draw nearly clear it draws solid. */
   private static final int FAINTEST = 8;
 
@@ -93,11 +92,6 @@ public final class CityTitle {
     g.pose().scale((float) dot, (float) dot);
     letters(g, letters, name, new LetterColors(letters, name, SettingsLoader.gem(), moved), solid);
     g.pose().popMatrix();
-    if (!look.about()) return;
-    g.centeredText(
-        mc.font, about(shown), g.guiWidth() / 2,
-        (int) (top + dot * (letters.dots().length + name.deep())) + UNDER,
-        ARGB.color(solid, 0xFFFFFF));
   }
 
   /** The dark edge, the letters' own undersides, then their fronts. */
@@ -127,14 +121,5 @@ public final class CityTitle {
     if (letters.has(x, row)) return false;
     for (int up = 0; up <= deep; up++) if (letters.edged(x, row - up)) return true;
     return false;
-  }
-
-  private static String about(CityIcons city) {
-    return many(city.icons().size(), "file") + " \u00b7 "
-        + many(Math.max(0, city.streets().size() - 1), "folder");
-  }
-
-  private static String many(int count, String what) {
-    return String.format("%,d %s%s", count, what, count == 1 ? "" : "s");
   }
 }

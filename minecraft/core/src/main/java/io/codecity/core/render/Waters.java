@@ -122,6 +122,15 @@ public final class Waters {
     return out;
   }
 
+  /** Water that falls off the edge. */
+  List<BlockRect> falls() {
+    List<BlockRect> out = new ArrayList<>();
+    columns.forEach((key, c) -> {
+      if (c.falling) out.add(new BlockRect(x(key), z(key), x(key) + 1, z(key) + 1));
+    });
+    return out;
+  }
+
   /** Tries to find room for each in its own part of the island, a little narrower every time. */
   private void around(SplittableRandom random, int many, boolean stream) {
     double turned = random.nextDouble();

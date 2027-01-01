@@ -45,7 +45,6 @@ public final class CodeCityMod implements ModInitializer {
   public record Services(
       MinecraftServer server,
       CityStore cities,
-      ExploredStore explored,
       ExploredStore walked,
       CityLoader loader,
       CityWorlds worlds,
@@ -87,8 +86,6 @@ public final class CodeCityMod implements ModInitializer {
         .registerLarge(CityForest.TYPE, CityForest.CODEC, CityIcons.MOST_BYTES);
     PayloadTypeRegistry.clientboundPlay()
         .registerLarge(CityMapSent.TYPE, CityMapSent.CODEC, CityIcons.MOST_BYTES);
-    PayloadTypeRegistry.clientboundPlay()
-        .registerLarge(ExploredSent.TYPE, ExploredSent.CODEC, CityIcons.MOST_BYTES);
     ServerLifecycleEvents.SERVER_STARTING.register(server -> services = start(server));
     ServerLifecycleEvents.SERVER_STARTED.register(server -> {
           services(server).worlds().openLeft();
@@ -98,12 +95,10 @@ public final class CodeCityMod implements ModInitializer {
         server -> {
           services(server).loader().close();
           services(server).cities().close();
-          services(server).explored().save();
           services(server).walked().save();
         });
     ServerLifecycleEvents.AFTER_SAVE.register(
         (server, flush, force) -> {
-          services(server).explored().save();
           services(server).walked().save();
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> services = null);
@@ -150,7 +145,6 @@ public final class CodeCityMod implements ModInitializer {
     return new Services(
         server,
         cities,
-        new ExploredStore(dir, "explored"),
         new ExploredStore(dir, "walked"),
         new CityLoader(codeCity(), LOADS_AT_ONCE, styles),
         new CityWorlds(server, cities, packs),

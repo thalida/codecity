@@ -6,7 +6,6 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
-import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
@@ -66,8 +65,7 @@ public record CityIcons(
   private static final StreamCodec<ByteBuf, FolderFacts> FOLDER_FACTS =
       StreamCodec.composite(
           ByteBufCodecs.DOUBLE, FolderFacts::age,
-          ByteBufCodecs.idMapper(i -> Why.values()[i], Why::ordinal), FolderFacts::why,
-          known(ByteBufCodecs.VAR_LONG), FolderFacts::created,
+          known(ByteBufCodecs.VAR_LONG), FolderFacts::usual,
           known(ByteBufCodecs.VAR_LONG), FolderFacts::edited,
           ByteBufCodecs.VAR_INT, FolderFacts::files,
           ByteBufCodecs.VAR_INT, FolderFacts::folders,
@@ -171,11 +169,11 @@ public record CityIcons(
    * @param why what made a street the style it is, or empty
    * @param wear how worn it looks, from 0 (as new) to 100
    */
-  public record Looks(Badge badge, String why, double wear) {}
+  public record Looks(Badge badge, Integer edits, double wear) {}
 
   private static final StreamCodec<ByteBuf, Looks> LOOKS =
       StreamCodec.composite(
-          BADGE, Looks::badge, ByteBufCodecs.STRING_UTF8, Looks::why, ByteBufCodecs.DOUBLE,
+          BADGE, Looks::badge, known(ByteBufCodecs.VAR_INT), Looks::edits, ByteBufCodecs.DOUBLE,
           Looks::wear, Looks::new);
 
   /**
@@ -435,7 +433,7 @@ public record CityIcons(
         (float) e.out(), own.name(),
         (from == null ? own : from).name(), (float) way,
         own.path(), e.street().road(), CityBuildings.STREET, e.street().facts(), e.air(),
-        new Looks(e.badge(), e.why(), e.wear()));
+        new Looks(e.badge(), e.edits(), e.wear()));
   }
 
   private static Icon icon(CityBuilding b, CityBuildings buildings) {

@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import boulders, city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, low_gate, mossy, paved as road, pieces, plot, plot_marks, ring, Road, rounded, sector, Side, square, thing, toward
+from streets import city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, low_gate, mossy, paved as road, pieces, plot, ring, Road, rounded, sector, Side, square, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -477,29 +477,6 @@ def pot():
 
 
 THINGS = pieces(barrel, bale, pot)
-MARKS = [
-    (4, [(0, 0, 0, "cobblestone", "plot stone")]),
-    (4, [(0, 0, 0, "cobblestone_slab[type=bottom]", "plot slab")]),
-    (3, [(0, 0, 0, "cobblestone_wall", "plot post")]),
-    (2, [(0, 0, 0, "cobblestone", "plot stone"), (0, 1, 0, "cobblestone_slab[type=bottom]", "plot slab")]),
-    (2, [(0, 0, 0, "cobblestone", "plot stone"), (1, 0, 0, "cobblestone_slab[type=bottom]", "plot slab")]),
-    (1, [(0, 0, 0, "cobblestone", "plot stone"), (0, 1, 0, "cobblestone_wall", "plot post"), (1, 0, 1, "cobblestone_slab[type=bottom]", "plot slab")]),
-    (3, [(0, 0, 0, "spruce_fence", "plot stake")]),
-    (2, [(0, 0, 0, "stone_button[face=floor,facing=north]", "plot pebbles"), (1, 0, 1, "stone_button[face=floor,facing=east]", "plot pebbles")]),
-    *boulders(("cobblestone", "plot stone"), ("cobblestone_slab[type=bottom]", "plot slab")),
-]
-
-
-def plot_marks_a():
-    return plot_marks(MARKS, 3)
-
-
-def plot_marks_b():
-    return plot_marks(MARKS, 11)
-
-
-def plot_marks_c():
-    return plot_marks(MARKS, 29)
 
 
 def empty():
@@ -624,19 +601,12 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
+PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
 ROWS = gem_rows("concrete_powder") | {
     "gem middle": {50: [("calcite", 75), ("diorite", 25)], 100: [("calcite", 30), ("diorite", 70)]},
     "pot": {"patch": 1, 50: [("potted_poppy", 40), ("potted_fern", 60)], 100: [("potted_fern", 30), ("potted_dead_bush", 70)]},
-    "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("cobblestone", 25), ("andesite_slab", 20), ("stone_slab", 15)], 100: [("air", 10), ("short_grass", 30), ("mossy_cobblestone", 30), ("mossy_cobblestone_slab", 30)]},
-    "plot weeds": {"patch": 1, 0: [("air", 45), ("short_grass", 30), ("fern", 15), ("oxeye_daisy", 10)], 50: [("air", 25), ("short_grass", 35), ("fern", 25), ("moss_carpet", 15)], 100: [("short_grass", 25), ("fern", 30), ("moss_carpet", 25), ("dead_bush", 8), ("brown_mushroom", 12)]},
-    "plot stone": {"patch": 1, 0: [("cobblestone", 40), ("andesite", 30), ("stone", 30)], 50: [("cobblestone", 25), ("andesite", 30), ("mossy_cobblestone", 45)], 100: [("andesite", 20), ("mossy_cobblestone", 80)]},
-    "plot slab": {"patch": 1, 0: [("cobblestone_slab", 40), ("andesite_slab", 30), ("stone_slab", 30)], 50: [("cobblestone_slab", 30), ("andesite_slab", 25), ("mossy_cobblestone_slab", 45)], 100: [("andesite_slab", 20), ("mossy_cobblestone_slab", 80)]},
-    "plot post": {"patch": 1, 0: [("cobblestone_wall", 55), ("andesite_wall", 45)], 50: [("andesite_wall", 45), ("mossy_cobblestone_wall", 55)], 100: [("andesite_wall", 20), ("mossy_cobblestone_wall", 80)]},
-    "plot stake": {"patch": 1, 0: ["spruce_fence"], 100: [("spruce_fence", 50), ("dark_oak_fence", 50)]},
-    "plot pebbles": {"patch": 1, 0: ["stone_button"]},
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
     "site stones": {"patch": 2, 0: ["cobblestone_slab"], 50: [("cobblestone_slab", 60), ("mossy_cobblestone_slab", 40)], 100: [("cobblestone_slab", 20), ("mossy_cobblestone_slab", 80)]},
     "site step": {"patch": 2, 0: ["cobblestone_stairs"], 50: [("cobblestone_stairs", 60), ("mossy_cobblestone_stairs", 40)], 100: [("cobblestone_stairs", 20), ("mossy_cobblestone_stairs", 80)]},

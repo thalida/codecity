@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 public final class Atlas {
   static final String NAME = "Atlas";
   private static final int LONGEST = 512;
+  /** Changes with what a map has in it, as older ones would be read wrong. */
+  private static final int KEPT_AS = 0xC17E0002;
 
   /** A city in the book. @param build how often it was built again, as its picture changes then */
   public record City(int number, int build, String name) {
@@ -220,6 +222,7 @@ public final class Atlas {
   /** Keeps a city's map, so the book needn't build the whole city for it. */
   static void keep(CityStore cities, int number, CityMap map) {
     ByteBuf plain = Unpooled.buffer();
+    plain.writeInt(KEPT_AS);
     CityMapSent.MAP.encode(plain, map);
     ByteArrayOutputStream packed = new ByteArrayOutputStream();
     try {
@@ -240,6 +243,7 @@ public final class Atlas {
   private static Optional<CityMap> read(byte[] packed) {
     try (InputStream in = new InflaterInputStream(new ByteArrayInputStream(packed))) {
       ByteBuf plain = Unpooled.wrappedBuffer(in.readAllBytes());
+      if (plain.readInt() != KEPT_AS) return Optional.empty();
       CityMap map = CityMapSent.MAP.decode(plain);
       return plain.isReadable() ? Optional.empty() : Optional.of(map);
     } catch (IOException | RuntimeException e) {

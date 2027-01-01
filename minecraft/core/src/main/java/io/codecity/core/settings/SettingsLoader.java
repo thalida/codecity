@@ -171,30 +171,22 @@ public final class SettingsLoader {
     return number(world, "FILE_ICONS", "HEIGHT");
   }
 
-  /** The icons and names above roofs. */
-  public static FileLabels roofLabels() {
-    boolean named = value(world, "FILE_NAMES", "SHOWN").getAsBoolean();
-    return new FileLabels(
-        iconHeight(),
-        iconSize(),
-        (int) number(world, "FILE_ICONS", "MOST"),
-        named ? number(world, "FILE_NAMES", "SIZE") : 0,
-        (int) number(world, "FILE_NAMES", "MOST"));
+  /** How many icons show over roofs at once, the nearest first. */
+  public static int mostIcons() {
+    return (int) number(world, "FILE_ICONS", "MOST");
   }
 
-  /** The smaller ones where the way to each front door meets the street. */
+  /** The icons and names where the way to each front door meets the street. */
   public static FileLabels doorLabels() {
     boolean shown = value(world, "DOOR_LABELS", "SHOWN").getAsBoolean();
-    int most = (int) number(world, "DOOR_LABELS", "MOST");
     return new FileLabels(
         number(world, "DOOR_LABELS", "HEIGHT"),
         shown ? number(world, "DOOR_LABELS", "ICON_SIZE") : 0,
-        most,
         shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0,
-        most);
+        (int) number(world, "DOOR_LABELS", "MOST"));
   }
 
-  /** How the names by doors get fainter from afar, and those over roofs. */
+  /** How the names by doors get fainter from afar. */
   public static NameFade doorNameFade() {
     return nameFade("DOOR_LABELS");
   }
@@ -424,16 +416,6 @@ public final class SettingsLoader {
   /** How many seconds a card takes to slide in, and to slide out again. */
   public static double fileCardSlide() {
     return number(world, "FILE_CARD", "SLIDE");
-  }
-
-  /** Whether someone who looks at nothing gets the card of the street they're on. */
-  public static boolean fileCardOfStreet() {
-    return value(world, "FILE_CARD", "STREET").getAsBoolean();
-  }
-
-  /** Whether cards say when a file was first saved. */
-  public static boolean fileCardCreated() {
-    return value(world, "FILE_CARD", "CREATED").getAsBoolean();
   }
 
   /** How wide an icon over a building is from the ground, as a share of from as high up as it. */
@@ -722,6 +704,7 @@ public final class SettingsLoader {
         value(world, own, "BURST").getAsInt(),
         number(world, own, "BURST_LASTS"),
         value(world, own, "LEFT").getAsInt(),
+        value(world, own, "LEFT_AWAY").getAsInt(),
         number(world, own, "LEFT_SIZE"),
         number(world, own, "LEFT_STAY"),
         number(world, web, "BOB_AMPLITUDE") / BlockGrid.UNITS_PER_BLOCK,
@@ -738,10 +721,6 @@ public final class SettingsLoader {
         number(world, own, "LEAST"),
         number(world, own, "RISE"),
         value(world, own, "MOST").getAsInt(),
-        value(world, web, "ORBIT_RING_ENABLED").getAsBoolean()
-            ? 2 * number(world, web, "ORBIT_RING_THICKNESS") / BlockGrid.UNITS_PER_BLOCK
-            : 0,
-        number(world, own, "RING"),
         number(world, own, "DASH"),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
@@ -874,7 +853,6 @@ public final class SettingsLoader {
         (int) number(world, group, "DOOR_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean(),
-        value(world, group, "WALLS").getAsBoolean(),
         value(world, group, "ENDS").getAsBoolean(),
         number(world, group, "NEAR_ERAS"),
         number(world, group, "ARCH_LOW"),
@@ -990,7 +968,6 @@ public final class SettingsLoader {
     return new TitleLook(
         value(world, own, "SHOWN").getAsBoolean(),
         number(world, own, "SIZE"),
-        value(world, own, "ABOUT").getAsBoolean(),
         number(world, own, "FADE"),
         number(world, own, "STAY"));
   }
@@ -1035,8 +1012,11 @@ public final class SettingsLoader {
         night ? number(world, map, "PATCHES") : 0,
         new MapColors.Faint(
             number(world, "CITY_MAP", "MOWN"), number(world, "CITY_MAP", "SHADOW"),
-            number(world, "CITY_MAP", "SOFT"), number(world, "CITY_MAP", "SKETCH"),
-            number(world, "CITY_MAP", "UNSEEN")),
+            number(world, "CITY_MAP", "SOFT")),
+        new MapColors.Things(
+            solidRgb(map, "WATER"), solidRgb(map, "FALLS"), solidRgb(map, "PORTAL_GROUND"),
+            solidRgb(map, "BENCH"), number(world, "CITY_MAP", "GATES"),
+            number(world, "CITY_MAP", "SMALL_FROM")),
         night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
   }
 
@@ -1188,11 +1168,6 @@ public final class SettingsLoader {
   /** How many more blocks the map shows for every block you are up. */
   public static double mapHeightZoom() {
     return number(world, "CITY_MAP", "HEIGHT_ZOOM");
-  }
-
-  /** How many blocks around you the map fills in. All of it always shows at 0. */
-  public static double mapReveal() {
-    return number(world, "CITY_MAP", "REVEAL");
   }
 
   /** From 0, where only lamps light a city, to 1. */

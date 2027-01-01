@@ -4,7 +4,6 @@ import io.codecity.core.tree.Orbit.Place;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.DoubleFunction;
 import java.util.function.Function;
 
 /**
@@ -40,8 +39,6 @@ public final class Flight<T> {
   private Trip trip;
   /** For how many seconds it has been on its way, or less than 0 while it circles. */
   private double passed;
-  private T last;
-  private Trip before;
 
   /** @param even where on its loop it starts, in radians */
   public Flight(T tree, Loop loop, double even) {
@@ -55,8 +52,6 @@ public final class Flight<T> {
   }
 
   private void arrive(T tree, Loop loop) {
-    last = this.tree;
-    before = trip;
     this.tree = tree;
     this.loop = loop;
     came = even;
@@ -81,15 +76,6 @@ public final class Flight<T> {
   }
 
   /**
-   * How it goes on from a tree it is at or just was, from 0, where it leaves its loop, to 1, where
-   * it joins the next. Null while that isn't known.
-   */
-  public DoubleFunction<Place> way(T from) {
-    Trip way = from.equals(tree) ? trip : from.equals(last) ? before : null;
-    return way == null ? null : t -> way.at(t * way.takes());
-  }
-
-  /**
    * Flies on for a moment.
    *
    * @param trees all it can go to
@@ -107,7 +93,7 @@ public final class Flight<T> {
     arrive(next, loops.apply(next));
   }
 
-  /** Finds out where it goes from here as soon as it can, so its whole way can be shown. */
+  /** Finds out where it goes from here, which can take a moment to work out. */
   private void plan(Rules rules, Collection<T> trees, Function<T, Loop> loops) {
     done = Math.max(done, came + rules.stays * TURN);
     boolean over = even >= done;

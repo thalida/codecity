@@ -20,11 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * A city as blocks: its streets and ground, and the packs' buildings standing on them.
  *
  * @param top how high what stands on its plaza gets, for its gem to hang over
+ * @param gates the ground each street's entrance stands on, by the street's path
  */
 record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, CityStreets streets,
-    int top, Timeline eras) {
+    int top, Timeline eras, Map<String, BlockRect> gates) {
   static CityDrawing of(City city, Packs packs, Builder builder, HolderLookup.Provider game) {
-    CityBuildings buildings = new CityBuildings(city, packs, builder, CityStreets.gates(city, packs));
+    Map<String, BlockRect> gates = CityStreets.gates(city, packs);
+    CityBuildings buildings = new CityBuildings(city, packs, builder, gates);
     long plain = city.buildings().stream().filter(b -> !buildings.has(b)).count();
     if (plain > 0)
       CodeCityMod.LOG.warn("{} buildings in {} could not be made: no pack has one that fits",
@@ -32,7 +34,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
     CityStreets streets = new CityStreets(city, packs, builder, buildings);
     return new CityDrawing(
         city, ground(city, buildings, SettingsLoader.plains(), game), buildings, streets, CityBuildings.STREET,
-        packs.timeline());
+        packs.timeline(), gates);
   }
 
   /**
@@ -46,7 +48,7 @@ record CityDrawing(City city, CityRenderer ground, CityBuildings buildings, City
     return new CityDrawing(
         lobby, ground(lobby, none, SettingsLoader.lobbyLand().keeping(garden), game), none,
         new CityStreets(lobby, packs, builder, none), top,
-        packs.timeline());
+        packs.timeline(), Map.of());
   }
 
   private static CityRenderer ground(

@@ -12,7 +12,8 @@ import io.codecity.core.tree.Swoop;
  * @param comes whether they are at once where someone looks at a tree of theirs
  * @param burst how many sparkles show where one comes or goes at once
  * @param burstLasts how many seconds those stay
- * @param left how many sparkles are on each tree for each of its authors
+ * @param left how many sparkles are around a tree for each that circles it
+ * @param away the same for each of its authors whose own is somewhere else
  * @param leftSize how big one of those starts, in blocks
  * @param stay how many seconds one of those takes to come and go
  * @param bob how far they drift up and down, in blocks
@@ -25,10 +26,8 @@ import io.codecity.core.tree.Swoop;
  * @param narrow how wide a path is at least, as a share of its tree at its widest
  * @param rise how far a leaning one goes up and down, as a share of its tree's height
  * @param trees how many trees have their sparkles and allays at once
- * @param line how thick the line along the path of one is, in blocks, or 0 for none
- * @param ring how solid that line is, from 0 to 1
  * @param dash how much faster they fly down than up, from 0 to 1
- * @param growsFrom from this many blocks away sparkles and lines stay as big to the eye
+ * @param growsFrom from this many blocks away sparkles stay as big to the eye
  * @param seen from how many blocks away they begin to show
  * @param above how many blocks farther for each that someone is over the top of their tree
  * @param small the trail of the smallest one
@@ -42,10 +41,10 @@ import io.codecity.core.tree.Swoop;
  */
 public record AllayLook(
     boolean shown, double least, double most, Flight.Rules flies, boolean comes, int burst,
-    double burstLasts, int left, double leftSize, double stay, double bob, double bobSpeed,
+    double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double low, double high,
     double near, double far, double tilt, double narrow, double rise,
-    int trees, double line, double ring, double dash,
+    int trees, double dash,
     double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
     double dim, double lit, double white, double hues, double drift) {
 
@@ -106,6 +105,11 @@ public record AllayLook(
   public Swoop swoop(double leans) {
     double share = tilt == 0 ? 0 : Math.abs(leans) / Math.toRadians(tilt);
     return new Swoop(dash * (1 + share) / 2);
+  }
+
+  /** Whether this one of the sparkles on a tree is there without an allay. They are spread out. */
+  public boolean stays(int which) {
+    return which * away % left < away;
   }
 
   /** @param looked from 0, not looked at, to 1 */

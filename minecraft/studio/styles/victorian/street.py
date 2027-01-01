@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B, sl, st
-from streets import boulders, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, low_gate, mossy, octagon, overgrown, paved, pieces, plot, plot_marks, sector, slanted, square, thing
+from streets import city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, low_gate, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -337,30 +337,6 @@ def pot():
 THINGS = pieces(flower_tub, pot)
 
 
-MARKS = [
-    (4, [(0, 0, 0, "brick_wall", "plot post")]),
-    (3, [(0, 0, 0, "bricks", "plot stone"), (0, 1, 0, "brick_slab[type=bottom]", "plot slab")]),
-    (3, [(0, 0, 0, "brick_slab[type=bottom]", "plot slab")]),
-    (4, [(0, 0, 0, "nether_brick_fence", "plot stake"), (1, 0, 0, "nether_brick_fence", "plot stake")]),
-    (2, [(0, 0, 0, "nether_brick_fence", "plot stake")]),
-    (2, [(0, 0, 0, "brick_wall", "plot post"), (1, 0, 0, "nether_brick_fence", "plot stake")]),
-    (2, [(0, 0, 0, "azalea", "plot bush")]),
-    *boulders(("bricks", "plot stone"), ("brick_slab[type=bottom]", "plot slab")),
-]
-
-
-def plot_marks_a():
-    return plot_marks(MARKS, 5)
-
-
-def plot_marks_b():
-    return plot_marks(MARKS, 17)
-
-
-def plot_marks_c():
-    return plot_marks(MARKS, 31)
-
-
 def empty():
     return empty_plot(("bricks", "door path"), ("bricks", "site stones"), ("smooth_stone_slab[type=bottom]", "site step"), ("nether_brick_fence", "site post"), ("lantern", "door lamp"), lambda way: ("nether_brick_fence", "site post"), ("bricks", "site stones"))
 
@@ -567,17 +543,10 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
+PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
 STONES = {0: ["stone_bricks"], 50: [("stone_bricks", 70), ("cracked_stone_bricks", 30)], 100: [("stone_bricks", 20), ("cracked_stone_bricks", 30), ("mossy_stone_bricks", 50)]}
 ROWS = gem_rows("concrete") | {
     "pot": {"patch": 1, 50: [("potted_flowering_azalea_bush", 40), ("potted_azalea_bush", 60)], 100: [("potted_azalea_bush", 30), ("potted_dead_bush", 70)]},
-    "plot filler": {"patch": 1, 0: [("air", 15), ("fern", 25), ("bricks", 25), ("brick_slab", 20), ("azalea", 15)], 100: [("air", 10), ("fern", 30), ("mud_bricks", 30), ("mossy_stone_brick_slab", 30)]},
-    "plot weeds": {"patch": 1, 0: [("air", 45), ("fern", 35), ("azure_bluet", 10), ("pink_tulip", 10)], 50: [("air", 25), ("fern", 45), ("short_grass", 20), ("moss_carpet", 10)], 100: [("fern", 45), ("short_grass", 20), ("moss_carpet", 20), ("dead_bush", 15)]},
-    "plot stone": {"patch": 1, 0: [("bricks", 75), ("mud_bricks", 25)], 50: [("bricks", 50), ("mud_bricks", 50)], 100: [("bricks", 25), ("mud_bricks", 45), ("mossy_stone_bricks", 30)]},
-    "plot slab": {"patch": 1, 0: [("brick_slab", 75), ("mud_brick_slab", 25)], 50: [("brick_slab", 50), ("mud_brick_slab", 50)], 100: [("brick_slab", 25), ("mud_brick_slab", 45), ("mossy_stone_brick_slab", 30)]},
-    "plot post": {"patch": 1, 0: [("brick_wall", 75), ("granite_wall", 25)], 50: [("brick_wall", 50), ("granite_wall", 50)], 100: [("brick_wall", 25), ("granite_wall", 45), ("mossy_stone_brick_wall", 30)]},
-    "plot stake": {"patch": 1, 0: ["nether_brick_fence"]},
-    "plot bush": {"patch": 1, 0: [("azalea", 55), ("flowering_azalea", 45)], 50: ["azalea"], 100: [("azalea", 60), ("dead_bush", 40)]},
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
     "site stones": {"patch": 2, 0: ["bricks"], 50: [("bricks", 75), ("mud_bricks", 25)], 100: [("bricks", 45), ("mud_bricks", 35), ("mossy_stone_bricks", 20)]},
     "site step": {"patch": 2, 0: ["smooth_stone_slab"], 50: [("smooth_stone_slab", 50), ("cobblestone_slab", 50)], 100: [("cobblestone_slab", 40), ("mossy_cobblestone_slab", 60)]},

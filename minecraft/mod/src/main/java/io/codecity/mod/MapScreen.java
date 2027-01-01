@@ -6,7 +6,6 @@ import io.codecity.core.city.FileFacts;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
-import io.codecity.core.render.Explored;
 import io.codecity.core.render.MapView;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
@@ -27,6 +26,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -34,6 +34,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -57,6 +58,9 @@ final class MapScreen extends Screen {
   /** How wide a pin is drawn, and the least room there has to be for the key. */
   private static final int PIN = Card.Mark.PIN;
   private static final int LEAST_KEY = 140;
+  /** The cursor while the map is dragged, and how wide it is. */
+  private static final Identifier MOVE = CodeCityMod.id("map/move");
+  private static final int HAND = 15;
   private static KeyMapping key;
 
   /** How far a press can move and still be a click, and how far beside something it can be. */
@@ -174,7 +178,7 @@ final class MapScreen extends Screen {
     return MapView.whole(city, MapDrawer.SIZE);
   }
 
-  private MapView view(CityMap city) {
+  MapView view(CityMap city) {
     // The city may have changed since, so what was shown last still has to be a part of it.
     MapView all = all(city);
     return LAST.getOrDefault(city.name(), all).slid(0, 0, all);
@@ -276,9 +280,8 @@ final class MapScreen extends Screen {
     CityIcons icons = IconRenderer.here();
     if (icons == null) return null;
     MapView view = view(city);
-    Explored explored = MapDrawer.explored(icons.world());
     // The last one is drawn over the others.
-    for (Mark m : marks(view, all(city), icons, explored, dot()).reversed()) {
+    for (Mark m : marks(view, all(city), icons, dot()).reversed()) {
       MapView.Box on =
           new MapView.Box(
               m.x - m.wide / 2, m.y - m.wide * Card.Mark.PIN_HIGH, m.x + m.wide / 2, m.y);
@@ -301,7 +304,6 @@ final class MapScreen extends Screen {
     double least = BESIDE / dot();
     CityMap.House house = null;
     for (CityMap.House h : city.houses()) {
-      if (!explored.has(h.x(), h.z())) continue;
       double away = away(roof(view, h, tall), atX, atY);
       // Those farther south are drawn over the roofs of those behind them.
       boolean over = house != null && away == least && h.at().maxZ() > house.at().maxZ();
@@ -313,7 +315,7 @@ final class MapScreen extends Screen {
     CityTree tree = null;
     for (CityForest.Standing s : Allays.trees()) {
       double away = away(box(view, CityMap.Tree.crown(s.tree()), 0), atX, atY);
-      if (away >= least || !explored.has(s.tree().x(), s.tree().z())) continue;
+      if (away >= least) continue;
       tree = s.tree();
       least = away;
     }
@@ -385,8 +387,7 @@ final class MapScreen extends Screen {
   }
 
   /** Each with its point where it belongs, however close they are. Those farther south are on top. */
-  private static List<Mark> marks(
-      MapView view, MapView all, CityIcons icons, Explored explored, float dot) {
+  private static List<Mark> marks(MapView view, MapView all, CityIcons icons, float dot) {
     if (!SettingsLoader.mapShowsPlaces()) return List.of();
     double square = PIN / (dot * Minecraft.getInstance().getWindow().getGuiScale());
     // Every square of a pin is a whole number of the screen's pixels, which keeps it sharp.
@@ -396,12 +397,10 @@ final class MapScreen extends Screen {
     for (CityIcons.Find f : icons.finds()) {
       // What is more than one of them has one pin, and says all it is.
       if (out.stream().anyMatch(m -> m.find.at().equals(f.at()))) continue;
-      double blockX = (f.at().minX() + f.at().maxX()) / 2.0;
-      double blockZ = (f.at().minZ() + f.at().maxZ()) / 2.0;
-      double x = view.x(blockX);
-      double y = view.y(blockZ);
-      if (Math.min(x, y) < 0 || Math.max(x, y) > MapDrawer.SIZE) continue;
-      if (explored.has(blockX, blockZ)) out.add(new Mark(f, x, y, size));
+      double x = view.x((f.at().minX() + f.at().maxX()) / 2.0);
+      double y = view.y((f.at().minZ() + f.at().maxZ()) / 2.0);
+      if (Math.min(x, y) >= 0 && Math.max(x, y) <= MapDrawer.SIZE)
+        out.add(new Mark(f, x, y, size));
     }
     out.sort(Comparator.comparingDouble(Mark::y));
     return out;
@@ -474,6 +473,12 @@ final class MapScreen extends Screen {
   }
 
   @Override
+  public void removed() {
+    LiveMouse.hide(false);
+    super.removed();
+  }
+
+  @Override
   public void onClose() {
     rustle(minecraft);
     super.onClose();
@@ -518,20 +523,23 @@ final class MapScreen extends Screen {
       CityPicture.add(g, null, left, top, size);
       return;
     }
-    // Straight from the mouse, as the game only tells a screen of it later.
-    var mouse = minecraft.mouseHandler;
-    var window = minecraft.getWindow();
-    if (press != null && leaving < 0)
-      drag(city, mouse.getScaledXPos(window), mouse.getScaledYPos(window));
+    LiveMouse.Spot hand = null;
+    if (press != null && leaving < 0) {
+      hand = LiveMouse.now(minecraft);
+      drag(city, hand.x(), hand.y());
+    }
+    // Drawn with the map it can't get ahead of it, as the computer's own always does.
+    boolean held = hand != null && drags;
+    LiveMouse.hide(held);
     MapView now = view(city);
     MapView all = all(city);
     // Where they are going is drawn bit by bit behind the map, which would flicker.
     if (leaving >= 0) g.fill(0, 0, width, height, Card.INSIDE);
-    CityPicture.add(g, city, now, MapDrawer.explored(world), true, left, top, size);
+    CityPicture.add(g, city, now, true, left, top, size);
     g.pose().pushMatrix();
     g.pose().translate(left, top).scale(dot());
     CityIcons icons = IconRenderer.here();
-    if (icons != null) marks(now, all, icons, MapDrawer.explored(world), dot()).forEach(m -> mark(g, m));
+    if (icons != null) marks(now, all, icons, dot()).forEach(m -> mark(g, m));
     if (SettingsLoader.mapShowsFriends())
       for (FriendsSent.Friend f : Friends.here()) friend(g, now, f);
     you(g, now, share(now, all));
@@ -542,9 +550,12 @@ final class MapScreen extends Screen {
           g, font, List.of(List.of(detail("On the way..."))), g.mouseX(), g.mouseY());
       return;
     }
-    if (press != null && drags) {
+    if (held) {
       on = null;
-      g.requestCursor(CursorTypes.RESIZE_ALL);
+      g.pose().pushMatrix();
+      g.pose().translate((float) hand.x() - HAND / 2f, (float) hand.y() - HAND / 2f);
+      g.blitSprite(GuiPipeline.TEXTURED, MOVE, 0, 0, HAND, HAND);
+      g.pose().popMatrix();
       return;
     }
     on = under(city, g.mouseX(), g.mouseY());

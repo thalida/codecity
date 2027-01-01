@@ -7,7 +7,6 @@ import io.codecity.core.client.LoadException;
 import io.codecity.core.client.LoadException.Reason;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.layout.Axis;
-import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -44,7 +43,7 @@ public final class CityTravel {
   record Arrival(Vec3 at, float yaw) {}
 
   /** In ticks. */
-  private static final int EXPLORES_EVERY = 5;
+  private static final int LOOKS_EVERY = 5;
   private static final int CLOSES_EVERY = 100;
   static final int TELLS_EVERY = 5;
 
@@ -378,21 +377,13 @@ public final class CityTravel {
       CityGuests.tick(player);
       if (server.getTickCount() % TELLS_EVERY == 0) tellFriends(player, services);
       showCity(player, services);
-      if (server.getTickCount() % EXPLORES_EVERY == 0) explore(player, services);
+      if (server.getTickCount() % LOOKS_EVERY == 0) look(player, services);
     }
   }
 
-  /** Fills in the map around the player. */
-  private static void explore(ServerPlayer player, CodeCityMod.Services services) {
-    ResourceKey<Level> world = player.level().dimension();
-    List<Long> found =
-        services
-            .explored()
-            .visit(
-                player.getUUID(), CityWorlds.number(world), player.getX(), player.getZ(),
-                SettingsLoader.mapReveal());
-    if (!found.isEmpty()) send(player, new ExploredSent(world, found, true));
-    Discoveries there = services.discoveries().get(world);
+  /** Sees whether the player has found anything. */
+  private static void look(ServerPlayer player, CodeCityMod.Services services) {
+    Discoveries there = services.discoveries().get(player.level().dimension());
     if (there != null) Safely.run("Discoveries", () -> there.look(player, services));
   }
 
@@ -413,14 +404,8 @@ public final class CityTravel {
     whenIn(
         player, "discoveries", found, Discoveries::of,
         (p, there) -> services.discoveries().put(world, there));
-    var map = found.thenApplyAsync(f -> f.map(city -> CityMaps.of(world, city)), Util.ioPool());
-    whenIn(
-        player, "map", map, m -> m,
-        (p, m) -> {
-          send(p, m);
-          var seen = services.explored().squares(p.getUUID(), number);
-          send(p, new ExploredSent(world, seen, false));
-        });
+    var map = found.thenApplyAsync(f -> f.map(city -> CityMaps.of(player.level().getServer(), world, city)), Util.ioPool());
+    whenIn(player, "map", map, m -> m, CityTravel::send);
     map.thenAcceptAsync(
         m -> m.ifPresent(is -> Atlas.keep(services.cities(), number, is.map())), Util.ioPool());
     whenIn(

@@ -157,6 +157,16 @@ public final class CityRenderer {
     return wet().benches;
   }
 
+  /** The ponds and streams on the land. */
+  public List<BlockRect> water() {
+    return BlockRect.joined(wet().waters.still());
+  }
+
+  /** Where water falls off the edge. */
+  public List<BlockRect> falls() {
+    return BlockRect.joined(wet().waters.falls());
+  }
+
   /** The land that belongs to the city, for its map. */
   public BlockRect land() {
     if (island != null) return island.bounds();

@@ -217,14 +217,9 @@ public final class FileCard {
   }
 
   private static CityIcons.Street street(Vec3 eye, Vec3 to, BlockPos at) {
-    CityIcons.Street under = null;
-    for (CityIcons.Street s : IconRenderer.streets()) {
+    for (CityIcons.Street s : IconRenderer.streets())
       if (isSign(s, eye, to) || at != null && isEntrance(s, at)) return s;
-      if (!SettingsLoader.fileCardOfStreet()) continue;
-      boolean over = s.road().contains((int) Math.floor(eye.x), (int) Math.floor(eye.z));
-      if (over && eye.y < s.y() + s.width()) under = s;
-    }
-    return under;
+    return null;
   }
 
   private static boolean isSign(CityIcons.Street s, Vec3 eye, Vec3 to) {
@@ -368,10 +363,7 @@ public final class FileCard {
         about(
             "File", List.of(file.file()), file.folder(),
             lines(
-                Stream.of(
-                    file.facts().contents(),
-                    file.facts().dates(SettingsLoader.fileCardCreated())),
-                room),
+                Stream.of(file.facts().contents(), file.facts().dates()), room),
             room),
         finds(file.base()),
         headed(
@@ -385,21 +377,22 @@ public final class FileCard {
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
+    Integer edits = s.looks().edits();
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
             s.kind(), List.of(s.name()), s.isMain() ? null : s.folder(),
             lines(
-                Stream.of(
-                    s.facts().contents(), s.facts().dates(SettingsLoader.fileCardCreated())),
-                room),
+                Stream.of(s.facts().contents(), s.facts().dates()), room),
             room),
         finds(s.road()),
         headed(
             "Street",
             List.of(
-                era(eras, s.looks().badge(), null, s.looks().why()),
-                wear(s.looks().badge(), s.looks().wear(), s.facts().why().says()))));
+                era(eras, s.looks().badge(), null, edits == null ? null : eras.average(edits)),
+                wear(
+                    s.looks().badge(), s.looks().wear(),
+                    FileFacts.average(s.facts().usual(), LocalDate.now())))));
   }
 
   /** What the gem's icon is drawn in. */
@@ -554,7 +547,7 @@ public final class FileCard {
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardCanopy()),
                 CANOPY.get(canopy) + " canopy",
-                why("edited " + FileFacts.count(tree.commit().files(), "file")))),
+                why(FileFacts.changed(tree.commit().files())))),
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),

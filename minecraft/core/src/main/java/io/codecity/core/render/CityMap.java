@@ -18,13 +18,15 @@ import java.util.stream.Collectors;
  * What a map of a city needs to know about it.
  *
  * @param land what its island covers
+ * @param things what else there is to see from above
  */
 public record CityMap(
     String name, BlockRect land, BlockRect plaza, List<Street> streets, List<House> houses,
-    List<Tree> trees, Relief relief) {
+    List<Tree> trees, List<Thing> things, Relief relief) {
   public static final int GRASS = 0x7FB238;
   private static final int PAVED = 0xF7E9A3;
   private static final int BARE = 0x976D4D;
+  private static final int WATER = 0x4040FF;
 
   /**
    * One folder.
@@ -73,6 +75,26 @@ public record CityMap(
     }
   }
 
+  /** What a thing is. */
+  public enum Kind {
+    WATER,
+    FALLS,
+    GATE,
+    PORTAL,
+    BENCH
+  }
+
+  /**
+   * Something in the world that isn't a file, a folder or a commit.
+   *
+   * @param era the color of the era a gate is from, or 0
+   */
+  public record Thing(Kind kind, BlockRect at, int era) {
+    public Thing(Kind kind, BlockRect at) {
+      this(kind, at, 0);
+    }
+  }
+
   /**
    * @param land what its island covers
    * @param era the color of the era a building is from
@@ -83,7 +105,8 @@ public record CityMap(
    */
   public static CityMap of(
       City city, BlockRect land, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
-      ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, Relief relief) {
+      ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, List<Thing> things,
+      Relief relief) {
     double[] worn = city.streets().stream().mapToDouble(wear).sorted().toArray();
     Map<String, CityStreet> byPath =
         city.streets().stream().collect(Collectors.toMap(CityStreet::path, s -> s));
@@ -108,6 +131,7 @@ public record CityMap(
                         old(ages, b.age()), era.applyAsInt(b)))
             .toList(),
         city.trees().stream().map(t -> Tree.of(t, leaves.applyAsInt(t))).toList(),
+        things,
         relief);
   }
 
@@ -158,6 +182,8 @@ public record CityMap(
     for (int i = 0; i < dots.length; i++)
       if (relief.has(view.x() + (i % size + 0.5 - size / 2.0) * dot,
           view.z() + (i / size + 0.5 - size / 2.0) * dot)) dots[i] = GRASS;
+    for (Thing t : things)
+      if (t.kind == Kind.WATER) paint(dots, size, view, t.at, WATER);
     paint(dots, size, view, plaza, PAVED);
     for (Street s : streets) paint(dots, size, view, s.at, PAVED);
     for (House h : houses) paint(dots, size, view, h.at, h.height == 0 ? BARE : h.color);

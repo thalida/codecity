@@ -42,6 +42,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SplittableRandom;
@@ -71,7 +72,6 @@ import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -105,6 +105,8 @@ public final class LookAround implements FabricClientGameTest {
   private static final int GAP = 4;
   /** When each picture was drawn. Only touched by the game's own thread. */
   private static final List<Long> drawn = new ArrayList<>();
+  /** What to do before each picture, also only touched there. */
+  private static Runnable eachPicture = () -> {};
 
   private static ServerPlayer player(MinecraftServer server) {
     return server.getPlayerList().getPlayers().getFirst();
@@ -155,14 +157,18 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures", "plots",
+        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
                     "benches")
                 .contains(System.getProperty("codecity.look.only", ""))
             || System.getProperty("codecity.look.only", "").startsWith("arches");
     RepoAddress repo = repo(System.getProperty("codecity.look", "thalida/codecity"));
-    LevelRenderEvents.COLLECT_SUBMITS.register(frame -> drawn.add(System.nanoTime()));
+    LevelRenderEvents.COLLECT_SUBMITS.register(
+        frame -> {
+          drawn.add(System.nanoTime());
+          eachPicture.run();
+        });
     game.runOnClient(mc -> mc.options.renderDistance().set(brief ? 8 : 24));
     // Clicking on another window would open the game menu over the pictures.
     game.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
@@ -294,10 +300,6 @@ public final class LookAround implements FabricClientGameTest {
         empty(game, world);
         return;
       }
-      if (System.getProperty("codecity.look.only", "").equals("plots")) {
-        plots(game, world);
-        return;
-      }
       if (System.getProperty("codecity.look.only", "").startsWith("plaza")) {
         plazas(game, world);
         return;
@@ -316,6 +318,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("allays")) {
         allays(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("drag")) {
+        dragging(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("trails")) {
@@ -599,6 +605,49 @@ public final class LookAround implements FabricClientGameTest {
         "LOOK speed {}: a picture takes {} ms, 1 in 100 over {} ms, the longest {} ms; a step {} ms",
         what, tenths(each[each.length / 2]), tenths(each[each.length * 99 / 100]),
         tenths(each[each.length - 1]), tenths(step));
+  }
+
+  /** How long a picture takes while the big map lies still, and while it is dragged, at each zoom. */
+  private static void dragging(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(
+        mc -> {
+          mc.options.guiScale().set(3);
+          mc.options.enableVsync().set(false);
+          mc.options.framerateLimit().set(260);
+        });
+    game.getInput().resizeWindow(1800, 1055);
+    game.waitFor(mc -> MapDrawer.city(mc.level.dimension()) != null, WAIT_TICKS);
+    game.waitTicks(200);
+    timed(game, world, "without a map", () -> game.waitTicks(60));
+    game.getInput().pressKey(InputConstants.KEY_M);
+    game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+    double[] middle =
+        game.computeOnClient(
+            mc -> new double[] {
+              mc.getWindow().getScreenWidth() / 2.0, mc.getWindow().getScreenHeight() / 2.0});
+    game.getInput().setCursorPos(middle[0], middle[1]);
+    for (int zoom = 0; zoom < 4; zoom++) {
+      game.waitTicks(20);
+      timed(game, world, "map " + zoom + " still", () -> game.waitTicks(60));
+      game.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.waitTick();
+      long from = System.nanoTime();
+      game.runOnClient(
+          mc ->
+              eachPicture =
+                  () -> {
+                    double turn = (System.nanoTime() - from) / 1e9 * 2;
+                    mc.mouseHandler.onMove(
+                        mc.getWindow().handle(), middle[0] + 200 * Math.sin(turn),
+                        middle[1] + 150 * Math.sin(2 * turn), 0, 0);
+                  });
+      timed(game, world, "map " + zoom + " dragged", () -> game.waitTicks(100));
+      if (zoom > 0) picture(game, "drag-" + zoom);
+      game.runOnClient(mc -> eachPicture = () -> {});
+      game.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+      game.getInput().setCursorPos(middle[0], middle[1]);
+      for (int i = 0; i < 3; i++) game.getInput().scroll(1);
+    }
   }
 
   private static double tenths(double n) {
@@ -903,12 +952,39 @@ public final class LookAround implements FabricClientGameTest {
     maps(game, world);
   }
 
+  /** Says how many allays someone who just arrived could see from there. */
+  private static void flying(ClientGameTestContext game, City city, int when) {
+    List<String> everyone =
+        city.trees().stream().flatMap(t -> t.commit().authors().stream()).distinct().toList();
+    game.runOnClient(
+        mc -> {
+          Vec3 eye = mc.player.getEyePosition(1);
+          List<Vec3> there =
+              everyone.stream().map(Allays::place).filter(Objects::nonNull).toList();
+          for (int within : new int[] {24, 48, 96})
+            CodeCityMod.LOG.info(
+                "LOOK arrive {}: {} of {} people's allays within {} blocks, {} of them in front",
+                when, there.stream().filter(a -> a.distanceTo(eye) < within).count(),
+                everyone.size(), within,
+                there.stream()
+                    .filter(a -> a.distanceTo(eye) < within)
+                    .filter(
+                        a -> a.subtract(eye).normalize().dot(mc.player.getViewVector(1)) > 0.6)
+                    .count());
+        });
+  }
+
   /** One allay as it comes to a tree someone looks at, and on its way from there to the next. */
   private static void allays(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(mc -> mc.options.guiScale().set(3));
     game.getInput().resizeWindow(1800, 1055);
     City city = world.getServer().computeOnServer(LookAround::city);
     game.waitFor(mc -> Allays.isShown(), WAIT_TICKS);
+    for (int i = 0; i < 6; i++) {
+      flying(game, city, i);
+      game.takeScreenshot("look-allay-arrive-" + i);
+      game.waitTicks(60);
+    }
     CityTree t = byAuthors(city).getFirst();
     String who = t.commit().authors().getFirst();
     byTree(game, world, city, t);
@@ -1531,7 +1607,7 @@ public final class LookAround implements FabricClientGameTest {
     Set<Use> uses =
         set.equals("roads")
             ? Set.of(Use.STREET, Use.MAIN)
-            : Set.of(Use.THING, Use.WALL, Use.END, Use.DOORWAY, Use.EMPTY);
+            : Set.of(Use.THING, Use.END, Use.DOORWAY, Use.EMPTY);
     return pack.buildings().entrySet().stream()
         .filter(e -> uses.contains(e.getValue().use()))
         .map(Map.Entry::getKey)
@@ -2124,7 +2200,7 @@ public final class LookAround implements FabricClientGameTest {
       BuildingPack pack = packs(server).styles().get(style).getFirst();
       Ground ground = new Ground(plot, plot, 100 * i, i);
       Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
-      for (Use use : List.of(Use.WALL, Use.EMPTY))
+      for (Use use : List.of(Use.EMPTY))
         pack.lay(pack.piece(use, ground).orElseThrow(), ground, Optional.empty(), builder)
             .blocks()
             .forEach((p, s) -> all.put(p.offset(corner), s));
@@ -2142,30 +2218,6 @@ public final class LookAround implements FabricClientGameTest {
     all.forEach((p, s) -> put(level, p, s));
     for (BlockPos p : all.keySet())
       put(level, p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p));
-  }
-
-  /** Plots of every age, over their back corner and from their front corner. */
-  private static void plots(ClientGameTestContext game, TestSingleplayerContext world) {
-    List<CityBuilding> all =
-        world.getServer().computeOnServer(LookAround::city).buildings().stream()
-            .filter(b -> b.facts().created() != null)
-            .sorted(Comparator.comparing(b -> b.facts().created()))
-            .toList();
-    int spread = 4;
-    List<CityBuilding> lots = all.stream().filter(CityBuilding::lot).toList();
-    List<CityBuilding> some = new ArrayList<>();
-    for (int n = 0; n < Math.min(spread, lots.size()); n++)
-      some.add(lots.get(n * (lots.size() - 1) / (spread - 1)));
-    for (int n = 0; n < spread; n++) some.add(all.get(n * (all.size() - 1) / (spread - 1)));
-    for (int n = 0; n < some.size(); n++) {
-      CityBuilding b = some.get(n);
-      Turned plot = CityBuildings.turned(b);
-      CodeCityMod.LOG.info("LOOK plot {}: {}, {} old", n, b.path(), b.age());
-      look(game, world, plot.place(-6, 22, -14), plot.place(plot.wide() / 2.0, 0, 6));
-      shoot(game, "plot-" + n + "-back");
-      look(game, world, plot.place(-3, 4, plot.deep() + 8), plot.place(3, 1, plot.deep() - 8));
-      shoot(game, "plot-" + n + "-front");
-    }
   }
 
   private static void look(
@@ -2370,7 +2422,9 @@ public final class LookAround implements FabricClientGameTest {
   /** Takes the map from the other hand into an empty one, to hold it with both. */
   private static void holdMap(ClientGameTestContext game) {
     if (game.computeOnClient(mc -> CityMaps.isOne(mc.player.getMainHandItem()))) return;
-    game.waitFor(mc -> CityMaps.isOne(mc.player.getOffhandItem()));
+    game.waitFor(
+        mc -> mc.gui.screen() == null && CityMaps.isOne(mc.player.getOffhandItem()));
+    game.waitTicks(40);
     game.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(8));
     game.waitTicks(5);
     game.getInput().pressKey(InputConstants.KEY_F);

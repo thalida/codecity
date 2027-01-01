@@ -2,7 +2,6 @@ package io.codecity.core.pack;
 
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.MostCommon;
-import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.layout.LayoutEngine;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,9 +16,7 @@ import java.util.Map;
 public final class StreetEras {
   private final Eras eras;
   private final double near;
-  private final Map<String, Common> edits = new HashMap<>();
-
-  private record Common(int edits, Why why) {}
+  private final Map<String, Integer> edits = new HashMap<>();
 
   /**
    * @param near what a file counts for in a style next to its own, from 0, nothing, to 1, as much as
@@ -40,36 +37,26 @@ public final class StreetEras {
     inside.forEach((path, counts) -> edits.put(path, common(counts)));
   }
 
-  /** The middle one of the counts that are in the most common style. */
-  private Common common(List<Integer> counts) {
+  /** The average of the counts that are in the most common style, which is in that style too. */
+  private int common(List<Integer> counts) {
     Map<Integer, Integer> styles = new HashMap<>();
     for (Integer n : counts) styles.merge(eras.style(n), 1, Integer::sum);
-    MostCommon most = MostCommon.of(styles, near, true);
-    List<Integer> own =
-        counts.stream().filter(n -> eras.style(n) == most.step()).sorted().toList();
-    return new Common(own.get(own.size() / 2), most.why());
+    int most = MostCommon.of(styles, near, true);
+    return (int)
+        Math.round(
+            counts.stream()
+                .filter(n -> eras.style(n) == most)
+                .mapToInt(Integer::intValue)
+                .average()
+                .orElseThrow());
   }
 
   /** The edits a street goes by. One without files goes by the street it leaves. */
   public Integer edits(String path) {
-    Common found = edits.get(from(path));
-    return found == null ? null : found.edits();
-  }
-
-  /** Why a street has its style, or null if no file says. */
-  public Why why(String path) {
-    String from = from(path);
-    Common found = edits.get(from);
-    if (found == null) return null;
-    return from.equals(path) ? found.why() : Why.PARENT;
-  }
-
-  /** The nearest street it can go by, itself if possible. */
-  private String from(String path) {
     String at = path;
     while (!edits.containsKey(at) && !at.equals(LayoutEngine.ROOT_PATH))
       at = LayoutEngine.parentPath(at);
-    return at;
+    return edits.get(at);
   }
 
   public Eras eras() {

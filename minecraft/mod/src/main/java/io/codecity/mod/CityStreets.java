@@ -5,7 +5,6 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
@@ -86,12 +85,12 @@ final class CityStreets {
    * @param air what it does around whoever walks it
    * @param wear how worn it looks, from 0 (as new) to 100
    * @param style which of the eras it is from
-   * @param why what made it that one, in words, or empty
+   * @param edits how many weeks most of its files were edited in, or null if nobody knows
    * @param era the same from 0 for the oldest of them to 1 for the newest
    */
   record Entrance(
       StreetPlan street, Vec3 top, double out, Air air, Badge badge, double wear, int style,
-      String why, double era) {}
+      Integer edits, double era) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
@@ -132,11 +131,10 @@ final class CityStreets {
       Air air = pack == null ? Air.NONE : pack.air();
       Badge badge = pack == null ? Badge.NONE : pack.badge(style);
       double era = (double) style / Math.max(1, packs.styles().size() - 1);
-      MostCommon.Why why = times == null ? null : times.why(path(p));
+      Integer edits = times == null ? null : times.edits(path(p));
       double wear = p.facts().age() * look.wear();
       entrances.add(
-          new Entrance(
-              p, top, out, air, badge, wear, style, why == null ? "" : why.says(), era));
+          new Entrance(p, top, out, air, badge, wear, style, edits, era));
       if (piece == null) continue;
       if (p.from() == null) {
         Piece plaza = piece(p, Use.PLAZA, new Turned(city.plaza(), p.entrance()), packs, times);
@@ -308,7 +306,6 @@ final class CityStreets {
   /** The way from a building's door out onto its street. */
   private void doorway(
       StreetPlan p, CityBuilding b, CityBuildings buildings, Packs packs, Eras eras) {
-    if (look.walls() && buildings.has(b)) wall(p, b, packs, eras);
     CityBuildings.Door door = buildings.frontDoor(b).orElse(null);
     if (door == null) return;
     int plot = door.plot().wide();
@@ -335,14 +332,6 @@ final class CityStreets {
     add(
         new Piece(
             p, Use.DOORWAY, d, new Ground(plot, deep, b.age(), seed), ground));
-  }
-
-  private void wall(StreetPlan p, CityBuilding b, Packs packs, Eras eras) {
-    Turned plot = CityBuildings.turned(b);
-    Ground own =
-        new Ground(plot.wide(), plot.deep(), b.age(), CityBuildings.number(b.path()));
-    drawing(Use.WALL, own, b.facts().edits(), packs, eras)
-        .ifPresent(d -> add(new Piece(p, Use.WALL, d, own, plot)));
   }
 
   List<Entrance> entrances() {
@@ -392,14 +381,14 @@ final class CityStreets {
     int entrance = isRoad(p.use) ? p.pack().entrance(p.name(), p.ground.high()).deep() : 0;
     int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack().ownDepth(p.name()) : 0;
     // Whatever leaves at the very end goes past what stands in front of the wall there.
-    if (p.use == Use.WALL || p.use == Use.END)
+    if (p.use == Use.END)
       laid.blocks().keySet().stream()
-          .filter(b -> (p.use == Use.WALL || b.getZ() > 0) && inTheWay(p, p.at.place(b)))
+          .filter(b -> b.getZ() > 0 && inTheWay(p, p.at.place(b)))
           .forEach(gone::add);
     record Stands(Set<BlockPos> blocks, int near, int far) {}
-    // A plot's wall is all one thing, but only opens where it has to.
+    // What closes a street is all one thing, but only opens where it has to.
     List<Stands> all =
-        (p.use == Use.WALL || p.use == Use.END ? List.<Set<BlockPos>>of() : laid.standing()).stream()
+        (p.use == Use.END ? List.<Set<BlockPos>>of() : laid.standing()).stream()
             .map(
                 s -> {
                   var z = s.stream().mapToInt(b -> p.ground.deep() - b.getZ()).summaryStatistics();
@@ -447,7 +436,7 @@ final class CityStreets {
     Done out = new Done();
     blocks.forEach(
         (from, state) -> {
-          boolean up = (p.use == Use.WALL || p.use == Use.END || stands.contains(from)) && !state.isAir();
+          boolean up = (p.use == Use.END || stands.contains(from)) && !state.isAir();
           BlockPos to = p.at.place(from).above(CityBuildings.STREET);
           // Paving that has worn away shows what is under it, never a hole.
           if (state.isAir() && to.getY() < CityBuildings.STREET) return;

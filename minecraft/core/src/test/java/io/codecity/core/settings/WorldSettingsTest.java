@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.settings.WorldSettings.Field;
+import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -65,29 +67,37 @@ class WorldSettingsTest {
     settings.set(field("FILE_ICONS", "MOST"), 15);
     settings.use();
     assertEquals(0.25, SettingsLoader.iconColor());
-    assertEquals(15, SettingsLoader.roofLabels().mostIcons());
+    assertEquals(15, SettingsLoader.mostIcons());
     settings.set(field("FILE_ICONS", "SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.iconSize());
   }
 
   @Test
-  void fileNamesAndDoorLabelsHaveTheirOwnSettings() {
-    assertEquals(0, SettingsLoader.roofLabels().nameSize());
-    settings.set(field("FILE_NAMES", "SHOWN"), true);
-    settings.set(field("FILE_NAMES", "MOST"), 9);
+  void doorLabelsHaveTheirOwnSettings() {
     settings.set(field("DOOR_LABELS", "MOST"), 5);
     settings.use();
-    assertEquals(9, SettingsLoader.roofLabels().mostNames());
-    assertEquals(40, SettingsLoader.roofLabels().mostIcons());
-    assertEquals(5, SettingsLoader.doorLabels().mostNames());
-    assertTrue(SettingsLoader.roofLabels().nameSize() > 0);
-    assertTrue(SettingsLoader.roofLabels().iconSize() > 0);
+    assertEquals(40, SettingsLoader.mostIcons());
+    assertEquals(5, SettingsLoader.doorLabels().most());
     assertTrue(SettingsLoader.doorLabels().nameSize() > 0);
     settings.set(field("DOOR_LABELS", "SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.doorLabels().nameSize());
     assertEquals(0, SettingsLoader.doorLabels().iconSize());
+  }
+
+  @Test
+  void theFewSparklesWithoutAnAllayAreSpreadOut() {
+    settings.set(field("ALLAYS", "LEFT"), 24);
+    for (int few : new int[] {0, 1, 4, 24, 60}) {
+      settings.set(field("ALLAYS", "LEFT_AWAY"), few);
+      settings.use();
+      AllayLook look = SettingsLoader.allays();
+      List<Integer> stay = IntStream.range(0, 24).filter(look::stays).boxed().toList();
+      assertEquals(Math.min(few, 24), stay.size());
+      for (int i = 1; i < stay.size(); i++)
+        assertEquals(24 / stay.size(), stay.get(i) - stay.get(i - 1));
+    }
   }
 
   @Test
@@ -106,7 +116,7 @@ class WorldSettingsTest {
     settings.set(field("LABEL_STROKE"), "#102030");
     settings.use();
     assertEquals(70, SettingsLoader.mostStreetNames());
-    assertEquals(40, SettingsLoader.roofLabels().mostIcons());
+    assertEquals(40, SettingsLoader.mostIcons());
     assertEquals(0x102030, SettingsLoader.streetNameOutline());
     settings.set(field("STREET_NAMES", "SHOWN"), false);
     settings.use();

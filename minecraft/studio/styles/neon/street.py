@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 with upturned ends, one line of light, and crystals grown into their holograms."""
 
-from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, plot_marks, sector, slanted, square, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -200,29 +200,6 @@ def plant():
 THINGS = pieces(crystal, plant)
 
 
-MARKS = [
-    (4, [(0, 0, 0, "cobbled_deepslate", "plot stone")]),
-    (4, [(0, 0, 0, "cobbled_deepslate_slab[type=bottom]", "plot slab")]),
-    (3, [(0, 0, 0, "cobbled_deepslate_wall", "plot post")]),
-    (3, [(0, 0, 0, "crying_obsidian", "plot glow"), (0, 1, 0, "amethyst_cluster[facing=up]", "plot crystal")]),
-    (2, [(0, 0, 0, "amethyst_cluster[facing=up]", "plot crystal"), (1, 0, 0, "cobbled_deepslate", "plot stone")]),
-    (1, [(0, 0, 0, "cobbled_deepslate", "plot stone"), (0, 1, 0, "cobbled_deepslate_wall", "plot post"), (1, 0, 0, "cobbled_deepslate_slab[type=bottom]", "plot slab")]),
-    *boulders(("cobbled_deepslate", "plot stone"), ("cobbled_deepslate_slab[type=bottom]", "plot slab"), ("amethyst_cluster[facing=up]", "plot crystal")),
-]
-
-
-def plot_marks_a():
-    return plot_marks(MARKS, 4)
-
-
-def plot_marks_b():
-    return plot_marks(MARKS, 23)
-
-
-def plot_marks_c():
-    return plot_marks(MARKS, 43)
-
-
 def empty():
     return empty_plot(("smooth_stone", "door path"), ("pearlescent_froglight", "site stones"), ("polished_blackstone_slab[type=bottom]", "site step"), ("polished_blackstone", "site post"), ("polished_blackstone_slab[type=bottom]", "site cap"), None, ("amethyst_block", "site goods"), posts=1)
 
@@ -341,18 +318,11 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 
 
 ROWS = gem_rows("concrete") | {
     "pot": {"patch": 1, 100: [("potted_warped_fungus", 40), ("potted_dead_bush", 60)]},
-    "plot filler": {"patch": 1, 0: [("air", 15), ("warped_roots", 30), ("cobbled_deepslate", 30), ("cobbled_deepslate_slab", 25)], 100: [("air", 10), ("warped_roots", 40), ("cobbled_deepslate", 25), ("cobbled_deepslate_slab", 25)]},
-    "plot weeds": {"patch": 1, 0: [("air", 45), ("warped_roots", 55)], 50: [("air", 25), ("warped_roots", 60), ("short_grass", 15)], 100: [("warped_roots", 55), ("short_grass", 20), ("moss_carpet", 15), ("dead_bush", 10)]},
-    "plot stone": {"patch": 1, 0: [("cobbled_deepslate", 55), ("blackstone", 45)]},
-    "plot slab": {"patch": 1, 0: [("cobbled_deepslate_slab", 55), ("blackstone_slab", 45)]},
-    "plot post": {"patch": 1, 0: [("cobbled_deepslate_wall", 55), ("blackstone_wall", 45)]},
-    "plot glow": {"patch": 1, 0: [("crying_obsidian", 70), ("amethyst_block", 30)], 50: [("crying_obsidian", 65), ("obsidian", 35)], 100: [("crying_obsidian", 30), ("obsidian", 70)]},
-    "plot crystal": {"patch": 1, 0: [("amethyst_cluster", 65), ("large_amethyst_bud", 35)], 50: [("amethyst_cluster", 35), ("medium_amethyst_bud", 65)], 100: [("medium_amethyst_bud", 45), ("small_amethyst_bud", 55)]},
     "site cap": {"patch": 1, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 60), ("cobbled_deepslate_slab", 40)], 100: [("polished_blackstone_slab", 20), ("cobbled_deepslate_slab", 80)]},
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
     "site stones": {"patch": 1, 0: ["pearlescent_froglight"], 50: [("pearlescent_froglight", 45), ("purple_concrete", 55)], 100: [("purple_concrete", 40), ("purple_terracotta", 60)]},

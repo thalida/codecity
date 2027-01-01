@@ -3,7 +3,6 @@ package io.codecity.editor;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
-import io.codecity.core.city.MostCommon;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Badge;
@@ -11,7 +10,6 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
@@ -163,7 +161,7 @@ final class PreviewTab extends EditorScreen.Tab {
               main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
               road(plot.minX, plot.minZ, plot.maxX, plot.maxZ), (float) plot.minY + 1,
               folder(), ui.draft().air(),
-              new CityIcons.Looks(badge(), MostCommon.Why.COMMON.says(), age)));
+              new CityIcons.Looks(badge(), facts().edits(), age)));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
@@ -173,7 +171,7 @@ final class PreviewTab extends EditorScreen.Tab {
             width, 0, "src", "src", 0, FOLDER,
             road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width), (float) plot.minY + 1,
             folder(), ui.draft().air(),
-            new CityIcons.Looks(badge(), MostCommon.Why.COMMON.says(), age)));
+            new CityIcons.Looks(badge(), facts().edits(), age)));
   }
 
   private static boolean isRoad(Use use) {
@@ -201,7 +199,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   private static FolderFacts folder() {
     FileFacts of = facts();
-    return new FolderFacts(age, MostCommon.Why.COMMON, of.created(), of.edited(), 24, 3);
+    return new FolderFacts(age, of.edited(), of.edited(), 24, 3);
   }
 
   @Override
@@ -211,9 +209,8 @@ final class PreviewTab extends EditorScreen.Tab {
       world.show(Look.around(made().plot()));
       return world;
     }
-    FileLabels label = SettingsLoader.roofLabels();
-    double tall = label.iconSize() + label.nameSize();
-    double icon = tall == 0 ? 0 : label.height() + tall;
+    double tall = SettingsLoader.iconSize();
+    double icon = tall == 0 ? 0 : SettingsLoader.iconHeight() + tall;
     world.show(Look.around(made().plot()).expandTowards(0, icon, 0));
     return world;
   }
@@ -231,7 +228,7 @@ final class PreviewTab extends EditorScreen.Tab {
   /** A billboard as long as a street, or as narrow as an alley, would be a strange first look. */
   private static void use(Use now) {
     if (now == Use.BILLBOARD && use != now) wide = deep = BOARD;
-    if ((now == Use.WALL || now == Use.EMPTY) && use != now) wide = deep = USUAL;
+    if (now == Use.EMPTY && use != now) wide = deep = USUAL;
     if (now == Use.PLAZA && use != now) {
       wide = Look.blocks(SettingsLoader.worldPlaza().width());
       deep = Look.blocks(SettingsLoader.worldPlaza().depth());

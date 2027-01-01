@@ -1,7 +1,6 @@
 package io.codecity.core.tree;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.tree.Orbit.Place;
@@ -52,21 +51,7 @@ class FlightTest {
     Flight<Integer> f = new Flight<>(0, LOOPS.apply(0), 0);
     assertEquals(List.of(0), round(f, List.of(0), 60));
     assertTrue(f.isLooping());
-    assertNull(f.way(0));
     assertEquals(List.of(0, 40), round(f, List.of(0, 40), 60).subList(0, 2));
-  }
-
-  @Test
-  void fliesTheWayItShows() {
-    Flight<Integer> f = new Flight<>(0, LOOPS.apply(0), 0);
-    f.step(STEP, RULES, List.of(0, 40), LOOPS);
-    var way = f.way(0);
-    while (f.isLooping()) f.step(STEP, RULES, List.of(0, 40), LOOPS);
-    assertTrue(f.at().minus(way.apply(0)).length() < RULES.fast() * STEP * 3);
-    while (f.tree() == 0) f.step(STEP, RULES, List.of(0, 40), LOOPS);
-    assertTrue(f.at().minus(way.apply(1)).length() < RULES.fast() * STEP * 3);
-    // Still there to see for someone who looks at the tree it came from.
-    assertEquals(way.apply(0.5), f.way(0).apply(0.5));
   }
 
   @Test

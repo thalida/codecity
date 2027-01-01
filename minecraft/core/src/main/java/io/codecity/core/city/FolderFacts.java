@@ -1,6 +1,5 @@
 package io.codecity.core.city;
 
-import io.codecity.core.city.MostCommon.Why;
 import io.codecity.core.layout.LayoutEngine;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -8,46 +7,51 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.OptionalDouble;
 import java.util.Set;
 
 /**
  * What a folder's street looks like and its card says, from everything in it at any depth.
  *
  * @param age how worn its street is, from 0 to 100: as much as most of its buildings
- * @param why what made it that worn
- * @param created the day its first file was saved, or null if nobody knows
+ * @param usual the average day of the last edit of those buildings, or null if nobody knows
  * @param edited the day of its latest edit, or null if nobody knows
  * @param folders how many there are with any files
  */
 public record FolderFacts(
-    double age, Why why, Long created, Long edited, int files, int folders) {
-  static final FolderFacts EMPTY = new FolderFacts(0, Why.COMMON, null, null, 0, 0);
+    double age, Long usual, Long edited, int files, int folders) {
+  static final FolderFacts EMPTY = new FolderFacts(0, null, null, 0, 0);
 
   /** Adds up one folder's files. */
   private static final class Sum {
-    private final Map<Integer, Integer> many = new HashMap<>();
-    private final Map<Integer, Double> ages = new HashMap<>();
-    private Long created;
+    /** By how worn the buildings are. */
+    private final Map<Integer, List<CityBuilding>> worn = new HashMap<>();
     private Long edited;
     private int files;
     private final Set<String> folders = new HashSet<>();
 
     private void add(CityBuilding b) {
       files++;
-      int worn = WearWords.of(b.age()).ordinal();
-      many.merge(worn, 1, Integer::sum);
-      ages.merge(worn, b.age(), Double::sum);
-      Long first = b.facts().created();
-      if (first != null)
-        created = created == null ? first : Long.valueOf(Math.min(created, first));
+      worn.computeIfAbsent(WearWords.of(b.age()).ordinal(), k -> new ArrayList<>()).add(b);
       Long last = b.facts().edited();
       if (last != null) edited = edited == null ? last : Long.valueOf(Math.max(edited, last));
     }
 
     private FolderFacts facts(double near) {
-      MostCommon most = MostCommon.of(many, near, false);
-      double age = ages.get(most.step()) / many.get(most.step());
-      return new FolderFacts(age, most.why(), created, edited, files, folders.size());
+      Map<Integer, Integer> many = new HashMap<>();
+      worn.forEach((how, those) -> many.put(how, those.size()));
+      List<CityBuilding> most = worn.get(MostCommon.of(many, near, false));
+      double age = most.stream().mapToDouble(CityBuilding::age).average().orElseThrow();
+      OptionalDouble usual =
+          most.stream()
+              .map(b -> b.facts().edited())
+              .filter(Objects::nonNull)
+              .mapToLong(Long::longValue)
+              .average();
+      return new FolderFacts(
+          age, usual.isPresent() ? Math.round(usual.getAsDouble()) : null, edited, files,
+          folders.size());
     }
   }
 
@@ -76,7 +80,7 @@ public record FolderFacts(
 
   /** A folder with no files, which looks like the one it's in. */
   FolderFacts empty() {
-    return new FolderFacts(age, Why.PARENT, created, null, 0, 0);
+    return new FolderFacts(age, usual, null, 0, 0);
   }
 
   public List<String> contents() {
@@ -86,8 +90,7 @@ public record FolderFacts(
     return out;
   }
 
-  public List<String> dates(boolean both) {
-    Long first = both || edited == null ? created : null;
-    return files == 0 ? List.of() : FileFacts.dates(edited, first);
+  public List<String> dates() {
+    return FileFacts.dates(edited, null);
   }
 }

@@ -13,7 +13,6 @@ package io.codecity.core.settings;
  * @param doorRoom how many blocks to each side of a door stay free
  * @param doorways whether every front door has its way out marked
  * @param cover whether leaves and moss gather around the buildings
- * @param walls whether something marks where plots end
  * @param ends whether a wall closes the far end of every street
  * @param nearEras how much a file counts towards the styles next to its own, from 0 to 1
  * @param archLow about how many blocks high the entrance is of a street with one building
@@ -21,7 +20,7 @@ package io.codecity.core.settings;
  */
 public record StreetLook(
     double wear, int lampRoom, int thingsRoom, int thingsBeside, int clearWay,
-    int thingsTries, int entranceRoom, int doorRoom, boolean doorways, boolean cover, boolean walls,
+    int thingsTries, int entranceRoom, int doorRoom, boolean doorways, boolean cover,
     boolean ends, double nearEras, double archLow, double archGrows) {
   /** How deep a thing may be on each side of a road this wide between its curbs. */
   public int thingDeep(int road) {

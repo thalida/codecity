@@ -20,7 +20,15 @@ public final class Benches {
   }
 
   /** The middle of a seat, right over the ground, and which way someone on it looks. */
-  public record Bench(int x, int y, int z, Facing facing, View view) {}
+  public record Bench(int x, int y, int z, Facing facing, View view) {
+    /** The ground its seat is on. */
+    public BlockRect seat() {
+      boolean along = ahead(facing)[0] == 0;
+      int right = along ? SIDE : 0;
+      int down = along ? 0 : SIDE;
+      return new BlockRect(x - right, z - down, x + right + 1, z + down + 1);
+    }
+  }
 
   /** What there is to look at. */
   public enum View {

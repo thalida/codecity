@@ -2,7 +2,7 @@
 
 from math import atan2, pi
 
-from streets import boulders, bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, plot_marks, ring, sector, square, stepped, thing, whole
+from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing, whole
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -283,30 +283,6 @@ def jar():
 THINGS = pieces(urn, jar)
 
 
-MARKS = [
-    (4, [(0, 0, 0, "blackstone", "plot stone")]),
-    (3, [(0, 0, 0, "blackstone", "plot stone"), (0, 1, 0, "blackstone_slab[type=bottom]", "plot slab")]),
-    (4, [(0, 0, 0, "blackstone_slab[type=bottom]", "plot slab")]),
-    (4, [(0, 0, 0, "blackstone_wall", "plot post")]),
-    (2, [(0, 0, 0, "gilded_blackstone", "plot gold"), (1, 0, 0, "blackstone_slab[type=bottom]", "plot slab")]),
-    (2, [(0, 0, 0, "waxed_cut_copper_slab[type=bottom]", "plot brass")]),
-    (1, [(0, 0, 0, "blackstone", "plot stone"), (0, 1, 0, "blackstone_wall", "plot post"), (1, 0, 0, "blackstone_wall", "plot post")]),
-    *boulders(("blackstone", "plot stone"), ("blackstone_slab[type=bottom]", "plot slab")),
-]
-
-
-def plot_marks_a():
-    return plot_marks(MARKS, 7)
-
-
-def plot_marks_b():
-    return plot_marks(MARKS, 19)
-
-
-def plot_marks_c():
-    return plot_marks(MARKS, 37)
-
-
 def empty():
     return empty_plot(("smooth_sandstone", "door path"), ("polished_blackstone_slab[type=bottom]", "site stones"), ("smooth_sandstone_slab[type=bottom]", "site step"), ("waxed_cut_copper", "site post"), ("light_weighted_pressure_plate", "site cap"), lambda way: (f"iron_chain[axis={way}]", "site rope"), ("polished_blackstone", "site goods"))
 
@@ -492,16 +468,9 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, plot_marks_a, plot_marks_b, plot_marks_c, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 CREAMS = [("smooth_sandstone", 60), ("sandstone", 40)], [("smooth_sandstone", 25), ("sandstone", 45), ("cut_sandstone", 30)]
 ROWS = gem_rows("concrete") | {
-    "plot filler": {"patch": 1, 0: [("air", 15), ("short_grass", 25), ("blackstone", 30), ("blackstone_slab", 30)], 100: [("air", 10), ("short_grass", 35), ("blackstone", 25), ("blackstone_slab", 30)]},
-    "plot weeds": {"patch": 1, 0: [("air", 50), ("short_grass", 40), ("dandelion", 10)], 50: [("air", 30), ("short_grass", 50), ("fern", 20)], 100: [("short_grass", 45), ("fern", 20), ("moss_carpet", 20), ("dead_bush", 15)]},
-    "plot stone": {"patch": 1, 0: [("blackstone", 55), ("polished_blackstone_bricks", 25), ("gilded_blackstone", 20)], 50: [("blackstone", 70), ("cracked_polished_blackstone_bricks", 20), ("gilded_blackstone", 10)], 100: [("blackstone", 65), ("cracked_polished_blackstone_bricks", 35)]},
-    "plot slab": {"patch": 1, 0: [("blackstone_slab", 60), ("polished_blackstone_brick_slab", 40)], 100: [("blackstone_slab", 85), ("polished_blackstone_brick_slab", 15)]},
-    "plot post": {"patch": 1, 0: [("blackstone_wall", 60), ("polished_blackstone_brick_wall", 40)], 100: [("blackstone_wall", 85), ("polished_blackstone_brick_wall", 15)]},
-    "plot gold": {"patch": 1, 0: ["gilded_blackstone"]},
-    "plot brass": {"patch": 1, 0: ["waxed_cut_copper_slab"], 50: [("waxed_cut_copper_slab", 40), ("waxed_exposed_cut_copper_slab", 60)], 100: [("waxed_weathered_cut_copper_slab", 55), ("waxed_oxidized_cut_copper_slab", 45)]},
     "site cap": {"patch": 1, 0: ["light_weighted_pressure_plate"], 100: [("light_weighted_pressure_plate", 55), ("polished_blackstone_pressure_plate", 45)]},
     "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
     "site stones": {"patch": 2, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 55), ("polished_blackstone_brick_slab", 45)], 100: [("polished_blackstone_brick_slab", 40), ("blackstone_slab", 60)]},

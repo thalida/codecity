@@ -61,9 +61,9 @@ public record FileFacts(
     return out;
   }
 
-  /** @param both whether to also say when it was first saved */
-  public List<String> dates(boolean both) {
-    return dates(edited, both || edited == null ? created : null);
+  /** When it was last edited, or else first saved. */
+  public List<String> dates() {
+    return dates(edited, created);
   }
 
   /** The day of a commit, or nothing if nobody knows. */
@@ -87,10 +87,10 @@ public record FileFacts(
   }
 
   static List<String> dates(Long edited, Long created) {
-    List<String> out = new ArrayList<>();
-    if (edited != null) out.add("Edited " + DATE.format(LocalDate.ofEpochDay(edited)));
-    if (created != null) out.add("Created " + DATE.format(LocalDate.ofEpochDay(created)));
-    return out;
+    if (edited != null) return List.of("Edited " + DATE.format(LocalDate.ofEpochDay(edited)));
+    return created == null
+        ? List.of()
+        : List.of("Created " + DATE.format(LocalDate.ofEpochDay(created)));
   }
 
   /** How long nobody edited it, in the largest whole unit, or null if nobody knows. */
@@ -98,6 +98,18 @@ public record FileFacts(
     if (edited == null) return null;
     String ago = ago(edited, today);
     return ago == null ? "edited today" : "no edits for " + ago;
+  }
+
+  /** The same for a street, by the average day of its buildings' last edits. */
+  public static String average(Long edited, LocalDate today) {
+    if (edited == null) return null;
+    String ago = ago(edited, today);
+    return ago == null ? "edited today" : "avg " + ago + " without edits";
+  }
+
+  /** What a commit did to files. A merge often does nothing to any. */
+  public static String changed(int files) {
+    return files == 0 ? "no files changed" : "edited " + count(files, "file");
   }
 
   /** In the largest whole unit, or null for today. */

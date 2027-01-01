@@ -98,30 +98,20 @@ public final class IconRenderer {
     List<CityIcons.Icon> all = new ArrayList<>(inCity());
     all.addAll(more.get());
     if (all.isEmpty()) return;
-    roofs(frame, all, SettingsLoader.roofLabels());
+    roofs(frame, all);
     doors(frame, all, SettingsLoader.doorLabels());
   }
 
-  /** An icon over each building, with the file's name under it if that is on. */
-  private static void roofs(LevelSubmitContext frame, List<CityIcons.Icon> all, FileLabels as) {
+  /** An icon over each building. */
+  private static void roofs(LevelSubmitContext frame, List<CityIcons.Icon> all) {
+    double size = SettingsLoader.iconSize();
+    if (size == 0) return;
     Vec3 eye = frame.levelState().cameraRenderState.pos;
-    double middle = as.height() + as.nameSize() + as.iconSize() / 2;
-    if (as.iconSize() > 0) {
-      var shown =
-          Nearest.of(
-              all, over(middle), i -> true, eye, as.mostIcons());
-      shown = Hover.with(shown, CityIcons.Icon.class, over(middle), eye);
-      if (!shown.isEmpty()) icons(frame, shown, (float) as.iconSize() / 2, eye.y);
-    }
-    if (as.nameSize() == 0) return;
-    double low = as.height() + as.nameSize() / 2;
-    for (Nearest<CityIcons.Icon> n :
-        Nearest.of(all, over(low), i -> true, eye, as.mostNames()))
-      named(n.what(), 0, as.nameSize(), n.at().length()).draw(frame, n.at(), clear(n));
-  }
-
-  private static Function<CityIcons.Icon, Vec3> over(double up) {
-    return i -> new Vec3(i.x(), i.y() + up, i.z());
+    double up = SettingsLoader.iconHeight() + size / 2;
+    Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.x(), i.y() + up, i.z());
+    var near = Nearest.of(all, place, i -> true, eye, SettingsLoader.mostIcons());
+    var shown = Hover.with(near, CityIcons.Icon.class, place, eye);
+    if (!shown.isEmpty()) icons(frame, shown, (float) size / 2, eye.y);
   }
 
   /** The icon and name of each file where the way to its door meets the street. */
@@ -130,7 +120,7 @@ public final class IconRenderer {
     Vec3 eye = frame.levelState().cameraRenderState.pos;
     double up = as.height() + as.nameSize() / 2;
     Function<CityIcons.Icon, Vec3> place = i -> new Vec3(i.doorX(), i.doorY() + up, i.doorZ());
-    var near = Nearest.of(all, place, i -> true, eye, as.mostNames());
+    var near = Nearest.of(all, place, i -> true, eye, as.most());
     for (Nearest<CityIcons.Icon> n : Hover.with(near, CityIcons.Icon.class, place, eye)) {
       CityIcons.Icon i = n.what();
       named(i, as.iconSize(), as.nameSize(), n.at().length()).draw(frame, n.at(), clear(n));

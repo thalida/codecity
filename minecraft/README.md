@@ -28,6 +28,7 @@ just mc-look owner/repo text # only the card, a door's name and the name on the 
 just mc-look owner/repo gates-0 # only the first era's gates by day, four of each width at three ages
 just mc-look owner/repo life # only the air of a street in every style, and fog on worn ones
 just mc-look owner/repo speed # only how long a picture takes; speed-parts also without each part
+just mc-look owner/repo drag # only how long a picture takes while the big map is dragged
 just mc-look owner/repo gem # only the gem at the start, from near and far
 just mc-look owner/repo arch-sizes # arches of each width with few and many buildings, in every era
 just mc-look owner/repo plaza # only the landing area and main gate in every era; plaza-sizes the narrower gates
@@ -37,7 +38,6 @@ just mc-look owner/repo trees # only two rows of trees: one growing old, and one
 just mc-look owner/repo forest # only the repo's real commits as trees around its city, colored by season
 just mc-look owner/repo land # only the country around the city
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
-just mc-look owner/repo plots # only the markers around a few plots
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides
 just mc-look owner/repo bar # compares the locator bar with what is really ahead, all over the city
@@ -170,7 +170,7 @@ sends each player where the icons of their city go (`CityIcons`), and
 `colour-families.json`. The file's icon and name show again, smaller, where the
 way to its door meets the street, and a street's name hangs over its entrance
 beside a folder. It moves to whichever side of the arch you are on, in your own game
-only. The main street has none, as the city's name is right over it. Names over roofs are off, and `FILE_NAMES` turns them on. None of
+only. The main street has none, as the city's name is right over it. None of
 these are blocks or entities, so nothing about them is saved.
 
 **The main street's gate** is its own drawing (`city_gate_<width>`, use `main`), made to hold the gem
@@ -195,16 +195,15 @@ Each file's icon is on its roof. It shows the city around you, and
 flying higher shows more, with larger street names and icons. The faces of others in the city are on
 it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks,
 and `NIGHT_MAP`, on unless you turn it off, draws it dark, on the game's own map paper with big flat patches for the
-world's hills (`Relief`), every commit's tree, and streets in the color of their era, duller the more worn. With `REVEAL` above 0 it
-starts as a sketch instead and fills in where a player has been, which the server remembers for each
-player (`ExploredStore`) in the save's `codecity/explored`.
+world's hills (`Relief`), every commit's tree, and streets in the color of their era, duller the more worn. Water, gates,
+the portal and benches are on it too (`CityMap.Thing`), benches only from up close.
 
 **Landmarks** use Minecraft's own locator bar: the main street and the nearest streets have a marker over the
 hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would
 come to by walking straight on (`Ahead`), with its name and how far that is. On the landing area you're at the repo already, so its name has no distance there. Every other marker points
 to the nearest part of its street. For the street you're on a small gate points to its entrance
 instead, or the gem on the main street. The `LANDMARKS` settings turn
-them off or change how many there are. `studio/tools/markers.py` draws the markers.
+them off or change how many there are. `studio/tools/markers.py` draws the markers, and the cursor that drags the big map.
 
 **The card** at the top of the screen is about the file, folder or commit whose building, street or tree
 you look at. `FileCard` finds it from the block in the middle of the screen and decides what it says,
@@ -260,10 +259,11 @@ last month before the scan, and the stalest had no edits anywhere in it for the 
 and something that is more than one of them has one pin and lists them all (`Discoveries`).
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
-game only. It circles one of their trees and flies on to the closest it hasn't been to (`Flight`,
-`Loop` and `Trip`). When you look at a tree, everyone who worked on its commit comes there at once, circles
-it and flies on, and lines show their whole way: around the tree and to the next. Every tree has sparkles in the colors of its authors, wherever their allays are. The
-`ALLAYS` settings change all of it.
+game only. It starts at whichever of their trees is closest to the gem, circles it and flies on to the
+closest it hasn't been to (`Flight`, `Loop` and `Trip`). When you look at a tree, everyone who worked on
+its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
+flew. Every tree has a few sparkles in the colors of its authors, and many more while their allays are
+there. The `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved. They keep a block off walls.
@@ -291,7 +291,8 @@ nothing is asked twice, and there are none for a while after that. The `LOBBY` s
 
 **A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
 when it's zoomed or moved, with everyone's place on top. It works like popular map mods: the left button drags, the wheel
-zooms to the mouse, and a press that hardly moves is a click. Pins always point to the real spot, so close ones cover each other.
+zooms to the mouse, and a press that hardly moves is a click. While it's dragged, the mouse is read again right before
+it's drawn, and the cursor is drawn with the map, so neither can get ahead of the other (`LiveMouse`). Pins always point to the real spot, so close ones cover each other.
 File icons only show on roofs as wide as `CITY_MAP.ICON_FROM`, so each is on what a click on it picks. A click sends the block it is on, and the server (`MapTravel`)
 picks a free spot in front of what stands there. The map stays up until the game has drawn what is `CITY_MAP.READY` blocks
 around that spot, so nobody sees it appear bit by bit. A repo

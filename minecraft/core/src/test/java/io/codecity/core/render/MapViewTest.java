@@ -17,7 +17,7 @@ class MapViewTest {
   private static final double SIZE = 128;
 
   private static CityMap map(City city) {
-    return CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 0,
+    return CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 0, List.of(),
         Relief.of(city.bounds(), (x, z) -> (a, b) -> 0));
   }
 

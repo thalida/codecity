@@ -150,10 +150,6 @@
           "label": "Pencil"
         },
         {
-          "value": "road-sign",
-          "label": "Road sign"
-        },
-        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -232,10 +228,6 @@
         {
           "value": "pencil",
           "label": "Pencil"
-        },
-        {
-          "value": "road-sign",
-          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -318,10 +310,6 @@
           "label": "Pencil"
         },
         {
-          "value": "road-sign",
-          "label": "Road sign"
-        },
-        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -400,10 +388,6 @@
         {
           "value": "pencil",
           "label": "Pencil"
-        },
-        {
-          "value": "road-sign",
-          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -486,10 +470,6 @@
           "label": "Pencil"
         },
         {
-          "value": "road-sign",
-          "label": "Road sign"
-        },
-        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -568,10 +548,6 @@
         {
           "value": "pencil",
           "label": "Pencil"
-        },
-        {
-          "value": "road-sign",
-          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -654,10 +630,6 @@
           "label": "Pencil"
         },
         {
-          "value": "road-sign",
-          "label": "Road sign"
-        },
-        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -736,10 +708,6 @@
         {
           "value": "pencil",
           "label": "Pencil"
-        },
-        {
-          "value": "road-sign",
-          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -822,10 +790,6 @@
           "label": "Pencil"
         },
         {
-          "value": "road-sign",
-          "label": "Road sign"
-        },
-        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -906,10 +870,6 @@
           "label": "Pencil"
         },
         {
-          "value": "road-sign",
-          "label": "Road sign"
-        },
-        {
           "value": "sparkle",
           "label": "Sparkle"
         },
@@ -988,10 +948,6 @@
         {
           "value": "pencil",
           "label": "Pencil"
-        },
-        {
-          "value": "road-sign",
-          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -1081,10 +1037,6 @@
         {
           "value": "pencil",
           "label": "Pencil"
-        },
-        {
-          "value": "road-sign",
-          "label": "Road sign"
         },
         {
           "value": "sparkle",
@@ -1248,15 +1200,6 @@
       "max": 2,
       "step": 0.05
     },
-    "REVEAL": {
-      "kind": "slider",
-      "default": 0,
-      "label": "Map fills in",
-      "tip": "How many blocks around you the map fills in as you walk. At 0 all of it is filled in from the start.",
-      "min": 0,
-      "max": 300,
-      "step": 10
-    },
     "PAPER": {
       "kind": "color",
       "default": "#e9d8ae",
@@ -1273,7 +1216,7 @@
       "kind": "color",
       "default": "#a9b66a",
       "label": "Map grass",
-      "tip": "The color of the ground on the light map where you have been."
+      "tip": "The color of the ground on the light map."
     },
     "EARTH": {
       "kind": "color",
@@ -1323,23 +1266,47 @@
       "max": 1,
       "step": 0.05
     },
-    "SKETCH": {
+    "WATER": {
+      "kind": "color",
+      "default": "#6fa8c9",
+      "label": "Map water",
+      "tip": "The color of ponds and streams on the light map."
+    },
+    "FALLS": {
+      "kind": "color",
+      "default": "#c4e2ee",
+      "label": "Map waterfalls",
+      "tip": "The color of water falling off the island on the light map."
+    },
+    "PORTAL_GROUND": {
+      "kind": "color",
+      "default": "#8a4fd0",
+      "label": "Map portal",
+      "tip": "The color of the portal to the lobby on the light map."
+    },
+    "BENCH": {
+      "kind": "color",
+      "default": "#7a4f2b",
+      "label": "Map benches",
+      "tip": "The color of benches on the light map."
+    },
+    "GATES": {
       "kind": "slider",
-      "default": 0.55,
-      "label": "Faint map lines",
-      "tip": "How faint the lines around places you have not been near are. Only shows when the map fills in as you walk.",
+      "default": 0.45,
+      "label": "Map gates",
+      "tip": "How much the gates of streets stand out from their street on the map. At 0 they have the color of the street.",
       "min": 0,
       "max": 1,
       "step": 0.05
     },
-    "UNSEEN": {
+    "SMALL_FROM": {
       "kind": "slider",
-      "default": 0.73,
-      "label": "Faint map places",
-      "tip": "The same for what is inside those lines.",
+      "default": 450,
+      "label": "Benches on the map",
+      "tip": "From how many blocks across the map begins to show benches. They fade in from there as it gets closer. At 0 it never shows them.",
       "min": 0,
-      "max": 1,
-      "step": 0.01
+      "max": 2000,
+      "step": 50
     }
   },
   "NIGHT_MAP": {
@@ -1468,6 +1435,30 @@
       "min": 16,
       "max": 128,
       "step": 8
+    },
+    "WATER": {
+      "kind": "color",
+      "default": "#2f62a8",
+      "label": "Night map water",
+      "tip": "The color of ponds and streams on the night map."
+    },
+    "FALLS": {
+      "kind": "color",
+      "default": "#7fb4e6",
+      "label": "Night map waterfalls",
+      "tip": "The color of water falling off the island on the night map."
+    },
+    "PORTAL_GROUND": {
+      "kind": "color",
+      "default": "#b45cff",
+      "label": "Night map portal",
+      "tip": "The color of the portal to the lobby on the night map."
+    },
+    "BENCH": {
+      "kind": "color",
+      "default": "#b98252",
+      "label": "Night map benches",
+      "tip": "The color of benches on the night map."
     }
   },
   "DOOR_LABELS": {
@@ -1722,18 +1713,6 @@
       "max": 2,
       "step": 0.05
     },
-    "STREET": {
-      "kind": "toggle",
-      "default": false,
-      "label": "Card for your own street",
-      "tip": "Also shows the card of the street you're on while you look at nothing else."
-    },
-    "CREATED": {
-      "kind": "toggle",
-      "default": false,
-      "label": "First day on cards",
-      "tip": "Adds the day a file was first saved to its card, under its last edit."
-    },
     "LOOKS": {
       "kind": "toggle",
       "default": true,
@@ -1983,32 +1962,6 @@
       "min": 0,
       "max": 1,
       "step": 0.05
-    }
-  },
-  "FILE_NAMES": {
-    "SHOWN": {
-      "kind": "toggle",
-      "default": false,
-      "label": "Show file names",
-      "tip": "Floats each file's whole name under its icon, above its building. The name by its door shows either way."
-    },
-    "SIZE": {
-      "kind": "slider",
-      "default": 1.25,
-      "label": "File name size",
-      "tip": "How tall a file name above a building is, in blocks.",
-      "min": 0.5,
-      "max": 8,
-      "step": 0.25
-    },
-    "MOST": {
-      "kind": "slider",
-      "default": 16,
-      "label": "File names at once",
-      "tip": "The most file names shown at once. The nearest ones show, and fade as you walk away.",
-      "min": 1,
-      "max": 200,
-      "step": 1
     }
   },
   "NIGHT": {
@@ -2695,12 +2648,6 @@
       "label": "Leaves and moss around buildings",
       "tip": "Lets fallen leaves and moss gather on the ground around each building, thicker the longer its file goes without a change."
     },
-    "WALLS": {
-      "kind": "toggle",
-      "default": false,
-      "label": "Plot markers",
-      "tip": "Marks the sides and back of every plot with loose stones, stakes and plants that match its building."
-    },
     "ENDS": {
       "kind": "toggle",
       "default": true,
@@ -3329,12 +3276,6 @@
       "min": 1,
       "max": 10,
       "step": 0.5
-    },
-    "ABOUT": {
-      "kind": "toggle",
-      "default": false,
-      "label": "Line under the name",
-      "tip": "Says how many files and folders the city has."
     },
     "FADE": {
       "kind": "slider",
@@ -4599,8 +4540,17 @@
     "LEFT": {
       "kind": "slider",
       "default": 24,
-      "label": "Sparkles on trees",
-      "tip": "How many sparkles twinkle around each tree for everyone who worked on its commit, in the color of their allay, also while the allay is somewhere else.",
+      "label": "Sparkles around allays",
+      "tip": "How many sparkles twinkle around a tree for each allay that is circling it, in its color.",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "LEFT_AWAY": {
+      "kind": "slider",
+      "default": 4,
+      "label": "Sparkles on other trees",
+      "tip": "How many twinkle around a tree for everyone who worked on its commit while their allay is somewhere else. Never more than around an allay.",
       "min": 0,
       "max": 60,
       "step": 1
@@ -4682,15 +4632,6 @@
       "default": 0.25,
       "label": "Allay path rise",
       "tip": "How far a leaning path goes up and down from its middle at most, as a share of its tree's height. A wide one leans less.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "RING": {
-      "kind": "slider",
-      "default": 0.25,
-      "label": "Allay path strength",
-      "tip": "How solid the line along an allay's path is while you look at its tree: around it, and on to the allay's next tree. It has the color of its allay. At 1 you can't see through it.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -4849,7 +4790,7 @@
       "kind": "slider",
       "default": 20,
       "label": "Trail grows from",
-      "tip": "From this many blocks away sparkles and paths get bigger, so they can still be seen from afar.",
+      "tip": "From this many blocks away sparkles get bigger, so they can still be seen from afar.",
       "min": 4,
       "max": 200,
       "step": 2

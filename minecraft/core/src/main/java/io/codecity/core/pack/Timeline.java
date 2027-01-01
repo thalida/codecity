@@ -14,11 +14,20 @@ public record Timeline(List<Badge> badges, Eras eras) {
     return next < eras.from().size() ? Math.max(0, eras.from().get(next) - edits) : 0;
   }
 
-  /** How many weeks a file was edited in. In the last era more change nothing, so only what that takes. */
+  /** How many weeks a file was edited in. */
   public String count(int edits) {
+    return "edited across " + weeks(edits);
+  }
+
+  /** The same for a street, which goes by the average of its files. */
+  public String average(int edits) {
+    return "edited across avg " + weeks(edits);
+  }
+
+  /** In the last era more change nothing, so only what that takes. */
+  private String weeks(int edits) {
     int last = eras.from().getLast();
-    return last > 0 && edits >= last ? "edited in " + last + "+ weeks"
-        : "edited in " + FileFacts.count(edits, "week");
+    return last > 0 && edits >= last ? last + "+ weeks" : FileFacts.count(edits, "week");
   }
 
   /**
