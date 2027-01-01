@@ -24,6 +24,7 @@
     "MapRenderStateMixin",
     "OctreeMixin",
     "SectionOcclusionGraphMixin",
+    "SingleQuadParticleMixin",
     "SkyRendererMixin",
     "WorldBorderRendererMixin",
     "WorldOpenFlowsMixin"

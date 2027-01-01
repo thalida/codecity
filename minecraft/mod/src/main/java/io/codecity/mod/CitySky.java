@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -64,7 +63,6 @@ public final class CitySky {
   private static final RenderPassLayout PAINTING =
       RenderPassLayout.simple("CodeCity's sky", FORMAT, 1);
 
-  private static final boolean SHADERS = FabricLoader.getInstance().isModLoaded("iris");
 
   private static GpuTextureView river;
   private static Matrix4f painted;
@@ -135,7 +133,7 @@ public final class CitySky {
 
   /** For shader packs, which would leave it out. Has to come before the city itself. */
   public static void underShaders() {
-    if (SHADERS) Safely.run("The sky under shaders", () -> ShaderSky.paint());
+    if (Shaders.CAN_BE) Safely.run("The sky under shaders", () -> ShaderSky.paint());
   }
 
   public static void draw(RenderPass pass) {

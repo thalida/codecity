@@ -59,13 +59,15 @@ final class CityName {
     pose.scale((float) dot, (float) dot, (float) dot);
     pose.translate(-letters.wide() / 2.0, 0, 0);
     double time = now * look.speed();
+    // Shader packs make what is this bright glow on its own.
+    double shine = Shaders.isOn() ? look.shaded() : 1;
     frame
         .submitNodeCollector()
         .submitCustomGeometry(
             pose, RenderTypes.debugQuads(),
             (p, to) -> {
               LetterColors colors = new LetterColors(letters, look, light, time);
-              new Drawing(p, to, letters, look, colors, shown).all();
+              new Drawing(p, to, letters, look, colors, shown, shine).all();
             });
     pose.popPose();
   }
@@ -122,7 +124,7 @@ final class CityName {
   /** One frame of it. Each dot is a block, with only its sides that can be seen. */
   private record Drawing(
       PoseStack.Pose pose, VertexConsumer to, BlockLetters letters, NameLook look,
-      LetterColors colors, double shown) {
+      LetterColors colors, double shown, double light) {
     void all() {
       int tall = letters.dots().length;
       for (int row = 0; row < tall; row++)
@@ -168,7 +170,7 @@ final class CityName {
 
     private void side(int color, double bright, float... corners) {
       int seen =
-          ARGB.color((int) Math.round(255 * shown), LetterColors.blend(0, color, bright));
+          ARGB.color((int) Math.round(255 * shown), LetterColors.blend(0, color, bright * light));
       for (int i = 0; i < corners.length; i += 3)
         to.addVertex(pose, corners[i], corners[i + 1], corners[i + 2]).setColor(seen);
     }

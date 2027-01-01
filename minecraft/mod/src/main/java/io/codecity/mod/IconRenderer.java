@@ -40,9 +40,6 @@ public final class IconRenderer {
   /** How often the sheet is halved, so faraway icons don't shimmer. */
   private static final int HALVINGS = 4;
 
-  /** How much nearer an icon is than its badge, so the badge is always the one behind. */
-  private static final float IN_FRONT = 0.002f;
-
   private static final int WHITE = 0xFFFFFFFF;
 
   /** The last one a server told of, or null. */
@@ -186,7 +183,7 @@ public final class IconRenderer {
                 if (badge > 0)
                   square(
                       out, pose, n.at(), FileIcons.BADGE, WHITE, clear * badge, right, up);
-                Vector3f nearer = new Vector3f(n.at()).mul(1 - IN_FRONT);
+                Vector3f nearer = new Vector3f(n.at()).mul(1 - Layers.APART);
                 FileIcons.Spot icon = FileIcons.spot(n.what().name());
                 square(out, pose, nearer, icon, lit(n.what()), clear, right, up);
               }

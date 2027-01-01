@@ -15,10 +15,12 @@ package io.codecity.core.settings;
  * @param tint how much of the gem's colors they take, from 0 to 1
  * @param gleam how bright the light passing over them is, from 0 to 1
  * @param speed how fast its colors and light move
+ * @param shaded how bright it is under a shader pack, from 0 to 1
  */
 public record NameLook(
     double size, double up, double widest, double far, double low, double screen, double highest,
-    double follow, double deep, int color, int edge, double tint, double gleam, double speed, double opacity) {
+    double follow, double deep, int color, int edge, double tint, double gleam, double speed, double opacity,
+    double shaded) {
   /**
    * How tall its letters are for someone this far away.
    *

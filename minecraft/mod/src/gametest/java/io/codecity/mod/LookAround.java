@@ -214,6 +214,10 @@ public final class LookAround implements FabricClientGameTest {
         days(game, world);
         return;
       }
+      if (System.getProperty("codecity.look.only", "").equals("labels")) {
+        labels(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").startsWith("arches")) {
         arches(game, world);
         return;
@@ -2268,6 +2272,40 @@ public final class LookAround implements FabricClientGameTest {
         });
     game.waitTicks(140);
     shoot(game, "day-own-clock");
+  }
+
+  /** Everything that is flat and lies over something else, mostly to see it under a shader pack. */
+  private static void labels(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.waitFor(mc -> IconRenderer.streets().size() > 1, WAIT_TICKS);
+    List<CityIcons.Street> all = game.computeOnClient(mc -> List.copyOf(IconRenderer.streets()));
+    CityIcons.Street main = all.stream().filter(CityIcons.Street::isMain).findFirst().orElseThrow();
+    double outX = Math.sin(main.way());
+    double outZ = Math.cos(main.way());
+    float in = (float) Math.toDegrees(Math.atan2(outX, -outZ));
+    holdMap(game);
+    game.waitTicks(60);
+    for (double hour : new double[] {0, 12}) {
+      hour(game, hour, 0);
+      // How far in, how high, and how far down someone looks.
+      double[][] views = {{-22, 4, -12.7}, {12, 2, -4.3}, {60, 2, -3.7}, {140, 2, 2.9}, {60, 45, 20.3}, {83, 46, 24.1}};
+      for (int i = 0; i < views.length; i++) {
+        double[] v = views[i];
+        // Never straight on: a label seen flat hides whether its layers are apart.
+        float way = in + (i == 5 ? 17 : 7.3f);
+        world.getServer().runOnServer(
+            at -> {
+              ServerPlayer p = player(at);
+              p.setGameMode(GameType.CREATIVE);
+              p.getAbilities().flying = true;
+              p.onUpdateAbilities();
+              p.teleportTo(
+                  p.level(), main.x() - v[0] * outX, main.ground() + v[1],
+                  main.z() - v[0] * outZ, Set.of(), way, (float) v[2], true);
+            });
+        game.waitTicks(50);
+        game.takeScreenshot("look-labels-" + Math.round(hour) + "-" + i);
+      }
+    }
   }
 
   /** The long streets of every era, each known by its light. */

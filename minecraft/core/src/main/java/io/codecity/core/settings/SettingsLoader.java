@@ -135,6 +135,11 @@ public final class SettingsLoader {
         number(world, "START_GEM", "CLEAR"));
   }
 
+  /** How bright the gem is under a shader pack, from 0 to 1. */
+  public static double gemShaded() {
+    return number(world, "START_GEM", "SHADED");
+  }
+
   /** The city's name over its gem. */
   public static NameLook cityName() {
     String web = "REPO_LABEL";
@@ -157,7 +162,8 @@ public final class SettingsLoader {
         number(world, own, "TINT"),
         number(world, own, "GLEAM"),
         number(world, web, "ANIMATION_SPEED"),
-        number(world, web, "OPACITY"));
+        number(world, web, "OPACITY"),
+        number(world, own, "SHADED"));
   }
 
   /** How wide the icons above buildings are, in blocks. None show at 0. */
@@ -487,6 +493,11 @@ public final class SettingsLoader {
 
   public static boolean streetMusic() {
     return value(world, "STREET_LIFE", "MUSIC").getAsBoolean();
+  }
+
+  /** How many blocks around your eyes stay free of what drifts through the air. */
+  public static double streetAirClear() {
+    return number(world, "STREET_LIFE", "AIR_CLEAR");
   }
 
   /** How many blocks beside a street its fog, particles and music reach. */

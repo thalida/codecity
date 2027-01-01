@@ -79,12 +79,11 @@ record FloatingLabel(
     pose.pushPose();
     pose.scale(unit, -unit, unit);
     var out = frame.submitNodeCollector();
-    out.submitText(
-        pose, left + mark + gap, -font.lineHeight / 2f, text, false,
-        Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, ARGB.color(shown, fill), 0,
+    Layers.outlined(
+        pose, out, text, left + mark + gap, -font.lineHeight / 2f, ARGB.color(shown, fill),
         ARGB.color(shown, outline));
     if (iconSize > 0)
-      out.submitCustomGeometry(
+      out.order(1).submitCustomGeometry(
           pose, RenderTypes.text(IconRenderer.SHEET),
           (p, to) -> mark(to, p, left, mark, ARGB.color(shown, iconColor)));
     pose.popPose();

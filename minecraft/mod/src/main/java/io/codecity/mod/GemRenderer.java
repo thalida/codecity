@@ -158,6 +158,11 @@ public final class GemRenderer {
             });
   }
 
+  /** As bright as it should look: shader packs make whatever is drawn like a beam far brighter. */
+  private static int shaded(int color) {
+    return Shaders.isOn() ? ARGB.scaleRGB(color, (float) SettingsLoader.gemShaded()) : color;
+  }
+
   private static GemShape shape(GemLook look) {
     return look.form() == GemLook.Form.CUBE ? GemShape.CUBE : GemShape.sides(look.sides());
   }
@@ -285,14 +290,14 @@ public final class GemRenderer {
 
   private static void side(PoseStack.Pose p, VertexConsumer to, Vector3f[] f, int color) {
     // Drawn in fours, so the last corner of three is there twice.
-    for (int i = 0; i < 4; i++) corner(p, to, f[Math.min(i, f.length - 1)], color);
+    for (int i = 0; i < 4; i++) corner(p, to, f[Math.min(i, f.length - 1)], shaded(color));
   }
 
   /** One even light behind the gem, in its outline as it looks from here. */
   private static void shell(
       LevelSubmitContext frame, List<Vector3f> corners, GemLook.Halo halo, int color) {
     if (halo.strength() == 0) return;
-    int light = ARGB.color((int) Math.round(255 * Math.min(1, halo.strength())), color);
+    int light = ARGB.color((int) Math.round(255 * Math.min(1, halo.strength())), shaded(color));
     float wide = (float) halo.width() / 2;
     frame
         .submitNodeCollector()

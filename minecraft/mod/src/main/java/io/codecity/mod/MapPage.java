@@ -15,6 +15,7 @@ import io.codecity.core.settings.SettingsLoader;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
@@ -31,7 +32,9 @@ record MapPage(
     PoseStack.Pose pose, VertexConsumer to, CityMap city, MapView view, double seconds,
     MapColors colors, AgeFade fade, double quiet) {
   /** Minecraft's own step between what lies over what on a map. */
-  static final float STEP = -0.01f;
+  private static final float STEP = -0.01f;
+  /** Shader packs squeeze what is in a hand so much that they take those for the same. */
+  private static final float SHADED_STEP = 5 * STEP;
 
   private static final int WHITE = 0xFFFFFFFF;
   /** How many blocks across a square of grass is. */
@@ -48,26 +51,56 @@ record MapPage(
 
   private static final double ROOM_FOR_DETAIL = MapLabels.ROOM;
 
-  void ground() {
+  static float step() {
+    return Shaders.isOn() ? SHADED_STEP : STEP;
+  }
+
+  /** The ground and all that is flat on it, each over the one before. */
+  static final List<Consumer<MapPage>> GROUND =
+      List.of(
+          MapPage::land, p -> p.things(EnumSet.of(Kind.WATER, Kind.FALLS)), MapPage::edges,
+          MapPage::roads, p -> p.things(EnumSet.of(Kind.GATE, Kind.PORTAL, Kind.BENCH)),
+          p -> p.trees(false), p -> p.trees(true));
+
+  private void land() {
     if (colors.night()) hills();
-    else land();
-    things(EnumSet.of(Kind.WATER, Kind.FALLS));
-    for (CityMap.Street s : city.streets()) road(s, color(s));
-    if (colors.night()) for (CityMap.Tree t : city.trees()) tree(t);
-    view.of(city.plaza())
-        .ifPresent(
-            b -> {
-              // It is part of the street that starts there.
-              int color =
-                  city.streets().stream()
-                      .filter(s -> s.at().grow(1).overlaps(city.plaza()))
-                      .findFirst()
-                      .map(this::color)
-                      .orElse(colors.paper());
-              edge(b, grow(b, LINE), color, true);
-              flat(b, 4.2f * STEP, color);
-            });
-    things(EnumSet.of(Kind.GATE, Kind.PORTAL, Kind.BENCH));
+    else grass();
+  }
+
+  private void edges() {
+    for (CityMap.Street s : city.streets())
+      view.of(s.at())
+          .ifPresent(
+              on ->
+                  edge(
+                      on,
+                      s.along()
+                          ? new MapView.Box(
+                              on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
+                          : new MapView.Box(
+                              on.left() - LINE, on.top(), on.right() + LINE, on.bottom()),
+                      color(s), s.along()));
+    view.of(city.plaza()).ifPresent(b -> edge(b, grow(b, LINE), plaza(), true));
+  }
+
+  private void roads() {
+    for (CityMap.Street s : city.streets())
+      view.of(s.at()).ifPresent(on -> flat(on, 4 * step(), color(s)));
+    view.of(city.plaza()).ifPresent(b -> flat(b, 4.2f * step(), plaza()));
+  }
+
+  /** It is part of the street that starts there. */
+  private int plaza() {
+    return city.streets().stream()
+        .filter(s -> s.at().grow(1).overlaps(city.plaza()))
+        .findFirst()
+        .map(this::color)
+        .orElse(colors.paper());
+  }
+
+  /** Commits' trees from above: round leaves, and over them the side with light on it. */
+  private void trees(boolean lit) {
+    if (colors.night()) for (CityMap.Tree t : city.trees()) tree(t, lit);
   }
 
   private void things(Set<Kind> kinds) {
@@ -80,11 +113,11 @@ record MapPage(
           .ifPresent(
               b -> {
                 switch (t.kind()) {
-                  case WATER -> flat(b, 2.3f * STEP, as.water());
-                  case FALLS -> flat(b, 2.3f * STEP, as.falls());
-                  case GATE -> flat(b, 4.3f * STEP, colors.gate(colors.road(t.era())));
-                  case PORTAL -> flat(b, 4.3f * STEP, as.portal());
-                  case BENCH -> flat(b, 4.3f * STEP, ARGB.color((int) (255 * small), as.bench()));
+                  case WATER -> flat(b, 2.3f * step(), as.water());
+                  case FALLS -> flat(b, 2.3f * step(), as.falls());
+                  case GATE -> flat(b, 4.3f * step(), colors.gate(colors.road(t.era())));
+                  case PORTAL -> flat(b, 4.3f * step(), as.portal());
+                  case BENCH -> flat(b, 4.3f * step(), ARGB.color((int) (255 * small), as.bench()));
                 }
               });
     }
@@ -99,31 +132,34 @@ record MapPage(
   /** What is around a street: a line of ink, or its light on the ground at night. */
   private void edge(MapView.Box on, MapView.Box line, int road, boolean along) {
     if (!colors.night()) {
-      flat(line, 3 * STEP, colors.ink());
+      flat(line, 3 * step(), colors.ink());
       return;
     }
     double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
     int light = ARGB.color((int) (255 * colors.glow() / RINGS), road);
     // A street and the one it leaves run different ways, so where they meet neither light flickers.
-    float low = along ? 1.9f : 2.2f;
+    // All of them stay over the water, at 2.3, and under the roads, at 4.
+    float low = along ? 2 : 2.2f;
     for (int i = 1; i <= RINGS; i++)
-      flat(grow(on, reach * colors.glowReach() * i), (low + 0.6f * i) * STEP, light);
+      flat(grow(on, reach * colors.glowReach() * i), (low + 0.4f * i) * step(), light);
   }
 
-  /** A commit's tree from above: round leaves, lit from one side. */
-  private void tree(CityMap.Tree t) {
+  private void tree(CityMap.Tree t, boolean lit) {
     view.of(t.at())
         .ifPresent(
             b -> {
               int leaves = colors.leaves(ARGB.opaque(t.color()), quiet);
-              crown(b, 4.4f * STEP, ARGB.scaleRGB(leaves, 0.6f));
+              if (!lit) {
+                crown(b, 4.4f * step(), ARGB.scaleRGB(leaves, 0.6f));
+                return;
+              }
               double by = (b.right() - b.left()) * 0.14;
-              MapView.Box lit = grow(b, -by);
+              MapView.Box top = grow(b, -by);
               crown(
                   new MapView.Box(
-                      lit.left() - by / 2, lit.top() - by / 2, lit.right() - by / 2,
-                      lit.bottom() - by / 2),
-                  4.6f * STEP, leaves);
+                      top.left() - by / 2, top.top() - by / 2, top.right() - by / 2,
+                      top.bottom() - by / 2),
+                  4.6f * step(), leaves);
             });
   }
 
@@ -135,7 +171,7 @@ record MapPage(
   }
 
   /** Grass in two greens, a row of squares at a time. */
-  private void land() {
+  private void grass() {
     double half = view.blocks() / 2;
     BlockRect all = city.land();
     int west = square(Math.max(all.minX(), view.x() - half));
@@ -149,11 +185,11 @@ record MapPage(
       for (int c = west; c <= east; c++) {
         boolean here = isLand(c, row);
         if (here && near > 0 && (c + row & 1) == 0)
-          view.of(squares(c, c + 1, row)).ifPresent(b -> flat(b, 2.5f * STEP, mown));
+          view.of(squares(c, c + 1, row)).ifPresent(b -> flat(b, 2.5f * step(), mown));
         // Neighbors that are alike are joined, so there is less to draw.
         if (c < east && isLand(c + 1, row) == here) continue;
         if (here)
-          view.of(squares(from, c + 1, row)).ifPresent(b -> flat(b, 2 * STEP, colors.grass()));
+          view.of(squares(from, c + 1, row)).ifPresent(b -> flat(b, 2 * step(), colors.grass()));
         from = c + 1;
       }
     }
@@ -185,7 +221,7 @@ record MapPage(
         int left = city.relief().west();
         if (color != 0)
           view.of(new BlockRect(left + from * cell, top, left + (c + 1) * cell, top + cell))
-              .ifPresent(b -> flat(b, 2 * STEP, color));
+              .ifPresent(b -> flat(b, 2 * step(), color));
         from = c + 1;
       }
     }
@@ -193,21 +229,6 @@ record MapPage(
 
   private static int square(double at) {
     return (int) Math.floor(at / SQUARE);
-  }
-
-  private void road(CityMap.Street s, int color) {
-    view.of(s.at())
-        .ifPresent(
-            on -> {
-              MapView.Box line =
-                  s.along()
-                      ? new MapView.Box(
-                          on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
-                      : new MapView.Box(
-                          on.left() - LINE, on.top(), on.right() + LINE, on.bottom());
-              edge(on, line, color, s.along());
-              flat(on, 4 * STEP, color);
-            });
   }
 
   /** Every house that's on the page, from the north so nearer ones cover farther ones. */
@@ -238,15 +259,15 @@ record MapPage(
     // Its own width, not what the map's edge leaves of it.
     double wide = (h.at().maxX() - h.at().minX()) * view.size() / view.blocks();
     if (h.height() == 0) {
-      flat(b, 5 * STEP, colors.earth());
+      flat(b, 5 * step(), colors.earth());
       return;
     }
     int color = own(h);
     if (wide < SMALL) {
-      flat(b, 5 * STEP, color);
+      flat(b, 5 * step(), color);
       return;
     }
-    float low = 5 * STEP;
+    float low = 5 * step();
     float z = (float) (low - high);
     double lean = high * LEAN;
     double cast = high * 0.35;
@@ -268,10 +289,10 @@ record MapPage(
     if (colors.night()) {
       // Each era has its own edge around the roof.
       flat(roof, z, colors.quiet(ARGB.opaque(h.era()), quiet));
-      flat(inset(inset(roof)), z + STEP, color);
+      flat(inset(inset(roof)), z + step(), color);
     } else {
       flat(roof, z, ARGB.scaleRGB(color, 0.8f));
-      flat(inset(roof), z + STEP, color);
+      flat(inset(roof), z + step(), color);
     }
   }
 
@@ -288,12 +309,12 @@ record MapPage(
       double y = view.y(h.z()) - lean(h, tall, view);
       float shown = (float) (i.lit() * view.within(x, y, i.size()));
       if (shown == 0) continue;
-      float z = over == 0 ? (float) (8 * STEP - rise(h, tall)) : over;
+      float z = over == 0 ? (float) (8 * step() - rise(h, tall)) : over;
       if (badge > 0)
         picture(FileIcons.BADGE, x, y, i.size(), z, ARGB.white((float) badge * shown), 0);
       int own = ARGB.srgbLerp((float) badge, WHITE, ARGB.opaque(h.color()));
       picture(
-          FileIcons.spot(h.icon()), x, y, i.size(), z + STEP,
+          FileIcons.spot(h.icon()), x, y, i.size(), z + step(),
           ARGB.color(Math.round(255 * shown), own), 0);
     }
   }
