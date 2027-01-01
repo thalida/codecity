@@ -109,6 +109,7 @@ with `just mc-editor`, which opens a world where every building stands as real
 blocks. Save writes the changed ones back; anything unsaved is kept for next
 time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works, and
 [MINECRAFT-FEATURES.md](MINECRAFT-FEATURES.md) what the game offers that the mod could still use.
+[SYSTEM.md](SYSTEM.md) is the plan for making it all one system.
 [AUDIT.md](AUDIT.md) lists every fixed number and rule there is. Add new ones to it, or better, make them a setting.
 
 The packs were drawn by the scripts in [studio/](studio/README.md),
