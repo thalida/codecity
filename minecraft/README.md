@@ -1,7 +1,6 @@
 # CodeCity for Minecraft
 
-A Fabric mod that turns a repo into a city you can walk around. The design is in
-[docs/superpowers/specs](../docs/superpowers/specs/2026-12-23-minecraft-mod-design.md).
+A Fabric mod that turns a repo into a city you can walk around.
 
 - `core/` is plain Java with no Minecraft in it: it reads a scan, lays the city
   out and decides which block goes where.

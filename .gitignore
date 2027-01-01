@@ -65,6 +65,9 @@ app/tests/visual/references-diff/
 # Claude Code session scratch (per-dev handoff notes, local settings)
 .claude/
 
+# Specs and plans, which stay on your own computer
+docs/superpowers/
+
 # Minecraft mod (Gradle)
 minecraft/.gradle/
 minecraft/**/build/

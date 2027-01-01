@@ -273,7 +273,7 @@ scores it.
    and a reviewer who misses them isn't counted. A part needs work when half or more of the counted
    reviewers find it worse than at least two of the three. Before anything is changed, look at it in
    the game: would a real builder do that? Results are shown as one color grid, plots by parts.
-   `docs/superpowers/specs/2026-12-25-building-scoring.md` has the whole method. Each style also ends
+   Each style also ends
    with a blind sheet: the buildings hidden among many real ones.
 4. Never fix only the top complaint. Read every section for every building, find what one cause does
    to several sections at once, and pick the change that helps most of them. Before making it, name what
