@@ -75,8 +75,6 @@ public final class Allays {
   private static final String PART = "Allays";
   /** How often to look for the nearest trees again, in ticks. A forest can have very many. */
   private static final int LOOKS_EVERY = 10;
-  /** How many more are kept than are drawn, for whoever is quick in between. */
-  private static final double SPARE = 1.2;
   /** The pictures the game's own sparkles go through as they go out. */
   private static final List<Identifier> GLITTER =
       IntStream.rangeClosed(0, 7)
@@ -256,11 +254,13 @@ public final class Allays {
     }
     if (!near.isEmpty() && eye.tickCount % LOOKS_EVERY != 0) return;
     AllayLook look = SettingsLoader.allays();
-    int most = (int) (look.trees() * SPARE);
+    // Those around someone keep their allays flying, whichever way they look.
     near =
-        Nearest.of(forest.trees(), Allays::middle, t -> true, eye.getEyePosition(1), most)
-            .stream()
+        Stream.of(null, view)
+            .flatMap(
+                v -> Nearest.of(forest.trees(), Allays::space, eye.getEyePosition(1), v).stream())
             .map(Nearest::what)
+            .distinct()
             .toList();
     Vec3 ahead = eye.getViewVector(1);
     Map<CityForest.Standing, Double> counts = new HashMap<>();
@@ -297,6 +297,10 @@ public final class Allays {
   private static boolean isInView(Place at) {
     Vec3 there = new Vec3(at.x(), at.y(), at.z());
     return view == null || view.isVisible(AABB.ofSize(there, ROOM, ROOM, ROOM));
+  }
+
+  private static AABB space(CityForest.Standing t) {
+    return AABB.ofSize(middle(t), t.tree().width(), t.tree().height(), t.tree().width());
   }
 
   private static Vec3 middle(CityForest.Standing t) {
@@ -488,7 +492,7 @@ public final class Allays {
     if (!look.shown() || near.isEmpty()) return;
     var camera = frame.levelState().cameraRenderState;
     view = new Frustum(camera.cullFrustum);
-    var nearest = Nearest.of(near, Allays::middle, t -> true, camera.pos, look.trees());
+    var nearest = Nearest.of(near, Allays::space, camera.pos, view);
     var shown = Hover.with(nearest, CityForest.Standing.class, Allays::middle, camera.pos);
     Map<Identifier, List<Sparkle>> sparkles = new LinkedHashMap<>();
     for (var n : shown) {

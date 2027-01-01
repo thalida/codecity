@@ -13,7 +13,6 @@ import io.codecity.core.city.WearWords;
  * @param board the color behind a picture, seen until it has loaded
  * @param pattern the color of a byte pattern
  * @param imageLight from 0, black, to 1, as bright as the file
- * @param most how many buildings show theirs at once, the nearest first
  * @param pixels how many each block of a picture has along a side
  * @param least how much of its light one keeps on the most worn building, from 0 to 1
  * @param uneven how many blocks the wall may be behind one, on average
@@ -27,7 +26,6 @@ public record PictureSettings(
     int pattern,
     double imageLight,
     double patternLight,
-    int most,
     int pixels,
     double least,
     double uneven) {

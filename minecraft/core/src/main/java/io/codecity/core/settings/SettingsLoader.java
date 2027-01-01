@@ -202,9 +202,9 @@ public final class SettingsLoader {
     return number(world, "FILE_ICONS", "HEIGHT");
   }
 
-  /** How many icons show over roofs at once, the nearest first. */
-  public static int mostIcons() {
-    return (int) number(world, "FILE_ICONS", "MOST");
+  /** How many of each kind of thing show at once, the nearest first. */
+  public static int mostShown() {
+    return (int) number(world, "NEAREST", "MOST");
   }
 
   /** The icons and names where the way to each front door meets the street. */
@@ -213,8 +213,7 @@ public final class SettingsLoader {
     return new FileLabels(
         number(world, "DOOR_LABELS", "HEIGHT"),
         shown ? number(world, "DOOR_LABELS", "ICON_SIZE") : 0,
-        shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0,
-        (int) number(world, "DOOR_LABELS", "MOST"));
+        shown ? number(world, "DOOR_LABELS", "NAME_SIZE") : 0);
   }
 
   /** How the names by doors get fainter from afar. */
@@ -717,9 +716,8 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "LIGHT");
   }
 
-  /** How many bats there are around one player at most. */
-  public static int mostBats() {
-    return (int) number(world, "BATS", "MOST");
+  public static boolean showsBats() {
+    return value(world, "BATS", "SHOWN").getAsBoolean();
   }
 
   /** How many blocks from a player to its building one shows up. */
@@ -796,7 +794,6 @@ public final class SettingsLoader {
         number(world, own, "NEAREST"),
         number(world, own, "FARTHEST"),
         number(world, own, "LEAST"),
-        value(world, own, "MOST").getAsInt(),
         number(world, own, "FAR"),
         number(world, own, "SEEN"),
         number(world, own, "SEEN_ABOVE"),
@@ -897,10 +894,8 @@ public final class SettingsLoader {
     return Integer.parseInt(color.getAsString().substring(1), 16);
   }
 
-  /** How many street names show at once, the nearest first. */
-  public static int mostStreetNames() {
-    boolean shown = value(world, "STREET_NAMES", "SHOWN").getAsBoolean();
-    return shown ? (int) number(world, "STREET_NAMES", "MOST") : 0;
+  public static boolean showsStreetNames() {
+    return value(world, "STREET_NAMES", "SHOWN").getAsBoolean();
   }
 
   /** How high a street's name hangs, as a share of how tall its entrance is. */
@@ -1027,7 +1022,6 @@ public final class SettingsLoader {
         rgb(value(world, web, "DATA_COLOR")),
         Math.min(1, number(world, web, "MEDIA_EMISSION")),
         Math.min(1, number(world, web, "DATA_EMISSION")),
-        (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
         number(world, own, "LEAST"),
         number(world, own, "UNEVEN"));

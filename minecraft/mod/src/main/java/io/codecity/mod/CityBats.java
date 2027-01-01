@@ -39,15 +39,15 @@ final class CityBats {
 
   void tick(ServerLevel city) {
     homes.keySet().removeIf(Entity::isRemoved);
-    int most = SettingsLoader.mostBats();
+    boolean shown = SettingsLoader.showsBats();
     for (Map.Entry<Bat, CityBuilding> e : Map.copyOf(homes).entrySet()) {
       Bat bat = e.getKey();
       if (bat.level() != city) continue;
       double far = FAR * SettingsLoader.batsNear();
-      if (most == 0 || city.players().stream().noneMatch(p -> away(e.getValue(), p) < far))
+      if (!shown || city.players().stream().noneMatch(p -> away(e.getValue(), p) < far))
         bat.discard();
     }
-    if (most == 0 || city.getServer().getTickCount() % LOOKS_EVERY != 0) return;
+    if (!shown || city.getServer().getTickCount() % LOOKS_EVERY != 0) return;
     if (!(city.getChunkSource().getGenerator() instanceof CityChunkGenerator made)) return;
     List<CityBuilding> old =
         made.drawing().stream()
@@ -57,8 +57,10 @@ final class CityBats {
     for (ServerPlayer p : city.players())
       old.stream()
           .filter(b -> away(b, p) < SettingsLoader.batsNear())
-          .sorted(Comparator.comparingDouble(b -> away(b, p)))
-          .limit(most)
+          .sorted(
+              Comparator.comparing((CityBuilding b) -> isBehind(b, p))
+                  .thenComparingDouble(b -> away(b, p)))
+          .limit(SettingsLoader.mostShown())
           .filter(b -> !homes.containsValue(b))
           .forEach(b -> add(city, b));
   }
@@ -84,6 +86,13 @@ final class CityBats {
 
   private static double away(CityBuilding b, ServerPlayer p) {
     return b.base().distance(p.getBlockX(), p.getBlockZ());
+  }
+
+  /** Those never take the place of one in front, but still have theirs for when someone turns. */
+  private static boolean isBehind(CityBuilding b, ServerPlayer p) {
+    BlockRect r = b.base();
+    Vec3 to = new Vec3(middle(r.minX(), r.maxX()), p.getY(), middle(r.minZ(), r.maxZ()));
+    return to.subtract(p.position()).dot(p.getLookAngle()) < 0;
   }
 
   private void add(ServerLevel city, CityBuilding home) {

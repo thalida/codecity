@@ -1,5 +1,8 @@
 {
   "values": {
+    "NEAREST": {
+      "MOST": 100
+    },
     "BUILDING_DIMENSIONS": {
       "MAX_FLOORS": 32,
       "MAX_WIDTH": 160,
@@ -199,7 +202,6 @@
       "HEIGHT": 3,
       "BADGE": 0.8,
       "COLOR": 1,
-      "MOST": 40,
       "FADE_TO": 160,
       "FAINT": 0.35
     },
@@ -494,7 +496,7 @@
       "BRIGHT": 0.4
     },
     "BATS": {
-      "MOST": 6,
+      "SHOWN": true,
       "NEAR": 40,
       "ROAM": 6
     },
@@ -718,6 +720,7 @@
           "Travel by map": "CITY_MAP.TRAVEL",
           "Trees": "TREES.ENABLED",
           "Allays": "FIREFLIES.ENABLED",
+          "Bats": "BATS.SHOWN",
           "Beam of the gem": "START_GEM.BEAM",
           "Street music": "STREET_LIFE.MUSIC",
           "Day and night": "DAY.CHANGES",
@@ -729,17 +732,11 @@
       },
       {
         "title": "Shown at once",
-        "tip": "How many file icons show at once, the nearest first. Names, pictures, and trees with sparkles go up and down with it. Lower it if the game is slow.",
-        "of": "FILE_ICONS.MOST",
-        "min": 5,
+        "tip": "How many of each kind of thing show at once, the nearest in front of you first: file icons, names, pictures, trees with sparkles, and bats. Lower it if the game is slow.",
+        "of": "NEAREST.MOST",
+        "min": 10,
         "max": 500,
-        "step": 5,
-        "with": {
-          "DOOR_LABELS.MOST": 1.5,
-          "STREET_NAMES.MOST": 12.5,
-          "PICTURES.MOST": 0.6,
-          "ALLAYS.MOST": 7.5
-        }
+        "step": 10
       },
       {
         "title": "Seen from",
@@ -1733,14 +1730,6 @@
           "ALLAYS.SPARKLES": 0.08333333,
           "ALLAYS.SPARKLES_SMALL": 0.04166667
         }
-      },
-      {
-        "title": "Bats",
-        "tip": "How many bats fly around you at most, one at each of the closest buildings that have one. The more worn a building is, the likelier it has one, and a ruin always does. At 0 there are none.",
-        "of": "BATS.MOST",
-        "min": 0,
-        "max": 20,
-        "step": 1
       }
     ]
   }

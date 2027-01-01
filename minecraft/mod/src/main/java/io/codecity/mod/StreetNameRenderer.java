@@ -113,8 +113,7 @@ public final class StreetNameRenderer {
   }
 
   private static void draw(LevelSubmitContext frame) {
-    int most = SettingsLoader.mostStreetNames();
-    if (most == 0) return;
+    if (!SettingsLoader.showsStreetNames()) return;
     var camera = frame.levelState().cameraRenderState;
     List<Shown> all =
         Stream.concat(IconRenderer.streets().stream(), more.get().stream())
@@ -124,8 +123,7 @@ public final class StreetNameRenderer {
             .toList();
     if (all.isEmpty()) return;
     var near =
-        Nearest.of(
-            all, Shown::middle, s -> camera.cullFrustum.isVisible(s.space()), camera.pos, most);
+        Nearest.of(all, Shown::space, camera.pos, camera.cullFrustum);
     NameFade fade = SettingsLoader.streetNameFade();
     int fill = SettingsLoader.streetNameColor();
     int outline = SettingsLoader.streetNameOutline();
@@ -189,7 +187,7 @@ public final class StreetNameRenderer {
    */
   static boolean isRead(CityIcons.Street s, CameraRenderState camera, double least) {
     Minecraft mc = Minecraft.getInstance();
-    if (SettingsLoader.mostStreetNames() == 0 || !isNamed(s) || isOn(s, camera.pos)) return false;
+    if (!SettingsLoader.showsStreetNames() || !isNamed(s) || isOn(s, camera.pos)) return false;
     Shown name = Shown.of(s, camera.pos);
     return name.clear == 1
         && name.height / camera.pos.distanceTo(name.middle) >= least

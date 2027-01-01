@@ -72,10 +72,12 @@ class WorldSettingsTest {
   @Test
   void whatFollowsASettingMovesWithIt() {
     double icon = SettingsLoader.iconSize();
-    double near = SettingsLoader.doorLabels().most();
-    settings.set(field("FILE_ICONS", "MOST"), 20);
+    double near = SettingsLoader.iconOnStreet();
+    double door = SettingsLoader.doorLabels().iconSize();
+    settings.set(field("DOOR_LABELS", "NAME_SIZE"), 2 * SettingsLoader.doorLabels().nameSize());
     settings.use();
-    assertEquals(near / 2, SettingsLoader.doorLabels().most());
+    assertEquals(2 * door, SettingsLoader.doorLabels().iconSize(), 1e-5);
+    assertEquals(near, SettingsLoader.iconOnStreet());
     assertEquals(icon, SettingsLoader.iconSize());
     for (WorldSettings.Setting one : settings.settings())
       for (var f : one.follow().entrySet()) {
@@ -95,6 +97,13 @@ class WorldSettingsTest {
   }
 
   @Test
+  void oneSettingSaysHowMuchShowsAtOnce() {
+    settings.set(field("NEAREST", "MOST"), 20);
+    settings.use();
+    assertEquals(20, SettingsLoader.mostShown());
+  }
+
+  @Test
   void iconsAreMinecraftsOwnSettings() {
     assertTrue(SettingsLoader.iconSize() > 0);
     settings.set(field("FILE_ICONS", "SIZE"), 12);
@@ -105,10 +114,8 @@ class WorldSettingsTest {
     assertEquals(3, SettingsLoader.iconHeight());
     assertEquals(0.5, SettingsLoader.badgeDarkness());
     settings.set(field("FILE_ICONS", "COLOR"), 0.25);
-    settings.set(field("FILE_ICONS", "MOST"), 15);
     settings.use();
     assertEquals(0.25, SettingsLoader.iconColor());
-    assertEquals(15, SettingsLoader.mostIcons());
     settings.set(field("FILE_ICONS", "SHOWN"), false);
     settings.use();
     assertEquals(0, SettingsLoader.iconSize());
@@ -116,10 +123,6 @@ class WorldSettingsTest {
 
   @Test
   void doorLabelsHaveTheirOwnSettings() {
-    settings.set(field("DOOR_LABELS", "MOST"), 5);
-    settings.use();
-    assertEquals(40, SettingsLoader.mostIcons());
-    assertEquals(5, SettingsLoader.doorLabels().most());
     assertTrue(SettingsLoader.doorLabels().nameSize() > 0);
     settings.set(field("DOOR_LABELS", "SHOWN"), false);
     settings.use();
@@ -152,16 +155,24 @@ class WorldSettingsTest {
   }
 
   @Test
-  void streetNamesHaveTheirOwnLimit() {
-    settings.set(field("STREET_NAMES", "MOST"), 70);
+  void oneSettingSaysHowBusyStreetsAre() {
+    settings.set(field("STREET_LOOK", "BUSY"), 50);
+    settings.use();
+    assertEquals(1, SettingsLoader.streetLook().apart());
+    settings.set(field("STREET_LOOK", "BUSY"), 10);
+    settings.use();
+    assertEquals(5, SettingsLoader.streetLook().apart());
+  }
+
+  @Test
+  void streetNamesCanBeLeftOut() {
     settings.set(field("STREETS", "LABEL_STROKE"), "#102030");
     settings.use();
-    assertEquals(70, SettingsLoader.mostStreetNames());
-    assertEquals(40, SettingsLoader.mostIcons());
+    assertTrue(SettingsLoader.showsStreetNames());
     assertEquals(0x102030, SettingsLoader.streetNameOutline());
     settings.set(field("STREET_NAMES", "SHOWN"), false);
     settings.use();
-    assertEquals(0, SettingsLoader.mostStreetNames());
+    assertFalse(SettingsLoader.showsStreetNames());
   }
 
   @Test

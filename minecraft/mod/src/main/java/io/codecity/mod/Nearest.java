@@ -1,13 +1,15 @@
 package io.codecity.mod;
 
+import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -23,16 +25,23 @@ record Nearest<T>(T what, Vector3f at, double away, double clear) {
   /** A share of how far away the last one is. */
   private static final double FADES_OVER = 0.1;
 
-  /** The nearest ones, farthest first, so whatever is nearer is drawn over what's behind it. */
-  static <T> List<Nearest<T>> of(
-      List<T> all, Function<T, Vec3> place, Predicate<T> inView, Vec3 eye, int most) {
+  /**
+   * The nearest ones, as many as the setting says. They come farthest first, so whatever is nearer
+   * is drawn over what's behind it.
+   *
+   * @param space the room each takes up, which it is in the middle of
+   * @param view what can be seen, so nothing behind someone counts, or null for all around them
+   */
+  static <T> List<Nearest<T>> of(List<T> all, Function<T, AABB> space, Vec3 eye, Frustum view) {
+    int most = SettingsLoader.mostShown();
     double limit = Minecraft.getInstance().options.getEffectiveRenderDistance() * CHUNK;
     List<Nearest<T>> seen = new ArrayList<>();
     for (T one : all) {
-      Vec3 from = place.apply(one).subtract(eye);
+      AABB room = space.apply(one);
+      Vec3 from = room.getCenter().subtract(eye);
       // The way the game's own fog measures it, so an icon goes when its building does.
       double away = Math.max(Math.hypot(from.x, from.z), Math.abs(from.y));
-      if (away < limit && inView.test(one))
+      if (away < limit && (view == null || view.isVisible(room)))
         seen.add(new Nearest<>(one, from.toVector3f(), away, 1));
     }
     seen.sort(Comparator.comparingDouble(Nearest::away));

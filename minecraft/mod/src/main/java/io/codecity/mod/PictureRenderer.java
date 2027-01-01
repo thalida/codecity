@@ -30,6 +30,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -38,6 +39,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -48,8 +50,8 @@ import net.minecraft.world.phys.Vec3;
 public final class PictureRenderer {
   private static final String PART = "Pictures on buildings";
   private static final int AT_ONCE = 4;
-  /** Kept for this many times as many buildings as show one, so walking back is quick. */
-  private static final int KEPT = 3;
+  /** What the player sees. */
+  private static Frustum view;
   /** How long to leave the server alone when it isn't ready, in ticks. */
   private static final int WAIT = 100;
 
@@ -149,13 +151,14 @@ public final class PictureRenderer {
   }
 
   private static List<Nearest<CityIcons.Icon>> near(
-      List<CityIcons.Icon> all, PictureSettings as, Vec3 eye, int most) {
-    return Nearest.of(all, PictureRenderer::middle, i -> has(i, as), eye, most);
+      List<CityIcons.Icon> all, PictureSettings as, Vec3 eye, Frustum view) {
+    return Nearest.of(
+        all.stream().filter(i -> has(i, as)).toList(), PictureRenderer::space, eye, view);
   }
 
-  private static Vec3 middle(CityIcons.Icon i) {
+  private static AABB space(CityIcons.Icon i) {
     BlockRect r = i.base();
-    return new Vec3((r.minX() + r.maxX()) / 2.0, i.doorY(), (r.minZ() + r.maxZ()) / 2.0);
+    return new AABB(r.minX(), i.doorY(), r.minZ(), r.maxX(), i.y(), r.maxZ());
   }
 
   private static void tick(Minecraft mc) {
@@ -166,13 +169,14 @@ public final class PictureRenderer {
     PictureSettings as = SettingsLoader.pictures();
     More also = more.get();
     Vec3 eye = mc.gameRenderer.mainCamera().position();
-    var kept = near(IconRenderer.inCity(), as, eye, KEPT * as.most()).reversed();
+    List<CityIcons.Icon> now = new ArrayList<>();
+    near(IconRenderer.inCity(), as, eye, view).forEach(n -> now.add(n.what()));
+    // Those all around stay painted too, so turning around shows them at once.
     Set<CityIcons.Icon> keep = new HashSet<>(also.icons());
-    kept.forEach(n -> keep.add(n.what()));
+    keep.addAll(now);
+    near(IconRenderer.inCity(), as, eye, null).forEach(n -> keep.add(n.what()));
     if (!keep.containsAll(hung.keySet())) forget(mc, keep);
 
-    List<CityIcons.Icon> now = new ArrayList<>();
-    kept.subList(0, Math.min(as.most(), kept.size())).forEach(n -> now.add(n.what()));
     for (CityIcons.Icon i : now) show(mc, i, here.repo(), here.branch(), as);
     for (CityIcons.Icon i : also.icons()) {
       if (!has(i, as)) continue;
@@ -296,10 +300,11 @@ public final class PictureRenderer {
   }
 
   private static void draw(LevelSubmitContext frame) {
+    view = new Frustum(frame.levelState().cameraRenderState.cullFrustum);
     if (hung.isEmpty()) return;
     PictureSettings as = SettingsLoader.pictures();
     Vec3 eye = frame.levelState().cameraRenderState.pos;
-    for (var n : near(IconRenderer.inCity(), as, eye, as.most()))
+    for (var n : near(IconRenderer.inCity(), as, eye, view))
       hang(frame, n.what(), n.clear(), as, eye);
     for (CityIcons.Icon i : more.get().icons()) if (has(i, as)) hang(frame, i, 1, as, eye);
   }

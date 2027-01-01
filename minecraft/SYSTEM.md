@@ -225,7 +225,7 @@ value? Only a real choice about all cities gets a place in the editor.
 - **Maps:** Map distance, Map names and icons, Landmarks (table), Map colors (table)
 - **Sky and weather:** Sky by time of day (table), Night colors (table), Minutes in a day, Night brightness, Stars, Changing night, Rain, City fog
 - **Land and water:** Land around the city, Island depth, Hills, Lakes, Benches, Blocks of the land (table), Plants, rocks and crystals (table), Plant colors (table)
-- **Trees and animals:** Tree size, Room between groves, Tree shapes (table), Leaves by month (table), Wood and ground by season (table), Allay size, Allay speed, Sparkles, Bats
+- **Trees and animals:** Tree size, Room between groves, Tree shapes (table), Leaves by month (table), Wood and ground by season (table), Allay size, Allay speed, Sparkles
 
 63 settings follow one of these, and the other values stay in the file without a control. None of them changed when they moved.
 

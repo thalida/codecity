@@ -182,5 +182,6 @@ amount for each kind.
 ## What the city leaves out
 
 - **So the game stays fast**, only so many icons, names, pictures, trees with sparkles and bats show at once. One setting says how
-  many. The nearest come first, and what is behind you doesn't count (Yours, 2027-01-02. To build).
+  many of each, now 100. The nearest come first, and what is behind you doesn't count (Yours, 2027-01-02, the 100 is mine).
+- **Streets stay walkable**: 3 blocks of their width stay free, or all of it on narrower ones (Mine).
 - **A very busy file** is only known by the last 50 days someone worked on it, so its wear goes by those (Website).
