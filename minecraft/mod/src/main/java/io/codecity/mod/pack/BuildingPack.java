@@ -472,7 +472,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
             });
     Set<BlockPos> out = Held.loose(aboveGround ? above(built) : built);
     out.removeAll(later);
-    out.removeIf(p -> !Held.alone(built, p) && Held.alone(now, p));
+    out.removeAll(Held.left(built, now, out));
     return out;
   }
 }

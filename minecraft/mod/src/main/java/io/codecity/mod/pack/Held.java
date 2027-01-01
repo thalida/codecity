@@ -174,11 +174,36 @@ public final class Held {
     return Shapes.joinIsNotEmpty(MIDDLE, under, BooleanOp.AND);
   }
 
-  /** Whether there is nothing on any side of it. */
-  static boolean alone(Map<BlockPos, BlockState> blocks, BlockPos p) {
-    return Direction.stream()
-        .map(d -> blocks.get(p.relative(d)))
-        .noneMatch(s -> s != null && solid(s));
+  /** Which of these are on their own by now, one by one or a few together, but were not when built. */
+  static Set<BlockPos> left(
+      Map<BlockPos, BlockState> built, Map<BlockPos, BlockState> now, Set<BlockPos> of) {
+    Set<BlockPos> out = new HashSet<>();
+    Set<BlockPos> seen = new HashSet<>();
+    for (BlockPos first : of) {
+      if (!isSolid(now, first) || !seen.add(first)) continue;
+      List<BlockPos> group = new ArrayList<>(List.of(first));
+      boolean held = false;
+      for (int i = 0; i < group.size(); i++)
+        for (Direction d : Direction.values()) {
+          BlockPos to = group.get(i).relative(d);
+          if (!isSolid(now, to)) continue;
+          if (!of.contains(to)) held = true;
+          else if (seen.add(to)) group.add(to);
+        }
+      if (held) continue;
+      Set<BlockPos> own = Set.copyOf(group);
+      boolean had =
+          group.stream()
+              .flatMap(p -> Direction.stream().map(p::relative))
+              .anyMatch(p -> !own.contains(p) && isSolid(built, p));
+      if (had) out.addAll(group);
+    }
+    return out;
+  }
+
+  private static boolean isSolid(Map<BlockPos, BlockState> blocks, BlockPos p) {
+    BlockState s = blocks.get(p);
+    return s != null && solid(s);
   }
 
   /** Whether there is something to hold on to. Invisible light carries nothing. */
