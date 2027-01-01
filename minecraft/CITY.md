@@ -125,12 +125,12 @@ Trees have no light of their own at night (Yours, 2027-01-02. To build).
 
 ## The repo as a whole
 
-| What we know                         | What you see                                                   | How                                                                                                             | Who decided                 |
-| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours                       |
-| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours                       |
-| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours                       |
-|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02. To build |
+| What we know                         | What you see                                                   | How                                                                                                             | Who decided       |
+| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours             |
+| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours             |
+| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours             |
+|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02 |
 
 ## Decoration
 

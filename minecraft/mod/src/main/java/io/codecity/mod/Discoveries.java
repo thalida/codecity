@@ -6,65 +6,57 @@ import io.codecity.core.city.StreetPlan;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.tree.CityTree;
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-/** What there is to find in a city. */
-record Discoveries(Map<CityIcons.Kind, List<BlockRect>> places, BlockRect plaza) {
-  static Discoveries of(CityDrawing drawing) {
-    List<CityBuilding> all = drawing.city().buildings();
+/**
+ * What there is to find in a city, one place for each kind. What is old goes to the one left alone
+ * the longest when several are as old, and all others to the one edited last.
+ */
+final class Discoveries {
+  private final List<CityIcons.Find> finds = new ArrayList<>();
+
+  private Discoveries() {}
+
+  /** What a file, a commit or a folder goes by when there is a tie. */
+  private record Known<T>(
+      Function<T, BlockRect> at, Function<T, Long> edited, Function<T, String> name) {}
+
+  static List<CityIcons.Find> of(CityDrawing drawing) {
+    List<CityBuilding> files = drawing.city().buildings();
     List<CityTree> trees = drawing.city().trees();
-    Function<CityBuilding, BlockRect> base = CityBuilding::base;
-    Function<CityTree, BlockRect> crown = CityMap.Tree::crown;
-    Map<CityIcons.Kind, List<BlockRect>> places = new EnumMap<>(CityIcons.Kind.class);
-    places.put(CityIcons.Kind.OLDEST, most(all, base, b -> less(b.facts().created())));
-    places.put(CityIcons.Kind.LATEST, most(all, base, b -> b.facts().edited()));
-    places.put(
-        CityIcons.Kind.MOST_EDITED, most(all, base, b -> some(b.facts().changes())));
-    places.put(CityIcons.Kind.LONGEST, most(all, base, b -> some(b.facts().lines())));
-    places.put(CityIcons.Kind.BIGGEST_FILE, most(all, base, b -> some(b.facts().size())));
-    places.put(
-        CityIcons.Kind.FIRST_COMMIT,
-        most(trees, crown, t -> less(FileFacts.moment(t.commit()))));
-    places.put(
-        CityIcons.Kind.LAST_COMMIT, most(trees, crown, t -> FileFacts.moment(t.commit())));
-    places.put(
-        CityIcons.Kind.BIGGEST_COMMIT, most(trees, crown, t -> some(t.commit().files())));
     List<StreetPlan> streets =
         drawing.streets().entrances().stream().map(CityStreets.Entrance::street).toList();
-    places.put(
-        CityIcons.Kind.BIGGEST_FOLDER,
-        most(streets, StreetPlan::road, s -> some(s.street().files())));
-    places.put(
-        CityIcons.Kind.FRESHEST,
-        most(streets, StreetPlan::road, s -> some(s.street().lately())));
+    var file =
+        new Known<CityBuilding>(CityBuilding::base, b -> b.facts().edited(), CityBuilding::path);
+    var commit =
+        new Known<CityTree>(
+            CityMap.Tree::crown, t -> FileFacts.moment(t.commit()),
+            t -> t.commit().subject() + t.commit().sha());
+    var folder =
+        new Known<StreetPlan>(StreetPlan::road, s -> s.facts().edited(), s -> s.street().path());
+    Discoveries out = new Discoveries();
+    out.least(CityIcons.Kind.OLDEST, files, file, b -> b.facts().created());
+    out.most(CityIcons.Kind.LATEST, files, file, b -> b.facts().edited());
+    out.most(CityIcons.Kind.MOST_EDITED, files, file, b -> some(b.facts().changes()));
+    out.most(CityIcons.Kind.LONGEST, files, file, b -> some(b.facts().lines()));
+    out.most(CityIcons.Kind.BIGGEST_FILE, files, file, b -> some(b.facts().size()));
+    out.least(CityIcons.Kind.FIRST_COMMIT, trees, commit, commit.edited);
+    out.most(CityIcons.Kind.LAST_COMMIT, trees, commit, commit.edited);
+    out.most(CityIcons.Kind.BIGGEST_COMMIT, trees, commit, t -> some(t.commit().files()));
+    out.most(CityIcons.Kind.BIGGEST_FOLDER, streets, folder, s -> some(s.street().files()));
+    out.most(CityIcons.Kind.FRESHEST, streets, folder, s -> some(s.street().lately()));
     // One with the newest edit of all in it, like the repo's own, is anything but stale.
-    Long newest = streets.stream()
-        .map(s -> s.facts().edited()).filter(Objects::nonNull).max(Long::compare).orElse(null);
-    places.put(
-        CityIcons.Kind.STALEST,
-        most(
-            streets, StreetPlan::road,
-            s -> Objects.equals(s.facts().edited(), newest) ? null : less(s.facts().edited())));
-    return new Discoveries(places, drawing.city().plaza());
-  }
-
-  /** One place for each kind there is, the closest to where people arrive, for the map. */
-  List<CityIcons.Find> finds() {
-    double x = (plaza.minX() + plaza.maxX()) / 2.0;
-    double z = (plaza.minZ() + plaza.maxZ()) / 2.0;
-    return places.entrySet().stream()
-        .flatMap(
-            e ->
-                e.getValue().stream()
-                    .min(Comparator.comparingDouble(r -> away(r, x, z)))
-                    .map(r -> new CityIcons.Find(e.getKey(), r))
-                    .stream())
-        .toList();
+    Long newest =
+        streets.stream()
+            .map(folder.edited).filter(Objects::nonNull).max(Long::compare).orElse(null);
+    out.least(
+        CityIcons.Kind.STALEST, streets, folder,
+        s -> Objects.equals(s.facts().edited(), newest) ? null : s.facts().edited());
+    return List.copyOf(out.finds);
   }
 
   /** None at all isn't the most of anything. */
@@ -72,21 +64,22 @@ record Discoveries(Map<CityIcons.Kind, List<BlockRect>> places, BlockRect plaza)
     return many == null || many.longValue() == 0 ? null : many.longValue();
   }
 
-  /** For what has the least of something, or null if nobody knows. */
-  private static Long less(Long of) {
-    return of == null ? null : -of;
+  private <T> void most(CityIcons.Kind kind, List<T> all, Known<T> by, Function<T, Long> of) {
+    add(kind, all, by, of, Comparator.reverseOrder());
   }
 
-  /** All with the most of something, as several can share it. */
-  private static <T> List<BlockRect> most(
-      List<T> all, Function<T, BlockRect> at, Function<T, Long> of) {
-    Long best = all.stream().map(of).filter(Objects::nonNull).max(Long::compare).orElse(null);
-    if (best == null) return List.of();
-    return all.stream().filter(t -> best.equals(of.apply(t))).map(at).toList();
+  private <T> void least(CityIcons.Kind kind, List<T> all, Known<T> by, Function<T, Long> of) {
+    add(kind, all, by, of, Comparator.naturalOrder());
   }
 
-  private static double away(BlockRect r, double x, double z) {
-    return Math.hypot(
-        x - Math.clamp(x, r.minX(), r.maxX()), z - Math.clamp(z, r.minZ(), r.maxZ()));
+  private <T> void add(
+      CityIcons.Kind kind, List<T> all, Known<T> by, Function<T, Long> of, Comparator<Long> first) {
+    all.stream()
+        .filter(t -> of.apply(t) != null)
+        .min(
+            Comparator.comparing(of, first)
+                .thenComparing(by.edited, Comparator.nullsLast(first))
+                .thenComparing(by.name))
+        .ifPresent(t -> finds.add(new CityIcons.Find(kind, by.at.apply(t))));
   }
 }
