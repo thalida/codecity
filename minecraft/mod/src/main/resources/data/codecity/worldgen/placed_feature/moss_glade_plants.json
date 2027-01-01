@@ -23,9 +23,49 @@
             "tag": "minecraft:air"
           },
           {
-            "type": "minecraft:matching_blocks",
-            "offset": [0, -1, 0],
-            "blocks": "minecraft:moss_block"
+            "type": "minecraft:any_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "offset": [0, -1, 0],
+                "blocks": "minecraft:moss_block"
+              },
+              {
+                "type": "minecraft:all_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [0, -1, 0],
+                    "blocks": "minecraft:grass_block"
+                  },
+                  {
+                    "type": "minecraft:any_of",
+                    "predicates": [
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [3, -1, 0],
+                        "blocks": "minecraft:moss_block"
+                      },
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [-3, -1, 0],
+                        "blocks": "minecraft:moss_block"
+                      },
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [0, -1, 3],
+                        "blocks": "minecraft:moss_block"
+                      },
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [0, -1, -3],
+                        "blocks": "minecraft:moss_block"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

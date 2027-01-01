@@ -4,9 +4,9 @@
     {
       "type": "codecity:wild",
       "what": "POND",
-      "count": 140,
+      "count": 230,
       "drift": 8,
-      "share": 0.6,
+      "share": 0.75,
       "edge": 1,
       "pond": 5
     },

@@ -1,0 +1,41 @@
+{
+  "feature": "codecity:pond_shore_plants",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "POND",
+      "count": 130,
+      "drift": 11,
+      "share": 0.55,
+      "edge": 1,
+      "pond": 13
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air",
+            "offset": [0, 1, 0]
+          },
+          {
+            "type": "minecraft:would_survive",
+            "state": {
+              "id": "minecraft:fern"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

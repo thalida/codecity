@@ -38,11 +38,13 @@ public final class CityRenderer {
   private static final String END = "minecraft:structure_void";
   /** How much of that a patch can be off from how deep it is. */
   private static final double BED_MIX = 0.25;
-  private static final List<String> SHORE =
-      List.of(Cover.MOSS, GRASS, GRASS, "minecraft:gravel", GRASS, Cover.MOSS);
   private static final int BEDS = 15;
-  private static final double BED_PATCH = 6;
+  private static final double BED_PATCH = 14;
   private static final int POND_PATCHES = 16;
+  /** How many blocks across a bend in a shore is. */
+  private static final double SHORE_BEND = 26;
+  /** How much nearer or farther than usual wet ground can end. */
+  private static final double SHORE_BENDS = 0.3;
   /** How deep into a pond its shallows and its middle go, as a share of its deepest. */
   private static final double SHALLOW = 0.4;
   private static final double MIDDLE = 0.8;
@@ -67,6 +69,16 @@ public final class CityRenderer {
 
   /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
+
+  /** How many blocks puddles stay off lakes, anything built, the island's edge and benches. */
+  private static final double OFF_PONDS = 16;
+  private static final double OFF_BUILT = 6;
+  private static final double OFF_EDGE = 6;
+  private static final double OFF_BENCHES = 4;
+  /** How many blocks across a puddle is, and how much of a marsh has none. */
+  private static final double PUDDLE = 9;
+  private static final double NO_PUDDLE = 0.2;
+  private static final int PUDDLES = 18;
 
   /** The water on the land, what grows on top of it for that, and where to sit and look at it. */
   private record Wet(Waters waters, Cover cover, List<Benches.Bench> benches) {}
@@ -305,20 +317,58 @@ public final class CityRenderer {
           height = water.bottom();
           for (int y = height + 1; y <= water.top(); y++) out.set(x, y, z, WATER);
           top[i] = bed(water, x, z);
-        } else if (isMuddy(x, z)) top[i] = patch(plains.land().water().bed().beside(), x, z);
-        else if (wet.waters.isShore(x, z)) top[i] = patch(SHORE, x, z);
+        } else if (dry(x, z) < 1) top[i] = wet(dry(x, z));
+        else if (wet.waters.isShore(x, z)) top[i] = Cover.MOSS;
         else top[i] = wet.cover.at(x, z, height, plains.away(x, z, built));
       }
       out.set(x, height, z, top[i]);
       if (island != null) {
-        hold(x, z, island.under(x, height, z, out), wet.waters, out);
+        Island.Above above = above(x, z, top[i], wet.waters.at(x, z) != null);
+        hold(x, z, island.under(x, height, z, above, out), wet.waters, out);
         continue;
       }
       for (int y = height - 1; y > BOTTOM; y--)
         out.set(x, y, z, y >= height - DIRT_DEPTH ? DIRT : STONE);
       out.set(x, BOTTOM, z, BEDROCK);
     }
+    puddles(chunk, top, heights, built, out);
     return heights;
+  }
+
+  /** What kind of soil goes with the top of a column. */
+  private Island.Above above(int x, int z, String top, boolean water) {
+    if (water || dry(x, z) < 1 || Cover.MARSH.equals(top)) return Island.Above.WET;
+    boolean woods = Cover.MOSS.equals(top) || Cover.SHADE.equals(top);
+    return woods ? Island.Above.WOODS : Island.Above.MEADOW;
+  }
+
+  /** Shallow water in a marsh, only where every side of it is at least as high. */
+  private void puddles(
+      BlockRect chunk, String[] top, int[] heights, Set<BlockRect> built, BlockSink out) {
+    Wet wet = wet();
+    Map<Long, IntBinaryOperator> beside = new HashMap<>();
+    IntBinaryOperator high =
+        (x, z) ->
+            chunk.contains(x, z)
+                ? heights[(z - chunk.minZ()) * CHUNK + x - chunk.minX()]
+                : beside
+                    .computeIfAbsent(key(x >> 4, z >> 4), k -> landHeight(x >> 4, z >> 4))
+                    .applyAsInt(x, z);
+    for (int i = 0; i < top.length; i++) {
+      int x = chunk.minX() + i % CHUNK;
+      int z = chunk.minZ() + i / CHUNK;
+      if (!Cover.MARSH.equals(top[i]) || wet.waters.pond(x, z) < OFF_PONDS) continue;
+      if (plains.shape().wave(PUDDLES, PUDDLE, x, z) < NO_PUDDLE) continue;
+      if (plains.away(x, z, built) < OFF_BUILT) continue;
+      if (island != null && island.inland(x, z) < OFF_EDGE) continue;
+      if (wet.benches.stream().anyMatch(b -> Math.hypot(b.x() - x, b.z() - z) < OFF_BENCHES))
+        continue;
+      int here = heights[i];
+      boolean held =
+          high.applyAsInt(x + 1, z) >= here && high.applyAsInt(x - 1, z) >= here
+              && high.applyAsInt(x, z + 1) >= here && high.applyAsInt(x, z - 1) >= here;
+      if (held) out.set(x, here, z, WATER);
+    }
   }
 
   /** What is under water, in patches that change with how deep it is. */
@@ -330,10 +380,20 @@ public final class CityRenderer {
     return pick(here, (1 + plains.shape().wave(POND_PATCHES, BED_PATCH, x, z)) / 2);
   }
 
-  /** Whether a pond's wet ground gets this far here, which is not as far on every side. */
-  private boolean isMuddy(int x, int z) {
+  /** How far a spot is on the way from a pond to where its wet ground ends, which is uneven. */
+  private double dry(int x, int z) {
     double far = plains.land().water().bed().shore();
-    return pond(x, z) <= far * (1 + plains.shape().wave(POND_PATCHES, 2 * BED_PATCH, x, z));
+    double away = pond(x, z);
+    if (far == 0 || away > 1.5 * far) return Double.POSITIVE_INFINITY;
+    double bend = 1 + SHORE_BENDS * plains.shape().wave(POND_PATCHES, SHORE_BEND, x, z);
+    double mixed = plains.land().cover().soft() / 2 * Cover.uneven(plains.shape(), x, z);
+    return Math.max(0, (away / bend + mixed) / far);
+  }
+
+  /** The ground around a pond: one kind after the other on the way out, each wider than the last. */
+  private String wet(double dry) {
+    List<String> of = plains.land().water().bed().beside();
+    return of.get(Math.min(of.size() - 1, (int) (Math.pow(dry, 0.7) * of.size())));
   }
 
   /** Water on its way down, the way the game leaves it once it has settled. */
@@ -354,10 +414,6 @@ public final class CityRenderer {
       boolean wet = here != null && here.falling() && y <= here.top() && y >= here.bottom();
       if (y < below && !wet) out.set(x, y, z, END);
     }
-  }
-
-  private String patch(List<String> of, int x, int z) {
-    return pick(of, (1 + plains.shape().wave(BEDS, BED_PATCH, x, z)) / 2);
   }
 
   private static String pick(List<String> of, double at) {

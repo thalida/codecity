@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:block_blob",
+  "can_place_on": {
+    "type": "minecraft:matching_blocks",
+    "blocks": ["minecraft:grass_block", "minecraft:mycelium"]
+  },
+  "state": "minecraft:mossy_cobblestone"
+}

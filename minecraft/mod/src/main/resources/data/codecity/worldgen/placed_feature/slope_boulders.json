@@ -1,0 +1,55 @@
+{
+  "feature": "codecity:slope_boulders",
+  "placement": [
+    {
+      "type": "codecity:wild",
+      "what": "BOULDERS",
+      "count": 1.5,
+      "drift": 16,
+      "share": 0.45,
+      "edge": 5
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:air"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": ["minecraft:grass_block", "minecraft:mycelium"]
+          },
+          {
+            "type": "minecraft:any_of",
+            "predicates": [
+              {
+                "type": "minecraft:solid",
+                "offset": [1, 0, 0]
+              },
+              {
+                "type": "minecraft:solid",
+                "offset": [-1, 0, 0]
+              },
+              {
+                "type": "minecraft:solid",
+                "offset": [0, 0, 1]
+              },
+              {
+                "type": "minecraft:solid",
+                "offset": [0, 0, -1]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

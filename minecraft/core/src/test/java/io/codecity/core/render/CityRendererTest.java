@@ -33,16 +33,24 @@ class CityRendererTest {
       new Waters.Bed(
           2, List.of("minecraft:pond_shore"), List.of("minecraft:pond_shallow"),
           List.of("minecraft:pond_middle"), List.of("minecraft:pond_deep"));
+  private static final List<String> ROCKS =
+      List.of("minecraft:rock_0", "minecraft:rock_1", "minecraft:rock_2", "minecraft:rock_3");
+  private static final Island.Ground GROUND =
+      new Island.Ground(
+          ROCKS, List.of(), List.of("minecraft:soil"), List.of("minecraft:wet_soil"),
+          List.of("minecraft:forest_soil"), List.of("minecraft:gem"), 1);
   private static final Plains.Land LAND =
       new Plains.Land(
           2, 32, List.of(),
           new Island.Look(
-              true, 0.3, 0.12, 1.2, 0.7, 0.025, 0.35, 0.35, 1, 0.8, 0.12, 0.05, 0.02, 13),
-          new Waters.Look(6, 6, 0.09, 2, 0.12, 4, 0.8, BED), new Cover.Look(1, 1, 1, 10, 24),
+              true, 0.3, 0.12, 1.2, 0.7, 0.025, 1, GROUND, 1, 0.5, 3, 0.3, 0.16, 0.02, 13),
+          new Waters.Look(6, 6, 0.09, 2, 0.12, 4, 0.8, BED),
+          new Cover.Look(
+              1.6, 1, 1, 1, 1, 5, 24),
           new Benches.Look(12, 10));
   private static final Plains.Land ENDLESS =
       new Plains.Land(
-          2, 32, List.of(), new Island.Look(false, 0.3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+          2, 32, List.of(), Island.Look.NONE,
           Waters.Look.NONE, Cover.Look.NONE, Benches.Look.NONE);
   /** Steep steps, so anything that isn't brought level shows. */
   private static final Plains.Shape HILLS =
@@ -309,6 +317,44 @@ class CityRendererTest {
     assertTrue(middle < 3 * edge, middle + " in the middle and " + edge + " at the edge");
   }
 
+  @Test
+  void anIslandIsSmoothFromBelowAndChangesInLayers() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    Map<Pos, Integer> low = new HashMap<>();
+    Map<String, List<Integer>> deep = new HashMap<>();
+    each(
+        r,
+        (p, block) -> {
+          if (!ROCKS.contains(block)) return;
+          low.merge(new Pos(p.x, 0, p.z), p.y, Math::min);
+          deep.computeIfAbsent(block, k -> new ArrayList<>()).add(p.y);
+        });
+    for (int i = 1; i < ROCKS.size(); i++)
+      assertTrue(average(deep.get(ROCKS.get(i))) < average(deep.get(ROCKS.get(i - 1))));
+    long bumps =
+        low.entrySet().stream()
+            .filter(
+                e -> {
+                  Pos p = e.getKey();
+                  Integer west = low.get(new Pos(p.x - 4, 0, p.z));
+                  Integer east = low.get(new Pos(p.x + 4, 0, p.z));
+                  return west != null && east != null
+                      && e.getValue() < Math.min(west, east) - 2;
+                })
+            .count();
+    assertTrue(bumps < low.size() / 100, bumps + " bumps in " + low.size());
+  }
+
+  @Test
+  void anIslandHasGems() {
+    City c = CityFactoryTest.city("edge-files");
+    CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    Map<Pos, String> last = new HashMap<>();
+    each(r, last::put);
+    assertTrue(last.containsValue("minecraft:gem"));
+  }
+
   /** Rolling land that is different everywhere, as a real city's is. */
   private static final Plains.Shape ROLLING =
       new Plains.Shape() {
@@ -385,12 +431,41 @@ class CityRendererTest {
         r,
         (p, block) -> {
           double away = r.pond(p.x, p.z);
-          if (BED.beside().contains(block)) assertTrue(away > 0 && away <= 4, "shore at " + away);
+          if (BED.beside().contains(block)) assertTrue(away > 0 && away <= 3, "shore at " + away);
           else if (block.startsWith("minecraft:pond_")) assertEquals(0, away);
           else return;
           found.computeIfAbsent(block, b -> new ArrayList<>()).add(p.y);
         });
     assertEquals(4, found.size(), found.keySet().toString());
+  }
+
+  @Test
+  void theGroundAroundAPondChangesInOrder() {
+    City c = CityFactoryTest.city("edge-files");
+    List<String> bands = List.of("minecraft:band_0", "minecraft:band_1", "minecraft:band_2");
+    Waters.Bed wide = new Waters.Bed(12, bands, BED.shallow(), BED.middle(), BED.deep());
+    Plains.Land land =
+        new Plains.Land(
+            LAND.level(), LAND.rise(), LAND.kept(), LAND.island(),
+            new Waters.Look(6, 6, 0.09, 2, 0.12, 4, 0.8, wide), LAND.cover(), LAND.benches());
+    CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
+    Map<Pos, Integer> at = new HashMap<>();
+    each(
+        r,
+        (p, block) -> {
+          if (bands.contains(block)) at.put(new Pos(p.x, 0, p.z), bands.indexOf(block));
+        });
+    Set<Integer> found = new HashSet<>(at.values());
+    assertEquals(Set.of(0, 1, 2), found);
+    long skips =
+        at.entrySet().stream()
+            .filter(
+                e -> {
+                  Integer beside = at.get(new Pos(e.getKey().x + 1, 0, e.getKey().z));
+                  return beside != null && Math.abs(beside - e.getValue()) > 1;
+                })
+            .count();
+    assertTrue(skips < at.size() / 100, skips + " skips in " + at.size());
   }
 
   @Test

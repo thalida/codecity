@@ -597,8 +597,14 @@ public final class SettingsLoader {
             value(world, own, "ENABLED").getAsBoolean(), buffer / 100,
             number(world, own, "IRREGULARITY"), number(world, own, "DEPTH"),
             number(world, own, "ROUNDNESS"), number(world, own, "GRASS_THICKNESS"),
-            number(world, "UNDERSIDE", "CRYSTALS"), number(world, "UNDERSIDE", "TUFTS"),
-            number(world, "UNDERSIDE", "ROUGH"), number(world, "UNDERSIDE", "ROUND"),
+            number(world, "UNDERSIDE", "WAVES"),
+            new Island.Ground(
+                blocks("UNDERSIDE", "LAYER"), blocks("UNDERSIDE", "SEAM"),
+                blocks("UNDERSIDE", "SOIL"), blocks("UNDERSIDE", "WET"),
+                blocks("UNDERSIDE", "WOODS"), blocks("UNDERSIDE", "GEM"),
+                number(world, "UNDERSIDE", "GEMS")),
+            number(world, "UNDERSIDE", "CRYSTALS"), number(world, "UNDERSIDE", "GARDENS"),
+            number(world, "UNDERSIDE", "THICK"),
             number(world, "UNDERSIDE", "GROWTH"), number(world, "UNDERSIDE", "VINES"),
             number(world, "UNDERSIDE", "LANTERNS"), (int) number(world, "UNDERSIDE", "GLOW")),
         new Waters.Look(
@@ -607,19 +613,22 @@ public final class SettingsLoader {
             number(world, "WATER", "GAP_WIDTH") / 100, number(world, "WATER", "AWAY"),
             number(world, "WATER", "FALL"),
             new Waters.Bed(
-                number(world, "POND", "SHORE"), ponds("BESIDE"), ponds("SHALLOW"),
-                ponds("MIDDLE"), ponds("DEEP"))),
+                number(world, "POND", "SHORE"), blocks("POND", "BESIDE"), blocks("POND", "SHALLOW"),
+                blocks("POND", "MIDDLE"), blocks("POND", "DEEP"))),
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
-            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
-            calm),
+            number(world, "WILD", "MARSH"), number(world, "WILD", "SHADE"),
+            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"), calm),
         benches);
   }
 
-  /** What one part of a pond is made of, which has a setting for each of its blocks. */
-  private static List<String> ponds(String part) {
-    return Stream.of(part, part + "_2", part + "_3", part + "_4")
-        .map(k -> value(world, "POND", k).getAsString())
+  /** What one part of the land is made of, which has a setting for each of its blocks. */
+  private static List<String> blocks(String group, String part) {
+    JsonObject all = world.getAsJsonObject(group);
+    return Stream.iterate(1, n -> n + 1)
+        .map(n -> n == 1 ? part : part + "_" + n)
+        .takeWhile(all::has)
+        .map(k -> value(world, group, k).getAsString())
         .toList();
   }
 
@@ -687,6 +696,9 @@ public final class SettingsLoader {
             "GRASS", number(world, own, "GRASS"),
             "GLADES", number(world, own, "GLADES"),
             "MOSS", number(world, own, "MOSS"),
+            "PLACES", number(world, own, "PLACES"),
+            "BOULDERS", number(world, own, "BOULDERS"),
+            "LOGS", number(world, own, "LOGS"),
             "POND", number(world, "POND", "PLANTS")),
         number(world, own, "CALM"),
         number(world, own, "DRIFTS"),

@@ -2117,36 +2117,36 @@
     },
     "SHORE": {
       "kind": "slider",
-      "default": 2,
+      "default": 12,
       "label": "Muddy shore",
-      "tip": "About how many blocks of mud and other wet ground there are around a lake. It is uneven, so a shore is grass in some places. At 0 there is none. Shows the next time the city is rebuilt.",
+      "tip": "About how many blocks out from a lake its wet ground goes, farther on some sides than others. At 0 there is none. Shows the next time the city is rebuilt.",
       "min": 0,
-      "max": 8,
+      "max": 24,
       "step": 0.5
     },
     "BESIDE": {
       "kind": "block",
-      "default": "minecraft:moss_block",
+      "default": "minecraft:mud",
       "label": "Shore",
-      "tip": "Wet ground around a lake. It has patches of four blocks, and the second and third are the most common. Shows the next time the city is rebuilt."
+      "tip": "The ground right by the water of a lake. Around it come three more kinds, each in a wider band. Shows the next time the city is rebuilt."
     },
     "BESIDE_2": {
       "kind": "block",
-      "default": "minecraft:mud",
+      "default": "minecraft:moss_block",
       "label": "Shore 2",
-      "tip": "Another block for wet ground around a lake. Shows the next time the city is rebuilt."
+      "tip": "The second band of ground around a lake. Shows the next time the city is rebuilt."
     },
     "BESIDE_3": {
       "kind": "block",
-      "default": "minecraft:clay",
+      "default": "minecraft:moss_block",
       "label": "Shore 3",
-      "tip": "Another block for wet ground around a lake. Shows the next time the city is rebuilt."
+      "tip": "The third band of ground around a lake. Shows the next time the city is rebuilt."
     },
     "BESIDE_4": {
       "kind": "block",
-      "default": "minecraft:coarse_dirt",
+      "default": "minecraft:warped_nylium",
       "label": "Shore 4",
-      "tip": "Another block for wet ground around a lake. Shows the next time the city is rebuilt."
+      "tip": "The last band of ground around a lake, where it turns into grass. Shows the next time the city is rebuilt."
     },
     "SHALLOW": {
       "kind": "block",
@@ -2224,7 +2224,7 @@
   "BENCHES": {
     "MANY": {
       "kind": "slider",
-      "default": 5,
+      "default": 8,
       "label": "Benches",
       "tip": "How many benches a middling island has, beside water, at its edge and on hills that look over the city. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -2233,7 +2233,7 @@
     },
     "APART": {
       "kind": "slider",
-      "default": 30,
+      "default": 45,
       "label": "Benches apart",
       "tip": "How many blocks there are at least from one bench to the next. Shows the next time the city is rebuilt.",
       "min": 5,
@@ -2242,77 +2242,236 @@
     }
   },
   "UNDERSIDE": {
-    "CRYSTALS": {
-      "kind": "slider",
-      "default": 0.05,
-      "label": "Crystals below",
-      "tip": "How many crystals hang from the rock under an island. At 0 there are none. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "TUFTS": {
-      "kind": "slider",
-      "default": 0.25,
-      "label": "Hanging gardens",
-      "tip": "How many round tufts of moss and azalea hang from the rock under an island. At 0 there are none. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "GLOW": {
-      "kind": "slider",
-      "default": 8,
-      "label": "Glow below",
-      "tip": "How brightly the underside of the island is lit. At 0 it is dark. Shows the next time the city is rebuilt.",
-      "min": 0,
-      "max": 15,
-      "step": 1
-    },
-    "ROUGH": {
+    "WAVES": {
       "kind": "slider",
       "default": 1,
-      "label": "Rough rock below",
-      "tip": "How many ledges the rock under an island has, and how mixed its stones are. At 0 it is smooth. Shows the next time the city is rebuilt.",
+      "label": "Uneven below",
+      "tip": "How uneven the rock under an island is, in wide round masses. At 0 it is smooth. Shows the next time the city is rebuilt.",
       "min": 0,
-      "max": 2,
+      "max": 3,
       "step": 0.1
     },
-    "ROUND": {
+    "SOIL": {
+      "kind": "block",
+      "default": "minecraft:dirt",
+      "label": "Soil under grass 1",
+      "tip": "The soil you see at the edge under grass, in patches. Shows the next time the city is rebuilt."
+    },
+    "SOIL_2": {
+      "kind": "block",
+      "default": "minecraft:rooted_dirt",
+      "label": "Soil under grass 2",
+      "tip": "The next kind of soil in those patches. Shows the next time the city is rebuilt."
+    },
+    "SOIL_3": {
+      "kind": "block",
+      "default": "minecraft:coarse_dirt",
+      "label": "Soil under grass 3",
+      "tip": "The next kind of soil in those patches. Shows the next time the city is rebuilt."
+    },
+    "WET": {
+      "kind": "block",
+      "default": "minecraft:mud",
+      "label": "Soil under water 1",
+      "tip": "The soil under and around lakes and marshes, in patches. Shows the next time the city is rebuilt."
+    },
+    "WET_2": {
+      "kind": "block",
+      "default": "minecraft:muddy_mangrove_roots",
+      "label": "Soil under water 2",
+      "tip": "The next kind of soil in those patches. Shows the next time the city is rebuilt."
+    },
+    "WET_3": {
+      "kind": "block",
+      "default": "minecraft:clay",
+      "label": "Soil under water 3",
+      "tip": "The next kind of soil in those patches. Shows the next time the city is rebuilt."
+    },
+    "WOODS": {
+      "kind": "block",
+      "default": "minecraft:podzol",
+      "label": "Soil under the forest 1",
+      "tip": "The soil under the forest, in patches. Shows the next time the city is rebuilt."
+    },
+    "WOODS_2": {
+      "kind": "block",
+      "default": "minecraft:rooted_dirt",
+      "label": "Soil under the forest 2",
+      "tip": "The next kind of soil in those patches. Shows the next time the city is rebuilt."
+    },
+    "LAYER": {
+      "kind": "block",
+      "default": "minecraft:dirt",
+      "label": "Layer 1",
+      "tip": "The first layer under the soil. Shows the next time the city is rebuilt."
+    },
+    "LAYER_2": {
+      "kind": "block",
+      "default": "minecraft:packed_mud",
+      "label": "Layer 2",
+      "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
+    },
+    "LAYER_3": {
+      "kind": "block",
+      "default": "minecraft:granite",
+      "label": "Layer 3",
+      "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
+    },
+    "LAYER_4": {
+      "kind": "block",
+      "default": "minecraft:stone",
+      "label": "Layer 4",
+      "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
+    },
+    "LAYER_5": {
+      "kind": "block",
+      "default": "minecraft:andesite",
+      "label": "Layer 5",
+      "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
+    },
+    "SEAM": {
+      "kind": "block",
+      "default": "minecraft:coarse_dirt",
+      "label": "Seam in layer 1",
+      "tip": "Thin seams in the first layer. Shows the next time the city is rebuilt."
+    },
+    "SEAM_2": {
+      "kind": "block",
+      "default": "minecraft:granite",
+      "label": "Seam in layer 2",
+      "tip": "Thin seams in that layer. Shows the next time the city is rebuilt."
+    },
+    "SEAM_3": {
+      "kind": "block",
+      "default": "minecraft:packed_mud",
+      "label": "Seam in layer 3",
+      "tip": "Thin seams in that layer. Shows the next time the city is rebuilt."
+    },
+    "SEAM_4": {
+      "kind": "block",
+      "default": "minecraft:tuff",
+      "label": "Seam in layer 4",
+      "tip": "Thin seams in that layer. Shows the next time the city is rebuilt."
+    },
+    "SEAM_5": {
+      "kind": "block",
+      "default": "minecraft:stone",
+      "label": "Seam in layer 5",
+      "tip": "Thin seams in that layer. Shows the next time the city is rebuilt."
+    },
+    "GEMS": {
       "kind": "slider",
-      "default": 0.8,
-      "label": "Round rock below",
-      "tip": "How much the rock under an island hangs in soft lumps instead of points. At 0 it is pointed. Shows the next time the city is rebuilt.",
+      "default": 0.6,
+      "label": "Gems",
+      "tip": "How many places deep in the rock have a small group of gems. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
       "step": 0.05
+    },
+    "GEM": {
+      "kind": "block",
+      "default": "minecraft:coal_ore",
+      "label": "Gem 1",
+      "tip": "The most common gem. Shows the next time the city is rebuilt."
+    },
+    "GEM_2": {
+      "kind": "block",
+      "default": "minecraft:copper_ore",
+      "label": "Gem 2",
+      "tip": "A rarer gem, which is found deeper. Shows the next time the city is rebuilt."
+    },
+    "GEM_3": {
+      "kind": "block",
+      "default": "minecraft:iron_ore",
+      "label": "Gem 3",
+      "tip": "A rarer gem, which is found deeper. Shows the next time the city is rebuilt."
+    },
+    "GEM_4": {
+      "kind": "block",
+      "default": "minecraft:lapis_ore",
+      "label": "Gem 4",
+      "tip": "A rarer gem, which is found deeper. Shows the next time the city is rebuilt."
+    },
+    "GEM_5": {
+      "kind": "block",
+      "default": "minecraft:gold_ore",
+      "label": "Gem 5",
+      "tip": "A rarer gem, which is found deeper. Shows the next time the city is rebuilt."
+    },
+    "GEM_6": {
+      "kind": "block",
+      "default": "minecraft:diamond_ore",
+      "label": "Gem 6",
+      "tip": "A rarer gem, which is found deeper. Shows the next time the city is rebuilt."
+    },
+    "GEM_7": {
+      "kind": "block",
+      "default": "minecraft:emerald_ore",
+      "label": "Gem 7",
+      "tip": "A rarer gem, which is found deeper. Shows the next time the city is rebuilt."
+    },
+    "GARDENS": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Hanging gardens",
+      "tip": "How much of the rock near an island's edge is covered by hanging gardens of moss and azalea. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "THICK": {
+      "kind": "slider",
+      "default": 3,
+      "label": "Garden thickness",
+      "tip": "How many blocks thick the moss in the middle of a hanging garden is. Shows the next time the city is rebuilt.",
+      "min": 1,
+      "max": 8,
+      "step": 1
     },
     "GROWTH": {
       "kind": "slider",
-      "default": 0.12,
-      "label": "Growth below",
-      "tip": "How much of the rock under an island has lichen, moss, roots or a hanging blossom on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "default": 0.3,
+      "label": "Growth in gardens",
+      "tip": "How much of a hanging garden has lichen, moss, roots or a hanging blossom on it. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
       "step": 0.02
     },
     "VINES": {
       "kind": "slider",
-      "default": 0.02,
-      "label": "Berry vines below",
-      "tip": "How much of the rock under an island has a vine with glowing berries on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "default": 0.16,
+      "label": "Berry vines",
+      "tip": "How much of a hanging garden has a vine with glowing berries on it. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
-      "max": 0.3,
+      "max": 0.5,
       "step": 0.01
     },
     "LANTERNS": {
       "kind": "slider",
-      "default": 0.006,
-      "label": "Lanterns below",
-      "tip": "How much of the rock under an island has a small lantern on it. At 0 there are none. Shows the next time the city is rebuilt.",
+      "default": 0.01,
+      "label": "Lanterns in gardens",
+      "tip": "How much of a hanging garden has a small lantern on it. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 0.05,
       "step": 0.002
+    },
+    "CRYSTALS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Crystals below",
+      "tip": "How many places deep under an island have a group of crystals. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 15,
+      "label": "Glow below",
+      "tip": "How brightly the underside of the island is lit. At 0 it is dark. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 15,
+      "step": 1
     }
   },
   "WILD": {
@@ -2352,11 +2511,56 @@
       "max": 3,
       "step": 0.1
     },
+    "MARSH": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Marshes",
+      "tip": "How many of the dips are little marshes with reeds, fireflies and puddles. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "SHADE": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Dark forest soil",
+      "tip": "How much of the forest's mossy ground is dark soil with mushrooms. At 0 there is none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "PLACES": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Small places",
+      "tip": "How many mushrooms, reeds and crystals the dark soil, marshes and crystal hills have. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "BOULDERS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Boulders",
+      "tip": "How many small boulders there are by lakes and at the foot of slopes. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
+    "LOGS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Fallen logs",
+      "tip": "How many fallen logs with mushrooms lie in the forest. At 0 there are none. Shows the next time the city is rebuilt.",
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+    },
     "SOFT": {
       "kind": "slider",
-      "default": 10,
+      "default": 5,
       "label": "Soft ground edges",
-      "tip": "About how many blocks it takes for one kind of ground to fade into the next. Lower makes sharper edges. Shows the next time the city is rebuilt.",
+      "tip": "About how many blocks wide the strip is where two kinds of ground mix, in clumps. Lower makes cleaner edges. Shows the next time the city is rebuilt.",
       "min": 1,
       "max": 40,
       "step": 1

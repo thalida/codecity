@@ -36,10 +36,11 @@ public final class Waters {
   }
 
   /**
-   * The ground in and around a pond. Blocks beside each other in a list also lie beside each other,
-   * and those in the middle of it are the most common.
+   * The ground in and around a pond. In it blocks beside each other in a list also lie beside each
+   * other, and those in the middle of it are the most common.
    *
-   * @param shore about how many blocks of wet ground there are around it
+   * @param shore about how many blocks out from it the last wet ground is
+   * @param beside what that is, from the water out
    */
   public record Bed(
       double shore, List<String> beside, List<String> shallow, List<String> middle,
@@ -353,15 +354,16 @@ public final class Waters {
         double far = far(from, to);
         Long known = closest.get(to);
         Column water = columns.get(to);
-        if (far > bank + 2 || water != null || known != null && far(known, to) <= far) continue;
+        if (far > Math.max(bank + 2, 1.5 * look.bed.shore) || water != null) continue;
+        if (known != null && far(known, to) <= far) continue;
         closest.put(to, from);
         next.add(to);
       }
     }
     closest.forEach(
         (key, from) -> {
-          taken.add(key);
           double far = far(from, key);
+          if (far <= bank + 2) taken.add(key);
           beside.merge(key, far, Math::min);
           if (far <= bank && island.out(x(key), z(key)) > 1)
             banks.merge(key, level + (int) ((far - 1) / SLOPE), Math::min);

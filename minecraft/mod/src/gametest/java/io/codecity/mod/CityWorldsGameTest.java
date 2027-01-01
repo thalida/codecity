@@ -664,12 +664,17 @@ public class CityWorldsGameTest {
         || wanted == Blocks.WATER && level.getFluidState(p).isSourceOfType(Fluids.WATER);
   }
 
-  /** Whether grass, a flower or another wild plant has come up here. */
+  private static final Set<Block> LIES =
+      Set.of(
+          Blocks.MOSSY_COBBLESTONE, Blocks.SPRUCE_LOG, Blocks.SHELF_MUSHROOM);
+
+  /** Whether grass, a flower, a mossy stone or another wild thing is here. */
   private static boolean grew(BlockGetter level, BlockPos p) {
     var shape = level.getBlockState(p).getCollisionShape(level, p);
     return shape.isEmpty()
         || shape.max(Direction.Axis.Y) < 0.1
         || level.getBlockState(p).getBlock() instanceof VegetationBlock
-        || level.getBlockState(p).getBlock() instanceof AmethystClusterBlock;
+        || level.getBlockState(p).getBlock() instanceof AmethystClusterBlock
+        || LIES.contains(level.getBlockState(p).getBlock());
   }
 }

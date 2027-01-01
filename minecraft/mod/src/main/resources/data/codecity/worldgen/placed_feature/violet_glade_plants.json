@@ -4,7 +4,7 @@
     {
       "type": "codecity:wild",
       "what": "GLADES",
-      "count": 110,
+      "count": 130,
       "drift": 24,
       "share": 0.85,
       "edge": 2
@@ -23,9 +23,49 @@
             "tag": "minecraft:air"
           },
           {
-            "type": "minecraft:matching_blocks",
-            "offset": [0, -1, 0],
-            "blocks": "minecraft:mycelium"
+            "type": "minecraft:any_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "offset": [0, -1, 0],
+                "blocks": "minecraft:mycelium"
+              },
+              {
+                "type": "minecraft:all_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "offset": [0, -1, 0],
+                    "blocks": "minecraft:grass_block"
+                  },
+                  {
+                    "type": "minecraft:any_of",
+                    "predicates": [
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [3, -1, 0],
+                        "blocks": "minecraft:mycelium"
+                      },
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [-3, -1, 0],
+                        "blocks": "minecraft:mycelium"
+                      },
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [0, -1, 3],
+                        "blocks": "minecraft:mycelium"
+                      },
+                      {
+                        "type": "minecraft:matching_blocks",
+                        "offset": [0, -1, -3],
+                        "blocks": "minecraft:mycelium"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

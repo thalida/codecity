@@ -162,7 +162,8 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "grown", "life", "pictures",
+        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "under",
+                    "grown", "life", "pictures",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
                     "benches")
@@ -287,6 +288,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("land")) {
         land(game, world, "land");
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("under")) {
+        under(game, world, "under");
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("benches")) {
@@ -2019,6 +2024,63 @@ public final class LookAround implements FabricClientGameTest {
     fly(game, world, x, y + 2, z, yaw, 14);
   }
 
+  /** The island from its side and from below: its edge, its middle and its lowest. */
+  private static void under(
+      ClientGameTestContext game, TestSingleplayerContext world, String name) {
+    game.runOnClient(mc -> mc.options.renderDistance().set(24));
+    CityRenderer ground = ground(world);
+    BlockRect all = ground.land();
+    Map<Long, BlockPos> lowest = new HashMap<>();
+    long[] many = {0};
+    for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++)
+      for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++)
+        ground.renderChunk(
+            cx, cz,
+            (x, y, z, block) -> {
+              if (y >= 0) return;
+              BlockPos at = new BlockPos(x, y, z);
+              if (block.contains("light[") || block.contains("water")
+                  || block.contains("structure_void")) return;
+              many[0]++;
+              long spot = new BlockPos(x, 0, z).asLong();
+              if (x % 8 == 0 && z % 8 == 0)
+                lowest.merge(spot, at, (a, b) -> a.getY() < b.getY() ? a : b);
+            });
+    int deep = lowest.values().stream().mapToInt(BlockPos::getY).min().orElseThrow();
+    double mean = lowest.values().stream().mapToInt(BlockPos::getY).average().orElseThrow();
+    CodeCityMod.LOG.info(
+        "LOOK {} is {}, {} deep, {} on average, {} blocks",
+        name, all, deep, mean, many[0]);
+    Vec3 middle =
+        new Vec3((all.minX() + all.maxX()) / 2.0, 0, (all.minZ() + all.maxZ()) / 2.0);
+    double far = (all.maxX() - all.minX()) / 2.0;
+    from(
+        game, world, name + "-side", middle.add(far - 20, deep * 0.25, 0),
+        new Vec3(210, -50, 90));
+    for (double part : List.of(0.15, 0.4, 0.65, 1.0)) {
+      BlockPos at =
+          lowest.values().stream()
+              .filter(p -> p.getX() > middle.x && Math.abs(p.getZ() - middle.z) < far * 0.6)
+              .min(Comparator.comparingDouble(p -> Math.abs(p.getY() - part * deep)))
+              .orElseThrow();
+      Vec3 out = new Vec3(at.getX() - middle.x, 0, at.getZ() - middle.z).normalize();
+      String called = name + "-at-" + (int) (100 * part);
+      from(game, world, called, Vec3.atCenterOf(at), out.scale(75).add(0, -45, 0));
+      from(game, world, called + "-near", Vec3.atCenterOf(at), out.scale(24).add(0, -22, 0));
+    }
+  }
+
+  /** Where there is the most of one kind of ground, or null if there is none. */
+  private static BlockPos inside(List<BlockPos> ground) {
+    Map<Long, Integer> much = new HashMap<>();
+    for (BlockPos p : ground) much.merge(square(p), 1, Integer::sum);
+    return ground.stream().max(Comparator.comparingInt(p -> much.get(square(p)))).orElse(null);
+  }
+
+  private static long square(BlockPos p) {
+    return ((long) Math.floorDiv(p.getX(), 24) << 32) | (Math.floorDiv(p.getZ(), 24) & 0xffffffffL);
+  }
+
   /** The land around what stands on it, from the air, from the ground, at its water and below. */
   private static void land(
       ClientGameTestContext game, TestSingleplayerContext world, String name) {
@@ -2028,6 +2090,11 @@ public final class LookAround implements FabricClientGameTest {
     List<BlockPos> falls = new ArrayList<>();
     List<BlockPos> still = new ArrayList<>();
     Map<String, Integer> tops = new TreeMap<>();
+    Map<String, List<BlockPos>> grounds = new TreeMap<>();
+    Set<String> kinds =
+        Set.of(
+            "minecraft:warped_nylium", "minecraft:mud", "minecraft:mycelium", "minecraft:podzol",
+            "minecraft:rooted_dirt", "minecraft:moss_block", "minecraft:grass_block");
     int[] low = {0};
     for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++)
       for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++)
@@ -2039,6 +2106,8 @@ public final class LookAround implements FabricClientGameTest {
               if (block.equals("minecraft:water[level=1]")) falls.add(at);
               if (block.equals("minecraft:water")) still.add(at);
               if (y > -12) tops.merge(block, 1, Integer::sum);
+              if (y > -12 && kinds.contains(block))
+                grounds.computeIfAbsent(block, k -> new ArrayList<>()).add(at);
             });
     CodeCityMod.LOG.info(
         "LOOK {} is {} and {} deep, with {} columns of waterfall and {} blocks of water: {}",
@@ -2053,13 +2122,15 @@ public final class LookAround implements FabricClientGameTest {
       from(
           game, world, name + "-air-" + i, new Vec3(x + side * far * 0.7, 0, z + far * 0.3),
           new Vec3(-side * Math.min(seen, 90), Math.min(seen, 130), 40));
-      from(
-          game, world, name + "-below-" + i, new Vec3(x, low[0] / 2.5, z),
-          new Vec3(side * seen * 1.1, -seen * 0.35, side * seen * 0.9));
     }
-    from(
-        game, world, name + "-under", new Vec3(x + far * 0.6, low[0] / 4.0, z),
-        new Vec3(24, -20, 14));
+    grounds.forEach(
+        (block, there) -> {
+          BlockPos at = inside(there);
+          CodeCityMod.LOG.info("LOOK {} has {} blocks, most at {}", block, there.size(), at);
+          String called = name + "-on-" + block.substring(block.indexOf(':') + 1);
+          from(game, world, called, Vec3.atCenterOf(at), new Vec3(-9, 5, 11));
+          from(game, world, called + "-above", Vec3.atCenterOf(at), new Vec3(-26, 28, 30));
+        });
     for (int i = 0; i < Math.min(3, falls.size()); i++) {
       Vec3 at = Vec3.atCenterOf(falls.get(i * falls.size() / 3));
       Vec3 out = new Vec3(at.x - x, 0, at.z - z).normalize();

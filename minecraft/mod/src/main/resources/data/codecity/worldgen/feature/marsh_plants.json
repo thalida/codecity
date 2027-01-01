@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:blue_orchid",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:firefly_bush",
+        "weight": 1
+      }
+    ]
+  }
+}

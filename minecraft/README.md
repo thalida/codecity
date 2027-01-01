@@ -199,9 +199,10 @@ the portal and benches are on it too (`CityMap.Thing`), benches only from up clo
 
 **Landmarks** use Minecraft's own locator bar: the main street and the nearest streets have a marker over the
 hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would
-come to by walking straight on (`Ahead`), with its name and how far that is. On the landing area you're at the repo already, so its name has no distance there. Every other marker points
-to the nearest part of its street. For the street you're on a small gate points to its entrance
-instead, or the gem on the main street. The `LANDMARKS` settings turn
+come to by walking straight on (`Ahead`), with its name and how far that is. Every other marker points to the nearest part of its street. The main street
+and the ground you arrive on are one place, the repo (`CityIcons.Street.grounds`), for the bar, the map, the cards and the
+name on the ground. Once you're at the repo, the bar has the way to the lobby's portal instead. On any other street a small
+gate points to its entrance. The `LANDMARKS` settings turn
 them off or change how many there are. `studio/tools/markers.py` draws the markers, and the cursor that drags the big map.
 
 **The card** at the top of the screen is about the file, folder or commit whose building, street or tree
@@ -257,9 +258,9 @@ last month before the scan, and the stalest had no edits anywhere in it for the 
 and something that is more than one of them has one pin and lists them all (`Discoveries`).
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
-game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, circles it and flies on to the
-closest it hasn't been to (`Flight`, `Loop` and `Trip`), but only among the few of its trees closest to you, so it keeps up as you walk. When you look at a tree, everyone who worked on
-its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
+game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, spirals up it (`Spiral`) and flies on to the
+closest it hasn't been to (`Flight` and `Trip`), but only among the few of its trees closest to you, so it keeps up as you walk. When you look at a tree, everyone who worked on
+its commit comes there at once, spirals up it and flies on, and the sparkles behind them show where they
 flew. One too far away to see is at once at one of its person's trees near you. One near you always flies, even from behind. Every tree has a few sparkles in the colors of its authors, and many more while their
 allays are there. The `ALLAYS` settings change all of it.
 
@@ -276,8 +277,10 @@ Its commit makes it differ a little from all others (`TreeForm.varied`): how ben
 
 **The wild land** around a city is a biome of its own (`worldgen/biome/city.json`). Its plants grow in
 drifts, fewer beside the city (`WildPlants`), and each names the eras it grows beside: `from` 0 is the
-oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). The `WILD`
-settings change all of it.
+oldest style, `to` 1 the newest. Its grass goes slowly between two colors (`GrassColor`). Water shapes the land (`Cover`):
+it's lush and teal by lakes and in dips, a few of which are little marshes, turns to meadow farther away, and is violet on the
+hills, some with crystals. By the forest it's mossy, with mushrooms on dark soil here and there. Two kinds of ground only mix
+where they meet, in clumps that get smaller farther in, and their plants grow across that line. The `WILD` settings change all of it.
 
 **The lobby** is an old observatory full of books (`MapRoom`), and for everything else a city with nothing but a plaza, so the gem
 works there as it does in a city. It has no locator bar. The room and the moon gate with Minecraft's own portal that
@@ -303,7 +306,9 @@ around that spot, so nobody sees it appear bit by bit. A repo
 keeps one number for good, and its map's id is counted from that.
 
 **Islands** (`Island`): the land ends past everything that is built or grows, by CodeCity's own ground buffer
-and in the shape its island settings give. Under it hang moss, blossoms, berry vines and lanterns, as `UNDERSIDE` says. The lobby's is as big as `LOBBY` says. Minecraft's world border, which isn't drawn here, is
+and in the shape its island settings give. It is a piece of ground torn out of
+the world, so from below you see what was in it: soil that goes with what's on top, layers of earth and then rock with thin
+seams in them, gems, gardens hanging near the edge and crystals at its lowest, as `UNDERSIDE` says. The lobby's is as big as `LOBBY` says. Minecraft's world border, which isn't drawn here, is
 the wall around it: a square, `PLAINS.WALL` blocks past the island. It has no top. Below the world's lowest block `CityTravel` takes people back.
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game

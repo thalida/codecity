@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:fallen_tree",
+  "log_decorators": [
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": "minecraft:brown_mushroom",
+            "weight": 2
+          },
+          {
+            "data": "minecraft:red_mushroom",
+            "weight": 1
+          },
+          {
+            "data": "minecraft:moss_carpet",
+            "weight": 4
+          }
+        ]
+      },
+      "directions": ["up"],
+      "probability": 0.4
+    },
+    {
+      "type": "minecraft:shelf_mushroom",
+      "probability": 0.8
+    }
+  ],
+  "log_length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 3,
+    "max_inclusive": 5
+  },
+  "stump_decorators": [],
+  "trunk_provider": {
+    "id": "minecraft:spruce_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}
