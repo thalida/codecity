@@ -52,7 +52,7 @@ def terrace(kinds, floors, deep=16):
         round_dormer(s, 9, T + 1)
     u = 0
     for kind in (*kinds, "end"):
-        chimney(b, W - 2 if kind == "end" else u, 4, T + 1, top + 6, 2, 3)
+        chimney(b, W - 2 if kind == "end" else u + 1, 4, T + 1, top + 6, 2, 3)
         if kind == "end":
             break
         # a path past every door

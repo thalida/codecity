@@ -162,14 +162,19 @@ def spire(b, cx, cz, y, radii, v, tip=3):
 
 
 def chimney(b, x, z, y0, y1, w=2, d=4, pots=True):
-    """Brick, a pale band, and a row of clay pots around a fire. It stands on the roof, so no brick shows through a dormer."""
+    """Brick, a pale band, and clay pots around a fire sunk into it, with trapdoors on its open sides. It stands on the roof, so no brick shows through a dormer."""
     for i in range(x, x + w):
         for j in range(z, z + d):
             b.box(i, max((y for y in range(y0, y1) if (i, y, j) in b.d), default=y0), j, i, y1, j, BRICK)
     ring(b, x, x + w - 1, z, z + d - 1, y1 - 3, TRIM)
     if pots:
         b.box(x, y1 + 1, z, x + w - 1, y1 + 1, z + d - 1, "flower_pot")
-        b.p(x, y1 + 1, z + d // 2, "campfire[lit=true,signal_fire=true]")
+        fire = z + d // 2
+        b.p(x, y1 + 1, fire, None)
+        b.p(x, y1, fire, "campfire[lit=true,signal_fire=true]")
+        for way, i, j in (("west", x - 1, fire), ("east", x + 1, fire), ("north", x, fire - 1), ("south", x, fire + 1)):
+            if (i, y1, j) not in b.d:
+                b.p(i, y1, j, f"dark_oak_trapdoor[facing={way},half=bottom,open=true]")
 
 
 def ring(b, x0, x1, z0, z1, y, v):

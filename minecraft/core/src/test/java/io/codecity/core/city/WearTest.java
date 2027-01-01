@@ -19,9 +19,6 @@ class WearTest {
   private static final int YEAR = 365;
   private static final Eras ERAS = new Eras(List.of(0, 3, 5));
 
-  /** How worn it can be before that shows. */
-  private double fresh;
-
   /** @param daysAgo when it was added, and then edited */
   private double wear(double fixes, int... daysAgo) {
     Integer[] days = new Integer[daysAgo.length];
@@ -37,38 +34,33 @@ class WearTest {
   }
 
   private PaletteSettings settings(double fixes) {
-    return new PaletteSettings(new Aging(2 * YEAR, 10 * YEAR, fixes), fresh, Map.of(), Map.of());
+    return new PaletteSettings(new Aging(2 * YEAR, 10 * YEAR, fixes), Map.of(), Map.of());
   }
 
   @Test
   void wearCanBeTurnedBackIntoDays() {
-    fresh = 12;
     for (int worn = 1; worn <= 100; worn++)
       assertEquals(worn, wear(4, (int) Math.round(Wear.alone(worn, settings(4)))), 0.5);
     assertEquals(0, Wear.alone(0, settings(4)));
   }
 
   @Test
-  void nothingShowsAtFirstAndThenItCatchesUp() {
-    double before = wear(4, 100);
-    fresh = before;
-    assertEquals(0, wear(4, 50));
-    assertEquals(0, wear(4, 100));
-    assertEquals(WearWords.FRESH, WearWords.of(wear(4, 100)));
-    double soon = wear(4, 110);
-    assertTrue(0 < soon && soon < before);
-    assertEquals(WearWords.LIGHT, WearWords.of(soon));
-    assertEquals(50, wear(4, 2 * YEAR), 1e-9);
+  void wearStartsWhileTheWordIsStillFresh() {
+    double soon = wear(4, 1);
+    assertTrue(0 < soon && soon < 1, "After a day: " + soon);
+    assertTrue(WearWords.shows(soon) > 0 && WearWords.dims(soon) > 0);
+    assertEquals(WearWords.FRESH, WearWords.of(soon));
+    assertEquals(WearWords.LIGHT, WearWords.of(WearWords.LIGHT.from()));
   }
 
   @Test
   void sharesNeverSayMoreThanTheirWord() {
-    assertEquals("Fresh", WearWords.FRESH.says(0));
+    assertEquals("0%", WearWords.percent(0));
     for (double age = 0.1; age <= 100; age += 0.1) {
       WearWords w = WearWords.of(age);
-      int says = Integer.parseInt(w.says(age).replaceAll("\\D", ""));
-      assertTrue(says >= 1 && says <= 100, age + " says " + says);
-      assertEquals(w, WearWords.of(Math.max(says, w.from())), age + " says " + says);
+      int says = Integer.parseInt(WearWords.percent(age).replaceAll("\\D", ""));
+      assertTrue(says >= 0 && says <= 100, age + " says " + says);
+      assertEquals(w, WearWords.of(says), age + " says " + says);
     }
   }
 

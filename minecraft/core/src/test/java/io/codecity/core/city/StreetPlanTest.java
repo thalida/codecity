@@ -8,6 +8,7 @@ import io.codecity.core.Fixtures;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -45,26 +46,35 @@ class StreetPlanTest {
   }
 
   /** How worn the street of a folder with buildings this worn is. */
-  private static FolderFacts worn(double near, double... ages) {
+  private static double worn(double outliers, double... ages) {
     List<CityBuilding> files = new ArrayList<>();
     for (double age : ages) files.add(file("a/" + files.size(), "red", age, null));
-    return FolderFacts.of(files, near).get("a");
+    return FolderFacts.of(files, outliers).get("a").age();
   }
 
   @Test
-  void aStreetIsAsWornAsMostOfItsBuildings() {
-    // One fresh building doesn't make an old street new, nor the other way around.
-    assertEquals(90, worn(0.33, 0, 80, 90, 100).age(), 1e-9);
-    assertEquals(0, worn(0.33, 0, 0, 0, 90).age());
-    // Of as many fresh as very worn ones it's the fresh ones, and never something in between.
-    assertEquals(0, worn(0.33, 0, 100).age());
+  void aStreetIsAsWornAsItsBuildingsAreOnAverage() {
+    assertEquals(40, worn(0, 0, 20, 100), 1e-9);
+    assertEquals(70, worn(0.25, 70), 1e-9);
   }
 
   @Test
-  void buildingsWornAlmostAsMuchPullAStreetTowardsThem() {
-    double[] ages = {0, 0, 0, 20, 30, 40, 50};
-    assertEquals(0, worn(0, ages).age());
-    assertEquals(25, worn(0.6, ages).age(), 1e-9);
+  void outliersDoNotPullAStreet() {
+    assertEquals(10, worn(0.25, 10, 10, 10, 10, 100), 1e-9);
+    assertEquals(90, worn(0.25, 0, 90, 90, 90, 90), 1e-9);
+  }
+
+  @Test
+  void aStreetNeverJumpsWhenOneMoreBuildingIsWorn() {
+    double before = 0;
+    for (int old = 1; old <= 100; old++) {
+      double[] ages = new double[100];
+      Arrays.fill(ages, 100 - old, 100, 90);
+      double now = worn(0.25, ages);
+      assertTrue(now >= before && now - before < 2, old + " worn ones: " + before + " to " + now);
+      before = now;
+    }
+    assertEquals(90, before, 1e-9);
   }
 
   @Test
@@ -74,7 +84,7 @@ class StreetPlanTest {
                 List.of(
                     file("a/new", "red", 0, 900L), file("a/one", "red", 80, 100L),
                     file("a/two", "red", 90, 300L), file("a/unknown", "red", 95, null)),
-                0)
+                0.25)
             .get("a");
     assertEquals(200L, facts.usual());
     assertEquals(900L, facts.edited());

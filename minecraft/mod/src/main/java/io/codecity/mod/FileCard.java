@@ -368,15 +368,14 @@ public final class FileCard {
         headed(
             "Building",
             List.of(
-                era(eras, file.badge(), file.facts().edits(), null),
+                era(eras, file.badge(), file.facts().edits(), ""),
                 wear(
                     file.badge(), file.age(),
-                    FileFacts.untouched(file.facts().edited(), FileFacts.today())),
+                    FileFacts.untouched(file.facts().edited(), FileFacts.today(), "")),
                 last)));
   }
 
   private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
-    Integer edits = s.looks().edits();
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
@@ -388,10 +387,10 @@ public final class FileCard {
         headed(
             "Street",
             List.of(
-                era(eras, s.looks().badge(), null, edits == null ? null : eras.average(edits)),
+                era(eras, s.looks().badge(), s.looks().edits(), FileFacts.AVERAGE),
                 wear(
                     s.looks().badge(), s.looks().wear(),
-                    FileFacts.average(s.facts().usual(), FileFacts.today())))));
+                    FileFacts.untouched(s.facts().usual(), FileFacts.today(), FileFacts.AVERAGE)))));
   }
 
   /** What the gem's icon is drawn in. */
@@ -466,13 +465,13 @@ public final class FileCard {
   /**
    * The era something is from, how far it got through all of them, and what takes it on.
    *
-   * @param edits null for something that has none of its own
-   * @param reason what made it that era instead, or null
+   * @param edits in how many weeks it was edited, or null if nobody knows
+   * @param average what goes before a number that is the average of many files, or nothing
    */
-  private static List<Card.Row> era(Timeline eras, Badge now, Integer edits, String reason) {
+  private static List<Card.Row> era(Timeline eras, Badge now, Integer edits, String average) {
     if (now.equals(Badge.NONE) || !SettingsLoader.fileCardEra()) return List.of();
     List<Card.Row> out = new ArrayList<>();
-    String made = edits == null ? reason : eras.count(edits);
+    String made = edits == null ? null : eras.count(edits, average);
     out.add(Card.Row.main(Card.Mark.item(now.icon()), now.era(), why(made)));
     List<Card.Step> steps = new ArrayList<>();
     for (Badge b : eras.badges()) {
@@ -486,7 +485,7 @@ public final class FileCard {
     if (left > 0 && SettingsLoader.fileCardNext())
       out.add(
           Card.Row.fact(
-              FileFacts.count(left, "more week") + " of edits until "
+              average + FileFacts.count(left, "more week") + " of edits until "
                   + eras.badges().get(now.at() + 1).era()));
     return out;
   }
@@ -502,8 +501,6 @@ public final class FileCard {
     int worn = SettingsLoader.fileCardWorn();
     List<Card.Step> steps =
         Stream.of(WearWords.values())
-            // Fresh and a little worn start at the same spot, so only one of them has a mark.
-            .filter(w -> w.from() > 0 || w == now || w == WearWords.FRESH && now != WearWords.LIGHT)
             .map(
                 w ->
                     new Card.Step(
@@ -513,8 +510,8 @@ public final class FileCard {
     List<Card.Row> out = new ArrayList<>();
     out.add(
         Card.Row.main(
-            Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(age),
-            why(reason)));
+            Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(),
+            ((int) age == 0 ? "" : BETWEEN + WearWords.percent(age)) + why(reason)));
     out.add(Card.Row.of(new Card.Bar(steps, age / 100)));
     return out;
   }

@@ -44,6 +44,7 @@
     "chimney",
     "chimney pot",
     "chimney fire",
+    "chimney collar",
     "rail",
     "porch floor",
     "path",
@@ -204,6 +205,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -2886,37 +2915,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -3842,6 +3867,34 @@
             }
           ]
         },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 55
+            }
+          ]
+        },
         "rail": {
           "0": [
             {
@@ -6521,37 +6574,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -7474,6 +7523,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -10141,37 +10218,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -11094,6 +11167,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "spruce_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -13754,37 +13855,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }

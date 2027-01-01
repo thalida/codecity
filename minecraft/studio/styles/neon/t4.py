@@ -72,9 +72,9 @@ def racks(f,w=6,D=16,three=True):
     # tops: machines standing on every roof, then tanks and masts
     def fan(x,y,z):
         b.box(x,y,z,x+3,y+1,z+3,BOX); b.box(x+1,y+1,z+1,x+2,y+1,z+2,BK); b.box(x+1,y+2,z+1,x+2,y+2,z+2,'iron_trapdoor[facing=north,half=bottom,open=false]')
-    def vent(x,y,z): b.box(x,y,z,x+1,y+1,z+1,EDGE); b.box(x,y+2,z,x+1,y+2,z+1,'campfire[lit=true]')
-    fan(1,h1+1,9); fan(x2+1,h2+1,8); vent(x2+a-1,h2+1,D-2)
-    if three: fan(x3+1,h3+1,10); vent(x3+a-1,h3+1,14)
+    def vent(x,y,z): b.box(x-1,y,z-1,x+2,y+1,z+2,EDGE); b.box(x,y+1,z,x+1,y+1,z+1,'campfire[lit=true]')  # the fires are sunk in, so only smoke shows
+    fan(1,h1+1,9); fan(x2+1,h2+1,8); vent(x2+a-2,h2+1,D-3)
+    if three: fan(x3+1,h3+1,8); vent(x3+a-2,h3+1,D-3)
     b.box(1,h1+1,4,4,h1+3,8,'waxed_cut_copper'); b.box(1,h1+4,4,4,h1+4,8,sl(EDGE)); b.box(1,h1+3,4,4,h1+3,8,WHITE)
     for x,z,t in((a,D-6,9),(a,4,6)): b.box(x,h1+1,z,x,h1+t,z,'polished_deepslate_wall'); b.p(x,h1+t+1,z,'waxed_lightning_rod[facing=up]')
     c=x3+1

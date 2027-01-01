@@ -61,17 +61,18 @@ class FileFactsTest {
     "2024-03-02, no edits for 1 day", "2024-03-01, edited today"
   })
   void itsCardSaysHowLongNobodyEditedIt(LocalDate today, String says) {
-    assertEquals(says, FileFacts.untouched(LocalDate.of(2024, 3, 1).toEpochDay(), today));
-    assertNull(FileFacts.untouched(null, today));
+    assertEquals(says, FileFacts.untouched(LocalDate.of(2024, 3, 1).toEpochDay(), today, ""));
+    assertNull(FileFacts.untouched(null, today, ""));
   }
 
   @Test
   void aStreetsCardSaysHowLongThatWasOnAverage() {
     LocalDate today = LocalDate.of(2026, 5, 4);
     assertEquals(
-        "avg 2 years without edits", FileFacts.average(today.toEpochDay() - 800, today));
-    assertEquals("edited today", FileFacts.average(today.toEpochDay(), today));
-    assertNull(FileFacts.average(null, today));
+        "no edits for avg 2 years",
+        FileFacts.untouched(today.toEpochDay() - 800, today, FileFacts.AVERAGE));
+    assertEquals(
+        "edited today", FileFacts.untouched(today.toEpochDay(), today, FileFacts.AVERAGE));
   }
 
   @Test

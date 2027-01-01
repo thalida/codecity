@@ -4,6 +4,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.settings.Aging;
 import io.codecity.core.settings.PaletteSettings;
+import io.codecity.core.settings.SettingsLoader;
 import java.time.Instant;
 import java.util.List;
 
@@ -13,29 +14,21 @@ import java.util.List;
  */
 public final class Wear {
   private static final double SECONDS_PER_DAY = 86400;
-  /** For a file without any date. */
-  private static final double UNKNOWN = 50;
 
   private Wear() {}
 
   /** From 0 for new to 100. A file git knows nothing about goes by its date. */
   static double of(FileNode file, Eras eras, Instant now, PaletteSettings settings) {
-    double all = all(file, eras, now, settings);
-    // Nothing shows at first, and then it catches up at twice the pace.
-    return Math.clamp(2 * (all - settings.fresh()), 0, all);
+    Aging aging = settings.aging();
+    if (!file.workedOn().isEmpty()) return 100 * left(sinceBuilt(file, eras), now, aging);
+    Instant edited = BuildingColors.date(file.modified());
+    if (edited == null) return SettingsLoader.wornWithoutDate();
+    return 100 * aging.worn(days(edited.getEpochSecond(), now));
   }
 
   /** How many days a file was left alone if it looks this worn, the other way around. */
   public static double alone(double worn, PaletteSettings settings) {
-    if (worn <= 0) return 0;
-    return settings.aging().days(Math.max(worn, worn / 2 + settings.fresh()) / 100);
-  }
-
-  private static double all(FileNode file, Eras eras, Instant now, PaletteSettings settings) {
-    Aging aging = settings.aging();
-    if (!file.workedOn().isEmpty()) return 100 * left(sinceBuilt(file, eras), now, aging);
-    Instant edited = BuildingColors.date(file.modified());
-    return edited == null ? UNKNOWN : 100 * aging.worn(days(edited.getEpochSecond(), now));
+    return worn <= 0 ? 0 : settings.aging().days(worn / 100);
   }
 
   private static double days(long since, Instant now) {

@@ -3,18 +3,17 @@ package io.codecity.core.city;
 import io.codecity.core.layout.LayoutEngine;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.OptionalDouble;
 import java.util.Set;
 
 /**
  * What a folder's street looks like and its card says, from everything in it at any depth.
  *
- * @param age how worn its street is, from 0 to 100: as much as most of its buildings
+ * @param age how worn its street is, from 0 to 100: the average of its buildings without outliers
  * @param usual the average day of the last edit of those buildings, or null if nobody knows
  * @param edited the day of its latest edit, or null if nobody knows
  * @param folders how many there are with any files
@@ -25,32 +24,37 @@ public record FolderFacts(
 
   /** Adds up one folder's files. */
   private static final class Sum {
-    /** By how worn the buildings are. */
-    private final Map<Integer, List<CityBuilding>> worn = new HashMap<>();
+    private final List<CityBuilding> worn = new ArrayList<>();
     private Long edited;
     private int files;
     private final Set<String> folders = new HashSet<>();
 
     private void add(CityBuilding b) {
       files++;
-      worn.computeIfAbsent(WearWords.of(b.age()).ordinal(), k -> new ArrayList<>()).add(b);
+      worn.add(b);
       Long last = b.facts().edited();
       if (last != null) edited = edited == null ? last : Long.valueOf(Math.max(edited, last));
     }
 
-    private FolderFacts facts(double near) {
-      Map<Integer, Integer> many = new HashMap<>();
-      worn.forEach((how, those) -> many.put(how, those.size()));
-      List<CityBuilding> most = worn.get(MostCommon.of(many, near, false));
-      double age = most.stream().mapToDouble(CityBuilding::age).average().orElseThrow();
-      OptionalDouble usual =
-          most.stream()
-              .map(b -> b.facts().edited())
-              .filter(Objects::nonNull)
-              .mapToLong(Long::longValue)
-              .average();
+    /** Averages whatever is left between the least and the most worn ones. */
+    private FolderFacts facts(double outliers) {
+      worn.sort(Comparator.comparingDouble(CityBuilding::age));
+      double first = worn.size() * outliers;
+      double last = worn.size() - first;
+      double age = 0;
+      double days = 0;
+      double dated = 0;
+      for (int i = 0; i < worn.size(); i++) {
+        // One at either end counts in part, so nothing jumps when there is one file more.
+        double part = Math.max(0, Math.min(i + 1, last) - Math.max(i, first));
+        age += part * worn.get(i).age();
+        Long day = worn.get(i).facts().edited();
+        if (day == null) continue;
+        days += part * day;
+        dated += part;
+      }
       return new FolderFacts(
-          age, usual.isPresent() ? Math.round(usual.getAsDouble()) : null, edited, files,
+          age / (last - first), dated > 0 ? Math.round(days / dated) : null, edited, files,
           folders.size());
     }
   }
@@ -58,9 +62,9 @@ public record FolderFacts(
   /**
    * By folder. One without any files isn't there.
    *
-   * @param near what a building counts for next to how worn it is, from 0 to 1
+   * @param outliers which share of the least worn buildings is left out, and of the most worn ones
    */
-  public static Map<String, FolderFacts> of(Collection<CityBuilding> files, double near) {
+  public static Map<String, FolderFacts> of(Collection<CityBuilding> files, double outliers) {
     Map<String, Sum> sums = new HashMap<>();
     for (CityBuilding b : files) {
       List<String> below = new ArrayList<>();
@@ -74,7 +78,7 @@ public record FolderFacts(
       } while (!at.equals(LayoutEngine.ROOT_PATH));
     }
     Map<String, FolderFacts> out = new HashMap<>();
-    sums.forEach((path, sum) -> out.put(path, sum.facts(near)));
+    sums.forEach((path, sum) -> out.put(path, sum.facts(outliers)));
     return out;
   }
 

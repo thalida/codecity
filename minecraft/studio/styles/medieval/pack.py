@@ -84,6 +84,11 @@ for h in (*'ghtkuvowl',*SMALL):
             else: print(h,'an old spot holds something else now',k,B[k])
         elif k in B or 'trapdoor' in v: continue  # no window is boarded over
         else: B[k]=v; L[k]='climbing weeds' if v.startswith('oak_leaves') else 'fallen stones' if v.startswith('cobblestone_slab') else 'moss' if 'moss' in v else 'overgrowth'
+    # the trapdoors around a chimney's fire are no shutters, which the plainer sides leave out
+    ring=[k for k,v in B.items() if v.startswith('campfire')]
+    for x,y,z in ring:
+        for k in((x+a,y+b,z+c) for a in(-1,0,1) for b in(-1,0,1) for c in(-1,0,1)):
+            if 'trapdoor' in B.get(k,'') and k not in ring: L[k]='chimney collar'; ring.append(k)
     # the open half of a corner piece in an outside wall gets wall behind it, or you look straight in
     for k in backs(B): B[k]=wall(L,B); L[k]='wall color'
     steady(B,L)

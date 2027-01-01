@@ -27,6 +27,9 @@ public record FileFacts(
   public static final FileFacts UNKNOWN =
       new FileFacts(null, null, null, null, null, null, null, null, Picture.NONE);
 
+  /** Goes before a number that is the average of many files. */
+  public static final String AVERAGE = "avg ";
+
   private static final long KB = 1024;
   private static final long MB = KB * KB;
   private static final DateTimeFormatter DATE =
@@ -114,18 +117,15 @@ public record FileFacts(
         : List.of("Created " + DATE.format(LocalDate.ofEpochDay(created)));
   }
 
-  /** How long nobody edited it, in the largest whole unit, or null if nobody knows. */
-  public static String untouched(Long edited, LocalDate today) {
+  /**
+   * How long nobody edited something, in the largest whole unit, or null if nobody knows.
+   *
+   * @param average what goes before the number if it is the average of many files, or nothing
+   */
+  public static String untouched(Long edited, LocalDate today, String average) {
     if (edited == null) return null;
     String ago = ago(edited, today);
-    return ago == null ? "edited today" : "no edits for " + ago;
-  }
-
-  /** The same for a street, by the average day of its buildings' last edits. */
-  public static String average(Long edited, LocalDate today) {
-    if (edited == null) return null;
-    String ago = ago(edited, today);
-    return ago == null ? "edited today" : "avg " + ago + " without edits";
+    return ago == null ? "edited today" : "no edits for " + average + ago;
   }
 
   /** What a commit did to files. A merge often does nothing to any. */

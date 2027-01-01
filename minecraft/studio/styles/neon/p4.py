@@ -47,7 +47,9 @@ def stack(b,x,z,top,w=3):
     b.box(x,1,z,x+w-1,3,z+w-1,GOLD)
     for y in range(4,top): b.box(x,y,z,x+w-1,y,z+w-1,'waxed_cut_copper' if y%8<5 else 'white_concrete')
     b.box(x-1,top-4,z-1,x+w,top-4,z+w,sl('smooth_stone','top')); b.box(x,top-4,z,x+w-1,top-4,z+w-1,'waxed_cut_copper'); b.box(x,top-3,z,x+w-1,top-3,z+w-1,GOLD)
-    b.box(x,top,z,x+w-1,top,z+w-1,sl(EDGE)); b.p(x+1,top,z+1,'campfire[lit=true]')
+    b.box(x,top,z,x+w-1,top,z+w-1,sl(EDGE)); b.p(x+1,top,z+1,None)
+    if w<3: b.box(x-1,top-1,z-1,x+w,top-1,z+w,EDGE); b.box(x,top-1,z,x+w-1,top-1,z+w-1,'waxed_cut_copper')  # too slim to hide the fire by itself
+    b.p(x+1,top-1,z+1,'campfire[lit=true]')
 def annex(b,D,deep,top):
     F,K,R,L=shell(b,0,BAY,0,D,4,top,FR)
     for s in(F,K,L):

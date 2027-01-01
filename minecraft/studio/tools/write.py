@@ -267,8 +267,8 @@ def swept(label,ages):
     kept=sum(p for _,p in whole); even=[(b,p*100//kept) for b,p in whole]
     even[0]=(even[0][0],even[0][1]+100-sum(p for _,p in even)); return {**ages,0:even}
 SHAPED={l for l,rows in MOSS.items() if all('mossy_' in r[100][-1][0] for r in rows)}  # moss itself has no stairs or slabs
-# The file's own wall, going mossy beside a bush.
-OVERGROWN={0:['wall color'],50:[('wall color',65),('mossy_stone_bricks',35)],100:[('wall color',25),('moss_block',30),('mossy_cobblestone',25),('mossy_stone_bricks',20)]}
+# The file's own wall, going mossy beside a bush. Its color always shows through, so `harsher` leaves this alone.
+OVERGROWN={0:['wall color'],50:[('wall color',84),('mossy_stone_bricks',3),('moss_block',13)],100:[('wall color',66),('mossy_cobblestone',4),('mossy_stone_bricks',5),('moss_block',25)]}
 NEW={50:45,100:10}  # how much of anything still looks new by then, the same for every material in every style
 FALLS=2  # how many times over old age gets to knock out what the style says can fall
 def harsher(ages,holes=True):
@@ -325,7 +325,7 @@ def drawn(roads):
             if k in r.blocks: seen.setdefault(l,set()).add(r.blocks[k].split(':')[-1])
     return {l:next(iter(b)) for l,b in seen.items() if l in ROADS and CRUMBLES.match(l) and len(b)==1}
 def aged(label,ages):
-    if label in DIMS or label.endswith((' moss',' leaves')) or not any(ages.get(a) for a in(0,50,100)): return ages
+    if label in DIMS or label=='mossy wall' or label.endswith((' moss',' leaves')) or not any(ages.get(a) for a in(0,50,100)): return ages
     ages=harsher(ages)
     if label in ROADS and CRUMBLES.match(label) and not any(g in str(ages.get(0)) for g in GLOWS): return crumbled(ages)
     if label in ROADS and label=='curb': return chipped(ages,CURBS)

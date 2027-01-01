@@ -19,12 +19,13 @@ public final class Cover {
    * @param shade how much of the forest's ground is dark soil, where 1 is a few spots
    * @param size how wide those areas are, where 1 is about sixty blocks
    * @param soft about how many blocks it takes where one mixes with the next
+   * @param from how much of any reason it takes for half the land to follow it
    * @param calm how many blocks from anything built it takes for them to be at their fullest
    */
   public record Look(
       double glades, double moss, double marsh, double shade, double size, double soft,
-      double calm) {
-    static final Look NONE = new Look(0, 0, 0, 0, 1, 1, 0);
+      double from, double calm) {
+    static final Look NONE = new Look(0, 0, 0, 0, 1, 1, 1, 0);
   }
 
   /** How many blocks from water the land is wet, and from a tree it still belongs to the forest. */
@@ -33,8 +34,6 @@ public final class Cover {
   /** How many blocks over or under the streets a real hill or dip is. */
   private static final double HILL = 6;
   private static final double DIP = 4;
-  /** How much of any reason it takes for half the land to follow it. */
-  private static final double ENOUGH = 0.55;
   /** About how much less of a reason there is one block on. */
   private static final double FADE = 0.04;
   private static final double WIDE = 60;
@@ -93,7 +92,8 @@ public final class Cover {
 
   /** From 0 where nothing is like that to 1 where everything is. */
   private double strength(double amount, double reason) {
-    return Math.clamp((reason * amount - ENOUGH) / (FADE * Math.max(1, look.soft)) + 0.5, 0, 1);
+    if (amount <= 0) return 0;
+    return Math.clamp((reason * amount - look.from) / (FADE * Math.max(1, look.soft)) + 0.5, 0, 1);
   }
 
   private static double near(Room of, double far, int x, int z) {

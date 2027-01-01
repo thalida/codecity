@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,6 +81,12 @@ public final class Builder {
     Map<BlockPos, BlockPos> spots = grow(b, grown);
     light(b, spots);
     Map<BlockPos, BlockPos> lamps = lamps(b, spots, palette);
+    Exposed exposed =
+        new Exposed(
+            p -> isOpen(b, spots, p),
+            p -> spots.containsKey(p) && b.label(spots.get(p)).equals(Palette.WINDOW),
+            b.ground(), file);
+    Map<BlockPos, Double> turns = turns(b, spots, lamps, palette, exposed, file);
     spots.forEach(
         (to, from) -> {
           BlockState placed = b.blocks().get(from);
@@ -90,7 +97,8 @@ public final class Builder {
               label.isEmpty()
                   ? placed
                   : palette
-                      .block(label, file, spot.getX(), spot.getY(), spot.getZ())
+                      .block(
+                          label, file, spot.getX(), spot.getY(), spot.getZ(), turns.get(to))
                       .flatMap(
                           name -> named(name).map(wanted -> with(like(placed, wanted), name)))
                       .orElse(placed));
@@ -99,6 +107,43 @@ public final class Builder {
     palette.sure().forEach((label, name) -> named(name).ifPresent(
         wanted -> inSight(b, label, spots, out)
             .ifPresent(p -> out.put(p, with(wanted.defaultBlockState(), name)))));
+    return out;
+  }
+
+  /**
+   * When each spot changes, from 0 to 1. Windows go dim one after another, each as long after the
+   * last, so how worn a building is says how many did and the first goes right away. What has none
+   * starts with its first small patch instead.
+   */
+  private static Map<BlockPos, Double> turns(
+      Building b, Map<BlockPos, BlockPos> spots, Map<BlockPos, BlockPos> lamps, Palette palette,
+      Exposed exposed, long file) {
+    Map<BlockPos, Double> out = new HashMap<>();
+    TreeSet<Double> lights = new TreeSet<>();
+    TreeSet<Double> others = new TreeSet<>();
+    spots.forEach(
+        (to, from) -> {
+          String label = b.label(from);
+          if (label.isEmpty()) return;
+          BlockPos p = lamps.getOrDefault(to, foot(to, b.blocks().get(from)));
+          double turn =
+              palette.turn(label, file, p.getX(), p.getY(), p.getZ(), exposed.at(p));
+          out.put(to, turn);
+          if (label.equals(Palette.LIGHT)) lights.add(turn);
+          else if (palette.isWorn()
+              && !palette.comesWithAge(label)
+              && !palette.block(label, file, p.getX(), p.getY(), p.getZ(), 0.0)
+                  .equals(palette.block(label, file, p.getX(), p.getY(), p.getZ(), 1.0)))
+            others.add(turn);
+        });
+    Map<Double, Double> places = new HashMap<>();
+    for (double turn : lights) places.put(turn, (double) places.size() / lights.size());
+    if (lights.isEmpty() && !others.isEmpty()) places.put(others.first(), 0.0);
+    out.replaceAll(
+        (p, turn) ->
+            lights.isEmpty() || b.label(spots.get(p)).equals(Palette.LIGHT)
+                ? places.getOrDefault(turn, turn)
+                : turn);
     return out;
   }
 

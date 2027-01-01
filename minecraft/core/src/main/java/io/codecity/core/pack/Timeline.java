@@ -14,14 +14,13 @@ public record Timeline(List<Badge> badges, Eras eras) {
     return next < eras.from().size() ? Math.max(0, eras.from().get(next) - edits) : 0;
   }
 
-  /** How many weeks a file was edited in. */
-  public String count(int edits) {
-    return "edited across " + weeks(edits);
-  }
-
-  /** The same for a street, which goes by the average of its files. */
-  public String average(int edits) {
-    return "edited across avg " + weeks(edits);
+  /**
+   * How many weeks something was edited in.
+   *
+   * @param average what goes before the number if it is the average of many files, or nothing
+   */
+  public String count(int edits, String average) {
+    return "edited across " + average + weeks(edits);
   }
 
   /** In the last era more change nothing, so only what that takes. */
@@ -34,7 +33,7 @@ public record Timeline(List<Badge> badges, Eras eras) {
    * How far something is from the first era to the last, from 0 to 1, where each is as far from the
    * next.
    *
-   * @param edits null for something that has none of its own, like a street
+   * @param edits null if nobody knows
    */
   public double done(Badge now, Integer edits) {
     double on = left(edits) == 0 ? 0 : 1 - eras.part(edits) / 100;

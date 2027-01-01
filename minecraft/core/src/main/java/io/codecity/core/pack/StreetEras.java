@@ -41,7 +41,7 @@ public final class StreetEras {
   private int common(List<Integer> counts) {
     Map<Integer, Integer> styles = new HashMap<>();
     for (Integer n : counts) styles.merge(eras.style(n), 1, Integer::sum);
-    int most = MostCommon.of(styles, near, true);
+    int most = MostCommon.of(styles, near);
     return (int)
         Math.round(
             counts.stream()

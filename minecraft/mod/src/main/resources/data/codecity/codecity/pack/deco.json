@@ -2356,37 +2356,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -5506,37 +5502,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -8616,37 +8608,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -11728,37 +11716,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }

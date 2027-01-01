@@ -23,6 +23,7 @@ public final class Waters {
    * @param ponds how many an island has with land all around them
    * @param spilling how many more lie at its edge and fall off it
    * @param across how wide they are, as a share of how far the island is from side to side
+   * @param tries how many spots each one tries before it is left out
    * @param gaps how many gaps each of those at the edge has in its shore
    * @param gap how wide one of them is, as a share of its pond
    * @param away how many blocks they stay off everything that stands on the island
@@ -30,9 +31,9 @@ public final class Waters {
    * @param bed what ponds are made of
    */
   public record Look(
-      int ponds, int spilling, double across, int gaps, double gap, double away, double fall,
-      Bed bed) {
-    static final Look NONE = new Look(0, 0, 0, 0, 0, 0, 0, Bed.NONE);
+      int ponds, int spilling, double across, int tries, int gaps, double gap, double away,
+      double fall, Bed bed) {
+    static final Look NONE = new Look(0, 0, 0, 0, 0, 0, 0, 0, Bed.NONE);
   }
 
   /**
@@ -55,7 +56,6 @@ public final class Waters {
    */
   record Column(int top, int bottom, boolean falling, double pond) {}
 
-  private static final int TRIES = 24;
   /** How much narrower water may get to fit in. */
   private static final double NARROWER = 0.7;
   private static final int[][] BESIDE = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
@@ -209,11 +209,11 @@ public final class Waters {
   private void around(SplittableRandom random, int many, double wide, boolean spills) {
     double turned = random.nextDouble();
     for (int i = 0; i < many; i++)
-      for (int n = 0; n < TRIES; n++) {
+      for (int n = 0; n < look.tries(); n++) {
         double turn = 2 * Math.PI * (turned + (i + random.nextDouble()) / many);
         int[] edge = edge(turn);
         if (edge == null) continue;
-        double reach = wide * (1 - NARROWER * n / TRIES);
+        double reach = wide * (1 - NARROWER * n / look.tries());
         Pond pond = spills ? spilling(edge, reach, random) : pond(edge, reach, random);
         if (pond != null && fill(pond, random)) break;
       }

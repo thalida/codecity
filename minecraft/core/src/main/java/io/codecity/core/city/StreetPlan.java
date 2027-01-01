@@ -25,8 +25,8 @@ public record StreetPlan(
     List<StreetPlan> leaving) {
   /** Every street, each after the one it leaves. */
   public static List<StreetPlan> of(City city) {
-    Map<String, FolderFacts> facts = 
-        FolderFacts.of(city.buildings(), SettingsLoader.streetLook().nearEras());
+    Map<String, FolderFacts> facts =
+        FolderFacts.of(city.buildings(), SettingsLoader.streetLook().outliers());
     Map<String, CityStreet> streets = new HashMap<>();
     for (CityStreet s : city.streets()) streets.put(s.path(), s);
     Map<String, StreetPlan> plans = new HashMap<>();

@@ -76,12 +76,10 @@ public final class Island {
   private static final int GIANT = 24;
   /** How much longer than wide a crystal is, from its middle. */
   private static final double SLIM = 4.5;
-  /** Crystals are only where the rock is deeper than this share of the deepest, and all from here. */
-  private static final double CRYSTALS_FROM = 0.65;
+  /** From which share of the deepest rock on every place for crystals has some. */
   private static final double CRYSTALS_ALL = 0.95;
   /** One place in every square this big can have some gems, which are only deep in the rock. */
   private static final int VEIN = 15;
-  private static final double GEMS_FROM = 0.3;
   private static final double SMALLEST_VEIN = 2.5;
   private static final double BIGGEST_VEIN = 4.6;
   /** How far apart seams are in a thick layer at most, and how much of that one takes. */
@@ -110,6 +108,7 @@ public final class Island {
    * @param waves how uneven it is in wide round masses, where 0 is a smooth bowl
    * @param ground what it is made of
    * @param crystals how many places deep under it have crystals, from 0 to 1
+   * @param crystalsFrom how deep the rock has to be for them, as a share of the deepest
    * @param gardens how much of the rock near its edge is a hanging garden, from 0 to 1
    * @param thick how many blocks thick the moss in the middle of a garden is
    * @param growth how much of a garden has something small hanging from it, from 0 to 1
@@ -119,11 +118,11 @@ public final class Island {
    */
   public record Look(
       boolean shown, double buffer, double irregularity, double depth, double roundness,
-      double grass, double waves, Ground ground, double crystals, double gardens,
-      double thick, double growth, double vines, double lanterns, int glow) {
+      double grass, double waves, Ground ground, double crystals, double crystalsFrom,
+      double gardens, double thick, double growth, double vines, double lanterns, int glow) {
     static final Look NONE =
         new Look(
-            false, 0.3, 0, 1, 0, 0, 0, Ground.NONE, 0, 0, 0, 0, 0, 0, 0);
+            false, 0.3, 0, 1, 0, 0, 0, Ground.NONE, 0, 0, 0, 0, 0, 0, 0, 0);
   }
 
   /**
@@ -134,14 +133,17 @@ public final class Island {
    * @param woods the soil under the forest
    * @param gems what's in its rock in small groups, from common to rare, which are the deepest
    * @param many how many places have gems, from 0 to 1
+   * @param gemsFrom how deep the rock has to be for them, as a share of the deepest
+   * @param rocky from 1, every layer as thick as the others, to 0, the upper ones ever thinner
    */
   public record Ground(
       List<String> layers, List<String> seams, List<String> meadow, List<String> wet,
-      List<String> woods, List<String> gems, double many) {
+      List<String> woods, List<String> gems, double many, double gemsFrom,
+      double rocky) {
     static final Ground NONE =
         new Ground(
             List.of(CityRenderer.STONE), List.of(), List.of(CityRenderer.DIRT),
-            List.of(CityRenderer.DIRT), List.of(CityRenderer.DIRT), List.of(), 0);
+            List.of(CityRenderer.DIRT), List.of(CityRenderer.DIRT), List.of(), 0, 0, 1);
   }
 
   /** What is on top of a column, which its soil goes with. */
@@ -324,7 +326,10 @@ public final class Island {
     double at =
         -y / deepest + SWAY * shape.wave(SEAM, 5 * CRAG, x, z)
             + CLUMPS * shape.wave(PATCHES, CRAG, x + 0.8 * y, z - 0.6 * y);
-    int layer = Math.clamp((int) (at * layers.size()), 0, layers.size() - 1);
+    int layer =
+        Math.clamp(
+            (int) (Math.pow(Math.max(0, at), look.ground().rocky()) * layers.size()), 0,
+            layers.size() - 1);
     double thick = deepest / layers.size();
     double in = at * deepest / (thick / Math.ceil(thick / SEAMS));
     boolean seam =
@@ -339,7 +344,7 @@ public final class Island {
    */
   private boolean gems(int x, int z, int soil, int depth, String[] blocks) {
     List<String> gems = look.ground().gems();
-    if (gems.isEmpty() || depth < GEMS_FROM * deepest) return false;
+    if (gems.isEmpty() || depth < look.ground().gemsFrom() * deepest) return false;
     int column = Math.floorDiv(x, VEIN);
     int row = Math.floorDiv(z, VEIN);
     SplittableRandom random = random(column + 29, row - 17);
@@ -351,7 +356,8 @@ public final class Island {
     double away = Math.hypot(x - atX, (z - atZ) * random.nextDouble(0.8, 1.6));
     if (away >= size) return false;
     double deep = depth((int) atX, (int) atZ) / deepest;
-    double rare = Math.clamp((deep - GEMS_FROM) / (1 - GEMS_FROM), 0, 1);
+    double from = look.ground().gemsFrom();
+    double rare = Math.clamp((deep - from) / (1 - from), 0, 1);
     double which = Math.pow(random.nextDouble(), 1.3) * (0.4 + 0.6 * rare);
     String gem = gems.get(Math.min(gems.size() - 1, (int) (which * gems.size())));
     int high = (int) Math.ceil(size - away) + 1;
@@ -431,7 +437,8 @@ public final class Island {
     double x = (column + random.nextDouble()) * CLUSTER;
     double z = (row + random.nextDouble()) * CLUSTER;
     double deep = depth((int) x, (int) z) / deepest;
-    double fits = Math.clamp((deep - CRYSTALS_FROM) / (CRYSTALS_ALL - CRYSTALS_FROM), 0, 1);
+    double from = look.crystalsFrom();
+    double fits = Math.clamp((deep - from) / (CRYSTALS_ALL - from), 0, 1);
     if (chance >= look.crystals() * fits) return List.of();
     double tall = random.nextDouble((SHORTEST + longest) / 2, longest);
     List<Crystal> out = new ArrayList<>(List.of(new Crystal(x, z, tall)));

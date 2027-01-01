@@ -646,7 +646,8 @@ ROWS = gem_rows("concrete_powder") | {
     },
     "wild crystal": {"patch": 3, 0: [("amethyst_block", 40), ("stone_bricks", 60)], 100: [("amethyst_block", 20), ("tuff", 20), ("mossy_stone_bricks", 60)]},
     "wild crystal tip": {"patch": 3, 0: [("amethyst_cluster", 40), ("air", 60)], 50: [("large_amethyst_bud", 40), ("air", 60)], 100: [("medium_amethyst_bud", 40), ("air", 60)]},
-    "wild small crystals": {"patch": 3, 0: [("medium_amethyst_bud", 40), ("air", 60)], 100: [("small_amethyst_bud", 40), ("air", 60)]},
+    "wild small crystals": {"patch": 3, 0: [("medium_amethyst_bud", 40), ("air", 60)],
+        50: [("medium_amethyst_bud", 20), ("small_amethyst_bud", 20), ("air", 60)], 100: [("small_amethyst_bud", 40), ("air", 60)]},
     "climbing leaves": {
         "patch": 5,
         0: [("azalea_leaves[persistent=true]", 19), ("flowering_azalea_leaves[persistent=true]", 14), ("air", 67)],

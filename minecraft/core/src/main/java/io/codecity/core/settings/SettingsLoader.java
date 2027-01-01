@@ -140,6 +140,54 @@ public final class SettingsLoader {
     return number(world, "START_GEM", "SHADED");
   }
 
+  /** How slowly wear starts to show. 1 is evenly, and higher leaves more of it for the end. */
+  public static double wearCurve() {
+    return number(world, "WEAR", "CURVE");
+  }
+
+  /** The same as {@link #wearCurve} for how many windows went dim, which shows sooner. */
+  public static double windowCurve() {
+    return number(world, "WEAR", "WINDOWS");
+  }
+
+  /** From how worn on something is called a little worn. Its wear shows before that. */
+  public static double littleWornFrom() {
+    return number(world, "WEAR", "LIGHT");
+  }
+
+  /** From how worn on something is called worn, and can have holes. */
+  public static double wornFrom() {
+    return number(world, "WEAR", "WORN");
+  }
+
+  public static double veryWornFrom() {
+    return number(world, "WEAR", "OLD");
+  }
+
+  public static double wornWithoutDate() {
+    return number(world, "WEAR", "UNDATED");
+  }
+
+  /** How many of the spots right under a damp one are damp too, from 0 to 1. */
+  public static double dampRuns() {
+    return number(world, "WEAR", "RUNS");
+  }
+
+  /** How much of a road stays damp on its own, from 0 to 1. */
+  public static double puddles() {
+    return number(world, "WEAR", "PUDDLES");
+  }
+
+  /** How many blocks wide those damp spots are. */
+  public static int puddle() {
+    return (int) number(world, "WEAR", "PUDDLE");
+  }
+
+  /** How much earlier wear comes to what is exposed than to the rest, from 0 to 1. */
+  public static double wearLead() {
+    return number(world, "WEAR", "LEAD");
+  }
+
   /** The city's name over its gem. */
   public static NameLook cityName() {
     String web = "REPO_LABEL";
@@ -613,14 +661,17 @@ public final class SettingsLoader {
                 blocks("UNDERSIDE", "LAYER"), blocks("UNDERSIDE", "SEAM"),
                 blocks("UNDERSIDE", "SOIL"), blocks("UNDERSIDE", "WET"),
                 blocks("UNDERSIDE", "WOODS"), blocks("UNDERSIDE", "GEM"),
-                number(world, "UNDERSIDE", "GEMS")),
-            number(world, "UNDERSIDE", "CRYSTALS"), number(world, "UNDERSIDE", "GARDENS"),
+                number(world, "UNDERSIDE", "GEMS"), number(world, "UNDERSIDE", "GEMS_FROM"),
+                number(world, "UNDERSIDE", "ROCK")),
+            number(world, "UNDERSIDE", "CRYSTALS"), number(world, "UNDERSIDE", "CRYSTALS_FROM"),
+            number(world, "UNDERSIDE", "GARDENS"),
             number(world, "UNDERSIDE", "THICK"),
             number(world, "UNDERSIDE", "GROWTH"), number(world, "UNDERSIDE", "VINES"),
             number(world, "UNDERSIDE", "LANTERNS"), (int) number(world, "UNDERSIDE", "GLOW")),
         new Waters.Look(
             value(world, "WATER", "PONDS").getAsInt(), value(world, "WATER", "SPILLING").getAsInt(),
-            number(world, "WATER", "WIDTH") / 100, value(world, "WATER", "GAPS").getAsInt(),
+            number(world, "WATER", "WIDTH") / 100, value(world, "WATER", "TRIES").getAsInt(),
+            value(world, "WATER", "GAPS").getAsInt(),
             number(world, "WATER", "GAP_WIDTH") / 100, number(world, "WATER", "AWAY"),
             number(world, "WATER", "FALL"),
             new Waters.Bed(
@@ -629,7 +680,7 @@ public final class SettingsLoader {
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "MARSH"), number(world, "WILD", "SHADE"),
-            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"), calm),
+            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"), number(world, "WILD", "FROM"), calm),
         benches);
   }
 
@@ -913,6 +964,7 @@ public final class SettingsLoader {
         value(world, group, "PLOTS").getAsBoolean(),
         value(world, group, "ENDS").getAsBoolean(),
         number(world, group, "NEAR_ERAS"),
+        number(world, group, "OUTLIERS") / 100,
         number(world, group, "ARCH_LOW"),
         number(world, group, "ARCH_GROWS"));
   }
@@ -1380,7 +1432,6 @@ public final class SettingsLoader {
         .forEach(e -> colors.put(e.getKey(), e.getValue().getAsString()));
     return new PaletteSettings(
         aging(all),
-        number(all, "WEAR", "FRESH"),
         Map.copyOf(hues),
         Map.copyOf(colors));
   }

@@ -5,9 +5,11 @@ import io.codecity.core.city.ColorStep;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,11 @@ public final class Palette {
   private final Map<String, Integer> patches = new HashMap<>();
   private final Map<String, String> sure = new TreeMap<>();
   private final double age;
+  /** How far it is through the ages a pack describes, which is less than its age at first. */
+  private final double shows;
+  /** The same for what glows behind the glass. */
+  private final double dims;
+  private final double lead = SettingsLoader.wearLead();
   private final int patch;
 
   /**
@@ -45,6 +52,8 @@ public final class Palette {
 
   private Palette(double age, int patch) {
     this.age = age;
+    this.shows = WearWords.shows(age);
+    this.dims = WearWords.dims(age);
     this.patch = patch;
   }
 
@@ -95,6 +104,9 @@ public final class Palette {
       ages.add(before.isEmpty() && plain != null ? plain.get(ages.size()) : before);
     }
     rows.put(label, ages);
+    // A spot keeps its place among them as they age, so it never looks new again once it is worn.
+    ages.replaceAll(
+        now -> now.stream().sorted(Comparator.comparingInt(c -> worse(label, c.block()))).toList());
   }
 
   /** The same without anything falling out, for the parts something else still rests on. */
@@ -133,28 +145,66 @@ public final class Palette {
   /**
    * The block for one spot of a file's building, or empty if this palette doesn't say. The same spot
    * always gives the same block, and changes once, with its patch, as the file ages.
+   *
+   * @param exposed whether rain or damp gets to it first, as under a ledge or along the ground
    */
-  public Optional<String> block(String label, long file, int x, int y, int z) {
+  public Optional<String> block(
+      String label, long file, int x, int y, int z, boolean exposed) {
+    return block(label, file, x, y, z, turn(label, file, x, y, z, exposed));
+  }
+
+  /** @param turn when it changes, from 0 for at the first bit of wear to 1 for last of all */
+  public Optional<String> block(String label, long file, int x, int y, int z, double turn) {
     List<List<Choice>> ages = rows.get(label);
     if (ages == null) return Optional.empty();
     int size = patches.getOrDefault(label, patch);
     if (size == PackDraft.WHOLE)
-      return inTurn(label, ages).map(b -> b.equals(WALL) ? wall(file, x, y, z) : b);
+      return inTurn(label, ages)
+          .flatMap(b -> b.equals(WALL) ? block(WALL, file, x, y, z, turn) : Optional.of(b));
     Patch in = patchAt(size, file, x, y, z);
     long spot = in.spot;
-    double turn = part(spot, 1);
+    double far = label.equals(LIGHT) ? dims : shows;
     int at = 0;
     for (int i = 1; i < PackDraft.AGES.size(); i++) {
       double from = PackDraft.AGES.get(i - 1);
       double to = PackDraft.AGES.get(i);
-      if ((age - from) / (to - from) > turn || age >= to) at = i;
+      if ((far - from) / (to - from) > turn || far >= to) at = i;
     }
     double broken = WearWords.broken(age);
     Optional<String> now = pick(ages.get(at), part(spot, 2));
     if (now.isPresent() && broken < 1 && in.out >= broken && isGone(label, now.get()))
-      now = pick(whole(label, ages, at), part(spot, 6));
+      now = still(label, ages, at, part(spot, 2));
     return now.flatMap(
-        b -> b.equals(WALL) && !label.equals(WALL) ? block(WALL, file, x, y, z) : Optional.of(b));
+        b -> b.equals(WALL) && !label.equals(WALL)
+                ? block(WALL, file, x, y, z, turn)
+                : Optional.of(b));
+  }
+
+  /**
+   * When a spot changes, from 0 to 1, together with its patch. The rest starts as soon as what is
+   * exposed, but with fewer at first.
+   */
+  public double turn(String label, long file, int x, int y, int z, boolean exposed) {
+    int size = patches.getOrDefault(label, patch);
+    double own = size == PackDraft.WHOLE ? 0 : part(patchAt(size, file, x, y, z).spot, 1);
+    if (label.equals(LIGHT)) return own;
+    return exposed && !comesWithAge(label) ? own * (1 - lead) : Math.pow(own, 1 - lead);
+  }
+
+  /** Whether anything shows its age at all. */
+  public boolean isWorn() {
+    return age > 0;
+  }
+
+  /** How bad a block looks: 0 as it was when new, 1 for worn and 2 for a hole. */
+  private int worse(String label, String block) {
+    if (isGone(label, block)) return 2;
+    return rows.get(label).getFirst().stream().anyMatch(c -> isSame(c.block(), block)) ? 0 : 1;
+  }
+
+  /** Packs may leave out that a block is the game's own. */
+  private static boolean isSame(String a, String b) {
+    return a.replaceFirst("^minecraft:", "").equals(b.replaceFirst("^minecraft:", ""));
   }
 
   /** @param which from 0 up to 1 */
@@ -182,6 +232,17 @@ public final class Palette {
     return block.split("\\[", 2)[0].endsWith(SLAB);
   }
 
+  /** What is there until a spot falls out: what it was before, or else the most worn besides holes. */
+  private Optional<String> still(String label, List<List<Choice>> ages, int at, double which) {
+    for (int i = at; i >= 0; i--) {
+      Optional<String> was = pick(ages.get(i), which);
+      if (was.isEmpty() || !isGone(label, was.get())) return was;
+      if (ages.get(i).stream().anyMatch(c -> !isGone(label, c.block())))
+        return Optional.of(whole(label, ages, i).getLast().block());
+    }
+    return Optional.empty();
+  }
+
   /** What is there at an age besides holes, or at the last one before it that isn't all holes. */
   private List<Choice> whole(String label, List<List<Choice>> ages, int at) {
     for (int i = at; i >= 0; i--) {
@@ -197,18 +258,14 @@ public final class Palette {
     for (int i = 0; i < ages.size(); i++) {
       boolean last = i == ages.size() - 1;
       double to = last ? 100 : (PackDraft.AGES.get(i) + PackDraft.AGES.get(i + 1)) / 2.0;
-      if (age < to || last) {
+      if (shows < to || last) {
         List<Choice> now = WearWords.broken(age) > 0 ? ages.get(i) : whole(label, ages, i);
-        return pick(now, (age - from) / (to - from))
+        return pick(now, (shows - from) / (to - from))
             .or(() -> now.stream().reduce((a, b) -> b).map(Choice::block));
       }
       from = to;
     }
     return Optional.empty();
-  }
-
-  private String wall(long file, int x, int y, int z) {
-    return block(WALL, file, x, y, z).orElseThrow();
   }
 
   /** @param out how far from its middle a spot is, where 1 is as far as a patch is wide */

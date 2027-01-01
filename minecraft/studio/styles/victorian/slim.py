@@ -26,7 +26,7 @@ def bay_tower(floors, more, deep=12):
         s.box(0, 0, 1, T - 1, 0, 0, QUOIN), s.box(0, s.n - 1, T, T, 0, 0, TRIM)
     F.box(0, W - 1, T, T, 1, 1, sl(TRIM))
     top = bowed(b, 0, W - 1, 0, Z, T + 1, (0, 0.5, 1), rail=False)
-    chimney(b, m - 1, 0, T + 1, top + 6, 3, 1)
+    chimney(b, m - 1, 2, T + 1, top + 6, 3, 1)
     for x, z, rim in disc(2):  # half a round tower, whole above the roof
         for y in range(4 if z > 0 else T + 1, tall + 1):
             cheek = abs(x) == 2 and abs(z) == 1
@@ -89,7 +89,7 @@ def galleries(floors, bays, deep=12):
     b.box(0, T + 4, 2, W - 1, T + 4, Z - 2, SLATE)
     for x in (0, W - 1):
         b.box(x, T + 1, 0, x, T + 4, Z, QUOIN), b.box(x, T + 5, 0, x, T + 5, Z, sl(TRIM))
-        chimney(b, x, 1, T + 4, T + 8, 1, 3)
+        chimney(b, min(max(x, 1), W - 3), 1, T + 4, T + 8, 1, 3)
     for a in range(0, 4 * bays, 4):
         gablet(F, a + 2, T + 1)
     return b

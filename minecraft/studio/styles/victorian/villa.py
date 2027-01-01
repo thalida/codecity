@@ -93,7 +93,7 @@ def villa(wide, floors, deep=19):
         for x, z, edge in disc(o):
             b.p(cx + x, y, cz + z, v)
     crowned(b, cx, cz, r, T + 7)
-    chimney(b, 3, 4, T + 1, top + 5, 2, 2), chimney(b, wide - 6, 4, T + 1, top + 5, 2, 2)
+    chimney(b, 3, 3, T + 1, top + 5, 2, 2), chimney(b, wide - 6, 3, T + 1, top + 5, 2, 2)
     return b
 
 

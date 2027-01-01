@@ -37,7 +37,7 @@ class PaletteTest {
     for (var lit : Map.of("red", "warm", "blue", "plain").entrySet())
       assertEquals(
           Optional.of(lit.getValue()),
-          new Palette(pack, "One", lit.getKey(), 0).block(Palette.LIGHT, 7, 1, 2, 3));
+          new Palette(pack, "One", lit.getKey(), 0).block(Palette.LIGHT, 7, 1, 2, 3, false));
   }
 
   private static final int SIDE = 40;
@@ -50,6 +50,9 @@ class PaletteTest {
     Palette p = new Palette(pack, "One", "red", age);
     return spots().filter(s -> is(p, label, block, s, 0)).count() / (double) spots().count();
   }
+
+  /** When about half of everything has turned into what it is in the end. */
+  private static final double MIXED = 90;
 
   /** How many blocks have the same block beside them. */
   private static double together(PackDraft pack, double age) {
@@ -64,7 +67,7 @@ class PaletteTest {
 
   private static boolean is(Palette p, String label, String block, int spot, int right) {
     int x = spot % SIDE + right;
-    return p.block(label, 7, x, spot / SIDE % SIDE, spot / SIDE / SIDE)
+    return p.block(label, 7, x, spot / SIDE % SIDE, spot / SIDE / SIDE, false)
         .equals(Optional.of(block));
   }
 
@@ -86,24 +89,24 @@ class PaletteTest {
     assertEquals(1, share(0, Palette.WINDOW, "red glass"));
     assertEquals(
         Optional.of("blue wall"),
-        new Palette(pack(), "One", "blue", 0).block(Palette.WALL, 7, 1, 2, 3));
+        new Palette(pack(), "One", "blue", 0).block(Palette.WALL, 7, 1, 2, 3, false));
   }
 
   @Test
   void everyFileColorPaintsTheWallsEvenWhenThePackSaysNothing() {
     for (String color : PackDraft.FILE_COLORS)
       for (int age : PackDraft.AGES) {
-        Optional<String> plain = Palette.plain(color, age).block(Palette.WALL, 7, 1, 2, 3);
+        Optional<String> plain = Palette.plain(color, age).block(Palette.WALL, 7, 1, 2, 3, false);
         assertTrue(plain.orElse("").startsWith("minecraft:" + color + "_"), color + " at " + age);
         PackDraft bare = PackDraft.create("Bare");
         bare.addPalette("None");
-        assertEquals(plain, new Palette(bare, "None", color, age).block(Palette.WALL, 7, 1, 2, 3));
+        assertEquals(plain, new Palette(bare, "None", color, age).block(Palette.WALL, 7, 1, 2, 3, false));
         bare.setBlocks("None", Rows.WALLS, color, 100, List.of(new Choice("own", 100)));
         Optional<String> wall =
-            new Palette(bare, "None", color, age).block(Palette.WALL, 7, 1, 2, 3);
+            new Palette(bare, "None", color, age).block(Palette.WALL, 7, 1, 2, 3, false);
         assertEquals(age == 100 ? Optional.of("own") : plain, wall);
       }
-    assertEquals(Optional.empty(), Palette.plain("red", 0).block("frame", 7, 1, 2, 3));
+    assertEquals(Optional.empty(), Palette.plain("red", 0).block("frame", 7, 1, 2, 3, false));
   }
 
   @Test
@@ -118,25 +121,25 @@ class PaletteTest {
     for (int age = 50; age <= 100; age += 5) {
       double now = share(age, "frame", "old");
       assertTrue(now >= before, "got newer at " + age);
-      assertEquals((age - 50) / 50.0, now, .02);
       before = now;
     }
+    assertEquals(0, share(60, "frame", "old"));
+    assertEquals(1, share(100, "frame", "old"));
   }
 
   @Test
   void biggerPatchesKeepMoreNeighborsAlike() {
-    assertEquals(.5, together(patches(1), 75), .02);
-    assertTrue(together(patches(3), 75) > together(patches(1), 75));
-    assertTrue(together(patches(6), 75) > together(patches(3), 75));
+    assertTrue(together(patches(3), MIXED) > together(patches(1), MIXED));
+    assertTrue(together(patches(6), MIXED) > together(patches(3), MIXED));
   }
 
   @Test
   void aLabelsOwnPatchSizeWinsOverItsPalettes() {
     PackDraft pack = patches(6);
     pack.setPatch("One", "frame", Optional.of(1));
-    assertEquals(together(patches(1), 75), together(pack, 75));
+    assertEquals(together(patches(1), MIXED), together(pack, MIXED));
     pack.setPatch("One", "frame", Optional.empty());
-    assertEquals(together(patches(6), 75), together(pack, 75));
+    assertEquals(together(patches(6), MIXED), together(pack, MIXED));
   }
 
   @Test
@@ -161,18 +164,19 @@ class PaletteTest {
         IllegalArgumentException.class, () -> pack.setPatch("One", "frame", Optional.of(-1)));
     PackDraft read = PackDraft.read(pack.write());
     assertEquals(1, share(read, 0, "frame", "a"));
-    assertEquals(1, share(read, 30, "frame", "light"));
-    assertEquals(1, share(read, 70, "frame", "dark"));
-    assertEquals(1, share(read, 90, "frame", "old"));
+    assertEquals(1, share(read, 55, "frame", "light"));
+    assertEquals(1, share(read, 80, "frame", "dark"));
+    assertEquals(1, share(read, 95, "frame", "old"));
     assertEquals(1, share(read, 100, "frame", "old"));
   }
 
   @Test
   void patchesKeepThePercentsAndTheAging() {
     assertEquals(.7, share(patches(3), 0, "frame", "a"), .05);
-    assertEquals(.5, share(patches(3), 75, "frame", "old"), .05);
-    Palette younger = new Palette(patches(3), "One", "red", 70);
-    Palette older = new Palette(patches(3), "One", "red", 80);
+    assertEquals(
+        share(patches(1), MIXED, "frame", "old"), share(patches(3), MIXED, "frame", "old"), .05);
+    Palette younger = new Palette(patches(3), "One", "red", 85);
+    Palette older = new Palette(patches(3), "One", "red", 92);
     assertTrue(
         spots()
             .filter(s -> is(younger, "frame", "old", s, 0))
@@ -190,20 +194,20 @@ class PaletteTest {
 
   @Test
   void saysNothingAboutLabelsItDoesNotHave() {
-    assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 7, 1, 2, 3));
+    assertEquals(Optional.empty(), new Palette(pack(), "One", "red", 0).block("roof", 7, 1, 2, 3, false));
   }
 
   @Test
   void whatHasNoFileColorLeavesWallsAsDrawn() {
     PackDraft pack = pack();
     assertEquals(
-        new Palette(pack, "One", "red", 0).block("frame", 7, 1, 2, 3),
-        Palette.uncolored(pack, Optional.of("One"), 0).block("frame", 7, 1, 2, 3));
+        new Palette(pack, "One", "red", 0).block("frame", 7, 1, 2, 3, false),
+        Palette.uncolored(pack, Optional.of("One"), 0).block("frame", 7, 1, 2, 3, false));
     pack.setBlocks("One", Rows.LABELS, "frame", 0, List.of(new Choice(Palette.WALL, 100)));
     for (String label : List.of("frame", Palette.WALL, Palette.WINDOW))
       assertEquals(
           Optional.empty(),
-          Palette.uncolored(pack, Optional.of("One"), 0).block(label, 7, 1, 2, 3));
+          Palette.uncolored(pack, Optional.of("One"), 0).block(label, 7, 1, 2, 3, false));
   }
 
   /** What holds something up is drawn from this one, so it may never have a hole. */

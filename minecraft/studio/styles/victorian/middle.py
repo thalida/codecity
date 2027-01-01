@@ -70,7 +70,7 @@ def cottage(floors, more, deep=16):
         G.box(p + 1, p + 1, 1, 3, 2, 2, "polished_calcite_wall")
     a = p + 1
     G.box(a, p + 4, 4, 4, 1, 2, TRIM), G.box(a, p + 4, 5, 5, 2, 2, sl(COPPER)), G.box(a, p + 4, 5, 5, 1, 1, st(COPPER, "in"))
-    chimney(b, 0, 1, T, T + 11, 2, 2)
+    chimney(b, 1, 1, T, T + 11, 2, 2)
     return b
 
 

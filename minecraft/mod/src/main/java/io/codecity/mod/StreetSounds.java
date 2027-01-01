@@ -80,9 +80,8 @@ final class StreetSounds {
     for (CityLife.Living s : streets) {
       double away = s.away(eye);
       if (away >= HEARD_FROM) continue;
-      double old = 2 * s.worn() - 1;
-      if (old < 0) loudest = Math.max(loudest, -old * (1 - away / HEARD_FROM));
-      else if (loud > 0 && random.nextDouble() * every < old) creak(mc, eye, s, loud, random);
+      loudest = Math.max(loudest, (1 - s.worn()) * (1 - away / HEARD_FROM));
+      if (loud > 0 && random.nextDouble() * every < s.worn()) creak(mc, eye, s, loud, random);
     }
     hum(mc, (float) (loudest * SettingsLoader.streetHum()));
   }

@@ -163,7 +163,7 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "under",
-                    "grown", "life", "pictures",
+                    "grown", "life", "pictures", "wear", "wear-streets", "wear-early", "wear-early-streets", "chimneys",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
                     "benches")
@@ -282,6 +282,14 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("trees")) {
         trees(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("chimneys")) {
+        chimneys(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").startsWith("wear")) {
+        wear(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("grown")) {
@@ -1668,6 +1676,148 @@ public final class LookAround implements FabricClientGameTest {
   private static Packs packs(MinecraftServer server) {
     return Packs.read(
         server.getResourceManager(), server.registryAccess().lookupOrThrow(Registries.BLOCK));
+  }
+
+  /** One building of every style as it ages from left to right, small to tall, from two sides. */
+  private static void wear(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    boolean streets = System.getProperty("codecity.look.only", "").endsWith("streets");
+    List<Integer> ages =
+        System.getProperty("codecity.look.only", "").contains("early")
+            ? List.of(0, 1, 5, 10, 20, 30)
+            : List.of(30, 42, 60, 75, 90, 100);
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      if (streets) {
+        int wide = world.getServer().computeOnServer(s -> agedStreets(s, row, ages));
+        fly(game, world, wide / 2.0, HIGH + 24, 14, 180, 42);
+        snap(game, "wear-street-" + style);
+        continue;
+      }
+      for (int[] size : new int[][] {{11, 2}, {17, 5}, {29, 14}}) {
+        int wide = world.getServer().computeOnServer(s -> aged(s, row, size[0], size[1], ages));
+        double away = Math.max(wide * 0.46, size[1] * 4.5);
+        String name = "wear-%d-%02d".formatted(style, size[1]);
+        fly(game, world, wide / 2.0, HIGH + size[1] * 2.5, size[0] + away, 180, 8);
+        shoot(game, name + "-front");
+        fly(game, world, wide / 2.0, HIGH + size[1] * 2.5, -away, 0, 8);
+        shoot(game, name + "-back");
+      }
+    }
+  }
+
+  /** Every building with a fire in it, its roof from two corners, and a list of fires left open. */
+  private static void chimneys(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      Map<String, BuildingPack.Wanted> smoking =
+          world.getServer().computeOnServer(s -> smoking(s, row));
+      for (var one : smoking.entrySet()) {
+        BuildingPack.Wanted w = one.getValue();
+        BlockPos fire = world.getServer().computeOnServer(s -> lone(s, row, one.getKey(), w));
+        double x = fire.getX() + 0.5;
+        double z = fire.getZ() + 0.5;
+        String name = "chimney-%d-%s".formatted(style, one.getKey());
+        fly(game, world, x - 7, fire.getY() + 3, z - 7, -45, 28);
+        shoot(game, name + "-a");
+        fly(game, world, x + 7, fire.getY() + 3, z + 7, 135, 28);
+        shoot(game, name + "-b");
+      }
+    }
+  }
+
+  /** The smallest plot of each building that has a fire, once every size was checked for open ones. */
+  private static Map<String, BuildingPack.Wanted> smoking(MinecraftServer server, int style) {
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    Map<String, BuildingPack.Wanted> found = new TreeMap<>();
+    int checked = 0;
+    for (int plot = 5; plot <= 45; plot++) {
+      for (int floors = 1; floors <= 16; floors++) {
+        var w = new BuildingPack.Wanted(plot, floors, "red", 0, 7);
+        for (String name : pack.fitting(w)) {
+          var blocks = pack.make(w, name, pack.palette(7, Eras.MIDDLE), builder).blocks();
+          for (var b : blocks.entrySet()) {
+            if (!b.getValue().is(Blocks.CAMPFIRE)) continue;
+            checked++;
+            found.putIfAbsent(name, w);
+            for (var side : Direction.Plane.HORIZONTAL) {
+              BlockState next = blocks.get(b.getKey().relative(side));
+              if (next == null || next.isAir()) {
+                System.out.println("FIRE OPEN " + name + " " + plot + " " + floors + " " + side);
+              }
+            }
+          }
+        }
+      }
+    }
+    System.out.println("FIRES CHECKED style " + style + ": " + checked + " in " + found.keySet());
+    return found;
+  }
+
+  /** @return where its highest fire burns */
+  private static BlockPos lone(
+      MinecraftServer server, int style, String name, BuildingPack.Wanted w) {
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    pack.make(w, name, pack.palette(7, Eras.MIDDLE), builder)
+        .blocks()
+        .forEach((p, b) -> all.put(p.offset(0, HIGH + 1, 0), b));
+    show(
+        player(server).level(), all, new BlockPos(-12, HIGH, -40),
+        new BlockPos(200, HIGH + 90, 60));
+    return all.entrySet().stream()
+        .filter(e -> e.getValue().is(Blocks.CAMPFIRE))
+        .map(Map.Entry::getKey)
+        .max(Comparator.comparingInt(BlockPos::getY))
+        .orElseThrow();
+  }
+
+  /** @return how wide the row is */
+  private static int aged(
+      MinecraftServer server, int style, int plot, int floors, List<Integer> ages) {
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    int x = 0;
+    for (int age : ages) {
+      var w = new BuildingPack.Wanted(plot, floors, "red", age, 7);
+      String name = pack.fitting(w).stream().sorted().findFirst().orElseThrow();
+      BlockPos corner = new BlockPos(x, HIGH + 1, 0);
+      pack.make(w, name, pack.palette(7, Eras.MIDDLE), builder)
+          .blocks()
+          .forEach((p, b) -> all.put(p.offset(corner), b));
+      x += plot + 3;
+    }
+    show(
+        player(server).level(), all, new BlockPos(-12, HIGH, -40),
+        new BlockPos(200, HIGH + 90, 60));
+    return x - 3;
+  }
+
+  private static int agedStreets(MinecraftServer server, int style, List<Integer> ages) {
+    BuildingPack pack = packs(server).styles().get(style).getFirst();
+    Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
+    Map<BlockPos, BlockState> all = new HashMap<>();
+    int wide = pack.buildings().get("street").size().getX();
+    int x = 0;
+    for (int age : ages) {
+      BlockPos corner = new BlockPos(x, HIGH + 1, -34);
+      pack.lay("street", new Ground(wide, 34, age, 3), pack.palette(3, Eras.MIDDLE), builder)
+          .blocks()
+          .forEach((p, b) -> all.put(p.offset(corner), b));
+      x += wide + 2;
+    }
+    show(
+        player(server).level(), all, new BlockPos(-12, HIGH, -60),
+        new BlockPos(200, HIGH + 40, 40));
+    return x - 2;
   }
 
   /** Lays the start of streets on a lawn, at least that long, and says where each one ends. */

@@ -2059,6 +2059,15 @@
       "max": 25,
       "step": 0.5
     },
+    "TRIES": {
+      "kind": "slider",
+      "default": 24,
+      "label": "Tries for a lake",
+      "tip": "How many spots each lake tries, a little narrower every time, before it is left out. More take longer to build.",
+      "min": 1,
+      "max": 100,
+      "step": 1
+    },
     "GAPS": {
       "kind": "slider",
       "default": 2,
@@ -2251,6 +2260,15 @@
       "max": 3,
       "step": 0.1
     },
+    "ROCK": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Earth before rock",
+      "tip": "How far down the first layers, which are earth, go before it is rock. At 1 every layer is as thick as the others, and lower makes the first ones thinner. Shows the next time the city is rebuilt.",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05
+    },
     "SOIL": {
       "kind": "block",
       "default": "minecraft:dirt",
@@ -2313,19 +2331,19 @@
     },
     "LAYER_3": {
       "kind": "block",
-      "default": "minecraft:granite",
+      "default": "minecraft:stone",
       "label": "Layer 3",
       "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
     },
     "LAYER_4": {
       "kind": "block",
-      "default": "minecraft:stone",
+      "default": "minecraft:andesite",
       "label": "Layer 4",
       "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
     },
     "LAYER_5": {
       "kind": "block",
-      "default": "minecraft:andesite",
+      "default": "minecraft:stone",
       "label": "Layer 5",
       "tip": "The next layer on the way down. Shows the next time the city is rebuilt."
     },
@@ -2343,7 +2361,7 @@
     },
     "SEAM_3": {
       "kind": "block",
-      "default": "minecraft:packed_mud",
+      "default": "minecraft:granite",
       "label": "Seam in layer 3",
       "tip": "Thin seams in that layer. Shows the next time the city is rebuilt."
     },
@@ -2355,7 +2373,7 @@
     },
     "SEAM_5": {
       "kind": "block",
-      "default": "minecraft:stone",
+      "default": "minecraft:andesite",
       "label": "Seam in layer 5",
       "tip": "Thin seams in that layer. Shows the next time the city is rebuilt."
     },
@@ -2366,6 +2384,15 @@
       "tip": "How many places deep in the rock have a small group of gems. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
+      "step": 0.05
+    },
+    "GEMS_FROM": {
+      "kind": "slider",
+      "default": 0.3,
+      "label": "Gems from",
+      "tip": "How deep the rock has to be for gems, as a share of the island's deepest part. 0 is everywhere.",
+      "min": 0,
+      "max": 0.9,
       "step": 0.05
     },
     "GEM": {
@@ -2462,6 +2489,15 @@
       "tip": "How many places deep under an island have a group of crystals. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 1,
+      "step": 0.05
+    },
+    "CRYSTALS_FROM": {
+      "kind": "slider",
+      "default": 0.65,
+      "label": "Crystals from",
+      "tip": "How deep the rock has to be for big crystals, as a share of the island's deepest part. 0 is everywhere.",
+      "min": 0,
+      "max": 0.9,
       "step": 0.05
     },
     "GLOW": {
@@ -2564,6 +2600,15 @@
       "min": 1,
       "max": 40,
       "step": 1
+    },
+    "FROM": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Ground changes from",
+      "tip": "How much of a reason, like shade or water close by, the ground needs before it changes to another kind. Lower changes more of it.",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
     },
     "GRASS": {
       "kind": "slider",
@@ -2850,7 +2895,7 @@
       "kind": "slider",
       "default": 0.35,
       "label": "Street hum",
-      "tip": "How loud fresh streets hum. 0 is silent.",
+      "tip": "How loud fresh streets hum. The more worn a street is, the quieter its hum. 0 is silent.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -2859,7 +2904,7 @@
       "kind": "slider",
       "default": 0.6,
       "label": "Creaks and drips",
-      "tip": "How loud very worn streets creak and drip. 0 is silent.",
+      "tip": "How loud worn streets creak and drip. 0 is silent.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -2868,7 +2913,7 @@
       "kind": "slider",
       "default": 6,
       "label": "Seconds between creaks",
-      "tip": "How many seconds apart creaks and drips are on very worn streets, on average. Less worn ones have fewer.",
+      "tip": "How many seconds apart creaks and drips are on a street as worn as can be, on average. The less worn one is, the fewer it has, and a fresh one has none.",
       "min": 1,
       "max": 60,
       "step": 1
@@ -2914,11 +2959,20 @@
     "NEAR_ERAS": {
       "kind": "slider",
       "default": 0.33,
-      "label": "Pull of nearby eras and wear",
-      "tip": "A street gets the era and the wear most of its buildings have. This is how much each building also counts for those next to its own. At 0 only the most common ones count.",
+      "label": "Pull of nearby eras",
+      "tip": "A street gets the era most of its buildings have. This is how much each building also counts for the eras next to its own. At 0 only the most common one counts.",
       "min": 0,
       "max": 1,
       "step": 0.01
+    },
+    "OUTLIERS": {
+      "kind": "slider",
+      "default": 25,
+      "label": "Outliers in street wear",
+      "tip": "A street is as worn as its buildings on average. This is how many percent of the least worn are left out of that, and of the most worn. At 0 all count, at 45 almost only the middle one.",
+      "min": 0,
+      "max": 45,
+      "step": 5
     },
     "ARCH_LOW": {
       "kind": "slider",
@@ -3799,7 +3853,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Day and night",
-      "tip": "Whether the sun comes up over a city. Off, it's always night."
+      "tip": "Whether the sun comes up over a city. Off, it's always night. Changes the next time the world is opened."
     },
     "MINUTES": {
       "kind": "slider",
@@ -4174,7 +4228,7 @@
       "kind": "slider",
       "default": 6,
       "label": "Bats",
-      "tip": "How many bats fly around you at most, one at each building that hasn't been edited for the longest. At 0 there are none.",
+      "tip": "How many bats fly around you at most, one at each of the closest buildings that are worn enough. At 0 there are none.",
       "min": 0,
       "max": 20,
       "step": 1
@@ -4228,15 +4282,6 @@
     }
   },
   "WEAR": {
-    "FRESH": {
-      "kind": "slider",
-      "default": 10,
-      "label": "Looks new until",
-      "tip": "Nothing on a building shows its age until it is this worn, from 0 to 100, and it catches up soon after. Its card says Fresh until then.",
-      "min": 0,
-      "max": 50,
-      "step": 1
-    },
     "RUIN": {
       "kind": "slider",
       "default": 10,
@@ -4253,6 +4298,96 @@
       "tip": "How many edits in a row make a full ruin look new. The first repairs the most and each one after it less. At 1 any edit makes a building look new, and one that takes its file to a new era always does.",
       "min": 1,
       "max": 20,
+      "step": 1
+    },
+    "CURVE": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Wear starts slowly",
+      "tip": "How long buildings and streets stay nearly new before their wear shows. At 1 it shows evenly, and higher leaves more of it for very old ones.",
+      "min": 1,
+      "max": 4,
+      "step": 0.1
+    },
+    "LEAD": {
+      "kind": "slider",
+      "default": 0.6,
+      "label": "Wear starts where it's damp",
+      "tip": "How much sooner wear comes to what rain and damp get to: under windows and ledges, and along the ground. Dry walls start at the same time, but with less of it at first. At 0 it comes everywhere alike.",
+      "min": 0,
+      "max": 0.9,
+      "step": 0.1
+    },
+    "WINDOWS": {
+      "kind": "slider",
+      "default": 1.5,
+      "label": "Windows dim slowly",
+      "tip": "How slowly windows go dim at first. The first one does at any wear at all. At 1 each percent dims as many, and higher leaves more of them for later.",
+      "min": 1,
+      "max": 4,
+      "step": 0.1
+    },
+    "LIGHT": {
+      "kind": "slider",
+      "default": 10,
+      "label": "A little worn from",
+      "tip": "From what percent on something is called A little worn instead of Fresh. Its wear starts before that, and this only changes the word.",
+      "min": 1,
+      "max": 99,
+      "step": 1
+    },
+    "WORN": {
+      "kind": "slider",
+      "default": 33,
+      "label": "Worn from",
+      "tip": "From what percent on something is called Worn instead of A little worn. Holes start here too, and are tiny at first.",
+      "min": 1,
+      "max": 99,
+      "step": 1
+    },
+    "OLD": {
+      "kind": "slider",
+      "default": 67,
+      "label": "Very worn from",
+      "tip": "From what percent on something is called Very worn instead of Worn.",
+      "min": 1,
+      "max": 99,
+      "step": 1
+    },
+    "UNDATED": {
+      "kind": "slider",
+      "default": 50,
+      "label": "Worn without a date",
+      "tip": "How worn, in percent, a building is whose file has no date.",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "RUNS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Damp runs down",
+      "tip": "How often the block under a damp one is damp too, so its lower edge is uneven. At 0 it never is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "PUDDLES": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Damp spots on roads",
+      "tip": "How much of a road wears early on its own, besides along its edges. At 0 none of it does.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "PUDDLE": {
+      "kind": "slider",
+      "default": 2,
+      "label": "Size of damp spots on roads",
+      "tip": "How many blocks wide those spots are.",
+      "min": 1,
+      "max": 8,
       "step": 1
     }
   },
@@ -5339,7 +5474,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Allays keep up",
-      "tip": "When someone's allay is too far away to see, it is at once at one of their trees near you. One that is near you always flies, even from behind you."
+      "tip": "When someone's allay isn't on your screen, it is at once at one of their trees in front of you. One you can see always flies."
     },
     "AMONG": {
       "kind": "slider",

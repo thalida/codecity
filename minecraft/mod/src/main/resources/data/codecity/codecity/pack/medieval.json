@@ -70,6 +70,7 @@
     "shutters",
     "loose shutter",
     "chimney fire",
+    "chimney collar",
     "chimney hay",
     "loose hay",
     "pond",
@@ -785,6 +786,16 @@
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 75
+            }
+          ],
           "100": [
             {
               "block": "azalea_leaves",
@@ -805,6 +816,20 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 15
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 75
             }
           ],
           "100": [
@@ -907,6 +932,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -2997,6 +3050,20 @@
               "percent": 60
             }
           ],
+          "50": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
           "100": [
             {
               "block": "small_amethyst_bud",
@@ -3990,37 +4057,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -5500,6 +5563,16 @@
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 75
+            }
+          ],
           "100": [
             {
               "block": "azalea_leaves",
@@ -5520,6 +5593,20 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "granite",
+              "percent": 10
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 15
+            },
+            {
+              "block": "air",
+              "percent": 75
             }
           ],
           "100": [
@@ -5622,6 +5709,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -7712,6 +7827,20 @@
               "percent": 60
             }
           ],
+          "50": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
           "100": [
             {
               "block": "small_amethyst_bud",
@@ -8705,37 +8834,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -10087,6 +10212,16 @@
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 75
+            }
+          ],
           "100": [
             {
               "block": "azalea_leaves",
@@ -10107,6 +10242,20 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "granite",
+              "percent": 12
+            },
+            {
+              "block": "mud_bricks",
+              "percent": 13
+            },
+            {
+              "block": "air",
+              "percent": 75
             }
           ],
           "100": [
@@ -10209,6 +10358,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -12299,6 +12476,20 @@
               "percent": 60
             }
           ],
+          "50": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
           "100": [
             {
               "block": "small_amethyst_bud",
@@ -13252,37 +13443,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }
@@ -14762,6 +14949,16 @@
               "percent": 100
             }
           ],
+          "50": [
+            {
+              "block": "azalea_leaves",
+              "percent": 25
+            },
+            {
+              "block": "air",
+              "percent": 75
+            }
+          ],
           "100": [
             {
               "block": "azalea_leaves",
@@ -14782,6 +14979,20 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ],
+          "50": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 15
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 10
+            },
+            {
+              "block": "air",
+              "percent": 75
             }
           ],
           "100": [
@@ -14884,6 +15095,34 @@
             {
               "block": "air",
               "percent": 100
+            }
+          ]
+        },
+        "chimney collar": {
+          "0": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 100
+            }
+          ],
+          "100": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 10
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 90
+            }
+          ],
+          "50": [
+            {
+              "block": "spruce_trapdoor",
+              "percent": 45
+            },
+            {
+              "block": "dark_oak_trapdoor",
+              "percent": 55
             }
           ]
         },
@@ -16950,6 +17189,20 @@
               "percent": 60
             }
           ],
+          "50": [
+            {
+              "block": "medium_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "small_amethyst_bud",
+              "percent": 20
+            },
+            {
+              "block": "air",
+              "percent": 60
+            }
+          ],
           "100": [
             {
               "block": "small_amethyst_bud",
@@ -17959,37 +18212,33 @@
           "50": [
             {
               "block": "wall color",
-              "percent": 45
+              "percent": 84
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 28
+              "percent": 3
             },
             {
               "block": "moss_block",
-              "percent": 15
-            },
-            {
-              "block": "mossy_cobblestone",
-              "percent": 12
+              "percent": 13
             }
           ],
           "100": [
             {
               "block": "wall color",
-              "percent": 10
-            },
-            {
-              "block": "moss_block",
-              "percent": 36
+              "percent": 66
             },
             {
               "block": "mossy_cobblestone",
-              "percent": 30
+              "percent": 4
             },
             {
               "block": "mossy_stone_bricks",
-              "percent": 24
+              "percent": 5
+            },
+            {
+              "block": "moss_block",
+              "percent": 25
             }
           ]
         }

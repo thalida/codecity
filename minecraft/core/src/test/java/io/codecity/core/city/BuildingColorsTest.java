@@ -80,7 +80,7 @@ class BuildingColorsTest {
   }
 
   private static String python(String color) {
-    PaletteSettings own = new PaletteSettings(P.aging(), 0, P.hueByExtension(), Map.of(".py", color));
+    PaletteSettings own = new PaletteSettings(P.aging(), P.hueByExtension(), Map.of(".py", color));
     return BuildingColors.color(".py", own);
   }
 

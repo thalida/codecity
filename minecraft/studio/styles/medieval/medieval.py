@@ -1,7 +1,7 @@
 """The medieval pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
 import os,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,colored,for_part,grown
-LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
+LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney collar','chimney hay','loose hay','pond','door','second door']
 BUILDINGS={'hut':('o',grown('o',most=3)),'cottage':('g',grown('g')),'townhouse':('h',grown('h',most=6)),'hall':('k',grown('k',most=5)),
  'tower':('t',grown('t')),'tall_tower':('u',grown('u',most=14)),
  'great_tower':('w',grown('w')),'manor':('l',grown('l',most=7)),
@@ -37,13 +37,14 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'rubble steps':{0:[(CO,70),(AN,30)],50:[(CO,60),(AN,25),(MC,15)],100:[(CO,40),(AN,15),(MC,45)]},
  'plants':{'patch':3,0:['flowering_azalea_leaves'],50:[('azalea_leaves',50),('pale_oak_leaves',22),('air',28)],100:[('pale_oak_leaves',20),('mangrove_roots',15),('air',65)]},
  'overgrowth':{0:['air'],50:['azalea_leaves'],100:[('azalea_leaves',15),('pale_oak_leaves',55),('mangrove_roots',30)]},
- 'climbing weeds':{0:['air'],100:[('azalea_leaves',15),('pale_oak_leaves',50),('mangrove_roots',35)]},
- 'fallen stones':{0:['air'],100:[('cobbled_deepslate',50),('mossy_cobblestone',50)]},
+ 'climbing weeds':{0:['air'],50:[('azalea_leaves',25),('air',75)],100:[('azalea_leaves',15),('pale_oak_leaves',50),('mangrove_roots',35)]},
+ 'fallen stones':{0:['air'],50:[('cobbled_deepslate',15),('mossy_cobblestone',10),('air',75)],100:[('cobbled_deepslate',50),('mossy_cobblestone',50)]},
  'bars':{100:[('iron_bars',75),('air',25)]},
  'moss':{0:['air'],50:['moss_carpet']},
  'shutters':{0:['spruce_trapdoor'],100:[('spruce_trapdoor',65),('air',35)]},
  'loose shutter':{0:['spruce_trapdoor'],50:['air']},
  'chimney fire':{0:['campfire'],50:['air']},
+ 'chimney collar':{0:['spruce_trapdoor'],100:['dark_oak_trapdoor']},
  'chimney hay':{0:['hay_block'],50:['cobblestone']},
  'loose hay':{50:[('hay_block',60),('air',40)],100:['air']},
  'pond':{100:['mud']},
@@ -72,7 +73,7 @@ PALETTES['Brick']=like('Slate',
  worn_roof={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[('air',35),(MU,65)]},
  rafters={0:[BK],50:[(BK,65),('granite',20),(MU,15)],100:[(DO,75),(MU,25)]},
  roof_valley={0:[BK],50:[(BK,50),(MU,50)],100:[(BK,20),(MU,80)]},
- fallen_stones={0:['air'],100:[(MU,60),('granite',40)]})
+ fallen_stones={0:['air'],50:[(MU,15),('granite',10),('air',75)],100:[(MU,60),('granite',40)]})
 PALETTES['Timber']=like('Slate',
  frame={0:['dark_oak_log'],100:[('dark_oak_log',65),('stripped_dark_oak_log',35)]},
  roof_edge={0:[DO]},
@@ -88,7 +89,7 @@ PALETTES['Timber']=like('Slate',
  rubble_steps={0:[MU],50:[(MU,85),('granite',15)],100:[(MU,60),('granite',40)]},
  damp_rubble_steps={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,40),('granite',60)]},
  carved_stone={0:[DO]},
- fallen_stones={0:['air'],100:[(MU,50),('granite',50)]})
+ fallen_stones={0:['air'],50:[(MU,13),('granite',12),('air',75)],100:[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 PALETTES={k:{**p,'part':(10,100)} for k,p in PALETTES.items()}
 # The stone under the house is brick by now, with a pale carved stone.

@@ -38,15 +38,15 @@ class CityRendererTest {
   private static final Island.Ground GROUND =
       new Island.Ground(
           ROCKS, List.of(), List.of("minecraft:soil"), List.of("minecraft:wet_soil"),
-          List.of("minecraft:forest_soil"), List.of("minecraft:gem"), 1);
+          List.of("minecraft:forest_soil"), List.of("minecraft:gem"), 1, 0.3, 1);
   private static final Plains.Land LAND =
       new Plains.Land(
           2, 32, List.of(),
           new Island.Look(
-              true, 0.3, 0.12, 1.2, 0.7, 0.025, 1, GROUND, 1, 0.5, 3, 0.3, 0.16, 0.02, 13),
-          new Waters.Look(6, 6, 0.09, 2, 0.12, 4, 0.8, BED),
+              true, 0.3, 0.12, 1.2, 0.7, 0.025, 1, GROUND, 1, 0.65, 0.5, 3, 0.3, 0.16, 0.02, 13),
+          new Waters.Look(6, 6, 0.09, 24, 2, 0.12, 4, 0.8, BED),
           new Cover.Look(
-              1.6, 1, 1, 1, 1, 5, 24),
+              1.6, 1, 1, 1, 1, 5, 0.55, 24),
           new Benches.Look(12, 10));
   private static final Plains.Land ENDLESS =
       new Plains.Land(
@@ -406,9 +406,9 @@ class CityRendererTest {
   @Test
   void pondsAtTheEdgeFallOffItAndOthersHaveLandAllAround() {
     City c = CityFactoryTest.city("edge-files");
-    assertEquals(0, falls(c, new Waters.Look(6, 0, 0.09, 2, 0.12, 4, 0.8, BED)));
-    int one = falls(c, new Waters.Look(0, 6, 0.09, 1, 0.12, 4, 0.8, BED));
-    int two = falls(c, new Waters.Look(0, 6, 0.09, 2, 0.12, 4, 0.8, BED));
+    assertEquals(0, falls(c, new Waters.Look(6, 0, 0.09, 24, 2, 0.12, 4, 0.8, BED)));
+    int one = falls(c, new Waters.Look(0, 6, 0.09, 24, 1, 0.12, 4, 0.8, BED));
+    int two = falls(c, new Waters.Look(0, 6, 0.09, 24, 2, 0.12, 4, 0.8, BED));
     assertTrue(one > 0 && two > one, one + " with one gap, " + two + " with two");
   }
 
@@ -447,7 +447,7 @@ class CityRendererTest {
     Plains.Land land =
         new Plains.Land(
             LAND.level(), LAND.rise(), LAND.kept(), LAND.island(),
-            new Waters.Look(6, 6, 0.09, 2, 0.12, 4, 0.8, wide), LAND.cover(), LAND.benches());
+            new Waters.Look(6, 6, 0.09, 24, 2, 0.12, 4, 0.8, wide), LAND.cover(), LAND.benches());
     CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
     Map<Pos, Integer> at = new HashMap<>();
     each(

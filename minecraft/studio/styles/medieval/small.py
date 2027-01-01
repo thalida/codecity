@@ -14,9 +14,10 @@ def shutters(b,xs,z,ys,f='south'):
     for x in xs:
         for y in ys: b.p(x,y,z,td(SH,f))
 def flue(b,fire,pot,y):
-    """A chimney's top too near the plot's edge for a collar: a fire on hay, a pot beside it. Returns what goes when the fire dies."""
-    b.p(fire[0],y,fire[1],'hay_block'); b.p(fire[0],y+1,fire[1],'campfire[lit=true,signal_fire=true,facing=west]')
-    b.p(pot[0],y,pot[1],C); b.p(pot[0],y+1,pot[1],C+'_wall'); return {(fire[0],y+1,fire[1]):None}
+    """A chimney's top too near the plot's edge for a collar: a fire sunk into it, trapdoors on its open sides, a pot beside it. Returns what goes when the fire dies."""
+    b.p(fire[0],y,fire[1],'campfire[lit=true,signal_fire=true,facing=west]')
+    for way,i,j in(('east',1,0),('north',0,-1)): b.p(fire[0]+i,y,fire[1]+j,td(SH,way))
+    b.p(pot[0],y,pot[1],C); b.p(pot[0],y+1,pot[1],C+'_wall'); return {(fire[0],y,fire[1]):None}
 class Hat:
     """A round pointed roof, ring by ring from its edge up. Each ring is (reach, reach along both ways together, step aside)."""
     def __init__(s,b,cx,cz,y,rings):

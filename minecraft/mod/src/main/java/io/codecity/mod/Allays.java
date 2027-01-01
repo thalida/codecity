@@ -59,9 +59,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -98,10 +96,8 @@ public final class Allays {
   private static final double STEP = 0.05;
   /** After this many seconds without a picture, a trail isn't worth catching up on. */
   private static final double GAP = 0.5;
-  /** How much room an allay needs to come without any of it showing, in blocks. */
+  /** How much of a tree or an allay has to be in the picture to count as in it, in blocks. */
   private static final double ROOM = 2;
-  /** How many sides of a tree to look for one that is out of sight. */
-  private static final int SPOTS = 8;
   /** Where the game's models have their feet, upside down. */
   private static final float FEET = -1.501f;
 
@@ -117,7 +113,10 @@ public final class Allays {
   private static Trees trees;
   private static int busiest;
   private static List<CityForest.Standing> near = List.of();
-  /** The trees near you that each of their authors flies between, the closest first. */
+  /**
+   * The trees that each of their authors flies between, the closest first. They are all in front of
+   * you, unless someone has none there.
+   */
   private static Map<String, List<CityForest.Standing>> rounds = Map.of();
   private static final Map<String, Flyer> FLYERS = new HashMap<>();
   /** Who has flown here before. The first time, each starts where people walk. */
@@ -272,9 +271,12 @@ public final class Allays {
         all.computeIfAbsent(who, k -> new ArrayList<>()).add(t);
     }
     all.replaceAll(
-        (who, some) ->
-            some.stream()
-                .sorted(Comparator.comparingDouble(counts::get)).limit(look.among()).toList());
+        (who, some) -> {
+          var inView = some.stream().filter(t -> isInView(t, look)).toList();
+          return (inView.isEmpty() ? some : inView)
+              .stream()
+              .sorted(Comparator.comparingDouble(counts::get)).limit(look.among()).toList();
+        });
     rounds = all;
   }
 
@@ -284,23 +286,10 @@ public final class Allays {
     return path == null ? null : path.spiral;
   }
 
-  /** The same spiral, but started where you can't see it if it has such a side. */
-  private static Spiral hidden(Spiral spiral, Entity eye) {
-    for (int i = 0; i < SPOTS; i++) {
-      Spiral other = spiral.starting(spiral.from() + 2 * Math.PI * i / SPOTS);
-      if (isHidden(other.at(0), eye)) return other;
-    }
-    return spiral;
-  }
-
-  /** Whether an allay there would be out of the picture or behind something. */
-  private static boolean isHidden(Place at, Entity eye) {
-    if (!isInView(at)) return true;
-    Vec3 there = new Vec3(at.x(), at.y(), at.z());
-    var look =
-        new ClipContext(
-            eye.getEyePosition(1), there, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eye);
-    return eye.level().clip(look).getType() != HitResult.Type.MISS;
+  /** Goes by where an allay comes to it, as the top of a close one is often over the picture. */
+  private static boolean isInView(CityForest.Standing t, AllayLook look) {
+    double high = t.foot() + 1 + look.low() * t.tree().height();
+    return isInView(new Place(t.tree().x() + 0.5, high, t.tree().z() + 0.5));
   }
 
   private static boolean isInView(Place at) {
@@ -526,8 +515,8 @@ public final class Allays {
   }
 
   /**
-   * Everyone whose trees are near has their allay here, at once if it was too far away to see. Closer
-   * ones fly on their own. Looking at a tree calls its people there.
+   * Everyone whose trees are near has their allay here. One you can't see is at once at their closest
+   * tree in front of you. One you can see flies on its own. Looking at a tree calls its people there.
    */
   private static void gather(AllayLook look, double now, Vec3 eye) {
     FLYERS.values().removeIf(
@@ -535,17 +524,16 @@ public final class Allays {
     rounds.forEach(
         (who, trees) -> {
           Flyer f = FLYERS.get(who);
-          if (f != null && (!look.moves() || clear(look, f, eye) > 0)) return;
+          if (f != null) {
+            if (look.moves() && (clear(look, f, eye) == 0 || !isInView(f.at)))
+              show(look, now, eye, f, trees);
+            return;
+          }
           CityForest.Standing tree = STARTED.contains(who) ? trees.getFirst() : first(trees, look);
           Path path = path(who, tree, look);
-          if (path == null || f != null && tree.equals(f.flight.tree())) return;
+          if (path == null) return;
           STARTED.add(who);
-          if (f == null) FLYERS.put(who, new Flyer(who, tree, path.spiral, path.phase, now));
-          else {
-            // Out of your sight if there is such a spot, so it flies into it.
-            Spiral from = hidden(path.spiral, Minecraft.getInstance().getCameraEntity());
-            f.jump(tree, from, look, now, false);
-          }
+          FLYERS.put(who, new Flyer(who, tree, path.spiral, path.phase, now));
         });
     // Looking past it for a moment doesn't call them back.
     if (called != null && Hover.of(called) == 0) called = null;
@@ -561,6 +549,24 @@ public final class Allays {
       if (f == null) FLYERS.put(path.who, new Flyer(path.who, tree, front, 0, now));
       else f.jump(tree, front, look, now, true);
     }
+  }
+
+  /** Has an allay you can't see come where you can, at another of its trees if there is one. */
+  private static void show(
+      AllayLook look, double now, Vec3 eye, Flyer f, List<CityForest.Standing> trees) {
+    Place you = new Place(eye.x, eye.y, eye.z);
+    CityForest.Standing here = f.flight.tree();
+    boolean gone = clear(look, f, eye) == 0;
+    Stream.concat(
+            trees.stream().filter(t -> !t.equals(here)), trees.stream().filter(here::equals))
+        .filter(t -> spiral(f.who, t, look) != null)
+        .filter(
+            t -> {
+              Place to = spiral(f.who, t, look).facing(you).at(0);
+              return clear(look, to, eye) > 0 && (gone || isInView(to));
+            })
+        .findFirst()
+        .ifPresent(t -> f.jump(t, spiral(f.who, t, look).facing(you), look, now, true));
   }
 
   /** The closest one in sight of the gem, or else the closest to any road, or to you. */
@@ -585,8 +591,12 @@ public final class Allays {
   private static double clear(AllayLook look, Flyer f, Vec3 eye) {
     double lit = f.flight.isAtTree() ? Hover.of(f.flight.tree()) : 0;
     if (f.flight.tree().equals(FileCard.lookedAt())) return 1;
-    Vector3f from = from(f.at, eye);
-    return Math.max(lit, look.clear(from.length(), -from.y));
+    return Math.max(lit, clear(look, f.at, eye));
+  }
+
+  private static double clear(AllayLook look, Place at, Vec3 eye) {
+    Vector3f from = from(at, eye);
+    return look.clear(from.length(), -from.y);
   }
 
   private static Vector3f from(Place at, Vec3 eye) {
