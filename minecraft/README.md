@@ -259,7 +259,7 @@ last month before the scan, and the stalest had no edits anywhere in it for the 
 and something that is more than one of them has one pin and lists them all (`Discoveries`).
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
-game only. It starts at whichever of their trees is closest to the gem, circles it and flies on to the
+game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, circles it and flies on to the
 closest it hasn't been to (`Flight`, `Loop` and `Trip`). When you look at a tree, everyone who worked on
 its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
 flew. Every tree has a few sparkles in the colors of its authors, and many more while their allays are

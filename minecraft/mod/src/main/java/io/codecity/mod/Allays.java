@@ -20,6 +20,7 @@ import io.codecity.core.tree.Orbit;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -109,7 +110,7 @@ public final class Allays {
   /** The trees near you that each of their authors can fly to. */
   private static Map<String, List<CityForest.Standing>> rounds = Map.of();
   private static final Map<String, Flyer> FLYERS = new HashMap<>();
-  /** Who has flown here before. The first time, each starts by the gem. */
+  /** Who has flown here before. The first time, each starts where people walk. */
   private static final Set<String> STARTED = new HashSet<>();
   /** The tree they last came to because someone looked at it, until nobody does. */
   private static CityForest.Standing called;
@@ -472,7 +473,7 @@ public final class Allays {
           Flyer f = FLYERS.get(who);
           if (f != null && clear(look, f, eye) > 0) return;
           // The last one is the nearest.
-          CityForest.Standing tree = STARTED.contains(who) ? trees.getLast() : byGem(trees);
+          CityForest.Standing tree = STARTED.contains(who) ? trees.getLast() : first(trees, look);
           Path path = path(who, tree, look);
           if (path == null) return;
           STARTED.add(who);
@@ -495,13 +496,21 @@ public final class Allays {
     }
   }
 
-  /** The tree closest to the gem, or to you where there is none. */
-  private static CityForest.Standing byGem(List<CityForest.Standing> trees) {
+  /** The closest one in sight of the gem, or else the closest to any road, or to you. */
+  private static CityForest.Standing first(List<CityForest.Standing> trees, AllayLook look) {
     CityIcons here = IconRenderer.here();
-    if (here == null) return trees.getLast();
+    if (here == null || here.streets().isEmpty()) return trees.getLast();
     Vec3 gem = new Vec3(here.gem().x(), here.gem().y(), here.gem().z());
-    return trees.stream()
-        .min(Comparator.comparingDouble(t -> middle(t).distanceToSqr(gem)))
+    CityForest.Standing by =
+        Collections.min(trees, Comparator.comparingDouble(t -> middle(t).distanceToSqr(gem)));
+    if (middle(by).distanceTo(gem) < look.seen()) return by;
+    return Collections.min(trees, Comparator.comparingDouble(t -> toRoad(t, here)));
+  }
+
+  private static double toRoad(CityForest.Standing t, CityIcons city) {
+    return city.streets().stream()
+        .mapToDouble(s -> s.road().distance(t.tree().x(), t.tree().z()))
+        .min()
         .orElseThrow();
   }
 
