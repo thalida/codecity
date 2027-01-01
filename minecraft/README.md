@@ -333,15 +333,16 @@ the wall around it: a square, `PLAINS.WALL` blocks past the island. It has no to
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
 does it, with no animals, and no trees but the commits. `Plains` brings it level with what
-is built. The `PLAINS` settings change how much it rises and how soon.
+is built. From there it rises or falls by at most `PLAINS.SLOPE` blocks for each block farther away, and evens out
+until it is at its own height. `PLAINS.HILLS` is how strongly it does so on its own. The game's own way of fitting land to villages
+(`Beardifier`) reaches only 12 blocks out, so it can't do this for a city.
 Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills, moss by the forest, grass on the rest.
 
-**Benches** (`Benches`) stand on level open land in three kinds of places: beside water, at the island's edge, and on hills facing the city.
-The `BENCHES` settings say how many there are and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
+**Benches** (`Benches`) stand on level open land wherever there is a good view: of water, over the island's edge, or from a hill back at the city.
+Lakes get theirs first. The `BENCHES` settings say how many there are for so much land and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
-**Water** (`Waters`): a few lakes, only outside the outline of everything that stands there. Some have land all around them. Others lie at the
-island's edge, with a narrow shore there that has gaps in it, and fall off through those.
-How wide they are is a share of the island's own size. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
+**Water** (`Waters`): lakes, only outside the outline of everything that stands there. They are added in all sizes until `WATER.SHARE` percent of that land is water.
+One that reaches the island's edge has a narrow shore there with gaps in it, and falls off through those. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
 (`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
 Their bed is in patches: pale and muddy in the shallows, dark at the deepest, with wet ground around them. The `POND` settings
 hold every block of that. Reeds, ferns, tall grass and firefly bushes grow around them and dripleaves in them: those plants
