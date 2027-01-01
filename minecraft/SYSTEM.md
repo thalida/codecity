@@ -44,22 +44,18 @@ One path for everything that ages:
 
 **days and edits → how worn (0 to 100) → how much of it shows → which spots go first → what they turn into**
 
-- One table says how much of each **kind of part** is gone from a ruin, for every style: roof, wall, window, trim, fittings,
-  garden plants, and what holds a building up, which stays. Another says how much of a road is moss, earth and holes. They are
-  `GONE`, `KINDS`, `BARE` and `MOSSY` in `tools/write.py`. `just mc-wear` lists every part that styles don't agree on.
-- Still to do: a pack has a short table of **materials**: stone, wood, metal, cloth, paving, curb, gate, lamp, plant and so on. Each
-  says how much still looks new, how much is gone and how much is mossy, at any ages the pack likes.
-- A label names its material, its new blocks and its worn ones. Only a label that really is different has its own ages.
-- A palette is the pack's shared rows plus what it changes. Today 52 of the rows all styles share are the same in all 19 palettes.
-- What gathers with age, such as cobwebs, moss and bats, uses the same path. The amount follows the wear, and the
-  spot you see from the street is first in line, so no number is needed for when it begins.
+- Every block goes **new, worn, gone** in one run. A style says which blocks those are, and the mod says when.
+- Rain and damp get there first (`Exposed`). What holds something up stays (`Held`).
+- Three settings in all: how slowly it starts, how much has fallen from a full ruin, and how much light, color and sound it keeps.
+- Fog, lamp light, sounds, music, bats, pictures and the map read the same number (`WearWords.shows` and `left`).
+- `just mc-wear` lists every part that styles don't agree on.
 
-**Replaces:** the ageing numbers in `tools/write.py`, `packing.py` and `streets.py`, "at least one from age", medieval's
-own second ageing, the jumps at 25, 33, 67 and 75, and the looks that could only be given at 0, 50 and 100.
+**Replaced:** the ageing numbers of every kind of part in `tools/write.py`, blocks for ages 0, 50 and 100, a schedule of its own for
+holes, "the first one in sight", and the jumps at 25, 33, 67 and 75.
 
 **You will see:**
 
-- Cobwebs come gradually. An old building still always has one.
+- Cobwebs come gradually, like everything else.
 - Bats come gradually instead of all from 45.
 - Pictures and billboards get dark at the same pace as their building. They keep more light in between than before.
 - Ruins are more ruined, and every style falls apart as much as the others. Overgrown walls can have holes too, which moss kept

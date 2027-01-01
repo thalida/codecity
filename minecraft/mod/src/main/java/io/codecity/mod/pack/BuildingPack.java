@@ -186,9 +186,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
     // Right at the street, with any room left behind it.
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), w.plot - size.getZ());
-    Map<BlockPos, BlockState> blocks = new HashMap<>();
-    builder.build(b, grown, paint, w.file).forEach((p, s) -> blocks.put(p.offset(at), s));
-    Held.drop(blocks, meantToHang(b, grown, at, paint, false, blocks));
+    Map<BlockPos, BlockState> blocks = built(b, grown, at, paint, w.file, builder);
+    hold(blocks, b, grown, at, paint, w.file, builder, false);
     return new Made(name, palette.orElse(""), at, size, blocks, List.of());
   }
 
@@ -276,6 +275,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       int high = high(widest, g);
       int nearest = widest.stream().mapToInt(n -> off(n, high)).min().orElseThrow();
       widest.removeIf(n -> off(n, high) > nearest);
+      // Of two as near, always the higher, or a busier street could get a lower one.
+      int top = widest.stream().mapToInt(n -> buildings.get(n).high(high)).max().orElseThrow();
+      widest.removeIf(n -> buildings.get(n).high(high) < top);
     }
     return Choose.one(widest, n -> buildings.get(n).frequency(), g.seed, 1);
   }
@@ -354,15 +356,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Palette paint = Palette.uncolored(draft, palette, g.age);
     BlockPos at =
         new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
-    Map<BlockPos, BlockState> blocks = new HashMap<>();
-    builder.build(b, grown, paint, g.seed).forEach((p, s) -> blocks.put(p.offset(at), s));
+    Map<BlockPos, BlockState> blocks = built(b, grown, at, paint, g.seed, builder);
     // Where the road itself wears away, the plain ground under it shows, not a hole.
     blocks.entrySet().removeIf(e -> e.getKey().getY() < 0 && e.getValue().isAir());
     Map<BlockPos, BlockState> above = above(blocks);
-    Map<BlockPos, BlockState> whole = new HashMap<>();
-    builder.build(b, grown, paint.unbroken(), g.seed).forEach((p, s) -> whole.put(p.offset(at), s));
-    Held.keep(above, whole, meantToHang(b, grown, at, paint, true, whole));
-    Held.drop(above, meantToHang(b, grown, at, paint, true, above));
+    hold(above, b, grown, at, paint, g.seed, builder, true);
     blocks.putAll(above);
     Set<BlockPos> gathers = new HashSet<>();
     Builder.grow(b, grown)
@@ -385,6 +383,24 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
             });
     while (!own.isEmpty()) standing.add(together(own));
     return new Laid(blocks, standing);
+  }
+
+  private static Map<BlockPos, BlockState> built(
+      Building b, Grown grown, Vec3i at, Palette paint, long seed, Builder builder) {
+    Map<BlockPos, BlockState> out = new HashMap<>();
+    builder.build(b, grown, paint, seed).forEach((p, s) -> out.put(p.offset(at), s));
+    return out;
+  }
+
+  /** What holds something up stays however worn it is, and what nothing holds goes. */
+  private static void hold(
+      Map<BlockPos, BlockState> blocks, Building b, Grown grown, Vec3i at, Palette paint,
+      long seed, Builder builder, boolean aboveGround) {
+    if (paint.falls()) {
+      var whole = built(b, grown, at, paint.unbroken(), seed, builder);
+      Held.keep(blocks, whole, meantToHang(b, grown, at, paint, aboveGround, whole));
+    }
+    Held.drop(blocks, meantToHang(b, grown, at, paint, aboveGround, blocks));
   }
 
   /** Nothing floats over a hole in the paving: what gathers there goes, and other things fill it. */

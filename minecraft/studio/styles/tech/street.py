@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, thing, whole
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, thing
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -395,46 +395,45 @@ PALE = [("smooth_quartz", 60), ("polished_diorite", 40)], [("smooth_quartz", 20)
 
 
 ROWS = gem_rows("concrete") | {
-    "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
-    "site stones": {"patch": 2, 0: ["smooth_quartz_slab"], 50: [("smooth_quartz_slab", 65), ("polished_diorite_slab", 35)], 100: [("smooth_quartz_slab", 25), ("diorite_slab", 75)]},
-    "site step": {"patch": 2, 0: ["smooth_stone_slab"], 100: [("smooth_stone_slab", 40), ("andesite_slab", 60)]},
-    "site post": {"patch": 2, 0: ["smooth_quartz"], 50: [("smooth_quartz", 65), ("polished_diorite", 35)], 100: [("smooth_quartz", 25), ("diorite", 75)]},
-    "site rope": {"patch": 1, 0: ["end_rod"], 50: [("end_rod", 45), ("lightning_rod", 55)], 100: ["lightning_rod"]},
-    "site goods": {"patch": 2, 0: ["light_gray_concrete"], 100: [("light_gray_concrete", 45), ("andesite", 55)]},
-    "road": mossy(["light_gray_concrete"], [("light_gray_concrete", 70), ("andesite", 30)], [("light_gray_concrete", 35), ("andesite", 65)], 0.8),
-    "road line": {50: [("smooth_stone", 65), ("stone", 35)], 100: [("smooth_stone", 20), ("stone", 35), ("cobblestone", 45)]},
-    "road edge": {"patch": 3, 50: PALE[0], 100: PALE[1]},
+    "site ground": {"patch": 3, "new": ["coarse_dirt"], "worn": [("grass_block", 38), ("moss_block", 62)]},
+    "site stones": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": ["diorite_slab"]},
+    "site step": {"patch": 2, "new": ["smooth_stone_slab"], "worn": ["andesite_slab"]},
+    "site post": {"patch": 2, "new": ["smooth_quartz"], "worn": ["diorite"]},
+    "site rope": {"patch": 1, "new": ["end_rod"], "worn": ["lightning_rod"]},
+    "site goods": {"patch": 2, "new": ["light_gray_concrete"], "worn": ["andesite"]},
+    "road": mossy(["light_gray_concrete"], [("light_gray_concrete", 35), ("andesite", 65)]),
+    "road line": {"worn": [("stone", 44), ("cobblestone", 56)]},
+    "road edge": {"patch": 3, "worn": PALE[1]},
     "ground light": bulbs("sea_lantern"),
     "lamp post": {},
     "lamp arm": {},
     "street lamp": bulbs("sea_lantern"),
-    "gate rib": {50: PALE[0], 100: PALE[1]},
-    "gate glass": {100: [("light_gray_stained_glass", 50), ("gray_stained_glass", 50)]},
-    "core glass": {50: [("light_blue_stained_glass", 60), ("light_gray_stained_glass", 40)], 100: [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
-    "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
-    "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
+    "gate rib": {"worn": PALE[1]},
+    "gate glass": {"worn": [("light_gray_stained_glass", 50), ("gray_stained_glass", 50)]},
+    "core glass": {"worn": [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
+    "crystal": {"worn": ["tuff"]},
+    "crystal tip": {"worn": ["medium_amethyst_bud"]},
     "flower bed": {},
-    "wall green": {"patch": 2, 0: ["air"], 50: [("azalea_leaves", 55), ("air", 45)], 100: [("azalea_leaves", 90), ("air", 10)]},
-    "door path": {"patch": 1, 50: PALE[0], 100: PALE[1]},
+    "wall green": {"patch": 2, "new": ["air"], "worn": [("azalea_leaves", 90), ("air", 10)]},
+    "door path": {"patch": 1, "worn": PALE[1]},
     "door lamp": bulbs("sea_lantern"),
     "curb": {
         "patch": 2,
-        50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)],
-        100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 50)],
+        "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)],
     },
     **overgrown(),
 }
 # What the palettes for one part of the era have instead: amber lamps on the first roads, pink lights in the last.
 PARTS = {
     "Early": {
-        "road line": {0: ["polished_blackstone"], 50: [("polished_blackstone", 70), ("polished_blackstone_bricks", 30)], 100: [("polished_blackstone", 25), ("polished_blackstone_bricks", 35), ("blackstone", 40)]},
+        "road line": {"new": ["polished_blackstone"], "worn": [("polished_blackstone_bricks", 47), ("blackstone", 53)]},
         "ground light": bulbs("ochre_froglight"),
         "street lamp": bulbs("ochre_froglight"),
         "door lamp": bulbs("ochre_froglight"),
     },
     "Late": {
         "ground light": bulbs("pearlescent_froglight"),
-        "curb": {"patch": 2, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 65), ("cobbled_deepslate_slab", 35)], 100: [("polished_blackstone_slab", 25), ("cobbled_deepslate_slab", 75)]},
+        "curb": {"patch": 2, "new": ["polished_blackstone_slab"], "worn": ["cobbled_deepslate_slab"]},
     },
 }
 LABELS = [*ROWS, "gate"]
@@ -442,4 +441,4 @@ LABELS = [*ROWS, "gate"]
 
 def rows(blocks):
     """The gates are the same steel as the buildings."""
-    return {**ROWS, "gate": whole(blocks["frame"])}
+    return {**ROWS, "gate": blocks["frame"]}

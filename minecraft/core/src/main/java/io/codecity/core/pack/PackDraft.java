@@ -9,8 +9,8 @@ import com.google.gson.JsonParser;
 import io.codecity.core.city.BuildingColors;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
-import java.util.TreeSet;
 import java.util.function.Consumer;
 
 /**
@@ -18,8 +18,15 @@ import java.util.function.Consumer;
  * show survives being opened and saved.
  */
 public final class PackDraft {
-  /** The ages every row has: 0 is brand new, 100 is oldest. A row can have more in between. */
-  public static final List<Integer> AGES = List.of(0, 50, 100);
+  /** What a block goes through as it wears, in order. */
+  public enum Stage {
+    NEW,
+    WORN,
+    /** What is left where it was. */
+    GONE;
+
+    private final String key = name().toLowerCase(Locale.ROOT);
+  }
 
   /** The colors a file type can have. CodeCity picks them by hue, so there's no gray or brown. */
   public static final List<String> FILE_COLORS = BuildingColors.families();
@@ -28,7 +35,7 @@ public final class PackDraft {
   private static final String PART = "part";
   private static final String ERA = "era";
   private static final String PATCH = "patch";
-  private static final String SURE = "sure";
+  private static final String ALL = "all";
 
   /** A label's patch size when the whole building has the same block, one after another with age. */
   public static final int WHOLE = 0;
@@ -266,21 +273,19 @@ public final class PackDraft {
     return Optional.of(rows.getAsJsonObject(label).get(PATCH).getAsInt());
   }
 
-  /** Whether the first of what comes with a label is always where it's seen from the street. */
-  public boolean sure(String palette, String label) {
-    JsonObject rows = shownRows(palette, Rows.LABELS);
-    return rows.has(label)
-        && rows.getAsJsonObject(label).has(SURE)
-        && rows.getAsJsonObject(label).get(SURE).getAsBoolean();
+  /** Whether all of a row is gone from a ruin, as with lights, and not only as much as falls. */
+  public boolean all(String palette, Rows kind, String row) {
+    JsonObject own = shownRows(palette, kind).getAsJsonObject(row);
+    return own != null && own.has(ALL) && own.get(ALL).getAsBoolean();
   }
 
-  public void setSure(String palette, String label, boolean sure) {
+  public void setAll(String palette, Rows kind, String row, boolean all) {
     change(
         next -> {
-          requireKnown(rows(palette, Rows.LABELS), label);
-          JsonObject row = child(rowsOf(next, palette, Rows.LABELS), label);
-          row.remove(SURE);
-          if (sure) row.addProperty(SURE, true);
+          requireKnown(rows(palette, kind), row);
+          JsonObject own = child(rowsOf(next, palette, kind), row);
+          own.remove(ALL);
+          if (all) own.addProperty(ALL, true);
         });
   }
 
@@ -333,38 +338,25 @@ public final class PackDraft {
         });
   }
 
-  /** The ages one row can have blocks for, in order: the usual ones and any of its own. */
-  public List<Integer> ages(String palette, Rows rows, String row) {
+  /** The blocks for one stage, or none if it stays as it was before. */
+  public List<Choice> blocks(String palette, Rows rows, String row, Stage stage) {
     requireKnown(rows(palette, rows), row);
-    TreeSet<Integer> ages = new TreeSet<>(AGES);
     JsonObject own = shownRows(palette, rows).getAsJsonObject(row);
-    if (own != null)
-      for (String key : own.keySet()) if (own.get(key).isJsonArray()) ages.add(Integer.valueOf(key));
-    return List.copyOf(ages);
-  }
-
-  /** The blocks set for exactly this age, or none if it goes on using the age before it. */
-  public List<Choice> blocks(String palette, Rows rows, String row, int age) {
-    requireKnown(rows(palette, rows), row);
-    JsonObject ages = shownRows(palette, rows).getAsJsonObject(row);
-    if (ages == null || !ages.has(String.valueOf(age))) return List.of();
+    if (own == null || !own.has(stage.key)) return List.of();
     List<Choice> choices = new ArrayList<>();
-    for (JsonElement e : ages.getAsJsonArray(String.valueOf(age))) {
+    for (JsonElement e : own.getAsJsonArray(stage.key)) {
       JsonObject choice = e.getAsJsonObject();
       choices.add(new Choice(choice.get("block").getAsString(), choice.get("percent").getAsInt()));
     }
     return List.copyOf(choices);
   }
 
-  public void setBlocks(String palette, Rows rows, String row, int age, List<Choice> choices) {
+  public void setBlocks(String palette, Rows rows, String row, Stage stage, List<Choice> choices) {
     change(
         next -> {
           requireKnown(rows(palette, rows), row);
-          if (age < AGES.getFirst() || age > AGES.getLast()) {
-            throw new IllegalArgumentException("blocks can't change at age " + age);
-          }
-          JsonObject ages = child(rowsOf(next, palette, rows), row);
-          ages.remove(String.valueOf(age));
+          JsonObject own = child(rowsOf(next, palette, rows), row);
+          own.remove(stage.key);
           if (choices.isEmpty()) return;
           JsonArray blocks = new JsonArray();
           for (Choice c : choices) {
@@ -373,7 +365,7 @@ public final class PackDraft {
             choice.addProperty("percent", c.percent());
             blocks.add(choice);
           }
-          ages.add(String.valueOf(age), blocks);
+          own.add(stage.key, blocks);
         });
   }
 

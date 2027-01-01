@@ -68,6 +68,9 @@ public final class CityAir {
     layers.addPositionalLayer(
         EnvironmentAttributes.BACKGROUND_MUSIC,
         (was, at, biomes) -> CitySky.isOver(level) ? CityLife.music(at).orElse(was) : was);
+    layers.addPositionalLayer(
+        EnvironmentAttributes.MUSIC_VOLUME,
+        (was, at, biomes) -> CitySky.isOver(level) ? (float) (was * CityLife.loudness(at)) : was);
   }
 
   private static <T> void add(

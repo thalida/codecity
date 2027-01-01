@@ -61,21 +61,20 @@ A pack is whole buildings, labels and palettes.
    built below the street replaces the ground there: a path, a flower bed or a basement, and the room
    above it is dug out. A basement only counts as a floor if you say a floor starts there. The last
    version with yards is commit `03962ee2`.
-5. **A label** says a block may change. **A palette** says what each label becomes at ages 0, 50 and 100. The new block keeps the old one's form: stairs stay stairs, facing the same way. If the new block has
-   no such form, the old one stays (walls, fences and bars can swap, as all are slim posts), so give stairs, slabs and walls a label of their own when a mix holds
-   blocks without them. The patch
+5. **A label** says a block may change. **A palette** says what each label is made of when **new**, when **worn**, and what is
+   left when it is **gone** (`Stage`). The mod says when: every spot goes through the three in one run, from the wear of its file.
+   Without new blocks it is as it was drawn. Without worn ones it never looks worn, and without gone ones it never falls, which is
+   right for what holds a building up. `all` is for lights and such: none of it is left on a ruin.
+   What only comes with age, like moss and cobwebs, is air when new.
+   The new block keeps the old one's form: stairs stay stairs, facing the same way. If the new block has
+   no such form, the old one stays (walls, fences and bars can swap, as all are slim posts), so give stairs, slabs and walls a
+   label of their own when a mix holds blocks without them. The patch
    size says how many blocks change together, so wear gathers instead of being sprinkled about.
-   A label can have its own patch size: 1 for lights and cobwebs, which come and go one by one,
+   A label can have its own patch size: 1 for lanterns, which go one by one,
    3 for windows, where all of a small one goes dark together,
-   or 0 for what is alike in the whole building and goes through its blocks in turn with age.
-   A label can have blocks for any other age too, as window lights do. Everything between is CodeCity's
-   blending, and always the same one. A label with nothing for an age keeps what it had at the age before.
-   List a label's blocks from newest to oldest at every age: a spot keeps its place in the list, so any
-   other order lets it look newer again. Something two blocks tall, like a door, changes whole.
-   When age takes away what held a piece up, that piece goes too. A thin mast, post or
-   chain needs a core that never becomes nothing either, or everything above it goes with one gap.
-   A label can also have its first one in sight of the street, as soon as the turn of any of its
-   spots has come. Cobwebs do, so small worn buildings aren't left without.
+   or 0 for what is alike in the whole building and goes through its blocks in turn.
+   Something two blocks tall, like a door, changes whole.
+   Whatever still holds something up stays, and what nothing holds goes (`Held`), for buildings, streets and gates alike.
 6. "wall color" and "window" are filled in by the file's color. Every file gets one of the 11 hues,
    and walls a pack says nothing about get that hue's own concrete and wool, and what those wear into. So every
    building needs some blocks labeled "wall color".
@@ -173,38 +172,30 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
    (glass with a label of its own, such as a hologram, keeps its own color), with a white glowing block right behind it. Everything else inside is solid black, so a hole
    in an old wall shows black too. Windows go gray and then black one after
-   another as the file ages, the first as soon as there is any wear. All of them are dark well before 100 (the middle age of `window light`).
-   `tools/write.py` does this for every style, and each palette says which blocks are behind the glass at each
-   age. Monsters can't appear in a city, lit or not.
-3. Weathering is gradual and follows the last edit. 50 is
-   clearly worn, halfway to a ruin. 100 is the extreme: holes in the roof and walls, rotten timber.
-   Wear starts with the first fraction of a percent, never at some number, and only ever adds to it (Thalida). No part
-   waits: what comes with age comes one piece after another.
-   What something looks like always agrees with the word on its card (Thalida): nothing is missing while it
-   is only "A little worn". Holes start small at "Worn" and have their full size at "Very worn", whatever a
-   palette says for 50. `WearWords` is the one place those steps are, and `WearTest` checks every style.
+   another as the file ages, in the same run as everything else. On a full ruin all of them are dark (`window light`).
+   `tools/write.py` does this for every style, and each palette says which blocks are behind the glass. Monsters can't appear in a city, lit or not.
+3. Weathering is one steady climb for everything, and only ever adds to itself (Thalida). Three settings say how it goes, and no
+   style or part has a number of its own: **Wear starts slowly** (the bend of the climb), **How ruined a full ruin is** (how
+   much has fallen by then) and **What a full ruin keeps** (light, color and sound).
+   A block looks worn for a while before it falls, so nothing is missing from what is only "A little worn".
+   Rain and damp get there first (`Exposed`), so those spots also lose the most. `WearTest` checks every style.
    Fresh, worn and very worn have to be easy to tell apart at a glance, on buildings, roads, gates and
-   everything else (Thalida). Between 50 and 100 a spot is only part of the way there, so a mild 50 makes
-   a very worn street look new: `harsher` in `tools/write.py` takes care of it for every style. It gives every
-   material the same share that still looks new at 50 and at 100 (`NEW`), so no style, wall or file color looks
-   younger than another with the same wear. How much of a part is gone comes from its kind (`KINDS` and `GONE`), never from
-   the style: roof, wall, window, trim, fitting or garden plant. What holds a building up stays. Only a quarter of that is
-   gone by 50 (`SOON`), so it goes ever faster. `just mc-wear` lists whatever styles don't agree on, so run it after changing
+   everything else (Thalida). So a style's worn blocks are only worn ones: `staged` in `tools/write.py` takes out any that it is
+   made of when new. `just mc-wear` lists whatever styles don't agree on, so run it after changing
    any of this. Wool looks like new concrete, so no wall wears into it. Check it
    from every side.
    Even a ruin stands: nothing floats, and it still shows its file's color.
-   - **Lights go out** (Thalida). Nothing glows at 100, and `lit` in `tools/write.py` stops the drawing if
+   - **Lights go out** (Thalida). Nothing glows on a full ruin, and `lit` in `tools/write.py` stops the drawing if
      something does. Only a lantern that lights a street stays, blue and low, so no lamp post is ever empty.
-   - **Old roads have holes** (Thalida): bare earth, and rubble half a block down that anyone can walk over
-     (`crumbled`, `BARE`, `MOSSY`, and `HOLES` in the style). Pieces of curb are gone too (`CURBS`).
-   - **Old gates have gaps** (Thalida) you can see through (`chipped`, `CHIPS`), but keep their shape. The mod
-     puts back any stone that something else still rests on (`Held.keep`).
+   - **Old roads have holes** (Thalida): a worn road is part bare earth and moss (`EARTH`, `GREEN_ROAD` in `styles/shared/ruins.py`), and where it is gone
+     there is rubble half a block down that anyone can walk over (`HOLES` in the style). Pieces of curb go too.
+   - **Old gates have gaps** (Thalida) you can see through, but keep their shape.
      A worn block stays close to the new one's color: sandstone wears to end stone bricks, never to
      gray stone, and a wall only to blocks of its own hue (`WORN` in `styles/shared/packing.py`).
      Cobwebs come in bunches anywhere outside but a doorway, more with every age, and a bigger
-     building gets more (`WEBS` in `tools/write.py`). Bushes creep down from the roof and up from
+     building gets more (`WEBS` in `styles/shared/ruins.py`). Bushes creep down from the roof and up from
      the ground, clear of windows and doors, and stone, brick and wood right around them turn
-     mossy. Moss also spreads over the walls (`GREEN`, `BAND` and `FAR`), but only from damp places: up from the
+     mossy. Moss also spreads over the walls (`GREEN`, `BAND` and `FAR`, in the same file), but only from damp places: up from the
      ground, and down from ledges and roof edges. Every side and height gets the same share, so a building looks
      equally old from everywhere. Where a wall falls apart, moss doesn't hold it together. Most walls stay clear, so the file color still shows
      (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over

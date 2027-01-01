@@ -32,11 +32,11 @@ def painted_board():
 
 
 PIECES = pieces(hung_cloth, painted_board)
-WOOD = {0: ["spruce_log"], 50: [("spruce_log", 65), ("dark_oak_log", 35)], 100: [("spruce_log", 25), ("dark_oak_log", 75)]}
+WOOD = {"new": ["spruce_log"], "worn": ["dark_oak_log"]}
 ROWS = {
-    "picture": {"patch": 1, 0: ["white_wool"], 50: [("white_wool", 75), ("light_gray_wool", 25)], 100: [("white_wool", 45), ("light_gray_wool", 55)]},
-    "board beam": {0: ["stripped_spruce_log"], 50: [("stripped_spruce_log", 55), ("spruce_log", 45)], 100: [("spruce_log", 45), ("dark_oak_log", 55)]},
+    "picture": {"patch": 1, "new": ["white_wool"], "worn": ["light_gray_wool"]},
+    "board beam": {"new": ["stripped_spruce_log"], "worn": [("spruce_log", 45), ("dark_oak_log", 55)]},
     "board post": WOOD,
-    "board shelf": {0: ["spruce_planks"], 50: [("spruce_planks", 60), ("dark_oak_planks", 40)], 100: [("spruce_planks", 15), ("dark_oak_planks", 65), ("air", 20)]},
+    "board shelf": {"new": ["spruce_planks"], "worn": ["dark_oak_planks"]},
     "board lamp": lanterns(),
 }

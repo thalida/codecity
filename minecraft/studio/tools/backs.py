@@ -5,11 +5,11 @@ one of `fill`. A `front` only loses its `off`, from row `above` up, so the way i
 
 from collections import Counter
 
+from packing import CELL, CORNER
+
 PARTIAL = ("stairs", "slab", "fence", "_wall", "pane", "bars", "door", "chain", "lantern", "button", "carpet", "rod", "leaves", "banner", "sign", "torch", "light[", "azalea", "lever", "pot")
 SIDES = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 WALL = "wall color"
-CELL = 4  # the most of one sheet of glass that is a window of its own
-CORNER = 4  # how far round the corner the front's own look goes on
 
 
 def moved(k, d, n=1):

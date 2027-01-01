@@ -4,6 +4,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.pack.PackDraft.Stage;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.mod.pack.Building.Use;
@@ -122,8 +123,8 @@ public final class WorkshopGameTest {
                       d.addPalette("Dark");
                       d.addRow("Dark", "frame");
                       d.addRow("Dark", "trim");
-                      d.setBlocks("Dark", Rows.LABELS, "frame", 0, List.of(new Choice("stone_bricks", 100)));
-                      d.setBlocks("Dark", Rows.WALLS, "red", 0, List.of(new Choice("bricks", 100)));
+                      d.setBlocks("Dark", Rows.LABELS, "frame", Stage.NEW, List.of(new Choice("stone_bricks", 100)));
+                      d.setBlocks("Dark", Rows.WALLS, "red", Stage.NEW, List.of(new Choice("bricks", 100)));
                     }));
     BlockPos foot = m.at(w, HOUSE);
     for (int y = 0; y < FLOOR * 2; y++)
@@ -342,7 +343,7 @@ public final class WorkshopGameTest {
     m.w.preview(m.id, file, "", "Dark", Eras.MIDDLE, Optional.empty());
     t.assertTrue(count(m, Blocks.MELON) == 1, "the arm should hold it");
     List<Choice> gone = List.of(new Choice("air", 100));
-    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", 0, gone)));
+    m.w.change(m.id, s -> s.edit(d -> d.setBlocks("Dark", Rows.LABELS, "trim", Stage.NEW, gone)));
     m.w.preview(m.id, file, "", "Dark", Eras.MIDDLE, Optional.empty());
     t.assertTrue(count(m, Blocks.MELON) == 0, "nothing holds it any more");
     t.assertTrue(count(m, Blocks.PUMPKIN) > 0, "it was built hanging, so it stays");
@@ -388,7 +389,7 @@ public final class WorkshopGameTest {
     List<Choice> either = List.of(new Choice("birch_door", 50), new Choice("air", 50));
     m.w.change(
         m.id,
-        s -> s.with("doors", doors).edit(d -> d.setBlocks("Dark", Rows.LABELS, "frame", 0, either)));
+        s -> s.with("doors", doors).edit(d -> d.setBlocks("Dark", Rows.LABELS, "frame", Stage.NEW, either)));
     m.w.preview(m.id, new Wanted(plot, 1, "red", 0, 7), "doors", "Dark", Eras.MIDDLE, Optional.empty());
     BlockPos at = m.w.shown().preview().place().at();
     Set<Boolean> seen = new HashSet<>();

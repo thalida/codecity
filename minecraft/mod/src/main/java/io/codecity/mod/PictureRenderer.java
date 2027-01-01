@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.Picture;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
@@ -311,7 +312,7 @@ public final class PictureRenderer {
     float bright = (float) (h.file.marks() ? as.patternLight() : as.imageLight());
     int least = LightCoordsUtil.pack(Math.round(LightEngine.MAX_LEVEL * bright), 0);
     int color =
-        ARGB.color((int) Math.round(255 * clear), ARGB.scaleRGB(0xFFFFFF, (float) as.lit(i.age())));
+        ARGB.color((int) Math.round(255 * clear), ARGB.scaleRGB(0xFFFFFF, (float) WearWords.left(i.age())));
     frame
         .submitNodeCollector()
         .submitCustomGeometry(

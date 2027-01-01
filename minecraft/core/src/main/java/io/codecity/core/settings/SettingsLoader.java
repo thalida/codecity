@@ -160,6 +160,16 @@ public final class SettingsLoader {
     return number(world, "WEAR", "UNDATED");
   }
 
+  /** How ruined a full ruin is, from 0, nothing ever falls, to 1, all of it has. */
+  public static double ruined() {
+    return number(world, "WEAR", "RUINED");
+  }
+
+  /** How much of its light, color and sound something keeps on a full ruin, from 0 to 1. */
+  public static double ruinKeeps() {
+    return number(world, "WEAR", "KEEPS");
+  }
+
   /** How much earlier wear comes to what is exposed than to the rest, from 0 to 1. */
   public static double wearLead() {
     return number(world, "WEAR", "LEAD");
@@ -1033,7 +1043,6 @@ public final class SettingsLoader {
         Math.min(1, number(world, web, "DATA_EMISSION")),
         (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
-        number(world, own, "LEAST"),
         number(world, own, "UNEVEN"));
   }
 

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.pack.PackDraft.Stage;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,10 +44,10 @@ class PackDraftTest {
     pack.addLabel("beams");
     pack.addRow("Oak", "wood");
     pack.addRow("Oak", "roof");
-    pack.setBlocks("Oak", Rows.LABELS, "wood", 0, MIXED);
+    pack.setBlocks("Oak", Rows.LABELS, "wood", Stage.NEW, MIXED);
     pack.switchRow("Oak", "wood", "beams");
     assertEquals(List.of("beams", "roof"), pack.rows("Oak", Rows.LABELS));
-    assertEquals(MIXED, pack.blocks("Oak", Rows.LABELS, "beams", 0));
+    assertEquals(MIXED, pack.blocks("Oak", Rows.LABELS, "beams", Stage.NEW));
   }
 
   @Test
@@ -59,11 +60,11 @@ class PackDraftTest {
     pack.addPalette("Birch");
     pack.addRow("Oak", "wood");
     pack.addRow("Birch", "wood");
-    pack.setBlocks("Birch", Rows.LABELS, "wood", 0, OAK);
+    pack.setBlocks("Birch", Rows.LABELS, "wood", Stage.NEW, OAK);
     pack.renameLabel("wood", "timber");
     assertEquals(List.of("timber", "roof"), pack.labels());
     assertEquals(List.of("timber"), pack.rows("Oak", Rows.LABELS));
-    assertEquals(OAK, pack.blocks("Birch", Rows.LABELS, "timber", 0));
+    assertEquals(OAK, pack.blocks("Birch", Rows.LABELS, "timber", Stage.NEW));
     assertThrows(IllegalArgumentException.class, () -> pack.renameLabel("timber", "roof"));
   }
 
@@ -80,38 +81,34 @@ class PackDraftTest {
     pack.addPalette("Birch");
     for (Rows rows : List.of(Rows.WALLS, Rows.WINDOWS)) {
       assertEquals(BuildingColors.families(), pack.rows("Oak", rows));
-      pack.setBlocks("Oak", rows, "red", 50, MIXED);
-      assertEquals(MIXED, pack.blocks("Oak", rows, "red", 50));
-      assertFalse(pack.blocks("Birch", rows, "red", 50).equals(MIXED));
+      pack.setBlocks("Oak", rows, "red", Stage.WORN, MIXED);
+      assertEquals(MIXED, pack.blocks("Oak", rows, "red", Stage.WORN));
+      assertFalse(pack.blocks("Birch", rows, "red", Stage.WORN).equals(MIXED));
 
       pack.copyToEveryPalette("Oak", rows);
-      assertEquals(MIXED, pack.blocks("Birch", rows, "red", 50));
-      pack.setBlocks("Oak", rows, "red", 50, OAK);
-      assertEquals(MIXED, pack.blocks("Birch", rows, "red", 50));
+      assertEquals(MIXED, pack.blocks("Birch", rows, "red", Stage.WORN));
+      pack.setBlocks("Oak", rows, "red", Stage.WORN, OAK);
+      assertEquals(MIXED, pack.blocks("Birch", rows, "red", Stage.WORN));
     }
   }
 
   @Test
-  void blocksCanChangeAtAnyAgeFromNewToOldest() {
+  void everyStageHasItsOwnBlocks() {
     pack.addRow("Oak", "wood");
-    for (int age : List.of(0, 25, 100)) {
-      pack.setBlocks("Oak", Rows.LABELS, "wood", age, OAK);
-      assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "wood", age));
+    for (Stage stage : Stage.values()) {
+      pack.setBlocks("Oak", Rows.LABELS, "wood", stage, OAK);
+      assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "wood", stage));
     }
-    for (int age : List.of(-1, 101))
-      assertThrows(
-          IllegalArgumentException.class,
-          () -> pack.setBlocks("Oak", Rows.LABELS, "wood", age, OAK));
   }
 
   @Test
-  void clearingAnAgeLeavesTheOthers() {
+  void clearingAStageLeavesTheOthers() {
     pack.addRow("Oak", "wood");
-    pack.setBlocks("Oak", Rows.LABELS, "wood", 0, OAK);
-    pack.setBlocks("Oak", Rows.LABELS, "wood", 100, MIXED);
-    pack.setBlocks("Oak", Rows.LABELS, "wood", 100, List.of());
-    assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "wood", 0));
-    assertTrue(pack.blocks("Oak", Rows.LABELS, "wood", 100).isEmpty());
+    pack.setBlocks("Oak", Rows.LABELS, "wood", Stage.NEW, OAK);
+    pack.setBlocks("Oak", Rows.LABELS, "wood", Stage.WORN, MIXED);
+    pack.setBlocks("Oak", Rows.LABELS, "wood", Stage.WORN, List.of());
+    assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "wood", Stage.NEW));
+    assertTrue(pack.blocks("Oak", Rows.LABELS, "wood", Stage.WORN).isEmpty());
   }
 
   @Test
@@ -179,14 +176,14 @@ class PackDraftTest {
   void anotherLabelTakesOverAnUnusedRowButKeepsItsOwn() {
     pack.addPalette("Birch");
     pack.addRow("Oak", "wood");
-    pack.setBlocks("Oak", Rows.LABELS, "wood", 0, OAK);
+    pack.setBlocks("Oak", Rows.LABELS, "wood", Stage.NEW, OAK);
     pack.addRow("Birch", "wood");
     pack.addRow("Birch", "roof");
-    pack.setBlocks("Birch", Rows.LABELS, "roof", 0, MIXED);
+    pack.setBlocks("Birch", Rows.LABELS, "roof", Stage.NEW, MIXED);
     pack.replaceLabel("wood", "roof");
     assertEquals(List.of("roof"), pack.labels());
-    assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "roof", 0));
-    assertEquals(MIXED, pack.blocks("Birch", Rows.LABELS, "roof", 0));
+    assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "roof", Stage.NEW));
+    assertEquals(MIXED, pack.blocks("Birch", Rows.LABELS, "roof", Stage.NEW));
   }
 
   @Test
@@ -238,10 +235,10 @@ class PackDraftTest {
   @Test
   void savingAndOpeningKeepsEverythingIncludingWhatTheEditorDoesNotKnow() {
     pack.addRow("Oak", "wood");
-    pack.setBlocks("Oak", Rows.LABELS, "wood", 0, MIXED);
+    pack.setBlocks("Oak", Rows.LABELS, "wood", Stage.NEW, MIXED);
     pack.setEra(Optional.of(4));
     PackDraft opened = PackDraft.read(pack.write());
-    assertEquals(MIXED, opened.blocks("Oak", Rows.LABELS, "wood", 0));
+    assertEquals(MIXED, opened.blocks("Oak", Rows.LABELS, "wood", Stage.NEW));
     assertEquals(Optional.of(4), opened.era());
     assertEquals(pack.write(), opened.write());
 

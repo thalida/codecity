@@ -30,14 +30,14 @@ BY = {
 }
 ROWS = {
     "beam": stone("smooth_stone", "stone", "cobblestone"),
-    "panel": worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 32), ("andesite", 60), ("air", 8))),
-    "slats": worn("gray_concrete", ("gray_concrete", 100), gone=(("gray_concrete", 55), ("deepslate_tiles", 45))),
+    "panel": worn("light_gray_concrete", "andesite"),
+    "slats": worn("gray_concrete", "deepslate_tiles"),
     "foot": stone("polished_tuff", "tuff", "cobblestone"),
     "stair": stone("polished_andesite", "andesite", "cobblestone"),
-    "rail": worn("iron_bars", ("iron_bars", 80), ("air", 20), gone=(("iron_bars", 75), ("air", 25))),
-    "grille": worn("iron_trapdoor", ("iron_trapdoor", 85), ("air", 15), gone=(("iron_trapdoor", 70), ("air", 30))),
-    "crystal": {0: ["amethyst_block"], **street.ROWS["crystal"]},
-    "garden light": {50: [("sea_lantern", 60), ("light_gray_concrete", 40)], 100: ["gray_concrete"]},
+    "rail": worn("iron_bars"),
+    "grille": worn("iron_trapdoor"),
+    "crystal": {"new": ["amethyst_block"], **street.ROWS["crystal"]},
+    "garden light": {"worn": ["gray_concrete"]},
 }
 
 
@@ -46,7 +46,7 @@ def palette(frame):
 
 
 # Bare gray metal, never white: white trim is what the era before it has.
-STEEL = worn("light_gray_concrete", ("light_gray_concrete", 62), ("polished_andesite", 38), gone=(("light_gray_concrete", 22), ("polished_andesite", 40), ("andesite", 38)))
+STEEL = worn("light_gray_concrete", ("polished_andesite", 51), ("andesite", 49))
 ZINC = stone("smooth_stone", "stone", "andesite")
 PALETTES = {"Steel": palette(STEEL), "Zinc": palette(ZINC)}
 PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
@@ -55,15 +55,15 @@ PALETTES["Early"] = for_part(
     PALETTES["Steel"],
     EARLY,
     panel=stone("smooth_sandstone", "sandstone", "end_stone_bricks"),
-    garden_light={0: ["ochre_froglight"], 50: [("ochre_froglight", 60), ("light_gray_concrete", 40)], 100: ["gray_concrete"]},
+    garden_light={"new": ["ochre_froglight"], "worn": ["gray_concrete"]},
 )
 # The panels between the steel go dark, and the first pink lights come on.
 PALETTES["Late"] = for_part(
     PALETTES["Steel"],
     LATE,
-    panel=worn("gray_concrete", ("gray_concrete", 80), ("tuff", 20), gone=(("gray_concrete", 50), ("tuff", 50))),
-    slats=worn("black_concrete", ("black_concrete", 100), gone=(("black_concrete", 80), ("gray_concrete", 20))),
-    garden_light={0: ["pearlescent_froglight"], 50: [("pearlescent_froglight", 50), ("gray_concrete", 50)], 100: ["gray_concrete"]},
+    panel=worn("gray_concrete", "tuff"),
+    slats=worn("black_concrete", "gray_concrete"),
+    garden_light={"new": ["pearlescent_froglight"], "worn": ["gray_concrete"]},
 )
 LABELS = list(PALETTES["Steel"]["blocks"])
 MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "mast_hall": 6, "served": 16, "drums": 24, "capsule": 1, "workshop": 3, "gallery": 12}

@@ -376,7 +376,6 @@
     },
     "PICTURES": {
       "PIXELS": "16",
-      "LEAST": 0.35,
       "UNEVEN": 1.5
     },
     "LANDMARKS": {
@@ -512,7 +511,9 @@
       "LIGHT": 10,
       "WORN": 33,
       "OLD": 67,
-      "UNDATED": 25
+      "UNDATED": 25,
+      "RUINED": 0.45,
+      "KEEPS": 0.35
     },
     "FOREST": {
       "APART": 1.25,
@@ -859,11 +860,27 @@
       },
       {
         "title": "Wear starts slowly",
-        "tip": "How long everything stays nearly new before its wear shows: walls, windows, roads, gates, pictures and bats. At 1 it shows evenly, and higher leaves more of it for very old ones.",
+        "tip": "How long everything stays nearly new before its wear shows: buildings, streets, gates, pictures, bats, fog, light, sounds and the map. At 1 it shows evenly, and higher leaves more of it for very old ones.",
         "of": "WEAR.CURVE",
         "min": 1,
         "max": 4,
         "step": 0.1
+      },
+      {
+        "title": "How ruined a full ruin is",
+        "tip": "How much has fallen from a building, street or gate that is worn all the way. At 0 nothing ever falls, and at 1 all of it has but what holds the rest up.",
+        "of": "WEAR.RUINED",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "title": "What a full ruin keeps",
+        "tip": "How much of its light, color and sound is left on what is worn all the way: pictures, lamp light, music and the notes at a gate. It gets less bit by bit. At 1 none of it ever fades.",
+        "of": "WEAR.KEEPS",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
       },
       {
         "title": "Words for wear",

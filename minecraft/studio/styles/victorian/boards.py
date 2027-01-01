@@ -23,7 +23,7 @@ def painted_advert():
 
 PIECES = pieces(painted_advert)
 ROWS = {
-    "picture": {"patch": 1, 0: ["white_terracotta"], 50: [("white_terracotta", 80), ("light_gray_terracotta", 20)], 100: [("white_terracotta", 45), ("light_gray_terracotta", 55)]},
-    "board frame": {0: ["dark_oak_planks"], 50: [("dark_oak_planks", 80), ("spruce_planks", 20)], 100: [("dark_oak_planks", 50), ("spruce_planks", 38), ("air", 12)]},
+    "picture": {"patch": 1, "new": ["white_terracotta"], "worn": ["light_gray_terracotta"]},
+    "board frame": {"new": ["dark_oak_planks"], "worn": ["spruce_planks"]},
     "board lamp": lanterns(),
 }

@@ -45,26 +45,24 @@ BY = {
 
 
 ROWS = {
-    "chimney": worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
-    "chimney pot": worn("flower_pot", ("flower_pot", 100), gone=(("flower_pot", 30), ("air", 70))),
-    "chimney fire": {0: ["campfire"], 50: ["air"]},
-    "chimney collar": {0: ["dark_oak_trapdoor"], 100: ["spruce_trapdoor"]},
-    "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
-    "porch floor": worn("spruce_planks", ("spruce_planks", 75), ("dark_oak_planks", 25), gone=(("spruce_planks", 45), ("dark_oak_planks", 30), ("coarse_dirt", 25))),
-    "path": worn("smooth_stone", ("smooth_stone", 65), ("andesite", 35), gone=(("smooth_stone", 15), ("andesite", 50), ("cobblestone", 35))),
+    "chimney": worn("bricks", "mud_bricks"),
+    "chimney pot": worn("flower_pot"),
+    "chimney fire": {"new": ["campfire"], "all": True, "gone": ["air"]},
+    "chimney collar": {"new": ["dark_oak_trapdoor"], "worn": ["spruce_trapdoor"]},
+    "rail": worn("iron_bars"),
+    "porch floor": worn("spruce_planks", ("dark_oak_planks", 55), ("coarse_dirt", 45)),
+    "path": worn("smooth_stone", ("andesite", 59), ("cobblestone", 41)),
     "lamp": lanterns(),
     "tame vines": street.ROWS["tame vines"],
     "glowing pot": {
         "patch": 1,
-        0: [("potted_open_eyeblossom", 70), ("potted_flowering_azalea_bush", 30)],
-        50: [("potted_open_eyeblossom", 40), ("potted_fern", 60)],
-        100: [("potted_dead_bush", 40), ("flower_pot", 60)],
+        "new": [("potted_open_eyeblossom", 70), ("potted_flowering_azalea_bush", 30)],
+        "worn": [("potted_dead_bush", 40), ("flower_pot", 60)],
     },
     "planting": {
         "patch": 3,
-        0: [("flowering_azalea_leaves", 70), ("azalea_leaves", 30)],
-        50: [("flowering_azalea_leaves", 15), ("azalea_leaves", 57), ("air", 28)],
-        100: [("azalea_leaves", 20), ("spruce_leaves", 15), ("air", 65)],
+        "new": [("flowering_azalea_leaves", 70), ("azalea_leaves", 30)],
+        "worn": ["spruce_leaves"],
     },
     "crystal": street.ROWS["crystal"],
     "crystal tip": street.ROWS["crystal tip"],
@@ -76,16 +74,12 @@ def palette(trim, post, corner, base, dome, finial):
 
 
 GREY = stone("stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks")
-SLATE = worn("deepslate_tiles", ("deepslate_tiles", 72), ("cracked_deepslate_tiles", 28), gone=(("deepslate_tiles", 26), ("cracked_deepslate_tiles", 34), ("cobbled_deepslate", 34), ("air", 6)))
+SLATE = worn("deepslate_tiles", ("cracked_deepslate_tiles", 50), ("cobbled_deepslate", 50))
 COPPER = worn(
-    "waxed_weathered_cut_copper",
-    ("waxed_weathered_cut_copper", 40),
-    ("waxed_oxidized_cut_copper", 60),
-    gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 28), ("air", 6)),
-)
-RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
+    "waxed_weathered_cut_copper", ("waxed_oxidized_cut_copper", 70), ("dark_prismarine", 30))
+RODS = worn("waxed_lightning_rod", ("waxed_weathered_lightning_rod", 100))
 # Red brick at every corner and pier is what tells this era from the pale ones after it.
-BRICK = worn("bricks", ("bricks", 80), ("mud_bricks", 20), gone=(("bricks", 45), ("mud_bricks", 55)))
+BRICK = worn("bricks", "mud_bricks")
 PALETTES = {
     "Marble": palette(
         stone("polished_calcite", "calcite", "diorite"),
@@ -97,7 +91,7 @@ PALETTES = {
     ),
     "Sandstone": palette(
         stone("smooth_sandstone", "sandstone", "end_stone_bricks"),
-        worn("sandstone_wall", ("sandstone_wall", 75), ("end_stone_brick_wall", 25), gone=(("sandstone_wall", 45), ("end_stone_brick_wall", 55))),
+        worn("sandstone_wall", ("sandstone_wall", 45), ("end_stone_brick_wall", 55)),
         BRICK,
         stone("polished_tuff", "tuff_bricks", "tuff"),
         COPPER,
@@ -106,18 +100,17 @@ PALETTES = {
 }
 PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
 # Rough stone below, slate where copper comes later, and crystals nobody has tamed yet.
-RUBBLE = worn("cobblestone", ("cobblestone", 60), ("mossy_cobblestone", 40), gone=(("cobblestone", 25), ("mossy_cobblestone", 75)))
+RUBBLE = worn("cobblestone", "mossy_cobblestone")
 PALETTES["Early"] = for_part(
     PALETTES["Marble"],
     EARLY,
     base={
         "patch": 2,
-        0: [("cobblestone", 60), ("stone_bricks", 33), ("amethyst_block", 7)],
-        50: [("cobblestone", 60), ("mossy_cobblestone", 33), ("amethyst_block", 7)],
-        100: [("cobblestone", 25), ("mossy_cobblestone", 68), ("tuff", 7)],
+        "new": [("cobblestone", 60), ("stone_bricks", 33), ("amethyst_block", 7)],
+        "worn": [("mossy_cobblestone", 91), ("tuff", 9)],
     },
     dome=SLATE,
-    porch_floor=worn("dark_oak_planks", ("dark_oak_planks", 100), gone=(("dark_oak_planks", 70), ("coarse_dirt", 30))),
+    porch_floor=worn("dark_oak_planks", "coarse_dirt"),
     path=RUBBLE,
 )
 # The copper has gone green, over the smooth gray stone and black posts of the stepped towers.
@@ -126,8 +119,8 @@ PALETTES["Late"] = for_part(
     LATE,
     post=stone("polished_blackstone_wall", "polished_blackstone_brick_wall", "blackstone_wall"),
     base=stone("polished_andesite", "andesite", "cobblestone"),
-    dome=worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 52), ("dark_prismarine", 42), ("air", 6))),
-    finial=worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),)),
+    dome=worn("waxed_oxidized_cut_copper", "dark_prismarine"),
+    finial=worn("waxed_oxidized_lightning_rod"),
 )
 LABELS = list(PALETTES["Marble"]["blocks"])
 MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1, "kiosk": 2, "shop": 3, "corner_shop": 3, "glasshouse": 2, "glasshouse_wide": 2, "cottage": 5, "cottage_low": 1, "works": 12}

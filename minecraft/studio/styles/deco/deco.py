@@ -32,21 +32,21 @@ BY = {
     "amethyst_block": "crystal",
     "amethyst_cluster": "crystal tip",
 }
-STEEL = worn("polished_deepslate", ("polished_deepslate", 68), ("deepslate_bricks", 32), gone=(("polished_deepslate", 22), ("deepslate_bricks", 33), ("cobbled_deepslate", 45)))
+STEEL = worn("polished_deepslate", ("deepslate_bricks", 42), ("cobbled_deepslate", 58))
 ROWS = {
     "panel": stone("polished_blackstone", "polished_blackstone_bricks", "blackstone"),
     "roof": stone("polished_andesite", "andesite", "cobblestone"),
-    "rail": worn("iron_bars", ("iron_bars", 82), ("air", 18), gone=(("iron_bars", 75), ("air", 25))),
-    "hedge": worn("azalea_leaves", ("azalea_leaves", 55), ("spruce_leaves", 20), ("air", 25), gone=(("spruce_leaves", 22), ("mangrove_roots", 13), ("air", 65))),
+    "rail": worn("iron_bars"),
+    "hedge": worn("azalea_leaves", ("spruce_leaves", 63), ("mangrove_roots", 37)),
     "door light": lanterns(),
-    **{label: {0: [first], **street.ROWS[label]} for label, first in (("gold", "gold_block"), ("crystal", "amethyst_block"), ("crystal tip", "amethyst_cluster"))},
+    **{label: {"new": [first], **street.ROWS[label]} for label, first in (("gold", "gold_block"), ("crystal", "amethyst_block"), ("crystal tip", "amethyst_cluster"))},
 }
 QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
 SAND = stone("smooth_sandstone", "sandstone", "end_stone_bricks")
-GREEN = worn("waxed_oxidized_cut_copper", ("waxed_oxidized_cut_copper", 75), ("dark_prismarine", 25), gone=(("waxed_oxidized_cut_copper", 50), ("dark_prismarine", 42), ("air", 8)))
-MAST = worn("waxed_oxidized_lightning_rod", ("waxed_oxidized_lightning_rod", 100), gone=(("waxed_oxidized_lightning_rod", 100),))
-RODS = worn("waxed_lightning_rod", ("waxed_exposed_lightning_rod", 100), gone=(("waxed_weathered_lightning_rod", 100),))
-BRONZE = worn("waxed_cut_copper", ("waxed_cut_copper", 45), ("waxed_exposed_cut_copper", 55), gone=(("waxed_exposed_cut_copper", 55), ("waxed_weathered_cut_copper", 37), ("air", 8)))
+GREEN = worn("waxed_oxidized_cut_copper", "dark_prismarine")
+MAST = worn("waxed_oxidized_lightning_rod")
+RODS = worn("waxed_lightning_rod", ("waxed_weathered_lightning_rod", 100))
+BRONZE = worn("waxed_cut_copper", ("waxed_exposed_cut_copper", 60), ("waxed_weathered_cut_copper", 40))
 BLACK = stone("polished_blackstone", "polished_blackstone_bricks", "blackstone")
 
 
@@ -60,14 +60,14 @@ PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
 PALETTES["Early"] = for_part(
     PALETTES["Seaside"],
     EARLY,
-    metal=worn("waxed_weathered_cut_copper", ("waxed_weathered_cut_copper", 45), ("waxed_oxidized_cut_copper", 55), gone=(("waxed_oxidized_cut_copper", 66), ("dark_prismarine", 26), ("air", 8))),
-    panel=worn("bricks", ("bricks", 85), ("mud_bricks", 15), gone=(("bricks", 45), ("mud_bricks", 55))),
+    metal=worn("waxed_weathered_cut_copper", ("waxed_oxidized_cut_copper", 72), ("dark_prismarine", 28)),
+    panel=worn("bricks", "mud_bricks"),
 )
 # The dark stone turns pale, and the mast is steel.
 PALETTES["Late"] = for_part(
     PALETTES["Seaside"],
     LATE,
-    panel=worn("light_gray_concrete", ("light_gray_concrete", 70), ("andesite", 30), gone=(("light_gray_concrete", 35), ("andesite", 65))),
+    panel=worn("light_gray_concrete", "andesite"),
     foot=stone("polished_tuff", "tuff", "cobblestone"),
     mast=RODS,
 )

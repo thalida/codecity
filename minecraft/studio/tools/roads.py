@@ -1,5 +1,5 @@
-"""roads.py OUT.png STYLE[:PALETTE] ... : every road of a style from above with the game's own textures: new, half
-worn and very worn. Prints how busy each is: how much neighboring blocks differ in lightness, from 0 to 100."""
+"""roads.py OUT.png STYLE[:PALETTE] ... : every road of a style from above with the game's own textures: new,
+and with every block worn. Prints how busy each is: how much neighboring blocks differ in lightness, from 0 to 100."""
 
 import gzip
 import json
@@ -9,7 +9,7 @@ from common import SHIPPED
 from flat import Colors, decode, nbt, save
 
 ROADS = ("lane", "street", "main_street", "high_street", "avenue", "crossing", "plaza")
-AGES = ("0", "50", "100")
+STAGES = ("new", "worn")
 DOTS = 8  # across a block, of the 16 its texture has
 GAP = 2
 SHOWN = 36  # rows of a road at most
@@ -27,11 +27,11 @@ def dice(*at):
     return (h * 1540483477 & 0xFFFFFFFF) / 0xFFFFFFFF * 100
 
 
-def pick(row, age, x, z, patch, drawn):
+def pick(row, stage, x, z, patch, drawn):
     """What a label's row says is here, clumped about as the game does."""
     patch = row.get("patch", patch)
-    now = max((a for a in row if a.isdigit() and int(a) <= int(age)), key=int, default=None)
-    if now is None:
+    now = row.get(stage) or row.get("new")
+    if not now:
         return drawn
     if patch > 1:
         # The nearest of some scattered points.
@@ -39,14 +39,14 @@ def pick(row, age, x, z, patch, drawn):
         spot = lambda c: ((c[0] + dice("x", *c) / 100) * patch, (c[1] + dice("z", *c) / 100) * patch)
         x, z = min(cells, key=lambda c: (spot(c)[0] - x) ** 2 + (spot(c)[1] - z) ** 2)
     left = dice(x, z, patch)
-    for c in row[now]:
+    for c in now:
         left -= c["percent"]
         if left <= 0:
             break
     return c["block"].split("[")[0].split(":")[-1]
 
 
-def ground(style, piece, palette, age):
+def ground(style, piece, palette, stage):
     """What lies on each spot of a road, and what lies on that. Its lamps and gate are left out."""
     d = nbt(gzip.decompress((SHIPPED / f"structure/{style}/{piece}.nbt").read_bytes()))
     names = [p["id"].split(":")[1] for p in d["palette"]]
@@ -60,7 +60,7 @@ def ground(style, piece, palette, age):
                 at = x, y, z
                 label = labels.get(at)
                 drawn = blocks.get(at, "air")
-                now = pick(palette["blocks"].get(label, {}), age, x, z, palette["patch"], drawn)
+                now = pick(palette["blocks"].get(label, {}), stage, x, z, palette["patch"], drawn)
                 lies = now == "moss_carpet" or "litter" in now or now.endswith(("_petals", "_slab"))
                 if now not in ("air", "light") and (y == 0 or lies):
                     out.setdefault((x, z), []).append(now)
@@ -112,7 +112,7 @@ def main(out, styles):
         palettes = json.loads((SHIPPED / f"codecity/pack/{style}.json").read_text())["palettes"]
         palette = palettes[wanted or next(iter(palettes))]
         for piece in ROADS:
-            seen = [ground(style, piece, palette, age) for age in AGES]
+            seen = [ground(style, piece, palette, stage) for stage in STAGES]
             print(f"{asked + '/' + piece:32}", *(f"{busy(*s, tops):6.1f}" for s in seen))
             roads.append((asked, seen))
     left, top, spots, last = GAP, GAP, [], None

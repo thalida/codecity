@@ -322,48 +322,45 @@ PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_en
 
 
 ROWS = gem_rows("concrete") | {
-    "pot": {"patch": 1, 100: [("potted_warped_fungus", 40), ("potted_dead_bush", 60)]},
-    "site cap": {"patch": 1, 0: ["polished_blackstone_slab"], 50: [("polished_blackstone_slab", 60), ("cobbled_deepslate_slab", 40)], 100: [("polished_blackstone_slab", 20), ("cobbled_deepslate_slab", 80)]},
-    "site ground": {"patch": 3, 0: ["coarse_dirt"], 50: [("coarse_dirt", 65), ("grass_block", 35)], 100: [("coarse_dirt", 20), ("grass_block", 30), ("moss_block", 50)]},
-    "site stones": {"patch": 1, 0: ["pearlescent_froglight"], 50: [("pearlescent_froglight", 45), ("purple_concrete", 55)], 100: [("purple_concrete", 40), ("purple_terracotta", 60)]},
-    "site step": {"patch": 2, 0: ["polished_blackstone_slab"], 100: [("polished_blackstone_slab", 40), ("cobbled_deepslate_slab", 60)]},
-    "site post": {"patch": 2, 0: ["polished_blackstone"], 100: [("polished_blackstone", 40), ("cobbled_deepslate", 60)]},
-    "site goods": {"patch": 2, 0: ["amethyst_block"], 100: [("amethyst_block", 45), ("tuff", 55)]},
+    "pot": {"patch": 1, "worn": ["potted_dead_bush"]},
+    "site cap": {"patch": 1, "new": ["polished_blackstone_slab"], "worn": ["cobbled_deepslate_slab"]},
+    "site ground": {"patch": 3, "new": ["coarse_dirt"], "worn": [("grass_block", 38), ("moss_block", 62)]},
+    "site stones": {"patch": 1, "new": ["pearlescent_froglight"], "worn": [("purple_concrete", 40), ("purple_terracotta", 60)]},
+    "site step": {"patch": 2, "new": ["polished_blackstone_slab"], "worn": ["cobbled_deepslate_slab"]},
+    "site post": {"patch": 2, "new": ["polished_blackstone"], "worn": ["cobbled_deepslate"]},
+    "site goods": {"patch": 2, "new": ["amethyst_block"], "worn": ["tuff"]},
     "road": mossy(
         ["polished_deepslate"],
-        [("polished_deepslate", 70), ("cobbled_deepslate", 30)],
         [("polished_deepslate", 35), ("cobbled_deepslate", 65)],
-        0.6,
     ),
-    "road edge": {100: [("black_concrete", 70), ("cobbled_deepslate", 30)]},
+    "road edge": {"worn": ["cobbled_deepslate"]},
     "road light": bulbs("sea_lantern"),
-    "road paint": {"patch": 3, 50: [("light_gray_concrete", 65), ("andesite", 35)], 100: [("light_gray_concrete", 20), ("andesite", 40), ("cobbled_deepslate", 40)]},
+    "road paint": {"patch": 3, "worn": [("andesite", 50), ("cobbled_deepslate", 50)]},
     "lamp post": {},
     "lamp arm": {},
     "street lamp": bulbs("sea_lantern"),
-    "flower bed": {50: [("azalea_leaves", 60), ("mangrove_roots", 40)], 100: [("mangrove_roots", 60), ("pale_oak_leaves", 40)]},
-    "door path": {"patch": 1, 50: [("smooth_stone", 65), ("andesite", 35)], 100: [("smooth_stone", 20), ("andesite", 40), ("cobblestone", 40)]},
+    "flower bed": {"worn": [("mangrove_roots", 60), ("pale_oak_leaves", 40)]},
+    "door path": {"patch": 1, "worn": [("andesite", 50), ("cobblestone", 50)]},
     "door lamp": bulbs("sea_lantern"),
     "curb": {
         "patch": 2,
-        50: [("polished_blackstone_slab", 65), ("cobbled_deepslate_slab", 35)],
-        100: [("polished_blackstone_slab", 25), ("cobbled_deepslate_slab", 75)],
+        "worn": ["cobbled_deepslate_slab"],
     },
-    "hologram": {"patch": 2, 50: [("magenta_stained_glass", 60), ("gray_stained_glass", 40)], 100: [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]},
-    "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
-    "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
-    "glow vines": {"patch": 1, 50: [("cave_vines_plant[berries=true]", 40), ("cave_vines_plant[berries=false]", 60)], 100: ["pale_hanging_moss"]},
+    "hologram": {"patch": 2, "worn": [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]},
+    "crystal": {"worn": ["tuff"]},
+    "crystal tip": {"worn": ["medium_amethyst_bud"]},
+    "glow vines": {"patch": 1, "worn": ["pale_hanging_moss"]},
     **overgrown(),
 }
-BLUE = {"patch": 2, 0: ["light_blue_stained_glass"], 50: [("light_blue_stained_glass", 60), ("gray_stained_glass", 40)], 100: [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}
+BLUE = {"patch": 2, "new": ["light_blue_stained_glass"], "worn": [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}
 # What some palettes have instead: a blue hologram beside white light, and the first roads keep the white
 # edges of the era before.
 PARTS = {
     "Glacier": {"hologram": BLUE},
     "Early": {
         "hologram": BLUE,
-        "road edge": {0: ["light_gray_concrete"], 50: [("light_gray_concrete", 70), ("andesite", 30)], 100: [("light_gray_concrete", 35), ("andesite", 65)]},
-        "curb": {"patch": 2, 0: ["smooth_quartz_slab"], 50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)], 100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 50)]},
+        "road edge": {"new": ["light_gray_concrete"], "worn": ["andesite"]},
+        "curb": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)]},
     }
 }
 LABELS = [*ROWS, "gate", "gate light"]
@@ -371,6 +368,4 @@ LABELS = [*ROWS, "gate", "gate light"]
 
 def rows(blocks):
     """The gates are the same as the buildings' frames, and their light is the palette's own."""
-    frame = {a: [c for c in v if c[0] != "air"] for a, v in blocks["frame"].items()}
-    frame[100] = [(b, p + 5 * (i == 0)) for i, (b, p) in enumerate(frame[100])]
-    return {**ROWS, "gate": frame, "gate light": blocks["pink light"]}
+    return {**ROWS, "gate": blocks["frame"], "gate light": blocks["pink light"]}

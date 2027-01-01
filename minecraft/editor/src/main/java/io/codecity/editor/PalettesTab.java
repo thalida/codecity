@@ -3,12 +3,13 @@ package io.codecity.editor;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.pack.PackDraft.Stage;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -16,6 +17,10 @@ import java.util.function.UnaryOperator;
 final class PalettesTab extends EditorScreen.Tab {
   private static final int CELL = 24;
   private static final int NAMES = 100;
+  private static final Map<Stage, String> SAYS =
+      Map.of(Stage.NEW, "New", Stage.WORN, "Worn", Stage.GONE, "Gone");
+  private static final Map<Stage, String> WHEN =
+      Map.of(Stage.NEW, "empty: as drawn", Stage.WORN, "what it wears into", Stage.GONE, "what is left");
   private static final Map<Rows, String> PAGES = new LinkedHashMap<>();
 
   static {
@@ -26,13 +31,11 @@ final class PalettesTab extends EditorScreen.Tab {
   }
 
   /** One block in the table. */
-  private record Cell(Rows rows, String row, int age, int index) {}
+  private record Cell(Rows rows, String row, Stage stage, int index) {}
 
   private String open = "";
   private Rows page = Rows.LABELS;
   private Cell picked;
-  /** An age to add blocks for that nothing on the page has any for yet. */
-  private Optional<Integer> between = Optional.empty();
 
   PalettesTab(EditorScreen ui) {
     super("Palettes", ui);
@@ -105,29 +108,22 @@ final class PalettesTab extends EditorScreen.Tab {
     }
     ui.box(x, y + 19, w, 1, Look.LINE);
     y += 26;
-    List<Integer> ages = ages(d);
-    int age = (w - NAMES - 26) / ages.size();
+    List<Stage> stages = List.of(Stage.values());
+    int each = (w - NAMES - 26) / stages.size();
     ui.text(page == Rows.LABELS ? "Label" : "File color", x, y, Look.TEXT);
-    for (int i = 0; i < ages.size(); i++) {
-      int a = ages.get(i);
-      int cx = x + NAMES + i * age;
-      ui.text("Age " + a, cx, y, Look.TEXT);
-      String says = i == 0 ? "brand new" : i == ages.size() - 1 ? "oldest" : "";
-      ui.text(says, cx, y + 10, Look.HINT);
+    for (Stage a : stages) {
+      int cx = x + NAMES + a.ordinal() * each;
+      ui.text(SAYS.get(a), cx, y, Look.TEXT);
+      ui.text(WHEN.get(a), cx, y + 10, Look.HINT);
     }
-    ui.field(
-        "Another age", x, y + 10, NAMES - 8, between.map(String::valueOf).orElse(""), "+ age", null,
-        s ->
-            between =
-                s.isBlank() ? Optional.empty() : Optional.of(Math.clamp(Ui.number(s), 0, 100)));
-    y += 32;
+    y += 24;
     y = ui.scroll("table", x, y, w + 4, ui.bottom() - y);
-    for (String row : d.rows(open, page)) y = row(d, row, x, y, w, ages, age);
+    for (String row : d.rows(open, page)) y = row(d, row, x, y, w, stages, each);
     if (page == Rows.LABELS) y = under(d, x, y, w);
     else {
       if (page == Rows.WALLS)
         y = ui.lines(
-            "A color left empty uses its own concrete, wool and terracotta.", x, y + 6, w,
+            "A color left empty uses its own concrete and terracotta.", x, y + 6, w,
             Look.HINT);
       if (page == Rows.LIGHTS)
         y = ui.lines(
@@ -145,18 +141,10 @@ final class PalettesTab extends EditorScreen.Tab {
     ui.endScroll(y);
   }
 
-  /** Every age anything on this page has blocks for, and one that was just asked for. */
-  private List<Integer> ages(PackDraft d) {
-    TreeSet<Integer> all = new TreeSet<>(PackDraft.AGES);
-    for (String row : d.rows(open, page)) all.addAll(d.ages(open, page, row));
-    between.ifPresent(all::add);
-    return List.copyOf(all);
-  }
-
-  private int row(PackDraft d, String row, int x, int y, int w, List<Integer> ages, int age) {
-    int fit = Math.max(1, (age - 4) / CELL);
+  private int row(PackDraft d, String row, int x, int y, int w, List<Stage> stages, int each) {
+    int fit = Math.max(1, (each - 4) / CELL);
     int tall = 1;
-    for (int a : ages)
+    for (Stage a : stages)
       tall = Math.max(tall, (d.blocks(open, page, row, a).size() + fit) / fit);
     int h = tall * 32 + 4;
     ui.box(x, y + h - 1, w, 1, Look.LINE);
@@ -176,11 +164,10 @@ final class PalettesTab extends EditorScreen.Tab {
       Pictures.block(ui.g, Pictures.block(row + "_concrete"), x, y + 8);
       ui.text(row.replace('_', ' '), x + 20, y + 12, NAMES - 26, Look.TEXT);
     }
-    for (int i = 0; i < ages.size(); i++) {
-      int a = ages.get(i);
+    for (Stage a : stages) {
       List<Choice> blocks = d.blocks(open, page, row, a);
       for (int b = 0; b <= blocks.size(); b++) {
-        int cx = x + NAMES + i * age + b % fit * CELL;
+        int cx = x + NAMES + a.ordinal() * each + b % fit * CELL;
         int cy = y + 4 + b / fit * 32;
         if (b < blocks.size()) one(new Cell(page, row, a, b), blocks, cx, cy);
         else plus(new Cell(page, row, a, b), cx, cy);
@@ -206,7 +193,7 @@ final class PalettesTab extends EditorScreen.Tab {
     ui.g.outline(x, y, 20, 20, ui.hovers(x, y, 20, 20) ? 0xFFFFFFFF : Look.BAR);
     ui.text("+", x + 7, y + 6, Look.TEXT);
     ui.spot(
-        x, y, 20, 20, "Add to " + c.row + " at " + c.age,
+        x, y, 20, 20, "Add to " + c.row + ", " + SAYS.get(c.stage).toLowerCase(Locale.ROOT),
         () -> ui.show(new BlockPicker(ui, b -> choices(c, old -> PackDraft.with(old, b)))));
   }
 
@@ -232,7 +219,7 @@ final class PalettesTab extends EditorScreen.Tab {
 
   private List<Choice> choices(PackDraft d) {
     return d.rows(open, picked.rows).contains(picked.row)
-        ? d.blocks(open, picked.rows, picked.row, picked.age)
+        ? d.blocks(open, picked.rows, picked.row, picked.stage)
         : List.of();
   }
 
@@ -241,7 +228,7 @@ final class PalettesTab extends EditorScreen.Tab {
     edit(
         d ->
             d.setBlocks(
-                in, c.rows, c.row, c.age, by.apply(d.blocks(in, c.rows, c.row, c.age))));
+                in, c.rows, c.row, c.stage, by.apply(d.blocks(in, c.rows, c.row, c.stage))));
   }
 
   private static List<Choice> with(List<Choice> old, int index, String block) {
@@ -260,7 +247,7 @@ final class PalettesTab extends EditorScreen.Tab {
     Pictures.block(ui.g, Pictures.block(now.block()), x, EditorScreen.TOP + 7);
     ui.text(Pictures.name(now.block()), x + 21, EditorScreen.TOP + 6, w - 21, 0xFFFFFFFF);
     ui.text(
-        c.row.replace('_', ' ') + ", age " + c.age, x + 21, EditorScreen.TOP + 17, w - 21,
+        c.row.replace('_', ' ') + ", " + SAYS.get(c.stage).toLowerCase(Locale.ROOT), x + 21, EditorScreen.TOP + 17, w - 21,
         Look.QUIET);
     y += 8;
     if (all.size() > 1) {
@@ -285,14 +272,14 @@ final class PalettesTab extends EditorScreen.Tab {
             edit(n -> n.setPatch(in, c.row, to));
           });
       y = ui.lines(
-          "1 is each on its own. 0 is all alike, each block in turn with age. Empty goes by the palette.",
+          "1 is each on its own. 0 is all alike, each block in turn. Empty goes by the palette.",
           x, y + 22, w, Look.HINT) + 8;
-      boolean sure = d.sure(in, c.row);
+      boolean goes = d.all(in, c.rows, c.row);
       ui.button(
-          "First one in sight", x, y, w, sure ? Ui.Style.ON : Ui.Style.PLAIN,
-          () -> edit(n -> n.setSure(in, c.row, !sure)));
+          "All of it goes", x, y, w, goes ? Ui.Style.ON : Ui.Style.PLAIN,
+          () -> edit(n -> n.setAll(in, c.rows, c.row, !goes)));
       y = ui.lines(
-          "The first one that comes with age is where you see it from the street, so every old building has one.",
+          "For lights and such: none of it is left on a ruin. Else only as much goes as ruins lose.",
           x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {

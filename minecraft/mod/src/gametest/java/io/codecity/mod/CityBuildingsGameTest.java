@@ -318,37 +318,6 @@ public class CityBuildingsGameTest {
     t.succeed();
   }
 
-  /** Whatever a pack says a building has for sure, on a ruin. */
-  @GameTest
-  public void everyWornBuildingHasWhatItsPackPromises(GameTestHelper t) {
-    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
-    Builder builder = new Builder(blocks);
-    List<String> without = new ArrayList<>();
-    int made = 0;
-    for (var style : packs(t).styles())
-      for (BuildingPack pack : style)
-        for (String palette : pack.draft().palettes())
-          for (String label : pack.draft().rows(palette, PackDraft.Rows.LABELS)) {
-            if (!pack.draft().sure(palette, label)) continue;
-            for (int plot : List.of(9, 13, 20, 40))
-              for (int floors : List.of(1, 2, 6)) {
-                var w = new BuildingPack.Wanted(plot, floors, "red", 100, plot + floors);
-                for (String name : pack.fitting(w)) {
-                  var all = pack.make(w, name, Optional.of(palette), builder).blocks();
-                  String is = new Palette(pack.draft(), palette, "red", 100).first(label, 1).orElseThrow();
-                  Block promised = blocks.getOrThrow(
-                      ResourceKey.create(Registries.BLOCK, Identifier.parse(is))).value();
-                  made++;
-                  if (all.values().stream().noneMatch(s -> s.is(promised)))
-                    without.add(name + " " + plot + "x" + floors);
-                }
-              }
-          }
-    t.assertTrue(made > 0, "no pack promises anything");
-    t.assertTrue(without.isEmpty(), without.size() + " of " + made + " without: " + without);
-    t.succeed();
-  }
-
   /** Failures are left out of a city quietly, so this looks for any. */
   @GameTest
   public void nothingInOurCitiesFails(GameTestHelper t) {

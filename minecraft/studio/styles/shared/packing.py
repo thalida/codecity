@@ -14,6 +14,9 @@ WORN = {c: f"{c}_terracotta" for c in HUES} | {
     "magenta": "purpur_block",
 }
 FORMS = ("_slab", "_stairs", "_wall")
+# How the plain backs of buildings are drawn.
+CELL = 4  # the most of one sheet of glass that is a window of its own
+CORNER = 4  # how far round the corner the front's own look goes on
 PLACED_LAST = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
 
 
@@ -26,25 +29,19 @@ def late(v):
     return any(t in v for t in PLACED_LAST)
 
 
-def worn(new, *half, gone=()):
-    """What a label becomes: new, then worn, then ruined."""
-    return {0: [new], 50: list(half), 100: list(gone)}
+def worn(new, *old):
+    """What a label is made of when new, and what it wears into."""
+    return {"new": [new], "worn": list(old)}
 
 
 def stone(a, b, c, holes=0):
-    return worn(a, (a, 68), (b, 32), gone=((a, 22), (b, 38), (c, 40 - holes), *([("air", holes)] if holes else [])))
+    return worn(a, (b, 49), (c, 51 - holes), *([("air", holes)] if holes else []))
 
 
 def colored():
     """Walls and windows in every file color, which age the same in every style."""
-    walls = {
-        c: {
-            50: [(f"{c}_concrete", 70), (WORN[c], 30)],
-            100: [(f"{c}_concrete", 28), (WORN[c], 66), ("air", 6)],
-        }
-        for c in HUES
-    }
-    windows = {c: {0: [f"{c}_stained_glass"], 100: [(f"{c}_stained_glass", 86), ("air", 14)]} for c in HUES}
+    walls = {c: {"worn": [WORN[c]], "gone": ["air"]} for c in HUES}
+    windows = {c: {"new": [f"{c}_stained_glass"], "gone": ["air"]} for c in HUES}
     return {"walls": walls, "windows": windows}
 
 

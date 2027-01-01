@@ -132,7 +132,7 @@ is moved.
 
 **How worn a building is** goes by how long nobody touched its file. There is no number it waits for:
 any wear at all shows, also a fraction of a percent, though the card says Fresh until **A little worn from** (10%, about 11 weeks). At first that is one dim window or a small faded patch. It grows slowly at first (**Wear starts slowly**), so
-most of it comes late. Damp places wear first (`Exposed`): under windows and ledges, along the ground and along the edges of roads. The percent itself goes fast at first and ever slower (`Aging`): half
+most of it comes late. Each block goes from new to worn to gone, and **How ruined a full ruin is** says how much falls in all. Damp places are first (`Exposed`): under windows and ledges, along the ground and along the edges of roads. The percent itself goes fast at first and ever slower (`Aging`): half
 after the half-life of 2 years, and all the way after **Years to a full ruin**. An edit repairs part of that,
 the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file to a new era builds it anew, and it wears from
 that day on. `Wear` works it out from the last day of work in each of those weeks.

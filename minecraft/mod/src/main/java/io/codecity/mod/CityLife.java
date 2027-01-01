@@ -1,7 +1,9 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.AgeFade;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
@@ -29,9 +31,6 @@ import org.joml.Vector3fc;
 /** Brings streets to life: each style has its own air, worn ones have fog, and forgotten ones creak. */
 @Environment(EnvType.CLIENT)
 public final class CityLife {
-  /** The oldest anything gets. */
-  private static final double OLDEST = 100;
-
   /** The game puts particles no farther from the player than this. */
   private static final double SEEN_FROM = 32;
   /** What is left of a change when it counts as done. */
@@ -60,7 +59,12 @@ public final class CityLife {
   record Living(CityIcons.Street street) {
     /** How worn it is, from 0 to 1. */
     double worn() {
-      return street.looks().wear() / OLDEST;
+      return WearWords.shows(street.looks().wear()) / 100;
+    }
+
+    /** How much of its light and sound it still has, from 1 on a fresh one. */
+    double left() {
+      return WearWords.left(street.looks().wear());
     }
 
     double away(Vec3 from) {
@@ -97,6 +101,8 @@ public final class CityLife {
   }
 
   private static void shine(Vec3 eye, double reach) {
+    double keeps = SettingsLoader.ruinKeeps();
+    AgeFade fade = new AgeFade(keeps, keeps, 1);
     Vector3f sum = new Vector3f();
     double all = 0;
     for (Breath b : near) {
@@ -106,7 +112,10 @@ public final class CityLife {
       all += here;
       if (here > 0)
         sum.add(
-            ARGB.vector3fFromRGB24(Integer.parseInt(color.substring(1), 16)).mul((float) here));
+            ARGB.vector3fFromRGB24(
+                    fade.of(
+                        Integer.parseInt(color.substring(1), 16), b.street.street.looks().wear()))
+                .mul((float) here));
     }
     double ease = ease(SettingsLoader.streetLightFade());
     if (all > 0) LIGHT.lerp(sum.div((float) all), lit == 0 ? 1 : (float) ease);
@@ -137,6 +146,11 @@ public final class CityLife {
 
   static Optional<BackgroundMusic> music(Vec3 at) {
     return breath(at).flatMap(Breath::music);
+  }
+
+  /** How loud music is here, next to what the game would play it at. */
+  static double loudness(Vec3 at) {
+    return breath(at).map(b -> b.street.left()).orElse(1.0);
   }
 
   private static Optional<Breath> breath(Vec3 at) {
