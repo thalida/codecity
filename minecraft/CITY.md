@@ -6,7 +6,6 @@ removed, or is asked about first. It is a **first draft**: it says how things ar
 - **Yours**: Thalida decided it.
 - **Mine**: Claude decided it. It stays only if Thalida says so.
 - **Website**: it works this way in CodeCity.
-- **Not checked**: written from the notes, not yet traced in the code.
 
 ## The rules everything should follow
 
@@ -58,16 +57,16 @@ Proposed. Today the code breaks each of them somewhere.
 
 ## A folder is a street
 
-| What we know       | What you see                                                 | How                                                                                         | Who decided           |
-| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | --------------------- |
-| What is in it      | where its street is and what stands on it                    |                                                                                             | Website               |
-| How big that is    | one of five widths                                           | Not checked: the code has two ways, by how much is inside and by how wide its buildings are | Five widths are yours |
-| The styles in it   | the style of the street                                      | the most common one                                                                         | Yours                 |
-|                    | styles next to it count for a third too                      |                                                                                             | Mine                  |
-| The wear in it     | how worn the street is                                       | the average, without the quarter at each end                                                | Yours                 |
-| How many buildings | how high its gate is                                         | 2 blocks more for each doubling                                                             | Mine                  |
-| No files in it     | the style of the street it leaves                            |                                                                                             | Mine                  |
-| It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                             | Yours                 |
+| What we know       | What you see                                                 | How                                                                                                                       | Who decided                                                         |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| What is in it      | where its street is and what stands on it                    |                                                                                                                           | Website                                                             |
+| How big that is    | one of five widths                                           | the widest of three answers: how much is in it, about a third of how wide its buildings are, and any street coming off it | Five widths are yours, the three answers are mine and the website's |
+| The styles in it   | the style of the street                                      | the most common one                                                                                                       | Yours                                                               |
+|                    | styles next to it count for a third too                      |                                                                                                                           | Mine                                                                |
+| The wear in it     | how worn the street is                                       | the average, without the quarter at each end                                                                              | Yours                                                               |
+| How many buildings | how high its gate is                                         | 2 blocks more for each doubling                                                                                           | Mine                                                                |
+| No files in it     | the style of the street it leaves                            |                                                                                                                           | Mine                                                                |
+| It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                                                           | Yours                                                               |
 
 ## A commit is a tree
 
@@ -88,23 +87,67 @@ Proposed. Today the code breaks each of them somewhere.
 | How many commits | its size and how many sparkles   | next to whoever has the most  | Website and mine                       |
 | Which commits    | which trees it flies between     |                               | Yours                                  |
 
+## The repo as a whole
+
+| What we know                         | What you see                                                   | How                             | Who decided |
+| ------------------------------------ | -------------------------------------------------------------- | ------------------------------- | ----------- |
+| Its name                             | the letters over the gem, the main street's name               |                                 | Yours       |
+| Everything in it                     | how big the island is                                          | 5% wider than the city          | Yours       |
+| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                 | Yours       |
+|                                      | which one it is when several tie                               | Not decided anywhere on purpose | Mine        |
+
 ## Decoration
 
-It means nothing about the code. It is the same each time for a repo.
+It means nothing about the code. It is the same each time for the same repo.
 
-Land, hills, lakes, waterfalls, plants, boulders, logs, benches, lamps, carts and barrels, front door lamps, the island's underside, the
-sky, day and night, weather, music, arrival sounds and light, and the lobby. What each has was decided with Thalida. How much of it,
-how big and where is mostly mine. **Not checked** one by one here yet.
+| What                                        | How                                                                                              | Who decided                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Land                                        | hills about 10 high, flat by the streets, back to its own height over 60 blocks                  | That it is there is yours, the numbers mine  |
+| Ground                                      | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips | Yours                                        |
+| Plants, boulders, logs                      | the closer to the city the fewer                                                                 | The kinds are yours, how many and where mine |
+|                                             | some plants only grow near streets of some styles                                                | Mine                                         |
+| Lakes and waterfalls                        | 3 with land around, 3 over the edge, fewer on small islands                                      | Yours, fewer on small ones mine              |
+| Benches                                     | about 8 on a middling island, a third each at water, the edge and facing the city                | Benches are yours, the thirds mine           |
+| The island's underside                      | earth over stone, gardens at the rim, ores deep down, crystals deepest                           | Yours                                        |
+| Lamps, carts and barrels                    | every 8 or 9 blocks, where there is room to walk                                                 | Mine                                         |
+| Sky                                         | night, violet dawn, day, pink sunset, in 20 minutes                                              | Yours, its numbers mine                      |
+| Rain, the sun and the moon                  | Minecraft's own                                                                                  | Yours                                        |
+| Light of street lamps, music, arrival sound | from the style of the street                                                                     | Mine, seen and kept by you                   |
+| Chimes                                      | crystals ring when you walk by, at most 3 at once                                                | Mine                                         |
+| The lobby                                   | the observatory, its room, garden and portal                                                     | Yours                                        |
 
-## What isn't shown, or only partly
+## Finding your way
 
-| What                                        | How                                                                                | Who decided                     |
-| ------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
-| Names, icons, pictures, trees with sparkles | only the nearest ones, up to a set number                                          | Mine                            |
-| Most of the 796 values                      | 63 can be changed in the editor, with what follows them. The rest only in the file | 63 is yours, which ones is mine |
-| Weeks worked on                             | a file's last 50 days of work are known, so very busy files lack their oldest      | Website                         |
+| What                                             | How                                                                                                                   | Who decided                    |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Two cards                                        | what it is in the code, then why it looks that way                                                                    | Yours                          |
+| When a card shows                                | from 48 blocks on foot, 128 flying, after 0.4 seconds                                                                 | Yours                          |
+| Which thing gets the card when several are there | the order is fixed in the code                                                                                        | Mine                           |
+| Map in your hand                                 | 300 blocks across, more the higher you fly                                                                            | Yours                          |
+| Big map                                          | opens at 600, centered on you. A click takes you there                                                                | Yours                          |
+| What a map shows                                 | the same places by day and night, but hills, trees, glow and the styles of streets only at night                      | Mine, and it breaks rule 1     |
+| Names and icons                                  | a street's, a door's, the ground's, the city's and the atlas's each have rules of their own for size, fading and room | Mine                           |
+| The bar over the hotbar                          | up to 8 streets, bigger folders from farther away                                                                     | The bar is yours, how far mine |
+| Lights up what you look at                       | an outline and a bit brighter                                                                                         | Yours                          |
 
-## Not on this page yet
+## Getting in, and what can happen to you
 
-Cards, maps, pins, the bar over the hotbar, the lobby, getting in and out, and what can happen to you. They show what is above or
-help you get around. They still have to be written down here the same way.
+| What                                                                           | How                                                                    | Who decided                                    |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------- |
+| Getting in                                                                     | from the atlas in the lobby. The portal by the gem leads back          | Yours                                          |
+| When a city is built again                                                     | when you pick it in the atlas and nobody is there                      | Yours                                          |
+| Nothing hurts you, no hunger                                                   | unless a setting or a command says so                                  | Yours                                          |
+| You get wings, a rocket and a map                                              |                                                                        | Yours                                          |
+| You keep your things, no fire or vines spread, no phantoms, patrols or traders |                                                                        | The first three are yours, the last three mine |
+| The edge                                                                       | an invisible wall 48 blocks out. Falling takes you to the lobby unhurt | Yours                                          |
+| When a part of the mod breaks                                                  | it stays off until Minecraft restarts, and nobody is told              | Mine                                           |
+
+## What isn't all there
+
+| What                                     | How                                                                                  | Who decided                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------- |
+| File icons, names by doors, street names | the nearest 40, 60 and 500. Icons behind you count too                               | Mine                            |
+| Pictures, trees with sparkles            | the nearest 24 and 300                                                               | Mine                            |
+| Bats                                     | the nearest 6                                                                        | Mine                            |
+| Settings                                 | 63 in the editor, with 63 more following them. The other values are only in the file | 63 is yours, which ones is mine |
+| Very busy files                          | only their last 50 days of work are known                                            | Website                         |
