@@ -36,8 +36,13 @@ public final class CityRenderer {
   private static final String FALLING = "minecraft:water[level=8]";
   /** Holds water back, and can't be seen or felt. Mist hangs around it, see Mist.java. */
   private static final String END = "minecraft:structure_void";
+  /** From the shallows down, so that deep water looks dark. */
   private static final List<String> BED =
-      List.of("minecraft:mud", "minecraft:clay", "minecraft:gravel", "minecraft:sand", DIRT);
+      List.of(
+          "minecraft:sand", "minecraft:gravel", "minecraft:clay", DIRT, "minecraft:mud",
+          "minecraft:deepslate", "minecraft:blackstone");
+  /** How much of that a patch can be off from how deep it is. */
+  private static final double BED_MIX = 0.25;
   private static final List<String> SHORE =
       List.of(Cover.MOSS, GRASS, GRASS, "minecraft:gravel", GRASS, Cover.MOSS);
   private static final int BEDS = 15;
@@ -295,7 +300,8 @@ public final class CityRenderer {
           heights[i] = water.top();
           height = water.bottom();
           for (int y = height + 1; y <= water.top(); y++) out.set(x, y, z, WATER);
-          top[i] = patch(BED, x, z);
+          double deep = (double) (water.top() - water.bottom()) / Waters.DEEPEST;
+          top[i] = pick(BED, deep + BED_MIX * plains.shape().wave(BEDS, BED_PATCH, x, z));
         } else if (wet.waters.isShore(x, z)) top[i] = patch(SHORE, x, z);
         else top[i] = wet.cover.at(x, z, height, plains.away(x, z, built));
       }
@@ -332,7 +338,10 @@ public final class CityRenderer {
   }
 
   private String patch(List<String> of, int x, int z) {
-    double at = (1 + plains.shape().wave(BEDS, BED_PATCH, x, z)) / 2;
+    return pick(of, (1 + plains.shape().wave(BEDS, BED_PATCH, x, z)) / 2);
+  }
+
+  private static String pick(List<String> of, double at) {
     return of.get(Math.clamp((int) (at * of.size()), 0, of.size() - 1));
   }
 

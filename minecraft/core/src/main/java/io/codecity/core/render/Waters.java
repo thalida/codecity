@@ -57,8 +57,8 @@ public final class Waters {
   /** What is steeper than its banks can be would need cliffs around its water. */
   private static final int STEEP = 2;
   private static final int DEEP = 3;
-  /** As far down as light reaches in water, so the middle of wide water is dark. */
-  private static final int DEEPEST = 15;
+  /** As far down as light reaches in water. */
+  static final int DEEPEST = 15;
   /** How far apart spots are to tell which way the edge is, in steps. */
   private static final int AROUND = 4;
   /** How much shorter than the middle of a waterfall its sides are, and any part by chance. */
