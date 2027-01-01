@@ -10,7 +10,7 @@ import io.codecity.core.tree.Swoop;
  * @param most the same for whoever has the most
  * @param flies how they get around
  * @param comes whether they are at once where someone looks at a tree of theirs
- * @param moves whether one that nobody can see is at once at one of their trees near someone
+ * @param moves whether one too far away to see is at once at one of their trees near someone
  * @param among between how many of their trees one flies, always the closest to someone
  * @param behind how many times farther away trees behind someone count as
  * @param burst how many sparkles show where one comes or goes at once

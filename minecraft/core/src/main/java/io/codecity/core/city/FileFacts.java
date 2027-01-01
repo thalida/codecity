@@ -5,6 +5,7 @@ import io.codecity.core.scan.FileNode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +17,7 @@ import java.util.Locale;
  * @param wide how many pixels across a picture or video is
  * @param created the day the file was first saved, counted from 1970
  * @param edited the day of its last edit
- * @param changes how many commits changed it since then
+ * @param changes how many commits changed it since it was first saved
  * @param edits how many weeks it was worked on, with the one it was first saved
  * @param picture what hangs on its building, never null
  */
@@ -38,11 +39,31 @@ public record FileFacts(
         f.size(),
         picture ? f.mediaWidth() : null,
         picture ? f.mediaHeight() : null,
-        BuildingColors.day(f.created()),
-        BuildingColors.day(f.modified()),
+        created(f),
+        edited(f),
         f.changes(),
         f.edits(),
         Picture.of(f));
+  }
+
+  /** The last day someone worked on it, as for its wear. Git also dates a file when it's only moved. */
+  private static Long edited(FileNode f) {
+    List<Integer> days = f.workedOn();
+    return days.isEmpty() ? BuildingColors.day(f.modified()) : Long.valueOf(days.getFirst());
+  }
+
+  /** Moving a file starts it over for git, but it's at least as old as the first work on it. */
+  private static Long created(FileNode f) {
+    Long created = BuildingColors.day(f.created());
+    List<Integer> days = f.workedOn();
+    if (days.isEmpty()) return created;
+    long first = days.getLast();
+    return created == null ? first : Long.valueOf(Math.min(created, first));
+  }
+
+  /** Today, as every other day here: the same one wherever someone plays. */
+  public static LocalDate today() {
+    return LocalDate.now(ZoneOffset.UTC);
   }
 
   /** How tall what hangs on its building is, for each block it is wide. */

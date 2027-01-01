@@ -53,7 +53,6 @@
     "window light",
     "cobweb",
     "creeping bush",
-    "old lamp",
     "bush tips",
     "mossy panel",
     "mossy roof",
@@ -95,14 +94,10 @@
     "door path",
     "door lamp",
     "curb",
-    "gold",
     "gem glass",
     "lantern glass",
     "gate lamp",
-    "crystal",
-    "crystal tip",
     "jar",
-    "brass",
     "wood",
     "road moss",
     "edge moss",
@@ -1295,6 +1290,12 @@
           ]
         },
         "road line": {
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "polished_blackstone",
@@ -1693,36 +1694,6 @@
             {
               "block": "air",
               "percent": 38
-            }
-          ]
-        },
-        "brass": {
-          "50": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 45
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 21
-            }
-          ],
-          "100": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 10
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 36
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 54
             }
           ]
         },
@@ -2168,35 +2139,6 @@
             {
               "block": "spruce_leaves",
               "percent": 20
-            }
-          ]
-        },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -4490,6 +4432,12 @@
           ]
         },
         "road line": {
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "polished_blackstone",
@@ -4888,36 +4836,6 @@
             {
               "block": "air",
               "percent": 38
-            }
-          ]
-        },
-        "brass": {
-          "50": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 45
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 21
-            }
-          ],
-          "100": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 10
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 36
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 54
             }
           ]
         },
@@ -5371,35 +5289,6 @@
             {
               "block": "spruce_leaves",
               "percent": 20
-            }
-          ]
-        },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -7673,6 +7562,12 @@
           ]
         },
         "road line": {
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "polished_blackstone",
@@ -8059,36 +7954,6 @@
             {
               "block": "air",
               "percent": 38
-            }
-          ]
-        },
-        "brass": {
-          "50": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 45
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 21
-            }
-          ],
-          "100": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 10
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 36
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 54
             }
           ]
         },
@@ -8542,35 +8407,6 @@
             {
               "block": "spruce_leaves",
               "percent": 20
-            }
-          ]
-        },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },
@@ -10840,6 +10676,12 @@
           ]
         },
         "road line": {
+          "0": [
+            {
+              "block": "polished_blackstone",
+              "percent": 100
+            }
+          ],
           "50": [
             {
               "block": "polished_blackstone",
@@ -11232,36 +11074,6 @@
             {
               "block": "air",
               "percent": 38
-            }
-          ]
-        },
-        "brass": {
-          "50": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 45
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 21
-            }
-          ],
-          "100": [
-            {
-              "block": "waxed_cut_copper",
-              "percent": 10
-            },
-            {
-              "block": "waxed_exposed_cut_copper",
-              "percent": 36
-            },
-            {
-              "block": "waxed_weathered_cut_copper",
-              "percent": 54
             }
           ]
         },
@@ -11707,35 +11519,6 @@
             {
               "block": "spruce_leaves",
               "percent": 20
-            }
-          ]
-        },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
             }
           ]
         },

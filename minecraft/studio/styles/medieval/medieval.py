@@ -1,17 +1,16 @@
-"""The medieval pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
+"""The medieval pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
 import os,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,for_part,grown
-LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof boards','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,colored,for_part,grown
+LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney hay','loose hay','pond','door','second door']
 BUILDINGS={'hut':('o',grown('o',most=3)),'cottage':('g',grown('g')),'townhouse':('h',grown('h',most=6)),'hall':('k',grown('k',most=5)),
  'tower':('t',grown('t')),'tall_tower':('u',grown('u',most=14)),
  'great_tower':('w',grown('w')),'manor':('l',grown('l',most=7)),
  'bothy':('bothy',grown('bothy',most=3)),'loft':('loft',grown('loft',most=3)),'slim_house':('gable',grown('gable')),'turret_house':('turret',grown('turret')),'inn':('inn',grown('inn',most=12))}
-import boards,street
+import boards,street; from streets import overgrown
 # What lies in the holes of an old road.
 HOLES = "cobblestone_slab"
 STREETS=street.PIECES | boards.PIECES
-ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','beam','pillar','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
-LEAF='leaf_litter[segment_amount='
+ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','edge moss','road leaves','edge leaves','plot ground','post foot','post','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 ERA=1  # its place among the eras, oldest first
 MORE={'icon':'minecraft:iron_sword','color':'#d98a3a','beside':4,'air':[
     {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
@@ -20,7 +19,6 @@ MORE={'icon':'minecraft:iron_sword','color':'#d98a3a','beside':4,'air':[
 ],"light": "#ffab52", 'music':'music.overworld.old_growth_taiga', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "happy_villager"}, {"blocks": "cave_vines, cave_vines_plant, glow_lichen", "sound": "block.note_block.harp", "loud": 0.4, "particle": "glow"}],
  "arrival": {"sound": "block.note_block.harp", "notes": [-5, 0, 4, 7], "apart": 0.22, "fades": 0.85, "loud": 0.3}}
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
-COLORS=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
 PALETTES={'Slate':{'patch':4,'blocks':{
  'frame':{0:['spruce_log'],50:[('spruce_log',60),('dark_oak_log',40)],100:[('dark_oak_log',65),('spruce_log',20),('stripped_dark_oak_log',15)]},
  'beams':{0:['dark_oak_planks']},
@@ -29,7 +27,6 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'worn roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('air',35),(CD,65)]},
  'rafters':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('dark_oak_planks',75),(CD,25)]},
  'loose trim':{100:['air']},'loose beam':{0:['dark_oak_planks'],100:['air']},'carved stone':{0:['chiseled_stone_bricks']},
- 'roof boards':{0:['dark_oak_planks'],100:[('air',25),('dark_oak_planks',75)]},
  'roof valley':{0:[TL],50:[(BR,50),(CD,50)],100:[(BR,25),(CD,75)]},
  'stone foot':{0:[SB],50:[(SB,35),(MB,35),(MC,30)],100:[(CB,30),(MB,35),(MC,35)]},
  'damp stone':{0:[SB],50:[(SB,50),(MB,50)],100:[(CB,40),(MB,60)]},
@@ -55,22 +52,12 @@ PALETTES={'Slate':{'patch':4,'blocks':{
  'road':{'patch':3,0:[(CO,65),(AN,25),('gravel',10)],50:[(CO,40),(AN,20),('gravel',10),(MC,20),('moss_block',10)],100:[(CO,15),(AN,10),('gravel',10),(MC,35),('moss_block',30)]},
  'road edge':{'patch':3,0:[(SB,45),(CO,55)],50:[(SB,25),(CO,30),(CB,25),(MB,20)],100:[(SB,10),(CO,10),(CB,30),(MB,50)]},
  'road middle':{'patch':1,0:[(SB,45),(CO,30),(AN,25)],50:[(SB,25),(CO,20),(AN,15),(CB,25),(MC,15)],100:[(SB,10),(CO,10),(AN,10),(CB,25),(MC,45)]},
- # Moss blocks are part of the road itself, and moss carpet lies over and around them. They share a patch size and moss comes
- # last in each list, so both come up in the same spots. The leaves between the carpet let the lower moss show.
- 'road moss':{'patch':3,0:['air'],50:[('air',80),('moss_carpet',20)],100:[('air',50),('moss_carpet',50)]},
- 'edge moss':{'patch':3,0:['air'],50:[('air',65),('moss_carpet',35)],100:[('air',30),('moss_carpet',70)]},
- 'road leaves':{'patch':3,0:[('air',84),(LEAF+'1]',10),(LEAF+'2]',6)],50:[('air',55),(LEAF+'1]',15),(LEAF+'2]',15),(LEAF+'3]',15)],100:[('air',25),(LEAF+'2]',20),(LEAF+'3]',25),(LEAF+'4]',30)]},
- 'edge leaves':{'patch':1,0:[('air',55),(LEAF+'1]',20),(LEAF+'2]',15),(LEAF+'3]',10)],50:[('air',25),(LEAF+'2]',25),(LEAF+'3]',25),(LEAF+'4]',25)],100:[('air',8),(LEAF+'3]',32),(LEAF+'4]',60)]},
- 'plot ground':{'patch':3,0:['air'],50:[('air',75),('coarse_dirt',10),('moss_block',15)],100:[('air',40),('coarse_dirt',20),('moss_block',40)]},
+ **overgrown(),
  'post foot':{0:[CO],50:[(CO,50),(MC,50)],100:[MC]},
  'post':{0:['spruce_fence'],50:[('spruce_fence',50),('dark_oak_fence',50)],100:['dark_oak_fence']},
- 'beam':{0:['stripped_spruce_log'],50:[('stripped_spruce_log',50),('spruce_log',50)],100:[('spruce_log',40),('dark_oak_log',60)]},
- 'pillar':{0:[SB],50:[(SB,65),(CB,15),(MB,20)],100:[(SB,15),(CB,40),(MB,45)]},
  'door path':{'patch':1,0:[(SB,60),(CO,40)],50:[(SB,30),(CO,30),(CB,20),(MC,20)],100:[(SB,10),(CO,15),(CB,25),(MC,50)]},
  'door':{100:['dark_oak_door']},'second door':{50:['spruce_door'],100:['air']}},
- # a ruin keeps its color, but the plaster drops off: holes between the timbers
- 'walls':{c:{100:[(c+'_wool',38),(WORN[c],52),('air',10)] if WORN[c]!=c+'_wool' else [(c+'_wool',90),('air',10)]} for c in COLORS},
- 'windows':{c:{0:[c+'_stained_glass'],100:[(c+'_stained_glass',86),('air',14)]} for c in COLORS}}}
+ **colored()}}
 
 # The other two looks real medieval builds share: brick roofs over light timber, and wood shingles over mud brick. Only what differs from slate is said.
 BK,MU,PM='bricks','mud_bricks','packed_mud'; SP,DO='spruce_planks','dark_oak_planks'

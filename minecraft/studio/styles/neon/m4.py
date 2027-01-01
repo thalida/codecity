@@ -1,6 +1,6 @@
 """m.py : the glow garden. A low hall with a garden behind glass at the street and another on its roof. x 14-17 and 18-21, z 7-10 and rows 4-7 repeat; whatever is there once stands outside them."""
 from nkit import *
-from p4 import pane,panelbay,glowbay,slotbay,ribs,WIN
+from p4 import pane,ribs
 def shop(floors=2,xs=(0,1),deep=1):
     b=B(); mid=4*len(xs); X0,X1=1,18+mid; Z0,Z1=1,12+4*deep; T=4*floors  # the frame's planes and the roof's row
     b.box(X0-1,0,Z0-1,X1+1,0,Z1+1,EDGE); b.box(X0,0,Z0,X1,0,Z1,'smooth_stone')

@@ -33,7 +33,7 @@ record Discoveries(Map<CityIcons.Kind, List<BlockRect>> places, BlockRect plaza)
     places.put(
         CityIcons.Kind.LAST_COMMIT, most(trees, crown, t -> FileFacts.moment(t.commit())));
     places.put(
-        CityIcons.Kind.BIGGEST_COMMIT, most(trees, crown, t -> (long) t.commit().files()));
+        CityIcons.Kind.BIGGEST_COMMIT, most(trees, crown, t -> some(t.commit().files())));
     List<StreetPlan> streets =
         drawing.streets().entrances().stream().map(CityStreets.Entrance::street).toList();
     places.put(

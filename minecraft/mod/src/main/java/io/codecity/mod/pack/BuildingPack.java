@@ -163,16 +163,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     return all == 0 ? along.length / 2.0 : sum / all;
   }
 
-  /** The palette a file gets, or empty if the pack has none. */
-  public Optional<String> palette(Wanted w) {
-    return palette(w.file);
-  }
-
-  public Optional<String> palette(long file) {
-    return Choose.one(draft.palettes(), draft::frequency, file, 2);
-  }
-
-  /** The palette for one part of the era, from 0 (its newest files) to 100 (its oldest). */
+  /**
+   * The palette a file gets, or empty if the pack has none.
+   *
+   * @param part of the era it is in, from 0 (about to leave it) to 100 (just got there)
+   */
   public Optional<String> palette(long file, double part) {
     return Choose.one(draft.palettes(part), draft::frequency, file, 2);
   }
@@ -336,7 +331,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
     Building b = buildings.get(name).lowered(g.high);
     Grown grown = slices(b, g).orElseThrow();
-    Palette paint = Palette.uncolored(draft, palette.or(() -> palette(g.seed)), g.age);
+    Palette paint = Palette.uncolored(draft, palette, g.age);
     BlockPos at =
         new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
     Map<BlockPos, BlockState> blocks = new HashMap<>();

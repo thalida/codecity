@@ -15,7 +15,7 @@ so change those when buildings need wider plots or other lowest and highest floo
 squeezing a design to fit. The web app's settings stay as they are. Everything else may change.
 
 - **Size:** a file's plot is square, 9 to 40 blocks wide. Buildings stay inside it. The same size
-  of file is as big in every city (Thalida): 512 bytes and 10 lines are the small end, 512 KB and 5,000
+  of file is as big in every city (Thalida): 2 KB and 40 lines are the small end, 512 KB and 5,000
   lines the big one. Most plots are 9 to 26 wide.
 - **Floors:** a file has 1 to 32 floors, most of them 1 to 6. Every one is real; the roof isn't counted.
 - **Color:** one of 11 hues, on the walls: red, orange, yellow, green, lime, cyan, light blue, blue,

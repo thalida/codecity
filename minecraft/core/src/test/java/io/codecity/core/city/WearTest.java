@@ -41,6 +41,14 @@ class WearTest {
   }
 
   @Test
+  void wearCanBeTurnedBackIntoDays() {
+    fresh = 12;
+    for (int worn = 1; worn <= 100; worn++)
+      assertEquals(worn, wear(4, (int) Math.round(Wear.alone(worn, settings(4)))), 0.5);
+    assertEquals(0, Wear.alone(0, settings(4)));
+  }
+
+  @Test
   void nothingShowsAtFirstAndThenItCatchesUp() {
     double before = wear(4, 100);
     fresh = before;

@@ -16,7 +16,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color                                               |
 | Timelines and world clocks: any of those, changing over time                                          | Uses                                       | The sky, stars and fog slowly rise and fade by the world's clock              |
 | Weather                                                                                               | No                                         | Rain hides the sky, and snow would cover the streets                          |
-| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city. Its ponds and streams are the mod's own                 |
+| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city. Its lakes are the mod's own                             |
 | Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                                 |
 | Structure files                                                                                       | Uses                                       | Every building and street in a pack is one, and so is the lobby's observatory |
 | Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                                |
@@ -53,7 +53,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Titles, the bar over the hotbar, boss bars | Uses a title of its own | The card says more than a boss bar can                                  |
 | The locator bar and its own icons          | Uses                    | The repo, the street ahead, nearby ones, your way out; not in the lobby |
 | Maps                                       | Uses                    | Drawn by the mod, with everyone in the city on them                     |
-| Fonts                                      | Uses                    | The gem's name and the map's arrow                                      |
+| Fonts                                      | Uses                    | The map's arrow                                                         |
 
 ## Telling and asking players
 
@@ -63,7 +63,7 @@ there is nothing left to try. Update it when the mod or the game changes.
 | Written books and lecterns                                                           | No                        | The big map does what a guidebook would                     |
 | Advancements                                                                         | No                        | The pins on the big map show what there is to find          |
 | Statistics, scoreboards, teams                                                       | No                        | A city is not a contest                                     |
-| Commands with suggestions as you type                                                | Uses                      |                                                             |
+| Commands with suggestions as you type                                                | No                        | The atlas does it all                                       |
 | Loot, recipes, trades, enchantments, potions                                         | Uses the enchanting table | It's the lobby's atlas. A city may not change your own game |
 | Chat that opens a page                                                               | No                        | Reading a file was not picked                               |
 
@@ -73,9 +73,9 @@ there is nothing left to try. Update it when the mod or the game changes.
 | ------------------------------------- | ---------- | ---------------------------------------------------------------- |
 | Flying, no harm, no hunger            | Uses       |                                                                  |
 | Step height                           | No         | Jumping stays yours                                              |
-| Walking speed                         | Uses       | Faster the wider the street                                      |
+| Walking speed                         | No         | Speed comes from wings and rockets                               |
 | Size, gravity, reach, camera distance | No         | Being a giant is a joke that wears off, and flying does the same |
-| Game rules                            | No         | They would change your own world too                             |
+| Game rules                            | Uses       | Only in new CodeCity worlds                                      |
 
 ## For whoever makes the mod
 

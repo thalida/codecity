@@ -18,6 +18,9 @@ import java.util.function.ToIntFunction;
 
 /** The trees around a city as blocks, one chunk at a time. */
 public final class Trees {
+  /** How high plants under a tree get. Its lights are clear of them. */
+  private static final int PLANTS = 2;
+
   /** Enough for every tree that touches the few chunks made at once. */
   private static final int KEPT = 256;
   /** How many layers of snow fill a block. */
@@ -48,7 +51,6 @@ public final class Trees {
 
   /** How far from its trunk any of a tree is, and what lies under it. */
   static int reach(CityTree t, TreeLook look) {
-    // Roots reach out too, but never farther than the longest branch.
     double tree = Tree.farthest(t.height(), t.width(), look.form(t));
     return (int) Math.ceil(Math.max(tree, Litter.reach(t, look)));
   }
@@ -93,8 +95,7 @@ public final class Trees {
         int y = g.foot + 1 + s.y();
         if (!chunk.contains(x, z)) continue;
         int low = ground[(z - chunk.minZ()) * size + x - chunk.minX()];
-        // Clear of the plants that grow there.
-        if (low != CityRenderer.BUILT && y > low + 2) blocks.putIfAbsent(new Spot(x, y, z), light(look));
+        if (low != CityRenderer.BUILT && y > low + PLANTS) blocks.putIfAbsent(new Spot(x, y, z), light(look));
       }
     }
     blocks.forEach((s, block) -> out.set(s.x(), s.y(), s.z(), block));
@@ -183,7 +184,9 @@ public final class Trees {
   public static Map<Spot, String> alone(CityTree t, TreeLook look) {
     Map<Spot, String> out = new HashMap<>();
     Map<Spot, Part> tree = shape(t, look);
-    lights(tree, look).forEach(s -> out.put(s, light(look)));
+    lights(tree, look).stream()
+        .filter(s -> s.y() >= PLANTS)
+        .forEach(s -> out.put(s, light(look)));
     tree
         .forEach(
             (s, part) -> {

@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
@@ -66,6 +67,9 @@ public final class IconRenderer {
           CityTitle.arrivedIn(icons);
           ArrivalShimmer.arrivedIn(icons);
         });
+    // Another world's cities have the same numbers.
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (connection, mc) -> mc.execute(() -> city = null));
     LevelRenderEvents.COLLECT_SUBMITS.register(
         at -> Safely.run("File names and icons", () -> draw(at)));
   }

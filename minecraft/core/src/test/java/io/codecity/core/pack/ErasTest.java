@@ -37,6 +37,15 @@ class ErasTest {
   }
 
   @Test
+  void aPartCanBeTurnedBackIntoWeeks() {
+    for (int edits = 0; edits < 100; edits++)
+      assertEquals(edits, FIVE.edits(FIVE.style(edits), FIVE.part(edits)));
+    for (int style = 0; style < FIVE.from().size(); style++)
+      for (int part = 0; part <= 100; part++)
+        assertEquals(style, FIVE.style(FIVE.edits(style, part)));
+  }
+
+  @Test
   void aFileNobodyCountedIsLikeANewOne() {
     assertEquals(FIVE.style(0), FIVE.style(null));
     assertEquals(Eras.MIDDLE, FIVE.part(null));

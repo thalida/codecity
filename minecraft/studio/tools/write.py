@@ -1,5 +1,5 @@
 """write.py OUT : writes a style's pack files (labels, palettes, buildings) the way the editor saves them, from pk/."""
-import heapq,gzip,hashlib,multiprocessing,re,struct,json,sys,os,shutil
+import heapq,gzip,hashlib,multiprocessing,re,json,sys,os,shutil
 sys.dont_write_bytecode=True; OUT=sys.argv[1]; PACK=os.environ['PACK']; HERE=os.environ['STYLE']+'/'
 sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); BUILDINGS,LABELS,PALETTES,ERA=(getattr(look,k) for k in('BUILDINGS','LABELS','PALETTES','ERA'))
 from backs import plain
@@ -317,6 +317,13 @@ def chipped(ages,chips=CHIPS):
         if l:=ages.get(a): out[a]=whole([*((b,p*(100-gone)/100) for b,p in shares(l) if b!='air'),('air',gone)])
     return out
 STONE=re.compile(r'gate( (?!glass|lamp|light|window|iron)|$)|carved stone|bracket')
+def drawn(roads):
+    """The block of each paving label that the style only says is worn into something, as it is drawn."""
+    seen={}
+    for r in roads:
+        for k,l in r.marks.items():
+            if k in r.blocks: seen.setdefault(l,set()).add(r.blocks[k].split(':')[-1])
+    return {l:next(iter(b)) for l,b in seen.items() if l in ROADS and CRUMBLES.match(l) and len(b)==1}
 def aged(label,ages):
     if label in DIMS or label.endswith((' moss',' leaves')) or not any(ages.get(a) for a in(0,50,100)): return ages
     ages=harsher(ages)
@@ -330,20 +337,27 @@ def main(version):
     pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'era':ERA,'palettes':{}}
     if ERA is None: del pack['era']
     for i,p in enumerate(PALETTES.values()): p['blocks'].update({**DIMS,**{'mossy '+l:rows[i] for l,rows in MOSS.items()},'mossy wall':OVERGROWN})
+    new=drawn([draw() for draw in STREETS.values()])
     for p in PALETTES.values():
+        b=p['blocks']; b.update({l:{0:[new[l]],**b[l]} for l in new if b.get(l) and not b[l].get(0)})
+        b.update({l:swept(l,b[l]) for l in ROADS if PATHS.match(l) and l in b})  # first, or what only comes with wear would count as new
         p['blocks'].update({l:aged(l,r) for l,r in p['blocks'].items()}); p['walls']={c:harsher(r) for c,r in p['walls'].items()}
         assert not lit(p['blocks']),lit(p['blocks'])
-    for p in PALETTES.values(): p['blocks'].update({l:swept(l,tidy(p['blocks'][l])) for l in ROADS if PATHS.match(l) and l in p['blocks']}); p['lights']={**LIGHTS,**p.get('lights',{})}
-    for name,p in PALETTES.items(): pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}
+    for p in PALETTES.values(): p['blocks'].update({l:tidy(p['blocks'][l]) for l in ROADS if PATHS.match(l) and l in p['blocks']}); p['lights']={**LIGHTS,**p.get('lights',{})}
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
-    os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}')
-    open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')
+    os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}'); used={'wall color','window'}
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building
-        for said in all_cores.starmap(one,[(name,src,about,version) for name,(src,about) in BUILDINGS.items()],1): print(said)
-    for name,draw in STREETS.items(): save(name,road(draw,version)); print(name,'street piece')
+        for said,labels in all_cores.starmap(one,[(name,src,about,version) for name,(src,about) in BUILDINGS.items()],1): print(said); used|=labels
+    for name,draw in STREETS.items(): d=road(draw,version); save(name,d); used|=labels_in(d); print(name,'street piece')
+    pack['labels']=[l for l in dict.fromkeys(pack['labels']) if l in used]
+    for name,p in PALETTES.items():
+        p['blocks']={l:r for l,r in p['blocks'].items() if l in used}
+        pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{str(a):c if a in OWN else choices(c) for a,c in ages.items()} for row,ages in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}
+    open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')
+def labels_in(d): return {l for e in d['entities'] if (l:=e['nbt']['data']['codecity'].get('label'))}
 def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d,Ints)[1],mtime=0))
 def one(name,src,about,version):
     d=building(src,about,version); save(name,d)
-    return f"{name} {d['size']} {len(d['blocks'])} blocks {len(d['entities'])-1} labels {about}"
+    return f"{name} {d['size']} {len(d['blocks'])} blocks {len(d['entities'])-1} labels {about}",labels_in(d)
 if __name__=='__main__':
     main(int(os.environ['DATA_VERSION']))

@@ -165,7 +165,7 @@ public record CityIcons(
   }
 
   /**
-   * @param why what made a street the style it is, or empty
+   * @param edits in how many weeks the files of a street were edited, on average, or null
    * @param wear how worn it looks, from 0 (as new) to 100
    */
   public record Looks(Badge badge, Integer edits, double wear) {}

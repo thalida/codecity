@@ -1,6 +1,5 @@
 package io.codecity.editor;
 
-import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Trees;
@@ -74,7 +73,6 @@ public final class Workshop {
   /** Room in front of each row for a player to step back. */
   private static final int AISLE = 24;
 
-  /** Left of the rows, where nothing else ever stands. */
   private static final int UNDO_STEPS = 200;
   /** How many ages of a tree stand side by side. */
   private static final int AGES = 4;
@@ -327,17 +325,20 @@ public final class Workshop {
         p.at.getX(), p.at.getZ(), p.at.getX() + p.size.getX(), p.at.getZ() + p.size.getZ());
   }
 
-  /** Builds what a file would get, next to the workshop. Empty choices are left to CodeCity. */
+  /**
+   * Builds what a file would get, next to the workshop. Empty choices are left to CodeCity.
+   *
+   * @param part of the era the file is in, from 0 (about to leave it) to 100 (just got there)
+   */
   void preview(
-      String pack, Wanted wanted, String building, String palette, Optional<OnWalls> picture) {
+      String pack, Wanted wanted, String building, String palette, double part,
+      Optional<OnWalls> picture) {
     clearPreview();
     BuildingPack from = packs.get(pack).now.made();
-    Optional<String> own = palette.isEmpty() ? from.palette(wanted) : Optional.of(palette);
+    Optional<String> own = palette.isEmpty() ? from.palette(wanted.file(), part) : Optional.of(palette);
     Optional<Made> made =
         building.isEmpty()
-            ? Choose.one(
-                    from.fitting(wanted), n -> from.buildings().get(n).frequency(), wanted.file(), 1)
-                .map(n -> from.make(wanted, n, own, builder))
+            ? from.pick(wanted, n -> true).map(n -> from.make(wanted, n, own, builder))
             : from.fitting(wanted).contains(building)
                 ? Optional.of(from.make(wanted, building, own, builder))
                 : Optional.empty();
@@ -378,11 +379,12 @@ public final class Workshop {
   }
 
   /** The same for a piece of a street. */
-  void preview(String pack, Use use, BuildingPack.Ground ground, String piece, String palette) {
+  void preview(
+      String pack, Use use, BuildingPack.Ground ground, String piece, String palette, double part) {
     clearPreview();
     BuildingPack from = packs.get(pack).now.made();
     Optional<String> own =
-        palette.isEmpty() ? from.palette(ground.seed()) : Optional.of(palette);
+        palette.isEmpty() ? from.palette(ground.seed(), part) : Optional.of(palette);
     Optional<String> name =
         piece.isEmpty()
             ? from.piece(use, ground)

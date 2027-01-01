@@ -36,8 +36,8 @@ import java.util.stream.Stream;
  * what's set differently in Minecraft, and the Minecraft color of each file type.
  */
 public final class SettingsLoader {
-  /** The web app rounds widths to a tenth of a unit. */
   private static final double DAYS_PER_YEAR = 365;
+  /** The web app rounds widths to a tenth of a unit. */
   private static final double WEB_STEPS = 10;
   /** How many colors the web app has for its sides. */
   private static final int GEM_COLORS = 8;
@@ -243,11 +243,11 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "DOOR").getAsBoolean();
   }
 
-  /** Whether cards start with what kind of thing they're about. */
   public static boolean fileCardFinds() {
     return value(world, "FILE_CARD", "FINDS").getAsBoolean();
   }
 
+  /** Whether cards start with what kind of thing they're about. */
   public static boolean fileCardKind() {
     return value(world, "FILE_CARD", "KIND").getAsBoolean();
   }
@@ -294,7 +294,7 @@ public final class SettingsLoader {
     return value(world, "FILE_CARD", "LOOKS").getAsBoolean();
   }
 
-  /** Whether that one says how many edits are left to the next era. */
+  /** Whether that one says how many weeks of edits are left to the next era. */
   public static boolean fileCardNext() {
     return value(world, "FILE_CARD", "NEXT").getAsBoolean();
   }
@@ -659,7 +659,7 @@ public final class SettingsLoader {
     return number(world, "BATS", "ROAM");
   }
 
-  /** How long ago a building was last edited to have one, from 0 (just now) to 100. */
+  /** How worn a building is to have one, from 0 (as new) to 100. */
   public static double batsFrom() {
     return number(world, "BATS", "FROM");
   }

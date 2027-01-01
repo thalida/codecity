@@ -1141,7 +1141,7 @@
       "kind": "slider",
       "default": 0.6,
       "label": "Old buildings fade",
-      "tip": "How much duller and darker a building on the map is the longer its file was left alone, from the city's newest to its oldest. At 0 all are as bright.",
+      "tip": "How much duller and darker a building on the map is the more worn it is. At 0 all are as bright.",
       "min": 0,
       "max": 2,
       "step": 0.1
@@ -1279,7 +1279,7 @@
       "kind": "color",
       "default": "#6fa8c9",
       "label": "Map water",
-      "tip": "The color of ponds and streams on the light map."
+      "tip": "The color of lakes on the light map."
     },
     "FALLS": {
       "kind": "color",
@@ -1449,7 +1449,7 @@
       "kind": "color",
       "default": "#2f62a8",
       "label": "Night map water",
-      "tip": "The color of ponds and streams on the night map."
+      "tip": "The color of lakes on the night map."
     },
     "FALLS": {
       "kind": "color",
@@ -2110,7 +2110,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Lake plants",
-      "tip": "How many reeds, ferns, tall grass and firefly bushes grow around lakes, and dripleaves in them. At 0 there are none. Shows the next time the city is rebuilt.",
+      "tip": "How many reeds, ferns, tall grass and firefly bushes grow around lakes, and dripleaves, lily pads, seagrass and sea pickles in them. At 0 there are none. Shows the next time the city is rebuilt.",
       "min": 0,
       "max": 3,
       "step": 0.1
@@ -2628,7 +2628,7 @@
       "kind": "slider",
       "default": 0.35,
       "label": "Street hum",
-      "tip": "How loud the city's most recently edited streets hum. 0 is silent.",
+      "tip": "How loud fresh streets hum. 0 is silent.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -2637,7 +2637,7 @@
       "kind": "slider",
       "default": 0.6,
       "label": "Creaks and drips",
-      "tip": "How loud the city's most forgotten streets creak and drip. 0 is silent.",
+      "tip": "How loud very worn streets creak and drip. 0 is silent.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -2646,7 +2646,7 @@
       "kind": "slider",
       "default": 6,
       "label": "Seconds between creaks",
-      "tip": "How many seconds apart creaks and drips are on the most forgotten streets, on average. Streets edited later have fewer.",
+      "tip": "How many seconds apart creaks and drips are on very worn streets, on average. Less worn ones have fewer.",
       "min": 1,
       "max": 60,
       "step": 1
@@ -3627,7 +3627,7 @@
       "default": 10,
       "label": "Years to a full ruin",
       "tip": "After how many years without an edit a building or street is worn all the way. It wears fast at first and slower later, and is half worn after the half-life.",
-      "min": 1,
+      "min": 4,
       "max": 50,
       "step": 1
     },
@@ -4724,7 +4724,7 @@
       "kind": "toggle",
       "default": true,
       "label": "Allays keep up",
-      "tip": "When you can't see someone's allay and it isn't near you, it comes to one of their trees near you, just out of your sight."
+      "tip": "When someone's allay is too far away to see, it is at once at one of their trees near you. One that is near you always flies, even from behind you."
     },
     "AMONG": {
       "kind": "slider",

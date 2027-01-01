@@ -92,11 +92,11 @@ class BuildingColorsTest {
   }
 
   @Test
-  void stepsFollowTheAge() {
-    assertEquals(ColorStep.VIVID, ColorStep.of(0.6));
-    assertEquals(ColorStep.MUTED, ColorStep.of(0.59));
-    assertEquals(ColorStep.MUTED, ColorStep.of(0.25));
-    assertEquals(ColorStep.FADED, ColorStep.of(0.24));
+  void paintFadesWhenTheCardSaysItIsWorn() {
+    assertEquals(ColorStep.VIVID, ColorStep.of(WearWords.of(WearWords.WORN.from() - 1)));
+    assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.WORN.from())));
+    assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.OLD.from() - 1)));
+    assertEquals(ColorStep.FADED, ColorStep.of(WearWords.of(WearWords.OLD.from())));
   }
 
   @Test

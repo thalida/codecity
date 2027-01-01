@@ -93,7 +93,8 @@ public final class CityFactory {
       CityStreet built =
           new CityStreet(
               s.dir().path(),
-              s.dir().name(),
+              // A scan only has the last two parts of a longer address.
+              s.root() ? repo.displayName() : s.dir().name(),
               BlockGrid.of(turned(s.rect())),
               s.axis().other(),
               depths.get(s.dir()),

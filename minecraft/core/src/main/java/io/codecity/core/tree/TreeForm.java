@@ -59,8 +59,7 @@ public record TreeForm(
         mix(young.drape, old.drape, t),
         mix(young.strands, old.strands, t),
         mix(young.roots, old.roots, t),
-        mix(young.layers, old.layers, t),
-        mix(young.snow, old.snow, t));
+        0, mix(young.snow, old.snow, t));
   }
 
   public TreeForm withSnow(double much) {

@@ -69,8 +69,7 @@ ROWS = {
 }
 
 
-def palette(trim, post, corner, base, dome, finial, wood):
-    rail = worn(wood, (wood, 78), ("air", 22), gone=((wood, 35), ("air", 65)))
+def palette(trim, post, corner, base, dome, finial):
     return look({**ROWS, "trim": trim, "post": post, "corner stone": corner, "base": base, "roof": SLATE, "dome": dome, "finial": finial})
 
 
@@ -93,7 +92,6 @@ PALETTES = {
         GREY,
         COPPER,
         RODS,
-        "pale_oak_fence",
     ),
     "Sandstone": palette(
         stone("smooth_sandstone", "sandstone", "end_stone_bricks"),
@@ -102,7 +100,6 @@ PALETTES = {
         stone("polished_tuff", "tuff_bricks", "tuff"),
         COPPER,
         RODS,
-        "birch_fence",
     ),
 }
 PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}

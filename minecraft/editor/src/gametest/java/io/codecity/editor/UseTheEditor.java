@@ -35,6 +35,8 @@ public final class UseTheEditor implements FabricClientGameTest {
   private static final String HOUSE = "small_house";
 
   private static final int FRAME_TICKS = 2;
+  /** Longer than any list here. */
+  private static final int MOST_SCROLLS = 1000;
   /** Enough for the editor to notice blocks that changed in the world. */
   private static final int LOOK_TICKS = 8;
   /** With -Pclick="Settings,Icon size" nothing else is clicked. */
@@ -535,7 +537,7 @@ public final class UseTheEditor implements FabricClientGameTest {
         game.waitTicks(4);
         return;
       }
-      if (i == 200) {
+      if (i == MOST_SCROLLS) {
         look("stuck");
         throw new AssertionError("Nothing says " + says);
       }

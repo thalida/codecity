@@ -46,7 +46,7 @@ def worn(b,Rs):
             for y in cc:  # the lowest is the boarding
                 v=b.d.get((x,y,z),'')
                 if v.startswith(RF): out[(x,y,z)]='rafters' if rafter else 'worn roof'
-                elif v==BP and not rafter: out[(x,y,z)]='roof boards'
+                elif v==BP and not rafter: out[(x,y,z)]='beams'
     return out
 def ruin(b):
     """What gathers at the foot of a ruin: weeds climbing the wall and stones that fell from it. Nothing within three blocks of a door."""

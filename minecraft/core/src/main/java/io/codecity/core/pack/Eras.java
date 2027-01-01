@@ -7,7 +7,7 @@ import java.util.List;
  * Which style a file gets, from how many weeks it was edited in. Those only ever add up, so a
  * building can be upgraded but never goes back.
  *
- * @param from how many edits each style starts at, fewest first; there has to be one
+ * @param from how many weeks each style starts at, fewest first; there has to be one
  */
 public record Eras(List<Integer> from) {
   /** The part of an era where nothing is known, and for what borrows from another era. */
@@ -47,6 +47,15 @@ public record Eras(List<Integer> from) {
     }
     int end = from.get(style + 1);
     return 100 * (end - Math.max(start, edits) - 0.5) / (end - start);
+  }
+
+  /** After how many weeks a file is in this part of a style, the other way around. */
+  public int edits(int style, double part) {
+    int start = from.get(style);
+    if (style == from.size() - 1)
+      return (int) Math.round(100.0 * Math.max(1, start) / Math.clamp(part, 1, 100));
+    int end = from.get(style + 1);
+    return Math.clamp(Math.round(end - 0.5 - part * (end - start) / 100), start, end - 1);
   }
 
   private static int known(Integer edits) {

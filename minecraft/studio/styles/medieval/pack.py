@@ -1,5 +1,6 @@
 """pack.py : each finished house as blocks and labels for the editor: pk/H.run, pk/H.marks"""
 import os,collections,subprocess,sys
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import late
 os.makedirs('pk',exist_ok=True)
 SMALL=('bothy','loft','gable','turret','inn')  # drawn here, as the list of scripts to run first is not the style's own
 HERE=os.path.dirname(os.path.abspath(__file__)); draw=lambda s,*a:subprocess.Popen([sys.executable,f'{HERE}/{s}.py',*a])
@@ -17,12 +18,12 @@ def backs(B):
             if n not in out and all(a<=n[i]<=z for i,(a,z) in enumerate(box)) and not(n in B and airy(B[n]) and 'oak_trapdoor[' not in B[n]) and n not in B: out.add(n); q.append(n)
     return sorted({(x-a,y,z-c) for (x,y,z),v in B.items() if v.startswith('dark_oak_stairs') and 'half=top' in v for a,c in((1,0),(-1,0),(0,1),(0,-1)) if (x+a,y,z+c) in out and (x-a,y,z-c) not in out and (x-a,y,z-c) not in B})
 EXTRA={'overgrowth','climbing weeds','fallen stones','moss','cobweb'}  # not there when new
-FALLS={'worn roof','roof boards','wall color','window','shutters','loose shutter','bars'}
+FALLS={'worn roof','wall color','window','shutters','loose shutter','bars'}
 def steady(B,L):
     """Whatever falls off a ruin, nothing may be left hanging: keeps just enough roof to hold up the rest, and lets go of small things that hang on a wall."""
     import heapq
     six=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)); near=lambda k:[tuple(k[i]+d[i] for i in range(3)) for d in six]
-    keep={'worn roof':'rafters','roof boards':'beams'}; low=min(k[1] for k in B); n=[0,0]
+    keep={'worn roof':'rafters'}; low=min(k[1] for k in B); n=[0,0]
     solid={k for k in B if L.get(k) not in EXTRA and 'leaves' not in B[k]}
     held=set()  # a whole floor rests on walls all round, and they never all go
     while True:
@@ -88,7 +89,6 @@ for h in (*'ghtkuvowl',*SMALL):
     steady(B,L)
     lo=[min(k[i] for k in B) for i in range(3)]; s=lambda k:' '.join(str(k[i]-lo[i]) for i in range(3))
     # whatever leans on something goes last, so nothing pops off
-    late=lambda v:any(t in v for t in('door','lantern','carpet','bars','cobweb','fence','wall','campfire'))
     open(f'pk/{h}.run','w').write(''.join(f'{s(k)} minecraft:{v}\n' for k,v in sorted(B.items(),key=lambda e:(late(e[1]),e[0][1]))))
     open(f'pk/{h}.marks','w').write(''.join(f'{s(k)} {l}\n' for k,l in L.items()))
     if os.path.exists(h+'.grow'):

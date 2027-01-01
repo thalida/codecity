@@ -1,8 +1,7 @@
 """s.py : the vine wall. A dark block whose whole front is one tall lit panel, with three vines of crystal and hologram climbing it. Two floors repeat."""
 from nkit import *
-import random
 from br4 import shell,lit,room
-from p4 import panelbay,glowbay,slotbay,ribs,pane,WIN
+from p4 import panelbay,slotbay,ribs,pane
 def screen(f,wide=3,deep=1):
     b=B(); W=7+6*wide; D=20+6*deep; T=4*f; b.box(-1,-1,-1,W+1,-1,D+4,BASE)
     F,K,R,L=shell(b,0,W,0,D,0,f,FR)

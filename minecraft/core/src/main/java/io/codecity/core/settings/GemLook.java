@@ -56,13 +56,6 @@ public record GemLook(
     return blend(from, to, step - Math.floor(step));
   }
 
-  /** Its sides' colors one after the other, whether or not its light goes through them. */
-  public int across(double share) {
-    double step = Math.clamp(share, 0, 1) * (faces.size() - 1);
-    int from = (int) step;
-    return blend(faces.get(from), faces.get(Math.min(from + 1, faces.size() - 1)), step - from);
-  }
-
   static int blend(int from, int to, double by) {
     int out = 0;
     for (int bit = 16; bit >= 0; bit -= 8) {

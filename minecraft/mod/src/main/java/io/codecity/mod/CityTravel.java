@@ -332,7 +332,7 @@ public final class CityTravel {
 
   /** Someone alone hears it only once, when the last of the others has left. */
   private static void tellFriends(ServerPlayer player, CodeCityMod.Services services) {
-    FriendsSent friends = isHere(player) ? FriendsSent.to(player) : new FriendsSent(List.of());
+    FriendsSent friends = FriendsSent.to(player);
     boolean any = !friends.friends().isEmpty();
     boolean had =
         any

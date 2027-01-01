@@ -19,9 +19,11 @@ class SwoopTest {
   @ValueSource(doubles = {0.3, 0.7})
   void isFastestAtTheBottomAndSlowestAtTheTop(double much) {
     Swoop swoop = new Swoop(much);
-    for (double turn = 0.1; turn < Math.PI; turn += 0.1)
-      assertTrue(swoop.pace(turn) < swoop.pace(turn - 0.1));
-    assertTrue(swoop.pace(0) > 1 && swoop.pace(Math.PI) < 1);
+    // The same distance takes ever longer on the way up.
+    for (double turn = 0.2; turn < Math.PI; turn += 0.1) {
+      double before = swoop.even(turn - 0.1);
+      assertTrue(swoop.even(turn) - before > before - swoop.even(turn - 0.2));
+    }
   }
 
   @ParameterizedTest

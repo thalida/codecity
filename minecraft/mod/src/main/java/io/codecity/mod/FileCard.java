@@ -14,7 +14,6 @@ import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import io.codecity.mod.pack.AirNames;
-import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -49,8 +48,8 @@ import net.minecraft.world.phys.Vec3;
  */
 @Environment(EnvType.CLIENT)
 public final class FileCard {
-  /** What a tree is called as its commit gets older, where the last is only for a full bar. */
   private static final List<String> CANOPY = List.of("Slim", "Medium", "Wide");
+  /** What a tree is called as its commit gets older, where the last is only for a full bar. */
   private static final List<String> GROWTH = List.of("Sapling", "Young", "Full grown");
   /** How big an allay is, evenly over the shares of commits that allays grow with. */
   private static final List<String> ALLAYS =
@@ -372,7 +371,7 @@ public final class FileCard {
                 era(eras, file.badge(), file.facts().edits(), null),
                 wear(
                     file.badge(), file.age(),
-                    FileFacts.untouched(file.facts().edited(), LocalDate.now())),
+                    FileFacts.untouched(file.facts().edited(), FileFacts.today())),
                 last)));
   }
 
@@ -392,7 +391,7 @@ public final class FileCard {
                 era(eras, s.looks().badge(), null, edits == null ? null : eras.average(edits)),
                 wear(
                     s.looks().badge(), s.looks().wear(),
-                    FileFacts.average(s.facts().usual(), LocalDate.now())))));
+                    FileFacts.average(s.facts().usual(), FileFacts.today())))));
   }
 
   /** What the gem's icon is drawn in. */
@@ -548,7 +547,7 @@ public final class FileCard {
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
-                why(FileFacts.age(tree.commit(), LocalDate.now()))),
+                why(FileFacts.age(tree.commit(), FileFacts.today()))),
             Card.Row.of(new Card.Bar(steps, tree.grown()))));
   }
 

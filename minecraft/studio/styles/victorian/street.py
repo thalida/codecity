@@ -1,7 +1,7 @@
 """The Victorian streets: red brick between stone kerbs, iron gas lamps, and brick and stone gates."""
 
 import vkit as V
-from kit import B, sl, st
+from kit import B
 from streets import city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, low_gate, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
 from vkit import sides
 

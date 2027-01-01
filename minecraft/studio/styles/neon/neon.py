@@ -1,7 +1,7 @@
-"""The neon pack: which buildings, labels and palettes. gen.py turns this into the pack's files."""
-import os,re,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import grown,EARLY,WORN,for_part; import boards,street
-HERE=os.path.dirname(os.path.abspath(__file__)); MORE={'name':'Aetherpunk','icon':'minecraft:amethyst_shard','color':'#b57bff','night':True,'beside':4,'air':[
+"""The neon pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
+import os,sys
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,colored,for_part,grown; import boards,street; from streets import lanterns
+MORE={'name':'Aetherpunk','icon':'minecraft:amethyst_shard','color':'#b57bff','night':True,'beside':4,'air':[
     {'particle': 'warped_spore', 'new': 0.3, 'old': 0},
     {'particle': 'glow', 'new': 0.06, 'old': 0},
     {'particle': 'crimson_spore', 'new': 0, 'old': 0.8},
@@ -48,10 +48,9 @@ R={**{k:street.ROWS[k] for k in('hologram','crystal','crystal tip','glow vines')
  'smoke':{50:['air']},'beacon':{100:['air']},'beacon block':{0:['amethyst_block'],100:C(('amethyst_block',50),('tuff',50))},
  'pot plants':{50:['dead_bush'],100:['air']},'potted plant':{0:['potted_open_eyeblossom'],50:['potted_fern'],100:C(('potted_dead_bush',40),('flower_pot',60))},
  'crate':{100:C(('barrel',40),('spruce_planks',25),('air',35))},
- 'lamp':{100:['air']},'switch':{100:['air']},'light tube':{100:['waxed_weathered_lightning_rod']},'machine':{100:['dispenser']},'cloth':{100:['air']},'green copper':{100:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',18),('air',12))}}
+ 'lamp':lanterns(),'switch':{100:['air']},'light tube':{100:['waxed_weathered_lightning_rod']},'machine':{100:['dispenser']},'cloth':{100:['air']},'green copper':{100:C(('waxed_oxidized_cut_copper',70),('dark_prismarine',18),('air',12))}}
 for c in ACC: R[c.replace('_',' ')+' paint']={50:C((c+'_concrete',70),(SOLID[c],30)),100:C((c+'_concrete',30),(SOLID[c],70))}
 LABELS=[k for k in R]
-HUES=['red','orange','yellow','green','lime','cyan','light_blue','blue','purple','magenta','pink']
 def marks(B):
     """Every block's label."""
     L={k:l for k,v in B.items() if (l:=BY.get(base(v))) and (l in R or l in('wall color','window'))}
@@ -63,7 +62,7 @@ if all(os.path.exists(f'pk/{n}.grow') for n in('plant_tall','racks','pod','slope
      'sky_bridges':big('branch',14),'vine_wall':big('screen',20),'towers':big('racks'),'towers_slim':big('racks_slim'),
      'pod':('pod',grown('pod',most=3)),'glass_slope':('slope',grown('slope',most=3)),'round_top':('rounded',grown('rounded')),'blade':('blade',grown('blade')),
      'hanging_garden':('garden',grown('garden',most=12)),'fin_hall':('hall',grown('hall',most=4))}
-def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},'walls':{c:{50:C((c+'_concrete',70),(WORN[c],30)),100:C((c+'_concrete',30),(WORN[c],62),('air',8))} for c in HUES},'windows':{c:{0:[c+'_stained_glass'],100:C((c+'_stained_glass',86),('air',14))} for c in HUES}}
+def like(**rows): return {'patch':3,'blocks':{**{k:dict(v) for k,v in R.items() if v},**{k.replace('_',' '):v for k,v in rows.items()}},**colored()}
 COOL={'magenta paint':'light blue paint','orange paint':'lime paint','red paint':'white paint','yellow paint':'white paint','pink light':'white light','warm light':'green light'}
 def cool(k,to):
     """One label taking on another's blocks, new and old."""

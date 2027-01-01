@@ -70,7 +70,7 @@ public class GrowPlots {
             new Wanted(
                 Integer.parseInt(j[3]), Integer.parseInt(j[2]), j[5], Integer.parseInt(j[4]),
                 number);
-        Optional<String> palette = j.length > 7 ? pack.palette(file) : Optional.of(j[6]);
+        Optional<String> palette = j.length > 7 ? palette(pack, file) : Optional.of(j[6]);
         if (!pack.fitting(file).contains(j[1])) {
           bad.add(job + " does not fit, only " + fits(pack, j[1]));
           continue;
@@ -99,6 +99,11 @@ public class GrowPlots {
     }
     String json = Files.readString(from.resolve("codecity/pack").resolve(id + ".json"));
     return new BuildingPack(all, PackDraft.read(json));
+  }
+
+  /** One from anywhere in the era, so what only its first or last files get is looked at too. */
+  private static Optional<String> palette(BuildingPack pack, Wanted w) {
+    return pack.palette(w.file(), w.file() % 101);
   }
 
   /** The floors a building can have on each plot. */
@@ -153,9 +158,10 @@ public class GrowPlots {
               return fits.stream()
                   .flatMap(
                       b -> {
-                        Made built = pack.make(young, b, pack.palette(file), builder);
+                        Optional<String> palette = palette(pack, file);
+                        Made built = pack.make(young, b, palette, builder);
                         Made made =
-                            s[2] == 0 ? built : pack.make(file, b, pack.palette(file), builder);
+                            s[2] == 0 ? built : pack.make(file, b, palette, builder);
                         return Check.plot(made, built).stream().map(w -> b + size + ": " + w);
                       });
             })

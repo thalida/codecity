@@ -7,7 +7,7 @@ import io.codecity.core.render.BlockRect;
  * A file's building in blocks. An empty file is a lot: ground, with no height.
  *
  * @param color one of {@link BuildingColors#families}
- * @param age how long since the last edit, from 0 (just now) towards 100
+ * @param age how worn it is, from 0 (as new) to 100
  */
 public record CityBuilding(
     String path,
@@ -22,6 +22,6 @@ public record CityBuilding(
 
   /** The rough shape that stands in when no pack can make a building for a file. */
   public String wall() {
-    return BuildingColors.ofFamily(color, ColorStep.of(1 - age / 100));
+    return BuildingColors.ofFamily(color, ColorStep.of(WearWords.of(age)));
   }
 }

@@ -56,7 +56,7 @@ public record TreeLook(
   /** How big the commit of a tree this wide is, from 0 to 1. */
   public double share(double grown, double width) {
     double full = width / (youngWidth + (1 - youngWidth) * grown);
-    return wide == narrow ? 0 : Math.clamp((full - narrow) / (wide - narrow), 0, 1);
+    return wide == narrow ? 0.5 : Math.clamp((full - narrow) / (wide - narrow), 0, 1);
   }
 
   /** The shape of one tree, which is like its season's in its own way. */

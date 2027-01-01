@@ -63,13 +63,11 @@
     "window light",
     "cobweb",
     "creeping bush",
-    "old lamp",
     "bush tips",
     "mossy chimney",
     "mossy porch floor",
     "mossy path",
     "mossy trim",
-    "mossy post",
     "mossy corner stone",
     "mossy base",
     "mossy roof",
@@ -112,10 +110,6 @@
     "gate copper",
     "gate iron",
     "gate glass",
-    "gate window",
-    "crystal",
-    "crystal tip",
-    "tame vines",
     "bed",
     "potted",
     "bed plants",
@@ -1911,25 +1905,6 @@
             }
           ]
         },
-        "gate window": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "shroomlight",
-              "percent": 50
-            },
-            {
-              "block": "spruce_planks",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
         "bed": {},
         "potted": {
           "patch": 1,
@@ -2581,35 +2556,6 @@
             }
           ]
         },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "bush tips": {
           "0": [
             {
@@ -2798,50 +2744,6 @@
             },
             {
               "block": "diorite",
-              "percent": 9
-            },
-            {
-              "block": "moss_block",
-              "percent": 72
-            }
-          ]
-        },
-        "mossy post": {
-          "0": [
-            {
-              "block": "polished_calcite_wall",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_calcite_wall",
-              "percent": 44
-            },
-            {
-              "block": "diorite_wall",
-              "percent": 11
-            },
-            {
-              "block": "moss_block",
-              "percent": 41
-            },
-            {
-              "block": "andesite_wall",
-              "percent": 4
-            }
-          ],
-          "100": [
-            {
-              "block": "polished_calcite_wall",
-              "percent": 10
-            },
-            {
-              "block": "diorite_wall",
-              "percent": 9
-            },
-            {
-              "block": "andesite_wall",
               "percent": 9
             },
             {
@@ -5630,25 +5532,6 @@
             }
           ]
         },
-        "gate window": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "shroomlight",
-              "percent": 50
-            },
-            {
-              "block": "spruce_planks",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
         "bed": {},
         "potted": {
           "patch": 1,
@@ -6300,35 +6183,6 @@
             }
           ]
         },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "bush tips": {
           "0": [
             {
@@ -6522,42 +6376,6 @@
             {
               "block": "moss_block",
               "percent": 72
-            }
-          ]
-        },
-        "mossy post": {
-          "0": [
-            {
-              "block": "sandstone_wall",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "sandstone_wall",
-              "percent": 45
-            },
-            {
-              "block": "end_stone_brick_wall",
-              "percent": 11
-            },
-            {
-              "block": "moss_block",
-              "percent": 44
-            }
-          ],
-          "100": [
-            {
-              "block": "sandstone_wall",
-              "percent": 10
-            },
-            {
-              "block": "end_stone_brick_wall",
-              "percent": 13
-            },
-            {
-              "block": "moss_block",
-              "percent": 77
             }
           ]
         },
@@ -9368,25 +9186,6 @@
             }
           ]
         },
-        "gate window": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "shroomlight",
-              "percent": 50
-            },
-            {
-              "block": "spruce_planks",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
         "bed": {},
         "potted": {
           "patch": 1,
@@ -10036,35 +9835,6 @@
             }
           ]
         },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "bush tips": {
           "0": [
             {
@@ -10229,50 +9999,6 @@
             },
             {
               "block": "diorite",
-              "percent": 9
-            },
-            {
-              "block": "moss_block",
-              "percent": 72
-            }
-          ]
-        },
-        "mossy post": {
-          "0": [
-            {
-              "block": "polished_calcite_wall",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_calcite_wall",
-              "percent": 44
-            },
-            {
-              "block": "diorite_wall",
-              "percent": 11
-            },
-            {
-              "block": "moss_block",
-              "percent": 41
-            },
-            {
-              "block": "andesite_wall",
-              "percent": 4
-            }
-          ],
-          "100": [
-            {
-              "block": "polished_calcite_wall",
-              "percent": 10
-            },
-            {
-              "block": "diorite_wall",
-              "percent": 9
-            },
-            {
-              "block": "andesite_wall",
               "percent": 9
             },
             {
@@ -13039,25 +12765,6 @@
             }
           ]
         },
-        "gate window": {
-          "patch": 1,
-          "50": [
-            {
-              "block": "shroomlight",
-              "percent": 50
-            },
-            {
-              "block": "spruce_planks",
-              "percent": 50
-            }
-          ],
-          "100": [
-            {
-              "block": "dark_oak_planks",
-              "percent": 100
-            }
-          ]
-        },
         "bed": {},
         "potted": {
           "patch": 1,
@@ -13709,35 +13416,6 @@
             }
           ]
         },
-        "old lamp": {
-          "patch": 1,
-          "0": [
-            {
-              "block": "lantern",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "lantern",
-              "percent": 30
-            },
-            {
-              "block": "soul_lantern",
-              "percent": 45
-            },
-            {
-              "block": "air",
-              "percent": 25
-            }
-          ],
-          "100": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
         "bush tips": {
           "0": [
             {
@@ -13926,50 +13604,6 @@
             },
             {
               "block": "diorite",
-              "percent": 9
-            },
-            {
-              "block": "moss_block",
-              "percent": 72
-            }
-          ]
-        },
-        "mossy post": {
-          "0": [
-            {
-              "block": "polished_blackstone_wall",
-              "percent": 100
-            }
-          ],
-          "50": [
-            {
-              "block": "polished_blackstone_wall",
-              "percent": 44
-            },
-            {
-              "block": "polished_blackstone_brick_wall",
-              "percent": 11
-            },
-            {
-              "block": "moss_block",
-              "percent": 41
-            },
-            {
-              "block": "blackstone_wall",
-              "percent": 4
-            }
-          ],
-          "100": [
-            {
-              "block": "polished_blackstone_wall",
-              "percent": 10
-            },
-            {
-              "block": "polished_blackstone_brick_wall",
-              "percent": 9
-            },
-            {
-              "block": "blackstone_wall",
               "percent": 9
             },
             {

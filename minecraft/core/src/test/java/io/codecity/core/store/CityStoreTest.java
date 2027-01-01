@@ -68,6 +68,16 @@ class CityStoreTest {
     }
   }
 
+  /** The atlas would show what the city was before it was rebuilt. */
+  @Test
+  void aRebuiltCityHasNoOldMap() throws IOException {
+    CityStore store = new CityStore(dir, Styles.NONE);
+    int number = store.save(loaded("x", "edge-files")).number();
+    store.saveMap(number, new byte[] {1});
+    store.save(loaded("x", "weighted-200"));
+    assertEquals(Optional.empty(), store.map(number));
+  }
+
   /** Building it again instead would move the streets of a world that's half explored. */
   @Test
   void aCitySavedBeforeStreetsHadNamesOpensWithThem() throws IOException {

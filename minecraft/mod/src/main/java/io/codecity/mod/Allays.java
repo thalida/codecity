@@ -36,6 +36,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
@@ -133,6 +134,8 @@ public final class Allays {
 
   static void start() {
     ClientPlayNetworking.registerGlobalReceiver(CityForest.TYPE, (sent, context) -> use(sent));
+    // Another world's cities have the same numbers.
+    ClientPlayConnectionEvents.DISCONNECT.register((connection, mc) -> mc.execute(Allays::forget));
     ClientTickEvents.END_CLIENT_TICK.register(mc -> Safely.run(PART, () -> look(mc)));
     LevelRenderEvents.COLLECT_SUBMITS.register(at -> Safely.run(PART, () -> draw(at)));
   }
@@ -186,8 +189,10 @@ public final class Allays {
     return known != null ? known : new Author(name, 0, Math.floorMod(name.hashCode(), 360));
   }
 
-  private static void use(CityForest now) {
-    forest = now;
+  private static void forget() {
+    forest = null;
+    trees = null;
+    called = null;
     near = List.of();
     rounds = Map.of();
     FLYERS.clear();
@@ -196,6 +201,11 @@ public final class Allays {
     SHAPE_OF.clear();
     STANDING.clear();
     PATHS.clear();
+  }
+
+  private static void use(CityForest now) {
+    forget();
+    forest = now;
     now.authors().forEach(a -> AUTHORS.put(a.name(), a));
     shapes = shapes();
     SHAPE_OF.putAll(AuthorShapes.of(now.authors(), shapes));
@@ -266,25 +276,6 @@ public final class Allays {
             some.stream()
                 .sorted(Comparator.comparingDouble(counts::get)).limit(look.among()).toList());
     rounds = all;
-    if (look.moves()) catchUp(look, Util.getMillis() / 1000.0, eye);
-  }
-
-  /** Brings those nobody can see to one of their trees near you, if they aren't at one in view. */
-  private static void catchUp(AllayLook look, double now, Entity eye) {
-    for (Flyer f : FLYERS.values()) {
-      List<CityForest.Standing> trees = rounds.getOrDefault(f.who, List.of());
-      boolean near = trees.contains(f.flight.tree());
-      if (near && isInView(f.at) || !isHidden(f.at, eye)) continue;
-      for (CityForest.Standing t : trees) {
-        Path path = path(f.who, t, look);
-        // From one tree behind you to another there is nothing to gain.
-        if (path == null || t.equals(f.flight.tree()) || near && !isInView(place(t))) continue;
-        Double even = hidden(path.loop, eye);
-        if (even == null) continue;
-        f.jump(t, path.loop, even, look, now, false);
-        break;
-      }
-    }
   }
 
   /** How someone flies around a tree, or null if nobody knows yet. */
@@ -315,11 +306,6 @@ public final class Allays {
   private static boolean isInView(Orbit.Place at) {
     Vec3 there = new Vec3(at.x(), at.y(), at.z());
     return view == null || view.isVisible(AABB.ofSize(there, ROOM, ROOM, ROOM));
-  }
-
-  private static Orbit.Place place(CityForest.Standing t) {
-    Vec3 at = middle(t);
-    return new Orbit.Place(at.x, at.y, at.z);
   }
 
   private static Vec3 middle(CityForest.Standing t) {
@@ -539,20 +525,27 @@ public final class Allays {
                 (p, quads) -> some.forEach(s -> square(p, quads, s, right, up))));
   }
 
-  /** Everyone whose trees are near has their allay here. Looking at one of them calls it there. */
+  /**
+   * Everyone whose trees are near has their allay here, at once if it was too far away to see. Closer
+   * ones fly on their own. Looking at a tree calls its people there.
+   */
   private static void gather(AllayLook look, double now, Vec3 eye) {
     FLYERS.values().removeIf(
         f -> !rounds.containsKey(f.who) && clear(look, f, eye) == 0 && f.trail.isEmpty());
     rounds.forEach(
         (who, trees) -> {
           Flyer f = FLYERS.get(who);
-          if (f != null && clear(look, f, eye) > 0) return;
+          if (f != null && (!look.moves() || clear(look, f, eye) > 0)) return;
           CityForest.Standing tree = STARTED.contains(who) ? trees.getFirst() : first(trees, look);
           Path path = path(who, tree, look);
-          if (path == null) return;
+          if (path == null || f != null && tree.equals(f.flight.tree())) return;
           STARTED.add(who);
           if (f == null) FLYERS.put(who, new Flyer(who, tree, path.loop, path.phase, now));
-          else f.jump(tree, path.loop, path.phase, look, now, false);
+          else {
+            // Out of your sight if there is such a spot, so it flies into it.
+            Double even = hidden(path.loop, Minecraft.getInstance().getCameraEntity());
+            f.jump(tree, path.loop, even == null ? path.phase : even, look, now, false);
+          }
         });
     // Looking past it for a moment doesn't call them back.
     if (called != null && Hover.of(called) == 0) called = null;

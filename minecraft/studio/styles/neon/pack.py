@@ -2,7 +2,8 @@
 import os,sys
 import shapes as G, neon
 from nkit import glow
-os.makedirs('pk',exist_ok=True); late=lambda v:any(t in v for t in('trapdoor','door','lantern[','_rod','banner','chain','_wall[','bars','torch','lever','potted','campfire'))
+from packing import late
+os.makedirs('pk',exist_ok=True)
 for n,(b,x,z,y,fl,most) in G.SRC.items():
     glow(b,room=0); lo,B=G.norm(b); L=neon.marks(B)
     open(f'pk/{n}.run','w').write(''.join('%d %d %d minecraft:%s\n'%(*k,v) for k,v in sorted(B.items(),key=lambda e:(late(e[1]),e[0][1]))))

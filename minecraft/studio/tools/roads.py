@@ -27,11 +27,12 @@ def dice(*at):
     return (h * 1540483477 & 0xFFFFFFFF) / 0xFFFFFFFF * 100
 
 
-def pick(row, age, x, z):
+def pick(row, age, x, z, patch, drawn):
     """What a label's row says is here, clumped about as the game does."""
-    patch = row.get("patch", 1)
-    ages = sorted((a for a in row if a != "patch"), key=int)
-    now = max((a for a in ages if int(a) <= int(age)), key=int, default=ages[0])
+    patch = row.get("patch", patch)
+    now = max((a for a in row if a.isdigit() and int(a) <= int(age)), key=int, default=None)
+    if now is None:
+        return drawn
     if patch > 1:
         # The nearest of some scattered points.
         cells = [(i, j) for i in range(x // patch - 1, x // patch + 2) for j in range(z // patch - 1, z // patch + 2)]
@@ -45,7 +46,7 @@ def pick(row, age, x, z):
     return c["block"].split("[")[0].split(":")[-1]
 
 
-def ground(style, piece, rows, age):
+def ground(style, piece, palette, age):
     """What lies on each spot of a road, and what lies on that. Its lamps and gate are left out."""
     d = nbt(gzip.decompress((SHIPPED / f"structure/{style}/{piece}.nbt").read_bytes()))
     names = [p["id"].split(":")[1] for p in d["palette"]]
@@ -58,8 +59,8 @@ def ground(style, piece, rows, age):
             for y in (0, 1):
                 at = x, y, z
                 label = labels.get(at)
-                ages = any(a != "patch" for a in rows.get(label, ()))
-                now = pick(rows[label], age, x, z) if ages else blocks.get(at, "air")
+                drawn = blocks.get(at, "air")
+                now = pick(palette["blocks"].get(label, {}), age, x, z, palette["patch"], drawn)
                 lies = now == "moss_carpet" or "litter" in now or now.endswith(("_petals", "_slab"))
                 if now not in ("air", "light") and (y == 0 or lies):
                     out.setdefault((x, z), []).append(now)
@@ -109,9 +110,9 @@ def main(out, styles):
     for asked in styles:
         style, _, wanted = asked.partition(":")
         palettes = json.loads((SHIPPED / f"codecity/pack/{style}.json").read_text())["palettes"]
-        rows = palettes[wanted or next(iter(palettes))]["blocks"]
+        palette = palettes[wanted or next(iter(palettes))]
         for piece in ROADS:
-            seen = [ground(style, piece, rows, age) for age in AGES]
+            seen = [ground(style, piece, palette, age) for age in AGES]
             print(f"{asked + '/' + piece:32}", *(f"{busy(*s, tops):6.1f}" for s in seen))
             roads.append((asked, seen))
     left, top, spots, last = GAP, GAP, [], None

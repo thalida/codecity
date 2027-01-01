@@ -165,6 +165,7 @@ public final class CityStore {
           zip.finish();
         });
     writeCity(number, build, city);
+    Files.deleteIfExists(file(number, MAP));
 
     Entry entry =
         new Entry(key, city.name(), number, build);

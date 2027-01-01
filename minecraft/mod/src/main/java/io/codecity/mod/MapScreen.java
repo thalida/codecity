@@ -10,7 +10,6 @@ import io.codecity.core.render.MapView;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -361,7 +360,7 @@ final class MapScreen extends Screen {
         icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
     if (of == null) return new Place("File", "", List.of(), List.of(), at, null, on);
     List<String> says = new ArrayList<>(List.of("/" + of.folder()));
-    String left = FileFacts.untouched(of.facts().edited(), LocalDate.now());
+    String left = FileFacts.untouched(of.facts().edited(), FileFacts.today());
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
     return new Place("File", of.file(), says, icons.findsAt(at), at, null, on);

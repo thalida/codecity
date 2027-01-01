@@ -1,5 +1,4 @@
 """What the small houses share: how their stone and timber is laid."""
-import random
 import arch2
 from roofs3 import *
 from grow import *

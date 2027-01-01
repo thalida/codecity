@@ -35,9 +35,8 @@ def stone(a, b, c, holes=0):
     return worn(a, (a, 68), (b, 32), gone=((a, 22), (b, 38), (c, 40 - holes), *([("air", holes)] if holes else [])))
 
 
-def look(rows, often=1):
-    """A palette: its rows, with walls and windows in every file color."""
-    blocks = {k: {a: c for a, c in ages.items() if c != [None]} for k, ages in rows.items()}
+def colored():
+    """Walls and windows in every file color, which age the same in every style."""
     walls = {
         c: {
             50: [(f"{c}_concrete", 70), (WORN[c], 30)],
@@ -46,10 +45,16 @@ def look(rows, often=1):
         for c in HUES
     }
     windows = {c: {0: [f"{c}_stained_glass"], 100: [(f"{c}_stained_glass", 86), ("air", 14)]} for c in HUES}
-    return {"patch": 3, "often": often, "blocks": blocks, "walls": walls, "windows": windows}
+    return {"walls": walls, "windows": windows}
 
 
-# Which part of its era a palette is for, from its newest files (0) to its oldest (100). They overlap, so one
+def look(rows, often=1):
+    """A palette: its rows, with walls and windows in every file color."""
+    blocks = {k: {a: c for a, c in ages.items() if c != [None]} for k, ages in rows.items()}
+    return {"patch": 3, "often": often, "blocks": blocks, **colored()}
+
+
+# Which part of its era a palette is for, from files about to leave it (0) to those that just got there (100). They overlap, so one
 # look gives way to the next bit by bit.
 EARLY, MIDDLE, LATE = (75, 100), (10, 90), (0, 25)
 

@@ -60,7 +60,7 @@ for h in sys.argv[1:]:
             x,y,z=k; l=M.get(k); a=big(*k); s=small(*k)
             r=random.Random(f'{h}{(x,z) if l=="plants" else k}').random(); old=age if r<age or age in(0,1) else 0
             if l=='frame': v=v.replace('dark_oak',fr)
-            elif l in('beams','roof boards'): v=v.replace('dark_oak',bm)
+            elif l=='beams': v=v.replace('dark_oak',bm)
             elif l=='wall color': v=f'{col}_terracotta' if col=='yellow' and h>'e' else f'{col}_wool' if not old or a<.5 else f'{col}_concrete'
             elif l in('roof','roof valley','worn roof','rafters'):
                 v=put(v,STONES['mc'] if old and l=='roof valley' and s>.3 else rf2 if a>(.5 if old else .6) else rf)

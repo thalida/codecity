@@ -89,6 +89,34 @@ public class CityFactoryTest {
         .formatted(path.substring(path.lastIndexOf('/') + 1), path, days);
   }
 
+  /** Git dates a moved file like a new one, and its card would say so while it looks worn. */
+  @Test
+  void aMovedFileKeepsTheDaysItWasWorkedOn() throws Exception {
+    String scan =
+        """
+        {"scanned_at": "2024-10-04T00:00:00Z", "tree": {"name": "r", "path": "r", "type": "directory",
+          "children": [{"name": "a.c", "path": "r/a.c", "type": "file", "extension": ".c", "size": 10,
+            "lines": 5, "edits": 2, "created": "2024-10-03T00:00:00Z",
+            "modified": "2024-10-03T00:00:00Z", "worked_on": [15000, 14000]}]}}""";
+    CityBuilding moved = city(ManifestParser.parse(new StringReader(scan))).buildings().getFirst();
+    assertEquals(15000, moved.facts().edited());
+    assertEquals(14000, moved.facts().created());
+    assertEquals(WearWords.OLD, WearWords.of(moved.age()));
+  }
+
+  /** A scan only has the last two parts of a longer address. */
+  @Test
+  void theMainStreetIsNamedLikeTheCity() throws Exception {
+    RepoAddress nested = RepoAddress.parse("https://gitlab.com/group/sub/repo", null);
+    City c =
+        CityFactory.build(
+            nested, Fixtures.manifest("edge-files"), SettingsLoader.worldLayout(), Fixtures.START,
+            SettingsLoader.paletteDefaults(), SettingsLoader.trees(), Styles.NONE);
+    CityStreet main = c.streets().stream().filter(CityStreet::root).findFirst().orElseThrow();
+    assertEquals(c.name(), main.name());
+    assertEquals("group/sub/repo", main.name());
+  }
+
   @Test
   void eachBuildingKnowsItsFilesIcon() {
     City c = city("edge-files");

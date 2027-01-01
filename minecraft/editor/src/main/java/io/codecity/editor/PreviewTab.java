@@ -3,6 +3,7 @@ package io.codecity.editor;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
+import io.codecity.core.city.Wear;
 import io.codecity.core.city.Picture;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Badge;
@@ -13,6 +14,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.StreetLook;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.mod.CityForest;
 import io.codecity.mod.CityIcons;
@@ -36,7 +38,7 @@ final class PreviewTab extends EditorScreen.Tab {
   /** What was asked for, so it's only built again when that changes. */
   private record Asked(
       PackState pack, Use use, Wanted file, BuildingPack.Ground ground, String building,
-      String palette, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
+      String palette, int part, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
 
   /** @param year one of each month, or else one of each age */
   private record AskedTrees(TreeLook look, Month month) {}
@@ -54,6 +56,7 @@ final class PreviewTab extends EditorScreen.Tab {
   private static int deep = USUAL;
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
+  private static int part = (int) Eras.MIDDLE;
   private static long file;
   private static Picture picture = Picture.NONE;
   /** Whether it glows as it does for someone looking at it. */
@@ -61,9 +64,13 @@ final class PreviewTab extends EditorScreen.Tab {
   /** Which light was asked for in which pack, until another one is opened. */
   private static Lit lit;
 
-  /** What the card says about a made-up file. */
-  private static FileFacts facts() {
-    return new FileFacts(120, 4096L, null, null, 19_000L, 20_000L, 0, 0, picture);
+  /** What the card says about a made-up file, which is as worn and as far as what's shown. */
+  private FileFacts facts() {
+    long edited =
+        FileFacts.today().toEpochDay() - Math.round(Wear.alone(age, SettingsLoader.worldPalette()));
+    Eras eras = eras().eras();
+    int weeks = eras.edits(Math.min(badge().at(), eras.from().size() - 1), part);
+    return new FileFacts(120, 4096L, null, null, edited, edited, weeks, weeks, picture);
   }
 
   /** The repo the pictures to try are from, and where they are in it. It has no font. */
@@ -197,7 +204,7 @@ final class PreviewTab extends EditorScreen.Tab {
     return new BlockRect((int) minX, (int) minZ, (int) maxX, (int) maxZ);
   }
 
-  private static FolderFacts folder() {
+  private FolderFacts folder() {
     FileFacts of = facts();
     return new FolderFacts(age, of.edited(), of.edited(), 24, 3);
   }
@@ -226,7 +233,7 @@ final class PreviewTab extends EditorScreen.Tab {
   }
 
   /** A billboard as long as a street, or as narrow as an alley, would be a strange first look. */
-  private static void use(Use now) {
+  static void use(Use now) {
     if (now == Use.BILLBOARD && use != now) wide = deep = BOARD;
     if (now == Use.EMPTY && use != now) wide = deep = USUAL;
     if (now == Use.PLAZA && use != now) {
@@ -234,6 +241,18 @@ final class PreviewTab extends EditorScreen.Tab {
       deep = Look.blocks(SettingsLoader.worldPlaza().depth());
     }
     use = now;
+  }
+
+  /** As worn and with a gate as high as a street with this card has in a city. */
+  private BuildingPack.Ground ground() {
+    StreetLook look = SettingsLoader.streetLook();
+    int high = use == Use.STREET ? look.arch(folder().files()) : Integer.MAX_VALUE;
+    double worn =
+        switch (use) {
+          case BUILDING, EMPTY, PLOT, DOORWAY, BILLBOARD -> age;
+          case STREET, MAIN, CROSSING, END, PLAZA, THING -> age * look.wear();
+        };
+    return new BuildingPack.Ground(wide, deep, worn, file, high);
   }
 
   /** Builds what's asked for, inside the sizes CodeCity gives files now. */
@@ -252,7 +271,7 @@ final class PreviewTab extends EditorScreen.Tab {
     Asked now =
         new Asked(
             s, use, new Wanted(plot, floors, color, age, file),
-            new BuildingPack.Ground(wide, deep, age, file), building, palette,
+            ground(), building, palette, part,
             Optional.of(new Workshop.OnWalls(path(""), facts().shape()))
                 .filter(p -> as.shows(picture)),
             as);
@@ -263,8 +282,8 @@ final class PreviewTab extends EditorScreen.Tab {
     ui.onServer(
         w -> {
           if (now.use == Use.BUILDING)
-            w.preview(id, now.file, now.building, now.palette, now.picture);
-          else w.preview(id, now.use, now.ground, now.building, now.palette);
+            w.preview(id, now.file, now.building, now.palette, now.part, now.picture);
+          else w.preview(id, now.use, now.ground, now.building, now.palette, now.part);
         });
   }
 
@@ -322,6 +341,7 @@ final class PreviewTab extends EditorScreen.Tab {
       y = number(use == Use.BILLBOARD ? "Height" : "Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
     }
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
+    y = number("Era left", part, 0, 100, n -> part = n, x + 6, y);
     if (use == Use.BUILDING) {
       y = colors(x, y + 4, w);
       y = pictures(x + 6, y + 4, w - 12);

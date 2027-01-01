@@ -1,13 +1,16 @@
 package io.codecity.core.city;
 
-/** How bright a building is painted, from how recently its file was edited. */
+/** How bright a building is painted, from how worn it looks. */
 public enum ColorStep {
   VIVID,
   MUTED,
   FADED;
 
-  static ColorStep of(double recency) {
-    if (recency >= 0.6) return VIVID;
-    return recency >= 0.25 ? MUTED : FADED;
+  static ColorStep of(WearWords worn) {
+    return switch (worn) {
+      case FRESH, LIGHT -> VIVID;
+      case WORN -> MUTED;
+      case OLD -> FADED;
+    };
   }
 }

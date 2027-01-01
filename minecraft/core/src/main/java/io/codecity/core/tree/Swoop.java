@@ -29,9 +29,4 @@ public record Swoop(double much) {
     for (int i = 0; i < TRIES; i++) turn -= (even(turn) - part) / (1 - much * Math.cos(turn));
     return whole + turn;
   }
-
-  /** How many times its usual speed it goes there. */
-  public double pace(double turn) {
-    return 1 / (1 - much * Math.cos(turn));
-  }
 }

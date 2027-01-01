@@ -2,9 +2,11 @@ package io.codecity.editor;
 
 import io.codecity.core.settings.WorldSettings;
 import io.codecity.core.settings.WorldSettings.Field;
+import io.codecity.mod.pack.Building.Use;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Month;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /** CodeCity's own settings: the sky, how big buildings get, and how streets are laid out. */
@@ -34,19 +36,36 @@ final class SettingsTab extends EditorScreen.Tab {
 
   @Override
   String hint() {
-    return "These are for every pack. Cities follow them the next time they're opened.";
+    return switch (open.group()) {
+      case "WATER", "POND", "PLAINS", "WILD", "UNDERSIDE", "FOREST" ->
+          "These are for every pack. To see all of what they do, open a city.";
+      default -> "These are for every pack. Cities follow them the next time they're opened.";
+    };
+  }
+
+  /** What shows the settings of a group best, or empty if anything does. */
+  private static Optional<Use> use(String group) {
+    return switch (group) {
+      case "START_GEM", "GEM" -> Optional.of(Use.MAIN);
+      case "STREET_LOOK", "STREET_NAMES", "STREET_TIERS" -> Optional.of(Use.STREET);
+      case "PLAZA" -> Optional.of(Use.PLAZA);
+      default -> Optional.empty();
+    };
   }
 
   @Override
   void draw() {
     switch (open.group()) {
-      case "TREES", "FOREST", "TREE_LIGHT", "TREE_LITTER", "FIREFLIES", "ALLAYS", "YOUNG_TREES",
+      case "TREES", "FOREST", "TREE_LIGHT", "FIREFLIES", "ALLAYS", "YOUNG_TREES",
           "SUMMER_TREES" -> ui.preview.askTrees(Month.JULY);
       case "WINTER_TREES" -> ui.preview.askTrees(Month.JANUARY);
       case "SPRING_TREES" -> ui.preview.askTrees(Month.APRIL);
       case "FALL_TREES" -> ui.preview.askTrees(Month.OCTOBER);
-      case "LEAVES", "TREE_WOOD" -> ui.preview.askTrees(null);
-      default -> ui.preview.ask();
+      case "LEAVES", "TREE_WOOD", "TREE_LITTER" -> ui.preview.askTrees(null);
+      default -> {
+        use(open.group()).ifPresent(PreviewTab::use);
+        ui.preview.ask();
+      }
     }
     int x = 0;
     int top = EditorScreen.TOP;

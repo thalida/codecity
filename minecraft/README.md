@@ -70,7 +70,7 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 - Pick another one while a city is loading and you go there instead. Close the atlas and you go nowhere.
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
-- Press M in a city to see all of it on a map as big as the screen, also while you fly. Scroll to zoom,
+- Press M in a city for a map as big as the screen, also while you fly. It opens around you. Scroll to zoom,
   drag to move, and it always opens around you. Click a building, tree, street or the portal
   to go there. It marks the oldest, longest, biggest and most edited file, the newest edit, the biggest, freshest
   and stalest folder, the oldest, newest and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
@@ -236,8 +236,7 @@ nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
 (`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`),
 going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`), and dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on worn streets,
-thicker the more worn they are. `CityLife` ranks a city's streets by how long they were left alone:
-the newest hum, and forgotten ones creak and drip (`StreetSounds`, with the sounds in
+thicker the more worn they are. Fresh streets hum, and very worn ones creak and drip (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
 for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
 Lamps glow in the color a pack gives them (`light`).
@@ -261,7 +260,7 @@ and something that is more than one of them has one pin and lists them all (`Dis
 game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, circles it and flies on to the
 closest it hasn't been to (`Flight`, `Loop` and `Trip`), but only among the few of its trees closest to you, so it keeps up as you walk. When you look at a tree, everyone who worked on
 its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
-flew. One you can't see is at once at the nearest of its person's trees. One you can see always flies. Every tree has a few sparkles in the colors of its authors, and many more while their
+flew. One too far away to see is at once at one of its person's trees near you. One near you always flies, even from behind. Every tree has a few sparkles in the colors of its authors, and many more while their
 allays are there. The `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
@@ -270,7 +269,7 @@ near a player and takes them away again, so none are ever saved. They keep a blo
 **The forest** (`Forest`) has a tree for every commit, beside the street of the folder it was mostly about,
 newest closest. Commits about no folder line the main street. Those about folders that are gone are the old
 forest (`OldForest`): groves all the way around the city, with a stretch for each old main folder that is as long as it has
-commits. A tree's season picks its leaves and one of three woods, its age how tall and its files how wide it is.
+commits. A tree's month picks its leaves, its season one of three woods, its age how tall and its files how wide it is.
 Its commit makes it differ a little from all others (`TreeForm.varied`): how bent, how thick, where its branches sit.
 
 **Snow** on winter trees never melts beside a lamp (`SnowMixin`), as no new snow ever falls.
@@ -294,7 +293,7 @@ the last, and `CityLoader` stops a load nobody waits for. Suggestions come from 
 each player's own game with what they typed and nothing else, and never for a link. GitHub answers 10 times a minute, so
 nothing is asked twice, and there are none for a while after that. The `LOBBY` settings can turn them off.
 
-**A city's map** is lent to whoever is in it. M shows all of the city (`MapScreen`), drawn like in the atlas and only anew
+**A city's map** is lent to whoever is in it. M opens one as big as the screen around you (`MapScreen`), drawn like in the atlas and only anew
 when it's zoomed or moved, with everyone's place on top. It works like popular map mods: the left button drags, the wheel
 zooms to the mouse, and a press that hardly moves is a click, if the mouse also stays there for a moment after it. While it's dragged, the mouse is read again right before
 it's drawn, and the cursor is drawn with the map, so neither can get ahead of the other (`LiveMouse`). Pins always point to the real spot, so close ones cover each other.
