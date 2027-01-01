@@ -5,7 +5,7 @@ sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); B
 from backs import plain
 from nbt import state,tag
 from packing import Ints
-from ruins import BAND,CRUMBLES,DIMS,DOWN,EARTH,FALLS,FAR,GREEN,GREEN_ROAD,LIGHTS,MOSSY,OVERGROWN,THIN,UP,WEBS,WEB_ROOM
+from ruins import BAND,CLIMBS,CLUMP,CRUMBLES,DIMS,DOWN,DRY,EARTH,FALLING,FALLS,FAR,GREEN,GREEN_ROAD,HANGS,LEAVES,LIGHTS,MOSSY,NOOK,OVERGROWN,RISING,THICK,THIN,TIPS,UP,WEBS,WEB_ROOM
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
@@ -92,15 +92,15 @@ def bushes(B,M,out,street):
     def creep(x,y,z,step,n):
         for i in range(n):
             if not free(x,y+i*step,z) or not held(x,y+i*step,z): break
-            new.setdefault((x,y+i*step,z),'creeping bush' if i<=n//3 else 'bush tips')
+            new.setdefault((x,y+i*step,z),'creeping bush' if i<=n//TIPS else 'bush tips')
     for x in range(size[0]+1):
         for z in range(size[2]+1):
-            clump=(x//4,z//4); each=scattered((x,z,'long'))
-            if scattered((*clump,'up'))<UP: creep(x,street,z,1,1+round(5*each*scattered((*clump,'high'))+each))
+            clump=(x//CLUMP,z//CLUMP); each=scattered((x,z,'long'))
+            if scattered((*clump,'up'))<UP: creep(x,street,z,1,1+round(CLIMBS*each*scattered((*clump,'high'))+each))
             if scattered((*clump,'down'))<DOWN:  # from as high as a wall beside it goes, or right under the eaves
                 y=max((min(tops[c],tops.get((x,z),size[1]+1)-1) for c in((x+a,z+b) for a,_,b in SIDES if a or b) if c in tops),default=0)
                 while y>street+3 and not (free(x,y,z) and held(x,y,z)): y-=1
-                if y>street+3: creep(x,y,z,-1,2+round(7*each*scattered((*clump,'low'))))
+                if y>street+3: creep(x,y,z,-1,2+round(HANGS*each*scattered((*clump,'low'))))
     for k,l in new.items(): B[k]=leaf; M[k]=l
     ring=lambda ks:{(k[0]+a,k[1]+b,k[2]+c) for k in ks for a,b,c in SIDES}
     close=ring(new); green=0
@@ -133,18 +133,18 @@ def growth(B,M,out,street):
             if k in cost: continue
             cost[k]=spent; was=isgreen(k); l=M.get(k); to='mossy wall' if l=='wall color' else 'mossy '+l if l in MOSS else None
             if to: M[k]=to; green+=1
-            if spent<=far*.55:
+            if spent<=far*LEAVES:
                 for c in ring(k):
                     if c in B or c not in out or c in doors or c[1]<street or not all(0<=n<=most for n,most in zip(c,size)) or any(M.get(o)=='window' for o in ring(c)): continue
                     beside=[o for o in ring(c) if o in skin and o!=k and not isgreen(o)]
-                    B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*.25 else 'bush tips'; new+=1
+                    B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*THICK else 'bush tips'; new+=1
                     for o in beside:
                         for other in of[o]: have[other]+=1
             if not was and isgreen(k):
                 for other in of[k]: have[other]+=1
             for a,b,c in near:
-                to=(k[0]+a,k[1]+b,k[2]+c); step=(1.3 if b>0 else .9) if low else (.7 if b<0 else 3 if b>0 else 1.2)
-                if to in skin and to not in cost and (then:=spent+step*(.6+scattered((to,'dry'))))<=far: heapq.heappush(todo,(then,to))
+                to=(k[0]+a,k[1]+b,k[2]+c); step=(RISING if low else FALLING)[(b>0)-(b<0)]
+                if to in skin and to not in cost and (then:=spent+step*(DRY+scattered((to,'dry'))))<=far: heapq.heappush(todo,(then,to))
     for part,ks in sorted(parts.items()):
         ground=lambda k:k[1]<=street+1
         damp=[k for k in ks if ground(k) or (above:=(k[0],k[1]+1,k[2])) in out and above not in B]
@@ -167,7 +167,7 @@ def webs(B,M,out,street,grow):
         walls=sum(any(holds((x+a*i,y,z+c*i)) for i in(1,-1)) for a,c in((1,0),(0,1)))
         above=holds((x,y+1,z)) and M.get((x,y+1,z)) not in goes; below=holds((x,y-1,z))
         # Whole bunches come first, a few spots short of full, so there is clear wall between them.
-        if (walls or above or below) and scattered(k)<WEB_ROOM: spots.append((scattered((x//4,y//4,z//4,'web'))/(1+2*(walls>1)+2*above+(walls>0 and (below or y==street))),k))
+        if (walls or above or below) and scattered(k)<WEB_ROOM: spots.append((scattered((x//CLUMP,y//CLUMP,z//CLUMP,'web'))/(1+NOOK*(walls>1)+NOOK*above+(walls>0 and (below or y==street))),k))
     new=[k for _,k in sorted(spots)[:round(len(spots)/WEB_ROOM*WEBS/100)]]
     for k in new: B[k]='minecraft:cobweb'; M[k]='cobweb'
     return len(new),'cobwebs'

@@ -27,3 +27,10 @@ DOWN,UP=.22,.32  # how much of the roof edge and of the ground beside the walls 
 GREEN,BAND=.42,12  # how much of every wall is overgrown in the end, in each stretch so many blocks high
 FAR=(3,11)  # how far one growth gets
 WEB_ROOM,THIN=.7,.5  # how full a bunch of cobwebs is, and the tip of a bush
+CLUMP=4  # how many blocks across a clump of bushes or a bunch of cobwebs is
+CLIMBS,HANGS,TIPS=5,7,3  # the most a bush climbs and hangs, and which part of it, one in so many, is thick
+LEAVES,THICK=.55,.25  # how much of a growth has leaves over its moss, and how much of it thick ones
+# How hard it is for growth to go level, up and down: one from the ground, and one that comes down from a ledge.
+RISING,FALLING={0:.9,1:1.3,-1:.9},{0:1.2,1:3,-1:.7}
+DRY=.6  # how much harder it gets where the wall is dry, next to how uneven that is
+NOOK=2  # how much sooner a corner or a ledge gets a cobweb
