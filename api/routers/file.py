@@ -18,7 +18,8 @@ revalidating each on its own.
 
 GET /api/fingerprint is a sibling, not a plural: it returns a byte-pattern image
 computed here, so raw binary never leaves the machine. GET /api/glyph is another:
-a letter drawn in a font file, for clients that can't load the font themselves.
+a letter drawn in a font file, for clients that can't load the font themselves,
+and GET /api/svg the picture an SVG is, for those that can't draw one.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
-from api.core.config import MAX_FILE_BYTES, MAX_FONT_BYTES
+from api.core.config import MAX_FILE_BYTES, MAX_FONT_BYTES, MAX_SVG_BYTES
 from api.models.responses import (
     ContentPendingResponse,
     FileTooLargeResponse,
@@ -49,6 +50,7 @@ from api.git import (
 )
 from api.utils.media import is_media
 from api.utils.shas import is_object_sha
+from api.utils.svgpicture import svg_png
 
 router = APIRouter(prefix="/api", tags=["file"])
 
@@ -255,6 +257,47 @@ def get_glyph(
     return _png(png, versioned=bool(mtime))
 
 
+@router.get(
+    "/svg",
+    responses={
+        202: {
+            "model": ContentPendingResponse,
+            "description": "Content not downloaded yet; retry later.",
+        },
+        413: {"model": FileTooLargeResponse},
+        415: {"description": "Not an SVG this server can draw."},
+    },
+)
+def get_svg(
+    src: str = Query(..., description="The manifest's `src`: which repo to read from"),
+    branch: str | None = Query(
+        None, description="The manifest's `branch`, as it was passed to /api/manifest"
+    ),
+    path: str = Query(..., description="Path relative to that repo's root"),
+    mtime: str | None = Query(
+        None, description="Version marker; never read, only cached against"
+    ),
+) -> Response:
+    """An SVG drawn as a PNG in its own shape and colors, on a clear background.
+    Resolved exactly like GET /api/file. Nothing it links to is loaded."""
+    target = _resolve(src, branch, path).path
+    if not target.is_file():
+        raise HTTPException(404, "not a file")
+
+    try:
+        st = target.stat()
+        if st.st_size > MAX_SVG_BYTES:
+            return _too_large(st.st_size, MAX_SVG_BYTES)
+        png = _svg_png(str(target), st.st_mtime, st.st_size)
+    except OSError:
+        raise HTTPException(404, "not readable")
+    if png is BlobUnavailable.PENDING:
+        return _pending(_PENDING_WORKING_TREE)
+    if not isinstance(png, bytes):
+        raise HTTPException(415, "not an SVG this server can draw")
+    return _png(png, versioned=bool(mtime))
+
+
 def _png(png: bytes, *, versioned: bool) -> Response:
     # Content-Encoding set so GZipMiddleware skips it: a PNG is already deflated.
     return Response(
@@ -299,3 +342,12 @@ def _glyph_png(path: str, mtime: float, size: int) -> bytes | BlobUnavailable | 
     if is_lfs_pointer(data):
         return BlobUnavailable.PENDING
     return glyph_png(data)
+
+
+@lru_cache(maxsize=512)
+def _svg_png(path: str, mtime: float, size: int) -> bytes | BlobUnavailable | None:
+    """An SVG's picture, memoized like _glyph_png, one that can't be drawn too."""
+    data = Path(path).read_bytes()
+    if is_lfs_pointer(data):
+        return BlobUnavailable.PENDING
+    return svg_png(data)

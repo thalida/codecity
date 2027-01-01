@@ -116,6 +116,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Svg
+         * @description An SVG drawn as a PNG in its own shape and colors, on a clear background.
+         *     Resolved exactly like GET /api/file. Nothing it links to is loaded.
+         */
+        get: operations["get_svg_api_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/commit": {
         parameters: {
             query?: never;
@@ -1105,6 +1126,69 @@ export interface operations {
                 };
             };
             /** @description Not a font this server can draw. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_svg_api_svg_get: {
+        parameters: {
+            query: {
+                /** @description The manifest's `src`: which repo to read from */
+                src: string;
+                /** @description The manifest's `branch`, as it was passed to /api/manifest */
+                branch?: string | null;
+                /** @description Path relative to that repo's root */
+                path: string;
+                /** @description Version marker; never read, only cached against */
+                mtime?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Content not downloaded yet; retry later. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentPendingResponse"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileTooLargeResponse"];
+                };
+            };
+            /** @description Not an SVG this server can draw. */
             415: {
                 headers: {
                     [name: string]: unknown;

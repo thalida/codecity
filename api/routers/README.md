@@ -8,7 +8,7 @@ catch-all that owns every non-`/api` path and must come last.
 | ------------- | ------------------------------------------------------------------ |
 | `manifest.py` | `/api/manifest`, `/api/manifest/signature`, `/api/manifest/cached` |
 | `timeline.py` | `/api/timeline`                                                    |
-| `file.py`     | `/api/file`, `/api/fingerprint`, `/api/glyph`                      |
+| `file.py`     | `/api/file`, `/api/fingerprint`, `/api/glyph`, `/api/svg`           |
 | `commit.py`   | `/api/commit`                                                      |
 | `branches.py` | `/api/branches`                                                    |
 | `meta.py`     | `/api/health`, `/api/config`, `/api/discover`                      |
@@ -112,6 +112,12 @@ server, only a generated image of the byte pattern in a file's head.
 kind of white-on-transparent PNG. The web app loads the font itself; this is for
 clients that can't, like the Minecraft mod. A file that isn't a drawable font
 answers `415`, and the client falls back to the fingerprint.
+
+`/api/svg` is the same for an SVG: the drawing itself as a PNG, 512 pixels on its
+longer side. An SVG comes from a stranger, so every link out of it is removed
+before it is drawn, in a process of its own with a limit on time and memory. What
+can't be drawn answers `415`. An animated one is a still of its start, and text
+needs a font the server has (`fonts-dejavu-core` in the image).
 
 Content that isn't downloaded yet (a git-lfs pointer, a blob a partial clone
 hasn't backfilled) answers `202` with the reason, never `404`. A repo mid-fetch
