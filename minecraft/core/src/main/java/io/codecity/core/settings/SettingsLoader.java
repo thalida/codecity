@@ -921,12 +921,8 @@ public final class SettingsLoader {
   public static StreetLook streetLook() {
     String group = "STREET_LOOK";
     return new StreetLook(
-        (int) number(world, group, "LAMP_ROOM"),
-        (int) number(world, group, "THINGS_ROOM"),
-        (int) number(world, group, "THINGS_BESIDE"),
+        number(world, group, "BUSY") / 100,
         (int) number(world, group, "CLEAR_WAY"),
-        (int) number(world, group, "THINGS_TRIES"),
-        (int) number(world, group, "ENTRANCE_ROOM"),
         (int) number(world, group, "DOOR_ROOM"),
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean(),

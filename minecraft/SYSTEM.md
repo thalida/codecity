@@ -219,7 +219,7 @@ value? Only a real choice about all cities gets a place in the editor.
 - **Everywhere:** What shows (table), Shown at once, Seen from, Fading, Brightness with shaders
 - **Buildings:** Tallest building, Widest building, Full size at, Space between, Picture pixels
 - **Wear and styles:** Years to a full ruin, Edits to fix a ruin, Wear starts slowly, Words for wear (table), Weeks to the newest style
-- **Streets:** Street widths, Arch height, Room between lamps and things, Sparks and leaves in the air, Street fog, Street sounds
+- **Streets:** Street widths, Arch height, Busy streets, Sparks and leaves in the air, Street fog, Street sounds
 - **Gem and city name:** Gem shape, Gem colors (table), Gem size, Gem glow, Gem speed, City name size
 - **Names, icons and cards:** Icon size, Name size, Card lines (table), Card colors (table), Card size, Card distance, Card place
 - **Maps:** Map distance, Map names and icons, Landmarks (table), Map colors (table)

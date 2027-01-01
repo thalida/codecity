@@ -12,6 +12,7 @@ import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
+import io.codecity.core.settings.WorldSettings;
 import io.codecity.mod.pack.AirNames;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
@@ -434,6 +435,52 @@ public class CityBuildingsGameTest {
     }
     t.assertTrue(rows > 0, "no streets");
     t.succeed();
+  }
+
+  /** Bushes grow in the road and posts mark each door, however busy a street is. */
+  @GameTest
+  public void aStreetIsAsBusyAsAsked(GameTestHelper t) {
+    City city = TestCities.build("whole", "weighted-200");
+    Packs packs = packs(t);
+    var gates = CityStreets.gates(city, packs);
+    int last = 0;
+    for (int busy : new int[] {0, 5, 18, 50}) {
+      var laid = streets(t, city, packs, busy);
+      int stands = 0;
+      for (StreetPlan p : StreetPlan.of(city)) {
+        Turned road = new Turned(p.road(), p.entrance());
+        int gate = new Turned(gates.get(p.street().path()), p.entrance()).deep();
+        for (int z = END; z < road.deep() - gate; z++)
+          for (int x = 0; x < road.wide(); x++) {
+            var state = laid.get(road.place(new BlockPos(x, CityBuildings.STREET, z)));
+            if (!CityStreets.stops(state) || BuildingPack.low(state)) continue;
+            stands++;
+            boolean curb = x == 0 || x == road.wide() - 1;
+            t.assertTrue(
+                busy > 0 || curb || state.is(Blocks.AZALEA), state + " on an empty street");
+          }
+      }
+      t.assertTrue(stands > last, "Nothing more at " + busy + ": " + stands + " after " + last);
+      last = stands;
+    }
+    t.succeed();
+  }
+
+  /** What is on the streets of a city when its settings ask for them to be this busy. */
+  private static Map<BlockPos, BlockState> streets(
+      GameTestHelper t, City city, Packs packs, int busy) {
+    var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
+    WorldSettings settings = WorldSettings.shipped();
+    settings.set(new WorldSettings.Field("STREET_LOOK", "BUSY"), busy);
+    Map<BlockPos, BlockState> laid = new HashMap<>();
+    try {
+      settings.use();
+      CityDrawing.of(city, packs, new Builder(blocks), t.getLevel().registryAccess())
+          .streets().all().forEach(s -> laid.put(s.at(), s.state()));
+    } finally {
+      WorldSettings.shipped().use();
+    }
+    return laid;
   }
 
   /** The old go to what was left alone the longest, all others to what was edited last. */

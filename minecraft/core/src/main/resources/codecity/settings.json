@@ -337,11 +337,9 @@
       "LIGHT": 0.8
     },
     "STREET_LOOK": {
+      "BUSY": 18,
       "OUTLIERS": 25,
-      "THINGS_ROOM": 9,
-      "THINGS_BESIDE": 2,
       "CLEAR_WAY": 3,
-      "THINGS_TRIES": 4,
       "DOOR_ROOM": 1,
       "DOORWAYS": true,
       "PLOTS": true,
@@ -909,16 +907,12 @@
         "of": "STREET_TIERS.TIERS"
       },
       {
-        "title": "Room between lamps and things",
-        "tip": "About how many blocks from one cart or barrel beside a street to the next. Lamps follow it. Lower it for busier streets.",
-        "of": "STREET_LOOK.THINGS_ROOM",
-        "min": 1,
-        "max": 64,
-        "step": 1,
-        "with": {
-          "STREET_LOOK.LAMP_ROOM": 0.8888889,
-          "STREET_LOOK.ENTRANCE_ROOM": 0.8888889
-        }
+        "title": "Busy streets",
+        "tip": "About how many lamps, carts and barrels stand along every 100 blocks of street. Higher is busier, and at 0 there are none.",
+        "of": "STREET_LOOK.BUSY",
+        "min": 0,
+        "max": 50,
+        "step": 1
       },
       {
         "title": "Sparks and leaves in the air",

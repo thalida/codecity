@@ -137,21 +137,21 @@ Trees have no light of their own at night (Yours, 2027-01-02. To build).
 It means nothing about the code. It is the same each time for the same repo. There is as much as there is land for, with one
 amount for each kind.
 
-| What                                 | How                                                                                                                       | Who decided                                 |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Land                                 | Minecraft's own plains, level by streets and buildings, and then one gentle slope back to its own height                  | Yours, 2027-01-02. To build, pictures first |
-| Ground                               | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips                          | Yours                                       |
-| Plants, boulders, logs               | the same everywhere but on streets and plots                                                                              | Yours, 2027-01-02. To build                 |
-|                                      | some plants only grow near streets of some styles                                                                         | Mine                                        |
-| Lakes and waterfalls                 | one setting for how much of the land is water, in different sizes, outside the city. They spill where they reach the edge | Yours, 2027-01-02. To build                 |
-| Benches                              | wherever there is a good view, apart from each other                                                                      | Yours, 2027-01-02. To build                 |
-| The island's underside               | earth over stone, gardens at the rim, ores deep down, crystals deepest                                                    | Yours                                       |
-| Lamps, carts and barrels             | one setting for how busy streets are                                                                                      | Yours, 2027-01-02. To build                 |
-| Sky                                  | night, violet dawn, day, pink sunset, in 20 minutes                                                                       | Yours, its numbers mine                     |
-| Rain, the sun and the moon           | Minecraft's own                                                                                                           | Yours                                       |
-| Light of lamps, music, arrival sound | the style says which, the street's wear how much                                                                          | Yours, 2027-01-02. To build                 |
-| Chimes                               | crystals ring when you walk by, at most 3 at once                                                                         | Mine                                        |
-| The lobby                            | the observatory, its room, garden and portal                                                                              | Yours                                       |
+| What                                 | How                                                                                                                                                              | Who decided                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Land                                 | Minecraft's own plains, level by streets and buildings, and then one gentle slope back to its own height                                                         | Yours, 2027-01-02. To build, pictures first |
+| Ground                               | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips                                                                 | Yours                                       |
+| Plants, boulders, logs               | the same everywhere but on streets and plots                                                                                                                     | Yours, 2027-01-02. To build                 |
+|                                      | some plants only grow near streets of some styles                                                                                                                | Mine                                        |
+| Lakes and waterfalls                 | one setting for how much of the land is water, in different sizes, outside the city. They spill where they reach the edge                                        | Yours, 2027-01-02. To build                 |
+| Benches                              | wherever there is a good view, apart from each other                                                                                                             | Yours, 2027-01-02. To build                 |
+| The island's underside               | earth over stone, gardens at the rim, ores deep down, crystals deepest                                                                                           | Yours                                       |
+| Lamps, carts and barrels             | one setting for how busy streets are: so many on every 100 blocks. The spots are tried in an order that never changes, until there are enough or no room is left | Yours, 2027-01-02, the way it fills is mine |
+| Sky                                  | night, violet dawn, day, pink sunset, in 20 minutes                                                                                                              | Yours, its numbers mine                     |
+| Rain, the sun and the moon           | Minecraft's own                                                                                                                                                  | Yours                                       |
+| Light of lamps, music, arrival sound | the style says which, the street's wear how much                                                                                                                 | Yours, 2027-01-02. To build                 |
+| Chimes                               | crystals ring when you walk by, at most 3 at once                                                                                                                | Mine                                        |
+| The lobby                            | the observatory, its room, garden and portal                                                                                                                     | Yours                                       |
 
 ## Finding your way
 
