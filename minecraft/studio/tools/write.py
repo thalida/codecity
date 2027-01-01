@@ -5,7 +5,7 @@ sys.path.insert(0,HERE); import importlib; look=importlib.import_module(PACK); B
 from backs import plain
 from nbt import state,tag
 from packing import Ints
-from ruins import BAND,CLIMBS,CLUMP,CRUMBLES,DIMS,DOWN,DRY,EARTH,FALLING,FALLS,FAR,GREEN,GREEN_ROAD,HANGS,LEAVES,LIGHTS,MOSSY,NOOK,OVERGROWN,RISING,THICK,THIN,TIPS,UP,WEBS,WEB_ROOM
+from ruins import BAND,BUSH,CLEAR,CLIMBS,CLUMP,CRUMBLES,DIMS,DOWN,DRY,EARTH,FALLING,FALLS,FAR,GREEN,GREEN_ROAD,HANGS,LEAVES,LIGHTS,MOSSY,NOOK,OVERGROWN,RISING,SHORTEST,THICK,THIN,TIPS,UP,WEBS,WEB_ROOM
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
@@ -81,7 +81,7 @@ def footing(B):
     return len(low),'footings'
 def bushes(B,M,out,street):
     """Bushes for old age, creeping down from the roof and up from the ground in clumps, clear of windows and doors."""
-    leaf='minecraft:azalea_leaves[persistent=true]'; size=[max(k[i] for k in B) for i in range(3)]
+    size=[max(k[i] for k in B) for i in range(3)]
     wall=lambda c:B.get(c,'minecraft:air')!='minecraft:air' and not any(p in B[c] for p in PARTIAL if p not in('stairs','slab'))
     held=lambda x,y,z:[(x+a,z+c) for a,_,c in SIDES if (a or c) and wall((x+a,y,z+c))]
     doors={(k[0]+a,k[1]+b,k[2]+c) for k,v in B.items() if '_door[' in v for a in range(-2,3) for b in(-1,0,1) for c in range(-2,3)}
@@ -96,12 +96,12 @@ def bushes(B,M,out,street):
     for x in range(size[0]+1):
         for z in range(size[2]+1):
             clump=(x//CLUMP,z//CLUMP); each=scattered((x,z,'long'))
-            if scattered((*clump,'up'))<UP: creep(x,street,z,1,1+round(CLIMBS*each*scattered((*clump,'high'))+each))
+            if scattered((*clump,'up'))<UP: creep(x,street,z,1,SHORTEST[0]+round(CLIMBS*each*scattered((*clump,'high'))+each))
             if scattered((*clump,'down'))<DOWN:  # from as high as a wall beside it goes, or right under the eaves
                 y=max((min(tops[c],tops.get((x,z),size[1]+1)-1) for c in((x+a,z+b) for a,_,b in SIDES if a or b) if c in tops),default=0)
-                while y>street+3 and not (free(x,y,z) and held(x,y,z)): y-=1
-                if y>street+3: creep(x,y,z,-1,2+round(HANGS*each*scattered((*clump,'low'))))
-    for k,l in new.items(): B[k]=leaf; M[k]=l
+                while y>street+CLEAR and not (free(x,y,z) and held(x,y,z)): y-=1
+                if y>street+CLEAR: creep(x,y,z,-1,SHORTEST[1]+round(HANGS*each*scattered((*clump,'low'))))
+    for k,l in new.items(): B[k]=BUSH; M[k]=l
     ring=lambda ks:{(k[0]+a,k[1]+b,k[2]+c) for k in ks for a,b,c in SIDES}
     close=ring(new); green=0
     for k in close|{c for c in ring(close) if scattered(c)<THIN}:
@@ -137,7 +137,7 @@ def growth(B,M,out,street):
                 for c in ring(k):
                     if c in B or c not in out or c in doors or c[1]<street or not all(0<=n<=most for n,most in zip(c,size)) or any(M.get(o)=='window' for o in ring(c)): continue
                     beside=[o for o in ring(c) if o in skin and o!=k and not isgreen(o)]
-                    B[c]='minecraft:azalea_leaves[persistent=true]'; M[c]='creeping bush' if spent<far*THICK else 'bush tips'; new+=1
+                    B[c]=BUSH; M[c]='creeping bush' if spent<far*THICK else 'bush tips'; new+=1
                     for o in beside:
                         for other in of[o]: have[other]+=1
             if not was and isgreen(k):

@@ -17,6 +17,10 @@ FORMS = ("_slab", "_stairs", "_wall")
 # How the plain backs of buildings are drawn.
 CELL = 4  # the most of one sheet of glass that is a window of its own
 CORNER = 4  # how far round the corner the front's own look goes on
+# Which panes stay of a cell so many wide or high: from, and up to. Any other keeps all.
+PANES = {"wide": {1: (0, 1), 2: (0, 1), 3: (1, 2), 4: (1, 3)}, "high": {3: (1, 3), 4: (1, 3)}}
+LONG = 2 / 3  # how much of a wall a level line has to cross to stay
+EAVES = 3  # how far beside the highest window what is over it stays as drawn
 PLACED_LAST = ("trapdoor", "door", "lantern[", "_rod", "chain", "_wall[", "bars", "torch", "pane", "pot")
 
 

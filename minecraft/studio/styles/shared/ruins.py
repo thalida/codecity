@@ -34,3 +34,5 @@ LEAVES,THICK=.55,.25  # how much of a growth has leaves over its moss, and how m
 RISING,FALLING={0:.9,1:1.3,-1:.9},{0:1.2,1:3,-1:.7}
 DRY=.6  # how much harder it gets where the wall is dry, next to how uneven that is
 NOOK=2  # how much sooner a corner or a ledge gets a cobweb
+BUSH='minecraft:azalea_leaves[persistent=true]'  # what a bush is drawn in, before its palette
+SHORTEST,CLEAR=(1,2),3  # the least a bush climbs and hangs, and how far over the street hanging ones stop

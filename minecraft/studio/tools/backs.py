@@ -5,7 +5,7 @@ one of `fill`. A `front` only loses its `off`, from row `above` up, so the way i
 
 from collections import Counter
 
-from packing import CELL, CORNER
+from packing import CELL, CORNER, EAVES, LONG, PANES
 
 PARTIAL = ("stairs", "slab", "fence", "_wall", "pane", "bars", "door", "chain", "lantern", "button", "carpet", "rod", "leaves", "banner", "sign", "torch", "light[", "azalea", "lever", "pot")
 SIDES = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
@@ -50,8 +50,7 @@ def shrink(blocks, marks, sheet, along, fill):
         cells.setdefault(((k[along] - left) // CELL, (k[1] - low) // CELL), []).append(k)
     for cell in cells.values():
         us, ys = sorted({k[along] for k in cell}), sorted({k[1] for k in cell})
-        us = us[1:3] if len(us) == 4 else us[1:2] if len(us) == 3 else us[:1]
-        ys = ys[1:3] if len(ys) > 2 else ys
+        us, ys = (kept[slice(*PANES[way].get(len(kept), (0, None)))] for way, kept in (("wide", us), ("high", ys)))
         for k in cell:
             if k[along] not in us or k[1] not in ys:
                 blocks[k], marks[k] = fill
@@ -115,7 +114,7 @@ def long(spots, marks, labels, along):
             if u in row and marks.get(row[u]) in labels and (not run or marks[run[0]] == marks[row[u]]):
                 run.append(row[u])
                 continue
-            if 3 * len(run) > 2 * len(row):
+            if len(run) > LONG * len(row):
                 out.update(run)
             run = [row[u]] if u in row and marks.get(row[u]) in labels else []
     return out
@@ -139,7 +138,7 @@ def plain(blocks, marks, rules):
         # Eaves and whatever else is over the highest window stay as drawn.
         top = {}
         for k in windows:
-            for u in range(k[along] - 3, k[along] + 4):
+            for u in range(k[along] - EAVES, k[along] + EAVES + 1):
                 top[u] = max(top.get(u, 0), k[1])
         unhang(blocks, marks, sorted(spots), rule.get("flat", ()) + rule.get("lines", ()), behind, top, along)
         spots = {k for k in seen(blocks, out) - front if along == 0 or k[2] <= last - CORNER}
