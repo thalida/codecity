@@ -49,6 +49,9 @@ public final class CityWorlds {
   static final int MIN_Y = -384;
   static final int HEIGHT = 1280;
 
+  /** How many ticks of its clock a day takes, as in Minecraft. */
+  static final int DAY = 24_000;
+
   private static final String PATH = "city/";
   private static final int LOBBY = -1;
   /** Where a CodeCity world starts. Must match the world type's file, worldgen/world_preset. */
@@ -263,7 +266,10 @@ public final class CityWorlds {
   /** Keeps people within reach of an island, with Minecraft's own world border. */
   static void fence(ServerLevel level, BlockRect land) {
     if (!SettingsLoader.plains().island().shown()) return;
-    WorldBorder border = level.getWorldBorder();
+    WorldRules.once(level, "fence", SettingsLoader.wall(), () -> fence(level.getWorldBorder(), land));
+  }
+
+  private static void fence(WorldBorder border, BlockRect land) {
     double across = Math.max(land.maxX() - land.minX(), land.maxZ() - land.minZ());
     border.setCenter((land.minX() + land.maxX()) / 2.0, (land.minZ() + land.maxZ()) / 2.0);
     border.setSize(across + 2 * SettingsLoader.wall());

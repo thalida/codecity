@@ -9,6 +9,7 @@
     "fabric-gametest": [
       "io.codecity.mod.CityBuildingsGameTest",
       "io.codecity.mod.CityWorldsGameTest",
+      "io.codecity.mod.CommandsGameTest",
       "io.codecity.mod.TravelGameTest",
       "io.codecity.mod.pack.BuilderGameTest"
     ],

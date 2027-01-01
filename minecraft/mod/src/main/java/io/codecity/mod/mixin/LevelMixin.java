@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Some shader packs go by the clock, which has to agree with the sky even when that stands still. */
+/** Some shader packs go by the clock, which has to agree with the sky that shows. */
 @Mixin(Level.class)
 abstract class LevelMixin {
   @ModifyReturnValue(method = "getDefaultClockTime", at = @At("RETURN"))

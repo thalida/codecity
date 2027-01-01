@@ -70,6 +70,7 @@ public final class CodeCityMod implements ModInitializer {
   public void onInitialize() {
     WildPlants.register();
     CityGuests.register();
+    WorldRules.register();
     CityTravel.register();
     Atlas.register();
     MapTravel.register();

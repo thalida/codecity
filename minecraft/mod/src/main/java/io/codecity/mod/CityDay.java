@@ -15,7 +15,7 @@ import net.minecraft.world.level.MoonPhase;
 /** What time it is in a city, and how its sky and light look then. */
 @Environment(EnvType.CLIENT)
 public final class CityDay {
-  private static final double TICKS = 24_000;
+  private static final double TICKS = CityWorlds.DAY;
 
   /** How high the sun or the moon is once all of it shows, as the sine of the angle. */
   private static final double UP = 0.05;
@@ -41,7 +41,6 @@ public final class CityDay {
   }
 
   private static double turn() {
-    if (!SettingsLoader.skyDay().changes()) return SkyDay.MIDNIGHT;
     double now = asked.get().map(Shown::turn).orElseGet(CityDay::days);
     return now - Math.floor(now);
   }
