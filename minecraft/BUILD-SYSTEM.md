@@ -173,11 +173,13 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 2. **You never see inside.** Every window in every style is glass in the file's color, at every age,
    (glass with a label of its own, such as a hologram, keeps its own color), with a white glowing block right behind it. Everything else inside is solid black, so a hole
    in an old wall shows black too. Windows go gray and then black one after
-   another as the file ages. None still glow by 50, when the first holes come.
+   another as the file ages, the first as soon as there is any wear. All of them are dark well before 100 (**Windows dim slowly**).
    `tools/write.py` does this for every style, and each palette says which blocks are behind the glass at each
    age. Monsters can't appear in a city, lit or not.
 3. Weathering is gradual and follows the last edit. 50 is
    clearly worn, halfway to a ruin. 100 is the extreme: holes in the roof and walls, rotten timber.
+   Wear starts with the first fraction of a percent, never at some number, and only ever adds to it (Thalida). No part
+   waits: what comes with age comes one piece after another.
    What something looks like always agrees with the word on its card (Thalida): nothing is missing while it
    is only "A little worn". Holes start small at "Worn" and have their full size at "Very worn", whatever a
    palette says for 50. `WearWords` is the one place those steps are, and `WearTest` checks every style.
@@ -205,6 +207,9 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
      (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over
      (Thalida). The mod leaves out anything that came with age and has nothing to hold on
      to.
+   - **A chimney's fire is never seen**, only its smoke. It is sunk into the chimney, with trapdoors on every open
+     side. They have a label of their own (`chimney collar`), as the plainer sides leave out shutters. Keep the fire and
+     its trapdoors inside or outside a stretch that repeats together. `just mc-look repo chimneys` checks every size.
 4. Original designs, never copies of someone's build.
 5. **You can always tell a file's type.** The mod floats the file's icon above every
    building, whatever its style, so a pack never has to draw one. The file color on

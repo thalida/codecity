@@ -43,6 +43,8 @@ just mc-look owner/repo bar # compares the locator bar with what is really ahead
 just mc-look owner/repo point # only what cards, outlines, names and allays do as you look at things
 just mc-look owner/repo sky # only the sky
 just mc-look owner/repo day # a whole day, then rain
+just mc-look owner/repo wear # only buildings of every era and size as they age; wear-early from new, wear-streets for streets
+just mc-look owner/repo chimneys # only chimneys from close by, and whether a fire shows in any size of any building
 just mc-look owner/repo day "" PROFILE/shaderpacks/PACK.zip # the same under a shader pack, from a game with Iris
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era
 just mc-look owner/repo lobby # a new CodeCity world, from the lobby into the repo and back
@@ -107,6 +109,7 @@ with `just mc-editor`, which opens a world where every building stands as real
 blocks. Save writes the changed ones back; anything unsaved is kept for next
 time. [BUILD-SYSTEM.md](BUILD-SYSTEM.md) says how a pack works, and
 [MINECRAFT-FEATURES.md](MINECRAFT-FEATURES.md) what the game offers that the mod could still use.
+[AUDIT.md](AUDIT.md) lists every fixed number and rule there is. Add new ones to it, or better, make them a setting.
 
 The packs were drawn by the scripts in [studio/](studio/README.md),
 which also check every size and take pictures in the real game.
@@ -126,8 +129,9 @@ joins in by having a place, and one without isn't used. A file only ever gets mo
 building never goes back a style. CodeCity counts them, and keeps the count when a file
 is moved.
 
-**How worn a building is** goes by how long nobody touched its file. Nothing shows until it passes
-**Looks new until**, and until then its card says Fresh. It wears fast at first and ever slower (`Aging`): half
+**How worn a building is** goes by how long nobody touched its file. There is no number it waits for:
+any wear at all shows, also a fraction of a percent, though the card says Fresh until **A little worn from** (10%, about 11 weeks). At first that is one dim window or a small faded patch. It grows slowly at first (**Wear starts slowly**), so
+most of it comes late. Damp places wear first (`Exposed`): under windows and ledges, and along the ground. The percent itself goes fast at first and ever slower (`Aging`): half
 after the half-life of 2 years, and all the way after **Years to a full ruin**. An edit repairs part of that,
 the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file to a new era builds it anew, and it wears from
 that day on. `Wear` works it out from the last day of work in each of those weeks.
@@ -211,7 +215,7 @@ them off or change how many there are. `studio/tools/markers.py` draws the marke
 you look at. `FileCard` finds it from the block in the middle of the screen and decides what it says,
 `FileFacts` words the numbers, and `Card` draws all three kinds the same way: pictures on the left, words
 from one edge on. A second card comes down from under it and says why the thing looks as it does, and is
-always as wide. A building or street has two bars: how far it got through the eras (`Timeline`, whose
+always as wide. Buildings and streets word it the same way, and a street says "avg" where a number is an average. Each has two bars: how far it got through the eras (`Timeline`, whose
 names, icons and colors come from the packs) and how worn it is. A tree has one for how grown it is, and
 a row for each author with an allay in their color and how many commits set its size (`ColoredAllay`). The
 gem and the main street both stand for the repo, so they share one card, one icon and one marker on the
@@ -239,7 +243,7 @@ nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
 (`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`),
 going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`), and dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on worn streets,
-thicker the more worn they are. Fresh streets hum, and very worn ones creak and drip (`StreetSounds`, with the sounds in
+thicker the more worn they are. Streets hum, more quietly the more worn they are, while more and more creaks and drips come (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
 for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
 Lamps glow in the color a pack gives them (`light`).
@@ -252,6 +256,12 @@ fast.
 (`world_clock/city.json`), so no other world's time changes. It stays one sky: the night's river of stars and every star keep their
 place, and the sun's light is laid over them (`SkyDay`, by how high the sun is). The `TWILIGHT_SKY`, `SUNRISE_SKY`,
 `DAY_SKY` and `SUNSET_SKY` settings are what it looks like then, and `DAY` how long a day takes, or that it's always night.
+The times `/time set` knows by name are in `timeline/city.json`.
+
+**Commands win over CodeCity's own rules.** `WorldRules.once` sets each rule one time, and again only when its setting changes, so what someone
+changed with `/gamerule`, `/time` or `/worldborder` stays, also after the world was closed. People in Survival are switched to Adventure the first
+time they come, and never again. Nobody gets hurt, except by `/damage`, by an effect they were given, or by falling, fire, water or cold once that
+rule of the game is turned on. `CommandsGameTest` runs the game's commands in a normal world, the lobby and a city. What works in the first has to work in the others.
 
 **The weather** is Minecraft's, with rain and storms, and `RAIN_SKY` says how often and how gray the sky turns (`RainSky`). A server
 has one weather for all its worlds, and each of them would move it on, so only the lobby does (`ServerLevelMixin`).
@@ -271,9 +281,9 @@ and something that is more than one of them has one pin and lists them all (`Dis
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
 game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, spirals up it (`Spiral`) and flies on to the
-closest it hasn't been to (`Flight` and `Trip`), but only among the few of its trees closest to you, so it keeps up as you walk. When you look at a tree, everyone who worked on
+closest it hasn't been to (`Flight` and `Trip`), but only among the few of its trees in front of you, so it keeps up as you walk. When you look at a tree, everyone who worked on
 its commit comes there at once, spirals up it and flies on, and the sparkles behind them show where they
-flew. One too far away to see is at once at one of its person's trees near you. One near you always flies, even from behind. Every tree has a few sparkles in the colors of its authors, and many more while their
+flew. One that isn't on your screen is at once at its person's closest tree in front of you, also when it flew up past the top. One you can see always flies. Every tree has a few sparkles in the colors of its authors, and many more while their
 allays are there. The `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
@@ -340,8 +350,8 @@ hold every block of that. Reeds, ferns, tall grass and firefly bushes grow aroun
 say how far from a pond they may be (`pond` in `WildPlants`).
 
 **Streets** follow the same rules as buildings, with a folder in place of a file
-(`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`), and
-how worn most of its buildings are the wear. Both pick with `MostCommon`. They have no file color. `StreetPlan` says
+(`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`, `MostCommon`), and
+how worn its buildings are on average the wear. The least and the most worn quarter don't count (**Outliers in street wear**). They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style
 that has some. The drawings bring their own curbs, and `CityStreets` leaves those open at doors
