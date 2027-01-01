@@ -1,7 +1,5 @@
 package io.codecity.mod.pack;
 
-import io.codecity.core.pack.Palette;
-import io.codecity.core.settings.SettingsLoader;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,19 +12,15 @@ import net.minecraft.core.Direction;
  * @param ground the lowest row above the ground
  */
 record Exposed(
-    Predicate<BlockPos> open, Predicate<BlockPos> window, int ground, long file) {
+    Predicate<BlockPos> open, Predicate<BlockPos> window, int ground) {
   boolean at(BlockPos p) {
     if (p.getY() < ground) return onGround(p);
-    return isDamp(p) || part(p) < SettingsLoader.dampRuns() && isDamp(p.above());
+    return isDamp(p);
   }
 
   private boolean onGround(BlockPos p) {
-    if (!open.test(p.above())) return false;
-    int wide = SettingsLoader.puddle();
-    BlockPos puddle =
-        new BlockPos(Math.floorDiv(p.getX(), wide), p.getY(), Math.floorDiv(p.getZ(), wide));
-    return part(puddle) < SettingsLoader.puddles()
-        || Direction.Plane.HORIZONTAL.stream().anyMatch(d -> !open.test(p.above().relative(d)));
+    return open.test(p.above())
+        && Direction.Plane.HORIZONTAL.stream().anyMatch(d -> !open.test(p.above().relative(d)));
   }
 
   private boolean isDamp(BlockPos p) {
@@ -39,9 +33,5 @@ record Exposed(
                     || window.test(p.above())
                     || !open.test(out.above())
                     || open.test(p.above()) && open.test(out.below()));
-  }
-
-  private double part(BlockPos p) {
-    return Palette.part(((file * 31 + p.getX()) * 1_000_003 + p.getY()) * 1_000_003 + p.getZ(), 8);
   }
 }

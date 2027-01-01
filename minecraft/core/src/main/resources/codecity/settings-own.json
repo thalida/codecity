@@ -2951,7 +2951,7 @@
       "kind": "slider",
       "default": 1,
       "label": "Street wear",
-      "tip": "How much a street cracks and grows over along with most of the buildings in its folder. At 0 every street looks new.",
+      "tip": "How much a street wears along with the buildings in its folder. At 0 every street looks new.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -3354,20 +3354,11 @@
         }
       ]
     },
-    "DIMS": {
-      "kind": "slider",
-      "default": 1.5,
-      "label": "Dim with wear",
-      "tip": "How fast pictures and billboards go dark as their building wears. At 0 they stay as bright as new.",
-      "min": 0,
-      "max": 4,
-      "step": 0.25
-    },
     "LEAST": {
       "kind": "slider",
       "default": 0.35,
       "label": "Old pictures keep",
-      "tip": "How much of its light a picture or billboard keeps on the most worn building. At 0 it goes black.",
+      "tip": "How much of its light a picture or billboard keeps on the most worn building. It gets darker along with the building. At 1 it stays as bright as new, and at 0 it goes black.",
       "min": 0,
       "max": 1,
       "step": 0.05
@@ -4228,19 +4219,10 @@
       "kind": "slider",
       "default": 6,
       "label": "Bats",
-      "tip": "How many bats fly around you at most, one at each of the closest buildings that are worn enough. At 0 there are none.",
+      "tip": "How many bats fly around you at most, one at each of the closest buildings that have one. The more worn a building is, the likelier it has one, and a ruin always does. At 0 there are none.",
       "min": 0,
       "max": 20,
       "step": 1
-    },
-    "FROM": {
-      "kind": "slider",
-      "default": 45,
-      "label": "Bats from age",
-      "tip": "How worn a building has to be for a bat to live there. 100 is the most worn a building gets.",
-      "min": 0,
-      "max": 100,
-      "step": 5
     },
     "NEAR": {
       "kind": "slider",
@@ -4286,7 +4268,7 @@
       "kind": "slider",
       "default": 10,
       "label": "Years to a full ruin",
-      "tip": "After how many years without an edit a building or street is worn all the way. It wears fast at first and slower later, and is half worn after the half-life.",
+      "tip": "After how many years without an edit a building or street is worn all the way. It wears fast at first and slower later.",
       "min": 4,
       "max": 50,
       "step": 1
@@ -4304,7 +4286,7 @@
       "kind": "slider",
       "default": 2,
       "label": "Wear starts slowly",
-      "tip": "How long buildings and streets stay nearly new before their wear shows. At 1 it shows evenly, and higher leaves more of it for very old ones.",
+      "tip": "How long everything stays nearly new before its wear shows: walls, windows, roads, gates, pictures and bats. At 1 it shows evenly, and higher leaves more of it for very old ones.",
       "min": 1,
       "max": 4,
       "step": 0.1
@@ -4313,18 +4295,9 @@
       "kind": "slider",
       "default": 0.6,
       "label": "Wear starts where it's damp",
-      "tip": "How much sooner wear comes to what rain and damp get to: under windows and ledges, and along the ground. Dry walls start at the same time, but with less of it at first. At 0 it comes everywhere alike.",
+      "tip": "How much sooner wear comes to what rain and damp get to: under windows and ledges, along the ground, and along the edges of roads. The rest starts at the same time, but with less of it at first. At 0 it comes everywhere alike.",
       "min": 0,
       "max": 0.9,
-      "step": 0.1
-    },
-    "WINDOWS": {
-      "kind": "slider",
-      "default": 1.5,
-      "label": "Windows dim slowly",
-      "tip": "How slowly windows go dim at first. The first one does at any wear at all. At 1 each percent dims as many, and higher leaves more of them for later.",
-      "min": 1,
-      "max": 4,
       "step": 0.1
     },
     "LIGHT": {
@@ -4361,33 +4334,6 @@
       "tip": "How worn, in percent, a building is whose file has no date.",
       "min": 0,
       "max": 100,
-      "step": 1
-    },
-    "RUNS": {
-      "kind": "slider",
-      "default": 0.5,
-      "label": "Damp runs down",
-      "tip": "How often the block under a damp one is damp too, so its lower edge is uneven. At 0 it never is.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "PUDDLES": {
-      "kind": "slider",
-      "default": 0.2,
-      "label": "Damp spots on roads",
-      "tip": "How much of a road wears early on its own, besides along its edges. At 0 none of it does.",
-      "min": 0,
-      "max": 1,
-      "step": 0.05
-    },
-    "PUDDLE": {
-      "kind": "slider",
-      "default": 2,
-      "label": "Size of damp spots on roads",
-      "tip": "How many blocks wide those spots are.",
-      "min": 1,
-      "max": 8,
       "step": 1
     }
   },

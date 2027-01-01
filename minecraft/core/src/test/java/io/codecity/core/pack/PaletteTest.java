@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -143,15 +145,31 @@ class PaletteTest {
   }
 
   @Test
-  void aLabelCanPromiseOneFromAnAge() {
+  void theFirstOfALabelComesWhenItsTurnDoes() {
     PackDraft pack = pack();
-    assertEquals(Map.of(), new Palette(pack, "One", "red", 100).sure());
-    pack.setSure("One", "frame", Optional.of(40));
+    pack.setBlocks("One", Rows.LABELS, "frame", 0, List.of(new Choice("air", 100)));
+    assertEquals(Set.of(), new Palette(pack, "One", "red", 100).sure());
+    pack.setSure("One", "frame", true);
     PackDraft read = PackDraft.read(pack.write());
-    assertEquals(Map.of(), new Palette(read, "One", "red", 39).sure());
-    assertEquals(Map.of("frame", "old"), new Palette(read, "One", "red", 40).sure());
-    assertThrows(
-        IllegalArgumentException.class, () -> pack.setSure("One", "frame", Optional.of(101)));
+    assertEquals(Set.of("frame"), new Palette(read, "One", "red", 0).sure());
+    assertEquals(Optional.empty(), new Palette(read, "One", "red", 0).first("frame", 0));
+    assertEquals(Optional.empty(), new Palette(read, "One", "red", 75).first("frame", 0.9));
+    assertEquals(Optional.of("old"), new Palette(read, "One", "red", 75).first("frame", 0.01));
+    assertEquals(Optional.of("old"), new Palette(read, "One", "red", 100).first("frame", 1));
+  }
+
+  @Test
+  void aRowCanHaveAgesOfItsOwn() {
+    PackDraft pack = pack();
+    pack.setBlocks("One", Rows.LABELS, "frame", 20, List.of(new Choice("mossy", 100)));
+    PackDraft read = PackDraft.read(pack.write());
+    assertEquals(List.of(0, 20, 50, 100), read.ages("One", Rows.LABELS, "frame"));
+    assertEquals(PackDraft.AGES, read.ages("One", Rows.WALLS, "red"));
+    double age = 0;
+    while (WearWords.shows(age) < 20) age++;
+    assertEquals(1, share(read, age, "frame", "mossy"));
+    assertEquals(0, share(read, 0, "frame", "mossy"));
+    assertEquals(0, share(read, 100, "frame", "mossy"));
   }
 
   @Test

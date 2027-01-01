@@ -62,23 +62,23 @@ there are far fewer separate rules than these numbers say.
 
 The ones most like the old 10% rule come first. All but the marked ones can be changed in the editor.
 
-| Rule                                               | What it does                                                                                   | My pick                                                           |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Wear starts slowly (2)                             | At 10% worn 1% of the wear shows, at 33% 11%, at 50% 25%                                       | Keep: it is what makes "A little worn" look cared for             |
-| Worn from (33)                                     | No holes before it, and the word on the card changes there                                     | Keep together, so the word and the look agree                     |
-| The look for 100 (**fixed**)                       | A pack only says 0, 50 and 100. What it says for 100 starts at about 71% worn                  | Let packs add ages in between                                     |
-| Single pieces that fall off late (**in the pack**) | Medieval hanging flowers and loose trim, neon cloth and red lights go after 71%                | Keep: a missing piece is for Very worn                            |
-| Color half-life (730 days)                         | Half worn after 2 years. The website uses 90 days                                              | Keep                                                              |
-| A new era (**fixed**)                              | Takes all wear away                                                                            | Keep: the building is new then                                    |
-| Cobwebs (**in the tools**)                         | One on every front for sure from 15%                                                           | Keep: at least one on old buildings was asked for, the 15 was not |
-| Bats from age (45)                                 | None before                                                                                    | Make it gradual                                                   |
-| Icons at once (40)                                 | Only the closest 40 buildings show their file type, and those behind you count too (**fixed**) | Leave out what is behind you, then raise it                       |
-| Smallest sizes (2 KB, 40 lines)                    | Files under them all look equally small                                                        | Your call                                                         |
-| Pictures at once (24)                              | Farther billboards stay empty                                                                  | Raise it if it stays fast                                         |
-| Glades at 0 (**fixed**)                            | Also takes away all marshes                                                                    | Take them apart                                                   |
-| Main gate (**fixed**)                              | Never grows with the repo                                                                      | Stays, decided by Thalida                                         |
-| No card while the city's name shows (**fixed**)    | What you look at then has none until you look at something else                                | Keep, as agreed                                                   |
-| One error in a part of the mod (**fixed**)         | Turns that part off until the game restarts                                                    | Keep: it keeps the game running                                   |
+| Rule                                               | What it does                                                                                   | My pick                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Wear starts slowly (2)                             | At 10% worn 1% of the wear shows, at 33% 11%, at 50% 25%                                       | Keep: it is what makes "A little worn" look cared for  |
+| Worn from (33)                                     | No holes before it, and the word on the card changes there                                     | Keep together, so the word and the look agree          |
+| The look for 100 (**fixed**)                       | A pack only says 0, 50 and 100. What it says for 100 starts at about 71% worn                  | Let packs add ages in between                          |
+| Single pieces that fall off late (**in the pack**) | Medieval hanging flowers and loose trim, neon cloth and red lights go after 71%                | Keep: a missing piece is for Very worn                 |
+| Color half-life (730 days)                         | Half worn after 2 years. The website uses 90 days                                              | Keep                                                   |
+| A new era (**fixed**)                              | Takes all wear away                                                                            | Keep: the building is new then                         |
+| Cobwebs                                            | One on every front for sure from 15%                                                           | Done: the first one comes when its turn does, in sight |
+| Bats from age (45)                                 | None before                                                                                    | Done: the more worn, the likelier                      |
+| Icons at once (40)                                 | Only the closest 40 buildings show their file type, and those behind you count too (**fixed**) | Leave out what is behind you, then raise it            |
+| Smallest sizes (2 KB, 40 lines)                    | Files under them all look equally small                                                        | Your call                                              |
+| Pictures at once (24)                              | Farther billboards stay empty                                                                  | Raise it if it stays fast                              |
+| Glades at 0 (**fixed**)                            | Also takes away all marshes                                                                    | Take them apart                                        |
+| Main gate (**fixed**)                              | Never grows with the repo                                                                      | Stays, decided by Thalida                              |
+| No card while the city's name shows (**fixed**)    | What you look at then has none until you look at something else                                | Keep, as agreed                                        |
+| One error in a part of the mod (**fixed**)         | Turns that part off until the game restarts                                                    | Keep: it keeps the game running                        |
 
 ## Fixed rules that should move
 

@@ -321,7 +321,7 @@ public class TravelGameTest {
                     player,
                     worlds(player).city(city[0].dimension()).orElseThrow().city().buildings()
                         .stream()
-                        .filter(b -> !b.lot())
+                        .filter(CityBats::hasOne)
                         .max(Comparator.comparingDouble(CityBuilding::age))
                         .orElseThrow()
                         .base()))
@@ -329,7 +329,7 @@ public class TravelGameTest {
         .thenExecute(
             () -> {
               for (CityBuilding b : bats.homes(city[0]))
-                check(b.age() >= SettingsLoader.batsFrom(), "A bat at " + b);
+                check(CityBats.hasOne(b), "A bat at " + b);
               CityTravel.goBack(player);
             })
         .thenWaitUntil(() -> helper.assertTrue(bats.homes(city[0]).isEmpty(), "Bats stayed"))

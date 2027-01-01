@@ -85,7 +85,7 @@ public final class Builder {
         new Exposed(
             p -> isOpen(b, spots, p),
             p -> spots.containsKey(p) && b.label(spots.get(p)).equals(Palette.WINDOW),
-            b.ground(), file);
+            b.ground());
     Map<BlockPos, Double> turns = turns(b, spots, lamps, palette, exposed, file);
     spots.forEach(
         (to, from) -> {
@@ -104,9 +104,21 @@ public final class Builder {
                       .orElse(placed));
         });
     dropLoose(b, spots, palette, out);
-    palette.sure().forEach((label, name) -> named(name).ifPresent(
-        wanted -> inSight(b, label, spots, out)
-            .ifPresent(p -> out.put(p, with(wanted.defaultBlockState(), name)))));
+    for (String label : palette.sure())
+      spots.keySet().stream()
+          .filter(p -> b.label(spots.get(p)).equals(label))
+          .mapToDouble(turns::get)
+          .min()
+          .stream()
+          .boxed()
+          .flatMap(turn -> palette.first(label, turn).stream())
+          .forEach(
+              name ->
+                  named(name).ifPresent(
+                      wanted ->
+                          inSight(b, label, spots, out)
+                              .ifPresent(
+                                  p -> out.put(p, with(wanted.defaultBlockState(), name)))));
     return out;
   }
 

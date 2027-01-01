@@ -10,6 +10,7 @@ import io.codecity.core.city.BuildingColors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 
 /**
@@ -17,7 +18,7 @@ import java.util.function.Consumer;
  * show survives being opened and saved.
  */
 public final class PackDraft {
-  /** The ages a block can change at: 0 is brand new, 100 is oldest. */
+  /** The ages every row has: 0 is brand new, 100 is oldest. A row can have more in between. */
   public static final List<Integer> AGES = List.of(0, 50, 100);
 
   /** The colors a file type can have. CodeCity picks them by hue, so there's no gray or brown. */
@@ -265,22 +266,21 @@ public final class PackDraft {
     return Optional.of(rows.getAsJsonObject(label).get(PATCH).getAsInt());
   }
 
-  /** The age from which every building has at least one of what comes with a label, if any. */
-  public Optional<Integer> sure(String palette, String label) {
+  /** Whether the first of what comes with a label is always where it's seen from the street. */
+  public boolean sure(String palette, String label) {
     JsonObject rows = shownRows(palette, Rows.LABELS);
-    if (!rows.has(label) || !rows.getAsJsonObject(label).has(SURE)) return Optional.empty();
-    return Optional.of(rows.getAsJsonObject(label).get(SURE).getAsInt());
+    return rows.has(label)
+        && rows.getAsJsonObject(label).has(SURE)
+        && rows.getAsJsonObject(label).get(SURE).getAsBoolean();
   }
 
-  public void setSure(String palette, String label, Optional<Integer> age) {
+  public void setSure(String palette, String label, boolean sure) {
     change(
         next -> {
-          if (age.orElse(0) < 0 || age.orElse(0) > 100)
-            throw new IllegalArgumentException("an age is from 0 to 100");
           requireKnown(rows(palette, Rows.LABELS), label);
           JsonObject row = child(rowsOf(next, palette, Rows.LABELS), label);
           row.remove(SURE);
-          age.ifPresent(n -> row.addProperty(SURE, n));
+          if (sure) row.addProperty(SURE, true);
         });
   }
 
@@ -333,6 +333,16 @@ public final class PackDraft {
         });
   }
 
+  /** The ages one row can have blocks for, in order: the usual ones and any of its own. */
+  public List<Integer> ages(String palette, Rows rows, String row) {
+    requireKnown(rows(palette, rows), row);
+    TreeSet<Integer> ages = new TreeSet<>(AGES);
+    JsonObject own = shownRows(palette, rows).getAsJsonObject(row);
+    if (own != null)
+      for (String key : own.keySet()) if (own.get(key).isJsonArray()) ages.add(Integer.valueOf(key));
+    return List.copyOf(ages);
+  }
+
   /** The blocks set for exactly this age, or none if it goes on using the age before it. */
   public List<Choice> blocks(String palette, Rows rows, String row, int age) {
     requireKnown(rows(palette, rows), row);
@@ -350,7 +360,7 @@ public final class PackDraft {
     change(
         next -> {
           requireKnown(rows(palette, rows), row);
-          if (!AGES.contains(age)) {
+          if (age < AGES.getFirst() || age > AGES.getLast()) {
             throw new IllegalArgumentException("blocks can't change at age " + age);
           }
           JsonObject ages = child(rowsOf(next, palette, rows), row);

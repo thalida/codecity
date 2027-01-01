@@ -14,7 +14,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** What the labels on one building turn into: one palette, for one file's color and age. */
 public final class Palette {
@@ -29,13 +30,13 @@ public final class Palette {
   private static final String SLAB = "_slab";
 
   private final Map<String, List<List<Choice>>> rows = new HashMap<>();
+  /** The age each of a label's looks is for. */
+  private final Map<String, List<Integer>> ages = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
-  private final Map<String, String> sure = new TreeMap<>();
+  private final Set<String> sure = new TreeSet<>();
   private final double age;
   /** How far it is through the ages a pack describes, which is less than its age at first. */
   private final double shows;
-  /** The same for what glows behind the glass. */
-  private final double dims;
   private final double lead = SettingsLoader.wearLead();
   private final int patch;
 
@@ -53,7 +54,6 @@ public final class Palette {
   private Palette(double age, int patch) {
     this.age = age;
     this.shows = WearWords.shows(age);
-    this.dims = WearWords.dims(age);
     this.patch = patch;
   }
 
@@ -64,6 +64,7 @@ public final class Palette {
         Arrays.stream(ColorStep.values())
             .map(step -> List.of(new Choice(BuildingColors.ofFamily(color, step), 100)))
             .toList());
+    ages.put(WALL, PackDraft.AGES);
   }
 
   /** Only the file's color, for a pack without palettes. */
@@ -82,30 +83,27 @@ public final class Palette {
     for (String label : pack.rows(name, Rows.LABELS)) {
       read(pack, name, Rows.LABELS, label, label);
       pack.patch(name, label).ifPresent(size -> patches.put(label, size));
-      if (pack.sure(name, label).filter(from -> age >= from).isPresent())
-        rows.get(label).getLast().stream()
-            .map(Choice::block)
-            .filter(b -> !b.equals(AIR) && !b.equals(WALL))
-            .findFirst()
-            .ifPresent(b -> sure.put(label, b));
+      if (pack.sure(name, label)) sure.add(label);
     }
   }
 
   private void read(PackDraft pack, String name, Rows kind, String row, String label) {
     if (!pack.rows(name, kind).contains(row)) return;
-    List<List<Choice>> ages = new ArrayList<>();
+    List<Integer> at = pack.ages(name, kind, row);
+    List<List<Choice>> looks = new ArrayList<>();
     // Walls already have the plain file color, so an age the pack leaves out still has its hue.
     List<List<Choice>> plain = rows.get(label);
     List<Choice> before = List.of();
-    for (int a : PackDraft.AGES) {
+    for (int a : at) {
       List<Choice> now = pack.blocks(name, kind, row, a);
       // An age left empty looks like the one before it.
       if (!now.isEmpty()) before = now;
-      ages.add(before.isEmpty() && plain != null ? plain.get(ages.size()) : before);
+      looks.add(before.isEmpty() && plain != null ? plain.get(stage(PackDraft.AGES, a)) : before);
     }
-    rows.put(label, ages);
+    rows.put(label, looks);
+    ages.put(label, at);
     // A spot keeps its place among them as they age, so it never looks new again once it is worn.
-    ages.replaceAll(
+    looks.replaceAll(
         now -> now.stream().sorted(Comparator.comparingInt(c -> worse(label, c.block()))).toList());
   }
 
@@ -113,11 +111,12 @@ public final class Palette {
   public Palette unbroken() {
     Palette out = new Palette(age, patch);
     out.patches.putAll(patches);
-    out.sure.putAll(sure);
+    out.sure.addAll(sure);
+    out.ages.putAll(ages);
     rows.forEach(
-        (label, ages) ->
+        (label, looks) ->
             out.rows.put(
-                label, comesWithAge(label) ? ages : ages.stream().map(Palette::filled).toList()));
+                label, comesWithAge(label) ? looks : looks.stream().map(Palette::filled).toList()));
     return out;
   }
 
@@ -132,9 +131,17 @@ public final class Palette {
     return brandNew.stream().anyMatch(c -> c.block().equals(AIR));
   }
 
-  /** The labels a building this old has at least one of, and the block that is. */
-  public Map<String, String> sure() {
-    return Collections.unmodifiableMap(sure);
+  /** The labels whose first one is always where it's seen from the street. */
+  public Set<String> sure() {
+    return Collections.unmodifiableSet(sure);
+  }
+
+  /** What the first of them is by now, if its turn has come. */
+  public Optional<String> first(String label, double turn) {
+    return rows.get(label).get(at(label, turn)).stream()
+        .map(Choice::block)
+        .filter(b -> !b.equals(AIR))
+        .findFirst();
   }
 
   /** How many blocks of a label change together, if it says so itself. */
@@ -155,29 +162,42 @@ public final class Palette {
 
   /** @param turn when it changes, from 0 for at the first bit of wear to 1 for last of all */
   public Optional<String> block(String label, long file, int x, int y, int z, double turn) {
-    List<List<Choice>> ages = rows.get(label);
-    if (ages == null) return Optional.empty();
+    List<List<Choice>> looks = rows.get(label);
+    if (looks == null) return Optional.empty();
     int size = patches.getOrDefault(label, patch);
     if (size == PackDraft.WHOLE)
-      return inTurn(label, ages)
+      return inTurn(label, looks)
           .flatMap(b -> b.equals(WALL) ? block(WALL, file, x, y, z, turn) : Optional.of(b));
     Patch in = patchAt(size, file, x, y, z);
     long spot = in.spot;
-    double far = label.equals(LIGHT) ? dims : shows;
-    int at = 0;
-    for (int i = 1; i < PackDraft.AGES.size(); i++) {
-      double from = PackDraft.AGES.get(i - 1);
-      double to = PackDraft.AGES.get(i);
-      if ((far - from) / (to - from) > turn || far >= to) at = i;
-    }
+    int at = at(label, turn);
     double broken = WearWords.broken(age);
-    Optional<String> now = pick(ages.get(at), part(spot, 2));
+    Optional<String> now = pick(looks.get(at), part(spot, 2));
     if (now.isPresent() && broken < 1 && in.out >= broken && isGone(label, now.get()))
-      now = still(label, ages, at, part(spot, 2));
+      now = still(label, looks, at, part(spot, 2));
     return now.flatMap(
         b -> b.equals(WALL) && !label.equals(WALL)
                 ? block(WALL, file, x, y, z, turn)
                 : Optional.of(b));
+  }
+
+  /** Which of a label's looks a spot has by now. */
+  private int at(String label, double turn) {
+    List<Integer> ages = this.ages.get(label);
+    int at = 0;
+    for (int i = 1; i < ages.size(); i++) {
+      double from = ages.get(i - 1);
+      double to = ages.get(i);
+      if ((shows - from) / (to - from) > turn || shows >= to) at = i;
+    }
+    return at;
+  }
+
+  /** The last of these ages something this old has reached. */
+  private static int stage(List<Integer> ages, int age) {
+    int at = 0;
+    for (int i = 0; i < ages.size(); i++) if (age >= ages.get(i)) at = i;
+    return at;
   }
 
   /**
@@ -253,13 +273,14 @@ public final class Palette {
   }
 
   /** Each age's blocks one after another, for the time halfway from the age before to the next. */
-  private Optional<String> inTurn(String label, List<List<Choice>> ages) {
+  private Optional<String> inTurn(String label, List<List<Choice>> looks) {
+    List<Integer> ages = this.ages.get(label);
     double from = 0;
     for (int i = 0; i < ages.size(); i++) {
       boolean last = i == ages.size() - 1;
-      double to = last ? 100 : (PackDraft.AGES.get(i) + PackDraft.AGES.get(i + 1)) / 2.0;
+      double to = last ? 100 : (ages.get(i) + ages.get(i + 1)) / 2.0;
       if (shows < to || last) {
-        List<Choice> now = WearWords.broken(age) > 0 ? ages.get(i) : whole(label, ages, i);
+        List<Choice> now = WearWords.broken(age) > 0 ? looks.get(i) : whole(label, looks, i);
         return pick(now, (shows - from) / (to - from))
             .or(() -> now.stream().reduce((a, b) -> b).map(Choice::block));
       }

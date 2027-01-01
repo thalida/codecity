@@ -194,6 +194,11 @@ mc-pack-draw style:
 mc-pack-check style ages="every": (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{ages}}
 
+# Write down what every block of every pack wears into, and compare it with an earlier list.
+mc-wear to before="":
+    @cd minecraft && ./gradlew -q :core:test --rerun --tests '*WearSheet*' -PwearSheet={{to}}
+    @{{ if before != "" { "cd minecraft/studio && python3 tools/wear.py " + before + " " + to } else { "true" } }}
+
 # Grow plots to look at: NAME=building,floors,plot,age,color,palette[,file number from the check]
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}

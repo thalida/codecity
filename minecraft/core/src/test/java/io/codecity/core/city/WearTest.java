@@ -48,7 +48,7 @@ class WearTest {
   void wearStartsWhileTheWordIsStillFresh() {
     double soon = wear(4, 1);
     assertTrue(0 < soon && soon < 1, "After a day: " + soon);
-    assertTrue(WearWords.shows(soon) > 0 && WearWords.dims(soon) > 0);
+    assertTrue(WearWords.shows(soon) > 0);
     assertEquals(WearWords.FRESH, WearWords.of(soon));
     assertEquals(WearWords.LIGHT, WearWords.of(WearWords.LIGHT.from()));
   }

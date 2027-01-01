@@ -24,6 +24,8 @@ test {
     def large = rootProject.file('../.local/minecraft-parity')
     inputs.files(fileTree(large)).withPropertyName('largeCities')
     systemProperty 'codecity.largeCities', large.absolutePath
+    // Where to write what every pack wears into, for `just mc-wear`.
+    if (project.hasProperty('wearSheet')) systemProperty 'codecity.wearSheet', project.property('wearSheet')
     testLogging {
         events 'failed', 'skipped'
         exceptionFormat = 'full'

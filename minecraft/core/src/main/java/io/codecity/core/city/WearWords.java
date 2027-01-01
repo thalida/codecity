@@ -49,11 +49,6 @@ public enum WearWords {
     return 100 * slowly(age / 100, SettingsLoader.wearCurve());
   }
 
-  /** The same for windows, which go dim from the first bit of wear on. */
-  public static double dims(double age) {
-    return 100 * slowly(age / 100, SettingsLoader.windowCurve());
-  }
-
   /** How big holes are by now, from 0 until something counts as worn to 1 for a ruin. */
   public static double broken(double age) {
     return slowly((age - WORN.from()) / (100 - WORN.from()), SettingsLoader.wearCurve());

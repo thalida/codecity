@@ -1,6 +1,8 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.WearWords;
+import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.Comparator;
@@ -20,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A bat over each building nobody has touched for the longest, while someone is near to see it. */
+/** A bat over more and more of the buildings as they wear, while someone is near to see it. */
 final class CityBats {
   private static final int LOOKS_EVERY = 20;
   /** How many times farther off than where one shows up it is gone again. */
@@ -50,7 +52,7 @@ final class CityBats {
     List<CityBuilding> old =
         made.drawing().stream()
             .flatMap(d -> d.city().buildings().stream())
-            .filter(b -> !b.lot() && b.age() >= SettingsLoader.batsFrom())
+            .filter(CityBats::hasOne)
             .toList();
     for (ServerPlayer p : city.players())
       old.stream()
@@ -59,6 +61,11 @@ final class CityBats {
           .limit(most)
           .filter(b -> !homes.containsValue(b))
           .forEach(b -> add(city, b));
+  }
+
+  /** Whether one lives there by now. Once one does, more wear never drives it out. */
+  static boolean hasOne(CityBuilding b) {
+    return !b.lot() && Palette.part(b.path().hashCode(), 1) < WearWords.shows(b.age()) / 100;
   }
 
   /** The buildings in a city that have one now. */

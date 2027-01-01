@@ -16,9 +16,9 @@ LIGHT='minecraft:pearlescent_froglight'; BACK='minecraft:black_concrete'
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
 OWN=('patch','sure')  # what a row says besides its ages
 # What glows white right behind the glass is gray and then black with age, one window after another.
-DIMS={'window light':{'patch':3,0:['pearlescent_froglight'],50:[('light_gray_concrete',20),('gray_concrete',40),('black_concrete',40)],100:['black_concrete']},
+DIMS={'window light':{'patch':3,0:['pearlescent_froglight'],32:[('light_gray_concrete',20),('gray_concrete',40),('black_concrete',40)],100:['black_concrete']},
     # What comes with age is listed before air, so what has come stays. Only a little by 50, then faster and faster.
-    'cobweb':{'patch':3,'sure':15,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
+    'cobweb':{'patch':3,'sure':True,0:['air'],50:[('cobweb',40),('air',60)],100:['cobweb']},
     'creeping bush':{0:['air'],50:[('azalea_leaves',45),('air',55)],100:[('azalea_leaves',80),('spruce_leaves',20)]},
     # A lamp nobody said anything else about.
     'old lamp':lanterns(),
@@ -184,7 +184,7 @@ def webs(B,M,out,street,grow):
         # Whole bunches come first, a few spots short of full, so there is clear wall between them.
         if (walls or above or below) and scattered(k)<.7: spots.append((scattered((x//4,y//4,z//4,'web'))/(1+2*(walls>1)+2*above+(walls>0 and (below or y==street))),k))
     new=[k for _,k in sorted(spots)[:round(len(spots)/.7*WEBS/100)]]
-    # One you see from the street, a little above it: every building this old gets that one for sure.
+    # One you see from the street, a little above it, which comes before any other.
     first={}
     for k in B:
         if B[k]!='minecraft:air': first[k[:2]]=max(k[2],first.get(k[:2],-1))

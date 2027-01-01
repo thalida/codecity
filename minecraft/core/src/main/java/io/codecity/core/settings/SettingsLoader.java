@@ -145,11 +145,6 @@ public final class SettingsLoader {
     return number(world, "WEAR", "CURVE");
   }
 
-  /** The same as {@link #wearCurve} for how many windows went dim, which shows sooner. */
-  public static double windowCurve() {
-    return number(world, "WEAR", "WINDOWS");
-  }
-
   /** From how worn on something is called a little worn. Its wear shows before that. */
   public static double littleWornFrom() {
     return number(world, "WEAR", "LIGHT");
@@ -166,21 +161,6 @@ public final class SettingsLoader {
 
   public static double wornWithoutDate() {
     return number(world, "WEAR", "UNDATED");
-  }
-
-  /** How many of the spots right under a damp one are damp too, from 0 to 1. */
-  public static double dampRuns() {
-    return number(world, "WEAR", "RUNS");
-  }
-
-  /** How much of a road stays damp on its own, from 0 to 1. */
-  public static double puddles() {
-    return number(world, "WEAR", "PUDDLES");
-  }
-
-  /** How many blocks wide those damp spots are. */
-  public static int puddle() {
-    return (int) number(world, "WEAR", "PUDDLE");
   }
 
   /** How much earlier wear comes to what is exposed than to the rest, from 0 to 1. */
@@ -755,11 +735,6 @@ public final class SettingsLoader {
     return number(world, "BATS", "ROAM");
   }
 
-  /** How worn a building is to have one, from 0 (as new) to 100. */
-  public static double batsFrom() {
-    return number(world, "BATS", "FROM");
-  }
-
   public static boolean mapShowsFriends() {
     return value(world, "CITY_MAP", "FRIENDS").getAsBoolean();
   }
@@ -1068,7 +1043,6 @@ public final class SettingsLoader {
         Math.min(1, number(world, web, "DATA_EMISSION")),
         (int) number(world, own, "MOST"),
         Integer.parseInt(value(world, own, "PIXELS").getAsString()),
-        number(world, own, "DIMS"),
         number(world, own, "LEAST"),
         number(world, own, "UNEVEN"));
   }

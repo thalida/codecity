@@ -92,12 +92,16 @@ class PackDraftTest {
   }
 
   @Test
-  void blocksOnlyChangeAtTheAgesTheGameSupports() {
+  void blocksCanChangeAtAnyAgeFromNewToOldest() {
     pack.addRow("Oak", "wood");
-    for (int age : PackDraft.AGES) pack.setBlocks("Oak", Rows.LABELS, "wood", age, OAK);
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> pack.setBlocks("Oak", Rows.LABELS, "wood", 25, OAK));
+    for (int age : List.of(0, 25, 100)) {
+      pack.setBlocks("Oak", Rows.LABELS, "wood", age, OAK);
+      assertEquals(OAK, pack.blocks("Oak", Rows.LABELS, "wood", age));
+    }
+    for (int age : List.of(-1, 101))
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> pack.setBlocks("Oak", Rows.LABELS, "wood", age, OAK));
   }
 
   @Test

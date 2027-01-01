@@ -2510,7 +2510,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -2533,7 +2533,7 @@
         },
         "cobweb": {
           "patch": 3,
-          "sure": 15,
+          "sure": true,
           "0": [
             {
               "block": "air",
@@ -3486,7 +3486,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3514,7 +3514,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3542,7 +3542,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3570,7 +3570,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3598,7 +3598,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3626,7 +3626,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3654,7 +3654,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3682,7 +3682,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3710,7 +3710,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3738,7 +3738,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -3766,7 +3766,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -6161,7 +6161,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -6184,7 +6184,7 @@
         },
         "cobweb": {
           "patch": 3,
-          "sure": 15,
+          "sure": true,
           "0": [
             {
               "block": "air",
@@ -7145,7 +7145,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7173,7 +7173,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7201,7 +7201,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7229,7 +7229,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7257,7 +7257,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7285,7 +7285,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7313,7 +7313,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7341,7 +7341,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7369,7 +7369,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7397,7 +7397,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -7425,7 +7425,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -9837,7 +9837,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -9860,7 +9860,7 @@
         },
         "cobweb": {
           "patch": 3,
-          "sure": 15,
+          "sure": true,
           "0": [
             {
               "block": "air",
@@ -10789,7 +10789,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10817,7 +10817,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10845,7 +10845,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10873,7 +10873,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10901,7 +10901,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10929,7 +10929,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10957,7 +10957,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -10985,7 +10985,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -11013,7 +11013,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -11041,7 +11041,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -11069,7 +11069,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -13442,7 +13442,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -13465,7 +13465,7 @@
         },
         "cobweb": {
           "patch": 3,
-          "sure": 15,
+          "sure": true,
           "0": [
             {
               "block": "air",
@@ -14426,7 +14426,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14454,7 +14454,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14482,7 +14482,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14510,7 +14510,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14538,7 +14538,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14566,7 +14566,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14594,7 +14594,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14622,7 +14622,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14650,7 +14650,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14678,7 +14678,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20
@@ -14706,7 +14706,7 @@
               "percent": 100
             }
           ],
-          "50": [
+          "32": [
             {
               "block": "light_gray_concrete",
               "percent": 20

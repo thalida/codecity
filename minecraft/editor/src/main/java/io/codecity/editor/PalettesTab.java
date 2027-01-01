@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -30,6 +31,8 @@ final class PalettesTab extends EditorScreen.Tab {
   private String open = "";
   private Rows page = Rows.LABELS;
   private Cell picked;
+  /** An age to add blocks for that nothing on the page has any for yet. */
+  private Optional<Integer> between = Optional.empty();
 
   PalettesTab(EditorScreen ui) {
     super("Palettes", ui);
@@ -102,18 +105,24 @@ final class PalettesTab extends EditorScreen.Tab {
     }
     ui.box(x, y + 19, w, 1, Look.LINE);
     y += 26;
-    int age = (w - NAMES - 26) / PackDraft.AGES.size();
+    List<Integer> ages = ages(d);
+    int age = (w - NAMES - 26) / ages.size();
     ui.text(page == Rows.LABELS ? "Label" : "File color", x, y, Look.TEXT);
-    for (int i = 0; i < PackDraft.AGES.size(); i++) {
-      int a = PackDraft.AGES.get(i);
+    for (int i = 0; i < ages.size(); i++) {
+      int a = ages.get(i);
       int cx = x + NAMES + i * age;
       ui.text("Age " + a, cx, y, Look.TEXT);
-      String says = i == 0 ? "brand new" : i == PackDraft.AGES.size() - 1 ? "oldest" : "";
+      String says = i == 0 ? "brand new" : i == ages.size() - 1 ? "oldest" : "";
       ui.text(says, cx, y + 10, Look.HINT);
     }
-    y += 24;
+    ui.field(
+        "Another age", x, y + 10, NAMES - 8, between.map(String::valueOf).orElse(""), "+ age", null,
+        s ->
+            between =
+                s.isBlank() ? Optional.empty() : Optional.of(Math.clamp(Ui.number(s), 0, 100)));
+    y += 32;
     y = ui.scroll("table", x, y, w + 4, ui.bottom() - y);
-    for (String row : d.rows(open, page)) y = row(d, row, x, y, w, age);
+    for (String row : d.rows(open, page)) y = row(d, row, x, y, w, ages, age);
     if (page == Rows.LABELS) y = under(d, x, y, w);
     else {
       if (page == Rows.WALLS)
@@ -136,10 +145,18 @@ final class PalettesTab extends EditorScreen.Tab {
     ui.endScroll(y);
   }
 
-  private int row(PackDraft d, String row, int x, int y, int w, int age) {
+  /** Every age anything on this page has blocks for, and one that was just asked for. */
+  private List<Integer> ages(PackDraft d) {
+    TreeSet<Integer> all = new TreeSet<>(PackDraft.AGES);
+    for (String row : d.rows(open, page)) all.addAll(d.ages(open, page, row));
+    between.ifPresent(all::add);
+    return List.copyOf(all);
+  }
+
+  private int row(PackDraft d, String row, int x, int y, int w, List<Integer> ages, int age) {
     int fit = Math.max(1, (age - 4) / CELL);
     int tall = 1;
-    for (int a : PackDraft.AGES)
+    for (int a : ages)
       tall = Math.max(tall, (d.blocks(open, page, row, a).size() + fit) / fit);
     int h = tall * 32 + 4;
     ui.box(x, y + h - 1, w, 1, Look.LINE);
@@ -159,8 +176,8 @@ final class PalettesTab extends EditorScreen.Tab {
       Pictures.block(ui.g, Pictures.block(row + "_concrete"), x, y + 8);
       ui.text(row.replace('_', ' '), x + 20, y + 12, NAMES - 26, Look.TEXT);
     }
-    for (int i = 0; i < PackDraft.AGES.size(); i++) {
-      int a = PackDraft.AGES.get(i);
+    for (int i = 0; i < ages.size(); i++) {
+      int a = ages.get(i);
       List<Choice> blocks = d.blocks(open, page, row, a);
       for (int b = 0; b <= blocks.size(); b++) {
         int cx = x + NAMES + i * age + b % fit * CELL;
@@ -270,17 +287,12 @@ final class PalettesTab extends EditorScreen.Tab {
       y = ui.lines(
           "1 is each on its own. 0 is all alike, each block in turn with age. Empty goes by the palette.",
           x, y + 22, w, Look.HINT) + 8;
-      y = ui.heading("At least one from age", x, y);
-      ui.field(
-          "At least one from age", x, y, w, d.sure(in, c.row).map(String::valueOf).orElse(""),
-          "never", null,
-          s -> {
-            Optional<Integer> to =
-                s.isBlank() ? Optional.empty() : Optional.of(Ui.number(s));
-            edit(n -> n.setSure(in, c.row, to));
-          });
+      boolean sure = d.sure(in, c.row);
+      ui.button(
+          "First one in sight", x, y, w, sure ? Ui.Style.ON : Ui.Style.PLAIN,
+          () -> edit(n -> n.setSure(in, c.row, !sure)));
       y = ui.lines(
-          "From this age every building has one, where you see it from the street.",
+          "The first one that comes with age is where you see it from the street, so every old building has one.",
           x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {
