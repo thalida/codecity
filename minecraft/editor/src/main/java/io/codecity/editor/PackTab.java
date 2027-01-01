@@ -161,7 +161,7 @@ final class PackTab extends EditorScreen.Tab {
 
   /** What plays on the way in under an arch. */
   private int arrival(Air.Arrival a, int x, int top, int w) {
-    String says = "Sound of going in under an arch. Then its notes, 0 as it is and 12 the highest";
+    String says = "Sound of going in under an arch. Then its notes, from -12 to 12, and 0 as it is";
     int y = ui.lines(says, x, top + 2, w, Look.QUIET) + 3;
     ui.field(
         "Arch sound", x, y, w, a.sound(), "none, or one like block.note_block.bell", null,

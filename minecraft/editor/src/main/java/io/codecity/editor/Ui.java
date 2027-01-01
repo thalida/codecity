@@ -237,8 +237,9 @@ abstract class Ui extends Screen {
 
   void type(String id, String value) {
     Field f = fields.get(id);
-    if (f != null) f.box.setValue(value);
-      f.box.moveCursorToStart(false);
+    if (f == null) return;
+    f.box.setValue(value);
+    f.box.moveCursorToStart(false);
   }
 
   /** Says why something typed can't be used. */
