@@ -7,6 +7,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.settings.Aging;
 import io.codecity.core.settings.PaletteSettings;
+import io.codecity.core.settings.SettingsLoader;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -111,6 +112,6 @@ class WearTest {
   void withoutAHistoryItGoesByTheFilesDate() {
     assertEquals(0, wear(4, 0, List.of(), NOW.toString()));
     assertEquals(50, wear(4, 0, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
-    assertEquals(50, wear(4, 0, List.of(), null));
+    assertEquals(SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null));
   }
 }

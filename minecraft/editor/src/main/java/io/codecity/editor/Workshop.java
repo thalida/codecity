@@ -398,7 +398,7 @@ public final class Workshop {
           BlockPos at = new BlockPos(-AISLE - ground.wide(), GROUND + 1, -ROW_WIDTH);
           Place all = new Place(at.above(deep), size);
           put(blocks, new Place(at, size));
-          var entrance = from.entrance(n, ground.high());
+          var entrance = from.entrance(n, ground);
           Vec3 corner = Vec3.atLowerCornerOf(at);
           double middle = ground.wide() / 2.0;
           preview =

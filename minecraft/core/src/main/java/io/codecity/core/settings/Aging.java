@@ -10,22 +10,19 @@ package io.codecity.core.settings;
  */
 public record Aging(double half, double ruin, double fixes) {
   public Aging {
-    half = Math.max(1, half);
-    ruin = Math.max(half + 1, ruin);
+    ruin = Math.max(2, ruin);
+    half = Math.clamp(half, 1, ruin / 2);
     fixes = Math.max(1, fixes);
   }
 
   /** How worn something is that nobody has touched for so many days. */
   public double worn(double days) {
-    if (days >= ruin) return 1;
-    double bend = bend();
-    return bend == 0 ? days / ruin : Math.log1p(bend * days) / Math.log1p(bend * ruin);
+    return clock().share(days);
   }
 
   /** After how many days something is this worn, the other way around. */
   public double days(double worn) {
-    double bend = bend();
-    return bend == 0 ? worn * ruin : Math.expm1(worn * Math.log1p(bend * ruin)) / bend;
+    return clock().number(worn);
   }
 
   /** What one edit leaves of its wear. Each one after it takes off less. */
@@ -34,8 +31,9 @@ public record Aging(double half, double ruin, double fixes) {
     return Math.max(0, 1 - Math.log(Math.pow(all, 1 - worn) + 1) / Math.log(all));
   }
 
-  /** The only one with which a logarithm is at a half after {@link #half} days. */
-  private double bend() {
-    return (ruin - 2 * half) / (half * half);
+  /** From today to a full ruin, the only way that is at a half after {@link #half} days. */
+  private Scale clock() {
+    double bend = ruin - 2 * half;
+    return new Scale(0, bend == 0 ? Double.POSITIVE_INFINITY : half * half / bend, ruin);
   }
 }

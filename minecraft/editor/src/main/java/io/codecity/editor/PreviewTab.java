@@ -55,6 +55,8 @@ final class PreviewTab extends EditorScreen.Tab {
   private static Use use = Use.BUILDING;
   private static int wide;
   private static int deep = USUAL;
+  /** How high a gate is, in percent of the way from its lowest to its highest. */
+  private static int tall = 50;
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
   private static int part = (int) Eras.MIDDLE;
@@ -246,14 +248,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** As worn and with a gate as high as a street with this card has in a city. */
   private BuildingPack.Ground ground() {
-    StreetLook look = SettingsLoader.streetLook();
-    int high = use == Use.STREET ? look.arch(folder().files()) : Integer.MAX_VALUE;
-    double worn =
-        switch (use) {
-          case BUILDING, EMPTY, PLOT, DOORWAY, BILLBOARD -> age;
-          case STREET, MAIN, CROSSING, END, PLAZA, THING -> age * look.wear();
-        };
-    return new BuildingPack.Ground(wide, deep, worn, file, high);
+    return new BuildingPack.Ground(wide, deep, age, file, use == Use.STREET ? tall / 100.0 : null);
   }
 
   /** Builds what's asked for, inside the sizes CodeCity gives files now. */
@@ -341,6 +336,7 @@ final class PreviewTab extends EditorScreen.Tab {
       y = number("Width", wide, 1, LONGEST, n -> wide = n, x + 6, y);
       y = number(use == Use.BILLBOARD ? "Height" : "Length", deep, 1, LONGEST, n -> deep = n, x + 6, y);
     }
+    if (use == Use.STREET) y = number("Gate height", tall, 0, 100, n -> tall = n, x + 6, y);
     y = number("Age", age, PackDraft.AGES.getFirst(), PackDraft.AGES.getLast(), n -> age = n, x + 6, y);
     y = number("Era left", part, 0, 100, n -> part = n, x + 6, y);
     if (use == Use.BUILDING) {

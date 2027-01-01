@@ -121,23 +121,13 @@ public class GrowPlots {
     return out;
   }
 
-  /** The most floors a file can have on each plot: a line is at least a byte. */
+  /** The most floors a file can have on each plot, which are all of them, as its repo sets them. */
   private static Map<Integer, Integer> sizes() {
     LayoutSettings s = SettingsLoader.worldLayout();
     Map<Integer, Integer> out = new TreeMap<>();
-    for (double bytes = 1; bytes <= 2 * s.bytes().max(); bytes *= 1.02) {
-      long size = (long) bytes;
-      int most = (int) Math.min(size, s.lines().max());
-      for (FileNode f : List.of(file(size, most, null), file(size, 0, MediaKind.IMAGE))) {
-        BuildingSize b = Dimensions.of(f, s.lines(), s.bytes(), s);
-        out.merge(BlockGrid.edge(b.w()), b.floors(), Math::max);
-      }
-    }
+    for (int plot = BlockGrid.edge(s.minWidth()); plot <= BlockGrid.edge(s.maxWidth()); plot++)
+      out.put(plot, s.maxFloors());
     return out;
-  }
-
-  private static FileNode file(long size, int lines, MediaKind kind) {
-    return new FileNode("f", "f", "", size, lines, kind != null, null, null, null, null, null, kind, 1, 100);
   }
 
   /** Every building at every size it fits, and any size that nothing fits. */

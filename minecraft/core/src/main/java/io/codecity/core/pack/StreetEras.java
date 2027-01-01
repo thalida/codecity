@@ -15,16 +15,10 @@ import java.util.Map;
  */
 public final class StreetEras {
   private final Eras eras;
-  private final double near;
   private final Map<String, Integer> edits = new HashMap<>();
 
-  /**
-   * @param near what a file counts for in a style next to its own, from 0, nothing, to 1, as much as
-   *     in its own. Two styles away it's that much of that much, and so on
-   */
-  public StreetEras(Collection<CityBuilding> files, Eras eras, double near) {
+  public StreetEras(Collection<CityBuilding> files, Eras eras) {
     this.eras = eras;
-    this.near = near;
     Map<String, List<Integer>> inside = new HashMap<>();
     for (CityBuilding b : files) {
       if (b.facts().edits() == null) continue;
@@ -41,7 +35,7 @@ public final class StreetEras {
   private int common(List<Integer> counts) {
     Map<Integer, Integer> styles = new HashMap<>();
     for (Integer n : counts) styles.merge(eras.style(n), 1, Integer::sum);
-    int most = MostCommon.of(styles, near);
+    int most = MostCommon.of(styles);
     return (int)
         Math.round(
             counts.stream()

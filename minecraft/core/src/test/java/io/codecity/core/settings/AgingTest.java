@@ -10,9 +10,9 @@ class AgingTest {
   private static final double YEAR = 365;
   private static final Aging AGING = new Aging(2 * YEAR, 10 * YEAR, 4);
 
-  /** Also ones that wear evenly, and ones that wear faster and faster. */
+  /** Also one that wears evenly. */
   private static final List<Aging> ALL =
-      List.of(AGING, new Aging(100, 200, 1), new Aging(100, 150, 9), new Aging(700, 365, 4));
+      List.of(AGING, new Aging(100, 200, 1), new Aging(100, 1500, 9));
 
   @Test
   void itGoesFromNewOverHalfToAFullRuin() {

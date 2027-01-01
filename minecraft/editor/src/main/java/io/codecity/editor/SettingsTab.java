@@ -86,7 +86,7 @@ final class SettingsTab extends EditorScreen.Tab {
   @Override
   void draw() {
     switch (group()) {
-      case "TREES", "FOREST", "TREE_LIGHT", "FIREFLIES", "ALLAYS", "YOUNG_TREES",
+      case "TREES", "FOREST", "FIREFLIES", "ALLAYS", "YOUNG_TREES",
           "SUMMER_TREES" -> ui.preview.askTrees(Month.JULY);
       case "WINTER_TREES" -> ui.preview.askTrees(Month.JANUARY);
       case "SPRING_TREES" -> ui.preview.askTrees(Month.APRIL);
@@ -214,16 +214,10 @@ final class SettingsTab extends EditorScreen.Tab {
         for (int i = 0; i < tiers.size(); i++) {
           int tier = i;
           var step = tiers.get(i).getAsJsonObject();
-          int from = step.get("min_descendants").getAsInt();
-          String says = from == 0 ? "Smallest folders" : "From " + from + " items";
           double width = step.get("width").getAsDouble();
+          String says = "Width " + (i + 1) + " of " + tiers.size();
           y = ui.heading(says, x, y);
-          if (tier > 0) {
-            ui.text("Items in the folder", x, y, Look.QUIET);
-            y = number(says + " start", from, 1, x, y + 11, w, (s, n) -> s.setStart(f, tier, n));
-          }
-          ui.text("Width", x, y, Look.QUIET);
-          y = number(says, width, 4, x, y + 11, w, (s, n) -> s.setWidth(f, tier, n));
+          y = number(says, width, 4, x, y, w, (s, n) -> s.setWidth(f, tier, n));
         }
         y += 4;
       }

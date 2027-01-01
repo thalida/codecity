@@ -795,7 +795,7 @@ public final class LookAround implements FabricClientGameTest {
   private static void sizes(ClientGameTestContext game, TestSingleplayerContext world) {
     game.getInput().pressKey(InputConstants.KEY_F1);
     world.getServer().runCommand("effect give @a night_vision infinite 0 true");
-    int[][] each = {{5, 1}, {5, 3}, {7, 2}, {7, 7}, {9, 6}, {9, 14}, {11, 12}, {11, 40}, {15, 34}, {15, 184}};
+    int[][] each = {{5, 0}, {5, 100}, {7, 0}, {7, 100}, {9, 0}, {9, 100}, {11, 0}, {11, 100}, {15, 0}, {15, 100}};
     int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
     for (int style = 0; style < styles; style++) {
       int row = style;
@@ -814,7 +814,7 @@ public final class LookAround implements FabricClientGameTest {
     Map<BlockPos, BlockState> all = new HashMap<>();
     int x = 0;
     for (int[] road : each) {
-      Ground ground = new Ground(road[0], 24, 20, road[1], SettingsLoader.streetLook().arch(road[1]));
+      Ground ground = new Ground(road[0], 24, 20, road[1], road[1] / 100.0);
       BlockPos corner = new BlockPos(x, HIGH + 1, -24);
       pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
           .blocks()
@@ -1552,25 +1552,6 @@ public final class LookAround implements FabricClientGameTest {
       shoot(game, "trees-" + seasons[i] + "-ways");
     }
     world.getServer().runCommand("effect clear @a");
-    List<CityTree> four = new ArrayList<>();
-    for (int i = 0; i < 4; i++) four.add(tree(look, 10 + 30 * i, 0, 0.9, 0.7, when[i]));
-    for (int light : new int[] {0, 14}) {
-      WorldSettings all = WorldSettings.shipped();
-      all.set(new WorldSettings.Field("TREE_LIGHT", "LEVEL"), light);
-      all.use();
-      stand(world, SettingsLoader.trees(), four);
-      fly(game, world, 55, HIGH + 8, 62, 180, -6);
-      shoot(game, "trees-light-" + light);
-      String lit =
-          game.computeOnClient(
-              mc -> {
-                StringBuilder found = new StringBuilder();
-                for (int z = 0; z < 30; z += 2)
-                  found.append(' ').append(mc.level.getBrightness(LightLayer.BLOCK, new BlockPos(70, HIGH + 15, z)));
-                return found.toString();
-              });
-      CodeCityMod.LOG.info("LOOK light {}: {}", light, lit);
-    }
   }
 
   private static CityTree tree(
@@ -1652,7 +1633,7 @@ public final class LookAround implements FabricClientGameTest {
     BuildingPack pack = packs(server).styles().get(style).getFirst();
     int plazaWide = (int) SettingsLoader.worldPlaza().width() / 4;
     int plazaDeep = (int) SettingsLoader.worldPlaza().depth() / 4;
-    double age = 50 * SettingsLoader.streetLook().wear();
+    double age = 50;
     Ground open = new Ground(plazaWide, plazaDeep, age, style);
     Ground road = new Ground(wide, 40, age, style);
     Map<BlockPos, BlockState> all = new HashMap<>();
@@ -1667,7 +1648,7 @@ public final class LookAround implements FabricClientGameTest {
     show(
         level, all, new BlockPos(-12, HIGH, -road.deep()),
         new BlockPos(plazaWide + 12, HIGH + 40, plazaDeep + 12));
-    BuildingPack.Entrance top = pack.entrance(gate, road.high());
+    BuildingPack.Entrance top = pack.entrance(gate, road);
     return new CityIcons.Gem(
         plazaWide / 2f, HIGH + 1 + top.high(), (float) -top.top(), road.wide(), "",
         new BlockRect(0, 0, plazaWide, plazaDeep));

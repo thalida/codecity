@@ -109,22 +109,21 @@ public class CityBuildingsGameTest {
     t.succeed();
   }
 
-  /** From a street with one building to a street with thousands. */
+  /** From the lowest to the highest each can be. */
   @GameTest
   public void everyArchCanBeWalkedThrough(GameTestHelper t) {
-    StreetLook look = SettingsLoader.streetLook();
     var blocks = t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
     for (List<BuildingPack> style : packs(t).styles())
       for (BuildingPack pack : style)
         for (var tier : SettingsLoader.worldLayout().tiers()) {
           int wide = BlockGrid.edge(tier.width());
           int before = 0;
-          for (int files = 1; files < 5000; files *= 2) {
-            Ground road = new Ground(wide, 40, 100, files, look.arch(files));
+          for (int tall = 0; tall <= 10; tall++) {
+            Ground road = new Ground(wide, 40, 100, tall, tall / 10.0);
             String name = pack.piece(Use.STREET, road).orElseThrow();
-            String what = pack.draft().name() + " " + name + " for " + files;
-            BuildingPack.Entrance e = pack.entrance(name, road.high());
-            t.assertTrue(e.high() >= before, what + " is lower than for fewer");
+            String what = pack.draft().name() + " " + name + " at " + tall;
+            BuildingPack.Entrance e = pack.entrance(name, road);
+            t.assertTrue(e.high() >= before, what + " is lower than the one before");
             before = e.high();
             pack.lay(name, road, pack.palette(road.seed(), Eras.MIDDLE), new Builder(blocks))
                 .blocks()
@@ -253,7 +252,7 @@ public class CityBuildingsGameTest {
           String name = pack.piece(Use.MAIN, road).orElse(null);
           String what = pack.draft().name() + " " + wide + " wide";
           t.assertTrue(name != null, what + " has no gate for the main street");
-          BuildingPack.Entrance e = pack.entrance(name, road.high());
+          BuildingPack.Entrance e = pack.entrance(name, road);
           double radius = gem.radius(wide);
           double middle = e.high() + wide * gem.lift() + radius;
           pack.lay(name, road, pack.palette(road.seed(), Eras.MIDDLE), new Builder(blocks))

@@ -49,7 +49,6 @@ class SettingsLoaderTest {
     var world = SettingsLoader.worldLayout().tiers();
     assertEquals(web.size(), world.size());
     for (int i = 0; i < web.size(); i++) {
-      assertEquals(web.get(i).minDescendants(), world.get(i).minDescendants());
       assertTrue(world.get(i).width() < web.get(i).width());
       assertEquals(0, world.get(i).width() % BlockGrid.UNITS_PER_BLOCK, "part of a block");
       if (i > 0) assertTrue(world.get(i).width() > world.get(i - 1).width());

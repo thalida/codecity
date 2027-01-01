@@ -6,7 +6,6 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
-import io.codecity.core.scan.RangeStat;
 import io.codecity.core.settings.WorldSettings.Field;
 import io.codecity.core.tree.Flight;
 import io.codecity.core.tree.TreeForm;
@@ -55,7 +54,7 @@ public final class SettingsLoader {
   private SettingsLoader() {}
 
   public static LayoutSettings layoutDefaults() {
-    return layout(defaults(), WEB_STEPS, 0, 0, null, null);
+    return layout(defaults(), WEB_STEPS, 0);
   }
 
   /** What cities are laid out with: the web app's settings, and what Minecraft does differently. */
@@ -66,13 +65,7 @@ public final class SettingsLoader {
   /** Plots are whole blocks wide, so a building fills them to the edge. */
   static LayoutSettings worldLayout(JsonObject all) {
     double margin = number(all, "STREET_SPACE", "AROUND") * BlockGrid.UNITS_PER_BLOCK;
-    double wider = number(all, "STREET_SPACE", "FOR_BUILDINGS") / 100;
-    String dims = "BUILDING_DIMENSIONS";
-    RangeStat bytes =
-        new RangeStat(number(all, "FILE_SIZES", "SMALLEST"), number(all, dims, "FULL_WIDTH_KB") * 1024);
-    RangeStat lines =
-        new RangeStat(number(all, "FILE_SIZES", "SHORTEST"), number(all, dims, "FULL_HEIGHT_LINES"));
-    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin, wider, bytes, lines);
+    return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin);
   }
 
   public static PaletteSettings worldPalette() {
@@ -835,7 +828,6 @@ public final class SettingsLoader {
         number(world, web, "MIN_HEIGHT") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "MAX_HEIGHT") / BlockGrid.UNITS_PER_BLOCK,
         aging(world),
-        number(world, own, "GROWN_AT") / 100,
         number(world, web, "MIN_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "MAX_WIDTH") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "WIDTH_AGE_FLOOR"),
@@ -860,8 +852,6 @@ public final class SettingsLoader {
             .toList(),
         number(world, own, "VARY"),
         value(world, own, "OLD_GROVE").getAsInt(),
-        value(world, "TREE_LIGHT", "LEVEL").getAsInt(),
-        value(world, "TREE_LIGHT", "EVERY").getAsInt(),
         Stream.of("WINTER", "SPRING", "SUMMER", "FALL")
             .map(s -> value(world, "TREE_LITTER", s).getAsString())
             .toList(),
@@ -931,7 +921,6 @@ public final class SettingsLoader {
   public static StreetLook streetLook() {
     String group = "STREET_LOOK";
     return new StreetLook(
-        number(world, group, "WEAR"),
         (int) number(world, group, "LAMP_ROOM"),
         (int) number(world, group, "THINGS_ROOM"),
         (int) number(world, group, "THINGS_BESIDE"),
@@ -942,10 +931,7 @@ public final class SettingsLoader {
         value(world, group, "DOORWAYS").getAsBoolean(),
         value(world, group, "PLOTS").getAsBoolean(),
         value(world, group, "ENDS").getAsBoolean(),
-        number(world, group, "NEAR_ERAS"),
-        number(world, group, "OUTLIERS") / 100,
-        number(world, group, "ARCH_LOW"),
-        number(world, group, "ARCH_GROWS"));
+        number(world, group, "OUTLIERS") / 100);
   }
 
   /** How much of the screen's width a name over an entrance takes at most, from 0 to 1. */
@@ -1367,8 +1353,7 @@ public final class SettingsLoader {
   }
 
   private static LayoutSettings layout(
-      JsonObject all, double stepsPerUnit, double streetMargin, double streetPerBuilding,
-      RangeStat bytes, RangeStat lines) {
+      JsonObject all, double stepsPerUnit, double streetMargin) {
     String dims = "BUILDING_DIMENSIONS";
     String streets = "STREET_LAYOUT";
     List<LayoutSettings.Tier> tiers = new ArrayList<>();
@@ -1388,14 +1373,12 @@ public final class SettingsLoader {
         number(all, dims, "MAX_WIDTH"),
         stepsPerUnit,
         number(all, dims, "FULL_WIDTH_KB"),
-        bytes,
-        lines,
+        null,
         number(all, dims, "DISTANCE_FROM_ROAD"),
         number(all, dims, "DATA_HEIGHT_RATIO"),
         number(all, streets, "BUILDING_GAP"),
         number(all, streets, "STREET_GAP"),
         streetMargin,
-        streetPerBuilding,
         number(all, streets, "ROOT_END_PAD"),
         number(all, streets, "PARENT_JOIN_PAD"),
         value(all, streets, "END_BUFFER").getAsBoolean(),

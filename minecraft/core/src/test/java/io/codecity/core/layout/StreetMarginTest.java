@@ -25,7 +25,8 @@ class StreetMarginTest {
   @ValueSource(strings = {"edge-files", "names", "weighted-200", "nested-600"})
   void nothingComesNearAWholeStreet(String name) {
     assertTrue(S.streetMargin() > 0);
-    CityLayout city = LayoutEngine.layout(Fixtures.manifest(name), S, SettingsLoader.worldPlaza());
+    CityLayout city = LayoutEngine.layout(
+            Fixtures.manifest(name), S.in(Fixtures.manifest(name)), SettingsLoader.worldPlaza());
     List<Thing> things = new ArrayList<>();
     city.buildings().forEach(b -> things.add(new Thing(b.file().path(), b.rect())));
     city.streets().forEach(s -> things.add(new Thing(s.dir().path(), s.rect())));

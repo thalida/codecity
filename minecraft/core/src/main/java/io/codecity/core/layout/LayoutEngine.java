@@ -109,15 +109,6 @@ public final class LayoutEngine {
   /** Finds how wide a folder's street is, never narrower than a street coming off it. */
   private double widen(DirNode dir) {
     double width = Dimensions.streetWidth(dir, s);
-    if (s.streetPerBuilding() > 0) {
-      double[] buildings =
-          dir.children().stream()
-              .filter(FileNode.class::isInstance)
-              .mapToDouble(
-                  f -> Dimensions.of((FileNode) f, manifest.lines(), manifest.bytes(), s).w())
-              .toArray();
-      if (buildings.length > 0) width = Math.max(width, Dimensions.streetWidth(buildings, s));
-    }
     for (TreeNode child : dir.children())
       if (child instanceof DirNode d) width = Math.max(width, widen(d));
     widths.put(dir, width);

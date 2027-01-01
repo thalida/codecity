@@ -20,7 +20,7 @@ class StreetEndTest {
   void everyStreetRunsOnPastItsLastThing(String name) {
     CityLayout city =
         LayoutEngine.layout(
-            Fixtures.manifest(name), S, SettingsLoader.worldPlaza());
+            Fixtures.manifest(name), S.in(Fixtures.manifest(name)), SettingsLoader.worldPlaza());
     assertFalse(city.streets().isEmpty());
     for (PlacedStreet s : city.streets()) {
       if (s.dir().children().isEmpty()) continue;
@@ -34,7 +34,9 @@ class StreetEndTest {
       double before = on.stream().mapToDouble(r -> end(s, r, -1)).min().orElseThrow() - low;
       double after = high - on.stream().mapToDouble(r -> end(s, r, 1)).max().orElseThrow();
       double least = s.root() ? S.rootEndPad() : S.parentJoinPad();
-      assertTrue(Math.min(before, after) >= least - 1e-6, s.dir().path());
+      // The main street starts at the plaza, where there is no wall.
+      double room = s.root() ? after : Math.min(before, after);
+      assertTrue(room >= least - 1e-6, s.dir().path());
     }
   }
 

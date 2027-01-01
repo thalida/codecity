@@ -209,14 +209,6 @@ class WorldSettingsTest {
         }
   }
 
-  @Test
-  void anArchGrowsWithTheBuildingsOnItsStreet() {
-    StreetLook look = SettingsLoader.streetLook();
-    assertEquals(Math.round(look.archLow()), look.arch(0));
-    assertEquals(look.arch(0), look.arch(1));
-    for (int n = 1; n < 1000; n *= 2) assertTrue(look.arch(2 * n) > look.arch(n));
-  }
-
   /** Whatever the file says, the editor has to be able to show it and take it back. */
   @Test
   void everyColorCanBeTypedBackIn() {
@@ -295,19 +287,4 @@ class WorldSettingsTest {
     assertEquals(narrowest, SettingsLoader.worldLayout().tiers().getFirst().width());
   }
 
-  @Test
-  void theFolderSizeEachStreetWidthStartsAtCanChange() {
-    settings.use();
-    var before = SettingsLoader.worldLayout().tiers();
-    int next = before.get(2).minDescendants();
-    settings.setStart(STREETS, 1, next - 1);
-    settings.use();
-    assertEquals(next - 1, SettingsLoader.worldLayout().tiers().get(1).minDescendants());
-    assertThrows(
-        IllegalArgumentException.class, () -> settings.setStart(STREETS, 1, next),
-        "two widths would start at the same size");
-    assertThrows(
-        IllegalArgumentException.class, () -> settings.setStart(STREETS, 0, 1),
-        "the smallest folders would have no street");
-  }
 }

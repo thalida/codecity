@@ -54,22 +54,22 @@ class DimensionsTest {
     assertEquals(new BuildingSize(16, 16, 16, 1), b);
   }
 
-  @Test
-  void smallFilesGetTheSmallestBuilding() {
-    LayoutSettings world = SettingsLoader.worldLayout();
-    BuildingSize tiny = Dimensions.of(file(127L, 6), LINES, BYTES, world);
-    assertEquals(world.minWidth(), tiny.w());
-    assertEquals(world.minFloors(), tiny.floors());
-    assertTrue(Dimensions.of(file(3000L, 90), LINES, BYTES, world).w() > world.minWidth());
-  }
-
-  @Test
-  void aFileIsAsBigInEveryCity() {
-    LayoutSettings world = SettingsLoader.worldLayout();
-    RangeStat other = new RangeStat(1, 9_000_000);
-    assertEquals(
-        Dimensions.of(file(3000L, 90), LINES, BYTES, world),
-        Dimensions.of(file(3000L, 90), other, other, world));
+  /** From its own smallest file to its own biggest, whatever those are. */
+  @ParameterizedTest
+  @ValueSource(strings = {"weighted-200", "nested-600", "weighted-2000"})
+  void aRepoUsesEverySizeThereIs(String name) {
+    Manifest m = Fixtures.manifest(name);
+    LayoutSettings world = SettingsLoader.worldLayout().in(m);
+    List<BuildingSize> all =
+        LayoutEngine.layout(m, world, null).buildings().stream()
+            .map(PlacedBuilding::file)
+            .filter(f -> !f.isEmpty() && !f.isMedia() && !f.isData())
+            .map(f -> Dimensions.of(f, LINES, BYTES, world))
+            .toList();
+    assertTrue(all.stream().allMatch(b -> b.w() >= world.minWidth() && b.w() <= world.maxWidth()));
+    assertTrue(all.stream().allMatch(b -> b.floors() >= 1 && b.floors() <= world.maxFloors()));
+    assertTrue(all.stream().anyMatch(b -> b.floors() == world.maxFloors()), "none is the tallest");
+    assertTrue(all.stream().anyMatch(b -> b.floors() <= 2), "none is low");
   }
 
   @Test
@@ -103,24 +103,13 @@ class DimensionsTest {
     }
   }
 
-  @Test
-  void widerStreetsForBiggerBuildings() {
-    LayoutSettings world = SettingsLoader.worldLayout();
-    double small = Dimensions.streetWidth(new double[] {world.minWidth()}, world);
-    double big = Dimensions.streetWidth(new double[] {world.maxWidth(), world.maxWidth()}, world);
-    double mixed =
-        Dimensions.streetWidth(
-            new double[] {world.maxWidth(), world.minWidth(), world.minWidth()}, world);
-    assertEquals(world.tiers().getFirst().width(), small);
-    assertTrue(small < mixed && mixed <= big, small + ", " + mixed + ", " + big);
-  }
-
   /** A side street is never wider than the street it comes off. */
   @ParameterizedTest
   @ValueSource(strings = {"edge-files", "names", "weighted-200", "nested-600"})
   void streetsNarrowOnTheWayOut(String name) {
-    LayoutSettings world = SettingsLoader.worldLayout();
-    var streets = LayoutEngine.layout(Fixtures.manifest(name), world, null).streets();
+    Manifest m = Fixtures.manifest(name);
+    LayoutSettings world = SettingsLoader.worldLayout().in(m);
+    var streets = LayoutEngine.layout(m, world, null).streets();
     for (PlacedStreet s : streets) {
       assertTrue(s.width() >= Dimensions.streetWidth(s.dir(), world), s.dir().path());
       if (s.root()) continue;

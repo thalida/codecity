@@ -220,28 +220,12 @@ public final class WorldSettings {
     set(f, new JsonPrimitive(block));
   }
 
-  /** How wide a street is once its folder holds enough, for one of the steps. */
+  /** How wide a street is, for one of the steps from the least in its folder to the most. */
   public void setWidth(Field f, int tier, double width) {
     if (!(width >= 1)) throw new IllegalArgumentException("a street has to have a width");
     JsonArray tiers = value(f).getAsJsonArray().deepCopy();
     tiers.get(tier).getAsJsonObject().add("width", number(width));
     set(f, tiers);
-  }
-
-  /** How many items a folder needs for one of the widths, between the steps beside it. */
-  public void setStart(Field f, int tier, double items) {
-    JsonArray tiers = value(f).getAsJsonArray().deepCopy();
-    double least = tier == 0 ? 0 : start(tiers, tier - 1) + 1;
-    double most =
-        tier == 0 ? 0 : tier + 1 < tiers.size() ? start(tiers, tier + 1) - 1 : Integer.MAX_VALUE;
-    if (!(items >= least && items <= most))
-      throw new IllegalArgumentException("each width has to start above the one before it");
-    tiers.get(tier).getAsJsonObject().addProperty("min_descendants", (int) items);
-    set(f, tiers);
-  }
-
-  private static double start(JsonArray tiers, int tier) {
-    return tiers.get(tier).getAsJsonObject().get("min_descendants").getAsDouble();
   }
 
   private void set(Field f, JsonElement value) {

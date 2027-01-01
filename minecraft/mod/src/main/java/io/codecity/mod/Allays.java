@@ -11,6 +11,7 @@ import io.codecity.core.render.Trees;
 import io.codecity.core.scan.Author;
 import io.codecity.core.settings.AllayLook;
 import io.codecity.core.settings.HoverLook;
+import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
@@ -33,6 +34,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.stream.DoubleStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -111,7 +113,7 @@ public final class Allays {
       new HashMap<>();
   private static AllayLook pathsBy;
   private static Trees trees;
-  private static int busiest;
+  private static Scale commits = Scale.of(DoubleStream.empty());
   private static List<CityForest.Standing> near = List.of();
   /**
    * The trees that each of their authors flies between, the closest first. They are all in front of
@@ -167,9 +169,9 @@ public final class Allays {
     return author(author).commits();
   }
 
-  /** How many commits someone made, as a share of whoever made the most. It sets their size. */
+  /** How many commits someone made, from 0 for the fewest to 1 for the most. It sets their size. */
   static double share(String author) {
-    return (double) commits(author) / Math.max(1, busiest);
+    return commits.share(commits(author));
   }
 
   /** Where someone's allay is, or null while it is nowhere near. */
@@ -209,7 +211,7 @@ public final class Allays {
     shapes = shapes();
     SHAPE_OF.putAll(AuthorShapes.of(now.authors(), shapes));
     now.trees().forEach(t -> STANDING.put(t.tree(), t));
-    busiest = now.authors().stream().mapToInt(Author::commits).max().orElse(1);
+    commits = Scale.of(now.authors().stream().mapToDouble(Author::commits));
     trees =
         new Trees(
             now.trees().stream().map(CityForest.Standing::tree).toList(), SettingsLoader.trees());

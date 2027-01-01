@@ -6,14 +6,14 @@ import io.codecity.core.scan.RangeStat;
 import io.codecity.core.settings.LayoutSettings;
 
 /**
- * How big buildings and streets are. A port of app/src/city/layout/dimensions.ts that keeps its
- * order of arithmetic; StrictMath makes every computer agree.
+ * How big buildings and streets are: by the repo's own scale, or else as the web app has it. That
+ * is a port of app/src/city/layout/dimensions.ts, and StrictMath makes every computer agree.
  */
 public final class Dimensions {
   private Dimensions() {}
 
   public static BuildingSize of(FileNode f, RangeStat lines, RangeStat bytes, LayoutSettings s) {
-    double width = width(f.size(), s.bytes() == null ? bytes : s.bytes(), s);
+    double width = width(f.size(), bytes, s);
     int floors;
     double h;
     if (f.isEmpty()) {
@@ -25,7 +25,7 @@ public final class Dimensions {
       } else if (f.isData()) {
         floors = wholeFloors(width * s.dataHeightRatio(), s);
       } else {
-        floors = floorsForLines(f.lines(), s.lines() == null ? lines : s.lines(), s);
+        floors = floorsForLines(f.lines(), lines, s);
       }
       h = floors * s.floorHeight();
     }
@@ -36,28 +36,13 @@ public final class Dimensions {
   /** The widest tier the folder reaches by how much is inside it. */
   static double streetWidth(DirNode d, LayoutSettings s) {
     int count = d.widthCount();
+    if (s.repo() != null) {
+      int widths = s.tiers().size();
+      return s.tiers().get((int) Math.min(widths - 1, widths * s.repo().inside().share(count))).width();
+    }
     double chosen = s.tiers().getFirst().width();
     for (LayoutSettings.Tier tier : s.tiers()) {
       if (count >= tier.minDescendants()) chosen = tier.width();
-    }
-    return chosen;
-  }
-
-  /**
-   * The tier closest to what the buildings along a street ask for. Their average counts each by its
-   * own width, so the big ones that make a street look small matter most.
-   */
-  static double streetWidth(double[] buildings, LayoutSettings s) {
-    double sum = 0;
-    double squares = 0;
-    for (double w : buildings) {
-      sum += w;
-      squares += w * w;
-    }
-    double asked = sum == 0 ? 0 : s.streetPerBuilding() * squares / sum;
-    double chosen = s.tiers().getFirst().width();
-    for (LayoutSettings.Tier tier : s.tiers()) {
-      if (Math.abs(tier.width() - asked) < Math.abs(chosen - asked)) chosen = tier.width();
     }
     return chosen;
   }
@@ -75,6 +60,8 @@ public final class Dimensions {
 
   private static int floorsForLines(Integer fileLines, RangeStat range, LayoutSettings s) {
     double lines = fileLines != null && fileLines > 0 ? fileLines : 1;
+    if (s.repo() != null)
+      return (int) Math.round(s.repo().lines().between(s.minFloors(), s.maxFloors(), lines));
     if (range.max() <= range.min()) return s.minFloors();
     double min = StrictMath.sqrt(range.min());
     double max = StrictMath.sqrt(range.max());
@@ -89,10 +76,11 @@ public final class Dimensions {
   }
 
   private static double width(Long fileSize, RangeStat range, LayoutSettings s) {
+    double bytes = fileSize != null && fileSize > 0 ? fileSize : 1;
+    if (s.repo() != null) return s.repo().bytes().between(s.minWidth(), s.maxWidth(), bytes);
     double min = Math.max(1, range.min());
     double max = Math.max(1, range.max());
     if (max <= min) return s.minWidth();
-    double bytes = fileSize != null && fileSize > 0 ? fileSize : 1;
     double logMin = StrictMath.log(min);
     double t = clamp01((StrictMath.log(bytes) - logMin) / (StrictMath.log(max) - logMin));
 

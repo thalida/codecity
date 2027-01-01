@@ -28,30 +28,19 @@ class StreetErasTest {
   }
 
   /** What a street becomes with this many files of each style. */
-  private int style(double near, int... many) {
+  private int style(int... many) {
     files.clear();
     for (int s = 0; s < many.length; s++)
       for (int i = 0; i < many[s]; i++) file("a/" + s + "-" + i, EDITS.get(s));
-    return ERAS.style(new StreetEras(files, ERAS, near).edits("a"));
+    return ERAS.style(new StreetEras(files, ERAS).edits("a"));
   }
 
   @Test
   void aStreetGetsItsMostCommonStyle() {
-    assertEquals(0, style(1 / 3.0, 5, 1, 1));
-    assertEquals(2, style(1 / 3.0, 1, 1, 5));
-  }
-
-  @Test
-  void twoExtremesNeverMeetInTheMiddle() {
-    assertEquals(2, style(1 / 3.0, 1, 0, 1));
-    assertEquals(0, style(1 / 3.0, 3, 0, 2));
-  }
-
-  @Test
-  void stylesNextToItPullAStreetTowardsThem() {
-    int[] many = {4, 3, 3};
-    assertEquals(0, style(0, many));
-    assertEquals(1, style(0.5, many));
+    assertEquals(0, style(5, 1, 1));
+    assertEquals(2, style(1, 1, 5));
+    assertEquals(0, style(4, 3, 3));
+    assertEquals(2, style(3, 0, 3), "the newer of two with as many");
   }
 
   @Test
@@ -59,7 +48,7 @@ class StreetErasTest {
     for (int edits : new int[] {3, 3, 7, 7, 8}) file("a/" + files.size(), edits);
     file("a/old", 0);
     file("a/busy", 900);
-    assertEquals(6, new StreetEras(files, ERAS, 0).edits("a"));
+    assertEquals(6, new StreetEras(files, ERAS).edits("a"));
   }
 
   @Test
@@ -68,10 +57,10 @@ class StreetErasTest {
     file("b/two", null);
     file("three", 9);
     file("four", 9);
-    StreetEras streets = new StreetEras(files, ERAS, 1 / 3.0);
+    StreetEras streets = new StreetEras(files, ERAS);
     assertEquals(3, streets.edits("a"));
     assertEquals(3, streets.edits("a/none/at/all"));
     assertEquals(9, streets.edits("b"));
-    assertEquals(null, new StreetEras(Collections.emptyList(), ERAS, 0).edits("a"));
+    assertEquals(null, new StreetEras(Collections.emptyList(), ERAS).edits("a"));
   }
 }

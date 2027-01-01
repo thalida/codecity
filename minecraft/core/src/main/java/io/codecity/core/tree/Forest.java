@@ -7,6 +7,7 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Room;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.Manifest;
+import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.TreeLook;
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -139,9 +140,7 @@ public final class Forest {
             .toList();
     if (dated.isEmpty()) return List.of();
     LocalDate now = Objects.requireNonNullElse(day(m.scannedAt()), dated.getFirst().day);
-    var files = dated.stream().mapToInt(d -> d.commit.files()).summaryStatistics();
-    double low = Math.log1p(files.getMin());
-    double high = Math.log1p(files.getMax());
+    Scale files = Scale.of(dated.stream().mapToDouble(d -> d.commit.files()));
     Map<String, BlockRect> streets = new HashMap<>();
     city.streets().forEach(s -> streets.put(s.path(), s.base()));
     Map<BlockRect, Home> homes = new HashMap<>();
@@ -159,9 +158,8 @@ public final class Forest {
     List<Seedling> out = new ArrayList<>(dated.size());
     for (Dated d : dated) {
       double grown = look.grown(Math.max(0, now.toEpochDay() - d.day.toEpochDay()));
-      double share = high > low ? (Math.log1p(d.commit.files()) - low) / (high - low) : 0.5;
       double height = look.height(grown);
-      double width = look.width(grown, share);
+      double width = look.width(grown, files.share(d.commit.files()));
       String folder = d.commit.folder();
       BlockRect street = street(folder, streets);
       Home home;

@@ -2,7 +2,6 @@
   "values": {
     "BUILDING_DIMENSIONS": {
       "MAX_FLOORS": 32,
-      "FULL_HEIGHT_LINES": 5000,
       "MAX_WIDTH": 160,
       "DISTANCE_FROM_ROAD": 0
     },
@@ -338,10 +337,7 @@
       "LIGHT": 0.8
     },
     "STREET_LOOK": {
-      "WEAR": 1,
-      "NEAR_ERAS": 0.33,
       "OUTLIERS": 25,
-      "ARCH_LOW": 5,
       "THINGS_ROOM": 9,
       "THINGS_BESIDE": 2,
       "CLEAR_WAY": 3,
@@ -376,8 +372,7 @@
       "GIVES_WAY": 0.3
     },
     "STREET_SPACE": {
-      "AROUND": 8,
-      "FOR_BUILDINGS": 35
+      "AROUND": 8
     },
     "PICTURES": {
       "PIXELS": "16",
@@ -430,10 +425,6 @@
       "SHOWN": true,
       "SIZE": 4,
       "STAY": 2.5
-    },
-    "FILE_SIZES": {
-      "SMALLEST": 2048,
-      "SHORTEST": 40
     },
     "HOVER": {
       "SHOWN": true,
@@ -521,13 +512,12 @@
       "LIGHT": 10,
       "WORN": 33,
       "OLD": 67,
-      "UNDATED": 50
+      "UNDATED": 25
     },
     "FOREST": {
       "APART": 1.25,
       "TOGETHER": 1,
       "BLEND": 1,
-      "GROWN_AT": 50,
       "VARY": 0.35,
       "OLD_GROVE": 8
     },
@@ -558,10 +548,6 @@
       "FALL": "minecraft:poplar_wood",
       "FALL_2": "minecraft:dark_oak_wood",
       "FALL_3": "minecraft:acacia_wood"
-    },
-    "TREE_LIGHT": {
-      "LEVEL": 14,
-      "EVERY": 4
     },
     "TREE_LITTER": {
       "WINTER": "minecraft:snow",
@@ -827,17 +813,6 @@
         }
       },
       {
-        "title": "Full size at",
-        "tip": "How many lines a file needs for the tallest building. How many bytes it needs for the widest follows.",
-        "of": "BUILDING_DIMENSIONS.FULL_HEIGHT_LINES",
-        "min": 100,
-        "max": 10000,
-        "step": 100,
-        "with": {
-          "BUILDING_DIMENSIONS.FULL_WIDTH_KB": 0.1024
-        }
-      },
-      {
         "title": "Space between",
         "tip": "How much room there is between streets, in quarters of a block. The room between buildings follows it.",
         "of": "STREET_LAYOUT.STREET_GAP",
@@ -932,17 +907,6 @@
         "title": "Street widths",
         "tip": "World-unit width per descendant-count tier. Wider streets read as more important directories from the air.",
         "of": "STREET_TIERS.TIERS"
-      },
-      {
-        "title": "Arch height",
-        "tip": "About how many blocks high the arch of a street with one building is. Those of bigger streets follow it. Each style's pack decides how low and how high its arches can go.",
-        "of": "STREET_LOOK.ARCH_LOW",
-        "min": 3,
-        "max": 30,
-        "step": 1,
-        "with": {
-          "STREET_LOOK.ARCH_GROWS": 0.4
-        }
       },
       {
         "title": "Room between lamps and things",

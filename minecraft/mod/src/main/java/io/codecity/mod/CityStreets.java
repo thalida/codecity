@@ -5,6 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
@@ -14,6 +15,7 @@ import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.pack.StreetEras;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
 import io.codecity.mod.CityBuildings.Spot;
@@ -94,6 +96,7 @@ final class CityStreets {
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
+  private final Scale busy;
   private final List<Entrance> entrances = new ArrayList<>();
   /** The road in front of each street's doors, where nothing may stand. */
   private final Map<String, List<BlockRect>> doors = new HashMap<>();
@@ -106,6 +109,7 @@ final class CityStreets {
 
   CityStreets(City city, Packs packs, Builder builder, CityBuildings buildings) {
     List<StreetPlan> plans = StreetPlan.of(city);
+    busy = busy(city);
     StreetEras times = packs.isEmpty() ? null : times(city, packs);
     this.builder = builder;
     made =
@@ -132,7 +136,7 @@ final class CityStreets {
       Badge badge = pack == null ? Badge.NONE : pack.badge(style);
       double era = (double) style / Math.max(1, packs.styles().size() - 1);
       Integer edits = times == null ? null : times.edits(path(p));
-      double wear = p.facts().age() * look.wear();
+      double wear = p.facts().age();
       entrances.add(
           new Entrance(p, top, out, air, badge, wear, style, edits, era));
       if (piece == null) continue;
@@ -172,15 +176,15 @@ final class CityStreets {
   static Map<String, BlockRect> gates(City city, Packs packs) {
     if (packs.isEmpty()) return Map.of();
     StreetEras times = times(city, packs);
-    StreetLook look = SettingsLoader.streetLook();
+    Scale busy = busy(city);
     Map<String, BlockRect> out = new HashMap<>();
     for (StreetPlan p : StreetPlan.of(city)) {
       Turned road = new Turned(p.road(), p.entrance());
       if (road.wide() <= 0 || road.deep() <= 0) continue;
-      Ground ground = ground(p, kind(p), road, look);
+      Ground ground = ground(p, kind(p), road, busy);
       drawing(kind(p), ground, times.edits(path(p)), packs, times.eras())
           .ifPresent(
-              d -> out.put(path(p), gate(road, d.pack.entrance(d.name, ground.high())).at()));
+              d -> out.put(path(p), gate(road, d.pack.entrance(d.name, ground)).at()));
     }
     return out;
   }
@@ -189,17 +193,17 @@ final class CityStreets {
   static Map<String, Integer> gateDepths(City city, Packs packs) {
     if (packs.isEmpty()) return Map.of();
     StreetEras times = times(city, packs);
-    StreetLook look = SettingsLoader.streetLook();
+    Scale busy = busy(city);
     Map<String, Integer> out = new HashMap<>();
     for (StreetPlan p : StreetPlan.of(city)) {
       // The street grows by the room its gate gets, so a short one mustn't rule a deep gate out.
       Ground longest =
           new Ground(
-              p.street().width(), ROOM, p.facts().age() * look.wear(), number(p),
-              high(p, kind(p), look));
+              p.street().width(), ROOM, p.facts().age(), number(p),
+              tall(p, kind(p), busy));
       drawing(kind(p), longest, times.edits(path(p)), packs, times.eras())
           .ifPresent(
-              d -> out.put(path(p), d.pack.entrance(d.name, longest.high()).deep()));
+              d -> out.put(path(p), d.pack.entrance(d.name, longest).deep()));
     }
     return out;
   }
@@ -210,18 +214,23 @@ final class CityStreets {
   }
 
   private static StreetEras times(City city, Packs packs) {
-    return new StreetEras(
-        city.buildings(), packs.eras(), SettingsLoader.streetLook().nearEras());
+    return new StreetEras(city.buildings(), packs.eras());
   }
 
-  private static Ground ground(StreetPlan p, Use use, Turned at, StreetLook look) {
+  private static Ground ground(StreetPlan p, Use use, Turned at, Scale busy) {
     return new Ground(
-        at.wide(), at.deep(), p.facts().age() * look.wear(), number(p), high(p, use, look));
+        at.wide(), at.deep(), p.facts().age(), number(p), tall(p, use, busy));
+  }
+
+  /** From the fewest to the most buildings right on any side street. */
+  private static Scale busy(City city) {
+    return Scale.of(
+        city.streets().stream().filter(s -> !s.root()).mapToDouble(CityStreet::files));
   }
 
   /** The main street's gate holds the gem, and everything else is as high as it was drawn. */
-  private static int high(StreetPlan p, Use use, StreetLook look) {
-    return use == Use.STREET ? look.arch(p.facts().files()) : Integer.MAX_VALUE;
+  private static Double tall(StreetPlan p, Use use, Scale busy) {
+    return use == Use.STREET ? busy.share(p.street().files()) : null;
   }
 
   private static long number(StreetPlan p) {
@@ -249,7 +258,7 @@ final class CityStreets {
 
   private Piece piece(StreetPlan p, Use use, Turned at, Packs packs, StreetEras times) {
     if (at.wide() <= 0 || at.deep() <= 0) return null;
-    Ground ground = ground(p, use, at, look);
+    Ground ground = ground(p, use, at, busy);
     return Safely.make(
         "the street " + path(p),
         () ->
@@ -295,7 +304,7 @@ final class CityStreets {
   }
 
   private static BuildingPack.Entrance measured(Piece p) {
-    return p == null ? new BuildingPack.Entrance(0, 0, 0, 0) : p.pack().entrance(p.name(), p.ground.high());
+    return p == null ? new BuildingPack.Entrance(0, 0, 0, 0) : p.pack().entrance(p.name(), p.ground);
   }
 
   private static Vec3 top(Piece p, Turned road) {
@@ -378,7 +387,7 @@ final class CityStreets {
     Laid laid = p.pack().lay(p.name(), p.ground, p.drawing.palette, builder);
     Set<BlockPos> gone = new HashSet<>();
     double last = Double.NEGATIVE_INFINITY;
-    int entrance = isRoad(p.use) ? p.pack().entrance(p.name(), p.ground.high()).deep() : 0;
+    int entrance = isRoad(p.use) ? p.pack().entrance(p.name(), p.ground).deep() : 0;
     int own = p.use == Use.DOORWAY ? p.ground.deep() - p.pack().ownDepth(p.name()) : 0;
     // Whatever leaves at the very end goes past what stands in front of the wall there.
     if (p.use == Use.END)

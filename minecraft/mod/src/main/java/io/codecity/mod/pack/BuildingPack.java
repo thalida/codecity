@@ -250,11 +250,11 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param wide from side to side, seen from its front
    * @param deep from front to back, or how high a billboard is
    * @param seed a number of its own, so it always looks the same
-   * @param high about how high it may be, if its drawing says which rows it can go without
+   * @param tall from 0, as low as its drawings can be, to 1, as high, or null for as it is drawn
    */
-  public record Ground(int wide, int deep, double age, long seed, int high) {
+  public record Ground(int wide, int deep, double age, long seed, Double tall) {
     public Ground(int wide, int deep, double age, long seed) {
-      this(wide, deep, age, seed, Integer.MAX_VALUE);
+      this(wide, deep, age, seed, null);
     }
   }
 
@@ -270,6 +270,17 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * that comes closest to the wanted height.
    */
   public Optional<String> piece(Use use, Ground g) {
+    List<String> widest = widest(use, g);
+    if (widest.isEmpty()) return Optional.empty();
+    if (g.tall != null) {
+      int high = high(widest, g);
+      int nearest = widest.stream().mapToInt(n -> off(n, high)).min().orElseThrow();
+      widest.removeIf(n -> off(n, high) > nearest);
+    }
+    return Choose.one(widest, n -> buildings.get(n).frequency(), g.seed, 1);
+  }
+
+  private List<String> widest(Use use, Ground g) {
     TreeMap<Integer, List<String>> byWidth = new TreeMap<>();
     new TreeMap<>(buildings)
         .forEach(
@@ -278,17 +289,26 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
               int least = least(b.size().getX(), b.repeats(Way.ACROSS));
               byWidth.computeIfAbsent(least, k -> new ArrayList<>()).add(name);
             });
-    if (byWidth.isEmpty()) return Optional.empty();
-    List<String> widest = byWidth.lastEntry().getValue();
-    if (g.high < Integer.MAX_VALUE) {
-      int nearest = widest.stream().mapToInt(n -> off(n, g)).min().orElseThrow();
-      widest.removeIf(n -> off(n, g) > nearest);
-    }
-    return Choose.one(widest, n -> buildings.get(n).frequency(), g.seed, 1);
+    return byWidth.isEmpty() ? List.of() : byWidth.lastEntry().getValue();
   }
 
-  private int off(String name, Ground g) {
-    return Math.abs(buildings.get(name).high(g.high) - g.high);
+  private int off(String name, int high) {
+    return Math.abs(buildings.get(name).high(high) - high);
+  }
+
+  /** How high that is in blocks, from the lowest to the highest any of these can be. */
+  private int high(List<String> names, Ground g) {
+    if (g.tall == null) return Integer.MAX_VALUE;
+    int low = names.stream().mapToInt(n -> buildings.get(n).high(0)).min().orElseThrow();
+    int most =
+        names.stream().mapToInt(n -> buildings.get(n).high(Integer.MAX_VALUE)).max().orElseThrow();
+    return (int) Math.round(low + (most - low) * g.tall);
+  }
+
+  /** The drawing as high as this ground asks for. */
+  private Building fitted(String name, Ground g) {
+    Building b = buildings.get(name);
+    return g.tall == null ? b : b.lowered(high(widest(b.use(), g), g));
   }
 
   /** One of the things to stand beside a road, no deeper than there is room for. */
@@ -329,7 +349,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   /** A drawing that {@link #piece} found, laid from the front of the ground. */
   public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
-    Building b = buildings.get(name).lowered(g.high);
+    Building b = fitted(name, g);
     Grown grown = slices(b, g).orElseThrow();
     Palette paint = Palette.uncolored(draft, palette, g.age);
     BlockPos at =
@@ -408,8 +428,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public record Entrance(int deep, int high, double top, double out) {}
 
   /** @param high about how high it may be, as in {@link Ground} */
-  public Entrance entrance(String name, int high) {
-    return entrance(buildings.get(name).lowered(high));
+  public Entrance entrance(String name, Ground g) {
+    return entrance(fitted(name, g));
   }
 
   private Entrance entrance(Building b) {

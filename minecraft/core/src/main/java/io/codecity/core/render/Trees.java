@@ -4,7 +4,6 @@ import io.codecity.core.layout.Axis;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import io.codecity.core.tree.Litter;
-import io.codecity.core.tree.Moonlight;
 import io.codecity.core.tree.Tree;
 import io.codecity.core.tree.Tree.Part;
 import io.codecity.core.tree.Tree.Spot;
@@ -18,8 +17,6 @@ import java.util.function.ToIntFunction;
 
 /** The trees around a city as blocks, one chunk at a time. */
 public final class Trees {
-  /** How high plants under a tree get. Its lights are clear of them. */
-  private static final int PLANTS = 2;
 
   /** Enough for every tree that touches the few chunks made at once. */
   private static final int KEPT = 256;
@@ -37,7 +34,7 @@ public final class Trees {
       };
 
   /** @param foot the ground its trunk stands on */
-  private record Grown(int foot, Map<Spot, Part> parts, Set<Spot> lights) {}
+  private record Grown(int foot, Map<Spot, Part> parts) {}
 
   public Trees(List<CityTree> trees, TreeLook look) {
     this.look = look;
@@ -86,18 +83,6 @@ public final class Trees {
           });
     }
     litter(chunk, ground, blocks);
-    // Last, so none of it is where another tree's leaves are.
-    for (CityTree t : chunks.getOrDefault(CityRenderer.key(chunk.minX() >> 4, chunk.minZ() >> 4), List.of())) {
-      Grown g = grown(t, foot);
-      for (Spot s : g.lights) {
-        int x = t.x() + s.x();
-        int z = t.z() + s.z();
-        int y = g.foot + 1 + s.y();
-        if (!chunk.contains(x, z)) continue;
-        int low = ground[(z - chunk.minZ()) * size + x - chunk.minX()];
-        if (low != CityRenderer.BUILT && y > low + PLANTS) blocks.putIfAbsent(new Spot(x, y, z), light(look));
-      }
-    }
     blocks.forEach((s, block) -> out.set(s.x(), s.y(), s.z(), block));
   }
 
@@ -169,24 +154,17 @@ public final class Trees {
       if (known != null) return known;
     }
     Map<Spot, Part> parts = shape(t, look);
-    Grown now = new Grown(foot.applyAsInt(t), parts, lights(parts, look));
+    Grown now = new Grown(foot.applyAsInt(t), parts);
     synchronized (grown) {
       grown.put(t, now);
     }
     return now;
   }
 
-  private static Set<Spot> lights(Map<Spot, Part> tree, TreeLook look) {
-    return look.light() == 0 ? Set.of() : Moonlight.around(tree, look.lightEvery());
-  }
-
   /** One tree by itself on level ground, whose lowest blocks are at 0. */
   public static Map<Spot, String> alone(CityTree t, TreeLook look) {
     Map<Spot, String> out = new HashMap<>();
     Map<Spot, Part> tree = shape(t, look);
-    lights(tree, look).stream()
-        .filter(s -> s.y() >= PLANTS)
-        .forEach(s -> out.put(s, light(look)));
     tree
         .forEach(
             (s, part) -> {
@@ -208,10 +186,6 @@ public final class Trees {
       case Part.Snow s -> Litter.snow(s.thick());
       case Part.Leaves l -> leaves(look.leaves(t.when()));
     };
-  }
-
-  private static String light(TreeLook look) {
-    return "minecraft:light[level=" + look.light() + "]";
   }
 
   private static String wood(String block, Axis along) {

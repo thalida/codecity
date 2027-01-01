@@ -11,7 +11,6 @@ import java.util.List;
  * @param low how tall one from today is
  * @param high how tall one can get
  * @param aging how buildings wear, which trees grow along with
- * @param grownAt how worn a building is when a tree as old as it is full grown, from 0 to 1
  * @param narrow how wide the leaves of a small commit get
  * @param wide how wide those of the biggest one get
  * @param youngWidth how much of that width one from today has, from 0 to 1
@@ -26,22 +25,20 @@ import java.util.List;
  * @param old the shape of each season's when it's old, from winter to fall
  * @param vary how far any two of one season can be from each other, where 0 is not at all
  * @param oldGrove how many trees of folders that are gone stand together
- * @param light how bright the air around them is, from 0 to 15
- * @param lightEvery how many blocks apart that light is
  * @param litters what lies under the trees of each season, from winter to fall
  * @param litterAmount how much of the ground right at a trunk that covers, from 0 to 1
  * @param litterReach how far out it lies, where 1 is as far as the leaves
  */
 public record TreeLook(
-    boolean shown, double low, double high, Aging aging, double grownAt,
+    boolean shown, double low, double high, Aging aging,
     double narrow, double wide, double youngWidth, double clear, double hug, double apart, double together,
     double blend, List<List<String>> woods, List<String> months, TreeForm young, List<TreeForm> old,
-    double vary, int oldGrove, int light, int lightEvery,
+    double vary, int oldGrove,
     List<String> litters, double litterAmount, double litterReach) {
 
-  /** How grown a tree is after so many days, from 0 to 1. */
+  /** How grown a tree is after so many days, from 0 to 1, by the same clock as all wear. */
   public double grown(double days) {
-    return grownAt == 0 ? 1 : Math.min(1, aging.worn(days) / grownAt);
+    return aging.worn(days);
   }
 
   public double height(double grown) {

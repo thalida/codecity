@@ -46,6 +46,7 @@ public final class CityFactory {
   public static City build(
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
       PaletteSettings palette, TreeLook trees, Styles styles) {
+    settings = settings.in(m);
     City city = build(repo, m, settings, start, palette, styles.eras(), Map.of());
     // Which gate a street gets depends on everything in its folder, so on a city that's there.
     Map<String, Integer> depths = styles.gates().apply(city);
