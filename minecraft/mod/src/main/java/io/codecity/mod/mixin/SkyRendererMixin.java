@@ -22,6 +22,7 @@ abstract class SkyRendererMixin {
   private void codecity$look(
       ClientLevel level, float partialTicks, Camera camera, SkyRenderState state, CallbackInfo ci) {
     codecity$overCity = CitySky.isOver(level);
+    if (codecity$overCity) CitySky.prepare();
   }
 
   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
