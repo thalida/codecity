@@ -1,6 +1,6 @@
 # One system that builds a city
 
-**On hold** until Thalida has been through [CITY.md](CITY.md). That page decides what the city does, and this plan changes to fit it.
+**[CITY.md](CITY.md) decides what the city does.** Thalida went through it on 2027-01-02. Where this plan says otherwise, that page wins.
 
 The plan for turning the mod's many separate rules into one system. It comes from reading every row of the
 [audit](AUDIT.md) and all 794 settings. Work from this file, and tick a part off here when it is done.

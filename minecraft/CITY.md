@@ -1,127 +1,157 @@
 # What the city is
 
-This page says what the city shows and why. Nothing else decides that, and [SYSTEM.md](SYSTEM.md) only says how to get there. Whatever the code does that isn't here gets
-removed, or is asked about first. It is a **first draft**: it says how things are today, not how they have to stay.
+This page says what the city shows and why. Nothing else decides that, and [SYSTEM.md](SYSTEM.md) only says how to get there.
+Whatever the code does that isn't here gets removed, or is asked about first.
 
-- **Yours**: Thalida decided it.
+- **Yours**: Thalida decided it. The ones from going through this page together are marked **Yours, 2027-01-02**.
 - **Mine**: Claude decided it. It stays only if Thalida says so.
 - **Website**: it works this way in CodeCity.
+- **To build**: decided, and not in the game yet. The mark goes once it is.
 
-## The rules everything should follow
+## The rules everything follows
 
-Proposed. Today the code breaks each of them somewhere.
-
-1. **One fact, one meaning.** Something you see comes from one fact about the repo, and the same fact always looks the same.
-2. **One number for one thing.** How worn a file is, is one number, and everything that shows wear follows that number the
-   same way: blocks, windows, holes, fog, sounds, the map.
-3. **A little more in, a little more out.** No stalls, no jumps and no hidden starting points. Steps only where they are
-   wanted, such as the five styles.
+1. **One fact, one meaning.** Something you see comes from one fact about the repo, and looks the same all over a city.
+2. **One number for one thing.** How worn something is, is one number. Everything that shows wear follows it the same way.
+3. **A little more in, a little more out.** No stalls, jumps or hidden starting points. Steps only where they are wanted, such
+   as the five styles.
 4. **The style says what it looks like, never how much.**
-5. **Decoration is called decoration.** What means nothing about the code is on its own list.
+5. **Decoration is called decoration**, and there is as much of it as there is land for.
+
+## The one formula
+
+A number goes in, and something slides between a low end and a high end. Everything that scales uses it, with the same bend.
+So each thing has only three choices: the number it follows, its low end and its high end.
+
+| What goes in | Its ends                                      | Why                                           |
+| ------------ | --------------------------------------------- | --------------------------------------------- |
+| **Time**     | from today to 10 years, in every repo         | so a young repo is new all over, and grows up |
+| **Amounts**  | from the smallest to the biggest in this repo | so no difference is cut off                   |
+| **Wear**     | from 0 to 100%                                |                                               |
+
+| What slides                       | It follows                           | From                    | To                 |
+| --------------------------------- | ------------------------------------ | ----------------------- | ------------------ |
+| A building's width                | bytes                                | the narrowest           | the widest         |
+| A building's height               | lines                                | 1 floor                 | the most floors    |
+| A street's width                  | how much is in the folder            | the narrowest of five   | the widest of five |
+| A gate's height                   | how many buildings are on the street | the lowest of the style | its highest        |
+| A tree's height                   | time                                 | a young tree            | full grown         |
+| A tree's width                    | files the commit changed             | the narrowest           | the widest         |
+| An allay's size and sparkles      | the person's commits                 | the smallest            | the biggest        |
+| Wear                              | time                                 | 0%                      | 100%               |
+| Everything under "What wear does" | wear                                 | new                     | a full ruin        |
+
+All of this is **yours, 2027-01-02**. To build. How strong the bend is gets picked by comparing real repos, and shown first.
 
 ## A file is a building
 
-| What we know                     | What you see                                                                | How                                                                                                           | Who decided           |
-| -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Its type                         | the building's color and the icon over it                                   | 11 colors, 96 icons                                                                                           | Yours and the website |
-| Its bytes                        | how wide it is, 9 to 40 blocks                                              | each doubling adds as much                                                                                    | Website               |
-|                                  | where that starts and ends                                                  | everything under 2 KB is as narrow, over 512 KB as wide                                                       | Mine                  |
-| Its lines                        | how many floors, 1 to 32                                                    | by the square root, so the first lines add the most                                                           | Website               |
-|                                  | where that starts and ends                                                  | everything under 40 lines has 1 floor, over 5,000 has 32                                                      | Mine                  |
-| A picture's shape                | how tall its building is for its width                                      | as the picture, within limits                                                                                 | Website               |
-| Another file without lines       | how tall it is                                                              | 0.7 of its width                                                                                              | Website               |
-| Nothing in it                    | a roped-off plot                                                            |                                                                                                               | Yours                 |
-| Its path                         | which design of the style it gets                                           | any that fits its size, picked by chance from the path, so always the same one. Moving the file can change it | Mine                  |
-|                                  | which color set of the style                                                | by chance from the path, among those for how far it is in its style                                           | Mine                  |
-| A picture, a font, or other data | on its front: the picture, a letter in that font, or a pattern of its bytes | SVGs show nothing, as the game can't draw them                                                                | Website               |
-| Weeks it was worked on           | the style                                                                   | from 1, 2, 3, 6 and 12 weeks                                                                                  | Yours                 |
-|                                  | an early, usual or late look of the style                                   | by how close the next style is                                                                                | Mine                  |
-| When it was worked on            | how worn it is, in percent                                                  | fast at first, half at 2 years, all at 10                                                                     | Yours                 |
-|                                  | how much an edit repairs                                                    | 4 in a row undo a ruin, the first the most                                                                    | Yours                 |
-|                                  | it is new again when it reaches a new style                                 |                                                                                                               | Mine                  |
-| No date                          | 50% worn                                                                    |                                                                                                               | Mine                  |
-| No list of when it was worked on | wear goes by the date of the file instead                                   |                                                                                                               | Mine                  |
+| What we know                     | What you see                                                                | How                                                                                                           | Who decided                 |
+| -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Its type                         | the building's color and the icon over it                                   | 11 colors, 96 icons                                                                                           | Yours and the website       |
+| Its bytes                        | how wide it is                                                              | the formula                                                                                                   | Yours, 2027-01-02. To build |
+| Its lines                        | how many floors                                                             | the formula                                                                                                   | Yours, 2027-01-02. To build |
+| A picture's shape                | how tall its building is for its width                                      | as the picture, within limits                                                                                 | Website                     |
+| Another file without lines       | how tall it is                                                              | 0.7 of its width                                                                                              | Website                     |
+| Nothing in it                    | a roped-off plot                                                            |                                                                                                               | Yours                       |
+| Its path                         | which design of the style it gets                                           | any that fits its size, picked by chance from the path, so always the same one. Moving the file can change it | Mine                        |
+|                                  | which color set of the style                                                | by chance from the path, among those for how far it is in its style                                           | Mine                        |
+| A picture, a font, or other data | on its front: the picture, a letter in that font, or a pattern of its bytes |                                                                                                               | Website                     |
+| An SVG                           | the picture too                                                             | the server draws it                                                                                           | Yours, 2027-01-02. To build |
+| Weeks it was worked on           | the style                                                                   | from 1, 2, 3, 6 and 12 weeks                                                                                  | Yours                       |
+|                                  | an early, usual or late look of the style                                   | by how close the next style is                                                                                | Mine                        |
+| When it was worked on            | how worn it is, in percent                                                  | the formula: fast at first, half at 2 years, all at 10                                                        | Yours                       |
+|                                  | how much an edit repairs                                                    | 4 in a row undo a ruin, the first the most                                                                    | Yours                       |
+|                                  | it is new again when it reaches a new style                                 |                                                                                                               | Mine                        |
+| No date                          | 25% worn                                                                    |                                                                                                               | Yours, 2027-01-02. To build |
+| No list of when it was worked on | its wear goes by the date of the file instead                               |                                                                                                               | Mine                        |
 
-### From percent worn to what you see
+## What wear does
 
-| What you see                                           | How                                                                                 | Who decided                        |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------- |
-| Blocks wear                                            | not evenly: at 50% worn about 10% of a dry wall has changed                         | Mine                               |
-|                                                        | damp spots go first, by their shape                                                 | Mine                               |
-|                                                        | through a half-worn look on the way to a ruin, which makes wear stall               | Mine                               |
-|                                                        | the one steady run that replaces this                                               | Yours, not finished                |
-| Holes                                                  | start at 33% worn and follow a curve of their own                                   | The start is yours, the curve mine |
-| How much is gone from a ruin                           | roofs 28%, walls 16%, windows 35%, trim 15%, fittings 45%, garden plants 85%        | Mine, toned down by you            |
-| Windows go dark                                        | one after another, by the same number as the blocks                                 | Yours                              |
-| Cobwebs and moss                                       | more with wear, the first one in sight                                              | Yours                              |
-| Bats                                                   | the likelier the more worn                                                          | Mine                               |
-| Pictures get darker                                    | as the blocks wear, and keep 35% of their light                                     | Mine                               |
-| Fog, hum, creaks, specks in the air, colors on the map | straight by percent, so at 50% they are halfway while the walls have hardly changed | Mine, and it breaks rule 2         |
-| The word on the card                                   | Fresh, A little worn from 10%, Worn from 33%, Very worn from 67%                    | Yours                              |
+Every block goes **new, then worn, then gone**. How worn the thing is says how far along its blocks are. To build.
+
+- **Rain and damp go first**, by the shape of the building. So roofs and edges lose more than sheltered walls.
+- **A block looks worn before it falls.** So nothing is missing while something is only "A little worn".
+- **Nothing floats.** What holds something up stays.
+- **One setting** says how much is gone from a full ruin.
+- **A style says** which blocks are new, which are worn and what is left when one is gone.
+
+| What                                      | From new                     | To a full ruin                                            | Who decided       |
+| ----------------------------------------- | ---------------------------- | --------------------------------------------------------- | ----------------- |
+| Walls, roofs, roads, gates                | whole                        | as much gone as the setting says                          | Yours, 2027-01-02 |
+| Windows                                   | lit, then dim                | dark, all of them                                         | Yours, 2027-01-02 |
+| Street lamps                              | bright, in the style's color | low, most of the color gone                               | Yours, 2027-01-02 |
+| Cobwebs and moss                          | none                         | everywhere they can be                                    | Yours, 2027-01-02 |
+| Bats                                      | none                         | one at every ruin                                         | Yours, 2027-01-02 |
+| Pictures and billboards                   | all their light              | 35% of it                                                 | Yours, 2027-01-02 |
+| Street fog, creaks, old specks in the air | none                         | the most there is                                         | Yours, 2027-01-02 |
+| Street hum, new specks in the air         | the most there is            | none                                                      | Yours, 2027-01-02 |
+| Sound when you walk in                    | clear, all its notes         | quiet, slower and lower                                   | Yours, 2027-01-02 |
+| Music                                     | as loud as usual             | much quieter, if the game can                             | Yours, 2027-01-02 |
+| Colors on the map                         | the file's own               | duller and darker                                         | Yours, 2027-01-02 |
+| The word on the card                      | Fresh                        | A little worn from 10%, Worn from 33%, Very worn from 67% | Yours             |
 
 ## A folder is a street
 
-| What we know       | What you see                                                 | How                                                                                                                       | Who decided                                                         |
-| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| What is in it      | where its street is and what stands on it                    |                                                                                                                           | Website                                                             |
-| How big that is    | one of five widths                                           | the widest of three answers: how much is in it, about a third of how wide its buildings are, and any street coming off it | Five widths are yours, the three answers are mine and the website's |
-| The styles in it   | the style of the street                                      | the most common one                                                                                                       | Yours                                                               |
-|                    | styles next to it count for a third too                      |                                                                                                                           | Mine                                                                |
-| The wear in it     | how worn the street is                                       | the average, without the quarter at each end                                                                              | Yours                                                               |
-| How many buildings | how high its gate is                                         | 2 blocks more for each doubling                                                                                           | Mine                                                                |
-| No files in it     | the style of the street it leaves                            |                                                                                                                           | Mine                                                                |
-| It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                                                           | Yours                                                               |
+| What we know       | What you see                                                 | How                                                                              | Who decided                 |
+| ------------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------- |
+| What is in it      | where its street is and what stands on it                    |                                                                                  | Website                     |
+| How much is in it  | one of five widths                                           | the formula. A folder holds more than any in it, so its street is never narrower | Yours, 2027-01-02. To build |
+| The styles in it   | the style of the street                                      | the most common one. In a tie, the newer                                         | Yours, 2027-01-02. To build |
+| The wear in it     | how worn the street is                                       | the average, without the extremes at both ends                                   | Yours                       |
+| How many buildings | how high its gate is                                         | the formula                                                                      | Yours, 2027-01-02. To build |
+| No files in it     | the style of the street it leaves                            |                                                                                  | Mine                        |
+| It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                  | Yours                       |
 
 ## A commit is a tree
 
-| What we know    | What you see                                                             | How                                                                 | Who decided                |
-| --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------------- |
-| Its folder      | which street it stands by, newest closest                                | none: the main street. Gone: an old grove                           | Yours                      |
-| Its month       | its leaves                                                               |                                                                     | Yours                      |
-| Its season      | one of three woods                                                       |                                                                     | Yours                      |
-| Its age         | how tall it is                                                           | full grown after 2 years, the same after that                       | Yours                      |
-| Its files       | how wide it is                                                           | next to the repo's other commits, where buildings go by fixed sizes | Mine, and it breaks rule 1 |
-| Its number (ID) | small differences in shape                                               |                                                                     | Yours                      |
-| Its season      | what lies on the ground under it: snow, petals, flowers or fallen leaves | by its date                                                         | Yours                      |
-| Nothing         | a soft light around every tree at night                                  | unseen lights 4 blocks apart around its leaves                      | Mine                       |
-| No date         | no tree                                                                  |                                                                     | Mine                       |
+| What we know    | What you see                                                                       | How                                       | Who decided                 |
+| --------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------- |
+| Its folder      | which street it stands by, newest closest                                          | none: the main street. Gone: an old grove | Yours                       |
+| Its month       | its leaves                                                                         |                                           | Yours                       |
+| Its season      | one of three woods, and what lies under it: snow, petals, flowers or fallen leaves |                                           | Yours                       |
+| Its age         | how tall it is                                                                     | the formula, on the same clock as wear    | Yours, 2027-01-02. To build |
+| Its files       | how wide it is                                                                     | the formula                               | Yours, 2027-01-02. To build |
+| Its number (ID) | small differences in shape                                                         |                                           | Yours                       |
+| No date         | no tree                                                                            |                                           | Mine                        |
+
+Trees have no light of their own at night (Yours, 2027-01-02. To build).
 
 ## A person is an allay
 
 | What we know     | What you see                     | How                           | Who decided                            |
 | ---------------- | -------------------------------- | ----------------------------- | -------------------------------------- |
 | Who it is        | one allay, its color and sparkle | color and shape from the name | Yours, the way they are picked is mine |
-| How many commits | its size and how many sparkles   | next to whoever has the most  | Website and mine                       |
+| How many commits | its size and how many sparkles   | the formula                   | Yours, 2027-01-02. To build            |
 | Which commits    | which trees it flies between     |                               | Yours                                  |
 
 ## The repo as a whole
 
-| What we know                         | What you see                                                   | How                                 | Who decided |
-| ------------------------------------ | -------------------------------------------------------------- | ----------------------------------- | ----------- |
-| Its name                             | the letters over the gem, the main street's name               |                                     | Yours       |
-| Everything in it                     | how big the island is                                          | 5% wider than the city              | Yours       |
-| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                     | Yours       |
-|                                      | which one it is when several tie                               | the one closest to where you arrive | Mine        |
+| What we know                         | What you see                                                   | How                                                                                                             | Who decided                 |
+| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours                       |
+| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours                       |
+| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours                       |
+|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02. To build |
 
 ## Decoration
 
-It means nothing about the code. It is the same each time for the same repo.
+It means nothing about the code. It is the same each time for the same repo. There is as much as there is land for, with one
+amount for each kind.
 
-| What                                        | How                                                                                              | Who decided                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| Land                                        | hills about 10 high, flat by the streets, back to its own height over 60 blocks                  | That it is there is yours, the numbers mine  |
-| Ground                                      | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips | Yours                                        |
-| Plants, boulders, logs                      | the closer to the city the fewer                                                                 | The kinds are yours, how many and where mine |
-|                                             | some plants only grow near streets of some styles                                                | Mine                                         |
-| Lakes and waterfalls                        | 3 with land around, 3 over the edge, fewer on small islands                                      | Yours, fewer on small ones mine              |
-| Benches                                     | about 8 on a middling island, a third each at water, the edge and facing the city                | Benches are yours, the thirds mine           |
-| The island's underside                      | earth over stone, gardens at the rim, ores deep down, crystals deepest                           | Yours                                        |
-| Lamps, carts and barrels                    | every 8 or 9 blocks, where there is room to walk                                                 | Mine                                         |
-| Sky                                         | night, violet dawn, day, pink sunset, in 20 minutes                                              | Yours, its numbers mine                      |
-| Rain, the sun and the moon                  | Minecraft's own                                                                                  | Yours                                        |
-| Light of street lamps, music, arrival sound | from the style of the street                                                                     | Mine, seen and kept by you                   |
-| Chimes                                      | crystals ring when you walk by, at most 3 at once                                                | Mine                                         |
-| The lobby                                   | the observatory, its room, garden and portal                                                     | Yours                                        |
+| What                                 | How                                                                                                                       | Who decided                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Land                                 | Minecraft's own plains, level by streets and buildings, and then one gentle slope back to its own height                  | Yours, 2027-01-02. To build, pictures first |
+| Ground                               | grass, moss under trees, violet on hills, teal in dips and by water, marshes in the deepest dips                          | Yours                                       |
+| Plants, boulders, logs               | the same everywhere but on streets and plots                                                                              | Yours, 2027-01-02. To build                 |
+|                                      | some plants only grow near streets of some styles                                                                         | Mine                                        |
+| Lakes and waterfalls                 | one setting for how much of the land is water, in different sizes, outside the city. They spill where they reach the edge | Yours, 2027-01-02. To build                 |
+| Benches                              | wherever there is a good view, apart from each other                                                                      | Yours, 2027-01-02. To build                 |
+| The island's underside               | earth over stone, gardens at the rim, ores deep down, crystals deepest                                                    | Yours                                       |
+| Lamps, carts and barrels             | one setting for how busy streets are                                                                                      | Yours, 2027-01-02. To build                 |
+| Sky                                  | night, violet dawn, day, pink sunset, in 20 minutes                                                                       | Yours, its numbers mine                     |
+| Rain, the sun and the moon           | Minecraft's own                                                                                                           | Yours                                       |
+| Light of lamps, music, arrival sound | the style says which, the street's wear how much                                                                          | Yours, 2027-01-02. To build                 |
+| Chimes                               | crystals ring when you walk by, at most 3 at once                                                                         | Mine                                        |
+| The lobby                            | the observatory, its room, garden and portal                                                                              | Yours                                       |
 
 ## Finding your way
 
@@ -149,12 +179,8 @@ It means nothing about the code. It is the same each time for the same repo.
 | The edge                                                                       | an invisible wall 48 blocks out. Falling takes you to the lobby unhurt | Yours                                          |
 | When a part of the mod breaks                                                  | it stays off until Minecraft restarts, and nobody is told              | Mine                                           |
 
-## What isn't all there
+## What the city leaves out
 
-| What                                     | How                                                                                  | Who decided                     |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------- |
-| File icons, names by doors, street names | the nearest 40, 60 and 500. Icons behind you count too                               | Mine                            |
-| Pictures, trees with sparkles            | the nearest 24 and 300                                                               | Mine                            |
-| Bats                                     | the nearest 6                                                                        | Mine                            |
-| Settings                                 | 63 in the editor, with 63 more following them. The other values are only in the file | 63 is yours, which ones is mine |
-| Very busy files                          | only their last 50 days of work are known                                            | Website                         |
+- **So the game stays fast**, only so many icons, names, pictures, trees with sparkles and bats show at once. One setting says how
+  many. The nearest come first, and what is behind you doesn't count (Yours, 2027-01-02. To build).
+- **A very busy file** is only known by the last 50 days someone worked on it, so its wear goes by those (Website).
