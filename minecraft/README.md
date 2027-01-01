@@ -374,8 +374,8 @@ answers on different computers, and one rounding can move a street.
 **The sky is painted again under shader packs.** Iris leaves out what a mod draws with its
 own shaders, so `ShaderSky` paints onto the picture a pack starts from, and `CityAir` and
 `LevelMixin` tell the pack where the sun is and what time it is. Packs are never changed, and
-their clouds stay a choice in their own settings. A pack that makes its whole sky at the end
-would still cover ours.
+their clouds stay a choice in their own settings. It shows with Complementary Reimagined, BSL
+and MakeUp. Solas and Bliss make their whole sky at a later step, which covers ours.
 
 ## Playing it in the Modrinth app
 
