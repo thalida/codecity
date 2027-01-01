@@ -20,12 +20,11 @@ public final class Cover {
    * @param size how wide those areas are, where 1 is about sixty blocks
    * @param soft about how many blocks it takes where one mixes with the next
    * @param from how much of any reason it takes for half the land to follow it
-   * @param calm how many blocks from anything built it takes for them to be at their fullest
    */
   public record Look(
       double glades, double moss, double marsh, double shade, double size, double soft,
-      double from, double calm) {
-    static final Look NONE = new Look(0, 0, 0, 0, 1, 1, 1, 0);
+      double from) {
+    static final Look NONE = new Look(0, 0, 0, 0, 1, 1, 1);
   }
 
   /** How many blocks from water the land is wet, and from a tree it still belongs to the forest. */
@@ -62,11 +61,8 @@ public final class Cover {
     this.trees = trees;
   }
 
-  /**
-   * @param height of the land over the streets
-   * @param away how many blocks it is to anything built
-   */
-  String at(int x, int z, double height, double away) {
+  /** @param height of the land over the streets */
+  String at(int x, int z, double height) {
     double tint = shape.tint(x, z);
     double wet = near(water, WET, x, z);
     double low = Math.clamp(-height / HILL, 0, 1);
@@ -77,17 +73,16 @@ public final class Cover {
     double wave = shape.wave(WOODED, WIDE * look.size, x, z);
     double moss = strength(look.moss, near(trees, WOODS, x, z) * (0.6 + 0.6 * wave));
     double most = Math.max(moss, Math.max(teal, violet));
-    double calm = look.calm == 0 ? 1 : Math.clamp(away / look.calm, 0, 1);
     double clump = (1 + uneven(shape, x, z)) / 2;
-    if (most * calm <= clump) return CityRenderer.GRASS;
+    if (most <= clump) return CityRenderer.GRASS;
     if (most == moss) {
       double dark = near(trees, WOODS, x, z) * (0.5 + 0.7 * shape.wave(SHADES, SHADY, x, z));
-      return strength(look.shade, dark) * calm > clump ? SHADE : MOSS;
+      return strength(look.shade, dark) > clump ? SHADE : MOSS;
     }
     if (most != teal) return VIOLET;
     double dip = Math.clamp(-height / DIP, 0, 1);
     double marsh = dip * (0.5 + 0.7 * shape.wave(MARSHES, MARSHY, x, z));
-    return strength(look.marsh, marsh) * calm > clump ? MARSH : TEAL;
+    return strength(look.marsh, marsh) > clump ? MARSH : TEAL;
   }
 
   /** From 0 where nothing is like that to 1 where everything is. */

@@ -72,7 +72,7 @@ public final class CityRenderer {
 
   /** How many blocks puddles stay off lakes, anything built, the island's edge and benches. */
   private static final double OFF_PONDS = 16;
-  private static final double OFF_BUILT = 6;
+  private static final int OFF_BUILT = 6;
   private static final double OFF_EDGE = 6;
   private static final double OFF_BENCHES = 4;
   /** How many blocks across a puddle is, and how much of a marsh has none. */
@@ -88,7 +88,6 @@ public final class CityRenderer {
   private final City city;
   private final int halo;
   private final Predicate<CityBuilding> box;
-  private final int reach;
   private final Plains plains;
   private final Island island;
   private final Trees trees;
@@ -107,7 +106,6 @@ public final class CityRenderer {
     this.city = city;
     this.halo = haloBlocks;
     this.box = box;
-    this.reach = land.reach();
     this.plains = new Plains(land, shape);
     this.look = look;
     this.trees = new Trees(city.trees(), look);
@@ -196,7 +194,7 @@ public final class CityRenderer {
     return r.grow((int) Math.round(longest * plains.land().island().buffer()));
   }
 
-  private Set<BlockRect> built(BlockRect chunk) {
+  private Set<BlockRect> built(BlockRect chunk, int reach) {
     BlockRect around = chunk.grow(reach);
     Set<BlockRect> out = new HashSet<>(List.of(city.plaza()));
     for (int cx = around.minX() >> 4; cx <= around.maxX() >> 4; cx++)
@@ -210,11 +208,17 @@ public final class CityRenderer {
     return out;
   }
 
-  /** Everything built close enough to a chunk to hold its ground level. */
-  public Set<BlockRect> built(int chunkX, int chunkZ) {
+  /** Everything built no more than this many blocks from a chunk. */
+  public Set<BlockRect> built(int chunkX, int chunkZ, int reach) {
     int x = chunkX * CHUNK;
     int z = chunkZ * CHUNK;
-    return built(new BlockRect(x, z, x + CHUNK, z + CHUNK));
+    return built(new BlockRect(x, z, x + CHUNK, z + CHUNK), reach);
+  }
+
+  /** Everything built that the land of a chunk has to come down or up to. */
+  private Set<BlockRect> holding(int chunkX, int chunkZ, double[] natural) {
+    double most = Arrays.stream(natural).map(Math::abs).max().orElse(0);
+    return built(chunkX, chunkZ, Math.max(OFF_BUILT, plains.land().reach(most)));
   }
 
   private Contents contents(long key) {
@@ -255,7 +259,7 @@ public final class CityRenderer {
 
   private IntBinaryOperator height(int chunkX, int chunkZ) {
     double[] natural = plains.natural(chunkX, chunkZ);
-    Set<BlockRect> built = built(chunkX, chunkZ);
+    Set<BlockRect> built = holding(chunkX, chunkZ, natural);
     return (x, z) ->
         plains.height(
             x, z, natural[(z - chunkZ * CHUNK) * CHUNK + x - chunkX * CHUNK], built);
@@ -292,10 +296,10 @@ public final class CityRenderer {
     for (CityStreet s : here.streets) fill(top, chunk, s.base(), ROAD);
     for (CityBuilding b : here.buildings) if (b.lot() && box.test(b)) fill(top, chunk, b.base(), LOT);
 
-    Set<BlockRect> built = built(chunk);
     boolean open = Arrays.stream(top).anyMatch(Objects::isNull);
     double[] natural =
         open ? plains.natural(chunk.minX() / CHUNK, chunk.minZ() / CHUNK) : new double[top.length];
+    Set<BlockRect> built = holding(chunk.minX() / CHUNK, chunk.minZ() / CHUNK, natural);
     int[] heights = new int[top.length];
     Wet wet = wet();
     for (int i = 0; i < top.length; i++) {
@@ -319,7 +323,7 @@ public final class CityRenderer {
           top[i] = bed(water, x, z);
         } else if (dry(x, z) < 1) top[i] = wet(dry(x, z));
         else if (wet.waters.isShore(x, z)) top[i] = Cover.MOSS;
-        else top[i] = wet.cover.at(x, z, height, plains.away(x, z, built));
+        else top[i] = wet.cover.at(x, z, height);
       }
       out.set(x, height, z, top[i]);
       if (island != null) {

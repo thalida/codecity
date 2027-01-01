@@ -607,8 +607,7 @@ public final class SettingsLoader {
   /** How level the land is around what is built, and how it ends. */
   public static Plains.Land plains() {
     return plains(
-        number(world, "PLAINS", "LEVEL"), number(world, "PLAINS", "RISE"),
-        number(world, "WORLD", "GROUND_BUFFER_PERCENT"), number(world, "WILD", "CALM"),
+        number(world, "PLAINS", "LEVEL"), number(world, "WORLD", "GROUND_BUFFER_PERCENT"),
         new Benches.Look(number(world, "BENCHES", "MANY"), number(world, "BENCHES", "APART")));
   }
 
@@ -616,19 +615,17 @@ public final class SettingsLoader {
   public static Plains.Land lobbyLand() {
     String own = "LOBBY";
     return plains(
-        number(world, own, "LEVEL"), number(world, own, "RISE"), number(world, own, "GROUND"),
-        number(world, own, "CALM"), Benches.Look.NONE);
+        number(world, own, "LEVEL"), number(world, own, "GROUND"), Benches.Look.NONE);
   }
 
   /**
    * @param buffer how far it goes past what stands on it, in percent of its longest side
-   * @param calm how many blocks from what stands on it are plainer
    */
   private static Plains.Land plains(
-      double level, double rise, double buffer, double calm, Benches.Look benches) {
+      double level, double buffer, Benches.Look benches) {
     String own = "ISLAND";
     return new Plains.Land(
-        (int) level, (int) rise, List.of(),
+        (int) level, number(world, "PLAINS", "SLOPE"), List.of(),
         new Island.Look(
             value(world, own, "ENABLED").getAsBoolean(), buffer / 100,
             number(world, own, "IRREGULARITY"), number(world, own, "DEPTH"),
@@ -646,9 +643,7 @@ public final class SettingsLoader {
             number(world, "UNDERSIDE", "GROWTH"), number(world, "UNDERSIDE", "VINES"),
             number(world, "UNDERSIDE", "LANTERNS"), (int) number(world, "UNDERSIDE", "GLOW")),
         new Waters.Look(
-            value(world, "WATER", "PONDS").getAsInt(), value(world, "WATER", "SPILLING").getAsInt(),
-            number(world, "WATER", "WIDTH") / 100, value(world, "WATER", "TRIES").getAsInt(),
-            value(world, "WATER", "GAPS").getAsInt(),
+            number(world, "WATER", "SHARE") / 100, value(world, "WATER", "GAPS").getAsInt(),
             number(world, "WATER", "GAP_WIDTH") / 100, number(world, "WATER", "AWAY"),
             number(world, "WATER", "FALL"),
             new Waters.Bed(
@@ -657,7 +652,8 @@ public final class SettingsLoader {
         new Cover.Look(
             number(world, "WILD", "GLADES"), number(world, "WILD", "MOSS"),
             number(world, "WILD", "MARSH"), number(world, "WILD", "SHADE"),
-            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"), number(world, "WILD", "FROM"), calm),
+            number(world, "WILD", "DRIFTS"), number(world, "WILD", "SOFT"),
+            number(world, "WILD", "FROM")),
         benches);
   }
 
@@ -741,9 +737,9 @@ public final class SettingsLoader {
         number(world, "ARRIVAL_GLOW", "STRENGTH"), number(world, "ARRIVAL_GLOW", "LASTS"));
   }
 
-  /** What grows around the observatory: the same as around a city, but closer to it and more. */
+  /** What grows around the observatory: the same as around a city, but more. */
   public static WildLook lobbyWild() {
-    return wild().with(number(world, "LOBBY", "CALM"), number(world, "LOBBY", "PLANTS"));
+    return wild().with(number(world, "LOBBY", "PLANTS"));
   }
 
   public static WildLook wild() {
@@ -759,7 +755,6 @@ public final class SettingsLoader {
             "BOULDERS", number(world, own, "BOULDERS"),
             "LOGS", number(world, own, "LOGS"),
             "POND", number(world, "POND", "PLANTS")),
-        number(world, own, "CALM"),
         number(world, own, "DRIFTS"),
         number(world, own, "ERAS"));
   }

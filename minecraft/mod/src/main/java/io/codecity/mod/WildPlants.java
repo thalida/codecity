@@ -62,7 +62,8 @@ record WildPlants(
     int whole = (int) tries + (random.nextDouble() < tries % 1 ? 1 : 0);
     if (whole == 0) return;
     int kind = (what + count + drift + share).hashCode();
-    Collection<BlockRect> built = city.built(corner.getX() >> 4, corner.getZ() >> 4);
+    Collection<BlockRect> built =
+        city.built(corner.getX() >> 4, corner.getZ() >> 4, (int) Math.ceil(edge));
     List<CityStreets.Entrance> streets =
         from <= 0 && to >= 1
             ? List.of()
@@ -76,7 +77,7 @@ record WildPlants(
       for (BlockRect r : built) away = Math.min(away, r.distance(x, z));
       if (away < edge) continue;
       double here = Drifts.at(kind, drift * look.drifts(), share, x, z);
-      if (chance < here * look.near(away) * fits(streets, look, x, z)) out.accept(new BlockPos(x, corner.getY(), z));
+      if (chance < here * fits(streets, look, x, z)) out.accept(new BlockPos(x, corner.getY(), z));
     }
   }
 

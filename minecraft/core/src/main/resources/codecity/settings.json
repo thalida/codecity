@@ -209,14 +209,12 @@
     "PLAINS": {
       "HILLS": 10,
       "LEVEL": 2,
-      "RISE": 60,
+      "SLOPE": 0.25,
       "WIDTH": 1,
       "WALL": 48
     },
     "WATER": {
-      "PONDS": 3,
-      "WIDTH": 2,
-      "TRIES": 24,
+      "SHARE": 1.5,
       "GAPS": 2,
       "GAP_WIDTH": 12,
       "AWAY": 5,
@@ -244,7 +242,7 @@
       "DEEP_4": "minecraft:deepslate"
     },
     "BENCHES": {
-      "MANY": 8,
+      "MANY": 1,
       "APART": 45
     },
     "UNDERSIDE": {
@@ -299,7 +297,6 @@
       "SOFT": 5,
       "FROM": 0.55,
       "GRASS": 1,
-      "CALM": 24,
       "DRIFTS": 1,
       "ERAS": 48,
       "GRASS_COLOR": "#3f9c86",
@@ -391,8 +388,6 @@
     "LOBBY": {
       "GROUND": 60,
       "LEVEL": 1,
-      "RISE": 12,
-      "CALM": 3,
       "PLANTS": 2,
       "ATLAS_COLOR": "#ffdf94",
       "ATLAS_EDGE": "#4a2509",
@@ -1354,22 +1349,19 @@
       },
       {
         "title": "Lakes",
-        "tip": "How many lakes there are with land all around them. As many more spill over the edge. Shows the next time the city is rebuilt.",
-        "of": "WATER.PONDS",
+        "tip": "How much of the land outside the city is water, in percent. Lakes of all sizes are added until it is, and spill over where they reach the edge. At 0 there are none. Shows the next time the city is rebuilt.",
+        "of": "WATER.SHARE",
         "min": 0,
-        "max": 16,
-        "step": 1,
-        "with": {
-          "WATER.SPILLING": 1
-        }
+        "max": 20,
+        "step": 0.5
       },
       {
         "title": "Benches",
-        "tip": "How many benches a middling island has, beside water, at its edge and on hills that look over the city. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+        "tip": "How many benches there are for every 100 by 100 blocks of land outside the city, wherever there is a good view: of water, over the edge or back at the city. At 0 there are none. Shows the next time the city is rebuilt.",
         "of": "BENCHES.MANY",
         "min": 0,
-        "max": 30,
-        "step": 1
+        "max": 10,
+        "step": 0.25
       },
       {
         "title": "Blocks of the land",

@@ -4,6 +4,7 @@ import io.codecity.core.layout.Facing;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
+import java.util.function.Function;
 import java.util.function.IntBinaryOperator;
 
 /**
@@ -12,7 +13,7 @@ import java.util.function.IntBinaryOperator;
  */
 public final class Benches {
   /**
-   * @param many how many there are on an island that is a hundred blocks from middle to edge
+   * @param many how many there are for every 100 by 100 blocks of open land
    * @param apart how many blocks there are between any two
    */
   public record Look(double many, double apart) {
@@ -37,7 +38,9 @@ public final class Benches {
     CITY
   }
 
-  private static final double MIDDLING = 100;
+  /** How many blocks of open land there are to one, where there is as much as asked for. */
+  private static final double LAND = 10_000;
+  /** How many spots are looked at for each before there is taken to be no good view left. */
   private static final int TRIES = 400;
   /** How far a bench reaches from its middle to each side, behind it, and with room for feet. */
   private static final int SIDE = 2;
@@ -79,52 +82,59 @@ public final class Benches {
     this.ground = ground;
     if (island == null) return;
     SplittableRandom random = new SplittableRandom(seed);
-    List<BlockRect> water = waters.still();
-    int many = (int) Math.round(look.many * island.radius() / MIDDLING);
-    for (int i = 0; i < many; i++) {
-      View view = View.values()[i % View.values().length];
-      if (view == View.WATER && water.isEmpty()) view = View.EDGE;
-      for (int n = 0; n < TRIES; n++) if (add(view, water, random)) break;
-    }
+    Island.Open land = island.open(SIDE);
+    int many = (int) Math.round(look.many * land.area() / LAND);
+    // Few spots at random are by water, so lakes get theirs first. The rest go to any good view.
+    List<BlockRect> lakes = waters.still();
+    for (int i = 0; i < many && !lakes.isEmpty(); i++)
+      if (!add(random, facing -> beside(lakes, facing, random))) break;
+    for (int i = all.size(); i < many; i++) add(random, facing -> land.any(random));
   }
 
   List<Bench> all() {
     return all;
   }
 
-  private boolean add(View view, List<BlockRect> water, SplittableRandom random) {
-    Facing facing = Facing.values()[random.nextInt(Facing.values().length)];
-    int[] ahead = ahead(facing);
-    BlockRect bounds = island.bounds();
-    int x = random.nextInt(bounds.minX(), bounds.maxX());
-    int z = random.nextInt(bounds.minZ(), bounds.maxZ());
-    if (view != View.CITY) {
-      if (view == View.WATER) {
-        BlockRect of = water.get(random.nextInt(water.size()));
-        x = of.minX();
-        z = of.minZ();
-      }
-      // Back from the water, or from out in the sky, until there is land to stand on.
-      int most = Math.max(bounds.maxX() - bounds.minX(), bounds.maxZ() - bounds.minZ());
-      if (view == View.EDGE && island.has(x, z)) return false;
-      for (int n = 0; n < most && !dry(x, z); n++) {
-        x -= ahead[0];
-        z -= ahead[1];
-      }
-      int back = random.nextInt(NEAR, FAR);
-      x -= back * ahead[0];
-      z -= back * ahead[1];
+  /** Looks at one spot after another until a bench can stand there. */
+  private boolean add(SplittableRandom random, Function<Facing, int[]> spot) {
+    for (int n = 0; n < TRIES; n++) {
+      Facing facing = Facing.values()[random.nextInt(Facing.values().length)];
+      int[] at = spot.apply(facing);
+      Bench found = look(at[0], at[1], facing);
+      if (found != null) return all.add(found);
     }
-    if (view == View.CITY && !towardCity(x, z, ahead)) return false;
-    int fromX = x;
-    int fromZ = z;
-    if (all.stream().anyMatch(b -> Math.hypot(b.x - fromX, b.z - fromZ) < look.apart)) return false;
-    if (!fits(x, z, ahead)) return false;
+    return false;
+  }
+
+  /** A few blocks back from some water, for someone who looks at it. */
+  private static int[] beside(List<BlockRect> lakes, Facing facing, SplittableRandom random) {
+    BlockRect of = lakes.get(random.nextInt(lakes.size()));
+    int back = random.nextInt(NEAR, FAR + 1);
+    return new int[] {of.minX() - back * ahead(facing)[0], of.minZ() - back * ahead(facing)[1]};
+  }
+
+  /** A bench here, or null if that is no good spot for one. */
+  private Bench look(int x, int z, Facing facing) {
+    int[] ahead = ahead(facing);
+    if (!dry(x, z)) return null;
+    View view = view(x, z, ahead);
+    if (view == null) return null;
+    if (all.stream().anyMatch(b -> Math.hypot(b.x - x, b.z - z) < look.apart)) return null;
+    if (!fits(x, z, ahead)) return null;
     int y = ground.applyAsInt(x, z);
-    if (view == View.CITY && y < HIGH) return false;
-    if (!open(x, y, z, ahead)) return false;
-    all.add(new Bench(x, y + 1, z, facing, view));
-    return true;
+    if (view == View.CITY && y < HIGH) return null;
+    return open(x, y, z, ahead) ? new Bench(x, y + 1, z, facing, view) : null;
+  }
+
+  /** What someone here would look at, or null if it's nothing worth sitting down for. */
+  private View view(int x, int z, int[] ahead) {
+    for (int n = NEAR; n <= FAR; n++) {
+      int atX = x + n * ahead[0];
+      int atZ = z + n * ahead[1];
+      if (!island.has(atX, atZ)) return View.EDGE;
+      if (waters.at(atX, atZ) != null) return View.WATER;
+    }
+    return towardCity(x, z, ahead) ? View.CITY : null;
   }
 
   private boolean dry(int x, int z) {
