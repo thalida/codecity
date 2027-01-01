@@ -244,7 +244,7 @@ reads them.
 
 Each part is finished before the next begins: the tests pass, I have looked at it in the game, it is saved and pushed.
 
-- [x] **Wear**, with the before and after check, and one that compares the styles with each other
+- [ ] **Wear**, with the before and after check, and one that compares the styles with each other
 - [ ] **Packs:** materials, shared rows, lamps
 - [ ] **Too many at once, and coming and going:** icons, pictures, allays and their sparkles, bats, the bar over your hotbar
 - [ ] **File colors and types** in the editor
