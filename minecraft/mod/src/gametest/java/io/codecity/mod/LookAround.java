@@ -793,7 +793,7 @@ public final class LookAround implements FabricClientGameTest {
     for (int[] road : each) {
       Ground ground = new Ground(road[0], 24, 20, road[1], SettingsLoader.streetLook().arch(road[1]));
       BlockPos corner = new BlockPos(x, HIGH + 1, -24);
-      pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, Optional.empty(), builder)
+      pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
           .blocks()
           .forEach((p, s) -> all.put(p.offset(corner), s));
       x += road[0] + 3;
@@ -1637,12 +1637,12 @@ public final class LookAround implements FabricClientGameTest {
     Ground open = new Ground(plazaWide, plazaDeep, age, style);
     Ground road = new Ground(wide, 40, age, style);
     Map<BlockPos, BlockState> all = new HashMap<>();
-    pack.lay(pack.piece(Use.PLAZA, open).orElseThrow(), open, Optional.empty(), builder)
+    pack.lay(pack.piece(Use.PLAZA, open).orElseThrow(), open, pack.palette(open.seed(), Eras.MIDDLE), builder)
         .blocks()
         .forEach((p, s) -> all.put(p.offset(0, HIGH + 1, 0), s));
     String gate = pack.piece(Use.MAIN, road).orElseThrow();
     int in = (plazaWide - road.wide()) / 2;
-    pack.lay(gate, road, Optional.empty(), builder)
+    pack.lay(gate, road, pack.palette(road.seed(), Eras.MIDDLE), builder)
         .blocks()
         .forEach((p, s) -> all.put(p.offset(in, HIGH + 1, -road.deep()), s));
     show(
@@ -1674,7 +1674,7 @@ public final class LookAround implements FabricClientGameTest {
       int deep = Math.max(least, piece.size().getZ());
       Ground ground = new Ground(wide, deep, age, i);
       BlockPos corner = new BlockPos(x, HIGH + 1, back - deep);
-      pack.lay(sizes.get(i), ground, Optional.empty(), builder)
+      pack.lay(sizes.get(i), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
           .blocks()
           .forEach((p, s) -> all.put(p.offset(corner), s));
       x += wide + GAP;
@@ -2352,7 +2352,7 @@ public final class LookAround implements FabricClientGameTest {
       Ground ground = new Ground(plot, plot, 100 * i, i);
       Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
       for (Use use : List.of(Use.EMPTY))
-        pack.lay(pack.piece(use, ground).orElseThrow(), ground, Optional.empty(), builder)
+        pack.lay(pack.piece(use, ground).orElseThrow(), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
             .blocks()
             .forEach((p, s) -> all.put(p.offset(corner), s));
     }
