@@ -130,14 +130,15 @@ unless it is under "You will see". The audit has every row behind this.
 
 ### What lives in it
 
-| Thing                     | Shared parts it uses               | Fixed today, a choice after                                                              | Settings          |
-| ------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- | ----------------- |
-| Allays                    | too many at once, coming and going | how size follows commits, which tree someone starts at, how far they lean, how they glow | ALLAYS, FIREFLIES |
-| Their trails and sparkles | too many at once, coming and going | how far a burst goes, which way sparkles float, how small they get, their first color    | ALLAYS            |
-| Bats                      | wear, placing, too many at once    | how far they keep off walls, which animal it is, per pack                                | BATS              |
-| Lobby cats                | placing                            | how close they come to the walls                                                         |                   |
-| Other people              | names, too many at once            | how often the map hears where they are                                                   | CITY_MAP          |
-| What can happen to you    |                                    | which rules of the game a city sets, and when                                            | GUESTS            |
+| Thing                        | Shared parts it uses               | Fixed today, a choice after                                                              | Settings          |
+| ---------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- | ----------------- |
+| Allays                       | too many at once, coming and going | how size follows commits, which tree someone starts at, how far they lean, how they glow | ALLAYS, FIREFLIES |
+| Their trails and sparkles    | too many at once, coming and going | how far a burst goes, which way sparkles float, how small they get, their first color    | ALLAYS            |
+| A person's color and sparkle | words and colors                   | how a name becomes a color and a shape                                                   | ALLAYS            |
+| Bats                         | wear, placing, too many at once    | how far they keep off walls, which animal it is, per pack                                | BATS              |
+| Lobby cats                   | placing                            | how close they come to the walls                                                         |                   |
+| Other people                 | names, too many at once            | how often the map hears where they are                                                   | CITY_MAP          |
+| What can happen to you       |                                    | which rules of the game a city sets, and when                                            | GUESTS            |
 
 ### The land
 
@@ -159,6 +160,7 @@ unless it is under "You will see". The audit has every row behind this.
 | -------------------------------- | ---------------------- | ----------------------------------- | ----------------------------------------------------------------- |
 | Day, night and their colors      | sky                    | about 45 numbers in the sky's files | DAY, TWILIGHT_SKY, SUNRISE_SKY, DAY_SKY, SUNSET_SKY, NIGHT, SCENE |
 | Stars and the river of stars     | sky                    | their sizes, colors and twinkling   | STAR_RIVER, SKY_CHANGE                                            |
+| Shader packs                     | sky                    | nothing. Packs are never changed    | START_GEM, CITY_NAME                                              |
 | Rain and storms                  |                        | nothing. The rain stays as it is    | RAIN_SKY                                                          |
 | Fog, drifting specks, lamp light | wear, coming and going | per pack                            | STREET_LIFE                                                       |
 | Sounds, music, chimes, arches    | wear, coming and going | which sounds and how high, per pack | STREET_LIFE                                                       |
@@ -179,13 +181,15 @@ unless it is under "You will see". The audit has every row behind this.
 
 ### The lobby and getting in
 
-| Thing                       | Shared parts it uses       | Fixed today, a choice after                          | Settings |
-| --------------------------- | -------------------------- | ---------------------------------------------------- | -------- |
-| Room, garden and path       | placing, ground and plants | controls in the editor, as it has almost none        | LOBBY    |
-| Atlas, its maps and letters | names, words and colors    | page layout, how letters fly                         | LOBBY    |
-| Adding a repo               | words and colors           | how long it waits, what it says when something fails | LOBBY    |
-| Trip into a city and back   | coming and going           | the loading bar's colors and speed, sound on arrival |          |
-| When a city is built again  |                            | nothing. It stays as agreed                          |          |
+| Thing                         | Shared parts it uses       | Fixed today, a choice after                              | Settings |
+| ----------------------------- | -------------------------- | -------------------------------------------------------- | -------- |
+| Room, garden and path         | placing, ground and plants | controls in the editor, as it has almost none            | LOBBY    |
+| Atlas, its maps and letters   | names, words and colors    | page layout, how letters fly                             | LOBBY    |
+| Adding a repo                 | words and colors           | how long it waits, what it says when something fails     | LOBBY    |
+| Trip into a city and back     | coming and going           | the loading bar's colors and speed, sound on arrival     |          |
+| When a city is built again    |                            | nothing. It stays as agreed                              |          |
+| Cities saved on your computer |                            | nothing. It only keeps them safe                         |          |
+| When a part of the mod fails  | words and colors           | it turns off until Minecraft restarts, and should say so |          |
 
 CodeCity's website has more settings that do nothing in the game, such as its camera (CAMERA, RAINBOW, BLOOM,
 HOME_BACKDROP, RUINS, SCRUBBER, LIVE_UPDATES). They stay out, and the list of them will be made from the code.
