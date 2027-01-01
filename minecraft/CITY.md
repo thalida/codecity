@@ -89,12 +89,12 @@ Proposed. Today the code breaks each of them somewhere.
 
 ## The repo as a whole
 
-| What we know                         | What you see                                                   | How                             | Who decided |
-| ------------------------------------ | -------------------------------------------------------------- | ------------------------------- | ----------- |
-| Its name                             | the letters over the gem, the main street's name               |                                 | Yours       |
-| Everything in it                     | how big the island is                                          | 5% wider than the city          | Yours       |
-| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                 | Yours       |
-|                                      | which one it is when several tie                               | Not decided anywhere on purpose | Mine        |
+| What we know                         | What you see                                                   | How                                 | Who decided |
+| ------------------------------------ | -------------------------------------------------------------- | ----------------------------------- | ----------- |
+| Its name                             | the letters over the gem, the main street's name               |                                     | Yours       |
+| Everything in it                     | how big the island is                                          | 5% wider than the city              | Yours       |
+| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                     | Yours       |
+|                                      | which one it is when several tie                               | the one closest to where you arrive | Mine        |
 
 ## Decoration
 
