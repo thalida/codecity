@@ -15,6 +15,7 @@ import io.codecity.core.pack.Eras;
 import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityRenderer;
+import io.codecity.core.render.MapView;
 import io.codecity.core.render.Plains;
 import io.codecity.core.render.Trees;
 import io.codecity.core.scan.Commit;
@@ -990,45 +991,6 @@ public final class LookAround implements FabricClientGameTest {
         });
   }
 
-  /** Who is near for a while, how high over the ground, and what those do that nobody looks at. */
-  private static void company(
-      ClientGameTestContext game, TestSingleplayerContext world, City city) {
-    List<String> everyone =
-        city.trees().stream().flatMap(t -> t.commit().authors().stream()).distinct().toList();
-    for (int i = 0; i < 24; i++) {
-      // More than have trees here, so that others come by.
-      if (i == 12)
-        game.runOnClient(
-            mc -> {
-              WorldSettings all = WorldSettings.shipped();
-              all.set(new WorldSettings.Field("ALLAYS", "COMPANY"), 20);
-              all.set(new WorldSettings.Field("ALLAYS", "VISIT"), 20);
-              all.use();
-            });
-      // On down the street, where whoever has trees all over has to come along.
-      if (i == 20) world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~-70");
-      game.waitTicks(60);
-      boolean back = i % 8 == 7;
-      if (back) game.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 180));
-      int when = i;
-      game.runOnClient(
-          mc -> {
-            StringBuilder out = new StringBuilder();
-            for (String who : everyone) {
-              Vec3 at = Allays.place(who);
-              if (at == null) continue;
-              Vec3 from = at.subtract(mc.player.getEyePosition(1));
-              if (from.length() > 96) continue;
-              boolean front = from.normalize().dot(mc.player.getViewVector(1)) > 0.6;
-              out.append(everyone.indexOf(who)).append(front ? " seen " : " ")
-                  .append(Math.round(from.length())).append(", ");
-            }
-            CodeCityMod.LOG.info("LOOK company {}: {}", when, out);
-          });
-      if (i % 4 == 0) game.takeScreenshot("look-allay-company-" + i / 4);
-    }
-  }
-
   /** One allay as it comes to a tree someone looks at, and on its way from there to the next. */
   private static void allays(ClientGameTestContext game, TestSingleplayerContext world) {
     game.runOnClient(mc -> mc.options.guiScale().set(3));
@@ -1040,7 +1002,6 @@ public final class LookAround implements FabricClientGameTest {
       game.takeScreenshot("look-allay-arrive-" + i);
       game.waitTicks(60);
     }
-    company(game, world, city);
     CityTree t = byAuthors(city).getFirst();
     String who = t.commit().authors().getFirst();
     byTree(game, world, city, t);
@@ -2657,6 +2618,7 @@ public final class LookAround implements FabricClientGameTest {
       if (!there.equals(repo.displayName())) throw new AssertionError("In " + there);
       game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
       game.waitTicks(60);
+      shoot(game, "atlas-arrived");
       holdMap(game);
       game.waitTicks(20);
       game.getInput().pressKey(InputConstants.KEY_M);
@@ -2795,6 +2757,12 @@ public final class LookAround implements FabricClientGameTest {
       game.waitTicks(5);
       game.getInput().pressKey(InputConstants.KEY_M);
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);
+      game.runOnClient(
+          mc -> {
+            MapView now = ((MapScreen) mc.gui.screen()).view(MapDrawer.city(mc.level.dimension()));
+            if (Math.hypot(now.x() - mc.player.getX(), now.z() - mc.player.getZ()) > 1)
+              throw new AssertionError("The map opened somewhere else");
+          });
       game.getInput().setCursorPos(middle[0], middle[1]);
       game.waitTicks(10);
       for (int i = 0; i < 100; i++) {

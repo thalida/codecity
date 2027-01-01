@@ -72,7 +72,7 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
 - Sit on a cushion, or look at the shelves. What stands on them stays there.
 - To come back, walk through the portal where you arrived, with "Lobby" over it.
 - Press M in a city to see all of it on a map as big as the screen, also while you fly. Scroll to zoom,
-  drag to move, and it opens again where you left it. Click a building, tree, street or the portal
+  drag to move, and it always opens around you. Click a building, tree, street or the portal
   to go there. It marks the oldest, longest, biggest and most edited file, the newest edit, the biggest, freshest
   and stalest folder, the oldest, newest and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
 - The map you get in a city goes in your other hand, and shows what is around you.
@@ -263,9 +263,8 @@ game only. It starts at their tree by the gem, or at the one closest to a road i
 closest it hasn't been to (`Flight`, `Loop` and `Trip`). When you look at a tree, everyone who worked on
 its commit comes there at once, circles it and flies on, and the sparkles behind them show where they
 flew. One you haven't seen for a few seconds is at the nearest of its person's trees, just out of your
-sight. Where few people have trees, others come by for a while: they circle the gem and fly along streets
-(`Stop.Perch`), never around someone else's tree, and then fly home. Every tree has a few sparkles in the colors of its authors, and many more while their allays are
-there. The `ALLAYS` settings change all of it.
+sight. Every tree has a few sparkles in the colors of its authors, and many more while their
+allays are there. The `ALLAYS` settings change all of it.
 
 **Bats** fly around the buildings nobody has edited for the longest (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved. They keep a block off walls.

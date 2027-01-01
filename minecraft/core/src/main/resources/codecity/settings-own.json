@@ -5310,33 +5310,6 @@
       "max": 60,
       "step": 1
     },
-    "COMPANY": {
-      "kind": "slider",
-      "default": 8,
-      "label": "Allays around you",
-      "tip": "If fewer people than this have trees near you, others who made commits come by. They fly around the gem and along streets, and then home to their own trees. At 0 nobody does.",
-      "min": 0,
-      "max": 50,
-      "step": 1
-    },
-    "VISIT": {
-      "kind": "slider",
-      "default": 90,
-      "label": "Visits last",
-      "tip": "How many seconds someone who came by stays before they fly home.",
-      "min": 10,
-      "max": 600,
-      "step": 10
-    },
-    "STREET": {
-      "kind": "slider",
-      "default": 5,
-      "label": "Visitors over streets",
-      "tip": "How high they fly along streets, in blocks.",
-      "min": 2,
-      "max": 40,
-      "step": 1
-    },
     "BURST": {
       "kind": "slider",
       "default": 18,

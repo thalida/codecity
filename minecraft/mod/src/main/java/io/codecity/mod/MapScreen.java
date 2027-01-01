@@ -13,10 +13,8 @@ import io.codecity.core.tree.CityTree;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -78,9 +76,6 @@ final class MapScreen extends Screen {
   /** Nobody waits longer than this for it, in milliseconds. */
   private static final long PATIENCE = 5000;
 
-  /** What part of each repo's city was shown last, so it's still there when the map opens again. */
-  private static final Map<String, MapView> LAST = new HashMap<>();
-
   /**
    * Something on the map to go to.
    *
@@ -101,6 +96,8 @@ final class MapScreen extends Screen {
   /** Where and when the mouse was pressed on the map, what was in view then and what it was on. */
   private record Press(double x, double y, long when, MapView view, Place on) {}
 
+  /** What it shows, or null until it opens, which is always around the player. */
+  private MapView shown;
   private Press press;
   /** Whether the mouse has moved since then, and so far that it can't be a click any more. */
   private boolean moved;
@@ -181,18 +178,14 @@ final class MapScreen extends Screen {
     return MapView.whole(city, MapDrawer.SIZE);
   }
 
-  /** What was shown last, or what is around the player the first time. */
   MapView view(CityMap city) {
-    MapView all = all(city);
-    MapView last =
-        LAST.computeIfAbsent(
-            city.name(),
-            k ->
-                new MapView(
-                    minecraft.player.getX(), minecraft.player.getZ(),
-                    SettingsLoader.mapDistance(), MapDrawer.SIZE));
-    // The city may have changed since, so that still has to be a part of it.
-    return last.slid(0, 0, all);
+    if (shown == null)
+      shown =
+          new MapView(
+                  minecraft.player.getX(), minecraft.player.getZ(), SettingsLoader.mapDistance(),
+                  MapDrawer.SIZE)
+              .slid(0, 0, all(city));
+    return shown;
   }
 
   private CityMap city() {
@@ -210,14 +203,10 @@ final class MapScreen extends Screen {
     double least = SettingsLoader.mapClosest();
     MapView all = all(city);
     MapView now = view(city).closer(Math.pow(NOTCH, up), atX, atY, least, all);
-    show(city, now);
+    shown = now;
     // Whoever drags goes on from there.
     if (press != null) press(city, x, y);
     return true;
-  }
-
-  private static void show(CityMap city, MapView now) {
-    LAST.put(city.name(), now);
   }
 
   private void press(CityMap city, double x, double y) {
@@ -230,7 +219,7 @@ final class MapScreen extends Screen {
     double down = y - press.y;
     moved |= right != 0 || down != 0;
     drags |= Math.hypot(right, down) > STILL;
-    show(city, press.view.slid(right / dot(), down / dot(), all(city)));
+    shown = press.view.slid(right / dot(), down / dot(), all(city));
   }
 
   @Override
@@ -243,7 +232,7 @@ final class MapScreen extends Screen {
     drag(city, click.x(), click.y());
     press = null;
     if (drags || Util.getMillis() - was.when > QUICK) return true;
-    show(city, was.view);
+    shown = was.view;
     // Not looked up anew, so it always goes to what has the line around it.
     Place to = was.on;
     if (to == null || !SettingsLoader.mapTravels()) return true;
