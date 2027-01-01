@@ -75,6 +75,7 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -85,7 +86,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.level.GameType;
@@ -208,6 +208,12 @@ public final class LookAround implements FabricClientGameTest {
       world.getServer().runOnServer(s -> CityTravel.visit(player(s), repo));
       world.getServer().waitFor(LookAround::inCity, WAIT_TICKS);
       CodeCityMod.LOG.info("LOOK arrived in {} ms", (System.nanoTime() - start) / 1_000_000);
+      // Every picture is of the night, unless a tour asks for more.
+      hour(game, MIDNIGHT, 0);
+      if (System.getProperty("codecity.look.only", "").equals("day")) {
+        days(game, world);
+        return;
+      }
       if (System.getProperty("codecity.look.only", "").startsWith("arches")) {
         arches(game, world);
         return;
@@ -2207,6 +2213,61 @@ public final class LookAround implements FabricClientGameTest {
     // New land takes a while to come, and looks done before any of it does.
     game.waitTicks(160);
     shoot(game, name);
+  }
+
+  private static final double HOURS = 24;
+  private static final double SUNRISE = 6;
+  private static final double MIDNIGHT = 0;
+  /** Around the middle of the afternoon. */
+  private static final int OWN_CLOCK = 8_000;
+
+  private static void hour(ClientGameTestContext game, double hour, double rain) {
+    var shown = Optional.of(new CityDay.Shown((hour - SUNRISE) / HOURS, rain));
+    game.runOnClient(mc -> CityDay.show(() -> shown));
+  }
+
+  /** The same views through a whole day, then in rain, then by the world's own clock. */
+  private static void days(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(mc -> mc.options.renderDistance().set(20));
+    game.waitFor(
+        mc -> IconRenderer.streets().stream().anyMatch(CityIcons.Street::isMain), WAIT_TICKS);
+    CityIcons.Street main =
+        game.computeOnClient(
+            mc -> IconRenderer.streets().stream()
+                .filter(CityIcons.Street::isMain).findFirst().orElseThrow());
+    double inX = -Math.sin(main.way());
+    double inZ = -Math.cos(main.way());
+    float in = (float) Math.toDegrees(Math.atan2(-inX, inZ));
+    double x = main.x() - 45 * inX + 14 * inZ;
+    double y = main.ground() + 48;
+    double z = main.z() - 45 * inZ - 14 * inX;
+    fly(game, world, x, y, z, in, 12);
+    game.waitTicks(200);
+    for (String way : List.of("city", "west", "east")) {
+      if (!way.equals("city")) fly(game, world, x, y, z, way.equals("east") ? -90 : 90, -18);
+      for (double hour : new double[] {0, 5.2, 6.5, 8.5, 12, 17.5, 18.8}) {
+        hour(game, hour, 0);
+        game.waitTicks(20);
+        shoot(game, "day-" + way + "-" + Math.round(hour * 10));
+      }
+    }
+    fly(game, world, x, y, z, in, 12);
+    world.getServer().runCommand("weather rain");
+    game.waitTicks(140);
+    for (double hour : new double[] {0, 12}) {
+      hour(game, hour, 1);
+      game.waitTicks(20);
+      shoot(game, "day-rain-" + Math.round(hour * 10));
+    }
+    world.getServer().runCommand("weather clear");
+    game.runOnClient(mc -> CityDay.show(Optional::empty));
+    world.getServer().runOnServer(
+        s -> {
+          var clocks = s.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK);
+          s.clockManager().setTotalTicks(clocks.getOrThrow(CityWorlds.CLOCK), OWN_CLOCK);
+        });
+    game.waitTicks(140);
+    shoot(game, "day-own-clock");
   }
 
   /** The long streets of every era, each known by its light. */

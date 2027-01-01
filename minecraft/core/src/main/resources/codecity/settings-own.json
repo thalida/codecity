@@ -3767,6 +3767,381 @@
       "step": 0.05
     }
   },
+  "DAY": {
+    "CHANGES": {
+      "kind": "toggle",
+      "default": true,
+      "label": "Day and night",
+      "tip": "Whether the sun comes up over a city. Off, it's always night."
+    },
+    "MINUTES": {
+      "kind": "slider",
+      "default": 20,
+      "label": "A day lasts",
+      "tip": "How many minutes a day and its night take together. 20 is as in Minecraft. Changes the next time the world is opened.",
+      "min": 2,
+      "max": 120,
+      "step": 1
+    },
+    "DARK": {
+      "kind": "slider",
+      "default": 21,
+      "label": "Night begins at",
+      "tip": "How far under the horizon the sun is when it's fully night, in degrees.",
+      "min": 10,
+      "max": 45,
+      "step": 1
+    },
+    "NEAR": {
+      "kind": "slider",
+      "default": 7.5,
+      "label": "Sunrise and sunset at",
+      "tip": "How close to the horizon the sun is when their colors are strongest, in degrees.",
+      "min": 2,
+      "max": 10,
+      "step": 0.5
+    },
+    "HIGH": {
+      "kind": "slider",
+      "default": 37,
+      "label": "Day begins at",
+      "tip": "How high the sun is when it's fully day, in degrees.",
+      "min": 15,
+      "max": 80,
+      "step": 1
+    }
+  },
+  "RAIN_SKY": {
+    "OFTEN": {
+      "kind": "slider",
+      "default": 1,
+      "label": "How often it rains",
+      "tip": "1 is as often as in Minecraft, 2 twice as often, and at 0 it never does. Changes the next time the world is opened.",
+      "min": 0,
+      "max": 5,
+      "step": 0.25
+    },
+    "STORMS": {
+      "kind": "slider",
+      "default": 1,
+      "label": "How often it thunders",
+      "tip": "1 is as often as in Minecraft, and at 0 rain never brings thunder. Changes the next time the world is opened.",
+      "min": 0,
+      "max": 5,
+      "step": 0.25
+    },
+    "GRAY": {
+      "kind": "slider",
+      "default": 0.75,
+      "label": "Rain: gray sky",
+      "tip": "How much color the sky loses while it rains.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "DARK": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Rain: dark sky",
+      "tip": "How much light rain takes away.",
+      "min": 0,
+      "max": 0.6,
+      "step": 0.05
+    },
+    "HIDES": {
+      "kind": "slider",
+      "default": 0.9,
+      "label": "Rain: hidden stars",
+      "tip": "How much rain hides of the sun, the moon, the stars and the clouds of stars.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "TWILIGHT_SKY": {
+    "TOP": {
+      "kind": "color",
+      "default": "#17134e",
+      "label": "Twilight: sky above",
+      "tip": "The sky's color right above."
+    },
+    "LOW": {
+      "kind": "color",
+      "default": "#603a92",
+      "label": "Twilight: horizon",
+      "tip": "The sky's color where it meets the city. Fog has it too."
+    },
+    "SUN": {
+      "kind": "color",
+      "default": "#ff8fa0",
+      "label": "Twilight: sun's glow",
+      "tip": "The color of the glow around the sun."
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 0.35,
+      "label": "Twilight: glow",
+      "tip": "How strong the glow around the sun is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "RIVER": {
+      "kind": "slider",
+      "default": 1,
+      "label": "Twilight: river of stars",
+      "tip": "How much of the night's river of stars is left.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "CLOUDS": {
+      "kind": "slider",
+      "default": 0.2,
+      "label": "Twilight: clouds",
+      "tip": "How much the river of stars shows as pale clouds.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "STARS": {
+      "kind": "slider",
+      "default": 1.3,
+      "label": "Twilight: stars",
+      "tip": "How bright the stars are. A light sky hides some, so above 1 keeps more of them.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "LIGHT": {
+      "kind": "color",
+      "default": "#a08cec",
+      "label": "Twilight: light",
+      "tip": "The color of the light on the city."
+    },
+    "BRIGHT": {
+      "kind": "slider",
+      "default": 0.1,
+      "label": "Twilight: brightness",
+      "tip": "How much light there is, from 0 at night to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "SUNRISE_SKY": {
+    "TOP": {
+      "kind": "color",
+      "default": "#2c2c8c",
+      "label": "Sunrise: sky above",
+      "tip": "The sky's color right above."
+    },
+    "LOW": {
+      "kind": "color",
+      "default": "#c88ccc",
+      "label": "Sunrise: horizon",
+      "tip": "The sky's color where it meets the city. Fog has it too."
+    },
+    "SUN": {
+      "kind": "color",
+      "default": "#ffc8b0",
+      "label": "Sunrise: sun's glow",
+      "tip": "The color of the glow around the sun."
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Sunrise: glow",
+      "tip": "How strong the glow around the sun is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "RIVER": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Sunrise: river of stars",
+      "tip": "How much of the night's river of stars is left.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "CLOUDS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Sunrise: clouds",
+      "tip": "How much the river of stars shows as pale clouds.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "STARS": {
+      "kind": "slider",
+      "default": 1.6,
+      "label": "Sunrise: stars",
+      "tip": "How bright the stars are. A light sky hides some, so above 1 keeps more of them.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "LIGHT": {
+      "kind": "color",
+      "default": "#ecc0d8",
+      "label": "Sunrise: light",
+      "tip": "The color of the light on the city."
+    },
+    "BRIGHT": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Sunrise: brightness",
+      "tip": "How much light there is, from 0 at night to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "DAY_SKY": {
+    "TOP": {
+      "kind": "color",
+      "default": "#3c4cb4",
+      "label": "Day: sky above",
+      "tip": "The sky's color right above."
+    },
+    "LOW": {
+      "kind": "color",
+      "default": "#a298ea",
+      "label": "Day: horizon",
+      "tip": "The sky's color where it meets the city. Fog has it too."
+    },
+    "SUN": {
+      "kind": "color",
+      "default": "#fff4e0",
+      "label": "Day: sun's glow",
+      "tip": "The color of the glow around the sun."
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Day: glow",
+      "tip": "How strong the glow around the sun is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "RIVER": {
+      "kind": "slider",
+      "default": 0.55,
+      "label": "Day: river of stars",
+      "tip": "How much of the night's river of stars is left.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "CLOUDS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Day: clouds",
+      "tip": "How much the river of stars shows as pale clouds.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "STARS": {
+      "kind": "slider",
+      "default": 1.8,
+      "label": "Day: stars",
+      "tip": "How bright the stars are. A light sky hides some, so above 1 keeps more of them.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "LIGHT": {
+      "kind": "color",
+      "default": "#ffffff",
+      "label": "Day: light",
+      "tip": "The color of the light on the city."
+    },
+    "BRIGHT": {
+      "kind": "slider",
+      "default": 0.95,
+      "label": "Day: brightness",
+      "tip": "How much light there is, from 0 at night to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
+  "SUNSET_SKY": {
+    "TOP": {
+      "kind": "color",
+      "default": "#2c2c8c",
+      "label": "Sunset: sky above",
+      "tip": "The sky's color right above."
+    },
+    "LOW": {
+      "kind": "color",
+      "default": "#d48cb4",
+      "label": "Sunset: horizon",
+      "tip": "The sky's color where it meets the city. Fog has it too."
+    },
+    "SUN": {
+      "kind": "color",
+      "default": "#ffc090",
+      "label": "Sunset: sun's glow",
+      "tip": "The color of the glow around the sun."
+    },
+    "GLOW": {
+      "kind": "slider",
+      "default": 0.7,
+      "label": "Sunset: glow",
+      "tip": "How strong the glow around the sun is.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "RIVER": {
+      "kind": "slider",
+      "default": 0.8,
+      "label": "Sunset: river of stars",
+      "tip": "How much of the night's river of stars is left.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "CLOUDS": {
+      "kind": "slider",
+      "default": 0.5,
+      "label": "Sunset: clouds",
+      "tip": "How much the river of stars shows as pale clouds.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "STARS": {
+      "kind": "slider",
+      "default": 1.6,
+      "label": "Sunset: stars",
+      "tip": "How bright the stars are. A light sky hides some, so above 1 keeps more of them.",
+      "min": 0,
+      "max": 3,
+      "step": 0.1
+    },
+    "LIGHT": {
+      "kind": "color",
+      "default": "#f6bcb4",
+      "label": "Sunset: light",
+      "tip": "The color of the light on the city."
+    },
+    "BRIGHT": {
+      "kind": "slider",
+      "default": 0.4,
+      "label": "Sunset: brightness",
+      "tip": "How much light there is, from 0 at night to 1.",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  },
   "BATS": {
     "MOST": {
       "kind": "slider",
@@ -4408,7 +4783,7 @@
     },
     "TWIST": {
       "kind": "slider",
-      "default": 0.12,
+      "default": 0.06,
       "label": "Spring: twist",
       "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -4554,7 +4929,7 @@
     },
     "TWIST": {
       "kind": "slider",
-      "default": 0.11,
+      "default": 0.055,
       "label": "Summer: twist",
       "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
       "min": 0,
@@ -4700,7 +5075,7 @@
     },
     "TWIST": {
       "kind": "slider",
-      "default": 0.12,
+      "default": 0.06,
       "label": "Fall: twist",
       "tip": "How far the trunk and branches wind on their way. Shows the next time the city is rebuilt.",
       "min": 0,

@@ -19,9 +19,9 @@
     "minecraft:visual/sun_angle": 180.0
   },
   "coordinate_scale": 1.0,
+  "default_clock": "codecity:city",
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
-  "has_fixed_time": true,
   "has_skylight": true,
   "height": 1280,
   "infiniburn": "#minecraft:infiniburn_overworld",

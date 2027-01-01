@@ -64,6 +64,6 @@
       "codecity:seagrass"
     ]
   ],
-  "has_precipitation": false,
-  "temperature": 0.8
+  "has_precipitation": true,
+  "temperature": 2.0
 }

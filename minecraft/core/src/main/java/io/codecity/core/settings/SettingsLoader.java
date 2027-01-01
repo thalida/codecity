@@ -648,6 +648,31 @@ public final class SettingsLoader {
         number(world, "SKY_CHANGE", "STARS"), number(world, "SKY_CHANGE", "FOG"));
   }
 
+  public static SkyDay skyDay() {
+    return new SkyDay(
+        value(world, "DAY", "CHANGES").getAsBoolean(),
+        number(world, "DAY", "MINUTES"), number(world, "DAY", "DARK"),
+        number(world, "DAY", "NEAR"), number(world, "DAY", "HIGH"),
+        skyLook("TWILIGHT_SKY"), skyLook("SUNRISE_SKY"), skyLook("DAY_SKY"),
+        skyLook("SUNSET_SKY"));
+  }
+
+  private static SkyLook skyLook(String group) {
+    return new SkyLook(
+        rgb(value(world, group, "TOP")), rgb(value(world, group, "LOW")),
+        rgb(value(world, group, "SUN")), number(world, group, "GLOW"),
+        number(world, group, "RIVER"), number(world, group, "CLOUDS"),
+        number(world, group, "STARS"), rgb(value(world, group, "LIGHT")), 1,
+        number(world, group, "BRIGHT"));
+  }
+
+  public static RainSky rainSky() {
+    return new RainSky(
+        number(world, "RAIN_SKY", "OFTEN"), number(world, "RAIN_SKY", "STORMS"),
+        number(world, "RAIN_SKY", "GRAY"), number(world, "RAIN_SKY", "DARK"),
+        number(world, "RAIN_SKY", "HIDES"));
+  }
+
   /** How much of a street's own color its lamps' light has, from 0 to 1. */
   public static double streetLight() {
     return number(world, "STREET_LIFE", "LIGHT");

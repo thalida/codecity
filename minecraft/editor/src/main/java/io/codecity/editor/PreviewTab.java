@@ -100,7 +100,7 @@ final class PreviewTab extends EditorScreen.Tab {
     return EditorScreen.shown().preview();
   }
 
-  /** A city is always at night, but a pack may be easier to compare with real builds by day. */
+  /** A city is seen at night first, but a pack may be easier to compare with real builds by day. */
   boolean atNight() {
     boolean asked = lit != null && lit.pack.equals(ui.packId());
     return asked ? lit.night : ui.draft().atNight();

@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.SkyChange;
+import io.codecity.core.settings.SkyLook;
 import io.codecity.core.settings.SkySettings;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -132,13 +133,20 @@ public final class CitySky {
   public static void draw(RenderPass pass) {
     SkySettings sky = SettingsLoader.worldSky();
     SkyChange change = SettingsLoader.skyChange();
+    SkyLook look = CityDay.look();
     double now = seconds();
     Vector4f colorAndAurora =
-        with(sky.color(), sky.aurora() * change.aurora(now));
+        with(sky.color(), sky.aurora() * change.aurora(now) * look.river());
     Vector3f stars =
-        new Vector3f((float) sky.stars(), (float) (change.stars(now) * sky.bright()), (float) sky.crowd());
+        new Vector3f(
+            (float) sky.stars(), (float) (change.stars(now) * sky.bright() * look.stars()),
+            (float) sky.crowd());
     Vector3fc fog = CityAir.color();
-    Matrix4f rest = look(sky, new Vector4f(fog, (float) CityAir.strength()));
+    Matrix4f rest =
+        new Matrix4f(
+            new Vector4f(fog, (float) CityAir.strength()), with(look.low(), CityDay.angle()),
+            with(look.top(), sky.big()),
+            with(ARGB.scaleRGB(look.sun(), (float) look.glow()), look.clouds()));
     pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
     RenderSystem.bindDefaultUniforms(pass);
     pass.setUniform(

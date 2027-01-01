@@ -30,6 +30,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
+import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.border.WorldBorder;
@@ -56,6 +57,7 @@ public final class CityWorlds {
   private static final Identifier CITY = CodeCityMod.id("city");
   public static final ResourceKey<DimensionType> TYPE =
       ResourceKey.create(Registries.DIMENSION_TYPE, CITY);
+  static final ResourceKey<WorldClock> CLOCK = ResourceKey.create(Registries.WORLD_CLOCK, CITY);
   private static final ResourceKey<Biome> BIOME = ResourceKey.create(Registries.BIOME, CITY);
 
   private final MinecraftServer server;
@@ -86,6 +88,11 @@ public final class CityWorlds {
   /** Whether this is where a CodeCity world starts. */
   public static boolean isLobby(Level level) {
     return level.dimension() == HOME;
+  }
+
+  /** One weather goes for a whole server, and every place would move it on. So only the lobby does. */
+  public static boolean movesWeather(ServerLevel level) {
+    return level.getServer().getLevel(HOME) == null || isLobby(level);
   }
 
   /** The lobby, or where any other kind of world starts. */

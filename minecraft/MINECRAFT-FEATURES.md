@@ -8,20 +8,20 @@ there is nothing left to try. Update it when the mod or the game changes.
 
 ## The land and the air
 
-| What the game has                                                                                     | In the mod                                 |                                                                               |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| Dimensions, their height, light and rules                                                             | Uses                                       | Each city is a world of its own                                               |
-| Terrain noise                                                                                         | Uses                                       | The hills around a city                                                       |
-| Biomes: plants, grass and leaf colors                                                                 | Uses                                       | One biome of our own, whose plants follow the era of the nearest street       |
-| Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color                                               |
-| Timelines and world clocks: any of those, changing over time                                          | Uses                                       | The sky, stars and fog slowly rise and fade by the world's clock              |
-| Weather                                                                                               | No                                         | Rain hides the sky, and snow would cover the streets                          |
-| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city. Its lakes are the mod's own                             |
-| Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                                 |
-| Structure files                                                                                       | Uses                                       | Every building and street in a pack is one, and so is the lobby's observatory |
-| Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                                |
-| World presets on the Create World screen                                                              | Used                                       | The CodeCity world type, which starts in the lobby                            |
-| World border                                                                                          | Uses                                       | An unseen wall a little past each island, so nobody flies off for good        |
+| What the game has                                                                                     | In the mod                                 |                                                                                       |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Dimensions, their height, light and rules                                                             | Uses                                       | Each city is a world of its own                                                       |
+| Terrain noise                                                                                         | Uses                                       | The hills around a city                                                               |
+| Biomes: plants, grass and leaf colors                                                                 | Uses                                       | One biome of our own, whose plants follow the era of the nearest street               |
+| Environment attributes: fog, sky, light color, star brightness, ambient sound and particles, by place | Uses fog, music, particles and night light | Lamps glow in their era's color                                                       |
+| Timelines and world clocks: any of those, changing over time                                          | Uses                                       | A clock of its own for day and night, and the sky, stars and fog slowly rise and fade |
+| Weather                                                                                               | Uses                                       | Rain and storms turn the sky gray. Lightning harms nothing, and it never snows        |
+| Carvers, ores, caves, rivers, villages                                                                | No                                         | Nothing under a city. Its lakes are the mod's own                                     |
+| Structure sets, jigsaw pieces, template pools                                                         | No                                         | A file has to decide its building, not chance                                         |
+| Structure files                                                                                       | Uses                                       | Every building and street in a pack is one, and so is the lobby's observatory         |
+| Structure processors: rot, swap or age blocks                                                         | No                                         | A pack's palettes age buildings in finer steps                                        |
+| World presets on the Create World screen                                                              | Used                                       | The CodeCity world type, which starts in the lobby                                    |
+| World border                                                                                          | Uses                                       | An unseen wall a little past each island, so nobody flies off for good                |
 
 ## Things that move or can be touched
 

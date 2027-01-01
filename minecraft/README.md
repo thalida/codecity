@@ -246,6 +246,16 @@ Lamps glow in the color a pack gives them (`light`).
 one: the river of stars brightens while the other stars fade, and back. The `SKY_CHANGE` settings say how much and how
 fast.
 
+**Day and night** come and go as in Minecraft, with its own sun, moon and moon phases, on a clock of CodeCity's own
+(`world_clock/city.json`), so no other world's time changes. It stays one sky: the night's river of stars and every star keep their
+place, and the sun's light is laid over them (`SkyDay`, by how high the sun is). The `TWILIGHT_SKY`, `SUNRISE_SKY`,
+`DAY_SKY` and `SUNSET_SKY` settings are what it looks like then, and `DAY` how long a day takes, or that it's always night.
+
+**The weather** is Minecraft's, with rain and storms, and `RAIN_SKY` says how often and how gray the sky turns (`RainSky`). A server
+has one weather for all its worlds, and each of them would move it on, so only the lobby does (`ServerLevelMixin`).
+Lightning in a city is only to look at: it starts no fire, hurts nobody and brings no riders. It never snows, as snow would
+cover the streets.
+
 **On the way to a city** a bar like the ones of bosses shows how far it is, from picking a repo in the atlas until arriving (`Journey`).
 Closing the atlas calls the trip off (`CityTravel.stay`), and the city only goes on loading if someone else waits for it. A light on it always moves, so a slow step never looks stuck.
 

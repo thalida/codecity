@@ -1,17 +1,19 @@
 package io.codecity.editor;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import io.codecity.core.settings.SkyDay;
+import io.codecity.mod.Allays;
 import io.codecity.mod.CityAir;
+import io.codecity.mod.CityDay;
 import io.codecity.mod.CityForest;
 import io.codecity.mod.CityIcons;
 import io.codecity.mod.CityLife;
-import io.codecity.mod.Allays;
 import io.codecity.mod.GemRenderer;
 import io.codecity.mod.Hover;
 import io.codecity.mod.IconRenderer;
 import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.StreetNameRenderer;
 import io.codecity.mod.pack.Building;
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.ClientModInitializer;
@@ -74,6 +76,7 @@ public final class EditorClient implements ClientModInitializer {
         });
     ClientTickEvents.END_CLIENT_TICK.register(EditorClient::tick);
     Night.showWhen(EditorClient::atNight);
+    CityDay.show(EditorClient::sky);
     IconRenderer.alsoShow(EditorClient::icon);
     StreetNameRenderer.alsoShow(EditorClient::street);
     GemRenderer.alsoShow(EditorClient::gem);
@@ -92,6 +95,14 @@ public final class EditorClient implements ClientModInitializer {
     if (EditorScreen.shown().packs().isEmpty()) return false;
     if (s.tab() == s.pack) return s.draft().atNight();
     return s.tab() == s.settings || s.tab() == s.preview && s.preview.atNight();
+  }
+
+  /** The editor's own world stands still, so it's night unless a setting is about the day. */
+  private static Optional<CityDay.Shown> sky() {
+    return Optional.of(
+        Minecraft.getInstance().gui.screen() instanceof EditorScreen s && s.tab() == s.settings
+            ? s.settings.sky()
+            : new CityDay.Shown(SkyDay.MIDNIGHT, 0));
   }
 
   /** Over the preview's building, as over a file's building in a city. */

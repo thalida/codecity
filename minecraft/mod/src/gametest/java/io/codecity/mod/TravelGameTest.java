@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -523,7 +524,7 @@ public class TravelGameTest {
   public void aNewWorldIsSetUpOnce(GameTestHelper helper) {
     ServerLevel lobby = lobby(helper);
     helper.assertTrue(CityWorlds.isLobby(lobby), "Not a lobby");
-    helper.assertTrue(lobby.dimensionType().hasFixedTime(), "Not always night");
+    helper.assertFalse(lobby.dimensionType().hasFixedTime(), "No day and night");
     helper.assertTrue(server(helper).findRespawnDimension() == lobby, "Starts somewhere else");
     for (var normal : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
       ServerLevel level = server(helper).getLevel(normal);
@@ -531,6 +532,7 @@ public class TravelGameTest {
       helper.assertFalse(CityWorlds.isOurs(level), "Ours: " + normal.identifier());
     }
     var rules = server(helper).getGameRules();
+    helper.assertTrue(rules.get(GameRules.ADVANCE_WEATHER), "No weather");
     helper.assertFalse(rules.get(GameRules.SPAWN_PHANTOMS), "Phantoms");
     helper.assertTrue(rules.get(GameRules.KEEP_INVENTORY), "Loses things");
     Vec3 at = CityTravel.arrival(lobby).at();
@@ -539,6 +541,35 @@ public class TravelGameTest {
     Vec3 starts = PlayerSpawnFinder.findSpawn(lobby, BlockPos.containing(at)).getNow(Vec3.ZERO);
     helper.assertTrue(starts.distanceTo(at) < 1, "Starts at " + starts + ", not " + at);
     helper.succeed();
+  }
+
+  @GameTest(maxTicks = 60)
+  public void weatherMovesOnOncePerTickForAllWorlds(GameTestHelper helper) {
+    var weather = server(helper).getWeatherData();
+    weather.setClearWeatherTime(0);
+    weather.setRainTime(10_000);
+    helper.runAfterDelay(
+        40,
+        () -> {
+          int gone = 10_000 - weather.getRainTime();
+          helper.assertTrue(gone >= 38 && gone <= 42, "Moved on " + gone + " in 40 ticks");
+          helper.succeed();
+        });
+  }
+
+  @GameTest(maxTicks = 60)
+  public void timeMovesOnInCities(GameTestHelper helper) {
+    var clocks = server(helper).registryAccess().lookupOrThrow(Registries.WORLD_CLOCK);
+    var clock = server(helper).clockManager().getInstance(clocks.getOrThrow(CityWorlds.CLOCK));
+    long before = clock.totalTicks();
+    double rate = 20 / SettingsLoader.skyDay().minutes();
+    helper.runAfterDelay(
+        40,
+        () -> {
+          long gone = clock.totalTicks() - before;
+          helper.assertTrue(Math.abs(gone - 40 * rate) <= 3, "Moved on " + gone);
+          helper.succeed();
+        });
   }
 
   private static BlockPos portal(TestPlayer player) {

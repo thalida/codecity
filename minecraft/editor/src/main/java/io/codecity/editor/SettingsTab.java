@@ -1,7 +1,10 @@
 package io.codecity.editor;
 
-import io.codecity.core.settings.WorldSettings;
+import io.codecity.core.settings.SettingsLoader;
+import io.codecity.core.settings.SkyDay;
 import io.codecity.core.settings.WorldSettings.Field;
+import io.codecity.core.settings.WorldSettings;
+import io.codecity.mod.CityDay;
 import io.codecity.mod.pack.Building.Use;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -40,6 +43,19 @@ final class SettingsTab extends EditorScreen.Tab {
       case "WATER", "POND", "PLAINS", "WILD", "UNDERSIDE", "FOREST" ->
           "These are for every pack. To see all of what they do, open a city.";
       default -> "These are for every pack. Cities follow them the next time they're opened.";
+    };
+  }
+
+  /** The time and weather that the open group is about. */
+  CityDay.Shown sky() {
+    double near = SettingsLoader.skyDay().near();
+    return switch (open.group()) {
+      case "TWILIGHT_SKY" -> new CityDay.Shown(SkyDay.rising(-near), 0);
+      case "SUNRISE_SKY" -> new CityDay.Shown(SkyDay.rising(near), 0);
+      case "DAY", "DAY_SKY" -> new CityDay.Shown(SkyDay.NOON, 0);
+      case "SUNSET_SKY" -> new CityDay.Shown(SkyDay.setting(near), 0);
+      case "RAIN_SKY" -> new CityDay.Shown(SkyDay.NOON, 1);
+      default -> new CityDay.Shown(SkyDay.MIDNIGHT, 0);
     };
   }
 

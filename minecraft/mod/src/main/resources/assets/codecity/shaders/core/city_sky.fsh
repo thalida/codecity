@@ -7,6 +7,13 @@
 #include <minecraft:globals.glsl>
 #include <codecity:sky.glsl>
 
+// The day, where the river's picture has its own colors.
+#define uDayLow TextureMat[1].rgb
+#define uSunTurn TextureMat[1].a
+#define uDayTop TextureMat[2].rgb
+#define uSunGlow TextureMat[3].rgb
+#define uClouds TextureMat[3].a
+
 // What city_river.fsh painted.
 uniform sampler2D Sampler0;
 
@@ -85,9 +92,27 @@ vec3 hazy(vec3 c, float up) {
   return mix(c, uFogColor, exp(-abs(up) / (uFogStrength * 0.25)));
 }
 
+// The night's own river by day, in the same place: pale clouds in its colors, lit by the sun.
+vec3 dusty(vec3 day, vec3 d, vec3 low) {
+  vec3 dust = aces(river(d).rgb * 1.8);
+  float most = max(dust.r, max(dust.g, dust.b));
+  vec3 tint = mix(mix(vec3(1.0), low, 0.5), dust / max(most, 0.001), 0.6);
+  return mix(day, tint, uClouds * smoothstep(0.03, 0.8, most));
+}
+
 void main() {
   vec3 d = normalize(dir);
-  vec3 c = hazy(aces(codecitySky(d)), d.y);
+  vec3 c = aces(codecitySky(d));
+  vec3 low = uDayLow, top = uDayTop;
+  vec3 day = mix(low, top, pow(clamp(d.y, 0.0, 1.0), 0.55));
+  day = mix(day, top * 0.55, smoothstep(0.0, 0.7, -d.y));
+  if (uClouds > 0.0) day = dusty(day, d, low);
+  float facing = dot(d, vec3(cos(uSunTurn), sin(uSunTurn), 0.0));
+  float halo = pow(max(facing, 0.0), 6.0) * 0.28 + pow(max(facing, 0.0), 90.0) * 0.35;
+  day += uSunGlow * halo;
+  // What glows in the sky stays a faint veil over the day.
+  c = 1.0 - (1.0 - c) * (1.0 - clamp(day, 0.0, 1.0));
+  c = hazy(c, d.y);
   // Less than one shade of noise, so something this dark fades without edges.
   c += (hash13(vec3(gl_FragCoord.xy, 7.0)) - 0.5) / 255.0;
   fragColor = vec4(c, 1.0);

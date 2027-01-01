@@ -95,7 +95,7 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
 6. Short, plain words. Nothing on a screen is specific to one style.
 7. Only add what the next build needs. The drawn design is a starting point, not a contract.
 8. A pack says whether real builds of its era are mostly shown by day or at night, and is compared with
-   them in that light. A city is always at night, so every pack is checked there too. Preview has both.
+   them in that light. A city has both, so every pack is checked in both. Preview has both.
 9. Two tabs on top: Settings and Packs. In Packs, a list at the top left opens another pack, and under
    it are the open one's parts. Save saves everything that changed.
 10. CodeCity's own settings, such as the sky and the sizes of buildings and streets, have their own
