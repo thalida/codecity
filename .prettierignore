@@ -32,3 +32,6 @@ minecraft/core/src/test/resources/parity
 minecraft/**/build
 minecraft/.gradle
 minecraft/mod/run
+
+# The pack editor writes this one, in its own form.
+minecraft/core/src/main/resources/codecity/settings.json

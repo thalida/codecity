@@ -613,11 +613,11 @@ public final class LookAround implements FabricClientGameTest {
 
   private static void turnOff(ClientGameTestContext game, Set<String> parts) {
     WorldSettings some = WorldSettings.shipped();
-    for (WorldSettings.Field f : WorldSettings.fields())
-      if (parts.contains(f.group() + " " + f.key())) {
-        if (f.kind().equals("toggle")) some.set(f, false);
-        else some.set(f, 0);
-      }
+    for (String part : parts) {
+      var f = new WorldSettings.Field(part.split(" ")[0], part.split(" ")[1]);
+      if (some.value(f).getAsJsonPrimitive().isBoolean()) some.set(f, false);
+      else some.set(f, 0);
+    }
     game.runOnClient(mc -> some.use());
   }
 

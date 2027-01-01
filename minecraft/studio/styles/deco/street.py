@@ -504,13 +504,13 @@ ROWS = gem_rows("concrete") | {
         100: [("green_stained_glass", 20), ("gray_stained_glass", 45), ("light_gray_stained_glass", 35)],
     },
     "lantern glass": {50: [("glass", 50), ("light_gray_stained_glass", 50)], 100: ["light_gray_stained_glass"]},
-    "gate lamp": lanterns(),
+    "gate lamp": lanterns(kept=True),
     "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
     "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "jar": {100: [("decorated_pot", 50), ("air", 50)]},
     "brass": {50: [("waxed_cut_copper", 40), ("waxed_exposed_cut_copper", 60)], 100: [("waxed_exposed_cut_copper", 40), ("waxed_weathered_cut_copper", 60)]},
     "wood": {},
-    **overgrown(0.8),
+    **overgrown(),
 }
 # What the palettes for one part of the era have instead: brick along the first roads, white curbs along the last.
 PARTS = {

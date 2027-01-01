@@ -422,8 +422,10 @@ def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
     return r
 
 
-def lanterns():
-    """A lantern burns lower and blue as its road gets old, and in the end nobody lights or keeps it."""
+def lanterns(kept=False):
+    """A lantern burns lower and blue with age. One that lights a street is kept, others are gone in the end."""
+    if kept:
+        return {"patch": 1, 0: ["lantern"], 50: [("lantern", 30), ("soul_lantern", 70)], 100: ["soul_lantern"]}
     return {"patch": 1, 0: ["lantern"], 50: [("lantern", 30), ("soul_lantern", 45), ("air", 25)], 100: ["air"]}
 
 
@@ -480,19 +482,17 @@ def pieces(*drawings):
     return {f.__name__: f for f in drawings}
 
 
-def overgrown(much=1.0):
-    """How what gathers on a street comes up with age. Less of `much` is a street kept cleaner."""
+def overgrown():
+    """How what gathers on a street comes up with age, the same in every style."""
 
     def leaves(new, half, old):
         rows = {}
         for age, (few, some, many) in ((0, (new, 0, 0)), (50, (half // 3, half // 3, half // 3)), (100, (0, old // 3, old - old // 3))):
-            few, some, many = (round(n * much) for n in (few, some, many))
             found = [(LEAF + n, p) for n, p in (("1]", few), ("2]", some), ("4]", many)) if p]
             rows[age] = [("air", 100 - few - some - many), *found]
         return {"patch": 3, **rows}
 
     def moss(half, old):
-        half, old = round(half * much), round(old * much)
         return {"patch": 3, 0: ["air"], 50: [("air", 100 - half), ("moss_carpet", half)], 100: [("air", 100 - old), ("moss_carpet", old)]}
 
     return {

@@ -35,8 +35,8 @@ tasks.withType(JavaCompile).configureEach {
 // Without this path the editor refuses to start. Tests make packs of their own, starting from none.
 def packs = project(':mod').file('src/main/resources/data/codecity')
 def testPacks = layout.buildDirectory.dir('test-packs')
-def settings = project(':core').file('src/main/resources/codecity/settings-minecraft.json')
-def testSettings = layout.buildDirectory.file('test-settings/settings-minecraft.json')
+def settings = project(':core').file('src/main/resources/codecity/settings.json')
+def testSettings = layout.buildDirectory.file('test-settings/settings.json')
 def noPacks = tasks.register('noPacks') {
     outputs.upToDateWhen { false }
     doLast {

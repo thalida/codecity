@@ -160,13 +160,10 @@ the sample repos in the web app:
    `built-in` or `left-out`. A `built-in` one has a fixed value in the mod, because
    the building designs depend on it, and must never appear in the menu.
 
-What Minecraft does differently from the web app is in
-`core/src/main/resources/codecity/settings-minecraft.json`. The **Settings** screen
-in `just mc-editor` changes it. A new setting shows up there once it's in
-`WorldSettings.FIELDS`, so add it when the mod starts using it.
-
-Settings only Minecraft has, such as how big the file icons are, are described in
-`settings-own.json` beside it, in the same form as the web app's.
+Every setting of the mod is in `core/src/main/resources/codecity/settings.json`: what each
+one is under `values`, and what there is to choose under `editor`. What isn't there is as
+in the web app. The **Settings** screen in `just mc-editor` draws itself from that file and
+saves to it. [SYSTEM.md](SYSTEM.md) says when something deserves a place there.
 
 **File icons** are the web app's own. `just mc-export` copies its table of which
 file gets which icon, and draws every icon onto one sheet in shades of gray,

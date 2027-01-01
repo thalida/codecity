@@ -19,6 +19,8 @@ class WearSheet {
   private static final String TO = "codecity.wearSheet";
   private static final int STEP = 5;
   private static final int SIDE = 7;
+  /** A ruin gets more spots, as its shares are what styles are compared by. */
+  private static final int RUIN_SIDE = 28;
   private static final List<Rows> COLORED = List.of(Rows.WALLS, Rows.WINDOWS, Rows.LIGHTS);
 
   @Test
@@ -52,9 +54,10 @@ class WearSheet {
       Palette now = new Palette(pack, palette, color, age);
       for (boolean exposed : new boolean[] {false, true}) {
         Map<String, Integer> blocks = new TreeMap<>();
-        for (int i = 0; i < SIDE * SIDE * SIDE; i++)
+        int side = age == 100 && !exposed ? RUIN_SIDE : SIDE;
+        for (int i = 0; i < side * side * side; i++)
           blocks.merge(
-              now.block(label, 7, i % SIDE, i / SIDE % SIDE, i / SIDE / SIDE, exposed)
+              now.block(label, 7, i % side, i / side % side, i / side / side, exposed)
                   .orElse("as drawn"),
               1, Integer::sum);
         out.add(name + " | " + age + (exposed ? " damp" : " dry") + " | " + blocks);

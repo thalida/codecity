@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.RangeStat;
+import io.codecity.core.settings.WorldSettings.Field;
 import io.codecity.core.tree.Flight;
 import io.codecity.core.tree.TreeForm;
 import io.codecity.core.render.Cover;
@@ -44,9 +45,12 @@ public final class SettingsLoader {
 
   private static final Pattern RGBA = Pattern.compile("rgba\\((\\d+), (\\d+), (\\d+),");
 
-  private static final JsonObject DEFAULTS = everySetting();
+  /** Six places behind the point, as many as anything in the file has. */
+  private static final double EXACT = 1e6;
 
-  private static volatile JsonObject world = withChanges(minecraft());
+  private static final JsonObject STARTS = starts();
+
+  private static volatile JsonObject world = everything(shipped());
 
   private SettingsLoader() {}
 
@@ -1270,61 +1274,78 @@ public final class SettingsLoader {
     return number(world, "NIGHT", "BRIGHTNESS");
   }
 
-  private static JsonObject everySetting() {
-    JsonObject all = read("settings-defaults.json");
-    for (var group : read("settings-own.json").entrySet()) {
-      if (all.has(group.getKey()))
-        throw new IllegalStateException("The web app has a " + group.getKey() + " too");
-      all.add(group.getKey(), group.getValue());
+  /** Where settings start: the web app's, and those only Minecraft has. */
+  private static JsonObject starts() {
+    JsonObject all = web();
+    for (var group : shipped().getAsJsonObject("values").entrySet())
+      if (!all.has(group.getKey())) all.add(group.getKey(), group.getValue());
+    return all;
+  }
+
+  /** The web app's settings, without what it says about them. */
+  static JsonObject web() {
+    JsonObject all = new JsonObject();
+    for (var group : read("settings-defaults.json").entrySet()) {
+      JsonObject values = new JsonObject();
+      for (var field : group.getValue().getAsJsonObject().entrySet())
+        values.add(field.getKey(), solid(field.getValue().getAsJsonObject().get("default")));
+      all.add(group.getKey(), values);
     }
-    for (String group : all.keySet())
-      for (var field : all.getAsJsonObject(group).entrySet()) solid(field.getValue());
     return all;
   }
 
-  /** The web app writes see-through colors as rgba(), which the editor and the game can't take. */
-  private static void solid(JsonElement field) {
-    JsonObject about = field.getAsJsonObject();
-    if (!about.get("kind").getAsString().equals("color")) return;
-    Matcher see = RGBA.matcher(about.get("default").getAsString());
-    if (!see.lookingAt()) return;
+  /** Minecraft has no see-through colors here, so those become plain ones. */
+  private static JsonElement solid(JsonElement value) {
+    if (!(value instanceof JsonPrimitive p) || !p.isString()) return value;
+    Matcher see = RGBA.matcher(p.getAsString());
+    if (!see.lookingAt()) return value;
     int[] parts = IntStream.rangeClosed(1, 3).map(i -> Integer.parseInt(see.group(i))).toArray();
-    about.addProperty("default", "#%02x%02x%02x".formatted(parts[0], parts[1], parts[2]));
+    return new JsonPrimitive("#%02x%02x%02x".formatted(parts[0], parts[1], parts[2]));
   }
 
-  static JsonObject minecraft() {
-    return read("settings-minecraft.json");
+  /** The file with every setting of the mod, as it comes. */
+  static JsonObject shipped() {
+    return read("settings.json");
   }
 
-  static void use(JsonObject changes) {
-    world = withChanges(changes);
+  static void use(JsonObject file) {
+    world = everything(file);
   }
 
-  static JsonObject withChanges(JsonObject changes) {
+  /** Every value there is: the web app's, then the file's own, then those that follow another. */
+  static JsonObject everything(JsonObject file) {
     JsonObject all = defaults();
-    for (var group : changes.entrySet())
-      for (var e : group.getValue().getAsJsonObject().entrySet()) {
-        value(all, group.getKey(), e.getKey());
-        all.getAsJsonObject(group.getKey())
-            .getAsJsonObject(e.getKey())
-            .add("default", e.getValue());
-      }
-    for (var group : all.entrySet())
-      for (var field : group.getValue().getAsJsonObject().entrySet()) ready(field.getValue());
+    JsonObject own = file.getAsJsonObject("values");
+    for (var group : own.entrySet()) {
+      if (!all.has(group.getKey())) all.add(group.getKey(), new JsonObject());
+      for (var e : group.getValue().getAsJsonObject().entrySet())
+        all.getAsJsonObject(group.getKey()).add(e.getKey(), ready(e.getValue()));
+    }
+    for (WorldSettings.Setting s : WorldSettings.settings(file))
+      s.follow()
+          .forEach(
+              (f, share) -> {
+                JsonObject given = own.getAsJsonObject(f.group());
+                if (given != null && given.has(f.key())) return;
+                if (!all.has(f.group())) all.add(f.group(), new JsonObject());
+                Field main = s.parts().getFirst().field();
+                all.getAsJsonObject(f.group())
+                    .add(f.key(), share(value(all, main.group(), main.key()), share));
+              });
     return all;
+  }
+
+  /** So much of a number, without the crumbs of working it out. A switch is just the same. */
+  private static JsonElement share(JsonElement of, double share) {
+    if (of.getAsJsonPrimitive().isBoolean()) return of;
+    return new JsonPrimitive(Math.rint(of.getAsDouble() * share * EXACT) / EXACT);
   }
 
   /** A number from a file is kept as text and read again at every use, many times a picture. */
-  private static void ready(JsonElement field) {
-    JsonObject about = field.getAsJsonObject();
-    if (about.get("default") instanceof JsonPrimitive p && p.isNumber())
-      about.addProperty("default", p.getAsDouble());
-  }
-
-  /** What a setting is called, what it does and where it starts. */
-  static JsonObject about(String group, String key) {
-    value(DEFAULTS, group, key);
-    return DEFAULTS.getAsJsonObject(group).getAsJsonObject(key);
+  private static JsonElement ready(JsonElement value) {
+    return value instanceof JsonPrimitive p && p.isNumber()
+        ? new JsonPrimitive(p.getAsDouble())
+        : value;
   }
 
   public static PaletteSettings paletteDefaults() {
@@ -1332,7 +1353,7 @@ public final class SettingsLoader {
   }
 
   static JsonObject defaults() {
-    return DEFAULTS.deepCopy();
+    return STARTS.deepCopy();
   }
 
   private static JsonObject read(String name) {
@@ -1414,11 +1435,11 @@ public final class SettingsLoader {
     return value(all, store, key).getAsDouble();
   }
 
-  private static JsonElement value(JsonObject all, String store, String key) {
+  static JsonElement value(JsonObject all, String store, String key) {
     JsonObject fields = all.getAsJsonObject(store);
     if (fields == null || !fields.has(key)) {
       throw new IllegalStateException("No setting " + store + "." + key);
     }
-    return fields.getAsJsonObject(key).get("default");
+    return fields.get(key);
   }
 }

@@ -613,8 +613,8 @@ ROWS = gem_rows("concrete_powder") | {
     "site post": {"patch": 2, 0: ["spruce_log"], 100: [("spruce_log", 40), ("dark_oak_log", 60)]},
     "site rope": {"patch": 2, 0: ["iron_chain"]},
     "site goods": {"patch": 2, 0: ["spruce_log"], 100: [("spruce_log", 40), ("dark_oak_log", 60)]},
-    "street lamp": lanterns(),
-    "door lamp": lanterns(),
+    "street lamp": lanterns(kept=True),
+    "door lamp": lanterns(kept=True),
     "curb": {
         "patch": 2,
         0: [(CO + "_slab", 65), (SB + "_slab", 35)],

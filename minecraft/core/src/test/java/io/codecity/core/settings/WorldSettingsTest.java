@@ -5,52 +5,93 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import io.codecity.core.settings.WorldSettings.Field;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class WorldSettingsTest {
-  private static final Field AURORA = field("AURORA_INTENSITY");
-  private static final Field WIDEST = field("MAX_WIDTH");
-  private static final Field NARROWEST = field("MIN_WIDTH");
+  private static final Field FOG = field("SCENE", "FOG_INTENSITY");
+  private static final Field WIDEST = field("BUILDING_DIMENSIONS", "MAX_WIDTH");
+  private static final Field NARROWEST = field("BUILDING_DIMENSIONS", "MIN_WIDTH");
+  private static final Field STREETS = field("STREET_TIERS", "TIERS");
 
-  private final WorldSettings settings = WorldSettings.read("{}");
+  private final WorldSettings settings = WorldSettings.shipped();
 
   private static Field field(String group, String key) {
     return new Field(group, key);
   }
 
-  private static Field field(String key) {
-    return WorldSettings.fields().stream()
-        .filter(f -> f.key().equals(key))
-        .findFirst()
-        .orElseThrow();
-  }
-
   @AfterEach
   void putBack() {
-    SettingsLoader.use(SettingsLoader.minecraft());
+    WorldSettings.shipped().use();
   }
 
   @Test
   void everySettingSaysWhatItIs() {
-    var titles = new java.util.HashSet<String>();
-    for (Field f : WorldSettings.fields()) {
-      assertTrue(titles.add(f.title()), "two settings are called " + f.title());
-      assertFalse(f.title().isBlank());
-      assertFalse(f.tip().isBlank());
-      assertFalse(settings.isChanged(f), f.key());
+    Set<String> titles = new HashSet<>();
+    Set<Field> fields = new HashSet<>();
+    for (WorldSettings.Setting one : settings.settings()) {
+      assertTrue(titles.add(one.title()), "two settings are called " + one.title());
+      assertFalse(one.tip().isBlank());
+      assertFalse(settings.isChanged(one));
+      for (WorldSettings.Part p : one.parts()) {
+        assertTrue(fields.add(p.field()), p.field() + " is there twice");
+        settings.value(p.field());
+      }
+      for (Field f : one.follow().keySet()) assertTrue(fields.add(f), f + " is there twice");
     }
+  }
+
+  /** Or the same number would be written down twice, and only one of them would count. */
+  @Test
+  void whatFollowsAnotherHasNoValueOfItsOwn() {
+    JsonObject values = SettingsLoader.shipped().getAsJsonObject("values");
+    for (WorldSettings.Setting one : settings.settings())
+      for (Field f : one.follow().keySet())
+        assertFalse(
+            values.has(f.group()) && values.getAsJsonObject(f.group()).has(f.key()), f.toString());
+  }
+
+  /** A name the web app doesn't know would change nothing, and nobody would notice. */
+  @Test
+  void whatTheWebAppHasIsCalledTheSame() {
+    JsonObject web = SettingsLoader.web();
+    for (var group : SettingsLoader.shipped().getAsJsonObject("values").entrySet())
+      if (web.has(group.getKey()))
+        for (String key : group.getValue().getAsJsonObject().keySet())
+          assertTrue(web.getAsJsonObject(group.getKey()).has(key), group.getKey() + " " + key);
+  }
+
+  @Test
+  void whatFollowsASettingMovesWithIt() {
+    double icon = SettingsLoader.iconSize();
+    double near = SettingsLoader.doorLabels().most();
+    settings.set(field("FILE_ICONS", "MOST"), 20);
+    settings.use();
+    assertEquals(near / 2, SettingsLoader.doorLabels().most());
+    assertEquals(icon, SettingsLoader.iconSize());
+    for (WorldSettings.Setting one : settings.settings())
+      for (var f : one.follow().entrySet()) {
+        var main = settings.value(one.parts().getFirst().field()).getAsJsonPrimitive();
+        if (main.isNumber())
+          assertEquals(
+              main.getAsDouble() * f.getValue(), settings.value(f.getKey()).getAsDouble(), 1e-5);
+      }
   }
 
   @Test
   void aChangeIsUsedAndKept() {
-    settings.set(AURORA, 0.1);
+    settings.set(FOG, 0.1);
     settings.use();
-    assertEquals(0.1, SettingsLoader.worldSky().aurora());
-    assertTrue(WorldSettings.read(settings.write()).isChanged(AURORA));
+    assertEquals(0.1, SettingsLoader.worldFog().strength());
+    assertTrue(WorldSettings.read(settings.write()).isChanged(FOG));
   }
 
   @Test
@@ -58,12 +99,12 @@ class WorldSettingsTest {
     assertTrue(SettingsLoader.iconSize() > 0);
     settings.set(field("FILE_ICONS", "SIZE"), 12);
     settings.set(field("FILE_ICONS", "HEIGHT"), 3);
-    settings.set(field("BADGE"), 0.5);
+    settings.set(field("FILE_ICONS", "BADGE"), 0.5);
     settings.use();
     assertEquals(12, SettingsLoader.iconSize());
     assertEquals(3, SettingsLoader.iconHeight());
     assertEquals(0.5, SettingsLoader.badgeDarkness());
-    settings.set(field("COLOR"), 0.25);
+    settings.set(field("FILE_ICONS", "COLOR"), 0.25);
     settings.set(field("FILE_ICONS", "MOST"), 15);
     settings.use();
     assertEquals(0.25, SettingsLoader.iconColor());
@@ -102,9 +143,9 @@ class WorldSettingsTest {
 
   @Test
   void theNightAndItsFogCanBeSet() {
-    settings.set(field("BRIGHTNESS"), 0.4);
-    settings.set(field("FOG_COLOR"), "#102030");
-    settings.set(field("FOG_INTENSITY"), 0.7);
+    settings.set(field("NIGHT", "BRIGHTNESS"), 0.4);
+    settings.set(field("SCENE", "FOG_COLOR"), "#102030");
+    settings.set(FOG, 0.7);
     settings.use();
     assertEquals(0.4, SettingsLoader.nightBrightness());
     assertEquals(new FogSettings(0x102030, 0.7), SettingsLoader.worldFog());
@@ -113,7 +154,7 @@ class WorldSettingsTest {
   @Test
   void streetNamesHaveTheirOwnLimit() {
     settings.set(field("STREET_NAMES", "MOST"), 70);
-    settings.set(field("LABEL_STROKE"), "#102030");
+    settings.set(field("STREETS", "LABEL_STROKE"), "#102030");
     settings.use();
     assertEquals(70, SettingsLoader.mostStreetNames());
     assertEquals(40, SettingsLoader.mostIcons());
@@ -128,9 +169,9 @@ class WorldSettingsTest {
     GemLook gem = SettingsLoader.gem();
     assertEquals(gem.faces().getFirst(), gem.light(0, 0));
     assertEquals(gem.faces().get(4), gem.light(0, 0.5));
-    settings.choose(field("SIDES"), "20");
-    settings.set(field("GLOW_ANIMATE_COLORS"), false);
-    settings.set(field("GLOW_ENABLED"), false);
+    settings.set(field("GEM", "SIDES"), 20);
+    settings.set(field("GEM", "GLOW_ANIMATE_COLORS"), false);
+    settings.set(field("GEM", "GLOW_ENABLED"), false);
     settings.set(field("START_GEM", "BEAM"), false);
     settings.use();
     gem = SettingsLoader.gem();
@@ -138,7 +179,7 @@ class WorldSettingsTest {
     assertEquals(gem.edges(), gem.light(3, 0.5));
     assertEquals(0, gem.inner().strength());
     assertEquals(0, gem.beam());
-    assertThrows(IllegalArgumentException.class, () -> settings.choose(field("SIDES"), "7"));
+    assertThrows(IllegalArgumentException.class, () -> settings.choose(field("START_GEM", "FORM"), "ball"));
   }
 
   @Test
@@ -176,63 +217,79 @@ class WorldSettingsTest {
     for (int n = 1; n < 1000; n *= 2) assertTrue(look.arch(2 * n) > look.arch(n));
   }
 
-  /** Whatever the web app writes, the editor has to be able to show it and take it back. */
+  /** Whatever the file says, the editor has to be able to show it and take it back. */
   @Test
   void everyColorCanBeTypedBackIn() {
-    for (Field f : WorldSettings.fields())
-      if (f.kind().equals("color")) settings.set(f, f.start().getAsString());
+    for (WorldSettings.Setting one : settings.settings())
+      for (WorldSettings.Part p : one.parts()) {
+        var value = settings.value(p.field());
+        switch (p.kind(value)) {
+          case "color" -> settings.set(p.field(), value.getAsString());
+          case "number" -> settings.set(p.field(), value.getAsDouble());
+          case "select" -> settings.choose(p.field(), value.getAsString());
+          default -> {}
+        }
+        assertFalse(settings.isChanged(p.field()), p.field().toString());
+      }
   }
 
   @Test
   void theDarkGroundIsMeasuredInBlocks() {
     assertEquals(0, SettingsLoader.worldHalo());
-    settings.set(field("ENABLED"), true);
-    settings.set(field("HALO_WIDTH"), 32);
+    settings.set(field("FOOTPRINT", "ENABLED"), true);
+    settings.set(field("FOOTPRINT", "HALO_WIDTH"), 32);
     settings.use();
     assertEquals(8, SettingsLoader.worldHalo());
   }
 
   @Test
   void whatIsTurnedOffIsGone() {
-    settings.set(field("AURORA_ENABLED"), false);
-    settings.set(field("STARS_ENABLED"), false);
-    settings.set(field("FOG_ENABLED"), false);
+    settings.set(field("SCENE", "AURORA_ENABLED"), false);
+    settings.set(field("SCENE", "STARS_ENABLED"), false);
+    settings.set(field("SCENE", "FOG_ENABLED"), false);
     settings.use();
     assertEquals(0, SettingsLoader.worldSky().aurora());
     assertEquals(0, SettingsLoader.worldSky().stars());
     assertEquals(0, SettingsLoader.worldFog().strength());
   }
 
+  /** Or saving one setting in the editor would show up as a change to all of them. */
+  @Test
+  void savingWritesTheFileAsItIs() throws IOException {
+    try (var in = WorldSettings.class.getResourceAsStream("/codecity/settings.json")) {
+      assertEquals(new String(in.readAllBytes(), StandardCharsets.UTF_8), settings.write());
+    }
+  }
+
   @Test
   void puttingItBackLeavesNothingBehind() {
     String untouched = settings.write();
-    settings.set(AURORA, 0.1);
-    settings.reset(AURORA);
+    settings.set(FOG, 0.1);
+    settings.reset(FOG);
     assertEquals(untouched, settings.write());
     settings.undo();
-    assertTrue(settings.isChanged(AURORA));
+    assertTrue(settings.isChanged(FOG));
     settings.undo();
     assertFalse(settings.canUndo());
     settings.redo();
-    assertTrue(settings.isChanged(AURORA));
+    assertTrue(settings.isChanged(FOG));
   }
 
   @Test
   void whatCannotWorkIsRefused() {
-    assertThrows(IllegalArgumentException.class, () -> settings.set(AURORA, -1));
-    assertThrows(IllegalArgumentException.class, () -> settings.set(AURORA, Double.NaN));
-    assertThrows(IllegalArgumentException.class, () -> settings.set(field("SKY_COLOR"), "blue"));
+    assertThrows(IllegalArgumentException.class, () -> settings.set(FOG, -1));
+    assertThrows(IllegalArgumentException.class, () -> settings.set(FOG, Double.NaN));
+    assertThrows(IllegalArgumentException.class, () -> settings.set(field("SCENE", "SKY_COLOR"), "blue"));
     settings.set(WIDEST, 60);
     assertThrows(IllegalArgumentException.class, () -> settings.set(NARROWEST, 61));
-    assertFalse(settings.isChanged(NARROWEST));
+    assertTrue(settings.value(NARROWEST).getAsDouble() < 60);
   }
 
   @Test
   void eachStreetWidthCanChange() {
-    Field streets = field("TIERS");
     settings.use();
     double narrowest = SettingsLoader.worldLayout().tiers().getFirst().width();
-    settings.setWidth(streets, 1, 52);
+    settings.setWidth(STREETS, 1, 52);
     settings.use();
     assertEquals(52, SettingsLoader.worldLayout().tiers().get(1).width());
     assertEquals(narrowest, SettingsLoader.worldLayout().tiers().getFirst().width());
@@ -240,18 +297,17 @@ class WorldSettingsTest {
 
   @Test
   void theFolderSizeEachStreetWidthStartsAtCanChange() {
-    Field streets = field("TIERS");
     settings.use();
     var before = SettingsLoader.worldLayout().tiers();
     int next = before.get(2).minDescendants();
-    settings.setStart(streets, 1, next - 1);
+    settings.setStart(STREETS, 1, next - 1);
     settings.use();
     assertEquals(next - 1, SettingsLoader.worldLayout().tiers().get(1).minDescendants());
     assertThrows(
-        IllegalArgumentException.class, () -> settings.setStart(streets, 1, next),
+        IllegalArgumentException.class, () -> settings.setStart(STREETS, 1, next),
         "two widths would start at the same size");
     assertThrows(
-        IllegalArgumentException.class, () -> settings.setStart(streets, 0, 1),
+        IllegalArgumentException.class, () -> settings.setStart(STREETS, 0, 1),
         "the smallest folders would have no street");
   }
 }

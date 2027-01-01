@@ -1,0 +1,1789 @@
+{
+  "values": {
+    "BUILDING_DIMENSIONS": {
+      "MAX_FLOORS": 32,
+      "FULL_HEIGHT_LINES": 5000,
+      "MAX_WIDTH": 160,
+      "DISTANCE_FROM_ROAD": 0
+    },
+    "BUILDINGS": {
+      "MEDIA_SIDE_MARGIN_FRAC": 0.25,
+      "MEDIA_EMISSION": 1
+    },
+    "FIREFLIES": {
+      "SCALE_MAX": 3,
+      "ORBIT_SPEED": 0.5,
+      "EMISSION_STRENGTH": 1.1
+    },
+    "FOOTPRINT": {
+      "ENABLED": false
+    },
+    "GEM": {
+      "BODY_OPACITY": 1,
+      "GLOW_INNER_SCALE": 2.5,
+      "GLOW_OUTER_SCALE": 3,
+      "ROTATION_SPEED": 0.4
+    },
+    "GEM_SIZING": {
+      "RADIUS_AS_STREET_FRAC": 0.25
+    },
+    "REPO_LABEL": {
+      "HEIGHT_PCT": 58,
+      "FONT_SIZE": 48,
+      "OPACITY": 1
+    },
+    "WORLD": {
+      "GROUND_BUFFER_PERCENT": 5
+    },
+    "SCENE": {
+      "AURORA_INTENSITY": 0.05,
+      "FOG_COLOR": "#2a1d4f",
+      "FOG_INTENSITY": 0.5
+    },
+    "STREETS": {
+      "LABEL_HEIGHT_FRAC": 0.15
+    },
+    "STREET_TIERS": {
+      "TIERS": [
+        {
+          "min_descendants": 0,
+          "width": 20
+        },
+        {
+          "min_descendants": 4,
+          "width": 28
+        },
+        {
+          "min_descendants": 8,
+          "width": 36
+        },
+        {
+          "min_descendants": 16,
+          "width": 44
+        },
+        {
+          "min_descendants": 32,
+          "width": 60
+        }
+      ]
+    },
+    "TREES": {
+      "CITY_CLEARANCE_PERCENT": 0,
+      "WIDTH_AGE_FLOOR": 0.25
+    },
+    "CITY_MAP": {
+      "SHOWN": true,
+      "DISTANCE": 300,
+      "PLACES": true,
+      "FAR_MARKS": 0.55,
+      "FILE_COLOR": "#ffc53d",
+      "COMMIT_COLOR": "#8fe388",
+      "FOLDER_COLOR": "#9cc4ff",
+      "PORTAL_COLOR": "#ff9ed8",
+      "SYMBOL_SHADE": 0.35,
+      "DETAIL_COLOR": "#e6e6f0",
+      "OLDEST": "hourglass",
+      "LATEST": "pencil",
+      "MOST_EDITED": "crown",
+      "LONGEST": "file-text",
+      "BIGGEST_FILE": "package",
+      "FIRST_COMMIT": "flag",
+      "LAST_COMMIT": "sparkle",
+      "BIGGEST_COMMIT": "trophy",
+      "BIGGEST_FOLDER": "folder",
+      "FRESHEST": "fire",
+      "STALEST": "moon",
+      "FRESH_DAYS": 30,
+      "PORTAL": "door-closed",
+      "TRAVEL": true,
+      "READY": 48,
+      "KEY": true,
+      "HEIGHT_ZOOM": 5,
+      "NAME_SIZE": 5,
+      "MARKER_COLOR": "#fff6c9",
+      "TALLNESS": 0.7,
+      "AGE_FADE": 0.6,
+      "ICON_FROM": 6,
+      "FAR_HEIGHT": 60,
+      "FAR_QUIET": 0.45,
+      "PAPER": "#e9d8ae",
+      "INK": "#4a3420",
+      "GRASS": "#a9b66a",
+      "EARTH": "#b08a5e",
+      "FRIENDS": true,
+      "SHADOW": 0.25,
+      "MOWN": 0.06,
+      "SOFT": 0.3,
+      "WATER": "#6fa8c9",
+      "FALLS": "#c4e2ee",
+      "PORTAL_GROUND": "#8a4fd0",
+      "BENCH": "#7a4f2b",
+      "GATES": 0.45,
+      "SMALL_FROM": 450
+    },
+    "NIGHT_MAP": {
+      "ENABLED": true,
+      "TINT": "#5b4f93",
+      "PAGE": "#140e33",
+      "PAPER": "#4b4b5a",
+      "STREET_ERAS": 0.9,
+      "STREET_FADE": 0.5,
+      "TREES": 0.55,
+      "TREES_FAR": 0.7,
+      "INK": "#e2dbff",
+      "EARTH": "#372a63",
+      "GLOW": 0.15,
+      "GLOW_REACH": 0.35,
+      "GROUND": 0.35,
+      "HILLS": 0.5,
+      "PATCHES": 0.4,
+      "DETAIL": 64,
+      "WATER": "#2f62a8",
+      "FALLS": "#7fb4e6",
+      "PORTAL_GROUND": "#b45cff",
+      "BENCH": "#b98252"
+    },
+    "DOOR_LABELS": {
+      "SHOWN": true,
+      "NAME_SIZE": 0.42,
+      "HEIGHT": 2.5,
+      "FAINT": 0.3,
+      "ROOM": 1,
+      "FULL": true,
+      "SCREEN": 0.35
+    },
+    "FILE_CARD": {
+      "SHOWN": true,
+      "DISTANCE": 48,
+      "ROADS": true,
+      "GROUND_NAME": true,
+      "DOOR": true,
+      "KIND": true,
+      "KIND_SIZE": 1,
+      "PATH": true,
+      "FINDS": true,
+      "ERA": true,
+      "WEAR": true,
+      "TREE": true,
+      "ALLAYS": true,
+      "AUTHORS": 3,
+      "SIZE": 1.8,
+      "NAME": 1,
+      "INK": "#ffffff",
+      "FACTS": "#c8c8d2",
+      "TITLE": "#8f8f9c",
+      "LINES": 0.3,
+      "ROOM": 1.1,
+      "LOOKS": true,
+      "WHY": true,
+      "NEXT": true,
+      "AHEAD": 0.75,
+      "DIM": 0.3,
+      "BAR": "#c9c6d6",
+      "NEW_COLOR": "#ffcf4a",
+      "WORN_COLOR": "#85736a",
+      "SAPLING": "minecraft:oak_sapling",
+      "CANOPY": "minecraft:azalea",
+      "YOUNG_COLOR": "#c3ec6b",
+      "GROWN_COLOR": "#2f9a4f",
+      "APART": 2,
+      "LATER": 1.6,
+      "DROP": 0.2,
+      "PLACE": "right",
+      "WIDE": 24,
+      "MESSAGE": 2,
+      "TALLEST": 0.6
+    },
+    "FILE_ICONS": {
+      "SHOWN": true,
+      "SIZE": 6.5,
+      "HEIGHT": 3,
+      "BADGE": 0.8,
+      "COLOR": 1,
+      "MOST": 40,
+      "FADE_TO": 160,
+      "FAINT": 0.35
+    },
+    "NIGHT": {
+      "BRIGHTNESS": 0.2
+    },
+    "PLAINS": {
+      "HILLS": 10,
+      "LEVEL": 2,
+      "RISE": 60,
+      "WIDTH": 1,
+      "WALL": 48
+    },
+    "WATER": {
+      "PONDS": 3,
+      "WIDTH": 2,
+      "TRIES": 24,
+      "GAPS": 2,
+      "GAP_WIDTH": 12,
+      "AWAY": 5,
+      "FALL": 0.9,
+      "MIST": 1
+    },
+    "POND": {
+      "PLANTS": 1,
+      "SHORE": 12,
+      "BESIDE": "minecraft:mud",
+      "BESIDE_2": "minecraft:moss_block",
+      "BESIDE_3": "minecraft:moss_block",
+      "BESIDE_4": "minecraft:warped_nylium",
+      "SHALLOW": "minecraft:sand",
+      "SHALLOW_2": "minecraft:clay",
+      "SHALLOW_3": "minecraft:mud",
+      "SHALLOW_4": "minecraft:muddy_mangrove_roots",
+      "MIDDLE": "minecraft:gravel",
+      "MIDDLE_2": "minecraft:clay",
+      "MIDDLE_3": "minecraft:mud",
+      "MIDDLE_4": "minecraft:moss_block",
+      "DEEP": "minecraft:muddy_mangrove_roots",
+      "DEEP_2": "minecraft:mud",
+      "DEEP_3": "minecraft:blackstone",
+      "DEEP_4": "minecraft:deepslate"
+    },
+    "BENCHES": {
+      "MANY": 8,
+      "APART": 45
+    },
+    "UNDERSIDE": {
+      "WAVES": 1,
+      "ROCK": 0.4,
+      "SOIL": "minecraft:dirt",
+      "SOIL_2": "minecraft:rooted_dirt",
+      "SOIL_3": "minecraft:coarse_dirt",
+      "WET": "minecraft:mud",
+      "WET_2": "minecraft:muddy_mangrove_roots",
+      "WET_3": "minecraft:clay",
+      "WOODS": "minecraft:podzol",
+      "WOODS_2": "minecraft:rooted_dirt",
+      "LAYER": "minecraft:dirt",
+      "LAYER_2": "minecraft:packed_mud",
+      "LAYER_3": "minecraft:stone",
+      "LAYER_4": "minecraft:andesite",
+      "LAYER_5": "minecraft:stone",
+      "SEAM": "minecraft:coarse_dirt",
+      "SEAM_2": "minecraft:granite",
+      "SEAM_3": "minecraft:granite",
+      "SEAM_4": "minecraft:tuff",
+      "SEAM_5": "minecraft:andesite",
+      "GEMS": 0.6,
+      "GEMS_FROM": 0.3,
+      "GEM": "minecraft:coal_ore",
+      "GEM_2": "minecraft:copper_ore",
+      "GEM_3": "minecraft:iron_ore",
+      "GEM_4": "minecraft:lapis_ore",
+      "GEM_5": "minecraft:gold_ore",
+      "GEM_6": "minecraft:diamond_ore",
+      "GEM_7": "minecraft:emerald_ore",
+      "GARDENS": 0.65,
+      "THICK": 3,
+      "GROWTH": 0.3,
+      "VINES": 0.16,
+      "LANTERNS": 0.01,
+      "CRYSTALS": 0.5,
+      "CRYSTALS_FROM": 0.65,
+      "GLOW": 15
+    },
+    "WILD": {
+      "FLOWERS": 1,
+      "GLOW": 1,
+      "GLADES": 1,
+      "MOSS": 1,
+      "MARSH": 1,
+      "SHADE": 1,
+      "PLACES": 1,
+      "BOULDERS": 1,
+      "LOGS": 1,
+      "SOFT": 5,
+      "FROM": 0.55,
+      "GRASS": 1,
+      "CALM": 24,
+      "DRIFTS": 1,
+      "ERAS": 48,
+      "GRASS_COLOR": "#3f9c86",
+      "GRASS_COLOR_2": "#6d7fc0",
+      "LEAF_COLOR": "#74c4b6"
+    },
+    "PLAZA": {
+      "WIDTH": 25,
+      "DEPTH": 28
+    },
+    "START_GEM": {
+      "HEIGHT": 0.1,
+      "BEAM": true,
+      "BEAM_WIDTH": 1,
+      "FORM": "gem",
+      "TURN": 36,
+      "INSIDE": 0.7,
+      "CLEAR": 0.5,
+      "SHADED": 0.5
+    },
+    "STREET_LIFE": {
+      "PARTICLES": 1,
+      "MUSIC": true,
+      "REACH": 16,
+      "AIR_CLEAR": 2,
+      "FOG": 0.15,
+      "FOG_PALE": 0.15,
+      "FOG_SIGHT": 24,
+      "TOUCH_REACH": 4,
+      "ARCH_SOUND": 1,
+      "ARCH_AGAIN": 5,
+      "WAKE_REACH": 6,
+      "WAKE_RISE": 7,
+      "CREAKS_EVERY": 6,
+      "LIGHT": 0.8
+    },
+    "STREET_LOOK": {
+      "WEAR": 1,
+      "NEAR_ERAS": 0.33,
+      "OUTLIERS": 25,
+      "ARCH_LOW": 5,
+      "THINGS_ROOM": 9,
+      "THINGS_BESIDE": 2,
+      "CLEAR_WAY": 3,
+      "THINGS_TRIES": 4,
+      "DOOR_ROOM": 1,
+      "DOORWAYS": true,
+      "PLOTS": true,
+      "ENDS": true
+    },
+    "STREET_NAMES": {
+      "SHOWN": true,
+      "HEIGHT": 0.6,
+      "FRONT": 0.5,
+      "ROOM": 0.6,
+      "FAINT": 0.6,
+      "SYMBOL": 1.2,
+      "CROSSING": 1,
+      "CROSSING_ROOM": 1.6,
+      "SCREEN": 0.22
+    },
+    "GROUND_NAME": {
+      "ROOM": 0.8,
+      "SCREEN": 0.22,
+      "AHEAD": 4,
+      "BELOW": 22,
+      "STAYS": 4,
+      "DOWN": 30,
+      "OFF": 24,
+      "OPACITY": 0.85,
+      "GROWS": 5,
+      "SLIDE": 6,
+      "GIVES_WAY": 0.3
+    },
+    "STREET_SPACE": {
+      "AROUND": 8,
+      "FOR_BUILDINGS": 35
+    },
+    "PICTURES": {
+      "PIXELS": "16",
+      "LEAST": 0.35,
+      "UNEVEN": 1.5
+    },
+    "LANDMARKS": {
+      "SHOWN": true,
+      "MOST": 8,
+      "STARTS": true,
+      "PULL": 0.4,
+      "SLIDE": 0.3,
+      "NAMES": true,
+      "WITHIN": 8
+    },
+    "LOBBY": {
+      "GROUND": 60,
+      "LEVEL": 1,
+      "RISE": 12,
+      "CALM": 3,
+      "PLANTS": 2,
+      "ATLAS_COLOR": "#ffdf94",
+      "ATLAS_EDGE": "#4a2509",
+      "ATLAS_LETTERS": 12,
+      "ATLAS_LEAST": 60,
+      "ATLAS_MOST": 200,
+      "SEARCH": true,
+      "SEARCH_MOST": 6,
+      "SEARCH_WAIT": 0.4
+    },
+    "GUESTS": {
+      "HURT": false,
+      "HUNGER": false,
+      "GIFTS": true,
+      "ROCKET": 3
+    },
+    "CITY_NAME": {
+      "EDGE_COLOR": "#1b1033",
+      "TINT": 0.1,
+      "GLEAM": 0.4,
+      "DEPTH": 2,
+      "WIDEST": 9,
+      "SCREEN": 0.27,
+      "FOLLOWS": true,
+      "FOLLOW_SPEED": 3,
+      "HIGHEST": 1000,
+      "LOWEST": 1
+    },
+    "CITY_TITLE": {
+      "SHOWN": true,
+      "SIZE": 4,
+      "STAY": 2.5
+    },
+    "FILE_SIZES": {
+      "SMALLEST": 2048,
+      "SHORTEST": 40
+    },
+    "HOVER": {
+      "SHOWN": true,
+      "GROW": 1.4,
+      "BRIGHT": 0.35,
+      "OUTLINE": true,
+      "COLOR": "#ffffff",
+      "DELAY": 0.4
+    },
+    "SKY_CHANGE": {
+      "AMOUNT": 0.6,
+      "MINUTES": 6
+    },
+    "DAY": {
+      "CHANGES": true,
+      "MINUTES": 20,
+      "DARK": 21,
+      "NEAR": 7.5,
+      "HIGH": 37
+    },
+    "RAIN_SKY": {
+      "OFTEN": 1,
+      "GRAY": 0.75,
+      "DARK": 0.35,
+      "HIDES": 0.9
+    },
+    "TWILIGHT_SKY": {
+      "TOP": "#17134e",
+      "LOW": "#603a92",
+      "SUN": "#ff8fa0",
+      "GLOW": 0.35,
+      "RIVER": 1,
+      "CLOUDS": 0.2,
+      "STARS": 1.3,
+      "LIGHT": "#a08cec",
+      "BRIGHT": 0.1
+    },
+    "SUNRISE_SKY": {
+      "TOP": "#2c2c8c",
+      "LOW": "#c88ccc",
+      "SUN": "#ffc8b0",
+      "GLOW": 0.7,
+      "RIVER": 0.8,
+      "CLOUDS": 0.5,
+      "STARS": 1.6,
+      "LIGHT": "#ecc0d8",
+      "BRIGHT": 0.4
+    },
+    "DAY_SKY": {
+      "TOP": "#3c4cb4",
+      "LOW": "#a298ea",
+      "SUN": "#fff4e0",
+      "GLOW": 0.55,
+      "RIVER": 0.55,
+      "CLOUDS": 0.5,
+      "STARS": 1.8,
+      "LIGHT": "#ffffff",
+      "BRIGHT": 0.95
+    },
+    "SUNSET_SKY": {
+      "TOP": "#2c2c8c",
+      "LOW": "#d48cb4",
+      "SUN": "#ffc090",
+      "GLOW": 0.7,
+      "RIVER": 0.8,
+      "CLOUDS": 0.5,
+      "STARS": 1.6,
+      "LIGHT": "#f6bcb4",
+      "BRIGHT": 0.4
+    },
+    "BATS": {
+      "MOST": 6,
+      "NEAR": 40,
+      "ROAM": 6
+    },
+    "ARRIVAL_GLOW": {
+      "STRENGTH": 0.2,
+      "LASTS": 1.5
+    },
+    "WEAR": {
+      "RUIN": 10,
+      "FIXES": 4,
+      "CURVE": 2,
+      "LEAD": 0.6,
+      "LIGHT": 10,
+      "WORN": 33,
+      "OLD": 67,
+      "UNDATED": 50
+    },
+    "FOREST": {
+      "APART": 1.25,
+      "TOGETHER": 1,
+      "BLEND": 1,
+      "GROWN_AT": 50,
+      "VARY": 0.35,
+      "OLD_GROVE": 8
+    },
+    "LEAVES": {
+      "JANUARY": "minecraft:spruce_leaves",
+      "FEBRUARY": "minecraft:spruce_leaves",
+      "MARCH": "minecraft:cherry_leaves",
+      "APRIL": "minecraft:cherry_leaves",
+      "MAY": "minecraft:cherry_leaves",
+      "JUNE": "minecraft:flowering_azalea_leaves",
+      "JULY": "minecraft:oak_leaves",
+      "AUGUST": "minecraft:jungle_leaves",
+      "SEPTEMBER": "minecraft:yellow_poplar_leaves",
+      "OCTOBER": "minecraft:orange_poplar_leaves",
+      "NOVEMBER": "minecraft:red_poplar_leaves",
+      "DECEMBER": "minecraft:spruce_leaves"
+    },
+    "TREE_WOOD": {
+      "WINTER": "minecraft:spruce_wood",
+      "WINTER_2": "minecraft:dark_oak_wood",
+      "WINTER_3": "minecraft:pale_oak_wood",
+      "SPRING": "minecraft:cherry_wood",
+      "SPRING_2": "minecraft:oak_wood",
+      "SPRING_3": "minecraft:cherry_wood",
+      "SUMMER": "minecraft:mangrove_wood",
+      "SUMMER_2": "minecraft:oak_wood",
+      "SUMMER_3": "minecraft:jungle_wood",
+      "FALL": "minecraft:poplar_wood",
+      "FALL_2": "minecraft:dark_oak_wood",
+      "FALL_3": "minecraft:acacia_wood"
+    },
+    "TREE_LIGHT": {
+      "LEVEL": 14,
+      "EVERY": 4
+    },
+    "TREE_LITTER": {
+      "WINTER": "minecraft:snow",
+      "SPRING": "minecraft:pink_petals",
+      "SUMMER": "minecraft:wildflowers",
+      "FALL": "minecraft:leaf_litter",
+      "AMOUNT": 0.7,
+      "REACH": 1.15
+    },
+    "YOUNG_TREES": {
+      "LEAN": 0.08,
+      "TWIST": 0.03,
+      "BARE": 0.34,
+      "TRUNK": 0.06,
+      "BRANCHES": 0.35,
+      "RISE": 15,
+      "CLUMPS": 0.62,
+      "RAGGED": 0.3,
+      "WIDEST": 0.4,
+      "ROUND": 2,
+      "FLAT": 0.85,
+      "DRAPE": 0,
+      "STRANDS": 0,
+      "ROOTS": 0
+    },
+    "WINTER_TREES": {
+      "LEAN": 0.12,
+      "TWIST": 0.05,
+      "BARE": 0.16,
+      "TRUNK": 0.08,
+      "BRANCHES": 0.3,
+      "RISE": -12,
+      "CLUMPS": 0.4,
+      "RAGGED": 0.34,
+      "WIDEST": 0,
+      "ROUND": 1.15,
+      "FLAT": 0.6,
+      "DRAPE": 0,
+      "STRANDS": 0,
+      "LAYERS": 0.15,
+      "SNOW": 0.8,
+      "ROOTS": 2
+    },
+    "SPRING_TREES": {
+      "LEAN": 0.18,
+      "TWIST": 0.06,
+      "BARE": 0.36,
+      "TRUNK": 0.1,
+      "BRANCHES": 0.3,
+      "RISE": 42,
+      "CLUMPS": 0.4,
+      "RAGGED": 0.35,
+      "WIDEST": 0.7,
+      "ROUND": 2.6,
+      "FLAT": 0.42,
+      "DRAPE": 0.1,
+      "STRANDS": 0.12,
+      "LAYERS": 0,
+      "SNOW": 0,
+      "ROOTS": 2.2
+    },
+    "SUMMER_TREES": {
+      "LEAN": 0.12,
+      "TWIST": 0.055,
+      "BARE": 0.32,
+      "TRUNK": 0.12,
+      "BRANCHES": 0.36,
+      "RISE": 34,
+      "CLUMPS": 0.37,
+      "RAGGED": 0.35,
+      "WIDEST": 0.45,
+      "ROUND": 2.4,
+      "FLAT": 0.62,
+      "DRAPE": 0.08,
+      "STRANDS": 0.1,
+      "LAYERS": 0,
+      "SNOW": 0,
+      "ROOTS": 3
+    },
+    "FALL_TREES": {
+      "LEAN": 0.1,
+      "TWIST": 0.06,
+      "BARE": 0.28,
+      "TRUNK": 0.09,
+      "BRANCHES": 0.45,
+      "RISE": 30,
+      "CLUMPS": 0.34,
+      "RAGGED": 0.35,
+      "WIDEST": 0.2,
+      "ROUND": 1.3,
+      "FLAT": 0.65,
+      "DRAPE": 0,
+      "STRANDS": 0,
+      "LAYERS": 0,
+      "SNOW": 0,
+      "ROOTS": 2
+    },
+    "STAR_RIVER": {
+      "EDGE": "#30c4e1",
+      "MIDDLE": "#9559ff",
+      "HEART": "#ff6fbc",
+      "DUST": 0.8,
+      "CROWD": 16,
+      "STARS": 0.6,
+      "BIG_STARS": 0.5,
+      "HORIZON": 0.35
+    },
+    "ALLAYS": {
+      "STAYS": 1,
+      "TRAVEL": 10,
+      "ARCH": 0.15,
+      "COMES": true,
+      "MOVES": true,
+      "AMONG": 4,
+      "BEHIND": 2,
+      "BURST_LASTS": 1,
+      "LEFT": 24,
+      "LEFT_SIZE": 0.28,
+      "LEFT_STAY": 4,
+      "LOWEST": 0.15,
+      "HIGHEST": 0.95,
+      "NEAREST": 1.0,
+      "FARTHEST": 1.15,
+      "LEAST": 0.75,
+      "SEEN_ABOVE": 4,
+      "TRAIL_LASTS": 8,
+      "TRAIL_SMALL_LASTS": 4,
+      "TRAIL_LIT": 1.5,
+      "SPARKLE_SIZE": 0.19,
+      "SPARKLE_SMALL": 0.1,
+      "LINGER": 1.2,
+      "LINGER_SMALL": 0.4,
+      "SHAPES": true,
+      "TRAIL_LIGHT": 0.75,
+      "SPARKLE_WHITE": 0.25,
+      "SPARKLE_COLORS": 20,
+      "SPARKLE_DRIFT": 0.15,
+      "FAR": 20
+    },
+    "WEAR_ICONS": {
+      "FRESH": "minecraft:stone_bricks",
+      "LIGHT": "minecraft:cracked_stone_bricks",
+      "WORN": "minecraft:mossy_stone_bricks",
+      "OLD": "minecraft:cobweb"
+    },
+    "ERAS": {
+      "LAST": 12
+    }
+  },
+  "editor": {
+    "Everywhere": [
+      {
+        "title": "What shows",
+        "tip": "Turns whole parts of CodeCity on or off.",
+        "holds": {
+          "File icons": "FILE_ICONS.SHOWN",
+          "Names by doors": "DOOR_LABELS.SHOWN",
+          "Street names": "STREET_NAMES.SHOWN",
+          "City name": "REPO_LABEL.ENABLED",
+          "City name on arrival": "CITY_TITLE.SHOWN",
+          "Cards": "FILE_CARD.SHOWN",
+          "Glow on what you look at": "HOVER.SHOWN",
+          "Landmarks on the bar": "LANDMARKS.SHOWN",
+          "Pictures of image files": "BUILDINGS.MEDIA_ENABLED",
+          "Letters and patterns of other files": "BUILDINGS.DATA_ENABLED",
+          "Map": "CITY_MAP.SHOWN",
+          "Night map": "NIGHT_MAP.ENABLED",
+          "Places on the map": "CITY_MAP.PLACES",
+          "Other players on the map": "CITY_MAP.FRIENDS",
+          "Travel by map": "CITY_MAP.TRAVEL",
+          "Trees": "TREES.ENABLED",
+          "Allays": "FIREFLIES.ENABLED",
+          "Beam of the gem": "START_GEM.BEAM",
+          "Street music": "STREET_LIFE.MUSIC",
+          "Day and night": "DAY.CHANGES",
+          "Get hurt": "GUESTS.HURT",
+          "Get hungry": "GUESTS.HUNGER",
+          "Wings and rocket in the lobby": "GUESTS.GIFTS",
+          "Repo suggestions": "LOBBY.SEARCH"
+        }
+      },
+      {
+        "title": "Shown at once",
+        "tip": "How many file icons show at once, the nearest first. Names, pictures, and trees with sparkles go up and down with it. Lower it if the game is slow.",
+        "of": "FILE_ICONS.MOST",
+        "min": 5,
+        "max": 500,
+        "step": 5,
+        "with": {
+          "DOOR_LABELS.MOST": 1.5,
+          "STREET_NAMES.MOST": 12.5,
+          "PICTURES.MOST": 0.6,
+          "ALLAYS.MOST": 7.5
+        }
+      },
+      {
+        "title": "Seen from",
+        "tip": "From how many blocks away file icons can be seen. Street names, names by doors, sparkles and the city's name follow it.",
+        "of": "FILE_ICONS.FADE_TO",
+        "min": 2,
+        "max": 512,
+        "step": 2,
+        "with": {
+          "FILE_ICONS.FADE_FROM": 0.25,
+          "DOOR_LABELS.FADE_FROM": 0.075,
+          "DOOR_LABELS.FADE_TO": 0.3,
+          "STREET_NAMES.FADE_FROM": 0.375,
+          "STREET_NAMES.FADE_TO": 1.25,
+          "CITY_NAME.FAR": 1.5625,
+          "ALLAYS.SEEN": 0.6
+        }
+      },
+      {
+        "title": "Fading",
+        "tip": "How many seconds things on your screen take to come and go. Cards, names, landmarks, map marks, and the fog, light and sounds of streets follow it.",
+        "of": "LANDMARKS.SLIDE",
+        "min": 0,
+        "max": 3,
+        "step": 0.05,
+        "with": {
+          "HOVER.FADE": 0.266667,
+          "HOVER.FADE_OUT": 1,
+          "FILE_CARD.SLIDE": 1,
+          "LANDMARKS.FADE": 1.666667,
+          "GROUND_NAME.FADE": 1,
+          "CITY_TITLE.FADE": 3.333333,
+          "CITY_MAP.FADE": 0.833333,
+          "STREET_LIFE.FOG_FADE": 3.333333,
+          "STREET_LIFE.LIGHT_FADE": 16.666667,
+          "STREET_LIFE.SOUND_FADE": 10
+        }
+      },
+      {
+        "title": "Brightness with shaders",
+        "tip": "How bright the gem and the city's name are when a shader pack is on, as packs make bright things glow more. 1 is as bright as without one.",
+        "of": "START_GEM.SHADED",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "CITY_NAME.SHADED": 1
+        }
+      }
+    ],
+    "Buildings": [
+      {
+        "title": "Tallest building",
+        "tip": "How many floors the longest file gets.",
+        "of": "BUILDING_DIMENSIONS.MAX_FLOORS",
+        "min": 1,
+        "max": 200,
+        "step": 1
+      },
+      {
+        "title": "Widest building",
+        "tip": "How wide the biggest file's building is, in quarters of a block. The narrowest follows it.",
+        "of": "BUILDING_DIMENSIONS.MAX_WIDTH",
+        "min": 1,
+        "max": 200,
+        "step": 1,
+        "with": {
+          "BUILDING_DIMENSIONS.MIN_WIDTH": 0.225
+        }
+      },
+      {
+        "title": "Full size at",
+        "tip": "How many lines a file needs for the tallest building. How many bytes it needs for the widest follows.",
+        "of": "BUILDING_DIMENSIONS.FULL_HEIGHT_LINES",
+        "min": 100,
+        "max": 10000,
+        "step": 100,
+        "with": {
+          "BUILDING_DIMENSIONS.FULL_WIDTH_KB": 0.1024
+        }
+      },
+      {
+        "title": "Space between",
+        "tip": "How much room there is between streets, in quarters of a block. The room between buildings follows it.",
+        "of": "STREET_LAYOUT.STREET_GAP",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "with": {
+          "STREET_LAYOUT.BUILDING_GAP": 0.125,
+          "STREET_LAYOUT.ROOT_END_PAD": 0.25,
+          "STREET_LAYOUT.PARENT_JOIN_PAD": 0.25
+        }
+      },
+      {
+        "title": "Picture pixels",
+        "tip": "How many pixels across each block of a picture has. Minecraft's own blocks and paintings have 16.",
+        "of": "PICTURES.PIXELS",
+        "options": [
+          "4",
+          "8",
+          "16",
+          "32"
+        ]
+      }
+    ],
+    "Wear and styles": [
+      {
+        "title": "Years to a full ruin",
+        "tip": "After how many years without an edit a building or street is worn all the way. It wears fast at first and slower later.",
+        "of": "WEAR.RUIN",
+        "min": 4,
+        "max": 50,
+        "step": 1,
+        "with": {
+          "BUILDINGS.HALF_LIFE_DAYS": 73
+        }
+      },
+      {
+        "title": "Edits to fix a ruin",
+        "tip": "How many edits in a row make a full ruin look new. The first repairs the most and each one after it less. At 1 any edit makes a building look new, and one that takes its file to a new era always does.",
+        "of": "WEAR.FIXES",
+        "min": 1,
+        "max": 20,
+        "step": 1
+      },
+      {
+        "title": "Wear starts slowly",
+        "tip": "How long everything stays nearly new before its wear shows: walls, windows, roads, gates, pictures and bats. At 1 it shows evenly, and higher leaves more of it for very old ones.",
+        "of": "WEAR.CURVE",
+        "min": 1,
+        "max": 4,
+        "step": 0.1
+      },
+      {
+        "title": "Words for wear",
+        "tip": "From what percent on each word is used, and the block cards show beside it.",
+        "holds": {
+          "Fresh icon": "WEAR_ICONS.FRESH",
+          "A little worn from": {
+            "of": "WEAR.LIGHT",
+            "min": 1,
+            "max": 99,
+            "step": 1
+          },
+          "A little worn icon": "WEAR_ICONS.LIGHT",
+          "Worn from": {
+            "of": "WEAR.WORN",
+            "min": 1,
+            "max": 99,
+            "step": 1
+          },
+          "Worn icon": "WEAR_ICONS.WORN",
+          "Very worn from": {
+            "of": "WEAR.OLD",
+            "min": 1,
+            "max": 99,
+            "step": 1
+          },
+          "Very worn icon": "WEAR_ICONS.OLD"
+        }
+      },
+      {
+        "title": "Weeks to the newest style",
+        "tip": "In how many weeks a file has to be edited to get to the newest era. Those before it are spread out, each taking longer than the last. All edits in one week count once.",
+        "of": "ERAS.LAST",
+        "min": 2,
+        "max": 104,
+        "step": 1
+      }
+    ],
+    "Streets": [
+      {
+        "title": "Street widths",
+        "tip": "World-unit width per descendant-count tier. Wider streets read as more important directories from the air.",
+        "of": "STREET_TIERS.TIERS"
+      },
+      {
+        "title": "Arch height",
+        "tip": "About how many blocks high the arch of a street with one building is. Those of bigger streets follow it. Each style's pack decides how low and how high its arches can go.",
+        "of": "STREET_LOOK.ARCH_LOW",
+        "min": 3,
+        "max": 30,
+        "step": 1,
+        "with": {
+          "STREET_LOOK.ARCH_GROWS": 0.4
+        }
+      },
+      {
+        "title": "Room between lamps and things",
+        "tip": "About how many blocks from one cart or barrel beside a street to the next. Lamps follow it. Lower it for busier streets.",
+        "of": "STREET_LOOK.THINGS_ROOM",
+        "min": 1,
+        "max": 64,
+        "step": 1,
+        "with": {
+          "STREET_LOOK.LAMP_ROOM": 0.8888889,
+          "STREET_LOOK.ENTRANCE_ROOM": 0.8888889
+        }
+      },
+      {
+        "title": "Sparks and leaves in the air",
+        "tip": "How many particles drift through the air of streets. Which ones, each style's pack says. 1 is as many as the pack asks for, and 0 is none.",
+        "of": "STREET_LIFE.PARTICLES",
+        "min": 0,
+        "max": 5,
+        "step": 0.1
+      },
+      {
+        "title": "Street fog",
+        "tip": "How thick the fog is when you walk a street that is as worn as can be. The less worn a street is, the less fog it has, and a fresh one has none. 0 is no fog anywhere.",
+        "of": "STREET_LIFE.FOG",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "title": "Street sounds",
+        "tip": "How loud streets are: arches, chimes, humming, and creaks and drips. 0 is silent.",
+        "of": "STREET_LIFE.ARCH_SOUND",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "STREET_LIFE.TOUCH_SOUND": 0.5,
+          "STREET_LIFE.HUM": 0.35,
+          "STREET_LIFE.CREAKS": 0.6
+        }
+      }
+    ],
+    "Gem and city name": [
+      {
+        "title": "Gem shape",
+        "tip": "What the gem is: a tesseract made of two gems, one made of two cubes, or the plain gem of the web app.",
+        "of": "START_GEM.FORM",
+        "options": [
+          "gem",
+          "cube",
+          "plain"
+        ]
+      },
+      {
+        "title": "Gem colors",
+        "tip": "The colors of its sides, which it also glows in one after another, and of its edges.",
+        "holds": {
+          "Side 1": "GEM.FACE_1",
+          "Side 2": "GEM.FACE_2",
+          "Side 3": "GEM.FACE_3",
+          "Side 4": "GEM.FACE_4",
+          "Side 5": "GEM.FACE_5",
+          "Side 6": "GEM.FACE_6",
+          "Side 7": "GEM.FACE_7",
+          "Side 8": "GEM.FACE_8",
+          "Edges": "GEM.EDGE_COLOR"
+        }
+      },
+      {
+        "title": "Gem size",
+        "tip": "How big the gem is next to the width of the main street. The smallest it gets follows it.",
+        "of": "GEM_SIZING.RADIUS_AS_STREET_FRAC",
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "GEM_SIZING.MIN_RADIUS": 32
+        }
+      },
+      {
+        "title": "Gem glow",
+        "tip": "How strongly the gem glows. At 0 it doesn't.",
+        "of": "GEM.GLOW_INNER_OPACITY",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "GEM.GLOW_OUTER_OPACITY": 0.666667,
+          "GEM.GLOW_EMISSION": 0.666667
+        }
+      },
+      {
+        "title": "Gem speed",
+        "tip": "How fast the gem turns and floats up and down.",
+        "of": "GEM.ROTATION_SPEED",
+        "min": 0,
+        "max": 3,
+        "step": 0.05,
+        "with": {
+          "GEM.BOB_FREQUENCY": 2.5
+        }
+      },
+      {
+        "title": "City name size",
+        "tip": "How big the letters over the gem are, in quarters of a block.",
+        "of": "REPO_LABEL.FONT_SIZE",
+        "min": 10,
+        "max": 300,
+        "step": 1
+      }
+    ],
+    "Names, icons and cards": [
+      {
+        "title": "Icon size",
+        "tip": "How wide the icon over a building is, in blocks. The one you see from the street follows it.",
+        "of": "FILE_ICONS.SIZE",
+        "min": 1,
+        "max": 32,
+        "step": 1,
+        "with": {
+          "FILE_ICONS.STREET_SIZE": 0.6153846
+        }
+      },
+      {
+        "title": "Name size",
+        "tip": "How big names by doors are, in blocks. Their icons, and the street name on the ground, follow it.",
+        "of": "DOOR_LABELS.NAME_SIZE",
+        "min": 0.1,
+        "max": 2,
+        "step": 0.05,
+        "with": {
+          "DOOR_LABELS.ICON_SIZE": 1.54762,
+          "GROUND_NAME.SIZE": 0.95238
+        }
+      },
+      {
+        "title": "Card lines",
+        "tip": "Which lines and cards show.",
+        "holds": {
+          "Streets have a card": "FILE_CARD.ROADS",
+          "Instead of the name on the ground": "FILE_CARD.GROUND_NAME",
+          "At doors": "FILE_CARD.DOOR",
+          "Kind": "FILE_CARD.KIND",
+          "Path": "FILE_CARD.PATH",
+          "Landmarks": "FILE_CARD.FINDS",
+          "Style": "FILE_CARD.ERA",
+          "Wear": "FILE_CARD.WEAR",
+          "Trees": "FILE_CARD.TREE",
+          "Allays": "FILE_CARD.ALLAYS",
+          "Second card": "FILE_CARD.LOOKS",
+          "Why it looks so": "FILE_CARD.WHY",
+          "What comes next": "FILE_CARD.NEXT"
+        }
+      },
+      {
+        "title": "Card colors",
+        "tip": "The colors of the words and bars on cards, and the plants on those of trees.",
+        "holds": {
+          "Name": "FILE_CARD.INK",
+          "Details": "FILE_CARD.FACTS",
+          "Labels": "FILE_CARD.TITLE",
+          "Style bar": "FILE_CARD.BAR",
+          "Wear bar, new": "FILE_CARD.NEW_COLOR",
+          "Wear bar, worn": "FILE_CARD.WORN_COLOR",
+          "Tree bar, young": "FILE_CARD.YOUNG_COLOR",
+          "Tree bar, grown": "FILE_CARD.GROWN_COLOR",
+          "Tree height icon": "FILE_CARD.SAPLING",
+          "Tree width icon": "FILE_CARD.CANOPY"
+        }
+      },
+      {
+        "title": "Card size",
+        "tip": "How tall a line on a card is, in hundredths of your window's height, so cards grow and shrink with the window. It goes to the nearest size that keeps letters sharp.",
+        "of": "FILE_CARD.SIZE",
+        "min": 1,
+        "max": 6,
+        "step": 0.1
+      },
+      {
+        "title": "Card distance",
+        "tip": "From how many blocks away what you look at shows its card on foot. While flying it is farther, and follows this.",
+        "of": "FILE_CARD.DISTANCE",
+        "min": 8,
+        "max": 256,
+        "step": 8,
+        "with": {
+          "FILE_CARD.FLYING": 2.66666667
+        }
+      },
+      {
+        "title": "Card place",
+        "tip": "Where cards go along the top of the screen.",
+        "of": "FILE_CARD.PLACE",
+        "options": [
+          "left",
+          "middle",
+          "right"
+        ]
+      }
+    ],
+    "Maps": [
+      {
+        "title": "Map distance",
+        "tip": "How many blocks across the map in your hand is. The big map follows it.",
+        "of": "CITY_MAP.DISTANCE",
+        "min": 100,
+        "max": 2000,
+        "step": 50,
+        "with": {
+          "CITY_MAP.OPENS": 2,
+          "CITY_MAP.CLOSEST": 0.5
+        }
+      },
+      {
+        "title": "Map names and icons",
+        "tip": "How big names on the map are. All of a map is 128 high. Icons, places and markers follow it.",
+        "of": "CITY_MAP.NAME_SIZE",
+        "min": 0,
+        "max": 12,
+        "step": 0.5,
+        "with": {
+          "CITY_MAP.NAME_LEAST": 0.7,
+          "CITY_MAP.FAR_NAME_SIZE": 1,
+          "CITY_MAP.ICON_SIZE": 0.7,
+          "CITY_MAP.FAR_ICON_SIZE": 1.2,
+          "CITY_MAP.PLACE_SIZE": 2.2,
+          "CITY_MAP.MARKER_SIZE": 2.2,
+          "CITY_MAP.FRIEND_SIZE": 1.6
+        }
+      },
+      {
+        "title": "Landmarks",
+        "tip": "The symbol of each landmark, and the colors of their pins.",
+        "options": [
+          "building",
+          "building-community",
+          "crown",
+          "door-closed",
+          "file",
+          "file-text",
+          "fire",
+          "flag",
+          "folder",
+          "hourglass",
+          "moon",
+          "open",
+          "package",
+          "pencil",
+          "sparkle",
+          "star",
+          "tree-pine",
+          "trophy"
+        ],
+        "holds": {
+          "Oldest file": "CITY_MAP.OLDEST",
+          "Newest edit": "CITY_MAP.LATEST",
+          "Most edited": "CITY_MAP.MOST_EDITED",
+          "Longest file": "CITY_MAP.LONGEST",
+          "Biggest file": "CITY_MAP.BIGGEST_FILE",
+          "Oldest commit": "CITY_MAP.FIRST_COMMIT",
+          "Newest commit": "CITY_MAP.LAST_COMMIT",
+          "Biggest commit": "CITY_MAP.BIGGEST_COMMIT",
+          "Biggest folder": "CITY_MAP.BIGGEST_FOLDER",
+          "Freshest folder": "CITY_MAP.FRESHEST",
+          "Stalest folder": "CITY_MAP.STALEST",
+          "Lobby portal": "CITY_MAP.PORTAL",
+          "File pins": "CITY_MAP.FILE_COLOR",
+          "Commit pins": "CITY_MAP.COMMIT_COLOR",
+          "Folder pins": "CITY_MAP.FOLDER_COLOR",
+          "Portal pins": "CITY_MAP.PORTAL_COLOR"
+        }
+      },
+      {
+        "title": "Map colors",
+        "tip": "The colors of both maps.",
+        "holds": {
+          "Paper": "CITY_MAP.PAPER",
+          "Names": "CITY_MAP.INK",
+          "Grass": "CITY_MAP.GRASS",
+          "Earth": "CITY_MAP.EARTH",
+          "Water": "CITY_MAP.WATER",
+          "Waterfalls": "CITY_MAP.FALLS",
+          "Portal": "CITY_MAP.PORTAL_GROUND",
+          "Benches": "CITY_MAP.BENCH",
+          "You": "CITY_MAP.MARKER_COLOR",
+          "Tint at night": "NIGHT_MAP.TINT",
+          "Page at night": "NIGHT_MAP.PAGE",
+          "Paper at night": "NIGHT_MAP.PAPER",
+          "Names at night": "NIGHT_MAP.INK",
+          "Earth at night": "NIGHT_MAP.EARTH",
+          "Water at night": "NIGHT_MAP.WATER",
+          "Waterfalls at night": "NIGHT_MAP.FALLS",
+          "Portal at night": "NIGHT_MAP.PORTAL_GROUND",
+          "Benches at night": "NIGHT_MAP.BENCH"
+        }
+      }
+    ],
+    "Sky and weather": [
+      {
+        "title": "Sky by time of day",
+        "tip": "The colors of the sky at each time of day, and how much of the rest shows.",
+        "rows": {
+          "Twilight": "TWILIGHT_SKY",
+          "Sunrise": "SUNRISE_SKY",
+          "Day": "DAY_SKY",
+          "Sunset": "SUNSET_SKY"
+        },
+        "each": {
+          "TOP": {
+            "title": "Sky above"
+          },
+          "LOW": {
+            "title": "Horizon"
+          },
+          "SUN": {
+            "title": "Sun's glow"
+          },
+          "GLOW": {
+            "title": "Glow",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "RIVER": {
+            "title": "River of stars",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "CLOUDS": {
+            "title": "Clouds",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "STARS": {
+            "title": "Stars",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "LIGHT": {
+            "title": "Light"
+          },
+          "BRIGHT": {
+            "title": "Brightness",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          }
+        }
+      },
+      {
+        "title": "Night colors",
+        "tip": "The colors of the night sky, its river of stars and its fog.",
+        "holds": {
+          "Sky": "SCENE.SKY_COLOR",
+          "River edge": "STAR_RIVER.EDGE",
+          "River": "STAR_RIVER.MIDDLE",
+          "River middle": "STAR_RIVER.HEART",
+          "Fog": "SCENE.FOG_COLOR"
+        }
+      },
+      {
+        "title": "Minutes in a day",
+        "tip": "How many minutes a day and its night take together. 20 is as in Minecraft. Changes the next time the world is opened.",
+        "of": "DAY.MINUTES",
+        "min": 2,
+        "max": 120,
+        "step": 1
+      },
+      {
+        "title": "Night brightness",
+        "tip": "How well you see a city where no lamp or window lights it. Lower makes the lights stand out.",
+        "of": "NIGHT.BRIGHTNESS",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "title": "Stars",
+        "tip": "How many stars there are.",
+        "of": "SCENE.STARS_DENSITY",
+        "min": 0,
+        "max": 0.02,
+        "step": 0.0005
+      },
+      {
+        "title": "Changing night",
+        "tip": "How much a city's night changes: the river of stars across the sky brightens while the other stars fade, and back again. At 0 it always looks the same.",
+        "of": "SKY_CHANGE.AMOUNT",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "SKY_CHANGE.STARS": 1,
+          "SKY_CHANGE.FOG": 0.5
+        }
+      },
+      {
+        "title": "Rain",
+        "tip": "1 is as often as in Minecraft, 2 twice as often, and at 0 it never does. Changes the next time the world is opened. Storms follow it.",
+        "of": "RAIN_SKY.OFTEN",
+        "min": 0,
+        "max": 5,
+        "step": 0.25,
+        "with": {
+          "RAIN_SKY.STORMS": 1
+        }
+      },
+      {
+        "title": "City fog",
+        "tip": "How thick the fog between the buildings is. At 0 there is none.",
+        "of": "SCENE.FOG_INTENSITY",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      }
+    ],
+    "Land and water": [
+      {
+        "title": "Land around the city",
+        "tip": "How much wider the island is than its city, in percent.",
+        "of": "WORLD.GROUND_BUFFER_PERCENT",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "title": "Island depth",
+        "tip": "How deep the island goes, next to half its width.",
+        "of": "ISLAND.DEPTH",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05
+      },
+      {
+        "title": "Hills",
+        "tip": "How strongly the land rises and dips. 10 is as Minecraft's own plains do, and at 0 it is flat.",
+        "of": "PLAINS.HILLS",
+        "min": 0,
+        "max": 40,
+        "step": 1
+      },
+      {
+        "title": "Lakes",
+        "tip": "How many lakes there are with land all around them. As many more spill over the edge. Shows the next time the city is rebuilt.",
+        "of": "WATER.PONDS",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "with": {
+          "WATER.SPILLING": 1
+        }
+      },
+      {
+        "title": "Benches",
+        "tip": "How many benches a middling island has, beside water, at its edge and on hills that look over the city. Bigger ones have more, and at 0 there are none. Shows the next time the city is rebuilt.",
+        "of": "BENCHES.MANY",
+        "min": 0,
+        "max": 30,
+        "step": 1
+      },
+      {
+        "title": "Blocks of the land",
+        "tip": "What lakes and the ground under the island are made of, from the top down. Shows the next time the city is rebuilt.",
+        "holds": {
+          "Lake, beside": "POND.BESIDE",
+          "Lake, beside 2": "POND.BESIDE_2",
+          "Lake, beside 3": "POND.BESIDE_3",
+          "Lake, beside 4": "POND.BESIDE_4",
+          "Lake, shallow": "POND.SHALLOW",
+          "Lake, shallow 2": "POND.SHALLOW_2",
+          "Lake, shallow 3": "POND.SHALLOW_3",
+          "Lake, shallow 4": "POND.SHALLOW_4",
+          "Lake, middle": "POND.MIDDLE",
+          "Lake, middle 2": "POND.MIDDLE_2",
+          "Lake, middle 3": "POND.MIDDLE_3",
+          "Lake, middle 4": "POND.MIDDLE_4",
+          "Lake, deep": "POND.DEEP",
+          "Lake, deep 2": "POND.DEEP_2",
+          "Lake, deep 3": "POND.DEEP_3",
+          "Lake, deep 4": "POND.DEEP_4",
+          "Soil": "UNDERSIDE.SOIL",
+          "Soil 2": "UNDERSIDE.SOIL_2",
+          "Soil 3": "UNDERSIDE.SOIL_3",
+          "Soil under lakes": "UNDERSIDE.WET",
+          "Soil under lakes 2": "UNDERSIDE.WET_2",
+          "Soil under lakes 3": "UNDERSIDE.WET_3",
+          "Soil under trees": "UNDERSIDE.WOODS",
+          "Soil under trees 2": "UNDERSIDE.WOODS_2",
+          "Layer": "UNDERSIDE.LAYER",
+          "Layer 2": "UNDERSIDE.LAYER_2",
+          "Layer 3": "UNDERSIDE.LAYER_3",
+          "Layer 4": "UNDERSIDE.LAYER_4",
+          "Layer 5": "UNDERSIDE.LAYER_5",
+          "Seam": "UNDERSIDE.SEAM",
+          "Seam 2": "UNDERSIDE.SEAM_2",
+          "Seam 3": "UNDERSIDE.SEAM_3",
+          "Seam 4": "UNDERSIDE.SEAM_4",
+          "Seam 5": "UNDERSIDE.SEAM_5",
+          "Ore": "UNDERSIDE.GEM",
+          "Ore 2": "UNDERSIDE.GEM_2",
+          "Ore 3": "UNDERSIDE.GEM_3",
+          "Ore 4": "UNDERSIDE.GEM_4",
+          "Ore 5": "UNDERSIDE.GEM_5",
+          "Ore 6": "UNDERSIDE.GEM_6",
+          "Ore 7": "UNDERSIDE.GEM_7"
+        }
+      },
+      {
+        "title": "Plants, rocks and crystals",
+        "tip": "How much of each there is. At 0 there is none. Shows the next time the city is rebuilt.",
+        "holds": {
+          "Flowers": {
+            "of": "WILD.FLOWERS",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Glowing plants": {
+            "of": "WILD.GLOW",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Glades": {
+            "of": "WILD.GLADES",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Moss": {
+            "of": "WILD.MOSS",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Under trees": {
+            "of": "WILD.SHADE",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Marshes": {
+            "of": "WILD.MARSH",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Special places": {
+            "of": "WILD.PLACES",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "Boulders": {
+            "of": "WILD.BOULDERS",
+            "min": 0,
+            "max": 4,
+            "step": 0.1
+          },
+          "Fallen logs": {
+            "of": "WILD.LOGS",
+            "min": 0,
+            "max": 4,
+            "step": 0.1
+          },
+          "Grass": {
+            "of": "WILD.GRASS",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "In lakes": {
+            "of": "POND.PLANTS",
+            "min": 0,
+            "max": 3,
+            "step": 0.1
+          },
+          "In the lobby": {
+            "of": "LOBBY.PLANTS",
+            "min": 0,
+            "max": 5,
+            "step": 0.1
+          },
+          "Hanging gardens": {
+            "of": "UNDERSIDE.GARDENS",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "Berry vines": {
+            "of": "UNDERSIDE.VINES",
+            "min": 0,
+            "max": 0.5,
+            "step": 0.01
+          },
+          "Ores": {
+            "of": "UNDERSIDE.GEMS",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "Crystals": {
+            "of": "UNDERSIDE.CRYSTALS",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          }
+        }
+      },
+      {
+        "title": "Plant colors",
+        "tip": "The two colors grass goes between, and the color of leaves on the ground.",
+        "holds": {
+          "Grass": "WILD.GRASS_COLOR",
+          "Grass 2": "WILD.GRASS_COLOR_2",
+          "Leaves": "WILD.LEAF_COLOR"
+        }
+      }
+    ],
+    "Trees and animals": [
+      {
+        "title": "Tree size",
+        "tip": "How tall the oldest tree is, in quarters of a block. The newest one, and how wide trees get, follow it. Shows the next time the city is rebuilt.",
+        "of": "TREES.MAX_HEIGHT",
+        "min": 16,
+        "max": 800,
+        "step": 4,
+        "with": {
+          "TREES.MIN_HEIGHT": 0.25,
+          "TREES.MAX_WIDTH": 1.25,
+          "TREES.MIN_WIDTH": 0.3125
+        }
+      },
+      {
+        "title": "Room between groves",
+        "tip": "How far trees of different folders stand from each other. At 1 their leaves touch, and more leaves open ground between them. Shows the next time the city is rebuilt.",
+        "of": "FOREST.APART",
+        "min": 0.5,
+        "max": 3,
+        "step": 0.05
+      },
+      {
+        "title": "Tree shapes",
+        "tip": "How trees grow in each season. Young trees change into these. Shows the next time the city is rebuilt.",
+        "rows": {
+          "Young": "YOUNG_TREES",
+          "Winter": "WINTER_TREES",
+          "Spring": "SPRING_TREES",
+          "Summer": "SUMMER_TREES",
+          "Fall": "FALL_TREES"
+        },
+        "each": {
+          "LEAN": {
+            "title": "Lean",
+            "min": 0,
+            "max": 0.5,
+            "step": 0.01
+          },
+          "TWIST": {
+            "title": "Twist",
+            "min": 0,
+            "max": 0.3,
+            "step": 0.005
+          },
+          "BARE": {
+            "title": "Bare trunk",
+            "min": 0,
+            "max": 0.8,
+            "step": 0.02
+          },
+          "TRUNK": {
+            "title": "Trunk width",
+            "min": 0.02,
+            "max": 0.3,
+            "step": 0.01
+          },
+          "BRANCHES": {
+            "title": "Branches",
+            "min": 0.05,
+            "max": 1,
+            "step": 0.01
+          },
+          "RISE": {
+            "title": "Branch angle",
+            "min": -30,
+            "max": 75,
+            "step": 1
+          },
+          "CLUMPS": {
+            "title": "Leaf bunches",
+            "min": 0.1,
+            "max": 1,
+            "step": 0.02
+          },
+          "RAGGED": {
+            "title": "Ragged leaves",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "WIDEST": {
+            "title": "Widest part",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "ROUND": {
+            "title": "Roundness",
+            "min": 0.5,
+            "max": 6,
+            "step": 0.1
+          },
+          "FLAT": {
+            "title": "Bunch height",
+            "min": 0.1,
+            "max": 1.5,
+            "step": 0.05
+          },
+          "DRAPE": {
+            "title": "Hanging leaves",
+            "min": 0,
+            "max": 1,
+            "step": 0.02
+          },
+          "STRANDS": {
+            "title": "Strands",
+            "min": 0,
+            "max": 1,
+            "step": 0.02
+          },
+          "LAYERS": {
+            "title": "Layers",
+            "min": 0,
+            "max": 0.5,
+            "step": 0.01
+          },
+          "SNOW": {
+            "title": "Snow",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          },
+          "ROOTS": {
+            "title": "Roots",
+            "min": 0,
+            "max": 6,
+            "step": 0.1
+          }
+        }
+      },
+      {
+        "title": "Leaves by month",
+        "tip": "The leaves of a tree, by the month of its commit. Shows the next time the city is rebuilt.",
+        "holds": {
+          "January": "LEAVES.JANUARY",
+          "February": "LEAVES.FEBRUARY",
+          "March": "LEAVES.MARCH",
+          "April": "LEAVES.APRIL",
+          "May": "LEAVES.MAY",
+          "June": "LEAVES.JUNE",
+          "July": "LEAVES.JULY",
+          "August": "LEAVES.AUGUST",
+          "September": "LEAVES.SEPTEMBER",
+          "October": "LEAVES.OCTOBER",
+          "November": "LEAVES.NOVEMBER",
+          "December": "LEAVES.DECEMBER"
+        }
+      },
+      {
+        "title": "Wood and ground by season",
+        "tip": "The woods trees have, and what lies under them. Shows the next time the city is rebuilt.",
+        "holds": {
+          "Winter wood 1": "TREE_WOOD.WINTER",
+          "Winter wood 2": "TREE_WOOD.WINTER_2",
+          "Winter wood 3": "TREE_WOOD.WINTER_3",
+          "Spring wood 1": "TREE_WOOD.SPRING",
+          "Spring wood 2": "TREE_WOOD.SPRING_2",
+          "Spring wood 3": "TREE_WOOD.SPRING_3",
+          "Summer wood 1": "TREE_WOOD.SUMMER",
+          "Summer wood 2": "TREE_WOOD.SUMMER_2",
+          "Summer wood 3": "TREE_WOOD.SUMMER_3",
+          "Fall wood 1": "TREE_WOOD.FALL",
+          "Fall wood 2": "TREE_WOOD.FALL_2",
+          "Fall wood 3": "TREE_WOOD.FALL_3",
+          "Under winter trees": "TREE_LITTER.WINTER",
+          "Under spring trees": "TREE_LITTER.SPRING",
+          "Under summer trees": "TREE_LITTER.SUMMER",
+          "Under fall trees": "TREE_LITTER.FALL",
+          "Amount under trees": {
+            "of": "TREE_LITTER.AMOUNT",
+            "min": 0,
+            "max": 1,
+            "step": 0.05
+          }
+        }
+      },
+      {
+        "title": "Allay size",
+        "tip": "How big the allay of whoever made the most commits is. The smallest follows it.",
+        "of": "FIREFLIES.SCALE_MAX",
+        "min": 0.5,
+        "max": 10,
+        "step": 0.05,
+        "with": {
+          "FIREFLIES.SCALE_MIN": 0.5333333
+        }
+      },
+      {
+        "title": "Allay speed",
+        "tip": "How many blocks a second an allay flies on its way to the next tree.",
+        "of": "ALLAYS.TRAVEL",
+        "min": 1,
+        "max": 30,
+        "step": 1
+      },
+      {
+        "title": "Sparkles",
+        "tip": "How many sparkles twinkle around a tree for each allay that is circling it, in its color. The ones on their trails and when they come follow it.",
+        "of": "ALLAYS.LEFT",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "with": {
+          "ALLAYS.LEFT_AWAY": 0.5,
+          "ALLAYS.BURST": 0.75,
+          "ALLAYS.SPARKLES": 0.08333333,
+          "ALLAYS.SPARKLES_SMALL": 0.04166667
+        }
+      },
+      {
+        "title": "Bats",
+        "tip": "How many bats fly around you at most, one at each of the closest buildings that have one. The more worn a building is, the likelier it has one, and a ruin always does. At 0 there are none.",
+        "of": "BATS.MOST",
+        "min": 0,
+        "max": 20,
+        "step": 1
+      }
+    ]
+  }
+}

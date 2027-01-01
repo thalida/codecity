@@ -559,7 +559,7 @@ ROWS = gem_rows("concrete") | {
     "dark tiles": mossy(["polished_blackstone"], [("polished_blackstone", 80), ("blackstone", 20)], [("polished_blackstone", 40), ("blackstone", 60)]),
     "lamp foot": {},
     "lamp post": {},
-    "street lamp": lanterns(),
+    "street lamp": lanterns(kept=True),
     "gate": {50: [("bricks", 85), ("mud_bricks", 15)], 100: [("bricks", 50), ("mud_bricks", 50)]},
     "chain": {},
     "gate roof": {
@@ -588,7 +588,7 @@ ROWS = gem_rows("concrete") | {
     },
     "flower bed": {50: ["azalea_leaves"], 100: [("azalea_leaves", 50), ("pale_oak_leaves", 50)]},
     "door path": {"patch": 1, 50: [("bricks", 70), ("mud_bricks", 30)], 100: [("bricks", 35), ("mud_bricks", 35), ("moss_block", 30)]},
-    "door lamp": lanterns(),
+    "door lamp": lanterns(kept=True),
     "curb": {
         "patch": 2,
         50: [("smooth_stone_slab", 60), ("andesite_slab", 40)],

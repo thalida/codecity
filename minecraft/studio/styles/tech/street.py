@@ -422,7 +422,7 @@ ROWS = gem_rows("concrete") | {
         50: [("smooth_quartz_slab", 60), ("polished_diorite_slab", 40)],
         100: [("smooth_quartz_slab", 20), ("polished_diorite_slab", 30), ("diorite_slab", 50)],
     },
-    **overgrown(0.7),
+    **overgrown(),
 }
 # What the palettes for one part of the era have instead: amber lamps on the first roads, pink lights in the last.
 PARTS = {

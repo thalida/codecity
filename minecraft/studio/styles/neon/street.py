@@ -353,7 +353,7 @@ ROWS = gem_rows("concrete") | {
     "crystal": {100: [("amethyst_block", 50), ("tuff", 50)]},
     "crystal tip": {50: [("amethyst_cluster", 50), ("large_amethyst_bud", 50)], 100: ["medium_amethyst_bud"]},
     "glow vines": {"patch": 1, 50: [("cave_vines_plant[berries=true]", 40), ("cave_vines_plant[berries=false]", 60)], 100: ["pale_hanging_moss"]},
-    **overgrown(0.6),
+    **overgrown(),
 }
 BLUE = {"patch": 2, 0: ["light_blue_stained_glass"], 50: [("light_blue_stained_glass", 60), ("gray_stained_glass", 40)], 100: [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}
 # What some palettes have instead: a blue hologram beside white light, and the first roads keep the white

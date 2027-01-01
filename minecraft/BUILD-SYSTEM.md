@@ -187,13 +187,16 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
    everything else (Thalida). Between 50 and 100 a spot is only part of the way there, so a mild 50 makes
    a very worn street look new: `harsher` in `tools/write.py` takes care of it for every style. It gives every
    material the same share that still looks new at 50 and at 100 (`NEW`), so no style, wall or file color looks
-   younger than another with the same wear. Wool looks like new concrete, so no wall wears into it. Check it
+   younger than another with the same wear. How much of a part is gone comes from its kind (`KINDS` and `GONE`), never from
+   the style: roof, wall, window, trim, fitting or garden plant. What holds a building up stays. Only a quarter of that is
+   gone by 50 (`SOON`), so it goes ever faster. `just mc-wear` lists whatever styles don't agree on, so run it after changing
+   any of this. Wool looks like new concrete, so no wall wears into it. Check it
    from every side.
    Even a ruin stands: nothing floats, and it still shows its file's color.
    - **Lights go out** (Thalida). Nothing glows at 100, and `lit` in `tools/write.py` stops the drawing if
-     something does.
+     something does. Only a lantern that lights a street stays, blue and low, so no lamp post is ever empty.
    - **Old roads have holes** (Thalida): bare earth, and rubble half a block down that anyone can walk over
-     (`crumbled`, `BARE`, and `HOLES` in the style). Pieces of curb are gone too (`CURBS`).
+     (`crumbled`, `BARE`, `MOSSY`, and `HOLES` in the style). Pieces of curb are gone too (`CURBS`).
    - **Old gates have gaps** (Thalida) you can see through (`chipped`, `CHIPS`), but keep their shape. The mod
      puts back any stone that something else still rests on (`Held.keep`).
      A worn block stays close to the new one's color: sandstone wears to end stone bricks, never to
@@ -203,7 +206,7 @@ rules about their neighbors. Whole buildings keep what makes a design look desig
      the ground, clear of windows and doors, and stone, brick and wood right around them turn
      mossy. Moss also spreads over the walls (`GREEN`, `BAND` and `FAR`), but only from damp places: up from the
      ground, and down from ledges and roof edges. Every side and height gets the same share, so a building looks
-     equally old from everywhere. Most walls stay clear, so the file color still shows
+     equally old from everywhere. Where a wall falls apart, moss doesn't hold it together. Most walls stay clear, so the file color still shows
      (Thalida). Only a little of all of it by 50, then more and more. Windows are never boarded over
      (Thalida). The mod leaves out anything that came with age and has nothing to hold on
      to.

@@ -14,7 +14,7 @@ import zlib
 HERE = os.path.dirname(__file__)
 FROM = os.path.join(HERE, "../symbols")
 OUT = os.path.join(HERE, "../../mod/src/main/resources/assets/codecity/textures/symbols")
-SETTINGS = os.path.join(HERE, "../../core/src/main/resources/codecity/settings-own.json")
+SETTINGS = os.path.join(HERE, "../../core/src/main/resources/codecity/settings.json")
 PLACES = (
     "OLDEST LATEST MOST_EDITED LONGEST BIGGEST_FILE FIRST_COMMIT LAST_COMMIT BIGGEST_COMMIT "
     "BIGGEST_FOLDER FRESHEST STALEST PORTAL"
@@ -130,11 +130,10 @@ def main():
     shutil.copy(os.path.join(FROM, "LICENSE"), os.path.join(OUT, "license.txt"))
     with open(SETTINGS) as f:
         settings = json.load(f)
-    choices = [{"value": n, "label": n.replace("-", " ").capitalize()} for n in names]
     for place in PLACES:
-        field = settings["CITY_MAP"][place]
-        assert field["default"] in names, f"{place} has no symbol called {field['default']}"
-        field.update(kind="select", options=choices)
+        symbol = settings["values"]["CITY_MAP"][place]
+        assert symbol in names, f"{place} has no symbol called {symbol}"
+    next(s for s in settings["editor"]["Maps"] if s["title"] == "Landmarks")["options"] = names
     with open(SETTINGS, "w") as f:
         f.write(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
 

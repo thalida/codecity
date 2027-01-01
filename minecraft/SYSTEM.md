@@ -42,7 +42,10 @@ One path for everything that ages:
 
 **days and edits → how worn (0 to 100) → how much of it shows → which spots go first → what they turn into**
 
-- A pack has a short table of **materials**: stone, wood, metal, cloth, paving, curb, gate, lamp, plant and so on. Each
+- One table says how much of each **kind of part** is gone from a ruin, for every style: roof, wall, window, trim, fittings,
+  garden plants, and what holds a building up, which stays. Another says how much of a road is moss, earth and holes. They are
+  `GONE`, `KINDS`, `BARE` and `MOSSY` in `tools/write.py`. `just mc-wear` lists every part that styles don't agree on.
+- Still to do: a pack has a short table of **materials**: stone, wood, metal, cloth, paving, curb, gate, lamp, plant and so on. Each
   says how much still looks new, how much is gone and how much is mossy, at any ages the pack likes.
 - A label names its material, its new blocks and its worn ones. Only a label that really is different has its own ages.
 - A palette is the pack's shared rows plus what it changes. Today 52 of the rows all styles share are the same in all 19 palettes.
@@ -57,6 +60,8 @@ own second ageing, the jumps at 25, 33, 67 and 75, and the looks that could only
 - Cobwebs come gradually. An old building still always has one.
 - Bats come gradually instead of all from 45.
 - Pictures and billboards get dark at the same pace as their building. They keep more light in between than before.
+- Ruins are more ruined, and every style falls apart as much as the others. Overgrown walls can have holes too, which moss kept
+  from happening. Wear comes slowly at first and then ever faster.
 - Roads wear from their edges in. The separate damp squares in their middle are gone, and the lower edge of a wall's damp
   part is uneven only from its own patches.
 - Street and door lamps never go missing. They dim in all five styles, as decided before.
@@ -199,119 +204,32 @@ HOME_BACKDROP, RUINS, SCRUBBER, LIVE_UPDATES). They stay out, and the list of th
 
 ## The settings
 
-There were 682 settings in the editor. Most of the extra ones are one knob repeated. Every setting is in one of the three lists
-below, and is cleaned up together with the part it belongs to. Values that were chosen on purpose stay as they are.
+There were 682 settings in the editor. Now there are **63**, 15 of them a table or a list. They are all in one file, `core/src/main/resources/codecity/settings.json`:
 
-|                               | Today   | After           |
-| ----------------------------- | ------- | --------------- |
-| Turned into a table or a list | 249     | 13              |
-| Covered by a shared setting   | 125     | 31              |
-| Looked at again with its part | 308     | at most 308     |
-| **All**                       | **682** | **at most 352** |
+- **`values`** has every value once, also those that aren't in the editor. What isn't here is as on the website.
+- **`editor`** has what there is to choose. The editor draws itself from it, so nothing else lists the settings.
+- **A main setting moves others.** `with` says how much of it each one is. Those have no value of their own.
+- **A table or list** keeps long choices together, such as tree shapes by season.
 
-Also:
+When adding one, ask in this order: can one that exists move it, does it belong in a pack, or is it a detail that only needs a
+value? Only a real choice about all cities gets a place in the editor.
 
-- 113 settings of the website are in the mod's list although it never reads them. They were never in the editor. They leave the list, which is then made from the code.
-- Settings that don't do what they say are fixed or go: floor height doesn't change floors, picture brightness does nothing above 1, glades at 0 also removes marshes, and "Ground name stays" never ends at 60.
-- Explanations that are wrong or unclear are rewritten.
-- No new setting is added where one that exists, or a shared one, could do it.
+- **Everywhere:** What shows (table), Shown at once, Seen from, Fading, Brightness with shaders
+- **Buildings:** Tallest building, Widest building, Full size at, Space between, Picture pixels
+- **Wear and styles:** Years to a full ruin, Edits to fix a ruin, Wear starts slowly, Words for wear (table), Weeks to the newest style
+- **Streets:** Street widths, Arch height, Room between lamps and things, Sparks and leaves in the air, Street fog, Street sounds
+- **Gem and city name:** Gem shape, Gem colors (table), Gem size, Gem glow, Gem speed, City name size
+- **Names, icons and cards:** Icon size, Name size, Card lines (table), Card colors (table), Card size, Card distance, Card place
+- **Maps:** Map distance, Map names and icons, Landmarks (table), Map colors (table)
+- **Sky and weather:** Sky by time of day (table), Night colors (table), Minutes in a day, Night brightness, Stars, Changing night, Rain, City fog
+- **Land and water:** Land around the city, Island depth, Hills, Lakes, Benches, Blocks of the land (table), Plants, rocks and crystals (table), Plant colors (table)
+- **Trees and animals:** Tree size, Room between groves, Tree shapes (table), Leaves by month (table), Wood and ground by season (table), Allay size, Allay speed, Sparkles, Bats
 
-### Turned into a table or a list
+63 settings follow one of these, and the other values stay in the file without a control. None of them changed when they moved.
 
-Nothing you can change is lost. It is in one place, next to what belongs with it.
-
-| Becomes                                                                                                                    | Settings today                                                                                                                                                                                             | Today | After |
-| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- |
-| One table: a row per season and one for young trees, a column per part of the shape, with its woods and what lies under it | `YOUNG_TREES` (all); `WINTER_TREES` (all); `SPRING_TREES` (all); `SUMMER_TREES` (all); `FALL_TREES` (all); `TREE_WOOD` (all); `TREE_LITTER`: WINTER, SPRING, SUMMER, FALL                                  | 94    | 1     |
-| One table: a leaf per month                                                                                                | `LEAVES` (all)                                                                                                                                                                                             | 12    | 1     |
-| One table: a row per time of day                                                                                           | `TWILIGHT_SKY` (all); `SUNRISE_SKY` (all); `DAY_SKY` (all); `SUNSET_SKY` (all)                                                                                                                             | 36    | 1     |
-| One table: the blocks of a lake, from its shore to its deepest part                                                        | `POND`: BESIDE, BESIDE_2, BESIDE_3, BESIDE_4, SHALLOW, SHALLOW_2, SHALLOW_3, SHALLOW_4, MIDDLE, MIDDLE_2, MIDDLE_3, MIDDLE_4, DEEP, DEEP_2, DEEP_3, DEEP_4                                                 | 16    | 1     |
-| One table: the soil, layers and seams under the island                                                                     | `UNDERSIDE`: SOIL, SOIL_2, SOIL_3, WET, WET_2, WET_3, WOODS, WOODS_2, LAYER, LAYER_2, LAYER_3, LAYER_4, LAYER_5, SEAM, SEAM_2, SEAM_3, SEAM_4, SEAM_5                                                      | 18    | 1     |
-| One list: the ores under the island                                                                                        | `UNDERSIDE`: GEM, GEM_2, GEM_3, GEM_4, GEM_5, GEM_6, GEM_7                                                                                                                                                 | 7     | 1     |
-| One list: the gem's colors                                                                                                 | `GEM`: FACE_1, FACE_2, FACE_3, FACE_4, FACE_5, FACE_6, FACE_7, FACE_8                                                                                                                                      | 8     | 1     |
-| One table: the landmarks, each with its symbol, and the four pin colors                                                    | `CITY_MAP`: OLDEST, LATEST, MOST_EDITED, LONGEST, BIGGEST_FILE, FIRST_COMMIT, LAST_COMMIT, BIGGEST_COMMIT, BIGGEST_FOLDER, FRESHEST, STALEST, PORTAL, FILE_COLOR, COMMIT_COLOR, FOLDER_COLOR, PORTAL_COLOR | 16    | 1     |
-| One table: a row per wear word, from which percent it starts and its icon                                                  | `WEAR`: LIGHT, WORN, OLD; `WEAR_ICONS` (all)                                                                                                                                                               | 7     | 1     |
-| One list each: the star river's colors, and the grass colors                                                               | `STAR_RIVER`: EDGE, MIDDLE, HEART; `WILD`: GRASS_COLOR, GRASS_COLOR_2                                                                                                                                      | 5     | 2     |
-| One table for both maps: a color per thing, by day and by night                                                            | `CITY_MAP`: PAPER, INK, GRASS, EARTH, WATER, FALLS, PORTAL_GROUND, BENCH; `NIGHT_MAP`: TINT, PAGE, PAPER, INK, EARTH, WATER, FALLS, PORTAL_GROUND, BENCH                                                   | 17    | 1     |
-| One list: which lines and cards show                                                                                       | `FILE_CARD`: ROADS, GROUND_NAME, DOOR, KIND, PATH, FINDS, ERA, WEAR, TREE, ALLAYS, LOOKS, WHY, NEXT                                                                                                        | 13    | 1     |
-
-### Covered by a shared setting
-
-These go. One setting, or the shared part itself, does the job for all of them.
-
-| Shared by                                                                                                                              | Settings today                                                                                                                                                                                                                            | Today | After |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- |
-| Wear: the shared curve and "damp first" cover them (done)                                                                              | `WEAR`: WINDOWS, RUNS, PUDDLES, PUDDLE; `BATS`: FROM; `PICTURES`: DIMS                                                                                                                                                                    | 6     | 0     |
-| Coming and going: one time for what is on your screen and one for the world                                                            | `HOVER`: FADE, FADE_OUT; `FILE_CARD`: SLIDE; `LANDMARKS`: FADE, SLIDE; `GROUND_NAME`: FADE, SLIDE; `CITY_TITLE`: FADE; `CITY_MAP`: FADE; `STREET_LIFE`: FOG_FADE, LIGHT_FADE, SOUND_FADE                                                  | 12    | 2     |
-| Names: one way to fade with distance, one largest size and one room around a name. Each kind keeps its own size and how far it is seen | `FILE_ICONS`: FADE_FROM, FADE_TO, FAINT; `DOOR_LABELS`: FADE_FROM, FADE_TO, FAINT, ROOM, SCREEN; `STREET_NAMES`: FADE_FROM, FADE_TO, FAINT, ROOM, SCREEN; `GROUND_NAME`: ROOM, SCREEN; `CITY_NAME`: SCREEN, FAR                           | 17    | 7     |
-| Too many at once: nearest first, with one setting for how much your computer can take                                                  | `FILE_ICONS`: MOST; `DOOR_LABELS`: MOST; `STREET_NAMES`: MOST; `PICTURES`: MOST; `ALLAYS`: MOST, FAR, SEEN, SEEN_ABOVE; `BATS`: NEAR                                                                                                      | 9     | 1     |
-| Under a shader pack: one setting for both                                                                                              | `START_GEM`: SHADED; `CITY_NAME`: SHADED                                                                                                                                                                                                  | 2     | 1     |
-| The lobby's land follows the same settings as every island                                                                             | `LOBBY`: LEVEL, RISE, CALM                                                                                                                                                                                                                | 3     | 0     |
-| Words on cards: one text color, one quieter one, and sizes that follow the name's                                                      | `FILE_CARD`: INK, FACTS, TITLE, KIND_SIZE, NAME, LINES, ROOM, APART, LATER, DROP                                                                                                                                                          | 10    | 3     |
-| Placing: one "room around things" and one number of tries                                                                              | `STREET_LOOK`: LAMP_ROOM, THINGS_ROOM, THINGS_BESIDE, THINGS_TRIES, ENTRANCE_ROOM, DOOR_ROOM; `BENCHES`: APART; `WATER`: TRIES, AWAY                                                                                                      | 9     | 4     |
-| Patches: one size and one softness for everything that grows in patches                                                                | `WILD`: SOFT, CALM, DRIFTS, ERAS, FROM; `UNDERSIDE`: WAVES, GEMS_FROM, CRYSTALS_FROM; `FOREST`: BLEND                                                                                                                                     | 9     | 2     |
-| Sparkles: one size, one length and one light, and the small ones follow them                                                           | `ALLAYS`: TRAIL_LASTS, TRAIL_SMALL_LASTS, TRAIL_LIT, SPARKLES, SPARKLES_SMALL, SPARKLE_SIZE, SPARKLE_SMALL, LINGER, LINGER_SMALL, TRAIL_LIGHT, SPARKLE_WHITE, SPARKLE_COLORS, SPARKLE_DRIFT, BURST_LASTS, LEFT_SIZE, LEFT_STAY, LEFT_AWAY | 17    | 5     |
-| Allays: how high and how far they circle become one setting each                                                                       | `ALLAYS`: LOWEST, HIGHEST, NEAREST, FARTHEST, LEAST                                                                                                                                                                                       | 5     | 2     |
-| Map sizes: one size for symbols and one for names, and the far view follows them                                                       | `CITY_MAP`: PLACE_SIZE, FAR_MARKS, NAME_SIZE, NAME_LEAST, FAR_NAME_SIZE, FAR_ICON_SIZE, ICON_SIZE, MARKER_SIZE, FRIEND_SIZE, SMALL_FROM                                                                                                   | 10    | 2     |
-| Plants: one amount, and each kind keeps an on/off share in one table                                                                   | `WILD`: FLOWERS, GLOW, GLADES, MOSS, SHADE, MARSH, PLACES, BOULDERS, LOGS, GRASS; `POND`: PLANTS; `UNDERSIDE`: GARDENS, VINES, LANTERNS, GROWTH; `LOBBY`: PLANTS                                                                          | 16    | 2     |
-
-### Looked at again with its part
-
-The other 308 each change something of their own today. Each one still has to answer the four questions when its part is built.
-
-- `FILE_ICONS`: SHOWN, SIZE, STREET_SIZE, HEIGHT, BADGE, COLOR
-- `DOOR_LABELS`: SHOWN, ICON_SIZE, NAME_SIZE, HEIGHT, FULL
-- `HOVER`: SHOWN, GROW, BRIGHT, OUTLINE, COLOR, DELAY
-- `FILE_CARD`: SHOWN, DISTANCE, FLYING, WIDE, MESSAGE, TALLEST, AUTHORS, SIZE, AHEAD, DIM, BAR, NEW_COLOR, WORN_COLOR, SAPLING, CANOPY, YOUNG_COLOR, GROWN_COLOR, PLACE
-- `LANDMARKS`: SHOWN, MOST, STARTS, PULL, NAMES, WITHIN
-- `STREET_LIFE`: PARTICLES, MUSIC, REACH, AIR_CLEAR, FOG, FOG_PALE, FOG_SIGHT, TOUCH_REACH, TOUCH_SOUND, ARCH_SOUND, ARCH_AGAIN, WAKE_REACH, WAKE_RISE, HUM, CREAKS, CREAKS_EVERY, LIGHT
-- `STREET_NAMES`: SHOWN, HEIGHT, FRONT, SYMBOL, CROSSING, CROSSING_ROOM
-- `GROUND_NAME`: SIZE, AHEAD, BELOW, STAYS, DOWN, OFF, OPACITY, GROWS, GIVES_WAY
-- `STREETS`: LABEL_HEIGHT_FRAC, LABEL_FILL, LABEL_STROKE
-- `STREET_LOOK`: WEAR, NEAR_ERAS, OUTLIERS, ARCH_LOW, ARCH_GROWS, CLEAR_WAY, DOORWAYS, PLOTS, ENDS
-- `GEM`: SIDES, EDGE_COLOR, BODY_OPACITY, GLOW_ENABLED, GLOW_INNER_SCALE, GLOW_INNER_OPACITY, GLOW_OUTER_SCALE, GLOW_OUTER_OPACITY, GLOW_EMISSION, GLOW_ANIMATE_COLORS, GLOW_CYCLE_PERIOD_SECONDS, ROTATION_SPEED, BOB_FREQUENCY, BOB_AMPLITUDE_FRAC
-- `GEM_SIZING`: RADIUS_AS_STREET_FRAC, MIN_RADIUS
-- `START_GEM`: HEIGHT, BEAM, BEAM_WIDTH, FORM, TURN, INSIDE, CLEAR
-- `REPO_LABEL`: ENABLED, HEIGHT_PCT, FONT_SIZE, TEXT_COLOR, OPACITY, ANIMATION_SPEED
-- `CITY_NAME`: EDGE_COLOR, TINT, GLEAM, DEPTH, WIDEST, FOLLOWS, FOLLOW_SPEED, HIGHEST, LOWEST
-- `CITY_TITLE`: SHOWN, SIZE, STAY
-- `PICTURES`: PIXELS, LEAST, UNEVEN
-- `BUILDINGS`: MEDIA_ENABLED, MEDIA_SIDE_MARGIN_FRAC, MEDIA_BOTTOM_OFFSET_FLOORS, MEDIA_PLACEHOLDER_COLOR, MEDIA_EMISSION, DATA_ENABLED, DATA_COLOR, DATA_EMISSION, HALF_LIFE_DAYS
-- `CITY_MAP`: SHOWN, DISTANCE, OPENS, CLOSEST, PLACES, SYMBOL_SHADE, DETAIL_COLOR, FRESH_DAYS, TRAVEL, READY, KEY, HEIGHT_ZOOM, FAR_HEIGHT, FAR_QUIET, MARKER_COLOR, TALLNESS, AGE_FADE, ICON_FROM, SHADOW, MOWN, SOFT, GATES, FRIENDS
-- `NIGHT_MAP`: ENABLED, STREET_ERAS, STREET_FADE, TREES, TREES_FAR, GLOW, GLOW_REACH, GROUND, HILLS, PATCHES, DETAIL
-- `LOBBY`: GROUND, ATLAS_COLOR, ATLAS_EDGE, ATLAS_LETTERS, ATLAS_LEAST, ATLAS_MOST, SEARCH, SEARCH_MOST, SEARCH_WAIT
-- `GUESTS`: HURT, HUNGER, GIFTS, ROCKET
-- `NIGHT`: BRIGHTNESS
-- `SCENE`: SKY_COLOR, STARS_ENABLED, STARS_DENSITY, AURORA_ENABLED, AURORA_INTENSITY, FOG_ENABLED, FOG_COLOR, FOG_INTENSITY
-- `STAR_RIVER`: DUST, CROWD, STARS, BIG_STARS, HORIZON
-- `WORLD`: GROUND_BUFFER_PERCENT
-- `ISLAND`: ENABLED, IRREGULARITY, DEPTH, ROUNDNESS, GRASS_THICKNESS
-- `UNDERSIDE`: ROCK, GEMS, THICK, CRYSTALS, GLOW
-- `PLAINS`: WALL, HILLS, LEVEL, RISE, WIDTH
-- `WATER`: PONDS, SPILLING, WIDTH, GAPS, GAP_WIDTH, FALL, MIST
-- `POND`: SHORE
-- `BENCHES`: MANY
-- `SKY_CHANGE`: AMOUNT, MINUTES, STARS, FOG
-- `DAY`: CHANGES, MINUTES, DARK, NEAR, HIGH
-- `RAIN_SKY`: OFTEN, STORMS, GRAY, DARK, HIDES
-- `BATS`: MOST, ROAM
-- `ARRIVAL_GLOW`: STRENGTH, LASTS
-- `WILD`: LEAF_COLOR
-- `FOOTPRINT`: ENABLED, HALO_WIDTH
-- `BUILDING_DIMENSIONS`: MIN_FLOORS, MAX_FLOORS, FULL_HEIGHT_LINES, MIN_WIDTH, MAX_WIDTH, FULL_WIDTH_KB, DATA_HEIGHT_RATIO, DISTANCE_FROM_ROAD
-- `FILE_SIZES`: SHORTEST, SMALLEST
-- `WEAR`: RUIN, FIXES, CURVE, LEAD, UNDATED
-- `ERAS`: LAST
-- `STREET_LAYOUT`: BUILDING_GAP, STREET_GAP, ROOT_END_PAD, PARENT_JOIN_PAD, END_BUFFER
-- `STREET_SPACE`: AROUND, FOR_BUILDINGS
-- `STREET_TIERS`: TIERS
-- `TREES`: ENABLED, MIN_HEIGHT, MAX_HEIGHT, MIN_WIDTH, MAX_WIDTH, WIDTH_AGE_FLOOR, CITY_CLEARANCE_PERCENT, DENSITY_FALLOFF
-- `FOREST`: GROWN_AT, APART, TOGETHER, VARY, OLD_GROVE
-- `TREE_LIGHT`: LEVEL, EVERY
-- `TREE_LITTER`: AMOUNT, REACH
-- `FIREFLIES`: ENABLED, SCALE_MIN, SCALE_MAX, ORBIT_SPEED, BOB_AMPLITUDE, BOB_SPEED, EMISSION_STRENGTH, PULSE_AMPLITUDE, PULSE_SPEED, FLICKER_AMOUNT
-- `ALLAYS`: STAYS, TRAVEL, ARCH, COMES, MOVES, AMONG, BEHIND, BURST, LEFT, SHAPES
-- `PLAZA`: WIDTH, DEPTH
+Still to fix with their parts: floor height doesn't change floors, picture brightness does nothing above 1, glades at 0 also
+removes marshes, and "Ground name stays" never ends at 60. 113 settings of the website are in the mod's own list although it never
+reads them.
 
 ## The packs and the editor
 
@@ -326,7 +244,7 @@ The other 308 each change something of their own today. Each one still has to an
 
 Each part is finished before the next begins: the tests pass, I have looked at it in the game, it is saved and pushed.
 
-- [x] **Wear**, with the before and after check first
+- [x] **Wear**, with the before and after check, and one that compares the styles with each other
 - [ ] **Packs:** materials, shared rows, lamps
 - [ ] **Too many at once, and coming and going:** icons, pictures, allays and their sparkles, bats, the bar over your hotbar
 - [ ] **File colors and types** in the editor

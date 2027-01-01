@@ -21,12 +21,12 @@ MORE={'icon':'minecraft:iron_sword','color':'#d98a3a','beside':4,'air':[
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 PALETTES={'Slate':{'patch':4,'blocks':{
  'frame':{0:['spruce_log'],50:[('spruce_log',60),('dark_oak_log',40)],100:[('dark_oak_log',65),('spruce_log',20),('stripped_dark_oak_log',15)]},
- 'beams':{0:['dark_oak_planks']},
+ 'beams':{0:['dark_oak_planks'],50:[('dark_oak_planks',75),('dark_oak_log',25)],100:[('dark_oak_log',65),('dark_oak_planks',35)]},
  'roof edge':{0:['spruce_planks'],50:[('spruce_planks',80),('dark_oak_planks',20)],100:[('dark_oak_planks',65),('spruce_planks',35)]},
  'roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[(TL,20),(BR,25),(CD,55)]},
  'worn roof':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('air',35),(CD,65)]},
  'rafters':{0:[TL],50:[(TL,40),(BR,35),(CD,25)],100:[('dark_oak_planks',75),(CD,25)]},
- 'loose trim':{100:['air']},'loose beam':{0:['dark_oak_planks'],100:['air']},'carved stone':{0:['chiseled_stone_bricks']},
+ 'loose trim':{100:['air']},'loose beam':{0:['dark_oak_planks'],100:['air']},'carved stone':{0:['chiseled_stone_bricks'],50:[('chiseled_stone_bricks',65),(CB,20),(MB,15)],100:[('chiseled_stone_bricks',20),(CB,45),(MB,35)]},
  'roof valley':{0:[TL],50:[(BR,50),(CD,50)],100:[(BR,25),(CD,75)]},
  'stone foot':{0:[SB],50:[(SB,35),(MB,35),(MC,30)],100:[(CB,30),(MB,35),(MC,35)]},
  'damp stone':{0:[SB],50:[(SB,50),(MB,50)],100:[(CB,40),(MB,60)]},
@@ -88,7 +88,7 @@ PALETTES['Timber']=like('Slate',
  damp_rubble={0:[(MU,70),(PM,30)],50:[(MU,45),(PM,20),('granite',35)],100:[(MU,30),(PM,10),('granite',60)]},
  rubble_steps={0:[MU],50:[(MU,85),('granite',15)],100:[(MU,60),('granite',40)]},
  damp_rubble_steps={0:[MU],50:[(MU,65),('granite',35)],100:[(MU,40),('granite',60)]},
- carved_stone={0:[DO]},
+ carved_stone={0:[DO],50:[(DO,75),('dark_oak_log',25)],100:[('dark_oak_log',65),(DO,35)]},
  fallen_stones={0:['air'],50:[(MU,13),('granite',12),('air',75)],100:[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
 PALETTES={k:{**p,'part':(10,100)} for k,p in PALETTES.items()}
