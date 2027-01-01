@@ -1,6 +1,6 @@
 # What the city is
 
-This page says what the city shows and why. Nothing else decides that. Whatever the code does that isn't here gets
+This page says what the city shows and why. Nothing else decides that, and [SYSTEM.md](SYSTEM.md) only says how to get there. Whatever the code does that isn't here gets
 removed, or is asked about first. It is a **first draft**: it says how things are today, not how they have to stay.
 
 - **Yours**: Thalida decided it.
@@ -21,22 +21,26 @@ Proposed. Today the code breaks each of them somewhere.
 
 ## A file is a building
 
-| What we know               | What you see                                | How                                                      | Who decided           |
-| -------------------------- | ------------------------------------------- | -------------------------------------------------------- | --------------------- |
-| Its type                   | the building's color and the icon over it   | 11 colors, 96 icons                                      | Yours and the website |
-| Its bytes                  | how wide it is, 9 to 40 blocks              | each doubling adds as much                               | Website               |
-|                            | where that starts and ends                  | everything under 2 KB is as narrow, over 512 KB as wide  | Mine                  |
-| Its lines                  | how many floors, 1 to 32                    | by the square root, so the first lines add the most      | Website               |
-|                            | where that starts and ends                  | everything under 40 lines has 1 floor, over 5,000 has 32 | Mine                  |
-| A picture's shape          | how tall its building is for its width      | as the picture, within limits                            | Website               |
-| Another file without lines | how tall it is                              | 0.7 of its width                                         | Website               |
-| Nothing in it              | a roped-off plot                            |                                                          | Yours                 |
-| Weeks it was worked on     | the style                                   | from 1, 2, 3, 6 and 12 weeks                             | Yours                 |
-|                            | an early, usual or late look of the style   | by how close the next style is                           | Mine                  |
-| When it was worked on      | how worn it is, in percent                  | fast at first, half at 2 years, all at 10                | Yours                 |
-|                            | how much an edit repairs                    | 4 in a row undo a ruin, the first the most               | Yours                 |
-|                            | it is new again when it reaches a new style |                                                          | Mine                  |
-| No date                    | 50% worn                                    |                                                          | Mine                  |
+| What we know                     | What you see                                                                | How                                                                                                           | Who decided           |
+| -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Its type                         | the building's color and the icon over it                                   | 11 colors, 96 icons                                                                                           | Yours and the website |
+| Its bytes                        | how wide it is, 9 to 40 blocks                                              | each doubling adds as much                                                                                    | Website               |
+|                                  | where that starts and ends                                                  | everything under 2 KB is as narrow, over 512 KB as wide                                                       | Mine                  |
+| Its lines                        | how many floors, 1 to 32                                                    | by the square root, so the first lines add the most                                                           | Website               |
+|                                  | where that starts and ends                                                  | everything under 40 lines has 1 floor, over 5,000 has 32                                                      | Mine                  |
+| A picture's shape                | how tall its building is for its width                                      | as the picture, within limits                                                                                 | Website               |
+| Another file without lines       | how tall it is                                                              | 0.7 of its width                                                                                              | Website               |
+| Nothing in it                    | a roped-off plot                                                            |                                                                                                               | Yours                 |
+| Its path                         | which design of the style it gets                                           | any that fits its size, picked by chance from the path, so always the same one. Moving the file can change it | Mine                  |
+|                                  | which color set of the style                                                | by chance from the path, among those for how far it is in its style                                           | Mine                  |
+| A picture, a font, or other data | on its front: the picture, a letter in that font, or a pattern of its bytes | SVGs show nothing, as the game can't draw them                                                                | Website               |
+| Weeks it was worked on           | the style                                                                   | from 1, 2, 3, 6 and 12 weeks                                                                                  | Yours                 |
+|                                  | an early, usual or late look of the style                                   | by how close the next style is                                                                                | Mine                  |
+| When it was worked on            | how worn it is, in percent                                                  | fast at first, half at 2 years, all at 10                                                                     | Yours                 |
+|                                  | how much an edit repairs                                                    | 4 in a row undo a ruin, the first the most                                                                    | Yours                 |
+|                                  | it is new again when it reaches a new style                                 |                                                                                                               | Mine                  |
+| No date                          | 50% worn                                                                    |                                                                                                               | Mine                  |
+| No list of when it was worked on | wear goes by the date of the file instead                                   |                                                                                                               | Mine                  |
 
 ### From percent worn to what you see
 
@@ -70,14 +74,17 @@ Proposed. Today the code breaks each of them somewhere.
 
 ## A commit is a tree
 
-| What we know    | What you see                              | How                                                                 | Who decided                |
-| --------------- | ----------------------------------------- | ------------------------------------------------------------------- | -------------------------- |
-| Its folder      | which street it stands by, newest closest | none: the main street. Gone: an old grove                           | Yours                      |
-| Its month       | its leaves                                |                                                                     | Yours                      |
-| Its season      | one of three woods                        |                                                                     | Yours                      |
-| Its age         | how tall it is                            | full grown after 2 years, the same after that                       | Yours                      |
-| Its files       | how wide it is                            | next to the repo's other commits, where buildings go by fixed sizes | Mine, and it breaks rule 1 |
-| Its number (ID) | small differences in shape                |                                                                     | Yours                      |
+| What we know    | What you see                                                             | How                                                                 | Who decided                |
+| --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------------- |
+| Its folder      | which street it stands by, newest closest                                | none: the main street. Gone: an old grove                           | Yours                      |
+| Its month       | its leaves                                                               |                                                                     | Yours                      |
+| Its season      | one of three woods                                                       |                                                                     | Yours                      |
+| Its age         | how tall it is                                                           | full grown after 2 years, the same after that                       | Yours                      |
+| Its files       | how wide it is                                                           | next to the repo's other commits, where buildings go by fixed sizes | Mine, and it breaks rule 1 |
+| Its number (ID) | small differences in shape                                               |                                                                     | Yours                      |
+| Its season      | what lies on the ground under it: snow, petals, flowers or fallen leaves | by its date                                                         | Yours                      |
+| Nothing         | a soft light around every tree at night                                  | unseen lights 4 blocks apart around its leaves                      | Mine                       |
+| No date         | no tree                                                                  |                                                                     | Mine                       |
 
 ## A person is an allay
 
