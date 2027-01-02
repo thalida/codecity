@@ -174,8 +174,9 @@ test-mc-core: (_mc ":core:test" "--continue")
 test-mc-only name: (_mc ":mod:runGameTest" ("-Ptest=" + quote("*:" + name)))
 
 # Run any of these on a copy, so files can change meanwhile and several can run at once: a name, then the recipe.
+[positional-arguments]
 mc-apart name +recipe:
-    @python3 minecraft/studio/tools/apart.py {{name}} {{recipe}}
+    @python3 minecraft/studio/tools/apart.py "$@"
 
 # Play the Minecraft mod in a development game.
 mc-client: (_mc ":mod:runClient")
