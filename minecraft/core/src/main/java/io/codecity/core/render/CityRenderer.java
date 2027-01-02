@@ -122,7 +122,7 @@ public final class CityRenderer {
     BlockRect all = land().grow(CHUNK);
     int step = Math.max(2, (int) Math.ceil(Math.sqrt(all.area() / MOST_SQUARES)));
     List<BlockRect> forest = new ArrayList<>();
-    for (CityTree t : city.trees()) forest.add(under(t, look));
+    for (CityTree t : city.trees()) forest.add(Trees.under(t, look));
     Room trees = new Room(all, forest, step);
     Cover cover =
         new Cover(
@@ -150,14 +150,10 @@ public final class CityRenderer {
         .toArray();
   }
 
-  private static BlockRect under(CityTree t, TreeLook look) {
-    return new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1).grow(Trees.reach(t, look));
-  }
-
   /** Everything the land has to be under, up to the tips of the trees. */
   private List<BlockRect> standing(TreeLook look) {
     List<BlockRect> out = standing();
-    for (CityTree t : city.trees()) out.add(under(t, look));
+    for (CityTree t : city.trees()) out.add(Trees.under(t, look));
     return out;
   }
 

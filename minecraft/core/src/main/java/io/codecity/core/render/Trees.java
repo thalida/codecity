@@ -39,12 +39,16 @@ public final class Trees {
   public Trees(List<CityTree> trees, TreeLook look) {
     this.look = look;
     for (CityTree t : trees) {
-      new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1)
-          .grow(reach(t, look))
+      under(t, look)
           .chunks(
               (cx, cz) ->
                   chunks.computeIfAbsent(CityRenderer.key(cx, cz), k -> new ArrayList<>()).add(t));
     }
+  }
+
+  /** The ground that any of a tree is over, or that something of it lies on. */
+  static BlockRect under(CityTree t, TreeLook look) {
+    return new BlockRect(t.x(), t.z(), t.x() + 1, t.z() + 1).grow(reach(t, look));
   }
 
   /** How far from its trunk any of a tree is, and what lies under it. */
