@@ -36,7 +36,7 @@ from api.models.manifest import Manifest, TimelineBundle
 
 # Bump when a cached shape changes, so stale blobs miss and re-scan.
 MANIFEST_SCHEMA_VERSION = 30
-TIMELINE_VERSION = 11
+TIMELINE_VERSION = 12
 # Composite: a manifest embeds history-derived dates, so it has to invalidate
 # when EITHER the manifest schema or the git-history shape moves.
 MANIFEST_VERSION: str = f"m{MANIFEST_SCHEMA_VERSION}-g{HISTORY_VERSION}"

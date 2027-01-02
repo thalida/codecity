@@ -21,7 +21,7 @@ from api.cache.storage.store import (
 from api.models.manifest import CommitEntry
 from api.utils.shas import is_object_sha
 
-VERSION = 18
+VERSION = 19
 MAPS = ("created", "modified", "edits", "worked_on")
 
 

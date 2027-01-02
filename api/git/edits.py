@@ -7,10 +7,6 @@ from collections.abc import Callable
 from typing import NamedTuple
 
 
-# Enough for anything that weighs recent work more; caps what a changelog costs.
-WORKED_ON_LIMIT = 50
-
-
 class FileChange(NamedTuple):
     """One path in one commit, the way ``git log --raw`` reports it."""
 
@@ -28,7 +24,7 @@ class EditCounter:
 
     def __init__(self) -> None:
         self.edits: dict[str, int] = {}
-        # Newest first: the day of each edit, then of the commit that added the file.
+        # Newest first: each day it was edited once, then the day it was added.
         self.worked_on: dict[str, list[int]] = {}
         # Path as of the commit being read -> path today. None once the file was
         # created: an older commit naming that path means a different file.
@@ -71,7 +67,7 @@ class EditCounter:
     def _work(self, path: str | None, day: int) -> None:
         if path is not None:
             days = self.worked_on.setdefault(path, [])
-            if len(days) < WORKED_ON_LIMIT:
+            if not days or days[-1] != day:
                 days.append(day)
 
 
