@@ -28,7 +28,7 @@ public record PictureSettings(
     double uneven) {
   public boolean shows(Kind kind) {
     return switch (kind) {
-      case TEXT, EMPTY, DRAWING -> false;
+      case TEXT, EMPTY -> false;
       case IMAGE -> images;
       case FONT, VIDEO, DATA -> bytes;
     };

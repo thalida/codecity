@@ -91,21 +91,34 @@ public final class CodeCityClient implements ScanSource {
    */
   public Optional<byte[]> picture(RepoAddress repo, String path, Kind kind)
       throws LoadException, InterruptedException {
-    String from =
+    return get(
         switch (kind) {
-          case IMAGE -> "/api/file";
-          case FONT -> "/api/glyph";
-          case VIDEO, DATA -> "/api/fingerprint";
-          case TEXT, EMPTY, DRAWING -> throw new IllegalArgumentException("Nothing hangs there");
-        };
+          case IMAGE -> "file";
+          case FONT -> "glyph";
+          case VIDEO, DATA -> "fingerprint";
+          case TEXT, EMPTY -> throw new IllegalArgumentException("Nothing hangs there");
+        },
+        repo, path);
+  }
+
+  /** The same for a picture that only the server can draw, such as an SVG or a WebP. */
+  public Optional<byte[]> drawn(RepoAddress repo, String path)
+      throws LoadException, InterruptedException {
+    return get("picture", repo, path);
+  }
+
+  private Optional<byte[]> get(String what, RepoAddress repo, String path)
+      throws LoadException, InterruptedException {
+    String from = server + "/api/" + what + query(repo) + "&path=" + encoded(path);
     HttpRequest request =
-        HttpRequest.newBuilder(URI.create(server + from + query(repo) + "&path=" + encoded(path)))
+        HttpRequest.newBuilder(URI.create(from))
             .timeout(idleTimeout)
             .header("User-Agent", USER_AGENT)
             .build();
     try (ReplyStream body = new ReplyStream(idleTimeout, maxBytes)) {
       int status = http.send(request, headers -> body).statusCode();
-      if (status == 202) return Optional.empty();
+      // Still getting it, or too busy to draw it now.
+      if (status == 202 || status == 503) return Optional.empty();
       if (status == 404)
         throw new LoadException(Reason.NOT_FOUND, "CodeCity doesn't have that file");
       if (status != 200) throw badResponse(null);

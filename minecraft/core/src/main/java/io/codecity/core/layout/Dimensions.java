@@ -31,7 +31,7 @@ final class Dimensions {
     int floors =
         switch (f.kind()) {
           case EMPTY -> 0;
-          case IMAGE, DRAWING, VIDEO ->
+          case IMAGE, VIDEO ->
               wholeFloors(width * Math.clamp(f.shape(), 0.4, 2.5));
           // The web app takes a text file without lines for one of a single line.
           case FONT, DATA, TEXT ->

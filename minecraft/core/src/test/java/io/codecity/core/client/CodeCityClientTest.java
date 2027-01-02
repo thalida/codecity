@@ -139,6 +139,8 @@ class CodeCityClientTest {
     assertEquals("/api/fingerprint", seen.get().getRequestURI().getPath());
     client().picture(repo, "a.woff2", Kind.FONT);
     assertEquals("/api/glyph", seen.get().getRequestURI().getPath());
+    client().drawn(repo, "a.svg");
+    assertEquals("/api/picture", seen.get().getRequestURI().getPath());
   }
 
   @Test
@@ -147,6 +149,8 @@ class CodeCityClientTest {
     RepoAddress repo = RepoAddress.parse("a/b", null);
     status = 202;
     assertTrue(client().picture(repo, "a.png", Kind.IMAGE).isEmpty());
+    status = 503;
+    assertTrue(client().drawn(repo, "a.svg").isEmpty());
     status = 404;
     LoadException e =
         assertThrows(LoadException.class, () -> client().picture(repo, "a.png", Kind.IMAGE));

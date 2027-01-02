@@ -11,27 +11,23 @@ public enum Kind {
   EMPTY,
   /** A picture, which shows itself. */
   IMAGE,
-  /** A picture made of text. Nothing in Minecraft can draw one. */
-  DRAWING,
   VIDEO,
   /** A letter in it hangs on its building. */
   FONT,
   /** Any other binary file, which shows CodeCity's picture of its bytes, as a video does. */
   DATA;
 
-  private static final String SVG = ".svg";
-
   /** The same as the web app's FONT_EXTS. */
   private static final Set<String> FONTS = Set.of(".woff2", ".woff", ".ttf", ".otf");
 
   /** Whether it is as high for its width as what is in it. */
   boolean hasShape() {
-    return this == IMAGE || this == DRAWING || this == VIDEO;
+    return this == IMAGE || this == VIDEO;
   }
 
   static Kind of(FileNode f) {
     if (f.isEmpty()) return EMPTY;
-    if (f.mediaKind() == MediaKind.IMAGE) return f.extension().equals(SVG) ? DRAWING : IMAGE;
+    if (f.mediaKind() == MediaKind.IMAGE) return IMAGE;
     if (FONTS.contains(f.extension())) return FONT;
     if (f.isMedia()) return VIDEO;
     return f.binary() ? DATA : TEXT;

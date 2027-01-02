@@ -63,7 +63,7 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 | Its path                         | which design of the style it gets                                           | any that fits its size, picked by chance from the path, so always the same one. Moving the file can change it                 | Mine                                 |
 |                                  | which color set of the style                                                | by chance from the path, among those for how far it is in its style                                                           | Mine                                 |
 | A picture, a font, or other data | on its front: the picture, a letter in that font, or a pattern of its bytes |                                                                                                                               | Website                              |
-| An SVG                           | the picture too                                                             | the server draws it                                                                                                           | Yours, 2027-01-02. To build          |
+| An SVG                           | the picture too                                                             | the website draws it, and WebP, AVIF and ICO too                                                                              | Yours, 2027-01-02                    |
 | Weeks it was worked on           | the style                                                                   | from 1, 2, 3, 6 and 12 weeks, any weeks and not only ones in a row. After 17 years of work about one building in four is neon | Yours, 2027-01-02                    |
 |                                  | what a week is                                                              | 7 days from the first work after the last one, so a weekend does not make two                                                 | Mine                                 |
 | No list of weeks                 | the style of its folder                                                     | if nobody knows them for any file, all of it is the middle one of the five                                                    | Mine                                 |
@@ -78,26 +78,26 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 
 Every block goes **new, then worn, then gone**. How worn the thing is says how far along its blocks are.
 
-- **Rain and damp go first**, by the shape of the building. So roofs and edges lose more than sheltered walls. How much sooner is one number in the settings file, with no control in the editor (Mine).
+- **Rain and damp go first**, by the shape of the building. So roofs and edges lose theirs before sheltered walls do, and how much is gone in all is still what the setting says (Mine, To build: damp spots now lose more than that, and dry ones less). How much sooner is one number in the settings file, with no control in the editor (Mine).
 - **A block looks worn before it falls.** So nothing falls until something counts as "Worn", and then bit by bit up to the full ruin.
 - **Nothing floats.** What holds something up stays.
 - **One setting** says how much is gone from a full ruin. Another says how much light, color and sound it keeps: 35%.
 - **A style says** which blocks are new, which are worn and what is left when one is gone.
 
-| What                                      | From new                     | To a full ruin                                                | Who decided                                                            |
-| ----------------------------------------- | ---------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Walls, roofs, roads, gates                | whole                        | as much gone as the setting says                              | Yours, 2027-01-02                                                      |
-| Windows                                   | lit, then dim                | dark, all of them                                             | Yours, 2027-01-02                                                      |
-| Street lamps                              | bright, in the style's color | 35% of the light and color                                    | Yours, 2027-01-02. To build: in three styles they get darker than that |
-| Cobwebs and moss                          | none                         | everywhere they can be                                        | Yours, 2027-01-02                                                      |
-| Bats                                      | none                         | as many as a setting says, now five                           | Yours, 2027-01-02                                                      |
-| Pictures and billboards                   | all their light              | 35% of it                                                     | Yours, 2027-01-02                                                      |
-| Street fog, creaks, old specks in the air | none                         | the most there is                                             | Yours, 2027-01-02                                                      |
-| Street hum, new specks in the air         | the most there is            | none                                                          | Yours, 2027-01-02                                                      |
-| Sound when you walk in                    | clear, all its notes         | 35% as loud, and slower, down to the lowest the game can play | Yours, 2027-01-02                                                      |
-| Music                                     | as loud as usual             | 35% as loud                                                   | Yours, 2027-01-02                                                      |
-| Colors on the map                         | the file's own               | duller and darker                                             | Yours, 2027-01-02                                                      |
-| The word on the card                      | Fresh                        | A little worn from 10%, Worn from 33%, Very worn from 67%     | Yours                                                                  |
+| What                                      | From new                     | To a full ruin                                                | Who decided                                                                                                                                                    |
+| ----------------------------------------- | ---------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Walls, roofs, roads, gates                | whole                        | as much gone as the setting says                              | Yours, 2027-01-02                                                                                                                                              |
+| Windows                                   | lit, then dim                | dark, all of them                                             | Yours, 2027-01-02                                                                                                                                              |
+| Street lamps                              | bright, in the style's color | 35% of the light and color                                    | Yours, 2027-01-02. To build: in three styles they get darker than that. That each lamp goes by its own street, and no longer brightens as you walk by, is mine |
+| Cobwebs and moss                          | none                         | everywhere they can be                                        | Yours, 2027-01-02                                                                                                                                              |
+| Bats                                      | none                         | as many as a setting says, now five                           | Yours, 2027-01-02                                                                                                                                              |
+| Pictures and billboards                   | all their light              | 35% of it                                                     | Yours, 2027-01-02                                                                                                                                              |
+| Street fog, creaks, old specks in the air | none                         | the most there is                                             | Yours, 2027-01-02                                                                                                                                              |
+| Street hum, new specks in the air         | the most there is            | none                                                          | Yours, 2027-01-02                                                                                                                                              |
+| Sound when you walk in                    | clear, all its notes         | 35% as loud, and slower, down to the lowest the game can play | Yours, 2027-01-02                                                                                                                                              |
+| Music                                     | as loud as usual             | 35% as loud                                                   | Yours, 2027-01-02                                                                                                                                              |
+| Colors on the map                         | the file's own               | duller and darker                                             | Yours, 2027-01-02                                                                                                                                              |
+| The word on the card                      | Fresh                        | A little worn from 10%, Worn from 33%, Very worn from 67%     | Yours                                                                                                                                                          |
 
 ## A folder is a street
 
@@ -127,11 +127,11 @@ Trees have no light of their own at night (Yours, 2027-01-02).
 
 ## A person is an allay
 
-| What we know     | What you see                     | How                           | Who decided                            |
-| ---------------- | -------------------------------- | ----------------------------- | -------------------------------------- |
-| Who it is        | one allay, its color and sparkle | color and shape from the name | Yours, the way they are picked is mine |
-| How many commits | its size and how many sparkles   | the formula                   | Yours, 2027-01-02                      |
-| Which commits    | which trees it flies between     |                               | Yours                                  |
+| What we know     | What you see                     | How                           | Who decided                                                                                  |
+| ---------------- | -------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| Who it is        | one allay, its color and sparkle | color and shape from the name | Yours, the way they are picked is mine                                                       |
+| How many commits | its size and how many sparkles   | the formula                   | Yours, 2027-01-02. To build for the sparkles on trees, and nobody gets fewer than now (Mine) |
+| Which commits    | which trees it flies between     |                               | Yours                                                                                        |
 
 ## The repo as a whole
 

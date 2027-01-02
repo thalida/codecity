@@ -70,7 +70,7 @@ file | d0/d1/f3.TS | BlockRect[minX=-78, minZ=-108, maxX=-53, maxZ=-83] | 40 | l
 file | d0/d1/f4.c | BlockRect[minX=-46, minZ=-97, maxX=-15, maxZ=-66] | 104 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.354242 | Worn | 35% | no edits for 2 years
  | [1,077 lines, 22.9 KB] | Edited Nov 1, 2024
-file | d0/d1/f5.svg | BlockRect[minX=-88, minZ=-82, maxX=-53, maxZ=-47] | 12 | yellow | svg | false | NONE | 1.000000
+file | d0/d1/f5.svg | BlockRect[minX=-88, minZ=-82, maxX=-53, maxZ=-47] | 12 | yellow | svg | false | IMAGE | 0.133333
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.117745 | A little worn | 11% | no edits for 4 months
  | [300×40, 29.1 KB] | Edited Aug 17, 2026
 file | d0/d1/f6.woff2 | BlockRect[minX=-46, minZ=-65, maxX=-21, maxZ=-40] | 16 | orange | font | false | LETTER | 1.000000
@@ -274,10 +274,10 @@ file | d0/d5/d5/d1/d1/f0.c | BlockRect[minX=-502, minZ=-404, maxX=-474, maxZ=-37
 file | d0/d5/d5/d1/d2/f0.c | BlockRect[minX=-496, minZ=-363, maxX=-474, maxZ=-341] | 16 | light_blue | c | false | NONE | 1.000000
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [lines unknown, 11.4 KB] | date unknown
-file | d0/d5/d5/d1/d3/f0.svg | BlockRect[minX=-463, minZ=-354, maxX=-438, maxZ=-329] | 8 | yellow | svg | false | NONE | 1.000000
+file | d0/d5/d5/d1/d3/f0.svg | BlockRect[minX=-463, minZ=-354, maxX=-438, maxZ=-329] | 8 | yellow | svg | false | IMAGE | 0.133333
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.023018 | Fresh | 2% | no edits for 2 months
  | [300×40, size unknown] | Edited Oct 24, 2026
-file | d0/d5/d5/d1/d4/f0.svg | BlockRect[minX=-505, minZ=-333, maxX=-474, maxZ=-302] | 12 | yellow | svg | false | NONE | 1.000000
+file | d0/d5/d5/d1/d4/f0.svg | BlockRect[minX=-505, minZ=-333, maxX=-474, maxZ=-302] | 12 | yellow | svg | false | IMAGE | 0.133333
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.097220 | Fresh | 9% | no edits for 4 months
  | [300×40, 23.6 KB] | Edited Aug 27, 2026
 file | d0/d5/d5/d1/d4/f1.py | BlockRect[minX=-510, minZ=-295, maxX=-474, maxZ=-259] | 80 | yellow | python | false | NONE | 1.000000
@@ -331,7 +331,7 @@ file | d1/d0/d4/f0.c | BlockRect[minX=21, minZ=-351, maxX=57, maxZ=-315] | 76 | 
 file | d1/d0/d5/f0.c | BlockRect[minX=68, minZ=-350, maxX=103, maxZ=-315] | 112 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.068667 | Fresh | 6% | no edits for 1 month
  | [1,199 lines, 29.1 KB] | Edited Nov 13, 2026
-file | d1/d0/d5/f1.svg | BlockRect[minX=68, minZ=-391, maxX=102, maxZ=-357] | 12 | yellow | svg | false | NONE | 1.000000
+file | d1/d0/d5/f1.svg | BlockRect[minX=68, minZ=-391, maxX=102, maxZ=-357] | 12 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.019292 | Fresh | 1% | no edits for 2 months
  | [300×40, 28.1 KB] | Edited Oct 22, 2026
 file | d1/d0/d5/f2.c | BlockRect[minX=103, minZ=-392, maxX=138, maxZ=-357] | 84 | light_blue | c | false | NONE | 1.000000
@@ -526,7 +526,7 @@ file | d2/d1/d0/d2/f0.c | BlockRect[minX=-229, minZ=-412, maxX=-211, maxZ=-394] 
 file | d2/d1/d0/d3/f0.bin | BlockRect[minX=-240, minZ=-383, maxX=-218, maxZ=-361] | 16 | light_blue | hex | false | BYTES | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.045890 | Fresh | 4% | no edits for 3 months
  | [11.5 KB] | Edited Sep 29, 2026
-file | d2/d1/d0/d4/f0.svg | BlockRect[minX=-281, minZ=-433, maxX=-242, maxZ=-394] | 16 | yellow | svg | false | NONE | 1.000000
+file | d2/d1/d0/d4/f0.svg | BlockRect[minX=-281, minZ=-433, maxX=-242, maxZ=-394] | 16 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [300×40, 36.4 KB] | date unknown
 file | d2/d1/d0/d5/f0.c | BlockRect[minX=-275, minZ=-383, maxX=-248, maxZ=-356] | 80 | light_blue | c | false | NONE | 1.000000
@@ -574,7 +574,7 @@ file | d3/d0/d0/f0.c | BlockRect[minX=44, minZ=-595, maxX=60, maxZ=-579] | 76 | 
 file | d3/d0/d0/f1.c | BlockRect[minX=35, minZ=-625, maxX=60, maxZ=-600] | 100 | light_blue | c | false | NONE | 1.000000
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [1,017 lines, size unknown] | date unknown
-file | d3/d0/d1/f0.svg | BlockRect[minX=71, minZ=-644, maxX=95, maxZ=-620] | 8 | yellow | svg | false | NONE | 1.000000
+file | d3/d0/d1/f0.svg | BlockRect[minX=71, minZ=-644, maxX=95, maxZ=-620] | 8 | yellow | svg | false | IMAGE | 0.133333
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.067010 | Fresh | 6% | no edits for 1 month
  | [300×40, 13.4 KB] | Edited Nov 27, 2026
 file | d3/d0/d2/f0.c | BlockRect[minX=32, minZ=-666, maxX=60, maxZ=-638] | 36 | light_blue | c | false | NONE | 1.000000
@@ -805,10 +805,10 @@ file | d5/d0/d0/d3/f0.bin | BlockRect[minX=301, minZ=-943, maxX=333, maxZ=-911] 
 file | d5/d0/d0/d4/f0.c | BlockRect[minX=355, minZ=-972, maxX=373, maxZ=-954] | 104 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.129506 | A little worn | 12% | no edits for 2 months
  | [1,039 lines, 7.3 KB] | Edited Oct 18, 2026
-file | d5/d0/d0/d4/f1.svg | BlockRect[minX=315, minZ=-989, maxX=350, maxZ=-954] | 12 | yellow | svg | false | NONE | 1.000000
+file | d5/d0/d0/d4/f1.svg | BlockRect[minX=315, minZ=-989, maxX=350, maxZ=-954] | 12 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [300×40, 29.5 KB] | date unknown
-file | d5/d0/d0/d4/f2.svg | BlockRect[minX=355, minZ=-1013, maxX=395, maxZ=-973] | 16 | yellow | svg | false | NONE | 1.000000
+file | d5/d0/d0/d4/f2.svg | BlockRect[minX=355, minZ=-1013, maxX=395, maxZ=-973] | 16 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [300×40, 38.6 KB] | Created Jul 30, 2022
 file | d5/d0/d1/f0.c | BlockRect[minX=180, minZ=-953, maxX=191, maxZ=-942] | 56 | light_blue | c | false | NONE | 1.000000
@@ -850,7 +850,7 @@ file | d5/d0/d3/f2.c | BlockRect[minX=139, minZ=-1030, maxX=161, maxZ=-1008] | 8
 file | d5/d0/d4/f0.c | BlockRect[minX=204, minZ=-1108, maxX=236, maxZ=-1076] | 56 | light_blue | c | false | NONE | 1.000000
  | 13 | 4 | 0.076923 | 0 | 1.000000 | edited across 12+ weeks | 0.056008 | Fresh | 5% | no edits for 3 months
  | [455 lines, 24.6 KB] | Edited Sep 23, 2026
-file | d5/d0/d4/f1.svg | BlockRect[minX=204, minZ=-1123, maxX=214, maxZ=-1113] | 4 | yellow | svg | false | NONE | 1.000000
+file | d5/d0/d4/f1.svg | BlockRect[minX=204, minZ=-1123, maxX=214, maxZ=-1113] | 4 | yellow | svg | false | IMAGE | 0.133333
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.046475 | Fresh | 4% | no edits for 4 months
  | [300×40, 709 B] | Edited Aug 23, 2026
 file | d5/d0/d4/f2.c | BlockRect[minX=215, minZ=-1149, maxX=251, maxZ=-1113] | 0 | light_blue | c | true | NONE | 1.000000
@@ -874,7 +874,7 @@ file | d5/d0/d5/d0/d0/f1.c | BlockRect[minX=115, minZ=-1172, maxX=146, maxZ=-114
 file | d5/d0/d5/d0/d0/f2.TS | BlockRect[minX=113, minZ=-1187, maxX=123, maxZ=-1177] | 28 | light_blue | typescript | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.014804 | Fresh | 1% | no edits for 1 month
  | [195 lines, 631 B] | Edited Nov 25, 2026
-file | d5/d0/d5/d0/d0/f3.svg | BlockRect[minX=74, minZ=-1172, maxX=114, maxZ=-1132] | 16 | yellow | svg | false | NONE | 1.000000
+file | d5/d0/d5/d0/d0/f3.svg | BlockRect[minX=74, minZ=-1172, maxX=114, maxZ=-1132] | 16 | yellow | svg | false | IMAGE | 0.133333
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.058439 | Fresh | 5% | no edits for 13 days
  | [300×40, 39.0 KB] | Edited Dec 19, 2026
 file | d5/d0/d5/d0/d0/f4.c | BlockRect[minX=92, minZ=-1197, maxX=112, maxZ=-1177] | 80 | light_blue | c | false | NONE | 1.000000
@@ -889,7 +889,7 @@ file | d5/d0/d5/d0/d1/f1.c | BlockRect[minX=157, minZ=-1142, maxX=180, maxZ=-111
 file | d5/d0/d5/d0/d2/f0.c | BlockRect[minX=137, minZ=-1083, maxX=146, maxZ=-1074] | 76 | light_blue | c | false | NONE | 1.000000
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [672 lines, 575 B] | Created Jan 22, 2018
-file | d5/d0/d5/d0/d2/f1.svg | BlockRect[minX=118, minZ=-1118, maxX=146, maxZ=-1090] | 12 | yellow | svg | false | NONE | 1.000000
+file | d5/d0/d5/d0/d2/f1.svg | BlockRect[minX=118, minZ=-1118, maxX=146, maxZ=-1090] | 12 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.100388 | A little worn | 10% | no edits for 1 year
  | [300×40, 18.5 KB] | Edited Dec 30, 2025
 file | d5/d0/d5/d0/d2/f2.md | BlockRect[minX=99, minZ=-1083, maxX=136, maxZ=-1046] | 4 | lime | markdown | false | NONE | 1.000000
@@ -1135,7 +1135,7 @@ file | d5/d3/d4/d0/f0.c | BlockRect[minX=505, minZ=-1090, maxX=544, maxZ=-1051] 
 file | d5/d3/d4/d0/f1.c | BlockRect[minX=486, minZ=-1065, maxX=500, maxZ=-1051] | 8 | light_blue | c | false | NONE | 1.000000
  | 4 | 2 | 0.500000 | 2 | 0.625000 | edited across 4 weeks | 0.003019 | Fresh | 0% | no edits for 5 days
  | [lines unknown, 3.7 KB] | Edited Dec 27, 2026
-file | d5/d3/d4/d1/f0.svg | BlockRect[minX=517, minZ=-1040, maxX=543, maxZ=-1014] | 12 | yellow | svg | false | NONE | 1.000000
+file | d5/d3/d4/d1/f0.svg | BlockRect[minX=517, minZ=-1040, maxX=543, maxZ=-1014] | 12 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [300×40, 16.1 KB] | date unknown
 file | d5/d3/d4/d2/f0.c | BlockRect[minX=556, minZ=-1040, maxX=573, maxZ=-1023] | 104 | light_blue | c | false | NONE | 1.000000
@@ -1360,7 +1360,7 @@ file | d5/d5/d0/d1/d0/d3/f2.c | BlockRect[minX=669, minZ=-1264, maxX=702, maxZ=-
 file | d5/d5/d0/d1/d0/d3/f3.c | BlockRect[minX=635, minZ=-1266, maxX=662, maxZ=-1239] | 116 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.186025 | A little worn | 18% | no edits for 1 year
  | [1,303 lines, 17.4 KB] | Edited Dec 25, 2025
-file | d5/d5/d0/d1/d0/d3/f4.svg | BlockRect[minX=669, minZ=-1302, maxX=706, maxZ=-1265] | 16 | yellow | svg | false | NONE | 1.000000
+file | d5/d5/d0/d1/d0/d3/f4.svg | BlockRect[minX=669, minZ=-1302, maxX=706, maxZ=-1265] | 16 | yellow | svg | false | IMAGE | 0.133333
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.013036 | Fresh | 1% | no edits for 19 days
  | [300×40, 33.5 KB] | Edited Dec 13, 2026
 file | d5/d5/d0/d1/d0/d3/f5.c | BlockRect[minX=633, minZ=-1296, maxX=662, maxZ=-1267] | 24 | light_blue | c | false | NONE | 1.000000
@@ -1390,7 +1390,7 @@ file | d5/d5/d0/d1/d1/d0/f4.c | BlockRect[minX=854, minZ=-1235, maxX=870, maxZ=-
 file | d5/d5/d0/d1/d1/d0/f5.c | BlockRect[minX=833, minZ=-1218, maxX=870, maxZ=-1181] | 80 | light_blue | c | false | NONE | 1.000000
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [694 lines, 32.9 KB] | Created Jan 7, 2023
-file | d5/d5/d0/d1/d1/d0/f6.svg | BlockRect[minX=877, minZ=-1201, maxX=913, maxZ=-1165] | 16 | yellow | svg | false | NONE | 1.000000
+file | d5/d5/d0/d1/d1/d0/f6.svg | BlockRect[minX=877, minZ=-1201, maxX=913, maxZ=-1165] | 16 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.001484 | Fresh | 0% | no edits for 6 days
  | [300×40, 31.9 KB] | Edited Dec 26, 2026
 file | d5/d5/d0/d1/d1/d1/f0.c | BlockRect[minX=863, minZ=-1316, maxX=896, maxZ=-1283] | 104 | light_blue | c | false | NONE | 1.000000
@@ -1492,7 +1492,7 @@ file | d5/d5/d1/d2/d0/f7.c | BlockRect[minX=1286, minZ=-1018, maxX=1322, maxZ=-9
 file | d5/d5/d1/d2/d1/f0.bin | BlockRect[minX=1144, minZ=-939, maxX=1180, maxZ=-903] | 24 | light_blue | hex | false | BYTES | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.094640 | Fresh | 9% | no edits for 1 month
  | [31.4 KB] | Edited Nov 27, 2026
-file | d5/d5/d1/d2/d1/f1.svg | BlockRect[minX=1150, minZ=-976, maxX=1180, maxZ=-946] | 12 | yellow | svg | false | NONE | 1.000000
+file | d5/d5/d1/d2/d1/f1.svg | BlockRect[minX=1150, minZ=-976, maxX=1180, maxZ=-946] | 12 | yellow | svg | false | IMAGE | 0.133333
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [300×40, 21.0 KB] | Created Nov 6, 2022
 file | d5/d5/d1/d2/d1/f2.c | BlockRect[minX=1134, minZ=-961, maxX=1149, maxZ=-946] | 0 | light_blue | c | true | NONE | 1.000000
@@ -1639,7 +1639,7 @@ file | d5/d5/d2/d0/d1/d1/f2.md | BlockRect[minX=973, minZ=-1715, maxX=1013, maxZ
 file | d5/d5/d2/d0/d1/d1/f3.c | BlockRect[minX=1020, minZ=-1731, maxX=1059, maxZ=-1692] | 80 | light_blue | c | false | NONE | 1.000000
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [704 lines, 37.4 KB] | date unknown
-file | d5/d5/d2/d0/d1/d1/f4.svg | BlockRect[minX=976, minZ=-1753, maxX=1013, maxZ=-1716] | 16 | yellow | svg | false | NONE | 1.000000
+file | d5/d5/d2/d0/d1/d1/f4.svg | BlockRect[minX=976, minZ=-1753, maxX=1013, maxZ=-1716] | 16 | yellow | svg | false | IMAGE | 0.133333
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.046386 | Fresh | 4% | no edits for 2 months
  | [300×40, 33.0 KB] | Edited Oct 29, 2026
 file | d5/d5/d2/d0/d1/d1/f5.c | BlockRect[minX=1020, minZ=-1754, maxX=1042, maxZ=-1732] | 20 | light_blue | c | false | NONE | 1.000000
@@ -1765,7 +1765,7 @@ file | d5/d5/d2/d1/d4/d5/f0.c | BlockRect[minX=1249, minZ=-1208, maxX=1266, maxZ
 file | d5/d5/d2/d1/d4/d5/f1.c | BlockRect[minX=1215, minZ=-1208, maxX=1242, maxZ=-1181] | 20 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.033091 | Fresh | 3% | no edits for 1 month
  | [lines unknown, 17.8 KB] | Edited Nov 4, 2026
-file | d5/d5/d2/d1/d4/d5/f10.svg | BlockRect[minX=1249, minZ=-1190, maxX=1288, maxZ=-1151] | 16 | yellow | svg | false | NONE | 1.000000
+file | d5/d5/d2/d1/d4/d5/f10.svg | BlockRect[minX=1249, minZ=-1190, maxX=1288, maxZ=-1151] | 16 | yellow | svg | false | IMAGE | 0.133333
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.123600 | A little worn | 12% | no edits for 5 months
  | [300×40, 36.4 KB] | Edited Jul 12, 2026
 file | d5/d5/d2/d1/d4/d5/f11.c | BlockRect[minX=1225, minZ=-1180, maxX=1242, maxZ=-1163] | 96 | light_blue | c | false | NONE | 1.000000

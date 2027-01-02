@@ -239,8 +239,8 @@ bytes on other binary files'. Each player's game asks codecity.io for the ones n
 Each hangs in a frame from the building's own pack, made of blocks (`Billboards`). A frame takes the
 largest free spot on the front, clear of the door, and a front without room gets none. The
 game keeps where they are with each chunk (`CityPictures`). They are painted in large pixels, like the
-game's own paintings. Java can't read webp or video, so those show their bytes, and svg files show
-nothing. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
+game's own paintings. What Java can't read, such as an svg or a webp, is
+drawn by codecity.io (`/api/picture`). A video shows its bytes, and so does a picture nobody can draw. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
 (`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`),

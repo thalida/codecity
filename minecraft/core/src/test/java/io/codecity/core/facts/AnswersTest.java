@@ -95,7 +95,7 @@ class AnswersTest {
 
   private static String hangs(Kind kind) {
     return switch (kind) {
-      case TEXT, EMPTY, DRAWING -> "NONE";
+      case TEXT, EMPTY -> "NONE";
       case IMAGE -> "IMAGE";
       case FONT -> "LETTER";
       case VIDEO, DATA -> "BYTES";

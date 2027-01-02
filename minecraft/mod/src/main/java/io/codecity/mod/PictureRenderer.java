@@ -270,8 +270,11 @@ public final class PictureRenderer {
         try {
           Optional<byte[]> file = file(from, i.facts().path(), kind);
           if (file.isEmpty()) return Optional.empty();
-          PictureFile read = PictureFile.read(file.get());
-          return Optional.of(kind == Kind.FONT ? read.asLetter() : read);
+          if (kind == Kind.FONT) return Optional.of(PictureFile.read(file.get()).asLetter());
+          if (PictureFile.isKnown(file.get())) return Optional.of(PictureFile.read(file.get()));
+          Optional<byte[]> drawn = server.drawn(from, i.facts().path());
+          return drawn.isEmpty()
+              ? Optional.empty() : Optional.of(PictureFile.read(drawn.get()));
         } catch (LoadException | IOException e) {
           CodeCityMod.LOG.info("Showing the bytes of {}: {}", i.facts().path(), e.getMessage());
         }

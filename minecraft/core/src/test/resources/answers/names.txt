@@ -73,7 +73,7 @@ file | src-old/f4.c | BlockRect[minX=53, minZ=-261, maxX=78, maxZ=-236] | 96 | l
 file | Src2/f0.c | BlockRect[minX=-42, minZ=-333, maxX=-9, maxZ=-300] | 80 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.354242 | Worn | 35% | no edits for 2 years
  | [720 lines, 24.1 KB] | Edited Nov 1, 2024
-file | Src2/f1.svg | BlockRect[minX=-40, minZ=-295, maxX=-9, maxZ=-264] | 12 | yellow | svg | false | NONE | 1.000000
+file | Src2/f1.svg | BlockRect[minX=-40, minZ=-295, maxX=-9, maxZ=-264] | 12 | yellow | svg | false | IMAGE | 0.133333
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.117745 | A little worn | 11% | no edits for 4 months
  | [300×40, 20.6 KB] | Edited Aug 17, 2026
 file | Src2/f2.woff2 | BlockRect[minX=-66, minZ=-295, maxX=-41, maxZ=-270] | 16 | orange | font | false | LETTER | 1.000000

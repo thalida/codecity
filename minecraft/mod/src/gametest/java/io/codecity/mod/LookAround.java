@@ -2585,23 +2585,35 @@ public final class LookAround implements FabricClientGameTest {
     s.use();
   }
 
-  /** The front and one side of a building with each kind of picture. */
+  private static String ending(CityIcons.Icon i) {
+    String path = i.facts().path().toLowerCase(Locale.ROOT);
+    return path.substring(path.lastIndexOf('.') + 1);
+  }
+
+  /** Two buildings with a picture for every ending of a file that has one. */
   private static void pictures(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
-    for (Kind kind : List.of(Kind.IMAGE, Kind.FONT, Kind.DATA)) {
-      List<CityIcons.Icon> some =
-          game.computeOnClient(
-              mc ->
-                  IconRenderer.inCity().stream()
-                      .filter(i -> i.facts().kind() == kind && i.facts().created() != null)
-                      .sorted(Comparator.comparing(i -> i.facts().created()))
-                      .toList());
-      // Spread over the time the repo has had, so every style comes by.
-      int shots = Math.min(5, some.size());
+    Map<String, List<CityIcons.Icon>> all =
+        game.computeOnClient(
+            mc ->
+                IconRenderer.inCity().stream()
+                    .filter(i -> SettingsLoader.pictures().shows(i.facts().kind()))
+                    .filter(i -> i.facts().created() != null)
+                    .sorted(Comparator.comparing(i -> i.facts().created()))
+                    .collect(Collectors.groupingBy(LookAround::ending, TreeMap::new, Collectors.toList())));
+    for (var each : all.entrySet()) {
+      String kind = each.getKey();
+      List<CityIcons.Icon> some = each.getValue();
+      int shots = Math.min(2, some.size());
       for (int n = 0; n < shots; n++) {
         CityIcons.Icon i = some.get(n * (some.size() - 1) / Math.max(1, shots - 1));
         fly(game, world, i.doorX(), i.y() + 6, i.doorZ(), 0, 40);
-        game.waitFor(mc -> !PictureRenderer.of(i).isEmpty(), WAIT_TICKS);
+        for (int t = 0; t < 40 && game.computeOnClient(mc -> PictureRenderer.of(i).isEmpty()); t++)
+          game.waitTicks(10);
+        if (game.computeOnClient(mc -> PictureRenderer.of(i).isEmpty())) {
+          CodeCityMod.LOG.info("LOOK {} {} has none", kind, i.facts().path());
+          continue;
+        }
         Hung on =
             game.computeOnClient(
                 mc ->

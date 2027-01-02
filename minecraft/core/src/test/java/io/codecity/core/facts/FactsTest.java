@@ -46,7 +46,7 @@ class FactsTest {
                 Scans.binary("b.png", MediaKind.IMAGE, 100, null))
             .files();
     assertEquals(0.5, files.get("a.png").hung());
-    assertEquals(Kind.DRAWING, files.get("a.SVG").kind());
+    assertEquals(Kind.IMAGE, files.get("a.SVG").kind());
     assertEquals(0.5, files.get("a.mp4").shape());
     assertEquals(1, files.get("a.mp4").hung());
     assertEquals(1, files.get("b.png").shape());

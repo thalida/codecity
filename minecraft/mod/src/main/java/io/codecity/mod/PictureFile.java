@@ -46,7 +46,14 @@ record PictureFile(BufferedImage image, As as) {
   /** Nobody has to trust a repo not to hold a picture that would fill the memory. */
   private static final long MOST_PIXELS = 1L << 28;
 
-  /** Fails if it's not a kind of picture that Java can read. */
+  /** Whether it's a kind of picture that Java can read. */
+  static boolean isKnown(byte[] file) throws IOException {
+    try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(file))) {
+      return ImageIO.getImageReaders(in).hasNext();
+    }
+  }
+
+  /** Fails if it isn't one that Java can read. */
   static PictureFile read(byte[] file) throws IOException {
     try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(file))) {
       Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
