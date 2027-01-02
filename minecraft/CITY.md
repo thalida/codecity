@@ -189,7 +189,8 @@ These are yours, from before this page or from 2027-01-02, but for what is marke
   buildings, and has an outline no other has.
 - **It makes sense from the inside out.** Every floor shows on the outside, by a line or a gap, and balconies line up with the
   floors. A floor stands for some of the file's lines, so you can count them. To build: checked only in Aetherpunk's redrawn ones.
-- **You never see inside.** Behind the glass is light and then black, and windows are never boarded up.
+- **You never see inside.** Behind the glass is light and then black, and windows are never boarded up. Full glass instead of a pane wherever a
+  pane would cover only half its light, as at a corner (Yours, 2027-01-02; to build).
 - **The file's color** is on its walls and glass, one of 11, easy to see new and worn.
 - **You can tell the front:** the back is plain, and the sides are a little plainer than the front.
 - **A chimney shows its smoke** and never its fire.

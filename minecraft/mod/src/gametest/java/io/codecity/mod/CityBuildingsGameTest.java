@@ -36,6 +36,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -220,6 +221,48 @@ public class CityBuildingsGameTest {
             }
           }
     t.succeed();
+  }
+
+  /** A pane with nothing to reach on one side is only half as wide, and its light shows beside it. */
+  @GameTest
+  public void everyPaneCoversItsLight(GameTestHelper t) {
+    Builder builder = new Builder(t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK));
+    Map<String, String> half = new TreeMap<>();
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (int plot = 8; plot <= WIDEST; plot += 5)
+          for (int floors = 2; floors <= TALLEST; floors *= 2) {
+            Wanted w = new Wanted(plot, floors, "red", 0, plot + floors);
+            for (String name : pack.fitting(w)) {
+              var blocks = pack.make(w, name, pack.palette(plot + floors, 0), builder).blocks();
+              blocks.forEach(
+                  (p, lit) -> {
+                    if (!lit.is(Blocks.PEARLESCENT_FROGLIGHT)) return;
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                      BlockPos pane = p.relative(d);
+                      if (!isPane(blocks.get(pane))) continue;
+                      if (!reaches(blocks, pane, d.getClockWise())
+                          || !reaches(blocks, pane, d.getCounterClockWise()))
+                        half.putIfAbsent(pack.draft().name() + " " + name, w + " at " + pane);
+                    }
+                  });
+            }
+          }
+    t.assertTrue(half.isEmpty(), "half a pane in " + half);
+    t.succeed();
+  }
+
+  private static boolean isPane(BlockState s) {
+    return s != null && s.is(Blocks.STAINED_GLASS_PANE.red());
+  }
+
+  /** Whether a pane joins what is beside it on this side, as the game decides it. */
+  private static boolean reaches(Map<BlockPos, BlockState> blocks, BlockPos pane, Direction side) {
+    BlockState s = blocks.get(pane.relative(side));
+    return s != null
+        && ((IronBarsBlock) Blocks.STAINED_GLASS_PANE.red())
+            .attachsTo(
+                s, s.isFaceSturdy(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, side.getOpposite()));
   }
 
   private static boolean isGlass(BlockState s) {

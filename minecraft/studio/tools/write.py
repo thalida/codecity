@@ -84,7 +84,11 @@ def windows(B,M,grow):
         if c in M: M[k]=M[c]
     hidden=(rooms|hidden_())-flush-back
     for k in hidden: B[k]=BACK; M.pop(k,None)
-    return (len(panes),'panes',len(back)+len(flush),'lights',len(blind),'closed',len(hidden),'black'),out
+    # A pane with nothing beside it is only half as wide, so its light would show: there it is a whole block.
+    holds=lambda c,d:full(c) or c in B and (any(p in B[c] for p in('stained_glass','_bars','type=double')) or B[c].split('[')[0].endswith('_wall') or covers(B[c],d))
+    half={k for k in panes if M.get(k)=='window' and B[k].endswith('_pane') and any(M.get((k[0]+a,k[1],k[2]+c))=='window light' and not all(holds((k[0]+d,k[1],k[2]+b),(d,0,b)) for d,b in((c,a),(-c,-a))) for a,_,c in SIDES if a or c)}
+    for k in half: B[k]=f'minecraft:{GLASS}'
+    return (len(panes),'panes',len(back)+len(flush),'lights',len(blind),'closed',len(half),'widened',len(hidden),'black'),out
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""
     return (int.from_bytes(hashlib.md5(repr(k).encode()).digest()[:4],'big')+1)/2**32
