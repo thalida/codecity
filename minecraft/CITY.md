@@ -230,15 +230,16 @@ All gates and Aetherpunk's `towers`, `towers_slim`, `blade` and `vine_wall` are 
 
 ## Getting in, and what can happen to you
 
-| What                                                                           | How                                                                    | Who decided                                    |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------- |
-| Getting in                                                                     | from the atlas in the lobby. The portal by the gem leads back          | Yours                                          |
-| When a city is built again                                                     | when you pick it in the atlas and nobody is there                      | Yours                                          |
-| Nothing hurts you, no hunger                                                   | unless a setting or a command says so                                  | Yours                                          |
-| You get wings, a rocket and a map                                              |                                                                        | Yours                                          |
-| You keep your things, no fire or vines spread, no phantoms, patrols or traders |                                                                        | The first three are yours, the last three mine |
-| The edge                                                                       | an invisible wall 48 blocks out. Falling takes you to the lobby unhurt | Yours                                          |
-| When a part of the mod breaks                                                  | it stays off until Minecraft restarts, and nobody is told              | Mine                                           |
+| What                                                                           | How                                                                                                | Who decided                                                              |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Getting in                                                                     | from the atlas in the lobby. The portal by the gem leads back                                      | Yours                                                                    |
+| On arrival                                                                     | the city's name on your screen, looking as it does in the sky, and a short wash of the gem's light | The name is yours, 2026-12-28. The light and how long both take are mine |
+| When a city is built again                                                     | when you pick it in the atlas and nobody is there                                                  | Yours                                                                    |
+| Nothing hurts you, no hunger                                                   | unless a setting or a command says so                                                              | Yours                                                                    |
+| You get wings, a rocket and a map                                              |                                                                                                    | Yours                                                                    |
+| You keep your things, no fire or vines spread, no phantoms, patrols or traders |                                                                                                    | The first three are yours, the last three mine                           |
+| The edge                                                                       | an invisible wall 48 blocks out. Falling takes you to the lobby unhurt                             | Yours                                                                    |
+| When a part of the mod breaks                                                  | it stays off until Minecraft restarts, and nobody is told                                          | Mine                                                                     |
 
 ## What the city leaves out
 
