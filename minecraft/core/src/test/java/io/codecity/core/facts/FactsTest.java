@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.codecity.core.Scans;
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.scan.Author;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.FileNode;

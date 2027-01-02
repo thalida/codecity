@@ -2,9 +2,9 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.facts.CommitFacts;
 import io.codecity.core.facts.Landmark;
+import io.codecity.core.facts.Says;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
@@ -356,17 +356,17 @@ final class MapScreen extends Screen {
     CityIcons.Icon of =
         icons.icons().stream().filter(i -> i.base().equals(at)).findFirst().orElse(null);
     if (of == null) return new Place("File", "", List.of(), List.of(), at, null, List.of(on));
-    List<String> says = new ArrayList<>(List.of("/" + of.folder()));
-    String left = FileFacts.untouched(of.facts().edited(), FileFacts.today(), "");
+    List<String> says = new ArrayList<>(List.of(Says.place(of.facts().folder())));
+    String left = Says.untouched(of.facts().work(), icons.today(), "");
     if (left != null)
       says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
-    return new Place("File", of.file(), says, icons.findsAt(at), at, null, List.of(on));
+    return new Place("File", of.facts().name(), says, icons.findsAt(at), at, null, List.of(on));
   }
 
   /** @param at the part of it that the mouse is on */
   private static Place street(
       CityIcons icons, CityIcons.Street s, BlockRect at, List<MapView.Box> on) {
-    List<String> says = s.isMain() ? List.of() : List.of("/" + s.folder());
+    List<String> says = s.isMain() ? List.of() : List.of(Says.place(s.facts().folder()));
     return new Place(s.kind(), s.name(), says, icons.findsAt(s.road()), at, null, on);
   }
 

@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.layout.StartArea;
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;

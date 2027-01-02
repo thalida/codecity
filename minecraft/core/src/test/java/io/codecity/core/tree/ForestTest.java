@@ -103,7 +103,7 @@ class ForestTest {
   }
 
   private static BlockRect main(City c) {
-    return c.streets().stream().filter(CityStreet::root).findAny().orElseThrow().base();
+    return c.streets().stream().filter(s -> c.folder(s).isRepo()).findAny().orElseThrow().base();
   }
 
   private static BlockRect home(City c, CityTree t) {

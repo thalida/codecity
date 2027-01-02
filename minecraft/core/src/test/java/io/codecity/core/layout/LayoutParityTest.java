@@ -10,6 +10,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.Fixtures;
+import io.codecity.core.Scans;
 import io.codecity.core.scan.DirNode;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.scan.Manifest;
@@ -54,7 +55,7 @@ class LayoutParityTest {
   @Test
   void topFoldersJoinTheMainStreet() {
     // Real scans call the root ".", which no exported case does.
-    FileNode f = new FileNode("a.c", "src/a.c", ".c", 9L, 9, false, null, null, null, null, List.of(), null, null, null);
+    FileNode f = Scans.file("src/a.c", 9L, 9);
     DirNode src = new DirNode("src", "src", List.of(f), 1, 1);
     DirNode root = new DirNode("repo", ".", List.of(src), 2, 1);
     Manifest m = new Manifest(root, new RangeStat(9, 9), new RangeStat(9, 9), null, List.of(), List.of());

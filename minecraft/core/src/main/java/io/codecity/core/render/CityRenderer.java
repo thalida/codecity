@@ -1,8 +1,12 @@
 package io.codecity.core.render;
 
+import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.city.ColorStep;
+import io.codecity.core.city.WearWords;
+import io.codecity.core.facts.FileFacts;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.CityTree;
 import java.util.ArrayList;
@@ -244,8 +248,14 @@ public final class CityRenderer {
     int[] heights = ground(chunk, here, out);
     trees.draw(chunk, heights, this::foot, out);
     for (CityBuilding b : here.buildings) {
-      if (!b.lot() && b.base().overlaps(chunk) && box.test(b)) building(b, chunk, out);
+      if (!city.file(b).isEmpty() && b.base().overlaps(chunk) && box.test(b))
+        building(b, chunk, out);
     }
+  }
+
+  /** The rough shape that stands in when no pack can make a building for a file. */
+  static String wall(FileFacts f) {
+    return BuildingColors.ofFamily(f.color(), ColorStep.of(WearWords.of(f.work().wear())));
   }
 
   /** How high the ground is where a tree stands, which may be in a chunk that isn't there yet. */
@@ -290,7 +300,8 @@ public final class CityRenderer {
     }
     fill(top, chunk, city.plaza(), PLAZA);
     for (CityStreet s : here.streets) fill(top, chunk, s.base(), ROAD);
-    for (CityBuilding b : here.buildings) if (b.lot() && box.test(b)) fill(top, chunk, b.base(), LOT);
+    for (CityBuilding b : here.buildings)
+      if (city.file(b).isEmpty() && box.test(b)) fill(top, chunk, b.base(), LOT);
 
     Set<BlockRect> built = built(chunk);
     boolean open = Arrays.stream(top).anyMatch(Objects::isNull);
@@ -431,7 +442,8 @@ public final class CityRenderer {
   }
 
   /** A rough shape in the file's color behind barriers, the same in every style. */
-  private static void building(CityBuilding b, BlockRect chunk, BlockSink out) {
+  private void building(CityBuilding b, BlockRect chunk, BlockSink out) {
+    String wall = wall(city.file(b));
     BlockRect base = b.base();
     BlockRect shape = base.grow(-BARRIER_ROOM);
     int maxX = Math.min(base.maxX(), chunk.maxX());
@@ -442,8 +454,8 @@ public final class CityRenderer {
           for (int y = 1; y <= BARRIER_HEIGHT; y++)
             out.set(x, y, z, BARRIER.get(Math.floorMod(x + y + z, BARRIER.size())));
         if (!shape.contains(x, z)) continue;
-        if (edge(shape, x, z)) for (int y = 1; y < b.height(); y++) out.set(x, y, z, b.wall());
-        out.set(x, b.height(), z, b.wall());
+        if (edge(shape, x, z)) for (int y = 1; y < b.height(); y++) out.set(x, y, z, wall);
+        out.set(x, b.height(), z, wall);
       }
     }
   }

@@ -16,6 +16,11 @@ public record FileFacts(
     return RepoPath.name(path);
   }
 
+  /** Whether nothing is in it, so it has no building. */
+  public boolean isEmpty() {
+    return kind == Kind.EMPTY;
+  }
+
   /** The folder it is in. */
   public String folder() {
     return RepoPath.above(path);

@@ -1,13 +1,14 @@
 package io.codecity.editor;
 
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
-import io.codecity.core.city.FolderFacts;
-import io.codecity.core.city.Picture;
-import io.codecity.core.city.Wear;
+import io.codecity.core.facts.Eras;
+import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.FolderFacts;
+import io.codecity.core.facts.Kind;
 import io.codecity.core.facts.RepoPath;
+import io.codecity.core.facts.Says;
+import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Badge;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
@@ -38,7 +39,7 @@ final class PreviewTab extends EditorScreen.Tab {
   /** What was asked for, so it's only built again when that changes. */
   private record Asked(
       PackState pack, Use use, Wanted file, BuildingPack.Ground ground, String building,
-      String palette, int part, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
+      String palette, double part, Optional<Workshop.OnWalls> picture, PictureSettings as) {}
 
   /** @param year one of each month, or else one of each age */
   private record AskedTrees(TreeLook look, Month month) {}
@@ -58,21 +59,30 @@ final class PreviewTab extends EditorScreen.Tab {
   private static int tall = 50;
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
-  private static int part = (int) Eras.MIDDLE;
+  private static int part = 50;
   private static long file;
-  private static Picture picture = Picture.NONE;
+  /** What it is made of, which decides what hangs on its walls. */
+  private static Kind hangs = Kind.TEXT;
+  private static final List<Kind> KINDS =
+      List.of(Kind.TEXT, Kind.IMAGE, Kind.FONT, Kind.DATA);
   /** Whether it glows as it does for someone looking at it. */
   private static boolean looked;
   /** Which light was asked for in which pack, until another one is opened. */
   private static Lit lit;
 
-  /** What the card says about a made-up file, which is as worn and as far as what's shown. */
+  /** A made-up file or folder that is as worn and as far as what's shown. */
+  private Work work() {
+    Eras styles = eras().eras();
+    return Work.sample(
+        styles, Math.min(badge().at(), styles.from().size() - 1), 1 - part / 100.0, age / 100.0,
+        SettingsLoader.worldPalette().aging(), Says.today());
+  }
+
   private FileFacts facts() {
-    long edited =
-        FileFacts.today().toEpochDay() - Math.round(Wear.alone(age, SettingsLoader.worldPalette()));
-    Eras eras = eras().eras();
-    int weeks = eras.edits(Math.min(badge().at(), eras.from().size() - 1), part);
-    return new FileFacts(120, 4096L, null, null, edited, edited, weeks, weeks, picture);
+    String icon = FileIcons.example(color, SettingsLoader.worldPalette(), file);
+    Work work = work();
+    return new FileFacts(
+        path(icon), hangs, icon, color, 4096L, 120, null, null, work.edited(), work);
   }
 
   /** The repo the pictures to try are from, and where they are in it. It has no font. */
@@ -112,15 +122,13 @@ final class PreviewTab extends EditorScreen.Tab {
     if (made() == null || made().use() != Use.BUILDING) return List.of();
     Vec3 top = made().top();
     Vec3 door = made().door();
-    String name = FileIcons.example(color, SettingsLoader.worldPalette(), file);
     AABB on = Look.around(made().plot());
     return List.of(
         new CityIcons.Icon(
-            (float) top.x, (float) top.y, (float) top.z, name, color,
-            path(name),
+            (float) top.x, (float) top.y, (float) top.z,
             (float) door.x, (float) door.y, (float) door.z,
             new BlockRect((int) on.minX, (int) on.minZ, (int) on.maxX, (int) on.maxZ), facts(),
-            age, badge(), true));
+            badge(), true));
   }
 
   /** Every pack open here that cities use, as in a city that has them all. */
@@ -145,16 +153,16 @@ final class PreviewTab extends EditorScreen.Tab {
   }
 
   private static String path(String name) {
-    return switch (picture) {
-      case NONE -> "src/app/" + name + ".example";
+    return switch (hangs) {
       case IMAGE -> IMAGE;
-      case LETTER -> FONT;
-      case BYTES -> BYTES;
+      case FONT -> FONT;
+      case DATA -> BYTES;
+      default -> "src/app/" + name + ".example";
     };
   }
 
   PictureRenderer.More pictures() {
-    return new PictureRenderer.More(picture == Picture.LETTER ? FONT_REPO : REPO, icon());
+    return new PictureRenderer.More(hangs == Kind.FONT ? FONT_REPO : REPO, icon());
   }
 
   /** Over the street's own entrance, or out on the narrowest street in front of a plot. */
@@ -167,20 +175,18 @@ final class PreviewTab extends EditorScreen.Tab {
       return List.of(
           new CityIcons.Street(
               (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(),
-              main ? REPO : "src", main ? REPO : "app", 0, main ? RepoPath.TOP : FOLDER,
+              main ? REPO : "app", 0,
               Grounds.of(road(plot.minX, plot.minZ, plot.maxX, plot.maxZ)), (float) plot.minY + 1,
-              folder(), ui.draft().air(),
-              new CityIcons.Looks(badge(), facts().edits(), age)));
+              folder(main), ui.draft().air(), badge()));
     }
     if (made().use() != Use.BUILDING) return List.of();
     float width = Look.blocks(SettingsLoader.worldLayout().tiers().getFirst().width());
     return List.of(
         new CityIcons.Street(
             (float) plot.getCenter().x, (float) plot.minY + 1, (float) plot.maxZ + width / 2,
-            width, 0, "src", "src", 0, FOLDER,
-            Grounds.of(road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width)), (float) plot.minY + 1,
-            folder(), ui.draft().air(),
-            new CityIcons.Looks(badge(), facts().edits(), age)));
+            width, 0, "src", 0,
+            Grounds.of(road(plot.minX, plot.maxZ, plot.maxX, plot.maxZ + width)),
+            (float) plot.minY + 1, folder(false), ui.draft().air(), badge()));
   }
 
   private static boolean isRoad(Use use) {
@@ -206,9 +212,11 @@ final class PreviewTab extends EditorScreen.Tab {
     return new BlockRect((int) minX, (int) minZ, (int) maxX, (int) maxZ);
   }
 
-  private FolderFacts folder() {
-    FileFacts of = facts();
-    return new FolderFacts(age, of.edited(), of.edited(), 24, 3);
+  /** @param main whether it is the repo itself */
+  private FolderFacts folder(boolean main) {
+    return new FolderFacts(
+        main ? RepoPath.TOP : FOLDER, main ? REPO : RepoPath.name(FOLDER), main ? 0 : 2, 27, 24, 3,
+        24, work());
   }
 
   @Override
@@ -247,7 +255,8 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** As worn and with a gate as high as a street with this card has in a city. */
   private BuildingPack.Ground ground() {
-    return new BuildingPack.Ground(wide, deep, age, file, use == Use.STREET ? tall / 100.0 : null);
+    return new BuildingPack.Ground(
+        wide, deep, age / 100.0, file, use == Use.STREET ? tall / 100.0 : null);
   }
 
   /** Builds what's asked for, inside the sizes CodeCity gives files now. */
@@ -265,10 +274,10 @@ final class PreviewTab extends EditorScreen.Tab {
     PictureSettings as = SettingsLoader.pictures();
     Asked now =
         new Asked(
-            s, use, new Wanted(plot, floors, color, age, file),
-            ground(), building, palette, part,
-            Optional.of(new Workshop.OnWalls(path(""), facts().shape()))
-                .filter(p -> as.shows(picture)),
+            s, use, new Wanted(plot, floors, color, age / 100.0, file),
+            ground(), building, palette, 1 - part / 100.0,
+            Optional.of(new Workshop.OnWalls(path(""), facts().hung()))
+                .filter(p -> as.shows(hangs)),
             as);
     if (now.equals(asked)) return;
     asked = now;
@@ -358,31 +367,31 @@ final class PreviewTab extends EditorScreen.Tab {
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(
-          ui.g, i, eras(), new FileCard.Front(90), ui.middle() + 6, EditorScreen.TOP + 6,
-          room - 12);
+          ui.g, i, eras(), Says.today(), new FileCard.Front(90), ui.middle() + 6,
+          EditorScreen.TOP + 6, room - 12);
     if (made() != null && isRoad(made().use()))
       for (CityIcons.Street i : street())
         FileCard.draw(
-            ui.g, i, eras(), ui.middle() + 6, EditorScreen.TOP + 6, room - 12);
+            ui.g, i, eras(), Says.today(), ui.middle() + 6, EditorScreen.TOP + 6, room - 12);
   }
 
   /** What kind of file it is, for what hangs on its walls. */
   private int pictures(int x, int top, int w) {
     int y = ui.heading("On its walls", x + 1, top);
     int gap = 4;
-    int step = (w + gap) / Picture.values().length;
-    for (Picture p : Picture.values()) {
+    int step = (w + gap) / KINDS.size();
+    for (Kind p : KINDS) {
       String says =
           switch (p) {
-            case NONE -> "Nothing";
             case IMAGE -> "Picture";
-            case LETTER -> "Font";
-            case BYTES -> "Bytes";
+            case FONT -> "Font";
+            case DATA -> "Bytes";
+            default -> "Nothing";
           };
       ui.button(
-          says, x + p.ordinal() * step, y, step - gap,
-          p == picture ? Ui.Style.ON : Ui.Style.PLAIN,
-          () -> picture = p);
+          says, x + KINDS.indexOf(p) * step, y, step - gap,
+          p == hangs ? Ui.Style.ON : Ui.Style.PLAIN,
+          () -> hangs = p);
     }
     return y + 22;
   }

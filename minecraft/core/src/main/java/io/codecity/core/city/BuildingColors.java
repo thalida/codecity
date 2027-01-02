@@ -7,11 +7,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,23 +68,6 @@ public final class BuildingColors {
   public static int ofIcon(String family) {
     var about = FAMILIES.get(NAMES.indexOf(family)).getAsJsonObject();
     return Integer.parseInt(about.get("icon").getAsString().substring(1), 16);
-  }
-
-  // UTC, so everyone on every server sees the same city.
-  static Long day(String iso) {
-    Instant t = date(iso);
-    return t == null ? null : LocalDate.ofInstant(t, ZoneOffset.UTC).toEpochDay();
-  }
-
-  static Instant date(String iso) {
-    if (iso == null) return null;
-    try {
-      return iso.length() == 10
-          ? LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant()
-          : OffsetDateTime.parse(iso).toInstant();
-    } catch (DateTimeParseException e) {
-      return null;
-    }
   }
 
   private static String[][] blocks() {

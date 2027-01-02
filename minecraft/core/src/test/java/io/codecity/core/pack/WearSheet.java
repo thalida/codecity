@@ -51,7 +51,7 @@ class WearSheet {
   private static void add(
       List<String> out, PackDraft pack, String palette, String name, String label, String color) {
     for (int age = 0; age <= 100; age += STEP) {
-      Palette now = new Palette(pack, palette, color, age);
+      Palette now = new Palette(pack, palette, color, age / 100.0);
       for (boolean exposed : new boolean[] {false, true}) {
         Map<String, Integer> blocks = new TreeMap<>();
         int side = age == 100 && !exposed ? RUIN_SIDE : SIDE;

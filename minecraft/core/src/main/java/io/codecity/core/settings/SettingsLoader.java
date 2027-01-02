@@ -137,22 +137,22 @@ public final class SettingsLoader {
     return number(world, "START_GEM", "SHADED");
   }
 
-  /** From how worn on something is called a little worn. Its wear shows before that. */
+  /** From which wear on, from 0 to 1, something is a little worn. Its wear shows before that. */
   public static double littleWornFrom() {
-    return number(world, "WEAR", "LIGHT");
+    return number(world, "WEAR", "LIGHT") / 100;
   }
 
   /** From how worn on something is called worn, and can have holes. */
   public static double wornFrom() {
-    return number(world, "WEAR", "WORN");
+    return number(world, "WEAR", "WORN") / 100;
   }
 
   public static double veryWornFrom() {
-    return number(world, "WEAR", "OLD");
+    return number(world, "WEAR", "OLD") / 100;
   }
 
   public static double wornWithoutDate() {
-    return number(world, "WEAR", "UNDATED");
+    return number(world, "WEAR", "UNDATED") / 100;
   }
 
   /** How ruined a full ruin is, from 0, nothing ever falls, to 1, all of it has. */

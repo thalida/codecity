@@ -1,17 +1,14 @@
 package io.codecity.studio;
 
-import io.codecity.core.layout.BuildingSize;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockGrid;
-import io.codecity.core.scan.FileNode;
-import io.codecity.core.scan.MediaKind;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building;
+import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.BuildingPack.Wanted;
-import io.codecity.mod.pack.BuildingPack;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -67,8 +64,8 @@ public class GrowPlots {
         long number = j.length > 7 ? Long.parseLong(j[7]) : 7;
         Wanted file =
             new Wanted(
-                Integer.parseInt(j[3]), Integer.parseInt(j[2]), j[5], Integer.parseInt(j[4]),
-                number);
+                Integer.parseInt(j[3]), Integer.parseInt(j[2]), j[5],
+                Integer.parseInt(j[4]) / 100.0, number);
         Optional<String> palette = j.length > 7 ? palette(pack, file) : Optional.of(j[6]);
         if (!pack.fitting(file).contains(j[1])) {
           bad.add(job + " does not fit, only " + fits(pack, j[1]));
@@ -77,7 +74,7 @@ public class GrowPlots {
         Made made = pack.make(file, j[1], palette, builder);
         save(t.getLevel(), made, file.plot(), Path.of(j[0]));
         Wanted young = new Wanted(file.plot(), file.floors(), file.color(), 0, file.file());
-        Made built = file.age() == 0 ? made : pack.make(young, j[1], palette, builder);
+        Made built = file.wear() == 0 ? made : pack.make(young, j[1], palette, builder);
         Check.plot(made, built).forEach(b -> bad.add(job + ": " + b));
       }
     long notes = bad.stream().filter(b -> b.contains(": look, ")).count();
@@ -102,7 +99,7 @@ public class GrowPlots {
 
   /** One from anywhere in the era, so what only its first or last files get is looked at too. */
   private static Optional<String> palette(BuildingPack pack, Wanted w) {
-    return pack.palette(w.file(), w.file() % 101);
+    return pack.palette(w.file(), 1 - w.file() % 101 / 100.0);
   }
 
   /** The floors a building can have on each plot. */
@@ -138,7 +135,7 @@ public class GrowPlots {
         .parallelStream()
         .flatMap(
             s -> {
-              Wanted file = new Wanted(s[0], s[1], "yellow", s[2], s[0] * 100L + s[1]);
+              Wanted file = new Wanted(s[0], s[1], "yellow", s[2] / 100.0, s[0] * 100L + s[1]);
               String size =
                   " on " + s[0] + " with " + s[1] + " floors, age " + s[2] + ", file " + file.file();
               List<String> fits = pack.fitting(file);

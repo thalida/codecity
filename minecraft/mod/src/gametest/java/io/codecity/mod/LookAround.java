@@ -4,16 +4,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
-import io.codecity.core.city.FileFacts;
-import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.Kind;
 import io.codecity.core.facts.RepoPath;
+import io.codecity.core.facts.Says;
+import io.codecity.core.facts.Work;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.pack.Air;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
@@ -424,7 +426,7 @@ public final class LookAround implements FabricClientGameTest {
   /** Where the widest street off the main one leaves it. */
   private static StreetPlan crossing(City city) {
     return StreetPlan.of(city).stream()
-        .filter(p -> p.street().depth() == 1)
+        .filter(p -> city.folder(p.street()).depth() == 1)
         .max(Comparator.comparingInt(p -> p.street().width()))
         .orElseThrow();
   }
@@ -433,11 +435,12 @@ public final class LookAround implements FabricClientGameTest {
     City city = city(server);
     var blocks = server.registryAccess().lookupOrThrow(Registries.BLOCK);
     Packs packs = Packs.read(server.getResourceManager(), blocks);
-    List<CityBuilding> files = city.buildings().stream().filter(b -> !b.lot()).toList();
+    List<CityBuilding> files =
+        city.buildings().stream().filter(b -> !city.file(b).isEmpty()).toList();
     Eras eras = packs.eras();
     var byStyle =
         files.stream()
-            .collect(Collectors.groupingBy(b -> eras.style(b.facts().edits()), TreeMap::new,
+            .collect(Collectors.groupingBy(b -> city.file(b).work().style(), TreeMap::new,
                 Collectors.toList()));
     byStyle.forEach((k, v) -> CodeCityMod.LOG.info("LOOK style {} has {} files", k, v.size()));
 
@@ -497,11 +500,12 @@ public final class LookAround implements FabricClientGameTest {
     game.waitFor(mc -> CityTitle.isShown(), WAIT_TICKS);
     game.waitFor(mc -> !CityTitle.isShown(), WAIT_TICKS);
     // The one with the most room around it, or others would be in the way.
-    List<CityBuilding> all = world.getServer().computeOnServer(LookAround::city).buildings();
+    City city = world.getServer().computeOnServer(LookAround::city);
+    List<CityBuilding> all = city.buildings();
     CityIcons here = game.computeOnClient(mc -> IconRenderer.here());
     CityBuilding b =
         all.stream()
-            .filter(o -> !o.lot())
+            .filter(o -> !city.file(o).isEmpty())
             .filter(o -> !here.findsAt(o.base()).isEmpty())
             // Any higher and its middle is too far away for a card.
             .filter(o -> o.height() < SettingsLoader.fileCardDistance(false))
@@ -511,7 +515,7 @@ public final class LookAround implements FabricClientGameTest {
         game.computeOnClient(
             mc ->
                 IconRenderer.inCity().stream()
-                    .filter(i -> i.path().equals(b.path()))
+                    .filter(i -> i.facts().path().equals(b.path()))
                     .findFirst()
                     .orElseThrow());
     BlockRect r = b.base();
@@ -544,7 +548,7 @@ public final class LookAround implements FabricClientGameTest {
         game.takeScreenshot("look-card-" + from[i] + "-" + window[0]);
       }
       CityIcons.Icon seen = game.computeOnClient(mc -> FileCard.file());
-      String path = seen == null ? "nothing" : seen.path();
+      String path = seen == null ? "nothing" : seen.facts().path();
       CodeCityMod.LOG.info("LOOK card from the {}: {}", from[i], path);
       // A tree that stands in between has a card of its own.
       if (seen != null && !path.equals(b.path()))
@@ -813,7 +817,7 @@ public final class LookAround implements FabricClientGameTest {
     Map<BlockPos, BlockState> all = new HashMap<>();
     int x = 0;
     for (int[] road : each) {
-      Ground ground = new Ground(road[0], 24, 20, road[1], road[1] / 100.0);
+      Ground ground = new Ground(road[0], 24, 0.2, road[1], road[1] / 100.0);
       BlockPos corner = new BlockPos(x, HIGH + 1, -24);
       pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
           .blocks()
@@ -900,11 +904,11 @@ public final class LookAround implements FabricClientGameTest {
     Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
     Map<BlockPos, BlockState> all = new HashMap<>();
     int x = 0;
-    var any = new BuildingPack.Wanted(plot, floors, color, age, 1);
+    var any = new BuildingPack.Wanted(plot, floors, color, age / 100.0, 1);
     for (String name : pack.fitting(any)) {
       CodeCityMod.LOG.info("LOOK house {}-{}-{}: {}", plot, floors, style, name);
       BlockPos corner = new BlockPos(x, HIGH + 1, 0);
-      pack.make(any, name, pack.palette(x, 50), builder)
+      pack.make(any, name, pack.palette(x, Eras.MIDDLE), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += plot + 3;
@@ -932,7 +936,7 @@ public final class LookAround implements FabricClientGameTest {
     for (CityTree t : city.trees())
       CodeCityMod.LOG.info(
           "LOOK tree {} {} {} {} in {}", t.x(), t.z(), t.width(), t.grown(),
-          city.facts().commits().get(t.commit()).folder());
+          city.commit(t).folder());
     for (int season = 0; season < 4; season++) {
       int which = season;
       List<CityTree> some = city.trees().stream().filter(t -> season(t) == which).toList();
@@ -974,14 +978,14 @@ public final class LookAround implements FabricClientGameTest {
           for (CityIcons.Icon i : IconRenderer.inCity()) {
             BlockRect r = i.base();
             var chunks = mc.level.getChunkSource();
-            if (i.facts().edited() == null || !chunks.hasChunk(r.minX() >> 4, r.minZ() >> 4))
+            if (i.facts().work().edited() == null || !chunks.hasChunk(r.minX() >> 4, r.minZ() >> 4))
               continue;
             int webs = 0;
             for (BlockPos at :
                 BlockPos.betweenClosed(
                     r.minX(), (int) Math.floor(i.doorY()), r.minZ(), r.maxX(), (int) Math.ceil(i.y()), r.maxZ()))
               if (mc.level.getBlockState(at).is(Blocks.COBWEB)) webs++;
-            long years = (LocalDate.now().toEpochDay() - i.facts().edited()) / 365;
+            long years = (LocalDate.now().toEpochDay() - i.facts().work().edited()) / 365;
             found.computeIfAbsent(years, y -> new ArrayList<>()).add(webs);
           }
           found.forEach(
@@ -1013,7 +1017,11 @@ public final class LookAround implements FabricClientGameTest {
 
   /** Who made the commit of a tree. */
   private static List<String> people(City city, CityTree t) {
-    return city.facts().commits().get(t.commit()).people();
+    return city.commit(t).people();
+  }
+
+  private static double wear(City city, StreetPlan p) {
+    return city.folder(p.street()).work().wear();
   }
 
   /** A city's trees, those that most people made first. */
@@ -1237,7 +1245,7 @@ public final class LookAround implements FabricClientGameTest {
     webs(game);
     CityBuilding small =
         city.buildings().stream()
-            .filter(b -> !b.lot())
+            .filter(b -> !city.file(b).isEmpty())
             .min(Comparator.comparingInt(CityBuilding::height))
             .orElseThrow();
     double x = (small.base().minX() + small.base().maxX()) / 2.0;
@@ -1284,7 +1292,8 @@ public final class LookAround implements FabricClientGameTest {
               mc ->
                   IconRenderer.inCity().stream()
                       .filter(o -> o.badge().at() == era && !o.badge().era().isEmpty())
-                      .max(Comparator.comparingDouble(CityIcons.Icon::age)).orElse(null));
+                      .max(Comparator.comparingDouble(o -> o.facts().work().wear()))
+                      .orElse(null));
       if (one == null) continue;
       Vec3 way = new Vec3(one.doorX(), one.doorY(), one.doorZ());
       Vec3 in =
@@ -1292,7 +1301,8 @@ public final class LookAround implements FabricClientGameTest {
               (one.base().minX() + one.base().maxX()) / 2.0, one.doorY() + 2,
               (one.base().minZ() + one.base().maxZ()) / 2.0);
       look(game, world, way.add(way.subtract(in).multiply(1, 0, 1).normalize().scale(4)), in);
-      CodeCityMod.LOG.info("LOOK era {}: {} edits, {} worn", i, one.facts().edits(), one.age());
+      CodeCityMod.LOG.info("LOOK era {}: {} edits, {} worn", i, one.facts().work().weeks(),
+          one.facts().work().wear());
       pointed(game, "era-" + i, FileCard::file);
     }
     for (int turn = 0; turn < 3; turn++) {
@@ -1321,7 +1331,7 @@ public final class LookAround implements FabricClientGameTest {
         game.computeOnClient(
             mc ->
                 IconRenderer.inCity().stream()
-                    .max(Comparator.comparingInt(i -> i.path().length())).orElseThrow());
+                    .max(Comparator.comparingInt(i -> i.facts().path().length())).orElseThrow());
     Vec3 deepDoor = new Vec3(deepest.doorX(), deepest.doorY(), deepest.doorZ());
     Vec3 deepMiddle =
         new Vec3(
@@ -1336,8 +1346,9 @@ public final class LookAround implements FabricClientGameTest {
         game.computeOnClient(
             mc ->
                 IconRenderer.inCity().stream()
-                    .filter(i -> i.facts().edited() != null && i.base().area() > 200 && i.y() < 40)
-                    .sorted(Comparator.comparingLong(i -> i.facts().edited()))
+                    .filter(i -> i.facts().work().edited() != null)
+                    .filter(i -> i.base().area() > 200 && i.y() < 40)
+                    .sorted(Comparator.comparingLong(i -> i.facts().work().edited()))
                     .limit(2).toList());
     for (int i = 0; i < oldest.size(); i++) {
       CityIcons.Icon old = oldest.get(i);
@@ -1363,7 +1374,7 @@ public final class LookAround implements FabricClientGameTest {
       pointed(game, "old-bare-" + i, FileCard::file);
     }
     city.buildings().stream()
-        .filter(CityBuilding::lot)
+        .filter(b -> city.file(b).isEmpty())
         .findFirst()
         .ifPresent(
             lot -> {
@@ -1637,7 +1648,7 @@ public final class LookAround implements FabricClientGameTest {
     BuildingPack pack = packs(server).styles().get(style).getFirst();
     int plazaWide = (int) SettingsLoader.worldPlaza().width() / 4;
     int plazaDeep = (int) SettingsLoader.worldPlaza().depth() / 4;
-    double age = 50;
+    double age = 0.5;
     Ground open = new Ground(plazaWide, plazaDeep, age, style);
     Ground road = new Ground(wide, 40, age, style);
     Map<BlockPos, BlockState> all = new HashMap<>();
@@ -1772,7 +1783,7 @@ public final class LookAround implements FabricClientGameTest {
     Map<BlockPos, BlockState> all = new HashMap<>();
     int x = 0;
     for (int age : ages) {
-      var w = new BuildingPack.Wanted(plot, floors, "red", age, 7);
+      var w = new BuildingPack.Wanted(plot, floors, "red", age / 100.0, 7);
       String name = pack.fitting(w).stream().sorted().findFirst().orElseThrow();
       BlockPos corner = new BlockPos(x, HIGH + 1, 0);
       pack.make(w, name, pack.palette(7, Eras.MIDDLE), builder)
@@ -1794,7 +1805,8 @@ public final class LookAround implements FabricClientGameTest {
     int x = 0;
     for (int age : ages) {
       BlockPos corner = new BlockPos(x, HIGH + 1, -34);
-      pack.lay("street", new Ground(wide, 34, age, 3), pack.palette(3, Eras.MIDDLE), builder)
+      Ground ground = new Ground(wide, 34, age / 100.0, 3);
+      pack.lay("street", ground, pack.palette(3, Eras.MIDDLE), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += wide + 2;
@@ -1818,7 +1830,7 @@ public final class LookAround implements FabricClientGameTest {
       Building piece = pack.buildings().get(sizes.get(i));
       int wide = piece.size().getX();
       int deep = Math.max(least, piece.size().getZ());
-      Ground ground = new Ground(wide, deep, age, i);
+      Ground ground = new Ground(wide, deep, age / 100, i);
       BlockPos corner = new BlockPos(x, HIGH + 1, back - deep);
       pack.lay(sizes.get(i), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
           .blocks()
@@ -1840,8 +1852,10 @@ public final class LookAround implements FabricClientGameTest {
     Map<String, Integer> done = new HashMap<>();
     Map<String, List<String>> wrong = new TreeMap<>();
     for (CityStreets.Entrance e : all) {
-      double age = e.street().facts().age();
-      String kind = "era " + e.style() + (age < 33 ? " new" : age < 66 ? " worn" : " old");
+      double age = 100 * e.facts().work().wear();
+      String kind =
+          "era " + e.facts().work().style()
+              + (age < 33 ? " new" : age < 66 ? " worn" : " old");
       if (done.merge(kind + e.street().street().width(), 1, Integer::sum) > 6) continue;
       world.getServer().runOnServer(s -> check(player(s).level(), e, kind, wrong));
     }
@@ -1942,7 +1956,7 @@ public final class LookAround implements FabricClientGameTest {
             .filter(p -> p.from() != null && length(p) > 40)
             .collect(Collectors.groupingBy(p -> p.street().width(), TreeMap::new,
                 Collectors.toList()));
-    Comparator<StreetPlan> byAge = Comparator.comparingDouble(p -> p.facts().age());
+    Comparator<StreetPlan> byAge = Comparator.comparingDouble(p -> wear(city, p));
     byWidth.forEach(
         (width, plans) -> {
           StreetPlan fresh = Collections.min(plans, byAge);
@@ -2040,9 +2054,9 @@ public final class LookAround implements FabricClientGameTest {
         game.computeOnClient(
             mc ->
                 IconRenderer.inCity().stream()
-                    .max(Comparator.comparingInt(i -> i.file().length()))
+                    .max(Comparator.comparingInt(i -> i.facts().name().length()))
                     .orElseThrow());
-    CodeCityMod.LOG.info("LOOK text at {}", file.path());
+    CodeCityMod.LOG.info("LOOK text at {}", file.facts().path());
     double aside = file.doorX() - file.x();
     double ahead = file.doorZ() - file.z();
     boolean alongX = Math.abs(aside) > Math.abs(ahead);
@@ -2079,8 +2093,9 @@ public final class LookAround implements FabricClientGameTest {
         game.computeOnClient(
             mc ->
                 IconRenderer.inCity().stream()
-                    .filter(i -> i.base().maxX() - i.base().minX() < 14 && i.facts().edited() != null)
-                    .sorted(Comparator.comparingLong(i -> i.facts().edited()))
+                    .filter(i -> i.base().maxX() - i.base().minX() < 14)
+                    .filter(i -> i.facts().work().edited() != null)
+                    .sorted(Comparator.comparingLong(i -> i.facts().work().edited()))
                     .limit(4)
                     .toList());
     for (int i = 0; i < worn.size(); i++) {
@@ -2091,7 +2106,7 @@ public final class LookAround implements FabricClientGameTest {
       double goX = across ? Math.signum(wayX) : 0;
       double goZ = across ? 0 : Math.signum(wayZ);
       int back = (int) Math.round(Math.toDegrees(Math.atan2(goX, -goZ)));
-      CodeCityMod.LOG.info("LOOK worn {} at {}", i, at.path());
+      CodeCityMod.LOG.info("LOOK worn {} at {}", i, at.facts().path());
       fly(game, world, at.doorX() + 5 * goX, 1, at.doorZ() + 5 * goZ, back, -15);
       big(game, "text-worn-" + i);
     }
@@ -2472,7 +2487,7 @@ public final class LookAround implements FabricClientGameTest {
       String in = narrow.street().path() + "/";
       Optional<CityBuilding> small =
           city.buildings().stream()
-              .filter(b -> !b.lot() && b.path().startsWith(in))
+              .filter(b -> !city.file(b).isEmpty() && b.path().startsWith(in))
               .min(Comparator.comparingInt(CityBuilding::height));
       if (small.isEmpty()) continue;
       stand(game, world, small.get());
@@ -2495,8 +2510,8 @@ public final class LookAround implements FabricClientGameTest {
         });
     CityBuilding old =
         city.buildings().stream()
-            .filter(b -> !b.lot())
-            .max(Comparator.comparingDouble(CityBuilding::age))
+            .filter(b -> !city.file(b).isEmpty())
+            .max(Comparator.comparingDouble(b -> city.file(b).work().wear()))
             .orElseThrow();
     fly(game, world, old.base().maxX() + 18, old.height() + 6, old.base().maxZ() + 18, 135, 10);
     game.waitTicks(120);
@@ -2504,9 +2519,10 @@ public final class LookAround implements FabricClientGameTest {
         world.getServer().computeOnServer(
             s ->
                 CodeCityMod.services(s).bats().homes(player(s).level()).stream()
-                    .map(b -> b.path() + " " + Math.round(b.age()))
+                    .map(b -> b.path() + " " + Math.round(100 * city.file(b).work().wear()))
                     .toList());
-    CodeCityMod.LOG.info("LOOK {} is {}, bats at {}", old.path(), old.age(), bats);
+    CodeCityMod.LOG.info(
+        "LOOK {} is {}, bats at {}", old.path(), city.file(old).work().wear(), bats);
     // Up close, since they are small and never still, and from the side away from their building.
     Vec3 home =
         new Vec3(
@@ -2570,12 +2586,12 @@ public final class LookAround implements FabricClientGameTest {
   /** The front and one side of a building with each kind of picture. */
   private static void pictures(ClientGameTestContext game, TestSingleplayerContext world) {
     game.waitFor(mc -> !IconRenderer.inCity().isEmpty(), WAIT_TICKS);
-    for (Picture kind : List.of(Picture.IMAGE, Picture.LETTER, Picture.BYTES)) {
+    for (Kind kind : List.of(Kind.IMAGE, Kind.FONT, Kind.DATA)) {
       List<CityIcons.Icon> some =
           game.computeOnClient(
               mc ->
                   IconRenderer.inCity().stream()
-                      .filter(i -> i.facts().picture() == kind && i.facts().created() != null)
+                      .filter(i -> i.facts().kind() == kind && i.facts().created() != null)
                       .sorted(Comparator.comparing(i -> i.facts().created()))
                       .toList());
       // Spread over the time the repo has had, so every style comes by.
@@ -2595,7 +2611,7 @@ public final class LookAround implements FabricClientGameTest {
         fly(game, world, from.x, from.y - 2, from.z, (int) on.out().getOpposite().toYRot(), 0);
         game.waitTicks(WAIT_TICKS / 40);
         CodeCityMod.LOG.info(
-            "LOOK {} {}: {}, {} hang nearby", kind, i.path(), i.facts().contents(),
+            "LOOK {} {}: {}, {} hang nearby", kind, i.facts().path(), Says.contents(i.facts()),
             game.computeOnClient(mc -> PictureRenderer.shown()));
         shoot(game, "picture-" + kind + n);
       }
@@ -2629,13 +2645,19 @@ public final class LookAround implements FabricClientGameTest {
       BlockPos corner = new BlockPos(i * (plot + GAP), HIGH + 1, 0);
       if (failed) {
         BlockRect base = new BlockRect(0, 0, plot, plot);
-        CityBuilding b =
-            new CityBuilding(
-                "failed", base, 8 + 8 * i, Facing.SOUTH, i == 0 ? "red" : "blue", 0, "document",
-                false, FileFacts.UNKNOWN);
+        CityBuilding b = new CityBuilding("failed", base, 8 + 8 * i, Facing.SOUTH);
+        FileFacts file =
+            new FileFacts(
+                b.path(), Kind.TEXT, "document", i == 0 ? "red" : "blue", null, null, null, null,
+                null, Work.NONE);
+        Facts none = Facts.none("failed");
+        Facts facts =
+            new Facts(
+                none.repo(), 0, none.styles(), Map.of(b.path(), file), none.folders(),
+                none.commits(), none.people(), none.landmarks(), none.ends());
         City city =
             new City(
-                "failed", repo("a/b"), Facts.none("failed"), List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
+                repo("a/b"), facts, List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
                 List.of());
         CityRenderer r = new CityRenderer(
                 city, 0, SettingsLoader.plains(), Plains.Shape.FLAT, SettingsLoader.trees(), x -> true);
@@ -2650,7 +2672,7 @@ public final class LookAround implements FabricClientGameTest {
         continue;
       }
       BuildingPack pack = packs(server).styles().get(style).getFirst();
-      Ground ground = new Ground(plot, plot, 100 * i, i);
+      Ground ground = new Ground(plot, plot, i, i);
       Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
       for (Use use : List.of(Use.EMPTY))
         pack.lay(pack.piece(use, ground).orElseThrow(), ground, pack.palette(ground.seed(), Eras.MIDDLE), builder)
@@ -2693,7 +2715,7 @@ public final class LookAround implements FabricClientGameTest {
     List<StreetPlan> plans =
         StreetPlan.of(city).stream()
             .filter(p -> p.from() != null && length(p) > 60)
-            .sorted(Comparator.comparingDouble(p -> p.facts().age()))
+            .sorted(Comparator.comparingDouble(p -> wear(city, p)))
             .toList();
     game.waitFor(mc -> !IconRenderer.streets().isEmpty());
     List<CityIcons.Street> shown = game.computeOnClient(mc -> List.copyOf(IconRenderer.streets()));
@@ -2711,7 +2733,7 @@ public final class LookAround implements FabricClientGameTest {
       StreetPlan p = tour.get(n);
       String name = "life-" + n;
       CodeCityMod.LOG.info(
-          "LOOK {}: {}, {} old", name, p.street().path(), Math.round(p.facts().age()));
+          "LOOK {}: {}, {} old", name, p.street().path(), Math.round(100 * wear(city, p)));
       road(game, world, p, name + "-arriving", 6, 0, 3, 5);
       game.waitTicks(300);
       CodeCityMod.LOG.info(
@@ -3225,7 +3247,9 @@ public final class LookAround implements FabricClientGameTest {
       game.waitFor(mc -> mc.gui.screen() == null);
       game.waitTicks(40);
       shoot(game, "lobby-map-went");
-      String to = game.computeOnClient(mc -> FileCard.file() == null ? "" : FileCard.file().file());
+      String to =
+          game.computeOnClient(
+              mc -> FileCard.file() == null ? "" : FileCard.file().facts().name());
       if (!to.equals(over)) throw new AssertionError("Clicked " + over + ", went to " + to);
       game.getInput().pressKey(InputConstants.KEY_M);
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);

@@ -5,28 +5,15 @@ import io.codecity.core.facts.Facts;
 import io.codecity.core.layout.CityLayout;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.layout.LayoutEngine;
-import io.codecity.core.layout.PlacedBuilding;
-import io.codecity.core.layout.PlacedStreet;
 import io.codecity.core.layout.Rect;
 import io.codecity.core.layout.StartArea;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.scan.DirNode;
-import io.codecity.core.scan.FileNode;
 import io.codecity.core.scan.Manifest;
-import io.codecity.core.scan.TreeNode;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PaletteSettings;
-import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.core.tree.Forest;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,17 +35,16 @@ public final class CityFactory {
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
       PaletteSettings palette, TreeLook trees, Styles styles) {
     Facts facts = Facts.of(repo.displayName(), m, styles.eras(), palette);
-    City city = build(repo, m, facts, settings, start, palette, styles.eras(), Map.of());
+    City city = build(repo, m, facts, settings, start, Map.of());
     // Which gate a street gets depends on everything in its folder, so on a city that's there.
     Map<String, Integer> depths = styles.gates().apply(city);
-    if (!depths.isEmpty())
-      city = build(repo, m, facts, settings, start, palette, styles.eras(), depths);
+    if (!depths.isEmpty()) city = build(repo, m, facts, settings, start, depths);
     return city.with(Forest.plant(city, trees));
   }
 
   private static City build(
       RepoAddress repo, Manifest m, Facts facts, LayoutSettings settings, StartArea start,
-      PaletteSettings palette, Eras eras, Map<String, Integer> gates) {
+      Map<String, Integer> gates) {
     CityLayout layout =
         LayoutEngine.layout(
             m,
@@ -68,69 +54,26 @@ public final class CityFactory {
             dir ->
                 (dir == m.tree() ? settings.rootEndPad() : settings.parentJoinPad())
                     + gates.getOrDefault(dir.path(), 0) * BlockGrid.UNITS_PER_BLOCK);
+    List<CityBuilding> buildings =
+        layout.buildings().stream()
+            .map(
+                b ->
+                    new CityBuilding(
+                        b.file().path(), BlockGrid.of(turned(b.rect())),
+                        b.floors() * BlockGrid.BLOCKS_PER_FLOOR, turned(b.door())))
+            .toList();
+    List<CityStreet> streets =
+        layout.streets().stream()
+            .map(
+                s ->
+                    new CityStreet(
+                        s.dir().path(), BlockGrid.of(turned(s.rect())), s.axis().other()))
+            .toList();
     BlockRect plaza = plaza(start);
-    List<FileNode> files = layout.buildings().stream().map(PlacedBuilding::file).toList();
-    Instant scanned = scannedAt(m, files);
     BlockRect bounds = plaza;
-
-    List<CityBuilding> buildings = new ArrayList<>(files.size());
-    for (PlacedBuilding b : layout.buildings()) {
-      CityBuilding built =
-          new CityBuilding(
-              b.file().path(),
-              BlockGrid.of(turned(b.rect())),
-              b.floors() * BlockGrid.BLOCKS_PER_FLOOR,
-              turned(b.door()),
-              BuildingColors.color(b.file().extension(), palette),
-              Wear.of(b.file(), eras, scanned, palette),
-              FileIcons.of(b.file()),
-              b.floors() == 0,
-              FileFacts.of(b.file()));
-      buildings.add(built);
-      bounds = bounds.union(built.base());
-    }
-
-    Map<DirNode, Integer> depths = depths(m.tree());
-    List<CityStreet> streets = new ArrayList<>(layout.streets().size());
-    for (PlacedStreet s : layout.streets()) {
-      CityStreet built =
-          new CityStreet(
-              s.dir().path(),
-              // A scan only has the last two parts of a longer address.
-              s.root() ? repo.displayName() : s.dir().name(),
-              BlockGrid.of(turned(s.rect())),
-              s.axis().other(),
-              depths.get(s.dir()),
-              s.root(),
-              own(s.dir()).size(),
-              lately(s.dir(), scanned));
-      streets.add(built);
-      bounds = bounds.union(built.base());
-    }
-    return new City(
-        repo.displayName(),
-        repo,
-        facts,
-        List.copyOf(buildings),
-        List.copyOf(streets),
-        plaza,
-        bounds,
-        List.of());
-  }
-
-  /** The files right in a folder. */
-  private static List<FileNode> own(DirNode dir) {
-    return dir.children().stream()
-        .filter(FileNode.class::isInstance)
-        .map(FileNode.class::cast)
-        .toList();
-  }
-
-  /** In how many weeks someone worked on each of a folder's own files lately, added up. */
-  private static int lately(DirNode dir, Instant scanned) {
-    long from = Duration.between(Instant.EPOCH, scanned).toDays() - SettingsLoader.freshDays();
-    return (int)
-        own(dir).stream().flatMap(f -> f.workedOn().stream()).filter(day -> day > from).count();
+    for (CityBuilding b : buildings) bounds = bounds.union(b.base());
+    for (CityStreet s : streets) bounds = bounds.union(s.base());
+    return new City(repo, facts, buildings, streets, plaza, bounds, List.of());
   }
 
   static BlockRect plaza(StartArea start) {
@@ -152,34 +95,5 @@ public final class CityFactory {
       case SOUTH -> Facing.EAST;
       case EAST -> Facing.NORTH;
     };
-  }
-
-  /** The scan's own date, or the newest edit, so an old scan doesn't fade by itself. */
-  private static Instant scannedAt(Manifest m, List<FileNode> files) {
-    Instant scanned = BuildingColors.date(m.scannedAt());
-    if (scanned != null) return scanned;
-    Instant newest = Instant.EPOCH;
-    for (FileNode f : files) {
-      Instant edited = BuildingColors.date(f.modified());
-      if (edited != null && edited.isAfter(newest)) newest = edited;
-    }
-    return newest;
-  }
-
-  private static Map<DirNode, Integer> depths(DirNode root) {
-    Map<DirNode, Integer> out = new IdentityHashMap<>();
-    Deque<DirNode> pending = new ArrayDeque<>();
-    out.put(root, 0);
-    pending.push(root);
-    while (!pending.isEmpty()) {
-      DirNode dir = pending.pop();
-      for (TreeNode child : dir.children()) {
-        if (child instanceof DirNode d) {
-          out.put(d, out.get(dir) + 1);
-          pending.push(d);
-        }
-      }
-    }
-    return out;
   }
 }

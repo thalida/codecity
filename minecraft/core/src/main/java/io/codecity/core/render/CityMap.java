@@ -4,13 +4,13 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
@@ -34,20 +34,20 @@ public record CityMap(
    * @param at its road, up to the one it leaves, so no two lie over each other
    * @param along whether it runs east to west
    * @param era the color of the era it is from
-   * @param worn how worn it is, from 0 to 100
+   * @param wear how worn it is, from 0 to 1
    */
-  public record Street(BlockRect at, boolean along, String name, int era, double worn) {}
+  public record Street(BlockRect at, boolean along, String name, int era, double wear) {}
 
   /**
    * One file.
    *
    * @param height in blocks, or 0 for an empty file, which is only ground
    * @param color its icon's
-   * @param age how worn it is, from 0 to 100
+   * @param wear how worn it is, from 0 to 1
    * @param era the color of the era it is from
    */
   public record House(
-      BlockRect at, int height, int color, String icon, double age, int era) {
+      BlockRect at, int height, int color, String icon, double wear, int era) {
     public double x() {
       return (at.minX() + at.maxX()) / 2.0;
     }
@@ -99,13 +99,11 @@ public record CityMap(
    * @param era the color of the era a building is from
    * @param leaves the color of a tree
    * @param road the color of the era a street is from
-   * @param wear how worn a street is
    * @param relief the land it lies on
    */
   public static CityMap of(
       City city, BlockRect land, ToIntFunction<CityBuilding> era, ToIntFunction<CityTree> leaves,
-      ToIntFunction<CityStreet> road, ToDoubleFunction<CityStreet> wear, List<Thing> things,
-      Relief relief) {
+      ToIntFunction<CityStreet> road, List<Thing> things, Relief relief) {
     Map<String, CityStreet> byPath =
         city.streets().stream().collect(Collectors.toMap(CityStreet::path, s -> s));
     return new CityMap(
@@ -116,24 +114,26 @@ public record CityMap(
             .map(
                 s ->
                     new Street(
-                        road(s, byPath), s.axis() == Axis.X, s.name(), road.applyAsInt(s),
-                        wear.applyAsDouble(s)))
+                        road(city, s, byPath), s.axis() == Axis.X, city.folder(s).name(),
+                        road.applyAsInt(s), city.folder(s).work().wear()))
             .toList(),
         city.buildings().stream()
             .map(
-                b ->
-                    new House(
-                        b.base(), b.lot() ? 0 : Math.max(1, b.height()),
-                        BuildingColors.ofIcon(b.color()), b.icon(), b.age(),
-                        era.applyAsInt(b)))
+                b -> {
+                  FileFacts f = city.file(b);
+                  return new House(
+                      b.base(), f.isEmpty() ? 0 : Math.max(1, b.height()),
+                      BuildingColors.ofIcon(f.color()), f.icon(), f.work().wear(),
+                      era.applyAsInt(b));
+                })
             .toList(),
         city.trees().stream().map(t -> Tree.of(t, leaves.applyAsInt(t))).toList(),
         things,
         relief);
   }
 
-  private static BlockRect road(CityStreet s, Map<String, CityStreet> byPath) {
-    CityStreet from = s.root() ? null : byPath.get(RepoPath.above(s.path()));
+  private static BlockRect road(City city, CityStreet s, Map<String, CityStreet> byPath) {
+    CityStreet from = city.folder(s).isRepo() ? null : byPath.get(RepoPath.above(s.path()));
     return from == null ? s.base() : s.base().upTo(from.base(), s.axis() == Axis.X);
   }
 

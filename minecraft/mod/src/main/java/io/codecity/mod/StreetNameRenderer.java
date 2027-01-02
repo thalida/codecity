@@ -1,7 +1,6 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.FileIcons;
-import io.codecity.core.facts.RepoPath;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.NameFade;
 import io.codecity.core.settings.SettingsLoader;
@@ -100,7 +99,7 @@ public final class StreetNameRenderer {
 
   /** Whether it has a name of its own: the main street's is over the gem already. */
   private static boolean isNamed(CityIcons.Street s) {
-    return !s.path().equals(RepoPath.TOP);
+    return !s.isMain();
   }
 
   /** Whether someone looks at its name. */

@@ -194,9 +194,9 @@ class PackDraftTest {
     pack.setPart("Oak", 0, 50);
     PackDraft read = PackDraft.read(pack.write());
     assertEquals(new PackDraft.Part(70, 100), read.part("Birch"));
-    assertEquals(List.of("Oak"), read.palettes(20));
-    assertEquals(List.of("Birch"), read.palettes(85));
-    assertEquals(read.palettes(), read.palettes(60));
+    assertEquals(List.of("Oak"), read.palettes(0.8));
+    assertEquals(List.of("Birch"), read.palettes(0.15));
+    assertEquals(read.palettes(), read.palettes(0.4));
     // Half the era to itself, and the middle that nobody else is for shared evenly.
     assertEquals(0.6, read.share("Oak"), 0.01);
     assertEquals(1, read.share("Oak") + read.share("Birch"), 1e-9);

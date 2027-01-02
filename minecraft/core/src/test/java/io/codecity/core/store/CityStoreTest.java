@@ -6,26 +6,25 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import io.codecity.core.Fixtures;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityFactoryTest;
 import io.codecity.core.city.CityLoader;
-import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.Styles;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Eras;
+import io.codecity.core.facts.Facts;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -46,9 +45,15 @@ class CityStoreTest {
     City c = CityFactoryTest.city(parityCase);
     City named =
         new City(
-            "a/" + name, repo(name), c.facts(), c.buildings(), c.streets(), c.plaza(), c.bounds(),
-            c.trees());
+            repo(name), named(c.facts(), "a/" + name), c.buildings(), c.streets(), c.plaza(),
+            c.bounds(), c.trees());
     return new CityLoader.Loaded(named, ("scan of " + name).getBytes(StandardCharsets.UTF_8));
+  }
+
+  private static Facts named(Facts f, String name) {
+    return new Facts(
+        name, f.now(), f.styles(), f.files(), f.folders(), f.commits(), f.people(),
+        f.landmarks(), f.ends());
   }
 
   @Test
@@ -78,27 +83,14 @@ class CityStoreTest {
     assertEquals(Optional.empty(), store.map(number));
   }
 
-  /** Building it again instead would move the streets of a world that's half explored. */
+  /** Or its streets would be worn as in one style and drawn in another. */
   @Test
-  void aCitySavedBeforeStreetsHadNamesOpensWithThem() throws IOException {
-    CityLoader.Loaded x = loaded("x", "weighted-200");
-    int number = new CityStore(dir, Styles.NONE).save(x).number();
-    Path file = dir.resolve("cities").resolve(number + "").resolve("city.json.gz");
-    JsonObject saved;
-    try (var in = new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)))) {
-      saved = JsonParser.parseReader(in).getAsJsonObject();
-    }
-    for (var s : saved.getAsJsonObject("city").getAsJsonArray("streets"))
-      s.getAsJsonObject().remove("name");
-    try (var out = new GZIPOutputStream(Files.newOutputStream(file))) {
-      out.write(saved.toString().getBytes(StandardCharsets.UTF_8));
-    }
-    City opened = new CityStore(dir, Styles.NONE).city(number).orElseThrow();
-    for (int i = 0; i < opened.streets().size(); i++) {
-      CityStreet was = x.city().streets().get(i);
-      assertEquals(was.base(), opened.streets().get(i).base());
-      assertEquals(was.root() ? "a/x" : was.name(), opened.streets().get(i).name());
-    }
+  void aCityOfOtherStylesIsBuiltAgain() throws Exception {
+    int number = new CityStore(dir, Styles.NONE).save(real("x")).number();
+    Styles two = new Styles(new Eras(List.of(1, 3)), c -> Map.of());
+    City again = new CityStore(dir, two).city(number).orElseThrow();
+    assertEquals(two.eras(), again.facts().styles());
+    assertEquals(Optional.of(again), new CityStore(dir, two).city(number));
   }
 
   @Test

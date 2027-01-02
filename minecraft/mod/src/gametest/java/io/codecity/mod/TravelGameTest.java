@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.render.BlockRect;
@@ -166,9 +167,12 @@ public class TravelGameTest {
   }
 
   private static boolean onMainStreet(TestPlayer player, Vec3 at) {
-    return worlds(player).city(player.level().dimension()).orElseThrow().city().streets().stream()
+    City city = worlds(player).city(player.level().dimension()).orElseThrow().city();
+    return city.streets().stream()
         .anyMatch(
-            s -> s.root() && s.base().contains((int) Math.floor(at.x), (int) Math.floor(at.z)));
+            s ->
+                city.folder(s).isRepo()
+                    && s.base().contains((int) Math.floor(at.x), (int) Math.floor(at.z)));
   }
 
   private static int maps(TestPlayer player) {
@@ -316,20 +320,22 @@ public class TravelGameTest {
               city[0] = player.level();
             })
         .thenExecute(
-            () ->
-                go(
-                    player,
-                    worlds(player).city(city[0].dimension()).orElseThrow().city().buildings()
-                        .stream()
-                        .filter(CityBats::hasOne)
-                        .max(Comparator.comparingDouble(CityBuilding::age))
-                        .orElseThrow()
-                        .base()))
+            () -> {
+              City here = worlds(player).city(city[0].dimension()).orElseThrow().city();
+              go(
+                  player,
+                  here.buildings().stream()
+                      .filter(b -> CityBats.hasOne(here.file(b)))
+                      .max(Comparator.comparingDouble(b -> here.file(b).work().wear()))
+                      .orElseThrow()
+                      .base());
+            })
         .thenWaitUntil(() -> helper.assertFalse(bats.homes(city[0]).isEmpty(), "No bats"))
         .thenExecute(
             () -> {
+              City here = worlds(player).city(city[0].dimension()).orElseThrow().city();
               for (CityBuilding b : bats.homes(city[0]))
-                check(CityBats.hasOne(b), "A bat at " + b);
+                check(CityBats.hasOne(here.file(b)), "A bat at " + b);
               CityTravel.goBack(player);
             })
         .thenWaitUntil(() -> helper.assertTrue(bats.homes(city[0]).isEmpty(), "Bats stayed"))

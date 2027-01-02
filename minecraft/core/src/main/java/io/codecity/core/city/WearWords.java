@@ -20,11 +20,11 @@ public enum WearWords {
   }
 
   /** How worn something is, never rounded up to what the next word is for. */
-  public static String percent(double age) {
-    return (int) age + "%";
+  public static String percent(double wear) {
+    return (int) (100 * wear) + "%";
   }
 
-  /** The least worn this is said of, from 0 to 100. */
+  /** The least worn this is said of, from 0 to 1. */
   public double from() {
     return switch (this) {
       case FRESH -> 0;
@@ -34,15 +34,15 @@ public enum WearWords {
     };
   }
 
-  /** @param age from 0 to 100 */
-  public static WearWords of(double age) {
+  /** @param wear from 0 to 1 */
+  public static WearWords of(double wear) {
     WearWords out = FRESH;
-    for (WearWords w : values()) if (age >= w.from()) out = w;
+    for (WearWords w : values()) if (wear >= w.from()) out = w;
     return out;
   }
 
   /** How much something is still what it was when new, from 1 down to what a full ruin keeps. */
-  public static double left(double age) {
-    return 1 - (1 - SettingsLoader.ruinKeeps()) * Math.clamp(age / 100, 0, 1);
+  public static double left(double wear) {
+    return 1 - (1 - SettingsLoader.ruinKeeps()) * Math.clamp(wear, 0, 1);
   }
 }

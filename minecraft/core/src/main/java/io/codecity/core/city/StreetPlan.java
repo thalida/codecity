@@ -4,7 +4,6 @@ import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -17,30 +16,24 @@ import java.util.Map;
  * @param from the street it leaves, or null for the main one, which starts at the plaza
  * @param road its own ground, from its entrance on. The rest of it lies under its parent.
  * @param entrance which way you look when you walk out of it
- * @param facts what is in its folder, or in the nearest one above it with any files
  * @param leaving the streets that start along this one
  */
 public record StreetPlan(
-    CityStreet street, CityStreet from, BlockRect road, Facing entrance, FolderFacts facts,
+    CityStreet street, CityStreet from, BlockRect road, Facing entrance,
     List<StreetPlan> leaving) {
   /** Every street, each after the one it leaves. */
   public static List<StreetPlan> of(City city) {
-    Map<String, FolderFacts> facts =
-        FolderFacts.of(city.buildings(), SettingsLoader.streetLook().outliers());
     Map<String, CityStreet> streets = new HashMap<>();
     for (CityStreet s : city.streets()) streets.put(s.path(), s);
     Map<String, StreetPlan> plans = new HashMap<>();
     List<StreetPlan> out = new ArrayList<>();
     for (CityStreet s :
         city.streets().stream()
-            .sorted(Comparator.comparingInt(CityStreet::depth))
+            .sorted(Comparator.comparingInt(s -> city.folder(s).depth()))
             .toList()) {
       String above = RepoPath.above(s.path());
-      CityStreet from = s.root() ? null : streets.get(above);
-      FolderFacts own =
-          facts.getOrDefault(
-              s.path(), plans.containsKey(above) ? plans.get(above).facts.empty() : FolderFacts.EMPTY);
-      StreetPlan plan = of(s, from, own);
+      CityStreet from = city.folder(s).isRepo() ? null : streets.get(above);
+      StreetPlan plan = of(s, from);
       plans.put(s.path(), plan);
       if (from != null) plans.get(above).leaving.add(plan);
       out.add(plan);
@@ -48,13 +41,11 @@ public record StreetPlan(
     return out;
   }
 
-  static StreetPlan of(CityStreet s, CityStreet from, FolderFacts facts) {
+  private static StreetPlan of(CityStreet s, CityStreet from) {
     BlockRect r = s.base();
     boolean along = s.axis() == Axis.X;
     if (from == null)
-      // The main street runs north, or east in cities from before it did.
-      return new StreetPlan(
-          s, null, r, along ? Facing.WEST : Facing.SOUTH, facts, new ArrayList<>());
+      return new StreetPlan(s, null, r, Facing.SOUTH, new ArrayList<>());
     // Streets start in the middle of their parent, so the entrance is at its edge.
     BlockRect at = from.base();
     boolean later =
@@ -71,7 +62,7 @@ public record StreetPlan(
                 : new BlockRect(r.minX(), r.minZ(), r.maxX(), at.minZ());
     Facing entrance =
         along ? later ? Facing.WEST : Facing.EAST : later ? Facing.NORTH : Facing.SOUTH;
-    return new StreetPlan(s, from, road, entrance, facts, new ArrayList<>());
+    return new StreetPlan(s, from, road, entrance, new ArrayList<>());
   }
 
   /** The part of this street right in front of one that leaves it, as deep as that one is wide. */

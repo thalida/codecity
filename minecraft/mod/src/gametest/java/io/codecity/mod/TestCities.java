@@ -10,6 +10,7 @@ import io.codecity.core.city.CityFactory;
 import io.codecity.core.city.CityLoader;
 import io.codecity.core.city.Styles;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.store.CityStore;
@@ -17,10 +18,13 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 
 /** Cities built from core's own test repos, whose files get dates if they have none. */
 final class TestCities {
+  private static final int STYLES = 5;
+
   private TestCities() {}
 
   static City build(String repo, String parityCase) {
@@ -35,7 +39,8 @@ final class TestCities {
           SettingsLoader.worldLayout(),
           SettingsLoader.worldPlaza(),
           SettingsLoader.paletteDefaults(), SettingsLoader.trees(),
-          Styles.NONE);
+          // As many as there are packs, or a saved one would be built again.
+          new Styles(Eras.spaced(STYLES, SettingsLoader.lastEra()), city -> Map.of()));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }

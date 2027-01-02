@@ -1,10 +1,10 @@
 package io.codecity.mod;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.client.RepoSearch;
+import io.codecity.core.facts.Says;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -200,7 +200,7 @@ final class AtlasScreen extends Screen {
     for (int i = 0; i < found.size(); i++) {
       RepoSearch.Found f = found.get(i);
       int at = y + i * ROW + (ROW - font.lineHeight) / 2 + 1;
-      String stars = FileFacts.count(f.stars(), "star");
+      String stars = Says.count(f.stars(), "star");
       int end = right - PAD - font.width(stars);
       String name = cut(f.name(), end - x - 3 * PAD);
       int from = x + PAD + font.width(name) + 2 * PAD;

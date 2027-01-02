@@ -7,10 +7,10 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.CityMap.Kind;
 import io.codecity.core.render.MapView;
-import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.AgeFade;
-import io.codecity.core.settings.MapColors;
 import io.codecity.core.settings.GemLook;
+import io.codecity.core.settings.MapColors;
+import io.codecity.core.settings.MapLabels;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.EnumSet;
 import java.util.List;
@@ -126,7 +126,7 @@ record MapPage(
   /** A street's color for its era, duller the more worn it is, like a building's. */
   private int color(CityMap.Street s) {
     int color = colors.road(s.era());
-    return AgeFade.of(ARGB.opaque(color), s.worn());
+    return AgeFade.of(ARGB.opaque(color), s.wear());
   }
 
   /** What is around a street: a line of ink, or its light on the ground at night. */
@@ -298,7 +298,7 @@ record MapPage(
 
   /** A building's color for its file's type and age. */
   private int own(CityMap.House h) {
-    return colors.quiet(AgeFade.of(ARGB.opaque(h.color()), h.age()), quiet);
+    return colors.quiet(AgeFade.of(ARGB.opaque(h.color()), h.wear()), quiet);
   }
 
   /** Each file's icon, on its roof or on a dark badge over it. Needs the icons' own picture. */

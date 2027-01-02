@@ -13,7 +13,7 @@ class CityMapTest {
   void noTwoRoadsLieOverEachOther() {
     City city = CityFactoryTest.city("weighted-2000");
     List<CityMap.Street> roads =
-        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 0, List.of(), null).streets();
+        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, List.of(), null).streets();
     assertEquals(city.streets().size(), roads.size());
     for (CityMap.Street a : roads) {
       assertTrue(a.at().area() > 0, a.name());
@@ -26,9 +26,12 @@ class CityMapTest {
   void theMapShowsHowWornThingsAre() {
     City city = CityFactoryTest.city("weighted-200");
     CityMap map =
-        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 42, List.of(), null);
+        CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, List.of(), null);
     for (int i = 0; i < city.buildings().size(); i++)
-      assertEquals(city.buildings().get(i).age(), map.houses().get(i).age());
-    assertTrue(map.streets().stream().allMatch(s -> s.worn() == 42));
+      assertEquals(
+          city.file(city.buildings().get(i)).work().wear(), map.houses().get(i).wear());
+    for (int i = 0; i < city.streets().size(); i++)
+      assertEquals(
+          city.folder(city.streets().get(i)).work().wear(), map.streets().get(i).wear());
   }
 }

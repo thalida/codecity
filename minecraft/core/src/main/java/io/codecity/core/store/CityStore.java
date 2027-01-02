@@ -244,14 +244,20 @@ public final class CityStore {
 
   private Optional<City> readCity(int number) {
     try {
-      return Optional.of(readSaved(number).city.withStreetNames());
+      City saved = readSaved(number).city;
+      if (!saved.facts().styles().equals(styles.eras()))
+        throw new JsonParseException("Built with other styles");
+      return Optional.of(saved);
     } catch (IOException | JsonParseException e) {
       LOG.log(Level.WARNING, "City " + number + " can't be read; rebuilding it from its scan", e);
     }
     try {
       Entry entry = entry(number).orElseThrow();
       City city = rebuild(entry);
-      if (!closed) writeCity(number, entry.build, city);
+      if (!closed) {
+        writeCity(number, entry.build, city);
+        Files.deleteIfExists(file(number, MAP));
+      }
       return Optional.of(city);
     } catch (IOException e) {
       LOG.log(Level.ERROR, "City " + number + " is lost; visit its repo to build it again", e);
@@ -270,7 +276,8 @@ public final class CityStore {
           || city.buildings() == null
           || city.streets() == null
           || city.plaza() == null
-          || city.bounds() == null) {
+          || city.bounds() == null
+          || city.trees() == null) {
         throw new JsonParseException("Something is missing");
       }
       return saved;

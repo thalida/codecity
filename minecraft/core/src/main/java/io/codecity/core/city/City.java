@@ -1,18 +1,20 @@
 package io.codecity.core.city;
 
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.CommitFacts;
 import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.tree.CityTree;
 import java.util.List;
 
 /**
- * Everything needed to draw a city, in blocks from the start of its main street.
+ * Where everything in a city is, in blocks from the start of its main street.
  *
- * @param facts what is known about everything that stands in it
+ * @param facts what is known about it. Everything that stands somewhere only says what it is of
  */
 public record City(
-    String name,
     RepoAddress repo,
     Facts facts,
     List<CityBuilding> buildings,
@@ -20,23 +22,23 @@ public record City(
     BlockRect plaza,
     BlockRect bounds,
     List<CityTree> trees) {
-  public City {
-    // Cities saved before commits had trees are without any.
-    if (trees == null) trees = List.of();
-  }
-
   City with(List<CityTree> planted) {
-    return new City(name, repo, facts, buildings, streets, plaza, bounds, planted);
+    return new City(repo, facts, buildings, streets, plaza, bounds, planted);
   }
 
-  /** Cities saved before streets had names get them from their folders. */
-  public City withStreetNames() {
-    if (streets.stream().noneMatch(s -> s.name() == null)) return this;
-    List<CityStreet> named =
-        streets.stream()
-            .map(s -> s.named(s.root() ? name : s.path().substring(s.path().lastIndexOf('/') + 1)))
-            .toList();
-    return new City(
-        name, repo, facts, buildings, named, plaza, bounds, trees);
+  public String name() {
+    return facts.repo();
+  }
+
+  public FileFacts file(CityBuilding b) {
+    return facts.files().get(b.path());
+  }
+
+  public FolderFacts folder(CityStreet s) {
+    return facts.folders().get(s.path());
+  }
+
+  public CommitFacts commit(CityTree t) {
+    return facts.commits().get(t.commit());
   }
 }

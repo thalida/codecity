@@ -3,15 +3,16 @@ package io.codecity.mod;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
-import io.codecity.core.city.FolderFacts;
-import io.codecity.core.city.Picture;
+import io.codecity.core.facts.Eras;
+import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.FolderFacts;
+import io.codecity.core.facts.Kind;
 import io.codecity.core.facts.Landmark;
-import io.codecity.core.facts.RepoPath;
+import io.codecity.core.facts.Says;
+import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.CityMap;
@@ -38,13 +39,14 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param repo where its files are from
  * @param branch null for the repo's usual one
+ * @param today what cards count days from
  * @param eras every one its packs have
  * @param sign the name over the way to somewhere else
  * @param finds what the map marks
  */
 public record CityIcons(
-    ResourceKey<Level> world, String repo, String branch, List<Icon> icons, List<Street> streets,
-    Gem gem, Timeline eras, Sign sign, List<Find> finds)
+    ResourceKey<Level> world, String repo, String branch, long today, List<Icon> icons,
+    List<Street> streets, Gem gem, Timeline eras, Sign sign, List<Find> finds)
     implements CustomPacketPayload {
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
@@ -53,26 +55,41 @@ public record CityIcons(
           ByteBufCodecs.VAR_INT, BlockRect::maxX,
           ByteBufCodecs.VAR_INT, BlockRect::maxZ,
           BlockRect::new);
-  private static final StreamCodec<ByteBuf, FileFacts> FACTS =
+  private static final StreamCodec<ByteBuf, Work> WORK =
       StreamCodec.composite(
+          known(ByteBufCodecs.VAR_INT), Work::weeks,
+          ByteBufCodecs.VAR_INT, Work::style,
+          ByteBufCodecs.DOUBLE, Work::part,
+          ByteBufCodecs.VAR_INT, Work::left,
+          ByteBufCodecs.DOUBLE, Work::wear,
+          known(ByteBufCodecs.VAR_LONG), Work::edited,
+          known(ByteBufCodecs.VAR_LONG), Work::usual,
+          Work::new);
+
+  private static final StreamCodec<ByteBuf, FileFacts> FILE =
+      StreamCodec.composite(
+          ByteBufCodecs.STRING_UTF8, FileFacts::path,
+          ByteBufCodecs.idMapper(i -> Kind.values()[i], Kind::ordinal), FileFacts::kind,
+          ByteBufCodecs.STRING_UTF8, FileFacts::icon,
+          ByteBufCodecs.STRING_UTF8, FileFacts::color,
+          known(ByteBufCodecs.VAR_LONG), FileFacts::bytes,
           known(ByteBufCodecs.VAR_INT), FileFacts::lines,
-          known(ByteBufCodecs.VAR_LONG), FileFacts::size,
           known(ByteBufCodecs.VAR_INT), FileFacts::wide,
           known(ByteBufCodecs.VAR_INT), FileFacts::high,
           known(ByteBufCodecs.VAR_LONG), FileFacts::created,
-          known(ByteBufCodecs.VAR_LONG), FileFacts::edited,
-          known(ByteBufCodecs.VAR_INT), FileFacts::changes,
-          known(ByteBufCodecs.VAR_INT), FileFacts::edits,
-          ByteBufCodecs.idMapper(i -> Picture.values()[i], Picture::ordinal), FileFacts::picture,
+          WORK, FileFacts::work,
           FileFacts::new);
 
-  private static final StreamCodec<ByteBuf, FolderFacts> FOLDER_FACTS =
+  private static final StreamCodec<ByteBuf, FolderFacts> FOLDER =
       StreamCodec.composite(
-          ByteBufCodecs.DOUBLE, FolderFacts::age,
-          known(ByteBufCodecs.VAR_LONG), FolderFacts::usual,
-          known(ByteBufCodecs.VAR_LONG), FolderFacts::edited,
+          ByteBufCodecs.STRING_UTF8, FolderFacts::path,
+          ByteBufCodecs.STRING_UTF8, FolderFacts::name,
+          ByteBufCodecs.VAR_INT, FolderFacts::depth,
+          ByteBufCodecs.VAR_INT, FolderFacts::inside,
           ByteBufCodecs.VAR_INT, FolderFacts::files,
           ByteBufCodecs.VAR_INT, FolderFacts::folders,
+          ByteBufCodecs.VAR_INT, FolderFacts::beside,
+          WORK, FolderFacts::work,
           FolderFacts::new);
 
   private static final StreamCodec<ByteBuf, Air.Drift> DRIFT =
@@ -135,54 +152,27 @@ public record CityIcons(
   /**
    * One building and its file. The place is right over its upper part.
    *
-   * @param name the icon's
-   * @param path the file's, from the top of the repo
    * @param doorX where its front door meets the street, on the ground
    * @param base its plot
-   * @param age how worn it is, from 0 (as new) to 100
    * @param built whether its building could be made
    */
   public record Icon(
-      float x, float y, float z, String name, String color, String path, float doorX, float doorY,
-      float doorZ, BlockRect base, FileFacts facts, double age, Badge badge, boolean built) {
-    String file() {
-      return path.substring(path.lastIndexOf('/') + 1);
-    }
-
-    /** Empty at the top of the repo. */
-    String folder() {
-      return above(path);
-    }
-
+      float x, float y, float z, float doorX, float doorY, float doorZ, BlockRect base,
+      FileFacts facts, Badge badge, boolean built) {
     static final StreamCodec<ByteBuf, Icon> CODEC =
         StreamCodec.composite(
             ByteBufCodecs.FLOAT, Icon::x,
             ByteBufCodecs.FLOAT, Icon::y,
             ByteBufCodecs.FLOAT, Icon::z,
-            ByteBufCodecs.STRING_UTF8, Icon::name,
-            ByteBufCodecs.STRING_UTF8, Icon::color,
-            ByteBufCodecs.STRING_UTF8, Icon::path,
             ByteBufCodecs.FLOAT, Icon::doorX,
             ByteBufCodecs.FLOAT, Icon::doorY,
             ByteBufCodecs.FLOAT, Icon::doorZ,
             BASE, Icon::base,
-            FACTS, Icon::facts,
-            ByteBufCodecs.DOUBLE, Icon::age,
+            FILE, Icon::facts,
             BADGE, Icon::badge,
             ByteBufCodecs.BOOL, Icon::built,
             Icon::new);
   }
-
-  /**
-   * @param edits in how many weeks the files of a street were edited, on average, or null
-   * @param wear how worn it looks, from 0 (as new) to 100
-   */
-  public record Looks(Badge badge, Integer edits, double wear) {}
-
-  private static final StreamCodec<ByteBuf, Looks> LOOKS =
-      StreamCodec.composite(
-          BADGE, Looks::badge, known(ByteBufCodecs.VAR_INT), Looks::edits, ByteBufCodecs.DOUBLE,
-          Looks::wear, Looks::new);
 
   /**
    * One street, and the names over its entrance.
@@ -190,21 +180,26 @@ public record CityIcons(
    * @param y the top of the entrance
    * @param width how wide the street is
    * @param deep how far the entrance sticks out from under its top, to either side
-   * @param name the street's own
-   * @param out the one it comes out on
+   * @param out the name of the one it comes out on
    * @param way the direction out, as an angle around the vertical
-   * @param path its folder's, from the top of the repo
    * @param grounds its road, and for the main street the ground people arrive on too
    * @param ground right on top of its road
    * @param air what its style fills the air with
-   * @param looks what its card says about how it looks
    */
   public record Street(
-      float x, float y, float z, float width, float deep, String name, String out, float way,
-      String path, Grounds grounds, float ground, FolderFacts facts, Air air, Looks looks) {
+      float x, float y, float z, float width, float deep, String out, float way,
+      Grounds grounds, float ground, FolderFacts facts, Air air, Badge badge) {
     /** Whether it's the main street, which stands for the whole repo, as the gem does. */
     boolean isMain() {
-      return path.equals(RepoPath.TOP);
+      return facts.isRepo();
+    }
+
+    String path() {
+      return facts.path();
+    }
+
+    String name() {
+      return facts.name();
     }
 
     BlockRect road() {
@@ -214,11 +209,6 @@ public record CityIcons(
     /** What its card calls it. */
     String kind() {
       return isMain() ? "Repo root" : "Folder";
-    }
-
-    /** The folder its own is in. Empty at the top of the repo. */
-    String folder() {
-      return above(path);
     }
 
     /** The one on its card and in front of its name. */
@@ -260,15 +250,13 @@ public record CityIcons(
             ByteBufCodecs.FLOAT, Street::z,
             ByteBufCodecs.FLOAT, Street::width,
             ByteBufCodecs.FLOAT, Street::deep,
-            ByteBufCodecs.STRING_UTF8, Street::name,
             ByteBufCodecs.STRING_UTF8, Street::out,
             ByteBufCodecs.FLOAT, Street::way,
-            ByteBufCodecs.STRING_UTF8, Street::path,
             GROUNDS, Street::grounds,
             ByteBufCodecs.FLOAT, Street::ground,
-            FOLDER_FACTS, Street::facts,
+            FOLDER, Street::facts,
             AIR, Street::air,
-            LOOKS, Street::looks,
+            BADGE, Street::badge,
             Street::new);
   }
 
@@ -329,6 +317,7 @@ public record CityIcons(
           ResourceKey.streamCodec(Registries.DIMENSION), CityIcons::world,
           ByteBufCodecs.STRING_UTF8, CityIcons::repo,
           known(ByteBufCodecs.STRING_UTF8), CityIcons::branch,
+          ByteBufCodecs.VAR_LONG, CityIcons::today,
           ByteBufCodecs.collection(ArrayList::new, Icon.CODEC), CityIcons::icons,
           ByteBufCodecs.collection(ArrayList::new, Street.CODEC), CityIcons::streets,
           Gem.CODEC, CityIcons::gem,
@@ -347,10 +336,11 @@ public record CityIcons(
         world,
         drawing.city().repo().url(),
         drawing.city().repo().branch(),
+        Says.today(),
         drawing.city().buildings().stream()
-            .map(b -> icon(b, drawing.buildings()))
+            .map(b -> icon(drawing.city().file(b), b, drawing.buildings()))
             .toList(),
-        drawing.streets().entrances().stream().map(e -> street(e, drawing.city().plaza())).toList(),
+        drawing.streets().entrances().stream().map(e -> street(e, drawing.city())).toList(),
         gem(drawing, sign),
         drawing.eras(),
         sign,
@@ -405,11 +395,7 @@ public record CityIcons(
             });
   }
 
-  private static String above(String path) {
-    return path.substring(0, Math.max(0, path.lastIndexOf('/')));
-  }
-
-  private static Street street(CityStreets.Entrance e, BlockRect plaza) {
+  private static Street street(CityStreets.Entrance e, City city) {
     CityStreet own = e.street().street();
     CityStreet from = e.street().from();
     double way =
@@ -421,31 +407,26 @@ public record CityIcons(
         };
     BlockRect road = e.street().road();
     return new Street(
-        (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(),
-        (float) e.out(), own.name(),
-        (from == null ? own : from).name(), (float) way,
-        own.path(), from == null ? Grounds.of(road, plaza) : Grounds.of(road), CityBuildings.STREET, e.street().facts(), e.air(),
-        new Looks(e.badge(), e.edits(), e.wear()));
+        (float) e.top().x, (float) e.top().y, (float) e.top().z, own.width(), (float) e.out(),
+        city.folder(from == null ? own : from).name(), (float) way,
+        from == null ? Grounds.of(road, city.plaza()) : Grounds.of(road), CityBuildings.STREET,
+        e.facts(), e.air(), e.badge());
   }
 
-  private static Icon icon(CityBuilding b, CityBuildings buildings) {
+  private static Icon icon(FileFacts file, CityBuilding b, CityBuildings buildings) {
     Vec3 top = buildings.top(b);
     Vec3 door = buildings.door(b);
     return new Icon(
         (float) top.x,
         (float) top.y,
         (float) top.z,
-        b.icon(),
-        b.color(),
-        b.path(),
         (float) door.x,
         (float) door.y,
         (float) door.z,
         b.base(),
-        b.facts(),
-        b.age(),
+        file,
         buildings.badge(b),
-        b.lot() || buildings.has(b));
+        file.isEmpty() || buildings.has(b));
   }
 
   @Override

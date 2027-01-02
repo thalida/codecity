@@ -1,6 +1,6 @@
 package io.codecity.core.facts;
 
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.scan.DirNode;
 import io.codecity.core.scan.FileNode;
 import java.util.ArrayList;

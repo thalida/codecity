@@ -5,17 +5,17 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.StreetPlan;
+import io.codecity.core.facts.Eras;
+import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.facts.RepoPath;
+import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
-import io.codecity.core.pack.StreetEras;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
 import io.codecity.mod.CityBuildings.Spot;
@@ -85,18 +85,15 @@ final class CityStreets {
    * @param top where its name floats: over the middle of its entrance
    * @param out how far it sticks out from under its top, to either side
    * @param air what it does around whoever walks it
-   * @param wear how worn it looks, from 0 (as new) to 100
-   * @param style which of the eras it is from
-   * @param edits how many weeks most of its files were edited in, or null if nobody knows
-   * @param era the same from 0 for the oldest of them to 1 for the newest
+   * @param era which style it has, from 0 for the oldest of them to 1 for the newest
    */
   record Entrance(
-      StreetPlan street, Vec3 top, double out, Air air, Badge badge, double wear, int style,
-      Integer edits, double era) {}
+      StreetPlan street, Vec3 top, double out, Air air, Badge badge, FolderFacts facts,
+      double era) {}
 
   private final Builder builder;
   private final StreetLook look = SettingsLoader.streetLook();
-  private final Scale busy;
+  private final Facts facts;
   private final List<Entrance> entrances = new ArrayList<>();
   /** The road in front of each street's doors, where nothing may stand. */
   private final Map<String, List<BlockRect>> doors = new HashMap<>();
@@ -109,8 +106,7 @@ final class CityStreets {
 
   CityStreets(City city, Packs packs, Builder builder, CityBuildings buildings) {
     List<StreetPlan> plans = StreetPlan.of(city);
-    busy = busy(city);
-    StreetEras times = packs.isEmpty() ? null : times(city, packs);
+    facts = city.facts();
     this.builder = builder;
     made =
         CacheBuilder.newBuilder()
@@ -125,38 +121,35 @@ final class CityStreets {
     List<Piece> crossings = new ArrayList<>();
     for (StreetPlan p : plans) {
       Turned road = new Turned(p.road(), p.entrance());
-      Piece piece = times == null ? null : piece(p, kind(p), road, packs, times);
+      Piece piece = piece(p, kind(p), road, packs);
       Vec3 plain = top(null, road);
       Vec3 top = Safely.make("the entrance of " + path(p), () -> top(piece, road), plain);
       double out =
           Safely.make("the entrance of " + path(p), () -> measured(piece).out(), 0.0);
-      int style = times == null ? 0 : times.eras().style(times.edits(path(p)));
-      PackDraft pack = times == null ? null : packs.pack(style, number(p)).draft();
+      FolderFacts folder = facts.folders().get(path(p));
+      int style = folder.work().style();
+      PackDraft pack = packs.isEmpty() ? null : packs.pack(style, number(p)).draft();
       Air air = pack == null ? Air.NONE : pack.air();
       Badge badge = pack == null ? Badge.NONE : pack.badge(style);
       double era = (double) style / Math.max(1, packs.styles().size() - 1);
-      Integer edits = times == null ? null : times.edits(path(p));
-      double wear = p.facts().age();
-      entrances.add(
-          new Entrance(p, top, out, air, badge, wear, style, edits, era));
+      entrances.add(new Entrance(p, top, out, air, badge, folder, era));
       if (piece == null) continue;
       if (p.from() == null) {
-        Piece plaza = piece(p, Use.PLAZA, new Turned(city.plaza(), p.entrance()), packs, times);
+        Piece plaza = piece(p, Use.PLAZA, new Turned(city.plaza(), p.entrance()), packs);
         if (plaza != null) add(plaza);
       }
       add(piece);
-      if (look.ends()) end(p, road, packs, times);
+      if (look.ends()) end(p, road, packs);
       for (StreetPlan side : p.leaving()) {
         Turned before = new Turned(p.before(side), p.entrance());
-        Piece crossing = piece(p, Use.CROSSING, before, packs, times);
+        Piece crossing = piece(p, Use.CROSSING, before, packs);
         if (crossing != null) crossings.add(crossing);
       }
     }
     // Later pieces cover earlier ones, so the widest crossing is the one you see.
     crossings.sort(Comparator.comparingInt(c -> c.at.deep()));
     crossings.forEach(this::add);
-    if (times == null) return;
-    Eras eras = times.eras();
+    if (packs.isEmpty()) return;
     Map<String, StreetPlan> byPath = new HashMap<>();
     plans.forEach(p -> byPath.put(p.street().path(), p));
     for (CityBuilding b : city.buildings()) {
@@ -165,7 +158,7 @@ final class CityStreets {
         Safely.make(
             "the way in for " + b.path(),
             () -> {
-              doorway(p, b, buildings, packs, eras);
+              doorway(p, b, buildings, packs);
               return null;
             },
             null);
@@ -175,14 +168,13 @@ final class CityStreets {
   /** The ground each street's entrance stands on, by the street's path. */
   static Map<String, BlockRect> gates(City city, Packs packs) {
     if (packs.isEmpty()) return Map.of();
-    StreetEras times = times(city, packs);
-    Scale busy = busy(city);
+    Facts facts = city.facts();
     Map<String, BlockRect> out = new HashMap<>();
     for (StreetPlan p : StreetPlan.of(city)) {
       Turned road = new Turned(p.road(), p.entrance());
       if (road.wide() <= 0 || road.deep() <= 0) continue;
-      Ground ground = ground(p, kind(p), road, busy);
-      drawing(kind(p), ground, times.edits(path(p)), packs, times.eras())
+      Ground ground = ground(facts, p, kind(p), road);
+      drawing(kind(p), ground, facts.folders().get(path(p)).work(), packs)
           .ifPresent(
               d -> out.put(path(p), gate(road, d.pack.entrance(d.name, ground)).at()));
     }
@@ -192,16 +184,15 @@ final class CityStreets {
   /** How deep each street's entrance will be, in blocks, by the street's path. */
   static Map<String, Integer> gateDepths(City city, Packs packs) {
     if (packs.isEmpty()) return Map.of();
-    StreetEras times = times(city, packs);
-    Scale busy = busy(city);
+    Facts facts = city.facts();
     Map<String, Integer> out = new HashMap<>();
     for (StreetPlan p : StreetPlan.of(city)) {
       // The street grows by the room its gate gets, so a short one mustn't rule a deep gate out.
       Ground longest =
           new Ground(
-              p.street().width(), ROOM, p.facts().age(), number(p),
-              tall(p, kind(p), busy));
-      drawing(kind(p), longest, times.edits(path(p)), packs, times.eras())
+              p.street().width(), ROOM, facts.folders().get(path(p)).work().wear(), number(p),
+              tall(facts, p, kind(p)));
+      drawing(kind(p), longest, facts.folders().get(path(p)).work(), packs)
           .ifPresent(
               d -> out.put(path(p), d.pack.entrance(d.name, longest).deep()));
     }
@@ -213,24 +204,16 @@ final class CityStreets {
     return road.part(0, road.deep() - deep, road.wide(), deep);
   }
 
-  private static StreetEras times(City city, Packs packs) {
-    return new StreetEras(city.buildings(), packs.eras());
-  }
-
-  private static Ground ground(StreetPlan p, Use use, Turned at, Scale busy) {
+  private static Ground ground(Facts facts, StreetPlan p, Use use, Turned at) {
     return new Ground(
-        at.wide(), at.deep(), p.facts().age(), number(p), tall(p, use, busy));
-  }
-
-  /** From the fewest to the most buildings right on any side street. */
-  private static Scale busy(City city) {
-    return Scale.of(
-        city.streets().stream().filter(s -> !s.root()).mapToDouble(CityStreet::files));
+        at.wide(), at.deep(), facts.folders().get(path(p)).work().wear(), number(p),
+        tall(facts, p, use));
   }
 
   /** The main street's gate holds the gem, and everything else is as high as it was drawn. */
-  private static Double tall(StreetPlan p, Use use, Scale busy) {
-    return use == Use.STREET ? busy.share(p.street().files()) : null;
+  private static Double tall(Facts facts, StreetPlan p, Use use) {
+    return use == Use.STREET
+        ? facts.ends().beside().share(facts.folders().get(path(p)).beside()) : null;
   }
 
   private static long number(StreetPlan p) {
@@ -256,25 +239,25 @@ final class CityStreets {
         chunks.computeIfAbsent(ChunkPos.pack(cx, cz), k -> new ArrayList<>()).add(p);
   }
 
-  private Piece piece(StreetPlan p, Use use, Turned at, Packs packs, StreetEras times) {
-    if (at.wide() <= 0 || at.deep() <= 0) return null;
-    Ground ground = ground(p, use, at, busy);
+  private Piece piece(StreetPlan p, Use use, Turned at, Packs packs) {
+    if (packs.isEmpty() || at.wide() <= 0 || at.deep() <= 0) return null;
+    Ground ground = ground(facts, p, use, at);
     return Safely.make(
         "the street " + path(p),
         () ->
-            drawing(use, ground, times.edits(path(p)), packs, times.eras())
+            drawing(use, ground, facts.folders().get(path(p)).work(), packs)
                 .map(d -> new Piece(p, use, d, ground, at))
                 .orElse(null),
         null);
   }
 
   /** Closes a street on its last rows. */
-  private void end(StreetPlan p, Turned road, Packs packs, StreetEras times) {
-    Piece drawn = piece(p, Use.END, road, packs, times);
+  private void end(StreetPlan p, Turned road, Packs packs) {
+    Piece drawn = piece(p, Use.END, road, packs);
     if (drawn == null) return;
     int deep = Math.min(road.deep(), drawn.pack().ownDepth(drawn.name()));
     Turned last = road.part(0, 0, road.wide(), deep);
-    Ground own = new Ground(road.wide(), deep, drawn.ground.age(), drawn.ground.seed());
+    Ground own = new Ground(road.wide(), deep, drawn.ground.wear(), drawn.ground.seed());
     ends.put(path(p), last.at());
     add(new Piece(p, Use.END, drawn.drawing, own, last));
   }
@@ -282,9 +265,8 @@ final class CityStreets {
   private record Drawing(BuildingPack pack, String name, Optional<String> palette) {}
 
   /** From its own style, or else the nearest one that has a drawing for it. */
-  private static Optional<Drawing> drawing(
-      Use use, Ground ground, Integer edits, Packs packs, Eras eras) {
-    int own = eras.style(edits);
+  private static Optional<Drawing> drawing(Use use, Ground ground, Work work, Packs packs) {
+    int own = work.style();
     int all = packs.styles().size();
     for (int far = 0; far < all; far++)
       for (int style : new int[] {own + far, own - far}) {
@@ -295,7 +277,7 @@ final class CityStreets {
         if (name.isEmpty() && use == Use.MAIN) name = pack.piece(Use.STREET, ground);
         if (name.isPresent()) {
           // A street that borrows another style's drawing isn't at either end of that one.
-          double part = style == own ? eras.part(edits) : Eras.MIDDLE;
+          double part = style == own ? work.part() : Eras.MIDDLE;
           return Optional.of(
               new Drawing(pack, name.get(), pack.palette(ground.seed(), part)));
         }
@@ -313,8 +295,7 @@ final class CityStreets {
   }
 
   /** The way from a building's door out onto its street. */
-  private void doorway(
-      StreetPlan p, CityBuilding b, CityBuildings buildings, Packs packs, Eras eras) {
+  private void doorway(StreetPlan p, CityBuilding b, CityBuildings buildings, Packs packs) {
     CityBuildings.Door door = buildings.frontDoor(b).orElse(null);
     if (door == null) return;
     int plot = door.plot().wide();
@@ -325,12 +306,13 @@ final class CityStreets {
     ways.computeIfAbsent(p.street().path(), k -> new ArrayList<>())
         .add(door.plot().part(at, plot, 1, 2).at());
     long seed = CityBuildings.number(b.path());
-    Ground most = new Ground(plot, plot, b.age(), seed);
+    Work work = facts.files().get(b.path()).work();
+    Ground most = new Ground(plot, plot, work.wear(), seed);
     if (look.cover())
-      drawing(Use.PLOT, most, b.facts().edits(), packs, eras)
+      drawing(Use.PLOT, most, work, packs)
           .ifPresent(d -> add(new Piece(p, Use.PLOT, d, most, door.plot())));
     if (!look.doorways()) return;
-    Drawing d = drawing(Use.DOORWAY, most, b.facts().edits(), packs, eras).orElse(null);
+    Drawing d = drawing(Use.DOORWAY, most, work, packs).orElse(null);
     if (d == null) return;
     int deep = door.before() + d.pack.ownDepth(d.name);
     // Its middle goes in front of the door, which is seldom in the middle of the plot.
@@ -340,7 +322,7 @@ final class CityStreets {
     clear.add(ground.part((plot - wide) / 2, 0, wide, deep).at());
     add(
         new Piece(
-            p, Use.DOORWAY, d, new Ground(plot, deep, b.age(), seed), ground));
+            p, Use.DOORWAY, d, new Ground(plot, deep, work.wear(), seed), ground));
   }
 
   List<Entrance> entrances() {
@@ -562,7 +544,7 @@ final class CityStreets {
               x - 1, 0, z - apart, x + size.getZ(), 0, z + size.getX() - 1 + apart)
           .anyMatch(full)) continue;
       Turned at = p.at.part(x, z, size.getZ(), size.getX()).from(s.left);
-      Ground ground = new Ground(size.getX(), size.getZ(), p.ground.age(), s.seed);
+      Ground ground = new Ground(size.getX(), size.getZ(), p.ground.wear(), s.seed);
       p.pack()
           .lay(name, ground, p.drawing.palette, builder)
           .blocks()

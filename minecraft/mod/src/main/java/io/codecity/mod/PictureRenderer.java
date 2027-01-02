@@ -3,11 +3,11 @@ package io.codecity.mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.BuildingColors;
-import io.codecity.core.city.Picture;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Kind;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
@@ -148,7 +148,7 @@ public final class PictureRenderer {
   }
 
   private static boolean has(CityIcons.Icon i, PictureSettings as) {
-    return as.shows(i.facts().picture());
+    return as.shows(i.facts().kind());
   }
 
   private static List<Nearest<CityIcons.Icon>> near(
@@ -212,7 +212,7 @@ public final class PictureRenderer {
   private static void look(Minecraft mc, Shown h, CityIcons.Icon i) {
     h.looked = mc.level.getGameTime();
     h.spots =
-        CityPictures.of(mc.level, i.base(), i.path()).stream()
+        CityPictures.of(mc.level, i.base(), i.facts().path()).stream()
             .map(p -> Spot.of(mc.level, p))
             .toList();
   }
@@ -235,7 +235,7 @@ public final class PictureRenderer {
             h.id,
             h.file.texture(
                 most.wide(), most.high(), as.pixels(),
-                marks ? BuildingColors.ofIcon(i.color()) : as.board(), as.pattern()));
+                marks ? BuildingColors.ofIcon(i.facts().color()) : as.board(), as.pattern()));
   }
 
   private static void load(
@@ -253,7 +253,8 @@ public final class PictureRenderer {
               h.wait = WAIT;
               if (failed != null) {
                 h.tries = TRIES;
-                CodeCityMod.LOG.warn("No picture for {}: {}", i.path(), failed.getMessage());
+                CodeCityMod.LOG.warn(
+                    "No picture for {}: {}", i.facts().path(), failed.getMessage());
               } else got.ifPresent(file -> h.file = file);
             },
             mc);
@@ -264,18 +265,18 @@ public final class PictureRenderer {
     try {
       // What a server sends is only ever asked for as a repo on the web.
       RepoAddress from = RepoAddress.parse(repo, branch);
-      Picture kind = i.facts().picture();
-      if (kind != Picture.BYTES) {
+      Kind kind = i.facts().kind();
+      if (kind == Kind.IMAGE || kind == Kind.FONT) {
         try {
-          Optional<byte[]> file = file(from, i.path(), kind);
+          Optional<byte[]> file = file(from, i.facts().path(), kind);
           if (file.isEmpty()) return Optional.empty();
           PictureFile read = PictureFile.read(file.get());
-          return Optional.of(kind == Picture.LETTER ? read.asLetter() : read);
+          return Optional.of(kind == Kind.FONT ? read.asLetter() : read);
         } catch (LoadException | IOException e) {
-          CodeCityMod.LOG.info("Showing the bytes of {}: {}", i.path(), e.getMessage());
+          CodeCityMod.LOG.info("Showing the bytes of {}: {}", i.facts().path(), e.getMessage());
         }
       }
-      Optional<byte[]> bytes = file(from, i.path(), Picture.BYTES);
+      Optional<byte[]> bytes = file(from, i.facts().path(), Kind.DATA);
       return bytes.isEmpty()
           ? Optional.empty()
           : Optional.of(PictureFile.read(bytes.get()).asPattern());
@@ -287,7 +288,7 @@ public final class PictureRenderer {
     }
   }
 
-  private static Optional<byte[]> file(RepoAddress repo, String path, Picture kind)
+  private static Optional<byte[]> file(RepoAddress repo, String path, Kind kind)
       throws LoadException, InterruptedException {
     try {
       return server.picture(repo, path, kind);
@@ -317,7 +318,9 @@ public final class PictureRenderer {
     float bright = (float) (h.file.marks() ? as.patternLight() : as.imageLight());
     int least = LightCoordsUtil.pack(Math.round(LightEngine.MAX_LEVEL * bright), 0);
     int color =
-        ARGB.color((int) Math.round(255 * clear), ARGB.scaleRGB(0xFFFFFF, (float) WearWords.left(i.age())));
+        ARGB.color(
+            (int) Math.round(255 * clear),
+            ARGB.scaleRGB(0xFFFFFF, (float) WearWords.left(i.facts().work().wear())));
     frame
         .submitNodeCollector()
         .submitCustomGeometry(

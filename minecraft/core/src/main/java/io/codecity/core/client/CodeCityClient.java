@@ -4,8 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import io.codecity.core.city.Picture;
 import io.codecity.core.client.LoadException.Reason;
+import io.codecity.core.facts.Kind;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.ManifestFormatException;
 import io.codecity.core.scan.ManifestParser;
@@ -89,14 +89,14 @@ public final class CodeCityClient implements ScanSource {
    * The file of a file's picture, or nothing while the server is still getting it. The server only
    * has the files of repos it scanned lately, and says NOT_FOUND for others.
    */
-  public Optional<byte[]> picture(RepoAddress repo, String path, Picture kind)
+  public Optional<byte[]> picture(RepoAddress repo, String path, Kind kind)
       throws LoadException, InterruptedException {
     String from =
         switch (kind) {
           case IMAGE -> "/api/file";
-          case LETTER -> "/api/glyph";
-          case BYTES -> "/api/fingerprint";
-          case NONE -> throw new IllegalArgumentException("Nothing hangs there");
+          case FONT -> "/api/glyph";
+          case VIDEO, DATA -> "/api/fingerprint";
+          case TEXT, EMPTY, DRAWING -> throw new IllegalArgumentException("Nothing hangs there");
         };
     HttpRequest request =
         HttpRequest.newBuilder(URI.create(server + from + query(repo) + "&path=" + encoded(path)))

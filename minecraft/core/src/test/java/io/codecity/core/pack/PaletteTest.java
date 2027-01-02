@@ -49,7 +49,7 @@ class PaletteTest {
   }
 
   private static double share(PackDraft pack, double age, String label, String block) {
-    Palette p = new Palette(pack, "One", "red", age);
+    Palette p = new Palette(pack, "One", "red", age / 100);
     return spots().filter(s -> is(p, label, block, s, 0)).count() / (double) spots().count();
   }
 
@@ -58,7 +58,7 @@ class PaletteTest {
 
   /** How many blocks have the same block beside them. */
   private static double together(PackDraft pack, double age) {
-    Palette p = new Palette(pack, "One", "red", age);
+    Palette p = new Palette(pack, "One", "red", age / 100);
     return spots().filter(s -> is(p, "frame", "old", s, 0) == is(p, "frame", "old", s, 1)).count()
         / (double) spots().count();
   }
@@ -97,7 +97,7 @@ class PaletteTest {
   @Test
   void everyFileColorPaintsTheWallsEvenWhenThePackSaysNothing() {
     for (String color : PackDraft.FILE_COLORS)
-      for (int age : List.of(0, 50, 100)) {
+      for (double age : List.of(0.0, 0.5, 1.0)) {
         Optional<String> plain = Palette.plain(color, age).block(Palette.WALL, 7, 1, 2, 3, false);
         assertTrue(plain.orElse("").startsWith("minecraft:" + color + "_"), color + " at " + age);
         PackDraft bare = PackDraft.create("Bare");
@@ -129,7 +129,7 @@ class PaletteTest {
   void aBlockIsNewThenWornThenGone() {
     PackDraft pack = pack();
     pack.setBlocks("One", Rows.LABELS, "frame", Stage.GONE, List.of(new Choice("air", 100)));
-    double first = WearWords.WORN.from();
+    double first = 100 * WearWords.WORN.from();
     assertEquals(0, share(pack, first, "frame", "air"));
     double before = 0;
     for (double age = first; age <= 100; age += 5) {
@@ -180,8 +180,8 @@ class PaletteTest {
     assertEquals(.7, share(patches(3), 0, "frame", "a"), .05);
     assertEquals(
         share(patches(1), MIXED, "frame", "old"), share(patches(3), MIXED, "frame", "old"), .05);
-    Palette younger = new Palette(patches(3), "One", "red", 85);
-    Palette older = new Palette(patches(3), "One", "red", 92);
+    Palette younger = new Palette(patches(3), "One", "red", 0.85);
+    Palette older = new Palette(patches(3), "One", "red", 0.92);
     assertTrue(
         spots()
             .filter(s -> is(younger, "frame", "old", s, 0))
@@ -221,7 +221,7 @@ class PaletteTest {
     PackDraft pack = pack();
     pack.setBlocks("One", Rows.LABELS, "frame", Stage.GONE, List.of(new Choice("air", 100)));
     assertTrue(share(pack, 100, "frame", "air") > 0.05);
-    Palette whole = new Palette(pack, "One", "red", 100).unbroken();
+    Palette whole = new Palette(pack, "One", "red", 1).unbroken();
     assertEquals(0, spots().filter(s -> is(whole, "frame", "air", s, 0)).count());
     assertEquals(1, spots().filter(s -> is(whole, "frame", "old", s, 0)).count() / (double) spots().count(), .001);
   }

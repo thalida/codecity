@@ -17,7 +17,7 @@ class MapViewTest {
   private static final double SIZE = 128;
 
   private static CityMap map(City city) {
-    return CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, s -> 0, List.of(),
+    return CityMap.of(city, city.bounds(), b -> 0, t -> 0, s -> 0, List.of(),
         Relief.of(city.bounds(), (x, z) -> (a, b) -> 0));
   }
 
@@ -36,10 +36,10 @@ class MapViewTest {
     int[] dots = map(city).picture(512, VOID);
     MapView view = MapView.whole(map(city), 512);
     for (CityBuilding b : city.buildings()) {
-      if (b.lot()) continue;
+      if (city.file(b).isEmpty()) continue;
       int x = (int) view.x((b.base().minX() + b.base().maxX()) / 2.0);
       int y = (int) view.y((b.base().minZ() + b.base().maxZ()) / 2.0);
-      assertEquals(BuildingColors.ofIcon(b.color()), dots[y * 512 + x], b.path());
+      assertEquals(BuildingColors.ofIcon(city.file(b).color()), dots[y * 512 + x], b.path());
     }
   }
 
@@ -48,7 +48,8 @@ class MapViewTest {
     City city = CityFactoryTest.city("weighted-200");
     CityMap.Spot at = map(city).start();
     BlockRect main =
-        city.streets().stream().filter(s -> s.root()).findFirst().orElseThrow().base();
+        city.streets().stream()
+            .filter(s -> city.folder(s).isRepo()).findFirst().orElseThrow().base();
     assertEquals(main.maxZ(), at.z());
     assertTrue(at.x() > main.minX() && at.x() < main.maxX());
   }

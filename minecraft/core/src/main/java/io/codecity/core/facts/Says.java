@@ -1,8 +1,8 @@
 package io.codecity.core.facts;
 
-import io.codecity.core.pack.Eras;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +20,16 @@ public final class Says {
       DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
 
   private Says() {}
+
+  /** What cards count from: today, and not yet the day the city is as old as. */
+  public static long today() {
+    return LocalDate.now(ZoneOffset.UTC).toEpochDay();
+  }
+
+  /** Where something is, from the top of the repo. */
+  public static String place(String folder) {
+    return "/" + (folder.equals(RepoPath.TOP) ? "" : folder);
+  }
 
   /** How much is in a file, worded as in the web app. */
   public static List<String> contents(FileFacts f) {

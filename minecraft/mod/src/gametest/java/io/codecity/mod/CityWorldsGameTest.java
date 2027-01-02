@@ -50,15 +50,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -163,7 +162,8 @@ public class CityWorldsGameTest {
     CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
     City city = drawing.city();
     helper.assertTrue(
-        city.buildings().stream().allMatch(b -> b.lot() || drawing.buildings().has(b)),
+        city.buildings().stream()
+            .allMatch(b -> city.file(b).isEmpty() || drawing.buildings().has(b)),
         "A file has no building");
     BlockRect area = city.bounds();
     double tallest =
@@ -213,7 +213,7 @@ public class CityWorldsGameTest {
     CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
     Set<Facing> sides = new HashSet<>();
     for (CityBuilding b : drawing.city().buildings()) {
-      if (b.lot()) continue;
+      if (drawing.city().file(b).isEmpty()) continue;
       BlockRect r = b.base();
       // How far a spot is from the plot's edge on the street's side.
       ToIntFunction<BlockPos> in =
@@ -249,7 +249,7 @@ public class CityWorldsGameTest {
     CityDrawing drawing = worlds(helper).city(level.dimension()).orElseThrow();
     BlockRect area =
         drawing.city().buildings().stream()
-            .filter(b -> !b.lot())
+            .filter(b -> !drawing.city().file(b).isEmpty())
             .limit(6)
             .map(CityBuilding::base)
             .reduce(BlockRect::union)
@@ -419,15 +419,11 @@ public class CityWorldsGameTest {
               .mapToObj(down -> at(base, top - down))
               .anyMatch(row -> row.anyMatch(p -> !level.getBlockState(p).isAir())),
           "Nothing just under " + icon);
-      helper.assertValueEqual(icon.name(), city.buildings().get(i).icon(), "icon");
-      helper.assertValueEqual(icon.color(), city.buildings().get(i).color(), "color");
-      helper.assertTrue(
-          city.buildings().get(i).path().endsWith(icon.file()), "Not its name: " + icon);
       helper.assertValueEqual(icon.base(), base, "plot");
-      helper.assertValueEqual(icon.facts(), city.buildings().get(i).facts(), "facts");
-      if (!city.buildings().get(i).lot())
+      helper.assertValueEqual(icon.facts(), city.file(city.buildings().get(i)), "facts");
+      if (!icon.facts().isEmpty())
         helper.assertTrue(byItsDoor(level, base, icon), "No door by " + icon);
-      if (!city.buildings().get(i).lot())
+      if (!icon.facts().isEmpty())
         helper.assertTrue(overItsTop(level, base, icon), "Off to the side: " + icon);
     }
     helper.assertValueEqual(sent.streets().size(), city.streets().size(), "street names");
@@ -469,7 +465,7 @@ public class CityWorldsGameTest {
       }
     }
     for (CityBuilding b : drawing.city().buildings()) {
-      if (b.lot()) continue;
+      if (drawing.city().file(b).isEmpty()) continue;
       Vec3 out = Vec3.atLowerCornerOf(turnedOut(b));
       Vec3 door = drawing.buildings().door(b);
       for (double far : new double[] {0.5, 1.5})

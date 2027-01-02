@@ -1,4 +1,4 @@
-package io.codecity.core.pack;
+package io.codecity.core.facts;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,8 +10,8 @@ import java.util.List;
  * @param from how many weeks each style starts at, fewest first; there has to be one
  */
 public record Eras(List<Integer> from) {
-  /** The part of an era where nothing is known, and for what borrows from another era. */
-  public static final double MIDDLE = 50;
+  /** The part of a style where nothing is known, and for what borrows from another style. */
+  public static final double MIDDLE = 0.5;
 
   /**
    * As many eras as there are packs for, each about as many times longer than the one before it.
@@ -28,44 +28,40 @@ public record Eras(List<Integer> from) {
   }
 
   /** The place in the list of the style for a file. One nobody counted is as good as new. */
-  public int style(Integer edits) {
+  int style(Integer weeks) {
+    int known = weeks == null ? 0 : weeks;
     int style = 0;
-    while (style < from.size() - 1 && known(edits) >= from.get(style + 1)) style++;
+    while (style < from.size() - 1 && known >= from.get(style + 1)) style++;
     return style;
   }
 
   /**
-   * How far a file still is from the end of its era: near 100 when it just got there, near 0 when
-   * the next one is close. The last era has no end, so there it only gets closer to 0.
+   * How far a file is through its style: near 0 when it just got there, near 1 when the next one is
+   * close. The last style has no end, so there it only gets closer to 1.
    */
-  public double part(Integer edits) {
-    if (edits == null) return MIDDLE;
-    int style = style(edits);
+  double part(Integer weeks) {
+    if (weeks == null) return MIDDLE;
+    int style = style(weeks);
     int start = from.get(style);
-    if (style == from.size() - 1) {
-      return 100.0 * Math.max(1, start) / Math.max(1, Math.max(start, edits));
-    }
+    if (style == from.size() - 1)
+      return 1 - (double) Math.max(1, start) / Math.max(1, Math.max(start, weeks));
     int end = from.get(style + 1);
-    return 100 * (end - Math.max(start, edits) - 0.5) / (end - start);
+    return (Math.max(start, weeks) + 0.5 - start) / (end - start);
   }
 
   /** How many more weeks take a file to its next style, or 0 if nobody knows or there is none. */
-  public int left(Integer edits) {
-    if (edits == null) return 0;
-    int next = style(edits) + 1;
-    return next < from.size() ? Math.max(0, from.get(next) - edits) : 0;
+  int left(Integer weeks) {
+    if (weeks == null) return 0;
+    int next = style(weeks) + 1;
+    return next < from.size() ? Math.max(0, from.get(next) - weeks) : 0;
   }
 
   /** After how many weeks a file is in this part of a style, the other way around. */
-  public int edits(int style, double part) {
+  int weeks(int style, double part) {
     int start = from.get(style);
     if (style == from.size() - 1)
-      return (int) Math.round(100.0 * Math.max(1, start) / Math.clamp(part, 1, 100));
+      return (int) Math.round(Math.max(1, start) / Math.clamp(1 - part, 0.01, 1));
     int end = from.get(style + 1);
-    return Math.clamp(Math.round(end - 0.5 - part * (end - start) / 100), start, end - 1);
-  }
-
-  private static int known(Integer edits) {
-    return edits == null ? 0 : edits;
+    return Math.clamp(Math.round(start - 0.5 + part * (end - start)), start, end - 1);
   }
 }

@@ -113,7 +113,7 @@ final class Billboards {
   }
 
   private BuildingPack.Ground ground(int wide, int high) {
-    return new BuildingPack.Ground(wide, high, file.age(), file.file());
+    return new BuildingPack.Ground(wide, high, file.wear(), file.file());
   }
 
   /**

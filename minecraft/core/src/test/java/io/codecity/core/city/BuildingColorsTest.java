@@ -93,9 +93,9 @@ class BuildingColorsTest {
 
   @Test
   void paintFadesWhenTheCardSaysItIsWorn() {
-    assertEquals(ColorStep.VIVID, ColorStep.of(WearWords.of(WearWords.WORN.from() - 1)));
+    assertEquals(ColorStep.VIVID, ColorStep.of(WearWords.of(WearWords.WORN.from() - 0.01)));
     assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.WORN.from())));
-    assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.OLD.from() - 1)));
+    assertEquals(ColorStep.MUTED, ColorStep.of(WearWords.of(WearWords.OLD.from() - 0.01)));
     assertEquals(ColorStep.FADED, ColorStep.of(WearWords.of(WearWords.OLD.from())));
   }
 

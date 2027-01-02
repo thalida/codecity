@@ -1,8 +1,8 @@
 package io.codecity.core;
 
+import io.codecity.core.facts.Eras;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.facts.RepoPath;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.DirNode;
 import io.codecity.core.scan.FileNode;
@@ -29,13 +29,13 @@ public final class Scans {
   public static FileNode file(
       String path, Long size, Integer lines, String modified, List<Integer> days) {
     return new FileNode(
-        RepoPath.name(path), path, type(path), size, lines, false, null, modified, null,
+        RepoPath.name(path), path, type(path), size, lines, false, null, modified,
         days.isEmpty() ? null : days.size(), days, null, null, null);
   }
 
   public static FileNode binary(String path, MediaKind media, Integer wide, Integer high) {
     return new FileNode(
-        RepoPath.name(path), path, type(path), 50_000L, 0, true, null, null, null, null, List.of(),
+        RepoPath.name(path), path, type(path), 50_000L, 0, true, null, null, null, List.of(),
         media, wide, high);
   }
 
@@ -62,7 +62,8 @@ public final class Scans {
     List<TreeNode> all = new ArrayList<>(inside.get(path));
     for (String sub : inside.keySet())
       if (!sub.equals(path) && RepoPath.above(sub).equals(path)) all.add(dir(sub, inside));
-    int below = all.stream().mapToInt(n -> n instanceof DirNode d ? 1 + d.descendantsCount() : 1).sum();
+    int below =
+        all.stream().mapToInt(n -> n instanceof DirNode d ? 1 + d.descendantsCount() : 1).sum();
     return new DirNode(RepoPath.name(path), path, all, below, all.size());
   }
 

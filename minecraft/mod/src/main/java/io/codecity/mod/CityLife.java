@@ -59,12 +59,12 @@ public final class CityLife {
   record Living(CityIcons.Street street) {
     /** How worn it is, from 0 to 1. */
     double worn() {
-      return street.looks().wear() / 100;
+      return street.facts().work().wear();
     }
 
     /** How much of its light and sound it still has, from 1 on a fresh one. */
     double left() {
-      return WearWords.left(street.looks().wear());
+      return WearWords.left(worn());
     }
 
     double away(Vec3 from) {
@@ -112,7 +112,7 @@ public final class CityLife {
         sum.add(
             ARGB.vector3fFromRGB24(
                     AgeFade.of(
-                        Integer.parseInt(color.substring(1), 16), b.street.street.looks().wear()))
+                        Integer.parseInt(color.substring(1), 16), b.street.worn()))
                 .mul((float) here));
     }
     double ease = ease(SettingsLoader.streetLightFade());

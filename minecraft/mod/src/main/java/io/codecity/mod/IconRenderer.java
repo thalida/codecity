@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
-import io.codecity.core.facts.RepoPath;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.NameFade;
 import io.codecity.core.settings.SettingsLoader;
@@ -151,21 +150,21 @@ public final class IconRenderer {
     int outline = SettingsLoader.streetNameOutline();
     double front = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
     // It turns to whoever looks, so it has to fit across the street as well.
-    double street = widths.getOrDefault(RepoPath.above(i.path()), (float) front);
+    double street = widths.getOrDefault(i.facts().folder(), (float) front);
     double room = Math.min(front, street) * SettingsLoader.doorLabelRoom();
     String file =
         Hover.of(i) > 0 && SettingsLoader.doorLabelIsFull()
-            ? i.file()
-            : FloatingLabel.shortened(i.file(), iconSize, size, room);
+            ? i.facts().name()
+            : FloatingLabel.shortened(i.facts().name(), iconSize, size, room);
     double most = SettingsLoader.doorLabelScreen() * CityName.screenWide() * away;
     double wide = FloatingLabel.wide(file, iconSize / size) * size;
     double fits = Math.min(1, most / wide);
     return new FloatingLabel(
-        i.name(), color, iconSize * fits, file, size * fits, color, outline);
+        i.facts().icon(), color, iconSize * fits, file, size * fits, color, outline);
   }
 
   static int color(CityIcons.Icon icon) {
-    int own = ARGB.opaque(BuildingColors.ofIcon(icon.color()));
+    int own = ARGB.opaque(BuildingColors.ofIcon(icon.facts().color()));
     return ARGB.srgbLerp((float) SettingsLoader.iconColor(), WHITE, own);
   }
 
@@ -197,7 +196,7 @@ public final class IconRenderer {
                   square(
                       out, pose, n.at(), FileIcons.BADGE, WHITE, clear * badge, right, up);
                 Vector3f nearer = new Vector3f(n.at()).mul(1 - Layers.APART);
-                FileIcons.Spot icon = FileIcons.spot(n.what().name());
+                FileIcons.Spot icon = FileIcons.spot(n.what().facts().icon());
                 square(out, pose, nearer, icon, lit(n.what()), clear, right, up);
               }
             });

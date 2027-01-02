@@ -1,10 +1,8 @@
 package io.codecity.mod;
 
 import com.mojang.datafixers.util.Either;
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.facts.Landmark;
-import io.codecity.core.layout.LayoutEngine;
-import io.codecity.core.render.Ahead;
+import io.codecity.core.facts.Says;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.render.Grounds;
 import io.codecity.core.render.Heading;
@@ -406,7 +404,7 @@ public final class Landmarks {
     double least = first ? 0 : facing.turn(from, yaw, 1);
     Font font = mc.font;
     long away = Math.round(first ? far : facing.away(from));
-    String says = away == 0 ? facing.name : facing.name + "  " + FileFacts.count((int) away, "block");
+    String says = away == 0 ? facing.name : facing.name + "  " + Says.count((int) away, "block");
     int half = (MARKER + GAP + font.width(says)) / 2;
     int middle = g.guiWidth() / 2 + (int) (least * (ContextualBar.WIDTH - MARKER) / 2 / SIDE);
     ContextualBar bar = ContextualBar.EMPTY;

@@ -2,8 +2,8 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.StreetPlan;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.pack.Air;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.PictureSettings;
@@ -31,12 +31,12 @@ import java.util.TreeMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 public class CityBuildingsGameTest {
   private static final int WIDEST = 48;
@@ -44,7 +44,6 @@ public class CityBuildingsGameTest {
   /** Deeper than what closes a street. */
   private static final int END = 6;
 
-  /** Two files as old as each other, three as long, and three commits as big. */
   private static Packs packs(GameTestHelper t) {
     return Packs.read(
         t.getLevel().getServer().getResourceManager(),
@@ -89,7 +88,7 @@ public class CityBuildingsGameTest {
           for (int age = 0; age <= 100; age += 25)
             for (int seed = 0; seed < 8; seed++) {
               int wide = BlockGrid.edge(tier.width());
-              Ground road = new Ground(wide, 40, age, seed);
+              Ground road = new Ground(wide, 40, age / 100.0, seed);
               String name = pack.piece(Use.STREET, road).orElse(null);
               if (name == null) continue;
               var laid = pack.lay(name, road, pack.palette(road.seed(), Eras.MIDDLE), new Builder(blocks)).blocks();
@@ -115,7 +114,7 @@ public class CityBuildingsGameTest {
           int wide = BlockGrid.edge(tier.width());
           int before = 0;
           for (int tall = 0; tall <= 10; tall++) {
-            Ground road = new Ground(wide, 40, 100, tall, tall / 10.0);
+            Ground road = new Ground(wide, 40, 1, tall, tall / 10.0);
             String name = pack.piece(Use.STREET, road).orElseThrow();
             String what = pack.draft().name() + " " + name + " at " + tall;
             BuildingPack.Entrance e = pack.entrance(name, road);
@@ -147,7 +146,7 @@ public class CityBuildingsGameTest {
           for (int floors = 2; floors <= TALLEST; floors *= 2) {
             // Every age comes by without trying each one at each size.
             int age = 50 * ((plot + floors) % 3);
-            Wanted w = new Wanted(plot, floors, "red", age, plot + floors);
+            Wanted w = new Wanted(plot, floors, "red", age / 100.0, plot + floors);
             for (String name : pack.fitting(w)) {
               var made = pack.make(w, name, Optional.empty(), builder);
               var with = pack.withPicture(made, w, Optional.empty(), builder, 0.6, as);
@@ -183,7 +182,7 @@ public class CityBuildingsGameTest {
           int[] tops = new int[2];
           Set<BlockPos> built = new HashSet<>();
           for (int old = 0; old < 2; old++) {
-            Ground road = new Ground(wide, 40, 100 * old, 0);
+            Ground road = new Ground(wide, 40, old, 0);
             String name = pack.piece(Use.STREET, road).orElseThrow();
             for (var b :
                 pack.lay(name, road, pack.palette(road.seed(), Eras.MIDDLE), new Builder(blocks)).blocks().entrySet()) {
@@ -218,7 +217,7 @@ public class CityBuildingsGameTest {
       for (BuildingPack pack : style)
         for (var tier : SettingsLoader.worldLayout().tiers())
           for (int seed = 0; seed < 5; seed++) {
-            Ground road = new Ground(BlockGrid.edge(tier.width()), 40, 100, seed);
+            Ground road = new Ground(BlockGrid.edge(tier.width()), 40, 1, seed);
             String name = pack.piece(Use.STREET, road).orElseThrow();
             var laid = pack.lay(name, road, pack.palette(road.seed(), Eras.MIDDLE), new Builder(blocks)).blocks();
             for (var b : laid.entrySet()) {

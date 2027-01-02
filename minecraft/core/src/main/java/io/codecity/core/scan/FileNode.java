@@ -5,9 +5,8 @@ import java.util.List;
 /**
  * A file. A null size, line count, date or edit count means "not known", never zero.
  *
- * @param changes how many commits changed it since it was added
- * @param edits how many weeks it was worked on, with the one it was added
- * @param workedOn the last day of work in each of them from 1970, latest first
+ * @param edits how many commits changed it since it was added
+ * @param workedOn the days of its latest ones from 1970, latest first
  */
 public record FileNode(
     String name,
@@ -18,7 +17,6 @@ public record FileNode(
     boolean binary,
     String created,
     String modified,
-    Integer changes,
     Integer edits,
     List<Integer> workedOn,
     MediaKind mediaKind,

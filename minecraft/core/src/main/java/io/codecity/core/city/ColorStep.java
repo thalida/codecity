@@ -6,7 +6,7 @@ public enum ColorStep {
   MUTED,
   FADED;
 
-  static ColorStep of(WearWords worn) {
+  public static ColorStep of(WearWords worn) {
     return switch (worn) {
       case FRESH, LIGHT -> VIVID;
       case WORN -> MUTED;

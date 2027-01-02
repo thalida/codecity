@@ -3,7 +3,7 @@ package io.codecity.core.facts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;

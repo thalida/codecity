@@ -229,11 +229,15 @@ public final class PackDraft {
         });
   }
 
-  /** The palettes for one part of the era, or all of them if none is for it. */
+  /**
+   * The palettes for one part of the era, or all of them if none is for it.
+   *
+   * @param part from 0, just got there, to 1. A pack counts the percent that are left
+   */
   public List<String> palettes(double part) {
     List<String> fit =
         palettes().stream()
-            .filter(p -> part(p).from() <= part && part <= part(p).to())
+            .filter(p -> 1 - part(p).to() / 100.0 <= part && part <= 1 - part(p).from() / 100.0)
             .filter(p -> frequency(p) > 0)
             .toList();
     return fit.isEmpty() ? palettes() : fit;
@@ -244,7 +248,7 @@ public final class PackDraft {
     int steps = 100;
     double all = 0;
     for (int i = 0; i < steps; i++) {
-      List<String> fit = palettes(100 * (i + 0.5) / steps);
+      List<String> fit = palettes((i + 0.5) / steps);
       int often = fit.stream().mapToInt(this::frequency).sum();
       if (often > 0 && fit.contains(palette)) all += (double) frequency(palette) / often;
     }

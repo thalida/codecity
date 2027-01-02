@@ -1,7 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.WearWords;
+import io.codecity.core.facts.FileFacts;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
@@ -51,8 +51,8 @@ final class CityBats {
     if (!(city.getChunkSource().getGenerator() instanceof CityChunkGenerator made)) return;
     List<CityBuilding> old =
         made.drawing().stream()
-            .flatMap(d -> d.city().buildings().stream())
-            .filter(CityBats::hasOne)
+            .flatMap(
+                d -> d.city().buildings().stream().filter(b -> hasOne(d.city().file(b))))
             .toList();
     for (ServerPlayer p : city.players())
       old.stream()
@@ -66,8 +66,8 @@ final class CityBats {
   }
 
   /** Whether one lives there by now. Once one does, more wear never drives it out. */
-  static boolean hasOne(CityBuilding b) {
-    return !b.lot() && Palette.part(b.path().hashCode(), 1) < b.age() / 100;
+  static boolean hasOne(FileFacts f) {
+    return !f.isEmpty() && Palette.part(f.path().hashCode(), 1) < f.work().wear();
   }
 
   /** The buildings in a city that have one now. */

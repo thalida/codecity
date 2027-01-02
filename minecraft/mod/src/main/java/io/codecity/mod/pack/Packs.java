@@ -2,7 +2,7 @@ package io.codecity.mod.pack;
 
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Choose;
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.settings.SettingsLoader;

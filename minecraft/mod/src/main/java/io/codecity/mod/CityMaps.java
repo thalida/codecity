@@ -99,8 +99,7 @@ public final class CityMaps {
     drawing.streets().entrances().forEach(e -> streets.put(e.street().street(), e));
     return CityMap.of(
         drawing.city(), drawing.ground().land(), b -> era(drawing.buildings().badge(b)), CityMaps::leaves,
-        s -> streets.containsKey(s) ? era(streets.get(s).badge()) : era(Badge.NONE),
-        s -> streets.containsKey(s) ? streets.get(s).wear() : 0,
+        s -> era(streets.get(s).badge()),
         things(server, drawing), relief);
   }
 

@@ -12,7 +12,6 @@ import io.codecity.core.city.Styles;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.pack.Badge;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
@@ -68,21 +67,21 @@ class AnswersTest {
             new Styles(ERAS, c -> Map.of()));
     Facts facts = city.facts();
     for (CityBuilding b : city.buildings()) {
-      FileFacts f = facts.files().get(b.path());
+      FileFacts f = city.file(b);
       say("file", b.path(), b.base(), b.height(), f.color(), f.icon(), f.kind() == Kind.EMPTY,
           hangs(f.kind()), f.hung());
       work(f.work(), "");
       say("", Says.contents(f), Says.dates(f));
     }
     for (StreetPlan p : StreetPlan.of(city)) {
-      FolderFacts f = facts.folders().get(p.street().path());
+      FolderFacts f = city.folder(p.street());
       say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
           facts.ends().beside().share(f.beside()));
       work(f.work(), Says.AVERAGE);
       say("", f.files(), Says.contents(f), Says.dates(f.work()));
     }
     for (CityTree t : city.trees()) {
-      CommitFacts c = facts.commits().get(t.commit());
+      CommitFacts c = city.commit(t);
       say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
           t.seed(), facts.ends().changed().share(c.files()), Says.made(c), Says.changed(c),
           Says.age(c, TODAY));
@@ -107,10 +106,9 @@ class AnswersTest {
 
   /** What a card says about the style and the wear of a file or a folder. */
   private void work(Work w, String average) {
-    Badge style = TIMELINE.badges().get(w.style());
-    say("", w.weeks(), w.style(), w.part(), w.left(), TIMELINE.done(style, w.weeks()),
-        Says.weeks(w, ERAS, average), w.wear(), WearWords.of(100 * w.wear()).says(),
-        WearWords.percent(100 * w.wear()), Says.untouched(w, TODAY, average));
+    say("", w.weeks(), w.style(), w.part(), w.left(), TIMELINE.done(w),
+        Says.weeks(w, ERAS, average), w.wear(), WearWords.of(w.wear()).says(),
+        WearWords.percent(w.wear()), Says.untouched(w, TODAY, average));
   }
 
   private void compare(String name) throws IOException {

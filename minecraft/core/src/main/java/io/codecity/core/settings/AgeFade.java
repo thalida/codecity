@@ -6,9 +6,9 @@ import io.codecity.core.city.WearWords;
 public final class AgeFade {
   private AgeFade() {}
 
-  /** @param age how worn it is, from 0 to 100 */
-  public static int of(int color, double age) {
-    double left = WearWords.left(age);
+  /** @param wear from 0 to 1 */
+  public static int of(int color, double wear) {
+    double left = WearWords.left(wear);
     int[] parts = {color >> 16 & 255, color >> 8 & 255, color & 255};
     int most = Math.max(parts[0], Math.max(parts[1], parts[2]));
     int least = Math.min(parts[0], Math.min(parts[1], parts[2]));

@@ -44,12 +44,12 @@ class WearTest {
   @MethodSource("packs")
   void nothingIsMissingUntilItCountsAsWorn(Path file) throws IOException {
     PackDraft pack = PackDraft.read(Files.readString(file));
-    double almost = WearWords.WORN.from() - 0.01;
+    double almost = WearWords.WORN.from() - 1e-4;
     assertEquals(WearWords.LIGHT, WearWords.of(almost));
     int lost = 0;
     for (String name : pack.palettes()) {
       Palette young = new Palette(pack, name, "red", almost);
-      Palette worn = new Palette(pack, name, "red", WearWords.WORN.from() + 5);
+      Palette worn = new Palette(pack, name, "red", WearWords.WORN.from() + 0.05);
       Palette old = new Palette(pack, name, "red", WearWords.OLD.from());
       List<String> labels = new ArrayList<>(pack.rows(name, Rows.LABELS));
       labels.add(Palette.WALL);
@@ -70,7 +70,7 @@ class WearTest {
     PackDraft pack = PackDraft.read(Files.readString(file));
     for (String name : pack.palettes())
       for (String color : PackDraft.FILE_COLORS) {
-        Palette half = new Palette(pack, name, color, 50);
+        Palette half = new Palette(pack, name, color, 0.5);
         int fresh = 0;
         for (int i = 0; i < SIDE * SIDE * SIDE; i++) {
           String now =
@@ -86,8 +86,8 @@ class WearTest {
   void everyWordBeginsWhereTheOneBeforeItEnds() {
     for (WearWords w : WearWords.values()) {
       if (w == WearWords.FRESH) continue;
-      assertEquals(w, WearWords.of(w.from() + 0.01));
-      assertEquals(w.ordinal() - 1, WearWords.of(w.from() - 0.01).ordinal());
+      assertEquals(w, WearWords.of(w.from() + 1e-4));
+      assertEquals(w.ordinal() - 1, WearWords.of(w.from() - 1e-4).ordinal());
     }
     assertEquals(WearWords.FRESH, WearWords.of(0));
   }
@@ -96,11 +96,11 @@ class WearTest {
   @Test
   void whatIsLeftGoesFromAllToWhatARuinKeeps() {
     assertEquals(1, WearWords.left(0));
-    assertEquals(SettingsLoader.ruinKeeps(), WearWords.left(100), 1e-9);
+    assertEquals(SettingsLoader.ruinKeeps(), WearWords.left(1), 1e-9);
     double before = 1;
     for (int age = 1; age <= 100; age++) {
-      assertTrue(WearWords.left(age) < before, "nothing faded at " + age);
-      before = WearWords.left(age);
+      assertTrue(WearWords.left(age / 100.0) < before, "nothing faded at " + age);
+      before = WearWords.left(age / 100.0);
     }
   }
 
@@ -111,11 +111,12 @@ class WearTest {
     PackDraft pack = PackDraft.read(Files.readString(file));
     String name = pack.palettes().getFirst();
     double before = 0;
-    for (double age : List.of(WearWords.LIGHT.from(), WearWords.WORN.from(), WearWords.OLD.from(), 100.0)) {
-      double dry = worn(pack, name, age, false);
-      double damp = worn(pack, name, age, true);
-      assertTrue(damp >= dry, age + ": dry " + dry + ", damp " + damp);
-      assertTrue((dry + damp) / 2 > before + 0.1, age + " looks like the one before");
+    for (double wear :
+        List.of(WearWords.LIGHT.from(), WearWords.WORN.from(), WearWords.OLD.from(), 1.0)) {
+      double dry = worn(pack, name, wear, false);
+      double damp = worn(pack, name, wear, true);
+      assertTrue(damp >= dry, wear + ": dry " + dry + ", damp " + damp);
+      assertTrue((dry + damp) / 2 > before + 0.1, wear + " looks like the one before");
       before = (dry + damp) / 2;
     }
     assertTrue(worn(pack, name, WearWords.LIGHT.from(), false) < 0.05, "Dry walls look worn at once");
@@ -135,7 +136,7 @@ class WearTest {
         boolean[] worn = new boolean[SPOTS];
         boolean[] gone = new boolean[SPOTS];
         for (int age = 1; age <= 100; age += 9) {
-          Palette now = new Palette(pack, name, "red", age);
+          Palette now = new Palette(pack, name, "red", age / 100.0);
           for (int i = 0; i < worn.length; i++) {
             Optional<String> is = block(now, label, i);
             String where = name + " " + label + " at " + age;
@@ -159,8 +160,8 @@ class WearTest {
     return block.replace("minecraft:", "");
   }
 
-  private static double worn(PackDraft pack, String name, double age, boolean exposed) {
-    Palette now = new Palette(pack, name, "red", age);
+  private static double worn(PackDraft pack, String name, double wear, boolean exposed) {
+    Palette now = new Palette(pack, name, "red", wear);
     int worn = 0;
     // One in each of many files, as spots beside each other change together.
     for (int i = 0; i < SIDE * SIDE * SIDE; i++)

@@ -5,9 +5,9 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
+import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.RepoPath;
 import io.codecity.core.pack.Badge;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.PictureSettings;
@@ -82,20 +82,20 @@ final class CityBuildings {
   /** What a building comes to when making it goes wrong. */
   private static final Map<Long, Part> FAILED = new HashMap<>();
 
-  private final Eras eras;
+  private final City city;
   private final Map<String, Plan> plans = new HashMap<>();
   private final Map<Building, Marks> marks = new IdentityHashMap<>();
   private final LoadingCache<CityBuilding, Map<Long, Part>> made;
 
   /** @param gates where each street's entrance stands, by the street's path */
   CityBuildings(City city, Packs packs, Builder builder, Map<String, BlockRect> gates) {
-    eras = packs.eras();
+    this.city = city;
     if (!packs.isEmpty()) {
       for (CityBuilding b : city.buildings()) {
         Plan plan =
             Safely.make(
                 "a building for " + b.path(),
-                () -> b.lot() ? empty(b, eras, packs) : plan(b, eras, packs, gates),
+                () -> city.file(b).isEmpty() ? empty(b, packs) : plan(b, packs, gates),
                 null);
         if (plan != null) plans.put(b.path(), plan);
       }
@@ -113,12 +113,13 @@ final class CityBuildings {
   }
 
   /** Null if no pack has a drawing for it, and it stays bare ground. */
-  private Plan empty(CityBuilding b, Eras eras, Packs packs) {
+  private Plan empty(CityBuilding b, Packs packs) {
+    FileFacts f = city.file(b);
     long file = number(b.path());
-    BuildingPack pack = packs.pack(eras.style(b.facts().edits()), file);
+    BuildingPack pack = packs.pack(f.work().style(), file);
     int plot = plot(b);
-    Wanted wanted = new Wanted(plot, 0, b.color(), b.age(), file);
-    Optional<String> palette = pack.palette(file, eras.part(b.facts().edits()));
+    Wanted wanted = new Wanted(plot, 0, f.color(), f.work().wear(), file);
+    Optional<String> palette = pack.palette(file, f.work().part());
     return pack.piece(Use.EMPTY, ground(wanted))
         .map(
             n -> {
@@ -131,17 +132,18 @@ final class CityBuildings {
   }
 
   private static BuildingPack.Ground ground(Wanted w) {
-    return new BuildingPack.Ground(w.plot(), w.plot(), w.age(), w.file());
+    return new BuildingPack.Ground(w.plot(), w.plot(), w.wear(), w.file());
   }
 
   /** Null if no pack has one, and it gets a plain box. */
-  private Plan plan(CityBuilding b, Eras eras, Packs packs, Map<String, BlockRect> gates) {
+  private Plan plan(CityBuilding b, Packs packs, Map<String, BlockRect> gates) {
+    FileFacts f = city.file(b);
     long file = number(b.path());
-    BuildingPack pack = packs.pack(eras.style(b.facts().edits()), file);
+    BuildingPack pack = packs.pack(f.work().style(), file);
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
-    Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
-    Optional<String> palette = pack.palette(file, eras.part(b.facts().edits()));
+    Wanted wanted = new Wanted(plot, floors, f.color(), f.work().wear(), file);
+    Optional<String> palette = pack.palette(file, f.work().part());
     BlockRect gate = gates.get(RepoPath.above(b.path()));
     ToIntFunction<Double> clear = door -> gate == null ? DOOR_ROOM : clear(b, gate, door);
     return pack.pick(
@@ -202,7 +204,7 @@ final class CityBuildings {
   /** What its card says about its era. */
   Badge badge(CityBuilding b) {
     if (!has(b)) return Badge.NONE;
-    return plans.get(b.path()).pack.draft().badge(eras.style(b.facts().edits()));
+    return plans.get(b.path()).pack.draft().badge(city.file(b).work().style());
   }
 
   /** Right over the building: the middle of its upper part, at the first free height. */
@@ -263,7 +265,8 @@ final class CityBuildings {
     Map<Long, Part> out = new HashMap<>();
     Function<BlockPos, Part> at =
         to -> out.computeIfAbsent(ChunkPos.pack(to.getX() >> 4, to.getZ() >> 4), k -> new Part());
-    if (b.lot()) {
+    FileFacts f = city.file(b);
+    if (f.isEmpty()) {
       p.pack
           .lay(p.building, ground(p.file), p.palette, builder)
           .blocks()
@@ -273,8 +276,8 @@ final class CityBuildings {
     var all = p.pack.make(p.file, p.building, p.palette, builder);
     if (p.flipped) all = all.flipped(p.file.plot());
     PictureSettings as = SettingsLoader.pictures();
-    if (as.shows(b.facts().picture()))
-      all = p.pack.withPicture(all, p.file, p.palette, builder, b.facts().shape(), as);
+    if (as.shows(f.kind()))
+      all = p.pack.withPicture(all, p.file, p.palette, builder, f.hung(), as);
     all.blocks().forEach((from, state) -> add(at, plot, from, state));
     for (Hung h : all.pictures()) {
       BlockPos to = plot.place(h.at()).above(STREET);

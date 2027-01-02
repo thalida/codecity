@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.Scans;
 import io.codecity.core.client.CodeCityClient;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.LoadException.Reason;
@@ -17,7 +18,6 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.client.ScanProgress;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.scan.DirNode;
-import io.codecity.core.scan.FileNode;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.scan.TreeNode;
@@ -54,7 +54,7 @@ class CityLoaderTest {
     List<TreeNode> list = new ArrayList<>();
     for (int i = 0; i < files; i++) {
       list.add(
-          new FileNode("f" + i, "f" + i, ".c", 9L, 9, false, null, null, null, null, List.of(), null, null, null));
+          Scans.file("f" + i, 9L, 9));
     }
     DirNode root = new DirNode("r", ".", list, files, files);
     RangeStat one = new RangeStat(9, 9);

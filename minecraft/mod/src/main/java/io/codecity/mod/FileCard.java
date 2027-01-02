@@ -1,9 +1,10 @@
 package io.codecity.mod;
 
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.facts.CommitFacts;
+import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.Says;
+import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.render.BlockRect;
@@ -251,15 +252,18 @@ public final class FileCard {
     double first = out(in, slide);
     // From up in the air there is no way to its front to follow.
     boolean flying = Landmarks.isAloft(mc.player);
-    Timeline eras = IconRenderer.here() == null ? Timeline.NONE : IconRenderer.here().eras();
+    CityIcons here = IconRenderer.here();
+    if (here == null) return;
+    Timeline eras = here.eras();
+    long today = here.today();
     List<Card.Side> cards =
         switch (shown) {
           case CityIcons.Icon file ->
               cards(
-                  file, eras,
+                  file, eras, today,
                   flying ? null : toFront(file, eye.getEyePosition(1), eye.getViewYRot(1)), room);
-          case CityIcons.Street street -> cards(street, eras, room);
-          case CityForest.Standing standing -> cards(standing, room);
+          case CityIcons.Street street -> cards(street, eras, today, room);
+          case CityForest.Standing standing -> cards(standing, today, room);
           default -> List.of();
         };
     g.pose().pushMatrix();
@@ -321,15 +325,16 @@ public final class FileCard {
    * @param front null to leave the way there out
    */
   public static void draw(
-      GuiGraphicsExtractor g, CityIcons.Icon file, Timeline eras, Front front, int left, int top,
-      int room) {
-    Card.draw(g, cards(file, eras, front, room), left, top, room, 0);
+      GuiGraphicsExtractor g, CityIcons.Icon file, Timeline eras, long today, Front front,
+      int left, int top, int room) {
+    Card.draw(g, cards(file, eras, today, front, room), left, top, room, 0);
   }
 
   /** Draws a folder's cards. */
   public static void draw(
-      GuiGraphicsExtractor g, CityIcons.Street s, Timeline eras, int left, int top, int room) {
-    Card.draw(g, cards(s, eras, room), left, top, room, 0);
+      GuiGraphicsExtractor g, CityIcons.Street s, Timeline eras, long today, int left, int top,
+      int room) {
+    Card.draw(g, cards(s, eras, today, room), left, top, room, 0);
   }
 
   /**
@@ -352,7 +357,8 @@ public final class FileCard {
   }
 
   private static List<Card.Side> cards(
-      CityIcons.Icon file, Timeline eras, Front front, int room) {
+      CityIcons.Icon file, Timeline eras, long today, Front front, int room) {
+    FileFacts f = file.facts();
     List<Card.Row> last = new ArrayList<>();
     if (!file.built()) last.add(Card.Row.main(null, "This building couldn't be made", ""));
     else if (front != null && SettingsLoader.fileCardPointsToFront())
@@ -360,39 +366,31 @@ public final class FileCard {
           Card.Row.main(
               Card.Mark.arrow(front.turn, SettingsLoader.fileCardInk()), "Front", ""));
     return cards(
-        Card.Mark.sheet(file.name(), IconRenderer.color(file)),
+        Card.Mark.sheet(f.icon(), IconRenderer.color(file)),
         about(
-            "File", List.of(file.file()), file.folder(),
-            lines(
-                Stream.of(file.facts().contents(), file.facts().dates()), room),
-            room),
+            "File", List.of(f.name()), f.folder(),
+            lines(Stream.of(Says.contents(f), Says.dates(f)), room), room),
         finds(file.base()),
         headed(
             "Building",
             List.of(
-                era(eras, file.badge(), file.facts().edits(), ""),
-                wear(
-                    file.badge(), file.age(),
-                    FileFacts.untouched(file.facts().edited(), FileFacts.today(), "")),
+                era(eras, file.badge(), f.work(), ""), wear(file.badge(), f.work(), today, ""),
                 last)));
   }
 
-  private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, int room) {
+  private static List<Card.Side> cards(CityIcons.Street s, Timeline eras, long today, int room) {
+    Work work = s.facts().work();
     return cards(
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
-            s.kind(), List.of(s.name()), s.isMain() ? null : s.folder(),
-            lines(
-                Stream.of(s.facts().contents(), s.facts().dates()), room),
-            room),
+            s.kind(), List.of(s.name()), s.isMain() ? null : s.facts().folder(),
+            lines(Stream.of(Says.contents(s.facts()), Says.dates(work)), room), room),
         finds(s.road()),
         headed(
             "Street",
             List.of(
-                era(eras, s.looks().badge(), s.looks().edits(), FileFacts.AVERAGE),
-                wear(
-                    s.looks().badge(), s.looks().wear(),
-                    FileFacts.untouched(s.facts().usual(), FileFacts.today(), FileFacts.AVERAGE)))));
+                era(eras, s.badge(), work, Says.AVERAGE),
+                wear(s.badge(), work, today, Says.AVERAGE))));
   }
 
   /** What the gem's icon is drawn in. */
@@ -400,7 +398,7 @@ public final class FileCard {
     return ARGB.opaque(SettingsLoader.gem().faces().getFirst());
   }
 
-  private static List<Card.Side> cards(CityForest.Standing of, int room) {
+  private static List<Card.Side> cards(CityForest.Standing of, long today, int room) {
     CommitFacts commit = of.commit();
     List<String> title = new ArrayList<>();
     Font font = Minecraft.getInstance().font;
@@ -416,7 +414,7 @@ public final class FileCard {
             null, made(commit, Card.line(room, 1)), room),
         finds(CityMap.Tree.crown(of.tree())),
         Stream.concat(
-                headed("Tree", grew(of)).stream(),
+                headed("Tree", grew(of, today)).stream(),
                 headed(
                     commit.people().size() == 1 ? "Allay" : "Allays", allays(commit.people()))
                     .stream())
@@ -427,20 +425,20 @@ public final class FileCard {
    * What the first card says.
    *
    * @param kind of thing it is
-   * @param path where it is from the top of the repo, or null to leave that out
+   * @param folder the one it is in, or null to leave that out
    * @param facts what else there is to know, line by line
    */
   private static List<Card.Row> about(
-      String kind, List<String> name, String path, List<String> facts, int room) {
+      String kind, List<String> name, String folder, List<String> facts, int room) {
     List<Card.Row> out = new ArrayList<>();
     if (SettingsLoader.fileCardKind()) out.add(Card.Row.heading(kind));
     for (String l : name)
       out.add(Card.Row.of(l, SettingsLoader.fileCardInk(), SettingsLoader.fileCardName()));
-    if (path != null && SettingsLoader.fileCardPath())
+    if (folder != null && SettingsLoader.fileCardPath())
       out.add(
           Card.Row.fact(
               Shortened.path(
-                  "/" + path, Card.line(room, 1), Minecraft.getInstance().font::width)));
+                  Says.place(folder), Card.line(room, 1), Minecraft.getInstance().font::width)));
     facts.forEach(f -> out.add(Card.Row.fact(f)));
     return out;
   }
@@ -471,38 +469,35 @@ public final class FileCard {
   /**
    * The era something is from, how far it got through all of them, and what takes it on.
    *
-   * @param edits in how many weeks it was edited, or null if nobody knows
    * @param average what goes before a number that is the average of many files, or nothing
    */
-  private static List<Card.Row> era(Timeline eras, Badge now, Integer edits, String average) {
+  private static List<Card.Row> era(Timeline eras, Badge now, Work work, String average) {
     if (now.equals(Badge.NONE) || !SettingsLoader.fileCardEra()) return List.of();
     List<Card.Row> out = new ArrayList<>();
-    String made = edits == null ? null : eras.count(edits, average);
-    out.add(Card.Row.main(Card.Mark.item(now.icon()), now.era(), why(made)));
+    out.add(
+        Card.Row.main(
+            Card.Mark.item(now.icon()), now.era(), why(Says.weeks(work, eras.eras(), average))));
     List<Card.Step> steps = new ArrayList<>();
     for (Badge b : eras.badges()) {
       String color = (b.at() == now.at() ? now : b).color();
       int in = color.isEmpty() ? SettingsLoader.fileCardBar() : Integer.decode(color);
-      steps.add(new Card.Step(in, eras.done(b, null), b.at() - now.at()));
+      steps.add(new Card.Step(in, eras.start(b), b.at() - now.at()));
     }
     if (steps.size() > 1)
-      out.add(Card.Row.of(new Card.Bar(steps, eras.done(now, edits))));
-    int left = eras.eras().left(edits);
-    if (left > 0 && SettingsLoader.fileCardNext())
+      out.add(Card.Row.of(new Card.Bar(steps, eras.done(work))));
+    if (work.left() > 0 && SettingsLoader.fileCardNext())
       out.add(
           Card.Row.fact(
-              average + FileFacts.count(left, "more week") + " of edits until "
+              average + Says.count(work.left(), "more week") + " of edits until "
                   + eras.badges().get(now.at() + 1).era()));
     return out;
   }
 
-  /**
-   * @param age how worn it looks, from 0 to 100
-   * @param reason what made it that, or null if nobody knows
-   */
-  private static List<Card.Row> wear(Badge of, double age, String reason) {
+  /** How worn something looks, and how long nobody touched it. */
+  private static List<Card.Row> wear(Badge of, Work work, long today, String average) {
     if (of.equals(Badge.NONE) || !SettingsLoader.fileCardWear()) return List.of();
-    WearWords now = WearWords.of(age);
+    WearWords now = WearWords.of(work.wear());
+    String percent = WearWords.percent(work.wear());
     int fresh = SettingsLoader.fileCardFresh();
     int worn = SettingsLoader.fileCardWorn();
     List<Card.Step> steps =
@@ -510,20 +505,21 @@ public final class FileCard {
             .map(
                 w ->
                     new Card.Step(
-                        ARGB.srgbLerp((float) w.from() / 100, fresh, worn), w.from() / 100,
+                        ARGB.srgbLerp((float) w.from(), fresh, worn), w.from(),
                         w.ordinal() - now.ordinal()))
             .toList();
     List<Card.Row> out = new ArrayList<>();
     out.add(
         Card.Row.main(
             Card.Mark.item(SettingsLoader.wearIcon(now)), now.says(),
-            ((int) age == 0 ? "" : BETWEEN + WearWords.percent(age)) + why(reason)));
-    out.add(Card.Row.of(new Card.Bar(steps, age / 100)));
+            (percent.equals(WearWords.percent(0)) ? "" : BETWEEN + percent)
+                + why(Says.untouched(work, today, average))));
+    out.add(Card.Row.of(new Card.Bar(steps, work.wear())));
     return out;
   }
 
   /** Why a tree looks the way it does: the month, the age and the size of its commit. */
-  private static List<List<Card.Row>> grew(CityForest.Standing of) {
+  private static List<List<Card.Row>> grew(CityForest.Standing of, long today) {
     if (!SettingsLoader.fileCardTree()) return List.of();
     CityTree tree = of.tree();
     TreeLook look = SettingsLoader.trees();
@@ -553,7 +549,7 @@ public final class FileCard {
         List.of(
             Card.Row.main(
                 Card.Mark.item(SettingsLoader.fileCardSapling()), GROWTH.get(at),
-                why(Says.age(of.commit(), FileFacts.today().toEpochDay()))),
+                why(Says.age(of.commit(), today))),
             Card.Row.of(new Card.Bar(steps, tree.grown()))));
   }
 
@@ -565,7 +561,7 @@ public final class FileCard {
     for (String who : names.subList(0, Math.min(most, names.size()))) {
       int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
       int commits = Allays.commits(who);
-      String made = commits == 0 ? null : "made " + FileFacts.count(commits, "commit");
+      String made = commits == 0 ? null : "made " + Says.count(commits, "commit");
       out.add(
           List.of(
               Card.Row.main(

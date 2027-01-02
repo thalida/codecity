@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Scans;
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import io.codecity.core.scan.FileNode;
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -1,4 +1,4 @@
-package io.codecity.core.pack;
+package io.codecity.core.facts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,24 +25,24 @@ class ErasTest {
       int before = FIVE.style(edits - 1);
       int after = FIVE.style(edits);
       assertTrue(after >= before);
-      if (after == before) assertTrue(FIVE.part(edits) < FIVE.part(edits - 1));
+      if (after == before) assertTrue(FIVE.part(edits) > FIVE.part(edits - 1));
     }
   }
 
   @Test
   void aPartIsAlwaysInsideItsEra() {
     for (int edits = 0; edits < 100; edits++) {
-      assertTrue(FIVE.part(edits) > 0 && FIVE.part(edits) <= 100);
+      assertTrue(FIVE.part(edits) >= 0 && FIVE.part(edits) < 1);
     }
   }
 
   @Test
   void aPartCanBeTurnedBackIntoWeeks() {
     for (int edits = 0; edits < 100; edits++)
-      assertEquals(edits, FIVE.edits(FIVE.style(edits), FIVE.part(edits)));
+      assertEquals(edits, FIVE.weeks(FIVE.style(edits), FIVE.part(edits)));
     for (int style = 0; style < FIVE.from().size(); style++)
       for (int part = 0; part <= 100; part++)
-        assertEquals(style, FIVE.style(FIVE.edits(style, part)));
+        assertEquals(style, FIVE.style(FIVE.weeks(style, part / 100.0)));
   }
 
   @Test
@@ -68,6 +68,6 @@ class ErasTest {
     Eras one = new Eras(List.of(4));
     assertEquals(0, one.style(0));
     assertEquals(0, one.style(50));
-    assertTrue(one.part(0) <= 100);
+    assertTrue(one.part(0) >= 0);
   }
 }

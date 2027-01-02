@@ -166,7 +166,7 @@ public final class Forest {
   /** The main street in short parts, from where the city starts to its far end. */
   private static List<BlockRect> mainStreet(City city) {
     CityStreet street =
-        city.streets().stream().filter(CityStreet::root).findFirst().orElse(null);
+        city.streets().stream().filter(s -> city.folder(s).isRepo()).findFirst().orElse(null);
     if (street == null) return List.of(city.plaza());
     BlockRect r = street.base();
     boolean along = street.axis() == Axis.X;

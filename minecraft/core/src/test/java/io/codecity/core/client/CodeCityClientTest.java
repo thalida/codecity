@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import io.codecity.core.city.Picture;
 import io.codecity.core.client.LoadException.Reason;
+import io.codecity.core.facts.Kind;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -130,14 +130,14 @@ class CodeCityClientTest {
   void asksForAFilesPicture() throws Exception {
     replies("bytes");
     RepoAddress repo = RepoAddress.parse("a/b", "x");
-    byte[] got = client().picture(repo, "art/a b&c.png", Picture.IMAGE).orElseThrow();
+    byte[] got = client().picture(repo, "art/a b&c.png", Kind.IMAGE).orElseThrow();
     assertEquals("bytes", new String(got, StandardCharsets.UTF_8));
     assertEquals(
         "/api/file?src=https%3A%2F%2Fgithub.com%2Fa%2Fb&branch=x&path=art%2Fa+b%26c.png",
         seen.get().getRequestURI().toString());
-    client().picture(repo, "a.zip", Picture.BYTES);
+    client().picture(repo, "a.zip", Kind.DATA);
     assertEquals("/api/fingerprint", seen.get().getRequestURI().getPath());
-    client().picture(repo, "a.woff2", Picture.LETTER);
+    client().picture(repo, "a.woff2", Kind.FONT);
     assertEquals("/api/glyph", seen.get().getRequestURI().getPath());
   }
 
@@ -146,14 +146,14 @@ class CodeCityClientTest {
     replies("{}");
     RepoAddress repo = RepoAddress.parse("a/b", null);
     status = 202;
-    assertTrue(client().picture(repo, "a.png", Picture.IMAGE).isEmpty());
+    assertTrue(client().picture(repo, "a.png", Kind.IMAGE).isEmpty());
     status = 404;
     LoadException e =
-        assertThrows(LoadException.class, () -> client().picture(repo, "a.png", Picture.IMAGE));
+        assertThrows(LoadException.class, () -> client().picture(repo, "a.png", Kind.IMAGE));
     assertEquals(Reason.NOT_FOUND, e.reason());
     status = 200;
     maxBytes = 1;
-    e = assertThrows(LoadException.class, () -> client().picture(repo, "a.png", Picture.IMAGE));
+    e = assertThrows(LoadException.class, () -> client().picture(repo, "a.png", Kind.IMAGE));
     assertEquals(Reason.TOO_LARGE, e.reason());
   }
 

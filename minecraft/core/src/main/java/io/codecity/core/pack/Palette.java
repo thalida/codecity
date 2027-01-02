@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** What the labels on one building turn into: one palette, for one file's color and age. */
+/** What the labels on one building turn into: one palette, for one file's color and wear. */
 public final class Palette {
   /** The labels a file fills in through its color. Any other label may name the wall as a block. */
   public static final String WALL = "wall color";
@@ -42,25 +42,25 @@ public final class Palette {
   private final int patch;
 
   /**
-   * @param age from 0 (brand new) to 100 (oldest)
+   * @param wear from 0, new, to 1, a full ruin
    */
-  public Palette(PackDraft pack, String name, String color, double age) {
-    this(color, age, pack.patch(name));
+  public Palette(PackDraft pack, String name, String color, double wear) {
+    this(color, wear, pack.patch(name));
     labels(pack, name);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
     if (rows.containsKey(LIGHT)) read(pack, name, Rows.LIGHTS, color, LIGHT);
   }
 
-  private Palette(double age, int patch) {
-    this.worn = Math.clamp(age / 100, 0, 1);
+  private Palette(double wear, int patch) {
+    this.worn = Math.clamp(wear, 0, 1);
     double from = WearWords.WORN.from();
-    this.falling = Math.clamp((age - from) / (100 - from), 0, 1);
+    this.falling = Math.clamp((wear - from) / (1 - from), 0, 1);
     this.patch = patch;
   }
 
-  private Palette(String color, double age, int patch) {
-    this(age, patch);
+  private Palette(String color, double wear, int patch) {
+    this(wear, patch);
     rows.put(
         WALL,
         new Look(
@@ -69,13 +69,13 @@ public final class Palette {
   }
 
   /** Only the file's color, for a pack without palettes. */
-  public static Palette plain(String color, double age) {
-    return new Palette(color, age, 1);
+  public static Palette plain(String color, double wear) {
+    return new Palette(color, wear, 1);
   }
 
   /** For what belongs to no single file, such as a street, so has no file color. */
-  public static Palette uncolored(PackDraft pack, Optional<String> name, double age) {
-    Palette p = new Palette(age, name.map(pack::patch).orElse(1));
+  public static Palette uncolored(PackDraft pack, Optional<String> name, double wear) {
+    Palette p = new Palette(wear, name.map(pack::patch).orElse(1));
     name.ifPresent(n -> p.labels(pack, n));
     return p;
   }
@@ -103,7 +103,7 @@ public final class Palette {
 
   /** The same without anything falling out, for the parts something else still rests on. */
   public Palette unbroken() {
-    Palette out = new Palette(100 * worn, patch);
+    Palette out = new Palette(worn, patch);
     out.patches.putAll(patches);
     rows.forEach(
         (label, l) ->

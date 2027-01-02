@@ -6,7 +6,6 @@ import io.codecity.core.city.CityLoader;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.LoadException.Reason;
 import io.codecity.core.client.RepoAddress;
-import io.codecity.core.layout.Axis;
 import io.codecity.core.store.CityStore;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -18,9 +17,9 @@ import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -279,11 +278,7 @@ public final class CityTravel {
   }
 
   private static Arrival arrival(City city) {
-    // Cities saved before the main street ran north still have theirs running east.
-    boolean east = city.streets().stream().anyMatch(s -> s.root() && s.axis() == Axis.X);
-    return east
-        ? new Arrival(new Vec3(city.plaza().minX() + FROM_BACK, 1, 0.5), EAST)
-        : new Arrival(new Vec3(0.5, 1, city.plaza().maxZ() - FROM_BACK), NORTH);
+    return new Arrival(new Vec3(0.5, 1, city.plaza().maxZ() - FROM_BACK), NORTH);
   }
 
   /** Out of a city into the lobby. */

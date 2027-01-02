@@ -9,9 +9,11 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityFactoryTest;
 import io.codecity.core.city.CityStreet;
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.Kind;
+import io.codecity.core.facts.Work;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.settings.SettingsLoader;
@@ -76,12 +78,25 @@ class CityRendererTest {
     for (CityBuilding b : buildings) bounds = bounds.union(b.base());
     for (CityStreet s : streets) bounds = bounds.union(s.base());
     RepoAddress repo = new RepoAddress("https://github.com/a/b", null);
-    return new City("a/b", repo, Facts.none("a/b"), buildings, streets, PLAZA, bounds, List.of());
+    Facts none = Facts.none("a/b");
+    Map<String, FileFacts> files = new HashMap<>();
+    for (CityBuilding b : buildings) files.put(b.path(), file(b));
+    Facts facts =
+        new Facts(
+            none.repo(), 0, none.styles(), files, none.folders(), none.commits(), none.people(),
+            none.landmarks(), none.ends());
+    return new City(repo, facts, buildings, streets, PLAZA, bounds, List.of());
+  }
+
+  /** One as worn as can be. */
+  private static FileFacts file(CityBuilding b) {
+    return new FileFacts(
+        b.path(), b.height() == 0 ? Kind.EMPTY : Kind.TEXT, "document", "orange", null, null, null,
+        null, null, new Work(null, 0, 0, 0, 1, null, null));
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
-    return new CityBuilding(
-        "f", base, height, door, "orange", 100, "document", height == 0, FileFacts.UNKNOWN);
+    return new CityBuilding("f", base, height, door);
   }
 
   /** Draws every chunk touching the area, checking each stays inside itself and paints once. */
@@ -129,7 +144,9 @@ class CityRendererTest {
         BlockRect inside = b.base().grow(-3);
         if (inside.maxX() <= inside.minX() || inside.maxZ() <= inside.minZ()) continue;
         Pos corner = new Pos(inside.minX(), 1, inside.minZ());
-        assertEquals(b.lot() ? null : b.wall(), blocks.get(corner), b.path());
+        assertEquals(
+            c.file(b).isEmpty() ? null : CityRenderer.wall(c.file(b)), blocks.get(corner),
+            b.path());
       }
     }
   }
@@ -271,7 +288,7 @@ class CityRendererTest {
             bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, "abc123");
     City c =
         new City(
-            "a/b", bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
+            bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
             bare.bounds(), List.of(tree));
     CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
     BlockRect land = r.land();
@@ -514,7 +531,7 @@ class CityRendererTest {
       CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, "abc123");
       City c =
           new City(
-              "a/b", bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
+              bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
               bare.bounds(), List.of(tree));
       CityRenderer r = new CityRenderer(c, 0, ENDLESS, HILLS, LOOK, b -> true);
       BlockRect area = new BlockRect(x - 48, -148, x + 48, -52);
@@ -542,6 +559,6 @@ class CityRendererTest {
   }
 
   private static CityStreet street(String path, BlockRect base, Axis axis, int depth) {
-    return new CityStreet(path, path, base, axis, depth, depth == 0, 0, 0);
+    return new CityStreet(path, base, axis);
   }
 }

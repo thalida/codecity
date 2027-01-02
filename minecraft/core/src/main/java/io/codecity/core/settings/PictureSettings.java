@@ -1,6 +1,6 @@
 package io.codecity.core.settings;
 
-import io.codecity.core.city.Picture;
+import io.codecity.core.facts.Kind;
 
 /**
  * How the pictures on buildings look.
@@ -26,11 +26,11 @@ public record PictureSettings(
     double patternLight,
     int pixels,
     double uneven) {
-  public boolean shows(Picture kind) {
+  public boolean shows(Kind kind) {
     return switch (kind) {
-      case NONE -> false;
+      case TEXT, EMPTY, DRAWING -> false;
       case IMAGE -> images;
-      case LETTER, BYTES -> bytes;
+      case FONT, VIDEO, DATA -> bytes;
     };
   }
 }

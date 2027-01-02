@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Scans;
 import io.codecity.core.city.WearWords;
-import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.settings.Aging;
 import io.codecity.core.settings.PaletteSettings;
@@ -20,9 +19,9 @@ class WearTest {
   private static final Instant NOW = Instant.parse("2026-12-28T00:00:00Z");
   private static final int TODAY = (int) Instant.EPOCH.until(NOW, ChronoUnit.DAYS);
   private static final int YEAR = 365;
-  private static final Eras ERAS = new Eras(List.of(0, 3, 5));
+  private static final Eras ERAS = new Eras(List.of(1, 4, 6));
 
-  /** @param daysAgo when it was added, and then edited */
+  /** @param daysAgo when it was added and then edited, each in a week of its own */
   private double wear(double fixes, int... daysAgo) {
     Integer[] days = new Integer[daysAgo.length];
     for (int i = 0; i < days.length; i++) days[days.length - 1 - i] = TODAY - daysAgo[i];
@@ -33,7 +32,7 @@ class WearTest {
   private double wear(double fixes, int edits, List<Integer> days, String modified) {
     FileNode file =
         new FileNode(
-            "a", "a", ".c", 9L, 9, false, null, modified, null, edits, days, null, null, null);
+            "a", "a", ".c", 9L, 9, false, null, modified, edits, days, null, null, null);
     return 100
         * Facts.of(
                 "a/b", Scans.of(NOW.toString(), List.of(file), List.of()), ERAS, settings(fixes))
@@ -48,18 +47,18 @@ class WearTest {
   void wearStartsWhileTheWordIsStillFresh() {
     double soon = wear(4, 1);
     assertTrue(0 < soon && soon < 1, "After a day: " + soon);
-    assertEquals(WearWords.FRESH, WearWords.of(soon));
+    assertEquals(WearWords.FRESH, WearWords.of(soon / 100));
     assertEquals(WearWords.LIGHT, WearWords.of(WearWords.LIGHT.from()));
   }
 
   @Test
   void sharesNeverSayMoreThanTheirWord() {
     assertEquals("0%", WearWords.percent(0));
-    for (double age = 0.1; age <= 100; age += 0.1) {
-      WearWords w = WearWords.of(age);
-      int says = Integer.parseInt(WearWords.percent(age).replaceAll("\\D", ""));
-      assertTrue(says >= 0 && says <= 100, age + " says " + says);
-      assertEquals(w, WearWords.of(says), age + " says " + says);
+    for (int i = 1; i <= 1000; i++) {
+      double wear = i / 1000.0;
+      int says = Integer.parseInt(WearWords.percent(wear).replaceAll("\\D", ""));
+      assertTrue(says >= 0 && says <= 100, wear + " says " + says);
+      assertEquals(WearWords.of(wear), WearWords.of(says / 100.0), wear + " says " + says);
     }
   }
 
@@ -76,7 +75,7 @@ class WearTest {
   void anEditRepairsPartOfTheWearAndTheNextOneMore() {
     double left = wear(4, 8 * YEAR);
     double once = wear(4, 8 * YEAR, 0);
-    double twice = wear(4, 8 * YEAR, 0, 0);
+    double twice = wear(4, 8 * YEAR, 7, 0);
     assertTrue(0 < twice && twice < once && once < left);
     assertTrue(wear(2, 8 * YEAR, 0) < once);
     assertEquals(0, wear(1, 8 * YEAR, 0));
@@ -93,23 +92,17 @@ class WearTest {
 
   @Test
   void theEditThatReachesANewEraBuildsItAnew() {
-    assertTrue(wear(4, 9 * YEAR, 0, 0) > 0);
-    assertEquals(0, wear(4, 9 * YEAR, 0, 0, 0));
-    assertEquals(wear(4, YEAR), wear(4, 9 * YEAR, YEAR, YEAR, YEAR), 1e-9);
+    assertTrue(wear(4, 9 * YEAR, 7, 0) > 0);
+    assertEquals(0, wear(4, 9 * YEAR, 14, 7, 0));
+    assertEquals(wear(4, YEAR), wear(4, 9 * YEAR, YEAR + 14, YEAR + 7, YEAR), 1e-9);
     double repairedSince = wear(4, 9 * YEAR, 8 * YEAR, 7 * YEAR, 3 * YEAR, 0);
     assertEquals(wear(4, 3 * YEAR, 0), repairedSince, 1e-9);
-  }
-
-  @Test
-  void aLongHistoryOnlyKnowsItsLatestDays() {
-    assertEquals(0, wear(4, 900, List.of(TODAY, TODAY), null));
-    assertTrue(wear(4, 900, List.of(TODAY, TODAY - 8 * YEAR), null) > 0);
   }
 
   @Test
   void withoutAHistoryItGoesByTheFilesDate() {
     assertEquals(0, wear(4, 0, List.of(), NOW.toString()));
     assertEquals(20, wear(4, 0, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
-    assertEquals(SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null), 1e-9);
+    assertEquals(100 * SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null), 1e-9);
   }
 }

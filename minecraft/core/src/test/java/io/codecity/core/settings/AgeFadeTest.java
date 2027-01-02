@@ -17,7 +17,7 @@ class AgeFadeTest {
     assertEquals(YELLOW, AgeFade.of(YELLOW, 0));
     int before = YELLOW;
     for (int age = 10; age <= 100; age += 10) {
-      int now = AgeFade.of(YELLOW, age);
+      int now = AgeFade.of(YELLOW, age / 100.0);
       assertTrue(sum(now) < sum(before), "no darker at " + age);
       assertTrue((now >> 16 & 255) >= (now >> 8 & 255) && (now >> 8 & 255) > (now & 255));
       assertEquals(255, now >>> 24);

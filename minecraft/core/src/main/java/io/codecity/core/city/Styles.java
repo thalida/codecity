@@ -1,6 +1,6 @@
 package io.codecity.core.city;
 
-import io.codecity.core.pack.Eras;
+import io.codecity.core.facts.Eras;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;

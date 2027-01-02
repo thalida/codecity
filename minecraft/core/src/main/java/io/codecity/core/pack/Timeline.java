@@ -1,35 +1,24 @@
 package io.codecity.core.pack;
 
-import io.codecity.core.city.FileFacts;
+import io.codecity.core.facts.Eras;
+import io.codecity.core.facts.Work;
 import java.util.List;
 
 /** Every era a city can have, oldest first, for the cards that show how far something got. */
 public record Timeline(List<Badge> badges, Eras eras) {
   public static final Timeline NONE = new Timeline(List.of(), new Eras(List.of(0)));
 
-  /**
-   * How many weeks something was edited in.
-   *
-   * @param average what goes before the number if it is the average of many files, or nothing
-   */
-  public String count(int edits, String average) {
-    return "edited across " + average + weeks(edits);
+  /** How far something is from the first era to the last, from 0 to 1. */
+  public double done(Work w) {
+    return along(w.style() + (w.left() == 0 ? 0 : w.part()));
   }
 
-  /** In the last era more change nothing, so only what that takes. */
-  private String weeks(int edits) {
-    int last = eras.from().getLast();
-    return last > 0 && edits >= last ? last + "+ weeks" : FileFacts.count(edits, "week");
+  /** The same for where an era starts. Each is as far from the next. */
+  public double start(Badge era) {
+    return along(era.at());
   }
 
-  /**
-   * How far something is from the first era to the last, from 0 to 1, where each is as far from the
-   * next.
-   *
-   * @param edits null if nobody knows
-   */
-  public double done(Badge now, Integer edits) {
-    double on = eras.left(edits) == 0 ? 0 : 1 - eras.part(edits) / 100;
-    return Math.clamp((now.at() + on) / Math.max(1, badges.size() - 1), 0, 1);
+  private double along(double eras) {
+    return Math.clamp(eras / Math.max(1, badges.size() - 1), 0, 1);
   }
 }

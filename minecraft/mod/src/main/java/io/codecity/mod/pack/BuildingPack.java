@@ -46,10 +46,10 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   /**
    * What CodeCity knows about a file.
    *
-   * @param age from 0 (just edited) to 100 (oldest)
+   * @param wear from 0, new, to 1, a full ruin
    * @param file a number of its own, so it always gets the same building
    */
-  public record Wanted(int plot, int floors, String color, double age, long file) {}
+  public record Wanted(int plot, int floors, String color, double wear, long file) {}
 
   /**
    * One file's building, counted from its plot's left corner at the back. Row 0 stands on the
@@ -166,21 +166,21 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   /**
    * The palette a file gets, or empty if the pack has none.
    *
-   * @param part of the era it is in, from 0 (about to leave it) to 100 (just got there)
+   * @param part of the style it is in, from 0, just got there, to 1, about to leave it
    */
   public Optional<String> palette(long file, double part) {
     return Choose.one(draft.palettes(part), draft::frequency, file, 2);
   }
 
-  private Palette paint(Optional<String> palette, String color, double age) {
+  private Palette paint(Optional<String> palette, String color, double wear) {
     return palette
-        .map(p -> new Palette(draft, p, color, age))
-        .orElseGet(() -> Palette.plain(color, age));
+        .map(p -> new Palette(draft, p, color, wear))
+        .orElseGet(() -> Palette.plain(color, wear));
   }
 
   /** One of the fitting buildings, in a palette of choice. Without one, only the file's color. */
   public Made make(Wanted w, String name, Optional<String> palette, Builder builder) {
-    Palette paint = paint(palette, w.color, w.age);
+    Palette paint = paint(palette, w.color, w.wear);
     Building b = buildings.get(name);
     Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
     Vec3i size = new Vec3i(grown.x().length, grown.y().length, grown.z().length);
@@ -240,7 +240,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
               if (covered(b, from)) covers.add(to);
             });
     return new Framed(
-        builder.build(b, grown, paint(palette, w.color, w.age), w.file), picture(covers));
+        builder.build(b, grown, paint(palette, w.color, w.wear), w.file), picture(covers));
   }
 
   /**
@@ -251,9 +251,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param seed a number of its own, so it always looks the same
    * @param tall from 0, as low as its drawings can be, to 1, as high, or null for as it is drawn
    */
-  public record Ground(int wide, int deep, double age, long seed, Double tall) {
-    public Ground(int wide, int deep, double age, long seed) {
-      this(wide, deep, age, seed, null);
+  public record Ground(int wide, int deep, double wear, long seed, Double tall) {
+    public Ground(int wide, int deep, double wear, long seed) {
+      this(wide, deep, wear, seed, null);
     }
   }
 
@@ -353,7 +353,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
     Building b = fitted(name, g);
     Grown grown = slices(b, g).orElseThrow();
-    Palette paint = Palette.uncolored(draft, palette, g.age);
+    Palette paint = Palette.uncolored(draft, palette, g.wear);
     BlockPos at =
         new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
     Map<BlockPos, BlockState> blocks = built(b, grown, at, paint, g.seed, builder);
