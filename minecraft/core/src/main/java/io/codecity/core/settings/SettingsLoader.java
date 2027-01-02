@@ -65,7 +65,8 @@ public final class SettingsLoader {
 
   /** Plots are whole blocks wide, so a building fills them to the edge. */
   static LayoutSettings worldLayout(JsonObject all) {
-    double margin = number(all, "STREET_SPACE", "AROUND") * BlockGrid.UNITS_PER_BLOCK;
+    // As much room beside a street as between two of them.
+    double margin = number(all, "STREET_LAYOUT", "STREET_GAP");
     return layout(all, 1.0 / BlockGrid.UNITS_PER_BLOCK, margin);
   }
 
