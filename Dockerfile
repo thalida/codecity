@@ -42,7 +42,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
-        git git-lfs ca-certificates wget \
+        git git-lfs ca-certificates wget fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # uv is the package manager here, so pip is dead weight — and its vendored

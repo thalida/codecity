@@ -16,6 +16,7 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "sse-starlette>=2.1",
     "pydantic-settings>=2.15",
+    "resvg-py>=0.6.0",
 ]
 
 [project.scripts]

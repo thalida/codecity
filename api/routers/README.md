@@ -8,7 +8,7 @@ catch-all that owns every non-`/api` path and must come last.
 | ------------- | ------------------------------------------------------------------ |
 | `manifest.py` | `/api/manifest`, `/api/manifest/signature`, `/api/manifest/cached` |
 | `timeline.py` | `/api/timeline`                                                    |
-| `file.py`     | `/api/file`, `/api/fingerprint`, `/api/glyph`                      |
+| `file.py`     | `/api/file`, `/api/fingerprint`, `/api/glyph`, `/api/picture`      |
 | `commit.py`   | `/api/commit`                                                      |
 | `branches.py` | `/api/branches`                                                    |
 | `meta.py`     | `/api/health`, `/api/config`, `/api/discover`                      |
@@ -112,6 +112,17 @@ server, only a generated image of the byte pattern in a file's head.
 kind of white-on-transparent PNG. The web app loads the font itself; this is for
 clients that can't, like the Minecraft mod. A file that isn't a drawable font
 answers `415`, and the client falls back to the fingerprint.
+
+`/api/picture` is the same for an SVG, WebP, AVIF or ICO: the picture itself as a
+PNG, at most 512 pixels on its longer side. An animated one is its first frame,
+an icon its largest. The file comes from a stranger, so it is opened only in a
+process of its own with a limit on time and memory, and every link out of an SVG
+is removed first. Writing in an SVG needs a font the server has
+(`fonts-dejavu-core` in the image). What can't be drawn answers `415`.
+
+Both are drawn two at a time on threads of their own, so a city asking for
+hundreds leaves the other routes free. Past a long line the answer is `503`,
+which says nothing about the file: ask again.
 
 Content that isn't downloaded yet (a git-lfs pointer, a blob a partial clone
 hasn't backfilled) answers `202` with the reason, never `404`. A repo mid-fetch

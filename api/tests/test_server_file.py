@@ -195,6 +195,52 @@ def test_glyph_waits_for_a_font_that_is_not_downloaded(
     assert _get(client, "/api/glyph", project, "src/f.ttf").status_code == 202
 
 
+# ── GET /api/picture (an SVG, WebP, AVIF or ICO as a PNG) ───────────────────
+
+SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">'
+    '<rect width="9" height="9"/></svg>'
+)
+
+
+def test_picture_is_drawn_as_a_picture(client: TestClient, project: Path) -> None:
+    (project / "src" / "logo.svg").write_text(SVG)
+    r = _get(client, "/api/picture", project, "src/logo.svg", mtime="1")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/png"
+    assert "immutable" in r.headers["cache-control"]
+
+
+def test_picture_refuses_what_it_cannot_draw(
+    client: TestClient, project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "secret.svg").write_text(SVG)
+    assert _get(client, "/api/picture", project, "../secret.svg").status_code == 403
+    assert _get(client, "/api/picture", project, "src/missing.svg").status_code == 404
+    assert _get(client, "/api/picture", project, "src/a.txt").status_code == 415
+    (project / "src" / "bad.svg").write_text("<svg")
+    assert _get(client, "/api/picture", project, "src/bad.svg").status_code == 415
+    monkeypatch.setattr("api.routers.file.MAX_PICTURE_BYTES", 1)
+    assert _get(client, "/api/picture", project, "src/bad.svg").status_code == 413
+
+
+def test_picture_asks_to_come_back_when_it_cannot_draw_now(
+    client: TestClient, project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (project / "src" / "logo.svg").write_text(SVG)
+    with monkeypatch.context() as m:
+        m.setattr("sys.executable", str(project / "gone"))
+        assert _get(client, "/api/picture", project, "src/logo.svg").status_code == 503
+    assert _get(client, "/api/picture", project, "src/logo.svg").status_code == 200
+
+
+def test_picture_waits_for_one_that_is_not_downloaded(
+    client: TestClient, project: Path
+) -> None:
+    (project / "src" / "f.svg").write_bytes(_lfs_pointer("f" * 64, 90000))
+    assert _get(client, "/api/picture", project, "src/f.svg").status_code == 202
+
+
 # ── GET /api/file?sha= (Timeline: file bytes at a past commit) ──────────────
 
 

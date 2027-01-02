@@ -18,25 +18,31 @@ revalidating each on its own.
 
 GET /api/fingerprint is a sibling, not a plural: it returns a byte-pattern image
 computed here, so raw binary never leaves the machine. GET /api/glyph is another:
-a letter drawn in a font file, for clients that can't load the font themselves.
+a letter drawn in a font file, for clients that can't load the font themselves,
+and GET /api/picture is an SVG, WebP, AVIF or ICO as a PNG, for the same ones.
 """
 
 from __future__ import annotations
 
 import mimetypes
+import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
+from anyio import to_thread
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
-from api.core.config import MAX_FILE_BYTES, MAX_FONT_BYTES
+from api.core.config import MAX_FILE_BYTES, MAX_FONT_BYTES, MAX_PICTURE_BYTES
 from api.models.responses import (
     ContentPendingResponse,
     FileTooLargeResponse,
 )
 from api.utils.binfmt import FINGERPRINT_SAMPLE_BYTES, fingerprint_png
+from api.utils.drawer import CannotDrawNow, Drawer
 from api.utils.fontglyph import glyph_png
+from api.utils.picture import is_drawable, picture_png
 from api.git import (
     BlobUnavailable,
     RepoFile,
@@ -213,18 +219,40 @@ def get_fingerprint(
     return _png(png, versioned=bool(mtime))
 
 
-@router.get(
-    "/glyph",
-    responses={
-        202: {
-            "model": ContentPendingResponse,
-            "description": "Content not downloaded yet; retry later.",
-        },
-        413: {"model": FileTooLargeResponse},
-        415: {"description": "Not a font this server can draw."},
-    },
+class _NotDownloaded(Exception):
+    """Raised, so a Drawer doesn't remember it past the download."""
+
+
+def _whole(path: Path) -> bytes:
+    data = path.read_bytes()
+    if is_lfs_pointer(data):
+        raise _NotDownloaded
+    return data
+
+
+# Fonts are small and quick, and a letter is a few KB.
+_glyphs = Drawer(
+    lambda path: glyph_png(_whole(path)), at_once=2, waiting=256, remember=512
 )
-def get_glyph(
+# Each may take picturedraw.py's whole limit of memory and time, so the line is
+# short, and a PNG can be 1 MB.
+_pictures = Drawer(
+    lambda path: picture_png(path, _whole(path)), at_once=2, waiting=32, remember=64
+)
+
+_DRAWN_RESPONSES: dict[int | str, dict[str, Any]] = {
+    202: {
+        "model": ContentPendingResponse,
+        "description": "Content not downloaded yet; retry later.",
+    },
+    413: {"model": FileTooLargeResponse},
+    415: {"description": "Not a file this server can draw."},
+    503: {"description": "Too busy to draw it now; retry later."},
+}
+
+
+@router.get("/glyph", responses=_DRAWN_RESPONSES)
+async def get_glyph(
     src: str = Query(..., description="The manifest's `src`: which repo to read from"),
     branch: str | None = Query(
         None, description="The manifest's `branch`, as it was passed to /api/manifest"
@@ -237,22 +265,53 @@ def get_glyph(
     """A letter in a font file's own lettering, as a square white-on-transparent
     PNG: a lowercase "a", or for a font without one the first shape it has.
     Resolved exactly like GET /api/file."""
+    found = await to_thread.run_sync(_located, src, branch, path)
+    return await _drawn(_glyphs, *found, MAX_FONT_BYTES, versioned=bool(mtime))
+
+
+@router.get("/picture", responses=_DRAWN_RESPONSES)
+async def get_picture(
+    src: str = Query(..., description="The manifest's `src`: which repo to read from"),
+    branch: str | None = Query(
+        None, description="The manifest's `branch`, as it was passed to /api/manifest"
+    ),
+    path: str = Query(..., description="Path relative to that repo's root"),
+    mtime: str | None = Query(
+        None, description="Version marker; never read, only cached against"
+    ),
+) -> Response:
+    """An SVG, WebP, AVIF or ICO as a PNG in its own shape and colors, at most 512
+    pixels on its longer side. Resolved exactly like GET /api/file."""
+    found = await to_thread.run_sync(_located, src, branch, path)
+    if not is_drawable(found[0]):
+        raise HTTPException(415, "not a picture this server draws")
+    return await _drawn(_pictures, *found, MAX_PICTURE_BYTES, versioned=bool(mtime))
+
+
+def _located(src: str, branch: str | None, path: str) -> tuple[Path, os.stat_result]:
     target = _resolve(src, branch, path).path
     if not target.is_file():
         raise HTTPException(404, "not a file")
+    return target, target.stat()
 
+
+async def _drawn(
+    drawer: Drawer, target: Path, stat: os.stat_result, limit: int, *, versioned: bool
+) -> Response:
+    """A drawer's PNG of a file, or why there is none as the status for it."""
+    if stat.st_size > limit:
+        return _too_large(stat.st_size, limit)
     try:
-        st = target.stat()
-        if st.st_size > MAX_FONT_BYTES:
-            return _too_large(st.st_size, MAX_FONT_BYTES)
-        png = _glyph_png(str(target), st.st_mtime, st.st_size)
+        png = await drawer.png(target, stat)
+    except _NotDownloaded:
+        return _pending(_PENDING_WORKING_TREE)
+    except CannotDrawNow:
+        raise HTTPException(503, "too busy to draw this now")
     except OSError:
         raise HTTPException(404, "not readable")
-    if png is BlobUnavailable.PENDING:
-        return _pending(_PENDING_WORKING_TREE)
-    if not isinstance(png, bytes):
-        raise HTTPException(415, "not a font this server can draw")
-    return _png(png, versioned=bool(mtime))
+    if png is None:
+        raise HTTPException(415, "not a file this server can draw")
+    return _png(png, versioned=versioned)
 
 
 def _png(png: bytes, *, versioned: bool) -> Response:
@@ -289,13 +348,3 @@ def _fingerprint_png(path: str, mtime: float, size: int) -> bytes | None:
     if is_lfs_pointer(head):
         return None
     return fingerprint_png(head)
-
-
-@lru_cache(maxsize=512)
-def _glyph_png(path: str, mtime: float, size: int) -> bytes | BlobUnavailable | None:
-    """A font's letter, memoized like _fingerprint_png. None when it can't be
-    drawn, which is remembered too: a broken font costs one try, not one per ask."""
-    data = Path(path).read_bytes()
-    if is_lfs_pointer(data):
-        return BlobUnavailable.PENDING
-    return glyph_png(data)
