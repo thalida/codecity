@@ -68,6 +68,10 @@ _VIDEO_EXTS = frozenset(
 )
 
 
+# The last two are an encoding Python has no name for, and one expat can't use.
+_UNREADABLE_XML = (ET.ParseError, LookupError, ValueError)
+
+
 def media_kind(ext: str) -> Literal["image", "video"] | None:
     """Classify a file extension as media. Single source of truth shared
     with the frontend via the manifest's FileNode.mediaKind — the frontend
@@ -149,7 +153,7 @@ def _probe_svg(path: Path) -> tuple[int | None, int | None]:
     try:
         tree = ET.parse(path)
         root = tree.getroot()
-    except (ET.ParseError, OSError):
+    except (*_UNREADABLE_XML, OSError):
         return None, None
     return _svg_dims_from_element(root)
 
@@ -158,7 +162,7 @@ def _dims_from_svg_bytes(data: bytes) -> tuple[int | None, int | None]:
     try:
         tree = ET.parse(io.BytesIO(data))
         root = tree.getroot()
-    except ET.ParseError:
+    except _UNREADABLE_XML:
         return None, None
     return _svg_dims_from_element(root)
 
@@ -184,7 +188,7 @@ def _svg_dims_from_element(root: ET.Element) -> tuple[int | None, int | None]:
                 if vb_w < 0 or vb_h < 0:
                     return None, None
                 return vb_w, vb_h
-            except ValueError:
+            except (ValueError, OverflowError):
                 pass
 
     return None, None
@@ -216,7 +220,7 @@ def _parse_svg_length(value: str | None) -> int | None:
         return None
     try:
         result = int(round(float(numeric)))
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
     # SVG width/height must be non-negative.
     if result < 0:

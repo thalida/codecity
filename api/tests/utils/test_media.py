@@ -9,7 +9,12 @@ import pytest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from api.utils.media import _parse_svg_length, media_kind, probe_media_dims
+from api.utils.media import (
+    _parse_svg_length,
+    media_kind,
+    probe_media_dims,
+    probe_media_dims_from_bytes,
+)
 
 
 def _write_minimal_png(path: Path, width: int, height: int) -> None:
@@ -63,6 +68,22 @@ def test_svg_dimensions(attrs, expected):
         p = Path(tmp) / "icon.svg"
         _write_svg(p, _SVG % attrs)
         assert probe_media_dims(p) == expected
+
+
+@pytest.mark.parametrize(
+    "svg",
+    [
+        '<?xml version="1.0" encoding="nope"?><svg/>',
+        '<?xml version="1.0" encoding="utf-7"?><svg/>',
+        f'<svg width="{"9" * 400}" height="1"/>',
+        '<svg viewBox="0 0 inf 1"/>',
+    ],
+)
+def test_an_svg_that_cannot_be_read_has_no_dims(svg, tmp_path):
+    p = tmp_path / "odd.svg"
+    _write_svg(p, svg)
+    assert probe_media_dims(p) == (None, None)
+    assert probe_media_dims_from_bytes(svg.encode()) == (None, None)
 
 
 @pytest.mark.parametrize(
