@@ -7,13 +7,13 @@ row in one table. A row has no logic of its own.
 
 ## The five parts
 
-| Part          | Its one job                                                                                                               | What nothing else may do                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| **1. Facts**  | Works out once what is known about each file, folder, commit, person and the repo: size, lines, edits, dates, wear, style | count, compare, average, rank or break a tie                  |
-| **2. Amount** | Turns any fact into how much, from 0 to 1, with one formula                                                               | have a bend, a threshold, a cap or an "at least" of its own   |
-| **3. Look**   | Slides between what a style or setting says for 0 and for 1: a size, blocks, a color, light, a sound                      | name a block, a color or a number for how something looks     |
-| **4. Place**  | Decides where things stand, how much room each gets and how many fit                                                      | search for a spot, keep a distance or try a number of times   |
-| **5. Show**   | Knows once where you are and what you look at, and decides what appears, what fades, and which of two things wins         | ask which street this is, pick the nearest, or fade by itself |
+| Part          | Its one job                                                                                                               | What nothing else may do                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **1. Facts**  | Works out once what is known about each file, folder, commit, person and the repo: size, lines, edits, dates, wear, style | count, compare, average, rank or break a tie                                                            |
+| **2. Amount** | Turns any fact into how much, from 0 to 1, with one formula                                                               | have a bend, a threshold, a cap or an "at least" of its own                                             |
+| **3. Look**   | Slides between what a style or setting says for 0 and for 1: a size, blocks, a color, light, a sound                      | name a block, a color or a number for how something looks                                               |
+| **4. Place**  | Decides where things stand, how much room each gets and how many fit                                                      | work out on its own how far something is or what stands where. What makes a spot good is up to each row |
+| **5. Show**   | Knows once where you are and what you look at, and decides what appears, what fades, and which of two things wins         | ask which street this is, pick the nearest, or fade by itself                                           |
 
 A fact goes through them in this order, and never back: **fact → amount → look → place → show.**
 
