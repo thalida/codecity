@@ -36,7 +36,7 @@ public final class PackDraft {
   public static final List<String> FILE_COLORS = BuildingColors.families();
 
   private static final String FREQUENCY = "often";
-  private static final String PART = "part";
+  private static final String NEXT = "next";
   private static final String ERA = "era";
   private static final String PATCH = "patch";
   private static final String LEAST_PATCH = "a patch is at least 1 block";
@@ -69,19 +69,6 @@ public final class PackDraft {
 
   /** One of the blocks a label can turn into, and how often it does. */
   public record Choice(String block, int percent) {}
-
-  /** A part of an era, both ends included. */
-  public record Part(int from, int to) {
-    /** The whole era. */
-    public static final Part ALL = new Part(0, 100);
-
-    /** From 1 in its middle to 0 at its ends. Where the era itself ends, there is no end to it. */
-    private double share(double at) {
-      double middle = from == 0 ? to == 100 ? at : 0 : to == 100 ? 100 : (from + to) / 2.0;
-      double wide = Math.max(middle - from, to - middle);
-      return wide == 0 ? at == middle ? 1 : 0 : Math.max(0, 1 - Math.abs(at - middle) / wide);
-    }
-  }
 
   private JsonObject pack;
 
@@ -219,52 +206,37 @@ public final class PackDraft {
   }
 
   /**
-   * The part of the era this palette is for, from 0 (files about to leave it) to 100 (files that just got there). Two
-   * styles meet when the last palettes of one share materials with the first of the next.
+   * The palette that says what parts turn into on the way to the next style, or nothing. No building
+   * is made of it: its rows take the place of others, the first ones first.
    */
-  public Part part(String palette) {
-    JsonObject p = palette(palette);
-    if (!p.has(PART)) return Part.ALL;
-    JsonObject part = p.getAsJsonObject(PART);
-    return new Part(part.get("from").getAsInt(), part.get("to").getAsInt());
+  public Optional<String> next() {
+    return palettes().stream().filter(p -> palette(p).has(NEXT)).findFirst();
   }
 
-  public void setPart(String palette, int from, int to) {
+  /** Only one palette can be it, so any other goes back to being a usual one. */
+  public void setNext(String palette, boolean is) {
     change(
         next -> {
           requireKnown(palettes(), palette);
-          child(next, "palettes").getAsJsonObject(palette).add(PART, range(from, to));
+          JsonObject all = child(next, "palettes");
+          all.entrySet().forEach(e -> e.getValue().getAsJsonObject().remove(NEXT));
+          if (is) all.getAsJsonObject(palette).addProperty(NEXT, true);
         });
   }
 
-  /**
-   * How often each palette comes up for one part of the era, most in the middle of its own part and
-   * less towards an end where others take over. If none is for it, all are.
-   *
-   * @param part from 0, just got there, to 1. A pack counts the percent that are left
-   */
-  public Map<String, Double> chances(double part) {
-    Map<String, Double> out = new LinkedHashMap<>();
-    Map<String, Double> all = new LinkedHashMap<>();
-    for (String p : palettes()) {
-      double often = frequency(p);
-      double here = often * part(p).share(100 * (1 - part));
-      if (here > 0) out.put(p, here);
-      if (often > 0) all.put(p, often);
-    }
-    return out.isEmpty() ? all : out;
+  /** How often each palette comes up that a building can be made of. */
+  public Map<String, Integer> chances() {
+    Map<String, Integer> out = new LinkedHashMap<>();
+    for (String p : palettes())
+      if (frequency(p) > 0 && !next().equals(Optional.of(p))) out.put(p, frequency(p));
+    return out;
   }
 
-  /** How much of the whole era gets this palette, from 0 to 1. */
+  /** How much of the style gets this palette, from 0 to 1. */
   public double share(String palette) {
-    int steps = 100;
-    double out = 0;
-    for (int i = 0; i < steps; i++) {
-      Map<String, Double> here = chances((i + 0.5) / steps);
-      double all = here.values().stream().mapToDouble(d -> d).sum();
-      if (all > 0) out += here.getOrDefault(palette, 0.0) / all;
-    }
-    return out / steps;
+    Map<String, Integer> all = chances();
+    return all.containsKey(palette)
+        ? (double) all.get(palette) / all.values().stream().mapToInt(n -> n).sum() : 0;
   }
 
   /** About how many blocks across change together; 1 is every block on its own. */
@@ -440,16 +412,6 @@ public final class PackDraft {
 
   public void setEra(Optional<Integer> era) {
     setBlocks(ERA, era);
-  }
-
-  private static JsonObject range(int from, int to) {
-    if (from < 0 || to > 100 || from > to) {
-      throw new IllegalArgumentException("a part can't go from " + from + " to " + to);
-    }
-    JsonObject range = new JsonObject();
-    range.addProperty("from", from);
-    range.addProperty("to", to);
-    return range;
   }
 
   /** The most blocks of plot a building may leave empty beside it, or any number. */

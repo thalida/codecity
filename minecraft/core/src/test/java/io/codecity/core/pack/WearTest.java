@@ -45,9 +45,9 @@ class WearTest {
     assertEquals(WearWords.LIGHT, WearWords.of(almost));
     int lost = 0;
     for (String name : pack.palettes()) {
-      Palette young = new Palette(pack, name, "red", almost);
-      Palette worn = new Palette(pack, name, "red", WearWords.WORN.from() + 0.05);
-      Palette old = new Palette(pack, name, "red", WearWords.OLD.from());
+      Palette young = new Palette(pack, name, "red", almost, 0);
+      Palette worn = new Palette(pack, name, "red", WearWords.WORN.from() + 0.05, 0);
+      Palette old = new Palette(pack, name, "red", WearWords.OLD.from(), 0);
       List<String> labels = new ArrayList<>(pack.rows(name, Rows.LABELS));
       labels.add(Palette.WALL);
       for (String label : labels) {
@@ -67,7 +67,7 @@ class WearTest {
     PackDraft pack = PackDraft.read(Files.readString(file));
     for (String name : pack.palettes())
       for (String color : PackDraft.FILE_COLORS) {
-        Palette half = new Palette(pack, name, color, 0.5);
+        Palette half = new Palette(pack, name, color, 0.5, 0);
         long fresh =
             CUBE.of(half, Palette.WALL).values().stream()
                 .filter(b -> b.endsWith("_concrete") || b.endsWith("_wool"))
@@ -122,18 +122,19 @@ class WearTest {
   @MethodSource("packs")
   void aLampKeepsWhatARuinKeeps(Path file) throws IOException {
     PackDraft pack = PackDraft.read(Files.readString(file));
-    for (String name : pack.palettes())
+    for (String name : pack.chances().keySet())
       for (String lamp : List.of("street lamp", "door lamp", "light in the gem"))
-        for (double wear : List.of(0.0, 0.25, WearWords.WORN.from(), 0.5, 0.75, 1.0)) {
-          var light =
-              CUBE.of(new Palette(pack, name, "red", wear), lamp).values().stream()
-                  .filter(b -> !b.equals("air"))
-                  .mapToInt(Cube::shines)
-                  .summaryStatistics();
-          String what = name + " " + lamp + " at " + wear;
-          assertEquals(15 * WearWords.left(wear), light.getAverage(), 0.3, what);
-          assertTrue(light.getMin() > 0, what + " goes out");
-        }
+        for (int next : List.of(0, 1))
+          for (double wear : List.of(0.0, 0.25, WearWords.WORN.from(), 0.5, 0.75, 1.0)) {
+            var light =
+                CUBE.of(new Palette(pack, name, "red", wear, next), lamp).values().stream()
+                    .filter(b -> !b.equals("air"))
+                    .mapToInt(Cube::shines)
+                    .summaryStatistics();
+            String what = name + " " + lamp + " at " + wear + ", turned " + next;
+            assertEquals(15 * WearWords.left(wear), light.getAverage(), 0.3, what);
+            assertTrue(light.getMin() > 0, what + " goes out");
+          }
   }
 
   /** Whatever got worn stays worn, and a hole never fills in again. */
@@ -142,7 +143,7 @@ class WearTest {
   void wearOnlyEverAddsUp(Path file) throws IOException {
     PackDraft pack = PackDraft.read(Files.readString(file));
     for (String name : pack.palettes()) {
-      Palette brandNew = new Palette(pack, name, "red", 0);
+      Palette brandNew = new Palette(pack, name, "red", 0, 0);
       List<String> labels = new ArrayList<>(pack.rows(name, PackDraft.Rows.LABELS));
       labels.add(Palette.WALL);
       for (String label : labels) {
@@ -150,7 +151,7 @@ class WearTest {
         boolean[] gone = new boolean[SPOTS.size()];
         Map<Integer, String> fresh = SPOTS.of(brandNew, label);
         for (int age = 1; age <= 100; age += 9) {
-          Palette now = new Palette(pack, name, "red", age / 100.0);
+          Palette now = new Palette(pack, name, "red", age / 100.0, 0);
           Map<Integer, String> blocks = SPOTS.of(now, label);
           for (int i = 0; i < worn.length; i++) {
             String is = blocks.get(i);
@@ -169,7 +170,7 @@ class WearTest {
 
   /** How worn the half in the rain is, or the other one. */
   private static double worn(PackDraft pack, String name, double wear, boolean damp) {
-    Map<Integer, String> now = CUBE.of(new Palette(pack, name, "red", wear), Palette.WALL);
+    Map<Integer, String> now = CUBE.of(new Palette(pack, name, "red", wear, 0), Palette.WALL);
     return now.entrySet().stream()
             .filter(e -> CUBE.isDamp(e.getKey()) == damp && !e.getValue().endsWith("red_concrete"))
             .count()

@@ -1,35 +1,35 @@
 file | blob.TS | BlockRect[minX=-16, minZ=-17, maxX=-4, maxZ=-5] | 8 | light_blue | typescript | false | BYTES | 1.000000
- | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.194941 | A little worn | 19% | no edits for 1 year
+ | 11 | 3 | 0.833333 | 1 | 0.958333 | edited across 11 weeks | 0.194941 | A little worn | 19% | no edits for 1 year
  | [4.0 KB] | Edited Dec 8, 2025
 file | empty.txt | BlockRect[minX=5, minZ=-16, maxX=14, maxZ=-7] | 0 | green | document | true | NONE | 1.000000
- | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.466667 | 0 | 0.866667 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [0 lines, 0 B] | date unknown
 file | flat.bin | BlockRect[minX=5, minZ=-57, maxX=45, maxZ=-17] | 16 | light_blue | document | false | IMAGE | 0.000100
- | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.466667 | 0 | 0.866667 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [9999×1, 50.0 KB] | date unknown
 file | one.c | BlockRect[minX=-13, minZ=-27, maxX=-4, maxZ=-18] | 68 | light_blue | c | false | NONE | 1.000000
- | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.466667 | 0 | 0.866667 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [1 line, 1 B] | date unknown
 file | photo.png | BlockRect[minX=-44, minZ=-68, maxX=-4, maxZ=-28] | 24 | cyan | image | false | IMAGE | 0.562500
- | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
+ | null | 3 | 0.466667 | 0 | 0.866667 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [1920×1080, 50.0 KB] | Created Jul 12, 2018
 file | tall.mp4 | BlockRect[minX=5, minZ=-83, maxX=30, maxZ=-58] | 60 | yellow | video | false | BYTES | 1.000000
- | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.128699 | A little worn | 12% | no edits for 5 months
+ | 7 | 3 | 0.166667 | 5 | 0.791667 | edited across 7 weeks | 0.128699 | A little worn | 12% | no edits for 5 months
  | [1×9999, size unknown] | Edited Jul 3, 2026
 file | unmeasured.c | BlockRect[minX=-29, minZ=-94, maxX=-4, maxZ=-69] | 16 | light_blue | c | false | NONE | 1.000000
- | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.021650 | Fresh | 2% | no edits for 1 month
+ | 9 | 3 | 0.500000 | 3 | 0.875000 | edited across 9 weeks | 0.021650 | Fresh | 2% | no edits for 1 month
  | [lines unknown, size unknown] | Edited Nov 27, 2026
 file | unsized.webp | BlockRect[minX=5, minZ=-124, maxX=45, maxZ=-84] | 40 | cyan | image | false | IMAGE | 1.000000
- | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.211809 | A little worn | 21% | no edits for 5 months
+ | 9 | 3 | 0.500000 | 3 | 0.875000 | edited across 9 weeks | 0.211809 | A little worn | 21% | no edits for 5 months
  | [0×0, 50.0 KB] | Edited Jul 28, 2026
 file | wide.woff2 | BlockRect[minX=-44, minZ=-135, maxX=-4, maxZ=-95] | 28 | orange | font | false | LETTER | 1.000000
- | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.074909 | Fresh | 7% | no edits for 8 months
+ | null | 3 | 0.466667 | 0 | 0.866667 | edit weeks unknown | 0.074909 | Fresh | 7% | no edits for 8 months
  | [1920×1080, 50.0 KB] | Edited Apr 2, 2026
 file | zero.svg | BlockRect[minX=5, minZ=-134, maxX=14, maxZ=-125] | 68 | yellow | svg | false | NONE | 1.000000
- | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.289302 | A little worn | 28% | no edits for 1 year
+ | 8 | 3 | 0.333333 | 4 | 0.833333 | edited across 8 weeks | 0.289302 | A little worn | 28% | no edits for 1 year
  | [0×0, 1 line, 120 B] | Edited Jul 15, 2025
 folder | . | a/edge-files | BlockRect[minX=-4, minZ=-140, maxX=5, maxZ=0] | 0 | 10 | 0.500000
- | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.219220 | A little worn | 21% | no edits for avg 8 months
+ | 9 | 3 | 0.466667 | 3 | 0.866667 | edited across avg 9 weeks | 0.219220 | A little worn | 21% | no edits for avg 8 months
  | 10 | [10 files] | [Edited Nov 27, 2026]
 commit | 91e38ca1f82f5097 | 26 | 70 | 8.486575 | 23.226129 | 0.020274 | 9.580645 | -8791012725392054681 | 0.440871 | Oct 19, 2026 | edited 9 files | committed 2 months ago
 commit | 1ed4f236fe82ae4b | -16 | -162 | 8.420822 | 29.867385 | 0.017534 | 9.903226 | -6695454362422992923 | 0.662246 | Oct 29, 2026 | edited 15 files | committed 2 months ago

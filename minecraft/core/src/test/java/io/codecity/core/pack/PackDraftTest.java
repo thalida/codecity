@@ -11,8 +11,8 @@ import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import io.codecity.core.pack.PackDraft.Stage;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -174,7 +174,6 @@ class PackDraftTest {
     assertThrows(IllegalArgumentException.class, () -> pack.addLabel("roof"));
     assertThrows(IllegalArgumentException.class, () -> pack.setFrequency("Oak", -1));
     assertThrows(IllegalArgumentException.class, () -> pack.setPatch("Oak", 0));
-    assertThrows(IllegalArgumentException.class, () -> pack.setPart("Oak", 60, 40));
     assertEquals(before, pack.write());
   }
 
@@ -193,19 +192,19 @@ class PackDraftTest {
   }
 
   @Test
-  void aPaletteCanBeForOnePartOfTheEra() {
+  void onePaletteSaysWhatPartsTurnInto() {
     pack.addPalette("Birch");
-    assertEquals(PackDraft.Part.ALL, pack.part("Oak"));
-    pack.setPart("Birch", 70, 100);
-    pack.setPart("Oak", 0, 50);
+    pack.addPalette("Onward");
+    assertEquals(Optional.empty(), pack.next());
+    pack.setNext("Oak", true);
+    pack.setNext("Onward", true);
+    pack.setFrequency("Birch", 3);
     PackDraft read = PackDraft.read(pack.write());
-    assertEquals(new PackDraft.Part(70, 100), read.part("Birch"));
-    assertEquals(Set.of("Oak"), read.chances(0.8).keySet());
-    assertEquals(Set.of("Birch"), read.chances(0.15).keySet());
-    assertEquals(Set.copyOf(read.palettes()), read.chances(0.4).keySet());
-    // Half the era to itself, and the middle that nobody else is for shared evenly.
-    assertEquals(0.6, read.share("Oak"), 0.01);
-    assertEquals(1, read.share("Oak") + read.share("Birch"), 1e-9);
+    assertEquals(Optional.of("Onward"), read.next());
+    assertEquals(Map.of("Oak", 1, "Birch", 3), read.chances());
+    assertEquals(List.of(0.25, 0.75, 0.0), read.palettes().stream().map(read::share).toList());
+    pack.setNext("Onward", false);
+    assertEquals(Optional.empty(), pack.next());
   }
 
   @Test

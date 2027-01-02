@@ -55,15 +55,10 @@ def look(rows, often=1):
     return {"patch": 3, "often": often, "blocks": blocks, **colored()}
 
 
-# Which part of its era a palette is for, from files about to leave it (0) to those that just got there (100). They overlap, so one
-# look gives way to the next bit by bit.
-EARLY, MIDDLE, LATE = (75, 100), (10, 90), (0, 25)
-
-
-def for_part(palette, part, **rows):
-    """The palette for one part of the era. It borrows one or two materials from the era next to it,
-    and its main ones stay, so the era still reads as itself."""
-    return {**palette, "part": part, "blocks": {**palette["blocks"], **{k.replace("_", " "): v for k, v in rows.items()}}}
+def onward(rows):
+    """What parts turn into on the way to the next style, in this order, one whole part after another. What only
+    shows from close by goes first, then what is near the ground, and what the style is known by goes last."""
+    return {"next": True, "patch": 3, "blocks": rows}
 
 
 def labels_of(blocks, by):

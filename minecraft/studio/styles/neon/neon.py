@@ -1,6 +1,6 @@
 """The neon pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
 import os,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,colored,for_part,grown; import boards,street; from streets import lanterns
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN,colored,grown; import boards,street; from streets import lanterns
 MORE={'name':'Aetherpunk','icon':'minecraft:amethyst_shard','color':'#b57bff','night':True,'beside':4,'air':[
     {'particle': 'warped_spore', 'worn': False},
     {'particle': 'glow', 'worn': False},
@@ -69,15 +69,11 @@ def cool(k,to):
     new=next(b for b,l in BY.items() if l==to); return {'new':[new],**R[to]}
 VERDIGRIS={'new':['waxed_oxidized_cut_copper'],'worn':['dark_prismarine']}  # it paves yards too, so it never falls away
 PALETTES={'Chrome':like(),'Glacier':like(copper_trim=VERDIGRIS,vent={'new':['waxed_oxidized_copper_trapdoor']},**{k.replace(' ','_'):cool(k,to) for k,to in COOL.items()})}
-PALETTES={k:{**p,'part':(0,90)} for k,p in PALETTES.items()}
-# Pale panels, lit in white: the city before the colors took over.
-PALETTES['Early']=for_part(PALETTES['Glacier'],EARLY,
- panel={'new':['smooth_quartz'],'worn':[('polished_diorite', 48), ('diorite', 52)]},
- warm_light=cool('warm light','white light'),green_light=cool('green light','white light'))
 # What lies in the holes of an old road.
 HOLES = street.HOLES
 STREETS=street.PIECES | boards.PIECES; ROAD_LABELS=[*street.LABELS, *boards.ROWS]
-for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**boards.ROWS,**street.PARTS.get(k,{})})
+for p in PALETTES.values(): p['blocks'].update({**street.rows(p['blocks']),**boards.ROWS})
+PALETTES['Glacier']['blocks']['hologram']=street.BLUE
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

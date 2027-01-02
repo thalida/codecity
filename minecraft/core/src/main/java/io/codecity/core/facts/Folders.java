@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.function.ToDoubleFunction;
 
 /** Adds up what is in every folder. */
 final class Folders {
@@ -80,20 +81,26 @@ final class Folders {
       days += part * day;
       dated += part;
     }
+    List<Work> most = most(files);
+    Integer weeks = most.isEmpty() ? null : (int) Math.round(average(most, Work::weeks));
+    double into = most.isEmpty() ? 0 : average(most, styles::weeks) - weeks;
     return Work.of(
-        weeks(files, styles), around, styles, wear / (last - first), edited,
+        weeks, into, around, styles, wear / (last - first), edited,
         dated > 0 ? Math.round(days / dated) : null);
   }
 
-  /** The average of the files in the most common style, or the newer one of two as common. */
-  private static Integer weeks(List<FileFacts> files, Eras styles) {
-    TreeMap<Integer, List<Integer>> found = new TreeMap<>();
+  /** What is known of the files in the most common style, or in the newer one of two as common. */
+  private static List<Work> most(List<FileFacts> files) {
+    TreeMap<Integer, List<Work>> found = new TreeMap<>();
     for (FileFacts f : files)
       if (f.work().weeks() != null)
-        found.computeIfAbsent(f.work().style(), k -> new ArrayList<>()).add(f.work().weeks());
+        found.computeIfAbsent(f.work().style(), k -> new ArrayList<>()).add(f.work());
     return found.descendingMap().values().stream()
         .reduce((a, b) -> b.size() > a.size() ? b : a)
-        .map(w -> (int) Math.round(w.stream().mapToInt(Integer::intValue).average().orElseThrow()))
-        .orElse(null);
+        .orElse(List.of());
+  }
+
+  private static double average(List<Work> of, ToDoubleFunction<Work> what) {
+    return of.stream().mapToDouble(what).average().orElseThrow();
   }
 }

@@ -18,6 +18,7 @@ import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Hung;
+import io.codecity.mod.pack.Materials;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
 import java.time.Duration;
@@ -58,7 +59,7 @@ final class CityBuildings {
       BuildingPack pack,
       Wanted file,
       String building,
-      Optional<String> palette,
+      Optional<Materials> palette,
       Vec3 peak,
       double door,
       int before,
@@ -119,7 +120,7 @@ final class CityBuildings {
     BuildingPack pack = packs.pack(f.work().style(), file);
     int plot = plot(b);
     Wanted wanted = new Wanted(plot, 0, f.color(), f.work().wear(), file);
-    Optional<String> palette = pack.palette(file, f.work().part());
+    Optional<Materials> palette = pack.palette(file, f.work().part());
     return pack.piece(Use.EMPTY, ground(wanted))
         .map(
             n -> {
@@ -143,7 +144,7 @@ final class CityBuildings {
     int plot = plot(b);
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, f.color(), f.work().wear(), file);
-    Optional<String> palette = pack.palette(file, f.work().part());
+    Optional<Materials> palette = pack.palette(file, f.work().part());
     BlockRect gate = gates.get(RepoPath.above(b.path()));
     ToIntFunction<Double> clear = door -> gate == null ? DOOR_ROOM : clear(b, gate, door);
     return pack.pick(

@@ -6,9 +6,9 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import boards  # noqa: E402
 import street  # noqa: E402
-from streets import lanterns  # noqa: E402
+from streets import bulbs, falls, lanterns  # noqa: E402
 from small import SMALL  # noqa: E402
-from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
+from packing import every, look, onward, stone, worn  # noqa: E402,F401
 
 AIR = [
     {'particle': '{"type":"dust","color":[1,0.8,0.3],"scale":0.6}', 'worn': False},
@@ -55,22 +55,6 @@ def palette(trim, metal, foot, mast):
 
 
 PALETTES = {"Seaside": palette(QUARTZ, GREEN, STEEL, MAST), "Onyx": palette(SAND, BRONZE, BLACK, RODS)}
-PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
-# Brick between the windows, under copper that hasn't gone green yet.
-PALETTES["Early"] = for_part(
-    PALETTES["Seaside"],
-    EARLY,
-    metal=worn("waxed_weathered_cut_copper", ("waxed_oxidized_cut_copper", 72), ("dark_prismarine", 28)),
-    panel=worn("bricks", "mud_bricks"),
-)
-# The dark stone turns pale, and the mast is steel.
-PALETTES["Late"] = for_part(
-    PALETTES["Seaside"],
-    LATE,
-    panel=worn("light_gray_concrete", "andesite"),
-    foot=stone("polished_tuff", "tuff", "cobblestone"),
-    mast=RODS,
-)
 LABELS = list(PALETTES["Seaside"]["blocks"])
 MOST = {"corner_house_low": 1, "corner_house": 4, "stepped_house": 7, "court": 12}
 NAMES = ("corner_house_low", "corner_house", "stepped_house", "court", "office", "tower")
@@ -82,8 +66,24 @@ for name in NAMES if BUILDINGS else ():  # where a small one fits as well, the b
 HOLES = "sandstone_slab"
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
-for name, p in PALETTES.items():
-    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS, **street.PARTS.get(name, {})})
+for p in PALETTES.values():
+    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS})
+# Modern comes closer: white curbs and lights, steel masts, the dark stone turns to pale gray, and copper to plain stone at last.
+PALE = worn("light_gray_concrete", "andesite")
+STONE = worn("smooth_stone", "andesite")
+PALETTES["Next"] = onward({
+    "curb": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)]},
+    "mast": RODS,
+    "gem glass": {"patch": 2, "new": ["light_blue_stained_glass"], "worn": [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
+    "street lamp": falls(bulbs("sea_lantern")),
+    "panel": PALE,
+    "road edge": {"patch": 3, **stone("smooth_quartz", "polished_diorite", "diorite")},
+    "foot": stone("polished_tuff", "tuff", "cobblestone"),
+    "road line": worn("smooth_stone", ("stone", 44), ("cobblestone", 56)),
+    "roof": STONE,
+    "gate trim": STONE,
+    "metal": STONE,
+})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

@@ -25,7 +25,7 @@ class StylesTest {
   @MethodSource("io.codecity.core.pack.WearTest#packs")
   void nothingWearsDifferently(Path file) throws IOException {
     PackDraft pack = PackDraft.read(Files.readString(file));
-    String palette = pack.chances(0.5).keySet().iterator().next();
+    String palette = pack.chances().keySet().iterator().next();
     List<String> labels = new ArrayList<>(pack.rows(palette, Rows.LABELS));
     labels.addAll(List.of(Palette.WALL, Palette.WINDOW));
     Written says = new Written();
@@ -49,7 +49,7 @@ class StylesTest {
 
   private static Map<String, Long> made(PackDraft pack, String palette, String label, int wear) {
     Map<Integer, String> now =
-        CUBE.of(new Palette(pack, palette, "red", wear / 100.0), label);
+        CUBE.of(new Palette(pack, palette, "red", wear / 100.0, 0), label);
     Map<String, Integer> spots = new TreeMap<>();
     for (int i = 0; i < CUBE.size(); i++)
       spots.merge(now.getOrDefault(i, "as drawn"), 1, Integer::sum);

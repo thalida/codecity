@@ -25,6 +25,7 @@ import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Hung;
+import io.codecity.mod.pack.Materials;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -335,14 +336,16 @@ public final class Workshop {
   /**
    * Builds what a file would get, next to the workshop. Empty choices are left to CodeCity.
    *
-   * @param part of the era the file is in, from 0 (about to leave it) to 100 (just got there)
+   * @param part how far the file is to the next style, from 0 to 1
    */
   void preview(
       String pack, Wanted wanted, String building, String palette, double part,
       Optional<OnWalls> picture) {
     clearPreview();
     BuildingPack from = packs.get(pack).now.made();
-    Optional<String> own = palette.isEmpty() ? from.palette(wanted.file(), part) : Optional.of(palette);
+    Optional<Materials> own =
+        palette.isEmpty()
+            ? from.palette(wanted.file(), part) : Optional.of(new Materials(palette, part));
     Optional<Made> made =
         building.isEmpty()
             ? from.pick(wanted, n -> true).map(n -> from.make(wanted, n, own, builder))
@@ -390,8 +393,9 @@ public final class Workshop {
       String pack, Use use, BuildingPack.Ground ground, String piece, String palette, double part) {
     clearPreview();
     BuildingPack from = packs.get(pack).now.made();
-    Optional<String> own =
-        palette.isEmpty() ? from.palette(ground.seed(), part) : Optional.of(palette);
+    Optional<Materials> own =
+        palette.isEmpty()
+            ? from.palette(ground.seed(), part) : Optional.of(new Materials(palette, part));
     Optional<String> name =
         piece.isEmpty()
             ? from.piece(use, ground)

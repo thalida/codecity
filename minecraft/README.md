@@ -15,6 +15,7 @@ You need JDK 25 (`brew install openjdk@25`). Then:
 
 ```sh
 just test-mc                # every test, including those inside a real server
+just test-mc-core           # only the tests that need no game
 just test-mc-only "*gate*"  # only the tests in the game with this in their name
 just mc-apart NAME test-mc  # any of these on a copy, so you can keep changing files, or run several at once
 just mc-client              # play it
@@ -145,11 +146,11 @@ sent to players as it is. What stands in a city only says which file, folder or 
 ranks or reads a date. What nobody knows is null there, and a size in the middle when it is drawn. `AnswersTest` has every answer for a
 few repos written down, so a change shows what it does to all of them.
 
-**Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
-just got there) to 0 (files about to get to the next). The packs here have an Early and a
-Late palette that borrow one or two materials from the era next door, so the last medieval
-houses have some brick and the first Victorian ones stand on rough stone. Streets and
-gates do the same. Borrow little: every era should still be clear at a glance.
+**Styles blend into the next.** One palette of a pack can say what parts turn into on the way to
+the next style, here called `Next`. No building is made of it. The farther a file is, the more of
+its rows take the place of the usual ones, from the top, always a whole part at a time. Streets and
+gates do the same. Put first what only shows from close by, and last what the style is known by.
+How far a file is goes by the day: 0 when it just got to its style, and 1 would be the next one.
 
 A file no pack can build for stands as a plain box, and the log says how many do.
 After a pack changes, pick the city in the atlas again: it is built with the new one, unless someone else is in it.

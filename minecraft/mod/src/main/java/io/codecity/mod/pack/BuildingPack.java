@@ -165,23 +165,24 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   }
 
   /**
-   * The palette a file gets, or empty if the pack has none.
+   * What a file's building is made of, or empty if the pack has no palettes.
    *
-   * @param part of the style it is in, from 0, just got there, to 1, about to leave it
+   * @param part how far it is to the next style, from 0
    */
-  public Optional<String> palette(long file, double part) {
-    Map<String, Double> chances = draft.chances(part);
-    return Choose.one(List.copyOf(chances.keySet()), chances::get, file, 2);
+  public Optional<Materials> palette(long file, double part) {
+    Map<String, Integer> chances = draft.chances();
+    return Choose.one(List.copyOf(chances.keySet()), chances::get, file, 2)
+        .map(p -> new Materials(p, part));
   }
 
-  private Palette paint(Optional<String> palette, String color, double wear) {
-    return palette
-        .map(p -> new Palette(draft, p, color, wear))
+  private Palette paint(Optional<Materials> of, String color, double wear) {
+    return of
+        .map(m -> new Palette(draft, m.palette(), color, wear, m.part()))
         .orElseGet(() -> Palette.plain(color, wear));
   }
 
   /** One of the fitting buildings, in a palette of choice. Without one, only the file's color. */
-  public Made make(Wanted w, String name, Optional<String> palette, Builder builder) {
+  public Made make(Wanted w, String name, Optional<Materials> palette, Builder builder) {
     Palette paint = paint(palette, w.color, w.wear);
     Building b = buildings.get(name);
     Grown grown = b.shape().on(w.plot, w.floors, w.file).orElseThrow();
@@ -190,7 +191,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     Vec3i at = new Vec3i((w.plot - size.getX()) / 2, -b.ground(), w.plot - size.getZ());
     Map<BlockPos, BlockState> blocks = built(b, grown, at, paint, w.file, builder);
     hold(blocks, b, grown, at, paint, w.file, builder, false);
-    return new Made(name, palette.orElse(""), at, size, blocks, List.of());
+    return new Made(name, palette.map(Materials::palette).orElse(""), at, size, blocks, List.of());
   }
 
   /**
@@ -199,7 +200,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param shape how tall the picture is, for each block it is wide
    */
   public Made withPicture(
-      Made made, Wanted w, Optional<String> palette, Builder builder, double shape,
+      Made made, Wanted w, Optional<Materials> palette, Builder builder, double shape,
       PictureSettings as) {
     return Billboards.on(this, made, w, palette, builder, shape, as);
   }
@@ -232,7 +233,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   /** A frame's blocks from its lowest left corner at the back, and which the picture covers. */
   record Framed(Map<BlockPos, BlockState> blocks, BoundingBox picture) {}
 
-  Framed frame(String name, Ground g, Wanted w, Optional<String> palette, Builder builder) {
+  Framed frame(String name, Ground g, Wanted w, Optional<Materials> palette, Builder builder) {
     Building b = buildings.get(name);
     Grown grown = slices(b, g).orElseThrow();
     List<BlockPos> covers = new ArrayList<>();
@@ -352,10 +353,12 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
   }
 
   /** A drawing that {@link #piece} found, laid from the front of the ground. */
-  public Laid lay(String name, Ground g, Optional<String> palette, Builder builder) {
+  public Laid lay(String name, Ground g, Optional<Materials> palette, Builder builder) {
     Building b = fitted(name, g);
     Grown grown = slices(b, g).orElseThrow();
-    Palette paint = Palette.uncolored(draft, palette, g.wear);
+    Palette paint = Palette.uncolored(
+            draft, palette.map(Materials::palette), g.wear,
+            palette.map(Materials::part).orElse(0.0));
     BlockPos at =
         new BlockPos((g.wide - grown.x().length) / 2, -b.ground(), g.deep - grown.z().length);
     Map<BlockPos, BlockState> blocks = built(b, grown, at, paint, g.seed, builder);
@@ -453,7 +456,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
 
   private Entrance entrance(Building b) {
     int from = b.entrance();
-    Palette any = Palette.uncolored(draft, draft.palettes().stream().findFirst(), 0);
+    Palette any = Palette.uncolored(draft, draft.palettes().stream().findFirst(), 0, 0);
     int high = 0;
     double top = 0;
     for (BlockPos p : b.blocks().keySet()) {

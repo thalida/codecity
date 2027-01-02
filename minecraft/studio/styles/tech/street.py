@@ -445,19 +445,6 @@ ROWS = gem_rows("concrete") | {
     },
     **overgrown(),
 }
-# What the palettes for one part of the era have instead: amber lamps on the first roads, pink lights in the last.
-PARTS = {
-    "Early": {
-        "road line": {"new": ["polished_blackstone"], "worn": [("polished_blackstone_bricks", 47), ("blackstone", 53)]},
-        "ground light": falls(turned("ochre_froglight"), HOLES),
-        "street lamp": falls(turned("ochre_froglight")),
-        "door lamp": falls(turned("ochre_froglight")),
-    },
-    "Late": {
-        "ground light": falls(turned("pearlescent_froglight"), HOLES),
-        "curb": {"patch": 2, "new": ["polished_blackstone_slab"], "worn": ["cobbled_deepslate_slab"]},
-    },
-}
 LABELS = [*ROWS, "gate"]
 
 

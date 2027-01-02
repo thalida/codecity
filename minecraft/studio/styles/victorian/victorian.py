@@ -7,7 +7,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../sha
 import boards  # noqa: E402
 import street  # noqa: E402
 from streets import lanterns  # noqa: E402
-from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
+from packing import every, look, onward, stone, worn  # noqa: E402,F401
 
 AIR = [
     {'particle': 'white_ash', 'worn': False},
@@ -98,30 +98,6 @@ PALETTES = {
         RODS,
     ),
 }
-PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
-# Rough stone below, slate where copper comes later, and crystals nobody has tamed yet.
-RUBBLE = worn("cobblestone", "mossy_cobblestone")
-PALETTES["Early"] = for_part(
-    PALETTES["Marble"],
-    EARLY,
-    base={
-        "patch": 2,
-        "new": [("cobblestone", 60), ("stone_bricks", 33), ("amethyst_block", 7)],
-        "worn": [("mossy_cobblestone", 91), ("tuff", 9)],
-    },
-    dome=SLATE,
-    porch_floor=worn("dark_oak_planks", "coarse_dirt"),
-    path=RUBBLE,
-)
-# The copper has gone green, over the smooth gray stone and black posts of the stepped towers.
-PALETTES["Late"] = for_part(
-    PALETTES["Marble"],
-    LATE,
-    post=stone("polished_blackstone_wall", "polished_blackstone_brick_wall", "blackstone_wall"),
-    base=stone("polished_andesite", "andesite", "cobblestone"),
-    dome=worn("waxed_oxidized_cut_copper", "dark_prismarine"),
-    finial=worn("waxed_oxidized_lightning_rod"),
-)
 LABELS = list(PALETTES["Marble"]["blocks"])
 MOST = {"terrace": 8, "porch_house": 6, "bay_house": 6, "bay_house_low": 1, "kiosk": 2, "shop": 3, "corner_shop": 3, "glasshouse": 2, "glasshouse_wide": 2, "cottage": 5, "cottage_low": 1, "works": 12}
 NAMES = ("terrace", "porch_house", "bay_house", "bay_house_low", "corner_block", "flats", "kiosk", "shop", "corner_shop", "glasshouse", "glasshouse_wide", "bay_tower", "galleries", "cottage", "cottage_low", "works")
@@ -133,8 +109,23 @@ BUILDINGS = {n: (src, about | {"frequency": OFTEN.get(n, 2)}) for n, (src, about
 HOLES = "mud_brick_slab"
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
-for name, p in PALETTES.items():
-    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS, **street.PARTS.get(name, {})})
+for p in PALETTES.values():
+    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS})
+# Art deco comes closer: pale curbs and green copper, dark stone below, then black posts and smooth quartz at last.
+OXIDE = worn("waxed_oxidized_cut_copper", "dark_prismarine")
+DARK = stone("polished_deepslate", "deepslate_bricks", "cobbled_deepslate")
+QUARTZ = stone("smooth_quartz", "polished_diorite", "diorite")
+PALETTES["Next"] = onward({
+    "curb": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)]},
+    "finial": worn("waxed_oxidized_lightning_rod"),
+    "road edge": {"patch": 3, "new": ["cut_sandstone"], "worn": ["sandstone"]},
+    "gate copper": {"patch": 2, **OXIDE},
+    "dome": OXIDE,
+    "base": DARK,
+    "post": stone("polished_blackstone_wall", "polished_blackstone_brick_wall", "blackstone_wall"),
+    "gate trim": QUARTZ,
+    "trim": QUARTZ,
+})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

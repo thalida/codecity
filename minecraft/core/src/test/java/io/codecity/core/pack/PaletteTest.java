@@ -40,7 +40,7 @@ class PaletteTest {
     for (var lit : Map.of("red", "warm", "blue", "plain").entrySet())
       assertEquals(
           Optional.of(lit.getValue()),
-          Cube.one(new Palette(pack, "One", lit.getKey(), 0), Palette.LIGHT));
+          Cube.one(new Palette(pack, "One", lit.getKey(), 0, 0), Palette.LIGHT));
   }
 
   private static final int SIDE = 40;
@@ -51,7 +51,7 @@ class PaletteTest {
   }
 
   private static double share(PackDraft pack, double age, String label, String block) {
-    Palette p = new Palette(pack, "One", "red", age / 100);
+    Palette p = new Palette(pack, "One", "red", age / 100, 0);
     return CUBE.share(p, label, block);
   }
 
@@ -60,7 +60,7 @@ class PaletteTest {
 
   /** How many blocks have the same block beside them. */
   private static double together(PackDraft pack, double age) {
-    Palette p = new Palette(pack, "One", "red", age / 100);
+    Palette p = new Palette(pack, "One", "red", age / 100, 0);
     Map<Integer, String> cube = CUBE.of(p, "frame");
     IntPredicate old = s -> "old".equals(cube.get(s));
     return spots().filter(s -> old.test(s) == old.test(s + 1)).count() / (double) spots().count();
@@ -88,7 +88,7 @@ class PaletteTest {
     assertEquals(1, share(0, Palette.WINDOW, "red glass"));
     assertEquals(
         Optional.of("blue wall"),
-        Cube.one(new Palette(pack(), "One", "blue", 0), Palette.WALL));
+        Cube.one(new Palette(pack(), "One", "blue", 0, 0), Palette.WALL));
   }
 
   @Test
@@ -99,7 +99,7 @@ class PaletteTest {
         assertTrue(plain.orElse("").startsWith("minecraft:" + color + "_"), color + " at " + age);
         PackDraft bare = PackDraft.create("Bare");
         bare.addPalette("None");
-        assertEquals(plain, Cube.one(new Palette(bare, "None", color, age), Palette.WALL));
+        assertEquals(plain, Cube.one(new Palette(bare, "None", color, age, 0), Palette.WALL));
       }
     assertEquals(Optional.empty(), Cube.one(Palette.plain("red", 0), "frame"));
   }
@@ -162,8 +162,8 @@ class PaletteTest {
     assertEquals(.7, share(patches(3), 0, "frame", "a"), .05);
     assertEquals(
         share(patches(1), MIXED, "frame", "old"), share(patches(3), MIXED, "frame", "old"), .05);
-    Map<Integer, String> before = CUBE.of(new Palette(patches(3), "One", "red", 0.85), "frame");
-    Map<Integer, String> after = CUBE.of(new Palette(patches(3), "One", "red", 0.92), "frame");
+    Map<Integer, String> before = CUBE.of(new Palette(patches(3), "One", "red", 0.85, 0), "frame");
+    Map<Integer, String> after = CUBE.of(new Palette(patches(3), "One", "red", 0.92, 0), "frame");
     assertTrue(
         spots()
             .filter(s -> "old".equals(before.get(s)))
@@ -181,20 +181,20 @@ class PaletteTest {
 
   @Test
   void saysNothingAboutLabelsItDoesNotHave() {
-    assertEquals(Optional.empty(), Cube.one(new Palette(pack(), "One", "red", 0), "roof"));
+    assertEquals(Optional.empty(), Cube.one(new Palette(pack(), "One", "red", 0, 0), "roof"));
   }
 
   @Test
   void whatHasNoFileColorLeavesWallsAsDrawn() {
     PackDraft pack = pack();
     assertEquals(
-        Cube.one(new Palette(pack, "One", "red", 0), "frame"),
-        Cube.one(Palette.uncolored(pack, Optional.of("One"), 0), "frame"));
+        Cube.one(new Palette(pack, "One", "red", 0, 0), "frame"),
+        Cube.one(Palette.uncolored(pack, Optional.of("One"), 0, 0), "frame"));
     pack.setBlocks("One", Rows.LABELS, "frame", Stage.NEW, List.of(new Choice(Palette.WALL, 100)));
     for (String label : List.of("frame", Palette.WALL, Palette.WINDOW))
       assertEquals(
           Optional.empty(),
-          Cube.one(Palette.uncolored(pack, Optional.of("One"), 0), label));
+          Cube.one(Palette.uncolored(pack, Optional.of("One"), 0, 0), label));
   }
 
   /** What holds something up is drawn from this one, so it may never have a hole. */
@@ -203,8 +203,36 @@ class PaletteTest {
     PackDraft pack = pack();
     pack.setBlocks("One", Rows.LABELS, "frame", Stage.GONE, List.of(new Choice("air", 100)));
     assertTrue(share(pack, 100, "frame", "air") > 0.05);
-    Palette whole = new Palette(pack, "One", "red", 1).unbroken();
+    Palette whole = new Palette(pack, "One", "red", 1, 0).unbroken();
     assertEquals(0, CUBE.share(whole, "frame", "air"));
     assertEquals(1, CUBE.share(whole, "frame", "old"), .001);
+  }
+
+  @Test
+  void onTheWayToTheNextStyleOnePartTurnsAfterAnother() {
+    PackDraft pack = pack();
+    List<String> parts = List.of("lamp", "foot", "mossy foot", "trim");
+    pack.addPalette("Next");
+    for (String label : parts) {
+      if (!pack.labels().contains(label)) pack.addLabel(label);
+      for (String in : List.of("One", "Next")) {
+        if (!pack.rows(in, Rows.LABELS).contains(label)) pack.addRow(in, label);
+        pack.setBlocks(in, Rows.LABELS, label, Stage.NEW, List.of(new Choice(in, 100)));
+      }
+    }
+    pack.setNext("Next", true);
+    List<String> was = List.of();
+    for (int part = 0; part <= 100; part++) {
+      Palette now = new Palette(pack, "One", "red", 0, part / 100.0);
+      List<String> turned =
+          parts.stream().filter(l -> Cube.one(now, l).equals(Optional.of("Next"))).toList();
+      // Nothing turns back, and moss goes with what it grows on.
+      assertTrue(turned.containsAll(was), part + ": " + turned);
+      assertEquals(turned.contains("foot"), turned.contains("mossy foot"));
+      assertEquals(parts.subList(0, turned.size()), turned);
+      was = turned;
+      if (part == 0) assertEquals(List.of(), turned);
+    }
+    assertEquals(parts, was);
   }
 }

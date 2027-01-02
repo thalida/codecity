@@ -624,18 +624,6 @@ ROWS = gem_rows("concrete") | {
     },
     **overgrown(),
 }
-# What the palettes for one part of the era have instead: rough stone beside the first bricks, cream edges by the last.
-PARTS = {
-    "Early": {
-        "road edge": {"patch": 3, "new": [("cobblestone", 60), ("stone_bricks", 40)], "worn": ["mossy_cobblestone"]},
-        "gate copper": {"patch": 2, "new": ["deepslate_tiles"], "worn": ["cracked_deepslate_tiles"]},
-        "curb": {"patch": 2, "new": ["cobblestone_slab"], "worn": ["mossy_cobblestone_slab"]},
-    },
-    "Late": {
-        "road edge": {"patch": 3, "new": ["cut_sandstone"], "worn": ["sandstone"]},
-        "gate copper": {"patch": 2, "new": ["waxed_oxidized_cut_copper"], "worn": ["dark_prismarine"]},
-    },
-}
 LABELS = [*ROWS, "gate trim"]
 
 

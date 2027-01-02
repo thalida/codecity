@@ -1,6 +1,6 @@
 """The medieval pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
 import os,sys
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import LATE,WORN,colored,for_part,grown
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN,colored,grown,onward
 LABELS=['frame','beams','roof edge','roof','worn roof','rafters','loose trim','loose beam','carved stone','roof valley','stone foot','damp stone','stone','damp rubble','rubble','damp rubble steps','rubble steps','plants','overgrowth','climbing weeds','fallen stones','bars','moss','cobweb','shutters','loose shutter','chimney fire','chimney collar','chimney hay','loose hay','pond','door','second door']
 BUILDINGS={'hut':('o',grown('o',most=3)),'cottage':('g',grown('g')),'townhouse':('h',grown('h',most=6)),'hall':('k',grown('k',most=5)),
  'tower':('t',grown('t')),'tall_tower':('u',grown('u',most=14)),
@@ -91,13 +91,19 @@ PALETTES['Timber']=like('Slate',
  carved_stone={'new':[DO],'worn':['dark_oak_log']},
  fallen_stones={'new':['air'],'worn':[(MU,50),('granite',50)]})
 PALETTES['Timber']['patch']=2  # shingles are replaced a few at a time
-PALETTES={k:{**p,'part':(10,100)} for k,p in PALETTES.items()}
-# The stone under the house is brick by now, with a pale carved stone.
+for P in PALETTES.values(): P['blocks'].update({**street.ROWS,**boards.ROWS})
+# Victorian comes closer: brick from the ground up, smooth roads, and pale stone along the roof at last.
 BRICKS={'new':[BK],'worn':[MU]}
-PALETTES['Late']=for_part(PALETTES['Slate'],LATE,stone=BRICKS,damp_stone=BRICKS,
- carved_stone={'new':['polished_calcite'],'worn':[('calcite', 49), ('diorite', 51)]})
-
-for k,P in PALETTES.items(): P['blocks'].update({**street.ROWS,**boards.ROWS,**street.PARTS.get(k,{})})
+PALE={'new':['polished_calcite'],'worn':[('calcite',49),('diorite',51)]}
+PALETTES['Next']=onward({
+ 'curb':{'patch':2,'new':['stone_brick_slab'],'worn':['mossy_stone_brick_slab']},
+ 'carved stone':PALE,
+ 'gate foot':BRICKS,
+ 'road edge':{'patch':3,'new':['smooth_stone'],'worn':['cobblestone']},
+ 'damp stone':BRICKS,
+ 'stone':BRICKS,
+ 'road':{'patch':3,'new':['bricks'],'worn':['mud_bricks']},
+ 'roof edge':PALE})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

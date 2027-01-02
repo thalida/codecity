@@ -329,26 +329,15 @@ final class PalettesTab extends EditorScreen.Tab {
           edit(n -> n.setFrequency(name, to));
         });
     y = ui.lines(share(d.share(name)), x, y + 22, w, Look.HINT);
-    y = ui.heading("Part of the era", x, y + 8);
-    PackDraft.Part part = d.part(name);
-    int half = (w - 20) / 2;
-    ui.field(
-        "Last part", x, y, half, "" + part.from(), "0", null,
-        s -> {
-          int from = Ui.number(s);
-          edit(n -> n.setPart(name, from, part.to()));
-        });
-    ui.text("to", x + half + 6, y + 5, Look.QUIET);
-    ui.field(
-        "First part", x + half + 20, y, half, "" + part.to(), "100", null,
-        s -> {
-          int to = Ui.number(s);
-          edit(n -> n.setPart(name, part.from(), to));
-        });
+    boolean next = d.next().equals(Optional.of(name));
+    y = ui.heading("Next style", x, y + 8);
+    ui.button(
+        next ? "What parts turn into" : "A usual palette", x, y, w, Ui.Style.PLAIN,
+        () -> edit(n -> n.setNext(name, !next)));
     y = ui.lines(
-        "100 is files that just got to this era, 0 is files about to get to the next. Use the ends to"
-            + " blend into the eras around it.",
-        x, y + 22, w, Look.HINT);
+        "One palette can say what parts turn into on the way to the next style. No building is made"
+            + " of it. The farther a file is, the more of its labels are used, from the top.",
+        x, y + 24, w, Look.HINT);
     y = ui.heading("Patch size", x, y + 8);
     ui.field(
         "Patch size", x, y, w, String.valueOf(d.patch(name)), "", null,

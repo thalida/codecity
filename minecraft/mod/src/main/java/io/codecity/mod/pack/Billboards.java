@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 final class Billboards {
   private final BuildingPack pack;
   private final Wanted file;
-  private final Optional<String> palette;
+  private final Optional<Materials> palette;
   private final Builder builder;
   private final double shape;
   private final PictureSettings as;
@@ -37,7 +37,7 @@ final class Billboards {
   private final int tall;
 
   private Billboards(
-      BuildingPack pack, Made made, Wanted file, Optional<String> palette, Builder builder,
+      BuildingPack pack, Made made, Wanted file, Optional<Materials> palette, Builder builder,
       double shape, PictureSettings as) {
     this.pack = pack;
     this.file = file;
@@ -55,7 +55,7 @@ final class Billboards {
    * @param shape how tall the picture is, for each block it is wide
    */
   static Made on(
-      BuildingPack pack, Made made, Wanted file, Optional<String> palette, Builder builder,
+      BuildingPack pack, Made made, Wanted file, Optional<Materials> palette, Builder builder,
       double shape, PictureSettings as) {
     Billboards all = new Billboards(pack, made, file, palette, builder, shape, as);
     Set<BlockPos> before = Held.loose(all.blocks);

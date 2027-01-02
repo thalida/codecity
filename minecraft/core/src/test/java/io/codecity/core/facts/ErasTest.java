@@ -25,21 +25,31 @@ class ErasTest {
       int before = FIVE.style(edits - 1);
       int after = FIVE.style(edits);
       assertTrue(after >= before);
-      if (after == before) assertTrue(FIVE.part(edits) > FIVE.part(edits - 1));
+      if (after == before) assertTrue(FIVE.part(edits, 0) > FIVE.part(edits - 1, 0));
     }
   }
 
   @Test
   void aPartIsAlwaysInsideItsEra() {
     for (int edits = 0; edits < 100; edits++) {
-      assertTrue(FIVE.part(edits) >= 0 && FIVE.part(edits) < 1);
+      assertTrue(FIVE.part(edits, 0) >= 0 && FIVE.part(edits, 0) < 1);
     }
+  }
+
+  @Test
+  void everyDayOfWorkTakesAFileFarther() {
+    for (int weeks = 1; weeks < 98; weeks++)
+      for (int day = 1; day < 7; day++) {
+        double part = FIVE.part(weeks, day / 7.0);
+        assertTrue(part > FIVE.part(weeks, (day - 1) / 7.0) && part < 1, weeks + " " + day);
+      }
+    for (int start : FIVE.from()) assertEquals(0, FIVE.part(start, 0));
   }
 
   @Test
   void aPartCanBeTurnedBackIntoWeeks() {
     for (int edits = 0; edits < 100; edits++)
-      assertEquals(edits, FIVE.weeks(FIVE.style(edits), FIVE.part(edits)));
+      assertEquals(edits, FIVE.weeks(FIVE.style(edits), FIVE.part(edits, 0)));
     for (int style = 0; style < FIVE.from().size(); style++)
       for (int part = 0; part <= 100; part++)
         assertEquals(style, FIVE.style(FIVE.weeks(style, part / 100.0)));
@@ -68,6 +78,6 @@ class ErasTest {
     Eras one = new Eras(List.of(4));
     assertEquals(0, one.style(0));
     assertEquals(0, one.style(50));
-    assertTrue(one.part(0) >= 0);
+    assertTrue(one.part(0, 0) >= 0);
   }
 }

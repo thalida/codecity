@@ -24,4 +24,13 @@ class WeeksTest {
             ? List.of() : Arrays.stream(days.split(", ")).map(Integer::valueOf).toList();
     assertEquals("[" + last + "]", Weeks.of(on).toString());
   }
+
+  @ParameterizedTest
+  @CsvSource({"'9, 9', 0", "'12, 9', 3", "'30, 16, 15, 9', 0", "'14, 13, 6, 0', 1", "'15, 9', 6", "'', 0"})
+  void theLastWeekSaysHowManyDaysItWentOn(String days, int into) {
+    List<Integer> on =
+        days.isEmpty()
+            ? List.of() : Arrays.stream(days.split(", ")).map(Integer::valueOf).toList();
+    assertEquals(into / 7.0, Weeks.into(on));
+  }
 }

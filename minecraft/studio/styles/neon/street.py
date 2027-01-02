@@ -372,16 +372,6 @@ ROWS = gem_rows("concrete") | {
 }
 GLOWING = {"worn": [("obsidian", 60), ("cobbled_deepslate", 40)]}
 BLUE = {"patch": 2, "new": ["light_blue_stained_glass"], "worn": [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}
-# What some palettes have instead: a blue hologram beside white light, and the first roads keep the white
-# edges of the era before.
-PARTS = {
-    "Glacier": {"hologram": BLUE},
-    "Early": {
-        "hologram": BLUE,
-        "road edge": {"new": ["light_gray_concrete"], "worn": ["andesite"]},
-        "curb": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)]},
-    }
-}
 LABELS = [*ROWS, "gate", "gate light"]
 
 

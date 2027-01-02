@@ -6,7 +6,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import boards  # noqa: E402
 import street  # noqa: E402
-from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
+from packing import every, look, onward, stone, worn  # noqa: E402,F401
 
 AIR = [
     {'particle': 'end_rod', 'worn': False},
@@ -49,22 +49,6 @@ def palette(frame):
 STEEL = worn("light_gray_concrete", ("polished_andesite", 51), ("andesite", 49))
 ZINC = stone("smooth_stone", "stone", "andesite")
 PALETTES = {"Steel": palette(STEEL), "Zinc": palette(ZINC)}
-PALETTES = {name: for_part(p, MIDDLE) for name, p in PALETTES.items()}
-# Cream stone between the steel, still lit in amber.
-PALETTES["Early"] = for_part(
-    PALETTES["Steel"],
-    EARLY,
-    panel=stone("smooth_sandstone", "sandstone", "end_stone_bricks"),
-    garden_light={"new": ["ochre_froglight"], "worn": ["gray_concrete"]},
-)
-# The panels between the steel go dark, and the first pink lights come on.
-PALETTES["Late"] = for_part(
-    PALETTES["Steel"],
-    LATE,
-    panel=worn("gray_concrete", "tuff"),
-    slats=worn("black_concrete", "gray_concrete"),
-    garden_light={"new": ["pearlescent_froglight"], "worn": ["gray_concrete"]},
-)
 LABELS = list(PALETTES["Steel"]["blocks"])
 MOST = {"glass_house_low": 1, "glass_house": 5, "vaults_low": 1, "vaults": 4, "mast_hall": 6, "served": 16, "drums": 24, "capsule": 1, "workshop": 3, "gallery": 12}
 NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", "served", "drums", "crossed", "capsule", "workshop", "lift_house", "stair_house", "gallery", "rounded")
@@ -74,8 +58,22 @@ BUILDINGS = every(NAMES, MOST)
 HOLES = street.HOLES
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
-for name, p in PALETTES.items():
-    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS, **street.PARTS.get(name, {})})
+for p in PALETTES.values():
+    p["blocks"].update({**street.rows(p["blocks"]), **boards.ROWS})
+# Aetherpunk comes closer: the first pink lights, dark curbs, then dark stone from the ground up, and the frame at last.
+TILES = worn("deepslate_tiles", ("cracked_deepslate_tiles", 50), ("cobbled_deepslate", 50))
+PALETTES["Next"] = onward({
+    "garden light": {"new": ["pearlescent_froglight"], "worn": ["gray_concrete"]},
+    "ground light": street.falls(street.turned("pearlescent_froglight"), HOLES),
+    "curb": {"patch": 2, "new": ["polished_blackstone_slab"], "worn": ["cobbled_deepslate_slab"]},
+    "slats": worn("black_concrete", "gray_concrete"),
+    "panel": worn("gray_concrete", "tuff"),
+    "road edge": {"patch": 3, "new": ["black_concrete"], "worn": ["cobbled_deepslate"]},
+    "foot": stone("polished_blackstone_bricks", "cracked_polished_blackstone_bricks", "blackstone"),
+    "stair": stone("polished_deepslate", "deepslate_bricks", "cobbled_deepslate"),
+    "gate rib": TILES,
+    "frame": TILES,
+})
 
 # The front is the side to find, so the others are plainer: what goes, what turns to plain wall, and smaller windows.
 PLAIN = {

@@ -27,4 +27,16 @@ final class Weeks {
     }
     return List.copyOf(out.reversed());
   }
+
+  /** How far into the last of those weeks the work went, from 0 for a single day up to 1. */
+  static double into(List<Integer> days) {
+    int start = 0;
+    boolean any = false;
+    for (int day : days.reversed())
+      if (!any || day >= start + DAYS) {
+        any = true;
+        start = day;
+      }
+    return any ? (double) (days.getFirst() - start) / DAYS : 0;
+  }
 }

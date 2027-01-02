@@ -530,17 +530,6 @@ ROWS = gem_rows("concrete") | {
     "wood": {},
     **overgrown(),
 }
-# What the palettes for one part of the era have instead: brick along the first roads, white curbs along the last.
-PARTS = {
-    "Early": {
-        "road edge": {"patch": 3, "new": ["bricks"], "worn": ["mud_bricks"]},
-        "gem glass": {"patch": 2, "new": ["glass"], "worn": [("white_stained_glass", 46), ("light_gray_stained_glass", 54)]},
-    },
-    "Late": {
-        "curb": {"patch": 2, "new": ["smooth_quartz_slab"], "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)]},
-        "gem glass": {"patch": 2, "new": ["light_blue_stained_glass"], "worn": [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
-    },
-}
 LABELS = [*ROWS, "gate", "gate trim"]
 
 

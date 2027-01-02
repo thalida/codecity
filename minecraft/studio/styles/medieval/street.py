@@ -691,10 +691,3 @@ ROWS = gem_rows("concrete_powder") | {
     "barrel": {"patch": 1},
     "hay": {"patch": 2, "worn": ["moss_block"]},
 }
-# What the palettes for one part of the era have instead: the last medieval gates already stand on brick.
-PARTS = {
-    "Late": {
-        "curb": {"patch": 2, "new": [(SB + "_slab", 100)], "worn": ["mossy_" + SB + "_slab"]},
-        "gate foot": {"new": ["bricks"], "worn": ["mud_bricks"]},
-    }
-}

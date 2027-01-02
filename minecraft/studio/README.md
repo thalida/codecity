@@ -37,6 +37,8 @@ looks good. Check one pack at a time: two at once trip over each other.
   `all` is for what goes completely, such as windows: none of it is left on a ruin. Where all blocks of a label shine, it is a lamp: it gets darker from one to the next, down to what a ruin keeps, and their percent doesn't count. What comes with age is air when new. Moss and cobwebs are written as `grown`, what a block is with something over it. **The mod says when and how much**, never the pack.
 - A block keeps its form: stairs stay stairs. Give stairs, slabs and walls a label of their own if a mix has blocks without them.
 - `patch` says how many blocks change together: 1 is each alone.
+- `PALETTES["Next"] = onward({...})` is what parts turn into on the way to the next style, in this order. To look at it, write
+  how far a plot is after its palette: `just mc-pack-grow medieval a=cottage,2,22,0,red,Slate@60`.
 - `wall color` and `window` are filled in by the file's color, so every building needs some of both.
 - **Streets** are drawn the same way, with the front to the south. Their front is the gate, and only what is before it
   repeats. `r.up` marks the rows of a gate's legs it can go without.
@@ -142,7 +144,7 @@ Each style's `boards.py` draws the frames pictures hang in, with `billboard` fro
 ```sh
 just mc-pack-flat build/flat.png neon/plant victorian/avenue
 just mc-pack-corner build/corner.png neon/pod neon/blade
-just mc-pack-roads build/roads.png deco neon:Early # every road from above, new and all worn, and how busy it is
+just mc-pack-roads build/roads.png deco neon:Glacier # every road from above, new and all worn, and how busy it is
 ```
 
 This draws shipped drawings as flat pictures in seconds: all four sides of a building,

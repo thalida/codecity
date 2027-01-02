@@ -6,6 +6,7 @@ from backs import plain
 from nbt import state,tag
 from packing import Ints
 from ruins import BAND,BUSH,CLEAR,CLIMBS,CLUMP,CRUMBLES,DIMS,DOWN,DRY,EARTH,FALLING,FALLS,FAR,GREEN,GREEN_ROAD,HANGS,LEAVES,LIGHTS,MOSSY,NOOK,OVERGROWN,RISING,SHORTEST,THICK,THIN,TIPS,UP,WEBS,WEB_ROOM
+NEXT=PALETTES.pop('Next',None)  # what parts turn into on the way to the next style, which no building is made of
 ROADS=getattr(look,'ROAD_LABELS',[]); STREETS=getattr(look,'STREETS',{})
 def marker(at,says): return {'pos':[v+.5 for v in at],'blockPos':list(at),'nbt':{'id':'minecraft:marker','data':{'codecity':says}}}
 GLOWS=('lantern','froglight','bulb[lit=true','glowstone','end_rod','torch','campfire[','shroomlight','light[')
@@ -322,7 +323,18 @@ def main(version):
     for name,p in PALETTES.items():
         p['blocks']={l:r for l,r in p['blocks'].items() if l in used}
         pack['palettes'][name]={'often':p.get('often',1),'patch':p['patch'],**({'part':dict(zip(('from','to'),p['part']))} if 'part' in p else {}),**{k:{row:{a:r[a] if a in OWN else choices(r[a]) for a in (*OWN,*STAGES) if a in r} for row,r in p[k].items()} for k in('blocks','walls','windows','lights') if k in p}}
+    if NEXT: pack['palettes']['Next']=onward(used,pack['palettes'])
     open(f'{OUT}/codecity/pack/{PACK}.json','w').write(json.dumps(pack,indent=2)+'\n')
+def onward(used,palettes):
+    """The rows for the next style as the pack has them, each with its mossy twin. What a style doesn't have can't turn."""
+    rows={}
+    for l,r in NEXT['blocks'].items():
+        assert l in used and l in next(iter(palettes.values()))['blocks'],f'nothing is called {l}'
+        new=shares(r['new']); rows[l]=staged(l,r)
+        if 'mossy '+l not in used: continue
+        moss=green(new[0][0]); assert moss,f'moss has to grow on {new[0][0]}'
+        rows['mossy '+l]=mossy(l,new[0][0],r) if l not in SHAPED or 'mossy_' in moss else staged(l,r)
+    return {'next':True,'patch':NEXT['patch'],'blocks':{l:{a:r[a] if a in OWN else choices(r[a]) for a in (*OWN,*STAGES) if a in r} for l,r in rows.items()}}
 def labels_in(d): return {l for e in d['entities'] if (l:=e['nbt']['data']['codecity'].get('label'))}
 def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d,Ints)[1],mtime=0))
 def one(name,src,about,version):

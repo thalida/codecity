@@ -63,7 +63,8 @@ final class PreviewTab extends EditorScreen.Tab {
   private static int tall = 50;
   private static String color = PackDraft.FILE_COLORS.getFirst();
   private static int age;
-  private static int part = 50;
+  /** How far it is to the next style, in percent. */
+  private static int part;
   private static long file;
   /** What it is made of, which decides what hangs on its walls. */
   private static Kind hangs = Kind.TEXT;
@@ -78,7 +79,7 @@ final class PreviewTab extends EditorScreen.Tab {
   private Work work() {
     Eras styles = eras().eras();
     return Work.sample(
-        styles, Math.min(badge().at(), styles.from().size() - 1), 1 - part / 100.0, age / 100.0,
+        styles, Math.min(badge().at(), styles.from().size() - 1), part / 100.0, age / 100.0,
         SettingsLoader.worldPalette().aging(), TODAY);
   }
 
@@ -279,7 +280,7 @@ final class PreviewTab extends EditorScreen.Tab {
     Asked now =
         new Asked(
             s, use, new Wanted(plot, floors, color, age / 100.0, file),
-            ground(), building, palette, 1 - part / 100.0,
+            ground(), building, palette, part / 100.0,
             Optional.of(new Workshop.OnWalls(path(""), facts().hung()))
                 .filter(p -> as.shows(hangs)),
             as);
@@ -350,7 +351,7 @@ final class PreviewTab extends EditorScreen.Tab {
     }
     if (use == Use.STREET) y = number("Gate height", tall, 0, 100, n -> tall = n, x + 6, y);
     y = number("Age", age, 0, 100, n -> age = n, x + 6, y);
-    y = number("Era left", part, 0, 100, n -> part = n, x + 6, y);
+    y = number("Next style", part, 0, 100, n -> part = n, x + 6, y);
     if (use == Use.BUILDING) {
       y = colors(x, y + 4, w);
       y = pictures(x + 6, y + 4, w - 12);

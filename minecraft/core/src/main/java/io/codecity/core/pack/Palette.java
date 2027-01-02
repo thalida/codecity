@@ -1,5 +1,6 @@
 package io.codecity.core.pack;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.amount.Turns;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.WearWords;
@@ -25,6 +26,8 @@ public final class Palette {
   /** What glows behind the glass, which can suit the file's color too. */
   public static final String LIGHT = "window light";
   private static final String AIR = "air";
+  /** What the label of anything starts with that moss grows on. */
+  private static final String MOSSY = "mossy ";
 
   /**
    * What one label is made of as it goes from new to worn to gone.
@@ -96,10 +99,11 @@ public final class Palette {
 
   /**
    * @param wear from 0, new, to 1, a full ruin
+   * @param part how far it is to the next style, from 0
    */
-  public Palette(PackDraft pack, String name, String color, double wear) {
+  public Palette(PackDraft pack, String name, String color, double wear, double part) {
     this(color, wear, pack.patch(name));
-    labels(pack, name);
+    labels(pack, name, part);
     read(pack, name, Rows.WALLS, color, WALL);
     read(pack, name, Rows.WINDOWS, color, WINDOW);
     if (rows.containsKey(LIGHT)) read(pack, name, Rows.LIGHTS, color, LIGHT);
@@ -129,17 +133,38 @@ public final class Palette {
   }
 
   /** For what belongs to no single file, such as a street, so has no file color. */
-  public static Palette uncolored(PackDraft pack, Optional<String> name, double wear) {
+  public static Palette uncolored(
+      PackDraft pack, Optional<String> name, double wear, double part) {
     Palette p = new Palette(wear, name.map(pack::patch).orElse(1), true);
-    name.ifPresent(n -> p.labels(pack, n));
+    name.ifPresent(n -> p.labels(pack, n, part));
     return p;
   }
 
-  private void labels(PackDraft pack, String name) {
-    for (String label : pack.rows(name, Rows.LABELS)) {
-      read(pack, name, Rows.LABELS, label, label);
-      pack.patch(name, label).ifPresent(size -> patches.put(label, size));
-    }
+  private void labels(PackDraft pack, String name, double part) {
+    for (String label : pack.rows(name, Rows.LABELS)) label(pack, name, label);
+    pack.next().ifPresent(n -> turned(pack, n, part).forEach(l -> {
+      rows.remove(l);
+      patches.remove(l);
+      label(pack, n, l);
+    }));
+  }
+
+  /**
+   * The parts that are made as in the next style by now. Each is there as a whole or not at all, and
+   * what moss grows on goes with the part it is on.
+   */
+  private static List<String> turned(PackDraft pack, String next, double part) {
+    List<String> all = pack.rows(next, Rows.LABELS);
+    List<String> own = all.stream().filter(l -> !l.startsWith(MOSSY)).toList();
+    List<String> now = own.subList(0, new Amount(part).step(own.size() + 1));
+    return all.stream()
+        .filter(l -> now.contains(l.startsWith(MOSSY) ? l.substring(MOSSY.length()) : l))
+        .toList();
+  }
+
+  private void label(PackDraft pack, String name, String label) {
+    read(pack, name, Rows.LABELS, label, label);
+    pack.patch(name, label).ifPresent(size -> patches.put(label, size));
   }
 
   /** What the pack leaves out stays as it is: a wall keeps its hue, and the rest never changes. */

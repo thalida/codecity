@@ -167,6 +167,9 @@ mc-export:
 # Test the Minecraft mod. Needs JDK 25: `brew install openjdk@25`.
 test-mc: (_mc "-Pstudio" "test" ":mod:runGameTest" ":editor:runGameTest" ":editor:neverShipped" ":studio:grow:compileGametestJava")
 
+# Only the Minecraft tests that need no game, which takes a minute or two.
+test-mc-core: (_mc ":core:test" "--continue")
+
 # Only the Minecraft game tests with this in their name, such as "*every_pane*".
 test-mc-only name: (_mc ":mod:runGameTest" ("-Ptest=" + quote("*:" + name)))
 

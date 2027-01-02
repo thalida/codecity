@@ -25,6 +25,7 @@ import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack.Laid;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.Held;
+import io.codecity.mod.pack.Materials;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
 import java.time.Duration;
@@ -261,7 +262,7 @@ final class CityStreets {
     add(new Piece(p, Use.END, drawn.drawing, own, last));
   }
 
-  private record Drawing(BuildingPack pack, String name, Optional<String> palette) {}
+  private record Drawing(BuildingPack pack, String name, Optional<Materials> palette) {}
 
   /** From its own style, or else the nearest one that has a drawing for it. */
   private static Optional<Drawing> drawing(Use use, Ground ground, Work work, Packs packs) {
@@ -275,8 +276,8 @@ final class CityStreets {
         // A main street without a gate of its own gets one like the others.
         if (name.isEmpty() && use == Use.MAIN) name = pack.piece(Use.STREET, ground);
         if (name.isPresent()) {
-          // A street that borrows another style's drawing isn't at either end of that one.
-          double part = style == own ? work.part() : Amount.MIDDLE.share();
+          // How far it is counts from its own style, so nothing of a borrowed drawing has turned.
+          double part = style == own ? work.part() : 0;
           return Optional.of(
               new Drawing(pack, name.get(), pack.palette(ground.seed(), part)));
         }

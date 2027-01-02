@@ -17,12 +17,20 @@ import io.codecity.core.amount.Amount;
  */
 public record Work(
     Integer weeks, int style, double part, int left, double wear, Long edited, Long usual) {
-  /** @param around of the folder it is in, for the style of what nobody knows the weeks of */
   static Work of(Integer weeks, Work around, Eras styles, double wear, Long edited, Long usual) {
+    return of(weeks, 0, around, styles, wear, edited, usual);
+  }
+
+  /**
+   * @param into how much of one more week it was worked on, from 0
+   * @param around of the folder it is in, for the style of what nobody knows the weeks of
+   */
+  static Work of(
+      Integer weeks, double into, Work around, Eras styles, double wear, Long edited, Long usual) {
     return weeks == null
-        ? new Work(null, around.style, Amount.MIDDLE.share(), 0, wear, edited, usual)
+        ? new Work(null, around.style, around.part, 0, wear, edited, usual)
         : new Work(
-            weeks, styles.style(weeks), styles.part(weeks), styles.left(weeks), wear, edited,
+            weeks, styles.style(weeks), styles.part(weeks, into), styles.left(weeks), wear, edited,
             usual);
   }
 
@@ -35,6 +43,8 @@ public record Work(
   public static Work sample(
       Eras styles, int style, double part, double wear, Aging aging, long today) {
     long edited = today - Math.round(aging.days(wear));
-    return of(styles.weeks(style, part), null, styles, wear, edited, edited);
+    return new Work(
+        styles.weeks(style, part), style, part, styles.left(styles.weeks(style, part)), wear,
+        edited, edited);
   }
 }

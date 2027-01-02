@@ -52,13 +52,20 @@ public record Eras(List<Integer> from, int end) {
   }
 
   /**
-   * How far a file is through its style: near 0 when it just got there, near 1 when the next one is
+   * How far a file is through its style: 0 when it just got there, near 1 when the next one is
    * close, or in the last one when nothing in its repo got farther.
+   *
+   * @param into how much of one more week it was worked on
    */
-  double part(int weeks) {
+  double part(int weeks, double into) {
     int style = style(weeks);
     int start = from.get(style);
-    return Math.min(1, (Math.max(start, weeks) + 0.5 - start) / (end(style) - start));
+    return Math.clamp((weeks + into - start) / (end(style) - start), 0, 1);
+  }
+
+  /** In how many weeks something was worked on, with what it has of one more. */
+  double weeks(Work w) {
+    return from.get(w.style()) + w.part() * (end(w.style()) - from.get(w.style()));
   }
 
   private int end(int style) {
@@ -71,10 +78,11 @@ public record Eras(List<Integer> from, int end) {
     return next < from.size() ? Math.max(0, from.get(next) - weeks) : 0;
   }
 
-  /** After how many weeks a file is in this part of a style, the other way around. */
+  /** After how many whole weeks a file is in this part of a style, the other way around. */
   int weeks(int style, double part) {
     int start = from.get(style);
-    int end = end(style);
-    return Math.clamp(Math.round(start - 0.5 + part * (end - start)), start, end - 1);
+    // A whole week stays one, however its share was rounded.
+    int weeks = (int) Math.nextUp((float) (start + part * (end(style) - start)));
+    return Math.clamp(weeks, start, end(style) - 1);
   }
 }

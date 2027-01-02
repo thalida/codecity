@@ -133,8 +133,8 @@ public record Facts(
           (path, f) -> {
             Work w = f.work();
             Work around = folders.get(f.folder()).work();
-            return f.with(
-                Work.of(w.weeks(), around, reached, w.wear(), w.edited(), w.usual()));
+            return w.weeks() != null
+                ? f : f.with(Work.of(null, around, reached, w.wear(), w.edited(), w.usual()));
           });
       Map<String, CommitFacts> commits = commits(folders);
       Map<String, Integer> lately = lately();
@@ -159,8 +159,8 @@ public record Facts(
           f.binary() || f.isMedia() ? null : f.lines(), sized ? f.mediaWidth() : null,
           sized ? f.mediaHeight() : null, created(f),
           Work.of(
-              worked.isEmpty() ? null : Integer.valueOf(worked.size()), Work.outside(reached),
-              reached, wear(worked, modified), edited, edited));
+              worked.isEmpty() ? null : Integer.valueOf(worked.size()), Weeks.into(f.workedOn()),
+              Work.outside(reached), reached, wear(worked, modified), edited, edited));
     }
 
     /** Moving a file starts it over for git, but it's at least as old as the first work on it. */

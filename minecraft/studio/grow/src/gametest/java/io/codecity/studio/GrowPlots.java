@@ -9,6 +9,7 @@ import io.codecity.mod.pack.Building;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Made;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.Materials;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -69,7 +70,7 @@ public class GrowPlots {
             new Wanted(
                 Integer.parseInt(j[3]), Integer.parseInt(j[2]), j[5],
                 Integer.parseInt(j[4]) / 100.0, number);
-        Optional<String> palette = j.length > 7 ? palette(pack, file) : Optional.of(j[6]);
+        Optional<Materials> palette = j.length > 7 ? palette(pack, file) : Optional.of(asked(j[6]));
         if (!pack.fitting(file).contains(j[1])) {
           bad.add(job + " does not fit, only " + fits(pack, j[1]));
           continue;
@@ -100,9 +101,15 @@ public class GrowPlots {
     return new BuildingPack(all, PackDraft.read(json));
   }
 
-  /** One from anywhere in the era, so what only its first or last files get is looked at too. */
-  private static Optional<String> palette(BuildingPack pack, Wanted w) {
-    return pack.palette(w.file(), 1 - w.file() % 101 / 100.0);
+  /** From anywhere in the style, so parts made as in the next one are looked at too. */
+  private static Optional<Materials> palette(BuildingPack pack, Wanted w) {
+    return pack.palette(w.file(), w.file() % 101 / 100.0);
+  }
+
+  /** A palette's name, and after an @ how far it is to the next style in percent. */
+  private static Materials asked(String says) {
+    String[] of = says.split("@");
+    return new Materials(of[0], of.length > 1 ? Integer.parseInt(of[1]) / 100.0 : 0);
   }
 
   /** The floors a building can have on each plot. */
@@ -147,7 +154,7 @@ public class GrowPlots {
               return fits.stream()
                   .flatMap(
                       b -> {
-                        Optional<String> palette = palette(pack, file);
+                        Optional<Materials> palette = palette(pack, file);
                         Made built = pack.make(young, b, palette, builder);
                         Made made =
                             s[2] == 0 ? built : pack.make(file, b, palette, builder);
