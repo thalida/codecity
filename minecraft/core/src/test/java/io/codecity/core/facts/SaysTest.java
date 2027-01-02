@@ -3,7 +3,6 @@ package io.codecity.core.facts;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import io.codecity.core.facts.Eras;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -23,7 +22,7 @@ class SaysTest {
   }
 
   private static CommitFacts commit(int files) {
-    return new CommitFacts("abc", "", MARCH * Days.SECONDS + 5, files, "", ".", List.of());
+    return new CommitFacts("abc", "", MARCH * Days.SECONDS + 5, files, ".", false, List.of());
   }
 
   @Test

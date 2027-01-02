@@ -136,7 +136,7 @@ public final class Forest {
         new OldForest(
             city,
             facts.commits().values().stream()
-                .filter(c -> c.home() == null).map(CommitFacts::folder).toList(),
+                .filter(CommitFacts::gone).map(CommitFacts::folder).toList(),
             look.oldGrove(), PART);
     List<Seedling> out = new ArrayList<>(facts.commits().size());
     for (CommitFacts c : facts.commits().values()) {
@@ -145,12 +145,12 @@ public final class Forest {
       double width = look.width(facts.ends().changed().share(c.files()));
       Home home;
       if (isAboutAll(c)) home = new Home(0, main.get((int) (lined++ * main.size() / lining)));
-      else if (c.home() == null)
+      else if (c.gone())
         home = new Home(-1 - gone.which(c.folder()), gone.next(c.folder()));
       else
         home =
             homes.computeIfAbsent(
-                c.home(), at -> new Home(homes.size() + 1, streets.get(at)));
+                c.folder(), at -> new Home(homes.size() + 1, streets.get(at)));
       long seed = CityTree.seed(c.number());
       double reach = Tree.reach(height, width, look.form(grown, c.when(), seed));
       out.add(new Seedling(c, home, grown, height, width, reach));
@@ -160,7 +160,7 @@ public final class Forest {
 
   /** Whether a commit is about no folder more than the others. */
   private static boolean isAboutAll(CommitFacts c) {
-    return RepoPath.TOP.equals(c.home());
+    return c.folder().equals(RepoPath.TOP);
   }
 
   /** The main street in short parts, from where the city starts to its far end. */

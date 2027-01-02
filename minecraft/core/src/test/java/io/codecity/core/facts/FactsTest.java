@@ -1,10 +1,11 @@
 package io.codecity.core.facts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Scans;
-import io.codecity.core.facts.Eras;
 import io.codecity.core.scan.Author;
 import io.codecity.core.scan.Commit;
 import io.codecity.core.scan.FileNode;
@@ -72,7 +73,7 @@ class FactsTest {
   }
 
   @Test
-  void aCommitIsAtHomeInTheClosestFolderThatIsStillThere() {
+  void aCommitKnowsItsFolderAndWhetherThatIsGone() {
     Facts all =
         facts(
             Scans.of(
@@ -83,10 +84,12 @@ class FactsTest {
                     commit("gone", "2024-02-02", "gone/b"), commit("bad", "someday", "a"))));
     assertEquals(
         List.of("new", "gone", "moved", "old"), List.copyOf(all.commits().keySet()));
-    assertEquals("a/b", all.commits().get("new").home());
-    assertNull(all.commits().get("gone").home());
-    assertEquals("a", all.commits().get("moved").home());
-    assertEquals(RepoPath.TOP, all.commits().get("old").home());
+    assertEquals("a/b", all.commits().get("new").folder());
+    assertFalse(all.commits().get("new").gone());
+    assertTrue(all.commits().get("gone").gone());
+    assertTrue(all.commits().get("moved").gone(), "one around it is still there");
+    assertEquals(RepoPath.TOP, all.commits().get("old").folder());
+    assertFalse(all.commits().get("old").gone());
     assertEquals(277, all.age(all.commits().get("old")));
   }
 

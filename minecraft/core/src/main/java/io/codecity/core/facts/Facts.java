@@ -203,20 +203,16 @@ public record Facts(
       scan.commits().stream()
           .filter(c -> Days.second(c.date()) != null)
           .map(
-              c ->
-                  new CommitFacts(
-                      c.sha(), c.subject(), Days.second(c.date()), c.files(), c.folder(),
-                      home(c.folder(), folders), c.authors()))
+              c -> {
+                String folder = c.folder().isEmpty() ? RepoPath.TOP : c.folder();
+                boolean gone = !c.folder().isEmpty() && !folders.containsKey(folder);
+                return new CommitFacts(
+                    c.sha(), c.subject(), Days.second(c.date()), c.files(), folder, gone,
+                    c.authors());
+              })
           .sorted(Comparator.comparingLong(CommitFacts::second).reversed())
           .forEach(c -> out.put(c.number(), c));
       return out;
-    }
-
-    private static String home(String folder, Map<String, FolderFacts> folders) {
-      if (folder.isEmpty()) return RepoPath.TOP;
-      for (String at = folder; !at.equals(RepoPath.TOP); at = RepoPath.above(at))
-        if (folders.containsKey(at)) return at;
-      return null;
     }
 
     private List<Person> people(Collection<CommitFacts> commits) {

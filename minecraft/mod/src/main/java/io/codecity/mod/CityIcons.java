@@ -144,7 +144,7 @@ public record CityIcons(
           .map(Grounds::new, g -> new ArrayList<>(g.parts()));
 
   /** Something that is null when nobody knows it. */
-  static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
+  private static <T> StreamCodec<ByteBuf, T> known(StreamCodec<ByteBuf, T> is) {
     return ByteBufCodecs.optional(is).map(o -> o.orElse(null), Optional::ofNullable);
   }
 

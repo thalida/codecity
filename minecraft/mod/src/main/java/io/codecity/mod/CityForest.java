@@ -46,7 +46,7 @@ public record CityForest(
           ByteBufCodecs.VAR_LONG, CommitFacts::second,
           ByteBufCodecs.VAR_INT, CommitFacts::files,
           ByteBufCodecs.STRING_UTF8, CommitFacts::folder,
-          CityIcons.known(ByteBufCodecs.STRING_UTF8), CommitFacts::home,
+          ByteBufCodecs.BOOL, CommitFacts::gone,
           ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.STRING_UTF8),
           c -> new ArrayList<>(c.people()),
           CommitFacts::new);

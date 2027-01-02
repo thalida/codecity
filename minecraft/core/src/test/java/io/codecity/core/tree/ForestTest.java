@@ -99,7 +99,7 @@ class ForestTest {
   }
 
   private static boolean isGone(City c, CityTree t) {
-    return commit(c, t).home() == null;
+    return commit(c, t).gone();
   }
 
   private static BlockRect main(City c) {
@@ -169,23 +169,10 @@ class ForestTest {
     assertTrue(own < any / 2, own + " against " + any);
   }
 
-  /** Work in a folder that is gone belongs to the one it was in. */
-  @Test
-  void aFolderThatIsGoneLeavesItsTreesToItsParent() {
-    String folder = CityFactoryTest.city("weighted-200").streets().getLast().path();
-    List<CityTree> there = city("weighted-200", 50, 3, List.of(folder)).trees();
-    List<CityTree> gone =
-        city("weighted-200", 50, 3, List.of(folder + "/gone/away")).trees();
-    for (int i = 0; i < there.size(); i++) {
-      assertEquals(there.get(i).x(), gone.get(i).x());
-      assertEquals(there.get(i).z(), gone.get(i).z());
-    }
-  }
-
   /** They used to crowd the main street, as if they were about the whole repo. */
   @Test
   void commitsOfFoldersThatAreGoneStandAllAroundTheCity() {
-    City city = city("weighted-200", 300, 6, List.of("old app/src", "old app", "posts"));
+    City city = city("weighted-200", 300, 6, List.of("old app/src", "root/gone", "posts"));
     List<CityTree> trees = city.trees();
     BlockRect b = city.bounds();
     double x = (b.minX() + b.maxX()) / 2.0;
