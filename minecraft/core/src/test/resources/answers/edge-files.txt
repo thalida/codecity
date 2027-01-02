@@ -1,4 +1,4 @@
-file | blob.TS | BlockRect[minX=-16, minZ=-17, maxX=-4, maxZ=-5] | 8 | lime | typescript | false | BYTES | 1.000000
+file | blob.TS | BlockRect[minX=-16, minZ=-17, maxX=-4, maxZ=-5] | 8 | light_blue | typescript | false | BYTES | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.194941 | A little worn | 19% | no edits for 1 year
  | [4.0 KB] | [Edited Dec 8, 2025]
 file | empty.txt | BlockRect[minX=5, minZ=-16, maxX=14, maxZ=-7] | 0 | green | document | true | NONE | 1.000000

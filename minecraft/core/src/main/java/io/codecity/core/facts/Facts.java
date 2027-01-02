@@ -20,6 +20,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.DoubleStream;
@@ -149,7 +150,8 @@ public record Facts(
     }
 
     private FileFacts file(FileNode f) {
-      Kind kind = Kind.of(f);
+      String type = f.extension().toLowerCase(Locale.ROOT);
+      Kind kind = Kind.of(f, type);
       boolean sized = f.mediaWidth() != null && f.mediaHeight() != null;
       Weeks worked = weeks.get(f.path());
       Long modified = Days.second(f.modified());
@@ -158,7 +160,7 @@ public record Facts(
           worked.last().isEmpty()
               ? Days.of(modified) : Long.valueOf(worked.last().getFirst());
       return new FileFacts(
-          f.path(), kind, FileIcons.of(f), BuildingColors.color(f.extension(), palette), f.size(),
+          f.path(), kind, FileIcons.of(f), BuildingColors.color(type, palette), f.size(),
           f.binary() || f.isMedia() ? null : f.lines(), sized ? f.mediaWidth() : null,
           sized ? f.mediaHeight() : null, created(f, worked),
           Work.of(worked.many(), styles, wear(worked, modified), edited, edited));
