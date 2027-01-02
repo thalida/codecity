@@ -31,6 +31,7 @@ import io.codecity.core.tree.Flight;
  * @param near how close the closest ones circle, where 1 just clears the leaves they pass
  * @param narrow how wide a path is at least, as a share of its tree at its widest
  * @param growsFrom from this many blocks away sparkles stay as big to the eye
+ * @param clear up to how many blocks away they show all the way
  * @param seen from how many blocks away they begin to show
  * @param above how many blocks farther for each that someone is over the top of their tree
  * @param small the trail of the smallest one
@@ -50,7 +51,7 @@ public record AllayLook(
     double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double turns,
     double low, double high, double near, double far, double narrow,
-    double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
+    double growsFrom, double clear, double seen, double above, Trail small, Trail big, boolean shapes,
     double dim, double lit, double white, double hues, double drift) {
 
   /**
@@ -100,7 +101,7 @@ public record AllayLook(
    */
   public double clear(double away, double over) {
     double most = seen + above * Math.max(0, over);
-    return Fade.far(away, most / 2, most);
+    return Fade.far(away, most * clear / seen, most);
   }
 
   /** @param person how much an author made of it */

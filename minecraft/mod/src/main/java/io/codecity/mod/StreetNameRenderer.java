@@ -28,9 +28,6 @@ import net.minecraft.world.phys.Vec3;
 public final class StreetNameRenderer {
   /** Within this many blocks of an entrance's middle a name goes over to its other side. */
   private static final double CROSSES = 2;
-  /** Over this many blocks a name shows, once someone is no longer right under it. */
-  private static final double SHOWS = 3;
-
   /** Within this many blocks of an entrance the street it comes out on starts. */
   private static final int COMES_OUT = 8;
 
@@ -88,7 +85,7 @@ public final class StreetNameRenderer {
               s.x() + out * Math.sin(s.way()), s.ground() + up, s.z() + out * Math.cos(s.way()));
       return new Shown(
           s, name, symbol, height, middle,
-          1 - Fade.far(away, front, front + SHOWS));
+          1 - Fade.far(away, front, front + SettingsLoader.streetNameClose()));
     }
 
     /** Room for the name whichever way it faces. */

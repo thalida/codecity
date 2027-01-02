@@ -218,6 +218,16 @@ public final class SettingsLoader {
     return (int) number(world, "NEAREST", "MOST");
   }
 
+  /** Over which share of the way the last of them fade, from 0 to 1, when there are too many. */
+  public static double lastFade() {
+    return number(world, "NEAREST", "FADES");
+  }
+
+  /** Over how many blocks a street's name shows, for someone coming out from under it. */
+  public static double streetNameClose() {
+    return number(world, "STREET_NAMES", "CLOSE");
+  }
+
   /** The icons and names where the way to each front door meets the street. */
   public static FileLabels doorLabels() {
     boolean shown = value(world, "DOOR_LABELS", "SHOWN").getAsBoolean();
@@ -810,6 +820,7 @@ public final class SettingsLoader {
         number(world, own, "FARTHEST"),
         number(world, own, "LEAST"),
         number(world, own, "FAR"),
+        number(world, own, "CLEAR"),
         number(world, own, "SEEN"),
         number(world, own, "SEEN_ABOVE"),
         new AllayLook.Trail(

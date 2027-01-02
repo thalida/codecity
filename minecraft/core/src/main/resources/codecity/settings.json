@@ -1,7 +1,8 @@
 {
   "values": {
     "NEAREST": {
-      "MOST": 100
+      "MOST": 100,
+      "FADES": 0.1
     },
     "BUILDING_DIMENSIONS": {
       "MAX_FLOORS": 32,
@@ -717,6 +718,14 @@
         "step": 10
       },
       {
+        "title": "Soft edge",
+        "tip": "When there are too many, the last ones fade over this share of the way to the first one left out. 0 is not at all.",
+        "of": "NEAREST.FADES",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
         "title": "Seen from",
         "tip": "From how many blocks away file icons are as faint as they get. Street names, names by doors, sparkles and the city's name follow it.",
         "of": "FILE_ICONS.FADE_TO",
@@ -730,6 +739,8 @@
           "STREET_NAMES.FADE_FROM": 0.375,
           "STREET_NAMES.FADE_TO": 1.25,
           "CITY_NAME.FAR": 1.5625,
+          "STREET_NAMES.CLOSE": 0.01875,
+          "ALLAYS.CLEAR": 0.3,
           "ALLAYS.SEEN": 0.6
         }
       },

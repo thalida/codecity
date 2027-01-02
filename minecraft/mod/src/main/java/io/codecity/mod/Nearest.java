@@ -23,8 +23,6 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 record Nearest<T>(T what, Vector3f at, double away, double clear) {
   private static final int CHUNK = 16;
-  /** A share of how far away the last one is. */
-  private static final double FADES_OVER = 0.1;
 
   /**
    * The nearest ones, as many as the setting says. They come farthest first, so whatever is nearer
@@ -52,6 +50,7 @@ record Nearest<T>(T what, Vector3f at, double away, double clear) {
   }
 
   private Nearest<T> fadedBy(double end) {
-    return new Nearest<>(what, at, away, Fade.far(away, end * (1 - FADES_OVER), end));
+    double from = end * (1 - SettingsLoader.lastFade());
+    return new Nearest<>(what, at, away, Fade.far(away, from, end));
   }
 }
