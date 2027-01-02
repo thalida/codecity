@@ -1,6 +1,6 @@
 package io.codecity.core.amount;
 
-/** The one way anything comes, goes or moves over time. Times are in seconds, and 0 is at once. */
+/** The one way anything comes and goes, over time, in seconds, or with distance. */
 public final class Fade {
   /** How much of the way is left when something that follows counts as there. */
   private static final double THERE = 0.05;
@@ -19,6 +19,16 @@ public final class Fade {
     double takes = wanted ? comes : goes;
     double by = takes == 0 ? 1 : passed / takes;
     return Math.clamp(now + (wanted ? by : -by), 0, 1);
+  }
+
+  /**
+   * How much of something there is from this far away, from 1 to 0.
+   *
+   * @param from up to where it is all there
+   * @param to from where there is none
+   */
+  public static double far(double away, double from, double to) {
+    return away <= from ? 1 : to <= from ? 0 : Math.max(0, (to - away) / (to - from));
   }
 
   /** Where something is now that follows something else, slower the closer it gets. */

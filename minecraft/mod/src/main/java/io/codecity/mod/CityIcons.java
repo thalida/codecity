@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Fade;
 import io.codecity.core.amount.Scale;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
@@ -238,8 +239,7 @@ public record CityIcons(
 
     /** How much someone here is on it, from 0 as far off as its air reaches to 1. */
     double near(Vec3 from) {
-      double reach = SettingsLoader.streetAirReach();
-      return reach == 0 ? 0 : Math.max(0, 1 - away(from) / reach);
+      return Fade.far(away(from), 0, SettingsLoader.streetAirReach());
     }
 
     /** Whether someone is up over its entrance's top, or as high over a street without any. */

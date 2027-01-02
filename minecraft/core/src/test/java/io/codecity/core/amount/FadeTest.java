@@ -30,6 +30,15 @@ class FadeTest {
   }
 
   @Test
+  void getsLessFromWhereItStartsToWhereItEnds() {
+    assertEquals(1, Fade.far(10, 10, 30));
+    assertEquals(0.25, Fade.far(25, 10, 30), 1e-9);
+    assertEquals(0, Fade.far(99, 10, 30));
+    assertEquals(1, Fade.far(10, 10, 10));
+    assertEquals(0, Fade.far(10.1, 10, 10));
+  }
+
+  @Test
   void followsAsFastHoweverOftenItIsAsked() {
     double once = Fade.near(0, 10, 2, 1);
     double often = 0;

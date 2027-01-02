@@ -718,7 +718,7 @@
       },
       {
         "title": "Seen from",
-        "tip": "From how many blocks away file icons can be seen. Street names, names by doors, sparkles and the city's name follow it.",
+        "tip": "From how many blocks away file icons are as faint as they get. Street names, names by doors, sparkles and the city's name follow it.",
         "of": "FILE_ICONS.FADE_TO",
         "min": 2,
         "max": 512,

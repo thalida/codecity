@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Fade;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -51,6 +52,6 @@ record Nearest<T>(T what, Vector3f at, double away, double clear) {
   }
 
   private Nearest<T> fadedBy(double end) {
-    return new Nearest<>(what, at, away, Math.min(1, (end - away) / (end * FADES_OVER)));
+    return new Nearest<>(what, at, away, Fade.far(away, end * (1 - FADES_OVER), end));
   }
 }

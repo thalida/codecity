@@ -1,6 +1,7 @@
 package io.codecity.core.settings;
 
 import io.codecity.core.amount.Amount;
+import io.codecity.core.amount.Fade;
 import io.codecity.core.tree.Flight;
 
 /**
@@ -99,7 +100,7 @@ public record AllayLook(
    */
   public double clear(double away, double over) {
     double most = seen + above * Math.max(0, over);
-    return Math.clamp(2 * (1 - away / most), 0, 1);
+    return Fade.far(away, most / 2, most);
   }
 
   /** @param person how much an author made of it */

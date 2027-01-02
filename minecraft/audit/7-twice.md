@@ -63,13 +63,9 @@ Also: `SHOWN` for street names also turns off the lobby's name (`PlaceName.java:
 
 **One piece.** Split `Nearest`: the picking in core (`C:render/Nearest.java`: things, distance, is it in view, how many, how the order is weighed) and the fading and the frustum in the mod. Bats and landmarks give their own distance and weight. Add `aroundToo` for the two that ask twice.
 
-### 5. Fading with distance: five rules, multiplied with each other
+### 5. Fading with distance: what is left next to `Fade.far`
 
-`M:Nearest.java:53` (the last tenth), `C:settings/NameFade.java:16` (from, to, faint), `C:settings/AllayLook.java:101` (the second half of the way), `C:settings/MapColors.java:49` and `M:MapPage.java:254` (`2·(a/b-1)`, the same shape for small things on the map), `M:StreetNameRenderer.java:91` (close up), and the air of streets, `1 - away/reach`, at `M:CityLife.java:111,132,182` and `M:StreetSounds.java:83`.
-
-**How they differ.** Icons, doors and street names are `Nearest × NameFade`. Trees take the smaller of the two (`Allays.java:500`). Icons are also measured by `Nearest` with the larger of across and up, and flying allays as a straight line. Visible: the edge of what you see is soft for icons and a different softness for sparkles. Not intended, as "Seen from" moves them together.
-
-**One piece.** `NameFade` becomes the one fade by distance (`C:settings/Far.java`: from, to, left), used by all of these. `Nearest` returns a distance, and the caller's `Far` is limited by where the list ends, so nothing is multiplied twice.
+`C:settings/MapColors.java` (`small`) has the same shape for small things on the map, by how much of the city it shows. Trees take the smaller of their two fades, icons and names multiply theirs. Icons are measured by `Nearest` with the larger of across and up, and flying allays as a straight line. So the edge of what you see is soft for icons and a different softness for sparkles.
 
 ### 7. Placing things with room between them: seven searches
 

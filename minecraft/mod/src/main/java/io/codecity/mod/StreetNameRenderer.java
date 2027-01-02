@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Fade;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.NameFade;
@@ -87,7 +88,7 @@ public final class StreetNameRenderer {
               s.x() + out * Math.sin(s.way()), s.ground() + up, s.z() + out * Math.cos(s.way()));
       return new Shown(
           s, name, symbol, height, middle,
-          Math.clamp((away - front) / SHOWS, 0, 1));
+          1 - Fade.far(away, front, front + SHOWS));
     }
 
     /** Room for the name whichever way it faces. */

@@ -1,5 +1,7 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.amount.Fade;
+
 /**
  * How names get fainter from afar, so the close ones are what you read.
  *
@@ -14,7 +16,6 @@ public record NameFade(double from, double to, double faint) {
    * @param lit how much someone looks at it, from 0 to 1, which brings it back
    */
   public double clear(double away, double lit) {
-    double gone = away <= from ? 0 : to <= from ? 1 : Math.min(1, (away - from) / (to - from));
-    return 1 - (1 - faint) * gone * (1 - lit);
+    return 1 - (1 - faint) * (1 - Fade.far(away, from, to)) * (1 - lit);
   }
 }
