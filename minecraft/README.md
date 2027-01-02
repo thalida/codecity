@@ -149,8 +149,7 @@ houses have some brick and the first Victorian ones stand on rough stone. Street
 gates do the same. Borrow little: every era should still be clear at a glance.
 
 A file no pack can build for stands as a plain box, and the log says how many do.
-A city that a world already has isn't rebuilt when a pack changes, unless the weeks for each style do:
-to see it, visit the repo from a new world.
+After a pack changes, pick the city in the atlas again: it is built with the new one, unless someone else is in it.
 
 ## Staying the same as the web app
 
