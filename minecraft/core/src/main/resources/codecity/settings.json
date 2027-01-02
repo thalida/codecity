@@ -103,7 +103,7 @@
       "HEIGHT_ZOOM": 5,
       "NAME_SIZE": 5,
       "MARKER_COLOR": "#fff6c9",
-      "TALLNESS": 0.7,
+      "TALLNESS": 0.2,
       "ICON_FROM": 6,
       "FAR_HEIGHT": 60,
       "FAR_QUIET": 0.45,
@@ -1142,6 +1142,14 @@
       },
       {
         "title": "Landmarks",
+      {
+        "title": "Height of buildings on the map",
+        "tip": "How high a building stands up from the map, next to how high it is in the city. At 0 they all lie flat.",
+        "of": "CITY_MAP.TALLNESS",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
         "tip": "The symbol of each landmark, and the colors of their pins.",
         "options": [
           "building",

@@ -182,17 +182,13 @@ record MapPage(
       view.of(h.at()).ifPresent(b -> house(h, inset(b), rise(h, tall)));
   }
 
-  /** How high a house stands on the page. Tall ones are held back, or they would hide the rest. */
+  /** How high a house stands on the page, which only goes by how many blocks high it is. */
   private double rise(CityMap.House h, double tall) {
     return rise(h, tall, view);
   }
 
   private static double rise(CityMap.House h, double tall, MapView view) {
-    double most = Math.max(1, h.at().maxX() - h.at().minX());
-    return h.height() == 0
-        ? 0
-        : tall * Math.sqrt(h.height() * most) / 2 * view.size() / view.blocks()
-            * Math.clamp(most * view.size() / view.blocks() / SMALL - 1, 0, 1);
+    return h.height() * tall * view.size() / view.blocks();
   }
 
   private void house(CityMap.House h, MapView.Box b, double high) {
