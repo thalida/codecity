@@ -5,8 +5,11 @@ import io.codecity.core.facts.FileFacts;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -22,7 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A bat over more and more of the buildings as they wear, while someone is near to see it. */
+/** More and more bats over a building as it wears, while someone is near to see them. */
 final class CityBats {
   private static final int LOOKS_EVERY = 20;
   /** How many times farther off than where one shows up it is gone again. */
@@ -49,25 +52,34 @@ final class CityBats {
     }
     if (!shown || city.getServer().getTickCount() % LOOKS_EVERY != 0) return;
     if (!(city.getChunkSource().getGenerator() instanceof CityChunkGenerator made)) return;
-    List<CityBuilding> old =
-        made.drawing().stream()
-            .flatMap(
-                d -> d.city().buildings().stream().filter(b -> hasOne(d.city().file(b))))
-            .toList();
-    for (ServerPlayer p : city.players())
-      old.stream()
-          .filter(b -> away(b, p) < SettingsLoader.batsNear())
-          .sorted(
-              Comparator.comparing((CityBuilding b) -> isBehind(b, p))
-                  .thenComparingDouble(b -> away(b, p)))
-          .limit(SettingsLoader.mostShown())
-          .filter(b -> !homes.containsValue(b))
-          .forEach(b -> add(city, b));
+    Map<CityBuilding, Integer> old = new LinkedHashMap<>();
+    made.drawing()
+        .ifPresent(
+            d ->
+                d.city().buildings().stream()
+                    .filter(b -> many(d.city().file(b)) > 0)
+                    .forEach(b -> old.put(b, many(d.city().file(b)))));
+    for (ServerPlayer p : city.players()) {
+      List<CityBuilding> spots =
+          old.keySet().stream()
+              .filter(b -> away(b, p) < SettingsLoader.batsNear())
+              .sorted(
+                  Comparator.comparing((CityBuilding b) -> isBehind(b, p))
+                      .thenComparingDouble(b -> away(b, p)))
+              .flatMap(b -> Collections.nCopies(old.get(b), b).stream())
+              .limit(SettingsLoader.mostShown())
+              .toList();
+      for (CityBuilding b : new LinkedHashSet<>(spots)) {
+        int here = Collections.frequency(homes.values(), b);
+        for (int n = here; n < Collections.frequency(spots, b); n++) add(city, b);
+      }
+    }
   }
 
-  /** Whether one lives there by now. Once one does, more wear never drives it out. */
-  static boolean hasOne(FileFacts f) {
-    return !f.isEmpty() && Palette.part(f.path().hashCode(), 1) < f.work().wear();
+  /** How many live there by now. More wear never drives one out. */
+  static int many(FileFacts f) {
+    double luck = Palette.part(f.path().hashCode(), 1);
+    return f.isEmpty() ? 0 : (int) (SettingsLoader.mostBats() * f.work().wear() + luck);
   }
 
   /** The buildings in a city that have one now. */

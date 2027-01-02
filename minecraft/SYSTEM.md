@@ -21,25 +21,33 @@ A fact goes through them in this order, and never back: **fact → amount → lo
 
 Each thing says only this: which fact, what it looks like at 0 and at 1, how it is placed, and when it shows.
 
-| Thing                    | Facts                                          | From 0 to 1                              | Placed                | Shown            |
-| ------------------------ | ---------------------------------------------- | ---------------------------------------- | --------------------- | ---------------- |
-| Building                 | bytes, lines, wear, style, kind of file        | narrow to wide, low to high, new to gone | on its plot           | always           |
-| Windows                  | wear                                           | lit, dim, dark                           | with its building     | always           |
-| Picture, billboard       | wear                                           | bright to dim                            | on its building       | nearest in view  |
-| Bat                      | wear                                           | none to one                              | around its building   | nearest in view  |
-| Street                   | how much is in it, wear, style                 | narrow to wide, new to gone              | by the layout         | always           |
-| Gate                     | buildings right on it, wear, style             | low to high, new to gone                 | at its street's start | always           |
-| Lamps, carts, barrels    | none: decoration                               |                                          | along streets         | always           |
-| Fog, hum, creaks, specks | wear of the street you are on                  | none to the most, or the other way       |                       | where you are    |
-| Lamp light, music, notes | wear and style of the street you are on        | all of it to what a ruin keeps           |                       | where you are    |
-| Tree                     | date, files changed, folder, season            | small to big, narrow to wide             | around the city       | always           |
-| Allay                    | commits                                        | small to big, few to many sparkles       | at its person's trees | nearest in view  |
-| Gem, city name           | the repo                                       |                                          | over the plaza        | always           |
-| Landmark                 | the one with the most or least of one fact     |                                          | on what it is about   | nearest, pinned  |
-| Name, icon               | name, kind                                     |                                          | on what it is about   | nearest in view  |
-| Card                     | the facts its thing uses, in the table's order |                                          |                       | what you look at |
-| Maps                     | the same rows, seen from above                 | the same colors, as a row says           | where the thing is    | the map's view   |
-| Lakes, benches, plants   | none: decoration                               |                                          | on the land           | always           |
+| Thing                                                    | Facts                                                    | From 0 to 1                                      | Placed                                    | Shown                        |
+| -------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- | ---------------------------- |
+| Building                                                 | bytes, lines, wear, style, type, path, a picture's shape | narrow to wide, low to high, new to worn to gone | on its plot                               | always                       |
+| Windows                                                  | wear                                                     | lit, dim, dark                                   | with its building                         | always                       |
+| Cobwebs and moss                                         | wear                                                     | none to everywhere they can be                   | on buildings, streets and gates           | always                       |
+| Picture, letter, billboard                               | type, wear                                               | all its light to what a ruin keeps               | on its building                           | nearest in view              |
+| Bats                                                     | wear                                                     | none to as many as a setting says                | around their building                     | nearest first                |
+| Street                                                   | how much is inside it, wear, style                       | narrow to wide, new to worn to gone              | by the layout                             | always                       |
+| Gate                                                     | buildings right on its street, wear, style               | low to high, new to worn to gone                 | at its street's start                     | always                       |
+| Lamps, carts, barrels                                    | none: decoration, but they wear with the street          |                                                  | along streets, as busy as a setting says  | always                       |
+| Fog, creaks, old specks                                  | wear of the street you are on                            | none to the most                                 |                                           | where you are                |
+| Hum, new specks                                          | wear of the street you are on                            | the most to none                                 |                                           | where you are                |
+| Lamp light, music, arrival sound                         | wear and style of the street you are on                  | all of it to what a ruin keeps                   |                                           | where you are                |
+| Tree and what lies under it                              | date, files changed, folder, month, season, ID           | small to big, narrow to wide                     | by its street, around the city            | always                       |
+| Allay                                                    | commits, name                                            | small to big, few to many sparkles               | at its person's trees                     | nearest in view              |
+| Gem, city name                                           | the repo                                                 |                                                  | over the plaza                            | always                       |
+| Island                                                   | how much room the city takes                             |                                                  | under the city                            | always                       |
+| Landmark                                                 | the one with the most or least of one fact               |                                                  | on what it is about                       | nearest, pinned              |
+| Name, icon                                               | name, type                                               |                                                  | on what it is about                       | nearest in view              |
+| Card                                                     | the facts its thing uses, in the table's order           |                                                  |                                           | what you look at             |
+| Glow                                                     |                                                          |                                                  | on the thing                              | what you look at             |
+| Maps                                                     | the same rows, seen from above                           | the same colors, as a row says                   | where the thing is                        | the map's view               |
+| Bar over the hotbar                                      | how much is inside each street, where it is              |                                                  | over the hotbar                           | nearest, bigger from farther |
+| Land, its ground, lakes, benches, plants, boulders, logs | none: decoration                                         |                                                  | on the land, as much as there is room for | always                       |
+| Underside, crystals, chimes                              | none: decoration                                         |                                                  | on the island                             | always                       |
+| Sky                                                      | the time of day                                          | night to day                                     |                                           | always                       |
+| Lobby, portals, the wall around the island               | none: how you get in, out and stay                       |                                                  | the same for every city                   | always                       |
 
 **How you can tell a row is right:** take away its line and the thing is gone, everywhere. Change its fact and the building, its
 card, its pin and both maps change with it.
@@ -54,13 +62,13 @@ Each time something moves to its row, the code, settings, tests and notes it use
 
 ## What exists today
 
-| Part       | There is                                                                                | Still missing                                                                              |
-| ---------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Facts**  | `FileFacts`, `Wear`, `Eras`, `Discoveries`, `CityIcons`, each with a part of them       | one place with all of them. Today cards, pins, maps and trees each work some out again     |
-| **Amount** | `Scale` for sizes, trees, allays, widths and gates. Wear is one straight line (`Aging`) | gates, the map, the bar over the hotbar and how trees crowd still have curves of their own |
-| **Look**   | new, worn and gone in every style (`Palette`), what a ruin keeps                        | the land, island, sky and map still have their looks in the code                           |
-| **Place**  | `Held` and `Exposed` for blocks                                                         | one placer. Lakes, benches, plants, lamps, crystals and groves each search on their own    |
-| **Show**   | `Nearest` for icons, names, pictures and trees                                          | one answer to "where am I" and "what do I look at", one fade, one order for who wins       |
+| Part       | There is                                                                                                                                                                            | Still missing                                                                                                                                                                                                                                                                               |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Facts**  | `FileFacts`, `Wear`, `Eras`, `Discoveries`, `CityIcons`, each with a part of them                                                                                                   | one place with all of them. Today cards, pins, maps and trees each work some out again                                                                                                                                                                                                      |
+| **Amount** | `Scale` for sizes, trees, allays, widths, gates, and the hills and lakes of the land. Wear is one straight line, and each edit takes off the same share (`Aging`). Bats follow wear | the map, the bar over the hotbar and how trees crowd still have curves of their own. Each width of gate has its own lowest and highest, so a quiet wide street can have a higher gate than a busy lane. Street lamps wear twice, and the arrival sound of some styles runs out of low notes |
+| **Look**   | new, worn and gone in every style (`Palette`), what a ruin keeps, one look for both maps. No look numbers left in the drawing tools, and hardly any for the land                    | the island's underside, the sky and the map still have their looks in the code                                                                                                                                                                                                              |
+| **Place**  | `Held` and `Exposed` for blocks. Lakes, benches and lamps fill up to one setting each                                                                                               | one placer. Lakes, benches, plants, lamps, crystals and groves still search on their own                                                                                                                                                                                                    |
+| **Show**   | `Nearest` for icons, names, pictures and trees, and one setting for how many show at once                                                                                           | one answer to "where am I" and "what do I look at", one fade, one order for who wins. Bats and landmarks pick the nearest on their own                                                                                                                                                      |
 
 ## Order
 
@@ -69,7 +77,7 @@ Each step ends with the tests green, a look in the game, and the old code gone.
 - [x] **Audit**: every file read against CITY.md, in [audit/](audit/). It is how this table is checked, not a list of fixes. A blind second
       read found that the first missed about a third, so each part is read again before it is built. What a part covers goes from
       there in the same step, and the folder goes with the last one
-- [ ] **Facts**, and cards, landmarks and maps read them
+- [ ] **Facts**, and cards, landmarks and maps read them. Being built on `wip/mc-facts`
 - [ ] **Amount**: one bend, from a date or a count all the way to what you see
 - [ ] **Show**: where you are, what you look at, what appears, fades and wins
 - [ ] **Place**: lakes, benches, plants, lamps, crystals, groves, the island
@@ -84,5 +92,6 @@ All of them are in one file, `core/src/main/resources/codecity/settings.json`. N
 - **`editor`** has what there is to choose, and the editor draws itself from it.
 - **`with`** makes one setting move others that are about the same thing.
 
-A setting is the low or the high end of a row, or a real choice about all cities. Before adding one, ask whether the city itself
-can say it, or whether one that exists can move it.
+A number that decides how something looks, sounds or behaves is in the settings or in a style, and never in the code or the
+drawing tools. First try to need none: work it out from the city itself, with the one formula. What is left is the low or the
+high end of a row, or a real choice about all cities. It gets a control in the editor, unless one that exists can move it.

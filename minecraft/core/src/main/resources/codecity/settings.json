@@ -478,6 +478,7 @@
     },
     "BATS": {
       "SHOWN": true,
+      "MOST": 5,
       "NEAR": 40,
       "ROAM": 6
     },
@@ -845,6 +846,14 @@
         "min": 0,
         "max": 1,
         "step": 0.05
+      },
+      {
+        "title": "Bats at a ruin",
+        "tip": "How many bats fly around a full ruin. A building gets its share as it wears, and a new one has none.",
+        "of": "BATS.MOST",
+        "min": 0,
+        "max": 10,
+        "step": 1
       },
       {
         "title": "Words for wear",
