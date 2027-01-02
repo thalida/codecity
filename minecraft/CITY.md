@@ -151,7 +151,7 @@ amount for each kind.
 | Rain, the sun and the moon           | Minecraft's own                                                                                                                                                                           | Yours                                       |
 | Light of lamps, music, arrival sound | the style says which, the street's wear how much                                                                                                                                          | Yours, 2027-01-02                           |
 | Chimes                               | crystals ring when you walk by, at most 3 at once                                                                                                                                         | Mine                                        |
-| The lobby                            | the observatory, its room, garden and portal                                                                                                                                              | Yours                                       |
+| The lobby                            | the observatory, its room, garden and portal. Its small island has twice a city's share of water                                                                                          | Yours                                       |
 
 ## What every style keeps to
 

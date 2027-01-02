@@ -80,7 +80,7 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
   and stalest folder, the oldest, newest and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
 - The map you get in a city goes in your other hand, and shows what is around you.
 
-Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
+Every city has benches with cushions wherever there is a good view: water, the open sky, or the
 city from a hill.
 
 Every city is an island of its own, which ends a little past the last tree. An invisible wall farther
@@ -340,7 +340,7 @@ Its top (`Cover`) goes by where it is: teal in low places and by water, violet o
 **Benches** (`Benches`) stand on level open land wherever there is a good view: of water, over the island's edge, or from a hill back at the city.
 Lakes get theirs first. They fill all such places, `BENCHES.APART` blocks from each other. How close the city still fills the view goes by its tallest building. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
-**Water** (`Waters`): lakes, only outside the outline of everything that stands there. They are added until `WATER.SHARE` percent of that land is water,
+**Water** (`Waters`): lakes, only outside the outline of everything that stands there. They are added until `WATER.SHARE` percent of that land is water (`LOBBY.WATER` in the lobby),
 from as wide as the city's usual street to as wide as there is room for. Their banks and their ground go down as fast as `PLAINS.SLOPE` lets land do anywhere.
 One that reaches the island's edge has a narrow shore there with gaps in it, and falls off through those. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
 (`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
