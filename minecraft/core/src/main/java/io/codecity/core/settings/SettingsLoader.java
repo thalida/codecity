@@ -1078,7 +1078,7 @@ public final class SettingsLoader {
         number(world, map, "HILLS"),
         (int) number(world, map, "DETAIL"), number(world, map, "STREET_ERAS"),
         number(world, map, "TREES"), number(world, map, "TREES_FAR"),
-        number(world, map, "GLOW_REACH"), number(world, map, "PATCHES"),
+        number(world, map, "GLOW_REACH"),
         new MapColors.Faint(number(world, map, "SHADOW"), number(world, map, "SOFT")),
         new MapColors.Things(
             solidRgb(map, "WATER"), solidRgb(map, "FALLS"), solidRgb(map, "PORTAL_GROUND"),

@@ -128,7 +128,6 @@
       "GLOW_REACH": 0.35,
       "GROUND": 0.35,
       "HILLS": 0.5,
-      "PATCHES": 0.4,
       "DETAIL": 64,
       "NORTH": "#c0392b"
     },

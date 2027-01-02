@@ -1,7 +1,5 @@
 package io.codecity.core.render;
 
-import io.codecity.core.amount.Scale;
-import java.util.Arrays;
 
 /**
  * What the top of the land is, which goes by where it is: teal where it is low or by water, violet
@@ -56,8 +54,7 @@ public final class Cover {
   private final Plains.Shape shape;
   private final Room water;
   private final Room trees;
-  private final Scale hills;
-  private final Scale dips;
+  private final Rises rises;
 
   /** @param heights how high the land of this island is, here and there, over the streets */
   Cover(Look look, Plains.Shape shape, Room water, Room trees, int[] heights) {
@@ -65,16 +62,15 @@ public final class Cover {
     this.shape = shape;
     this.water = water;
     this.trees = trees;
-    hills = Scale.of(Arrays.stream(heights).filter(h -> h > 0).asDoubleStream());
-    dips = Scale.of(Arrays.stream(heights).filter(h -> h < 0).mapToDouble(h -> -h));
+    rises = Rises.of(heights);
   }
 
   /** @param height of the land over the streets */
   String at(int x, int z, double height) {
     double tint = shape.tint(x, z);
     double wet = near(water, x, z);
-    double low = height < 0 ? dips.at(-height).share() : 0;
-    double high = height > 0 ? hills.at(height).share() : 0;
+    double low = rises.dip(height).share();
+    double high = rises.hill(height).share();
     // The grass drifts between the same two colors, so each goes where it already looks like that.
     double teal = strength(look.glades, wet + low * (1 - tint));
     double violet = strength(look.glades, high * (1 + tint) - wet);

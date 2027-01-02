@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.render.Relief;
+import io.codecity.core.render.Rises;
 import io.codecity.core.settings.MapColors;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,8 +26,7 @@ final class MapGround {
   private final MapColors colors;
   private final int cell;
   private final int across;
-  /** How far from level land has to be to look high or low. */
-  private final double stands;
+  private final Rises rises;
   /** Worked out when first seen. */
   private final int[] painted;
 
@@ -35,7 +35,7 @@ final class MapGround {
     colors = key.colors;
     cell = key.cell;
     across = Math.ceilDiv(relief.across() * relief.step(), cell);
-    stands = relief.usual() * colors.patches();
+    rises = relief.rises();
     painted = new int[across * across];
   }
 
@@ -81,11 +81,12 @@ final class MapGround {
             relief.at(
                 relief.west() + (column + right + 0.5) * cell,
                 relief.north() + (row + down + 0.5) * cell);
-    int looked = AROUND.length * AROUND.length;
+    high /= AROUND.length * AROUND.length;
+    // Three calm tones: the upper half of hills, the lower half of dips, and all between.
     MapColor.Brightness light =
-        high / looked > stands
+        rises.hill(high).step(2) > 0
             ? MapColor.Brightness.HIGH
-            : high / looked < -stands ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
+            : rises.dip(high).step(2) > 0 ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
     double full = (double) light.modifier / MapColor.Brightness.NORMAL.modifier;
     float bright = (float) (1 + (full - 1) * colors.hills());
     return ARGB.scaleRGB(ARGB.opaque(colors.grass()), bright);
