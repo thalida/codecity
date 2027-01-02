@@ -47,6 +47,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class TravelGameTest {
+  /** The game runs ticks as fast as it can here, while a city loads in its own time. */
+  private static final int LOADS = 40_000;
 
   private static MinecraftServer server(GameTestHelper helper) {
     return helper.getLevel().getServer();
@@ -83,7 +85,7 @@ public class TravelGameTest {
     if (!ok) throw new IllegalStateException(otherwise);
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = LOADS)
   public void visitBuildsAndEnters(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.visit("test/" + repo("visit"));
@@ -102,7 +104,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = LOADS)
   public void aClickOnTheMapGoesThere(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.visit("test/" + repo("click"));
@@ -190,7 +192,7 @@ public class TravelGameTest {
   }
 
   /** The old world goes too, or every visit would leave one behind. */
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void visitingAgainBuildsTheCityAgain(GameTestHelper helper) {
     String repo = repo("again");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -225,7 +227,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void aCityIsLostOnceEveryoneLeft(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.visit("test/" + repo("lost"));
@@ -263,7 +265,7 @@ public class TravelGameTest {
         .getDimensionPath(level.dimension());
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = LOADS)
   public void aFriendJoinsTheCityAsItIs(GameTestHelper helper) {
     String repo = repo("friends");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -284,7 +286,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = LOADS)
   public void withoutCodeCityTheSavedCityOpens(GameTestHelper helper) {
     String repo = repo("once");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -307,7 +309,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 600)
+  @GameTest(maxTicks = LOADS)
   public void oldBuildingsHaveBats(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     CityBats bats = CodeCityMod.services(server(helper)).bats();
@@ -357,7 +359,7 @@ public class TravelGameTest {
         0, 0, true);
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = LOADS)
   public void failedLoadMovesNobody(GameTestHelper helper) {
     String repo = repo("down");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -375,7 +377,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = LOADS)
   public void leftWhileLoading(GameTestHelper helper) {
     String repo = repo("slow");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -395,7 +397,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void theLastCityPickedIsTheOneTheyComeTo(GameTestHelper helper) {
     String first = repo("slow");
     String last = repo("last");
@@ -429,7 +431,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void nobodyIsTakenAnywhereAfterClosingTheAtlas(GameTestHelper helper) {
     String repo = repo("slow");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -456,7 +458,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void aCityNobodyWaitsForIsNotLoaded(GameTestHelper helper) {
     String first = repo("slow");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -485,7 +487,7 @@ public class TravelGameTest {
   }
 
   /** The book has a city's map even if the one that was kept can't be read. */
-  @GameTest(maxTicks = 600)
+  @GameTest(maxTicks = LOADS)
   public void aBrokenMapIsDrawnAgain(GameTestHelper helper) {
     MinecraftServer server = server(helper);
     TestPlayer player = TestPlayer.join(server);
@@ -602,7 +604,7 @@ public class TravelGameTest {
   }
 
   /** The atlas adds a repo and leads there. The portal there leads back, and then it's listed. */
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void theAtlasLeadsThereAndAPortalBack(GameTestHelper helper) {
     String repo = "test/" + repo("atlas");
     TestPlayer player = TestPlayer.join(server(helper));
@@ -651,7 +653,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void whoFallsOffAnIslandIsBackInTheLobby(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.visit("test/" + repo("fall"));
@@ -686,7 +688,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void theLobbyGivesBackWhatIsMissing(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.setGameMode(GameType.SURVIVAL);
@@ -729,7 +731,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 1200)
+  @GameTest(maxTicks = LOADS)
   public void whoLeftInACityThatIsGoneStartsInTheLobby(GameTestHelper helper) {
     MinecraftServer server = server(helper);
     TestPlayer player = TestPlayer.join(server);
@@ -797,7 +799,7 @@ public class TravelGameTest {
         .thenSucceed();
   }
 
-  @GameTest(maxTicks = 600)
+  @GameTest(maxTicks = LOADS)
   public void whoDiesInACityStartsOverInTheLobby(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.setGameMode(GameType.SURVIVAL);
@@ -830,7 +832,7 @@ public class TravelGameTest {
   }
 
   /** Cities are for looking around: doors open, but nothing is built or broken. */
-  @GameTest(maxTicks = 600)
+  @GameTest(maxTicks = LOADS)
   public void nobodyInSurvivalChangesAnything(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(server(helper));
     player.setGameMode(GameType.SURVIVAL);

@@ -54,6 +54,7 @@ just mc-look owner/repo ends # only closed street ends and small buildings, in e
 just mc-look owner/repo lobby # a new CodeCity world, from the lobby into the repo and back
 just mc-look owner/repo atlas # the atlas with few and many cities, then the repo picked over another
 just mc-editor-look "Settings,Icon size"  # click those in the editor and save pictures
+just mc-editor-look "Settings,Soft edge,NEAREST FADES=0.5,Fading"  # type into a field, by its name in settings.json; it counts at the next click
 just mc-update              # put the mod in the Modrinth app on this Mac
 just mc-ship COMMIT         # test that commit and put exactly it in the Modrinth app, once the game is closed
 just mc-server              # run a server; Minecraft asks you to accept its EULA first
