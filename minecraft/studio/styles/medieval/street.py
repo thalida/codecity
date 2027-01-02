@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, low_gate, mossy, paved as road, pieces, plot, ring, Road, rounded, sector, Side, square, thing, toward
+from streets import city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, lanterns, low_gate, mossy, paved as road, pieces, plot, ring, Road, rounded, sector, Side, square, tall_gate, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -262,6 +262,7 @@ def low_street():
     """The street's round arch on short legs."""
     r = low_gate(street(), ["   a   ", "L sAs L", "W/SSS\\W", "SS[ ]SS", "SS   SS", "FF   FF", "FF   FF"], END)
     overgrow(r, r.deep - 5)
+    r.up = [(3, 3)]
     return r
 
 
@@ -337,6 +338,35 @@ def high_street():
     r.up = [(4, 4)]
     return r
 
+
+def low_main_street():
+    """The round arch alone, on short legs."""
+    arch = [" /SSSSS\\ ", "SS[   ]SS"]
+    r = tall_gate(
+        main_street(), END, ["    a    ", "   sAs   ", *arch], "SS     SS", "FF     FF", 6,
+        (arch, "SS     SS", "FF     FF"), 2)
+    overgrow(r, r.deep - 5)
+    return r
+
+
+def low_high_street():
+    """A wider round arch."""
+    arch = ["  /SSSSS\\  ", "SSS[   ]SSS", "SS[     ]SS"]
+    r = tall_gate(
+        high_street(), END, ["     a     ", "    sAs    ", "L /SSSSS\\ L", *arch[1:]], "SS       SS", "FF       FF", 7,
+        (arch, "SS       SS", "FF       FF"), 2)
+    overgrow(r, r.deep - 5)
+    return r
+
+
+def low_avenue():
+    """A long low arch between two thick piers."""
+    arch = ["SS/SSSSSSSSS\\SS", "SSSS[     ]SSSS", "SSS[       ]SSS"]
+    r = tall_gate(
+        avenue(), END, ["       a       ", "      sAs      ", "L  sSSSSSSSs  L", *arch], "SSS         SSS",
+        "FFF         FFF", 10, (["   sSSSSSSSs   ", *arch], "SSS         SSS", "FFF         FFF"), 2)
+    overgrow(r, r.deep - 6)
+    return r
 
 def compass(x, z):
     """A star of dark stone in a ring of pale ones."""
@@ -601,7 +631,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
+PIECES = THINGS | pieces(low_main_street, low_high_street, low_avenue, lane, low_lane, street, low_street, main_street, high_street, high_street_turned, avenue, avenue_turned, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, END | {"C": CARVED}, braced)
 SB, CO = "stone_brick", "cobblestone"
 # What a road's own rows don't need: these are listed newest first already.
 ROWS = gem_rows("concrete_powder") | {

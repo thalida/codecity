@@ -2,7 +2,7 @@
 
 from math import atan2, pi
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, tall_gate, thing
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -155,6 +155,27 @@ def main_street():
     r.up = [(3, 5)]
     return r
 
+
+def low_main_street():
+    """The sunrise's stepped frame, low, with a light where its sun was."""
+    return tall_gate(
+        main_street(), KEY, ["    Y    ", "   PAP   ", " PPPAPPP ", "PPYYGYYPP"], "PY     YP", "KK     KK", 5,
+        (["  FF FF  ", "FF     FF"], "F       F", "K       K"), 2)
+
+
+def low_high_street():
+    """The same steps, one wider."""
+    return tall_gate(
+        high_street(), KEY, ["     Y     ", "    PAP    ", "  PPPAPPP  ", "PPPYYGYYPPP"], "PY       YP", "KK       KK", 7,
+        (["  FFF FFF  ", "FF       FF"], "F         F", "K         K"), 2)
+
+
+def low_avenue():
+    """The same steps between two ribbed posts."""
+    return tall_gate(
+        avenue(), KEY, ["       Y       ", "     PPAPP     ", "  PPPPAAAPPPP  ", "PPPPYYYGYYYPPPP"], "PPY         YPP",
+        "KKK         KKK", 9,
+        (["  FFFF   FFFF  ", "FFF         FFF"], "F F         F F", "K K         K K"), 2)
 
 def rings(r, m, middle, up, layers):
     """Round arches one behind another, each a block smaller than the one before it."""
@@ -468,7 +489,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | pieces(low_main_street, low_high_street, low_avenue, lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, lane_end, street_end, main_street_end, high_street_end, avenue_end, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 CREAMS = [("smooth_sandstone", 25), ("sandstone", 45), ("cut_sandstone", 30)]
 ROWS = gem_rows("concrete") | {
     "site cap": {"patch": 1, "new": ["light_weighted_pressure_plate"], "worn": ["polished_blackstone_pressure_plate"]},
