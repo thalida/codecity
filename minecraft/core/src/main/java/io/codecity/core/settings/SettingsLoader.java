@@ -191,7 +191,7 @@ public final class SettingsLoader {
         number(world, own, "LOWEST"),
         number(world, own, "SCREEN"),
         value(world, own, "FOLLOWS").getAsBoolean() ? number(world, own, "HIGHEST") : 0,
-        number(world, own, "FOLLOW_SPEED"),
+        number(world, own, "FOLLOW"),
         number(world, own, "DEPTH"),
         rgb(value(world, web, "TEXT_COLOR")),
         rgb(value(world, own, "EDGE_COLOR")),

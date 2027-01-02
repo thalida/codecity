@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Fade;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.Optional;
@@ -45,8 +46,8 @@ final class StreetSounds {
 
     @Override
     public void tick() {
-      double ease = CityLife.ease(SettingsLoader.streetSoundFade());
-      volume = (float) Mth.lerp(ease, volume, wanted);
+      volume =
+          (float) Fade.near(volume, wanted, SettingsLoader.streetSoundFade(), CityLife.TICK);
     }
   }
 

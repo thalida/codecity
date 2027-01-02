@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Fade;
 import io.codecity.core.render.CityMap;
 import io.codecity.core.render.MapView;
 import io.codecity.core.settings.MapLabels;
@@ -62,12 +63,12 @@ record MapMarks(
     }
     held = again(held, city, zoom, size, SettingsLoader.mapLabels(zoom.above));
     double fade = SettingsLoader.mapFade();
-    double by = fade == 0 ? 1 : Math.clamp((now - last) / fade, 0, 1);
+    double passed = now - last;
     last = now;
     NAMES.towards(
         held.names, n -> n.text() + Math.round(n.x()) + "/" + Math.round(n.z()),
-        MapView.Name::high, by);
-    ICONS.towards(held.icons, MapView.Icon::house, MapView.Icon::half, by);
+        MapView.Name::high, fade, passed);
+    ICONS.towards(held.icons, MapView.Icon::house, MapView.Icon::half, fade, passed);
     return new MapMarks(NAMES.shown(), ICONS.shown());
   }
 
@@ -127,19 +128,23 @@ record MapMarks(
     }
 
     void towards(
-        List<T> want, Function<T, Object> key, ToDoubleFunction<T> size, double by) {
+        List<T> want, Function<T, Object> key, ToDoubleFunction<T> size, double fade,
+        double passed) {
       Map<Object, T> wanted = new HashMap<>();
       want.forEach(w -> wanted.put(key.apply(w), w));
       all.replaceAll(
           (k, s) -> {
             T now = wanted.remove(k);
-            if (now == null) return new Shown<>(s.what, s.lit - by, s.size);
+            if (now == null)
+              return new Shown<>(s.what, Fade.step(s.lit, false, fade, fade, passed), s.size);
             double to = size.applyAsDouble(now);
-            return new Shown<>(now, Math.min(1, s.lit + by), s.size + (to - s.size) * by);
+            return new Shown<>(
+                now, Fade.step(s.lit, true, fade, fade, passed),
+                Fade.near(s.size, to, fade, passed));
           });
       all.values().removeIf(s -> s.lit <= 0);
       // Nothing was there yet when a map is first looked at, so nothing has to fade in.
-      double from = all.isEmpty() ? 1 : by;
+      double from = all.isEmpty() ? 1 : Fade.step(0, true, fade, fade, passed);
       wanted.forEach((k, w) -> all.put(k, new Shown<>(w, from, size.applyAsDouble(w))));
     }
 

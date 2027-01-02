@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import com.mojang.datafixers.util.Either;
+import io.codecity.core.amount.Fade;
 import io.codecity.core.amount.Scale;
 import io.codecity.core.facts.Landmark;
 import io.codecity.core.facts.Says;
@@ -97,15 +98,17 @@ public final class Landmarks {
       icon().style = ResourceKey.create(WaypointStyleAssets.ROOT_ID, CodeCityMod.id(style));
     }
 
-    void fade(double by) {
-      clear = Math.clamp(clear + by, 0, 1);
+    void fade(boolean stays) {
+      double takes = SettingsLoader.landmarkFade();
+      clear = Fade.step(clear, stays, takes, takes, CityLife.TICK);
       icon().color = Optional.of(ARGB.color((int) (255 * clear), color));
     }
 
-    /** @param by how much farther over it goes, or less than 0 to go back */
-    void slide(double by) {
+    /** @param over whether it goes to the middle, or back */
+    void slide(boolean over) {
+      double takes = SettingsLoader.landmarkSlide();
       before = middle;
-      middle = Math.clamp(middle + by, 0, 1);
+      middle = Fade.step(middle, over, takes, takes, CityLife.TICK);
     }
 
     /** How far aside its marker is, in degrees. */
@@ -218,23 +221,15 @@ public final class Landmarks {
     under = on;
     if (!SettingsLoader.landmarks() || CityWorlds.isLobby(mc.level)) wanted = Set.of();
     else if (moved || wanted.isEmpty() || eye.tickCount % LOOKS_EVERY == 0) choose(by, city, eye);
-    double fade = step(SettingsLoader.landmarkFade());
-    double slide = step(SettingsLoader.landmarkSlide());
     SHOWN.entrySet().removeIf(
         e -> {
           boolean stays = wanted.contains(e.getKey());
-          e.getValue().fade(stays ? fade : -fade);
-          e.getValue().slide(e.getKey().equals(ahead) ? slide : -slide);
+          e.getValue().fade(stays);
+          e.getValue().slide(e.getKey().equals(ahead));
           boolean gone = !stays && e.getValue().clear == 0;
           if (gone) by.getWaypointManager().untrackWaypoint((TrackedWaypoint) e.getValue());
           return gone;
         });
-  }
-
-  /** How much of something that takes so many seconds happens in a tick. */
-  private static double step(double seconds) {
-    double all = seconds * SharedConstants.TICKS_PER_SECOND;
-    return all == 0 ? 1 : 1 / all;
   }
 
   /** Looks for the street straight ahead, and says whether that is another one now. */
@@ -389,9 +384,8 @@ public final class Landmarks {
   private static void show(ClientPacketListener by, String key, Supplier<Waymark> made) {
     if (SHOWN.containsKey(key)) return;
     Waymark one = made.get();
-    one.fade(0);
-    if (key.equals(ahead)) one.slide(1);
-    one.before = one.middle;
+    one.fade(false);
+    one.middle = one.before = key.equals(ahead) ? 1 : 0;
     SHOWN.put(key, one);
     by.getWaypointManager().trackWaypoint((TrackedWaypoint) one);
   }

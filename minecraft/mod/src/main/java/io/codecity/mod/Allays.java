@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.codecity.core.amount.Amount;
+import io.codecity.core.amount.Fade;
 import io.codecity.core.city.AuthorColors;
 import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.FileIcons;
@@ -620,7 +621,7 @@ public final class Allays {
       LevelSubmitContext frame, AllayLook look, double now, double clear, double lit, Flyer f,
       Vec3 eye) {
     HoverLook hover = SettingsLoader.hover();
-    double here = hover.comes() == 0 ? 1 : Math.clamp((now - f.came) / hover.comes(), 0, 1);
+    double here = Fade.step(0, true, hover.comes(), hover.goes(), now - f.came);
     if (here == 0) return;
     Vector3f at = from(f.at, eye);
     double high = size(look, f.who) * hover.size(lit) * here;

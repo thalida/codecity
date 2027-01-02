@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.codecity.core.amount.Fade;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.GroundName;
 import io.codecity.core.settings.SettingsLoader;
@@ -130,13 +131,13 @@ public final class GroundNameRenderer {
     }
     double passed = time - last;
     last = time;
-    lies = lies == NOWHERE ? ahead : lies + (ahead - lies) * Math.min(1, passed * look.slides());
+    lies = lies == NOWHERE ? ahead : Fade.near(lies, ahead, look.slides(), passed);
     // The same name twice in view is once too often.
     boolean shows =
         look.isShown(time - since, camera.xRot, above)
             && !StreetNameRenderer.isRead(on, camera, size / away * look.givesWay());
     reads = shows && !above && look.isLookedAt(camera.xRot);
-    clear = Math.clamp(clear + (shows ? passed : -passed) / Math.max(0.001, look.fade()), 0, 1);
+    clear = Fade.step(clear, shows, look.fade(), look.fade(), passed);
     if (clear == 0) return;
     Vec3 at = place(eye, yaw, lies, r, sideX, sideZ);
     PoseStack pose = frame.poseStack();

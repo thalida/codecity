@@ -10,7 +10,7 @@ package io.codecity.core.settings;
  * @param low how close over the gem it comes when it follows a look down
  * @param screen how much of the screen it may fill, from 0 to 1, before it is made smaller
  * @param highest how far up the gem's beam it follows a look; 0 is not at all
- * @param follow how fast it does; higher is faster
+ * @param follow how many seconds that takes
  * @param deep how thick the letters are, in dots of the game's letters
  * @param tint how much of the gem's colors they take, from 0 to 1
  * @param gleam how bright the light passing over them is, from 0 to 1

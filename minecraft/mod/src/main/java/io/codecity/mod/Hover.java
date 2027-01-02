@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Fade;
 import io.codecity.core.settings.HoverLook;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -78,9 +79,8 @@ public final class Hover {
     if (!look.shown()) on.clear();
     if (on.isEmpty() && IconRenderer.here() == null) LIT.clear();
     on.forEach(what -> LIT.putIfAbsent(what, 0.0));
-    double brighter = look.comes() == 0 ? 1 : passed / look.comes();
-    double dimmer = look.goes() == 0 ? 1 : passed / look.goes();
-    LIT.replaceAll((what, lit) -> Math.clamp(lit + (on.contains(what) ? brighter : -dimmer), 0, 1));
+    LIT.replaceAll(
+        (what, lit) -> Fade.step(lit, on.contains(what), look.comes(), look.goes(), passed));
     LIT.entrySet().removeIf(e -> e.getValue() == 0 && !on.contains(e.getKey()));
   }
 }

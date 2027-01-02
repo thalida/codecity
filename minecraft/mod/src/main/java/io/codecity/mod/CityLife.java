@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import io.codecity.core.amount.Amount;
+import io.codecity.core.amount.Fade;
 import io.codecity.core.pack.Air;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
@@ -31,8 +32,8 @@ import org.joml.Vector3fc;
 public final class CityLife {
   /** The game puts particles no farther from the player than this. */
   private static final double SEEN_FROM = 32;
-  /** What is left of a change when it counts as done. */
-  private static final double DONE = 0.05;
+  /** How many seconds a tick takes. */
+  static final double TICK = 1.0 / SharedConstants.TICKS_PER_SECOND;
 
   /** By what a pack calls them, or empty where the game has nothing like it. */
   private static final Function<String, Optional<ParticleOptions>> PARTICLES =
@@ -102,7 +103,7 @@ public final class CityLife {
         sum.add(
             ARGB.vector3fFromRGB24(Integer.parseInt(color.substring(1), 16)).mul((float) here));
     }
-    double ease = ease(SettingsLoader.streetLightFade());
+    double ease = Fade.part(SettingsLoader.streetLightFade(), TICK);
     if (all > 0) LIGHT.lerp(sum.div((float) all), lit == 0 ? 1 : (float) ease);
     lit = Mth.lerp(ease, lit, Math.min(1, all));
   }
@@ -162,14 +163,8 @@ public final class CityLife {
     double thickest =
         here.map(s -> s.worn().share() * s.street.near(eye)).orElse(0.0);
     fog =
-        Mth.lerp(
-            ease(SettingsLoader.streetFogFade()), fog, thickest * SettingsLoader.streetFog());
-  }
-
-  /** How much of what is left of a change happens each tick, for one that takes this long. */
-  static double ease(double seconds) {
-    double ticks = seconds * SharedConstants.TICKS_PER_SECOND;
-    return ticks == 0 ? 1 : 1 - Math.pow(DONE, 1 / ticks);
+        Fade.near(
+            fog, thickest * SettingsLoader.streetFog(), SettingsLoader.streetFogFade(), TICK);
   }
 
   private static Breath breath(Living s) {

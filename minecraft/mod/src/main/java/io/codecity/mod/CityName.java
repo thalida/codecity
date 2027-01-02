@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.codecity.core.amount.Fade;
 import io.codecity.core.settings.GemLook;
 import io.codecity.core.settings.NameLook;
 import io.codecity.core.settings.SettingsLoader;
@@ -105,7 +106,7 @@ final class CityName {
     double tall = tall(look, letters, Math.hypot(aside, gem.y() + was - eye.y));
     double wanted = look.at(looked, top, tall);
     if (!gem.equals(over)) up = wanted;
-    else up += (wanted - up) * (1 - Math.exp(-look.follow() * Math.max(0, now - since)));
+    else up = Fade.near(up, wanted, look.follow(), now - since);
     over = gem;
     since = now;
     return up;

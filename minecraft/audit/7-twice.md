@@ -21,27 +21,18 @@ Read across all files, not against CITY.md. 36 findings, the biggest wins first.
 
 ## Part 1. The big ones
 
-### 1. Coming and going: 13 ways to fade, each with its own clock
+### 1. Coming and going: what still fades its own way, next to `Fade`
 
-| Where                                                                               | How it moves                                                               | If the time is 0           |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------- |
-| `M:Hover.java:75-84`                                                                | evenly, a time in and a time out, by the frame                             | there at once              |
-| `M:GroundNameRenderer.java:139`                                                     | evenly, same time both ways, by the frame                                  | divides by 0.001           |
-| `M:Landmarks.java:100,106,235`                                                      | evenly, by the game tick. The slide is drawn between ticks, the fade isn't | at once                    |
-| `M:MapMarks.java:65,129`                                                            | evenly, by key, for names and icons of the map                             | at once                    |
-| `M:FileCard.java:275,286`                                                           | evenly, then bent: `(1-t)²`                                                | at once, or at least 0.001 |
-| `M:CityTitle.java:45,70`                                                            | in, stay, out, by ticks. Two formulas for its two ends                     | at once                    |
-| `C:settings/ArrivalGlow.java:11`                                                    | out only, `t²`                                                             | gone                       |
-| `M:Allays.java:625`                                                                 | grows in, never shrinks out. Uses Hover's time                             | at once                    |
-| `M:CityLife.java:189` (light 103, fog 184, and the hum at `M:StreetSounds.java:51`) | a share of what is left, each tick                                         | at once                    |
-| `M:CityName.java:108`                                                               | a share of what is left, by the frame (`1-exp(-speed·dt)`)                 |                            |
-| `M:GroundNameRenderer.java:133`                                                     | a share of what is left, by the frame (`min(1, speed·dt)`)                 |                            |
-| `M:CityTouch.java:193`                                                              | +2 or -1 light step every 2 ticks                                          |                            |
-| `M:Friends.java:22`                                                                 | slides between two messages                                                |                            |
+| Where                            | How it moves                                           | If the time is 0           |
+| -------------------------------- | ------------------------------------------------------ | -------------------------- |
+| `M:FileCard.java:275,286`        | evenly, then bent: `(1-t)²`                            | at once, or at least 0.001 |
+| `M:CityTitle.java:45,70`         | in, stay, out, by ticks. Two formulas for its two ends | at once                    |
+| `C:settings/ArrivalGlow.java:11` | out only, `t²`                                         | gone                       |
+| `M:CityTouch.java:193`           | +2 or -1 light step every 2 ticks                      |                            |
+| `M:Friends.java:22`              | slides between two messages                            |                            |
 
-**How they differ.** Visible: cards slow down towards their place, hover and landmarks don't, and the landmark's color changes 20 times a second while its slide is smooth. The one setting "Fading" already moves ten of these times together (`settings.json`, `LANDMARKS.SLIDE`), so they are meant to feel alike. `GroundNameRenderer.java:133` also depends on the frame rate in a way `CityName.java:108` avoids.
+**How they differ.** Cards slow down towards their place, and the others come evenly.
 
-**One piece.** `C:settings/Fade.java`: `step(now, wanted, seconds in, seconds out, passed)` for the ones with an end, and `near(now, wanted, seconds, passed)` for the ones that follow something. Beside it in the mod a small `Fades<K>` that keeps one value for each thing by key (Hover's map, Landmarks' map and `MapMarks.Fading` are the same class written three times) and one clock for a frame, instead of the `last` in Hover, GroundNameRenderer, MapMarks, Allays, CityName and FileCard.
 **Keep apart:** `CityTouch` (real light blocks have whole steps) and `Friends` (fills gaps in the network, nothing comes or goes).
 
 ### 2. What a street is gets worked out three times for every city

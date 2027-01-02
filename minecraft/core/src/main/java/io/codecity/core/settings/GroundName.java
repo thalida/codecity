@@ -14,7 +14,7 @@ package io.codecity.core.settings;
  * @param opacity from 0 to 1
  * @param growsFrom from this many blocks up it grows, so it stays as big to the eye
  * @param fade how many seconds it takes to come and go
- * @param slides how fast it gets to a new place, in shares of the way a second
+ * @param slides and to get to a new place
  * @param givesWay it goes once the name over the entrance is this share of its size to the eye
  */
 public record GroundName(

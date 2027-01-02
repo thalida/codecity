@@ -350,7 +350,6 @@
       "OFF": 24,
       "OPACITY": 0.85,
       "GROWS": 5,
-      "SLIDE": 6,
       "GIVES_WAY": 0.3
     },
     "STREET_SPACE": {
@@ -395,7 +394,6 @@
       "WIDEST": 9,
       "SCREEN": 0.27,
       "FOLLOWS": true,
-      "FOLLOW_SPEED": 3,
       "HIGHEST": 1000,
       "LOWEST": 1
     },
@@ -748,6 +746,8 @@
           "FILE_CARD.SLIDE": 1,
           "LANDMARKS.FADE": 1.666667,
           "GROUND_NAME.FADE": 1,
+          "GROUND_NAME.SLIDE": 1.666667,
+          "CITY_NAME.FOLLOW": 3.333333,
           "CITY_TITLE.FADE": 3.333333,
           "CITY_MAP.FADE": 0.833333,
           "STREET_LIFE.FOG_FADE": 3.333333,
