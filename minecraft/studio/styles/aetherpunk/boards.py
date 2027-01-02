@@ -1,4 +1,4 @@
-"""What a neon building shows a picture on: a big glowing screen with a lit edge, and vines finding their way in."""
+"""What an Aetherpunk building shows a picture on: a big glowing screen with a lit edge, and vines finding their way in."""
 
 from streets import billboard, bulbs, pieces
 

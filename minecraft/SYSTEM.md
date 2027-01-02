@@ -79,9 +79,9 @@ Each step ends with the tests green, a look in the game, and the old code gone.
       there in the same step, and the folder goes with the last one
 - [x] **Facts**, and cards, landmarks and maps read them
 - [ ] **Amount**: one bend, from a date or a count all the way to what you see
-- [ ] **The blend between styles** (Thalida, 2027-01-02): one amount for how far a file is to its next style, used by buildings,
+- [x] **The blend between styles** (Thalida, 2027-01-02): one amount for how far a file is to its next style, used by buildings,
       streets and gates. The fixed Early and Late sets of materials go. Right after Amount
-- [ ] **The packs' files and folders get the names the game shows**: `medieval`, `victorian`, `art_deco`, `modern`, `aetherpunk`
+- [x] **The packs' files and folders get the names the game shows**: `medieval`, `victorian`, `art_deco`, `modern`, `aetherpunk`
       (Thalida, 2027-01-02). Right after the blend, as both change the same files
 - [ ] **Show**: where you are, what you look at, what appears, fades and wins
 - [ ] **Place**: lakes, benches, plants, lamps, crystals, groves, the island

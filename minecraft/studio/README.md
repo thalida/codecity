@@ -10,9 +10,9 @@ You need JDK 25, Python 3 and ffmpeg. Everything the tools write goes in
 ## Drawing a pack
 
 ```sh
-just mc-pack-draw neon      # draw styles/neon and write its pack into the mod
-just mc-pack-check neon     # grow every size a file can have, new and ruined
-just mc-pack-check neon new # the same for new buildings only, which is quicker
+just mc-pack-draw aetherpunk      # draw styles/aetherpunk and write its pack into the mod
+just mc-pack-check aetherpunk     # grow every size a file can have, new and ruined
+just mc-pack-check aetherpunk new # the same for new buildings only, which is quicker
 just mc-pack-check-all      # new buildings of all five packs at once
 just mc-pack-changes        # which drawings differ from the last commit, and in which blocks
 ```
@@ -142,9 +142,9 @@ Each style's `boards.py` draws the frames pictures hang in, with `billboard` fro
 ## Looking at it without the game
 
 ```sh
-just mc-pack-flat build/flat.png neon/plant victorian/avenue
-just mc-pack-corner build/corner.png neon/pod neon/blade
-just mc-pack-roads build/roads.png deco neon:Glacier # every road from above, new and all worn, and how busy it is
+just mc-pack-flat build/flat.png aetherpunk/plant victorian/avenue
+just mc-pack-corner build/corner.png aetherpunk/pod aetherpunk/blade
+just mc-pack-roads build/roads.png art_deco aetherpunk:Glacier # every road from above, new and all worn, and how busy it is
 ```
 
 This draws shipped drawings as flat pictures in seconds: all four sides of a building,
@@ -156,7 +156,7 @@ building looks only in the game.
 
 ```sh
 # NAME=building,floors,plot,age,color,palette
-just mc-pack-grow neon a=crates,5,36,0,orange,Chrome b=crates,5,36,100,orange,Chrome
+just mc-pack-grow aetherpunk a=crates,5,36,0,orange,Chrome b=crates,5,36,100,orange,Chrome
 just mc-photo-open night new=a ruined=b     # or day; wait for "night ready"
 just mc-photo-look new turn=30 far=36 up=10 aim=9 night=yes
 just mc-photo-sheet build/pair.png 2 "new:turn=30 night=yes" "ruined:turn=30 night=yes"

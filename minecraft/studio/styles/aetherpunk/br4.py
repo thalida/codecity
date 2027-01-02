@@ -1,4 +1,4 @@
-"""br4.py : the case and the small rooms that several neon buildings share."""
+"""br4.py : the case and the small rooms that several Aetherpunk buildings share."""
 from nkit import *
 def shell(b,x0,x1,z0,z1,y0,f,w=WALL):
     T=y0+4*f; b.box(x0,y0,z0,x1,T,z1,w); b.box(x0+1,y0+1,z0+1,x1-1,T-1,z1-1,None)

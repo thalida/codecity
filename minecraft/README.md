@@ -128,8 +128,8 @@ block's spot gives that block its label.
 the editor's Preview and for real cities alike.
 
 **Which pack a file gets** goes by how many weeks it was worked on, so a city is upgraded as
-people work on it: medieval, then Victorian at 2 weeks, art deco at 3, Modern (the pack
-`tech`) at 6 and Aetherpunk (`neon`) at 12. However many days of a week someone worked on it, it counts once, and the week a file was added in is the first. A week starts with the first day of work after the last one is over. A file nobody knows the weeks of has the style of its folder. Each pack only says its era's place among the others (**Era**), and `Eras.spaced`
+people work on it: medieval, then Victorian at 2 weeks, art deco at 3, Modern
+at 6 and Aetherpunk at 12. However many days of a week someone worked on it, it counts once, and the week a file was added in is the first. A week starts with the first day of work after the last one is over. A file nobody knows the weeks of has the style of its folder. Each pack only says its era's place among the others (**Era**), and `Eras.spaced`
 spreads them out up to **Weeks to the last era**, each taking longer than the one before. So a new one
 joins in by having a place, and one without isn't used. A file only ever gets more of them, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file

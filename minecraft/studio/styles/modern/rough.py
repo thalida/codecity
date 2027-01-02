@@ -1,4 +1,4 @@
-"""rough.py : the High-tech outlines in plain blocks, small and large, to compare before any detail.
+"""rough.py : the Modern outlines in plain blocks, small and large, to compare before any detail.
 White is the frame, glass and grey are what stands behind it, yellow is what the file colors."""
 
 import os

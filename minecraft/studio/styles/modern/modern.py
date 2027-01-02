@@ -1,4 +1,4 @@
-"""The High-tech pack: which buildings, what every block is, and what each palette and age turns it into."""
+"""The Modern pack: which buildings, what every block is, and what each palette and age turns it into."""
 
 import os
 import sys

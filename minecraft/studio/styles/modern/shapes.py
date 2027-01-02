@@ -1,4 +1,4 @@
-"""Every High-tech building with its repeats, counted as drawn: across, back, up, where floors start, most floors."""
+"""Every Modern building with its repeats, counted as drawn: across, back, up, where floors start, most floors."""
 
 from little import capsule, lift_house, stair_house, workshop
 from middle import gallery, rounded

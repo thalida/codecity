@@ -1,4 +1,4 @@
-"""nkit.py : what every neon building is drawn with. Front is +z; a Side draws on one wall as if you stood in front of it."""
+"""nkit.py : what every Aetherpunk building is drawn with. Front is +z; a Side draws on one wall as if you stood in front of it."""
 import sys,os,re
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.append(HERE+'../shared')
 from kit import B,st,sl,td,log

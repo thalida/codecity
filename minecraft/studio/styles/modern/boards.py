@@ -1,4 +1,4 @@
-"""What a high-tech building shows a picture on: a thin screen set into its wall."""
+"""What a Modern building shows a picture on: a thin screen set into its wall."""
 
 from street import turned
 from streets import billboard, pieces

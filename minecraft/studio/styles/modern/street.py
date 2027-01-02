@@ -1,4 +1,4 @@
-"""The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
+"""The Modern streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
 from streets import BULBS, city_gates, court, dead_end, dims, doorway as door, empty_plot, falls, gem_floor, gem_rows, INSIDE, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, tall_gate, thing
 

@@ -1,4 +1,4 @@
-"""What every High-tech building is drawn with: a pale steel frame standing in front of glass, and the file's color
+"""What every Modern building is drawn with: a pale steel frame standing in front of glass, and the file's color
 on what is added to it. Front is +z; a Side (see vkit) draws on one wall as if you stood in front of it."""
 
 import os

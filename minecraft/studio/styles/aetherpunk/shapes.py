@@ -1,4 +1,4 @@
-"""shapes.py : each neon source with its repeats, counted as drawn."""
+"""shapes.py : each Aetherpunk source with its repeats, counted as drawn."""
 import sys,os,io,contextlib
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 with contextlib.redirect_stdout(io.StringIO()):

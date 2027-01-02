@@ -1,7 +1,7 @@
-"""Every High-tech building as blocks, labels and repeats for the pack writer."""
+"""Every Art deco building as blocks, labels and repeats for the pack writer."""
 
+from art_deco import BY
 from shapes import SRC
-from tech import BY
 from packing import write  # noqa: I001
 
 for name, (b, x, z, y, floors, _) in SRC.items():

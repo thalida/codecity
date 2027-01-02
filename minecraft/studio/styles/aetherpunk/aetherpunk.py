@@ -1,4 +1,4 @@
-"""The neon pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
+"""The Aetherpunk pack: which buildings, labels and palettes. tools/write.py turns this into the pack's files."""
 import os,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import WORN,colored,grown; import boards,street; from streets import lanterns
 MORE={'name':'Aetherpunk','icon':'minecraft:amethyst_shard','color':'#b57bff','night':True,'beside':4,'air':[
