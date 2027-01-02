@@ -38,6 +38,9 @@ looks good. Check one pack at a time: two at once trip over each other.
 - `wall color` and `window` are filled in by the file's color, so every building needs some of both.
 - **Streets** are drawn the same way, with the front to the south. Their front is the gate, and only what is before it
   repeats. `r.up` marks the rows of a gate's legs it can go without.
+- **A gate** tells its era by its outline alone, low or high, so put all five beside each other. Every width also has a low one
+  (`tall_gate`) whose legs stretch up to where the tall one starts, with 3 blocks of room to walk at its lowest. An arch goes
+  straight up, bends, and is nearly flat on top. Two flights of stairs leaning on each other are not an arch.
 - **A billboard** is drawn standing up. The picture goes on the blocks labeled `picture`, which need a column and a row that
   repeat alone.
 
@@ -48,6 +51,10 @@ all sides, new, worn and ruined, in every palette and a few file colors.
 
 - [ ] **Shape:** one that era would build at this size, good without color or detail. Compare rough shapes first. No other
       building has the same one, and it isn't a barn or a silo by accident.
+- [ ] **References:** pictures of real builds of this very kind, and a note of what they share, before the first block. A skyscraper
+      is no reference for a magic tower.
+- [ ] **Tall ones run upward:** ribs from the ground to the head with no floor line across them, and the glass set back between
+      them in tall fields. Bands stacked between two posts look like a rack of machines.
 - [ ] **Roof:** that era's kind, with a character of its own and finished edges.
 - [ ] **Windows:** that era's, lined up, with some wall left plain.
 - [ ] **Depth and base:** walls step in and out, what sticks out is held up, and it meets the ground like that era did.

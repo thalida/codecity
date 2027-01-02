@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, tall_gate, thing
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -144,6 +144,29 @@ def hoop(r, z, middle, up, radius, block):
             if radius - 0.6 < (x * x + y * y) ** 0.5 <= radius + 0.4:
                 r.put(middle + x, up + y, z, *block)
 
+
+def low_main_street():
+    """The roof that sweeps up to a core on one side, just over your head."""
+    return tall_gate(
+        main_street(), KEY, ["        Q", "      QQQ", "   QQQL C", "QQQL    C"], "Q       C", "S       S", 5,
+        (["        Q", "      QQQ", "   QQQ  G", "QQQ     G"], "Q       G", "S       S"))
+
+
+def low_high_street():
+    """Two fins with a row of cores on the bridge between them."""
+    return tall_gate(
+        high_street(), KEY, ["Q         Q", "QL GCGCG LQ", "QSSSSSSSSSQ"], "QL       LQ", "SS       SS", 7,
+        (["Q         Q", "Q  GGGGG  Q", "QQQQQQQQQQQ"], "Q         Q", "S         S"), 2)
+
+
+def low_avenue():
+    """The upper part of a great ring, with light along the inside and a core on top."""
+    return tall_gate(
+        avenue(), KEY,
+        ["       t       ", "      GCG      ", "   QQQQQQQQQ   ", " QQLLLLLLLLLQQ ", "QQL         LQQ"],
+        "QL           LQ", "SS           SS", 8,
+        (["       G       ", "   QQQQQQQQQ   ", " QQ         QQ ", "QQ           QQ"],
+         "Q             Q", "S             S"))
 
 def light_ring(x, z):
     """A round of light set in white."""
@@ -391,7 +414,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | ENDS | pieces(lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | ENDS | pieces(low_main_street, low_high_street, low_avenue, lane, street, main_street, high_street, avenue, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 PALE = [("smooth_quartz", 60), ("polished_diorite", 40)], [("smooth_quartz", 20), ("polished_diorite", 35), ("diorite", 45)]
 
 

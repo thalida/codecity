@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B
-from streets import city_gates, court, dead_end, doorway as door, drops, empty_plot, falls, gem_floor, gem_rows, hanging, join, LAMPS, low_gate, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, standing, thing
+from streets import city_gates, court, dead_end, doorway as door, drops, empty_plot, falls, gem_floor, gem_rows, hanging, join, LAMPS, low_gate, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, standing, tall_gate, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -254,6 +254,36 @@ def high_street():
     r.up = [(2, 5)]
     return r
 
+
+def low_main_street():
+    """A rounded roof of copper and glass on four posts."""
+    roof = ["   CCC   ", " CCGGGCC "]
+    r = tall_gate(
+        main_street(), LOW, ["    ^    ", *roof, "CGG l GGC", "T       T"], "P       P", "S       S", 4,
+        ([*roof, "CGG   GGC", "T       T"], "P       P", "S       S"))
+    join(r)
+    return r
+
+
+def low_high_street():
+    """The same over a wider road, as round as a bandstand's."""
+    roof = ["   CCCCC   ", " CCGGGGGCC "]
+    r = tall_gate(
+        high_street(), LOW, ["     ^     ", *roof, "CGG  l  GGC", "T         T"], "P         P",
+        "S         S", 7, ([*roof, "CGG     GGC", "T         T"], "P         P", "S         S"))
+    join(r)
+    return r
+
+
+def low_avenue():
+    """The palm house's round roof on pairs of posts with iron between them."""
+    roof = ["    CCCCCCC    ", "  CCGGGGGGGCC  "]
+    r = tall_gate(
+        avenue(), LOW, ["       ^       ", *roof, " CGG   l   GGC ", "CG           GC", "TIT         TIT"],
+        "PIP         PIP", "SSS         SSS", 9,
+        ([*roof, " CGG       GGC ", "CG           GC", "T T         T T"], "P P         P P", "S S         S S"), 0)
+    join(r)
+    return r
 
 def tiles(x, z):
     """A round of pale floor tiles in a dark ring and a stone rim."""
@@ -543,7 +573,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
+PIECES = THINGS | pieces(low_main_street, low_high_street, low_avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, lane, low_lane, street, low_street, main_street, high_street, avenue, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, HELD)
 STONES = {"new": ["stone_bricks"], "worn": [("cracked_stone_bricks", 38), ("mossy_stone_bricks", 62)]}
 ROWS = gem_rows("concrete") | {
     "pot": {"patch": 1, "worn": [("potted_azalea_bush", 30), ("potted_dead_bush", 70)]},

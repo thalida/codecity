@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 with upturned ends, one line of light, and crystals grown into their holograms."""
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, tall_gate, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -122,6 +122,28 @@ def high_street():
     r.up = [(3, 6)]
     return r
 
+
+def low_street():
+    """One beam with turned up ends, a crystal growing out of it, and the line of light under it."""
+    return tall_gate(street(), KEY, ["   t   ", "s  C  s", "DDDDDDD", "PTTTTTP", "P    vP"], "P     P", "P     P", 1)
+
+
+def low_main_street():
+    """The same over a wider road, with the crystal in a little hologram."""
+    return tall_gate(main_street(), KEY, ["    t    ", "s  HCH  s", "DDDDDDDDD", "PTTTTTTTP", "P v   v P"], "P       P", "P       P", 5)
+
+
+def low_high_street():
+    """The same, with its ends past the legs and a crystal at each foot."""
+    return tall_gate(
+        high_street(), KEY, ["     t     ", "s   HCH   s", "DDDDDDDDDDD", " PTTTTTTTP ", " P v     P "], " P       P ", "CP       PC", 5)
+
+
+def low_avenue():
+    """The same on doubled legs with a hologram in each."""
+    return tall_gate(
+        avenue(), KEY, ["       t       ", "      HCH      ", "s    HHCHH    s", "DDDDDDDDDDDDDDD", " PHPTTTTTTTPHP ", " PHPv     vPHP "], " PHP       PHP ",
+        "CPHP       PHPC", 8)
 
 def rune(x, z):
     """A small star of crystal."""
@@ -319,7 +341,7 @@ CITY_GATES = {
 }
 
 
-PIECES = THINGS | pieces(lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
+PIECES = THINGS | pieces(low_street, low_main_street, low_high_street, low_avenue, lane, street, main_street, high_street, avenue, lane_end, street_end, main_street_end, high_street_end, avenue_end, crossing, plaza, doorway, plot, empty) | city_gates([lane, street, main_street, high_street, avenue], CITY_GATES, KEY)
 
 
 ROWS = gem_rows("concrete") | {

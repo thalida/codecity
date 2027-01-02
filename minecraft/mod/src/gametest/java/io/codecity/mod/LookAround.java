@@ -808,6 +808,18 @@ public final class LookAround implements FabricClientGameTest {
       fly(game, world, wide * 0.72, HIGH + 9, 44, 180, 2);
       shoot(game, "arch-sizes-" + style + "-many");
     }
+    // Then the three widest at every quarter between the lowest and the highest.
+    int[][] between = new int[15][];
+    for (int i = 0; i < 15; i++)
+      between[i] = new int[] {new int[] {9, 11, 15}[i / 5], 25 * (i % 5)};
+    for (int style = 0; style < styles; style++) {
+      int row = style;
+      int wide = world.getServer().computeOnServer(s -> sized(s, row, between));
+      for (int part = 0; part < 3; part++) {
+        fly(game, world, wide * (0.12 + 0.32 * part), HIGH + 9, 44, 180, 2);
+        shoot(game, "arch-between-" + style + "-" + part);
+      }
+    }
   }
 
   private static int sized(MinecraftServer server, int style, int[][] each) {
