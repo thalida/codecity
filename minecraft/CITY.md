@@ -133,14 +133,14 @@ Trees have no light of their own at night (Yours, 2027-01-02).
 
 ## The repo as a whole
 
-| What we know                         | What you see                                                   | How                                                                                                             | Who decided                                                    |
-| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours                                                          |
-| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours                                                          |
-| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours                                                          |
-|                                      | the biggest and the freshest folder                            | by the files right in them, so the top of the repo doesn't always win. The repo itself is not one of them       | Yours, 2027-01-02. That the repo is left out is mine, To build |
-|                                      | the most edited file                                           | by weeks it was worked on, as the styles                                                                        | Mine. To build                                                 |
-|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02                                              |
+| What we know                         | What you see                                                   | How                                                                                                             | Who decided       |
+| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours             |
+| Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours             |
+| The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours             |
+|                                      | the biggest and the freshest folder                            | by the files right in them, so the top of the repo doesn't always win. The repo's own folder can win too        | Yours, 2027-01-02 |
+|                                      | the most edited file                                           | by weeks it was worked on, as the styles                                                                        | Mine. To build    |
+|                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02 |
 
 ## Decoration
 
