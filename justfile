@@ -223,6 +223,10 @@ mc-wear to before="":
     @cd minecraft && ./gradlew -q :core:test --rerun --tests '*WearSheet*' -PwearSheet={{absolute_path(to)}}
     @cd minecraft/studio && python3 tools/wear.py {{ if before != "" { absolute_path(before) } else { "" } }} {{absolute_path(to)}}
 
+# List every block of a few whole cities and the lobby. With an earlier list, whether anything moved.
+mc-places to before="": (_mc ":mod:runGameTest" "-Ptest=*:*places_are_written_down" ("-Pplaces=" + quote(absolute_path(to))))
+    @{{ if before != "" { "python3 minecraft/studio/tools/places.py " + quote(absolute_path(before)) + " " + quote(absolute_path(to)) } else { "true" } }}
+
 # Grow plots to look at: NAME=building,floors,plot,age,color,palette[,file number from the check]
 mc-pack-grow style +plots: (mc-pack-draw style)
     @cd minecraft/studio && python3 tools/grow.py {{style}} {{plots}}

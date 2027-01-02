@@ -84,6 +84,8 @@ tasks.named('runGameTest') {
     doFirst { delete layout.buildDirectory.dir('run/gameTest/world') }
     // Only the tests whose names match, with -Ptest=, for a quick answer while working.
     providers.gradleProperty('test').orNull?.with { jvmArgs "-Dfabric-api.gametest.filter=$it" }
+    // Where `just mc-places` wants its list.
+    providers.gradleProperty('places').orNull?.with { jvmArgs "-Dcodecity.places=$it" }
 }
 
 // The real server, and whichever repo `just mc-look` was given.
