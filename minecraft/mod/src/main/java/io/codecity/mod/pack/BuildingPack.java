@@ -403,6 +403,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
       Held.keep(blocks, whole, meantToHang(b, grown, at, paint, aboveGround, whole));
     }
     Held.drop(blocks, meantToHang(b, grown, at, paint, aboveGround, blocks));
+    if (paint.falls()) builder.putOut(blocks, b, grown, at, paint, seed);
   }
 
   /** Nothing floats over a hole in the paving: what gathers there goes, and other things fill it. */

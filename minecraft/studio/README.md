@@ -74,7 +74,8 @@ all sides, new, worn and ruined, in every palette and a few file colors.
 
 `tools/write.py` makes all glass the file's color, puts a white glowing
 block right behind it, and fills everything else inside with black, the same way in every
-style. That block turns gray and then black as the file ages. It also adds
+style. That block turns gray and then black as the file ages. Where so much falls
+that it would show, as beside half a pane, the mod turns it black right away, so nobody sees the light itself. It also adds
 cobwebs, moss and creeping bushes for old age. Its labels are
 `window light`, `cobweb`,
 `creeping bush`, `bush tips`, and a `mossy` twin of each label that moss grows on. Each palette says which blocks those are, and the editor can change them. Where

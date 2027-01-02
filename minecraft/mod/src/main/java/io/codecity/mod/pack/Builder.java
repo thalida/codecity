@@ -13,9 +13,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.BlockFamilies;
@@ -149,6 +151,49 @@ public final class Builder {
           }
         });
     dark.forEach(p -> spots.put(p, light));
+  }
+
+  /**
+   * Where so much fell that a window's light would show, it is out, so nobody sees what it is.
+   *
+   * @param blocks the finished building, which starts at this corner
+   */
+  void putOut(
+      Map<BlockPos, BlockState> blocks, Building b, Grown grown, Vec3i at, Palette palette,
+      long file) {
+    Map<BlockPos, BlockPos> spots = grow(b, grown);
+    light(b, spots);
+    Predicate<BlockPos> fell =
+        p -> {
+          BlockPos from = spots.get(p);
+          if (from == null || palette.comesWithAge(b.label(from))) return false;
+          BlockState left = blocks.get(p.offset(at));
+          return left == null || left.isAir();
+        };
+    spots.forEach(
+        (to, from) -> {
+          BlockPos p = to.offset(at);
+          BlockState lit = blocks.get(p);
+          if (lit == null || !b.label(from).equals(Palette.LIGHT)) return;
+          if (Direction.stream().noneMatch(d -> shows(blocks, to, d, at, fell))) return;
+          palette.gone(Palette.LIGHT, file, to.getX(), to.getY(), to.getZ())
+              .flatMap(this::named)
+              .ifPresent(wanted -> blocks.put(p, like(lit, wanted)));
+        });
+  }
+
+  /** A thin pane shrinks to half its width once nothing is beside it, and uncovers what it hid. */
+  private static boolean shows(
+      Map<BlockPos, BlockState> blocks, BlockPos light, Direction side, Vec3i at,
+      Predicate<BlockPos> fell) {
+    BlockPos pane = light.relative(side);
+    if (fell.test(pane)) return true;
+    BlockState s = blocks.get(pane.offset(at));
+    return side.getAxis().isHorizontal()
+        && s != null
+        && s.getBlock() instanceof IronBarsBlock
+        && (fell.test(pane.relative(side.getClockWise()))
+            || fell.test(pane.relative(side.getCounterClockWise())));
   }
 
   private static boolean isBuried(Building b, Map<BlockPos, BlockPos> spots, BlockPos p) {

@@ -177,6 +177,11 @@ public final class Palette {
     return look != null && look.comesWithAge();
   }
 
+  /** What is left of a label's block there once it has fallen, or nothing if it never does. */
+  public Optional<String> gone(String label, long file, int x, int y, int z) {
+    return pick(rows.getOrDefault(label, Look.NONE).gone, part(spot(file, x, y, z), 2));
+  }
+
   /** About how many blocks across of a label change together. */
   public int patch(String label) {
     return patches.getOrDefault(label, patch);

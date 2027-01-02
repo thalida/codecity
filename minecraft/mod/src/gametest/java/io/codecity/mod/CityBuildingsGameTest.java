@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.city.StreetPlan;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.settings.GemLook;
@@ -28,12 +29,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -167,6 +172,63 @@ public class CityBuildingsGameTest {
           }
     t.assertTrue(hung[0] > 0, "no pictures");
     t.succeed();
+  }
+
+  /** Nobody sees how a window is lit: where a pane or the wall beside it fell, its light is out. */
+  @GameTest
+  public void noLightShowsThroughAHole(GameTestHelper t) {
+    Builder builder = new Builder(t.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK));
+    // What is behind the glass from new to dim.
+    Set<BlockState> glows = new HashSet<>();
+    for (Block b :
+        List.of(
+            Blocks.PEARLESCENT_FROGLIGHT, Blocks.CONCRETE.gray(), Blocks.CONCRETE.lightGray()))
+      glows.addAll(b.getStateDefinition().getPossibleStates());
+    // Old enough for parts to fall, and young enough for most windows to be lit.
+    double worn = (WearWords.WORN.from() + 1) / 2;
+    for (List<BuildingPack> style : packs(t).styles())
+      for (BuildingPack pack : style)
+        for (int plot = 8; plot <= WIDEST; plot += 8)
+          for (int floors = 2; floors <= TALLEST; floors *= 2) {
+            Wanted fresh = new Wanted(plot, floors, "red", 0, plot + floors);
+            Wanted old = new Wanted(plot, floors, "red", worn, plot + floors);
+            for (String name : pack.fitting(fresh)) {
+              var colors = pack.palette(plot + floors, worn);
+              var before = pack.make(fresh, name, colors, builder).blocks();
+              var after = pack.make(old, name, colors, builder).blocks();
+              Predicate<BlockPos> fell = p -> !isGone(before.get(p)) && isGone(after.get(p));
+              before.forEach(
+                  (p, lit) -> {
+                    BlockState now = after.get(p);
+                    if (!lit.is(Blocks.PEARLESCENT_FROGLIGHT) || !glows.contains(now)) return;
+                    // Any other lamp is there to be seen.
+                    if (Direction.stream().noneMatch(d -> isGlass(before.get(p.relative(d))))) return;
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                      BlockPos pane = p.relative(d);
+                      // A thin pane shrinks to half its width once nothing is beside it.
+                      boolean half =
+                          after.containsKey(pane)
+                              && after.get(pane).getBlock() instanceof IronBarsBlock
+                              && (fell.test(pane.relative(d.getClockWise()))
+                                  || fell.test(pane.relative(d.getCounterClockWise())));
+                      t.assertTrue(
+                          !fell.test(pane) && !half,
+                          pack.draft().name() + " " + name + " " + old + " shows " + now
+                              + " at " + p + (half ? " beside half a pane" : " through a hole"));
+                    }
+                  });
+            }
+          }
+    t.succeed();
+  }
+
+  private static boolean isGlass(BlockState s) {
+    return s != null
+        && (s.is(Blocks.STAINED_GLASS.red()) || s.is(Blocks.STAINED_GLASS_PANE.red()));
+  }
+
+  private static boolean isGone(BlockState s) {
+    return s == null || s.isAir();
   }
 
   /** An old gate has gaps, but it is as wide and as high as a new one, and nothing on it floats. */
