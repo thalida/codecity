@@ -1,5 +1,6 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.tree.Flight;
 
 /**
@@ -63,20 +64,16 @@ public record AllayLook(
       return 1 - Math.pow(Math.clamp(age, 0, 1), lingers);
     }
 
-    private Trail towards(Trail o, double by) {
+    private Trail towards(Trail o, Amount by) {
       return new Trail(
-          between(lasts, o.lasts, by), between(sparkles, o.sparkles, by),
-          between(sparkle, o.sparkle, by), between(lingers, o.lingers, by));
+          by.between(lasts, o.lasts), by.between(sparkles, o.sparkles),
+          by.between(sparkle, o.sparkle), by.between(lingers, o.lingers));
     }
   }
 
-  private static double between(double from, double to, double by) {
-    return from + (to - from) * by;
-  }
-
-  /** @param share how many commits an author has, as a share of whoever has the most */
-  public Trail trail(double share) {
-    return small.towards(big, share);
+  /** @param person how much an author made of it */
+  public Trail trail(Amount person) {
+    return small.towards(big, person);
   }
 
   /** How much bigger something thin is drawn this many blocks away. */
@@ -90,7 +87,7 @@ public record AllayLook(
    * @param ahead how straight ahead it is, from -1 to 1
    */
   public double counts(double away, double ahead) {
-    return away * between(behind, 1, (ahead + 1) / 2);
+    return away * new Amount((ahead + 1) / 2).between(behind, 1);
   }
 
   /**
@@ -103,9 +100,9 @@ public record AllayLook(
     return Math.clamp(2 * (1 - away / most), 0, 1);
   }
 
-  /** @param share how many commits an author has, as a share of whoever has the most */
-  public double size(double share) {
-    return between(least, most, share);
+  /** @param person how much an author made of it */
+  public double size(Amount person) {
+    return person.between(least, most);
   }
 
   /** Whether this one of the sparkles on a tree is there without an allay. They are spread out. */

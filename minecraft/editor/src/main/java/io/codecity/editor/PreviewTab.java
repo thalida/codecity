@@ -1,5 +1,6 @@
 package io.codecity.editor;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.facts.Eras;
 import io.codecity.core.facts.FileFacts;
@@ -259,7 +260,7 @@ final class PreviewTab extends EditorScreen.Tab {
   /** As worn and with a gate as high as a street with this card has in a city. */
   private BuildingPack.Ground ground() {
     return new BuildingPack.Ground(
-        wide, deep, age / 100.0, file, use == Use.STREET ? tall / 100.0 : null);
+        wide, deep, age / 100.0, file, use == Use.STREET ? new Amount(tall / 100.0) : null);
   }
 
   /** Builds what's asked for, inside the sizes CodeCity gives files now. */

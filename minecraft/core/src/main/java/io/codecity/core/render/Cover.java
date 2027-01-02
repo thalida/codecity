@@ -1,6 +1,6 @@
 package io.codecity.core.render;
 
-import io.codecity.core.settings.Scale;
+import io.codecity.core.amount.Scale;
 import java.util.Arrays;
 
 /**
@@ -73,8 +73,8 @@ public final class Cover {
   String at(int x, int z, double height) {
     double tint = shape.tint(x, z);
     double wet = near(water, x, z);
-    double low = height < 0 ? dips.share(-height) : 0;
-    double high = height > 0 ? hills.share(height) : 0;
+    double low = height < 0 ? dips.at(-height).share() : 0;
+    double high = height > 0 ? hills.at(height).share() : 0;
     // The grass drifts between the same two colors, so each goes where it already looks like that.
     double teal = strength(look.glades, wet + low * (1 - tint));
     double violet = strength(look.glades, high * (1 + tint) - wet);

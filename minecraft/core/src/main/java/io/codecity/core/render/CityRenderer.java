@@ -8,7 +8,7 @@ import io.codecity.core.city.ColorStep;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.facts.FileFacts;
 import io.codecity.core.settings.TreeLook;
-import io.codecity.core.settings.Scale;
+import io.codecity.core.amount.Scale;
 import io.codecity.core.tree.CityTree;
 import java.util.ArrayList;
 import java.util.Arrays;

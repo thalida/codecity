@@ -15,7 +15,7 @@ import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.Scale;
+import io.codecity.core.amount.Amount;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
 import io.codecity.mod.CityBuildings.Spot;
@@ -211,9 +211,8 @@ final class CityStreets {
   }
 
   /** The main street's gate holds the gem, and everything else is as high as it was drawn. */
-  private static Double tall(Facts facts, StreetPlan p, Use use) {
-    return use == Use.STREET
-        ? facts.ends().beside().share(facts.folders().get(path(p)).beside()) : null;
+  private static Amount tall(Facts facts, StreetPlan p, Use use) {
+    return use == Use.STREET ? facts.amounts().gate(facts.folders().get(path(p))) : null;
   }
 
   private static long number(StreetPlan p) {
@@ -277,7 +276,7 @@ final class CityStreets {
         if (name.isEmpty() && use == Use.MAIN) name = pack.piece(Use.STREET, ground);
         if (name.isPresent()) {
           // A street that borrows another style's drawing isn't at either end of that one.
-          double part = style == own ? work.part() : Scale.MIDDLE;
+          double part = style == own ? work.part() : Amount.MIDDLE.share();
           return Optional.of(
               new Drawing(pack, name.get(), pack.palette(ground.seed(), part)));
         }

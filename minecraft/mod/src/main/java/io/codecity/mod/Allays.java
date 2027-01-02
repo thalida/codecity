@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.AuthorColors;
 import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.FileIcons;
@@ -165,14 +166,14 @@ public final class Allays {
     return PEOPLE.get(author).commits();
   }
 
-  /** How many commits someone made, from 0 for the fewest to 1 for the most. It sets their size. */
-  static double share(String author) {
-    return forest.commits().share(commits(author));
+  /** How much of the repo someone made, which sets how big they are. */
+  static Amount amount(String author) {
+    return forest.amounts().person(commits(author));
   }
 
-  /** How many files a commit changed, from 0 for the fewest to 1 for the most. */
-  static double changed(CommitFacts commit) {
-    return forest.changed().share(commit.files());
+  /** How big a commit is, which sets how wide its tree is. */
+  static Amount canopy(CommitFacts commit) {
+    return forest.amounts().canopy(commit);
   }
 
   /** Where someone's allay is, or null while it is nowhere near. */
@@ -446,7 +447,7 @@ public final class Allays {
     }
 
     private void fly(AllayLook look, double now, double passed) {
-      AllayLook.Trail behind = look.trail(share(who));
+      AllayLook.Trail behind = look.trail(amount(who));
       trail.removeIf(l -> now - l.born >= l.lasts);
       boolean leaves = passed < GAP && behind.lasts() > 0;
       int steps = leaves ? Math.max(1, (int) Math.ceil(passed / STEP)) : 1;
@@ -611,7 +612,7 @@ public final class Allays {
   }
 
   private static double size(AllayLook look, String who) {
-    return look.size(share(who));
+    return look.size(amount(who));
   }
 
   private static void allay(
@@ -680,7 +681,7 @@ public final class Allays {
   private static void trail(
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now, Flyer f, double bright,
       Vec3 eye) {
-    AllayLook.Trail trail = look.trail(share(f.who));
+    AllayLook.Trail trail = look.trail(amount(f.who));
     boolean looked = f.flight.tree().equals(FileCard.lookedAt());
     for (Left l : f.trail) {
       double age = Math.clamp((now - l.born) / l.lasts, 0, 1);

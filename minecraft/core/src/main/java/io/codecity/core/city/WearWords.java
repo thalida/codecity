@@ -1,5 +1,6 @@
 package io.codecity.core.city;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.settings.SettingsLoader;
 
 /** How worn something looks, in words. */
@@ -43,6 +44,6 @@ public enum WearWords {
 
   /** How much something is still what it was when new, from 1 down to what a full ruin keeps. */
   public static double left(double wear) {
-    return 1 - (1 - SettingsLoader.ruinKeeps()) * Math.clamp(wear, 0, 1);
+    return new Amount(wear).kept(SettingsLoader.ruinKeeps());
   }
 }

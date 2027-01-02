@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.codecity.core.Scans;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.scan.FileNode;
-import io.codecity.core.settings.Aging;
+import io.codecity.core.amount.Aging;
 import io.codecity.core.settings.PaletteSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.time.Instant;

@@ -84,7 +84,7 @@ class CityRendererTest {
     Facts facts =
         new Facts(
             none.repo(), 0, none.styles(), files, none.folders(), none.commits(), none.people(),
-            none.landmarks(), none.ends());
+            none.landmarks(), none.amounts());
     return new City(repo, facts, buildings, streets, PLAZA, bounds, List.of());
   }
 

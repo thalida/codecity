@@ -1,5 +1,7 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.amount.Aging;
+import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.tree.CityTree;
 import io.codecity.core.tree.TreeForm;
@@ -41,12 +43,12 @@ public record TreeLook(
   }
 
   public double height(double grown) {
-    return low + (high - low) * grown;
+    return new Amount(grown).between(low, high);
   }
 
-  /** @param share how big its commit is, from 0 to 1 */
-  public double width(double share) {
-    return narrow + (wide - narrow) * share;
+  /** @param canopy how big its commit is */
+  public double width(Amount canopy) {
+    return canopy.between(narrow, wide);
   }
 
   /** The shape of one tree, which is like its season's in its own way. */

@@ -121,6 +121,6 @@ class FactsTest {
     assertEquals(
         List.of("Bob", "Ada", "Al", "Linus", "Zoë"), people.stream().map(Person::name).toList());
     assertNull(people.getLast().commits());
-    assertEquals(3, facts(counted).ends().commits().low(), "those nobody counted don't");
+    assertEquals(3, facts(counted).amounts().commits().low(), "those nobody counted don't");
   }
 }

@@ -60,22 +60,22 @@ class AnswersTest {
     for (StreetPlan p : StreetPlan.of(city)) {
       FolderFacts f = city.folder(p.street());
       says.say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
-          facts.ends().beside().share(f.beside()));
+          facts.amounts().gate(f).share());
       work(f.work(), facts.today(), Says.AVERAGE);
       says.say("", f.inside(), Says.contents(f), Says.dates(f));
     }
     for (CityTree t : city.trees()) {
       CommitFacts c = city.commit(t);
       says.say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
-          t.seed(), facts.ends().changed().share(c.files()), Says.made(c), Says.changed(c),
+          t.seed(), facts.amounts().canopy(c).share(), Says.made(c), Says.changed(c),
           Says.age(c, facts.today()));
     }
     Map<String, Integer> shapes =
         AuthorShapes.of(facts.people(), 12);
     AllayLook allays = SettingsLoader.allays();
     for (Person p : facts.people())
-      says.say("person", p.name(), p.hue(), p.commits(), facts.ends().commits().share(p.commits()),
-          allays.size(facts.ends().commits().share(p.commits())),
+      says.say("person", p.name(), p.hue(), p.commits(), facts.amounts().person(p.commits()).share(),
+          allays.size(facts.amounts().person(p.commits())),
           shapes.get(p.name()));
     facts.landmarks().forEach((what, which) -> says.say(what, which));
     says.compare(name);

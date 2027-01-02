@@ -527,7 +527,7 @@ public final class FileCard {
     if (look.isSnowy(tree)) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    int canopy = (int) (Allays.changed(of.commit()) * (CANOPY.size() - 0.01));
+    int canopy = Allays.canopy(of.commit()).step(CANOPY.size());
     int at = (int) (tree.grown() * (GROWTH.size() - 1));
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();
@@ -557,7 +557,7 @@ public final class FileCard {
     List<List<Card.Row>> out = new ArrayList<>();
     int most = SettingsLoader.fileCardAuthors();
     for (String who : names.subList(0, Math.min(most, names.size()))) {
-      int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
+      int big = Allays.amount(who).step(ALLAYS.size());
       out.add(
           List.of(
               Card.Row.main(

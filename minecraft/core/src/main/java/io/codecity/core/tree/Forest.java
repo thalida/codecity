@@ -142,7 +142,7 @@ public final class Forest {
     for (CommitFacts c : facts.commits().values()) {
       double grown = look.grown(facts.age(c));
       double height = look.height(grown);
-      double width = look.width(facts.ends().changed().share(c.files()));
+      double width = look.width(facts.amounts().canopy(c));
       Home home;
       if (isAboutAll(c)) home = new Home(0, main.get((int) (lined++ * main.size() / lining)));
       else if (c.gone())

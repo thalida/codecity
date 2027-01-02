@@ -1,9 +1,9 @@
 package io.codecity.mod;
 
+import io.codecity.core.facts.Amounts;
 import io.codecity.core.facts.CommitFacts;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.facts.Person;
-import io.codecity.core.settings.Scale;
 import io.codecity.core.tree.CityTree;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -20,12 +20,9 @@ import net.minecraft.world.level.Level;
  * Tells a player's game which commits the trees of their city are, and who worked on the repo.
  *
  * @param people those with the most commits first
- * @param changed from the fewest files a commit changed to the most
- * @param commits from the fewest commits someone made to the most
  */
 public record CityForest(
-    ResourceKey<Level> world, List<Standing> trees, List<Person> people, Scale changed,
-    Scale commits)
+    ResourceKey<Level> world, List<Standing> trees, List<Person> people, Amounts amounts)
     implements CustomPacketPayload {
   /**
    * A tree where it stands.
@@ -69,21 +66,13 @@ public record CityForest(
           ByteBufCodecs.VAR_INT, Person::hue,
           Person::new);
 
-  private static final StreamCodec<ByteBuf, Scale> SCALE =
-      StreamCodec.composite(
-          ByteBufCodecs.DOUBLE, Scale::low,
-          ByteBufCodecs.DOUBLE, Scale::usual,
-          ByteBufCodecs.DOUBLE, Scale::high,
-          Scale::new);
-
   static final Type<CityForest> TYPE = new Type<>(CodeCityMod.id("forest"));
   static final StreamCodec<ByteBuf, CityForest> CODEC =
       StreamCodec.composite(
           ResourceKey.streamCodec(Registries.DIMENSION), CityForest::world,
           ByteBufCodecs.collection(ArrayList::new, Standing.CODEC), CityForest::trees,
           ByteBufCodecs.collection(ArrayList::new, PERSON), CityForest::people,
-          SCALE, CityForest::changed,
-          SCALE, CityForest::commits,
+          CityIcons.AMOUNTS, CityForest::amounts,
           CityForest::new);
 
   static CityForest of(ResourceKey<Level> world, CityDrawing drawing) {
@@ -97,7 +86,7 @@ public record CityForest(
         trees.stream()
             .map(t -> new Standing(t, foot.applyAsInt(t), facts.commits().get(t.commit())))
             .toList(),
-        facts.people(), facts.ends().changed(), facts.ends().commits());
+        facts.people(), facts.amounts());
   }
 
   @Override
