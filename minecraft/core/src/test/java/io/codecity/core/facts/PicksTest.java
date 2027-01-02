@@ -43,8 +43,7 @@ class PicksTest {
         Map.of(
             Landmark.OLDEST, "root/b-old.txt", Landmark.LONGEST, "root/c-new.txt",
             Landmark.BIGGEST_FILE, "root/c-new.txt", Landmark.LATEST, "root/a-new.txt",
-            Landmark.FIRST_COMMIT, "a", Landmark.LAST_COMMIT, "b", Landmark.BIGGEST_COMMIT, "b",
-            Landmark.BIGGEST_FOLDER, "root"),
+            Landmark.FIRST_COMMIT, "a", Landmark.LAST_COMMIT, "b", Landmark.BIGGEST_COMMIT, "b"),
         Facts.of(
                 "a/b", ManifestParser.parse(new StringReader(TIES)), Styles.NONE.eras(),
                 SettingsLoader.worldPalette())

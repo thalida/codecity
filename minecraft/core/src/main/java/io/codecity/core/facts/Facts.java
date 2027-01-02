@@ -47,7 +47,7 @@ public record Facts(
    *
    * @param bytes of files with anything in them
    * @param lines of those that have any
-   * @param inside how much folders hold
+   * @param inside how many files are in folders at any depth
    * @param beside how many files are right in them, but for the repo itself
    * @param changed how many files commits changed
    * @param commits how many people made
@@ -97,12 +97,15 @@ public record Facts(
       this.palette = palette;
       walk();
       now = now();
+      long from = Days.of(now) - SettingsLoader.freshDays();
       for (Folders.Sum s : sums)
         for (TreeNode n : s.dir.children())
           if (n instanceof FileNode f) {
             FileFacts known = file(f);
             files.put(f.path(), known);
-            s.add(known);
+            s.add(
+                known,
+                (int) weeks.get(f.path()).last().stream().filter(day -> day > from).count());
           }
     }
 
@@ -140,7 +143,7 @@ public record Facts(
       Map<String, FolderFacts> folders =
           Folders.of(repo, sums, styles, SettingsLoader.streetLook().outliers());
       Map<String, CommitFacts> commits = commits(folders);
-      Map<String, Integer> lately = lately();
+      Map<String, Integer> lately = Folders.lately(sums);
       return new Facts(
           repo, now, styles, files, folders, commits, people(commits.values()),
           Picks.of(
@@ -184,18 +187,6 @@ public record Facts(
         return Wear.after(days.subList(0, Math.min(days.size(), repairs + 1)), now, aging);
       }
       return modified == null ? SettingsLoader.wornWithoutDate() : Wear.since(modified, now, aging);
-    }
-
-    /** In how many weeks someone worked on each of a folder's own files lately, added up. */
-    private Map<String, Integer> lately() {
-      long from = Days.of(now) - SettingsLoader.freshDays();
-      Map<String, Integer> out = new HashMap<>();
-      weeks.forEach(
-          (path, worked) -> {
-            for (int day : worked.last())
-              if (day > from) out.merge(RepoPath.above(path), 1, Integer::sum);
-          });
-      return out;
     }
 
     private Map<String, CommitFacts> commits(Map<String, FolderFacts> folders) {

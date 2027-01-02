@@ -49,12 +49,12 @@ class FoldersTest {
         Arrays.stream(new String[] {"a/one", "a/b/two", "a/b/three", "a/c/d/four", "top"})
             .map(p -> Scans.file(p, 1L, 1)).toArray(FileNode[]::new);
     var folders = Scans.facts(STYLES, files).folders();
-    assertEquals(new FolderFacts("a/b", "b", 2, 2, 2, 0, 2, folders.get("a/b").work()),
+    assertEquals(new FolderFacts("a/b", "b", 2, 2, 0, 2, folders.get("a/b").work()),
         folders.get("a/b"));
-    assertEquals(new FolderFacts("a", "a", 1, 7, 4, 3, 1, folders.get("a").work()),
+    assertEquals(new FolderFacts("a", "a", 1, 4, 3, 1, folders.get("a").work()),
         folders.get("a"));
     FolderFacts top = folders.get(RepoPath.TOP);
-    assertEquals(new FolderFacts(".", "a/b", 0, 9, 5, 4, 1, top.work()), top);
+    assertEquals(new FolderFacts(".", "a/b", 0, 5, 4, 1, top.work()), top);
     assertEquals(0, folders.get("a/c").beside());
   }
 

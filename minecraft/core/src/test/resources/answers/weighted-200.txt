@@ -4,400 +4,400 @@ file | a0.c | BlockRect[minX=-34, minZ=-32, maxX=-7, maxZ=-5] | 40 | light_blue 
 file | a1.TS | BlockRect[minX=8, minZ=-37, maxX=43, maxZ=-2] | 104 | light_blue | typescript | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.194941 | A little worn | 19% | no edits for 1 year
  | [1,080 lines, 29.2 KB] | [Edited Dec 8, 2025]
-file | d0/a0.woff2 | BlockRect[minX=-37, minZ=-309, maxX=-9, maxZ=-281] | 20 | orange | font | false | LETTER | 1.000000
+file | d0/a0.woff2 | BlockRect[minX=-37, minZ=-308, maxX=-9, maxZ=-280] | 20 | orange | font | false | LETTER | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.074909 | Fresh | 7% | no edits for 8 months
  | [18.6 KB] | [Edited Apr 2, 2026]
-file | d0/a1.c | BlockRect[minX=-43, minZ=-266, maxX=-9, maxZ=-232] | 104 | light_blue | c | false | NONE | 1.000000
+file | d0/a1.c | BlockRect[minX=-43, minZ=-265, maxX=-9, maxZ=-231] | 104 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.289302 | A little worn | 28% | no edits for 1 year
  | [1,061 lines, 27.4 KB] | [Edited Jul 15, 2025]
-file | d0/d0/a0.c | BlockRect[minX=-255, minZ=-319, maxX=-219, maxZ=-283] | 76 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/a0.c | BlockRect[minX=-255, minZ=-318, maxX=-219, maxZ=-282] | 76 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [700 lines, 31.0 KB] | []
-file | d0/d0/a1.c | BlockRect[minX=-297, minZ=-310, maxX=-270, maxZ=-283] | 8 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/a1.c | BlockRect[minX=-297, minZ=-309, maxX=-270, maxZ=-282] | 8 | light_blue | c | false | NONE | 1.000000
  | 13 | 4 | 0.076923 | 0 | 1.000000 | edited across 12+ weeks | 0.250000 | A little worn | 25% | null
  | [26 lines, 17.7 KB] | [Created Jul 12, 2018]
-file | d0/d0/a2.c | BlockRect[minX=-279, minZ=-320, maxX=-270, maxZ=-311] | 128 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/a2.c | BlockRect[minX=-279, minZ=-319, maxX=-270, maxZ=-310] | 128 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.128699 | A little worn | 12% | no edits for 5 months
  | [1,476 lines, size unknown] | [Edited Jul 3, 2026]
-file | d0/d0/a3.bin | BlockRect[minX=-255, minZ=-346, maxX=-229, maxZ=-320] | 20 | light_blue | hex | false | BYTES | 1.000000
+file | d0/d0/a3.bin | BlockRect[minX=-255, minZ=-345, maxX=-229, maxZ=-319] | 20 | light_blue | hex | false | BYTES | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [16.5 KB] | []
-file | d0/d0/d0/a0.c | BlockRect[minX=-297, minZ=-365, maxX=-272, maxZ=-340] | 48 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/a0.c | BlockRect[minX=-297, minZ=-364, maxX=-272, maxZ=-339] | 48 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.211809 | A little worn | 21% | no edits for 5 months
  | [375 lines, 15.5 KB] | [Edited Jul 28, 2026]
-file | d0/d0/d0/a1.c | BlockRect[minX=-288, minZ=-392, maxX=-272, maxZ=-376] | 40 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/a1.c | BlockRect[minX=-288, minZ=-391, maxX=-272, maxZ=-375] | 40 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.021650 | Fresh | 2% | no edits for 1 month
  | [278 lines, 6.0 KB] | [Edited Nov 27, 2026]
-file | d0/d0/d0/a2.c | BlockRect[minX=-305, minZ=-392, maxX=-289, maxZ=-376] | 20 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/a2.c | BlockRect[minX=-305, minZ=-391, maxX=-289, maxZ=-375] | 20 | light_blue | c | false | NONE | 1.000000
  | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.250000 | A little worn | 25% | null
  | [114 lines, 5.9 KB] | []
-file | d0/d0/d0/a3.c | BlockRect[minX=-322, minZ=-365, maxX=-298, maxZ=-341] | 84 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/a3.c | BlockRect[minX=-322, minZ=-364, maxX=-298, maxZ=-340] | 84 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.118662 | A little worn | 11% | no edits for 10 days
  | [782 lines, 14.6 KB] | [Edited Dec 22, 2026]
-file | d0/d0/d0/a4.c | BlockRect[minX=-329, minZ=-399, maxX=-306, maxZ=-376] | 56 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/a4.c | BlockRect[minX=-329, minZ=-398, maxX=-306, maxZ=-375] | 56 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.064498 | Fresh | 6% | no edits for 7 months
  | [451 lines, 13.2 KB] | [Edited May 10, 2026]
-file | d0/d0/d0/d0/a0.c | BlockRect[minX=-365, minZ=-406, maxX=-337, maxZ=-378] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/a0.c | BlockRect[minX=-365, minZ=-405, maxX=-337, maxZ=-377] | 60 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.038311 | Fresh | 3% | no edits for 2 months
  | [489 lines, 18.6 KB] | [Edited Oct 30, 2026]
-file | d0/d0/d0/d0/a1.c | BlockRect[minX=-410, minZ=-414, maxX=-374, maxZ=-378] | 108 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/a1.c | BlockRect[minX=-410, minZ=-413, maxX=-374, maxZ=-377] | 108 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.061294 | Fresh | 6% | no edits for 28 days
  | [1,165 lines, 32.1 KB] | [Edited Dec 4, 2026]
-file | d0/d0/d0/d0/a2.c | BlockRect[minX=-365, minZ=-444, maxX=-328, maxZ=-407] | 100 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/a2.c | BlockRect[minX=-365, minZ=-443, maxX=-328, maxZ=-406] | 100 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.250000 | A little worn | 25% | null
  | [1,040 lines, 33.7 KB] | []
-file | d0/d0/d0/d0/a3.c | BlockRect[minX=-411, minZ=-452, maxX=-374, maxZ=-415] | 104 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/a3.c | BlockRect[minX=-411, minZ=-451, maxX=-374, maxZ=-414] | 104 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.159095 | A little worn | 15% | no edits for 7 months
  | [1,076 lines, 34.0 KB] | [Edited May 28, 2026]
-file | d0/d0/d0/d0/a4.c | BlockRect[minX=-365, minZ=-484, maxX=-326, maxZ=-445] | 56 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/a4.c | BlockRect[minX=-365, minZ=-483, maxX=-326, maxZ=-444] | 56 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.250000 | A little worn | 25% | null
  | [440 lines, 36.5 KB] | []
-file | d0/d0/d0/d0/d0/f0.c | BlockRect[minX=-414, minZ=-498, maxX=-376, maxZ=-460] | 120 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/d0/f0.c | BlockRect[minX=-414, minZ=-497, maxX=-376, maxZ=-459] | 120 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.103122 | A little worn | 10% | no edits for 1 year
  | [1,378 lines, 34.9 KB] | [Edited Dec 21, 2025]
-file | d0/d0/d0/d0/d0/f1.TS | BlockRect[minX=-414, minZ=-543, maxX=-376, maxZ=-505] | 44 | light_blue | typescript | false | NONE | 1.000000
+file | d0/d0/d0/d0/d0/f1.TS | BlockRect[minX=-414, minZ=-542, maxX=-376, maxZ=-504] | 44 | light_blue | typescript | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [343 lines, 35.0 KB] | []
-file | d0/d0/d0/d0/d0/f2.c | BlockRect[minX=-444, minZ=-498, maxX=-415, maxZ=-469] | 120 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/d0/f2.c | BlockRect[minX=-444, minZ=-497, maxX=-415, maxZ=-468] | 120 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.250000 | A little worn | 25% | null
  | [1,323 lines, 20.6 KB] | [Created Dec 18, 2019]
-file | d0/d0/d0/d0/d0/f3.c | BlockRect[minX=-424, minZ=-514, maxX=-415, maxZ=-505] | 8 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/d0/f3.c | BlockRect[minX=-424, minZ=-513, maxX=-415, maxZ=-504] | 8 | light_blue | c | false | NONE | 1.000000
  | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
  | [23 lines, 260 B] | [Edited May 2, 2026]
-file | d0/d0/d0/d0/d0/f4.TS | BlockRect[minX=-434, minZ=-514, maxX=-425, maxZ=-505] | 76 | light_blue | typescript | false | NONE | 1.000000
+file | d0/d0/d0/d0/d0/f4.TS | BlockRect[minX=-434, minZ=-513, maxX=-425, maxZ=-504] | 76 | light_blue | typescript | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.026132 | Fresh | 2% | no edits for 1 day
  | [660 lines, size unknown] | [Edited Dec 31, 2026]
-file | d0/d0/d0/d0/d1/f0.c | BlockRect[minX=-363, minZ=-516, maxX=-339, maxZ=-492] | 92 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d0/d1/f0.c | BlockRect[minX=-363, minZ=-515, maxX=-339, maxZ=-491] | 92 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.354242 | Worn | 35% | no edits for 2 years
  | [921 lines, 13.8 KB] | [Edited Nov 1, 2024]
-file | d0/d0/d0/d0/d1/f1.svg | BlockRect[minX=-363, minZ=-553, maxX=-331, maxZ=-521] | 12 | yellow | svg | false | NONE | 1.000000
+file | d0/d0/d0/d0/d1/f1.svg | BlockRect[minX=-363, minZ=-552, maxX=-331, maxZ=-520] | 12 | yellow | svg | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.117745 | A little worn | 11% | no edits for 4 months
  | [300×40, 25.6 KB] | [Edited Aug 17, 2026]
-file | d0/d0/d0/d0/d1/f2.woff2 | BlockRect[minX=-338, minZ=-516, maxX=-329, maxZ=-507] | 8 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d0/d0/d1/f2.woff2 | BlockRect[minX=-338, minZ=-515, maxX=-329, maxZ=-506] | 8 | orange | font | false | LETTER | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.205976 | A little worn | 20% | no edits for 9 months
  | [size unknown] | [Edited Mar 7, 2026]
-file | d0/d0/d0/d1/f0.c | BlockRect[minX=-387, minZ=-363, maxX=-371, maxZ=-347] | 108 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d1/f0.c | BlockRect[minX=-387, minZ=-362, maxX=-371, maxZ=-346] | 108 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.098699 | Fresh | 9% | no edits for 6 days
  | [1,154 lines, 5.9 KB] | [Edited Dec 26, 2026]
-file | d0/d0/d0/d1/f1.c | BlockRect[minX=-364, minZ=-363, maxX=-349, maxZ=-348] | 92 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d1/f1.c | BlockRect[minX=-364, minZ=-362, maxX=-349, maxZ=-347] | 92 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.053610 | Fresh | 5% | no edits for 1 month
  | [892 lines, 4.8 KB] | [Edited Nov 5, 2026]
-file | d0/d0/d0/d1/f2.c | BlockRect[minX=-364, minZ=-347, maxX=-330, maxZ=-313] | 52 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d1/f2.c | BlockRect[minX=-364, minZ=-346, maxX=-330, maxZ=-312] | 52 | light_blue | c | false | NONE | 1.000000
  | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
  | [395 lines, 29.0 KB] | [Edited Oct 15, 2026]
-file | d0/d0/d0/d1/f3.c | BlockRect[minX=-406, minZ=-346, maxX=-371, maxZ=-311] | 80 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d1/f3.c | BlockRect[minX=-406, minZ=-345, maxX=-371, maxZ=-310] | 80 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.192434 | A little worn | 19% | no edits for 1 year
  | [716 lines, 30.3 KB] | [Edited Dec 8, 2025]
-file | d0/d0/d0/d1/f4.c | BlockRect[minX=-364, minZ=-312, maxX=-349, maxZ=-297] | 120 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d1/f4.c | BlockRect[minX=-364, minZ=-311, maxX=-349, maxZ=-296] | 120 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [1,364 lines, 5.3 KB] | []
-file | d0/d0/d0/d1/f5.c | BlockRect[minX=-381, minZ=-310, maxX=-371, maxZ=-300] | 96 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d1/f5.c | BlockRect[minX=-381, minZ=-309, maxX=-371, maxZ=-299] | 96 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.167750 | A little worn | 16% | no edits for 1 month
  | [950 lines, 1.1 KB] | [Edited Nov 14, 2026]
-file | d0/d0/d0/d2/f0.c | BlockRect[minX=-452, minZ=-363, maxX=-443, maxZ=-354] | 16 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d2/f0.c | BlockRect[minX=-452, minZ=-362, maxX=-443, maxZ=-353] | 16 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.064766 | Fresh | 6% | no edits for 7 months
  | [86 lines, size unknown] | [Edited May 10, 2026]
-file | d0/d0/d0/d2/f1.c | BlockRect[minX=-495, minZ=-363, maxX=-457, maxZ=-325] | 4 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d2/f1.c | BlockRect[minX=-495, minZ=-362, maxX=-457, maxZ=-324] | 4 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.054909 | Fresh | 5% | no edits for 6 months
  | [6 lines, 34.6 KB] | [Edited Jun 14, 2026]
-file | d0/d0/d0/d2/f2.c | BlockRect[minX=-452, minZ=-353, maxX=-414, maxZ=-315] | 4 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d2/f2.c | BlockRect[minX=-452, minZ=-352, maxX=-414, maxZ=-314] | 4 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.149909 | A little worn | 14% | no edits for 1 month
  | [35.7 KB] | [Edited Nov 22, 2026]
-file | d0/d0/d0/d2/f3.md | BlockRect[minX=-482, minZ=-324, maxX=-457, maxZ=-299] | 100 | lime | markdown | false | NONE | 1.000000
+file | d0/d0/d0/d2/f3.md | BlockRect[minX=-482, minZ=-323, maxX=-457, maxZ=-298] | 100 | lime | markdown | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [990 lines, 15.8 KB] | []
-file | d0/d0/d0/d3/f0.c | BlockRect[minX=-453, minZ=-411, maxX=-420, maxZ=-378] | 100 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d3/f0.c | BlockRect[minX=-453, minZ=-410, maxX=-420, maxZ=-377] | 100 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.046781 | Fresh | 4% | no edits for 1 month
  | [1,026 lines, 26.2 KB] | [Edited Nov 30, 2026]
-file | d0/d0/d0/d3/f1.c | BlockRect[minX=-494, minZ=-414, maxX=-458, maxZ=-378] | 84 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d3/f1.c | BlockRect[minX=-494, minZ=-413, maxX=-458, maxZ=-377] | 84 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.250000 | A little worn | 25% | null
  | [761 lines, 31.9 KB] | [Created May 29, 2023]
-file | d0/d0/d0/d3/f2.c | BlockRect[minX=-453, minZ=-446, maxX=-419, maxZ=-412] | 20 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d3/f2.c | BlockRect[minX=-453, minZ=-445, maxX=-419, maxZ=-411] | 20 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.059050 | Fresh | 5% | no edits for 15 days
  | [114 lines, 27.8 KB] | [Edited Dec 17, 2026]
-file | d0/d0/d0/d4/f0.c | BlockRect[minX=-527, minZ=-403, maxX=-502, maxZ=-378] | 124 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d4/f0.c | BlockRect[minX=-527, minZ=-402, maxX=-502, maxZ=-377] | 124 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [1,430 lines, 15.2 KB] | []
-file | d0/d0/d0/d4/f1.bin | BlockRect[minX=-541, minZ=-387, maxX=-532, maxZ=-378] | 8 | light_blue | hex | false | BYTES | 1.000000
+file | d0/d0/d0/d4/f1.bin | BlockRect[minX=-541, minZ=-386, maxX=-532, maxZ=-377] | 8 | light_blue | hex | false | BYTES | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.198903 | A little worn | 19% | no edits for 1 year
  | [size unknown] | [Edited Dec 17, 2025]
-file | d0/d0/d0/d4/f2.c | BlockRect[minX=-561, minZ=-417, maxX=-532, maxZ=-388] | 44 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d0/d4/f2.c | BlockRect[minX=-561, minZ=-416, maxX=-532, maxZ=-387] | 44 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.020656 | Fresh | 2% | no edits for 2 months
  | [345 lines, 19.9 KB] | [Edited Oct 18, 2026]
-file | d0/d0/d1/a0.c | BlockRect[minX=-253, minZ=-430, maxX=-214, maxZ=-391] | 112 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/a0.c | BlockRect[minX=-253, minZ=-429, maxX=-214, maxZ=-390] | 112 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.250000 | A little worn | 25% | null
  | [1,193 lines, 38.0 KB] | []
-file | d0/d0/d1/a1.c | BlockRect[minX=-253, minZ=-382, maxX=-230, maxZ=-359] | 56 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/a1.c | BlockRect[minX=-253, minZ=-381, maxX=-230, maxZ=-358] | 56 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [438 lines, 13.3 KB] | [Created Jun 17, 2022]
-file | d0/d0/d1/a2.c | BlockRect[minX=-229, minZ=-382, maxX=-201, maxZ=-354] | 44 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/a2.c | BlockRect[minX=-229, minZ=-381, maxX=-201, maxZ=-353] | 44 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.029977 | Fresh | 2% | no edits for 3 months
  | [330 lines, 18.7 KB] | [Edited Sep 13, 2026]
-file | d0/d0/d1/a3.py | BlockRect[minX=-213, minZ=-427, maxX=-177, maxZ=-391] | 72 | yellow | python | false | NONE | 1.000000
+file | d0/d0/d1/a3.py | BlockRect[minX=-213, minZ=-426, maxX=-177, maxZ=-390] | 72 | yellow | python | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [623 lines, 31.4 KB] | []
-file | d0/d0/d1/a4.c | BlockRect[minX=-200, minZ=-382, maxX=-169, maxZ=-351] | 84 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/a4.c | BlockRect[minX=-200, minZ=-381, maxX=-169, maxZ=-350] | 84 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [796 lines, 23.0 KB] | [Created Nov 7, 2023]
-file | d0/d0/d1/a5.c | BlockRect[minX=-176, minZ=-425, maxX=-142, maxZ=-391] | 96 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/a5.c | BlockRect[minX=-176, minZ=-424, maxX=-142, maxZ=-390] | 96 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.190040 | A little worn | 19% | no edits for 10 months
  | [931 lines, 27.4 KB] | [Edited Feb 2, 2026]
-file | d0/d0/d1/d0/f0.c | BlockRect[minX=-161, minZ=-380, maxX=-134, maxZ=-353] | 100 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d0/f0.c | BlockRect[minX=-161, minZ=-379, maxX=-134, maxZ=-352] | 100 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.143532 | A little worn | 14% | no edits for 8 months
  | [990 lines, 18.5 KB] | [Edited Apr 28, 2026]
-file | d0/d0/d1/d0/f1.c | BlockRect[minX=-127, minZ=-380, maxX=-116, maxZ=-369] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d0/f1.c | BlockRect[minX=-127, minZ=-379, maxX=-116, maxZ=-368] | 60 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.250000 | A little worn | 25% | null
  | [479 lines, 1.8 KB] | []
-file | d0/d0/d1/d0/f2.bin | BlockRect[minX=-127, minZ=-368, maxX=-97, maxZ=-338] | 20 | light_blue | hex | false | BYTES | 1.000000
+file | d0/d0/d1/d0/f2.bin | BlockRect[minX=-127, minZ=-367, maxX=-97, maxZ=-337] | 20 | light_blue | hex | false | BYTES | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.064521 | Fresh | 6% | no edits for 1 month
  | [22.7 KB] | [Edited Nov 25, 2026]
-file | d0/d0/d1/d0/f3.bin | BlockRect[minX=-160, minZ=-352, maxX=-134, maxZ=-326] | 16 | light_blue | hex | false | BYTES | 1.000000
+file | d0/d0/d1/d0/f3.bin | BlockRect[minX=-160, minZ=-351, maxX=-134, maxZ=-325] | 16 | light_blue | hex | false | BYTES | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.074629 | Fresh | 7% | no edits for 8 months
  | [16.2 KB] | [Edited Apr 4, 2026]
-file | d0/d0/d1/d0/f4.woff2 | BlockRect[minX=-127, minZ=-337, maxX=-97, maxZ=-307] | 20 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d1/d0/f4.woff2 | BlockRect[minX=-127, minZ=-336, maxX=-97, maxZ=-306] | 20 | orange | font | false | LETTER | 1.000000
  | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.003396 | Fresh | 0% | no edits for 12 days
  | [22.1 KB] | [Edited Dec 20, 2026]
-file | d0/d0/d1/d1/f0.c | BlockRect[minX=-99, minZ=-402, maxX=-90, maxZ=-393] | 108 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d1/f0.c | BlockRect[minX=-99, minZ=-401, maxX=-90, maxZ=-392] | 108 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.088701 | Fresh | 8% | no edits for 2 months
  | [1,117 lines, 526 B] | [Edited Oct 30, 2026]
-file | d0/d0/d1/d1/f1.c | BlockRect[minX=-134, minZ=-423, maxX=-104, maxZ=-393] | 72 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d1/f1.c | BlockRect[minX=-134, minZ=-422, maxX=-104, maxZ=-392] | 72 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.013573 | Fresh | 1% | no edits for 25 days
  | [614 lines, 21.6 KB] | [Edited Dec 7, 2026]
-file | d0/d0/d1/d1/f2.c | BlockRect[minX=-99, minZ=-438, maxX=-64, maxZ=-403] | 116 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d1/f2.c | BlockRect[minX=-99, minZ=-437, maxX=-64, maxZ=-402] | 116 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [1,281 lines, 29.5 KB] | []
-file | d0/d0/d1/d2/f0.c | BlockRect[minX=-57, minZ=-380, maxX=-24, maxZ=-347] | 100 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d2/f0.c | BlockRect[minX=-57, minZ=-379, maxX=-24, maxZ=-346] | 100 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.119383 | A little worn | 11% | no edits for 11 months
  | [1,004 lines, 26.2 KB] | [Edited Jan 15, 2026]
-file | d0/d0/d1/d2/f1.c | BlockRect[minX=-89, minZ=-380, maxX=-62, maxZ=-353] | 88 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d1/d2/f1.c | BlockRect[minX=-89, minZ=-379, maxX=-62, maxZ=-352] | 88 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.136392 | A little worn | 13% | no edits for 8 months
  | [836 lines, 17.7 KB] | [Edited Apr 12, 2026]
-file | d0/d0/d1/d3/f0.woff2 | BlockRect[minX=-51, minZ=-429, maxX=-15, maxZ=-393] | 24 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d1/d3/f0.woff2 | BlockRect[minX=-51, minZ=-428, maxX=-15, maxZ=-392] | 24 | orange | font | false | LETTER | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.022542 | Fresh | 2% | no edits for 1 month
  | [31.4 KB] | [Edited Dec 1, 2026]
-file | d0/d0/d2/a0.woff2 | BlockRect[minX=-253, minZ=-491, maxX=-220, maxZ=-458] | 24 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d2/a0.woff2 | BlockRect[minX=-253, minZ=-490, maxX=-220, maxZ=-457] | 24 | orange | font | false | LETTER | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.073842 | Fresh | 7% | no edits for 2 months
  | [26.5 KB] | [Edited Oct 23, 2026]
-file | d0/d0/d2/a1.c | BlockRect[minX=-253, minZ=-537, maxX=-216, maxZ=-500] | 8 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/a1.c | BlockRect[minX=-253, minZ=-534, maxX=-216, maxZ=-497] | 8 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.072516 | Fresh | 7% | no edits for 5 months
  | [39 lines, 32.5 KB] | [Edited Jul 9, 2026]
-file | d0/d0/d2/a2.c | BlockRect[minX=-219, minZ=-491, maxX=-197, maxZ=-469] | 24 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/a2.c | BlockRect[minX=-219, minZ=-490, maxX=-197, maxZ=-468] | 24 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.250000 | A little worn | 25% | null
  | [144 lines, 12.4 KB] | [Created Nov 1, 2018]
-file | d0/d0/d2/a3.c | BlockRect[minX=-215, minZ=-523, maxX=-192, maxZ=-500] | 32 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/a3.c | BlockRect[minX=-215, minZ=-520, maxX=-192, maxZ=-497] | 32 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.114378 | A little worn | 11% | no edits for 7 months
  | [225 lines, 13.5 KB] | [Edited May 23, 2026]
-file | d0/d0/d2/a4.c | BlockRect[minX=-196, minZ=-491, maxX=-160, maxZ=-455] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/a4.c | BlockRect[minX=-196, minZ=-490, maxX=-160, maxZ=-454] | 60 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [485 lines, 32.4 KB] | []
-file | d0/d0/d2/d0/f0.TS | BlockRect[minX=-184, minZ=-532, maxX=-154, maxZ=-502] | 128 | light_blue | typescript | false | NONE | 1.000000
+file | d0/d0/d2/d0/f0.TS | BlockRect[minX=-184, minZ=-529, maxX=-154, maxZ=-499] | 128 | light_blue | typescript | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.109977 | A little worn | 10% | no edits for 8 months
  | [1,483 lines, 22.3 KB] | [Edited Apr 24, 2026]
-file | d0/d0/d2/d0/f1.c | BlockRect[minX=-149, minZ=-511, maxX=-140, maxZ=-502] | 120 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/d0/f1.c | BlockRect[minX=-149, minZ=-508, maxX=-140, maxZ=-499] | 120 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [1,317 lines, size unknown] | []
-file | d0/d0/d2/d0/f2.woff2 | BlockRect[minX=-149, minZ=-547, maxX=-114, maxZ=-512] | 24 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d2/d0/f2.woff2 | BlockRect[minX=-149, minZ=-544, maxX=-114, maxZ=-509] | 24 | orange | font | false | LETTER | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.153069 | A little worn | 15% | no edits for 10 months
  | [30.4 KB] | [Edited Feb 23, 2026]
-file | d0/d0/d2/d1/f0.c | BlockRect[minX=-152, minZ=-489, maxX=-137, maxZ=-474] | 108 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/d1/f0.c | BlockRect[minX=-152, minZ=-488, maxX=-137, maxZ=-473] | 108 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.018191 | Fresh | 1% | no edits for 2 months
  | [1,121 lines, 4.9 KB] | [Edited Oct 27, 2026]
-file | d0/d0/d2/d1/f1.c | BlockRect[minX=-132, minZ=-489, maxX=-96, maxZ=-453] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/d1/f1.c | BlockRect[minX=-132, minZ=-488, maxX=-96, maxZ=-452] | 60 | light_blue | c | false | NONE | 1.000000
  | 5 | 2 | 0.833333 | 1 | 0.708333 | edited across 5 weeks | 0.002355 | Fresh | 0% | no edits for 3 days
  | [513 lines, 32.0 KB] | [Edited Dec 29, 2026]
-file | d0/d0/d2/d2/f0.c | BlockRect[minX=-101, minZ=-541, maxX=-62, maxZ=-502] | 112 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d2/d2/f0.c | BlockRect[minX=-101, minZ=-538, maxX=-62, maxZ=-499] | 112 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.089664 | Fresh | 8% | no edits for 1 month
  | [1,204 lines, 36.5 KB] | [Edited Nov 23, 2026]
-file | d0/d0/d3/f0.c | BlockRect[minX=-253, minZ=-572, maxX=-242, maxZ=-561] | 32 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f0.c | BlockRect[minX=-253, minZ=-569, maxX=-242, maxZ=-558] | 32 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.029703 | Fresh | 2% | no edits for 3 months
  | [237 lines, 1.6 KB] | [Edited Sep 14, 2026]
-file | d0/d0/d3/f1.c | BlockRect[minX=-253, minZ=-608, maxX=-224, maxZ=-579] | 96 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f1.c | BlockRect[minX=-253, minZ=-605, maxX=-224, maxZ=-576] | 96 | light_blue | c | false | NONE | 1.000000
  | 4 | 2 | 0.500000 | 2 | 0.625000 | edited across 4 weeks | 0.001307 | Fresh | 0% | no edits for 1 day
  | [947 lines, 20.9 KB] | [Edited Dec 31, 2026]
-file | d0/d0/d3/f2.c | BlockRect[minX=-241, minZ=-572, maxX=-223, maxZ=-554] | 24 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f2.c | BlockRect[minX=-241, minZ=-569, maxX=-223, maxZ=-551] | 24 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [154 lines, 7.5 KB] | []
-file | d0/d0/d3/f3.c | BlockRect[minX=-223, minZ=-588, maxX=-214, maxZ=-579] | 124 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f3.c | BlockRect[minX=-223, minZ=-585, maxX=-214, maxZ=-576] | 124 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.045854 | Fresh | 4% | no edits for 30 days
  | [1,383 lines, 618 B] | [Edited Dec 2, 2026]
-file | d0/d0/d3/f4.c | BlockRect[minX=-222, minZ=-572, maxX=-202, maxZ=-552] | 96 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f4.c | BlockRect[minX=-222, minZ=-569, maxX=-202, maxZ=-549] | 96 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.103476 | A little worn | 10% | no edits for 4 months
  | [956 lines, 9.7 KB] | [Edited Aug 30, 2026]
-file | d0/d0/d3/f5.c | BlockRect[minX=-213, minZ=-618, maxX=-174, maxZ=-579] | 124 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f5.c | BlockRect[minX=-213, minZ=-615, maxX=-174, maxZ=-576] | 124 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.069822 | Fresh | 6% | no edits for 2 months
  | [1,387 lines, 36.5 KB] | [Edited Oct 5, 2026]
-file | d0/d0/d3/f6.c | BlockRect[minX=-201, minZ=-572, maxX=-169, maxZ=-540] | 124 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f6.c | BlockRect[minX=-201, minZ=-569, maxX=-169, maxZ=-537] | 124 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.089365 | Fresh | 8% | no edits for 2 months
  | [1,444 lines, 24.8 KB] | [Edited Oct 4, 2026]
-file | d0/d0/d3/f7.c | BlockRect[minX=-173, minZ=-607, maxX=-145, maxZ=-579] | 72 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d3/f7.c | BlockRect[minX=-173, minZ=-604, maxX=-145, maxZ=-576] | 72 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.035821 | Fresh | 3% | no edits for 1 month
  | [642 lines, 19.8 KB] | [Edited Dec 1, 2026]
-file | d0/d0/d4/f0.md | BlockRect[minX=-305, minZ=-594, maxX=-272, maxZ=-561] | 84 | lime | markdown | false | NONE | 1.000000
+file | d0/d0/d4/f0.md | BlockRect[minX=-305, minZ=-593, maxX=-272, maxZ=-560] | 84 | lime | markdown | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.005593 | Fresh | 0% | no edits for 8 days
  | [803 lines, 26.7 KB] | [Edited Dec 24, 2026]
-file | d0/d0/d4/f1.woff2 | BlockRect[minX=-309, minZ=-638, maxX=-272, maxZ=-601] | 24 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d4/f1.woff2 | BlockRect[minX=-309, minZ=-637, maxX=-272, maxZ=-600] | 24 | orange | font | false | LETTER | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.161281 | A little worn | 16% | no edits for 2 months
  | [33.3 KB] | [Edited Oct 29, 2026]
-file | d0/d0/d4/f2.c | BlockRect[minX=-335, minZ=-594, maxX=-306, maxZ=-565] | 68 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d4/f2.c | BlockRect[minX=-335, minZ=-593, maxX=-306, maxZ=-564] | 68 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.110690 | A little worn | 11% | no edits for 4 months
  | [576 lines, 20.8 KB] | [Edited Aug 12, 2026]
-file | d0/d0/d4/f3.c | BlockRect[minX=-321, minZ=-612, maxX=-310, maxZ=-601] | 44 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d4/f3.c | BlockRect[minX=-321, minZ=-611, maxX=-310, maxZ=-600] | 44 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.043794 | Fresh | 4% | no edits for 30 days
  | [326 lines, 1.5 KB] | [Edited Dec 2, 2026]
-file | d0/d0/d4/f4.c | BlockRect[minX=-358, minZ=-637, maxX=-322, maxZ=-601] | 56 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d4/f4.c | BlockRect[minX=-358, minZ=-636, maxX=-322, maxZ=-600] | 56 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.121412 | A little worn | 12% | no edits for 4 months
  | [449 lines, 31.0 KB] | [Edited Aug 24, 2026]
-file | d0/d0/d4/f5.c | BlockRect[minX=-345, minZ=-594, maxX=-336, maxZ=-585] | 104 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d4/f5.c | BlockRect[minX=-345, minZ=-593, maxX=-336, maxZ=-584] | 104 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.286477 | A little worn | 28% | no edits for 1 year
  | [1,085 lines, size unknown] | [Edited Feb 11, 2025]
-file | d0/d0/d4/f6.woff2 | BlockRect[minX=-379, minZ=-594, maxX=-346, maxZ=-561] | 24 | orange | font | false | LETTER | 1.000000
+file | d0/d0/d4/f6.woff2 | BlockRect[minX=-379, minZ=-593, maxX=-346, maxZ=-560] | 24 | orange | font | false | LETTER | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.114629 | A little worn | 11% | no edits for 1 year
  | [26.5 KB] | [Edited Nov 9, 2025]
-file | d0/d0/d5/f0.c | BlockRect[minX=-253, minZ=-659, maxX=-225, maxZ=-631] | 84 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d5/f0.c | BlockRect[minX=-253, minZ=-656, maxX=-225, maxZ=-628] | 84 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [793 lines, 19.9 KB] | []
-file | d0/d0/d5/f1.c | BlockRect[minX=-253, minZ=-692, maxX=-227, maxZ=-666] | 68 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d5/f1.c | BlockRect[minX=-253, minZ=-689, maxX=-227, maxZ=-663] | 68 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.039175 | Fresh | 3% | no edits for 19 days
  | [575 lines, 17.3 KB] | [Edited Dec 13, 2026]
-file | d0/d0/d5/f2.c | BlockRect[minX=-226, minZ=-702, maxX=-190, maxZ=-666] | 56 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d5/f2.c | BlockRect[minX=-226, minZ=-699, maxX=-190, maxZ=-663] | 56 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.027518 | Fresh | 2% | no edits for 20 days
  | [433 lines, 32.5 KB] | [Edited Dec 12, 2026]
-file | d0/d0/d5/f3.c | BlockRect[minX=-224, minZ=-659, maxX=-202, maxZ=-637] | 28 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d5/f3.c | BlockRect[minX=-224, minZ=-656, maxX=-202, maxZ=-634] | 28 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [195 lines, 11.8 KB] | []
-file | d0/d0/d5/f4.c | BlockRect[minX=-201, minZ=-659, maxX=-168, maxZ=-626] | 120 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d5/f4.c | BlockRect[minX=-201, minZ=-656, maxX=-168, maxZ=-623] | 120 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.019013 | Fresh | 1% | no edits for 2 months
  | [1,338 lines, 27.2 KB] | [Edited Oct 24, 2026]
-file | d0/d0/d5/f5.c | BlockRect[minX=-189, minZ=-685, maxX=-170, maxZ=-666] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d0/d5/f5.c | BlockRect[minX=-189, minZ=-682, maxX=-170, maxZ=-663] | 60 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.250000 | A little worn | 25% | null
  | [493 lines, 8.6 KB] | []
-file | d0/d1/a0.c | BlockRect[minX=-166, minZ=-264, maxX=-131, maxZ=-229] | 4 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/a0.c | BlockRect[minX=-166, minZ=-263, maxX=-131, maxZ=-228] | 4 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [30.4 KB] | []
-file | d0/d1/a1.svg | BlockRect[minX=-186, minZ=-264, maxX=-177, maxZ=-255] | 4 | yellow | svg | false | NONE | 1.000000
+file | d0/d1/a1.svg | BlockRect[minX=-186, minZ=-263, maxX=-177, maxZ=-254] | 4 | yellow | svg | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.023018 | Fresh | 2% | no edits for 2 months
  | [300×40, size unknown] | [Edited Oct 24, 2026]
-file | d0/d1/a2.svg | BlockRect[minX=-202, minZ=-254, maxX=-177, maxZ=-229] | 8 | yellow | svg | false | NONE | 1.000000
+file | d0/d1/a2.svg | BlockRect[minX=-202, minZ=-253, maxX=-177, maxZ=-228] | 8 | yellow | svg | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.097220 | Fresh | 9% | no edits for 4 months
  | [300×40, 15.1 KB] | [Edited Aug 27, 2026]
-file | d0/d1/a3.py | BlockRect[minX=-166, minZ=-228, maxX=-133, maxZ=-195] | 92 | yellow | python | false | NONE | 1.000000
+file | d0/d1/a3.py | BlockRect[minX=-166, minZ=-227, maxX=-133, maxZ=-194] | 92 | yellow | python | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [900 lines, 26.2 KB] | []
-file | d0/d1/a4.c | BlockRect[minX=-204, minZ=-228, maxX=-177, maxZ=-201] | 4 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/a4.c | BlockRect[minX=-204, minZ=-227, maxX=-177, maxZ=-200] | 4 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.102318 | A little worn | 10% | no edits for 5 months
  | [18.5 KB] | [Edited Jul 20, 2026]
-file | d0/d1/d0/a0.c | BlockRect[minX=-197, minZ=-188, maxX=-179, maxZ=-170] | 84 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/a0.c | BlockRect[minX=-197, minZ=-187, maxX=-179, maxZ=-169] | 84 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [768 lines, 8.2 KB] | [Created Nov 22, 2016]
-file | d0/d1/d0/a1.c | BlockRect[minX=-211, minZ=-161, maxX=-179, maxZ=-129] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/a1.c | BlockRect[minX=-211, minZ=-160, maxX=-179, maxZ=-128] | 60 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [493 lines, 25.2 KB] | []
-file | d0/d1/d0/a2.woff2 | BlockRect[minX=-220, minZ=-192, maxX=-198, maxZ=-170] | 16 | orange | font | false | LETTER | 1.000000
+file | d0/d1/d0/a2.woff2 | BlockRect[minX=-220, minZ=-191, maxX=-198, maxZ=-169] | 16 | orange | font | false | LETTER | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [11.9 KB] | []
-file | d0/d1/d0/d0/a0.c | BlockRect[minX=-249, minZ=-159, maxX=-219, maxZ=-129] | 88 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d0/a0.c | BlockRect[minX=-249, minZ=-158, maxX=-219, maxZ=-128] | 88 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.250000 | A little worn | 25% | null
  | [860 lines, 22.1 KB] | [Created Dec 19, 2019]
-file | d0/d1/d0/d0/d0/f0.c | BlockRect[minX=-286, minZ=-151, maxX=-260, maxZ=-125] | 96 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d0/d0/f0.c | BlockRect[minX=-284, minZ=-150, maxX=-258, maxZ=-124] | 96 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.250000 | A little worn | 25% | null
  | [963 lines, 16.7 KB] | []
-file | d0/d1/d0/d0/d0/f1.c | BlockRect[minX=-294, minZ=-120, maxX=-260, maxZ=-86] | 28 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d0/d0/f1.c | BlockRect[minX=-292, minZ=-119, maxX=-258, maxZ=-85] | 28 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.119261 | A little worn | 11% | no edits for 24 days
  | [178 lines, 28.7 KB] | [Edited Dec 8, 2026]
-file | d0/d1/d0/d0/d0/f2.woff2 | BlockRect[minX=-315, minZ=-153, maxX=-287, maxZ=-125] | 20 | orange | font | false | LETTER | 1.000000
+file | d0/d1/d0/d0/d0/f2.woff2 | BlockRect[minX=-313, minZ=-152, maxX=-285, maxZ=-124] | 20 | orange | font | false | LETTER | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.082874 | Fresh | 8% | no edits for 6 months
  | [19.4 KB] | [Edited Jun 3, 2026]
-file | d0/d1/d0/d0/d0/f3.c | BlockRect[minX=-333, minZ=-120, maxX=-295, maxZ=-82] | 124 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d0/d0/f3.c | BlockRect[minX=-331, minZ=-119, maxX=-293, maxZ=-81] | 124 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [1,389 lines, 36.0 KB] | [Created May 17, 2018]
-file | d0/d1/d0/d0/d1/f0.c | BlockRect[minX=-247, minZ=-121, maxX=-218, maxZ=-92] | 72 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d0/d1/f0.c | BlockRect[minX=-247, minZ=-120, maxX=-218, maxZ=-91] | 72 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.222281 | A little worn | 22% | no edits for 11 months
  | [612 lines, 20.2 KB] | [Edited Jan 19, 2026]
-file | d0/d1/d0/d0/d1/f1.woff2 | BlockRect[minX=-247, minZ=-87, maxX=-210, maxZ=-50] | 24 | orange | font | false | LETTER | 1.000000
+file | d0/d1/d0/d0/d1/f1.woff2 | BlockRect[minX=-247, minZ=-86, maxX=-210, maxZ=-49] | 24 | orange | font | false | LETTER | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.175809 | A little worn | 17% | no edits for 8 months
  | [32.7 KB] | [Edited Apr 19, 2026]
-file | d0/d1/d0/d0/d2/f0.c | BlockRect[minX=-286, minZ=-69, maxX=-260, maxZ=-43] | 0 | light_blue | c | true | NONE | 1.000000
+file | d0/d1/d0/d0/d2/f0.c | BlockRect[minX=-284, minZ=-68, maxX=-258, maxZ=-42] | 0 | light_blue | c | true | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.088717 | Fresh | 8% | no edits for 1 month
  | [0 lines, 17.2 KB] | [Edited Nov 22, 2026]
-file | d0/d1/d0/d0/d3/f0.c | BlockRect[minX=-247, minZ=-37, maxX=-213, maxZ=-3] | 8 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d0/d3/f0.c | BlockRect[minX=-247, minZ=-36, maxX=-213, maxZ=-2] | 8 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.250000 | A little worn | 25% | null
  | [30 lines, 27.5 KB] | []
-file | d0/d1/d0/d0/d4/f0.woff2 | BlockRect[minX=-281, minZ=-30, maxX=-260, maxZ=-9] | 16 | orange | font | false | LETTER | 1.000000
+file | d0/d1/d0/d0/d4/f0.woff2 | BlockRect[minX=-279, minZ=-29, maxX=-258, maxZ=-8] | 16 | orange | font | false | LETTER | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.101063 | A little worn | 10% | no edits for 14 days
  | [10.5 KB] | [Edited Dec 18, 2026]
-file | d0/d1/d0/d1/f0.c | BlockRect[minX=-264, minZ=-208, maxX=-228, maxZ=-172] | 56 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d1/f0.c | BlockRect[minX=-264, minZ=-207, maxX=-228, maxZ=-171] | 56 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.142808 | A little worn | 14% | no edits for 9 months
  | [470 lines, 31.0 KB] | [Edited Mar 3, 2026]
-file | d0/d1/d0/d1/f1.c | BlockRect[minX=-295, minZ=-196, maxX=-271, maxZ=-172] | 60 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d1/f1.c | BlockRect[minX=-295, minZ=-195, maxX=-271, maxZ=-171] | 60 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.068667 | Fresh | 6% | no edits for 1 month
  | [480 lines, 14.6 KB] | [Edited Nov 13, 2026]
-file | d0/d1/d0/d1/f2.svg | BlockRect[minX=-311, minZ=-237, maxX=-271, maxZ=-197] | 16 | yellow | svg | false | NONE | 1.000000
+file | d0/d1/d0/d1/f2.svg | BlockRect[minX=-311, minZ=-236, maxX=-271, maxZ=-196] | 16 | yellow | svg | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.019292 | Fresh | 1% | no edits for 2 months
  | [300×40, 39.0 KB] | [Edited Oct 22, 2026]
-file | d0/d1/d0/d1/f3.c | BlockRect[minX=-264, minZ=-247, maxX=-226, maxZ=-209] | 72 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d1/f3.c | BlockRect[minX=-264, minZ=-246, maxX=-226, maxZ=-208] | 72 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.117334 | A little worn | 11% | no edits for 3 months
  | [625 lines, 35.7 KB] | [Edited Sep 17, 2026]
-file | d0/d1/d0/d1/f4.c | BlockRect[minX=-285, minZ=-252, maxX=-271, maxZ=-238] | 76 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d1/f4.c | BlockRect[minX=-285, minZ=-251, maxX=-271, maxZ=-237] | 76 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.250000 | A little worn | 25% | null
  | [695 lines, 3.7 KB] | [Created Jun 23, 2024]
-file | d0/d1/d0/d2/f0.c | BlockRect[minX=-342, minZ=-181, maxX=-333, maxZ=-172] | 76 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d2/f0.c | BlockRect[minX=-342, minZ=-180, maxX=-333, maxZ=-171] | 76 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.094585 | Fresh | 9% | no edits for 3 months
  | [692 lines, size unknown] | [Edited Sep 20, 2026]
-file | d0/d1/d0/d2/f1.c | BlockRect[minX=-377, minZ=-202, maxX=-347, maxZ=-172] | 12 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d2/f1.c | BlockRect[minX=-377, minZ=-201, maxX=-347, maxZ=-171] | 12 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.003402 | Fresh | 0% | no edits for 13 days
  | [77 lines, 22.4 KB] | [Edited Dec 19, 2026]
-file | d0/d1/d0/d2/f2.c | BlockRect[minX=-342, minZ=-205, maxX=-319, maxZ=-182] | 84 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d0/d2/f2.c | BlockRect[minX=-342, minZ=-204, maxX=-319, maxZ=-181] | 84 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.008328 | Fresh | 0% | no edits for 30 days
  | [779 lines, 13.2 KB] | [Edited Dec 2, 2026]
-file | d0/d1/d1/a0.c | BlockRect[minX=-164, minZ=-180, maxX=-136, maxZ=-152] | 76 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/a0.c | BlockRect[minX=-164, minZ=-179, maxX=-136, maxZ=-151] | 76 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.079271 | Fresh | 7% | no edits for 2 months
  | [695 lines, 19.6 KB] | [Edited Oct 2, 2026]
-file | d0/d1/d1/a1.c | BlockRect[minX=-164, minZ=-143, maxX=-155, maxZ=-134] | 100 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/a1.c | BlockRect[minX=-164, minZ=-144, maxX=-155, maxZ=-135] | 100 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.190001 | A little worn | 19% | no edits for 1 month
  | [1,016 lines, size unknown] | [Edited Nov 23, 2026]
-file | d0/d1/d1/d0/f0.c | BlockRect[minX=-113, minZ=-141, maxX=-79, maxZ=-107] | 36 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d0/f0.c | BlockRect[minX=-113, minZ=-142, maxX=-79, maxZ=-108] | 36 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.023883 | Fresh | 2% | no edits for 11 days
  | [249 lines, 27.6 KB] | [Edited Dec 21, 2026]
-file | d0/d1/d1/d0/f1.c | BlockRect[minX=-132, minZ=-141, maxX=-118, maxZ=-127] | 124 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d0/f1.c | BlockRect[minX=-132, minZ=-142, maxX=-118, maxZ=-128] | 124 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.079749 | Fresh | 7% | no edits for 1 month
  | [1,443 lines, 3.8 KB] | [Edited Nov 28, 2026]
-file | d0/d1/d1/d0/f2.c | BlockRect[minX=-158, minZ=-126, maxX=-118, maxZ=-86] | 88 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d0/f2.c | BlockRect[minX=-158, minZ=-127, maxX=-118, maxZ=-87] | 88 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.193429 | A little worn | 19% | no edits for 9 months
  | [835 lines, 38.3 KB] | [Edited Mar 4, 2026]
-file | d0/d1/d1/d1/f0.c | BlockRect[minX=-90, minZ=-193, maxX=-51, maxZ=-154] | 20 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d1/f0.c | BlockRect[minX=-90, minZ=-192, maxX=-51, maxZ=-153] | 20 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.042662 | Fresh | 4% | no edits for 2 months
  | [118 lines, 37.2 KB] | [Edited Oct 21, 2026]
-file | d0/d1/d1/d1/f1.c | BlockRect[minX=-128, minZ=-187, maxX=-95, maxZ=-154] | 80 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d1/f1.c | BlockRect[minX=-128, minZ=-186, maxX=-95, maxZ=-153] | 80 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.087041 | Fresh | 8% | no edits for 2 months
  | [727 lines, 26.5 KB] | [Edited Oct 22, 2026]
-file | d0/d1/d1/d2/f0.py | BlockRect[minX=-66, minZ=-141, maxX=-57, maxZ=-132] | 44 | yellow | python | false | NONE | 1.000000
+file | d0/d1/d1/d2/f0.py | BlockRect[minX=-66, minZ=-142, maxX=-57, maxZ=-133] | 44 | yellow | python | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [315 lines, size unknown] | []
-file | d0/d1/d1/d3/f0.c | BlockRect[minX=-44, minZ=-141, maxX=-30, maxZ=-127] | 24 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d3/f0.c | BlockRect[minX=-44, minZ=-142, maxX=-30, maxZ=-128] | 24 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [158 lines, 4.3 KB] | []
-file | d0/d1/d1/d4/f0.c | BlockRect[minX=-38, minZ=-177, maxX=-15, maxZ=-154] | 120 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d1/d4/f0.c | BlockRect[minX=-38, minZ=-176, maxX=-15, maxZ=-153] | 120 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.152971 | A little worn | 15% | no edits for 5 months
  | [1,345 lines, 13.0 KB] | [Edited Jul 23, 2026]
-file | d0/d1/d2/f0.c | BlockRect[minX=-164, minZ=-36, maxX=-147, maxZ=-19] | 4 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d2/f0.c | BlockRect[minX=-164, minZ=-38, maxX=-147, maxZ=-21] | 4 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [6.9 KB] | [Created Jun 10, 2026]
-file | d0/d1/d2/f1.c | BlockRect[minX=-164, minZ=-56, maxX=-151, maxZ=-43] | 0 | light_blue | c | true | NONE | 1.000000
+file | d0/d1/d2/f1.c | BlockRect[minX=-164, minZ=-58, maxX=-151, maxZ=-45] | 0 | light_blue | c | true | NONE | 1.000000
  | 4 | 2 | 0.500000 | 2 | 0.625000 | edited across 4 weeks | 0.001803 | Fresh | 0% | edited today
  | [0 lines, 3.2 KB] | [Edited Jan 1, 2027]
-file | d0/d1/d2/f2.c | BlockRect[minX=-150, minZ=-72, maxX=-121, maxZ=-43] | 64 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d2/f2.c | BlockRect[minX=-150, minZ=-74, maxX=-121, maxZ=-45] | 64 | light_blue | c | false | NONE | 1.000000
  | 5 | 2 | 0.833333 | 1 | 0.708333 | edited across 5 weeks | 0.374507 | Worn | 37% | no edits for 1 year
  | [528 lines, 20.8 KB] | [Edited Feb 28, 2025]
-file | d0/d1/d2/f3.c | BlockRect[minX=-146, minZ=-36, maxX=-133, maxZ=-23] | 4 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d2/f3.c | BlockRect[minX=-146, minZ=-38, maxX=-133, maxZ=-25] | 4 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [3.1 KB] | [Created Jul 17, 2018]
-file | d0/d1/d2/f4.py | BlockRect[minX=-132, minZ=-36, maxX=-98, maxZ=-2] | 92 | yellow | python | false | NONE | 1.000000
+file | d0/d1/d2/f4.py | BlockRect[minX=-132, minZ=-38, maxX=-98, maxZ=-4] | 92 | yellow | python | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.003128 | Fresh | 0% | no edits for 12 days
  | [869 lines, 27.8 KB] | [Edited Dec 20, 2026]
-file | d0/d1/d2/f5.c | BlockRect[minX=-120, minZ=-60, maxX=-103, maxZ=-43] | 100 | light_blue | c | false | NONE | 1.000000
+file | d0/d1/d2/f5.c | BlockRect[minX=-120, minZ=-62, maxX=-103, maxZ=-45] | 100 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.001210 | Fresh | 0% | no edits for 5 days
  | [987 lines, 6.5 KB] | [Edited Dec 27, 2026]
-file | d0/d1/d2/f6.c | BlockRect[minX=-102, minZ=-53, maxX=-92, maxZ=-43] | 0 | light_blue | c | true | NONE | 1.000000
+file | d0/d1/d2/f6.c | BlockRect[minX=-102, minZ=-55, maxX=-92, maxZ=-45] | 0 | light_blue | c | true | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.178117 | A little worn | 17% | no edits for 1 year
  | [0 lines, 1.3 KB] | [Edited May 22, 2025]
 file | d1/a0.c | BlockRect[minX=10, minZ=-241, maxX=40, maxZ=-211] | 52 | light_blue | c | false | NONE | 1.000000
@@ -427,7 +427,7 @@ file | d1/d0/a2.c | BlockRect[minX=124, minZ=-259, maxX=151, maxZ=-232] | 40 | l
 file | d1/d0/a3.c | BlockRect[minX=83, minZ=-276, maxX=115, maxZ=-244] | 128 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.084784 | Fresh | 8% | no edits for 4 months
  | [1,473 lines, 24.8 KB] | [Edited Aug 16, 2026]
-file | d1/d0/d0/a0.c | BlockRect[minX=126, minZ=-351, maxX=165, maxZ=-312] | 48 | light_blue | c | false | NONE | 1.000000
+file | d1/d0/d0/a0.c | BlockRect[minX=126, minZ=-349, maxX=165, maxZ=-310] | 48 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.183889 | A little worn | 18% | no edits for 11 months
  | [385 lines, 37.0 KB] | [Edited Jan 9, 2026]
 file | d1/d0/d0/a1.c | BlockRect[minX=126, minZ=-303, maxX=162, maxZ=-267] | 116 | light_blue | c | false | NONE | 1.000000
@@ -436,13 +436,13 @@ file | d1/d0/d0/a1.c | BlockRect[minX=126, minZ=-303, maxX=162, maxZ=-267] | 116
 file | d1/d0/d0/a2.c | BlockRect[minX=163, minZ=-303, maxX=172, maxZ=-294] | 120 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [1,329 lines, size unknown] | []
-file | d1/d0/d0/d0/f0.c | BlockRect[minX=212, minZ=-324, maxX=222, maxZ=-314] | 112 | light_blue | c | false | NONE | 1.000000
+file | d1/d0/d0/d0/f0.c | BlockRect[minX=212, minZ=-322, maxX=222, maxZ=-312] | 112 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.068752 | Fresh | 6% | no edits for 1 month
  | [1,183 lines, 1.1 KB] | [Edited Nov 15, 2026]
-file | d1/d0/d0/d0/f1.c | BlockRect[minX=173, minZ=-348, maxX=207, maxZ=-314] | 0 | light_blue | c | true | NONE | 1.000000
+file | d1/d0/d0/d0/f1.c | BlockRect[minX=173, minZ=-346, maxX=207, maxZ=-312] | 0 | light_blue | c | true | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.150251 | A little worn | 15% | no edits for 1 year
  | [0 lines, 28.4 KB] | [Edited Jul 1, 2025]
-file | d1/d0/d0/d0/f2.c | BlockRect[minX=212, minZ=-362, maxX=249, maxZ=-325] | 24 | light_blue | c | false | NONE | 1.000000
+file | d1/d0/d0/d0/f2.c | BlockRect[minX=212, minZ=-360, maxX=249, maxZ=-323] | 24 | light_blue | c | false | NONE | 1.000000
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.009697 | Fresh | 0% | no edits for 1 month
  | [145 lines, 34.2 KB] | [Edited Nov 27, 2026]
 file | d1/d0/d0/d1/f0.c | BlockRect[minX=185, minZ=-301, maxX=216, maxZ=-270] | 56 | light_blue | c | false | NONE | 1.000000
@@ -451,7 +451,7 @@ file | d1/d0/d0/d1/f0.c | BlockRect[minX=185, minZ=-301, maxX=216, maxZ=-270] | 
 file | d1/d0/d0/d2/f0.c | BlockRect[minX=229, minZ=-301, maxX=268, maxZ=-262] | 120 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.128392 | A little worn | 12% | no edits for 10 months
  | [1,365 lines, 36.7 KB] | [Edited Feb 14, 2026]
-file | d1/d0/d0/d3/f0.c | BlockRect[minX=262, minZ=-347, maxX=295, maxZ=-314] | 112 | light_blue | c | false | NONE | 1.000000
+file | d1/d0/d0/d3/f0.c | BlockRect[minX=262, minZ=-345, maxX=295, maxZ=-312] | 112 | light_blue | c | false | NONE | 1.000000
  | null | 0 | 0.500000 | 0 | 0.000000 | null | 0.250000 | A little worn | 25% | null
  | [1,203 lines, 27.3 KB] | []
 file | d1/d0/d0/d4/f0.c | BlockRect[minX=281, minZ=-301, maxX=316, maxZ=-266] | 92 | light_blue | c | false | NONE | 1.000000
@@ -472,13 +472,13 @@ file | d1/d0/d1/f3.md | BlockRect[minX=49, minZ=-316, maxX=81, maxZ=-284] | 48 |
 file | d1/d0/d1/f4.c | BlockRect[minX=22, minZ=-356, maxX=55, maxZ=-323] | 104 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.250000 | A little worn | 25% | null
  | [1,054 lines, 26.5 KB] | [Created Mar 21, 2020]
-file | d1/d0/d2/f0.py | BlockRect[minX=126, minZ=-437, maxX=163, maxZ=-400] | 84 | yellow | python | false | NONE | 1.000000
+file | d1/d0/d2/f0.py | BlockRect[minX=126, minZ=-435, maxX=163, maxZ=-398] | 84 | yellow | python | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.046535 | Fresh | 4% | no edits for 12 days
  | [797 lines, 33.4 KB] | [Edited Dec 20, 2026]
-file | d1/d0/d2/f1.c | BlockRect[minX=126, minZ=-395, maxX=162, maxZ=-359] | 80 | light_blue | c | false | NONE | 1.000000
+file | d1/d0/d2/f1.c | BlockRect[minX=126, minZ=-393, maxX=162, maxZ=-357] | 80 | light_blue | c | false | NONE | 1.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.116739 | A little worn | 11% | no edits for 6 months
  | [744 lines, 30.8 KB] | [Edited Jun 18, 2026]
-file | d1/d0/d2/f2.c | BlockRect[minX=163, minZ=-395, maxX=180, maxZ=-378] | 4 | light_blue | c | false | NONE | 1.000000
+file | d1/d0/d2/f2.c | BlockRect[minX=163, minZ=-393, maxX=180, maxZ=-376] | 4 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.231030 | A little worn | 23% | no edits for 1 year
  | [16 lines, 6.4 KB] | [Edited Sep 1, 2025]
 file | d1/d0/d3/f0.c | BlockRect[minX=89, minZ=-432, maxX=113, maxZ=-408] | 92 | light_blue | c | false | NONE | 1.000000
@@ -598,19 +598,19 @@ file | d1/d5/f3.c | BlockRect[minX=372, minZ=-161, maxX=391, maxZ=-142] | 72 | l
 file | d1/d5/f4.c | BlockRect[minX=354, minZ=-141, maxX=391, maxZ=-104] | 104 | light_blue | c | false | NONE | 1.000000
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across 10 weeks | 0.044224 | Fresh | 4% | no edits for 5 months
  | [1,093 lines, 33.6 KB] | [Edited Jul 23, 2026]
-folder | . | a/weighted-200 | BlockRect[minX=-7, minZ=-289, maxX=8, maxZ=0] | 0 | 2 | 0.269577
+folder | . | a/weighted-200 | BlockRect[minX=-7, minZ=-288, maxX=8, maxZ=0] | 0 | 2 | 0.269577
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.135342 | A little worn | 13% | no edits for avg 6 months
  | 200 | [200 files, 60 folders] | [Edited Jan 1, 2027]
-folder | d0 | d0 | BlockRect[minX=-280, minZ=-281, maxX=0, maxZ=-266] | 1 | 2 | 0.269577
+folder | d0 | d0 | BlockRect[minX=-280, minZ=-280, maxX=0, maxZ=-265] | 1 | 2 | 0.269577
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.140304 | A little worn | 14% | no edits for avg 5 months
  | 132 | [132 files, 38 folders] | [Edited Jan 1, 2027]
 folder | d1 | d1 | BlockRect[minX=0, minZ=-211, maxX=408, maxZ=-200] | 1 | 5 | 0.730423
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.119857 | A little worn | 11% | no edits for avg 6 months
  | 66 | [66 files, 20 folders] | [Edited Jan 1, 2027]
-folder | d0/d0 | d0 | BlockRect[minX=-270, minZ=-675, maxX=-255, maxZ=-274] | 2 | 4 | 0.609205
+folder | d0/d0 | d0 | BlockRect[minX=-270, minZ=-672, maxX=-255, maxZ=-273] | 2 | 4 | 0.609205
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.132218 | A little worn | 13% | no edits for avg 5 months
  | 87 | [87 files, 20 folders] | [Edited Dec 31, 2026]
-folder | d0/d1 | d1 | BlockRect[minX=-177, minZ=-274, maxX=-166, maxZ=-26] | 2 | 5 | 0.730423
+folder | d0/d1 | d1 | BlockRect[minX=-177, minZ=-273, maxX=-166, maxZ=-28] | 2 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.153856 | A little worn | 15% | no edits for avg 5 months
  | 43 | [43 files, 16 folders] | [Edited Jan 1, 2027]
 folder | d1/d0 | d0 | BlockRect[minX=115, minZ=-415, maxX=124, maxZ=-205] | 2 | 4 | 0.609205
@@ -631,40 +631,40 @@ folder | d1/d4 | d4 | BlockRect[minX=357, minZ=-291, maxX=364, maxZ=-205] | 2 | 
 folder | d1/d5 | d5 | BlockRect[minX=391, minZ=-205, maxX=398, maxZ=-96] | 2 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.050689 | Fresh | 5% | no edits for avg 4 months
  | 5 | [5 files] | [Edited Nov 24, 2026]
-folder | d0/d0/d0 | d0 | BlockRect[minX=-542, minZ=-376, maxX=-263, maxZ=-365] | 3 | 5 | 0.730423
+folder | d0/d0/d0 | d0 | BlockRect[minX=-542, minZ=-375, maxX=-263, maxZ=-364] | 3 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.140361 | A little worn | 14% | no edits for avg 5 months
  | 34 | [34 files, 7 folders] | [Edited Dec 31, 2026]
-folder | d0/d0/d1 | d1 | BlockRect[minX=-263, minZ=-391, maxX=-42, maxZ=-382] | 3 | 6 | 0.832911
+folder | d0/d0/d1 | d1 | BlockRect[minX=-263, minZ=-390, maxX=-42, maxZ=-381] | 3 | 6 | 0.832911
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.145714 | A little worn | 14% | no edits for avg 7 months
  | 17 | [17 files, 4 folders] | [Edited Dec 20, 2026]
-folder | d0/d0/d2 | d2 | BlockRect[minX=-263, minZ=-500, maxX=-92, maxZ=-491] | 3 | 5 | 0.730423
+folder | d0/d0/d2 | d2 | BlockRect[minX=-263, minZ=-497, maxX=-92, maxZ=-490] | 3 | 5 | 0.730423
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.113011 | A little worn | 11% | no edits for avg 5 months
  | 11 | [11 files, 3 folders] | [Edited Dec 29, 2026]
-folder | d0/d0/d3 | d3 | BlockRect[minX=-263, minZ=-579, maxX=-136, maxZ=-572] | 3 | 8 | 1.000000
+folder | d0/d0/d3 | d3 | BlockRect[minX=-263, minZ=-576, maxX=-136, maxZ=-569] | 3 | 8 | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.060215 | Fresh | 6% | no edits for avg 1 month
  | 8 | [8 files] | [Edited Dec 31, 2026]
-folder | d0/d0/d4 | d4 | BlockRect[minX=-389, minZ=-601, maxX=-263, maxZ=-594] | 3 | 7 | 0.921691
+folder | d0/d0/d4 | d4 | BlockRect[minX=-389, minZ=-600, maxX=-263, maxZ=-593] | 3 | 7 | 0.921691
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.113714 | A little worn | 11% | no edits for avg 6 months
  | 7 | [7 files] | [Edited Dec 24, 2026]
-folder | d0/d0/d5 | d5 | BlockRect[minX=-263, minZ=-666, maxX=-159, maxZ=-659] | 3 | 6 | 0.832911
+folder | d0/d0/d5 | d5 | BlockRect[minX=-263, minZ=-663, maxX=-159, maxZ=-656] | 3 | 6 | 0.832911
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.142645 | A little worn | 14% | no edits for avg 19 days
  | 6 | [6 files] | [Edited Dec 13, 2026]
-folder | d0/d1/d0 | d0 | BlockRect[minX=-355, minZ=-170, maxX=-172, maxZ=-161] | 3 | 3 | 0.460845
+folder | d0/d1/d0 | d0 | BlockRect[minX=-355, minZ=-169, maxX=-172, maxZ=-160] | 3 | 3 | 0.460845
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.164493 | A little worn | 16% | no edits for avg 5 months
  | 21 | [21 files, 8 folders] | [Edited Dec 19, 2026]
-folder | d0/d1/d1 | d1 | BlockRect[minX=-172, minZ=-152, maxX=-31, maxZ=-143] | 3 | 2 | 0.269577
+folder | d0/d1/d1 | d1 | BlockRect[minX=-172, minZ=-151, maxX=-31, maxZ=-144] | 3 | 2 | 0.269577
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.129223 | A little worn | 12% | no edits for avg 3 months
  | 10 | [10 files, 5 folders] | [Edited Dec 21, 2026]
-folder | d0/d1/d2 | d2 | BlockRect[minX=-172, minZ=-43, maxX=-85, maxZ=-36] | 3 | 7 | 0.921691
+folder | d0/d1/d2 | d2 | BlockRect[minX=-172, minZ=-45, maxX=-85, maxZ=-38] | 3 | 7 | 0.921691
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.141199 | A little worn | 14% | no edits for avg 8 months
  | 7 | [7 files] | [Edited Jan 1, 2027]
-folder | d1/d0/d0 | d0 | BlockRect[minX=120, minZ=-312, maxX=288, maxZ=-303] | 3 | 3 | 0.460845
+folder | d1/d0/d0 | d0 | BlockRect[minX=120, minZ=-310, maxX=288, maxZ=-303] | 3 | 3 | 0.460845
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.174382 | A little worn | 17% | no edits for avg 11 months
  | 10 | [10 files, 5 folders] | [Edited Jan 1, 2027]
 folder | d1/d0/d1 | d1 | BlockRect[minX=16, minZ=-323, maxX=120, maxZ=-316] | 3 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.122294 | A little worn | 12% | no edits for avg 5 months
  | 5 | [5 files] | [Edited Dec 4, 2026]
-folder | d1/d0/d2 | d2 | BlockRect[minX=120, minZ=-400, maxX=187, maxZ=-395] | 3 | 3 | 0.460845
+folder | d1/d0/d2 | d2 | BlockRect[minX=120, minZ=-398, maxX=187, maxZ=-393] | 3 | 3 | 0.460845
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.124087 | A little worn | 12% | no edits for avg 7 months
  | 3 | [3 files] | [Edited Dec 20, 2026]
 folder | d1/d0/d3 | d3 | BlockRect[minX=48, minZ=-408, maxX=120, maxZ=-403] | 3 | 3 | 0.460845
@@ -685,285 +685,285 @@ folder | d1/d1/d3 | d3 | BlockRect[minX=123, minZ=-44, maxX=173, maxZ=-39] | 3 |
 folder | d1/d1/d4 | d4 | BlockRect[minX=90, minZ=-33, maxX=123, maxZ=-28] | 3 | 1 | 0.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across avg 7 weeks | 0.045890 | Fresh | 4% | no edits for avg 3 months
  | 1 | [1 file] | [Edited Sep 29, 2026]
-folder | d0/d0/d0/d0 | d0 | BlockRect[minX=-374, minZ=-528, maxX=-365, maxZ=-370] | 4 | 5 | 0.730423
+folder | d0/d0/d0/d0 | d0 | BlockRect[minX=-374, minZ=-527, maxX=-365, maxZ=-369] | 4 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.165178 | A little worn | 16% | no edits for avg 8 months
  | 13 | [13 files, 2 folders] | [Edited Dec 31, 2026]
-folder | d0/d0/d0/d1 | d1 | BlockRect[minX=-371, minZ=-370, maxX=-364, maxZ=-289] | 4 | 6 | 0.832911
+folder | d0/d0/d0/d1 | d1 | BlockRect[minX=-371, minZ=-369, maxX=-364, maxZ=-288] | 4 | 6 | 0.832911
  | 10 | 3 | 0.750000 | 2 | 0.937500 | edited across avg 10 weeks | 0.129824 | A little worn | 12% | no edits for avg 3 months
  | 6 | [6 files] | [Edited Dec 26, 2026]
-folder | d0/d0/d0/d2 | d2 | BlockRect[minX=-457, minZ=-370, maxX=-452, maxZ=-291] | 4 | 4 | 0.609205
+folder | d0/d0/d0/d2 | d2 | BlockRect[minX=-457, minZ=-369, maxX=-452, maxZ=-290] | 4 | 4 | 0.609205
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.107338 | A little worn | 10% | no edits for avg 4 months
  | 4 | [4 files] | [Edited Nov 22, 2026]
-folder | d0/d0/d0/d3 | d3 | BlockRect[minX=-458, minZ=-453, maxX=-453, maxZ=-370] | 4 | 3 | 0.460845
+folder | d0/d0/d0/d3 | d3 | BlockRect[minX=-458, minZ=-452, maxX=-453, maxZ=-369] | 4 | 3 | 0.460845
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.088830 | Fresh | 8% | no edits for avg 18 days
  | 3 | [3 files] | [Edited Dec 17, 2026]
-folder | d0/d0/d0/d4 | d4 | BlockRect[minX=-532, minZ=-424, maxX=-527, maxZ=-370] | 4 | 3 | 0.460845
+folder | d0/d0/d0/d4 | d4 | BlockRect[minX=-532, minZ=-423, maxX=-527, maxZ=-369] | 4 | 3 | 0.460845
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.177711 | A little worn | 17% | no edits for avg 10 months
  | 3 | [3 files] | [Edited Oct 18, 2026]
-folder | d0/d0/d1/d0 | d0 | BlockRect[minX=-134, minZ=-387, maxX=-127, maxZ=-301] | 4 | 5 | 0.730423
+folder | d0/d0/d1/d0 | d0 | BlockRect[minX=-134, minZ=-386, maxX=-127, maxZ=-300] | 4 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.092267 | Fresh | 9% | no edits for avg 6 months
  | 5 | [5 files] | [Edited Dec 20, 2026]
-folder | d0/d0/d1/d1 | d1 | BlockRect[minX=-104, minZ=-445, maxX=-99, maxZ=-387] | 4 | 3 | 0.460845
+folder | d0/d0/d1/d1 | d1 | BlockRect[minX=-104, minZ=-444, maxX=-99, maxZ=-386] | 4 | 3 | 0.460845
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.103063 | A little worn | 10% | no edits for avg 1 month
  | 3 | [3 files] | [Edited Dec 7, 2026]
-folder | d0/d0/d1/d2 | d2 | BlockRect[minX=-62, minZ=-387, maxX=-57, maxZ=-341] | 4 | 2 | 0.269577
+folder | d0/d0/d1/d2 | d2 | BlockRect[minX=-62, minZ=-386, maxX=-57, maxZ=-340] | 4 | 2 | 0.269577
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.127887 | A little worn | 12% | no edits for avg 10 months
  | 2 | [2 files] | [Edited Apr 12, 2026]
-folder | d0/d0/d1/d3 | d3 | BlockRect[minX=-56, minZ=-436, maxX=-51, maxZ=-387] | 4 | 1 | 0.000000
+folder | d0/d0/d1/d3 | d3 | BlockRect[minX=-56, minZ=-435, maxX=-51, maxZ=-386] | 4 | 1 | 0.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.022542 | Fresh | 2% | no edits for avg 1 month
  | 1 | [1 file] | [Edited Dec 1, 2026]
-folder | d0/d0/d2/d0 | d0 | BlockRect[minX=-154, minZ=-553, maxX=-149, maxZ=-495] | 4 | 3 | 0.460845
+folder | d0/d0/d2/d0 | d0 | BlockRect[minX=-154, minZ=-549, maxX=-149, maxZ=-493] | 4 | 3 | 0.460845
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across avg 7 weeks | 0.162042 | A little worn | 16% | no edits for avg 9 months
  | 3 | [3 files] | [Edited Apr 24, 2026]
-folder | d0/d0/d2/d1 | d1 | BlockRect[minX=-137, minZ=-495, maxX=-132, maxZ=-446] | 4 | 2 | 0.269577
+folder | d0/d0/d2/d1 | d1 | BlockRect[minX=-137, minZ=-493, maxX=-132, maxZ=-446] | 4 | 2 | 0.269577
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across avg 6 weeks | 0.010273 | Fresh | 1% | no edits for avg 1 month
  | 2 | [2 files] | [Edited Dec 29, 2026]
-folder | d0/d0/d2/d2 | d2 | BlockRect[minX=-106, minZ=-547, maxX=-101, maxZ=-495] | 4 | 1 | 0.000000
+folder | d0/d0/d2/d2 | d2 | BlockRect[minX=-106, minZ=-543, maxX=-101, maxZ=-493] | 4 | 1 | 0.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.089664 | Fresh | 8% | no edits for avg 1 month
  | 1 | [1 file] | [Edited Nov 23, 2026]
-folder | d0/d1/d0/d0 | d0 | BlockRect[minX=-258, minZ=-165, maxX=-249, maxZ=-23] | 4 | 1 | 0.000000
+folder | d0/d1/d0/d0 | d0 | BlockRect[minX=-256, minZ=-164, maxX=-249, maxZ=-22] | 4 | 1 | 0.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.188577 | A little worn | 18% | no edits for avg 5 months
  | 10 | [10 files, 5 folders] | [Edited Dec 18, 2026]
-folder | d0/d1/d0/d1 | d1 | BlockRect[minX=-271, minZ=-258, maxX=-264, maxZ=-165] | 4 | 5 | 0.730423
+folder | d0/d1/d0/d1 | d1 | BlockRect[minX=-271, minZ=-257, maxX=-264, maxZ=-164] | 4 | 5 | 0.730423
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.110376 | A little worn | 11% | no edits for avg 4 months
  | 5 | [5 files] | [Edited Nov 13, 2026]
-folder | d0/d1/d0/d2 | d2 | BlockRect[minX=-347, minZ=-211, maxX=-342, maxZ=-165] | 4 | 3 | 0.460845
+folder | d0/d1/d0/d2 | d2 | BlockRect[minX=-347, minZ=-210, maxX=-342, maxZ=-164] | 4 | 3 | 0.460845
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.021883 | Fresh | 2% | no edits for avg 1 month
  | 3 | [3 files] | [Edited Dec 19, 2026]
-folder | d0/d1/d1/d0 | d0 | BlockRect[minX=-118, minZ=-148, maxX=-113, maxZ=-80] | 4 | 3 | 0.460845
+folder | d0/d1/d1/d0 | d0 | BlockRect[minX=-118, minZ=-148, maxX=-113, maxZ=-82] | 4 | 3 | 0.460845
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.089384 | Fresh | 8% | no edits for avg 2 months
  | 3 | [3 files] | [Edited Dec 21, 2026]
-folder | d0/d1/d1/d1 | d1 | BlockRect[minX=-95, minZ=-200, maxX=-90, maxZ=-148] | 4 | 2 | 0.269577
+folder | d0/d1/d1/d1 | d1 | BlockRect[minX=-95, minZ=-198, maxX=-90, maxZ=-148] | 4 | 2 | 0.269577
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.064852 | Fresh | 6% | no edits for avg 2 months
  | 2 | [2 files] | [Edited Oct 22, 2026]
-folder | d0/d1/d1/d2 | d2 | BlockRect[minX=-71, minZ=-148, maxX=-66, maxZ=-126] | 4 | 1 | 0.000000
+folder | d0/d1/d1/d2 | d2 | BlockRect[minX=-71, minZ=-148, maxX=-66, maxZ=-128] | 4 | 1 | 0.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.250000 | A little worn | 25% | null
  | 1 | [1 file] | []
-folder | d0/d1/d1/d3 | d3 | BlockRect[minX=-49, minZ=-148, maxX=-44, maxZ=-121] | 4 | 1 | 0.000000
+folder | d0/d1/d1/d3 | d3 | BlockRect[minX=-49, minZ=-148, maxX=-44, maxZ=-123] | 4 | 1 | 0.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.250000 | A little worn | 25% | null
  | 1 | [1 file] | []
-folder | d0/d1/d1/d4 | d4 | BlockRect[minX=-43, minZ=-184, maxX=-38, maxZ=-148] | 4 | 1 | 0.000000
+folder | d0/d1/d1/d4 | d4 | BlockRect[minX=-43, minZ=-182, maxX=-38, maxZ=-148] | 4 | 1 | 0.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.152971 | A little worn | 15% | no edits for avg 5 months
  | 1 | [1 file] | [Edited Jul 23, 2026]
-folder | d1/d0/d0/d0 | d0 | BlockRect[minX=207, minZ=-368, maxX=212, maxZ=-307] | 4 | 3 | 0.460845
+folder | d1/d0/d0/d0 | d0 | BlockRect[minX=207, minZ=-365, maxX=212, maxZ=-306] | 4 | 3 | 0.460845
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across avg 7 weeks | 0.072493 | Fresh | 7% | no edits for avg 4 months
  | 3 | [3 files] | [Edited Nov 27, 2026]
-folder | d1/d0/d0/d1 | d1 | BlockRect[minX=180, minZ=-307, maxX=185, maxZ=-263] | 4 | 1 | 0.000000
+folder | d1/d0/d0/d1 | d1 | BlockRect[minX=180, minZ=-306, maxX=185, maxZ=-264] | 4 | 1 | 0.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across avg 7 weeks | 0.001341 | Fresh | 0% | edited today
  | 1 | [1 file] | [Edited Jan 1, 2027]
-folder | d1/d0/d0/d2 | d2 | BlockRect[minX=224, minZ=-307, maxX=229, maxZ=-255] | 4 | 1 | 0.000000
+folder | d1/d0/d0/d2 | d2 | BlockRect[minX=224, minZ=-306, maxX=229, maxZ=-256] | 4 | 1 | 0.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.128392 | A little worn | 12% | no edits for avg 10 months
  | 1 | [1 file] | [Edited Feb 14, 2026]
-folder | d1/d0/d0/d3 | d3 | BlockRect[minX=257, minZ=-353, maxX=262, maxZ=-307] | 4 | 1 | 0.000000
+folder | d1/d0/d0/d3 | d3 | BlockRect[minX=257, minZ=-350, maxX=262, maxZ=-306] | 4 | 1 | 0.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.250000 | A little worn | 25% | null
  | 1 | [1 file] | []
-folder | d1/d0/d0/d4 | d4 | BlockRect[minX=276, minZ=-307, maxX=281, maxZ=-259] | 4 | 1 | 0.000000
+folder | d1/d0/d0/d4 | d4 | BlockRect[minX=276, minZ=-306, maxX=281, maxZ=-260] | 4 | 1 | 0.000000
  | 5 | 2 | 0.833333 | 1 | 0.708333 | edited across avg 5 weeks | 0.250000 | A little worn | 25% | null
  | 1 | [1 file] | []
-folder | d0/d0/d0/d0/d0 | d0 | BlockRect[minX=-451, minZ=-505, maxX=-370, maxZ=-498] | 5 | 5 | 0.730423
+folder | d0/d0/d0/d0/d0 | d0 | BlockRect[minX=-451, minZ=-504, maxX=-370, maxZ=-497] | 5 | 5 | 0.730423
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.136336 | A little worn | 13% | no edits for avg 10 months
  | 5 | [5 files] | [Edited Dec 31, 2026]
-folder | d0/d0/d0/d0/d1 | d1 | BlockRect[minX=-370, minZ=-521, maxX=-323, maxZ=-516] | 5 | 3 | 0.460845
+folder | d0/d0/d0/d0/d1 | d1 | BlockRect[minX=-370, minZ=-520, maxX=-323, maxZ=-515] | 5 | 3 | 0.460845
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.215982 | A little worn | 21% | no edits for avg 11 months
  | 3 | [3 files] | [Edited Aug 17, 2026]
-folder | d0/d1/d0/d0/d0 | d0 | BlockRect[minX=-340, minZ=-125, maxX=-254, maxZ=-120] | 5 | 4 | 0.609205
+folder | d0/d1/d0/d0/d0 | d0 | BlockRect[minX=-337, minZ=-124, maxX=-253, maxZ=-119] | 5 | 4 | 0.609205
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.184631 | A little worn | 18% | no edits for avg 24 days
  | 4 | [4 files] | [Edited Dec 8, 2026]
-folder | d0/d1/d0/d0/d1 | d1 | BlockRect[minX=-254, minZ=-92, maxX=-204, maxZ=-87] | 5 | 2 | 0.269577
+folder | d0/d1/d0/d0/d1 | d1 | BlockRect[minX=-253, minZ=-91, maxX=-205, maxZ=-86] | 5 | 2 | 0.269577
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.199045 | A little worn | 19% | no edits for avg 9 months
  | 2 | [2 files] | [Edited Apr 19, 2026]
-folder | d0/d1/d0/d0/d2 | d2 | BlockRect[minX=-293, minZ=-74, maxX=-254, maxZ=-69] | 5 | 1 | 0.000000
+folder | d0/d1/d0/d0/d2 | d2 | BlockRect[minX=-290, minZ=-73, maxX=-253, maxZ=-68] | 5 | 1 | 0.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across avg 7 weeks | 0.088717 | Fresh | 8% | no edits for avg 1 month
  | 1 | [1 file] | [Edited Nov 22, 2026]
-folder | d0/d1/d0/d0/d3 | d3 | BlockRect[minX=-254, minZ=-42, maxX=-207, maxZ=-37] | 5 | 1 | 0.000000
+folder | d0/d1/d0/d0/d3 | d3 | BlockRect[minX=-253, minZ=-41, maxX=-208, maxZ=-36] | 5 | 1 | 0.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.250000 | A little worn | 25% | null
  | 1 | [1 file] | []
-folder | d0/d1/d0/d0/d4 | d4 | BlockRect[minX=-288, minZ=-35, maxX=-254, maxZ=-30] | 5 | 1 | 0.000000
+folder | d0/d1/d0/d0/d4 | d4 | BlockRect[minX=-285, minZ=-34, maxX=-253, maxZ=-29] | 5 | 1 | 0.000000
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across avg 11 weeks | 0.101063 | A little worn | 10% | no edits for avg 14 days
  | 1 | [1 file] | [Edited Dec 18, 2026]
-commit | 63941453b15dbc41 | 280 | -425 | 13.280000 | 40.000000 | 0.220000 | 9.612903 | 4009235837145272892 | 1.000000 | Oct 20, 2024 | edited 29 files | committed 2 years ago
-commit | 189dc614e49350be | -118 | -295 | 13.233973 | 19.535550 | 0.218082 | 9.838710 | 4315010155483533750 | 0.317852 | Oct 27, 2024 | edited 6 files | committed 2 years ago
-commit | 6a01bcc9b19be4d5 | 224 | -47 | 13.207671 | 29.469140 | 0.216986 | 9.967742 | -3497772076223591422 | 0.648971 | Oct 31, 2024 | edited 15 files | committed 2 years ago
-commit | 3ac1233ecc34dc4d | 216 | -459 | 13.207671 | 40.000000 | 0.216986 | 9.967742 | 1594465344737779334 | 1.000000 | Oct 31, 2024 | edited 29 files | committed 2 years ago
-commit | c77db9c881a7fade | 162 | -463 | 13.194521 | 40.000000 | 0.216438 | 10.033333 | 5007368229759406335 | 1.000000 | Nov 2, 2024 | edited 29 files | committed 2 years ago
-commit | 295d86955cd99f67 | -126 | -195 | 13.161644 | 11.844494 | 0.215068 | 10.200000 | -582849795241025048 | 0.061483 | Nov 7, 2024 | edited 1 file | committed 2 years ago
-commit | aa6c6d0b1abaf9ff | 288 | -113 | 13.161644 | 20.839934 | 0.215068 | 10.200000 | 3063041605521832662 | 0.361331 | Nov 7, 2024 | edited 7 files | committed 2 years ago
-commit | 48a6ebcd58d64102 | -406 | -293 | 13.115616 | 29.469140 | 0.213151 | 10.433333 | 7099258700709765810 | 0.648971 | Nov 14, 2024 | edited 15 files | committed 2 years ago
-commit | 1eba08133b8927ec | 356 | -331 | 13.049863 | 37.389678 | 0.210411 | 10.766667 | -3006174439521005897 | 0.912989 | Nov 24, 2024 | edited 25 files | committed 2 years ago
-commit | 88e7de02fac94622 | 402 | -91 | 12.997260 | 10.000000 | 0.208219 | 11.032258 | -1133576696271366225 | 0.000000 | Dec 2, 2024 | no files changed | committed 2 years ago
-commit | e9aa22797fad9d47 | -218 | -255 | 12.970959 | 18.164246 | 0.207123 | 11.161290 | -2800933946922417091 | 0.272142 | Dec 6, 2024 | edited 5 files | committed 2 years ago
-commit | 07bd6af5fbd73bac | -174 | -337 | 12.970959 | 20.839934 | 0.207123 | 11.161290 | 6572534864013543754 | 0.361331 | Dec 6, 2024 | edited 7 files | committed 2 years ago
-commit | 32dea4ec90b69851 | -328 | -695 | 12.951233 | 28.530989 | 0.206301 | 11.258065 | 1784200030944796126 | 0.617700 | Dec 9, 2024 | edited 14 files | committed 2 years ago
-commit | 844a6ba8c3fa4ff0 | -554 | -437 | 12.918356 | 33.721666 | 0.204932 | 11.419355 | -6046292789580030406 | 0.790722 | Dec 14, 2024 | edited 20 files | committed 2 years ago
-commit | 9d05a95d1cde962a | 178 | -165 | 12.918356 | 19.535550 | 0.204932 | 11.419355 | 4484740197688769917 | 0.317852 | Dec 14, 2024 | edited 6 files | committed 2 years ago
-commit | c8e9a107daceecff | -580 | -399 | 12.905205 | 35.249771 | 0.204384 | 11.483871 | 6581212535606311652 | 0.841659 | Dec 16, 2024 | edited 22 files | committed 2 years ago
-commit | e165f1d064b73f93 | 12 | -545 | 12.872329 | 32.923560 | 0.203014 | 11.645161 | -2752509259126465655 | 0.764119 | Dec 21, 2024 | edited 19 files | committed 2 years ago
-commit | e8f73fd321f0e842 | 118 | 7 | 12.819726 | 25.501196 | 0.200822 | 11.903226 | -6586974317102718681 | 0.516707 | Dec 29, 2024 | edited 11 files | committed 2 years ago
-commit | 483c2c07f2c85f14 | -182 | -693 | 12.806575 | 11.844494 | 0.200274 | 11.967742 | 6398456486095914568 | 0.061483 | Dec 31, 2024 | edited 1 file | committed 2 years ago
-commit | 1f48bea94c73aa6a | 158 | -259 | 12.747397 | 10.000000 | 0.197808 | 0.258065 | 5573407950394651633 | 0.000000 | Jan 9, 2025 | no files changed | committed 1 year ago
-commit | 0a42965c89b49c46 | -396 | -193 | 12.688219 | 35.249771 | 0.195342 | 0.548387 | -4374637362182545344 | 0.841659 | Jan 18, 2025 | edited 22 files | committed 1 year ago
-commit | c602e6399f2e7342 | 60 | 29 | 12.648767 | 33.721666 | 0.193699 | 0.741935 | -2939340059581643667 | 0.790722 | Jan 24, 2025 | edited 20 files | committed 1 year ago
-commit | 2cc47fa1bde9f941 | -434 | -589 | 12.635616 | 35.249771 | 0.193151 | 0.806452 | 4378795281591035182 | 0.841659 | Jan 26, 2025 | edited 22 files | committed 1 year ago
-commit | 570a857f58920ae2 | 6 | -507 | 12.622466 | 37.389678 | 0.192603 | 0.870968 | 5848541987863473664 | 0.912989 | Jan 28, 2025 | edited 25 files | committed 1 year ago
-commit | de3c2b4c350ce7ea | 198 | -187 | 12.615890 | 23.272025 | 0.192329 | 0.903226 | 9014515523018074010 | 0.442401 | Jan 29, 2025 | edited 9 files | committed 1 year ago
-commit | 075158fea16d47af | 182 | -7 | 12.615890 | 24.409837 | 0.192329 | 0.903226 | -7195434478165727534 | 0.480328 | Jan 29, 2025 | edited 10 files | committed 1 year ago
-commit | e75a39b196d68553 | -204 | -443 | 12.596164 | 24.409837 | 0.191507 | 1.000000 | -8484395188761443644 | 0.480328 | Feb 1, 2025 | edited 10 files | committed 1 year ago
-commit | 0f310de6899f20d1 | -26 | 79 | 12.596164 | 31.252105 | 0.191507 | 1.000000 | -8185704046410440231 | 0.708403 | Feb 1, 2025 | edited 17 files | committed 1 year ago
-commit | 502411b289931886 | -332 | -659 | 12.596164 | 37.389678 | 0.191507 | 1.000000 | -3779977366951197036 | 0.912989 | Feb 1, 2025 | edited 25 files | committed 1 year ago
-commit | aea3fdc6973e8e4f | -230 | 41 | 12.596164 | 25.501196 | 0.191507 | 1.000000 | 4369425480636284253 | 0.516707 | Feb 1, 2025 | edited 11 files | committed 1 year ago
-commit | 7d41fb741e13c647 | -278 | -553 | 12.543562 | 10.000000 | 0.189315 | 1.285714 | 4924152796487191382 | 0.000000 | Feb 9, 2025 | no files changed | committed 1 year ago
-commit | 5b1a1ba7ec6d69fc | -334 | -255 | 12.497534 | 26.549744 | 0.187397 | 1.535714 | 1765364280101991479 | 0.551658 | Feb 16, 2025 | edited 12 files | committed 1 year ago
-commit | 493534e525481384 | -74 | -669 | 12.497534 | 27.558716 | 0.187397 | 1.535714 | 7675168890208019940 | 0.585291 | Feb 16, 2025 | edited 13 files | committed 1 year ago
-commit | 39280e0d7eb1efaa | -44 | -77 | 12.497534 | 15.190677 | 0.187397 | 1.535714 | 3026400254454315770 | 0.173023 | Feb 16, 2025 | edited 3 files | committed 1 year ago
-commit | 76379ff4bdacaacc | -70 | 43 | 12.477808 | 26.549744 | 0.186575 | 1.642857 | -7874484727523479799 | 0.551658 | Feb 19, 2025 | edited 12 files | committed 1 year ago
-commit | 15525ac5375fbbee | -304 | 37 | 12.477808 | 38.066539 | 0.186575 | 1.642857 | -6625614763800975141 | 0.935551 | Feb 19, 2025 | edited 26 files | committed 1 year ago
-commit | 37e836a7c643715e | -220 | -345 | 12.412055 | 15.190677 | 0.183836 | 2.000000 | -7273230755391293933 | 0.173023 | Mar 1, 2025 | edited 3 files | committed 1 year ago
-commit | c4a787ee65450315 | -582 | -347 | 12.379178 | 38.066539 | 0.182466 | 2.161290 | -3975681204112428748 | 0.935551 | Mar 6, 2025 | edited 26 files | committed 1 year ago
-commit | 370152a6d67173e3 | -244 | -619 | 12.379178 | 19.535550 | 0.182466 | 2.161290 | 2849542842230272052 | 0.317852 | Mar 6, 2025 | edited 6 files | committed 1 year ago
-commit | 3763e9a496ae544b | -52 | -249 | 12.372603 | 15.190677 | 0.182192 | 2.193548 | 4581535006263417373 | 0.173023 | Mar 7, 2025 | edited 3 files | committed 1 year ago
-commit | 79773539f9b4f1e7 | -508 | -429 | 12.372603 | 38.066539 | 0.182192 | 2.193548 | -749692042019325901 | 0.935551 | Mar 7, 2025 | edited 26 files | committed 1 year ago
-commit | 75f82447c654521b | -368 | -609 | 12.372603 | 10.000000 | 0.182192 | 2.193548 | 1428597899041783804 | 0.000000 | Mar 7, 2025 | no files changed | committed 1 year ago
-commit | 7e427622370affbe | 64 | -241 | 12.320000 | 33.721666 | 0.180000 | 2.451613 | 5108847830543433354 | 0.790722 | Mar 15, 2025 | edited 20 files | committed 1 year ago
-commit | 9d9b292263ad1e3f | -104 | -683 | 12.320000 | 34.496635 | 0.180000 | 2.451613 | 238744830571678505 | 0.816554 | Mar 15, 2025 | edited 21 files | committed 1 year ago
-commit | f02c190369ec8be0 | -370 | -275 | 12.267397 | 10.000000 | 0.177808 | 2.709677 | 8631407241307764835 | 0.000000 | Mar 23, 2025 | no files changed | committed 1 year ago
-commit | b8fff0e56b561f04 | 138 | -53 | 12.260822 | 15.190677 | 0.177534 | 2.741935 | -8219301193105543171 | 0.173023 | Mar 24, 2025 | edited 3 files | committed 1 year ago
-commit | 41f74b9c7d4c6247 | -512 | -351 | 12.260822 | 22.083626 | 0.177534 | 2.741935 | -4790679527379073528 | 0.402788 | Mar 24, 2025 | edited 8 files | committed 1 year ago
-commit | e097eeed1c169b1b | 206 | -77 | 12.241096 | 23.272025 | 0.176712 | 2.838710 | -2321666406028419232 | 0.442401 | Mar 27, 2025 | edited 9 files | committed 1 year ago
-commit | 86ab7e2df147ff20 | 176 | -115 | 12.201644 | 33.721666 | 0.175068 | 3.033333 | 6454571733796819314 | 0.790722 | Apr 2, 2025 | edited 20 files | committed 1 year ago
-commit | 38e1ac17c72fcaca | 316 | -363 | 12.188493 | 33.721666 | 0.174521 | 3.100000 | 7491706139666862788 | 0.790722 | Apr 4, 2025 | edited 20 files | committed 1 year ago
-commit | 1531b3d00235f7ef | -338 | -145 | 12.142466 | 26.549744 | 0.172603 | 3.333333 | 197562725875325052 | 0.551658 | Apr 11, 2025 | edited 12 files | committed 1 year ago
-commit | f621e9066850a657 | 40 | -467 | 12.096438 | 38.726685 | 0.170685 | 3.566667 | -7219175327203408508 | 0.957556 | Apr 18, 2025 | edited 27 files | committed 1 year ago
-commit | c69e3b345a2f9511 | -178 | -441 | 12.030685 | 24.409837 | 0.167945 | 3.900000 | -2499403020429208590 | 0.480328 | Apr 28, 2025 | edited 10 files | committed 1 year ago
-commit | 0beb94fc02269a18 | 214 | -421 | 11.997808 | 15.190677 | 0.166575 | 4.064516 | -5411823848134205661 | 0.173023 | May 3, 2025 | edited 3 files | committed 1 year ago
-commit | e904ced2019776eb | 22 | -383 | 11.991233 | 27.558716 | 0.166301 | 4.096774 | 2514325128832720074 | 0.585291 | May 4, 2025 | edited 13 files | committed 1 year ago
-commit | 20698c707818ab4e | -302 | -177 | 11.971507 | 10.000000 | 0.165479 | 4.193548 | 2801913229280967846 | 0.000000 | May 7, 2025 | no files changed | committed 1 year ago
-commit | 27d96dffefd9b63a | 342 | -75 | 11.925479 | 39.370922 | 0.163562 | 4.419355 | 5100944507121367527 | 0.979031 | May 14, 2025 | edited 28 files | committed 1 year ago
-commit | 1ce26556473aaa40 | 170 | -231 | 11.925479 | 34.496635 | 0.163562 | 4.419355 | -4771930647151796781 | 0.816554 | May 14, 2025 | edited 21 files | committed 1 year ago
-commit | e4c9bd665ba0b141 | -350 | -31 | 11.892603 | 32.100893 | 0.162192 | 4.580645 | -5795678522348288970 | 0.736696 | May 19, 2025 | edited 18 files | committed 1 year ago
-commit | cba7e497b33e9520 | -190 | 35 | 11.833425 | 34.496635 | 0.159726 | 4.870968 | 7578993070504873254 | 0.816554 | May 28, 2025 | edited 21 files | committed 1 year ago
-commit | 5de03343ef5e9bf8 | -108 | 19 | 11.787397 | 38.726685 | 0.157808 | 5.100000 | -1783599967147016020 | 0.957556 | Jun 4, 2025 | edited 27 files | committed 1 year ago
-commit | 99db6c9ecc4dedc1 | -310 | -283 | 11.728219 | 23.272025 | 0.155342 | 5.400000 | 8779187172198792891 | 0.442401 | Jun 13, 2025 | edited 9 files | committed 1 year ago
-commit | 54fed91a0ac71b45 | -4 | -437 | 11.721644 | 25.501196 | 0.155068 | 5.433333 | -1380076223718619839 | 0.516707 | Jun 14, 2025 | edited 11 files | committed 1 year ago
-commit | 5de3da69de37145f | -242 | -443 | 11.675616 | 20.839934 | 0.153151 | 5.666667 | 1862164621433990749 | 0.361331 | Jun 21, 2025 | edited 7 files | committed 1 year ago
-commit | 3e8fdeda71ba358f | 26 | -259 | 11.675616 | 31.252105 | 0.153151 | 5.666667 | -6667308993924886738 | 0.708403 | Jun 21, 2025 | edited 17 files | committed 1 year ago
-commit | 5798fbd4cff7f95f | -186 | -119 | 11.669041 | 16.718782 | 0.152877 | 5.700000 | -8395078624972717908 | 0.223959 | Jun 22, 2025 | edited 4 files | committed 1 year ago
-commit | 83d67615fa034d36 | 288 | -391 | 11.603288 | 26.549744 | 0.150137 | 6.032258 | 6235686383393998696 | 0.551658 | Jul 2, 2025 | edited 12 files | committed 1 year ago
-commit | c86604ec4e41f538 | -66 | -619 | 11.583562 | 36.695235 | 0.149315 | 6.129032 | -949438200015942400 | 0.889841 | Jul 5, 2025 | edited 24 files | committed 1 year ago
-commit | 5f587e7360d35671 | -244 | -259 | 11.583562 | 11.844494 | 0.149315 | 6.129032 | -3982093632007191831 | 0.061483 | Jul 5, 2025 | edited 1 file | committed 1 year ago
-commit | 3cab2e4f1bb4f2da | -32 | -581 | 11.530959 | 34.496635 | 0.147123 | 6.387097 | -7349287115414346423 | 0.816554 | Jul 13, 2025 | edited 21 files | committed 1 year ago
-commit | f480c4db72b9c658 | -252 | -709 | 11.524384 | 29.469140 | 0.146849 | 6.419355 | 8062872076116591556 | 0.648971 | Jul 14, 2025 | edited 15 files | committed 1 year ago
-commit | 414c7f8867fdb8d5 | 172 | -429 | 11.511233 | 13.569904 | 0.146301 | 6.483871 | 8106973642069627880 | 0.118997 | Jul 16, 2025 | edited 2 files | committed 1 year ago
-commit | 692c5bd3cc0612f3 | 216 | -241 | 11.452055 | 28.530989 | 0.143836 | 6.774194 | 3138919844015852075 | 0.617700 | Jul 25, 2025 | edited 14 files | committed 1 year ago
-commit | bf0673e81eb52e5e | -102 | -637 | 11.445479 | 35.982271 | 0.143562 | 6.806452 | -8739081533694242806 | 0.866076 | Jul 26, 2025 | edited 23 files | committed 1 year ago
-commit | 54ca62f10d0af266 | -8 | -471 | 11.425753 | 35.249771 | 0.142740 | 6.903226 | -5169556929165764548 | 0.841659 | Jul 29, 2025 | edited 22 files | committed 1 year ago
-commit | 4a058ef18b0f7dbb | -192 | -73 | 11.373151 | 28.530989 | 0.140548 | 7.161290 | -3419626502976204834 | 0.617700 | Aug 6, 2025 | edited 14 files | committed 1 year ago
-commit | 18e359a973b59c3b | -542 | -343 | 11.346849 | 37.389678 | 0.139452 | 7.290323 | 5908843758344854720 | 0.912989 | Aug 10, 2025 | edited 25 files | committed 1 year ago
-commit | ed65072039ea0e40 | 70 | -19 | 11.346849 | 40.000000 | 0.139452 | 7.290323 | -9015621314373410275 | 1.000000 | Aug 10, 2025 | edited 29 files | committed 1 year ago
-commit | 620b49f0edf3bd03 | -256 | -259 | 11.281096 | 10.000000 | 0.136712 | 7.612903 | 4405436436898976501 | 0.000000 | Aug 20, 2025 | no files changed | committed 1 year ago
-commit | 452dbae81b280393 | 36 | -421 | 11.241644 | 32.923560 | 0.135068 | 7.806452 | 552400820382487136 | 0.764119 | Aug 26, 2025 | edited 19 files | committed 1 year ago
-commit | 83b544b97c885105 | -192 | -301 | 11.175890 | 35.982271 | 0.132329 | 8.133333 | -6570147873162910823 | 0.866076 | Sep 5, 2025 | edited 23 files | committed 1 year ago
-commit | 6478374f4dc3914e | -320 | -11 | 11.162740 | 23.272025 | 0.131781 | 8.200000 | -4100997599039447451 | 0.442401 | Sep 7, 2025 | edited 9 files | committed 1 year ago
-commit | 2ec01b94a14585c2 | 186 | -35 | 11.156164 | 25.501196 | 0.131507 | 8.233333 | 2326216068923380464 | 0.516707 | Sep 8, 2025 | edited 11 files | committed 1 year ago
-commit | 6eb798a0aaed4dac | 410 | -129 | 11.123288 | 20.839934 | 0.130137 | 8.400000 | 6053071320739494058 | 0.361331 | Sep 13, 2025 | edited 7 files | committed 1 year ago
-commit | 3511757d4a742747 | -22 | -145 | 11.110137 | 13.569904 | 0.129589 | 8.466667 | 7617691993626885958 | 0.118997 | Sep 15, 2025 | edited 2 files | committed 1 year ago
-commit | 90705459de7bece4 | -306 | -253 | 11.110137 | 23.272025 | 0.129589 | 8.466667 | 8593669116687120275 | 0.442401 | Sep 15, 2025 | edited 9 files | committed 1 year ago
-commit | 8ac5362ef9fbe499 | -156 | 3 | 11.090411 | 37.389678 | 0.128767 | 8.566667 | -8656136194235773546 | 0.912989 | Sep 18, 2025 | edited 25 files | committed 1 year ago
-commit | 9e07e7ade37178c2 | 0 | 67 | 11.057534 | 22.083626 | 0.127397 | 8.733333 | 6788653345076666759 | 0.402788 | Sep 23, 2025 | edited 8 files | committed 1 year ago
-commit | 1b952feee0c98ce9 | -460 | -483 | 11.018082 | 26.549744 | 0.125753 | 8.933333 | -7557412897458213880 | 0.551658 | Sep 29, 2025 | edited 12 files | committed 1 year ago
-commit | 1b6f84e66f44e5c7 | -112 | -245 | 10.972055 | 16.718782 | 0.123836 | 9.161290 | -5209659122101226743 | 0.223959 | Oct 6, 2025 | edited 4 files | committed 1 year ago
-commit | 73e6ac7aa4672d72 | -260 | 13 | 10.932603 | 37.389678 | 0.122192 | 9.354839 | -6139550262539912639 | 0.912989 | Oct 12, 2025 | edited 25 files | committed 1 year ago
-commit | 705e4c83fdc48e73 | -352 | -283 | 10.932603 | 23.272025 | 0.122192 | 9.354839 | -489167800216841070 | 0.442401 | Oct 12, 2025 | edited 9 files | committed 1 year ago
-commit | 3999b636a8dde136 | -32 | -543 | 10.932603 | 32.100893 | 0.122192 | 9.354839 | -8498611099830016374 | 0.736696 | Oct 12, 2025 | edited 18 files | committed 1 year ago
-commit | cf8d3a8ca3975571 | -88 | -243 | 10.886575 | 27.558716 | 0.120274 | 9.580645 | 2411295261752307609 | 0.585291 | Oct 19, 2025 | edited 13 files | committed 1 year ago
-commit | b3d51fd88f0282ae | -558 | -373 | 10.873425 | 28.530989 | 0.119726 | 9.645161 | -7855703989143306784 | 0.617700 | Oct 21, 2025 | edited 14 files | committed 1 year ago
-commit | 52371083a2366c1f | -56 | -305 | 10.833973 | 32.100893 | 0.118082 | 9.838710 | 5806741487668498360 | 0.736696 | Oct 27, 2025 | edited 18 files | committed 1 year ago
-commit | ad3d5e1643498c76 | -136 | -659 | 10.807671 | 15.190677 | 0.116986 | 9.967742 | 6242726492092122238 | 0.173023 | Oct 31, 2025 | edited 3 files | committed 1 year ago
-commit | e0298d738bb7fded | -94 | -295 | 10.768219 | 22.083626 | 0.115342 | 10.166667 | -6793927166980185827 | 0.402788 | Nov 6, 2025 | edited 8 files | committed 1 year ago
-commit | b07b5844dabbd2b1 | -312 | -323 | 10.709041 | 32.100893 | 0.112877 | 10.466667 | -3108930724094362275 | 0.736696 | Nov 15, 2025 | edited 18 files | committed 1 year ago
-commit | 78f032dc345e75ae | -288 | -415 | 10.709041 | 32.923560 | 0.112877 | 10.466667 | -2965345248095867453 | 0.764119 | Nov 15, 2025 | edited 19 files | committed 1 year ago
-commit | 712a037c3edcd70f | -286 | -263 | 10.656438 | 10.000000 | 0.110685 | 10.733333 | -2619016302558833543 | 0.000000 | Nov 23, 2025 | no files changed | committed 1 year ago
-commit | 4840b52e46aaf8ad | 254 | -395 | 10.564384 | 35.982271 | 0.106849 | 11.193548 | -8172804459715389660 | 0.866076 | Dec 7, 2025 | edited 23 files | committed 1 year ago
-commit | 4177226e7f54cd28 | -80 | -19 | 10.564384 | 29.469140 | 0.106849 | 11.193548 | -8807459660194550744 | 0.648971 | Dec 7, 2025 | edited 15 files | committed 1 year ago
-commit | 92c4712f27869130 | -362 | -67 | 10.505205 | 39.370922 | 0.104384 | 11.483871 | -938370898338114857 | 0.979031 | Dec 16, 2025 | edited 28 files | committed 1 year ago
-commit | 73e6519b1bff04a5 | -378 | -631 | 10.465753 | 34.496635 | 0.102740 | 11.677419 | -7298452206558214142 | 0.816554 | Dec 22, 2025 | edited 21 files | committed 1 year ago
-commit | 58c256472506f073 | -148 | -627 | 10.406575 | 35.249771 | 0.100274 | 11.967742 | -2809953639227132436 | 0.841659 | Dec 31, 2025 | edited 22 files | committed 1 year ago
-commit | 241d30fc0ef36b9e | -378 | -287 | 10.406575 | 13.569904 | 0.100274 | 11.967742 | 9159557189757198384 | 0.118997 | Dec 31, 2025 | edited 2 files | committed 1 year ago
-commit | 080d001d41aff0a2 | 52 | -151 | 10.386849 | 30.375483 | 0.099452 | 0.064516 | 3613781774600884211 | 0.679183 | Jan 3, 2026 | edited 16 files | committed 11 months ago
-commit | 7a5b885039922b8a | -468 | -517 | 10.386849 | 40.000000 | 0.099452 | 0.064516 | -8935355991275674735 | 1.000000 | Jan 3, 2026 | edited 29 files | committed 11 months ago
-commit | 1e8fde3e21f414ea | 24 | -301 | 10.334247 | 27.558716 | 0.097260 | 0.322581 | -8675661433609330200 | 0.585291 | Jan 11, 2026 | edited 13 files | committed 11 months ago
-commit | b5268c166027334f | 296 | -81 | 10.268493 | 38.726685 | 0.094521 | 0.645161 | -9031340591354149953 | 0.957556 | Jan 21, 2026 | edited 27 files | committed 11 months ago
-commit | 5053b1c0cadfbd9f | -80 | -53 | 10.255342 | 19.535550 | 0.093973 | 0.709677 | -3856936231656693781 | 0.317852 | Jan 23, 2026 | edited 6 files | committed 11 months ago
-commit | 1352df9ffa06c400 | -116 | -435 | 10.255342 | 18.164246 | 0.093973 | 0.709677 | -6683241837883382393 | 0.272142 | Jan 23, 2026 | edited 5 files | committed 11 months ago
-commit | 31f2c12718c78804 | -52 | -337 | 10.255342 | 10.000000 | 0.093973 | 0.709677 | -8578709711770747261 | 0.000000 | Jan 23, 2026 | no files changed | committed 11 months ago
-commit | 56e8b686c02fe182 | -404 | -601 | 10.209315 | 25.501196 | 0.092055 | 0.935484 | -4700485250425857484 | 0.516707 | Jan 30, 2026 | edited 11 files | committed 11 months ago
-commit | 3c0ee7604175f1f6 | -432 | -531 | 10.150137 | 32.100893 | 0.089589 | 1.250000 | -1149566266271068946 | 0.736696 | Feb 8, 2026 | edited 18 files | committed 10 months ago
-commit | c88d0612c7be7c63 | -20 | -87 | 10.117260 | 23.272025 | 0.088219 | 1.428571 | -8115354061208252145 | 0.442401 | Feb 13, 2026 | edited 9 files | committed 10 months ago
-commit | 4790413f8c3d4536 | -150 | -441 | 10.051507 | 26.549744 | 0.085479 | 1.785714 | 1434993377350920017 | 0.551658 | Feb 23, 2026 | edited 12 files | committed 10 months ago
-commit | f0561e76b3232f2c | 414 | -227 | 10.031781 | 30.375483 | 0.084658 | 1.892857 | -8864758873589702564 | 0.679183 | Feb 26, 2026 | edited 16 files | committed 10 months ago
-commit | a3fe9197dfa41b52 | -352 | -105 | 10.031781 | 33.721666 | 0.084658 | 1.892857 | 4155386817899528465 | 0.790722 | Feb 26, 2026 | edited 20 files | committed 10 months ago
-commit | 162854acccbab302 | 56 | -67 | 10.031781 | 35.249771 | 0.084658 | 1.892857 | -774768018093342299 | 0.841659 | Feb 26, 2026 | edited 22 files | committed 10 months ago
-commit | b5fb19d0b0fad57d | 62 | -385 | 9.966027 | 32.923560 | 0.081918 | 2.225806 | 3855204991955569649 | 0.764119 | Mar 8, 2026 | edited 19 files | committed 9 months ago
-commit | 906d5ff21d8d9dda | 382 | -87 | 9.959452 | 24.409837 | 0.081644 | 2.258065 | 6730113084133107504 | 0.480328 | Mar 9, 2026 | edited 10 files | committed 9 months ago
-commit | 3d5868439a8cb9b3 | -330 | -71 | 9.959452 | 20.839934 | 0.081644 | 2.258065 | -7306381145554657769 | 0.361331 | Mar 9, 2026 | edited 7 files | committed 9 months ago
-commit | f221bfad3cefc084 | 274 | -361 | 9.926575 | 24.409837 | 0.080274 | 2.419355 | 8679848525434782803 | 0.480328 | Mar 14, 2026 | edited 10 files | committed 9 months ago
-commit | 8122be676126f7cd | -298 | -3 | 9.814795 | 22.083626 | 0.075616 | 2.967742 | -430807579809125067 | 0.402788 | Mar 31, 2026 | edited 8 files | committed 9 months ago
-commit | a1ff42e44b2d37b4 | -320 | -45 | 9.781918 | 29.469140 | 0.074247 | 3.133333 | 3563129907328870458 | 0.648971 | Apr 5, 2026 | edited 15 files | committed 8 months ago
-commit | e80fdef883c62b05 | 176 | -361 | 9.762192 | 24.409837 | 0.073425 | 3.233333 | 4402014668700664358 | 0.480328 | Apr 8, 2026 | edited 10 files | committed 8 months ago
-commit | 48be23ee98c6321d | 106 | -349 | 9.729315 | 16.718782 | 0.072055 | 3.400000 | -6584321467669145997 | 0.223959 | Apr 13, 2026 | edited 4 files | committed 8 months ago
-commit | 9a3226a5a381fe09 | -334 | -217 | 9.683288 | 16.718782 | 0.070137 | 3.633333 | -1490402917090749351 | 0.223959 | Apr 20, 2026 | edited 4 files | committed 8 months ago
-commit | 9293d5fd456b3a4d | -312 | -539 | 9.683288 | 33.721666 | 0.070137 | 3.633333 | 6902723134206322612 | 0.790722 | Apr 20, 2026 | edited 20 files | committed 8 months ago
-commit | d4165db3e7ee32e8 | -8 | -379 | 9.663562 | 27.558716 | 0.069315 | 3.733333 | 4750121713406240448 | 0.585291 | Apr 23, 2026 | edited 13 files | committed 8 months ago
-commit | 7163f2c7d2910af5 | -56 | -127 | 9.643836 | 10.000000 | 0.068493 | 3.833333 | 4850813853684362180 | 0.000000 | Apr 26, 2026 | no files changed | committed 8 months ago
-commit | 741b0fa65a04fa7a | 192 | -425 | 9.643836 | 24.409837 | 0.068493 | 3.833333 | -5876997969778386059 | 0.480328 | Apr 26, 2026 | edited 10 files | committed 8 months ago
-commit | 3b0390eccefaff05 | 30 | -119 | 9.597808 | 38.066539 | 0.066575 | 4.064516 | -5389068388121066064 | 0.935551 | May 3, 2026 | edited 26 files | committed 7 months ago
-commit | 9dc34f4598fee39c | 64 | -97 | 9.564932 | 23.272025 | 0.065205 | 4.225806 | -7280885743368848053 | 0.442401 | May 8, 2026 | edited 9 files | committed 7 months ago
-commit | d2c59f0cb12bbe05 | 174 | -411 | 9.499178 | 19.535550 | 0.062466 | 4.548387 | 6201800572127075854 | 0.317852 | May 18, 2026 | edited 6 files | committed 7 months ago
-commit | e68e3b0122c3eaf2 | -294 | -23 | 9.440000 | 16.718782 | 0.060000 | 4.838710 | -6463227072325176883 | 0.223959 | May 27, 2026 | edited 4 files | committed 7 months ago
-commit | f170844766e966cb | -48 | 9 | 9.413699 | 35.982271 | 0.058904 | 4.967742 | -884085050334792579 | 0.866076 | May 31, 2026 | edited 23 files | committed 7 months ago
-commit | 0c6e2d3018318b72 | 20 | -155 | 9.361096 | 18.164246 | 0.056712 | 5.233333 | -6487859773799893886 | 0.272142 | Jun 8, 2026 | edited 5 files | committed 6 months ago
-commit | c395632fd791145c | -100 | -593 | 9.361096 | 29.469140 | 0.056712 | 5.233333 | -5258292728874850912 | 0.648971 | Jun 8, 2026 | edited 15 files | committed 6 months ago
-commit | 618883aa7d873bf6 | 112 | -453 | 9.347945 | 39.370922 | 0.056164 | 5.300000 | 112469499768428040 | 0.979031 | Jun 10, 2026 | edited 28 files | committed 6 months ago
-commit | 0e3cfad198282790 | -288 | -655 | 9.295342 | 30.375483 | 0.053973 | 5.566667 | -4953913013256959083 | 0.679183 | Jun 18, 2026 | edited 16 files | committed 6 months ago
-commit | 6cde016fce4f90d4 | -42 | -501 | 9.295342 | 35.249771 | 0.053973 | 5.566667 | -2603429276593333471 | 0.841659 | Jun 18, 2026 | edited 22 files | committed 6 months ago
-commit | 1e8100fb45d9eca0 | -72 | -561 | 9.295342 | 34.496635 | 0.053973 | 5.566667 | 3555108069484431923 | 0.816554 | Jun 18, 2026 | edited 21 files | committed 6 months ago
-commit | 70b87a45f5af89a0 | -106 | -563 | 9.229589 | 28.530989 | 0.051233 | 5.900000 | -6981083881143768603 | 0.617700 | Jun 28, 2026 | edited 14 files | committed 6 months ago
-commit | 99d32f5ce026e754 | -24 | -195 | 9.196712 | 32.100893 | 0.049863 | 6.064516 | 8553242004223418424 | 0.736696 | Jul 3, 2026 | edited 18 files | committed 5 months ago
-commit | b8c67703f43198b8 | -290 | -459 | 9.196712 | 33.721666 | 0.049863 | 6.064516 | 8657592066515677716 | 0.790722 | Jul 3, 2026 | edited 20 files | committed 5 months ago
-commit | 3af55e72a95c8f01 | -294 | -55 | 9.196712 | 10.000000 | 0.049863 | 6.064516 | 4328048091271860292 | 0.000000 | Jul 3, 2026 | no files changed | committed 5 months ago
-commit | 8d2c83a343e21736 | -20 | -119 | 9.176986 | 22.083626 | 0.049041 | 6.161290 | -4730473338673178490 | 0.402788 | Jul 6, 2026 | edited 8 files | committed 5 months ago
-commit | 8f9cb7151973530c | 26 | 41 | 9.144110 | 35.249771 | 0.047671 | 6.322581 | 2495677545652129613 | 0.841659 | Jul 11, 2026 | edited 22 files | committed 5 months ago
-commit | 565122e5b1c66c5d | 312 | -319 | 9.111233 | 32.923560 | 0.046301 | 6.483871 | -2886422796233572302 | 0.764119 | Jul 16, 2026 | edited 19 files | committed 5 months ago
-commit | a96000fc7bd89dc1 | -66 | -215 | 9.104658 | 40.000000 | 0.046027 | 6.516129 | -7058298868586146994 | 1.000000 | Jul 17, 2026 | edited 29 files | committed 5 months ago
-commit | 8c9fa999be2e522e | -192 | -13 | 9.038904 | 39.370922 | 0.043288 | 6.838710 | 2952828396193941405 | 0.979031 | Jul 27, 2026 | edited 28 files | committed 5 months ago
-commit | 8a24b38d70bfbfc8 | 158 | -187 | 9.012603 | 22.083626 | 0.042192 | 6.967742 | -5673306748789802875 | 0.402788 | Jul 31, 2026 | edited 8 files | committed 5 months ago
-commit | 20c0be6032cc299b | -364 | -223 | 8.940274 | 40.000000 | 0.039178 | 7.322581 | 7213399944042446078 | 1.000000 | Aug 11, 2026 | edited 29 files | committed 4 months ago
-commit | 97227b7c507db912 | 256 | -243 | 8.894247 | 33.721666 | 0.037260 | 7.548387 | 3242332245762222748 | 0.790722 | Aug 18, 2026 | edited 20 files | committed 4 months ago
-commit | 615a2a6519f0d2fb | -150 | -311 | 8.828493 | 28.530989 | 0.034521 | 7.870968 | -4068429702879377672 | 0.617700 | Aug 28, 2026 | edited 14 files | committed 4 months ago
-commit | 961d845e69fa1faa | -98 | -91 | 8.808767 | 27.558716 | 0.033699 | 7.967742 | -878592695595014154 | 0.585291 | Aug 31, 2026 | edited 13 files | committed 4 months ago
-commit | 0c3d5c5a6494018e | -288 | -275 | 8.802192 | 11.844494 | 0.033425 | 8.000000 | -6665684547590659348 | 0.061483 | Sep 1, 2026 | edited 1 file | committed 4 months ago
-commit | 7145cab58fbe93f8 | -108 | -215 | 8.736438 | 39.370922 | 0.030685 | 8.333333 | -5553197235997659920 | 0.979031 | Sep 11, 2026 | edited 28 files | committed 3 months ago
-commit | dfa41087608eb579 | -372 | -151 | 8.690411 | 38.066539 | 0.028767 | 8.566667 | 7404700635638014966 | 0.935551 | Sep 18, 2026 | edited 26 files | committed 3 months ago
-commit | 65e493173f34a75d | -24 | -49 | 8.637808 | 32.923560 | 0.026575 | 8.833333 | -8519426432924052818 | 0.764119 | Sep 26, 2026 | edited 19 files | committed 3 months ago
-commit | b38f951b003fb2e5 | -150 | -681 | 8.578630 | 34.496635 | 0.024110 | 9.129032 | 7993940692269807494 | 0.816554 | Oct 5, 2026 | edited 21 files | committed 2 months ago
-commit | b3b692183cc390a1 | 302 | -233 | 8.565479 | 39.370922 | 0.023562 | 9.193548 | -403602994362688141 | 0.979031 | Oct 7, 2026 | edited 28 files | committed 2 months ago
-commit | 1ffb51b6635b0734 | -200 | -97 | 8.512877 | 10.000000 | 0.021370 | 9.451613 | 3967984491613889018 | 0.000000 | Oct 15, 2026 | no files changed | committed 2 months ago
-commit | 8185e3866924efa7 | -38 | -449 | 8.512877 | 36.695235 | 0.021370 | 9.451613 | 898802016342022853 | 0.889841 | Oct 15, 2026 | edited 24 files | committed 2 months ago
-commit | 2d01727170336101 | 348 | -295 | 8.466849 | 18.164246 | 0.019452 | 9.677419 | -6763505467911908380 | 0.272142 | Oct 22, 2026 | edited 5 files | committed 2 months ago
-commit | 9b3885c0a02e8c4a | -310 | -501 | 8.466849 | 38.726685 | 0.019452 | 9.677419 | 4014681829438200601 | 0.957556 | Oct 22, 2026 | edited 27 files | committed 2 months ago
-commit | c1a8125fc44d4ad5 | -8 | -331 | 8.447123 | 40.000000 | 0.018630 | 9.774194 | -5253527507896702019 | 1.000000 | Oct 25, 2026 | edited 29 files | committed 2 months ago
-commit | 54d191e088170687 | -294 | -39 | 8.414247 | 11.844494 | 0.017260 | 9.935484 | -37701488933535903 | 0.061483 | Oct 30, 2026 | edited 1 file | committed 2 months ago
-commit | 94cafb63667bd0d3 | -74 | -481 | 8.374795 | 38.066539 | 0.015616 | 10.133333 | 102245192551988895 | 0.935551 | Nov 5, 2026 | edited 26 files | committed 1 month ago
-commit | 83eb559409fd67af | -306 | -69 | 8.361644 | 24.409837 | 0.015068 | 10.200000 | -8528008564886582969 | 0.480328 | Nov 7, 2026 | edited 10 files | committed 1 month ago
-commit | 0f68630d0d5423eb | 194 | -261 | 8.341918 | 16.718782 | 0.014247 | 10.300000 | -3095475136163038431 | 0.223959 | Nov 10, 2026 | edited 4 files | committed 1 month ago
-commit | d57f56bd3c662e07 | 206 | -387 | 8.315616 | 37.389678 | 0.013151 | 10.433333 | 5185538134026288596 | 0.912989 | Nov 14, 2026 | edited 25 files | committed 1 month ago
-commit | 5b6cb1157e9ba147 | -284 | -691 | 8.249863 | 39.370922 | 0.010411 | 10.766667 | -2495205670566496578 | 0.979031 | Nov 24, 2026 | edited 28 files | committed 1 month ago
-commit | 02490a78243b4e1a | 322 | -109 | 8.243288 | 34.496635 | 0.010137 | 10.800000 | 8349948691021119218 | 0.816554 | Nov 25, 2026 | edited 21 files | committed 1 month ago
-commit | 5498f675f75e71e1 | -398 | -563 | 8.243288 | 33.721666 | 0.010137 | 10.800000 | 8132128317352789978 | 0.790722 | Nov 25, 2026 | edited 20 files | committed 1 month ago
-commit | cdf01999d89b544d | -56 | -103 | 8.197260 | 35.249771 | 0.008219 | 11.032258 | -5036407939111656666 | 0.841659 | Dec 2, 2026 | edited 22 files | committed 30 days ago
-commit | 9b6be832ee75d976 | -132 | -589 | 8.177534 | 18.164246 | 0.007397 | 11.129032 | 813266304940869888 | 0.272142 | Dec 5, 2026 | edited 5 files | committed 27 days ago
-commit | ac307f995fcaaa10 | 300 | -129 | 8.138082 | 16.718782 | 0.005753 | 11.322581 | 1602172415691154083 | 0.223959 | Dec 11, 2026 | edited 4 files | committed 21 days ago
-commit | e5c29d2cf2dd5d57 | -20 | 45 | 8.085479 | 35.249771 | 0.003562 | 11.580645 | 6723040638052096223 | 0.841659 | Dec 19, 2026 | edited 22 files | committed 13 days ago
-commit | ac0adf4f253f5edc | -74 | -331 | 8.052603 | 28.530989 | 0.002192 | 11.741935 | 4981785591341757043 | 0.617700 | Dec 24, 2026 | edited 14 files | committed 8 days ago
+commit | 63941453b15dbc41 | 312 | -392 | 13.280000 | 40.000000 | 0.220000 | 9.612903 | 4009235837145272892 | 1.000000 | Oct 20, 2024 | edited 29 files | committed 2 years ago
+commit | 189dc614e49350be | -118 | -294 | 13.233973 | 19.535550 | 0.218082 | 9.838710 | 4315010155483533750 | 0.317852 | Oct 27, 2024 | edited 6 files | committed 2 years ago
+commit | 6a01bcc9b19be4d5 | 184 | -154 | 13.207671 | 29.469140 | 0.216986 | 9.967742 | -3497772076223591422 | 0.648971 | Oct 31, 2024 | edited 15 files | committed 2 years ago
+commit | 3ac1233ecc34dc4d | 138 | -500 | 13.207671 | 40.000000 | 0.216986 | 9.967742 | 1594465344737779334 | 1.000000 | Oct 31, 2024 | edited 29 files | committed 2 years ago
+commit | c77db9c881a7fade | 202 | -468 | 13.194521 | 40.000000 | 0.216438 | 10.033333 | 5007368229759406335 | 1.000000 | Nov 2, 2024 | edited 29 files | committed 2 years ago
+commit | 295d86955cd99f67 | -140 | -136 | 13.161644 | 11.844494 | 0.215068 | 10.200000 | -582849795241025048 | 0.061483 | Nov 7, 2024 | edited 1 file | committed 2 years ago
+commit | aa6c6d0b1abaf9ff | 344 | -276 | 13.161644 | 20.839934 | 0.215068 | 10.200000 | 3063041605521832662 | 0.361331 | Nov 7, 2024 | edited 7 files | committed 2 years ago
+commit | 48a6ebcd58d64102 | -406 | -292 | 13.115616 | 29.469140 | 0.213151 | 10.433333 | 7099258700709765810 | 0.648971 | Nov 14, 2024 | edited 15 files | committed 2 years ago
+commit | 1eba08133b8927ec | 268 | -416 | 13.049863 | 37.389678 | 0.210411 | 10.766667 | -3006174439521005897 | 0.912989 | Nov 24, 2024 | edited 25 files | committed 2 years ago
+commit | 88e7de02fac94622 | 402 | -90 | 12.997260 | 10.000000 | 0.208219 | 11.032258 | -1133576696271366225 | 0.000000 | Dec 2, 2024 | no files changed | committed 2 years ago
+commit | e9aa22797fad9d47 | -306 | -180 | 12.970959 | 18.164246 | 0.207123 | 11.161290 | -2800933946922417091 | 0.272142 | Dec 6, 2024 | edited 5 files | committed 2 years ago
+commit | 07bd6af5fbd73bac | 24 | -372 | 12.970959 | 20.839934 | 0.207123 | 11.161290 | 6572534864013543754 | 0.361331 | Dec 6, 2024 | edited 7 files | committed 2 years ago
+commit | 32dea4ec90b69851 | -330 | -692 | 12.951233 | 28.530989 | 0.206301 | 11.258065 | 1784200030944796126 | 0.617700 | Dec 9, 2024 | edited 14 files | committed 2 years ago
+commit | 844a6ba8c3fa4ff0 | -554 | -436 | 12.918356 | 33.721666 | 0.204932 | 11.419355 | -6046292789580030406 | 0.790722 | Dec 14, 2024 | edited 20 files | committed 2 years ago
+commit | 9d05a95d1cde962a | 186 | -188 | 12.918356 | 19.535550 | 0.204932 | 11.419355 | 4484740197688769917 | 0.317852 | Dec 14, 2024 | edited 6 files | committed 2 years ago
+commit | c8e9a107daceecff | -580 | -398 | 12.905205 | 35.249771 | 0.204384 | 11.483871 | 6581212535606311652 | 0.841659 | Dec 16, 2024 | edited 22 files | committed 2 years ago
+commit | e165f1d064b73f93 | 10 | -546 | 12.872329 | 32.923560 | 0.203014 | 11.645161 | -2752509259126465655 | 0.764119 | Dec 21, 2024 | edited 19 files | committed 2 years ago
+commit | e8f73fd321f0e842 | 118 | 8 | 12.819726 | 25.501196 | 0.200822 | 11.903226 | -6586974317102718681 | 0.516707 | Dec 29, 2024 | edited 11 files | committed 2 years ago
+commit | 483c2c07f2c85f14 | -182 | -690 | 12.806575 | 11.844494 | 0.200274 | 11.967742 | 6398456486095914568 | 0.061483 | Dec 31, 2024 | edited 1 file | committed 2 years ago
+commit | 1f48bea94c73aa6a | 150 | -218 | 12.747397 | 10.000000 | 0.197808 | 0.258065 | 5573407950394651633 | 0.000000 | Jan 9, 2025 | no files changed | committed 1 year ago
+commit | 0a42965c89b49c46 | -396 | -192 | 12.688219 | 35.249771 | 0.195342 | 0.548387 | -4374637362182545344 | 0.841659 | Jan 18, 2025 | edited 22 files | committed 1 year ago
+commit | c602e6399f2e7342 | 50 | 52 | 12.648767 | 33.721666 | 0.193699 | 0.741935 | -2939340059581643667 | 0.790722 | Jan 24, 2025 | edited 20 files | committed 1 year ago
+commit | 2cc47fa1bde9f941 | -478 | -540 | 12.635616 | 35.249771 | 0.193151 | 0.806452 | 4378795281591035182 | 0.841659 | Jan 26, 2025 | edited 22 files | committed 1 year ago
+commit | 570a857f58920ae2 | 4 | -508 | 12.622466 | 37.389678 | 0.192603 | 0.870968 | 5848541987863473664 | 0.912989 | Jan 28, 2025 | edited 25 files | committed 1 year ago
+commit | de3c2b4c350ce7ea | 222 | -226 | 12.615890 | 23.272025 | 0.192329 | 0.903226 | 9014515523018074010 | 0.442401 | Jan 29, 2025 | edited 9 files | committed 1 year ago
+commit | 075158fea16d47af | 208 | -44 | 12.615890 | 24.409837 | 0.192329 | 0.903226 | -7195434478165727534 | 0.480328 | Jan 29, 2025 | edited 10 files | committed 1 year ago
+commit | e75a39b196d68553 | -204 | -442 | 12.596164 | 24.409837 | 0.191507 | 1.000000 | -8484395188761443644 | 0.480328 | Feb 1, 2025 | edited 10 files | committed 1 year ago
+commit | 0f310de6899f20d1 | -24 | 70 | 12.596164 | 31.252105 | 0.191507 | 1.000000 | -8185704046410440231 | 0.708403 | Feb 1, 2025 | edited 17 files | committed 1 year ago
+commit | 502411b289931886 | -324 | -658 | 12.596164 | 37.389678 | 0.191507 | 1.000000 | -3779977366951197036 | 0.912989 | Feb 1, 2025 | edited 25 files | committed 1 year ago
+commit | aea3fdc6973e8e4f | -340 | -14 | 12.596164 | 25.501196 | 0.191507 | 1.000000 | 4369425480636284253 | 0.516707 | Feb 1, 2025 | edited 11 files | committed 1 year ago
+commit | 7d41fb741e13c647 | -248 | -620 | 12.543562 | 10.000000 | 0.189315 | 1.285714 | 4924152796487191382 | 0.000000 | Feb 9, 2025 | no files changed | committed 1 year ago
+commit | 5b1a1ba7ec6d69fc | -334 | -254 | 12.497534 | 26.549744 | 0.187397 | 1.535714 | 1765364280101991479 | 0.551658 | Feb 16, 2025 | edited 12 files | committed 1 year ago
+commit | 493534e525481384 | -74 | -664 | 12.497534 | 27.558716 | 0.187397 | 1.535714 | 7675168890208019940 | 0.585291 | Feb 16, 2025 | edited 13 files | committed 1 year ago
+commit | 39280e0d7eb1efaa | -44 | -80 | 12.497534 | 15.190677 | 0.187397 | 1.535714 | 3026400254454315770 | 0.173023 | Feb 16, 2025 | edited 3 files | committed 1 year ago
+commit | 76379ff4bdacaacc | -66 | 54 | 12.477808 | 26.549744 | 0.186575 | 1.642857 | -7874484727523479799 | 0.551658 | Feb 19, 2025 | edited 12 files | committed 1 year ago
+commit | 15525ac5375fbbee | -312 | 28 | 12.477808 | 38.066539 | 0.186575 | 1.642857 | -6625614763800975141 | 0.935551 | Feb 19, 2025 | edited 26 files | committed 1 year ago
+commit | 37e836a7c643715e | -220 | -344 | 12.412055 | 15.190677 | 0.183836 | 2.000000 | -7273230755391293933 | 0.173023 | Mar 1, 2025 | edited 3 files | committed 1 year ago
+commit | c4a787ee65450315 | -582 | -346 | 12.379178 | 38.066539 | 0.182466 | 2.161290 | -3975681204112428748 | 0.935551 | Mar 6, 2025 | edited 26 files | committed 1 year ago
+commit | 370152a6d67173e3 | -132 | -656 | 12.379178 | 19.535550 | 0.182466 | 2.161290 | 2849542842230272052 | 0.317852 | Mar 6, 2025 | edited 6 files | committed 1 year ago
+commit | 3763e9a496ae544b | -52 | -246 | 12.372603 | 15.190677 | 0.182192 | 2.193548 | 4581535006263417373 | 0.173023 | Mar 7, 2025 | edited 3 files | committed 1 year ago
+commit | 79773539f9b4f1e7 | -508 | -428 | 12.372603 | 38.066539 | 0.182192 | 2.193548 | -749692042019325901 | 0.935551 | Mar 7, 2025 | edited 26 files | committed 1 year ago
+commit | 75f82447c654521b | -378 | -608 | 12.372603 | 10.000000 | 0.182192 | 2.193548 | 1428597899041783804 | 0.000000 | Mar 7, 2025 | no files changed | committed 1 year ago
+commit | 7e427622370affbe | 68 | -118 | 12.320000 | 33.721666 | 0.180000 | 2.451613 | 5108847830543433354 | 0.790722 | Mar 15, 2025 | edited 20 files | committed 1 year ago
+commit | 9d9b292263ad1e3f | -104 | -678 | 12.320000 | 34.496635 | 0.180000 | 2.451613 | 238744830571678505 | 0.816554 | Mar 15, 2025 | edited 21 files | committed 1 year ago
+commit | f02c190369ec8be0 | -370 | -274 | 12.267397 | 10.000000 | 0.177808 | 2.709677 | 8631407241307764835 | 0.000000 | Mar 23, 2025 | no files changed | committed 1 year ago
+commit | b8fff0e56b561f04 | 138 | -54 | 12.260822 | 15.190677 | 0.177534 | 2.741935 | -8219301193105543171 | 0.173023 | Mar 24, 2025 | edited 3 files | committed 1 year ago
+commit | 41f74b9c7d4c6247 | -512 | -350 | 12.260822 | 22.083626 | 0.177534 | 2.741935 | -4790679527379073528 | 0.402788 | Mar 24, 2025 | edited 8 files | committed 1 year ago
+commit | e097eeed1c169b1b | 206 | -76 | 12.241096 | 23.272025 | 0.176712 | 2.838710 | -2321666406028419232 | 0.442401 | Mar 27, 2025 | edited 9 files | committed 1 year ago
+commit | 86ab7e2df147ff20 | 176 | -116 | 12.201644 | 33.721666 | 0.175068 | 3.033333 | 6454571733796819314 | 0.790722 | Apr 2, 2025 | edited 20 files | committed 1 year ago
+commit | 38e1ac17c72fcaca | 352 | -334 | 12.188493 | 33.721666 | 0.174521 | 3.100000 | 7491706139666862788 | 0.790722 | Apr 4, 2025 | edited 20 files | committed 1 year ago
+commit | 1531b3d00235f7ef | -338 | -144 | 12.142466 | 26.549744 | 0.172603 | 3.333333 | 197562725875325052 | 0.551658 | Apr 11, 2025 | edited 12 files | committed 1 year ago
+commit | f621e9066850a657 | 68 | -470 | 12.096438 | 38.726685 | 0.170685 | 3.566667 | -7219175327203408508 | 0.957556 | Apr 18, 2025 | edited 27 files | committed 1 year ago
+commit | c69e3b345a2f9511 | -178 | -440 | 12.030685 | 24.409837 | 0.167945 | 3.900000 | -2499403020429208590 | 0.480328 | Apr 28, 2025 | edited 10 files | committed 1 year ago
+commit | 0beb94fc02269a18 | 186 | -356 | 11.997808 | 15.190677 | 0.166575 | 4.064516 | -5411823848134205661 | 0.173023 | May 3, 2025 | edited 3 files | committed 1 year ago
+commit | e904ced2019776eb | 30 | -448 | 11.991233 | 27.558716 | 0.166301 | 4.096774 | 2514325128832720074 | 0.585291 | May 4, 2025 | edited 13 files | committed 1 year ago
+commit | 20698c707818ab4e | -256 | -256 | 11.971507 | 10.000000 | 0.165479 | 4.193548 | 2801913229280967846 | 0.000000 | May 7, 2025 | no files changed | committed 1 year ago
+commit | 27d96dffefd9b63a | 338 | -74 | 11.925479 | 39.370922 | 0.163562 | 4.419355 | 5100944507121367527 | 0.979031 | May 14, 2025 | edited 28 files | committed 1 year ago
+commit | 1ce26556473aaa40 | 156 | -454 | 11.925479 | 34.496635 | 0.163562 | 4.419355 | -4771930647151796781 | 0.816554 | May 14, 2025 | edited 21 files | committed 1 year ago
+commit | e4c9bd665ba0b141 | -356 | -70 | 11.892603 | 32.100893 | 0.162192 | 4.580645 | -5795678522348288970 | 0.736696 | May 19, 2025 | edited 18 files | committed 1 year ago
+commit | cba7e497b33e9520 | -172 | 50 | 11.833425 | 34.496635 | 0.159726 | 4.870968 | 7578993070504873254 | 0.816554 | May 28, 2025 | edited 21 files | committed 1 year ago
+commit | 5de03343ef5e9bf8 | -106 | 36 | 11.787397 | 38.726685 | 0.157808 | 5.100000 | -1783599967147016020 | 0.957556 | Jun 4, 2025 | edited 27 files | committed 1 year ago
+commit | 99db6c9ecc4dedc1 | -310 | -278 | 11.728219 | 23.272025 | 0.155342 | 5.400000 | 8779187172198792891 | 0.442401 | Jun 13, 2025 | edited 9 files | committed 1 year ago
+commit | 54fed91a0ac71b45 | -4 | -436 | 11.721644 | 25.501196 | 0.155068 | 5.433333 | -1380076223718619839 | 0.516707 | Jun 14, 2025 | edited 11 files | committed 1 year ago
+commit | 5de3da69de37145f | -242 | -442 | 11.675616 | 20.839934 | 0.153151 | 5.666667 | 1862164621433990749 | 0.361331 | Jun 21, 2025 | edited 7 files | committed 1 year ago
+commit | 3e8fdeda71ba358f | -80 | -2 | 11.675616 | 31.252105 | 0.153151 | 5.666667 | -6667308993924886738 | 0.708403 | Jun 21, 2025 | edited 17 files | committed 1 year ago
+commit | 5798fbd4cff7f95f | -186 | -118 | 11.669041 | 16.718782 | 0.152877 | 5.700000 | -8395078624972717908 | 0.223959 | Jun 22, 2025 | edited 4 files | committed 1 year ago
+commit | 83d67615fa034d36 | 302 | -358 | 11.603288 | 26.549744 | 0.150137 | 6.032258 | 6235686383393998696 | 0.551658 | Jul 2, 2025 | edited 12 files | committed 1 year ago
+commit | c86604ec4e41f538 | -66 | -614 | 11.583562 | 36.695235 | 0.149315 | 6.129032 | -949438200015942400 | 0.889841 | Jul 5, 2025 | edited 24 files | committed 1 year ago
+commit | 5f587e7360d35671 | -176 | -288 | 11.583562 | 11.844494 | 0.149315 | 6.129032 | -3982093632007191831 | 0.061483 | Jul 5, 2025 | edited 1 file | committed 1 year ago
+commit | 3cab2e4f1bb4f2da | -32 | -578 | 11.530959 | 34.496635 | 0.147123 | 6.387097 | -7349287115414346423 | 0.816554 | Jul 13, 2025 | edited 21 files | committed 1 year ago
+commit | f480c4db72b9c658 | -252 | -706 | 11.524384 | 29.469140 | 0.146849 | 6.419355 | 8062872076116591556 | 0.648971 | Jul 14, 2025 | edited 15 files | committed 1 year ago
+commit | 414c7f8867fdb8d5 | 172 | -366 | 11.511233 | 13.569904 | 0.146301 | 6.483871 | 8106973642069627880 | 0.118997 | Jul 16, 2025 | edited 2 files | committed 1 year ago
+commit | 692c5bd3cc0612f3 | 184 | -234 | 11.452055 | 28.530989 | 0.143836 | 6.774194 | 3138919844015852075 | 0.617700 | Jul 25, 2025 | edited 14 files | committed 1 year ago
+commit | bf0673e81eb52e5e | -102 | -632 | 11.445479 | 35.982271 | 0.143562 | 6.806452 | -8739081533694242806 | 0.866076 | Jul 26, 2025 | edited 23 files | committed 1 year ago
+commit | 54ca62f10d0af266 | -6 | -470 | 11.425753 | 35.249771 | 0.142740 | 6.903226 | -5169556929165764548 | 0.841659 | Jul 29, 2025 | edited 22 files | committed 1 year ago
+commit | 4a058ef18b0f7dbb | -188 | -312 | 11.373151 | 28.530989 | 0.140548 | 7.161290 | -3419626502976204834 | 0.617700 | Aug 6, 2025 | edited 14 files | committed 1 year ago
+commit | 18e359a973b59c3b | -542 | -342 | 11.346849 | 37.389678 | 0.139452 | 7.290323 | 5908843758344854720 | 0.912989 | Aug 10, 2025 | edited 25 files | committed 1 year ago
+commit | ed65072039ea0e40 | 66 | -24 | 11.346849 | 40.000000 | 0.139452 | 7.290323 | -9015621314373410275 | 1.000000 | Aug 10, 2025 | edited 29 files | committed 1 year ago
+commit | 620b49f0edf3bd03 | -200 | -288 | 11.281096 | 10.000000 | 0.136712 | 7.612903 | 4405436436898976501 | 0.000000 | Aug 20, 2025 | no files changed | committed 1 year ago
+commit | 452dbae81b280393 | 30 | -408 | 11.241644 | 32.923560 | 0.135068 | 7.806452 | 552400820382487136 | 0.764119 | Aug 26, 2025 | edited 19 files | committed 1 year ago
+commit | 83b544b97c885105 | 36 | -260 | 11.175890 | 35.982271 | 0.132329 | 8.133333 | -6570147873162910823 | 0.866076 | Sep 5, 2025 | edited 23 files | committed 1 year ago
+commit | 6478374f4dc3914e | -196 | -54 | 11.162740 | 23.272025 | 0.131781 | 8.200000 | -4100997599039447451 | 0.442401 | Sep 7, 2025 | edited 9 files | committed 1 year ago
+commit | 2ec01b94a14585c2 | 184 | -32 | 11.156164 | 25.501196 | 0.131507 | 8.233333 | 2326216068923380464 | 0.516707 | Sep 8, 2025 | edited 11 files | committed 1 year ago
+commit | 6eb798a0aaed4dac | 410 | -130 | 11.123288 | 20.839934 | 0.130137 | 8.400000 | 6053071320739494058 | 0.361331 | Sep 13, 2025 | edited 7 files | committed 1 year ago
+commit | 3511757d4a742747 | -78 | -82 | 11.110137 | 13.569904 | 0.129589 | 8.466667 | 7617691993626885958 | 0.118997 | Sep 15, 2025 | edited 2 files | committed 1 year ago
+commit | 90705459de7bece4 | -306 | -252 | 11.110137 | 23.272025 | 0.129589 | 8.466667 | 8593669116687120275 | 0.442401 | Sep 15, 2025 | edited 9 files | committed 1 year ago
+commit | 8ac5362ef9fbe499 | -212 | 20 | 11.090411 | 37.389678 | 0.128767 | 8.566667 | -8656136194235773546 | 0.912989 | Sep 18, 2025 | edited 25 files | committed 1 year ago
+commit | 9e07e7ade37178c2 | -38 | 6 | 11.057534 | 22.083626 | 0.127397 | 8.733333 | 6788653345076666759 | 0.402788 | Sep 23, 2025 | edited 8 files | committed 1 year ago
+commit | 1b952feee0c98ce9 | -430 | -584 | 11.018082 | 26.549744 | 0.125753 | 8.933333 | -7557412897458213880 | 0.551658 | Sep 29, 2025 | edited 12 files | committed 1 year ago
+commit | 1b6f84e66f44e5c7 | -116 | -242 | 10.972055 | 16.718782 | 0.123836 | 9.161290 | -5209659122101226743 | 0.223959 | Oct 6, 2025 | edited 4 files | committed 1 year ago
+commit | 73e6ac7aa4672d72 | -148 | 10 | 10.932603 | 37.389678 | 0.122192 | 9.354839 | -6139550262539912639 | 0.912989 | Oct 12, 2025 | edited 25 files | committed 1 year ago
+commit | 705e4c83fdc48e73 | -352 | -282 | 10.932603 | 23.272025 | 0.122192 | 9.354839 | -489167800216841070 | 0.442401 | Oct 12, 2025 | edited 9 files | committed 1 year ago
+commit | 3999b636a8dde136 | -32 | -540 | 10.932603 | 32.100893 | 0.122192 | 9.354839 | -8498611099830016374 | 0.736696 | Oct 12, 2025 | edited 18 files | committed 1 year ago
+commit | cf8d3a8ca3975571 | -92 | -242 | 10.886575 | 27.558716 | 0.120274 | 9.580645 | 2411295261752307609 | 0.585291 | Oct 19, 2025 | edited 13 files | committed 1 year ago
+commit | b3d51fd88f0282ae | -558 | -372 | 10.873425 | 28.530989 | 0.119726 | 9.645161 | -7855703989143306784 | 0.617700 | Oct 21, 2025 | edited 14 files | committed 1 year ago
+commit | 52371083a2366c1f | -56 | -304 | 10.833973 | 32.100893 | 0.118082 | 9.838710 | 5806741487668498360 | 0.736696 | Oct 27, 2025 | edited 18 files | committed 1 year ago
+commit | ad3d5e1643498c76 | -280 | -652 | 10.807671 | 15.190677 | 0.116986 | 9.967742 | 6242726492092122238 | 0.173023 | Oct 31, 2025 | edited 3 files | committed 1 year ago
+commit | e0298d738bb7fded | -94 | -294 | 10.768219 | 22.083626 | 0.115342 | 10.166667 | -6793927166980185827 | 0.402788 | Nov 6, 2025 | edited 8 files | committed 1 year ago
+commit | b07b5844dabbd2b1 | -312 | -322 | 10.709041 | 32.100893 | 0.112877 | 10.466667 | -3108930724094362275 | 0.736696 | Nov 15, 2025 | edited 18 files | committed 1 year ago
+commit | 78f032dc345e75ae | -288 | -414 | 10.709041 | 32.923560 | 0.112877 | 10.466667 | -2965345248095867453 | 0.764119 | Nov 15, 2025 | edited 19 files | committed 1 year ago
+commit | 712a037c3edcd70f | -286 | -262 | 10.656438 | 10.000000 | 0.110685 | 10.733333 | -2619016302558833543 | 0.000000 | Nov 23, 2025 | no files changed | committed 1 year ago
+commit | 4840b52e46aaf8ad | 270 | -368 | 10.564384 | 35.982271 | 0.106849 | 11.193548 | -8172804459715389660 | 0.866076 | Dec 7, 2025 | edited 23 files | committed 1 year ago
+commit | 4177226e7f54cd28 | -60 | -28 | 10.564384 | 29.469140 | 0.106849 | 11.193548 | -8807459660194550744 | 0.648971 | Dec 7, 2025 | edited 15 files | committed 1 year ago
+commit | 92c4712f27869130 | -262 | 14 | 10.505205 | 39.370922 | 0.104384 | 11.483871 | -938370898338114857 | 0.979031 | Dec 16, 2025 | edited 28 files | committed 1 year ago
+commit | 73e6519b1bff04a5 | -378 | -638 | 10.465753 | 34.496635 | 0.102740 | 11.677419 | -7298452206558214142 | 0.816554 | Dec 22, 2025 | edited 21 files | committed 1 year ago
+commit | 58c256472506f073 | -148 | -624 | 10.406575 | 35.249771 | 0.100274 | 11.967742 | -2809953639227132436 | 0.841659 | Dec 31, 2025 | edited 22 files | committed 1 year ago
+commit | 241d30fc0ef36b9e | -378 | -286 | 10.406575 | 13.569904 | 0.100274 | 11.967742 | 9159557189757198384 | 0.118997 | Dec 31, 2025 | edited 2 files | committed 1 year ago
+commit | 080d001d41aff0a2 | 52 | -150 | 10.386849 | 30.375483 | 0.099452 | 0.064516 | 3613781774600884211 | 0.679183 | Jan 3, 2026 | edited 16 files | committed 11 months ago
+commit | 7a5b885039922b8a | -466 | -472 | 10.386849 | 40.000000 | 0.099452 | 0.064516 | -8935355991275674735 | 1.000000 | Jan 3, 2026 | edited 29 files | committed 11 months ago
+commit | 1e8fde3e21f414ea | 24 | -300 | 10.334247 | 27.558716 | 0.097260 | 0.322581 | -8675661433609330200 | 0.585291 | Jan 11, 2026 | edited 13 files | committed 11 months ago
+commit | b5268c166027334f | 296 | -86 | 10.268493 | 38.726685 | 0.094521 | 0.645161 | -9031340591354149953 | 0.957556 | Jan 21, 2026 | edited 27 files | committed 11 months ago
+commit | 5053b1c0cadfbd9f | -80 | -54 | 10.255342 | 19.535550 | 0.093973 | 0.709677 | -3856936231656693781 | 0.317852 | Jan 23, 2026 | edited 6 files | committed 11 months ago
+commit | 1352df9ffa06c400 | -116 | -434 | 10.255342 | 18.164246 | 0.093973 | 0.709677 | -6683241837883382393 | 0.272142 | Jan 23, 2026 | edited 5 files | committed 11 months ago
+commit | 31f2c12718c78804 | -52 | -336 | 10.255342 | 10.000000 | 0.093973 | 0.709677 | -8578709711770747261 | 0.000000 | Jan 23, 2026 | no files changed | committed 11 months ago
+commit | 56e8b686c02fe182 | -464 | -508 | 10.209315 | 25.501196 | 0.092055 | 0.935484 | -4700485250425857484 | 0.516707 | Jan 30, 2026 | edited 11 files | committed 11 months ago
+commit | 3c0ee7604175f1f6 | -406 | -604 | 10.150137 | 32.100893 | 0.089589 | 1.250000 | -1149566266271068946 | 0.736696 | Feb 8, 2026 | edited 18 files | committed 10 months ago
+commit | c88d0612c7be7c63 | -20 | -90 | 10.117260 | 23.272025 | 0.088219 | 1.428571 | -8115354061208252145 | 0.442401 | Feb 13, 2026 | edited 9 files | committed 10 months ago
+commit | 4790413f8c3d4536 | -150 | -440 | 10.051507 | 26.549744 | 0.085479 | 1.785714 | 1434993377350920017 | 0.551658 | Feb 23, 2026 | edited 12 files | committed 10 months ago
+commit | f0561e76b3232f2c | 414 | -226 | 10.031781 | 30.375483 | 0.084658 | 1.892857 | -8864758873589702564 | 0.679183 | Feb 26, 2026 | edited 16 files | committed 10 months ago
+commit | a3fe9197dfa41b52 | -350 | -104 | 10.031781 | 33.721666 | 0.084658 | 1.892857 | 4155386817899528465 | 0.790722 | Feb 26, 2026 | edited 20 files | committed 10 months ago
+commit | 162854acccbab302 | 28 | -70 | 10.031781 | 35.249771 | 0.084658 | 1.892857 | -774768018093342299 | 0.841659 | Feb 26, 2026 | edited 22 files | committed 10 months ago
+commit | b5fb19d0b0fad57d | 224 | -426 | 9.966027 | 32.923560 | 0.081918 | 2.225806 | 3855204991955569649 | 0.764119 | Mar 8, 2026 | edited 19 files | committed 9 months ago
+commit | 906d5ff21d8d9dda | 382 | -86 | 9.959452 | 24.409837 | 0.081644 | 2.258065 | 6730113084133107504 | 0.480328 | Mar 9, 2026 | edited 10 files | committed 9 months ago
+commit | 3d5868439a8cb9b3 | -328 | -70 | 9.959452 | 20.839934 | 0.081644 | 2.258065 | -7306381145554657769 | 0.361331 | Mar 9, 2026 | edited 7 files | committed 9 months ago
+commit | f221bfad3cefc084 | 210 | -256 | 9.926575 | 24.409837 | 0.080274 | 2.419355 | 8679848525434782803 | 0.480328 | Mar 14, 2026 | edited 10 files | committed 9 months ago
+commit | 8122be676126f7cd | -308 | -12 | 9.814795 | 22.083626 | 0.075616 | 2.967742 | -430807579809125067 | 0.402788 | Mar 31, 2026 | edited 8 files | committed 9 months ago
+commit | a1ff42e44b2d37b4 | -318 | -44 | 9.781918 | 29.469140 | 0.074247 | 3.133333 | 3563129907328870458 | 0.648971 | Apr 5, 2026 | edited 15 files | committed 8 months ago
+commit | e80fdef883c62b05 | 66 | -390 | 9.762192 | 24.409837 | 0.073425 | 3.233333 | 4402014668700664358 | 0.480328 | Apr 8, 2026 | edited 10 files | committed 8 months ago
+commit | 48be23ee98c6321d | 106 | -350 | 9.729315 | 16.718782 | 0.072055 | 3.400000 | -6584321467669145997 | 0.223959 | Apr 13, 2026 | edited 4 files | committed 8 months ago
+commit | 9a3226a5a381fe09 | -334 | -216 | 9.683288 | 16.718782 | 0.070137 | 3.633333 | -1490402917090749351 | 0.223959 | Apr 20, 2026 | edited 4 files | committed 8 months ago
+commit | 9293d5fd456b3a4d | -434 | -532 | 9.683288 | 33.721666 | 0.070137 | 3.633333 | 6902723134206322612 | 0.790722 | Apr 20, 2026 | edited 20 files | committed 8 months ago
+commit | d4165db3e7ee32e8 | -8 | -378 | 9.663562 | 27.558716 | 0.069315 | 3.733333 | 4750121713406240448 | 0.585291 | Apr 23, 2026 | edited 13 files | committed 8 months ago
+commit | 7163f2c7d2910af5 | -24 | -146 | 9.643836 | 10.000000 | 0.068493 | 3.833333 | 4850813853684362180 | 0.000000 | Apr 26, 2026 | no files changed | committed 8 months ago
+commit | 741b0fa65a04fa7a | 194 | -422 | 9.643836 | 24.409837 | 0.068493 | 3.833333 | -5876997969778386059 | 0.480328 | Apr 26, 2026 | edited 10 files | committed 8 months ago
+commit | 3b0390eccefaff05 | 30 | -118 | 9.597808 | 38.066539 | 0.066575 | 4.064516 | -5389068388121066064 | 0.935551 | May 3, 2026 | edited 26 files | committed 7 months ago
+commit | 9dc34f4598fee39c | 58 | -76 | 9.564932 | 23.272025 | 0.065205 | 4.225806 | -7280885743368848053 | 0.442401 | May 8, 2026 | edited 9 files | committed 7 months ago
+commit | d2c59f0cb12bbe05 | 174 | -410 | 9.499178 | 19.535550 | 0.062466 | 4.548387 | 6201800572127075854 | 0.317852 | May 18, 2026 | edited 6 files | committed 7 months ago
+commit | e68e3b0122c3eaf2 | -290 | -22 | 9.440000 | 16.718782 | 0.060000 | 4.838710 | -6463227072325176883 | 0.223959 | May 27, 2026 | edited 4 files | committed 7 months ago
+commit | f170844766e966cb | 36 | 18 | 9.413699 | 35.982271 | 0.058904 | 4.967742 | -884085050334792579 | 0.866076 | May 31, 2026 | edited 23 files | committed 7 months ago
+commit | 0c6e2d3018318b72 | 20 | -154 | 9.361096 | 18.164246 | 0.056712 | 5.233333 | -6487859773799893886 | 0.272142 | Jun 8, 2026 | edited 5 files | committed 6 months ago
+commit | c395632fd791145c | -100 | -588 | 9.361096 | 29.469140 | 0.056712 | 5.233333 | -5258292728874850912 | 0.648971 | Jun 8, 2026 | edited 15 files | committed 6 months ago
+commit | 618883aa7d873bf6 | 116 | -454 | 9.347945 | 39.370922 | 0.056164 | 5.300000 | 112469499768428040 | 0.979031 | Jun 10, 2026 | edited 28 files | committed 6 months ago
+commit | 0e3cfad198282790 | -288 | -542 | 9.295342 | 30.375483 | 0.053973 | 5.566667 | -4953913013256959083 | 0.679183 | Jun 18, 2026 | edited 16 files | committed 6 months ago
+commit | 6cde016fce4f90d4 | -42 | -498 | 9.295342 | 35.249771 | 0.053973 | 5.566667 | -2603429276593333471 | 0.841659 | Jun 18, 2026 | edited 22 files | committed 6 months ago
+commit | 1e8100fb45d9eca0 | -72 | -558 | 9.295342 | 34.496635 | 0.053973 | 5.566667 | 3555108069484431923 | 0.816554 | Jun 18, 2026 | edited 21 files | committed 6 months ago
+commit | 70b87a45f5af89a0 | -106 | -558 | 9.229589 | 28.530989 | 0.051233 | 5.900000 | -6981083881143768603 | 0.617700 | Jun 28, 2026 | edited 14 files | committed 6 months ago
+commit | 99d32f5ce026e754 | -24 | -194 | 9.196712 | 32.100893 | 0.049863 | 6.064516 | 8553242004223418424 | 0.736696 | Jul 3, 2026 | edited 18 files | committed 5 months ago
+commit | b8c67703f43198b8 | -290 | -458 | 9.196712 | 33.721666 | 0.049863 | 6.064516 | 8657592066515677716 | 0.790722 | Jul 3, 2026 | edited 20 files | committed 5 months ago
+commit | 3af55e72a95c8f01 | -292 | -54 | 9.196712 | 10.000000 | 0.049863 | 6.064516 | 4328048091271860292 | 0.000000 | Jul 3, 2026 | no files changed | committed 5 months ago
+commit | 8d2c83a343e21736 | -20 | -120 | 9.176986 | 22.083626 | 0.049041 | 6.161290 | -4730473338673178490 | 0.402788 | Jul 6, 2026 | edited 8 files | committed 5 months ago
+commit | 8f9cb7151973530c | 14 | 48 | 9.144110 | 35.249771 | 0.047671 | 6.322581 | 2495677545652129613 | 0.841659 | Jul 11, 2026 | edited 22 files | committed 5 months ago
+commit | 565122e5b1c66c5d | 312 | -318 | 9.111233 | 32.923560 | 0.046301 | 6.483871 | -2886422796233572302 | 0.764119 | Jul 16, 2026 | edited 19 files | committed 5 months ago
+commit | a96000fc7bd89dc1 | -68 | -214 | 9.104658 | 40.000000 | 0.046027 | 6.516129 | -7058298868586146994 | 1.000000 | Jul 17, 2026 | edited 29 files | committed 5 months ago
+commit | 8c9fa999be2e522e | -192 | -14 | 9.038904 | 39.370922 | 0.043288 | 6.838710 | 2952828396193941405 | 0.979031 | Jul 27, 2026 | edited 28 files | committed 5 months ago
+commit | 8a24b38d70bfbfc8 | 158 | -186 | 9.012603 | 22.083626 | 0.042192 | 6.967742 | -5673306748789802875 | 0.402788 | Jul 31, 2026 | edited 8 files | committed 5 months ago
+commit | 20c0be6032cc299b | -364 | -222 | 8.940274 | 40.000000 | 0.039178 | 7.322581 | 7213399944042446078 | 1.000000 | Aug 11, 2026 | edited 29 files | committed 4 months ago
+commit | 97227b7c507db912 | 256 | -242 | 8.894247 | 33.721666 | 0.037260 | 7.548387 | 3242332245762222748 | 0.790722 | Aug 18, 2026 | edited 20 files | committed 4 months ago
+commit | 615a2a6519f0d2fb | -150 | -310 | 8.828493 | 28.530989 | 0.034521 | 7.870968 | -4068429702879377672 | 0.617700 | Aug 28, 2026 | edited 14 files | committed 4 months ago
+commit | 961d845e69fa1faa | -98 | -92 | 8.808767 | 27.558716 | 0.033699 | 7.967742 | -878592695595014154 | 0.585291 | Aug 31, 2026 | edited 13 files | committed 4 months ago
+commit | 0c3d5c5a6494018e | -212 | -288 | 8.802192 | 11.844494 | 0.033425 | 8.000000 | -6665684547590659348 | 0.061483 | Sep 1, 2026 | edited 1 file | committed 4 months ago
+commit | 7145cab58fbe93f8 | -110 | -212 | 8.736438 | 39.370922 | 0.030685 | 8.333333 | -5553197235997659920 | 0.979031 | Sep 11, 2026 | edited 28 files | committed 3 months ago
+commit | dfa41087608eb579 | -372 | -150 | 8.690411 | 38.066539 | 0.028767 | 8.566667 | 7404700635638014966 | 0.935551 | Sep 18, 2026 | edited 26 files | committed 3 months ago
+commit | 65e493173f34a75d | -24 | -50 | 8.637808 | 32.923560 | 0.026575 | 8.833333 | -8519426432924052818 | 0.764119 | Sep 26, 2026 | edited 19 files | committed 3 months ago
+commit | b38f951b003fb2e5 | -150 | -678 | 8.578630 | 34.496635 | 0.024110 | 9.129032 | 7993940692269807494 | 0.816554 | Oct 5, 2026 | edited 21 files | committed 2 months ago
+commit | b3b692183cc390a1 | 302 | -232 | 8.565479 | 39.370922 | 0.023562 | 9.193548 | -403602994362688141 | 0.979031 | Oct 7, 2026 | edited 28 files | committed 2 months ago
+commit | 1ffb51b6635b0734 | -202 | -96 | 8.512877 | 10.000000 | 0.021370 | 9.451613 | 3967984491613889018 | 0.000000 | Oct 15, 2026 | no files changed | committed 2 months ago
+commit | 8185e3866924efa7 | -36 | -448 | 8.512877 | 36.695235 | 0.021370 | 9.451613 | 898802016342022853 | 0.889841 | Oct 15, 2026 | edited 24 files | committed 2 months ago
+commit | 2d01727170336101 | 354 | -300 | 8.466849 | 18.164246 | 0.019452 | 9.677419 | -6763505467911908380 | 0.272142 | Oct 22, 2026 | edited 5 files | committed 2 months ago
+commit | 9b3885c0a02e8c4a | -310 | -500 | 8.466849 | 38.726685 | 0.019452 | 9.677419 | 4014681829438200601 | 0.957556 | Oct 22, 2026 | edited 27 files | committed 2 months ago
+commit | c1a8125fc44d4ad5 | -8 | -330 | 8.447123 | 40.000000 | 0.018630 | 9.774194 | -5253527507896702019 | 1.000000 | Oct 25, 2026 | edited 29 files | committed 2 months ago
+commit | 54d191e088170687 | -290 | -38 | 8.414247 | 11.844494 | 0.017260 | 9.935484 | -37701488933535903 | 0.061483 | Oct 30, 2026 | edited 1 file | committed 2 months ago
+commit | 94cafb63667bd0d3 | -74 | -478 | 8.374795 | 38.066539 | 0.015616 | 10.133333 | 102245192551988895 | 0.935551 | Nov 5, 2026 | edited 26 files | committed 1 month ago
+commit | 83eb559409fd67af | -304 | -68 | 8.361644 | 24.409837 | 0.015068 | 10.200000 | -8528008564886582969 | 0.480328 | Nov 7, 2026 | edited 10 files | committed 1 month ago
+commit | 0f68630d0d5423eb | 170 | -262 | 8.341918 | 16.718782 | 0.014247 | 10.300000 | -3095475136163038431 | 0.223959 | Nov 10, 2026 | edited 4 files | committed 1 month ago
+commit | d57f56bd3c662e07 | 206 | -384 | 8.315616 | 37.389678 | 0.013151 | 10.433333 | 5185538134026288596 | 0.912989 | Nov 14, 2026 | edited 25 files | committed 1 month ago
+commit | 5b6cb1157e9ba147 | -284 | -688 | 8.249863 | 39.370922 | 0.010411 | 10.766667 | -2495205670566496578 | 0.979031 | Nov 24, 2026 | edited 28 files | committed 1 month ago
+commit | 02490a78243b4e1a | 326 | -110 | 8.243288 | 34.496635 | 0.010137 | 10.800000 | 8349948691021119218 | 0.816554 | Nov 25, 2026 | edited 21 files | committed 1 month ago
+commit | 5498f675f75e71e1 | -398 | -562 | 8.243288 | 33.721666 | 0.010137 | 10.800000 | 8132128317352789978 | 0.790722 | Nov 25, 2026 | edited 20 files | committed 1 month ago
+commit | cdf01999d89b544d | -56 | -106 | 8.197260 | 35.249771 | 0.008219 | 11.032258 | -5036407939111656666 | 0.841659 | Dec 2, 2026 | edited 22 files | committed 30 days ago
+commit | 9b6be832ee75d976 | -132 | -586 | 8.177534 | 18.164246 | 0.007397 | 11.129032 | 813266304940869888 | 0.272142 | Dec 5, 2026 | edited 5 files | committed 27 days ago
+commit | ac307f995fcaaa10 | 300 | -128 | 8.138082 | 16.718782 | 0.005753 | 11.322581 | 1602172415691154083 | 0.223959 | Dec 11, 2026 | edited 4 files | committed 21 days ago
+commit | e5c29d2cf2dd5d57 | -30 | 36 | 8.085479 | 35.249771 | 0.003562 | 11.580645 | 6723040638052096223 | 0.841659 | Dec 19, 2026 | edited 22 files | committed 13 days ago
+commit | ac0adf4f253f5edc | -74 | -330 | 8.052603 | 28.530989 | 0.002192 | 11.741935 | 4981785591341757043 | 0.617700 | Dec 24, 2026 | edited 14 files | committed 8 days ago
 person | Margaret | 480 | 64 | 1.000000 | 11
 person | Grace | 300 | 25 | 0.465171 | 1
 person | Linus | 300 | 25 | 0.465171 | 2
@@ -977,6 +977,6 @@ BIGGEST_FILE | d1/d1/d2/f0.c
 FIRST_COMMIT | 63941453b15dbc41
 LAST_COMMIT | ac0adf4f253f5edc
 BIGGEST_COMMIT | c1a8125fc44d4ad5
-BIGGEST_FOLDER | d0/d0/d3
-FRESHEST | d0/d1/d2
+BIGGEST_FOLDER | d0
+FRESHEST | d0
 STALEST | d1/d0/d0/d2

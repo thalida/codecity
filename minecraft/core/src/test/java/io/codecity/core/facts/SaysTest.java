@@ -41,11 +41,11 @@ class SaysTest {
   @Test
   void aFolderSaysWhatIsInIt() {
     Work edited = work(1, 20L);
-    FolderFacts f = new FolderFacts("a", "a", 1, 1201, 1200, 1, 7, edited);
+    FolderFacts f = new FolderFacts("a", "a", 1, 1200, 1, 7, edited);
     assertEquals(List.of("1,200 files", "1 folder"), Says.contents(f));
     assertEquals(List.of("Edited Jan 21, 1970"), Says.dates(edited));
     assertEquals(
-        List.of("0 files"), Says.contents(new FolderFacts("a", "a", 1, 0, 0, 0, 0, Work.NONE)));
+        List.of("0 files"), Says.contents(new FolderFacts("a", "a", 1, 0, 0, 0, Work.NONE)));
   }
 
   @Test

@@ -3,6 +3,7 @@ package io.codecity.core.layout;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.Kind;
+import io.codecity.core.scan.DirNode;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.settings.LayoutSettings;
@@ -42,13 +43,14 @@ final class Dimensions {
   }
 
   /** The widest tier a folder reaches by how much is inside it. */
-  double streetWidth(String path) {
-    int count = facts.folders().get(path).inside();
+  double streetWidth(DirNode dir) {
     if (web == null) {
       int widths = s.tiers().size();
-      return s.tiers()
-          .get((int) Math.min(widths - 1, widths * facts.ends().inside().share(count))).width();
+      double share = facts.ends().inside().share(facts.folders().get(dir.path()).inside());
+      return s.tiers().get((int) Math.min(widths - 1, widths * share)).width();
     }
+    // The web app counts folders too, and only what is right in it if the scan says no more.
+    int count = dir.descendantsCount() != 0 ? dir.descendantsCount() : dir.childrenCount();
     double chosen = s.tiers().getFirst().width();
     for (LayoutSettings.Tier tier : s.tiers()) {
       if (count >= tier.minDescendants()) chosen = tier.width();

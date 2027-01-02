@@ -2076,7 +2076,7 @@ public final class LookAround implements FabricClientGameTest {
             mc ->
                 IconRenderer.streets().stream()
                     .filter(s -> !s.path().equals(RepoPath.TOP))
-                    .max(Comparator.comparingInt(s -> s.facts().files()))
+                    .max(Comparator.comparingInt(s -> s.facts().inside()))
                     .orElseThrow());
     double x = street.x() - 18 * Math.sin(street.way());
     double z = street.z() - 18 * Math.cos(street.way());

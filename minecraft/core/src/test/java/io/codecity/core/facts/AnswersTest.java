@@ -76,7 +76,7 @@ class AnswersTest {
       say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
           facts.ends().beside().share(f.beside()));
       work(f.work(), facts.today(), Says.AVERAGE);
-      say("", f.files(), Says.contents(f), Says.dates(f.work()));
+      say("", f.inside(), Says.contents(f), Says.dates(f.work()));
     }
     for (CityTree t : city.trees()) {
       CommitFacts c = city.commit(t);

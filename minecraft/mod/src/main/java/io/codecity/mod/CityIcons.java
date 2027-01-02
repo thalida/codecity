@@ -85,7 +85,6 @@ public record CityIcons(
           ByteBufCodecs.STRING_UTF8, FolderFacts::name,
           ByteBufCodecs.VAR_INT, FolderFacts::depth,
           ByteBufCodecs.VAR_INT, FolderFacts::inside,
-          ByteBufCodecs.VAR_INT, FolderFacts::files,
           ByteBufCodecs.VAR_INT, FolderFacts::folders,
           ByteBufCodecs.VAR_INT, FolderFacts::beside,
           WORK, FolderFacts::work,

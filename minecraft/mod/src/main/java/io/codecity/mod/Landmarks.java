@@ -311,7 +311,7 @@ public final class Landmarks {
                     s.path().equals(ahead)
                         ? -1
                         : s.road().distance(here.getX(), here.getZ())
-                            / Math.pow(Math.max(1, s.facts().files()), pull)))
+                            / Math.pow(Math.max(1, s.facts().inside()), pull)))
         .limit(SettingsLoader.landmarkFolders())
         .forEach(
             s -> {

@@ -3,6 +3,7 @@ package io.codecity.core.facts;
 import io.codecity.core.scan.DirNode;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,7 @@ final class Folders {
     private final List<FileFacts> files = new ArrayList<>();
     private int folders;
     private int beside;
+    private int lately;
 
     Sum(DirNode dir, Sum above) {
       this.dir = dir;
@@ -28,15 +30,24 @@ final class Folders {
       this.depth = above == null ? 0 : above.depth + 1;
     }
 
-    void add(FileFacts f) {
+    /** @param lately in how many weeks someone worked on it lately */
+    void add(FileFacts f, int lately) {
       beside++;
       int first = 0;
       for (Sum at = this; at != null; at = at.above) {
         at.folders += first;
         at.files.add(f);
+        at.lately += lately;
         if (at.files.size() == 1) first++;
       }
     }
+  }
+
+  /** In how many weeks someone worked on each file in a folder lately, added up. */
+  static Map<String, Integer> lately(List<Sum> all) {
+    Map<String, Integer> out = new HashMap<>();
+    for (Sum s : all) out.put(s.dir.path(), s.lately);
+    return out;
   }
 
   /**
@@ -48,11 +59,10 @@ final class Folders {
     for (Sum s : all) {
       Work around = s.above == null ? Work.NONE : out.get(s.above.dir.path()).work();
       DirNode dir = s.dir;
-      int inside = dir.descendantsCount() != 0 ? dir.descendantsCount() : dir.childrenCount();
       out.put(
           dir.path(),
           new FolderFacts(
-              dir.path(), s.above == null ? repo : dir.name(), s.depth, inside, s.files.size(),
+              dir.path(), s.above == null ? repo : dir.name(), s.depth, s.files.size(),
               s.folders, s.beside, work(s.files, around, styles, outliers)));
     }
     return out;

@@ -3,8 +3,8 @@ package io.codecity.core.facts;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -21,14 +21,16 @@ final class Picks {
       Function<T, Long> edited, Function<T, String> name, Function<T, String> id) {}
 
   /**
-   * What nothing is, isn't there.
+   * What nothing is, isn't there. The repo itself would always be the biggest and the freshest
+   * folder, so it doesn't compete.
    *
    * @param changes how many commits changed a file
-   * @param lately in how many weeks someone worked on each of a folder's own files lately
+   * @param lately in how many weeks someone worked on each file in a folder lately, added up
    */
   static Map<Landmark, String> of(
-      Collection<FileFacts> files, Collection<CommitFacts> commits, Collection<FolderFacts> folders,
+      Collection<FileFacts> files, Collection<CommitFacts> commits, Collection<FolderFacts> all,
       Function<FileFacts, Integer> changes, Function<FolderFacts, Integer> lately) {
+    List<FolderFacts> folders = all.stream().filter(f -> !f.isRepo()).toList();
     var file = new Known<FileFacts>(f -> f.work().edited(), FileFacts::path, FileFacts::path);
     var commit =
         new Known<CommitFacts>(
@@ -44,15 +46,9 @@ final class Picks {
     out.least(Landmark.FIRST_COMMIT, commits, commit, commit.edited);
     out.most(Landmark.LAST_COMMIT, commits, commit, commit.edited);
     out.most(Landmark.BIGGEST_COMMIT, commits, commit, c -> some(c.files()));
-    out.most(Landmark.BIGGEST_FOLDER, folders, folder, f -> some(f.beside()));
+    out.most(Landmark.BIGGEST_FOLDER, folders, folder, f -> some(f.inside()));
     out.most(Landmark.FRESHEST, folders, folder, f -> some(lately.apply(f)));
-    // One with the newest edit of all in it, like the repo's own, is anything but stale.
-    Long newest =
-        folders.stream()
-            .map(folder.edited).filter(Objects::nonNull).max(Long::compare).orElse(null);
-    out.least(
-        Landmark.STALEST, folders, folder,
-        f -> Objects.equals(f.work().edited(), newest) ? null : f.work().edited());
+    out.least(Landmark.STALEST, folders, folder, folder.edited);
     return out.found;
   }
 

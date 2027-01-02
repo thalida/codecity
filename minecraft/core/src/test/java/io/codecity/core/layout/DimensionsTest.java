@@ -109,7 +109,7 @@ class DimensionsTest {
     for (int[] e : expected) {
       DirNode dir = new DirNode("d", ".", List.of(), e[0], 0);
       Manifest m = new Manifest(dir, LINES, BYTES, null, List.of(), List.of());
-      assertEquals(e[1], new Dimensions(Fixtures.facts(m), S, m).streetWidth("."));
+      assertEquals(e[1], new Dimensions(Fixtures.facts(m), S, m).streetWidth(dir));
     }
   }
 
@@ -123,7 +123,7 @@ class DimensionsTest {
     Dimensions sizes = new Dimensions(facts, world, null);
     var streets = LayoutEngine.layout(m, facts, world, null, dir -> 0).streets();
     for (PlacedStreet s : streets) {
-      assertTrue(s.width() >= sizes.streetWidth(s.dir().path()), s.dir().path());
+      assertTrue(s.width() >= sizes.streetWidth(s.dir()), s.dir().path());
       if (s.root()) continue;
       String up = RepoPath.above(s.dir().path());
       PlacedStreet parent =

@@ -113,7 +113,7 @@ public final class LayoutEngine {
 
   /** Finds how wide a folder's street is, never narrower than a street coming off it. */
   private double widen(DirNode dir) {
-    double width = sizes.streetWidth(dir.path());
+    double width = sizes.streetWidth(dir);
     for (TreeNode child : dir.children())
       if (child instanceof DirNode d) width = Math.max(width, widen(d));
     widths.put(dir, width);

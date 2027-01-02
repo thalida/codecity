@@ -218,8 +218,8 @@ final class PreviewTab extends EditorScreen.Tab {
   /** @param main whether it is the repo itself */
   private FolderFacts folder(boolean main) {
     return new FolderFacts(
-        main ? RepoPath.TOP : FOLDER, main ? REPO : RepoPath.name(FOLDER), main ? 0 : 2, 27, 24, 3,
-        24, work());
+        main ? RepoPath.TOP : FOLDER, main ? REPO : RepoPath.name(FOLDER), main ? 0 : 2, 24, 3, 24,
+        work());
   }
 
   @Override

@@ -36,7 +36,7 @@ public final class Says {
 
   public static List<String> contents(FolderFacts f) {
     List<String> out = new ArrayList<>();
-    out.add(count(f.files(), "file"));
+    out.add(count(f.inside(), "file"));
     if (f.folders() > 0) out.add(count(f.folders(), "folder"));
     return out;
   }
