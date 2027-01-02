@@ -8,7 +8,7 @@ import java.util.function.Function;
 /**
  * What the building packs decide about a city before anything is drawn.
  *
- * @param eras how many edits take a file to each style
+ * @param eras how many weeks of work take a file to each style
  * @param gates how many blocks deep the gate of each street is, by the street's path. Those that
  *     have none may be left out.
  */

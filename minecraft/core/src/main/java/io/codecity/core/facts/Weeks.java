@@ -1,31 +1,21 @@
 package io.codecity.core.facts;
 
-import io.codecity.core.scan.FileNode;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The weeks a file was worked on. Commits soon after each other are one piece of work, so weeks are
- * what counts. The one it was added in is the first.
- *
- * @param many how many there were, or null if nobody knows
- * @param last the last day of work in each that is known, latest first
- */
-record Weeks(Integer many, List<Integer> last) {
+/** Work soon after each other is one piece of it, so the weeks someone worked are what counts. */
+final class Weeks {
   private static final int DAYS = 7;
 
-  static Weeks of(FileNode f) {
-    List<Integer> last = last(f.workedOn());
-    // Without days each commit counts as a week of its own.
-    int many = last.isEmpty() && f.edits() != null ? f.edits() + 1 : last.size();
-    return new Weeks(f.edits() == null ? null : Integer.valueOf(many), last);
-  }
+  private Weeks() {}
 
   /**
-   * A week starts with the first work after the one before it is over, so a weekend can't make two
-   * out of one piece of work.
+   * The last day of work in each week, latest first. A week starts with the first work after the one
+   * before it is over, so a weekend can't make two out of one piece of work.
+   *
+   * @param days of work, latest first. One can be there more than once
    */
-  private static List<Integer> last(List<Integer> days) {
+  static List<Integer> of(List<Integer> days) {
     List<Integer> out = new ArrayList<>();
     int start = 0;
     for (int day : days.reversed()) {

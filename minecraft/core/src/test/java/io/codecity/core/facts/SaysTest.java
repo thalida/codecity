@@ -11,14 +11,15 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class SaysTest {
   private static final Eras STYLES = new Eras(List.of(1, 3, 8));
+  private static final Work NONE = Work.outside(STYLES);
   private static final long MARCH = LocalDate.of(2024, 3, 1).toEpochDay();
 
   private static FileFacts file(Kind kind, Long bytes, Integer lines, Integer wide, Long created) {
-    return new FileFacts("a", kind, "x", "red", bytes, lines, wide, wide, created, Work.NONE);
+    return new FileFacts("a", kind, "x", "red", bytes, lines, wide, wide, created, NONE);
   }
 
   private static Work work(Integer weeks, Long usual) {
-    return Work.of(weeks, STYLES, 0, usual, usual);
+    return Work.of(weeks, NONE, STYLES, 0, usual, usual);
   }
 
   private static CommitFacts commit(int files) {
@@ -45,7 +46,7 @@ class SaysTest {
     assertEquals(List.of("1,200 files", "1 folder"), Says.contents(f));
     assertEquals(List.of("Edited Jan 21, 1970"), Says.dates(edited));
     assertEquals(
-        List.of("0 files"), Says.contents(new FolderFacts("a", "a", 1, 0, 0, 0, Work.NONE)));
+        List.of("0 files"), Says.contents(new FolderFacts("a", "a", 1, 0, 0, 0, NONE)));
   }
 
   @Test
@@ -54,8 +55,8 @@ class SaysTest {
     assertEquals(
         List.of("Created Mar 1, 2024"), Says.dates(file(Kind.TEXT, 1L, 1, null, MARCH)));
     assertEquals(List.of(), Says.dates(file(Kind.TEXT, 1L, 1, null, null)));
-    assertNull(Says.untouched(Work.NONE, MARCH, ""));
-    assertNull(Says.weeks(Work.NONE, STYLES, ""));
+    assertNull(Says.untouched(NONE, MARCH, ""));
+    assertNull(Says.weeks(NONE, STYLES, ""));
   }
 
   @ParameterizedTest

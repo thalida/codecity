@@ -35,4 +35,8 @@ public record FileFacts(
   public double hung() {
     return kind == Kind.IMAGE ? shape() : 1;
   }
+
+  FileFacts with(Work known) {
+    return new FileFacts(path, kind, icon, color, bytes, lines, wide, high, created, known);
+  }
 }

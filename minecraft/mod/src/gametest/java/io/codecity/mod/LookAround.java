@@ -2649,7 +2649,7 @@ public final class LookAround implements FabricClientGameTest {
         FileFacts file =
             new FileFacts(
                 b.path(), Kind.TEXT, "document", i == 0 ? "red" : "blue", null, null, null, null,
-                null, Work.NONE);
+                null, new Work(null, 0, Eras.MIDDLE, 0, 0, null, null));
         Facts none = Facts.none("failed");
         Facts facts =
             new Facts(

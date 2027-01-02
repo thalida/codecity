@@ -29,13 +29,13 @@ public final class Scans {
   public static FileNode file(
       String path, Long size, Integer lines, String modified, List<Integer> days) {
     return new FileNode(
-        RepoPath.name(path), path, type(path), size, lines, false, null, modified,
-        days.isEmpty() ? null : days.size(), days, null, null, null);
+        RepoPath.name(path), path, type(path), size, lines, false, null, modified, days, null,
+        null, null);
   }
 
   public static FileNode binary(String path, MediaKind media, Integer wide, Integer high) {
     return new FileNode(
-        RepoPath.name(path), path, type(path), 50_000L, 0, true, null, null, null, List.of(),
+        RepoPath.name(path), path, type(path), 50_000L, 0, true, null, null, List.of(),
         media, wide, high);
   }
 

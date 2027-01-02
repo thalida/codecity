@@ -86,7 +86,7 @@ public record Facts(
     private final PaletteSettings palette;
     private final long now;
     private final Map<String, FileNode> nodes = new LinkedHashMap<>();
-    private final Map<String, Weeks> weeks = new HashMap<>();
+    private final Map<String, List<Integer>> weeks = new HashMap<>();
     private final Map<String, FileFacts> files = new LinkedHashMap<>();
     private final List<Folders.Sum> sums = new ArrayList<>();
 
@@ -105,7 +105,7 @@ public record Facts(
             files.put(f.path(), known);
             s.add(
                 known,
-                (int) weeks.get(f.path()).last().stream().filter(day -> day > from).count());
+                (int) weeks.get(f.path()).stream().filter(day -> day > from).count());
           }
     }
 
@@ -119,7 +119,7 @@ public record Facts(
           switch (n) {
             case FileNode f -> {
               nodes.put(f.path(), f);
-              weeks.put(f.path(), Weeks.of(f));
+              weeks.put(f.path(), Weeks.of(f.workedOn()));
             }
             case DirNode d -> left.push(new Folders.Sum(d, at));
           }
@@ -142,6 +142,13 @@ public record Facts(
     Facts facts() {
       Map<String, FolderFacts> folders =
           Folders.of(repo, sums, styles, SettingsLoader.streetLook().outliers());
+      files.replaceAll(
+          (path, f) -> {
+            Work w = f.work();
+            Work around = folders.get(f.folder()).work();
+            return f.with(
+                Work.of(w.weeks(), around, styles, w.wear(), w.edited(), w.usual()));
+          });
       Map<String, CommitFacts> commits = commits(folders);
       Map<String, Integer> lately = Folders.lately(sums);
       return new Facts(
@@ -156,37 +163,38 @@ public record Facts(
       String type = f.extension().toLowerCase(Locale.ROOT);
       Kind kind = Kind.of(f, type);
       boolean sized = f.mediaWidth() != null && f.mediaHeight() != null;
-      Weeks worked = weeks.get(f.path());
+      List<Integer> worked = weeks.get(f.path());
       Long modified = Days.second(f.modified());
       // Git also dates a file when it's only moved, so the days of work on it go first.
       Long edited =
-          worked.last().isEmpty()
-              ? Days.of(modified) : Long.valueOf(worked.last().getFirst());
+          worked.isEmpty() ? Days.of(modified) : Long.valueOf(worked.getFirst());
       return new FileFacts(
           f.path(), kind, FileIcons.of(f), BuildingColors.color(type, palette), f.size(),
           f.binary() || f.isMedia() ? null : f.lines(), sized ? f.mediaWidth() : null,
-          sized ? f.mediaHeight() : null, created(f, worked),
-          Work.of(worked.many(), styles, wear(worked, modified), edited, edited));
+          sized ? f.mediaHeight() : null, created(f),
+          Work.of(
+              worked.isEmpty() ? null : Integer.valueOf(worked.size()), Work.outside(styles),
+              styles, wear(worked, modified), edited, edited));
     }
 
     /** Moving a file starts it over for git, but it's at least as old as the first work on it. */
-    private static Long created(FileNode f, Weeks worked) {
+    private static Long created(FileNode f) {
       Long created = Days.of(Days.second(f.created()));
-      if (worked.last().isEmpty()) return created;
-      long first = worked.last().getLast();
+      if (f.workedOn().isEmpty()) return created;
+      long first = f.workedOn().getLast();
       return created == null ? first : Long.valueOf(Math.min(created, first));
     }
 
-    private double wear(Weeks worked, Long modified) {
+    /** @param worked the last day of work in each week, latest first */
+    private double wear(List<Integer> worked, Long modified) {
       Aging aging = palette.aging();
-      List<Integer> days = worked.last();
-      if (!days.isEmpty()) {
-        int many = worked.many() == null ? 0 : worked.many();
-        // Back to the week its building went up in.
-        int repairs = Math.max(0, many - styles.from().get(styles.style(many)));
-        return Wear.after(days.subList(0, Math.min(days.size(), repairs + 1)), now, aging);
-      }
-      return modified == null ? SettingsLoader.wornWithoutDate() : Wear.since(modified, now, aging);
+      if (worked.isEmpty())
+        return modified == null
+            ? SettingsLoader.wornWithoutDate() : Wear.since(modified, now, aging);
+      // Back to the week its building went up in.
+      int weeks = worked.size();
+      int repairs = weeks - Math.max(1, styles.from().get(styles.style(weeks)));
+      return Wear.after(worked.subList(0, repairs + 1), now, aging);
     }
 
     private Map<String, CommitFacts> commits(Map<String, FolderFacts> folders) {

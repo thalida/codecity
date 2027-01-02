@@ -19,13 +19,14 @@ class FoldersTest {
   private static final List<Integer> WEEKS = List.of(0, 3, 9);
 
   private static final Eras STYLES = new Eras(WEEKS);
+  private static final Work OUTSIDE = Work.outside(STYLES);
 
   private static FileFacts since(Long edited, double wear) {
-    return file(Work.of(null, STYLES, wear, edited, edited));
+    return file(Work.of(null, OUTSIDE, STYLES, wear, edited, edited));
   }
 
   private static FileFacts worked(Integer weeks) {
-    return file(Work.of(weeks, STYLES, 0, null, null));
+    return file(Work.of(weeks, OUTSIDE, STYLES, 0, null, null));
   }
 
   private static FileFacts file(Work work) {
@@ -33,7 +34,7 @@ class FoldersTest {
   }
 
   private static Work folder(double outliers, List<FileFacts> files) {
-    return Folders.work(files, Work.NONE, STYLES, outliers);
+    return Folders.work(files, OUTSIDE, STYLES, outliers);
   }
 
   /** How worn a street with buildings this worn is, in percent. */
@@ -125,6 +126,8 @@ class FoldersTest {
     Work around = folder(0, List.of(worked(9)));
     assertEquals(9, Folders.work(List.of(worked(null)), around, STYLES, 0).weeks());
     assertEquals(9, Folders.work(List.of(), around, STYLES, 0).weeks());
-    assertNull(folder(0, List.of(worked(null))).weeks());
+    Work unknown = folder(0, List.of(worked(null)));
+    assertNull(unknown.weeks());
+    assertEquals(STYLES.middle(), unknown.style());
   }
 }

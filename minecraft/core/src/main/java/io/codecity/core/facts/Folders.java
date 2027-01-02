@@ -57,7 +57,7 @@ final class Folders {
   static Map<String, FolderFacts> of(String repo, List<Sum> all, Eras styles, double outliers) {
     Map<String, FolderFacts> out = new LinkedHashMap<>();
     for (Sum s : all) {
-      Work around = s.above == null ? Work.NONE : out.get(s.above.dir.path()).work();
+      Work around = s.above == null ? Work.outside(styles) : out.get(s.above.dir.path()).work();
       DirNode dir = s.dir;
       out.put(
           dir.path(),
@@ -72,7 +72,7 @@ final class Folders {
   static Work work(List<FileFacts> files, Work around, Eras styles, double outliers) {
     Integer weeks = weeks(files, styles);
     if (weeks == null) weeks = around.weeks();
-    if (files.isEmpty()) return Work.of(weeks, styles, around.wear(), null, around.usual());
+    if (files.isEmpty()) return Work.of(weeks, around, styles, around.wear(), null, around.usual());
     Long edited =
         files.stream()
             .map(f -> f.work().edited()).filter(Objects::nonNull).max(Long::compare).orElse(null);
@@ -93,7 +93,8 @@ final class Folders {
       dated += part;
     }
     return Work.of(
-        weeks, styles, wear / (last - first), edited, dated > 0 ? Math.round(days / dated) : null);
+        weeks, around, styles, wear / (last - first), edited,
+        dated > 0 ? Math.round(days / dated) : null);
   }
 
   /** The average of the files in the most common style, or the newer one of two as common. */

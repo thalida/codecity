@@ -15,7 +15,7 @@ class TimelineTest {
           new Eras(List.of(1, 3, 8)));
 
   private static Work work(Integer weeks) {
-    return Work.of(weeks, ERAS.eras(), 0, null, null);
+    return Work.of(weeks, Work.outside(ERAS.eras()), ERAS.eras(), 0, null, null);
   }
 
   @Test
@@ -46,6 +46,6 @@ class TimelineTest {
     assertEquals(0, work(8).left());
     assertEquals(0, work(100).left());
     assertEquals(0, work(null).left());
-    assertEquals(0, Work.of(5, Timeline.NONE.eras(), 0, null, null).left());
+    assertEquals(0, Work.of(5, null, Timeline.NONE.eras(), 0, null, null).left());
   }
 }

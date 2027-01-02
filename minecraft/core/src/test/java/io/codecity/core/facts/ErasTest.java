@@ -46,9 +46,9 @@ class ErasTest {
   }
 
   @Test
-  void aFileNobodyCountedIsLikeANewOne() {
-    assertEquals(FIVE.style(0), FIVE.style(null));
-    assertEquals(Eras.MIDDLE, FIVE.part(null));
+  void theMiddleOfFiveIsNeitherNewNorOld() {
+    assertEquals(2, FIVE.middle());
+    assertEquals(0, new Eras(List.of(0)).middle());
   }
 
   @Test

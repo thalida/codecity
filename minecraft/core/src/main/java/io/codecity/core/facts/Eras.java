@@ -27,20 +27,23 @@ public record Eras(List<Integer> from) {
     return new Eras(List.copyOf(from));
   }
 
-  /** The place in the list of the style for a file. One nobody counted is as good as new. */
-  int style(Integer weeks) {
-    int known = weeks == null ? 0 : weeks;
+  /** The place in the list of the style for a file. */
+  int style(int weeks) {
     int style = 0;
-    while (style < from.size() - 1 && known >= from.get(style + 1)) style++;
+    while (style < from.size() - 1 && weeks >= from.get(style + 1)) style++;
     return style;
+  }
+
+  /** The one of a repo nobody knows the weeks of, which is as far from new as from old. */
+  int middle() {
+    return from.size() / 2;
   }
 
   /**
    * How far a file is through its style: near 0 when it just got there, near 1 when the next one is
    * close. The last style has no end, so there it only gets closer to 1.
    */
-  double part(Integer weeks) {
-    if (weeks == null) return MIDDLE;
+  double part(int weeks) {
     int style = style(weeks);
     int start = from.get(style);
     if (style == from.size() - 1)
@@ -49,9 +52,8 @@ public record Eras(List<Integer> from) {
     return (Math.max(start, weeks) + 0.5 - start) / (end - start);
   }
 
-  /** How many more weeks take a file to its next style, or 0 if nobody knows or there is none. */
-  int left(Integer weeks) {
-    if (weeks == null) return 0;
+  /** How many more weeks take a file to its next style, or 0 if there is none. */
+  int left(int weeks) {
     int next = style(weeks) + 1;
     return next < from.size() ? Math.max(0, from.get(next) - weeks) : 0;
   }

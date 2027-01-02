@@ -64,6 +64,22 @@ class FactsTest {
   }
 
   @Test
+  void aFileWithoutWeeksHasTheStyleOfItsFolder() {
+    var files =
+        facts(
+                Scans.of(
+                    null,
+                    List.of(
+                        Scans.file("a/new", 1L, 1, null, List.of(100)),
+                        Scans.file("a/b/unknown", 1L, 1)),
+                    List.of()))
+            .files();
+    assertNull(files.get("a/b/unknown").work().weeks());
+    assertEquals(0, files.get("a/b/unknown").work().style());
+    assertEquals(1, Scans.facts(STYLES, Scans.file("a", 1L, 1)).files().get("a").work().style());
+  }
+
+  @Test
   void withoutADateTodayIsTheNewestThereIs() {
     FileNode file = Scans.file("a.c", 10L, 5, "2024-10-03T00:00:00Z", List.of());
     Commit late = commit("x", "2024-10-05T00:00:00Z", "");

@@ -25,14 +25,14 @@ class WearTest {
   private double wear(double fixes, int... daysAgo) {
     Integer[] days = new Integer[daysAgo.length];
     for (int i = 0; i < days.length; i++) days[days.length - 1 - i] = TODAY - daysAgo[i];
-    return wear(fixes, days.length - 1, List.of(days), null);
+    return wear(fixes, List.of(days), null);
   }
 
   /** In percent. */
-  private double wear(double fixes, int edits, List<Integer> days, String modified) {
+  private double wear(double fixes, List<Integer> days, String modified) {
     FileNode file =
         new FileNode(
-            "a", "a", ".c", 9L, 9, false, null, modified, edits, days, null, null, null);
+            "a", "a", ".c", 9L, 9, false, null, modified, days, null, null, null);
     return 100
         * Facts.of(
                 "a/b", Scans.of(NOW.toString(), List.of(file), List.of()), ERAS, settings(fixes))
@@ -103,8 +103,8 @@ class WearTest {
 
   @Test
   void withoutAHistoryItGoesByTheFilesDate() {
-    assertEquals(0, wear(4, 0, List.of(), NOW.toString()));
-    assertEquals(20, wear(4, 0, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
-    assertEquals(100 * SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null), 1e-9);
+    assertEquals(0, wear(4, List.of(), NOW.toString()));
+    assertEquals(20, wear(4, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
+    assertEquals(100 * SettingsLoader.wornWithoutDate(), wear(4, List.of(), null), 1e-9);
   }
 }

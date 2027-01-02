@@ -215,7 +215,6 @@ public final class ManifestParser {
       case "binary" -> d.binary = in.nextBoolean();
       case "created" -> d.created = in.nextString();
       case "modified" -> d.modified = in.nextString();
-      case "edits" -> d.edits = in.nextInt();
       case "worked_on" -> d.workedOn = days(in);
       case "mediaKind" ->
           d.mediaKind =
@@ -253,7 +252,6 @@ public final class ManifestParser {
     boolean binary;
     String created;
     String modified;
-    Integer edits;
     List<Integer> workedOn = List.of();
     MediaKind mediaKind;
     Integer mediaWidth;
@@ -268,7 +266,7 @@ public final class ManifestParser {
       return switch (type) {
         case "file" ->
             new FileNode(
-                name, path, extension, size, lines, binary, created, modified, edits, workedOn,
+                name, path, extension, size, lines, binary, created, modified, workedOn,
                 mediaKind, mediaWidth, mediaHeight);
         case "directory" ->
             new DirNode(

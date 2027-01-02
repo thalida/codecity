@@ -10,7 +10,8 @@ public record Timeline(List<Badge> badges, Eras eras) {
 
   /** How far something is from the first era to the last, from 0 to 1. */
   public double done(Work w) {
-    return along(w.style() + (w.left() == 0 ? 0 : w.part()));
+    boolean last = w.style() == eras.from().size() - 1;
+    return along(w.style() + (last ? 0 : w.part()));
   }
 
   /** The same for where an era starts. Each is as far from the next. */
