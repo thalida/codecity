@@ -8,6 +8,10 @@ Whatever the code does that isn't here gets removed, or is asked about first.
 - **Website**: it works this way in CodeCity.
 - **To build**: decided, and not in the game yet. The mark goes once it is.
 
+**Built, but not in the game yet** (2027-01-02): how lamps dim and fall, that damp spots lose more only at the cost of dry ones,
+sounds and specks by wear, sparkles at trees by commits, moss by one setting, how color sets give way to each other, and how
+high buildings stand on the map and which streets are on the bar.
+
 ## The rules everything follows
 
 1. **One fact, one meaning.** Something you see comes from one fact about the repo, and looks the same all over a city.
