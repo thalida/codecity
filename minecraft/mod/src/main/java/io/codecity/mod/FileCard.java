@@ -481,7 +481,7 @@ public final class FileCard {
     }
     if (steps.size() > 1)
       out.add(Card.Row.of(new Card.Bar(steps, eras.done(now, edits))));
-    int left = eras.left(edits);
+    int left = eras.eras().left(edits);
     if (left > 0 && SettingsLoader.fileCardNext())
       out.add(
           Card.Row.fact(

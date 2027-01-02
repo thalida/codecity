@@ -7,6 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.codecity.core.Fixtures;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.scan.DirNode;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.scan.Manifest;
@@ -20,8 +21,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.FieldSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DimensionsTest {
   @SuppressWarnings("unused") // read by @FieldSource
@@ -113,7 +114,7 @@ class DimensionsTest {
     for (PlacedStreet s : streets) {
       assertTrue(s.width() >= Dimensions.streetWidth(s.dir(), world), s.dir().path());
       if (s.root()) continue;
-      String up = LayoutEngine.parentPath(s.dir().path());
+      String up = RepoPath.above(s.dir().path());
       PlacedStreet parent =
           streets.stream()
               .filter(p -> p.dir().path().equals(up))

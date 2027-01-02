@@ -2,6 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.city.City;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Facts;
 import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockRect;
 import java.util.List;
@@ -52,7 +53,7 @@ final class MapRoom {
     int west = -size.getX() / 2;
     BlockRect ground = new BlockRect(west, 0, west + size.getX(), size.getZ());
     return new City(
-        NAME, HOME, List.of(), List.of(), ground, ground, List.of(), List.of());
+        NAME, HOME, Facts.none(NAME), List.of(), List.of(), ground, ground, List.of(), List.of());
   }
 
   /** What lies in the lobby's land, which has to be level there. */

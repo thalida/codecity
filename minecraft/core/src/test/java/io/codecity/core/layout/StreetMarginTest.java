@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ class StreetMarginTest {
     List<String> close = new ArrayList<>();
     for (PlacedStreet side : city.streets()) {
       if (side.root()) continue;
-      String up = LayoutEngine.parentPath(side.dir().path());
+      String up = RepoPath.above(side.dir().path());
       PlacedStreet parent =
           city.streets().stream().filter(s -> s.dir().path().equals(up)).findFirst().orElse(main);
       for (Thing other : things) {

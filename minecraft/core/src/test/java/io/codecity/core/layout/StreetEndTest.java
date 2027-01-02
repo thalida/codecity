@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ class StreetEndTest {
   }
 
   private static boolean isIn(String path, PlacedStreet s) {
-    return s.dir().path().equals(LayoutEngine.parentPath(path));
+    return s.dir().path().equals(RepoPath.above(path));
   }
 
   private static double end(PlacedStreet s, Rect r, int way) {

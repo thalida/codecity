@@ -1,8 +1,8 @@
 package io.codecity.core.city;
 
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
-import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ public record StreetPlan(
         city.streets().stream()
             .sorted(Comparator.comparingInt(CityStreet::depth))
             .toList()) {
-      String above = LayoutEngine.parentPath(s.path());
+      String above = RepoPath.above(s.path());
       CityStreet from = s.root() ? null : streets.get(above);
       FolderFacts own =
           facts.getOrDefault(

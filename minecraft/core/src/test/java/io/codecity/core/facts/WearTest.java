@@ -1,8 +1,10 @@
-package io.codecity.core.city;
+package io.codecity.core.facts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.Scans;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.FileNode;
 import io.codecity.core.settings.Aging;
@@ -27,22 +29,19 @@ class WearTest {
     return wear(fixes, days.length - 1, List.of(days), null);
   }
 
+  /** In percent. */
   private double wear(double fixes, int edits, List<Integer> days, String modified) {
     FileNode file =
         new FileNode(
             "a", "a", ".c", 9L, 9, false, null, modified, null, edits, days, null, null, null);
-    return Wear.of(file, ERAS, NOW, settings(fixes));
+    return 100
+        * Facts.of(
+                "a/b", Scans.of(NOW.toString(), List.of(file), List.of()), ERAS, settings(fixes))
+            .files().get("a").work().wear();
   }
 
   private PaletteSettings settings(double fixes) {
     return new PaletteSettings(new Aging(10 * YEAR, fixes), Map.of(), Map.of());
-  }
-
-  @Test
-  void wearCanBeTurnedBackIntoDays() {
-    for (int worn = 1; worn <= 100; worn++)
-      assertEquals(worn, wear(4, (int) Math.round(Wear.alone(worn, settings(4)))), 0.5);
-    assertEquals(0, Wear.alone(0, settings(4)));
   }
 
   @Test
@@ -111,6 +110,6 @@ class WearTest {
   void withoutAHistoryItGoesByTheFilesDate() {
     assertEquals(0, wear(4, 0, List.of(), NOW.toString()));
     assertEquals(20, wear(4, 0, List.of(), NOW.minus(730, ChronoUnit.DAYS).toString()), 1e-9);
-    assertEquals(SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null));
+    assertEquals(SettingsLoader.wornWithoutDate(), wear(4, 0, List.of(), null), 1e-9);
   }
 }

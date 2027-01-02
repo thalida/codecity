@@ -7,13 +7,6 @@ import java.util.List;
 public record Timeline(List<Badge> badges, Eras eras) {
   public static final Timeline NONE = new Timeline(List.of(), new Eras(List.of(0)));
 
-  /** How many more weeks of edits take a file to its next era, or 0 if nobody knows or there is none. */
-  public int left(Integer edits) {
-    if (edits == null) return 0;
-    int next = eras.style(edits) + 1;
-    return next < eras.from().size() ? Math.max(0, eras.from().get(next) - edits) : 0;
-  }
-
   /**
    * How many weeks something was edited in.
    *
@@ -36,7 +29,7 @@ public record Timeline(List<Badge> badges, Eras eras) {
    * @param edits null if nobody knows
    */
   public double done(Badge now, Integer edits) {
-    double on = left(edits) == 0 ? 0 : 1 - eras.part(edits) / 100;
+    double on = eras.left(edits) == 0 ? 0 : 1 - eras.part(edits) / 100;
     return Math.clamp((now.at() + on) / Math.max(1, badges.size() - 1), 0, 1);
   }
 }

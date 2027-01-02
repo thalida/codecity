@@ -9,8 +9,9 @@ import io.codecity.core.city.Picture;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.client.LoadException;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Facing;
-import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.Benches;
@@ -26,10 +27,10 @@ import io.codecity.core.settings.TreeLook;
 import io.codecity.core.settings.WorldSettings;
 import io.codecity.core.tree.CityTree;
 import io.codecity.mod.pack.Builder;
-import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building;
-import io.codecity.mod.pack.BuildingPack.Ground;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.Held;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
@@ -89,7 +90,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1457,9 +1457,9 @@ public final class LookAround implements FabricClientGameTest {
     for (CityIcons.Street s : on)
       if (Landmarks.marked().contains(s.path())) return "has " + s.path() + ", which it's on";
     boolean onMain = on.stream().anyMatch(CityIcons.Street::isMain);
-    if (!Landmarks.marked().contains(onMain ? Landmarks.PORTAL : LayoutEngine.ROOT_PATH))
+    if (!Landmarks.marked().contains(onMain ? Landmarks.PORTAL : RepoPath.TOP))
       return "doesn't say where the repo or the portal is";
-    if (Landmarks.marked().contains(onMain ? LayoutEngine.ROOT_PATH : Landmarks.PORTAL))
+    if (Landmarks.marked().contains(onMain ? RepoPath.TOP : Landmarks.PORTAL))
       return "says where the portal is from outside, or the repo on it";
     long starts = Landmarks.marked().stream().filter(p -> p.startsWith("start:")).count();
     boolean onSide = on.stream().anyMatch(s -> !s.isMain());
@@ -1952,7 +1952,7 @@ public final class LookAround implements FabricClientGameTest {
         });
     Map<String, Double> sizes =
         city.buildings().stream()
-            .collect(Collectors.groupingBy(b -> LayoutEngine.parentPath(b.path()),
+            .collect(Collectors.groupingBy(b -> RepoPath.above(b.path()),
                 Collectors.averagingInt(b -> b.base().maxX() - b.base().minX())));
     byWidth.values().stream()
         .flatMap(List::stream)
@@ -2057,7 +2057,7 @@ public final class LookAround implements FabricClientGameTest {
         game.computeOnClient(
             mc ->
                 IconRenderer.streets().stream()
-                    .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
+                    .filter(s -> !s.path().equals(RepoPath.TOP))
                     .max(Comparator.comparingInt(s -> s.facts().files()))
                     .orElseThrow());
     double x = street.x() - 18 * Math.sin(street.way());
@@ -2122,7 +2122,7 @@ public final class LookAround implements FabricClientGameTest {
     List<CityIcons.Street> all = game.computeOnClient(mc -> IconRenderer.streets());
     Map<Float, CityIcons.Street> wide = new TreeMap<>();
     all.stream()
-        .filter(s -> !s.path().equals(LayoutEngine.ROOT_PATH))
+        .filter(s -> !s.path().equals(RepoPath.TOP))
         .forEach(s -> wide.putIfAbsent(s.width(), s));
     for (CityIcons.Street s : wide.values()) {
       double back = 8 + s.width();
@@ -2631,7 +2631,7 @@ public final class LookAround implements FabricClientGameTest {
                 false, FileFacts.UNKNOWN);
         City city =
             new City(
-                "failed", repo("a/b"), List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
+                "failed", repo("a/b"), Facts.none("failed"), List.of(b), List.of(), new BlockRect(0, 0, 0, 0), base,
                 List.of(), List.of());
         CityRenderer r = new CityRenderer(
                 city, 0, SettingsLoader.plains(), Plains.Shape.FLAT, SettingsLoader.trees(), x -> true);

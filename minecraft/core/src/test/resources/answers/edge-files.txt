@@ -19,7 +19,7 @@ file | tall.mp4 | BlockRect[minX=5, minZ=-67, maxX=14, maxZ=-58] | 24 | yellow |
 file | unmeasured.c | BlockRect[minX=5, minZ=-77, maxX=14, maxZ=-68] | 68 | light_blue | c | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.009697 | Fresh | 0% | no edits for 1 month
  | [size unknown] | [Edited Nov 27, 2026]
-file | unsized.webp | BlockRect[minX=-44, minZ=-109, maxX=-4, maxZ=-69] | 40 | cyan | image | false | IMAGE | 0.000000
+file | unsized.webp | BlockRect[minX=-44, minZ=-109, maxX=-4, maxZ=-69] | 40 | cyan | image | false | IMAGE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.104252 | A little worn | 10% | no edits for 5 months
  | [0×0, 50.0 KB] | [Edited Jul 28, 2026]
 file | wide.woff2 | BlockRect[minX=5, minZ=-118, maxX=45, maxZ=-78] | 28 | orange | font | false | LETTER | 1.000000
@@ -46,10 +46,11 @@ commit | 31d4494dec013888 | 5 | 41 | 8.105205 | 23.226129 | 0.004384 | 11.483871
 commit | 8133c58af13dffe7 | 29 | 1 | 8.059178 | 26.773871 | 0.002466 | 11.709677 | 6313813768180769545 | 0.559129 | Dec 23, 2026 | edited 12 files | committed 13 days ago
 commit | 9eb16c871e590b90 | -31 | 7 | 8.026301 | 33.459087 | 0.001096 | 11.870968 | 4295624089327157583 | 0.781970 | Dec 28, 2026 | edited 19 files | committed 8 days ago
 commit | bb320213529c7516 | -21 | 37 | 8.026301 | 24.467405 | 0.001096 | 11.870968 | 3332903179826416244 | 0.482247 | Dec 28, 2026 | edited 10 files | committed 8 days ago
-person | Ada | 180 | 9 | 0.000000 | 3
+person | Margaret | 480 | 64 | 1.000000 | 11
 person | Grace | 300 | 25 | 0.465171 | 1
 person | Linus | 300 | 25 | 0.465171 | 2
-person | Margaret | 480 | 64 | 1.000000 | 11
+person | Ada | 180 | 9 | 0.000000 | 3
+person | Zoë | 166 | 0 | 0.000000 | 4
 OLDEST | zero.svg
 LATEST | unmeasured.c
 MOST_EDITED | photo.png

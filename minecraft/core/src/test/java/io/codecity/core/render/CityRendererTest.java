@@ -11,6 +11,7 @@ import io.codecity.core.city.CityFactoryTest;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Facts;
 import io.codecity.core.layout.Axis;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.scan.Commit;
@@ -76,7 +77,7 @@ class CityRendererTest {
     for (CityBuilding b : buildings) bounds = bounds.union(b.base());
     for (CityStreet s : streets) bounds = bounds.union(s.base());
     RepoAddress repo = new RepoAddress("https://github.com/a/b", null);
-    return new City("a/b", repo, buildings, streets, PLAZA, bounds, List.of(), List.of());
+    return new City("a/b", repo, Facts.none("a/b"), buildings, streets, PLAZA, bounds, List.of(), List.of());
   }
 
   private static CityBuilding building(BlockRect base, int height, Facing door) {
@@ -271,7 +272,7 @@ class CityRendererTest {
         new CityTree(bare.bounds().maxX() + 90, bare.bounds().minZ() - 60, 30, 28, 0.9, 4, commit);
     City c =
         new City(
-            "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),
+            "a/b", bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
             bare.bounds(), List.of(tree), List.of());
     CityRenderer r = new CityRenderer(c, 0, LAND, Plains.Shape.FLAT, LOOK, b -> true);
     BlockRect land = r.land();
@@ -515,7 +516,7 @@ class CityRendererTest {
       CityTree tree = new CityTree(x, -100, 30, 28, 0.95, 4.3, commit);
       City c =
           new City(
-              "a/b", bare.repo(), bare.buildings(), bare.streets(), bare.plaza(),
+              "a/b", bare.repo(), bare.facts(), bare.buildings(), bare.streets(), bare.plaza(),
               bare.bounds(), List.of(tree), List.of());
       CityRenderer r = new CityRenderer(c, 0, ENDLESS, HILLS, LOOK, b -> true);
       BlockRect area = new BlockRect(x - 48, -148, x + 48, -52);

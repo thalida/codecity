@@ -4,8 +4,8 @@ import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Axis;
-import io.codecity.core.layout.LayoutEngine;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
@@ -133,7 +133,7 @@ public record CityMap(
   }
 
   private static BlockRect road(CityStreet s, Map<String, CityStreet> byPath) {
-    CityStreet from = s.root() ? null : byPath.get(LayoutEngine.parentPath(s.path()));
+    CityStreet from = s.root() ? null : byPath.get(RepoPath.above(s.path()));
     return from == null ? s.base() : s.base().upTo(from.base(), s.axis() == Axis.X);
   }
 

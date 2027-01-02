@@ -1,6 +1,7 @@
 package io.codecity.core.city;
 
 import io.codecity.core.client.RepoAddress;
+import io.codecity.core.facts.Facts;
 import io.codecity.core.layout.CityLayout;
 import io.codecity.core.layout.Facing;
 import io.codecity.core.layout.LayoutEngine;
@@ -47,16 +48,17 @@ public final class CityFactory {
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
       PaletteSettings palette, TreeLook trees, Styles styles) {
     settings = settings.in(m);
-    City city = build(repo, m, settings, start, palette, styles.eras(), Map.of());
+    Facts facts = Facts.of(repo.displayName(), m, styles.eras(), palette);
+    City city = build(repo, m, facts, settings, start, palette, styles.eras(), Map.of());
     // Which gate a street gets depends on everything in its folder, so on a city that's there.
     Map<String, Integer> depths = styles.gates().apply(city);
     if (!depths.isEmpty())
-      city = build(repo, m, settings, start, palette, styles.eras(), depths);
+      city = build(repo, m, facts, settings, start, palette, styles.eras(), depths);
     return city.with(Forest.plant(city, m, trees), m.authors());
   }
 
   private static City build(
-      RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
+      RepoAddress repo, Manifest m, Facts facts, LayoutSettings settings, StartArea start,
       PaletteSettings palette, Eras eras, Map<String, Integer> gates) {
     CityLayout layout =
         LayoutEngine.layout(
@@ -108,6 +110,7 @@ public final class CityFactory {
     return new City(
         repo.displayName(),
         repo,
+        facts,
         List.copyOf(buildings),
         List.copyOf(streets),
         plaza,

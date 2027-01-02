@@ -3098,10 +3098,11 @@ commit | 4d1c1e154009571b | -548 | -1101 | 8.144658 | 18.164246 | 0.006027 | 11.
 commit | d5b85e647133e69c | 264 | -393 | 8.105205 | 22.083626 | 0.004384 | 11.483871 | 4373935128795811953 | 0.402788 | Dec 16, 2026 | edited 8 files | committed 20 days ago
 commit | 1cea721e587d4730 | 342 | -63 | 8.052603 | 35.249771 | 0.002192 | 11.741935 | -4622384008567457804 | 0.841659 | Dec 24, 2026 | edited 22 files | committed 12 days ago
 commit | ad71ddca5046e8ea | -796 | -1083 | 8.000000 | 16.718782 | 0.000000 | 0.000000 | -8850129120066628658 | 0.223959 | Jan 1, 2027 | edited 4 files | committed 4 days ago
-person | Ada | 180 | 9 | 0.000000 | 3
+person | Margaret | 480 | 64 | 1.000000 | 11
 person | Grace | 300 | 25 | 0.465171 | 1
 person | Linus | 300 | 25 | 0.465171 | 2
-person | Margaret | 480 | 64 | 1.000000 | 11
+person | Ada | 180 | 9 | 0.000000 | 3
+person | Zoë | 166 | 0 | 0.000000 | 4
 OLDEST | d5/d5/d2/d0/d0/d5/f12.md
 LATEST | d1/d2/d0/d0/f0.c
 MOST_EDITED | d5/d5/d0/d1/d0/a.c

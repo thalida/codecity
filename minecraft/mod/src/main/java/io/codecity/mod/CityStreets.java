@@ -7,7 +7,7 @@ import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.StreetPlan;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
@@ -160,7 +160,7 @@ final class CityStreets {
     Map<String, StreetPlan> byPath = new HashMap<>();
     plans.forEach(p -> byPath.put(p.street().path(), p));
     for (CityBuilding b : city.buildings()) {
-      StreetPlan p = byPath.get(LayoutEngine.parentPath(b.path()));
+      StreetPlan p = byPath.get(RepoPath.above(b.path()));
       if (p != null)
         Safely.make(
             "the way in for " + b.path(),

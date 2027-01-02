@@ -2,6 +2,7 @@ package io.codecity.core.layout;
 
 import com.ibm.icu.text.Collator;
 import com.ibm.icu.util.ULocale;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Occupancy.Entry;
 import io.codecity.core.layout.Occupancy.Kind;
 import io.codecity.core.layout.PlacedStreet.JoinEnd;
@@ -26,8 +27,6 @@ import java.util.function.ToDoubleFunction;
 public final class LayoutEngine {
   // Empty space past the gem, in gem diameters. Fixed in the web app too.
   private static final double GEM_CLEARANCE = 1.0;
-  /** The path of the folder everything is in. */
-  public static final String ROOT_PATH = ".";
 
   /** How far a folder's street runs, and how far its contents spread either side. */
   private record Reach(double along, double perp) {}
@@ -294,7 +293,7 @@ public final class LayoutEngine {
     for (PlacedStreet s : streets) byPath.put(s.dir().path(), s);
     List<PlacedStreet> out = new ArrayList<>(streets.size());
     for (PlacedStreet s : streets) {
-      PlacedStreet parent = s.root() ? null : byPath.get(parentPath(s.dir().path()));
+      PlacedStreet parent = s.root() ? null : byPath.get(RepoPath.above(s.dir().path()));
       if (parent == null) {
         out.add(s);
         continue;
@@ -309,11 +308,5 @@ public final class LayoutEngine {
               low < high ? JoinEnd.LOW : JoinEnd.HIGH));
     }
     return List.copyOf(out);
-  }
-
-  /** The folder a folder is in. A whole repo's own is the root. */
-  public static String parentPath(String path) {
-    int slash = path.lastIndexOf('/');
-    return slash >= 0 ? path.substring(0, slash) : ROOT_PATH;
   }
 }

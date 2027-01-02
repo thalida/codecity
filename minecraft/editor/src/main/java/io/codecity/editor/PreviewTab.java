@@ -3,9 +3,9 @@ package io.codecity.editor;
 import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
-import io.codecity.core.city.Wear;
 import io.codecity.core.city.Picture;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.city.Wear;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.pack.PackDraft;
@@ -15,7 +15,6 @@ import io.codecity.core.render.Grounds;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
-import io.codecity.core.settings.StreetLook;
 import io.codecity.core.settings.TreeLook;
 import io.codecity.mod.CityForest;
 import io.codecity.mod.CityIcons;
@@ -168,7 +167,7 @@ final class PreviewTab extends EditorScreen.Tab {
       return List.of(
           new CityIcons.Street(
               (float) top.x, (float) top.y, (float) top.z, wide, (float) made().out(),
-              main ? REPO : "src", main ? REPO : "app", 0, main ? LayoutEngine.ROOT_PATH : FOLDER,
+              main ? REPO : "src", main ? REPO : "app", 0, main ? RepoPath.TOP : FOLDER,
               Grounds.of(road(plot.minX, plot.minZ, plot.maxX, plot.maxZ)), (float) plot.minY + 1,
               folder(), ui.draft().air(),
               new CityIcons.Looks(badge(), facts().edits(), age)));

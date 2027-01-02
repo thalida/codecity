@@ -7,10 +7,8 @@ import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.FileIcons;
 import io.codecity.core.city.FolderFacts;
 import io.codecity.core.city.Picture;
-import io.codecity.core.city.StreetPlan;
 import io.codecity.core.facts.Landmark;
-import io.codecity.core.facts.Picks;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
@@ -206,7 +204,7 @@ public record CityIcons(
       String path, Grounds grounds, float ground, FolderFacts facts, Air air, Looks looks) {
     /** Whether it's the main street, which stands for the whole repo, as the gem does. */
     boolean isMain() {
-      return path.equals(LayoutEngine.ROOT_PATH);
+      return path.equals(RepoPath.TOP);
     }
 
     BlockRect road() {
@@ -369,12 +367,15 @@ public record CityIcons(
     Map<String, BlockRect> at = new HashMap<>();
     city.buildings().forEach(b -> at.put(b.path(), b.base()));
     city.trees().forEach(t -> at.put(t.commit().sha(), CityMap.Tree.crown(t)));
-    List<StreetPlan> streets =
-        drawing.streets().entrances().stream().map(CityStreets.Entrance::street).toList();
-    streets.forEach(s -> at.put(s.street().path(), s.road()));
+    drawing.streets().entrances()
+        .forEach(e -> at.put(e.street().street().path(), e.street().road()));
     List<Find> out = new ArrayList<>();
-    Picks.of(city.buildings(), city.trees(), streets)
-        .forEach((kind, what) -> out.add(new Find(kind, at.get(what))));
+    city.facts().landmarks()
+        .forEach(
+            (kind, what) -> {
+              // Commits have none where no trees are shown.
+              if (at.containsKey(what)) out.add(new Find(kind, at.get(what)));
+            });
     if (CityWorlds.isCity(level.dimension()))
       out.add(new Find(Landmark.PORTAL, MapRoom.wayBack(level.getServer(), city.plaza())));
     return out;

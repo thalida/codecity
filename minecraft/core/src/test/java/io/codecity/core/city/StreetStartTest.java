@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.LayoutSettings;
@@ -39,7 +39,7 @@ class StreetStartTest {
       String path = p.street().path();
       List<BlockRect> along = new ArrayList<>();
       for (CityBuilding b : city.buildings())
-        if (LayoutEngine.parentPath(b.path()).equals(path)) along.add(b.base());
+        if (RepoPath.above(b.path()).equals(path)) along.add(b.base());
       p.leaving().forEach(s -> along.add(s.street().base()));
       if (along.isEmpty()) continue;
       int first = along.stream().mapToInt(r -> into(p, r)).min().orElseThrow();

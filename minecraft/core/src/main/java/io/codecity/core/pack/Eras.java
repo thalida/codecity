@@ -49,6 +49,13 @@ public record Eras(List<Integer> from) {
     return 100 * (end - Math.max(start, edits) - 0.5) / (end - start);
   }
 
+  /** How many more weeks take a file to its next style, or 0 if nobody knows or there is none. */
+  public int left(Integer edits) {
+    if (edits == null) return 0;
+    int next = style(edits) + 1;
+    return next < from.size() ? Math.max(0, from.get(next) - edits) : 0;
+  }
+
   /** After how many weeks a file is in this part of a style, the other way around. */
   public int edits(int style, double part) {
     int start = from.get(style);

@@ -7,19 +7,15 @@ import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityFactory;
-import io.codecity.core.city.CityStreet;
-import io.codecity.core.city.FileFacts;
 import io.codecity.core.city.StreetPlan;
 import io.codecity.core.city.Styles;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.client.RepoAddress;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
-import io.codecity.core.pack.StreetEras;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.scan.Author;
 import io.codecity.core.scan.ManifestParser;
-import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
 import java.io.IOException;
@@ -30,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,7 +43,7 @@ class AnswersTest {
   static final List<String> CASES =
       List.of("one-file", "edge-files", "names", "weighted-200", "nested-600");
 
-  private static final LocalDate TODAY = LocalDate.of(2027, 1, 5);
+  private static final long TODAY = LocalDate.of(2027, 1, 5).toEpochDay();
   private static final Eras ERAS = Eras.spaced(5, 12);
   private static final Timeline TIMELINE =
       new Timeline(
@@ -71,45 +68,55 @@ class AnswersTest {
             SettingsLoader.worldLayout(), SettingsLoader.worldPlaza(),
             SettingsLoader.worldPalette(), SettingsLoader.trees(),
             new Styles(ERAS, c -> Map.of()));
+    Facts facts = city.facts();
     for (CityBuilding b : city.buildings()) {
-      FileFacts f = b.facts();
-      say("file", b.path(), b.base(), b.height(), b.color(), b.icon(), b.lot(), f.picture(),
-          f.shape());
-      work(f.edits(), b.age(), "", f.edited());
-      say("", f.contents(), f.dates());
+      FileFacts f = facts.files().get(b.path());
+      say("file", b.path(), b.base(), b.height(), f.color(), f.icon(), f.kind() == Kind.EMPTY,
+          hangs(f.kind()), f.hung());
+      work(f.work(), "");
+      say("", Says.contents(f), Says.dates(f));
     }
-    StreetEras styles = new StreetEras(city.buildings(), ERAS);
-    List<StreetPlan> streets = StreetPlan.of(city);
-    Scale beside =
-        Scale.of(
-            city.streets().stream().filter(s -> !s.root()).mapToDouble(CityStreet::files));
-    for (StreetPlan p : streets) {
-      CityStreet s = p.street();
-      say("folder", s.path(), s.name(), s.base(), s.depth(), s.files(), beside.share(s.files()));
-      work(
-          styles.edits(s.path()), p.facts().age(), FileFacts.AVERAGE, p.facts().usual());
-      say("", p.facts().files(), p.facts().contents(), p.facts().dates());
+    for (StreetPlan p : StreetPlan.of(city)) {
+      FolderFacts f = facts.folders().get(p.street().path());
+      say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
+          facts.ends().beside().share(f.beside()));
+      work(f.work(), Says.AVERAGE);
+      say("", f.files(), Says.contents(f), Says.dates(f.work()));
     }
-    for (CityTree t : city.trees())
-      say("commit", t.commit().sha(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
-          t.seed(), SettingsLoader.trees().share(t.width()), FileFacts.made(t.commit()),
-          FileFacts.changed(t.commit().files()), FileFacts.age(t.commit(), TODAY));
-    Scale commits = Scale.of(city.authors().stream().mapToDouble(Author::commits));
-    Map<String, Integer> shapes = AuthorShapes.of(city.authors(), 12);
-    for (Author a : city.authors())
-      say("person", a.name(), a.hue(), a.commits(), commits.share(a.commits()),
-          shapes.get(a.name()));
-    Picks.of(city.buildings(), city.trees(), streets).forEach((what, which) -> say(what, which));
+    Map<String, CommitFacts> commits = new HashMap<>();
+    facts.commits().forEach(c -> commits.put(c.number(), c));
+    for (CityTree t : city.trees()) {
+      CommitFacts c = commits.get(t.commit().sha());
+      say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
+          t.seed(), facts.ends().changed().share(c.files()), Says.made(c), Says.changed(c),
+          Says.age(c, TODAY));
+    }
+    Map<String, Integer> shapes =
+        AuthorShapes.of(
+            facts.people().stream().map(p -> new Author(p.name(), p.commits(), p.hue())).toList(),
+            12);
+    for (Person p : facts.people())
+      say("person", p.name(), p.hue(), p.commits(), facts.ends().commits().share(p.commits()),
+          shapes.get(p.name()));
+    facts.landmarks().forEach((what, which) -> say(what, which));
     compare(name);
   }
 
+  private static String hangs(Kind kind) {
+    return switch (kind) {
+      case TEXT, EMPTY, DRAWING -> "NONE";
+      case IMAGE -> "IMAGE";
+      case FONT -> "LETTER";
+      case VIDEO, DATA -> "BYTES";
+    };
+  }
+
   /** What a card says about the style and the wear of a file or a folder. */
-  private void work(Integer weeks, double wear, String average, Long untouched) {
-    Badge style = TIMELINE.badges().get(ERAS.style(weeks));
-    say("", weeks, style.at(), 1 - ERAS.part(weeks) / 100, TIMELINE.left(weeks),
-        TIMELINE.done(style, weeks), weeks == null ? null : TIMELINE.count(weeks, average),
-        wear / 100, WearWords.of(wear).says(), WearWords.percent(wear),
-        FileFacts.untouched(untouched, TODAY, average));
+  private void work(Work w, String average) {
+    Badge style = TIMELINE.badges().get(w.style());
+    say("", w.weeks(), w.style(), w.part(), w.left(), TIMELINE.done(style, w.weeks()),
+        Says.weeks(w, ERAS, average), w.wear(), WearWords.of(100 * w.wear()).says(),
+        WearWords.percent(100 * w.wear()), Says.untouched(w, TODAY, average));
   }
 
   private void compare(String name) throws IOException {

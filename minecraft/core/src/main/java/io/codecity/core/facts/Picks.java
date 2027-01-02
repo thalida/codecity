@@ -1,9 +1,5 @@
 package io.codecity.core.facts;
 
-import io.codecity.core.city.CityBuilding;
-import io.codecity.core.city.FileFacts;
-import io.codecity.core.city.StreetPlan;
-import io.codecity.core.tree.CityTree;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -16,7 +12,7 @@ import java.util.function.Function;
  * Which file, folder or commit each landmark is, by its path or number. What is old goes to the one
  * left alone the longest when several are as old, and all others to the one edited last.
  */
-public final class Picks {
+final class Picks {
   private final Map<Landmark, String> found = new EnumMap<>(Landmark.class);
 
   private Picks() {}
@@ -25,36 +21,39 @@ public final class Picks {
   private record Known<T>(
       Function<T, Long> edited, Function<T, String> name, Function<T, String> id) {}
 
-  /** What nothing is, isn't there. */
-  public static Map<Landmark, String> of(
-      List<CityBuilding> files, List<CityTree> trees, List<StreetPlan> streets) {
-    var file =
-        new Known<CityBuilding>(b -> b.facts().edited(), CityBuilding::path, CityBuilding::path);
+  /**
+   * What nothing is, isn't there.
+   *
+   * @param changes how many commits changed a file
+   * @param lately in how many weeks someone worked on each of a folder's own files lately
+   */
+  static Map<Landmark, String> of(
+      Collection<FileFacts> files, List<CommitFacts> commits, Collection<FolderFacts> folders,
+      Function<FileFacts, Integer> changes, Function<FolderFacts, Integer> lately) {
+    var file = new Known<FileFacts>(f -> f.work().edited(), FileFacts::path, FileFacts::path);
     var commit =
-        new Known<CityTree>(
-            t -> FileFacts.moment(t.commit()), t -> t.commit().subject() + t.commit().sha(),
-            t -> t.commit().sha());
+        new Known<CommitFacts>(
+            CommitFacts::second, c -> c.subject() + c.number(), CommitFacts::number);
     var folder =
-        new Known<StreetPlan>(
-            s -> s.facts().edited(), s -> s.street().path(), s -> s.street().path());
+        new Known<FolderFacts>(f -> f.work().edited(), FolderFacts::path, FolderFacts::path);
     Picks out = new Picks();
-    out.least(Landmark.OLDEST, files, file, b -> b.facts().created());
-    out.most(Landmark.LATEST, files, file, b -> b.facts().edited());
-    out.most(Landmark.MOST_EDITED, files, file, b -> some(b.facts().changes()));
-    out.most(Landmark.LONGEST, files, file, b -> some(b.facts().lines()));
-    out.most(Landmark.BIGGEST_FILE, files, file, b -> some(b.facts().size()));
-    out.least(Landmark.FIRST_COMMIT, trees, commit, commit.edited);
-    out.most(Landmark.LAST_COMMIT, trees, commit, commit.edited);
-    out.most(Landmark.BIGGEST_COMMIT, trees, commit, t -> some(t.commit().files()));
-    out.most(Landmark.BIGGEST_FOLDER, streets, folder, s -> some(s.street().files()));
-    out.most(Landmark.FRESHEST, streets, folder, s -> some(s.street().lately()));
+    out.least(Landmark.OLDEST, files, file, FileFacts::created);
+    out.most(Landmark.LATEST, files, file, file.edited);
+    out.most(Landmark.MOST_EDITED, files, file, f -> some(changes.apply(f)));
+    out.most(Landmark.LONGEST, files, file, f -> some(f.lines()));
+    out.most(Landmark.BIGGEST_FILE, files, file, f -> some(f.bytes()));
+    out.least(Landmark.FIRST_COMMIT, commits, commit, commit.edited);
+    out.most(Landmark.LAST_COMMIT, commits, commit, commit.edited);
+    out.most(Landmark.BIGGEST_COMMIT, commits, commit, c -> some(c.files()));
+    out.most(Landmark.BIGGEST_FOLDER, folders, folder, f -> some(f.beside()));
+    out.most(Landmark.FRESHEST, folders, folder, f -> some(lately.apply(f)));
     // One with the newest edit of all in it, like the repo's own, is anything but stale.
     Long newest =
-        streets.stream()
+        folders.stream()
             .map(folder.edited).filter(Objects::nonNull).max(Long::compare).orElse(null);
     out.least(
-        Landmark.STALEST, streets, folder,
-        s -> Objects.equals(s.facts().edited(), newest) ? null : s.facts().edited());
+        Landmark.STALEST, folders, folder,
+        f -> Objects.equals(f.work().edited(), newest) ? null : f.work().edited());
     return out.found;
   }
 

@@ -61,7 +61,7 @@ public final class CityStore {
   private record Index(int next, List<Entry> cities) {}
 
   /** Raise when a saved {@link City} can no longer be read as one. */
-  private static final int FORMAT = 3;
+  private static final int FORMAT = 4;
 
   private record SavedCity(int format, int build, City city) {}
 
@@ -266,6 +266,7 @@ public final class CityStore {
       City city = saved.city;
       if (city == null
           || city.repo() == null
+          || city.facts() == null
           || city.buildings() == null
           || city.streets() == null
           || city.plaza() == null

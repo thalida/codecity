@@ -2,12 +2,7 @@ package io.codecity.core.facts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.codecity.core.Fixtures;
-import io.codecity.core.city.City;
-import io.codecity.core.city.CityFactory;
-import io.codecity.core.city.StreetPlan;
 import io.codecity.core.city.Styles;
-import io.codecity.core.client.RepoAddress;
 import io.codecity.core.scan.ManifestParser;
 import io.codecity.core.settings.SettingsLoader;
 import java.io.StringReader;
@@ -44,17 +39,15 @@ class PicksTest {
   /** The old go to what was left alone the longest, all others to what was edited last. */
   @Test
   void whoeverWasLeftAloneOrEditedLastWinsATie() throws Exception {
-    City city =
-        CityFactory.build(
-            new RepoAddress("https://github.com/a/b", null),
-            ManifestParser.parse(new StringReader(TIES)), SettingsLoader.worldLayout(),
-            Fixtures.START, SettingsLoader.paletteDefaults(), SettingsLoader.trees(), Styles.NONE);
     assertEquals(
         Map.of(
             Landmark.OLDEST, "root/b-old.txt", Landmark.LONGEST, "root/c-new.txt",
             Landmark.BIGGEST_FILE, "root/c-new.txt", Landmark.LATEST, "root/a-new.txt",
             Landmark.FIRST_COMMIT, "a", Landmark.LAST_COMMIT, "b", Landmark.BIGGEST_COMMIT, "b",
             Landmark.BIGGEST_FOLDER, "root"),
-        Picks.of(city.buildings(), city.trees(), StreetPlan.of(city)));
+        Facts.of(
+                "a/b", ManifestParser.parse(new StringReader(TIES)), Styles.NONE.eras(),
+                SettingsLoader.worldPalette())
+            .landmarks());
   }
 }

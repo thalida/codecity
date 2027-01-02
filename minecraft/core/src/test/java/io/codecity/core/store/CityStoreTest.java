@@ -46,7 +46,7 @@ class CityStoreTest {
     City c = CityFactoryTest.city(parityCase);
     City named =
         new City(
-            "a/" + name, repo(name), c.buildings(), c.streets(), c.plaza(), c.bounds(),
+            "a/" + name, repo(name), c.facts(), c.buildings(), c.streets(), c.plaza(), c.bounds(),
             c.trees(), c.authors());
     return new CityLoader.Loaded(named, ("scan of " + name).getBytes(StandardCharsets.UTF_8));
   }

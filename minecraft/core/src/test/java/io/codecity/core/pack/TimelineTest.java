@@ -15,7 +15,7 @@ class TimelineTest {
   @Test
   void theEditsLeftTakeAFileToItsNextEra() {
     for (int edits = 1; edits < 8; edits++) {
-      int left = ERAS.left(edits);
+      int left = ERAS.eras().left(edits);
       int now = ERAS.eras().style(edits);
       assertEquals(now, ERAS.eras().style(edits + left - 1));
       assertEquals(now + 1, ERAS.eras().style(edits + left));
@@ -48,9 +48,9 @@ class TimelineTest {
 
   @Test
   void nothingIsLeftInTheLastEraOrWhenNobodyCounted() {
-    assertEquals(0, ERAS.left(8));
-    assertEquals(0, ERAS.left(100));
-    assertEquals(0, ERAS.left(null));
-    assertEquals(0, Timeline.NONE.left(5));
+    assertEquals(0, ERAS.eras().left(8));
+    assertEquals(0, ERAS.eras().left(100));
+    assertEquals(0, ERAS.eras().left(null));
+    assertEquals(0, Timeline.NONE.eras().left(5));
   }
 }

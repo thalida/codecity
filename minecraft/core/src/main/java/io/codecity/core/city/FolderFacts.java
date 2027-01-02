@@ -1,6 +1,6 @@
 package io.codecity.core.city;
 
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -70,12 +70,12 @@ public record FolderFacts(
       List<String> below = new ArrayList<>();
       String at = b.path();
       do {
-        at = LayoutEngine.parentPath(at);
+        at = RepoPath.above(at);
         Sum sum = sums.computeIfAbsent(at, k -> new Sum());
         sum.add(b);
         sum.folders.addAll(below);
         below.add(at);
-      } while (!at.equals(LayoutEngine.ROOT_PATH));
+      } while (!at.equals(RepoPath.TOP));
     }
     Map<String, FolderFacts> out = new HashMap<>();
     sums.forEach((path, sum) -> out.put(path, sum.facts(outliers)));

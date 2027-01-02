@@ -5,7 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Eras;
 import io.codecity.core.render.BlockGrid;
@@ -13,10 +13,10 @@ import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.PictureSettings;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.Builder;
-import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.Building;
-import io.codecity.mod.pack.BuildingPack.Wanted;
+import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
+import io.codecity.mod.pack.BuildingPack.Wanted;
 import io.codecity.mod.pack.Hung;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
@@ -142,7 +142,7 @@ final class CityBuildings {
     int floors = b.height() / BlockGrid.BLOCKS_PER_FLOOR;
     Wanted wanted = new Wanted(plot, floors, b.color(), b.age(), file);
     Optional<String> palette = pack.palette(file, eras.part(b.facts().edits()));
-    BlockRect gate = gates.get(LayoutEngine.parentPath(b.path()));
+    BlockRect gate = gates.get(RepoPath.above(b.path()));
     ToIntFunction<Double> clear = door -> gate == null ? DOOR_ROOM : clear(b, gate, door);
     return pack.pick(
             wanted,

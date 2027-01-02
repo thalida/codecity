@@ -2,7 +2,7 @@ package io.codecity.core.pack;
 
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.MostCommon;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -24,9 +24,9 @@ public final class StreetEras {
       if (b.facts().edits() == null) continue;
       String at = b.path();
       do {
-        at = LayoutEngine.parentPath(at);
+        at = RepoPath.above(at);
         inside.computeIfAbsent(at, k -> new ArrayList<>()).add(b.facts().edits());
-      } while (!at.equals(LayoutEngine.ROOT_PATH));
+      } while (!at.equals(RepoPath.TOP));
     }
     inside.forEach((path, counts) -> edits.put(path, common(counts)));
   }
@@ -48,8 +48,8 @@ public final class StreetEras {
   /** The edits a street goes by. One without files goes by the street it leaves. */
   public Integer edits(String path) {
     String at = path;
-    while (!edits.containsKey(at) && !at.equals(LayoutEngine.ROOT_PATH))
-      at = LayoutEngine.parentPath(at);
+    while (!edits.containsKey(at) && !at.equals(RepoPath.TOP))
+      at = RepoPath.above(at);
     return edits.get(at);
   }
 

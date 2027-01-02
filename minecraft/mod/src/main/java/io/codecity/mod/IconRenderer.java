@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.FileIcons;
-import io.codecity.core.layout.LayoutEngine;
+import io.codecity.core.facts.RepoPath;
 import io.codecity.core.settings.FileLabels;
 import io.codecity.core.settings.NameFade;
 import io.codecity.core.settings.SettingsLoader;
@@ -151,7 +151,7 @@ public final class IconRenderer {
     int outline = SettingsLoader.streetNameOutline();
     double front = Math.max(i.base().maxX() - i.base().minX(), i.base().maxZ() - i.base().minZ());
     // It turns to whoever looks, so it has to fit across the street as well.
-    double street = widths.getOrDefault(LayoutEngine.parentPath(i.path()), (float) front);
+    double street = widths.getOrDefault(RepoPath.above(i.path()), (float) front);
     double room = Math.min(front, street) * SettingsLoader.doorLabelRoom();
     String file =
         Hover.of(i) > 0 && SettingsLoader.doorLabelIsFull()
