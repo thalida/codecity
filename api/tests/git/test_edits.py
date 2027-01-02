@@ -166,7 +166,9 @@ def test_every_day_of_work_is_there_once_however_many_edits_it_had() -> None:
     counter = EditCounter()
     for day in range(200, 0, -1):
         for edit in range(3):
-            counter.add_commit([FileChange("M", "log.md", f"{day}{edit}", f"{day}{edit}x")], day)
+            counter.add_commit(
+                [FileChange("M", "log.md", f"{day}{edit}", f"{day}{edit}x")], day
+            )
     assert counter.edits["log.md"] == 600
     assert counter.worked_on["log.md"] == list(range(200, 0, -1))
 
