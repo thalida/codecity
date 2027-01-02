@@ -7,23 +7,19 @@
   "air": [
     {
       "particle": "warped_spore",
-      "new": 0.3,
-      "old": 0
+      "worn": false
     },
     {
       "particle": "glow",
-      "new": 0.06,
-      "old": 0
+      "worn": false
     },
     {
       "particle": "crimson_spore",
-      "new": 0,
-      "old": 0.8
+      "worn": true
     },
     {
       "particle": "{\"type\":\"dust\",\"color\":[0.4,0.08,0.08],\"scale\":0.9}",
-      "new": 0,
-      "old": 0.4
+      "worn": true
     }
   ],
   "light": "#b495ff",
@@ -32,7 +28,6 @@
     {
       "blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster",
       "sound": "block.amethyst_block.resonate",
-      "loud": 0.35,
       "particle": "glow"
     }
   ],
@@ -40,8 +35,7 @@
     "sound": "block.note_block.chime",
     "notes": [4, 11, 4, 11, 4, 11],
     "apart": 0.25,
-    "fades": 0.65,
-    "loud": 0.25
+    "fades": 0.65
   },
   "labels": [
     "hologram",

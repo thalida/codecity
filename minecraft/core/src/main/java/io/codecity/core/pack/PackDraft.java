@@ -47,7 +47,6 @@ public final class PackDraft {
   private static final String ICON = "icon";
   private static final String COLOR = "color";
   private static final String AIR = "air";
-  private static final String LOUD = "loud";
   private static final String MUSIC = "music";
   private static final String LIGHT = "light";
   private static final String TOUCH = "touch";
@@ -509,15 +508,13 @@ public final class PackDraft {
       for (JsonElement e : pack.getAsJsonArray(AIR)) {
         JsonObject d = e.getAsJsonObject();
         drifts.add(
-            new Air.Drift(
-                d.get("particle").getAsString(), d.get("new").getAsDouble(),
-                d.get("old").getAsDouble()));
+            new Air.Drift(d.get("particle").getAsString(), d.get("worn").getAsBoolean()));
       }
     List<Air.Touch> touches = new ArrayList<>();
     if (pack.has(TOUCH))
       for (JsonElement e : pack.getAsJsonArray(TOUCH)) {
         JsonObject t = e.getAsJsonObject();
-        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle"), loud(t)));
+        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle")));
       }
     Air.Arrival arrival = Air.Arrival.NONE;
     if (pack.has(ARRIVAL)) {
@@ -527,13 +524,9 @@ public final class PackDraft {
       arrival =
           new Air.Arrival(
               a.get("sound").getAsString(), List.copyOf(notes), a.get("apart").getAsDouble(),
-              a.get("fades").getAsDouble(), loud(a));
+              a.get("fades").getAsDouble());
     }
     return new Air(List.copyOf(drifts), said(pack, MUSIC), said(pack, LIGHT), List.copyOf(touches), arrival);
-  }
-
-  private static double loud(JsonObject in) {
-    return in.has(LOUD) ? in.get(LOUD).getAsDouble() : 1;
   }
 
   private static String said(JsonObject in, String key) {
@@ -550,13 +543,9 @@ public final class PackDraft {
           next.remove(ARRIVAL);
           JsonArray drifts = new JsonArray();
           for (Air.Drift d : air.drifts()) {
-            for (double much : new double[] {d.fresh(), d.old()})
-              if (!(much >= 0 && much <= 100))
-                throw new IllegalArgumentException("it goes from 0 to 100");
             JsonObject drift = new JsonObject();
             drift.addProperty("particle", d.particle());
-            drift.addProperty("new", d.fresh());
-            drift.addProperty("old", d.old());
+            drift.addProperty("worn", d.worn());
             drifts.add(drift);
           }
           if (!drifts.isEmpty()) next.add(AIR, drifts);
@@ -568,7 +557,6 @@ public final class PackDraft {
             touch.addProperty("blocks", t.blocks());
             if (!t.sound().isBlank()) touch.addProperty("sound", t.sound());
             if (!t.particle().isBlank()) touch.addProperty("particle", t.particle());
-            if (t.loud() != 1) touch.addProperty(LOUD, t.loud());
             touches.add(touch);
           }
           if (!touches.isEmpty()) next.add(TOUCH, touches);
@@ -581,7 +569,6 @@ public final class PackDraft {
           arrival.add("notes", notes);
           arrival.addProperty("apart", a.apart());
           arrival.addProperty("fades", a.fades());
-          arrival.addProperty(LOUD, a.loud());
           next.add(ARRIVAL, arrival);
         });
   }

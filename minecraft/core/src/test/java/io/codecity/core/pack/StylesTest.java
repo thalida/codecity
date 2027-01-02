@@ -34,8 +34,8 @@ class StylesTest {
           "arrival", wear,
           pack.air().arrival()
               .played(
-                  new Amount(wear / 100.0), SettingsLoader.archSlowest(),
-                  SettingsLoader.ruinKeeps())
+                  new Amount(wear / 100.0), SettingsLoader.archLoudness(),
+                  SettingsLoader.archSlowest(), SettingsLoader.ruinKeeps())
               .stream()
               .map(n -> String.format(Locale.ROOT, "%.2f %.3f %.3f", n.after(), n.loud(), n.pitch()))
               .toList());

@@ -13,11 +13,11 @@ STREETS=street.PIECES | boards.PIECES
 ROAD_LABELS=[*street.gem_rows('concrete_powder'),'gem middle','path','path edge','road','road edge','road middle','road moss','road leaves','plot ground','post foot','post','street lamp','door path','door lamp',*street.ROWS]+list(boards.ROWS)
 ERA=1  # its place among the eras, oldest first
 MORE={'icon':'minecraft:iron_sword','color':'#d98a3a','beside':4,'air':[
-    {'particle': 'spore_blossom_air', 'new': 0.15, 'old': 0},
-    {'particle': 'crimson_spore', 'new': 0, 'old': 0.6},
-    {'particle': '{"type":"dust","color":[0.36,0.24,0.13],"scale":0.9}', 'new': 0, 'old': 0.5},
-],"light": "#ffab52", 'music':'music.overworld.old_growth_taiga', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "happy_villager"}, {"blocks": "cave_vines, cave_vines_plant, glow_lichen", "sound": "block.note_block.harp", "loud": 0.4, "particle": "glow"}],
- "arrival": {"sound": "block.note_block.harp", "notes": [-5, 0, 4, 7], "apart": 0.22, "fades": 0.85, "loud": 0.3}}
+    {'particle': 'spore_blossom_air', 'worn': False},
+    {'particle': 'crimson_spore', 'worn': True},
+    {'particle': '{"type":"dust","color":[0.36,0.24,0.13],"scale":0.9}', 'worn': True},
+],"light": "#ffab52", 'music':'music.overworld.old_growth_taiga', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "happy_villager"}, {"blocks": "cave_vines, cave_vines_plant, glow_lichen", "sound": "block.note_block.harp", "particle": "glow"}],
+ "arrival": {"sound": "block.note_block.harp", "notes": [-5, 0, 4, 7], "apart": 0.22, "fades": 0.85}}
 TL,BR,CD='deepslate_tiles','deepslate_bricks','cobbled_deepslate'; SB,MB,CB='stone_bricks','mossy_stone_bricks','cracked_stone_bricks'; CO,AN,MC='cobblestone','andesite','mossy_cobblestone'
 PALETTES={'Slate':{'patch':4,'blocks':{
  'frame':{'new':['spruce_log'],'worn':[('dark_oak_log', 81), ('stripped_dark_oak_log', 19)]},

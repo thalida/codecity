@@ -79,17 +79,19 @@ final class ArchSounds {
     double loud = SettingsLoader.archLoudness();
     long again = ticks(SettingsLoader.archAgain());
     Long last = played.get(s.path());
-    if (a.sound().isBlank() || a.loud() * loud == 0 || last != null && now - last < again) return;
+    if (a.sound().isBlank() || loud == 0 || last != null && now - last < again) return;
     played.put(s.path(), now);
     Optional<Holder<SoundEvent>> sound = SOUNDS.apply(a.sound());
     if (sound.isEmpty()) return;
     heard++;
     next =
-        a.played(living.worn(), SettingsLoader.archSlowest(), SettingsLoader.ruinKeeps()).stream()
+        a.played(
+                living.worn(), loud, SettingsLoader.archSlowest(), SettingsLoader.ruinKeeps())
+            .stream()
             .map(
                 n ->
                     new Note(
-                        now + ticks(n.after()), sound.get().value(), (float) (n.loud() * loud),
+                        now + ticks(n.after()), sound.get().value(), (float) n.loud(),
                         (float) n.pitch()))
             .toList();
   }

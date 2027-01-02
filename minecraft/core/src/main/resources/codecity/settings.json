@@ -307,7 +307,7 @@
       "SHADED": 0.5
     },
     "STREET_LIFE": {
-      "PARTICLES": 1,
+      "PARTICLES": 0.25,
       "MUSIC": true,
       "REACH": 16,
       "AIR_CLEAR": 2,
@@ -315,7 +315,7 @@
       "FOG_PALE": 0.3,
       "FOG_SIGHT": 24,
       "TOUCH_REACH": 4,
-      "ARCH_SOUND": 1,
+      "ARCH_SOUND": 0.24,
       "ARCH_AGAIN": 5,
       "ARCH_SLOWEST": 2,
       "CREAKS_EVERY": 6,
@@ -915,11 +915,14 @@
       },
       {
         "title": "Sparks and leaves in the air",
-        "tip": "How many particles drift through the air of streets. Which ones, each style's pack says. 1 is as many as the pack asks for, and 0 is none.",
+        "tip": "In how many percent of spots something drifts through the air of a new street. It gets less as the street wears, while dust and ash get more, up to about five times as many on a full ruin. Each style says which. 0 is none.",
         "of": "STREET_LIFE.PARTICLES",
         "min": 0,
-        "max": 5,
-        "step": 0.1
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "STREET_LIFE.PARTICLES_WORN": 4.8
+        }
       },
       {
         "title": "Street fog",
@@ -934,12 +937,12 @@
         "tip": "How loud streets are: arches, chimes, humming, and creaks and drips. 0 is silent.",
         "of": "STREET_LIFE.ARCH_SOUND",
         "min": 0,
-        "max": 1,
-        "step": 0.05,
+        "max": 0.4,
+        "step": 0.02,
         "with": {
-          "STREET_LIFE.TOUCH_SOUND": 0.5,
-          "STREET_LIFE.HUM": 0.35,
-          "STREET_LIFE.CREAKS": 0.6
+          "STREET_LIFE.TOUCH_SOUND": 1.416667,
+          "STREET_LIFE.HUM": 1.458333,
+          "STREET_LIFE.CREAKS": 2.5
         }
       },
       {
@@ -1140,8 +1143,6 @@
         }
       },
       {
-        "title": "Landmarks",
-      {
         "title": "Height of buildings on the map",
         "tip": "How high a building stands up from the map, next to how high it is in the city. At 0 they all lie flat.",
         "of": "CITY_MAP.TALLNESS",
@@ -1149,6 +1150,8 @@
         "max": 1,
         "step": 0.05
       },
+      {
+        "title": "Landmarks",
         "tip": "The symbol of each landmark, and the colors of their pins.",
         "options": [
           "building",
@@ -1771,10 +1774,10 @@
         "max": 60,
         "step": 1,
         "with": {
+          "ALLAYS.LEFT_MOST": 2,
           "ALLAYS.LEFT_AWAY": 0.5,
           "ALLAYS.BURST": 0.75,
           "ALLAYS.SPARKLES": 0.08333333,
-          "ALLAYS.LEFT_MOST": 2,
           "ALLAYS.SPARKLES_SMALL": 0.04166667
         }
       }

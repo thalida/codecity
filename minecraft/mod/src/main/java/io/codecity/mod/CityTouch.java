@@ -46,7 +46,7 @@ final class CityTouch {
 
   private record Answer(
       Predicate<BlockState> blocks, Optional<Holder<SoundEvent>> sound,
-      Optional<ParticleOptions> particle, double loud) {}
+      Optional<ParticleOptions> particle) {}
 
   private CityTouch() {}
 
@@ -59,8 +59,7 @@ final class CityTouch {
     return new Answer(
         AirNames.blocks(t.blocks()),
         t.sound().isBlank() ? Optional.empty() : Optional.of(AirNames.sound(t.sound())),
-        t.particle().isBlank() ? Optional.empty() : Optional.of(AirNames.particle(t.particle())),
-        t.loud());
+        t.particle().isBlank() ? Optional.empty() : Optional.of(AirNames.particle(t.particle())));
   }
 
   /** @param here the street around the player, or empty away from any */
@@ -102,17 +101,16 @@ final class CityTouch {
     close = now;
   }
 
-  private static void answer(Answer a, BlockPos p, double most) {
+  private static void answer(Answer a, BlockPos p, double loud) {
     answered++;
     RandomSource random = level.getRandom();
     // Always the same note for the same block, so a street has a tune of its own.
     int note = NOTES[Math.floorMod(Mth.murmurHash3Mixer(p.hashCode()), NOTES.length)];
-    float loud = (float) (most * a.loud);
     Vec3 middle = Vec3.atCenterOf(p);
     if (loud > 0)
       a.sound.ifPresent(
           s -> level.playLocalSound(
-              middle.x, middle.y, middle.z, s.value(), SoundSource.AMBIENT, loud,
+              middle.x, middle.y, middle.z, s.value(), SoundSource.AMBIENT, (float) loud,
               (float) Math.pow(2, note / 12.0), false));
     a.particle.ifPresent(
         o -> {

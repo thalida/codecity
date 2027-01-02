@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
@@ -135,23 +136,27 @@ class PackDraftTest {
   @Test
   void aPackKeepsWhatFillsItsAir() {
     assertEquals(Air.NONE, pack.air());
-    Air air = new Air(List.of(new Air.Drift("end_rod", 0.5, 2)), "music.end", "#aabbcc",
-            List.of(new Air.Touch("amethyst_cluster", "", "glow", 0.4)),
-            new Air.Arrival("block.note_block.bell", List.of(-5, 0, 7), 0.2, 0.6, 0.5));
+    Air air = new Air(List.of(new Air.Drift("end_rod", true)), "music.end", "#aabbcc",
+            List.of(new Air.Touch("amethyst_cluster", "", "glow")),
+            new Air.Arrival("block.note_block.bell", List.of(-5, 0, 7), 0.2, 0.6));
     pack.setAir(air);
     assertEquals(air, PackDraft.read(pack.write()).air());
-    Air tooMany = new Air(List.of(new Air.Drift("end_rod", 0, 101)), "", "", List.of(), Air.Arrival.NONE);
-    assertThrows(IllegalArgumentException.class, () -> pack.setAir(tooMany));
     pack.setAir(Air.NONE);
     assertEquals(Air.NONE, PackDraft.read(pack.write()).air());
   }
 
   @Test
-  void theAirChangesEvenlyAsAStreetAges() {
-    Air.Drift dust = new Air.Drift("ash", 1, 5);
-    assertEquals(1, dust.percent(0));
-    assertEquals(3, dust.percent(0.5));
-    assertEquals(5, dust.percent(1));
+  void newSpecksGiveWayToWornOnesAsAStreetWears() {
+    Air.Drift spark = new Air.Drift("end_rod", false);
+    Air.Drift ash = new Air.Drift("ash", true);
+    Air.Drift dust = new Air.Drift("dust", true);
+    Air air = new Air(List.of(spark, ash, dust), "", "", List.of(), Air.Arrival.NONE);
+    for (double worn = 0; worn <= 1; worn += 0.25) {
+      Amount now = new Amount(worn);
+      assertEquals(1 - worn, air.percent(spark, now, 1, 6), 1e-9);
+      assertEquals(3 * worn, air.percent(ash, now, 1, 6), 1e-9);
+      assertEquals(air.percent(ash, now, 1, 6), air.percent(dust, now, 1, 6));
+    }
   }
 
   @Test

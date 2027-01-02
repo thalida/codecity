@@ -187,10 +187,11 @@ public final class CityLife {
 
   private static Breath breath(Living s) {
     Air air = s.street.air();
-    double many = SettingsLoader.streetParticles() / 100;
+    double fresh = SettingsLoader.streetParticles() / 100;
+    double old = SettingsLoader.streetWornParticles() / 100;
     List<AmbientParticle> particles = new ArrayList<>();
     for (Air.Drift d : air.drifts()) {
-      double much = Math.min(1, d.percent(s.worn().share()) * many);
+      double much = air.percent(d, s.worn(), fresh, old);
       if (much > 0)
         PARTICLES
             .apply(d.particle())

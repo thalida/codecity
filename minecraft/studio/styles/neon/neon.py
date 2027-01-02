@@ -2,11 +2,11 @@
 import os,sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../shared')); from packing import EARLY,WORN,colored,for_part,grown; import boards,street; from streets import lanterns
 MORE={'name':'Aetherpunk','icon':'minecraft:amethyst_shard','color':'#b57bff','night':True,'beside':4,'air':[
-    {'particle': 'warped_spore', 'new': 0.3, 'old': 0},
-    {'particle': 'glow', 'new': 0.06, 'old': 0},
-    {'particle': 'crimson_spore', 'new': 0, 'old': 0.8},
-    {'particle': '{"type":"dust","color":[0.4,0.08,0.08],"scale":0.9}', 'new': 0, 'old': 0.4},
-],"light": "#b495ff", 'music':'music.overworld.lush_caves', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "glow"}], "arrival": {"sound": "block.note_block.chime", "notes": [4, 11, 4, 11, 4, 11], "apart": 0.25, "fades": 0.65, "loud": 0.25}}; ERA=5
+    {'particle': 'warped_spore', 'worn': False},
+    {'particle': 'glow', 'worn': False},
+    {'particle': 'crimson_spore', 'worn': True},
+    {'particle': '{"type":"dust","color":[0.4,0.08,0.08],"scale":0.9}', 'worn': True},
+],"light": "#b495ff", 'music':'music.overworld.lush_caves', "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "particle": "glow"}], "arrival": {"sound": "block.note_block.chime", "notes": [4, 11, 4, 11, 4, 11], "apart": 0.25, "fades": 0.65}}; ERA=5
 # a block's label says what it is; each palette says what that becomes
 ACC=['magenta','orange','lime','yellow','light_blue','red','white']
 BY={'cyan_concrete':'wall color','cyan_stained_glass':'window','sea_lantern':'white light','ochre_froglight':'warm light','verdant_froglight':'green light','pearlescent_froglight':'pink light','light':'shine',

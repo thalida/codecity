@@ -6,18 +6,15 @@
   "air": [
     {
       "particle": "spore_blossom_air",
-      "new": 0.15,
-      "old": 0
+      "worn": false
     },
     {
       "particle": "crimson_spore",
-      "new": 0,
-      "old": 0.6
+      "worn": true
     },
     {
       "particle": "{\"type\":\"dust\",\"color\":[0.36,0.24,0.13],\"scale\":0.9}",
-      "new": 0,
-      "old": 0.5
+      "worn": true
     }
   ],
   "light": "#ffab52",
@@ -31,7 +28,6 @@
     {
       "blocks": "cave_vines, cave_vines_plant, glow_lichen",
       "sound": "block.note_block.harp",
-      "loud": 0.4,
       "particle": "glow"
     }
   ],
@@ -39,8 +35,7 @@
     "sound": "block.note_block.harp",
     "notes": [-5, 0, 4, 7],
     "apart": 0.22,
-    "fades": 0.85,
-    "loud": 0.3
+    "fades": 0.85
   },
   "labels": [
     "frame",

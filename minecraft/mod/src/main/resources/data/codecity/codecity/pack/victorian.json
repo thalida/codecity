@@ -6,18 +6,15 @@
   "air": [
     {
       "particle": "white_ash",
-      "new": 0.4,
-      "old": 0
+      "worn": false
     },
     {
       "particle": "ash",
-      "new": 0,
-      "old": 1
+      "worn": true
     },
     {
       "particle": "{\"type\":\"dust\",\"color\":[0.3,0.2,0.14],\"scale\":1}",
-      "new": 0,
-      "old": 0.5
+      "worn": true
     }
   ],
   "light": "#ffc978",
@@ -37,8 +34,7 @@
     "sound": "block.note_block.bell",
     "notes": [-12, -8, -5, 0, -5],
     "apart": 0.2,
-    "fades": 0.85,
-    "loud": 0.15
+    "fades": 0.85
   },
   "labels": [
     "chimney",

@@ -516,9 +516,14 @@ public final class SettingsLoader {
     return number(world, "LANDMARKS", "WITHIN");
   }
 
-  /** Times as many particles in the air of streets as their packs say. */
+  /** In how many percent of the spots the game tries a new street has something in the air. */
   public static double streetParticles() {
     return number(world, "STREET_LIFE", "PARTICLES");
+  }
+
+  /** The same for a full ruin. */
+  public static double streetWornParticles() {
+    return number(world, "STREET_LIFE", "PARTICLES_WORN");
   }
 
   public static boolean streetMusic() {
@@ -784,12 +789,12 @@ public final class SettingsLoader {
         value(world, own, "BURST").getAsInt(),
         number(world, own, "BURST_LASTS"),
         value(world, own, "LEFT").getAsInt(),
+        (int) Math.round(number(world, own, "LEFT_MOST")),
         value(world, own, "LEFT_AWAY").getAsInt(),
         number(world, own, "LEFT_SIZE"),
         number(world, own, "LEFT_STAY"),
         number(world, web, "BOB_AMPLITUDE") / BlockGrid.UNITS_PER_BLOCK,
         number(world, web, "BOB_SPEED"),
-        (int) Math.round(number(world, own, "LEFT_MOST")),
         number(world, web, "EMISSION_STRENGTH"),
         number(world, web, "PULSE_AMPLITUDE"),
         number(world, web, "PULSE_SPEED"),

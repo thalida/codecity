@@ -113,8 +113,7 @@ public record CityIcons(
   private static final StreamCodec<ByteBuf, Air.Drift> DRIFT =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, Air.Drift::particle,
-          ByteBufCodecs.DOUBLE, Air.Drift::fresh,
-          ByteBufCodecs.DOUBLE, Air.Drift::old,
+          ByteBufCodecs.BOOL, Air.Drift::worn,
           Air.Drift::new);
 
   private static final StreamCodec<ByteBuf, Air.Touch> TOUCH =
@@ -122,7 +121,6 @@ public record CityIcons(
           ByteBufCodecs.STRING_UTF8, Air.Touch::blocks,
           ByteBufCodecs.STRING_UTF8, Air.Touch::sound,
           ByteBufCodecs.STRING_UTF8, Air.Touch::particle,
-          ByteBufCodecs.DOUBLE, Air.Touch::loud,
           Air.Touch::new);
 
   private static final StreamCodec<ByteBuf, Air.Arrival> ARRIVAL =
@@ -132,7 +130,6 @@ public record CityIcons(
           a -> new ArrayList<>(a.notes()),
           ByteBufCodecs.DOUBLE, Air.Arrival::apart,
           ByteBufCodecs.DOUBLE, Air.Arrival::fades,
-          ByteBufCodecs.DOUBLE, Air.Arrival::loud,
           Air.Arrival::new);
 
   private static final StreamCodec<ByteBuf, Air> AIR =

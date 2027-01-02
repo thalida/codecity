@@ -29,13 +29,8 @@ public record Air(
    * @param blocks their names, with commas between them. One that starts with # is a tag
    * @param sound the game's name for it, or empty
    * @param particle as in {@link Drift}, or empty
-   * @param loud from 0, silent, to 1
    */
-  public record Touch(String blocks, String sound, String particle, double loud) {
-    public Touch {
-      loudness(loud);
-    }
-  }
+  public record Touch(String blocks, String sound, String particle) {}
 
   /**
    * A few notes played one after the other.
@@ -44,18 +39,16 @@ public record Air(
    * @param notes how many half steps each is above the sound itself, or below it
    * @param apart how many seconds there are between two of them
    * @param fades how loud each is next to the one before, from 0 to 1. Less than 1 is an echo
-   * @param loud how loud the first is, from 0 to 1
    */
-  public record Arrival(
-      String sound, List<Integer> notes, double apart, double fades, double loud) {
-    public static final Arrival NONE = new Arrival("", List.of(0), 0.2, 1, 0.5);
+  public record Arrival(String sound, List<Integer> notes, double apart, double fades) {
+    public static final Arrival NONE = new Arrival("", List.of(0), 0.2, 1);
 
     /** How far the game can bend a sound either way. */
     private static final int OCTAVE = 12;
 
     public Arrival {
-      loudness(loud);
-      loudness(fades);
+      if (!(fades >= 0 && fades <= 1))
+        throw new IllegalArgumentException("it goes from 0 to 1");
       if (!(apart >= 0 && apart <= 5))
         throw new IllegalArgumentException("notes can be 0 to 5 seconds apart");
       if (notes.isEmpty()) throw new IllegalArgumentException("it needs a note, like 0");
@@ -69,10 +62,11 @@ public record Air(
      * until on a full ruin its lowest note is the lowest the game can play. Notes above it come down
      * with it, by as much as a ruin loses of everything.
      *
+     * @param loud how loud the first one is on a new street
      * @param slowest how many times as long it takes on a full ruin
      * @param keeps how much of light and sound a full ruin keeps
      */
-    public List<Note> played(Amount worn, double slowest, double keeps) {
+    public List<Note> played(Amount worn, double loud, double slowest, double keeps) {
       int lowest = Collections.min(notes);
       double low = worn.between(lowest, -OCTAVE);
       double left = worn.kept(keeps);
@@ -94,21 +88,23 @@ public record Air(
    */
   public record Note(double after, double loud, double pitch) {}
 
-  private static void loudness(double share) {
-    if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("it goes from 0 to 1");
-  }
-
   /**
    * One kind of particle in the air.
    *
    * @param particle its name, or the JSON the game has for one with a color or size
-   * @param fresh how many percent of the spots the game tries get one on a street just edited
-   * @param old the same on one left alone the longest
+   * @param worn whether it comes as the street wears, or is there when it's new and goes
    */
-  public record Drift(String particle, double fresh, double old) {
-    /** @param age of the street, from 0 to 1 */
-    public double percent(double age) {
-      return fresh + (old - fresh) * age;
-    }
+  public record Drift(String particle, boolean worn) {}
+
+  /**
+   * How many percent of the spots the game tries get one of these. New and worn ones trade places
+   * as a street wears, and several of one kind share its number.
+   *
+   * @param fresh how many there are of all new ones together on a new street
+   * @param old the same for worn ones on a full ruin
+   */
+  public double percent(Drift d, Amount worn, double fresh, double old) {
+    double all = d.worn ? worn.between(0, old) : worn.between(fresh, 0);
+    return all / drifts.stream().filter(o -> o.worn == d.worn).count();
   }
 }

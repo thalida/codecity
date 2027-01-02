@@ -11,11 +11,11 @@ from small import SMALL  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
 
 AIR = [
-    {'particle': '{"type":"dust","color":[1,0.8,0.3],"scale":0.6}', 'new': 0.2, 'old': 0},
-    {'particle': '{"type":"dust","color":[0.42,0.26,0.1],"scale":0.9}', 'new': 0, 'old': 0.6},
-    {'particle': '{"type":"dust","color":[0.45,0.12,0.08],"scale":0.8}', 'new': 0, 'old': 0.4},
+    {'particle': '{"type":"dust","color":[1,0.8,0.3],"scale":0.6}', 'worn': False},
+    {'particle': '{"type":"dust","color":[0.42,0.26,0.1],"scale":0.9}', 'worn': True},
+    {'particle': '{"type":"dust","color":[0.45,0.12,0.08],"scale":0.8}', 'worn': True},
 ]
-MORE, ERA = {"name": "Art deco", "icon": "minecraft:clock", "color": "#f5d04e", "beside": 3, "air": AIR, "light": "#ffe3a6", "music": "music.overworld.desert", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "loud": 0.7, "particle": "wax_on"}], "arrival": {"sound": "block.note_block.iron_xylophone", "notes": [-5, -1, 2, 6], "apart": 0.1, "fades": 1, "loud": 0.3}}, 3
+MORE, ERA = {"name": "Art deco", "icon": "minecraft:clock", "color": "#f5d04e", "beside": 3, "air": AIR, "light": "#ffe3a6", "music": "music.overworld.desert", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.chime", "particle": "wax_on"}], "arrival": {"sound": "block.note_block.iron_xylophone", "notes": [-5, -1, 2, 6], "apart": 0.1, "fades": 1}}, 3
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
