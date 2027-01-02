@@ -6,7 +6,6 @@ import com.google.common.cache.LoadingCache;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.StreetPlan;
-import io.codecity.core.facts.Eras;
 import io.codecity.core.facts.Facts;
 import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.facts.RepoPath;
@@ -16,14 +15,15 @@ import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
+import io.codecity.core.settings.Scale;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.settings.StreetLook;
 import io.codecity.mod.CityBuildings.Spot;
 import io.codecity.mod.pack.Builder;
 import io.codecity.mod.pack.Building.Use;
-import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Ground;
 import io.codecity.mod.pack.BuildingPack.Laid;
+import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.Held;
 import io.codecity.mod.pack.Packs;
 import io.codecity.mod.pack.Turned;
@@ -277,7 +277,7 @@ final class CityStreets {
         if (name.isEmpty() && use == Use.MAIN) name = pack.piece(Use.STREET, ground);
         if (name.isPresent()) {
           // A street that borrows another style's drawing isn't at either end of that one.
-          double part = style == own ? work.part() : Eras.MIDDLE;
+          double part = style == own ? work.part() : Scale.MIDDLE;
           return Optional.of(
               new Drawing(pack, name.get(), pack.palette(ground.seed(), part)));
         }

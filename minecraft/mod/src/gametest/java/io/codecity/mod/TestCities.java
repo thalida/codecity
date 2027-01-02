@@ -25,6 +25,7 @@ import net.minecraft.server.MinecraftServer;
 /** Cities built from core's own test repos, whose files get dates if they have none. */
 final class TestCities {
   private static final int STYLES = 5;
+  private static final Eras ERAS = Eras.spaced(STYLES, SettingsLoader.lastEra());
 
   private TestCities() {}
 
@@ -41,7 +42,7 @@ final class TestCities {
           SettingsLoader.worldPlaza(),
           SettingsLoader.paletteDefaults(), SettingsLoader.trees(),
           // As many as there are packs, or a saved one would be built again.
-          new Styles(Eras.spaced(STYLES, SettingsLoader.lastEra()), city -> Map.of()));
+          new Styles(ERAS, city -> Map.of()));
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
@@ -84,7 +85,13 @@ final class TestCities {
       Instant from = Instant.parse("2015-01-01T00:00:00Z");
       Instant made = from.plus(Math.floorMod(folder, 3650) + Math.floorMod(own, 30), DAYS);
       item.addProperty("created", made.toString());
-      item.addProperty("modified", made.plus(Math.floorMod(own / 7, 700), DAYS).toString());
+      Instant edited = made.plus(Math.floorMod(own / 7, 700), DAYS);
+      item.addProperty("modified", edited.toString());
+      // Work in as many weeks as its folder's style starts at, the last of them on that day.
+      JsonArray worked = new JsonArray();
+      for (int i = 0; i < ERAS.from().get((int) Math.floorMod(folder, (long) STYLES)); i++)
+        worked.add(DAYS.between(Instant.EPOCH, edited) - 7L * i);
+      item.add("worked_on", worked);
       return;
     }
     item.getAsJsonArray("children").forEach(c -> date(c.getAsJsonObject(), own));

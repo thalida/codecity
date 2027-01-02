@@ -10,9 +10,6 @@ import java.util.List;
  * @param from how many weeks each style starts at, fewest first; there has to be one
  */
 public record Eras(List<Integer> from) {
-  /** The part of a style where nothing is known, and for what borrows from another style. */
-  public static final double MIDDLE = 0.5;
-
   /**
    * As many eras as there are packs for, each about as many times longer than the one before it.
    *

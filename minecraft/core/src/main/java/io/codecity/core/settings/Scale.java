@@ -14,7 +14,7 @@ import java.util.stream.DoubleStream;
  */
 public record Scale(double low, double usual, double high) {
   /** Where everything is if nothing differs, and whatever nobody knows. */
-  private static final double MIDDLE = 0.5;
+  public static final double MIDDLE = 0.5;
 
   /** From the smallest of these to the biggest, by the one in the middle. */
   public static Scale of(DoubleStream numbers) {

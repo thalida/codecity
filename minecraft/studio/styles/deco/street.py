@@ -220,7 +220,7 @@ def avenue():
     r.faces(m, 0, [
         "       Y       ",
         "       Y       ",
-        "      WtW      ",
+        "      WCW      ",
         "      WCW      ",
         "     PYYYP     ",
         " FF  PPAPP  FF ",
