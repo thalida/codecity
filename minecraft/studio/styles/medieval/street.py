@@ -350,23 +350,27 @@ def low_main_street():
 
 
 def low_high_street():
-    """A wider round arch."""
-    arch = ["  /SSSSS\\  ", "SSS[   ]SSS", "SS[     ]SS"]
+    """A round arch between two piers with a crystal on each, which rise over it as it grows."""
+    arch = ["SSSSSASSSSS", "SSS[   ]SSS"]
+    tops = ["S S     S S", "SSS     SSS"]
     r = tall_gate(
-        high_street(), END, ["     a     ", "    sAs    ", "L /SSSSS\\ L", *arch[1:]], "SS       SS", "FF       FF", 7,
-        (arch, "SS       SS", "FF       FF"), 2)
+        high_street(), END, (arch, [" a       a ", "SAS     SAS", tops[1]]), "SSS     SSS", "FFF     FFF", 6,
+        (arch, "SSS     SSS", "FFF     FFF", tops), 1, "SSS     SSS", 2)
     overgrow(r, r.deep - 5)
     return r
 
 
 def low_avenue():
-    """A long low arch between two thick piers."""
-    arch = ["SS/SSSSSSSSS\\SS", "SSSS[     ]SSSS", "SSS[       ]SSS"]
+    """Two towers with battlements and an arch between them, which all grow together up to the great ones."""
+    arch = ["SSSSSSSASSSSSSS", "SSSSS[   ]SSSSS", "SSSS[     ]SSSS"]
+    tops = ["S S S     S S S", "SSSSS     SSSSS", "SSSS[     ]SSSS"]
+    faces = ["SppSSSSASSSSppS", *arch[1:]]
     r = tall_gate(
-        avenue(), END, ["       a       ", "      sAs      ", "L  sSSSSSSSs  L", *arch], "SSS         SSS",
-        "FFF         FFF", 10, (["   sSSSSSSSs   ", *arch], "SSS         SSS", "FFF         FFF"), 2)
+        avenue(), END, (["SGGSSSSSSSSSGGS", *arch[1:]], ["  a         a  ", *tops[1:]]), "SSSS       SSSS",
+        "FFFF       FFFF", 6, (faces, "SSSS       SSSS", "FFFF       FFFF", tops), 1, "SSSS       SSSS", 4)
     overgrow(r, r.deep - 6)
     return r
+
 
 def compass(x, z):
     """A star of dark stone in a ring of pale ones."""

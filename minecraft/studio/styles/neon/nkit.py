@@ -66,7 +66,7 @@ class Side:
         s.box(u0,u1,y,y,1,2,sl(w,'top'))
         for u in range(u0,u1+1): s.p(u,y+1,2,rail)
         s.p(u0,y+1,1,rail); s.p(u1,y+1,1,rail)
-        if door: m=(u0+u1)//2; s.box(m,m+1,y+1,y+2,0,0,'yellow_stained_glass'); s.box(m,m+1,y+1,y+2,-1,-1,GOLD); s.p(u0+1,y+1,1,'potted_azalea_bush'); s.p(u1-1,y+1,1,'barrel[facing=up]')
+        if door: m=(u0+u1)//2; s.box(m,m+1,y+1,y+2,0,0,'yellow_stained_glass'); s.box(m,m+1,y+1,y+2,-1,-1,GOLD); s.p(u0+1,y+1,1,'potted_azalea_bush'); s.p(u1-1,y+1,1,TIP)
     def flag(s,u,y0,y1,c,l):
         """A tall sign standing out from the wall, lit shapes on both faces."""
         if not s.free(u,u,y0,y1,4): return
@@ -91,6 +91,41 @@ class Side:
             r=y%4; s.p(u,y,o,PINK if r==0 else CRYSTAL); way=1 if r<2 else -1
             for i in range(1,reach+1):
                 if r%2==0 or i==reach and reach>1: s.p(u+way*i,y,o,HOLO)
+    def field(s,a,z,y,k,o=0):
+        """One floor of a tall glass field between two ribs, so a field can have any number of floors: k 0 is its foot, where the
+        light is and crystals grow on the sill, 1 plain glass, 2 its pointed top under a wall. o is how far out the glass stands."""
+        mid=(a+z)/2
+        if s.way=='north':  # a back is calm: plain wall between the ribs, and a slit a floor where there is room for one
+            s.box(a,z,y,y+3,o,o,WALL); return z-a>1 and glass(s,(a+z)//2,(a+z+1)//2,y+1,y+2,o)
+        glass(s,a,z,y,y+3,o)
+        if k==0:
+            s.box(a,z,y,y,o,o+1,EDGE); s.box(a,z,y+1,y+1,o,o,PINK)
+            for u in range(a,z+1): (u-a)%2==0 and s.p(u,y+1,o+1,TIP)
+        if k==2:
+            s.box(a,z,y+3,y+3,o+1,o+1,WALL)
+            for u in range(a,z+1):
+                drop=int(min(2,abs(u-mid)))  # how far the edge of the point has come down here
+                if z-a<2: s.p(u,y+2,o+1,st(EDGE,'left' if u==a else 'right','top') if z>a else EDGE); continue
+                for q in range(y+3-drop,y+3): s.p(u,q,o+1,WALL)
+                s.p(u,y+2-drop,o+1,sl(EDGE,'top') if u==mid else st(EDGE,'left' if u<mid else 'right','top'))  # the tip is a slab
+        elif z-a>=4: s.box(int(mid),int(mid),y+(k==0)*2,y+3,o+1,o+1,EDGE+'_wall')
+    def tall(s,a,z,y0,y1,ends=(),o=0):
+        """Glass all the way up between two ribs. It has one foot and one point, and both again where it `ends`, so windows next
+        to each other line up and any floor between can repeat."""
+        for y in range(y0,y1,4): s.field(a,z,y,0 if y in(y0,*ends) else 2 if y+4 in(y1,*ends) else 1,o)
+    def jewel(s,u,y,o,r=2):
+        """One big glowing diamond in a dark rim, r blocks from its middle to its points."""
+        for c in range(int(u)-r-1,int(u)+r+3):  # u may be halfway between two columns
+            for j in range(-r-1,r+2):
+                far=int(abs(c-u))+abs(j)
+                if far<=r+1: s.box(c,c,y+j,y+j,1,o,EDGE if far==r+1 else CRYSTAL if far else PINK)
+def glass(s,u0,u1,y0,y1,o=0):
+    """Glass in the file's color over a white wall with hidden light between, so the color stays true."""
+    s.box(u0,u1,y0,y1,o,o,'cyan_stained_glass'); s.box(u0,u1,y0,y1,o-1,o-1,'light[level=15]'); s.box(u0,u1,y0,y1,o-2,o-2,'white_concrete')
+def spikes(b,x,y,z,*highs):
+    """A clump of crystals growing up from one spot: one of each height, in the middle and then around it."""
+    for (i,j),h in zip(((0,0),(1,0),(0,1),(-1,0),(0,-1)),highs):
+        if h: b.box(x+i,y,z+j,x+i,y+h-2,z+j,CRYSTAL) if h>1 else None; b.p(x+i,y+h-1,z+j,TIP)
 def crystal(b,x,y,z,r):
     """A crystal standing inside its own hologram, a point up and a point down."""
     for j in range(2*r+1):
@@ -101,24 +136,6 @@ def crystal(b,x,y,z,r):
         b.p(x,y+j,z,CRYSTAL)
     b.p(x,y+2*r+1,z,TIP)
 BK='black_concrete'
-def works(s,u0,u1,T,first=0):
-    """A back wall's machinery from one column to another, bottom to top: two fat ducts, and fans or lit grates between them."""
-    for u in range(u0,u1+1):
-        for y in range(1,T): 
-            for o in(1,2,3): s.p(u,y,o,None)
-    s.box(u0,u1,1,T-1,0,0,'gray_concrete')
-    for u in(u0,u1):
-        s.box(u,u,1,T-1,1,1,'waxed_exposed_cut_copper' if u==u0 else 'waxed_lightning_rod[facing=up]')
-        for y in range(2,T-1,4): s.p(u,y,1,PIPE); u==u0 and s.p(u,y,2,td('iron','out','bottom','true'))
-    # a fan at the foot and one at the top; between them each floor has its own piece, so any floor can repeat
-    m=u0+1+(u1-u0-1-5)//2; s.fan(m,2); T>14 and s.fan(m,T-7)
-    for i in range(2,(T-8)//4+1):
-        y=4*i; k=(i+first)%3
-        if k==0:
-            s.box(m,m+4,y,y+1,0,0,'orange_stained_glass'); s.box(m,m+4,y,y+1,-1,-1,GOLD); s.box(m,m+4,y+2,y+2,1,1,sl('smooth_stone'))
-            for u in range(m,m+5): s.p(u,y,1,'iron_bars[east=true,west=true]')
-        elif k==1: s.panel(m,y); s.cooler(m+3,y+1)
-        else: s.vents(m,m+4,y); s.box(m,m+4,y+3,y+3,1,1,sl('smooth_stone','top'))
 GLOW=re.compile(r'froglight|sea_lantern|(cyan|lime|magenta|orange|pink|yellow|light_blue|purple|red|white)_(concrete|stained_glass)$')
 def glow(b,every=3,room=1):
     """Signs and lit windows shine on what's around them: light with no lamp to see, in the air in front of them.

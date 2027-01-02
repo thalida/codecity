@@ -118,9 +118,8 @@
     "road",
     "road edge",
     "road light",
-    "road paint",
     "lamp post",
-    "lamp arm",
+    "gate stone",
     "street lamp",
     "flower bed",
     "door path",
@@ -188,7 +187,7 @@
         "white light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -196,7 +195,7 @@
         "warm light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -204,7 +203,7 @@
         "green light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -212,7 +211,7 @@
         "pink light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -227,6 +226,12 @@
           ]
         },
         "frame": {
+          "new": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 100
+            }
+          ],
           "worn": [
             {
               "block": "tuff",
@@ -255,7 +260,7 @@
         "stone": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -269,7 +274,7 @@
         "base": {
           "new": [
             {
-              "block": "black_concrete",
+              "block": "polished_blackstone_bricks",
               "percent": 100
             }
           ],
@@ -329,7 +334,7 @@
         "copper trim": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -1023,37 +1028,26 @@
             }
           ]
         },
-        "road paint": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 100
-            }
-          ],
+        "lamp post": {},
+        "gate stone": {
+          "patch": 2,
           "worn": [
             {
-              "block": "andesite",
-              "percent": 41
-            },
-            {
               "block": "cobbled_deepslate",
-              "percent": 41
+              "percent": 60
             },
             {
-              "block": "coarse_dirt",
-              "percent": 18
+              "block": "blackstone",
+              "percent": 40
             }
           ],
           "gone": [
             {
-              "block": "cobbled_deepslate_slab",
+              "block": "air",
               "percent": 100
             }
           ]
         },
-        "lamp post": {},
-        "lamp arm": {},
         "street lamp": {
           "patch": 1,
           "all": true,
@@ -1256,12 +1250,12 @@
         "gate": {
           "worn": [
             {
-              "block": "tuff",
-              "percent": 62
+              "block": "obsidian",
+              "percent": 60
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 38
+              "percent": 40
             }
           ],
           "gone": [
@@ -1274,7 +1268,7 @@
         "gate light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -1424,7 +1418,7 @@
         "mossy frame": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -1470,7 +1464,7 @@
         "mossy stone": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -1488,7 +1482,7 @@
         "mossy base": {
           "new": [
             {
-              "block": "black_concrete",
+              "block": "polished_blackstone_bricks",
               "percent": 100
             }
           ],
@@ -2072,7 +2066,7 @@
         "white light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -2086,7 +2080,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -2094,7 +2088,7 @@
         "green light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -2108,7 +2102,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -2123,6 +2117,12 @@
           ]
         },
         "frame": {
+          "new": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 100
+            }
+          ],
           "worn": [
             {
               "block": "tuff",
@@ -2151,7 +2151,7 @@
         "stone": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -2165,7 +2165,7 @@
         "base": {
           "new": [
             {
-              "block": "black_concrete",
+              "block": "polished_blackstone_bricks",
               "percent": 100
             }
           ],
@@ -2915,37 +2915,26 @@
             }
           ]
         },
-        "road paint": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 100
-            }
-          ],
+        "lamp post": {},
+        "gate stone": {
+          "patch": 2,
           "worn": [
             {
-              "block": "andesite",
-              "percent": 41
-            },
-            {
               "block": "cobbled_deepslate",
-              "percent": 41
+              "percent": 60
             },
             {
-              "block": "coarse_dirt",
-              "percent": 18
+              "block": "blackstone",
+              "percent": 40
             }
           ],
           "gone": [
             {
-              "block": "cobbled_deepslate_slab",
+              "block": "air",
               "percent": 100
             }
           ]
         },
-        "lamp post": {},
-        "lamp arm": {},
         "street lamp": {
           "patch": 1,
           "all": true,
@@ -3148,12 +3137,12 @@
         "gate": {
           "worn": [
             {
-              "block": "tuff",
-              "percent": 62
+              "block": "obsidian",
+              "percent": 60
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 38
+              "percent": 40
             }
           ],
           "gone": [
@@ -3172,7 +3161,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -3322,7 +3311,7 @@
         "mossy frame": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -3368,7 +3357,7 @@
         "mossy stone": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -3386,7 +3375,7 @@
         "mossy base": {
           "new": [
             {
-              "block": "black_concrete",
+              "block": "polished_blackstone_bricks",
               "percent": 100
             }
           ],
@@ -3970,7 +3959,7 @@
         "white light": {
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -3984,7 +3973,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -3998,7 +3987,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -4012,7 +4001,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -4027,6 +4016,12 @@
           ]
         },
         "frame": {
+          "new": [
+            {
+              "block": "deepslate_tiles",
+              "percent": 100
+            }
+          ],
           "worn": [
             {
               "block": "tuff",
@@ -4055,7 +4050,7 @@
         "stone": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -4069,7 +4064,7 @@
         "base": {
           "new": [
             {
-              "block": "black_concrete",
+              "block": "polished_blackstone_bricks",
               "percent": 100
             }
           ],
@@ -4819,37 +4814,26 @@
             }
           ]
         },
-        "road paint": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "light_gray_concrete",
-              "percent": 100
-            }
-          ],
+        "lamp post": {},
+        "gate stone": {
+          "patch": 2,
           "worn": [
             {
-              "block": "andesite",
-              "percent": 41
-            },
-            {
               "block": "cobbled_deepslate",
-              "percent": 41
+              "percent": 60
             },
             {
-              "block": "coarse_dirt",
-              "percent": 18
+              "block": "blackstone",
+              "percent": 40
             }
           ],
           "gone": [
             {
-              "block": "cobbled_deepslate_slab",
+              "block": "air",
               "percent": 100
             }
           ]
         },
-        "lamp post": {},
-        "lamp arm": {},
         "street lamp": {
           "patch": 1,
           "all": true,
@@ -5062,12 +5046,12 @@
         "gate": {
           "worn": [
             {
-              "block": "tuff",
-              "percent": 62
+              "block": "obsidian",
+              "percent": 60
             },
             {
               "block": "cobbled_deepslate",
-              "percent": 38
+              "percent": 40
             }
           ],
           "gone": [
@@ -5086,7 +5070,7 @@
           ],
           "worn": [
             {
-              "block": "gray_concrete",
+              "block": "polished_deepslate",
               "percent": 100
             }
           ]
@@ -5236,7 +5220,7 @@
         "mossy frame": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -5282,7 +5266,7 @@
         "mossy stone": {
           "new": [
             {
-              "block": "gray_concrete",
+              "block": "deepslate_tiles",
               "percent": 100
             }
           ],
@@ -5300,7 +5284,7 @@
         "mossy base": {
           "new": [
             {
-              "block": "black_concrete",
+              "block": "polished_blackstone_bricks",
               "percent": 100
             }
           ],

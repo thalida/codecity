@@ -1,5 +1,5 @@
-"""The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
-with upturned ends, one line of light, and crystals grown into their holograms."""
+"""The Aetherpunk streets: calm dark ground between two veins of crystal, and dark round gates with a line of light along
+the inside, slim spires, and a big glowing jewel over the way in."""
 
 from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, tall_gate, thing
 
@@ -7,142 +7,125 @@ DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
 CURB = ("polished_blackstone_slab[type=bottom]", "curb")
 LINE = ("sea_lantern", "road light")
-STRIPE = ("light_gray_concrete", "road paint")
-POST = ("black_concrete", "lamp post")
-ARM = ("gray_concrete", "lamp arm")
+POST = ("polished_blackstone", "lamp post")
 LAMP = ("sea_lantern", "street lamp")
-GATE = ("gray_concrete", "gate")
+GATE = ("crying_obsidian", "gate")
+STONE = ("polished_blackstone", "gate stone")
 TUBE = ("pearlescent_froglight", "gate light")
-TIP = ("gray_concrete_slab[type=bottom]", "gate")
 HOLO = ("magenta_stained_glass", "hologram")
 CORE = ("amethyst_block", "crystal")
 SHARD = ("amethyst_cluster[facing=up]", "crystal tip")
 VINE = ("cave_vines_plant[berries=true]", "glow vines")
 # What the gates are drawn with.
-KEY = {"P": POST, "D": GATE, "T": TUBE, "s": TIP, "H": HOLO, "C": CORE, "t": SHARD, "v": VINE}
+KEY = {"P": STONE, "D": GATE, "T": TUBE, "H": HOLO, "C": CORE, "t": SHARD, "v": VINE}
 
 
-def lamp(r, x, z, inward):
-    """A tall dark post with a white box of light on a short arm."""
-    for y in range(1, 6):
+def lamp(r, x, z):
+    """A slim dark post that ends in light, with a crystal on top."""
+    for y in range(1, 5):
         r.put(x, y, z, *POST)
-    r.put(x, 6, z, *ARM)
-    r.put(x + inward, 6, z, *ARM)
-    r.put(x + inward, 5, z, *LAMP)
+    r.put(x, 5, z, *LAMP)
+    r.put(x, 6, z, *SHARD)
 
 
-def lit(wide, entrance, middle=False):
-    """Small lights set apart along each kerb, zebra stripes at the entrance, and dashes down the middle."""
+def veins(entrance):
+    """A vein of crystal along each side, with small lights in it far apart."""
 
     def ground(off, near):
         if off == 0 or near == 0:
             return KERB
-        if off == 1:  # none in the single row that fills up a road, or they would run together
-            return LINE if (near - entrance) % 8 == 4 else DARK
-        if near in (1, 2):
-            return STRIPE if off % 2 == 0 else DARK
-        return STRIPE if middle and off == wide // 2 and (near - entrance) % 8 in (3, 4, 5) else DARK
+        if off == 1:  # no light in the single row that fills up a road, or they would run together
+            return LINE if (near - entrance) % 8 == 4 else CORE
+        return DARK
 
     return ground
 
 
 def lane():
-    """Two posts and a beam that turns up at the ends, with a line of light under it."""
+    """A little round arch with a crystal for its keystone."""
     r = paved(5, LAMPS, 3, lambda off, near: KERB if off == 0 or near == 0 else DARK, KERB, CURB)
     for x, z in ((0, 5), (4, 13)):
         r.put(x, 1, z, *POST)
         r.put(x, 2, z, *LAMP)
-    m = r.deep - 2
-    r.faces(m, 0, ["s   s", "DDDDD", "PTTTP", "Pv  P", *["P   P"] * 3], KEY)
+    r.faces(r.deep - 2, 0, ["  t  ", "t C t", "PDCDP", "PT TP", *["P   P"] * 4], KEY)
     r.cover()
     r.up = [(3, 3)]
     return r
 
 
 def street():
-    """Two beams with a hologram held between them."""
-    r = paved(7, LAMPS, 3, lit(7, 3), KERB, CURB)
-    lamp(r, 0, 5, 1)
-    lamp(r, 6, 13, -1)
-    m = r.deep - 2
-    r.faces(m, 0, ["s     s", "DDDDDDD", *["PHHHHHP"] * 2, "DDDDDDD", "PTTTTTP", "P    vP", *["P     P"] * 4], KEY)
-    r.cover()
-    r.up = [(3, 4), (9, 9)]
-    return r
-
-
-# Crystals growing up between two sheets of hologram, for the two gates that have room for them.
-GROWN = ["   C   ", " C C C ", " CCCCC ", "CCCCCCC"]
-GROVE = ["     C     ", "  C  C  C  ", "  C CCC C  ", " CCCCCCCCC ", "CCCCCCCCCCC"]
-
-
-def main_street():
-    """Crystals growing between two sheets of hologram, over a line of light."""
-    r = paved(9, LAMPS, 5, lit(9, 5), KERB, CURB)
-    lamp(r, 0, 5, 1)
-    lamp(r, 8, 13, -1)
-    m = r.deep - 3
-    for z, rows in ((m - 1, ["H" * 7] * 4), (m, GROWN), (m + 1, ["H" * 7] * 4)):
-        mid = z == m
-        r.front(z, ["s       s" if mid else "         ", "DDDDDDDDD", *["P" + row + "P" for row in rows], "DDDDDDDDD", "PTTTTTTTP" if mid else "P       P", "P v   v P" if mid else "P       P", *["P       P"] * 5], KEY)
+    """A round arch with light along its inside and a crystal growing out of its top."""
+    r = paved(7, LAMPS, 3, veins(3), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 6, 13)
+    r.faces(r.deep - 2, 0, ["   t   ", "   C   ", "t DCD t", "PPDCDPP", "PPTTTPP", "PT   TP", *["P     P"] * 6], KEY)
     r.cover()
     r.up = [(3, 5)]
     return r
 
 
+def main_street():
+    """A round arch with a jewel over it."""
+    r = paved(9, LAMPS, 5, veins(5), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 8, 13)
+    return jeweled(
+        r, 3, ["    t    ", "    D    ", "   DCD   ", "  DCCCD  ", "tDCCTCCDt", "PPDCCCDPP", "PPPTCTPPP", "PPT   TPP", "PTv   vTP"], "PT     TP",
+        ["   DCD   ", "  DCCCD  ", " DCCHCCD ", " PDCCCDP ", " PP C PP ", "PP     PP", "P       P"], "P       P", 7)
+
+
 def high_street():
-    """A hologram on the beam, with a crystal inside it."""
-    r = paved(11, LAMPS, 5, lit(11, 5, middle=True), KERB, CURB)
-    lamp(r, 0, 5, 1)
-    lamp(r, 10, 13, -1)
-    m = r.deep - 3
-    r.faces(m, 0, [
-        "     H     ",
-        "    HHH    ",
-        "s  HHCHH  s",
-        "D   HCH   D",
-        "D    H    D",
-        "DDDDDDDDDDD",
-        " PTTTTTTTP ",
-        " P v     P ",
-        *[" P       P "] * 5,
-        "tP       Pt",
-        "CP       PC",
-    ], KEY)
-    r.faces(m, 1, [
-        "     H     ",
-        "    HHH    ",
-        "     H     ",
-        "           ",
-        "DDDDDDDDDDD",
-        *[" P       P "] * 9,
-    ], KEY)
+    """A round arch with a jewel over it, and crystals at its feet."""
+    r = paved(11, LAMPS, 5, veins(5), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 10, 13)
+    return jeweled(
+        r, 3, ["     t     ", "     D     ", "    DCD    ", " t DCCCD t ", " CDCCTCCDC ", " PPDCCCDPP ", " PPPTCTPPP ", " PPT   TPP ",
+               " PTv   vTP "], " PT     TP ",
+        ["    DCD    ", "   DCCCD   ", "  DCCHCCD  ", "  PDCCCDP  ", "  PP C PP  ", " PP     PP ", " P       P "], " P       P ", 9,
+        ["tP       Pt", "CP       PC"])
+
+
+def jeweled(r, back, rows, leg, face, side, legs, feet=()):
+    """A gate `back` blocks in from the entrance, with what stands right before and behind it, and a buttress at each leg.
+    Two rows of its legs are for a busier street."""
+    m = r.deep - back
+    r.front(m, [*rows, *[leg] * legs], KEY)
+    r.faces(m, 1, [*face, *[side] * (legs - len(feet)), *feet], KEY)
+    r.faces(m, 2, [side.replace("P", "t"), *[side] * legs], KEY)
     r.cover()
-    r.up = [(3, 6)]
+    r.up = [(3, 4)]
     return r
 
 
 def low_street():
-    """One beam with turned up ends, a crystal growing out of it, and the line of light under it."""
-    return tall_gate(street(), KEY, ["   t   ", "s  C  s", "DDDDDDD", "PTTTTTP", "P    vP"], "P     P", "P     P", 1)
+    """The same arch on short legs."""
+    return tall_gate(street(), KEY, ["   t   ", "t DCD t", "PPTCTPP", "PT   TP"], "P     P", "P     P", 3)
 
 
 def low_main_street():
-    """The same over a wider road, with the crystal in a little hologram."""
-    return tall_gate(main_street(), KEY, ["    t    ", "s  HCH  s", "DDDDDDDDD", "PTTTTTTTP", "P v   v P"], "P       P", "P       P", 5)
+    """A round arch with a crystal for its keystone, where the jewel will be."""
+    return tall_gate(
+        main_street(), KEY, ["    t    ", "t   C   t", "PPPDCDPPP", "PPT   TPP"], "PT     TP", "PT     TP", 7,
+        (["    C    ", " PPDCDPP ", "PP     PP"], "P       P", "P       P"))
 
 
 def low_high_street():
-    """The same, with its ends past the legs and a crystal at each foot."""
+    """The same with its feet grown over by crystals."""
     return tall_gate(
-        high_street(), KEY, ["     t     ", "s   HCH   s", "DDDDDDDDDDD", " PTTTTTTTP ", " P v     P "], " P       P ", "CP       PC", 5)
+        high_street(), KEY, ["     t     ", " t   C   t ", " PPPDCDPPP ", " PPT   TPP "], " PT     TP ", " PT     TP ", 7,
+        (["     C     ", "  PPDCDPP  ", " PP     PP "], " P       P ", "CP       PC"))
 
 
 def low_avenue():
-    """The same on doubled legs with a hologram in each."""
+    """Two stout towers with tall windows and an arch between them, which all grow together up to the great ones."""
     return tall_gate(
-        avenue(), KEY, ["       t       ", "      HCH      ", "s    HHCHH    s", "DDDDDDDDDDDDDDD", " PHPTTTTTTTPHP ", " PHPv     vPHP "], " PHP       PHP ",
-        "CPHP       PHPC", 8)
+        avenue(), KEY,
+        (["PTTP   t   PTTP", "PTTPPPDCDPPPTTP", "PTTPPT   TPPTTP", "PTTPT     TPTTP"], [" t           t ", " CC         CC ", "DDDDD     DDDDD"]),
+        "PTTT       TTTP", "PTTT       TTTP", 5,
+        (["PHHP       PHHP", "PHHPPPDCDPPPHHP", "PHHPPP   PPPHHP", "PHHPP     PPHHP"], "PHHP       PHHP", "PPPP       PPPP",
+         ["t  t       t  t", "DDDDD     DDDDD"], "PHHP       PHHP"), 1, "PTTP       PTTP", 4)
+
 
 def rune(x, z):
     """A small star of crystal."""
@@ -150,55 +133,67 @@ def rune(x, z):
 
 
 def avenue():
-    """A grove of crystals between two sheets of hologram, on doubled legs with a hologram in each."""
-    r = paved(15, LAMPS, 7, lit(15, 7), KERB, CURB)
-    lamp(r, 0, 5, 1)
-    lamp(r, 14, 13, -1)
+    """Two great towers with buttresses, tall lit windows and crystals on top. Between them hangs a round arch with the
+    jewel over the way in."""
+    r = paved(15, LAMPS, 7, veins(7), KERB, CURB)
+    lamp(r, 0, 5)
+    lamp(r, 14, 13)
     r.inlay(7, 3, rune)
     m = r.deep - 4
-    top = ["s             s", "DD           DD", "DDDDDDDDDDDDDDD"]
-    for z, rows in ((m - 1, ["H" * 11] * 5), (m, GROVE), (m + 1, ["H" * 11] * 5)):
-        legs = " PHP       PHP " if z == m else " P P       P P "
-        under = " PHPTTTTTTTPHP " if z == m else " P P       P P "
-        vines = " PHPv     vPHP " if z == m else legs
-        r.front(z, [*(top if z == m else ["               "] * 2 + top[2:]), *[" D" + row + "D " for row in rows], "DDDDDDDDDDDDDDD", under, vines, *[legs] * 6], KEY)
-    r.faces(m, 2, ["t             t", "C             C"], KEY)
+
+    def towers(*rows):
+        """Each row is a tower, seen from the front, what hangs next to it, and how often it repeats."""
+        return [tower + middle + tower[::-1] for tower, middle, times in rows for _ in range(times)]
+
+    none = " " * 7
+    jewel = [("DDDD", "P  D  P"), ("DDDD", "  DCD  "), ("DDDD", " DCCCD "), ("DDDD", "DCCTCCD"), ("DDDD", "PDCCCDP"), ("DDDD", "PPDCDPP")]
+    r.front(m, towers(
+        ("  t ", none, 1), (" tC ", none, 1), (" CC ", none, 1), (" CC ", "   t   ", 1), *[(*row, 1) for row in jewel],
+        ("DDDD", "PT   TP", 1), ("DDDD", "T     T", 1), ("DDDT", none, 9)), KEY)
+    r.faces(m, 1, towers(
+        (" tt ", none, 1), ("DDDD", "P     P", 1), ("PDDP", "  DCD  ", 1), ("PTTP", " DCCCD ", 1), ("PTTP", "DCCHCCD", 1),
+        ("PTTP", "PDCCCDP", 1), ("PTTP", "PPDCDPP", 1), ("PTTP", "PP   PP", 1), ("PTTP", "P     P", 1), ("PTTP", none, 7),
+        ("PDDP", none, 2)), KEY)
+    r.faces(m, 2, towers(
+        ("t  t", none, 1), ("C  C", none, 1), ("DDDD", "P     P", 1), ("DDDD", none, 1), ("PDDP", none, 1), ("PHHP", none, 6),
+        ("PDDP", none, 1), ("PHHP", none, 5), ("PDDP", none, 2)), KEY)
+    r.faces(m, 3, towers(("t  t", none, 1), ("P  P", none, 9), ("PttP", none, 1)), KEY)
     r.cover()
-    r.up = [(3, 5)]
+    r.up = [(4, 5)]
     return r
 
 
 # The walls that close a street also have leaves in a bed at their foot.
-CLOSED = KEY | {"L": ("azalea_leaves[persistent=true]", "flower bed")}
+CLOSED = KEY | {"B": ("deepslate_tiles", "base"), "L": ("azalea_leaves[persistent=true]", "flower bed")}
 
 
 def lane_end():
-    """The gate's beam and its line of light, let into a low wall."""
-    return dead_end(5, ["s   s", "DDDDD", "DTTTD", "DDDDD"], CLOSED, ["s   s", "P   P", "Pt CP"])
+    """The little arch, walled up, with crystals in its niche."""
+    return dead_end(5, ["  t  ", "t C t", "BBCBB", "BBBBB", "BBBBB"], CLOSED, ["PT TP", "P   P", "Pt CP"])
 
 
 def street_end():
-    """The same hologram between two beams, now standing on a wall."""
-    return dead_end(7, ["s     s", "DDDDDDD", "PHHHHHP", "PTTTTTP", "DDDDDDD"], CLOSED, ["s     s", "P     P", "P     P", "PCt  tP"])
+    """The same a size bigger."""
+    return dead_end(7, ["   t   ", "t DCD t", "BBBCBBB", "BBBCBBB", "BBCCCBB", "BBBBBBB"], CLOSED, ["PPTTTPP", "PT   TP", "P     P", "PCt  tP"])
 
 
 def main_street_end():
-    """Crystals grown up against the wall, behind a sheet of hologram."""
-    back = ["s       s", "DDDDDDDDD", "PPPPCPPPP", "PPCPCPCPP", "PCCCCCCCP", "DDDDDDDDD"]
-    return dead_end(9, back, CLOSED, ["s       s", *["PHHHHHHHP"] * 3, "PTTTTTTTP"])
+    """Crystals grown up inside the walled-up arch."""
+    back = ["    t    ", "t   C   t", "BBBBCBBBB", "BBBBCBBBB", "BBCBCBBBB", "BBCCCBCBB", "BCCCCCCCB", "BBBBBBBBB"]
+    return dead_end(9, back, CLOSED, ["PPTTTTTPP", "PT     TP", "P       P", "P       P", "PLt   tLP"])
 
 
 def high_street_end():
-    """The gate's hologram and its crystal, half grown out of a wall with planted bays."""
-    back = ["     H     ", "    HCH    ", "s  HHCHH  s", "DDDDDDDDDDD", "PTTTTTTTTTP", *["DDDDDDDDDDD"] * 2]
-    return dead_end(11, back, CLOSED, ["s  s   s  s", "P  P   P  P", "PLLP t PLLP"])
+    """The jewel over a walled-up arch with planted corners."""
+    back = ["     t     ", "    BCB    ", "t  BCCCB  t", "B BCCTCCB B", "BBBBCCCBBBB", "BBBBBCBBBBB", "BBCBBCBBBBB", "BBCCBCBCCBB", "BCCCCCCCCCB", "BBBBBBBBBBB"]
+    return dead_end(11, back, CLOSED, ["PPTTTTTTTPP", "PT       TP", "P         P", "P         P", "PLLt   tLLP"])
 
 
 def avenue_end():
-    """The grove behind its hologram, between the same doubled legs."""
-    grove = ["PPPPCPPPP", "PCPPCPCPP", "CCPCCCCCP"]
-    back = ["s             s", "DD           DD", "DDDDDDDDDDDDDDD", *["PHP" + row + "PHP" for row in grove], "DDDDDDDDDDDDDDD"]
-    return dead_end(15, back, CLOSED, ["  s         s  ", *["  PHHHHHHHHHP  "] * 3, "LLPTTTTTTTTTPLL"])
+    """The great jewel between its spires, over a grove of crystals."""
+    back = ["       t       ", " t    BCB    t ", " C   BCCCB   C ", " B  BCCTCCB  B ", "BBBBBBCCCBBBBBB", "BBBBBBBCBBBBBBB",
+            "BBBCBBBCBBCBBBB", "BBBCCBCCBCCBCBB", "BBCCCCCCCCCCCBB", "BBBBBBBBBBBBBBB"]
+    return dead_end(15, back, CLOSED, ["PPPTTTTTTTTTPPP", "PTT         TTP", "PT           TP", "P             P", "PLLt       tLLP"])
 
 
 def crossing():
@@ -240,12 +235,13 @@ def plaza():
             return CORE if far == 0 else DARK
         if abs(x) == 3:
             return LINE
-        return STRIPE if abs(x) < 3 and z < -9 and x % 2 == 0 else DARK
+        return DARK
 
     r = court(slanted(6), ground, KERB, CURB)
     for x, z in ((1, 7), (1, 17), (5, 26)):
         r.both(x, 1, z, *POST)
         r.both(x, 2, z, *LAMP)
+        r.both(x, 3, z, *SHARD)
     for z in (3, r.deep - 5):
         r.both(3, 1, z, *GATE)
         r.both(3, 2, z, *SHARD)
@@ -357,9 +353,8 @@ ROWS = gem_rows("concrete") | {
     ),
     "road edge": {"worn": ["cobbled_deepslate"]},
     "road light": bulbs("sea_lantern"),
-    "road paint": {"patch": 3, "worn": [("andesite", 50), ("cobbled_deepslate", 50)]},
     "lamp post": {},
-    "lamp arm": {},
+    "gate stone": {"patch": 2, "worn": [("cobbled_deepslate", 60), ("blackstone", 40)]},
     "street lamp": bulbs("sea_lantern"),
     "flower bed": {"worn": [("mangrove_roots", 60), ("pale_oak_leaves", 40)]},
     "door path": {"patch": 1, "worn": [("andesite", 50), ("cobblestone", 50)]},
@@ -374,6 +369,7 @@ ROWS = gem_rows("concrete") | {
     "glow vines": {"patch": 1, "worn": ["pale_hanging_moss"]},
     **overgrown(),
 }
+GLOWING = {"worn": [("obsidian", 60), ("cobbled_deepslate", 40)]}
 BLUE = {"patch": 2, "new": ["light_blue_stained_glass"], "worn": [("gray_stained_glass", 65), ("light_gray_stained_glass", 35)]}
 # What some palettes have instead: a blue hologram beside white light, and the first roads keep the white
 # edges of the era before.
@@ -389,5 +385,5 @@ LABELS = [*ROWS, "gate", "gate light"]
 
 
 def rows(blocks):
-    """The gates are the same as the buildings' frames, and their light is the palette's own."""
-    return {**ROWS, "gate": blocks["frame"], "gate light": blocks["pink light"]}
+    """The gates are of a stone with a glow of its own, which goes out with age. Their light is the palette's own."""
+    return {**ROWS, "gate": GLOWING, "gate light": blocks["pink light"]}

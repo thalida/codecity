@@ -1,9 +1,7 @@
 """p4.py : the crystal works, from its masses up. A low dark works floor pushed forward, a hall of raised panels and glowing glass bays under the fins of a heat sink, a taller tower with a lit corner, and two stacks standing from the ground."""
 from nkit import *
 WIN='cyan_stained_glass'; BAY=6; SHINE='light[level=15]'; WHITE='white_concrete'
-def pane(s,u0,u1,y0,y1,o=0):
-    """Glass in the file's color over a white wall with hidden light between, so the color stays true."""
-    s.box(u0,u1,y0,y1,o,o,WIN); s.box(u0,u1,y0,y1,o-1,o-1,SHINE); s.box(u0,u1,y0,y1,o-2,o-2,WHITE)
+pane=glass
 def shell(b,x0,x1,z0,z1,y0,y1,w):
     b.box(x0,y0,z0,x1,y1,z1,w); b.box(x0+1,y0+1,z0+1,x1-1,y1-1,z1-1,None)
     for q in range(4,y1,4):

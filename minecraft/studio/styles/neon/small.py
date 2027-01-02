@@ -10,10 +10,6 @@ def door(s,u,o,over=EDGE,leaf=DOOR,right=False):
     for y,half in((0,'lower'),(1,'upper')): s.p(u,y,o,f'{leaf}[facing=in,half={half},hinge={"right" if right else "left"}]')
     s.p(u,2,o,over); s.box(u,u,0,1,o-1,o-1,SIGN)
 def paved(b,x1,z1): b.box(0,-1,0,x1,-1,z1,BASE)
-def spikes(b,x,y,z,*highs):
-    """A clump of crystals growing up from one spot: one of each height, in the middle and then around it."""
-    for (i,j),h in zip(((0,0),(1,0),(0,1),(-1,0),(0,-1)),highs):
-        if h: b.box(x+i,y,z+j,x+i,y+h-2,z+j,CRYSTAL) if h>1 else None; b.p(x+i,y+h-1,z+j,TIP)
 def bay(s,kind,a,z,y0,y1):
     """What fills the wall between two ribs, a floor at a time so that any floor can repeat."""
     if kind=='plate':
@@ -144,17 +140,17 @@ def rounded(floors=5,bays=4,deep=3):
     return b
 
 # ---- the blades: a slim dark house between two tall blades edged in crystal, the way in where one of them stands clear
-def blade(floors=5,bays=2,deep=3):
-    b=B(); X=5+3*bays; Z=4*deep-1; T=4*floors; paved(b,X,Z+1); e=X-3
+def blade(floors=7,deep=3):
+    b=B(); X=13; Z=4*deep-1; T=4*floors; paved(b,X,Z+1); e=X-3
     b.box(1,0,1,X-1,T-1,Z-1,FR); F=Side(b,'south',Z-1,0,X); K=Side(b,'north',1,0,X)
-    for f in range(floors):
-        y=4*f; k=f%3
-        for s,a,z in((F,1,e),(K,3,X-1)):
-            s.box(a,z,y+3,y+3,0,1,EDGE)
-            if f==0: s.box(a,z,0,0,0,0,WALL); pane(s,a,z,1,2)
-            elif k==1 or f==floors-1: s.box(a,z,y,y,1,1,WALL); pane(s,a,z,y+1,y+2)
-            elif k==2: s.box(a,z,y,y+2,1,1,WALL)
-            else: s.box(a,z,y,y+1,1,1,WALL); pane(s,a,z,y+2,y+2)
+    # ribs in the file's color from the street to the roof. Between them, by turns, a calm slim pier with a crystal set in it
+    # and a wide field of glass with a point, so a wide house keeps a rhythm
+    for s,at in((F,lambda x:x),(K,lambda x:X-x)):
+        side=lambda x0,x1:sorted((at(x0),at(x1)))
+        a,z=side(1,e); s.box(a,z,0,0,0,0,WALL); pane(s,a,z,1,2); s.box(a,z,3,3,0,1,EDGE)
+        pier,wide=side(2,3),side(5,e-1); s.box(*pier,4,T-1,1,1,WALL); s.box(*pier,9,10,1,1,CRYSTAL)
+        s.tall(*wide,4,T,(16,))
+        for u in map(at,(1,4,e)): s.box(u,u,0,T-1,0,2,WALL); s.p(u,T,2,st(EDGE,'in')); s.p(u,3,2,EDGE)
     # the seam between the house and its tall blade: crystal behind hologram, front and back
     for s,u in((F,e+1),(K,1)):
         for y in range(4,T+1): s.p(u,y,0,PINK); s.p(u,y,1,CRYSTAL if y%4==0 else HOLO); s.p(u+1,y,0,EDGE); s.p(u+1,y,1,LIT if y%4==0 else CRYSTAL)
@@ -168,10 +164,9 @@ def blade(floors=5,bays=2,deep=3):
         for z in(0,Z+1): b.box(x,4,z,x,T+high(z),z,CRYSTAL); b.box(x,0,z,x,3,z,EDGE); [b.p(x,y,z,LIT) for y in range(4,T,4)]
         z=Z+1 if tip>6 else 0; b.p(x,T+tip+1,z,TIP)
         s=Side(b,'east' if x else 'west',x,0,Z+1); at=lambda q:s.n-1-q if x else q
-        for f in range(floors):  # slits, by turns nearer the street and nearer the back
-            y=4*f; us=sorted(at(q) for q in((2,4) if f%2 else (6,8))); pane(s,us[0],us[1],y+1,y+1)
-            s.box(1,s.n-2,y+3,y+3,0,0,EDGE)
-    unit(b,2,T+1,3); tank(b,e,T+1,Z-3); b.p(e,T+4,Z-3,'waxed_lightning_rod[facing=up]')
+        for q in range(3,Z-2,4):  # tall strips of glass in line, from a sill up to a slab
+            a,z=sorted((at(q),at(q+1))); pane(s,a,z,5,T-2); s.box(a,z,4,4,0,0,EDGE); s.box(a,z,T-1,T-1,0,0,EDGE)
+    spikes(b,7,T+1,Z-3,4,2,3,1,2)
     return b
 
 # ---- the hanging garden: a house floating over its garden, held up by a dark core and crystals

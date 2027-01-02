@@ -335,12 +335,19 @@ def low_gate(r, rows, key, sides=()):
     return r
 
 
-def tall_gate(r, key, top, leg, foot, many, sides=(), least=1):
+def tall_gate(r, key, top, leg, foot, many, sides=(), least=1, tower="", rise=0):
     """A low gate for a wide road, whose legs can be anything from `least` to `many` rows, so it grows up to where
-    the road's own gate starts. Each of `sides` is the same for what stands right before and behind it."""
-    drawn = lambda top, leg, foot: [*top, *[leg] * many, foot]
-    r = low_gate(r, drawn(top, leg, foot), key, drawn(*sides) if sides else ())
+    the road's own gate starts. Each of `sides` is the same for what stands right before and behind it. With a
+    `tower`, up to `rise` rows of it stand over the arch and under a cap. Sides may add a cap and a tower of their own."""
+    def drawn(top, leg, foot, cap=(), tower=tower):
+        return [*cap, *[tower] * rise, *top, *[leg] * many, foot]
+
+    top, cap = top if tower else (top, ())
+    r = low_gate(r, drawn(top, leg, foot, cap), key, drawn(*sides) if sides else ())
     r.up = [(2 + least, 1 + many)] if many > least else []
+    if rise:
+        over = 2 + many + len(top)
+        r.up.append((over, over + rise - 1))
     return r
 
 

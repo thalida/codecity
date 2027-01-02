@@ -136,14 +136,6 @@ def high_street():
     return r
 
 
-def hoop(r, z, middle, up, radius, block):
-    """A round of blocks standing on the road, as much of it as is above the ground."""
-    for x in range(-radius, radius + 1):
-        for y in range(1 - up, radius + 1):
-            if radius - 0.6 < (x * x + y * y) ** 0.5 <= radius + 0.4:
-                r.put(middle + x, up + y, z, *block)
-
-
 def low_main_street():
     """The roof that sweeps up to a core on one side, just over your head."""
     return tall_gate(
@@ -159,13 +151,15 @@ def low_high_street():
 
 
 def low_avenue():
-    """The upper part of a great ring, with light along the inside and a core on top."""
+    """An arch of light between two pairs of short fins, with crystal behind glass in each, which all grow together."""
     return tall_gate(
         avenue(), KEY,
-        ["       t       ", "      GCG      ", "   QQQQQQQQQ   ", " QQLLLLLLLLLQQ ", "QQL         LQQ"],
-        "QL           LQ", "SS           SS", 8,
-        (["       G       ", "   QQQQQQQQQ   ", " QQ         QQ ", "QQ           QQ"],
-         "Q             Q", "S             S"))
+        (["QCQ    t    QCQ", "QCQ   GCG   QCQ", "QCQ QQQQQQQ QCQ", "QCQQQLLLLLQQQCQ", "QCQQL     LQQCQ"],
+         ["Q             Q", "QtQ         QtQ"]),
+        "QCQL       LQCQ", "SSSS       SSSS", 6,
+        (["QGQ         QGQ", "QGQ   GGG   QGQ", "QGQ QQQQQQQ QGQ", "QGQQQ     QQQGQ", "QGQQ       QQGQ"], "QGQ         QGQ",
+         "SSS         SSS", ["Q             Q", "Q Q         Q Q"], "QGQ         QGQ"), 1, "QCQ         QCQ", 3)
+
 
 def light_ring(x, z):
     """A round of light set in white."""
@@ -174,41 +168,39 @@ def light_ring(x, z):
 
 
 def avenue():
-    """A great ring over the road with light all round the inside, a core on top, and four lit masts holding it."""
+    """A great arch of light with a core on top, held between two pairs of tall slanted fins. Crystal grows behind glass
+    between the two fins of a pair."""
     r = paved(15, LAMPS, 7, slabs(7), EDGE, CURB)
     lamp(r, 0, 5, 1)
     lamp(r, 14, 13, -1)
     r.inlay(7, 3, light_ring)
     r.plant(*((x, z, ("grass_block",), ("fern", "flower bed")) for x in (1, 13) for z in range(5, 10)))
     m = r.deep - 4
-    for z in (m - 1, m, m + 1):
-        hoop(r, z, 7, 5, 7, RIB)
-    hoop(r, m, 7, 5, 6, LAMP)
-    r.faces(m, 2, [
-        *["Q             Q"] * 7,
-        *["S             S"] * 2,
-    ], KEY)
-    r.faces(m, 3, [
-        "L             L",
-        *["B             B"] * 5,
-        "Q             Q",
-        *["C             C"] * 5,
-        "Q             Q",
-        "S             S",
-    ], KEY)
+    for out, (outer, inner) in enumerate(((21, 17), (20, 17), (18, 15), (12, 7))):  # how high each slice of a fin is
+        for z in {m - out, m + out}:
+            r.fill([0, 1, 2], [1], [z], *STEEL)
+            r.fill([0], range(2, outer + 1), [z], *RIB)
+            r.fill([2], range(2, inner + 1), [z], *RIB)
+            if out == 0:  # a window in the outer side, onto the crystal
+                r.fill([0], range(6, 14), [z], *CLEAR)
+            if out < 2:
+                r.fill([1], range(2, 14 - out), [z], *CORE)
+                r.both(1, 14 - out, z, *SHARD)
+            elif out == 2:
+                r.fill([1], range(2, 15), [z], *CLEAR)
+    gone = ["               "] * 8
     r.faces(m, 0, [
         "       t       ",
         "      GCG      ",
         "      GCG      ",
         "     QQQQQ     ",
-        *["               "] * 12,
+        "    QQLLLQQ    ",
+        "   QQL   LQQ   ",
+        *["   QL     LQ   "] * 2,
+        *["   L       L   "] * 7,
+        "   S       S   ",
     ], KEY)
-    r.faces(m, 1, [
-        "       G       ",
-        "       G       ",
-        "      QQQ      ",
-        *["               "] * 12,
-    ], KEY)
+    r.faces(m, 1, ["      GGG      ", "      GGG      ", "     QQQQQ     ", "    QQ   QQ    ", "   QQ     QQ   ", *["   Q       Q   "] * 2, *gone], KEY)
     r.cover()
     r.up = [(4, 5)]
     return r
@@ -284,7 +276,7 @@ def high_street_end():
 
 
 def avenue_end():
-    """The top of the great ring, sunk into the ground, with a burst of crystal in it, between two lit masts."""
+    """The top of the great ring, sunk into the ground, with a burst of crystal in it, between two more."""
     return dead_end(15, [
         "     QQQQQ     ",
         "L  QQLLLLLQQ  L",

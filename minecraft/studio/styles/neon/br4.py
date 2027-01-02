@@ -11,12 +11,12 @@ def shell(b,x0,x1,z0,z1,y0,f,w=WALL):
 def lit(s,u0,u1,y0,y1,g='yellow_stained_glass',l=GOLD): s.box(u0,u1,y0,y1,0,0,g); s.box(u0,u1,y0,y1,-1,-1,l)
 def room(s,u,y,k):
     """One room's six blocks of wall: four kinds, so no two floors in a row match."""
-    if k==0: s.balcony(u,u+4,y); s.box(u,u+4,y+3,y+3,1,2,sl(COP))
+    if k==0: s.balcony(u,u+4,y,EDGE,EDGE+'_wall'); s.box(u,u+4,y+3,y+3,1,2,sl(COP))
     elif k==1:
-        lit(s,u+1,u+3,y+2,y+2,'light_blue_stained_glass',LIT); s.box(u,u+4,y+1,y+1,1,1,sl('smooth_stone','top')); s.cooler(u+1,y) if y>4 else None
+        lit(s,u+1,u+3,y+2,y+2,'light_blue_stained_glass',LIT); s.box(u,u+4,y+1,y+1,1,1,sl(EDGE,'top')); y>4 and (s.box(u+1,u+3,y+1,y+1,1,1,EDGE),s.p(u+1,y+2,1,TIP),s.p(u+3,y+2,1,TIP))
         for q in range(u,u+5): s.p(q,y+3,1,td('warped','out','top','false'))
     elif k==2:
-        s.box(u,u+4,y+1,y+3,1,1,WALL); s.box(u+1,u+3,y+2,y+2,1,1,'orange_stained_glass'); s.box(u+1,u+3,y+2,y+2,0,0,GOLD); s.box(u,u+4,y+3,y+3,2,2,sl('smooth_stone')); s.p(u,y+1,2,td('iron','out','bottom','true')); s.p(u+4,y+1,2,td('iron','out','bottom','true'))
+        s.box(u,u+4,y+1,y+3,1,1,WALL); s.box(u+1,u+3,y+2,y+2,1,1,'orange_stained_glass'); s.box(u+1,u+3,y+2,y+2,0,0,GOLD); s.box(u,u+4,y+3,y+3,2,2,sl(EDGE))
     else:
-        s.balcony(u,u+4,y,rail='warped_fence')
+        s.balcony(u,u+4,y,EDGE,'warped_fence')
         for q,c in((u+1,'magenta'),(u+2,'yellow'),(u+3,'light_blue')): s.p(q,y+1,3,c+'_wall_banner[facing=out]')

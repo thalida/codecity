@@ -39,7 +39,8 @@ looks good. Check one pack at a time: two at once trip over each other.
 - **Streets** are drawn the same way, with the front to the south. Their front is the gate, and only what is before it
   repeats. `r.up` marks the rows of a gate's legs it can go without.
 - **A gate** tells its era by its outline alone, low or high, so put all five beside each other. Every width also has a low one
-  (`tall_gate`) whose legs stretch up to where the tall one starts, with 3 blocks of room to walk at its lowest. An arch goes
+  (`tall_gate`) whose legs stretch up to where the tall one starts, with 3 blocks of room to walk at its lowest. If the tall one
+  has towers, so does the low one (`tower`), or the last step is a jump. An arch goes
   straight up, bends, and is nearly flat on top. Two flights of stairs leaning on each other are not an arch.
 - **A billboard** is drawn standing up. The picture goes on the blocks labeled `picture`, which need a column and a row that
   repeat alone.
@@ -56,7 +57,8 @@ all sides, new, worn and ruined, in every palette and a few file colors.
 - [ ] **Tall ones run upward:** ribs from the ground to the head with no floor line across them, and the glass set back between
       them in tall fields. Bands stacked between two posts look like a rack of machines.
 - [ ] **Roof:** that era's kind, with a character of its own and finished edges.
-- [ ] **Windows:** that era's, lined up, with some wall left plain.
+- [ ] **Windows:** that era's, lined up, with some wall left plain. Always whole at any number of floors: what repeats is a
+      plain stretch of glass, or a point and a new foot together. A point of an odd width ends in a slab or a stair.
 - [ ] **Depth and base:** walls step in and out, what sticks out is held up, and it meets the ground like that era did.
 - [ ] **Door and stairs:** you find the door at once. Every stair leads somewhere, and every rail guards somewhere to stand.
 - [ ] **Colors:** big trim and roofs stay neutral, or they clash with some walls. Strong color is for small accents. A worn
@@ -119,6 +121,14 @@ it. Holograms and the lights behind them stay. A style without `PLAIN` keeps its
 
 Each style's `boards.py` draws the frames pictures hang in, with `billboard` from
 `styles/shared/streets.py`: one layer at a time, as you would see it.
+
+### Before you call one checked
+
+1. In the game, one picture at a time and full size: front, right, back, left, the street up close, and the roof. Several
+   buildings on one sheet only show outlines. Never judge details from it.
+2. For each picture, write down what a good builder would say is wrong. Nothing to say about a side means look again.
+3. Hold it next to a reference of the same kind, then next to the other buildings of its style and the eras before and after.
+4. Fix it, and start again at 1, for a small, a big and a worn one. Say which sides and sizes you saw, and which you didn't.
 
 ## Looking at it without the game
 
