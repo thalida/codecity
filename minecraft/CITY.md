@@ -10,7 +10,8 @@ Whatever the code does that isn't here gets removed, or is asked about first.
 
 **Built, but not in the game yet** (2027-01-02): how lamps dim and fall, that damp spots lose more only at the cost of dry ones,
 sounds and specks by wear, sparkles at trees by commits, moss by one setting, how color sets give way to each other, and how
-high buildings stand on the map, which streets are on the bar, and how close trees stand to streets, which also moves the lakes, and how styles blend.
+high buildings stand on the map, which streets are on the bar, and how close trees stand to streets, which also moves the lakes, how styles blend, and that the plaza
+sounds and looks like part of its street, while hum and creaks come only from the street you are on.
 
 ## The rules everything follows
 
