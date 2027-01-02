@@ -5,9 +5,9 @@ package io.codecity.core.settings;
  *
  * @param earth where a file is empty
  * @param page about what lies under everything
- * @param night whether it's the land in the dark with streets that shine, or paper and ink
+ * @param north the tip of the compass
  * @param glow how much streets shine around them, from 0 to 1
- * @param hills how much lighter high land and darker low land is in the dark, from 0 to 1
+ * @param hills how much lighter high land and darker low land is, from 0 to 1
  * @param detail how many patches across the map the land has at most
  * @param eras how much of its era's color a street has, from 0 to 1
  * @param trees how much of their own color trees have, from 0, only the ground's, to 1
@@ -16,20 +16,18 @@ package io.codecity.core.settings;
  * @param patches how much of its hills' usual height land needs to look high or low
  * @param faint how much of something else is in what matters less
  * @param things what else there is in the world
- * @param tint what the game's own map paper is colored with, white to leave it as it is
+ * @param tint what the game's own map paper is colored with
  */
 public record MapColors(
-    int paper, int ink, int grass, int earth, int page, boolean night, double glow,
-    double hills,
-    int detail, double eras, double trees, double treesFar,
+    int paper, int ink, int grass, int earth, int page, int north, double glow,
+    double hills, int detail, double eras, double trees, double treesFar,
     double glowReach, double patches, Faint faint, Things things, int tint) {
 
   /**
-   * @param mown how much darker every other square of grass is, each from 0 to 1
-   * @param shadow how dark shadows are
+   * @param shadow how dark shadows are, each from 0 to 1
    * @param soft how much of the page is in writing that matters less
    */
-  public record Faint(double mown, double shadow, double soft) {}
+  public record Faint(double shadow, double soft) {}
 
   /**
    * @param falls water past the island's edge
@@ -49,14 +47,9 @@ public record MapColors(
     return Math.clamp(2 * (things.smallFrom / blocks - 1), 0, 1);
   }
 
-  /** A street in the color of its era, or like all the others by day. */
+  /** A street in the color of its era. */
   public int road(int era) {
-    return night ? mix(paper, era, eras) : paper;
-  }
-
-  /** Every other square of grass. */
-  public int mown() {
-    return mix(grass, 0, faint.mown);
+    return mix(paper, era, eras);
   }
 
   /** What buildings cast on the grass. */

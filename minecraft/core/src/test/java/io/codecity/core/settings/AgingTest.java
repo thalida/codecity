@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 
 class AgingTest {
   private static final double YEAR = 365;
-  private static final Aging AGING = new Aging(10 * YEAR, 4);
+  private static final Aging AGING = new Aging(10 * YEAR, 4, 0.1);
 
   private static final List<Aging> ALL =
-      List.of(AGING, new Aging(200, 1), new Aging(1500, 9));
+      List.of(AGING, new Aging(200, 1, 0.1), new Aging(1500, 9, 0.2));
 
   @Test
   void itGoesFromNewOverHalfToAFullRuin() {
@@ -36,18 +36,18 @@ class AgingTest {
   }
 
   @Test
-  void aFewEditsFixARuinAndEachTakesOffLess() {
+  void aFewEditsMakeARuinFreshAndTheFirstTakesOffMost() {
     for (Aging a : ALL) {
       double worn = 1;
       double off = Double.MAX_VALUE;
       for (int edit = 0; edit < a.fixes(); edit++) {
-        assertTrue(worn > 0, "fixed after " + edit);
+        assertTrue(worn > a.fresh() + 1e-9, "fresh after " + edit);
         double left = a.repaired(worn);
         assertTrue(left < worn && worn - left < off);
         off = worn - left;
         worn = left;
       }
-      assertEquals(0, worn, 1e-9);
+      assertEquals(a.fresh(), worn, 1e-9);
       assertEquals(0, a.repaired(0));
     }
   }

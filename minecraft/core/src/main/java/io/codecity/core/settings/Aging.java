@@ -5,9 +5,10 @@ package io.codecity.core.settings;
  * new, to 1.
  *
  * @param ruin after how many days something is worn all the way
- * @param fixes how many edits in a row make a full ruin like new
+ * @param fixes how many edits in a row make a full ruin fresh
+ * @param fresh the most wear that still counts as fresh, from 0 to 1
  */
-public record Aging(double ruin, double fixes) {
+public record Aging(double ruin, double fixes, double fresh) {
   public Aging {
     ruin = Math.max(1, ruin);
     fixes = Math.max(1, fixes);
@@ -23,9 +24,8 @@ public record Aging(double ruin, double fixes) {
     return worn * ruin;
   }
 
-  /** What one edit leaves of its wear. Each one after it takes off less. */
+  /** What one edit leaves of its wear. Each takes off the same share of what there is. */
   public double repaired(double worn) {
-    double all = 1 + fixes;
-    return Math.max(0, 1 - Math.log(Math.pow(all, 1 - worn) + 1) / Math.log(all));
+    return worn * Math.pow(fresh, 1 / fixes);
   }
 }

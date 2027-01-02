@@ -1063,33 +1063,22 @@ public final class SettingsLoader {
   }
 
   public static MapColors mapColors() {
-    boolean night = value(world, "NIGHT_MAP", "ENABLED").getAsBoolean();
-    String map = night ? "NIGHT_MAP" : "CITY_MAP";
+    String map = "CITY_MAP";
     // The first of the grass's two colors. Halfway between them it would look like water.
     int grass =
-        night
-            ? MapColors.mix(
-                solidRgb(map, "PAGE"), wildGrass().getFirst(), number(world, map, "GROUND"))
-            : solidRgb(map, "GRASS");
+        MapColors.mix(solidRgb(map, "PAGE"), wildGrass().getFirst(), number(world, map, "GROUND"));
     return new MapColors(
-        solidRgb(map, "PAPER"), solidRgb(map, "INK"), grass,
-        solidRgb(map, "EARTH"), solidRgb(map, night ? "PAGE" : "PAPER"),
-        night, night ? number(world, map, "GLOW") : 0,
-        night ? number(world, map, "HILLS") : 0,
-        night ? (int) number(world, map, "DETAIL") : 1,
-        night ? number(world, map, "STREET_ERAS") : 0,
-        night ? number(world, map, "TREES") : 0,
-        night ? number(world, map, "TREES_FAR") : 0,
-        night ? number(world, map, "GLOW_REACH") : 0,
-        night ? number(world, map, "PATCHES") : 0,
-        new MapColors.Faint(
-            number(world, "CITY_MAP", "MOWN"), number(world, "CITY_MAP", "SHADOW"),
-            number(world, "CITY_MAP", "SOFT")),
+        solidRgb(map, "PAPER"), solidRgb(map, "INK"), grass, solidRgb(map, "EARTH"),
+        solidRgb(map, "PAGE"), solidRgb(map, "NORTH"), number(world, map, "GLOW"),
+        number(world, map, "HILLS"),
+        (int) number(world, map, "DETAIL"), number(world, map, "STREET_ERAS"),
+        number(world, map, "TREES"), number(world, map, "TREES_FAR"),
+        number(world, map, "GLOW_REACH"), number(world, map, "PATCHES"),
+        new MapColors.Faint(number(world, map, "SHADOW"), number(world, map, "SOFT")),
         new MapColors.Things(
             solidRgb(map, "WATER"), solidRgb(map, "FALLS"), solidRgb(map, "PORTAL_GROUND"),
-            solidRgb(map, "BENCH"), number(world, "CITY_MAP", "GATES"),
-            number(world, "CITY_MAP", "SMALL_FROM")),
-        night ? solidRgb(map, "TINT") : 0xFFFFFFFF);
+            solidRgb(map, "BENCH"), number(world, map, "GATES"), number(world, map, "SMALL_FROM")),
+        solidRgb(map, "TINT"));
   }
 
   private static int solidRgb(String group, String key) {
@@ -1372,7 +1361,8 @@ public final class SettingsLoader {
 
   private static Aging aging(JsonObject all) {
     return new Aging(
-        number(all, "WEAR", "RUIN") * DAYS_PER_YEAR, number(all, "WEAR", "FIXES"));
+        number(all, "WEAR", "RUIN") * DAYS_PER_YEAR, number(all, "WEAR", "FIXES"),
+        number(all, "WEAR", "LIGHT") / 100);
   }
 
   /** In how many edit weeks a file gets to the last era. */

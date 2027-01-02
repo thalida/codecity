@@ -134,7 +134,7 @@ is moved.
 **How worn a building is** goes by how long nobody touched its file, as much every year, until it is a full ruin after **Years to a
 full ruin** (`Aging`). Everything that wears reads that one number. Each block goes from new to worn to gone. Nothing falls before something
 counts as **Worn**, and **How ruined a full ruin is** says how much does by the end. Roofs and damp places are first (`Exposed`).
-An edit repairs part of it, the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file
+An edit takes off a share of the wear there is, so that **Edits to fix a ruin** in a row make even a ruin **Fresh**. The edit that takes a file
 to a new era builds it anew, and it wears from that day on. `Wear` works it out from the last day of work in each of those weeks.
 
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
@@ -196,10 +196,9 @@ is gone: no card, no name on the locator bar, and nothing from the game about th
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
 Each file's icon is on its roof. It shows the city around you, and
 flying higher shows more, with larger street names and icons. The faces of others in the city are on
-it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks,
-and `NIGHT_MAP`, on unless you turn it off, draws it dark, on the game's own map paper with big flat patches for the
+it too: the server tells each game where they are (`FriendsSent`). It is dark, on the game's own map paper, with big flat patches for the
 world's hills (`Relief`), every commit's tree, and streets in the color of their era, duller the more worn. Water, gates,
-the portal and benches are on it too (`CityMap.Thing`), benches only from up close.
+the portal and benches are on it too (`CityMap.Thing`), benches only from up close. The `CITY_MAP` settings change how it looks.
 
 **Landmarks** use Minecraft's own locator bar: the main street and the nearest streets have a marker over the
 hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would

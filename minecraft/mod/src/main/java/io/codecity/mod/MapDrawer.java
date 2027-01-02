@@ -209,11 +209,7 @@ public final class MapDrawer {
       add.accept(new Drawing(order++, RenderTypes.text(WHITE), part));
     add.accept(
         new Drawing(
-            order++, RenderTypes.text(WHITE),
-            p -> {
-              p.houses(tall);
-              p.border(6 * MapPage.step());
-            }));
+            order++, RenderTypes.text(WHITE), p -> p.houses(tall)));
     if (!marks.icons().isEmpty()) {
       // Badges can be wider than their roofs, and a taller one next to them would cut into them.
       boolean lifted = labels.over() > 0;
