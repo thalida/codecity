@@ -231,6 +231,17 @@ public record CityIcons(
       return isMain() ? FileIcons.GEM : FileIcons.FOLDER;
     }
 
+    /** How many blocks it is to the closest bit of its ground, up and down too. */
+    double away(Vec3 from) {
+      return Math.hypot(grounds.away(from.x, from.z), from.y - ground);
+    }
+
+    /** How much someone here is on it, from 0 as far off as its air reaches to 1. */
+    double near(Vec3 from) {
+      double reach = SettingsLoader.streetAirReach();
+      return reach == 0 ? 0 : Math.max(0, 1 - away(from) / reach);
+    }
+
     /** Whether someone is up over its entrance's top, or as high over a street without any. */
     boolean isOver(Vec3 eye) {
       return eye.y > Math.max(y, ground + width);

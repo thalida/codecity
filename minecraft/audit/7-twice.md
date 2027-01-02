@@ -114,12 +114,9 @@ Also: `SHOWN` for street names also turns off the lobby's name (`PlaceName.java:
 | `M:GroundNameRenderer.java:85`    | the one you are on, kept while you are on it, else the nearest, the narrower in a tie. The plaza counts |
 | `M:Landmarks.java:346` and `:281` | all you are on, the smallest first. The plaza counts                                                    |
 | `M:FileCard.java:178`             | the one pointed at, the smallest first. The plaza counts                                                |
-| `M:CityLife.java:156`             | the nearest in 3D, the first in the list in a tie. The plaza does **not** count                         |
 | `M:StreetNameRenderer.java:141`   | on its road, past the gate and not over it. The plaza does not count                                    |
 | `M:WildPlants.java:84`            | nearest to its untrimmed rectangle                                                                      |
 | `M:MapTravel.java:146-149`        | the first whose road holds the spot                                                                     |
-
-**Visible:** on the plaza the ground says you are on the main street, while the fog, the air, the light and the music treat you as beside it and fade with the distance to its gate (reach 16, and the plaza is about 28 deep). "The smaller where two meet" can hardly happen any more: `C:city/StreetPlan.java:51` already cuts each road off at its parent, so two roads only share an edge.
 
 Apart from that, two places each decide who wins when several things are under the mouse: `M:FileCard.java:122-146` (a creature, the gem, then a tree, a building or a name) and `M:MapScreen.java:292-348` (a pin, then the nearest of building, tree and road).
 

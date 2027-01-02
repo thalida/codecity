@@ -2781,6 +2781,14 @@ public final class LookAround implements FabricClientGameTest {
       shown.stream()
           .filter(s -> s.path().equals(p.street().path()))
           .forEach(s -> styles.computeIfAbsent(s.air(), a -> new ArrayList<>()).add(p));
+    game.waitTicks(300);
+    CodeCityMod.LOG.info(
+        "LOOK where people arrive: fog {}, hum {}, music {}, {} kinds of specks",
+        game.computeOnClient(mc -> CityLife.fog()),
+        game.computeOnClient(mc -> StreetSounds.humming()),
+        game.computeOnClient(mc -> CityLife.music(mc.gameRenderer.mainCamera().position())),
+        game.computeOnClient(
+            mc -> CityLife.particles(mc.gameRenderer.mainCamera().position()).size()));
     List<StreetPlan> tour = new ArrayList<>();
     for (List<StreetPlan> alike : styles.values()) {
       tour.add(alike.getFirst());

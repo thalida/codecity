@@ -435,6 +435,10 @@ public class CityWorldsGameTest {
       helper.assertTrue(
           sent.streets().stream().anyMatch(o -> o.name().equals(s.out())),
           "Doesn't come out on a street: " + s);
+      for (BlockRect r : s.grounds().parts())
+        helper.assertValueEqual(
+            s.near(new Vec3((r.minX() + r.maxX()) / 2.0, s.ground(), (r.minZ() + r.maxZ()) / 2.0)),
+            1.0, "how much its middle is on " + s);
     }
     ByteBuf wire = Unpooled.buffer();
     CityIcons.CODEC.encode(wire, sent);

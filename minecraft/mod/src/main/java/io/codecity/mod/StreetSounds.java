@@ -2,7 +2,7 @@ package io.codecity.mod;
 
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
-import java.util.List;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -23,8 +23,6 @@ final class StreetSounds {
   private static final SoundEvent CREAK =
       SoundEvent.createVariableRangeEvent(CodeCityMod.id("street.old"));
 
-  /** As far as the game plays its own sounds, in blocks. */
-  private static final double HEARD_FROM = 16;
   private static final int TICKS = 20;
 
   private static Hum hum;
@@ -66,25 +64,21 @@ final class StreetSounds {
     return hum != null && Minecraft.getInstance().getSoundManager().isActive(hum);
   }
 
-  static void tick(Minecraft mc, Vec3 eye, List<CityLife.Living> streets) {
-    if (streets.isEmpty()) {
+  /** @param here the street around the player, or empty away from any */
+  static void tick(Minecraft mc, Vec3 eye, boolean inCity, Optional<CityLife.Living> here) {
+    if (!inCity) {
       // At once, so it never follows anyone out of a city.
       if (hum != null) mc.getSoundManager().stop(hum);
       hum = null;
       return;
     }
-    double loudest = 0;
     RandomSource random = mc.level.getRandom();
     double every = SettingsLoader.streetCreaksEvery() * TICKS;
     float loud = (float) SettingsLoader.streetCreaks();
-    for (CityLife.Living s : streets) {
-      double away = s.away(eye);
-      if (away >= HEARD_FROM) continue;
-      loudest = Math.max(loudest, s.worn().between(1, 0) * (1 - away / HEARD_FROM));
-      if (loud > 0 && random.nextDouble() * every < s.worn().share())
-        creak(mc, eye, s, loud, random);
-    }
-    hum(mc, (float) (loudest * SettingsLoader.streetHum()));
+    here.filter(s -> loud > 0 && random.nextDouble() * every < s.worn().share())
+        .ifPresent(s -> creak(mc, eye, s, loud, random));
+    double hums = here.map(s -> s.worn().between(1, 0) * s.street().near(eye)).orElse(0.0);
+    hum(mc, (float) (hums * SettingsLoader.streetHum()));
   }
 
   private static void hum(Minecraft mc, float wanted) {
@@ -99,7 +93,7 @@ final class StreetSounds {
   /** Somewhere on the street near the player. */
   private static void creak(
       Minecraft mc, Vec3 eye, CityLife.Living s, float loud, RandomSource random) {
-    BlockRect r = s.street().road();
+    BlockRect r = s.street().grounds().closest(eye.x, eye.z);
     double x = near(eye.x, r.minX(), r.maxX(), random);
     double z = near(eye.z, r.minZ(), r.maxZ(), random);
     float pitch = Mth.randomBetween(random, 0.8f, 1.1f);
@@ -111,8 +105,9 @@ final class StreetSounds {
   }
 
   private static double near(double eye, double least, double most, RandomSource random) {
-    double from = Math.max(least, eye - HEARD_FROM / 2);
-    double to = Math.min(most, eye + HEARD_FROM / 2);
+    double half = SettingsLoader.streetAirReach() / 2;
+    double from = Math.max(least, eye - half);
+    double to = Math.min(most, eye + half);
     return from >= to ? Math.clamp(eye, least, most) : from + random.nextDouble() * (to - from);
   }
 }

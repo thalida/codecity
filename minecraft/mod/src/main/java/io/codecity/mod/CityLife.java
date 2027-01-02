@@ -2,7 +2,6 @@ package io.codecity.mod;
 
 import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.Air;
-import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
@@ -65,13 +64,6 @@ public final class CityLife {
     double left() {
       return worn().kept(SettingsLoader.ruinKeeps());
     }
-
-    double away(Vec3 from) {
-      BlockRect r = street.road();
-      double x = Math.clamp(from.x, r.minX(), r.maxX());
-      double z = Math.clamp(from.z, r.minZ(), r.maxZ());
-      return from.distanceTo(new Vec3(x, street.ground(), z));
-    }
   }
 
   private record Breath(
@@ -99,13 +91,12 @@ public final class CityLife {
     return new Vector3f(was).lerp(LIGHT, (float) (lit * SettingsLoader.streetLight()));
   }
 
-  private static void shine(Vec3 eye, double reach) {
+  private static void shine(Vec3 eye) {
     Vector3f sum = new Vector3f();
     double all = 0;
     for (Breath b : near) {
       String color = b.street.street.air().light();
-      double away = b.street.away(eye);
-      double here = color.isEmpty() || away >= reach ? 0 : 1 - away / reach;
+      double here = color.isEmpty() ? 0 : b.street.street.near(eye);
       all += here;
       if (here > 0)
         sum.add(
@@ -118,12 +109,10 @@ public final class CityLife {
 
   /** What drifts through the air here. Where streets meet it is some of each, by how near they are. */
   static List<AmbientParticle> particles(Vec3 at) {
-    double reach = SettingsLoader.streetAirReach();
     double[] here = new double[near.size()];
     double all = 0;
     for (int i = 0; i < here.length; i++) {
-      double away = near.get(i).street.away(at);
-      here[i] = away < reach ? 1 - away / reach : away == 0 ? 1 : 0;
+      here[i] = near.get(i).street.street.near(at);
       all += here[i];
     }
     if (all == 0) return List.of();
@@ -149,8 +138,8 @@ public final class CityLife {
 
   private static Optional<Breath> breath(Vec3 at) {
     return near.stream()
-        .min(Comparator.comparingDouble(b -> b.street.away(at)))
-        .filter(b -> b.street.away(at) <= SettingsLoader.streetAirReach());
+        .max(Comparator.comparingDouble(b -> b.street.street.near(at)))
+        .filter(b -> b.street.street.near(at) > 0);
   }
 
   private static void tick(Minecraft mc) {
@@ -161,21 +150,17 @@ public final class CityLife {
         Stream.concat(IconRenderer.streets().stream(), more.get().stream())
             .map(Living::new)
             .toList();
-    StreetSounds.tick(mc, eye, streets);
-    double reach = SettingsLoader.streetAirReach();
     // Any corner of the box the game fills, which is farther than its sides.
-    double seen = reach + SEEN_FROM * Math.sqrt(3);
-    near = streets.stream().filter(s -> s.away(eye) <= seen).map(CityLife::breath).toList();
-    shine(eye, reach);
+    double seen = SettingsLoader.streetAirReach() + SEEN_FROM * Math.sqrt(3);
+    near = streets.stream().filter(s -> s.street.away(eye) <= seen).map(CityLife::breath).toList();
+    shine(eye);
+    Optional<Living> here = breath(eye).map(Breath::street);
+    StreetSounds.tick(mc, eye, !streets.isEmpty(), here);
     ArchSounds.tick(mc, streets);
-    CityTouch.tick(mc, breath(eye).map(Breath::street));
+    CityTouch.tick(mc, here);
     // Only the street someone is on, or a worn one would fill a fresh one beside it with fog.
     double thickest =
-        reach == 0
-            ? 0
-            : breath(eye)
-                .map(b -> b.street.worn().share() * (1 - b.street.away(eye) / reach))
-                .orElse(0.0);
+        here.map(s -> s.worn().share() * s.street.near(eye)).orElse(0.0);
     fog =
         Mth.lerp(
             ease(SettingsLoader.streetFogFade()), fog, thickest * SettingsLoader.streetFog());
