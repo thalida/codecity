@@ -23,7 +23,7 @@ class StylesTest {
   @MethodSource("io.codecity.core.pack.WearTest#packs")
   void nothingWearsDifferently(Path file) throws IOException {
     PackDraft pack = PackDraft.read(Files.readString(file));
-    String palette = pack.palettes(0.5).getFirst();
+    String palette = pack.chances(0.5).keySet().iterator().next();
     List<String> labels = new ArrayList<>(pack.rows(palette, Rows.LABELS));
     labels.addAll(List.of(Palette.WALL, Palette.WINDOW));
     Written says = new Written();

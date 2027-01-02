@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ErasTest {
-  private static final Eras FIVE = new Eras(List.of(0, 3, 5, 8, 15));
+  private static final Eras FIVE = new Eras(List.of(0, 3, 5, 8, 15)).until(99);
 
   @Test
   void aFileMovesUpWhenItHasEnoughEdits() {

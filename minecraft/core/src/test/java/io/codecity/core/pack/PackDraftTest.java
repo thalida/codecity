@@ -11,6 +11,7 @@ import io.codecity.core.pack.PackDraft.Rows;
 import io.codecity.core.pack.PackDraft.Stage;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -194,9 +195,9 @@ class PackDraftTest {
     pack.setPart("Oak", 0, 50);
     PackDraft read = PackDraft.read(pack.write());
     assertEquals(new PackDraft.Part(70, 100), read.part("Birch"));
-    assertEquals(List.of("Oak"), read.palettes(0.8));
-    assertEquals(List.of("Birch"), read.palettes(0.15));
-    assertEquals(read.palettes(), read.palettes(0.4));
+    assertEquals(Set.of("Oak"), read.chances(0.8).keySet());
+    assertEquals(Set.of("Birch"), read.chances(0.15).keySet());
+    assertEquals(Set.copyOf(read.palettes()), read.chances(0.4).keySet());
     // Half the era to itself, and the middle that nobody else is for shared evenly.
     assertEquals(0.6, read.share("Oak"), 0.01);
     assertEquals(1, read.share("Oak") + read.share("Birch"), 1e-9);

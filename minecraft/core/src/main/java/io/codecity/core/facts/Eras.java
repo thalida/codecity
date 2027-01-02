@@ -8,8 +8,23 @@ import java.util.List;
  * building can be upgraded but never goes back.
  *
  * @param from how many weeks each style starts at, fewest first; there has to be one
+ * @param end the first week that is past the last style
  */
-public record Eras(List<Integer> from) {
+public record Eras(List<Integer> from, int end) {
+  public Eras {
+    end = Math.max(end, from.getLast() + 1);
+  }
+
+  /** Where no repo says how far its files get, the last one is as long as the one before it. */
+  public Eras(List<Integer> from) {
+    this(from, from.size() == 1 ? 0 : 2 * from.getLast() - from.get(from.size() - 2));
+  }
+
+  /** The same for a repo whose most edited file was worked on in so many weeks. */
+  Eras until(int most) {
+    return new Eras(from, most + 1);
+  }
+
   /**
    * As many eras as there are packs for, each about as many times longer than the one before it.
    *
@@ -38,15 +53,16 @@ public record Eras(List<Integer> from) {
 
   /**
    * How far a file is through its style: near 0 when it just got there, near 1 when the next one is
-   * close. The last style has no end, so there it only gets closer to 1.
+   * close, or in the last one when nothing in its repo got farther.
    */
   double part(int weeks) {
     int style = style(weeks);
     int start = from.get(style);
-    if (style == from.size() - 1)
-      return 1 - (double) Math.max(1, start) / Math.max(1, Math.max(start, weeks));
-    int end = from.get(style + 1);
-    return (Math.max(start, weeks) + 0.5 - start) / (end - start);
+    return Math.min(1, (Math.max(start, weeks) + 0.5 - start) / (end(style) - start));
+  }
+
+  private int end(int style) {
+    return style == from.size() - 1 ? end : from.get(style + 1);
   }
 
   /** How many more weeks take a file to its next style, or 0 if there is none. */
@@ -58,9 +74,7 @@ public record Eras(List<Integer> from) {
   /** After how many weeks a file is in this part of a style, the other way around. */
   int weeks(int style, double part) {
     int start = from.get(style);
-    if (style == from.size() - 1)
-      return (int) Math.round(Math.max(1, start) / Math.clamp(1 - part, 0.01, 1));
-    int end = from.get(style + 1);
+    int end = end(style);
     return Math.clamp(Math.round(start - 0.5 + part * (end - start)), start, end - 1);
   }
 }

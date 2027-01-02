@@ -62,7 +62,7 @@ file | d0/d0/d0/d0/d0/f2.c | BlockRect[minX=-444, minZ=-506, maxX=-415, maxZ=-47
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [1,323 lines, 20.6 KB] | Created Dec 18, 2019
 file | d0/d0/d0/d0/d0/f3.c | BlockRect[minX=-424, minZ=-522, maxX=-415, maxZ=-513] | 8 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
+ | 12 | 4 | 0.166667 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
  | [23 lines, 260 B] | Edited May 2, 2026
 file | d0/d0/d0/d0/d0/f4.TS | BlockRect[minX=-450, minZ=-538, maxX=-425, maxZ=-513] | 76 | light_blue | typescript | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.026132 | Fresh | 2% | no edits for 1 day
@@ -83,7 +83,7 @@ file | d0/d0/d0/d1/f1.c | BlockRect[minX=-364, minZ=-371, maxX=-349, maxZ=-356] 
  | 11 | 3 | 0.916667 | 1 | 0.979167 | edited across 11 weeks | 0.053610 | Fresh | 5% | no edits for 1 month
  | [892 lines, 4.8 KB] | Edited Nov 5, 2026
 file | d0/d0/d0/d1/f2.c | BlockRect[minX=-364, minZ=-355, maxX=-330, maxZ=-321] | 52 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
+ | 12 | 4 | 0.166667 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
  | [395 lines, 29.0 KB] | Edited Oct 15, 2026
 file | d0/d0/d0/d1/f3.c | BlockRect[minX=-406, minZ=-354, maxX=-371, maxZ=-319] | 80 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.192434 | A little worn | 19% | no edits for 1 year
@@ -155,7 +155,7 @@ file | d0/d0/d1/d0/f3.bin | BlockRect[minX=-160, minZ=-356, maxX=-134, maxZ=-330
  | 6 | 3 | 0.083333 | 6 | 0.770833 | edited across 6 weeks | 0.074629 | Fresh | 7% | no edits for 8 months
  | [16.2 KB] | Edited Apr 4, 2026
 file | d0/d0/d1/d0/f4.woff2 | BlockRect[minX=-127, minZ=-341, maxX=-97, maxZ=-311] | 20 | orange | font | false | LETTER | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.003396 | Fresh | 0% | no edits for 12 days
+ | 12 | 4 | 0.166667 | 0 | 1.000000 | edited across 12+ weeks | 0.003396 | Fresh | 0% | no edits for 12 days
  | [22.1 KB] | Edited Dec 20, 2026
 file | d0/d0/d1/d1/f0.c | BlockRect[minX=-99, minZ=-406, maxX=-90, maxZ=-397] | 108 | light_blue | c | false | NONE | 1.000000
  | 7 | 3 | 0.250000 | 5 | 0.812500 | edited across 7 weeks | 0.088701 | Fresh | 8% | no edits for 2 months
@@ -491,7 +491,7 @@ file | d1/d0/d3/f2.c | BlockRect[minX=54, minZ=-442, maxX=88, maxZ=-408] | 128 |
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [1,491 lines, 28.9 KB] | Created Dec 27, 2024
 file | d1/d1/a0.TS | BlockRect[minX=88, minZ=-198, maxX=119, maxZ=-167] | 20 | light_blue | typescript | false | NONE | 1.000000
- | 14 | 4 | 0.142857 | 0 | 1.000000 | edited across 12+ weeks | 0.138691 | A little worn | 13% | no edits for 5 months
+ | 14 | 4 | 0.833333 | 0 | 1.000000 | edited across 12+ weeks | 0.138691 | A little worn | 13% | no edits for 5 months
  | [114 lines, 23.8 KB] | Edited Jul 27, 2026
 file | d1/d1/a1.md | BlockRect[minX=128, minZ=-198, maxX=145, maxZ=-181] | 104 | lime | markdown | false | NONE | 1.000000
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
@@ -518,7 +518,7 @@ file | d1/d1/d1/f0.md | BlockRect[minX=95, minZ=-116, maxX=117, maxZ=-94] | 124 
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.054154 | Fresh | 5% | no edits for 4 months
  | [1,431 lines, 12.2 KB] | Edited Aug 28, 2026
 file | d1/d1/d2/f0.c | BlockRect[minX=77, minZ=-81, maxX=117, maxZ=-41] | 128 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.019013 | Fresh | 1% | no edits for 2 months
+ | 12 | 4 | 0.166667 | 0 | 1.000000 | edited across 12+ weeks | 0.019013 | Fresh | 1% | no edits for 2 months
  | [1,460 lines, 39.1 KB] | Edited Oct 24, 2026
 file | d1/d1/d3/f0.c | BlockRect[minX=130, minZ=-39, maxX=167, maxZ=-2] | 112 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.028416 | Fresh | 2% | no edits for 1 month
@@ -677,7 +677,7 @@ folder | d1/d1/d1 | d1 | BlockRect[minX=88, minZ=-121, maxX=123, maxZ=-116] | 3 
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.054154 | Fresh | 5% | no edits for avg 4 months
  | 1 | [1 file] | [Edited Aug 28, 2026]
 folder | d1/d1/d2 | d2 | BlockRect[minX=70, minZ=-86, maxX=123, maxZ=-81] | 3 | 1 | 0.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across avg 12+ weeks | 0.019013 | Fresh | 1% | no edits for avg 2 months
+ | 12 | 4 | 0.166667 | 0 | 1.000000 | edited across avg 12+ weeks | 0.019013 | Fresh | 1% | no edits for avg 2 months
  | 1 | [1 file] | [Edited Oct 24, 2026]
 folder | d1/d1/d3 | d3 | BlockRect[minX=123, minZ=-44, maxX=173, maxZ=-39] | 3 | 1 | 0.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across avg 8 weeks | 0.028416 | Fresh | 2% | no edits for avg 1 month

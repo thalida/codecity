@@ -8,8 +8,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.city.BuildingColors;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -71,6 +73,13 @@ public final class PackDraft {
   public record Part(int from, int to) {
     /** The whole era. */
     public static final Part ALL = new Part(0, 100);
+
+    /** From 1 in its middle to 0 at its ends. Where the era itself ends, there is no end to it. */
+    private double share(double at) {
+      double middle = from == 0 ? to == 100 ? at : 0 : to == 100 ? 100 : (from + to) / 2.0;
+      double wide = Math.max(middle - from, to - middle);
+      return wide == 0 ? at == middle ? 1 : 0 : Math.max(0, 1 - Math.abs(at - middle) / wide);
+    }
   }
 
   private JsonObject pack;
@@ -228,29 +237,33 @@ public final class PackDraft {
   }
 
   /**
-   * The palettes for one part of the era, or all of them if none is for it.
+   * How often each palette comes up for one part of the era. Each does the most in the middle of its
+   * own part, and less and less towards an end where others take over. If none is for it, all are.
    *
    * @param part from 0, just got there, to 1. A pack counts the percent that are left
    */
-  public List<String> palettes(double part) {
-    List<String> fit =
-        palettes().stream()
-            .filter(p -> 1 - part(p).to() / 100.0 <= part && part <= 1 - part(p).from() / 100.0)
-            .filter(p -> frequency(p) > 0)
-            .toList();
-    return fit.isEmpty() ? palettes() : fit;
+  public Map<String, Double> chances(double part) {
+    Map<String, Double> out = new LinkedHashMap<>();
+    Map<String, Double> all = new LinkedHashMap<>();
+    for (String p : palettes()) {
+      double often = frequency(p);
+      double here = often * part(p).share(100 * (1 - part));
+      if (here > 0) out.put(p, here);
+      if (often > 0) all.put(p, often);
+    }
+    return out.isEmpty() ? all : out;
   }
 
   /** How much of the whole era gets this palette, from 0 to 1. */
   public double share(String palette) {
     int steps = 100;
-    double all = 0;
+    double out = 0;
     for (int i = 0; i < steps; i++) {
-      List<String> fit = palettes((i + 0.5) / steps);
-      int often = fit.stream().mapToInt(this::frequency).sum();
-      if (often > 0 && fit.contains(palette)) all += (double) frequency(palette) / often;
+      Map<String, Double> here = chances((i + 0.5) / steps);
+      double all = here.values().stream().mapToDouble(d -> d).sum();
+      if (all > 0) out += here.getOrDefault(palette, 0.0) / all;
     }
-    return all / steps;
+    return out / steps;
   }
 
   /** About how many blocks across change together; 1 is every block on its own. */

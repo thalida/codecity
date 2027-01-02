@@ -50,13 +50,13 @@ file | src/f2.c | BlockRect[minX=-40, minZ=-219, maxX=-30, maxZ=-209] | 96 | lig
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [923 lines, 2.1 KB] | Created Dec 18, 2019
 file | src/f3.c | BlockRect[minX=-52, minZ=-219, maxX=-41, maxZ=-208] | 56 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
+ | 12 | 4 | 0.500000 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
  | [461 lines, 2.8 KB] | Edited May 2, 2026
 file | src/f4.TS | BlockRect[minX=-67, minZ=-249, maxX=-42, maxZ=-224] | 116 | light_blue | typescript | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.026132 | Fresh | 2% | no edits for 1 day
  | [1,222 lines, size unknown] | Edited Dec 31, 2026
 file | src-old/f0.c | BlockRect[minX=10, minZ=-231, maxX=33, maxZ=-208] | 116 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
+ | 12 | 4 | 0.500000 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
  | [1,194 lines, 11.5 KB] | Edited Oct 15, 2026
 file | src-old/f1.c | BlockRect[minX=10, minZ=-248, maxX=22, maxZ=-236] | 88 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.192434 | A little worn | 19% | no edits for 1 year

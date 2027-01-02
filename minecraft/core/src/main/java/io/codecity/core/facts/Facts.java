@@ -70,6 +70,8 @@ public record Facts(
     private final String repo;
     private final Manifest scan;
     private final Eras styles;
+    /** The same, with the last one as long as it is in this repo. */
+    private final Eras reached;
     private final PaletteSettings palette;
     private final long now;
     private final Map<String, FileNode> nodes = new LinkedHashMap<>();
@@ -83,6 +85,7 @@ public record Facts(
       this.styles = styles;
       this.palette = palette;
       walk();
+      reached = styles.until(weeks.values().stream().mapToInt(List::size).max().orElse(0));
       now = now();
       for (Folders.Sum s : sums)
         for (TreeNode n : s.dir.children())
@@ -125,13 +128,13 @@ public record Facts(
 
     Facts facts() {
       Map<String, FolderFacts> folders =
-          Folders.of(repo, sums, styles, SettingsLoader.streetLook().outliers());
+          Folders.of(repo, sums, reached, SettingsLoader.streetLook().outliers());
       files.replaceAll(
           (path, f) -> {
             Work w = f.work();
             Work around = folders.get(f.folder()).work();
             return f.with(
-                Work.of(w.weeks(), around, styles, w.wear(), w.edited(), w.usual()));
+                Work.of(w.weeks(), around, reached, w.wear(), w.edited(), w.usual()));
           });
       Map<String, CommitFacts> commits = commits(folders);
       Map<String, Integer> lately = lately();
@@ -156,8 +159,8 @@ public record Facts(
           f.binary() || f.isMedia() ? null : f.lines(), sized ? f.mediaWidth() : null,
           sized ? f.mediaHeight() : null, created(f),
           Work.of(
-              worked.isEmpty() ? null : Integer.valueOf(worked.size()), Work.outside(styles),
-              styles, wear(worked, modified), edited, edited));
+              worked.isEmpty() ? null : Integer.valueOf(worked.size()), Work.outside(reached),
+              reached, wear(worked, modified), edited, edited));
     }
 
     /** Moving a file starts it over for git, but it's at least as old as the first work on it. */

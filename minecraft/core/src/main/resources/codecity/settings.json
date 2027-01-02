@@ -887,7 +887,7 @@
         "title": "Weeks to the newest style",
         "tip": "In how many weeks a file has to be edited to get to the newest era. Those before it are spread out, each taking longer than the last. All edits in one week count once.",
         "of": "ERAS.LAST",
-        "min": 2,
+        "min": 5,
         "max": 104,
         "step": 1
       }

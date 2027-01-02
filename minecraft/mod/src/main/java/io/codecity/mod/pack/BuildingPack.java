@@ -170,7 +170,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param part of the style it is in, from 0, just got there, to 1, about to leave it
    */
   public Optional<String> palette(long file, double part) {
-    return Choose.one(draft.palettes(part), draft::frequency, file, 2);
+    Map<String, Double> chances = draft.chances(part);
+    return Choose.one(List.copyOf(chances.keySet()), chances::get, file, 2);
   }
 
   private Palette paint(Optional<String> palette, String color, double wear) {
