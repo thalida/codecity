@@ -16,8 +16,8 @@ Whatever the code does that isn't here gets removed, or is asked about first.
    as the five styles.
 4. **The style says what it looks like, never how much.**
 5. **Decoration is called decoration**, and there is as much of it as there is land for.
-6. **Inside means everything inside.** How much is in a folder always counts what is in its folders too, for its street and for
-   landmarks (Mine).
+6. **Inside means everything inside.** How much is in a folder always counts what is in its folders too, for its street and its
+   card (Mine). Landmarks don't, or the big folder at the top would always win.
 7. **Not known is never shown as small, old or empty.** It gets something plain and in the middle, and its card says it isn't
    known. Where a row below says what it gets, that counts (Mine).
 8. **One today.** The whole city goes by the day its repo was last read, not by anyone's clock (Mine).
@@ -138,7 +138,7 @@ Trees have no light of their own at night (Yours, 2027-01-02).
 | Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours             |
 | Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours             |
 | The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours             |
-|                                      | the biggest and the freshest folder                            | by everything inside them. The repo itself is not one of them                                                   | Mine              |
+|                                      | the biggest and the freshest folder                            | by the files right in them, so the top of the repo doesn't always win. The repo's own folder can win too        | Yours, 2027-01-02 |
 |                                      | the most edited file                                           | by weeks it was worked on, as the styles                                                                        | Mine              |
 |                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02 |
 
