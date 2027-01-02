@@ -23,7 +23,17 @@ def covers(v,way):
     toward=WAYS[tuple(-a for a in way)]; low='=bottom' in v
     if '_slab[' in v or '_stairs[' in v and toward in('up','down'): return toward==('down' if low else 'up')
     return '_stairs[' in v and f'facing={toward}' in v
-def windows(B,M):
+def seams(grow):
+    """Which slices may come to stand next to which once a building grows: for each axis, those on the near side and the far."""
+    out=[]
+    for a in 'xyz':
+        spans=sorted(grow.get(a) or ()); before=set(); after=set()
+        for p,q in spans:
+            first=all(t!=p-1 for _,t in spans); last=all(f!=q+1 for f,_ in spans)
+            before|={q}|({p-1} if first else set()); after|={p}|({q+1} if last else set())
+        out.append((before,after))
+    return out
+def windows(B,M,grow):
     """All glass without a label of its own in the file's color, a white glow right behind it, and solid black everywhere else inside."""
     lo=[min(k[i] for k in B)-1 for i in range(3)]; hi=[max(k[i] for k in B)+1 for i in range(3)]
     side=lambda k:[tuple(a+b for a,b in zip(k,d)) for d in SIDES]; near=lambda k:all(lo[i]<=k[i]<=hi[i] for i in range(3))
@@ -54,7 +64,13 @@ def windows(B,M):
     # Everything nobody can see from outside is black: the rooms, their floors and the backs of the walls.
     full=lambda c:not empty(c) and not any(p in B[c] for p in PARTIAL) and ('[' not in B[c] or '[axis=' in B[c])
     shown=lambda c:not near(c) or c in out or c in B and not full(c) and M.get(c) not in('window','window light')
-    bare=lambda k:any(shown(c) and not covers(B.get(c,''),tuple(a-b for a,b in zip(c,k))) for c in side(k))
+    edges=seams(grow)
+    def beside(k):
+        """What may stand around a block, and on which side: parts that repeat also meet others than in the drawing."""
+        for d in SIDES:
+            i=next(i for i in range(3) if d[i]); here,there=edges[i] if d[i]>0 else edges[i][::-1]
+            for at in {k[i]+d[i]}|(there if k[i] in here else set()): yield k[:i]+(at,)+k[i+1:],d
+    bare=lambda k:any(shown(c) and not covers(B.get(c,''),d) for c,d in beside(k))
     rooms={c for x in range(lo[0],hi[0]) for y in range(lo[1],hi[1]) for z in range(lo[2],hi[2]) if (c:=(x,y,z)) not in out and empty(c)}
     hidden_=lambda:{k for k in B if full(k) and not bare(k)}
     # Whatever was drawn right behind the glass makes room for the light too, where that opens no way out.
@@ -177,7 +193,7 @@ def building(src,about,version):
     assert all(min(k[i] for k in B)>=0 for i in(0,2)),(src,'has blocks left of or behind its corner')
     grow=eval(open(f'pk/{src}.grow').read()); below=grow['below']  # the building's marker stands on the street
     said=plain(B,M,look.PLAIN) if hasattr(look,'PLAIN') else ()
-    low=(*said,*footing(B)); said,out=windows(B,M); print('  drew',src,*low,*said,*bushes(B,M,out,below),*growth(B,M,out,below),*webs(B,M,out,below,grow))
+    low=(*said,*footing(B)); said,out=windows(B,M,grow); print('  drew',src,*low,*said,*bushes(B,M,out,below),*growth(B,M,out,below),*webs(B,M,out,below,grow))
     for k,v in B.items():
         if k not in M and 'lantern' in v: M[k]='old lamp'
     assert set(M)<=set(B),(src,'has labels on spots without a block')

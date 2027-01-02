@@ -45,7 +45,11 @@ def screen(f):
         for j in range(N):
             u=2+6*j
             back=s.at(u,1,0)[2]//6 if s.at(u,1,0)[2]<=s.at(u+4,1,0)[2] else s.at(u+4,1,0)[2]//6
-            if back!=2: (crystalbay if back in(0,3) else panelbay)(s,u,4,T); continue
+            if back!=2:
+                crystals=back in(0,3); (crystalbay if crystals else panelbay)(s,u,4,T)
+                for y in range(4,T,4):  # the same floor line as in the windows, all around the house
+                    for l,r in(((u,u+1),(u+3,u+4)) if crystals else ((u,u+4),)): s.box(l,r,y,y,1,1 if crystals else 2,EDGE)
+                continue
             for i in range(1,f): room(s,u,4*i,(3,0,1)[i%3])
     # the back: the same ribs, a slot of light with a crystal in the middle, and only a few slits in line
     low=f-2; TT=4*low  # it steps back two floors under the roof, onto a terrace

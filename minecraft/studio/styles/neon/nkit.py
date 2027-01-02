@@ -93,22 +93,25 @@ class Side:
                 if r%2==0 or i==reach and reach>1: s.p(u+way*i,y,o,HOLO)
     def field(s,a,z,y,k,o=0):
         """One floor of a tall glass field between two ribs, so a field can have any number of floors: k 0 is its foot, where the
-        light is and crystals grow on the sill, 1 plain glass, 2 its pointed top under a wall. o is how far out the glass stands."""
+        crystals grow on the sill, 1 plain glass, 2 its pointed top under a wall. o is how far out the glass stands."""
         mid=(a+z)/2
         if s.way=='north':  # a back is calm: plain wall between the ribs, and a slit a floor where there is room for one
             s.box(a,z,y,y+3,o,o,WALL); return z-a>1 and glass(s,(a+z)//2,(a+z+1)//2,y+1,y+2,o)
         glass(s,a,z,y,y+3,o)
+        if k: s.box(a,z,y,y,o,o,EDGE)  # the edge of the floor, as you would see it through the glass
         if k==0:
-            s.box(a,z,y,y,o,o+1,EDGE); s.box(a,z,y+1,y+1,o,o,PINK)
-            for u in range(a,z+1): (u-a)%2==0 and s.p(u,y+1,o+1,TIP)
+            s.box(a,z,y,y,o,o+1,EDGE)
+            for u in range(a,z+1): (u-a)%2==0 and (u!=mid or z-a<4) and s.p(u,y+1,o+1,TIP)
         if k==2:
             s.box(a,z,y+3,y+3,o+1,o+1,WALL)
             for u in range(a,z+1):
-                drop=int(min(2,abs(u-mid)))  # how far the edge of the point has come down here
                 if z-a<2: s.p(u,y+2,o+1,st(EDGE,'left' if u==a else 'right','top') if z>a else EDGE); continue
-                for q in range(y+3-drop,y+3): s.p(u,q,o+1,WALL)
-                s.p(u,y+2-drop,o+1,sl(EDGE,'top') if u==mid else st(EDGE,'left' if u<mid else 'right','top'))  # the tip is a slab
-        elif z-a>=4: s.box(int(mid),int(mid),y+(k==0)*2,y+3,o+1,o+1,EDGE+'_wall')
+                # how far the edge has come down here. With a middle block, a slab closes the arch level with the steps beside it
+                edge=y+2-int(min(2,abs(u-mid) if (z-a)%2 else max(0,abs(u-mid)-1)))
+                s.box(u,u,edge+1,y+3,o+1,o+1,WALL); s.p(u,edge,o+1,sl(EDGE,'top') if u==mid else st(EDGE,'left' if u<mid else 'right','top'))
+        if z-a>=4:  # the bar in the middle, from the sill right up into the arch
+            top=y+3 if k<2 else y+1; s.box(int(mid),int(mid),y+(k==0),top,o+1,o+1,EDGE+'_wall')
+            if k==2 and (z-a)%2==0: s.p(int(mid),y+2,o+1,EDGE)
     def tall(s,a,z,y0,y1,ends=(),o=0):
         """Glass all the way up between two ribs. It has one foot and one point, and both again where it `ends`, so windows next
         to each other line up and any floor between can repeat."""

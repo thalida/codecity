@@ -189,6 +189,9 @@ These are yours from before this page, but for what is marked as mine.
   the other buildings, and has an outline no other has. That goes for all four sides, back and sides too (Yours, 2027-01-02.
   To build). Aetherpunk's vine wall was redrawn for that: a crown of ribs with one jewel, glass in line from foot to point, a
   calm back (Mine), and its balconies, which look cool and stay, in blocks that fit the era more (Yours, 2027-01-02).
+- **A building makes sense from the inside out.** Its floors show on the outside, by a line or a gap at each, or it would be a
+  tall empty box (Yours, 2027-01-02. To build). So you can count them, and they are the file's lines (Mine).
+  Balconies line up with the floors, and a bar in a window runs all the way up into its arch (Yours, 2027-01-02. To build).
 - **You can tell the front:** the back is plain, and the sides are a little plainer than the front (Mine).
 - **You can tell the style** from a street alone, next to the other four. Streets have no file or folder color.
 - **No yards and no sidewalks,** and nothing marks where a plot ends. Buildings stand right at the street with plain grass

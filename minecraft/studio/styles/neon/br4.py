@@ -1,6 +1,5 @@
 """br4.py : the case and the small rooms that several neon buildings share."""
 from nkit import *
-COP='waxed_oxidized_cut_copper'
 def shell(b,x0,x1,z0,z1,y0,f,w=WALL):
     T=y0+4*f; b.box(x0,y0,z0,x1,T,z1,w); b.box(x0+1,y0+1,z0+1,x1-1,T-1,z1-1,None)
     for q in range(y0+4,T+1,4):
@@ -10,13 +9,12 @@ def shell(b,x0,x1,z0,z1,y0,f,w=WALL):
     return [Side(b,k,p,a,z) for k,p,a,z in(('south',z1,x0,x1),('north',z0,x0,x1),('east',x1,z0,z1),('west',x0,z0,z1))]
 def lit(s,u0,u1,y0,y1,g='yellow_stained_glass',l=GOLD): s.box(u0,u1,y0,y1,0,0,g); s.box(u0,u1,y0,y1,-1,-1,l)
 def room(s,u,y,k):
-    """One room's six blocks of wall: four kinds, so no two floors in a row match."""
-    if k==0: s.balcony(u,u+4,y,EDGE,EDGE+'_wall'); s.box(u,u+4,y+3,y+3,1,2,sl(COP))
-    elif k==1:
-        lit(s,u+1,u+3,y+2,y+2,'light_blue_stained_glass',LIT); s.box(u,u+4,y+1,y+1,1,1,sl(EDGE,'top')); y>4 and (s.box(u+1,u+3,y+1,y+1,1,1,EDGE),s.p(u+1,y+2,1,TIP),s.p(u+3,y+2,1,TIP))
-        for q in range(u,u+5): s.p(q,y+3,1,td('warped','out','top','false'))
-    elif k==2:
-        s.box(u,u+4,y+1,y+3,1,1,WALL); s.box(u+1,u+3,y+2,y+2,1,1,'orange_stained_glass'); s.box(u+1,u+3,y+2,y+2,0,0,GOLD); s.box(u,u+4,y+3,y+3,2,2,sl(EDGE))
-    else:
-        s.balcony(u,u+4,y,EDGE,'warped_fence')
-        for q,c in((u+1,'magenta'),(u+2,'yellow'),(u+3,'light_blue')): s.p(q,y+1,3,c+'_wall_banner[facing=out]')
+    """One floor of a room's wall, five wide. The floor comes out of the wall at y and the door stands on it, in the same place on
+    every floor: k 0 a balcony with a wall around it, 1 a ledge with crystals, 2 and 3 a balcony with a fence, and a banner."""
+    s.box(u,u+4,y,y,0,1,EDGE); glass(s,u+1,u+3,y+1,y+2)
+    if k==1: s.p(u+1,y+1,1,TIP); s.p(u+3,y+1,1,TIP); return
+    rail=EDGE+'_wall' if k==0 else 'warped_fence'
+    s.box(u,u+4,y,y,2,2,EDGE); s.box(u,u+4,y+1,y+1,2,2,rail); s.p(u,y+1,1,rail); s.p(u+4,y+1,1,rail)
+    for h,half in enumerate(('lower','upper')): s.p(u+2,y+1+h,0,f'warped_door[facing=in,half={half}]'); s.p(u+2,y+1+h,-1,None)
+    s.p(u+1,y+1,1,'potted_azalea_bush' if k==0 else TIP)
+    if k>1: s.p(u+3,y,3,'magenta_wall_banner[facing=out]')

@@ -66,7 +66,6 @@
     "grille",
     "bars",
     "vent",
-    "shade",
     "smoke",
     "beacon",
     "beacon block",
@@ -406,14 +405,6 @@
               "percent": 100
             }
           ],
-          "gone": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
-        "shade": {
           "gone": [
             {
               "block": "air",
@@ -2293,14 +2284,6 @@
               "percent": 100
             }
           ],
-          "gone": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
-        "shade": {
           "gone": [
             {
               "block": "air",
@@ -4192,14 +4175,6 @@
               "percent": 100
             }
           ],
-          "gone": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ]
-        },
-        "shade": {
           "gone": [
             {
               "block": "air",

@@ -148,7 +148,7 @@ def blade(floors=7,deep=3):
     for s,at in((F,lambda x:x),(K,lambda x:X-x)):
         side=lambda x0,x1:sorted((at(x0),at(x1)))
         a,z=side(1,e); s.box(a,z,0,0,0,0,WALL); pane(s,a,z,1,2); s.box(a,z,3,3,0,1,EDGE)
-        pier,wide=side(2,3),side(5,e-1); s.box(*pier,4,T-1,1,1,WALL); s.box(*pier,9,10,1,1,CRYSTAL)
+        pier,wide=side(2,3),side(5,e-1); s.box(*pier,4,T-1,0,0,WALL); s.box(*pier,9,10,0,0,CRYSTAL)  # as deep as the glass, since either may stand beside a rib
         s.tall(*wide,4,T,(16,))
         for u in map(at,(1,4,e)): s.box(u,u,0,T-1,0,2,WALL); s.p(u,T,2,st(EDGE,'in')); s.p(u,3,2,EDGE)
     # the seam between the house and its tall blade: crystal behind hologram, front and back
@@ -165,7 +165,7 @@ def blade(floors=7,deep=3):
         z=Z+1 if tip>6 else 0; b.p(x,T+tip+1,z,TIP)
         s=Side(b,'east' if x else 'west',x,0,Z+1); at=lambda q:s.n-1-q if x else q
         for q in range(3,Z-2,4):  # tall strips of glass in line, from a sill up to a slab
-            a,z=sorted((at(q),at(q+1))); pane(s,a,z,5,T-2); s.box(a,z,4,4,0,0,EDGE); s.box(a,z,T-1,T-1,0,0,EDGE)
+            a,z=sorted((at(q),at(q+1))); pane(s,a,z,5,T-2); [s.box(a,z,y,y,0,0,EDGE) for y in(*range(4,T,4),T-1)]
     spikes(b,7,T+1,Z-3,4,2,3,1,2)
     return b
 
