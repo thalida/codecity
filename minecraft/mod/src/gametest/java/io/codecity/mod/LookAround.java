@@ -132,7 +132,7 @@ public final class LookAround implements FabricClientGameTest {
               List<String> out = new ArrayList<>();
               if (mc.getConnection().getWaypointManager().hasWaypoints()) out.add("landmarks");
               if (IconRenderer.here() != null) out.add("a gem, names and icons");
-              if (FileCard.file() != null || FileCard.street() != null || FileCard.tree() != null) out.add("a card");
+              if (Looking.at() != null) out.add("a card");
               if (StreetSounds.isHeard()) out.add("a hum");
               if (CityTitle.isShown()) out.add("a title");
               if (Hover.isLit()) out.add("a glow");
@@ -513,7 +513,7 @@ public final class LookAround implements FabricClientGameTest {
             .filter(o -> !city.file(o).isEmpty())
             .filter(o -> !here.finds(o.path()).isEmpty())
             // Any higher and its middle is too far away for a card.
-            .filter(o -> o.height() < SettingsLoader.fileCardDistance(false))
+            .filter(o -> o.height() < SettingsLoader.lookDistance(false))
             .max(Comparator.comparingDouble(o -> room(o, all)))
             .orElseThrow();
     CityIcons.Icon file =
@@ -552,12 +552,19 @@ public final class LookAround implements FabricClientGameTest {
         game.waitTicks(20);
         game.takeScreenshot("look-card-" + from[i] + "-" + window[0]);
       }
-      CityIcons.Icon seen = game.computeOnClient(mc -> FileCard.file());
+      CityIcons.Icon seen = game.computeOnClient(mc -> Looking.file());
       String path = seen == null ? "nothing" : seen.facts().path();
       CodeCityMod.LOG.info("LOOK card from the {}: {}", from[i], path);
-      // A tree that stands in between has a card of its own.
-      if (seen != null && !path.equals(b.path()))
+      // A tree or a neighbor that stands in between has a card of its own. Only its front is free.
+      if (i == 0 && seen != null && !path.equals(b.path()))
         throw new AssertionError("Not a card for " + b.path());
+      if (seen == null) continue;
+      turnOff(game, Set.of("FILE_CARD SHOWN"));
+      game.waitTicks(20);
+      game.takeScreenshot("look-card-" + from[i] + "-off");
+      if (game.computeOnClient(mc -> Hover.of(seen)) < 1)
+        throw new AssertionError("Without cards nothing lights up " + path);
+      turnOff(game, Set.of());
     }
     for (int up : new int[] {40, 90}) {
       fly(game, world, midX, b.height() + up, midZ, 0, 90);
@@ -978,7 +985,7 @@ public final class LookAround implements FabricClientGameTest {
       game.getInput().pressKey(InputConstants.KEY_F1);
       shoot(game, "forest-" + season + "-card");
       game.getInput().pressKey(InputConstants.KEY_F1);
-      CityForest.Standing seen = game.computeOnClient(mc -> FileCard.tree());
+      CityForest.Standing seen = game.computeOnClient(mc -> Looking.tree());
       CodeCityMod.LOG.info("LOOK a card for {}", seen == null ? "nothing" : seen.commit());
       game.runOnClient(mc -> fog(false));
       look(game, world, new Vec3(t.x() + 70, 75, t.z() + 90), new Vec3(t.x(), 0, t.z()));
@@ -1076,7 +1083,7 @@ public final class LookAround implements FabricClientGameTest {
       byTree(game, world, city, alone.get(i));
       String who = people(city, alone.get(i)).getFirst();
       CodeCityMod.LOG.info("LOOK trail {} of {}: {} commits", i, alone.size(), Allays.commits(who));
-      pointed(game, "trail-" + i, FileCard::tree);
+      pointed(game, "trail-" + i, Looking::tree);
     }
     CityIcons.Street s =
         game.computeOnClient(
@@ -1087,7 +1094,7 @@ public final class LookAround implements FabricClientGameTest {
     Vec3 out = new Vec3(Math.sin(s.way()), 0, Math.cos(s.way()));
     Vec3 gate = new Vec3(s.x(), s.ground(), s.z());
     look(game, world, gate.add(out.scale(12)), new Vec3(gate.x, s.y() - 2, gate.z));
-    pointed(game, "arch", FileCard::street);
+    pointed(game, "arch", Looking::street);
     maps(game, world);
   }
 
@@ -1161,7 +1168,7 @@ public final class LookAround implements FabricClientGameTest {
     CityTree t = byAuthors(city).getFirst();
     String who = people(city, t).getFirst();
     byTree(game, world, city, t);
-    pointed(game, "allay-warm", FileCard::tree);
+    pointed(game, "allay-warm", Looking::tree);
     float at = game.computeOnClient(mc -> mc.player.getXRot());
     game.runOnClient(mc -> mc.player.setXRot(60));
     game.waitTicks(400);
@@ -1214,10 +1221,10 @@ public final class LookAround implements FabricClientGameTest {
     List<CityTree> trees = byAuthors(city);
     Vec3 middle = byTree(game, world, city, trees.getFirst());
     double foot = middle.y - trees.getFirst().height() / 2.0;
-    pointed(game, "tree-ground", FileCard::tree);
+    pointed(game, "tree-ground", Looking::tree);
     for (int far : new int[] {60, 110}) {
       look(game, world, middle.add(far * 0.7, far * 0.7, 0), middle.subtract(0, 1.6, 0));
-      pointed(game, "tree-air-" + far, FileCard::tree);
+      pointed(game, "tree-air-" + far, Looking::tree);
     }
     game.runOnClient(
         mc -> {
@@ -1254,11 +1261,11 @@ public final class LookAround implements FabricClientGameTest {
     double roadX = (road.minX() + road.maxX()) / 2.0;
     double roadZ = (road.minZ() + road.maxZ()) / 2.0;
     look(game, world, new Vec3(roadX + 30, 70, roadZ + 30), new Vec3(roadX, -1.6, roadZ));
-    pointed(game, "road-air", FileCard::street);
+    pointed(game, "road-air", Looking::street);
     look(game, world, new Vec3(roadX, 1, roadZ), new Vec3(roadX + 1.5, -1, roadZ + 1.5));
-    pointed(game, "looking-down", FileCard::street);
+    pointed(game, "looking-down", Looking::street);
     look(game, world, new Vec3(roadX, 1, roadZ), new Vec3(roadX, 40, roadZ + 30));
-    pointed(game, "looking-up", FileCard::street);
+    pointed(game, "looking-up", Looking::street);
     webs(game);
     CityBuilding small =
         city.buildings().stream()
@@ -1269,7 +1276,7 @@ public final class LookAround implements FabricClientGameTest {
     double z = (small.base().minZ() + small.base().maxZ()) / 2.0;
     for (int up : new int[] {40, 90}) {
       fly(game, world, x, up, z, 0, 90);
-      pointed(game, "small-above-" + up, FileCard::file);
+      pointed(game, "small-above-" + up, Looking::file);
     }
     fly(game, world, 0.5, 60, 40, 20, -35);
     pointed(game, "sky", () -> "the sky");
@@ -1284,7 +1291,7 @@ public final class LookAround implements FabricClientGameTest {
     Vec3 out = new Vec3(Math.sin(street.way()), 0, Math.cos(street.way()));
     Vec3 gate = new Vec3(street.x(), street.ground(), street.z());
     look(game, world, gate.add(out.scale(16)), new Vec3(gate.x, street.y() - 2, gate.z));
-    pointed(game, "street-ground", FileCard::street);
+    pointed(game, "street-ground", Looking::street);
     CityIcons.Icon tall =
         game.computeOnClient(
             mc ->
@@ -1297,9 +1304,9 @@ public final class LookAround implements FabricClientGameTest {
             (tall.base().minZ() + tall.base().maxZ()) / 2.0);
     Vec3 away = door.subtract(inside).multiply(1, 0, 1).normalize();
     look(game, world, door.add(away.scale(4)).add(away.yRot(1.57f).scale(12)), inside);
-    pointed(game, "building-ground", FileCard::file);
+    pointed(game, "building-ground", Looking::file);
     look(game, world, inside.add(away.scale(90)).add(30, 60, 30), inside.add(0, 8, 0));
-    pointed(game, "building-air", FileCard::file);
+    pointed(game, "building-air", Looking::file);
     // One of each era, each as worn as they come.
     int eras = game.computeOnClient(mc -> IconRenderer.here().eras().badges().size());
     for (int i = 0; i < eras; i++) {
@@ -1320,7 +1327,7 @@ public final class LookAround implements FabricClientGameTest {
       look(game, world, way.add(way.subtract(in).multiply(1, 0, 1).normalize().scale(4)), in);
       CodeCityMod.LOG.info("LOOK era {}: {} edits, {} worn", i, one.facts().work().weeks(),
           one.facts().work().wear());
-      pointed(game, "era-" + i, FileCard::file);
+      pointed(game, "era-" + i, Looking::file);
     }
     for (int turn = 0; turn < 3; turn++) {
       Vec3 to = gate.subtract(out.yRot(turn * 0.5f).scale(-10));
@@ -1338,10 +1345,10 @@ public final class LookAround implements FabricClientGameTest {
     double wideMain = gem.street();
     Vec3 hangs = new Vec3(gem.x(), gem.y() + wideMain * 0.5, gem.z());
     look(game, world, new Vec3(gem.x(), gem.y(), gem.z()).add(back.scale(3 * wideMain)), hangs);
-    pointed(game, "gem", FileCard::street);
+    pointed(game, "gem", Looking::street);
     Vec3 inMain = new Vec3(gem.x(), 1, gem.z()).add(back.scale(-40));
     look(game, world, inMain, inMain.add(back.scale(-2)).subtract(0, 2, 0));
-    pointed(game, "main-down", FileCard::street);
+    pointed(game, "main-down", Looking::street);
     look(game, world, inMain, inMain.add(back.scale(20)));
     pointed(game, "main-to-gem", () -> "the way back");
     CityIcons.Icon deepest =
@@ -1358,7 +1365,7 @@ public final class LookAround implements FabricClientGameTest {
         game, world,
         deepDoor.add(deepDoor.subtract(deepMiddle).multiply(1, 0, 1).normalize().scale(4)),
         deepMiddle);
-    pointed(game, "longest-path", FileCard::file);
+    pointed(game, "longest-path", Looking::file);
     List<CityIcons.Icon> oldest =
         game.computeOnClient(
             mc ->
@@ -1374,7 +1381,7 @@ public final class LookAround implements FabricClientGameTest {
           new Vec3((plot.minX() + plot.maxX()) / 2.0, old.doorY() + 4, (plot.minZ() + plot.maxZ()) / 2.0);
       double aside = (plot.maxX() - plot.minX()) / 2.0 + 14;
       look(game, world, new Vec3(mid.x + aside, old.y() + 14, mid.z + aside), mid);
-      pointed(game, "old-air-" + i, FileCard::file);
+      pointed(game, "old-air-" + i, Looking::file);
       // Bare ground on its plot, which is not the building.
       Vec3 bare =
           game.computeOnClient(
@@ -1388,7 +1395,7 @@ public final class LookAround implements FabricClientGameTest {
               });
       if (bare == null) continue;
       look(game, world, bare.add(1, 12, 1), bare.subtract(0, 1.6, 0));
-      pointed(game, "old-bare-" + i, FileCard::file);
+      pointed(game, "old-bare-" + i, Looking::file);
     }
     city.buildings().stream()
         .filter(b -> city.file(b).isEmpty())
@@ -1398,7 +1405,7 @@ public final class LookAround implements FabricClientGameTest {
               double lotX = (lot.base().minX() + lot.base().maxX()) / 2.0;
               double lotZ = (lot.base().minZ() + lot.base().maxZ()) / 2.0;
               look(game, world, new Vec3(lotX + 8, 12, lotZ + 8), new Vec3(lot.base().minX() + 0.5, -1.1, lotZ));
-              pointed(game, "empty-lot", FileCard::file);
+              pointed(game, "empty-lot", Looking::file);
             });
     int[][] windows = {{1800, 1055}, {960, 720}};
     for (int[] window : windows) {
@@ -3311,7 +3318,7 @@ public final class LookAround implements FabricClientGameTest {
       shoot(game, "lobby-map-went");
       String to =
           game.computeOnClient(
-              mc -> FileCard.file() == null ? "" : FileCard.file().facts().name());
+              mc -> Looking.file() == null ? "" : Looking.file().facts().name());
       if (!to.equals(over)) throw new AssertionError("Clicked " + over + ", went to " + to);
       game.getInput().pressKey(InputConstants.KEY_M);
       game.waitFor(mc -> mc.gui.screen() instanceof MapScreen);

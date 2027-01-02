@@ -368,7 +368,7 @@ final class PreviewTab extends EditorScreen.Tab {
 
   /** The one someone sees when they look at this building. */
   private void card() {
-    if (SettingsLoader.fileCardDistance(false) == 0) return;
+    if (!SettingsLoader.showsFileCards()) return;
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(

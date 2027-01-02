@@ -11,7 +11,7 @@ Whatever the code does that isn't here gets removed, or is asked about first.
 **Built, but not in the game yet** (2027-01-02): how lamps dim and fall, that damp spots lose more only at the cost of dry ones,
 sounds and specks by wear, sparkles at trees by commits, moss by one setting, how color sets give way to each other, and how
 high buildings stand on the map, which streets are on the bar, and how close trees stand to streets, which also moves the lakes, how styles blend, and that the plaza
-sounds and looks like part of its street, while hum and creaks come only from the street you are on.
+sounds and looks like part of its street, while hum and creaks come only from the street you are on. And without cards, what you look at still lights up.
 
 ## The rules everything follows
 
@@ -226,7 +226,7 @@ All gates and Aetherpunk's `towers`, `towers_slim`, `blade` and `vine_wall` are 
 | What a map shows                                 | the same things in your hand and on the big map: buildings, streets, trees, hills, water, and wear. A building stands up by its height alone, and hills come in three tones | Yours, the height and the tones are mine |
 | Names and icons                                  | a street's, a door's, the ground's, the city's and the atlas's each have rules of their own for size, fading and room                                                       | Mine                                     |
 | The bar over the hotbar                          | up to 8 streets, bigger folders from farther away, by the formula: the biggest counts as many times nearer as usual streets fit along the city                              | The bar is yours, how far mine           |
-| Lights up what you look at                       | an outline and a bit brighter                                                                                                                                               | Yours                                    |
+| Lights up what you look at                       | an outline and a bit brighter, with or without cards (the last to build)                                                                                                    | Yours, without cards is mine             |
 
 ## Getting in, and what can happen to you
 

@@ -275,9 +275,13 @@ public final class SettingsLoader {
   }
 
   /** How many blocks away a building can be to show its file's card. 0 is never. */
-  public static double fileCardDistance(boolean flying) {
-    boolean shown = value(world, "FILE_CARD", "SHOWN").getAsBoolean();
-    return shown ? number(world, "FILE_CARD", flying ? "FLYING" : "DISTANCE") : 0;
+  public static boolean showsFileCards() {
+    return value(world, "FILE_CARD", "SHOWN").getAsBoolean();
+  }
+
+  /** From how many blocks away looking at something counts. */
+  public static double lookDistance(boolean flying) {
+    return number(world, "FILE_CARD", flying ? "FLYING" : "DISTANCE");
   }
 
   public static boolean fileCardPointsToFront() {

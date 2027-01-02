@@ -540,7 +540,7 @@ public final class Allays {
         });
     // Looking past it for a moment doesn't call them back.
     if (called != null && Hover.of(called) == 0) called = null;
-    if (!look.comes() || !(FileCard.lookedAt() instanceof CityForest.Standing tree)) return;
+    if (!look.comes() || !(Looking.at() instanceof CityForest.Standing tree)) return;
     List<Path> paths = paths(tree, look);
     if (tree.equals(called) || paths.isEmpty()) return;
     called = tree;
@@ -593,7 +593,7 @@ public final class Allays {
   /** How much of someone's allay there is to see. */
   private static double clear(AllayLook look, Flyer f, Vec3 eye) {
     double lit = f.flight.isAtTree() ? Hover.of(f.flight.tree()) : 0;
-    if (f.flight.tree().equals(FileCard.lookedAt())) return 1;
+    if (f.flight.tree().equals(Looking.at())) return 1;
     return Math.max(lit, clear(look, f.at, eye));
   }
 
@@ -682,7 +682,7 @@ public final class Allays {
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now, Flyer f, double bright,
       Vec3 eye) {
     AllayLook.Trail trail = look.trail(amount(f.who));
-    boolean looked = f.flight.tree().equals(FileCard.lookedAt());
+    boolean looked = f.flight.tree().equals(Looking.at());
     for (Left l : f.trail) {
       double age = Math.clamp((now - l.born) / l.lasts, 0, 1);
       Vector3f at = from(l.at.plus(l.drift, age), eye);

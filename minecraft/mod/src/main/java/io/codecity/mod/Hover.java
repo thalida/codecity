@@ -74,7 +74,7 @@ public final class Hover {
 
   private static void step(HoverLook look, double passed) {
     List<Object> on = new ArrayList<>(more.get());
-    if (FileCard.lookedAt() != null) on.add(FileCard.lookedAt());
+    if (Looking.at() != null) on.add(Looking.at());
     if (!look.shown()) on.clear();
     if (on.isEmpty() && IconRenderer.here() == null) LIT.clear();
     on.forEach(what -> LIT.putIfAbsent(what, 0.0));

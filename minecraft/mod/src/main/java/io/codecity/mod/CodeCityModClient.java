@@ -25,6 +25,7 @@ public final class CodeCityModClient implements ClientModInitializer {
     GrassColor.start();
     MapDrawer.start();
     MapScreen.start();
+    Looking.start();
     FileCard.start();
     Landmarks.start();
     CityLife.start();

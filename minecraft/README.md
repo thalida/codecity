@@ -218,7 +218,8 @@ gate points to its entrance. The `LANDMARKS` settings turn
 them off or change how many there are. `studio/tools/markers.py` draws the markers, and the cursor that drags the big map.
 
 **The card** at the top of the screen is about the file, folder or commit whose building, street or tree
-you look at. `FileCard` finds it from the block in the middle of the screen and decides what it says,
+you look at. `Looking` finds it from the block in the middle of the screen, for the card, the outline, the
+allays that come and the bar alike, and `FileCard` decides what it says,
 `Says` words what is known, and `Card` draws all three kinds the same way: pictures on the left, words
 from one edge on. A second card comes down from under it and says why the thing looks as it does, and is
 always as wide. Buildings and streets word it the same way, and a street says "avg" where a number is an average. Each has two bars: how far it got through the eras (`Timeline`, whose

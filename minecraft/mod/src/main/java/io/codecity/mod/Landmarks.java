@@ -260,7 +260,7 @@ public final class Landmarks {
    * one they point at, if they do, as on its card.
    */
   private static CityIcons.Street straightAhead(CityIcons city, Entity eye) {
-    CityIcons.Street seen = FileCard.street();
+    CityIcons.Street seen = Looking.street();
     boolean flying = eye instanceof Player p && isAloft(p);
     double yaw = eye.getViewYRot(1);
     if (flying && seen != null && seen.isOver(eye.getEyePosition(1)) && !isOn(seen, eye)

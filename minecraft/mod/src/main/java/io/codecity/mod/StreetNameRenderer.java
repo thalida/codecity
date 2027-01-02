@@ -104,7 +104,7 @@ public final class StreetNameRenderer {
 
   /** Whether someone looks at its name. */
   static boolean isSeen(CityIcons.Street s, Vec3 eye, Vec3 to) {
-    return isNamed(s) && sign(s, eye).clip(eye, to).isPresent();
+    return SettingsLoader.showsStreetNames() && isNamed(s) && sign(s, eye).clip(eye, to).isPresent();
   }
 
   private static AABB sign(CityIcons.Street s, Vec3 eye) {
