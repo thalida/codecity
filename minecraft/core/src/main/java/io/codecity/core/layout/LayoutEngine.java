@@ -2,6 +2,7 @@ package io.codecity.core.layout;
 
 import com.ibm.icu.text.Collator;
 import com.ibm.icu.util.ULocale;
+import io.codecity.core.facts.Facts;
 import io.codecity.core.facts.RepoPath;
 import io.codecity.core.layout.Occupancy.Entry;
 import io.codecity.core.layout.Occupancy.Kind;
@@ -40,6 +41,7 @@ public final class LayoutEngine {
   }
 
   private final Manifest manifest;
+  private final Dimensions sizes;
   private final LayoutSettings s;
   private final ToDoubleFunction<DirNode> clear;
   // JavaScript's localeCompare follows ICU's rules; Java's own Collator doesn't.
@@ -49,15 +51,18 @@ public final class LayoutEngine {
   private final Map<DirNode, Double> widths = new IdentityHashMap<>();
   private final Map<DirNode, List<TreeNode>> sorted = new IdentityHashMap<>();
 
-  private LayoutEngine(Manifest manifest, LayoutSettings settings, ToDoubleFunction<DirNode> clear) {
+  private LayoutEngine(
+      Manifest manifest, Dimensions sizes, LayoutSettings settings,
+      ToDoubleFunction<DirNode> clear) {
     this.manifest = manifest;
+    this.sizes = sizes;
     this.s = settings;
     this.clear = clear;
   }
 
-  /** Lays the city out, keeping {@code reserved} empty unless it is null. */
-  public static CityLayout layout(Manifest m, LayoutSettings s, StartArea reserved) {
-    return layout(m, s, reserved, dir -> 0);
+  /** As the web app does it, keeping {@code reserved} empty unless it is null. */
+  static CityLayout asOnTheWeb(Manifest m, Facts facts, LayoutSettings s, StartArea reserved) {
+    return new LayoutEngine(m, new Dimensions(facts, s, m), s, dir -> 0).run(reserved);
   }
 
   /**
@@ -65,8 +70,9 @@ public final class LayoutEngine {
    *     web app only keeps the middle of that thing away, which does nothing for a wide one.
    */
   public static CityLayout layout(
-      Manifest m, LayoutSettings s, StartArea reserved, ToDoubleFunction<DirNode> clear) {
-    return new LayoutEngine(m, s, clear).run(reserved);
+      Manifest m, Facts facts, LayoutSettings s, StartArea reserved,
+      ToDoubleFunction<DirNode> clear) {
+    return new LayoutEngine(m, new Dimensions(facts, s, null), s, clear).run(reserved);
   }
 
   private CityLayout run(StartArea reserved) {
@@ -107,7 +113,7 @@ public final class LayoutEngine {
 
   /** Finds how wide a folder's street is, never narrower than a street coming off it. */
   private double widen(DirNode dir) {
-    double width = Dimensions.streetWidth(dir, s);
+    double width = sizes.streetWidth(dir.path());
     for (TreeNode child : dir.children())
       if (child instanceof DirNode d) width = Math.max(width, widen(d));
     widths.put(dir, width);
@@ -129,7 +135,7 @@ public final class LayoutEngine {
       double parentGap = s.buildingGap();
       switch (child) {
         case FileNode f -> {
-          BuildingSize size = Dimensions.of(f, manifest.lines(), manifest.bytes(), s);
+          BuildingSize size = sizes.of(f.path());
           along = size.w();
           perp = width / 2 + s.distanceFromRoad() + size.d();
           gap = s.buildingGap();
@@ -190,7 +196,7 @@ public final class LayoutEngine {
       double halfAlong;
       switch (child) {
         case FileNode f -> {
-          BuildingSize size = Dimensions.of(f, manifest.lines(), manifest.bytes(), s);
+          BuildingSize size = sizes.of(f.path());
           double perp = width / 2 + s.distanceFromRoad() + size.d() / 2;
           Rect local =
               alongX

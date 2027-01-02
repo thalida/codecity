@@ -2,9 +2,12 @@ package io.codecity.core;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.codecity.core.facts.Facts;
 import io.codecity.core.layout.StartArea;
+import io.codecity.core.pack.Eras;
 import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.ManifestParser;
+import io.codecity.core.settings.SettingsLoader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -39,6 +42,11 @@ public final class Fixtures {
     } catch (Exception e) {
       throw new IllegalStateException(e);
     }
+  }
+
+  /** What is known about one that has one style and no past. */
+  public static Facts facts(Manifest m) {
+    return Facts.of("a/b", m, new Eras(List.of(0)), SettingsLoader.worldPalette());
   }
 
   public static Manifest manifest(String name) {

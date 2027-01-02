@@ -47,7 +47,6 @@ public final class CityFactory {
   public static City build(
       RepoAddress repo, Manifest m, LayoutSettings settings, StartArea start,
       PaletteSettings palette, TreeLook trees, Styles styles) {
-    settings = settings.in(m);
     Facts facts = Facts.of(repo.displayName(), m, styles.eras(), palette);
     City city = build(repo, m, facts, settings, start, palette, styles.eras(), Map.of());
     // Which gate a street gets depends on everything in its folder, so on a city that's there.
@@ -63,6 +62,7 @@ public final class CityFactory {
     CityLayout layout =
         LayoutEngine.layout(
             m,
+            facts,
             settings,
             start,
             dir ->

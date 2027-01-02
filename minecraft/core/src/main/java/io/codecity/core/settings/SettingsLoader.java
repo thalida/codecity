@@ -4,22 +4,22 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import io.codecity.core.city.WearWords;
 import io.codecity.core.layout.StartArea;
+import io.codecity.core.render.Benches;
 import io.codecity.core.render.BlockGrid;
-import io.codecity.core.settings.WorldSettings.Field;
-import io.codecity.core.tree.Flight;
-import io.codecity.core.tree.TreeForm;
 import io.codecity.core.render.Cover;
 import io.codecity.core.render.Island;
 import io.codecity.core.render.Plains;
-import io.codecity.core.render.Benches;
 import io.codecity.core.render.Waters;
+import io.codecity.core.settings.WorldSettings.Field;
+import io.codecity.core.tree.Flight;
+import io.codecity.core.tree.TreeForm;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Month;
-import io.codecity.core.city.WearWords;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -1356,7 +1356,6 @@ public final class SettingsLoader {
         number(all, dims, "MAX_WIDTH"),
         stepsPerUnit,
         number(all, dims, "FULL_WIDTH_KB"),
-        null,
         number(all, dims, "DISTANCE_FROM_ROAD"),
         number(all, dims, "DATA_HEIGHT_RATIO"),
         number(all, streets, "BUILDING_GAP"),

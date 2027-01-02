@@ -1,7 +1,9 @@
 package io.codecity.core.layout;
 
-import io.codecity.core.scan.DirNode;
-import io.codecity.core.scan.FileNode;
+import io.codecity.core.facts.Facts;
+import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.Kind;
+import io.codecity.core.scan.Manifest;
 import io.codecity.core.scan.RangeStat;
 import io.codecity.core.settings.LayoutSettings;
 
@@ -9,36 +11,43 @@ import io.codecity.core.settings.LayoutSettings;
  * How big buildings and streets are: by the repo's own scale, or else as the web app has it. That
  * is a port of app/src/city/layout/dimensions.ts, and StrictMath makes every computer agree.
  */
-public final class Dimensions {
-  private Dimensions() {}
+final class Dimensions {
+  private final Facts facts;
+  private final LayoutSettings s;
+  private final Manifest web;
 
-  public static BuildingSize of(FileNode f, RangeStat lines, RangeStat bytes, LayoutSettings s) {
-    double width = width(f.size(), bytes, s);
-    int floors;
-    double h;
-    if (f.isEmpty()) {
-      floors = 0;
-      h = s.emptySlabFloors() * s.floorHeight();
-    } else {
-      if (f.isMedia()) {
-        floors = wholeFloors(width * aspect(f), s);
-      } else if (f.isData()) {
-        floors = wholeFloors(width * s.dataHeightRatio(), s);
-      } else {
-        floors = floorsForLines(f.lines(), lines, s);
-      }
-      h = floors * s.floorHeight();
-    }
+  /** @param web whose sizes to go from and to as the web app, or null to go by the repo's scale */
+  Dimensions(Facts facts, LayoutSettings s, Manifest web) {
+    this.facts = facts;
+    this.s = s;
+    this.web = web;
+  }
+
+  /** The size of a file's building. */
+  BuildingSize of(String path) {
+    FileFacts f = facts.files().get(path);
+    double width = width(f.bytes());
+    int floors =
+        switch (f.kind()) {
+          case EMPTY -> 0;
+          case IMAGE, DRAWING, VIDEO ->
+              wholeFloors(width * Math.clamp(f.shape(), 0.4, 2.5));
+          case FONT, DATA, TEXT ->
+              f.lines() != null || f.kind() == Kind.TEXT
+                  ? floorsForLines(f.lines()) : wholeFloors(width * s.dataHeightRatio());
+        };
+    double h = (f.kind() == Kind.EMPTY ? s.emptySlabFloors() : floors) * s.floorHeight();
     double w = Math.round(width * s.stepsPerUnit()) / s.stepsPerUnit();
     return new BuildingSize(w, w, Math.round(h * 10) / 10.0, floors);
   }
 
-  /** The widest tier the folder reaches by how much is inside it. */
-  static double streetWidth(DirNode d, LayoutSettings s) {
-    int count = d.widthCount();
-    if (s.repo() != null) {
+  /** The widest tier a folder reaches by how much is inside it. */
+  double streetWidth(String path) {
+    int count = facts.folders().get(path).inside();
+    if (web == null) {
       int widths = s.tiers().size();
-      return s.tiers().get((int) Math.min(widths - 1, widths * s.repo().inside().share(count))).width();
+      return s.tiers()
+          .get((int) Math.min(widths - 1, widths * facts.ends().inside().share(count))).width();
     }
     double chosen = s.tiers().getFirst().width();
     for (LayoutSettings.Tier tier : s.tiers()) {
@@ -47,21 +56,15 @@ public final class Dimensions {
     return chosen;
   }
 
-  private static int wholeFloors(double height, LayoutSettings s) {
+  private int wholeFloors(double height) {
     return (int) Math.max(s.minFloors(), Math.round(height / s.floorHeight()));
   }
 
-  private static double aspect(FileNode f) {
-    Integer w = f.mediaWidth();
-    Integer h = f.mediaHeight();
-    double raw = w != null && h != null && w > 0 && h != 0 ? (double) h / w : 1.0;
-    return Math.min(2.5, Math.max(0.4, raw));
-  }
-
-  private static int floorsForLines(Integer fileLines, RangeStat range, LayoutSettings s) {
+  private int floorsForLines(Integer fileLines) {
     double lines = fileLines != null && fileLines > 0 ? fileLines : 1;
-    if (s.repo() != null)
-      return (int) Math.round(s.repo().lines().between(s.minFloors(), s.maxFloors(), lines));
+    if (web == null)
+      return (int) Math.round(facts.ends().lines().between(s.minFloors(), s.maxFloors(), lines));
+    RangeStat range = web.lines();
     if (range.max() <= range.min()) return s.minFloors();
     double min = StrictMath.sqrt(range.min());
     double max = StrictMath.sqrt(range.max());
@@ -75,11 +78,11 @@ public final class Dimensions {
     return (int) Math.max(s.minFloors(), floors);
   }
 
-  private static double width(Long fileSize, RangeStat range, LayoutSettings s) {
+  private double width(Long fileSize) {
     double bytes = fileSize != null && fileSize > 0 ? fileSize : 1;
-    if (s.repo() != null) return s.repo().bytes().between(s.minWidth(), s.maxWidth(), bytes);
-    double min = Math.max(1, range.min());
-    double max = Math.max(1, range.max());
+    if (web == null) return facts.ends().bytes().between(s.minWidth(), s.maxWidth(), bytes);
+    double min = Math.max(1, web.bytes().min());
+    double max = Math.max(1, web.bytes().max());
     if (max <= min) return s.minWidth();
     double logMin = StrictMath.log(min);
     double t = clamp01((StrictMath.log(bytes) - logMin) / (StrictMath.log(max) - logMin));

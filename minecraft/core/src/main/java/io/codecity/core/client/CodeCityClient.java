@@ -154,7 +154,7 @@ public final class CodeCityClient implements ScanSource {
       Manifest manifest =
           ManifestParser.parseReply(
               new InputStreamReader(new ByteArrayInputStream(data), StandardCharsets.UTF_8));
-      if (manifest.tree().fileCount() == 0) {
+      if (!manifest.tree().hasFiles()) {
         throw new LoadException(Reason.EMPTY, "This repo is empty, so there's no city to build");
       }
       return new Scan(manifest, data);

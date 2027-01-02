@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
 import io.codecity.core.facts.RepoPath;
+import io.codecity.core.scan.Manifest;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -26,8 +27,9 @@ class StreetMarginTest {
   @ValueSource(strings = {"edge-files", "names", "weighted-200", "nested-600"})
   void nothingComesNearAWholeStreet(String name) {
     assertTrue(S.streetMargin() > 0);
+    Manifest m = Fixtures.manifest(name);
     CityLayout city = LayoutEngine.layout(
-            Fixtures.manifest(name), S.in(Fixtures.manifest(name)), SettingsLoader.worldPlaza());
+            m, Fixtures.facts(m), S, SettingsLoader.worldPlaza(), dir -> 0);
     List<Thing> things = new ArrayList<>();
     city.buildings().forEach(b -> things.add(new Thing(b.file().path(), b.rect())));
     city.streets().forEach(s -> things.add(new Thing(s.dir().path(), s.rect())));

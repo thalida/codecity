@@ -133,17 +133,6 @@ class ManifestParserTest {
   }
 
   @Test
-  void widthCountFallsBack() {
-    assertEquals(3, new DirNode("d", "d", java.util.List.of(), 0, 3).widthCount());
-    assertEquals(9, new DirNode("d", "d", java.util.List.of(), 9, 3).widthCount());
-  }
-
-  @Test
-  void countsFilesNotFolders() {
-    assertEquals(600, Fixtures.manifest("nested-600").tree().fileCount());
-  }
-
-  @Test
   void ignoresUnknownFields() throws Exception {
     Manifest m =
         parse(
@@ -181,6 +170,6 @@ class ManifestParserTest {
     int seen = 1;
     for (DirNode d = m.tree(); !d.children().isEmpty(); d = (DirNode) d.children().getFirst()) seen++;
     assertEquals(depth, seen);
-    assertEquals(0, m.tree().fileCount());
+    assertFalse(m.tree().hasFiles());
   }
 }

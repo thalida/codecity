@@ -1,7 +1,6 @@
 package io.codecity.studio;
 
 import io.codecity.core.layout.BuildingSize;
-import io.codecity.core.layout.Dimensions;
 import io.codecity.core.pack.PackDraft;
 import io.codecity.core.render.BlockGrid;
 import io.codecity.core.scan.FileNode;

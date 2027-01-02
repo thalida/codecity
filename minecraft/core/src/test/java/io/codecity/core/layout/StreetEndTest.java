@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.Fixtures;
 import io.codecity.core.facts.RepoPath;
+import io.codecity.core.scan.Manifest;
 import io.codecity.core.settings.LayoutSettings;
 import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
@@ -19,9 +20,10 @@ class StreetEndTest {
   @ParameterizedTest
   @ValueSource(strings = {"edge-files", "weighted-200", "nested-600"})
   void everyStreetRunsOnPastItsLastThing(String name) {
+    Manifest m = Fixtures.manifest(name);
     CityLayout city =
         LayoutEngine.layout(
-            Fixtures.manifest(name), S.in(Fixtures.manifest(name)), SettingsLoader.worldPlaza());
+            m, Fixtures.facts(m), S, SettingsLoader.worldPlaza(), dir -> 0);
     assertFalse(city.streets().isEmpty());
     for (PlacedStreet s : city.streets()) {
       if (s.dir().children().isEmpty()) continue;

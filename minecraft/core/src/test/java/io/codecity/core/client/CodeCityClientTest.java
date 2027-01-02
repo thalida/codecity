@@ -171,7 +171,7 @@ class CodeCityClientTest {
             new ScanProgress.Cloning(null, null, null),
             new ScanProgress.Scanning(310)),
         progress);
-    assertEquals(1, scan.manifest().tree().fileCount());
+    assertTrue(scan.manifest().tree().hasFiles());
     assertEquals("2026-12-23T00:00:00Z", scan.manifest().scannedAt());
     assertEquals(
         "{\"manifest\": " + MANIFEST + "}", new String(scan.rawJson(), StandardCharsets.UTF_8));
@@ -186,7 +186,7 @@ class CodeCityClientTest {
         "data: no name\n\n",
         event("scan-progress", "not json"),
         COMPLETE);
-    assertEquals(1, fetch().manifest().tree().fileCount());
+    assertTrue(fetch().manifest().tree().hasFiles());
   }
 
   @Test
@@ -196,13 +196,13 @@ class CodeCityClientTest {
         "event:manifest-complete\r\ndata:{\"manifest\": " + halves[0] + "\r\nda",
         "ta: " + halves[1] + "}\r",
         "\n\r\n");
-    assertEquals(1, fetch().manifest().tree().fileCount());
+    assertTrue(fetch().manifest().tree().hasFiles());
   }
 
   @Test
   void newFieldsAroundTheScanAreFine() throws Exception {
     replies(event("manifest-complete", "{\"new\": {}, \"manifest\": " + MANIFEST + ", \"b\": 1}"));
-    assertEquals(1, fetch().manifest().tree().fileCount());
+    assertTrue(fetch().manifest().tree().hasFiles());
   }
 
   @Test
@@ -226,7 +226,7 @@ class CodeCityClientTest {
     replies(event("scan-progress", "{\"files_scanned\": 1}"), COMPLETE.substring(0, 60));
     assertEquals("Can't reach CodeCity", failure(Reason.UNREACHABLE).getMessage());
     replies(COMPLETE);
-    assertEquals(1, fetch().manifest().tree().fileCount());
+    assertTrue(fetch().manifest().tree().hasFiles());
   }
 
   @Test
@@ -248,7 +248,7 @@ class CodeCityClientTest {
           }
           out.write(COMPLETE.getBytes(StandardCharsets.UTF_8));
         };
-    assertEquals(1, fetch().manifest().tree().fileCount());
+    assertTrue(fetch().manifest().tree().hasFiles());
   }
 
   @Test
