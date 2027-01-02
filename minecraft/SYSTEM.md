@@ -77,7 +77,7 @@ Each step ends with the tests green, a look in the game, and the old code gone.
 - [x] **Audit**: every file read against CITY.md, in [audit/](audit/). It is how this table is checked, not a list of fixes. A blind second
       read found that the first missed about a third, so each part is read again before it is built. What a part covers goes from
       there in the same step, and the folder goes with the last one
-- [ ] **Facts**, and cards, landmarks and maps read them. Built, and still to be looked at in the game
+- [x] **Facts**, and cards, landmarks and maps read them
 - [ ] **Amount**: one bend, from a date or a count all the way to what you see
 - [ ] **Show**: where you are, what you look at, what appears, fades and wins
 - [ ] **Place**: lakes, benches, plants, lamps, crystals, groves, the island
