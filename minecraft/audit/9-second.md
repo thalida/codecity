@@ -114,14 +114,12 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 
 ## mod/WildPlants.java
 
-92. **Contradicts CITY.md** `mod/WildPlants.java:77` Each kind also stays 1 to 9 blocks off anything built, logs 9, boulders 5. CITY.md: everywhere but on streets and plots. You see an empty strip around every building. -> 0 for all, or Place
 93. **Contradicts CITY.md** `mod/WildPlants.java:83-94` Kinds tied to a style also grow where no street is near: from 48 blocks away all of them are at their fullest, and in between more and more. CITY.md: 'some plants only grow near streets of some styles'. Far out you see all of them mixed. -> say it the right way around
 94. **Hidden decision** `mod/WildPlants.java:84-93` Only the one nearest street decides, and the change from one to the next is a hard line halfway between two streets of different styles. Not on CITY.md. -> Show or Place
 95. **Contradicts CITY.md** `mod/WildPlants.java:32-34, 61-62, 78` How much there is of a kind comes from four numbers: a setting, count, share and drift, the last three in the 26 plant files outside the settings. CITY.md: 'with one amount for each kind'. -> one amount
 96. **Scenery or behavior rule** `mod/WildPlants.java:60 (CityChunkGenerator.java:85-87)` The lobby has twice as many plants, and they grow full 3 blocks from anything, not 24. A special case for one place. Not on CITY.md. -> the same everywhere
 97. **Scenery or behavior rule** `mod/WildPlants.java:74` Some kinds, reeds and shore plants, only grow up to 1.5 to 13 blocks from a pond. CITY.md: 'the same everywhere'. Likely wanted. -> say so on CITY.md
-98. **Scenery or behavior rule** `mod/WildPlants.java:64, 78` Where a patch is comes only from the kind's name and numbers, so every city has its patches at the same places, and changing an amount moves them all. CITY.md: 'the same each time for the same repo'. -> use the city's own number
-99. **Scenery or behavior rule** `mod/WildPlants.java:78-79` Plants stand in patches with bare land between, by noise with numbers of its own (Drifts). CITY.md doesn't mention patches. -> scenery, a word on CITY.md
+98. **Scenery or behavior rule** `mod/WildPlants.java:78-79` Plants stand in patches with bare land between, by noise with numbers of its own (Drifts). CITY.md doesn't mention patches. -> scenery, a word on CITY.md
 
 ## Findings per file
 

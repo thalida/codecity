@@ -7,7 +7,7 @@
       "count": 60,
       "drift": 10,
       "share": 0.5,
-      "edge": 2
+      "edge": 1
     },
     {
       "type": "minecraft:heightmap",
