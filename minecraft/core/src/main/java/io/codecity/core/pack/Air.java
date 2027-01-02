@@ -58,9 +58,8 @@ public record Air(
     }
 
     /**
-     * The tune on a worn street, which runs down like an old music box: slower, quieter and lower,
-     * until on a full ruin its lowest note is the lowest the game can play. Notes above it come down
-     * with it, by as much as a ruin loses of everything.
+     * On a worn street a tune runs down like an old music box, until its lowest note is as low as
+     * the game can play. The others come closer to that, by as much as a ruin loses.
      *
      * @param loud how loud the first one is on a new street
      * @param slowest how many times as long it takes on a full ruin

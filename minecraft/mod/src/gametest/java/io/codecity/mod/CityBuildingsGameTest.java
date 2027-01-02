@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 public class CityBuildingsGameTest {
+  private static final double HALFWAY = Amount.MIDDLE.share();
   private static final int WIDEST = 48;
   private static final int TALLEST = 32;
   /** Deeper than what closes a street. */
@@ -91,7 +92,7 @@ public class CityBuildingsGameTest {
               Ground road = new Ground(wide, 40, age / 100.0, seed);
               String name = pack.piece(Use.STREET, road).orElse(null);
               if (name == null) continue;
-              var laid = pack.lay(name, road, pack.palette(road.seed(), Amount.MIDDLE.share()), new Builder(blocks)).blocks();
+              var laid = pack.lay(name, road, pack.palette(road.seed(), HALFWAY), new Builder(blocks)).blocks();
               for (int x = 1; x < wide - 1; x++) {
                 var state = laid.get(new BlockPos(x, -1, road.deep() - 1));
                 String what = pack.draft().name() + " " + wide + " wide at age " + age;
@@ -120,7 +121,7 @@ public class CityBuildingsGameTest {
             BuildingPack.Entrance e = pack.entrance(name, road);
             t.assertTrue(e.high() >= before, what + " is lower than the one before");
             before = e.high();
-            pack.lay(name, road, pack.palette(road.seed(), Amount.MIDDLE.share()), new Builder(blocks))
+            pack.lay(name, road, pack.palette(road.seed(), HALFWAY), new Builder(blocks))
                 .blocks()
                 .forEach(
                     (p, state) -> {
@@ -185,7 +186,7 @@ public class CityBuildingsGameTest {
             Ground road = new Ground(wide, 40, old, 0);
             String name = pack.piece(Use.STREET, road).orElseThrow();
             for (var b :
-                pack.lay(name, road, pack.palette(road.seed(), Amount.MIDDLE.share()), new Builder(blocks)).blocks().entrySet()) {
+                pack.lay(name, road, pack.palette(road.seed(), HALFWAY), new Builder(blocks)).blocks().entrySet()) {
               // Curbs and what lies on the road are lower than this, and lights go out with age.
               if (b.getKey().getY() < 2 || b.getValue().isAir()) continue;
               if (old == 0 && b.getValue().getLightEmission() == 0) built.add(b.getKey());
@@ -219,7 +220,7 @@ public class CityBuildingsGameTest {
           for (int seed = 0; seed < 5; seed++) {
             Ground road = new Ground(BlockGrid.edge(tier.width()), 40, 1, seed);
             String name = pack.piece(Use.STREET, road).orElseThrow();
-            var laid = pack.lay(name, road, pack.palette(road.seed(), Amount.MIDDLE.share()), new Builder(blocks)).blocks();
+            var laid = pack.lay(name, road, pack.palette(road.seed(), HALFWAY), new Builder(blocks)).blocks();
             for (var b : laid.entrySet()) {
               if (b.getKey().getY() != -1 || !b.getValue().hasProperty(SlabBlock.TYPE)) continue;
               if (b.getValue().getValue(SlabBlock.TYPE) != SlabType.BOTTOM) continue;
@@ -250,7 +251,7 @@ public class CityBuildingsGameTest {
           BuildingPack.Entrance e = pack.entrance(name, road);
           double radius = gem.radius(wide);
           double middle = e.high() + wide * gem.lift() + radius;
-          pack.lay(name, road, pack.palette(road.seed(), Amount.MIDDLE.share()), new Builder(blocks))
+          pack.lay(name, road, pack.palette(road.seed(), HALFWAY), new Builder(blocks))
               .blocks()
               .forEach(
                   (p, state) -> {

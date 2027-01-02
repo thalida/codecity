@@ -37,7 +37,10 @@ class StylesTest {
                   new Amount(wear / 100.0), SettingsLoader.archLoudness(),
                   SettingsLoader.archSlowest(), SettingsLoader.ruinKeeps())
               .stream()
-              .map(n -> String.format(Locale.ROOT, "%.2f %.3f %.3f", n.after(), n.loud(), n.pitch()))
+              .map(
+                  n ->
+                      String.format(
+                          Locale.ROOT, "%.2f %.3f %.3f", n.after(), n.loud(), n.pitch()))
               .toList());
     for (String label : labels)
       for (int wear : WEAR) says.say(label, wear, made(pack, palette, label, wear));

@@ -183,10 +183,8 @@ public final class Palette {
   }
 
   /**
-   * What each of these blocks is made of, or nothing where this palette doesn't say. The same file
-   * always gets the same. Each is new, then worn, then gone, together with its patch.
-   *
-   * <p>How worn all of it is says how many have changed by now. Where it is damp only goes first.
+   * What each of these blocks is made of, or nothing where this palette doesn't say. How worn it all
+   * is says how many have changed by now, and damp places only go first.
    *
    * @param spots all of one building or street, by what stands for each
    * @param light how bright the game's blocks shine, by their name

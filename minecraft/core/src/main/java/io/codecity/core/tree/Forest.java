@@ -51,7 +51,7 @@ public final class Forest {
   private final Room room;
   /** How far each square is from a street, where people walk. */
   private final float[] street;
-  /** How much closer to a street a tree would rather be, less the more the forest outgrows the city. */
+  /** How much closer to a street a tree would rather be. Less, the more the forest outgrows it. */
   private final double hug;
   private final double most;
   /** How far each square is from the leaves of any tree, with the room there is in a grove. */

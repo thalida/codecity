@@ -472,8 +472,10 @@ public final class CityRenderer {
         .forEach((s, block) -> {
           if (chunk.contains(s.x(), s.z())) out.set(s.x(), s.y(), s.z(), block);
         });
-    for (int z = Math.max(base.minZ(), chunk.minZ()); z < Math.min(base.maxZ(), chunk.maxZ()); z++)
-      for (int x = Math.max(base.minX(), chunk.minX()); x < Math.min(base.maxX(), chunk.maxX()); x++)
+    int maxX = Math.min(base.maxX(), chunk.maxX());
+    int maxZ = Math.min(base.maxZ(), chunk.maxZ());
+    for (int z = Math.max(base.minZ(), chunk.minZ()); z < maxZ; z++)
+      for (int x = Math.max(base.minX(), chunk.minX()); x < maxX; x++)
         if (edge(base, x, z))
           for (int y = 1; y <= BARRIER_HEIGHT; y++)
             out.set(x, y, z, BARRIER.get(Math.floorMod(x + y + z, BARRIER.size())));

@@ -281,7 +281,8 @@ final class PalettesTab extends EditorScreen.Tab {
           "All of it goes", x, y, w, goes ? Ui.Style.ON : Ui.Style.PLAIN,
           () -> edit(n -> n.setAll(in, c.rows, c.row, !goes)));
       y = ui.lines(
-          "None of it is left on a ruin. Else only as much goes as ruins lose, and where all its blocks shine, it gets darker from one to the next.",
+          "None of it is left on a ruin. Else only as much goes as ruins lose. Where all its blocks"
+              + " shine, it gets darker from one to the next.",
           x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {

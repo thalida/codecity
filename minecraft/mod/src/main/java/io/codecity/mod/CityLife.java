@@ -173,7 +173,9 @@ public final class CityLife {
     double thickest =
         reach == 0
             ? 0
-            : breath(eye).map(b -> b.street.worn().share() * (1 - b.street.away(eye) / reach)).orElse(0.0);
+            : breath(eye)
+                .map(b -> b.street.worn().share() * (1 - b.street.away(eye) / reach))
+                .orElse(0.0);
     fog =
         Mth.lerp(
             ease(SettingsLoader.streetFogFade()), fog, thickest * SettingsLoader.streetFog());

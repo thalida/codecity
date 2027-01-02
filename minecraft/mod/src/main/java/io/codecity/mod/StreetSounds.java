@@ -81,7 +81,8 @@ final class StreetSounds {
       double away = s.away(eye);
       if (away >= HEARD_FROM) continue;
       loudest = Math.max(loudest, s.worn().between(1, 0) * (1 - away / HEARD_FROM));
-      if (loud > 0 && random.nextDouble() * every < s.worn().share()) creak(mc, eye, s, loud, random);
+      if (loud > 0 && random.nextDouble() * every < s.worn().share())
+        creak(mc, eye, s, loud, random);
     }
     hum(mc, (float) (loudest * SettingsLoader.streetHum()));
   }

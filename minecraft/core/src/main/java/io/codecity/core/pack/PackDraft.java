@@ -238,8 +238,8 @@ public final class PackDraft {
   }
 
   /**
-   * How often each palette comes up for one part of the era. Each does the most in the middle of its
-   * own part, and less and less towards an end where others take over. If none is for it, all are.
+   * How often each palette comes up for one part of the era, most in the middle of its own part and
+   * less towards an end where others take over. If none is for it, all are.
    *
    * @param part from 0, just got there, to 1. A pack counts the percent that are left
    */

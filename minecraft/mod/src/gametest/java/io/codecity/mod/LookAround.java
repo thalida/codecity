@@ -103,6 +103,7 @@ import net.minecraft.world.phys.Vec3;
  * with `just mc-look owner/repo`, or `just mc-look owner/repo map` for only the city's map.
  */
 public final class LookAround implements FabricClientGameTest {
+  private static final double HALFWAY = Amount.MIDDLE.share();
   private static final int WAIT_TICKS = 20 * 180;
   /** What the game's own slider calls Unlimited. */
   private static final int UNLIMITED = 260;
@@ -831,7 +832,7 @@ public final class LookAround implements FabricClientGameTest {
     for (int[] road : each) {
       Ground ground = new Ground(road[0], 24, 0.2, road[1], new Amount(road[1] / 100.0));
       BlockPos corner = new BlockPos(x, HIGH + 1, -24);
-      pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, pack.palette(ground.seed(), Amount.MIDDLE.share()), builder)
+      pack.lay(pack.piece(Use.STREET, ground).orElseThrow(), ground, pack.palette(ground.seed(), HALFWAY), builder)
           .blocks()
           .forEach((p, s) -> all.put(p.offset(corner), s));
       x += road[0] + 3;
@@ -920,7 +921,7 @@ public final class LookAround implements FabricClientGameTest {
     for (String name : pack.fitting(any)) {
       CodeCityMod.LOG.info("LOOK house {}-{}-{}: {}", plot, floors, style, name);
       BlockPos corner = new BlockPos(x, HIGH + 1, 0);
-      pack.make(any, name, pack.palette(x, Amount.MIDDLE.share()), builder)
+      pack.make(any, name, pack.palette(x, HALFWAY), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += plot + 3;
@@ -1664,12 +1665,12 @@ public final class LookAround implements FabricClientGameTest {
     Ground open = new Ground(plazaWide, plazaDeep, age, style);
     Ground road = new Ground(wide, 40, age, style);
     Map<BlockPos, BlockState> all = new HashMap<>();
-    pack.lay(pack.piece(Use.PLAZA, open).orElseThrow(), open, pack.palette(open.seed(), Amount.MIDDLE.share()), builder)
+    pack.lay(pack.piece(Use.PLAZA, open).orElseThrow(), open, pack.palette(open.seed(), HALFWAY), builder)
         .blocks()
         .forEach((p, s) -> all.put(p.offset(0, HIGH + 1, 0), s));
     String gate = pack.piece(Use.MAIN, road).orElseThrow();
     int in = (plazaWide - road.wide()) / 2;
-    pack.lay(gate, road, pack.palette(road.seed(), Amount.MIDDLE.share()), builder)
+    pack.lay(gate, road, pack.palette(road.seed(), HALFWAY), builder)
         .blocks()
         .forEach((p, s) -> all.put(p.offset(in, HIGH + 1, -road.deep()), s));
     show(
@@ -1749,7 +1750,7 @@ public final class LookAround implements FabricClientGameTest {
       for (int floors = 1; floors <= 16; floors++) {
         var w = new BuildingPack.Wanted(plot, floors, "red", 0, 7);
         for (String name : pack.fitting(w)) {
-          var blocks = pack.make(w, name, pack.palette(7, Amount.MIDDLE.share()), builder).blocks();
+          var blocks = pack.make(w, name, pack.palette(7, HALFWAY), builder).blocks();
           for (var b : blocks.entrySet()) {
             if (!b.getValue().is(Blocks.CAMPFIRE)) continue;
             checked++;
@@ -1774,7 +1775,7 @@ public final class LookAround implements FabricClientGameTest {
     BuildingPack pack = packs(server).styles().get(style).getFirst();
     Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
     Map<BlockPos, BlockState> all = new HashMap<>();
-    pack.make(w, name, pack.palette(7, Amount.MIDDLE.share()), builder)
+    pack.make(w, name, pack.palette(7, HALFWAY), builder)
         .blocks()
         .forEach((p, b) -> all.put(p.offset(0, HIGH + 1, 0), b));
     show(
@@ -1798,7 +1799,7 @@ public final class LookAround implements FabricClientGameTest {
       var w = new BuildingPack.Wanted(plot, floors, "red", age / 100.0, 7);
       String name = pack.fitting(w).stream().sorted().findFirst().orElseThrow();
       BlockPos corner = new BlockPos(x, HIGH + 1, 0);
-      pack.make(w, name, pack.palette(7, Amount.MIDDLE.share()), builder)
+      pack.make(w, name, pack.palette(7, HALFWAY), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += plot + 3;
@@ -1818,7 +1819,7 @@ public final class LookAround implements FabricClientGameTest {
     for (int age : ages) {
       BlockPos corner = new BlockPos(x, HIGH + 1, -34);
       Ground ground = new Ground(wide, 34, age / 100.0, 3);
-      pack.lay("street", ground, pack.palette(3, Amount.MIDDLE.share()), builder)
+      pack.lay("street", ground, pack.palette(3, HALFWAY), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += wide + 2;
@@ -1844,7 +1845,7 @@ public final class LookAround implements FabricClientGameTest {
       int deep = Math.max(least, piece.size().getZ());
       Ground ground = new Ground(wide, deep, age / 100, i);
       BlockPos corner = new BlockPos(x, HIGH + 1, back - deep);
-      pack.lay(sizes.get(i), ground, pack.palette(ground.seed(), Amount.MIDDLE.share()), builder)
+      pack.lay(sizes.get(i), ground, pack.palette(ground.seed(), HALFWAY), builder)
           .blocks()
           .forEach((p, s) -> all.put(p.offset(corner), s));
       x += wide + GAP;
@@ -2674,7 +2675,7 @@ public final class LookAround implements FabricClientGameTest {
         FileFacts file =
             new FileFacts(
                 b.path(), Kind.TEXT, "document", i == 0 ? "red" : "blue", null, null, null, null,
-                null, new Work(null, 0, Amount.MIDDLE.share(), 0, 0, null, null));
+                null, new Work(null, 0, HALFWAY, 0, 0, null, null));
         Facts none = Facts.none("failed");
         Facts facts =
             new Facts(
@@ -2700,7 +2701,7 @@ public final class LookAround implements FabricClientGameTest {
       Ground ground = new Ground(plot, plot, i, i);
       Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
       for (Use use : List.of(Use.EMPTY))
-        pack.lay(pack.piece(use, ground).orElseThrow(), ground, pack.palette(ground.seed(), Amount.MIDDLE.share()), builder)
+        pack.lay(pack.piece(use, ground).orElseThrow(), ground, pack.palette(ground.seed(), HALFWAY), builder)
             .blocks()
             .forEach((p, s) -> all.put(p.offset(corner), s));
     }

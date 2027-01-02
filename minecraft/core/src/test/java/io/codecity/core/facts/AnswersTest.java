@@ -74,7 +74,8 @@ class AnswersTest {
         AuthorShapes.of(facts.people(), 12);
     AllayLook allays = SettingsLoader.allays();
     for (Person p : facts.people())
-      says.say("person", p.name(), p.hue(), p.commits(), facts.amounts().person(p.commits()).share(),
+      says.say(
+          "person", p.name(), p.hue(), p.commits(), facts.amounts().person(p.commits()).share(),
           allays.size(facts.amounts().person(p.commits())),
           shapes.get(p.name()));
     facts.landmarks().forEach((what, which) -> says.say(what, which));
