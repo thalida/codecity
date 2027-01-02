@@ -10,8 +10,7 @@
     },
     "BUILDINGS": {
       "MEDIA_SIDE_MARGIN_FRAC": 0.25,
-      "MEDIA_EMISSION": 1,
-      "DATA_EMISSION": 1
+      "MEDIA_EMISSION": 1
     },
     "FIREFLIES": {
       "SCALE_MAX": 3,
