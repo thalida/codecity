@@ -9,7 +9,6 @@ import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.facts.Kind;
 import io.codecity.core.facts.Landmark;
-import io.codecity.core.facts.Says;
 import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Air;
 import io.codecity.core.pack.Badge;
@@ -39,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param repo where its files are from
  * @param branch null for the repo's usual one
- * @param today what cards count days from
+ * @param today the day its cards count from, which is when its repo was scanned
  * @param eras every one its packs have
  * @param sign the name over the way to somewhere else
  * @param finds what the map marks
@@ -340,7 +339,7 @@ public record CityIcons(
         world,
         drawing.city().repo().url(),
         drawing.city().repo().branch(),
-        Says.today(),
+        drawing.city().facts().today(),
         drawing.city().buildings().stream()
             .map(b -> icon(drawing.city().file(b), b, drawing.buildings()))
             .toList(),

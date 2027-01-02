@@ -6,7 +6,6 @@ import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.facts.Kind;
 import io.codecity.core.facts.RepoPath;
-import io.codecity.core.facts.Says;
 import io.codecity.core.facts.Work;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.PackDraft;
@@ -24,7 +23,9 @@ import io.codecity.mod.PictureRenderer;
 import io.codecity.mod.pack.Building.Use;
 import io.codecity.mod.pack.BuildingPack;
 import io.codecity.mod.pack.BuildingPack.Wanted;
+import java.time.LocalDate;
 import java.time.Month;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +45,8 @@ final class PreviewTab extends EditorScreen.Tab {
   /** @param year one of each month, or else one of each age */
   private record AskedTrees(TreeLook look, Month month) {}
 
+  /** The day a made-up file was scanned. */
+  private static final long TODAY = LocalDate.now(ZoneOffset.UTC).toEpochDay();
   private static final int LONGEST = 64;
   /** Long enough to see what repeats along a street. */
   private static final int USUAL = 32;
@@ -75,7 +78,7 @@ final class PreviewTab extends EditorScreen.Tab {
     Eras styles = eras().eras();
     return Work.sample(
         styles, Math.min(badge().at(), styles.from().size() - 1), 1 - part / 100.0, age / 100.0,
-        SettingsLoader.worldPalette().aging(), Says.today());
+        SettingsLoader.worldPalette().aging(), TODAY);
   }
 
   private FileFacts facts() {
@@ -367,12 +370,12 @@ final class PreviewTab extends EditorScreen.Tab {
     int room = ui.width - ui.middle() - EditorScreen.SIDE;
     for (CityIcons.Icon i : icon())
       FileCard.draw(
-          ui.g, i, eras(), Says.today(), new FileCard.Front(90), ui.middle() + 6,
+          ui.g, i, eras(), TODAY, new FileCard.Front(90), ui.middle() + 6,
           EditorScreen.TOP + 6, room - 12);
     if (made() != null && isRoad(made().use()))
       for (CityIcons.Street i : street())
         FileCard.draw(
-            ui.g, i, eras(), Says.today(), ui.middle() + 6, EditorScreen.TOP + 6, room - 12);
+            ui.g, i, eras(), TODAY, ui.middle() + 6, EditorScreen.TOP + 6, room - 12);
   }
 
   /** What kind of file it is, for what hangs on its walls. */

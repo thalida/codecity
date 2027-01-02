@@ -29,7 +29,7 @@ import java.util.stream.Stream;
  * Everything known about a repo at one moment, worked out once. Whoever shows or says something
  * about it reads it here, and nothing else counts, compares, averages, ranks or breaks a tie.
  *
- * @param now the moment it was scanned, in seconds from 1970. Everything is as old as it was then
+ * @param now the moment it was scanned, in seconds from 1970
  * @param styles which ones there were to give out
  * @param files by their path from the top of the repo
  * @param folders by their path too, each after the one it is in
@@ -67,9 +67,14 @@ public record Facts(
         new Ends(all, all, all, all, all, all));
   }
 
+  /** The day everything is as old as, for what anyone sees and what cards say, from 1970. */
+  public long today() {
+    return Days.of(now);
+  }
+
   /** How many whole days ago a commit was made. */
   public long age(CommitFacts c) {
-    return Math.max(0, Days.of(now) - c.day());
+    return Math.max(0, today() - c.day());
   }
 
   /** What one scan says while it is worked out. */

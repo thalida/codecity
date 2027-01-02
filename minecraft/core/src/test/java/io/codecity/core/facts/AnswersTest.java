@@ -22,7 +22,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -40,7 +39,6 @@ class AnswersTest {
   static final List<String> CASES =
       List.of("one-file", "edge-files", "names", "weighted-200", "nested-600");
 
-  private static final long TODAY = LocalDate.of(2027, 1, 5).toEpochDay();
   private static final Eras ERAS = Eras.spaced(5, 12);
   private static final Timeline TIMELINE =
       new Timeline(
@@ -70,21 +68,21 @@ class AnswersTest {
       FileFacts f = city.file(b);
       say("file", b.path(), b.base(), b.height(), f.color(), f.icon(), f.kind() == Kind.EMPTY,
           hangs(f.kind()), f.hung());
-      work(f.work(), "");
+      work(f.work(), facts.today(), "");
       say("", Says.contents(f), Says.dates(f));
     }
     for (StreetPlan p : StreetPlan.of(city)) {
       FolderFacts f = city.folder(p.street());
       say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
           facts.ends().beside().share(f.beside()));
-      work(f.work(), Says.AVERAGE);
+      work(f.work(), facts.today(), Says.AVERAGE);
       say("", f.files(), Says.contents(f), Says.dates(f.work()));
     }
     for (CityTree t : city.trees()) {
       CommitFacts c = city.commit(t);
       say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
           t.seed(), facts.ends().changed().share(c.files()), Says.made(c), Says.changed(c),
-          Says.age(c, TODAY));
+          Says.age(c, facts.today()));
     }
     Map<String, Integer> shapes =
         AuthorShapes.of(facts.people(), 12);
@@ -105,10 +103,10 @@ class AnswersTest {
   }
 
   /** What a card says about the style and the wear of a file or a folder. */
-  private void work(Work w, String average) {
+  private void work(Work w, long today, String average) {
     say("", w.weeks(), w.style(), w.part(), w.left(), TIMELINE.done(w),
         Says.weeks(w, ERAS, average), w.wear(), WearWords.of(w.wear()).says(),
-        WearWords.percent(w.wear()), Says.untouched(w, TODAY, average));
+        WearWords.percent(w.wear()), Says.untouched(w, today, average));
   }
 
   private void compare(String name) throws IOException {

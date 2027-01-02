@@ -9,16 +9,16 @@ commit | 9e0c8690e334a89c | 57 | -35 | 8.309041 | 31.396500 | 0.012877 | 10.4666
 commit | 657b445f1ff82bc7 | -41 | -37 | 8.263014 | 26.638081 | 0.010959 | 10.700000 | -7262244677649623507 | 0.554603 | Nov 22, 2026 | edited 10 files | committed 1 month ago
 commit | bf39b31714ec5082 | -1 | 75 | 8.230137 | 40.000000 | 0.009589 | 10.866667 | -5819241834888929282 | 1.000000 | Nov 27, 2026 | edited 23 files | committed 1 month ago
 commit | ffdcfaeb761eca30 | -47 | -7 | 8.216986 | 32.479721 | 0.009041 | 10.933333 | -8054620426138671476 | 0.749324 | Nov 29, 2026 | edited 15 files | committed 1 month ago
-commit | f46025fd97f61d68 | 23 | 47 | 8.197260 | 10.000000 | 0.008219 | 11.032258 | -5122873466391802733 | 0.000000 | Dec 2, 2026 | no files changed | committed 1 month ago
-commit | 9f2c0f2f7abd7913 | 25 | -67 | 8.190685 | 37.389830 | 0.007945 | 11.064516 | -2634752669137874945 | 0.912994 | Dec 3, 2026 | edited 20 files | committed 1 month ago
-commit | 86edf4f59f79586c | 63 | -1 | 8.190685 | 34.538392 | 0.007945 | 11.064516 | -3825011739504366720 | 0.817946 | Dec 3, 2026 | edited 17 files | committed 1 month ago
-commit | 66cd25813e9b65b8 | -23 | 45 | 8.151233 | 30.273881 | 0.006301 | 11.258065 | -648573255915994348 | 0.675796 | Dec 9, 2026 | edited 13 files | committed 27 days ago
-commit | 92d2510fbb0ec12b | 9 | 39 | 8.098630 | 17.757731 | 0.004110 | 11.516129 | 3406237283366904723 | 0.258591 | Dec 17, 2026 | edited 4 files | committed 19 days ago
-commit | 51ce3318362240f6 | 35 | 25 | 8.065753 | 37.389830 | 0.002740 | 11.677419 | -3977991480540129029 | 0.912994 | Dec 22, 2026 | edited 20 files | committed 14 days ago
-commit | 1363f25caeb7c570 | 13 | -45 | 8.065753 | 10.000000 | 0.002740 | 11.677419 | 83311002768037764 | 0.000000 | Dec 22, 2026 | no files changed | committed 14 days ago
-commit | e6df52ffdf834b47 | -25 | 11 | 8.032877 | 22.516150 | 0.001370 | 11.838710 | -1201734316720971899 | 0.417205 | Dec 27, 2026 | edited 7 files | committed 9 days ago
-commit | acb06798004bbc2f | 27 | -15 | 8.019726 | 39.154231 | 0.000822 | 11.903226 | 5464783779507531642 | 0.971808 | Dec 29, 2026 | edited 22 files | committed 7 days ago
-commit | eb0354df4a45b34e | -11 | -49 | 8.006575 | 36.468310 | 0.000274 | 11.967742 | 7795567197771667768 | 0.882277 | Dec 31, 2026 | edited 19 files | committed 5 days ago
+commit | f46025fd97f61d68 | 23 | 47 | 8.197260 | 10.000000 | 0.008219 | 11.032258 | -5122873466391802733 | 0.000000 | Dec 2, 2026 | no files changed | committed 30 days ago
+commit | 9f2c0f2f7abd7913 | 25 | -67 | 8.190685 | 37.389830 | 0.007945 | 11.064516 | -2634752669137874945 | 0.912994 | Dec 3, 2026 | edited 20 files | committed 29 days ago
+commit | 86edf4f59f79586c | 63 | -1 | 8.190685 | 34.538392 | 0.007945 | 11.064516 | -3825011739504366720 | 0.817946 | Dec 3, 2026 | edited 17 files | committed 29 days ago
+commit | 66cd25813e9b65b8 | -23 | 45 | 8.151233 | 30.273881 | 0.006301 | 11.258065 | -648573255915994348 | 0.675796 | Dec 9, 2026 | edited 13 files | committed 23 days ago
+commit | 92d2510fbb0ec12b | 9 | 39 | 8.098630 | 17.757731 | 0.004110 | 11.516129 | 3406237283366904723 | 0.258591 | Dec 17, 2026 | edited 4 files | committed 15 days ago
+commit | 51ce3318362240f6 | 35 | 25 | 8.065753 | 37.389830 | 0.002740 | 11.677419 | -3977991480540129029 | 0.912994 | Dec 22, 2026 | edited 20 files | committed 10 days ago
+commit | 1363f25caeb7c570 | 13 | -45 | 8.065753 | 10.000000 | 0.002740 | 11.677419 | 83311002768037764 | 0.000000 | Dec 22, 2026 | no files changed | committed 10 days ago
+commit | e6df52ffdf834b47 | -25 | 11 | 8.032877 | 22.516150 | 0.001370 | 11.838710 | -1201734316720971899 | 0.417205 | Dec 27, 2026 | edited 7 files | committed 5 days ago
+commit | acb06798004bbc2f | 27 | -15 | 8.019726 | 39.154231 | 0.000822 | 11.903226 | 5464783779507531642 | 0.971808 | Dec 29, 2026 | edited 22 files | committed 3 days ago
+commit | eb0354df4a45b34e | -11 | -49 | 8.006575 | 36.468310 | 0.000274 | 11.967742 | 7795567197771667768 | 0.882277 | Dec 31, 2026 | edited 19 files | committed 1 day ago
 person | Margaret | 480 | 64 | 1.000000 | 11
 person | Grace | 300 | 25 | 0.465171 | 1
 person | Linus | 300 | 25 | 0.465171 | 2

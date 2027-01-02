@@ -2,7 +2,6 @@ package io.codecity.core.facts;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,11 +19,6 @@ public final class Says {
       DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
 
   private Says() {}
-
-  /** What cards count from: today, and not yet the day the city is as old as. */
-  public static long today() {
-    return LocalDate.now(ZoneOffset.UTC).toEpochDay();
-  }
 
   /** Where something is, from the top of the repo. */
   public static String place(String folder) {
