@@ -60,11 +60,11 @@ def screen(f):
     for u in(0,W): U.box(u,u,TT+1,T,0,1,EDGE)
     crystalbay(K,10,4,TT)
     U.box(-1,W+1,T,T,1,1,GOLD); U.box(-1,W+1,T+1,T+1,1,1,sl(EDGE)); U.box(0,W,T,T,0,0,FR); U.box(0,W,T+1,T+1,0,0,EDGE)
-    # the terrace: a lit edge, a rail, and a garden of crystal
+    # the terrace: an edge that is lit at the sides, a rail, and a garden of crystal
     for s in(K,Side(b,'east',W,0,5),Side(b,'west',0,0,5)):
-        s.box(0 if s is K else -1,W if s is K else s.n,TT,TT,1,1,GOLD)
+        s.box(0 if s is K else -1,W if s is K else s.n,TT,TT,1,1,EDGE if s is K else GOLD)
         for u in range(s.n): s.p(u,TT+1,0,EDGE+'_wall' if u%6==0 or u==s.n-1 else 'iron_bars')
-    for x,highs in((4,(4,2,3,2,1)),(W-5,(3,2,2,1,2))): spikes(b,x,TT+1,3,*highs)
+    for x in(4,W-4): spikes(b,x,TT+1,3,4,2,3,2,1)
     # ---- roof: the crown runs back as a ridge with crystals along it
     for z in range(7,D): b.box(9,T+1,z,15,T+3,z,WALL if z%4 else EDGE); b.box(10,T+4,z,14,T+4,z,EDGE)
     b.box(9,T+4,7,9,T+4,D-1,st(EDGE,'east')); b.box(15,T+4,7,15,T+4,D-1,st(EDGE,'west'))
