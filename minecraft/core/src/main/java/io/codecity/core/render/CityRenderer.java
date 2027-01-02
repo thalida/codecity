@@ -8,6 +8,7 @@ import io.codecity.core.city.ColorStep;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.facts.FileFacts;
 import io.codecity.core.settings.TreeLook;
+import io.codecity.core.settings.Scale;
 import io.codecity.core.tree.CityTree;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.function.IntBinaryOperator;
 import java.util.function.LongConsumer;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * Decides which block goes where on the ground, and draws a rough shape for any building that
@@ -40,18 +42,8 @@ public final class CityRenderer {
   private static final String FALLING = "minecraft:water[level=8]";
   /** Holds water back, and can't be seen or felt. Mist hangs around it, see Mist.java. */
   private static final String END = "minecraft:structure_void";
-  /** How much of that a patch can be off from how deep it is. */
-  private static final double BED_MIX = 0.25;
   private static final int BEDS = 15;
-  private static final double BED_PATCH = 14;
   private static final int POND_PATCHES = 16;
-  /** How many blocks across a bend in a shore is. */
-  private static final double SHORE_BEND = 26;
-  /** How much nearer or farther than usual wet ground can end. */
-  private static final double SHORE_BENDS = 0.3;
-  /** How deep into a pond its shallows and its middle go, as a share of its deepest. */
-  private static final double SHALLOW = 0.4;
-  private static final double MIDDLE = 0.8;
 
   private static final int DIRT_DEPTH = 3;
   /** Where land that never ends goes down to. */
@@ -68,20 +60,14 @@ public final class CityRenderer {
   static final int CHUNK = 16;
   /** Finer than this over a big city would take too long. */
   private static final double MOST_SQUARES = 1e6;
+  /** In how many places the land is measured to know how hilly this island is. */
+  private static final int MEASURED = 500;
   /** In place of a height, where a city has something of its own. */
   static final int BUILT = Integer.MAX_VALUE;
 
   /** What touches one chunk, counting the paving around it. */
   private record Contents(List<CityBuilding> buildings, List<CityStreet> streets) {}
 
-  /** How many blocks puddles stay off lakes, anything built, the island's edge and benches. */
-  private static final double OFF_PONDS = 16;
-  private static final double OFF_BUILT = 6;
-  private static final double OFF_EDGE = 6;
-  private static final double OFF_BENCHES = 4;
-  /** How many blocks across a puddle is, and how much of a marsh has none. */
-  private static final double PUDDLE = 9;
-  private static final double NO_PUDDLE = 0.2;
   private static final int PUDDLES = 18;
 
   /** The water on the land, what grows on top of it for that, and where to sit and look at it. */
@@ -92,7 +78,6 @@ public final class CityRenderer {
   private final City city;
   private final int halo;
   private final Predicate<CityBuilding> box;
-  private final int reach;
   private final Plains plains;
   private final Island island;
   private final Trees trees;
@@ -111,7 +96,6 @@ public final class CityRenderer {
     this.city = city;
     this.halo = haloBlocks;
     this.box = box;
-    this.reach = land.reach();
     this.plains = new Plains(land, shape);
     this.look = look;
     this.trees = new Trees(city.trees(), look);
@@ -134,7 +118,9 @@ public final class CityRenderer {
             dry.computeIfAbsent(key(x >> 4, z >> 4), k -> height(x >> 4, z >> 4)).applyAsInt(x, z);
     Waters waters =
         new Waters(
-            land.water(), island, plains.shape(), land.kept(), high, city.name().hashCode());
+            land, island, plains.shape(),
+            Scale.of(city.streets().stream().mapToDouble(CityStreet::width)).usual(), high,
+            city.name().hashCode());
     BlockRect all = land().grow(CHUNK);
     int step = Math.max(2, (int) Math.ceil(Math.sqrt(all.area() / MOST_SQUARES)));
     List<BlockRect> forest = new ArrayList<>();
@@ -142,16 +128,28 @@ public final class CityRenderer {
     Room trees = new Room(all, forest, step);
     Cover cover =
         new Cover(
-            land.cover(), plains.shape(), new Room(all, waters.still(), step), trees);
+            land.cover(), plains.shape(), new Room(all, waters.still(), step), trees,
+            measured(high));
     Benches benches =
         new Benches(
-            land.benches(), island, waters, new Room(all, standing(), step), trees,
+            land, island, waters, new Room(all, standing(), step), trees,
             (x, z) -> {
               Waters.Column water = waters.at(x, z);
               return water != null ? water.top() : waters.shaped(x, z, high.applyAsInt(x, z));
             },
+            city.buildings().stream().mapToDouble(CityBuilding::height).max().orElse(0),
             city.name().hashCode());
     return wet = new Wet(waters, cover, benches.all());
+  }
+
+  /** How high the open land is, spread evenly over all of it. */
+  private int[] measured(IntBinaryOperator high) {
+    if (island == null) return new int[0];
+    List<int[]> spots = island.open(0).spots();
+    int step = Math.max(1, spots.size() / MEASURED);
+    return IntStream.iterate(0, i -> i < spots.size(), i -> i + step)
+        .map(i -> high.applyAsInt(spots.get(i)[0], spots.get(i)[1]))
+        .toArray();
   }
 
   private static BlockRect under(CityTree t, TreeLook look) {
@@ -200,7 +198,7 @@ public final class CityRenderer {
     return r.grow((int) Math.round(longest * plains.land().island().buffer()));
   }
 
-  private Set<BlockRect> built(BlockRect chunk) {
+  private Set<BlockRect> built(BlockRect chunk, int reach) {
     BlockRect around = chunk.grow(reach);
     Set<BlockRect> out = new HashSet<>(List.of(city.plaza()));
     for (int cx = around.minX() >> 4; cx <= around.maxX() >> 4; cx++)
@@ -214,11 +212,17 @@ public final class CityRenderer {
     return out;
   }
 
-  /** Everything built close enough to a chunk to hold its ground level. */
-  public Set<BlockRect> built(int chunkX, int chunkZ) {
+  /** Everything built no more than this many blocks from a chunk. */
+  public Set<BlockRect> built(int chunkX, int chunkZ, int reach) {
     int x = chunkX * CHUNK;
     int z = chunkZ * CHUNK;
-    return built(new BlockRect(x, z, x + CHUNK, z + CHUNK));
+    return built(new BlockRect(x, z, x + CHUNK, z + CHUNK), reach);
+  }
+
+  /** Everything built that the land of a chunk has to come down or up to. */
+  private Set<BlockRect> holding(int chunkX, int chunkZ, double[] natural) {
+    double most = Arrays.stream(natural).map(Math::abs).max().orElse(0);
+    return built(chunkX, chunkZ, Math.max(offAll(), plains.land().reach(most)));
   }
 
   private Contents contents(long key) {
@@ -265,7 +269,7 @@ public final class CityRenderer {
 
   private IntBinaryOperator height(int chunkX, int chunkZ) {
     double[] natural = plains.natural(chunkX, chunkZ);
-    Set<BlockRect> built = built(chunkX, chunkZ);
+    Set<BlockRect> built = holding(chunkX, chunkZ, natural);
     return (x, z) ->
         plains.height(
             x, z, natural[(z - chunkZ * CHUNK) * CHUNK + x - chunkX * CHUNK], built);
@@ -303,10 +307,10 @@ public final class CityRenderer {
     for (CityBuilding b : here.buildings)
       if (city.file(b).isEmpty() && box.test(b)) fill(top, chunk, b.base(), LOT);
 
-    Set<BlockRect> built = built(chunk);
     boolean open = Arrays.stream(top).anyMatch(Objects::isNull);
     double[] natural =
         open ? plains.natural(chunk.minX() / CHUNK, chunk.minZ() / CHUNK) : new double[top.length];
+    Set<BlockRect> built = holding(chunk.minX() / CHUNK, chunk.minZ() / CHUNK, natural);
     int[] heights = new int[top.length];
     Wet wet = wet();
     for (int i = 0; i < top.length; i++) {
@@ -330,7 +334,7 @@ public final class CityRenderer {
           top[i] = bed(water, x, z);
         } else if (dry(x, z) < 1) top[i] = wet(dry(x, z));
         else if (wet.waters.isShore(x, z)) top[i] = Cover.MOSS;
-        else top[i] = wet.cover.at(x, z, height, plains.away(x, z, built));
+        else top[i] = wet.cover.at(x, z, height);
       }
       out.set(x, height, z, top[i]);
       if (island != null) {
@@ -353,10 +357,16 @@ public final class CityRenderer {
     return woods ? Island.Above.WOODS : Island.Above.MEADOW;
   }
 
-  /** Shallow water in a marsh, only where every side of it is at least as high. */
+  /** How many blocks puddles stay off what is built and the edge, which is as far as lakes do. */
+  private int offAll() {
+    return (int) Math.ceil(plains.land().water().away());
+  }
+
+  /** Shallow water in half of a marsh, only where every side of it is at least as high. */
   private void puddles(
       BlockRect chunk, String[] top, int[] heights, Set<BlockRect> built, BlockSink out) {
     Wet wet = wet();
+    Cover.Look cover = plains.land().cover();
     Map<Long, IntBinaryOperator> beside = new HashMap<>();
     IntBinaryOperator high =
         (x, z) ->
@@ -368,11 +378,11 @@ public final class CityRenderer {
     for (int i = 0; i < top.length; i++) {
       int x = chunk.minX() + i % CHUNK;
       int z = chunk.minZ() + i / CHUNK;
-      if (!Cover.MARSH.equals(top[i]) || wet.waters.pond(x, z) < OFF_PONDS) continue;
-      if (plains.shape().wave(PUDDLES, PUDDLE, x, z) < NO_PUDDLE) continue;
-      if (plains.away(x, z, built) < OFF_BUILT) continue;
-      if (island != null && island.inland(x, z) < OFF_EDGE) continue;
-      if (wet.benches.stream().anyMatch(b -> Math.hypot(b.x() - x, b.z() - z) < OFF_BENCHES))
+      if (!Cover.MARSH.equals(top[i]) || wet.waters.pond(x, z) < cover.near()) continue;
+      if (plains.shape().wave(PUDDLES, cover.clump(), x, z) < 0) continue;
+      if (plains.away(x, z, built) < offAll()) continue;
+      if (island != null && island.inland(x, z) < offAll()) continue;
+      if (wet.benches.stream().anyMatch(b -> b.seat().distance(x, z) <= Benches.NEAR))
         continue;
       int here = heights[i];
       boolean held =
@@ -382,29 +392,34 @@ public final class CityRenderer {
     }
   }
 
-  /** What is under water, in patches that change with how deep it is. */
+  /** What is under water, in patches: a third each for its shallows, its middle and its deepest. */
   private String bed(Waters.Column water, int x, int z) {
-    double off = BED_MIX * plains.shape().wave(BEDS, BED_PATCH, x, z);
-    Waters.Bed of = plains.land().water().bed();
-    double deep = water.pond() + off;
-    List<String> here = deep < SHALLOW ? of.shallow() : deep < MIDDLE ? of.middle() : of.deep();
-    return pick(here, (1 + plains.shape().wave(POND_PATCHES, BED_PATCH, x, z)) / 2);
+    double wide = plains.land().cover().near();
+    Waters.Look look = plains.land().water();
+    double deep = water.pond() + look.uneven() * plains.shape().wave(BEDS, wide, x, z);
+    List<List<String>> beds = List.of(look.bed().shallow(), look.bed().middle(), look.bed().deep());
+    List<String> here = beds.get(Math.clamp((int) (deep * beds.size()), 0, beds.size() - 1));
+    return pick(here, (1 + plains.shape().wave(POND_PATCHES, wide, x, z)) / 2);
   }
 
   /** How far a spot is on the way from a pond to where its wet ground ends, which is uneven. */
   private double dry(int x, int z) {
     double far = plains.land().water().bed().shore();
     double away = pond(x, z);
-    if (far == 0 || away > 1.5 * far) return Double.POSITIVE_INFINITY;
-    double bend = 1 + SHORE_BENDS * plains.shape().wave(POND_PATCHES, SHORE_BEND, x, z);
-    double mixed = plains.land().cover().soft() / 2 * Cover.uneven(plains.shape(), x, z);
+    Wet wet = wet();
+    if (far == 0 || away > wet.waters.wetFrom()) return Double.POSITIVE_INFINITY;
+    Cover.Look cover = plains.land().cover();
+    double wave = plains.shape().wave(POND_PATCHES, cover.patch(), x, z);
+    double bend = 1 + plains.land().water().uneven() * wave;
+    double mixed = cover.soft() / 2 * wet.cover.uneven(x, z);
     return Math.max(0, (away / bend + mixed) / far);
   }
 
   /** The ground around a pond: one kind after the other on the way out, each wider than the last. */
   private String wet(double dry) {
     List<String> of = plains.land().water().bed().beside();
-    return of.get(Math.min(of.size() - 1, (int) (Math.pow(dry, 0.7) * of.size())));
+    double parts = of.size() * (of.size() + 1) / 2.0;
+    return of.get(Math.min(of.size() - 1, (int) ((Math.sqrt(1 + 8 * dry * parts) - 1) / 2)));
   }
 
   /** Water on its way down, the way the game leaves it once it has settled. */

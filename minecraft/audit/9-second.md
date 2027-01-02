@@ -140,7 +140,6 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 
 ## mod/WildPlants.java
 
-91. **Contradicts CITY.md** `mod/WildPlants.java:76-79` Plants get fewer toward anything built, down to a quarter right beside it, over 24 blocks (WildLook.near). CITY.md: 'the same everywhere but on streets and plots' (To build). You see thin land around the city. -> drop near()
 92. **Contradicts CITY.md** `mod/WildPlants.java:77` Each kind also stays 1 to 9 blocks off anything built, logs 9, boulders 5. CITY.md: everywhere but on streets and plots. You see an empty strip around every building. -> 0 for all, or Place
 93. **Contradicts CITY.md** `mod/WildPlants.java:83-94` Kinds tied to a style also grow where no street is near: from 48 blocks away all of them are at their fullest, and in between more and more. CITY.md: 'some plants only grow near streets of some styles'. Far out you see all of them mixed. -> say it the right way around
 94. **Hidden decision** `mod/WildPlants.java:84-93` Only the one nearest street decides, and the change from one to the next is a hard line halfway between two streets of different styles. Not on CITY.md. -> Show or Place

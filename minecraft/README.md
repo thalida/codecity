@@ -80,7 +80,7 @@ normal Overworld, Nether and End are there too, but nothing leads to them. In th
   and stalest folder, the oldest, newest and biggest commit and the portal. M or Esc closes it, and the key is under Controls.
 - The map you get in a city goes in your other hand, and shows what is around you.
 
-Every city has a few benches with cushions, turned toward a good view: water, the open sky, or the
+Every city has benches with cushions wherever there is a good view: water, the open sky, or the
 city from a hill.
 
 Every city is an island of its own, which ends a little past the last tree. An invisible wall farther
@@ -134,7 +134,7 @@ is moved.
 **How worn a building is** goes by how long nobody touched its file, as much every year, until it is a full ruin after **Years to a
 full ruin** (`Aging`). Everything that wears reads that one number. Each block goes from new to worn to gone. Nothing falls before something
 counts as **Worn**, and **How ruined a full ruin is** says how much does by the end. Roofs and damp places are first (`Exposed`).
-An edit repairs part of it, the first the most, until **Edits to fix a ruin** in a row make even a ruin new. The edit that takes a file
+An edit takes off a share of the wear there is, so that **Edits to fix a ruin** in a row make even a ruin **Fresh**. The edit that takes a file
 to a new era builds it anew, and it wears from that day on. `Wear` works it out from the last day of work in each of those weeks.
 
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
@@ -196,10 +196,9 @@ is gone: no card, no name on the locator bar, and nothing from the game about th
 **The map** is drawn on the game's own map page, with its buildings standing up from it (`MapPage`).
 Each file's icon is on its roof. It shows the city around you, and
 flying higher shows more, with larger street names and icons. The faces of others in the city are on
-it too: the server tells each game where they are (`FriendsSent`). The `CITY_MAP` settings change how it looks,
-and `NIGHT_MAP`, on unless you turn it off, draws it dark, on the game's own map paper with big flat patches for the
+it too: the server tells each game where they are (`FriendsSent`). It is dark, on the game's own map paper, with big flat patches for the
 world's hills (`Relief`), every commit's tree, and streets in the color of their era, duller the more worn. Water, gates,
-the portal and benches are on it too (`CityMap.Thing`), benches only from up close.
+the portal and benches are on it too (`CityMap.Thing`), benches only from up close. The `CITY_MAP` settings change how it looks.
 
 **Landmarks** use Minecraft's own locator bar: the main street and the nearest streets have a marker over the
 hotbar, big ones from farther away (`Landmarks`). The middle belongs to one street: the first you would
@@ -333,15 +332,17 @@ the wall around it: a square, `PLAINS.WALL` blocks past the island. It has no to
 
 **The land** is Minecraft's own plains (`CityLand`): the game's noise put together the way the game
 does it, with no animals, and no trees but the commits. `Plains` brings it level with what
-is built. The `PLAINS` settings change how much it rises and how soon.
-Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills, moss by the forest, grass on the rest.
+is built. From there it rises or falls by at most `PLAINS.SLOPE` blocks for each block farther away, and evens out
+until it is at its own height. `PLAINS.HILLS` is how strongly it does so on its own. The game's own way of fitting land to villages
+(`Beardifier`) reaches only 12 blocks out, so it can't do this for a city.
+Its top (`Cover`) goes by where it is: teal in low places and by water, violet on hills (high and low by this island's own land, on the one formula), moss by the forest, grass on the rest.
 
-**Benches** (`Benches`) stand on level open land in three kinds of places: beside water, at the island's edge, and on hills facing the city.
-The `BENCHES` settings say how many there are and how far apart. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
+**Benches** (`Benches`) stand on level open land wherever there is a good view: of water, over the island's edge, or from a hill back at the city.
+Lakes get theirs first. They fill all such places, `BENCHES.APART` blocks from each other. How close the city still fills the view goes by its tallest building. What one looks like is a structure too, drawn in `studio/tools/lobby.py`.
 
-**Water** (`Waters`): a few lakes, only outside the outline of everything that stands there. Some have land all around them. Others lie at the
-island's edge, with a narrow shore there that has gaps in it, and fall off through those.
-How wide they are is a share of the island's own size. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
+**Water** (`Waters`): lakes, only outside the outline of everything that stands there. They are added until `WATER.SHARE` percent of that land is water (`LOBBY.WATER` in the lobby),
+from as wide as the city's usual street to as wide as there is room for. Their banks and their ground go down as fast as `PLAINS.SLOPE` lets land do anywhere.
+One that reaches the island's edge has a narrow shore there with gaps in it, and falls off through those. Each lies at one height with ground on every side, so the game never moves it. What falls ends at unseen blocks
 (`structure_void`), which hold it back, and players' games draw mist around those (`Mist`). The `WATER` settings change all of it.
 Their bed is in patches: pale and muddy in the shallows, dark at the deepest, with wet ground around them. The `POND` settings
 hold every block of that. Reeds, ferns, tall grass and firefly bushes grow around them and dripleaves in them: those plants

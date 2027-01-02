@@ -208,6 +208,33 @@ public final class Island {
     return radius;
   }
 
+  /**
+   * The land around what stands on it, by a spot in each square of it.
+   *
+   * @param step how wide those squares are
+   */
+  record Open(List<int[]> spots, int step) {
+    double area() {
+      return (double) spots.size() * step * step;
+    }
+
+    /** Anywhere on it. */
+    int[] any(SplittableRandom random) {
+      int[] at = spots.get(random.nextInt(spots.size()));
+      return new int[] {at[0] + random.nextInt(step), at[1] + random.nextInt(step)};
+    }
+  }
+
+  /** All land at least this far outside the outline of what stands on it. */
+  Open open(double away) {
+    int step = Math.max(1, (int) Math.ceil(Math.sqrt(bounds.area() / MOST_SQUARES)));
+    List<int[]> spots = new ArrayList<>();
+    for (int x = bounds.minX(); x < bounds.maxX(); x += step)
+      for (int z = bounds.minZ(); z < bounds.maxZ(); z += step)
+        if (out(x, z) >= away && has(x, z)) spots.add(new int[] {x, z});
+    return new Open(spots, step);
+  }
+
   /** How many blocks deep it is at its lowest. */
   double deep() {
     return deepest;

@@ -43,16 +43,16 @@ class CityRendererTest {
           List.of("minecraft:forest_soil"), List.of("minecraft:gem"), 1, 0.3, 1);
   private static final Plains.Land LAND =
       new Plains.Land(
-          2, 32, List.of(),
+          2, 0.25, List.of(),
           new Island.Look(
               true, 0.3, 0.12, 1.2, 0.7, 0.025, 1, GROUND, 1, 0.65, 0.5, 3, 0.3, 0.16, 0.02, 13),
-          new Waters.Look(6, 6, 0.09, 24, 2, 0.12, 4, 0.8, BED),
+          new Waters.Look(0.12, 2, 0.12, 4, 0.3, 0.8, BED),
           new Cover.Look(
-              1.6, 1, 1, 1, 1, 5, 0.55, 24),
-          new Benches.Look(12, 10));
+              1.6, 1, 1, 1, 60, 2, 5, 0.55),
+          new Benches.Look(10));
   private static final Plains.Land ENDLESS =
       new Plains.Land(
-          2, 32, List.of(), Island.Look.NONE,
+          2, 0.25, List.of(), Island.Look.NONE,
           Waters.Look.NONE, Cover.Look.NONE, Benches.Look.NONE);
   /** Steep steps, so anything that isn't brought level shows. */
   private static final Plains.Shape HILLS =
@@ -240,10 +240,12 @@ class CityRendererTest {
     BlockRect built = new BlockRect(0, 0, 30, 30);
     Plains plains = new Plains(LAND, HILLS);
     int before = 0;
-    for (int out = 0; out <= LAND.reach() + 5; out++) {
+    for (int out = 0; out <= LAND.reach(8) + 5; out++) {
       int here = plains.height(29 + out, 15, 8, List.of(built));
       if (out <= LAND.level()) assertEquals(0, here);
       assertTrue(here >= before && here - before <= 1, "a step from " + before + " to " + here);
+      double most = Math.max(0, out - LAND.level()) * LAND.slope();
+      assertTrue(here <= most + 0.5, here + " high " + out + " blocks out");
       before = here;
     }
     assertEquals(8, before);
@@ -421,18 +423,35 @@ class CityRendererTest {
   }
 
   @Test
-  void pondsAtTheEdgeFallOffItAndOthersHaveLandAllAround() {
+  void lakesAtTheEdgeFallOffIt() {
     City c = CityFactoryTest.city("edge-files");
-    assertEquals(0, falls(c, new Waters.Look(6, 0, 0.09, 24, 2, 0.12, 4, 0.8, BED)));
-    int one = falls(c, new Waters.Look(0, 6, 0.09, 24, 1, 0.12, 4, 0.8, BED));
-    int two = falls(c, new Waters.Look(0, 6, 0.09, 24, 2, 0.12, 4, 0.8, BED));
+    int one = falls(c, new Waters.Look(0.12, 1, 0.12, 4, 0.3, 0.8, BED));
+    int two = falls(c, new Waters.Look(0.12, 2, 0.12, 4, 0.3, 0.8, BED));
     assertTrue(one > 0 && two > one, one + " with one gap, " + two + " with two");
+  }
+
+  @Test
+  void asMuchOfTheLandIsWaterAsAskedFor() {
+    for (String name : List.of("edge-files", "nested-600", "weighted-2000")) {
+      City c = CityFactoryTest.city(name);
+      for (double share : new double[] {0, 0.05, 0.1}) {
+        Plains.Land land =
+            new Plains.Land(
+                LAND.level(), LAND.slope(), LAND.kept(), LAND.island(),
+                new Waters.Look(share, 2, 0.12, 4, 0.3, 0.8, BED), LAND.cover(), Benches.Look.NONE);
+        CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
+        double water = r.water().stream().mapToDouble(BlockRect::area).sum();
+        Island on = new Island(List.of(c.plaza(), c.bounds()), LAND.island(), ROLLING);
+        double is = water / on.open(4).area();
+        assertTrue(Math.abs(is - share) <= share / 3, name + " at " + share + " has " + is);
+      }
+    }
   }
 
   private static int falls(City c, Waters.Look water) {
     Plains.Land land =
         new Plains.Land(
-            LAND.level(), LAND.rise(), LAND.kept(), LAND.island(), water, LAND.cover(),
+            LAND.level(), LAND.slope(), LAND.kept(), LAND.island(), water, LAND.cover(),
             LAND.benches());
     CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
     assertFalse(r.water().isEmpty());
@@ -443,17 +462,24 @@ class CityRendererTest {
   void pondsHaveAMuddyShoreAndABedThatGetsDeeper() {
     City c = CityFactoryTest.city("edge-files");
     CityRenderer r = new CityRenderer(c, 0, LAND, ROLLING, LOOK, b -> true);
+    double most = (1 + LAND.water().uneven()) * (BED.shore() + LAND.cover().soft() / 2);
+    List<Double> shore = new ArrayList<>();
     Map<String, List<Integer>> found = new HashMap<>();
     each(
         r,
         (p, block) -> {
           double away = r.pond(p.x, p.z);
-          if (BED.beside().contains(block)) assertTrue(away > 0 && away <= 3, "shore at " + away);
+          if (BED.beside().contains(block)) {
+            assertTrue(away > 0 && away <= most, "shore at " + away);
+            shore.add(away);
+          }
           else if (block.startsWith("minecraft:pond_")) assertEquals(0, away);
           else return;
           found.computeIfAbsent(block, b -> new ArrayList<>()).add(p.y);
         });
     assertEquals(4, found.size(), found.keySet().toString());
+    double usual = shore.stream().mapToDouble(d -> d).average().orElseThrow();
+    assertTrue(usual <= BED.shore(), "its shore is mostly " + usual + " out");
   }
 
   @Test
@@ -463,8 +489,8 @@ class CityRendererTest {
     Waters.Bed wide = new Waters.Bed(12, bands, BED.shallow(), BED.middle(), BED.deep());
     Plains.Land land =
         new Plains.Land(
-            LAND.level(), LAND.rise(), LAND.kept(), LAND.island(),
-            new Waters.Look(6, 6, 0.09, 24, 2, 0.12, 4, 0.8, wide), LAND.cover(), LAND.benches());
+            LAND.level(), LAND.slope(), LAND.kept(), LAND.island(),
+            new Waters.Look(0.12, 2, 0.12, 4, 0.3, 0.8, wide), LAND.cover(), LAND.benches());
     CityRenderer r = new CityRenderer(c, 0, land, ROLLING, LOOK, b -> true);
     Map<Pos, Integer> at = new HashMap<>();
     each(

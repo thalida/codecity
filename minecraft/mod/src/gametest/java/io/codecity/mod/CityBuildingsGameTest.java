@@ -391,8 +391,8 @@ public class CityBuildingsGameTest {
             if (!CityStreets.stops(state) || BuildingPack.low(state)) continue;
             stands++;
             boolean curb = x == 0 || x == road.wide() - 1;
-            t.assertTrue(
-                busy > 0 || curb || state.is(Blocks.AZALEA), state + " on an empty street");
+            boolean bush = state.is(Blocks.AZALEA) || state.is(Blocks.FLOWERING_AZALEA);
+            t.assertTrue(busy > 0 || curb || bush, state + " on an empty street");
           }
       }
       t.assertTrue(stands > last, "Nothing more at " + busy + ": " + stands + " after " + last);

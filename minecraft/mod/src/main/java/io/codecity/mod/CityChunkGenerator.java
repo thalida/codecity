@@ -92,8 +92,8 @@ final class CityChunkGenerator extends ChunkGenerator {
   }
 
   /** Everything built near a chunk, for what grows around it. */
-  Collection<BlockRect> built(int chunkX, int chunkZ) {
-    return city.get().map(c -> c.ground().built(chunkX, chunkZ)).orElse(Set.of());
+  Collection<BlockRect> built(int chunkX, int chunkZ, int reach) {
+    return city.get().map(c -> c.ground().built(chunkX, chunkZ, reach)).orElse(Set.of());
   }
 
   @Override

@@ -10,20 +10,20 @@ public final class Plains {
 
   /**
    * @param level how many blocks around anything built stay level
-   * @param rise how many blocks after that the land takes to get back to its own height
+   * @param slope how many blocks higher or lower it may be for each one farther away
    * @param kept what else on it has to stay level and dry
    * @param island how it ends
    */
   public record Land(
-      int level, int rise, List<BlockRect> kept, Island.Look island, Waters.Look water,
+      int level, double slope, List<BlockRect> kept, Island.Look island, Waters.Look water,
       Cover.Look cover, Benches.Look benches) {
     public Land keeping(List<BlockRect> more) {
-      return new Land(level, rise, more, island, water, cover, benches);
+      return new Land(level, slope, more, island, water, cover, benches);
     }
 
-    /** How far from anything built the land is still held down by it. */
-    public int reach() {
-      return level + rise;
+    /** How far from anything built land this high or low is its own again. */
+    int reach(double natural) {
+      return level + (int) Math.ceil(2 * Math.abs(natural) / slope);
     }
   }
 
@@ -75,13 +75,16 @@ public final class Plains {
    * @param built what the ground has to be level with
    */
   int height(int x, int z, double natural, Collection<BlockRect> built) {
-    double far = Math.clamp((away(x, z, built) - land.level) / Math.max(1, land.rise), 0, 1);
-    return (int) Math.round(natural * far * far * (3 - 2 * far));
+    double most = Math.max(0, away(x, z, built) - land.level) * land.slope;
+    double own = Math.abs(natural);
+    // It starts as steep as it may be and evens out, so it meets its own height without an edge.
+    if (most >= 2 * own) return (int) Math.round(natural);
+    return (int) Math.round(Math.signum(natural) * (most - most * most / (4 * own)));
   }
 
-  /** How many blocks it is to anything built, or as far as that holds the land down if more. */
+  /** How many blocks it is to the closest of these. */
   double away(int x, int z, Collection<BlockRect> built) {
-    double near = land.reach();
+    double near = Double.POSITIVE_INFINITY;
     for (BlockRect r : built) near = Math.min(near, r.distance(x, z));
     return near;
   }

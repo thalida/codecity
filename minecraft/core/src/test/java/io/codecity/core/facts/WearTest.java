@@ -40,7 +40,7 @@ class WearTest {
   }
 
   private PaletteSettings settings(double fixes) {
-    return new PaletteSettings(new Aging(10 * YEAR, fixes), Map.of(), Map.of());
+    return new PaletteSettings(new Aging(10 * YEAR, fixes, 0.1), Map.of(), Map.of());
   }
 
   @Test
@@ -78,7 +78,9 @@ class WearTest {
     double twice = wear(4, 8 * YEAR, 7, 0);
     assertTrue(0 < twice && twice < once && once < left);
     assertTrue(wear(2, 8 * YEAR, 0) < once);
-    assertEquals(0, wear(1, 8 * YEAR, 0));
+    assertEquals(WearWords.FRESH, WearWords.of(wear(1, 8 * YEAR, 0) / 100));
+    double year = wear(4, YEAR, 0);
+    assertTrue(0 < year && year < wear(4, YEAR), "After a year and one edit: " + year);
   }
 
   @Test

@@ -37,10 +37,7 @@ record MapPage(
   private static final float SHADED_STEP = 5 * STEP;
 
   private static final int WHITE = 0xFFFFFFFF;
-  /** How many blocks across a square of grass is. */
-  private static final int SQUARE = 16;
-  private static final double LINE = 0.35;
-  /** How many steps the light around a street goes out in. */
+  /** How many steps light goes out in, around streets and the gem. */
   private static final int RINGS = 3;
 
   /** How far north a roof leans for how high it is, so the walls facing you show. */
@@ -58,29 +55,15 @@ record MapPage(
   /** The ground and all that is flat on it, each over the one before. */
   static final List<Consumer<MapPage>> GROUND =
       List.of(
-          MapPage::land, p -> p.things(EnumSet.of(Kind.WATER, Kind.FALLS)), MapPage::edges,
+          MapPage::hills, p -> p.things(EnumSet.of(Kind.WATER, Kind.FALLS)), MapPage::edges,
           MapPage::roads, p -> p.things(EnumSet.of(Kind.GATE, Kind.PORTAL, Kind.BENCH)),
           p -> p.trees(false), p -> p.trees(true));
-
-  private void land() {
-    if (colors.night()) hills();
-    else grass();
-  }
 
   private void edges() {
     for (CityMap.Street s : city.streets())
       view.of(s.at())
-          .ifPresent(
-              on ->
-                  edge(
-                      on,
-                      s.along()
-                          ? new MapView.Box(
-                              on.left(), on.top() - LINE, on.right(), on.bottom() + LINE)
-                          : new MapView.Box(
-                              on.left() - LINE, on.top(), on.right() + LINE, on.bottom()),
-                      color(s), s.along()));
-    view.of(city.plaza()).ifPresent(b -> edge(b, grow(b, LINE), plaza(), true));
+          .ifPresent(on -> edge(on, color(s), s.along()));
+    view.of(city.plaza()).ifPresent(b -> edge(b, plaza(), true));
   }
 
   private void roads() {
@@ -100,7 +83,7 @@ record MapPage(
 
   /** Commits' trees from above: round leaves, and over them the side with light on it. */
   private void trees(boolean lit) {
-    if (colors.night()) for (CityMap.Tree t : city.trees()) tree(t, lit);
+    for (CityMap.Tree t : city.trees()) tree(t, lit);
   }
 
   private void things(Set<Kind> kinds) {
@@ -129,12 +112,8 @@ record MapPage(
     return AgeFade.of(ARGB.opaque(color), s.wear());
   }
 
-  /** What is around a street: a line of ink, or its light on the ground at night. */
-  private void edge(MapView.Box on, MapView.Box line, int road, boolean along) {
-    if (!colors.night()) {
-      flat(line, 3 * step(), colors.ink());
-      return;
-    }
+  /** A street's light on the ground around it. */
+  private void edge(MapView.Box on, int road, boolean along) {
     double reach = Math.min(on.right() - on.left(), on.bottom() - on.top());
     int light = ARGB.color((int) (255 * colors.glow() / RINGS), road);
     // A street and the one it leaves run different ways, so where they meet neither light flickers.
@@ -170,39 +149,6 @@ record MapPage(
     flat(new MapView.Box(b.left(), b.top() + y, b.right(), b.bottom() - y), z, color);
   }
 
-  /** Grass in two greens, a row of squares at a time. */
-  private void grass() {
-    double half = view.blocks() / 2;
-    BlockRect all = city.land();
-    int west = square(Math.max(all.minX(), view.x() - half));
-    int east = square(Math.min(all.maxX(), view.x() + half) - 1);
-    int north = square(Math.max(all.minZ(), view.z() - half));
-    int south = square(Math.min(all.maxZ(), view.z() + half) - 1);
-    double near = detail(SQUARE * view.size() / view.blocks());
-    int mown = ARGB.srgbLerp((float) near, colors.grass(), colors.mown());
-    for (int row = north; row <= south; row++) {
-      int from = west;
-      for (int c = west; c <= east; c++) {
-        boolean here = isLand(c, row);
-        if (here && near > 0 && (c + row & 1) == 0)
-          view.of(squares(c, c + 1, row)).ifPresent(b -> flat(b, 2.5f * step(), mown));
-        // Neighbors that are alike are joined, so there is less to draw.
-        if (c < east && isLand(c + 1, row) == here) continue;
-        if (here)
-          view.of(squares(from, c + 1, row)).ifPresent(b -> flat(b, 2 * step(), colors.grass()));
-        from = c + 1;
-      }
-    }
-  }
-
-  private boolean isLand(int column, int row) {
-    return city.relief().has((column + 0.5) * SQUARE, (row + 0.5) * SQUARE);
-  }
-
-  private static BlockRect squares(int from, int till, int row) {
-    return new BlockRect(from * SQUARE, row * SQUARE, till * SQUARE, (row + 1) * SQUARE);
-  }
-
   /** The world's own land, in patches that are lighter the higher it is. */
   private void hills() {
     MapGround ground = MapGround.of(city.relief(), colors, view.blocks());
@@ -227,10 +173,6 @@ record MapPage(
     }
   }
 
-  private static int square(double at) {
-    return (int) Math.floor(at / SQUARE);
-  }
-
   /** Every house that's on the page, from the north so nearer ones cover farther ones. */
   void houses(double tall) {
     for (CityMap.House h : city.houses())
@@ -248,11 +190,6 @@ record MapPage(
         ? 0
         : tall * Math.sqrt(h.height() * most) / 2 * view.size() / view.blocks()
             * Math.clamp(most * view.size() / view.blocks() / SMALL - 1, 0, 1);
-  }
-
-  /** How much small things show on something this wide, from 0 to 1, so they never pop up. */
-  private static double detail(double wide) {
-    return Math.clamp(2 * (wide / ROOM_FOR_DETAIL - 1), 0, 1);
   }
 
   private void house(CityMap.House h, MapView.Box b, double high) {
@@ -286,14 +223,9 @@ record MapPage(
     quad(
         b.left(), b.top(), low, b.left(), b.bottom(), low,
         roof.left(), roof.bottom(), z, roof.left(), roof.top(), z, ARGB.scaleRGB(color, 0.75f));
-    if (colors.night()) {
-      // Each era has its own edge around the roof.
-      flat(roof, z, colors.quiet(ARGB.opaque(h.era()), quiet));
-      flat(inset(inset(roof)), z + step(), color);
-    } else {
-      flat(roof, z, ARGB.scaleRGB(color, 0.8f));
-      flat(inset(roof), z + step(), color);
-    }
+    // Each era has its own edge around the roof.
+    flat(roof, z, colors.quiet(ARGB.opaque(h.era()), quiet));
+    flat(inset(inset(roof)), z + step(), color);
   }
 
   /** A building's color for its file's type and age. */
@@ -335,11 +267,11 @@ record MapPage(
     double tall = size * 0.75;
     double wide = size * 0.5;
     y -= tall + bob;
-    if (colors.night()) {
-      int shine = ARGB.color((int) (255 * colors.glow() * 0.35), look.light(seconds, 0));
-      for (double by = 2.5; by > 1; by -= 0.5)
-        kite(x, y, wide * by, tall * by, z, shine, shine);
-    } else kite(x, y, wide + 0.6, tall + 0.8, z, colors.ink(), colors.ink());
+    int shine = ARGB.color((int) (255 * colors.glow() / RINGS), look.light(seconds, 0));
+    for (int i = RINGS; i > 0; i--) {
+      double by = 1 + colors.glowReach() * i;
+      kite(x, y, wide * by, tall * by, z, shine, shine);
+    }
     double middle = Math.sin(turn) * wide;
     int a = ARGB.opaque(look.light(seconds, 0));
     int b = ARGB.opaque(look.light(seconds, 0.4));
@@ -351,7 +283,7 @@ record MapPage(
         ARGB.scaleRGB(b, 0.7f));
   }
 
-  /** A star that points north, in ink on paper. */
+  /** A star that points north. */
   void compass(double x, double y, double size, float z) {
     for (int i = 0; i < 4; i++) {
       double turn = Math.PI / 2 * i;
@@ -360,7 +292,7 @@ record MapPage(
       double tipY = y - Math.cos(turn) * long_;
       double sideX = Math.cos(turn) * size * 0.2;
       double sideY = Math.sin(turn) * size * 0.2;
-      int bright = i == 0 ? 0xFFC0392B : colors.night() ? colors.soft() : 0xFF8A6A45;
+      int bright = i == 0 ? colors.north() : colors.soft();
       quad(
           x, y, z, tipX, tipY, z, x - sideX, y - sideY, z, x - sideX, y - sideY, z, bright);
       quad(
@@ -373,19 +305,6 @@ record MapPage(
       double x, double y, double wide, double tall, float z, int left, int right) {
     quad(x, y - tall, z, x - wide, y, z, x, y + tall, z, x, y + tall, z, left);
     quad(x, y - tall, z, x, y + tall, z, x + wide, y, z, x + wide, y, z, right);
-  }
-
-  /** An ink border around the city. At night the land ends on the page, as on any other map. */
-  void border(float z) {
-    if (colors.night()) return;
-    double s = view.size();
-    double out = 1;
-    double in = out - 0.6;
-    int color = colors.ink();
-    flat(new MapView.Box(-out, -out, s + out, -in), z, color);
-    flat(new MapView.Box(-out, s + in, s + out, s + out), z, color);
-    flat(new MapView.Box(-out, -in, -in, s + in), z, color);
-    flat(new MapView.Box(s + in, -in, s + out, s + in), z, color);
   }
 
   private static MapView.Box inset(MapView.Box b) {

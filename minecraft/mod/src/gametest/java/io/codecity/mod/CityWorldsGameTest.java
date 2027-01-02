@@ -187,6 +187,7 @@ public class CityWorldsGameTest {
             Block actual = chunk.getBlockState(pos).getBlock();
             // The land's own glades change what is on top of it.
             if (wanted == Blocks.GRASS_BLOCK && actual != Blocks.AIR) continue;
+            if (isBoulder(drawing, chunk, pos)) continue;
             if (actual != wanted) helper.fail("At " + pos + ": " + actual + ", not " + wanted);
             if (actual != Blocks.AIR) seen++;
           }
@@ -286,6 +287,7 @@ public class CityWorldsGameTest {
               Block now = level.getBlockState(p).getBlock();
               if (mayGrow(s.getBlock(), level, p) && grew(level, p)) return;
               if (s.is(Blocks.GRASS_BLOCK) && !level.getBlockState(p).isAir()) return;
+              if (isBoulder(drawing, level, p)) return;
               if (now != s.getBlock())
                 changed.merge(
                     s.getBlock()
@@ -663,6 +665,13 @@ public class CityWorldsGameTest {
   private static final Set<Block> LIES =
       Set.of(
           Blocks.MOSSY_COBBLESTONE, Blocks.SPRUCE_LOG, Blocks.SHELF_MUSHROOM);
+
+  /** Whether this is a boulder, which sinks into open land but never into anything built. */
+  private static boolean isBoulder(CityDrawing drawing, BlockGetter level, BlockPos p) {
+    return level.getBlockState(p).is(Blocks.MOSSY_COBBLESTONE)
+        && drawing.ground().built(p.getX() >> 4, p.getZ() >> 4, 1).stream()
+            .allMatch(r -> r.distance(p.getX(), p.getZ()) > 0);
+  }
 
   /** Whether grass, a flower, a mossy stone or another wild thing is here. */
   private static boolean grew(BlockGetter level, BlockPos p) {
