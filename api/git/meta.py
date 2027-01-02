@@ -63,7 +63,7 @@ class GitHistory(NamedTuple):
     - ``edits[path]``    — commits that changed it since it was added, through
       moves; absent if none.
     - ``worked_on[path]`` — the days of those commits and of the one that added
-      it, newest first, up to WORKED_ON_LIMIT."""
+      it, newest first, each day once."""
 
     created: dict[str, str]
     modified: dict[str, str]
