@@ -17,10 +17,10 @@ Whatever the code does that isn't here gets removed, or is asked about first.
 4. **The style says what it looks like, never how much.**
 5. **Decoration is called decoration**, and there is as much of it as there is land for.
 6. **Inside means everything inside.** How much is in a folder always counts what is in its folders too, for its street and for
-   landmarks (Mine, To build).
+   landmarks (Mine).
 7. **Not known is never shown as small, old or empty.** It gets something plain and in the middle, and its card says it isn't
-   known. Where a row below says what it gets, that counts (Mine, To build).
-8. **One today.** The whole city goes by the day its repo was last read, not by anyone's clock (Mine, To build).
+   known. Where a row below says what it gets, that counts (Mine).
+8. **One today.** The whole city goes by the day its repo was last read, not by anyone's clock (Mine).
 9. **Same repo, same city.** Nothing goes by the Minecraft world it is in (Mine, To build for wild plants).
 
 ## The one formula
@@ -53,7 +53,7 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 | What we know                     | What you see                                                                | How                                                                                                           | Who decided                 |
 | -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Its type                         | the building's color and the icon over it                                   | 11 colors, about 90 icons                                                                                     | Yours and the website       |
-|                                  | `.PNG` is the same type as `.png`                                           |                                                                                                               | Mine. To build              |
+|                                  | `.PNG` is the same type as `.png`                                           |                                                                                                               | Mine                        |
 | Its bytes                        | how wide it is                                                              | the formula                                                                                                   | Yours, 2027-01-02           |
 | Its lines                        | how many floors                                                             | the formula                                                                                                   | Yours, 2027-01-02           |
 | A picture's shape                | how tall its building is for its width                                      | as the picture, within limits                                                                                 | Website                     |
@@ -64,7 +64,7 @@ All of this is **yours, 2027-01-02**. How strong the bend is comes from the repo
 | A picture, a font, or other data | on its front: the picture, a letter in that font, or a pattern of its bytes |                                                                                                               | Website                     |
 | An SVG                           | the picture too                                                             | the server draws it                                                                                           | Yours, 2027-01-02. To build |
 | Weeks it was worked on           | the style                                                                   | from 1, 2, 3, 6 and 12 weeks                                                                                  | Yours                       |
-| No list of weeks                 | the style of its folder                                                     |                                                                                                               | Mine. To build              |
+| No list of weeks                 | the style of its folder                                                     |                                                                                                               | Mine                        |
 |                                  | an early, usual or late look of the style                                   | by how close the next style is                                                                                | Mine                        |
 | When it was worked on            | how worn it is, in percent                                                  | as much every year, a full ruin at 10                                                                         | Yours                       |
 |                                  | how much an edit repairs                                                    | 4 in a row make a ruin fresh. Each takes off the same share of what is left                                   | Yours                       |
@@ -111,15 +111,15 @@ Every block goes **new, then worn, then gone**. How worn the thing is says how f
 
 ## A commit is a tree
 
-| What we know    | What you see                                                                       | How                                                                                    | Who decided                            |
-| --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------- |
-| Its folder      | which street it stands by, newest closest                                          | none: the main street. Gone: an old grove, also if the folder around it is still there | Yours. The last part is mine, To build |
-| Its month       | its leaves                                                                         |                                                                                        | Yours                                  |
-| Its season      | one of three woods, and what lies under it: snow, petals, flowers or fallen leaves |                                                                                        | Yours                                  |
-| Its age         | how tall it is                                                                     | the formula, on the same clock as wear                                                 | Yours, 2027-01-02                      |
-| Its files       | how wide it is                                                                     | the formula                                                                            | Yours, 2027-01-02                      |
-| Its number (ID) | small differences in shape                                                         |                                                                                        | Yours                                  |
-| No date         | no tree                                                                            |                                                                                        | Mine                                   |
+| What we know    | What you see                                                                       | How                                                                                    | Who decided                  |
+| --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------- |
+| Its folder      | which street it stands by, newest closest                                          | none: the main street. Gone: an old grove, also if the folder around it is still there | Yours. The last part is mine |
+| Its month       | its leaves                                                                         |                                                                                        | Yours                        |
+| Its season      | one of three woods, and what lies under it: snow, petals, flowers or fallen leaves |                                                                                        | Yours                        |
+| Its age         | how tall it is                                                                     | the formula, on the same clock as wear                                                 | Yours, 2027-01-02            |
+| Its files       | how wide it is                                                                     | the formula                                                                            | Yours, 2027-01-02            |
+| Its number (ID) | small differences in shape                                                         |                                                                                        | Yours                        |
+| No date         | no tree                                                                            |                                                                                        | Mine                         |
 
 Trees have no light of their own at night (Yours, 2027-01-02).
 
@@ -138,8 +138,8 @@ Trees have no light of their own at night (Yours, 2027-01-02).
 | Its name                             | the letters over the gem, the main street's name               |                                                                                                                 | Yours             |
 | Everything in it                     | how big the island is                                          | 5% wider than the city                                                                                          | Yours             |
 | The most and the least of each thing | 11 landmarks with pins, such as Oldest file and Biggest commit |                                                                                                                 | Yours             |
-|                                      | the biggest and the freshest folder                            | by everything inside them. The repo itself is not one of them                                                   | Mine. To build    |
-|                                      | the most edited file                                           | by weeks it was worked on, as the styles                                                                        | Mine. To build    |
+|                                      | the biggest and the freshest folder                            | by everything inside them. The repo itself is not one of them                                                   | Mine              |
+|                                      | the most edited file                                           | by weeks it was worked on, as the styles                                                                        | Mine              |
 |                                      | which one it is in a tie                                       | the old ones: what was left alone the longest. All others: what was edited last. Still a tie: the first by name | Yours, 2027-01-02 |
 
 ## Decoration

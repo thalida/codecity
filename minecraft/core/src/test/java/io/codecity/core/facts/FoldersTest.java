@@ -87,7 +87,9 @@ class FoldersTest {
   @Test
   void aStreetWasLeftAloneAsLongAsTheBuildingsThatMakeItWorn() {
     Work street =
-        folder(0.25, List.of(since(900L, 0), since(100L, 0.8), since(300L, 0.9), since(null, 0.95)));
+        folder(
+            0.25,
+            List.of(since(900L, 0), since(100L, 0.8), since(300L, 0.9), since(null, 0.95)));
     assertEquals(200L, street.usual());
     assertEquals(900L, street.edited());
     // A street without files looks like the one it's on, so it says the same but for the date.

@@ -95,8 +95,8 @@ public final class Says {
   }
 
   /**
-   * In how many weeks something was edited. In the last style more change nothing, so only what that
-   * takes.
+   * In how many weeks something was edited. In the last style more change nothing, so only what
+   * that takes.
    *
    * @param average what goes before the number if it is the average of many files, or nothing
    */

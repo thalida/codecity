@@ -125,7 +125,7 @@ the editor's Preview and for real cities alike.
 
 **Which pack a file gets** goes by how many weeks it was worked on, so a city is upgraded as
 people work on it: medieval, then Victorian at 2 weeks, art deco at 3, Modern (the pack
-`tech`) at 6 and Aetherpunk (`neon`) at 12. However many commits a week has, it counts once, and the week a file was added in is the first. A week starts with the first commit after the last one is over. Each pack only says its era's place among the others (**Era**), and `Eras.spaced`
+`tech`) at 6 and Aetherpunk (`neon`) at 12. However many days of a week someone worked on it, it counts once, and the week a file was added in is the first. A week starts with the first day of work after the last one is over. A file nobody knows the weeks of has the style of its folder. Each pack only says its era's place among the others (**Era**), and `Eras.spaced`
 spreads them out up to **Weeks to the last era**, each taking longer than the one before. So a new one
 joins in by having a place, and one without isn't used. A file only ever gets more of them, so a
 building never goes back a style. CodeCity counts them, and keeps the count when a file
@@ -137,6 +137,11 @@ counts as **Worn**, and **How ruined a full ruin is** says how much does by the 
 An edit takes off a share of the wear there is, so that **Edits to fix a ruin** in a row make even a ruin **Fresh**. The edit that takes a file
 to a new era builds it anew, and it wears from that day on. `Wear` works it out from the last day of work in each of those weeks.
 
+**Everything known about a repo** is in one place, `Facts` (`core/facts`). It is worked out once from a scan, saved with the city and
+sent to players as it is. What stands in a city only says which file, folder or commit it is of. Nothing else counts, compares, averages,
+ranks or reads a date. What nobody knows is null there, and a size in the middle when it is drawn. `AnswersTest` has every answer for a
+few repos written down, so a change shows what it does to all of them.
+
 **Eras blend at their ends.** Each palette has a **Part of the era**, from 100 (files that
 just got there) to 0 (files about to get to the next). The packs here have an Early and a
 Late palette that borrow one or two materials from the era next door, so the last medieval
@@ -144,8 +149,8 @@ houses have some brick and the first Victorian ones stand on rough stone. Street
 gates do the same. Borrow little: every era should still be clear at a glance.
 
 A file no pack can build for stands as a plain box, and the log says how many do.
-A city that a world already has isn't rebuilt when a pack changes: to see it, visit
-the repo from a new world.
+A city that a world already has isn't rebuilt when a pack changes, unless the weeks for each style do:
+to see it, visit the repo from a new world.
 
 ## Staying the same as the web app
 
@@ -210,7 +215,7 @@ them off or change how many there are. `studio/tools/markers.py` draws the marke
 
 **The card** at the top of the screen is about the file, folder or commit whose building, street or tree
 you look at. `FileCard` finds it from the block in the middle of the screen and decides what it says,
-`FileFacts` words the numbers, and `Card` draws all three kinds the same way: pictures on the left, words
+`Says` words what is known, and `Card` draws all three kinds the same way: pictures on the left, words
 from one edge on. A second card comes down from under it and says why the thing looks as it does, and is
 always as wide. Buildings and streets word it the same way, and a street says "avg" where a number is an average. Each has two bars: how far it got through the eras (`Timeline`, whose
 names, icons and colors come from the packs) and how worn it is. A tree has one for how grown it is, and
@@ -271,10 +276,10 @@ Closing the atlas calls the trip off (`CityTravel.stay`), and the city only goes
 **Places** such as the oldest file or the biggest commit are pins on the map that M opens, with a
 color for each type of place: files, commits, folders and the portal. Cards name them in the same color.
 They are named after what is in the code, never after what stands for it. The longest file has the most lines, so its building is the
-tallest, and the biggest takes up the most space, which can be a picture. The most edited one was changed by the most commits. The
-biggest folder has the most files right in it. The freshest is the one whose own files were worked on in the most weeks of the
+tallest, and the biggest takes up the most space, which can be a picture. The most edited one was worked on in the most weeks. The
+biggest folder has the most files in it at any depth. The freshest is the one whose files were worked on in the most weeks of the
 last month before the scan, and the stalest had no edits anywhere in it for the longest time. What nothing is, has no pin,
-and something that is more than one of them has one pin and lists them all (`Discoveries`).
+and something that is more than one of them has one pin and lists them all. The repo itself isn't one of the folders (`Picks`).
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
 game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, spirals up it (`Spiral`) and flies on to the
@@ -348,8 +353,7 @@ Their bed is in patches: pale and muddy in the shallows, dark at the deepest, wi
 hold every block of that. Reeds, ferns, tall grass and firefly bushes grow around them and dripleaves in them: those plants
 say how far from a pond they may be (`pond` in `WildPlants`).
 
-**Streets** follow the same rules as buildings, with a folder in place of a file
-(`FolderFacts`): how much is inside sets the width, the era most of its files are in or near the style (`StreetEras`, `MostCommon`), and
+**Streets** follow the same rules as buildings, with a folder in place of a file: how much is inside sets the width, the era most of its files are in the style, and
 how worn its buildings are on average the wear. The least and the most worn quarter don't count (**Outliers in street wear**). They have no file color. `StreetPlan` says
 where each road starts and what leaves it, and `CityStreets` lays the packs'
 drawings there. A style with no street drawings uses those of the nearest style

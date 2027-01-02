@@ -2,7 +2,7 @@ package io.codecity.core.facts;
 
 import io.codecity.core.settings.SettingsLoader;
 
-/** What the map marks, in the order its key has them. Only the portal isn't the most of anything. */
+/** What the map marks, in the order its key has them. Only the portal is the most of nothing. */
 public enum Landmark {
   OLDEST("FILE", "Oldest file"),
   LATEST("FILE", "Newest edit"),

@@ -59,7 +59,8 @@ class LayoutParityTest {
     DirNode src = new DirNode("src", "src", List.of(f), 1, 1);
     DirNode root = new DirNode("repo", ".", List.of(src), 2, 1);
     Manifest m = new Manifest(root, new RangeStat(9, 9), new RangeStat(9, 9), null, List.of(), List.of());
-    PlacedStreet side = LayoutEngine.asOnTheWeb(m, Fixtures.facts(m), S, Fixtures.START).streets().getFirst();
+    PlacedStreet side =
+        LayoutEngine.asOnTheWeb(m, Fixtures.facts(m), S, Fixtures.START).streets().getFirst();
     assertEquals("src", side.dir().path());
     // Side 0 is north of the main street, so the southern end joins it.
     assertEquals(PlacedStreet.JoinEnd.HIGH, side.join());

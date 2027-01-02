@@ -79,6 +79,7 @@ final class Lived {
     int missing = random.nextInt(12);
     int old = random.nextInt(1, 4200);
     List<Integer> days = new ArrayList<>();
+    // At most 50, some of them twice, as an older server sends them.
     for (int day = old; day >= 0 && days.size() < 50; day -= random.nextInt(1 + old / 4))
       days.addFirst(TODAY - day);
     if (missing > 1) f.addProperty("created", LocalDate.ofEpochDay(days.getLast()) + "T10:00:00Z");

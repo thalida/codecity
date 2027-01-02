@@ -12,9 +12,8 @@ public final class AuthorShapes {
   private AuthorShapes() {}
 
   /**
-   * A shape for everyone, by its place among them. It goes by their name, so it's mostly the same in
-   * every repo, and nobody shares one before all are taken. They pick in this order, those with
-   * the most commits first.
+   * A shape for everyone, by its place among them. It goes by their name, so it's mostly the same
+   * in every repo. They pick in this order, and nobody shares one before all are taken.
    */
   public static Map<String, Integer> of(List<Person> people, int shapes) {
     Map<String, Integer> out = new HashMap<>();

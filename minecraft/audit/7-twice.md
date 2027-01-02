@@ -46,7 +46,7 @@ Read across all files, not against CITY.md. 36 findings, the biggest wins first.
 
 ### 2. What a street is gets worked out three times for every city
 
-`M:CityStreets.java:110` (the constructor), `:176` (`gates`) and `:193` (`gateDepths`) each run `StreetPlan.of(city)`, `times()`, `busy()` and then `drawing()` and `entrance()` for every street. `M:CityDrawing.java` calls two of them one after the other. Under those, every file walks up all its folders twice, in `C:city/FolderFacts.java:67` and `C:pack/StreetEras.java:20`, and `C:city/CityFactory.java:120,128` adds up a third set (files right in it, lately).
+`M:CityStreets.java:110` (the constructor), `:176` (`gates`) and `:193` (`gateDepths`) each run `StreetPlan.of(city)` and then `drawing()` and `entrance()` for every street. `M:CityDrawing.java` calls two of them one after the other.
 
 **How they differ.** `gateDepths` asks for a gate on a road 256 long, the other two on the real road. So the gate whose room was kept and the gate that stands there are two choices that only usually agree. Visible if they ever don't: a gate that is deeper or shallower than its gap. The 256 is intended, the second choice is not.
 
@@ -121,7 +121,7 @@ Also: `SHOWN` for street names also turns off the lobby's name (`PlaceName.java:
 
 **Visible:** on the plaza the ground says you are on the main street, while the fog, the air, the light and the music treat you as beside it and fade with the distance to its gate (reach 16, and the plaza is about 28 deep). "The smaller where two meet" can hardly happen any more: `C:city/StreetPlan.java:51` already cuts each road off at its parent, so two roads only share an edge.
 
-Apart from that, two places each decide who wins when several things are under the mouse: `M:FileCard.java:122-146` (a creature, the gem, then a tree, a building or a name) and `M:MapScreen.java:292-348` (a pin, then the nearest of building, tree and road). `M:Discoveries.java` is about ties and is fine.
+Apart from that, two places each decide who wins when several things are under the mouse: `M:FileCard.java:122-146` (a creature, the gem, then a tree, a building or a name) and `M:MapScreen.java:292-348` (a pin, then the nearest of building, tree and road).
 
 **One piece.** `CityIcons.streetAt(x, z)` and `CityIcons.nearestStreet(x, y, z)` on the city you are in, used by all of them, with one answer to whether the plaza belongs to the main street. And one `Target` order (creature, gem, tree, name, building, road) in one place for the card and the map.
 
@@ -139,10 +139,10 @@ The same scattering on the receiving side: what the server sent is held in `M:Ic
 
 ### 11. One thing, sent twice, and matched up by its rectangle
 
-`CityIcons.Icon` (`M:CityIcons.java:141`) and `CityMap.House` (`C:render/CityMap.java:49`) both hold a file's ground, type icon, wear and color. `CityIcons.Street` and `CityMap.Street` both hold a street's road, name, era and wear. The big map then finds one from the other by comparing rectangles: `M:MapScreen.java:275,300-318,355`, and so do the finds (`M:CityIcons.java:386`, `Find.at`). The color of the era travels as text in one and as a number in the other.
+`CityIcons.Icon` (`M:CityIcons.java:141`) and `CityMap.House` (`C:render/CityMap.java:49`) both hold a file's ground, type icon, wear and color. `CityIcons.Street` and `CityMap.Street` both hold a street's road, name, era and wear. The color of the era travels as text in one and as a number in the other.
 Each has its own codec for a rectangle: `BASE` with short numbers (`CityIcons.java:45`) and `RECT` with whole ones (`CityMapSent.java:19`). Short ones cost 5 bytes for every number below 0, which is most of a city.
 
-**One piece.** One `Codecs` class in the mod (rectangle, enum by its place, "null if unknown"). Houses and streets carry their path, and a find says which thing it is (kind and path or commit), so nothing is matched by shape. Whether the map can be made from the icons alone in a city you are in is worth trying, but the atlas needs the map without them.
+**One piece.** One `Codecs` class in the mod (rectangle, enum by its place, "null if unknown"). Whether the map can be made from the icons alone in a city you are in is worth trying, but the atlas needs the map without them.
 
 ### 12. The web app's own sizing is still there beside Scale
 
@@ -233,7 +233,7 @@ Height over the street: `M:CityAir.java:106-111` (over or under), `M:MapDrawer.j
 
 | List                                                           | Where                                                                                                                                                                                                                                             |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The 12 places on the map                                       | `M:CityIcons.java:314`, `M:Discoveries.java:41-58`, `T:symbols.py:18`, `settings.json` (`CITY_MAP.OLDEST` and so on, and the editor's Landmarks table). A new one needs five edits                                                                |
+| The 12 places on the map                                       | `C:facts/Landmark.java`, `C:facts/Picks.java`, `T:symbols.py:18`, `settings.json` (`CITY_MAP.OLDEST` and so on, and the editor's Landmarks table). A new one needs five edits                                                                     |
 | What a place, a street, a tree or a file is                    | a `switch` or `instanceof` over `Object` in `M:FileCard.java:253,191-201`, `M:Outline.java:87`, `M:Hover.java:46`, `M:MapScreen.java:300-318`. One sealed type `Seen` (file, street, commit) with its ground, outline, card and name would end it |
 | What a drawing is for                                          | `M:pack/Building.java:75`, `use=` in `S:streets.py`, `T:roads.py:11` and `T:flat.py:173` by names of pieces, `M:CityStreets.java:244` and `E:PreviewTab.java:187` (`isRoad`, twice)                                                               |
 | The height of the world                                        | `M:CityWorlds.java:49,50` and `data/codecity/dimension_type/city.json`, and `C:render/Island.java:39` (`LOWEST -376`, "a bit above where Minecraft's world ends"). They match today                                                               |
@@ -281,11 +281,6 @@ Drawing far things nearer so that the game shows them: `M:GemRenderer.java:104-1
 
 `C:render/CityRenderer.java:224,199`, `C:render/Trees.java:43`, `M:CityStreets.java:252`, `M:CityPictures.java:58,72` all loop over the chunks of a rectangle. `BlockRect.chunks(use)`. The size of a chunk is a constant of its own in `CityRenderer:64`, `CityLand:28`, `WildPlants:50`, `Nearest:24`, and 20 ticks a second in `GemRenderer:48`, `StreetSounds:28`, `Allays:94`, where the game has `TICKS_PER_SECOND`.
 
-### 34. Paths of folders, and the two names of the top one
-
-The top folder is `"."` in the layout (`C:layout/LayoutEngine.java:30,315`) and `""` in commits (`C:scan/Commit.java`), which is why `C:tree/Forest.java:203` and `M:CityIcons.java:421` walk up by themselves. The last part of a path is taken in `C:city/City.java:34` and `CityIcons.java:145`. One `C:city/Paths.java`, with the commit's `""` turned into `"."` when it is read.
-Also: a commit's day is read by `Forest.java:209` (the first ten letters) and by `BuildingColors.day` (`:79`) on its card. The server sends UTC, so both agree today. Use the second. It has nothing to do with colors either, so it belongs in `FileFacts` or a `Days` class.
-
 ### 35. In the editor
 
 - A name nobody has yet: `E:EditorScreen.java:454`, `E:BuildingsTab.java:413`, `E:Workshop.java:766`. A file name from a title: `E:BuildingsTab.java:395` and `E:Workshop.java:766`. The second leaves a `_` at the ends, so a pack called "(new)" gets another kind of file name than a building.
@@ -302,7 +297,6 @@ Also: a commit's day is read by `Forest.java:209` (the first ten letters) and by
 - Building a city in a thread with a big stack, with the same five settings: `C:city/CityLoader.java:200,235` and `C:store/CityStore.java:280-300`. One `CityFactory.build(repo, manifest, styles)` that reads the settings itself. Today the loader keeps its layout and colors from when the world opened, but reads the trees anew each time.
 - Reading a JSON file of the mod: `BuildingColors.java:109`, `FileIcons.java:98`, `SettingsLoader.java:1344`.
 - A call to a server: the name it goes by and the letters it takes out are in `C:client/CodeCityClient.java:30,200` and `C:client/RepoSearch.java:32,151`. The longest address is 512 in `RepoAddress.java:10`, `M:Atlas.java:39` and `M:AtlasScreen.java:45`.
-- All files and folders of a repo: `LayoutSettings.Repo.of` (`:53`), `DirNode.fileCount` (`:18`), `CityFactory.depths` (`:167`) each walk the tree. One `DirNode.walk`.
 - How coarse a big city is looked at: `Island.java:184`, `CityRenderer.java:135`, `Forest.java:91`, the same square root with a limit of 1, 1 and 4 million.
 - The height between four measured spots: `Room.java:57` and `Relief.java:72`.
 - `E:Look.java:60`, `OldForest.java:19` and `Tree.java:21` each have the golden ratio. Leave it: three lines, three meanings.

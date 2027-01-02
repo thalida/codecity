@@ -3,8 +3,8 @@ package io.codecity.core.facts;
 import io.codecity.core.settings.Aging;
 
 /**
- * How much and how long ago something was worked on. A file and a folder have the same, so a card, a
- * street and a building say the same thing. What is null is not known.
+ * How much and how long ago something was worked on. A file and a folder have the same, so a
+ * card, a street and a building say the same thing. What is null is not known.
  *
  * @param weeks in how many weeks. For a folder, the average of its files in the most common style
  * @param style which one it has, counted from the oldest. Without weeks it is that of its folder

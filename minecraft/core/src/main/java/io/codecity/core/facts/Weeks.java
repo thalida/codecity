@@ -10,8 +10,8 @@ final class Weeks {
   private Weeks() {}
 
   /**
-   * The last day of work in each week, latest first. A week starts with the first work after the one
-   * before it is over, so a weekend can't make two out of one piece of work.
+   * The last day of work in each week, latest first. A week starts with the first work after the
+   * one before it is over, so a weekend can't make two out of one piece of work.
    *
    * @param days of work, latest first. One can be there more than once
    */

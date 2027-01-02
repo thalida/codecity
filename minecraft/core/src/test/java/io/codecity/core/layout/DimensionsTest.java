@@ -96,7 +96,8 @@ class DimensionsTest {
             List.of());
     BuildingSize city = new Dimensions(Fixtures.facts(m), world, null).of("unknown");
     assertEquals((world.minWidth() + world.maxWidth()) / 2, city.w(), 1 / world.stepsPerUnit());
-    assertEquals(Math.round(world.dataHeightRatio() * city.w() / world.floorHeight()), city.floors());
+    assertEquals(
+        Math.round(world.dataHeightRatio() * city.w() / world.floorHeight()), city.floors());
   }
 
   @Test
