@@ -186,7 +186,7 @@ These are yours from before this page, but for what is marked as mine.
   around them.
 - **Every street** has a curb, lamps that dim and can go missing (Yours, 2027-01-02), a gate that gets as high as its street is busy, and grander on a wide one, and a wall at its far
   end. A gate has a shape of its own, so its outline alone shows its era, as with
-  buildings (Yours, 2027-01-02).
+  buildings (Yours, 2027-01-02). An arch is a proper round one at any height, never angular (Yours, 2027-01-02).
 - **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
 - **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
 
