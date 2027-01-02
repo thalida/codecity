@@ -365,7 +365,6 @@
       "SHOWN": true,
       "MOST": 8,
       "STARTS": true,
-      "PULL": 0.4,
       "SLIDE": 0.3,
       "NAMES": true,
       "WITHIN": 8

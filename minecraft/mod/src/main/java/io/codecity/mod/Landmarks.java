@@ -1,6 +1,7 @@
 package io.codecity.mod;
 
 import com.mojang.datafixers.util.Either;
+import io.codecity.core.amount.Scale;
 import io.codecity.core.facts.Landmark;
 import io.codecity.core.facts.Says;
 import io.codecity.core.render.BlockRect;
@@ -301,7 +302,7 @@ public final class Landmarks {
                     s.path(), s.name(), "gem", "gem", colors.getFirst(), s.grounds(), s.ground()));
           });
     if (SettingsLoader.landmarkStarts()) start(by, city, eye).ifPresent(now::add);
-    double pull = SettingsLoader.landmarkPull();
+    double reach = reach(city);
     BlockPos here = eye.blockPosition();
     city.streets().stream()
         .filter(s -> !s.isMain() && !isOn(s, eye))
@@ -311,7 +312,7 @@ public final class Landmarks {
                     s.path().equals(ahead)
                         ? -1
                         : s.road().distance(here.getX(), here.getZ())
-                            / Math.pow(Math.max(1, s.facts().inside()), pull)))
+                            / city.amounts().street(s.facts()).between(1, reach)))
         .limit(SettingsLoader.landmarkFolders())
         .forEach(
             s -> {
@@ -321,6 +322,22 @@ public final class Landmarks {
                       s.grounds(), s.ground()));
             });
     wanted = now;
+  }
+
+  /**
+   * How many times as near the biggest folder counts as the smallest: as many usual streets as fit
+   * along the city, so it shows from the other end of it.
+   */
+  private static double reach(CityIcons city) {
+    BlockRect all =
+        city.streets().stream().map(CityIcons.Street::road).reduce(BlockRect::union).orElseThrow();
+    double usual =
+        Scale.of(city.streets().stream().mapToDouble(s -> longer(s.road()))).usual();
+    return Math.max(1, longer(all) / usual);
+  }
+
+  private static int longer(BlockRect r) {
+    return Math.max(r.maxX() - r.minX(), r.maxZ() - r.minZ());
   }
 
   private static Optional<String> portal(

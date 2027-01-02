@@ -492,11 +492,6 @@ public final class SettingsLoader {
     return (int) number(world, "LANDMARKS", "MOST");
   }
 
-  /** How much bigger folders count as closer than they are, from 0 to 1. */
-  public static double landmarkPull() {
-    return number(world, "LANDMARKS", "PULL");
-  }
-
   /** How many seconds a landmark takes to come or go. */
   public static double landmarkFade() {
     return number(world, "LANDMARKS", "FADE");
