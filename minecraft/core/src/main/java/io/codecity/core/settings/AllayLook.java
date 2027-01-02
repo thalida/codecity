@@ -1,5 +1,6 @@
 package io.codecity.core.settings;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.tree.Flight;
 
 /**
@@ -14,8 +15,9 @@ import io.codecity.core.tree.Flight;
  * @param behind how many times farther away trees behind someone count as
  * @param burst how many sparkles show where one comes or goes at once
  * @param burstLasts how many seconds those stay
- * @param left how many sparkles are around a tree for each that circles it
- * @param away the same for each of its authors whose own is somewhere else
+ * @param left how many sparkles are around a tree for the smallest one that circles it
+ * @param leftMost the same for the biggest
+ * @param away the same as left for each of its authors whose own is somewhere else
  * @param leftSize how big one of those starts, in blocks
  * @param stay how many seconds one of those takes to come and go
  * @param bob how far they drift up and down, in blocks
@@ -43,7 +45,8 @@ public record AllayLook(
     boolean shown, double least, double most, Flight.Rules flies, boolean comes, boolean moves,
     int among, double behind,
     int burst,
-    double burstLasts, int left, int away, double leftSize, double stay, double bob, double bobSpeed,
+    double burstLasts, int left, int leftMost, int away, double leftSize, double stay,
+    double bob, double bobSpeed,
     double light, double pulse, double pulseSpeed, double flicker, double turns,
     double low, double high, double near, double far, double narrow,
     double growsFrom, double seen, double above, Trail small, Trail big, boolean shapes,
@@ -63,20 +66,16 @@ public record AllayLook(
       return 1 - Math.pow(Math.clamp(age, 0, 1), lingers);
     }
 
-    private Trail towards(Trail o, double by) {
+    private Trail towards(Trail o, Amount by) {
       return new Trail(
-          between(lasts, o.lasts, by), between(sparkles, o.sparkles, by),
-          between(sparkle, o.sparkle, by), between(lingers, o.lingers, by));
+          by.between(lasts, o.lasts), by.between(sparkles, o.sparkles),
+          by.between(sparkle, o.sparkle), by.between(lingers, o.lingers));
     }
   }
 
-  private static double between(double from, double to, double by) {
-    return from + (to - from) * by;
-  }
-
-  /** @param share how many commits an author has, as a share of whoever has the most */
-  public Trail trail(double share) {
-    return small.towards(big, share);
+  /** @param person how much an author made of it */
+  public Trail trail(Amount person) {
+    return small.towards(big, person);
   }
 
   /** How much bigger something thin is drawn this many blocks away. */
@@ -90,7 +89,7 @@ public record AllayLook(
    * @param ahead how straight ahead it is, from -1 to 1
    */
   public double counts(double away, double ahead) {
-    return away * between(behind, 1, (ahead + 1) / 2);
+    return away * new Amount((ahead + 1) / 2).between(behind, 1);
   }
 
   /**
@@ -103,9 +102,14 @@ public record AllayLook(
     return Math.clamp(2 * (1 - away / most), 0, 1);
   }
 
-  /** @param share how many commits an author has, as a share of whoever has the most */
-  public double size(double share) {
-    return between(least, most, share);
+  /** @param person how much an author made of it */
+  public double size(Amount person) {
+    return person.between(least, most);
+  }
+
+  /** How many sparkles someone has around a tree while theirs circles it. */
+  public int around(Amount person) {
+    return (int) Math.round(person.between(left, leftMost));
   }
 
   /** Whether this one of the sparkles on a tree is there without an allay. They are spread out. */

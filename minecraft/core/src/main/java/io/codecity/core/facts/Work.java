@@ -1,7 +1,7 @@
 package io.codecity.core.facts;
 
-import io.codecity.core.settings.Aging;
-import io.codecity.core.settings.Scale;
+import io.codecity.core.amount.Aging;
+import io.codecity.core.amount.Amount;
 
 /**
  * How much and how long ago something was worked on. A file and a folder have the same, so a
@@ -20,7 +20,7 @@ public record Work(
   /** @param around of the folder it is in, for the style of what nobody knows the weeks of */
   static Work of(Integer weeks, Work around, Eras styles, double wear, Long edited, Long usual) {
     return weeks == null
-        ? new Work(null, around.style, Scale.MIDDLE, 0, wear, edited, usual)
+        ? new Work(null, around.style, Amount.MIDDLE.share(), 0, wear, edited, usual)
         : new Work(
             weeks, styles.style(weeks), styles.part(weeks), styles.left(weeks), wear, edited,
             usual);
@@ -28,7 +28,7 @@ public record Work(
 
   /** Around the repo itself, where nothing is known. */
   static Work outside(Eras styles) {
-    return new Work(null, styles.middle(), Scale.MIDDLE, 0, 0, null, null);
+    return new Work(null, styles.middle(), Amount.MIDDLE.share(), 0, 0, null, null);
   }
 
   /** A made-up one, for trying out how things look. It was left alone for as long as it is worn. */

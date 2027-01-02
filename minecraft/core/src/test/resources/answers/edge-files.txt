@@ -32,13 +32,13 @@ folder | . | a/edge-files | BlockRect[minX=-4, minZ=-140, maxX=5, maxZ=0] | 0 | 
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across avg 9 weeks | 0.219220 | A little worn | 21% | no edits for avg 8 months
  | 10 | [10 files] | [Edited Nov 27, 2026]
 commit | 91e38ca1f82f5097 | 26 | 70 | 8.486575 | 23.226129 | 0.020274 | 9.580645 | -8791012725392054681 | 0.440871 | Oct 19, 2026 | edited 9 files | committed 2 months ago
-commit | 1ed4f236fe82ae4b | -4 | -178 | 8.420822 | 29.867385 | 0.017534 | 9.903226 | -6695454362422992923 | 0.662246 | Oct 29, 2026 | edited 15 files | committed 2 months ago
-commit | 1ce2f9aff27426e5 | 32 | -132 | 8.348493 | 10.000000 | 0.014521 | 10.266667 | -3547839589566869669 | 0.000000 | Nov 9, 2026 | edited 1 file | committed 1 month ago
-commit | 6d2f24ad7a55623b | -28 | -10 | 8.348493 | 19.067424 | 0.014521 | 10.266667 | -4526134479018964413 | 0.302247 | Nov 9, 2026 | edited 6 files | committed 1 month ago
+commit | 1ed4f236fe82ae4b | -16 | -162 | 8.420822 | 29.867385 | 0.017534 | 9.903226 | -6695454362422992923 | 0.662246 | Oct 29, 2026 | edited 15 files | committed 2 months ago
+commit | 1ce2f9aff27426e5 | -10 | -142 | 8.348493 | 10.000000 | 0.014521 | 10.266667 | -3547839589566869669 | 0.000000 | Nov 9, 2026 | edited 1 file | committed 1 month ago
+commit | 6d2f24ad7a55623b | -58 | 28 | 8.348493 | 19.067424 | 0.014521 | 10.266667 | -4526134479018964413 | 0.302247 | Nov 9, 2026 | edited 6 files | committed 1 month ago
 commit | b0c90d89702b23e7 | -2 | 74 | 8.315616 | 26.773871 | 0.013151 | 10.433333 | 5860394100580038908 | 0.559129 | Nov 14, 2026 | edited 12 files | committed 1 month ago
-commit | 9addaebe85a34e6c | -48 | -152 | 8.295890 | 32.609892 | 0.012329 | 10.533333 | -346560894453068349 | 0.753663 | Nov 17, 2026 | edited 18 files | committed 1 month ago
-commit | 8d61b2cdc05a1042 | -16 | -150 | 8.269589 | 27.849585 | 0.011233 | 10.666667 | -717227198082421259 | 0.594986 | Nov 21, 2026 | edited 13 files | committed 1 month ago
-commit | 50a99be62ca7cbcb | 20 | -152 | 8.223562 | 34.279491 | 0.009315 | 10.900000 | 4328392166930144377 | 0.809316 | Nov 28, 2026 | edited 20 files | committed 1 month ago
+commit | 9addaebe85a34e6c | 18 | -152 | 8.295890 | 32.609892 | 0.012329 | 10.533333 | -346560894453068349 | 0.753663 | Nov 17, 2026 | edited 18 files | committed 1 month ago
+commit | 8d61b2cdc05a1042 | -52 | -82 | 8.269589 | 27.849585 | 0.011233 | 10.666667 | -717227198082421259 | 0.594986 | Nov 21, 2026 | edited 13 files | committed 1 month ago
+commit | 50a99be62ca7cbcb | -60 | -18 | 8.223562 | 34.279491 | 0.009315 | 10.900000 | 4328392166930144377 | 0.809316 | Nov 28, 2026 | edited 20 files | committed 1 month ago
 commit | e11e120b3dbbca83 | 48 | -70 | 8.190685 | 25.648106 | 0.007945 | 11.064516 | 3854131341126980804 | 0.521604 | Dec 3, 2026 | edited 11 files | committed 29 days ago
 commit | cd785589c5065118 | 52 | 26 | 8.131507 | 40.000000 | 0.005479 | 11.354839 | -2563320154385950171 | 1.000000 | Dec 12, 2026 | edited 28 files | committed 20 days ago
 commit | 020fb8da369d13c4 | -42 | 52 | 8.118356 | 35.072991 | 0.004932 | 11.419355 | 2702864858899244435 | 0.835766 | Dec 14, 2026 | edited 21 files | committed 18 days ago
@@ -46,11 +46,11 @@ commit | 31d4494dec013888 | 14 | 42 | 8.105205 | 23.226129 | 0.004384 | 11.48387
 commit | 8133c58af13dffe7 | 28 | 0 | 8.059178 | 26.773871 | 0.002466 | 11.709677 | 6313813768180769545 | 0.559129 | Dec 23, 2026 | edited 12 files | committed 9 days ago
 commit | 9eb16c871e590b90 | -32 | 18 | 8.026301 | 33.459087 | 0.001096 | 11.870968 | 4295624089327157583 | 0.781970 | Dec 28, 2026 | edited 19 files | committed 4 days ago
 commit | bb320213529c7516 | -12 | 42 | 8.026301 | 24.467405 | 0.001096 | 11.870968 | 3332903179826416244 | 0.482247 | Dec 28, 2026 | edited 10 files | committed 4 days ago
-person | Margaret | 480 | 64 | 1.000000 | 11
-person | Grace | 300 | 25 | 0.465171 | 1
-person | Linus | 300 | 25 | 0.465171 | 2
-person | Ada | 180 | 9 | 0.000000 | 3
-person | Zoë | 166 | null | 0.500000 | 4
+person | Margaret | 480 | 64 | 1.000000 | 0.750000 | 11
+person | Grace | 300 | 25 | 0.465171 | 0.562810 | 1
+person | Linus | 300 | 25 | 0.465171 | 0.562810 | 2
+person | Ada | 180 | 9 | 0.000000 | 0.400000 | 3
+person | Zoë | 166 | null | 0.500000 | 0.575000 | 4
 OLDEST | zero.svg
 LATEST | unmeasured.c
 MOST_EDITED | blob.TS

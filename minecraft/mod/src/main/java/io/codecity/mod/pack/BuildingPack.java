@@ -1,5 +1,6 @@
 package io.codecity.mod.pack;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.Choose;
 import io.codecity.core.pack.Grow.Span;
 import io.codecity.core.pack.Grow;
@@ -169,7 +170,8 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param part of the style it is in, from 0, just got there, to 1, about to leave it
    */
   public Optional<String> palette(long file, double part) {
-    return Choose.one(draft.palettes(part), draft::frequency, file, 2);
+    Map<String, Double> chances = draft.chances(part);
+    return Choose.one(List.copyOf(chances.keySet()), chances::get, file, 2);
   }
 
   private Palette paint(Optional<String> palette, String color, double wear) {
@@ -249,9 +251,9 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
    * @param wide from side to side, seen from its front
    * @param deep from front to back, or how high a billboard is
    * @param seed a number of its own, so it always looks the same
-   * @param tall from 0, as low as its drawings can be, to 1, as high, or null for as it is drawn
+   * @param tall from as low as its drawings can be to as high, or null for as it is drawn
    */
-  public record Ground(int wide, int deep, double wear, long seed, Double tall) {
+  public record Ground(int wide, int deep, double wear, long seed, Amount tall) {
     public Ground(int wide, int deep, double wear, long seed) {
       this(wide, deep, wear, seed, null);
     }
@@ -304,7 +306,7 @@ public record BuildingPack(Map<String, Building> buildings, PackDraft draft) {
     int low = names.stream().mapToInt(n -> buildings.get(n).high(0)).min().orElseThrow();
     int most =
         names.stream().mapToInt(n -> buildings.get(n).high(Integer.MAX_VALUE)).max().orElseThrow();
-    return (int) Math.round(low + (most - low) * g.tall);
+    return (int) Math.round(g.tall.between(low, most));
   }
 
   /** The drawing as high as this ground asks for. */

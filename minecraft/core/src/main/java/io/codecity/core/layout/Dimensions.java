@@ -2,6 +2,7 @@ package io.codecity.core.layout;
 
 import io.codecity.core.facts.Facts;
 import io.codecity.core.facts.FileFacts;
+import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.facts.Kind;
 import io.codecity.core.scan.DirNode;
 import io.codecity.core.scan.Manifest;
@@ -27,7 +28,7 @@ final class Dimensions {
   /** The size of a file's building. */
   BuildingSize of(String path) {
     FileFacts f = facts.files().get(path);
-    double width = width(f.bytes());
+    double width = width(f);
     int floors =
         switch (f.kind()) {
           case EMPTY -> 0;
@@ -36,7 +37,7 @@ final class Dimensions {
           // The web app takes a text file without lines for one of a single line.
           case FONT, DATA, TEXT ->
               f.lines() != null || web != null && f.kind() == Kind.TEXT
-                  ? floorsForLines(f.lines()) : wholeFloors(width * s.dataHeightRatio());
+                  ? floorsForLines(f) : wholeFloors(width * s.dataHeightRatio());
         };
     double h = (f.kind() == Kind.EMPTY ? s.emptySlabFloors() : floors) * s.floorHeight();
     double w = Math.round(width * s.stepsPerUnit()) / s.stepsPerUnit();
@@ -47,8 +48,8 @@ final class Dimensions {
   double streetWidth(DirNode dir) {
     if (web == null) {
       int widths = s.tiers().size();
-      double share = facts.ends().inside().share(facts.folders().get(dir.path()).inside());
-      return s.tiers().get((int) Math.min(widths - 1, widths * share)).width();
+      FolderFacts folder = facts.folders().get(dir.path());
+      return s.tiers().get(facts.amounts().street(folder).step(widths)).width();
     }
     // The web app counts folders too, and only what is right in it if the scan says no more.
     int count = dir.descendantsCount() != 0 ? dir.descendantsCount() : dir.childrenCount();
@@ -63,11 +64,10 @@ final class Dimensions {
     return (int) Math.max(s.minFloors(), Math.round(height / s.floorHeight()));
   }
 
-  private int floorsForLines(Integer fileLines) {
+  private int floorsForLines(FileFacts f) {
     if (web == null)
-      return (int)
-          Math.round(facts.ends().lines().between(s.minFloors(), s.maxFloors(), fileLines));
-    double lines = fileLines != null && fileLines > 0 ? fileLines : 1;
+      return (int) Math.round(facts.amounts().height(f).between(s.minFloors(), s.maxFloors()));
+    double lines = f.lines() != null && f.lines() > 0 ? f.lines() : 1;
     RangeStat range = web.lines();
     if (range.max() <= range.min()) return s.minFloors();
     double min = StrictMath.sqrt(range.min());
@@ -82,9 +82,9 @@ final class Dimensions {
     return (int) Math.max(s.minFloors(), floors);
   }
 
-  private double width(Long fileSize) {
-    if (web == null) return facts.ends().bytes().between(s.minWidth(), s.maxWidth(), fileSize);
-    double bytes = fileSize != null && fileSize > 0 ? fileSize : 1;
+  private double width(FileFacts f) {
+    if (web == null) return facts.amounts().width(f).between(s.minWidth(), s.maxWidth());
+    double bytes = f.bytes() != null && f.bytes() > 0 ? f.bytes() : 1;
     double min = Math.max(1, web.bytes().min());
     double max = Math.max(1, web.bytes().max());
     if (max <= min) return s.minWidth();

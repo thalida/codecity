@@ -1,4 +1,4 @@
-package io.codecity.core.settings;
+package io.codecity.core.amount;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

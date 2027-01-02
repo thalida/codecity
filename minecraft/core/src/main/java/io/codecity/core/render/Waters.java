@@ -1,6 +1,6 @@
 package io.codecity.core.render;
 
-import io.codecity.core.settings.Scale;
+import io.codecity.core.amount.Scale;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;

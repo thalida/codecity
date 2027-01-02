@@ -1,9 +1,11 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Scale;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.city.CityStreet;
 import io.codecity.core.city.FileIcons;
+import io.codecity.core.facts.Amounts;
 import io.codecity.core.facts.Eras;
 import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.FolderFacts;
@@ -42,11 +44,29 @@ import net.minecraft.world.phys.Vec3;
  * @param eras every one its packs have
  * @param sign the name over the way to somewhere else
  * @param finds what the map marks
+ * @param amounts from the smallest to the biggest of everything in the repo
  */
 public record CityIcons(
     ResourceKey<Level> world, String repo, String branch, long today, List<Icon> icons,
-    List<Street> streets, Gem gem, Timeline eras, Sign sign, List<Find> finds)
+    List<Street> streets, Gem gem, Timeline eras, Sign sign, List<Find> finds,
+    Amounts amounts)
     implements CustomPacketPayload {
+  private static final StreamCodec<ByteBuf, Scale> SCALE =
+      StreamCodec.composite(
+          ByteBufCodecs.DOUBLE, Scale::low,
+          ByteBufCodecs.DOUBLE, Scale::usual,
+          ByteBufCodecs.DOUBLE, Scale::high,
+          Scale::new);
+  static final StreamCodec<ByteBuf, Amounts> AMOUNTS =
+      StreamCodec.composite(
+          SCALE, Amounts::bytes,
+          SCALE, Amounts::lines,
+          SCALE, Amounts::inside,
+          SCALE, Amounts::beside,
+          SCALE, Amounts::changed,
+          SCALE, Amounts::commits,
+          Amounts::new);
+
   private static final StreamCodec<ByteBuf, BlockRect> BASE =
       StreamCodec.composite(
           ByteBufCodecs.VAR_INT, BlockRect::minX,
@@ -93,8 +113,7 @@ public record CityIcons(
   private static final StreamCodec<ByteBuf, Air.Drift> DRIFT =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, Air.Drift::particle,
-          ByteBufCodecs.DOUBLE, Air.Drift::fresh,
-          ByteBufCodecs.DOUBLE, Air.Drift::old,
+          ByteBufCodecs.BOOL, Air.Drift::worn,
           Air.Drift::new);
 
   private static final StreamCodec<ByteBuf, Air.Touch> TOUCH =
@@ -102,7 +121,6 @@ public record CityIcons(
           ByteBufCodecs.STRING_UTF8, Air.Touch::blocks,
           ByteBufCodecs.STRING_UTF8, Air.Touch::sound,
           ByteBufCodecs.STRING_UTF8, Air.Touch::particle,
-          ByteBufCodecs.DOUBLE, Air.Touch::loud,
           Air.Touch::new);
 
   private static final StreamCodec<ByteBuf, Air.Arrival> ARRIVAL =
@@ -112,7 +130,6 @@ public record CityIcons(
           a -> new ArrayList<>(a.notes()),
           ByteBufCodecs.DOUBLE, Air.Arrival::apart,
           ByteBufCodecs.DOUBLE, Air.Arrival::fades,
-          ByteBufCodecs.DOUBLE, Air.Arrival::loud,
           Air.Arrival::new);
 
   private static final StreamCodec<ByteBuf, Air> AIR =
@@ -326,6 +343,7 @@ public record CityIcons(
           TIMELINE, CityIcons::eras,
           Sign.CODEC, CityIcons::sign,
           ByteBufCodecs.collection(ArrayList::new, Find.CODEC), CityIcons::finds,
+          AMOUNTS, CityIcons::amounts,
           CityIcons::new);
   /** Sent in parts, and room for a few million files. */
   static final int MOST_BYTES = 1 << 27;
@@ -346,7 +364,8 @@ public record CityIcons(
         gem(drawing, sign),
         drawing.eras(),
         sign,
-        finds(level, drawing));
+        finds(level, drawing),
+        drawing.city().facts().amounts());
   }
 
   /** Which landmarks a file, a folder or a commit is, by its path or number. */

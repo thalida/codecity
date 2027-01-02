@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.AuthorColors;
 import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.FileIcons;
@@ -165,14 +166,14 @@ public final class Allays {
     return PEOPLE.get(author).commits();
   }
 
-  /** How many commits someone made, from 0 for the fewest to 1 for the most. It sets their size. */
-  static double share(String author) {
-    return forest.commits().share(commits(author));
+  /** How much of the repo someone made, which sets how big they are. */
+  static Amount amount(String author) {
+    return forest.amounts().person(commits(author));
   }
 
-  /** How many files a commit changed, from 0 for the fewest to 1 for the most. */
-  static double changed(CommitFacts commit) {
-    return forest.changed().share(commit.files());
+  /** How big a commit is, which sets how wide its tree is. */
+  static Amount canopy(CommitFacts commit) {
+    return forest.amounts().canopy(commit);
   }
 
   /** Where someone's allay is, or null while it is nowhere near. */
@@ -446,7 +447,7 @@ public final class Allays {
     }
 
     private void fly(AllayLook look, double now, double passed) {
-      AllayLook.Trail behind = look.trail(share(who));
+      AllayLook.Trail behind = look.trail(amount(who));
       trail.removeIf(l -> now - l.born >= l.lasts);
       boolean leaves = passed < GAP && behind.lasts() > 0;
       int steps = leaves ? Math.max(1, (int) Math.ceil(passed / STEP)) : 1;
@@ -611,7 +612,7 @@ public final class Allays {
   }
 
   private static double size(AllayLook look, String who) {
-    return look.size(share(who));
+    return look.size(amount(who));
   }
 
   private static void allay(
@@ -680,7 +681,7 @@ public final class Allays {
   private static void trail(
       Map<Identifier, List<Sparkle>> out, AllayLook look, double now, Flyer f, double bright,
       Vec3 eye) {
-    AllayLook.Trail trail = look.trail(share(f.who));
+    AllayLook.Trail trail = look.trail(amount(f.who));
     boolean looked = f.flight.tree().equals(FileCard.lookedAt());
     for (Left l : f.trail) {
       double age = Math.clamp((now - l.born) / l.lasts, 0, 1);
@@ -701,14 +702,15 @@ public final class Allays {
       Nearest<CityForest.Standing> tree, double bright, Path path, Vec3 eye) {
     int hue = PEOPLE.get(path.who).hue();
     Flyer flyer = FLYERS.get(path.who);
-    for (int i = 0; i < look.left(); i++) {
-      double turns = now / look.stay() + path.phase + (double) i / look.left();
+    int many = look.around(amount(path.who));
+    for (int i = 0; i < many; i++) {
+      double turns = now / look.stay() + path.phase + (double) i / many;
       long turn = (long) Math.floor(turns);
       double age = turns - turn;
       double born = now - age * look.stay();
       if (!look.stays(i) && (flyer == null || !flyer.was(tree.what(), born))) continue;
       long own = tree.what().tree().seed() * 31 + path.who.hashCode();
-      SplittableRandom luck = new SplittableRandom(own * 31 + turn * look.left() + i);
+      SplittableRandom luck = new SplittableRandom(own * 31 + turn * many + i);
       Place on = path.spiral.on(luck.nextDouble(), luck.nextDouble(2 * Math.PI));
       double up = look.drift() * age;
       int near = (int) Math.round(look.hues() * (2 * luck.nextDouble() - 1));
@@ -733,7 +735,7 @@ public final class Allays {
     if (clear == 0) return;
     float half = (float) (big * look.grows(away) * (1 - age / 2) / 2);
     int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
-    int step = Math.min(GLITTER.size() - 1, (int) (age * GLITTER.size()));
+    int step = new Amount(age).step(GLITTER.size());
     Identifier picture = look.shapes() ? SHAPES : GLITTER.get(step);
     out.computeIfAbsent(picture, k -> new ArrayList<>())
         .add(new Sparkle(at, half, ARGB.color(clear, own), look.shapes() ? shape(who) : WHOLE));

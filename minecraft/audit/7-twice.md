@@ -6,18 +6,18 @@ Read across all files, not against CITY.md. 36 findings, the biggest wins first.
 
 **What SYSTEM.md lists as shared, and what it is today**
 
-| Shared part                | Exists                          | Who goes around it                                                                                                                                             |
-| -------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Scale                      | yes                             | the web app's sizing is still beside it, unused (12). Turning a share into a step is done 13 times (13). The map's zoom has a log scale of its own, twice (20) |
-| Wear                       | yes                             | the map has its own "what a ruin keeps" (6)                                                                                                                    |
-| Nearest                    | yes                             | bats, landmarks (4). Fading by distance is done again in 4 more places (5)                                                                                     |
-| What each thing stands for | partly                          | the picking of a street's era, gate and wear is worked out 3 times per city (2)                                                                                |
-| Placing                    | no                              | 7 ways (7)                                                                                                                                                     |
-| Patches                    | partly (`Shape.wave`, `Drifts`) | 3 more kinds of patch, and the numbers of the noises are kept apart by hand (8)                                                                                |
-| Names                      | partly (`FloatingLabel`)        | each name still works out its own size (3)                                                                                                                     |
-| Coming and going           | no                              | 13 ways (1)                                                                                                                                                    |
-| Who wins                   | no                              | 2 orders, and 7 answers to "which street is this" (9)                                                                                                          |
-| Sky                        | partly                          | nothing found twice in Java. I did not read the shader files                                                                                                   |
+| Shared part                | Exists                          | Who goes around it                                                                                          |
+| -------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Scale                      | yes                             | the web app's sizing is still beside it, unused (12). The map's zoom has a log scale of its own, twice (20) |
+| Wear                       | yes                             | the map has its own "what a ruin keeps" (6)                                                                 |
+| Nearest                    | yes                             | bats, landmarks (4). Fading by distance is done again in 4 more places (5)                                  |
+| What each thing stands for | partly                          | the picking of a street's era, gate and wear is worked out 3 times per city (2)                             |
+| Placing                    | no                              | 7 ways (7)                                                                                                  |
+| Patches                    | partly (`Shape.wave`, `Drifts`) | 3 more kinds of patch, and the numbers of the noises are kept apart by hand (8)                             |
+| Names                      | partly (`FloatingLabel`)        | each name still works out its own size (3)                                                                  |
+| Coming and going           | no                              | 13 ways (1)                                                                                                 |
+| Who wins                   | no                              | 2 orders, and 7 answers to "which street is this" (9)                                                       |
+| Sky                        | partly                          | nothing found twice in Java. I did not read the shader files                                                |
 
 ## Part 1. The big ones
 
@@ -148,14 +148,6 @@ Each has its own codec for a rectangle: `BASE` with short numbers (`CityIcons.ja
 
 `C:layout/Dimensions.java:39-47,63-75,80-90` do it the web app's way when `repo()` is null. The only caller in the game is `C:city/CityFactory.java:49`, which always sets it. Only tests use the rest (`SettingsLoader.layoutDefaults`, `LayoutParityTest`, `DimensionsTest`).
 With it go `LayoutSettings.Tier.minDescendants`, `fullHeightLines`, `fullWidthKb`, `RangeStat`, `Manifest.lines` and `bytes`, their part of `ManifestParser`, `clamp01`, and `min_descendants` in `settings.json`. The tip of "Street widths" in the editor still explains streets by it ("per descendant-count tier"), which is no longer true.
-
-### 13. From a share to one of several: 13 times
-
-"How far along, so which of these": `C:layout/Dimensions.java:41`, `C:render/CityRenderer.java:394,419`, `C:render/Island.java:319,331,362`, `C:settings/TreeLook.java:83`, `C:pack/Palette.java:173`, `M:Allays.java:740`, `M:FileCard.java:529,530,559`, `C:city/WearWords.java:38`.
-
-**Visible in one place:** the three words for how wide a tree is and how big an allay is split the scale in equal thirds (`529`, `559`), one by `size - 0.01` and the other by a limit. How grown a tree is keeps its last word for exactly 100% (`530`), which its comment says is intended.
-
-**One piece.** `C:settings/Steps.java`: `in(list, share)`. Used by all but the last.
 
 ### 14. Mixing colors: 5 versions
 

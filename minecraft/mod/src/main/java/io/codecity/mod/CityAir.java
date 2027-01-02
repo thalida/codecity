@@ -82,7 +82,7 @@ public final class CityAir {
 
   /** Of the fog, and of the sky down where the city ends. */
   static Vector3fc color() {
-    double pale = SettingsLoader.streetFogPaleness() * Math.min(1, 2 * CityLife.fog());
+    double pale = SettingsLoader.streetFogPaleness() * CityLife.fog();
     int city = ARGB.opaque(SettingsLoader.worldFog().color());
     Vector3f night = ARGB.vector3fFromRGB24(ARGB.srgbLerp((float) pale, city, 0xFFFFFFFF));
     // Blended like the sky itself, so no stripe shows where the two meet.

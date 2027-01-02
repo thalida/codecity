@@ -26,11 +26,18 @@ class ReliefTest {
   }
 
   @Test
-  void knowsHowHighItsHillsUsuallyAre() {
+  void hillsAndDipsAreMeasuredApart() {
     BlockRect area = new BlockRect(0, 0, 800, 800);
-    assertEquals(0, Relief.of(area, (cx, cz) -> (x, z) -> 0).usual());
-    // Level ground doesn't make the hills any lower.
-    assertEquals(6, Relief.of(area, (cx, cz) -> (x, z) -> x < 600 ? 0 : z < 400 ? 6 : -6).usual());
+    Rises level = Relief.of(area, (cx, cz) -> (x, z) -> 0).rises();
+    assertEquals(0, level.hill(0).share());
+    assertEquals(0, level.dip(0).share());
+    Rises r =
+        Relief.of(area, (cx, cz) -> (x, z) -> x < 600 ? 0 : z < 400 ? 1 + z / 50 : -1 - z / 200)
+            .rises();
+    assertEquals(1, r.hill(8).share());
+    assertEquals(1, r.dip(-5).share());
+    assertEquals(0, r.dip(8).share());
+    assertTrue(r.hill(5).share() > r.hill(3).share());
   }
 
   @Test

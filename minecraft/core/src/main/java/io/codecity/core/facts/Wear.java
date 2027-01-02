@@ -1,6 +1,6 @@
 package io.codecity.core.facts;
 
-import io.codecity.core.settings.Aging;
+import io.codecity.core.amount.Aging;
 import java.util.List;
 
 /**

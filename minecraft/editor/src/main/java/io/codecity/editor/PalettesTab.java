@@ -18,9 +18,11 @@ final class PalettesTab extends EditorScreen.Tab {
   private static final int CELL = 24;
   private static final int NAMES = 100;
   private static final Map<Stage, String> SAYS =
-      Map.of(Stage.NEW, "New", Stage.WORN, "Worn", Stage.GONE, "Gone");
+      Map.of(Stage.NEW, "New", Stage.WORN, "Worn", Stage.GROWN, "Grown over", Stage.GONE, "Gone");
   private static final Map<Stage, String> WHEN =
-      Map.of(Stage.NEW, "empty: as drawn", Stage.WORN, "what it wears into", Stage.GONE, "what is left");
+      Map.of(
+          Stage.NEW, "empty: as drawn", Stage.WORN, "what it wears into", Stage.GROWN, "with moss",
+          Stage.GONE, "what is left");
   private static final Map<Rows, String> PAGES = new LinkedHashMap<>();
 
   static {
@@ -272,14 +274,15 @@ final class PalettesTab extends EditorScreen.Tab {
             edit(n -> n.setPatch(in, c.row, to));
           });
       y = ui.lines(
-          "1 is each on its own. 0 is all alike, each block in turn. Empty goes by the palette.",
+          "1 is each on its own. Empty goes by the palette.",
           x, y + 22, w, Look.HINT) + 8;
       boolean goes = d.all(in, c.rows, c.row);
       ui.button(
           "All of it goes", x, y, w, goes ? Ui.Style.ON : Ui.Style.PLAIN,
           () -> edit(n -> n.setAll(in, c.rows, c.row, !goes)));
       y = ui.lines(
-          "For lights and such: none of it is left on a ruin. Else only as much goes as ruins lose.",
+          "None of it is left on a ruin. Else only as much goes as ruins lose. Where all its blocks"
+              + " shine, it gets darker from one to the next.",
           x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {

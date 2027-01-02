@@ -1,18 +1,20 @@
 package io.codecity.core.pack;
 
+import io.codecity.core.amount.Turns;
 import io.codecity.core.city.BuildingColors;
-import io.codecity.core.city.ColorStep;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import io.codecity.core.pack.PackDraft.Stage;
 import io.codecity.core.settings.SettingsLoader;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 
 /** What the labels on one building turn into: one palette, for one file's color and wear. */
 public final class Palette {
@@ -27,19 +29,70 @@ public final class Palette {
   /**
    * What one label is made of as it goes from new to worn to gone.
    *
+   * @param grown what moss and cobwebs make of it, or nothing where none gather
    * @param gone what is left where a worn one fell, or nothing if it never does
    * @param all whether all of it is gone in the end, as with lights, and not only so much
    */
-  private record Look(List<Choice> fresh, List<Choice> worn, List<Choice> gone, boolean all) {}
+  private record Look(
+      List<Choice> fresh, List<Choice> worn, List<Choice> grown, List<Choice> gone,
+      boolean all) {
+    private static final Look NONE = new Look(List.of(), List.of(), List.of(), List.of(), false);
+
+    private boolean comesWithAge() {
+      return fresh.stream().anyMatch(c -> c.block().equals(AIR));
+    }
+
+    /** Whether it falls like a wall does, so that only as much of it goes as a ruin loses. */
+    private boolean falls() {
+      return !gone.isEmpty() && !all && !comesWithAge();
+    }
+
+    /** Whether all it can be shines, so that it dims as it wears and never goes out. */
+    private boolean dims(ToIntFunction<String> light) {
+      return !all && !worn.isEmpty()
+          && Stream.concat(fresh.stream(), worn.stream())
+              .allMatch(c -> light.applyAsInt(c.block()) > 0);
+    }
+  }
+
+  /**
+   * One block of a building or a street with a label.
+   *
+   * @param damp whether rain or damp gets to it first, as under a ledge or along the ground
+   * @param part which part of it, as each loses its own share
+   */
+  public record Spot(String label, int x, int y, int z, boolean damp, Part part) {}
+
+  /** A street is three things that wear side by side. A building is all in what stands. */
+  public enum Part {
+    PAVING,
+    GATE,
+    STANDS
+  }
+
+  /** Blocks that change together, and how many of them it has. */
+  private static final class Patch {
+    private final long id;
+    private int many;
+    private int damp;
+
+    private Patch(long id) {
+      this.id = id;
+    }
+  }
+
+  /** Who waits in one line: all that can fall, all that only wears, or one label on its own. */
+  private record Line(String label, boolean falls, Part part) {}
 
   private final Map<String, Look> rows = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
   /** How worn it is, from 0 to 1. */
   private final double worn;
-  private final double lead = SettingsLoader.wearLead();
   /** How far along falling is: it starts where something counts as worn, and ends at a full ruin. */
   private final double falling;
   private final int patch;
+  /** Whether any of what can fall does. */
+  private final boolean breaks;
 
   /**
    * @param wear from 0, new, to 1, a full ruin
@@ -52,20 +105,22 @@ public final class Palette {
     if (rows.containsKey(LIGHT)) read(pack, name, Rows.LIGHTS, color, LIGHT);
   }
 
-  private Palette(double wear, int patch) {
+  private Palette(double wear, int patch, boolean breaks) {
     this.worn = Math.clamp(wear, 0, 1);
     double from = WearWords.WORN.from();
     this.falling = Math.clamp((wear - from) / (1 - from), 0, 1);
     this.patch = patch;
+    this.breaks = breaks;
   }
 
   private Palette(String color, double wear, int patch) {
-    this(wear, patch);
+    this(wear, patch, true);
     rows.put(
         WALL,
         new Look(
-            List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.VIVID), 100)),
-            List.of(new Choice(BuildingColors.ofFamily(color, ColorStep.FADED), 100)), List.of(), false));
+            List.of(new Choice(BuildingColors.vivid(color), 100)),
+            List.of(new Choice(BuildingColors.faded(color), 100)), List.of(),
+            List.of(), false));
   }
 
   /** Only the file's color, for a pack without palettes. */
@@ -75,7 +130,7 @@ public final class Palette {
 
   /** For what belongs to no single file, such as a street, so has no file color. */
   public static Palette uncolored(PackDraft pack, Optional<String> name, double wear) {
-    Palette p = new Palette(wear, name.map(pack::patch).orElse(1));
+    Palette p = new Palette(wear, name.map(pack::patch).orElse(1), true);
     name.ifPresent(n -> p.labels(pack, n));
     return p;
   }
@@ -90,24 +145,24 @@ public final class Palette {
   /** What the pack leaves out stays as it is: a wall keeps its hue, and the rest never changes. */
   private void read(PackDraft pack, String name, Rows kind, String row, String label) {
     if (!pack.rows(name, kind).contains(row)) return;
-    Look plain = rows.getOrDefault(label, new Look(List.of(), List.of(), List.of(), false));
+    Look plain = rows.getOrDefault(label, Look.NONE);
     List<Choice> fresh = pack.blocks(name, kind, row, Stage.NEW);
     List<Choice> worn = pack.blocks(name, kind, row, Stage.WORN);
+    List<Choice> grown = pack.blocks(name, kind, row, Stage.GROWN);
     List<Choice> gone = pack.blocks(name, kind, row, Stage.GONE);
     rows.put(
         label,
         new Look(
             fresh.isEmpty() ? plain.fresh : fresh, worn.isEmpty() ? plain.worn : worn,
-            gone.isEmpty() ? plain.gone : gone, plain.all || pack.all(name, kind, row)));
+            grown.isEmpty() ? plain.grown : grown, gone.isEmpty() ? plain.gone : gone,
+            plain.all || pack.all(name, kind, row)));
   }
 
   /** The same without anything falling out, for the parts something else still rests on. */
   public Palette unbroken() {
-    Palette out = new Palette(worn, patch);
+    Palette out = new Palette(worn, patch, false);
     out.patches.putAll(patches);
-    rows.forEach(
-        (label, l) ->
-            out.rows.put(label, l.all ? l : new Look(l.fresh, l.worn, List.of(), false)));
+    out.rows.putAll(rows);
     return out;
   }
 
@@ -119,82 +174,115 @@ public final class Palette {
   /** Whether a new building can go without it, because it gathers there with age. */
   public boolean comesWithAge(String label) {
     Look look = rows.get(label);
-    return look != null && look.fresh.stream().anyMatch(c -> c.block().equals(AIR));
+    return look != null && look.comesWithAge();
   }
 
-  /** How many blocks of a label change together, if it says so itself. */
-  public Optional<Integer> ownPatch(String label) {
-    return Optional.ofNullable(patches.get(label));
+  /** About how many blocks across of a label change together. */
+  public int patch(String label) {
+    return patches.getOrDefault(label, patch);
   }
 
   /**
-   * The block for one spot of a file's building, or empty if this palette doesn't say. The same spot
-   * always gives the same block. It is new, then worn, then gone, together with its patch.
+   * What each of these blocks is made of, or nothing where this palette doesn't say. How worn it all
+   * is says how many have changed by now, and damp places only go first.
    *
-   * @param exposed whether rain or damp gets to it first, as under a ledge or along the ground
+   * @param spots all of one building or street, by what stands for each
+   * @param light how bright the game's blocks shine, by their name
    */
-  public Optional<String> block(
-      String label, long file, int x, int y, int z, boolean exposed) {
-    return block(label, file, x, y, z, turn(label, file, x, y, z, exposed));
+  public <K> Map<K, String> paint(
+      Map<K, Spot> spots, long file, ToIntFunction<String> light) {
+    Map<String, Boolean> lamps = new HashMap<>();
+    rows.forEach((label, look) -> lamps.put(label, look.dims(light)));
+    Map<Line, Map<Long, Patch>> lines = new LinkedHashMap<>();
+    Map<K, Patch> of = new HashMap<>();
+    Map<K, Patch> under = new HashMap<>();
+    spots.forEach(
+        (k, s) -> {
+          Look look = rows.get(s.label);
+          if (look == null) return;
+          long id = patchAt(patch(s.label), file, s.x, s.y, s.z);
+          of.put(k, join(lines, line(s, look), id, s));
+          if (!look.grown.isEmpty())
+            under.put(k, join(lines, new Line("over " + s.label, false, s.part), id, s));
+        });
+    double lead = SettingsLoader.wearLead();
+    Map<Patch, Double> turns = new IdentityHashMap<>();
+    for (Map<Long, Patch> line : lines.values())
+      turns.putAll(
+          Turns.of(
+              line.values(), p -> part(p.id, 1) - lead * p.damp / p.many, p -> p.many,
+              p -> part(p.id, 6)));
+    double grown = SettingsLoader.grown() * worn;
+    Map<K, String> out = new HashMap<>();
+    of.forEach(
+        (k, p) -> {
+          String label = spots.get(k).label;
+          Look look = rows.get(label);
+          double turn = turns.get(p);
+          Optional<String> block;
+          if (!fell(look, turn) && under.containsKey(k) && turns.get(under.get(k)) < grown)
+            block = block(look.grown, turn, p.id);
+          else if (!fell(look, turn) && lamps.get(label))
+            block = pick(look.fresh, part(p.id, 2)).map(b -> dimmed(look, b, p.id, light));
+          else block = block(stage(look, turn), turn, p.id);
+          block.ifPresent(b -> out.put(k, b));
+        });
+    return out;
   }
 
-  public Optional<String> block(String label, long file, int x, int y, int z, Turn turn) {
-    Look look = rows.get(label);
-    if (look == null) return Optional.empty();
-    int size = patches.getOrDefault(label, patch);
-    long spot = patchAt(size == PackDraft.WHOLE ? 1 : size, file, x, y, z);
-    Optional<String> now =
-        size == PackDraft.WHOLE ? inTurn(look) : pick(stage(look, turn), part(spot, 2));
-    return now.flatMap(
-        b ->
-            b.equals(WALL) && !label.equals(WALL)
-                ? block(WALL, file, x, y, z, turn)
-                : Optional.of(b));
-  }
-
-  private List<Choice> stage(Look look, Turn turn) {
-    double much = look.all ? 1 : SettingsLoader.ruined();
-    if (!look.gone.isEmpty() && turn.hasCome(much * falling)) return look.gone;
-    return turn.hasCome(worn) && !look.worn.isEmpty() ? look.worn : look.fresh;
-  }
-
-  /** All of a building alike: one look after another, each for as long as the others. */
-  private Optional<String> inTurn(Look look) {
-    List<List<Choice>> looks = new ArrayList<>(List.of(look.fresh, look.worn));
-    if (look.all) looks.add(look.gone);
-    looks.removeIf(List::isEmpty);
-    if (looks.isEmpty()) return Optional.empty();
-    double at = looks.size() * worn;
-    int in = Math.min(looks.size() - 1, (int) at);
-    List<Choice> now = looks.get(in);
-    return pick(now, at - in).or(() -> Optional.of(now.getLast().block()));
-  }
-
-  /** When a spot changes, together with its patch. */
-  public Turn turn(String label, long file, int x, int y, int z, boolean exposed) {
-    int size = patches.getOrDefault(label, patch);
-    double own = size == PackDraft.WHOLE ? 0 : part(patchAt(size, file, x, y, z), 1);
+  private static Patch join(Map<Line, Map<Long, Patch>> lines, Line line, long id, Spot s) {
+    Patch p =
+        lines.computeIfAbsent(line, l -> new LinkedHashMap<>()).computeIfAbsent(id, Patch::new);
+    p.many++;
     // Every window goes by how worn the building is, and none sooner for being damp.
-    return new Turn(own, label.equals(LIGHT) ? 1 : exposed ? 1 / (1 + lead) : 1 + lead);
+    if (s.damp && !s.label.equals(LIGHT)) p.damp++;
+    return p;
+  }
+
+  private static Line line(Spot s, Look look) {
+    boolean own = look.all || look.comesWithAge();
+    return new Line(own ? s.label : "", look.falls(), s.part);
+  }
+
+  private Optional<String> block(List<Choice> from, double turn, long patch) {
+    return pick(from, part(patch, 2))
+        .flatMap(
+            b -> {
+              Look wall = rows.get(WALL);
+              List<Choice> now = wall == null ? List.of() : stage(wall, turn);
+              return !b.equals(WALL) || now == from
+                  ? Optional.of(b) : pick(now, part(patch, 2));
+            });
+  }
+
+  private boolean fell(Look look, double turn) {
+    double gone = look.all ? falling : breaks ? SettingsLoader.ruined() * falling : 0;
+    return !look.gone.isEmpty() && turn < gone;
+  }
+
+  private List<Choice> stage(Look look, double turn) {
+    if (fell(look, turn)) return look.gone;
+    return turn < worn && !look.worn.isEmpty() ? look.worn : look.fresh;
   }
 
   /**
-   * When a spot changes, all the way from new to gone.
-   *
-   * @param at from 0 for at the first bit of wear to 1 for last of all
-   * @param pace below 1 for one that is ahead of the rest, as where it's damp, and over 1 for one
-   *     that is behind
+   * A lamp keeps as much of its light as a ruin keeps of anything. Between two blocks, one brighter
+   * than that and one darker, as many lamps get each as it takes.
    */
-  public record Turn(double at, double pace) implements Comparable<Turn> {
-    /** @param share of all spots whose turn is to have come, from 0 to 1 */
-    private boolean hasCome(double share) {
-      return at < Math.pow(share, pace);
+  private String dimmed(Look look, String bright, long patch, ToIntFunction<String> light) {
+    double wanted = light.applyAsInt(bright) * WearWords.left(worn);
+    String over = bright;
+    String under = null;
+    for (Choice c : look.worn) {
+      int has = light.applyAsInt(c.block());
+      if (has >= wanted && has < light.applyAsInt(over)) over = c.block();
+      if (has < wanted && (under == null || has > light.applyAsInt(under))) under = c.block();
     }
-
-    @Override
-    public int compareTo(Turn other) {
-      return Comparator.comparingDouble(Turn::pace).thenComparingDouble(Turn::at).compare(this, other);
-    }
+    if (under == null) return over;
+    int most = light.applyAsInt(over);
+    boolean darker =
+        part(patch, 7) < (most - wanted) / (most - light.applyAsInt(under));
+    return darker ? under : over;
   }
 
   /** @param which from 0 up to 1 */

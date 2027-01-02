@@ -53,7 +53,7 @@ class CityStoreTest {
   private static Facts named(Facts f, String name) {
     return new Facts(
         name, f.now(), f.styles(), f.files(), f.folders(), f.commits(), f.people(),
-        f.landmarks(), f.ends());
+        f.landmarks(), f.amounts());
   }
 
   @Test

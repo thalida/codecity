@@ -1,5 +1,6 @@
 package io.codecity.core.render;
 
+import io.codecity.core.amount.Amount;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -76,8 +77,6 @@ public final class Island {
   private static final int GIANT = 24;
   /** How much longer than wide a crystal is, from its middle. */
   private static final double SLIM = 4.5;
-  /** From which share of the deepest rock on every place for crystals has some. */
-  private static final double CRYSTALS_ALL = 0.95;
   /** One place in every square this big can have some gems, which are only deep in the rock. */
   private static final int VEIN = 15;
   private static final double SMALLEST_VEIN = 2.5;
@@ -268,7 +267,7 @@ public final class Island {
     int depth = depth(x, z);
     int crystal = crystal(x, z, depth);
     double garden = crystal > 0 ? 0 : garden(x, z);
-    int more = crystal > 0 ? crystal : (int) Math.round(look.thick() * Math.sqrt(garden));
+    int more = crystal > 0 ? crystal : (int) Math.round(look.thick() * garden);
     int bottom = Math.max(LOWEST, rock(x, top, z, depth) - more);
     int rock = bottom + more;
     int soil = top - Math.clamp((top - rock) / ROCKY, 1, earth);
@@ -343,7 +342,7 @@ public final class Island {
           case WOODS -> look.ground().woods();
         };
     double at = (1 + shape.wave(PATCHES, CRAG, x + 0.8 * y, z - 0.6 * y)) / 2;
-    return of.get(Math.clamp((int) (at * of.size()), 0, of.size() - 1));
+    return of.get(new Amount(at).step(of.size()));
   }
 
   /** Layers of earth and then rock, each a little uneven, with thin seams in them. */
@@ -354,9 +353,7 @@ public final class Island {
         -y / deepest + SWAY * shape.wave(SEAM, 5 * CRAG, x, z)
             + CLUMPS * shape.wave(PATCHES, CRAG, x + 0.8 * y, z - 0.6 * y);
     int layer =
-        Math.clamp(
-            (int) (Math.pow(Math.max(0, at), look.ground().rocky()) * layers.size()), 0,
-            layers.size() - 1);
+        new Amount(Math.pow(Math.max(0, at), look.ground().rocky())).step(layers.size());
     double thick = deepest / layers.size();
     double in = at * deepest / (thick / Math.ceil(thick / SEAMS));
     boolean seam =
@@ -385,8 +382,7 @@ public final class Island {
     double deep = depth((int) atX, (int) atZ) / deepest;
     double from = look.ground().gemsFrom();
     double rare = Math.clamp((deep - from) / (1 - from), 0, 1);
-    double which = Math.pow(random.nextDouble(), 1.3) * (0.4 + 0.6 * rare);
-    String gem = gems.get(Math.min(gems.size() - 1, (int) (which * gems.size())));
+    String gem = gems.get(new Amount(random.nextDouble() * rare).step(gems.size()));
     int high = (int) Math.ceil(size - away) + 1;
     Arrays.fill(blocks, 0, Math.clamp(soil, 0, high), gem);
     return x == (int) Math.floor(atX) && z == (int) Math.floor(atZ);
@@ -465,7 +461,7 @@ public final class Island {
     double z = (row + random.nextDouble()) * CLUSTER;
     double deep = depth((int) x, (int) z) / deepest;
     double from = look.crystalsFrom();
-    double fits = Math.clamp((deep - from) / (CRYSTALS_ALL - from), 0, 1);
+    double fits = Math.clamp((deep - from) / (1 - from), 0, 1);
     if (chance >= look.crystals() * fits) return List.of();
     double tall = random.nextDouble((SHORTEST + longest) / 2, longest);
     List<Crystal> out = new ArrayList<>(List.of(new Crystal(x, z, tall)));

@@ -50,13 +50,13 @@ file | src/f2.c | BlockRect[minX=-40, minZ=-219, maxX=-30, maxZ=-209] | 96 | lig
  | null | 3 | 0.500000 | 0 | 0.875000 | edit weeks unknown | 0.250000 | A little worn | 25% | last edit unknown
  | [923 lines, 2.1 KB] | Created Dec 18, 2019
 file | src/f3.c | BlockRect[minX=-52, minZ=-219, maxX=-41, maxZ=-208] | 56 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
+ | 12 | 4 | 0.500000 | 0 | 1.000000 | edited across 12+ weeks | 0.066958 | Fresh | 6% | no edits for 7 months
  | [461 lines, 2.8 KB] | Edited May 2, 2026
 file | src/f4.TS | BlockRect[minX=-67, minZ=-249, maxX=-42, maxZ=-224] | 116 | light_blue | typescript | false | NONE | 1.000000
  | 9 | 3 | 0.583333 | 3 | 0.895833 | edited across 9 weeks | 0.026132 | Fresh | 2% | no edits for 1 day
  | [1,222 lines, size unknown] | Edited Dec 31, 2026
 file | src-old/f0.c | BlockRect[minX=10, minZ=-231, maxX=33, maxZ=-208] | 116 | light_blue | c | false | NONE | 1.000000
- | 12 | 4 | 0.000000 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
+ | 12 | 4 | 0.500000 | 0 | 1.000000 | edited across 12+ weeks | 0.021478 | Fresh | 2% | no edits for 2 months
  | [1,194 lines, 11.5 KB] | Edited Oct 15, 2026
 file | src-old/f1.c | BlockRect[minX=10, minZ=-248, maxX=22, maxZ=-236] | 88 | light_blue | c | false | NONE | 1.000000
  | 8 | 3 | 0.416667 | 4 | 0.854167 | edited across 8 weeks | 0.192434 | A little worn | 19% | no edits for 1 year
@@ -111,33 +111,33 @@ folder | Src2 | Src2 | BlockRect[minX=-109, minZ=-300, maxX=0, maxZ=-295] | 1 | 
  | 5 | [5 files] | [Edited Dec 26, 2026]
 commit | ccd5e2648a4c14cd | -76 | -234 | 8.874521 | 13.959671 | 0.036438 | 7.645161 | 6095036050337764223 | 0.131989 | Aug 21, 2026 | edited 2 files | committed 4 months ago
 commit | 6c4dd35935bf3811 | -66 | -210 | 8.821918 | 15.716247 | 0.034247 | 7.903226 | 6481120253246657410 | 0.190542 | Aug 29, 2026 | edited 3 files | committed 4 months ago
-commit | 6e3cb6f92188b031 | 116 | -204 | 8.815342 | 26.429618 | 0.033973 | 7.935484 | 930449083379887832 | 0.547654 | Aug 30, 2026 | edited 11 files | committed 4 months ago
-commit | 469c63a264ee8515 | -40 | 84 | 8.756164 | 32.145865 | 0.031507 | 8.233333 | 4138506991789964672 | 0.738196 | Sep 8, 2026 | edited 17 files | committed 3 months ago
-commit | 6f5faeb3b07d7e42 | 74 | -276 | 8.723288 | 26.429618 | 0.030137 | 8.400000 | -2571269496302753628 | 0.547654 | Sep 13, 2026 | edited 11 files | committed 3 months ago
+commit | 6e3cb6f92188b031 | 114 | -220 | 8.815342 | 26.429618 | 0.033973 | 7.935484 | 930449083379887832 | 0.547654 | Aug 30, 2026 | edited 11 files | committed 4 months ago
+commit | 469c63a264ee8515 | -58 | 18 | 8.756164 | 32.145865 | 0.031507 | 8.233333 | 4138506991789964672 | 0.738196 | Sep 8, 2026 | edited 17 files | committed 3 months ago
+commit | 6f5faeb3b07d7e42 | 88 | -202 | 8.723288 | 26.429618 | 0.030137 | 8.400000 | -2571269496302753628 | 0.547654 | Sep 13, 2026 | edited 11 files | committed 3 months ago
 commit | ba6469724e781c15 | 22 | -366 | 8.664110 | 22.954687 | 0.027671 | 8.700000 | 3904809208077923562 | 0.431823 | Sep 22, 2026 | edited 8 files | committed 3 months ago
-commit | f178dd8e82f06ec3 | 106 | -224 | 8.644384 | 15.716247 | 0.026849 | 8.800000 | 6574677404162437571 | 0.190542 | Sep 25, 2026 | edited 3 files | committed 3 months ago
+commit | f178dd8e82f06ec3 | 92 | -224 | 8.644384 | 15.716247 | 0.026849 | 8.800000 | 6574677404162437571 | 0.190542 | Sep 25, 2026 | edited 3 files | committed 3 months ago
 commit | c70d4fc16072c3c3 | 44 | -276 | 8.618082 | 18.881332 | 0.025753 | 8.933333 | -1026671880647583036 | 0.296044 | Sep 29, 2026 | edited 5 files | committed 3 months ago
-commit | 2ead8d1bd18485c8 | -52 | -6 | 8.552329 | 29.459644 | 0.023014 | 9.258065 | -5371085375451449387 | 0.648655 | Oct 9, 2026 | edited 14 files | committed 2 months ago
+commit | 2ead8d1bd18485c8 | 32 | 56 | 8.552329 | 29.459644 | 0.023014 | 9.258065 | -5371085375451449387 | 0.648655 | Oct 9, 2026 | edited 14 files | committed 2 months ago
 commit | 7037a286784acf8a | -94 | -318 | 8.532603 | 29.459644 | 0.022192 | 9.354839 | 7780192818671058509 | 0.648655 | Oct 12, 2026 | edited 14 files | committed 2 months ago
-commit | 1d264175b28ec3a2 | 46 | 52 | 8.499726 | 36.747932 | 0.020822 | 9.516129 | 8035842349961582423 | 0.891598 | Oct 17, 2026 | edited 23 files | committed 2 months ago
+commit | 1d264175b28ec3a2 | -40 | 58 | 8.499726 | 36.747932 | 0.020822 | 9.516129 | 8035842349961582423 | 0.891598 | Oct 17, 2026 | edited 23 files | committed 2 months ago
 commit | a6b6ad22a20e5741 | -126 | -308 | 8.440548 | 36.040329 | 0.018356 | 9.806452 | 1532494548774863224 | 0.868011 | Oct 26, 2026 | edited 22 files | committed 2 months ago
-commit | e77c38e163b56e4e | 78 | -212 | 8.387945 | 30.389289 | 0.016164 | 10.066667 | 5031794431607590406 | 0.679643 | Nov 3, 2026 | edited 15 files | committed 1 month ago
+commit | e77c38e163b56e4e | 54 | -188 | 8.387945 | 30.389289 | 0.016164 | 10.066667 | 5031794431607590406 | 0.679643 | Nov 3, 2026 | edited 15 files | committed 1 month ago
 commit | bbd6d2c174d02c1a | 38 | -166 | 8.387945 | 20.318313 | 0.016164 | 10.066667 | 5227519230589941887 | 0.343944 | Nov 3, 2026 | edited 6 files | committed 1 month ago
 commit | 860830da9706fd12 | 0 | 66 | 8.387945 | 36.040329 | 0.016164 | 10.066667 | -5745680912517686486 | 0.868011 | Nov 3, 2026 | edited 22 files | committed 1 month ago
 commit | 400d79c9f9c6c9bd | 36 | -84 | 8.374795 | 12.062424 | 0.015616 | 10.133333 | 2794999211903017549 | 0.068747 | Nov 5, 2026 | edited 1 file | committed 1 month ago
-commit | 09b1fd4ca8568ff2 | 18 | 38 | 8.309041 | 12.062424 | 0.012877 | 10.466667 | 5770860287209514462 | 0.068747 | Nov 15, 2026 | edited 1 file | committed 1 month ago
-commit | 727b946d6f37ca37 | -48 | 38 | 8.295890 | 40.000000 | 0.012329 | 10.533333 | -8013931933201833716 | 1.000000 | Nov 17, 2026 | edited 28 files | committed 1 month ago
+commit | 09b1fd4ca8568ff2 | -34 | 26 | 8.309041 | 12.062424 | 0.012877 | 10.466667 | 5770860287209514462 | 0.068747 | Nov 15, 2026 | edited 1 file | committed 1 month ago
+commit | 727b946d6f37ca37 | 34 | 20 | 8.295890 | 40.000000 | 0.012329 | 10.533333 | -8013931933201833716 | 1.000000 | Nov 17, 2026 | edited 28 files | committed 1 month ago
 commit | 93444c1c159e8ae8 | 100 | -252 | 8.243288 | 39.384305 | 0.010137 | 10.800000 | -4272759153409228754 | 0.979477 | Nov 25, 2026 | edited 27 files | committed 1 month ago
 commit | 2538633c05f7a054 | 6 | 36 | 8.184110 | 10.000000 | 0.007671 | 11.096774 | 5595507275170959392 | 0.000000 | Dec 4, 2026 | no files changed | committed 28 days ago
 commit | db400b3f605918f0 | -16 | 40 | 8.151233 | 21.673135 | 0.006301 | 11.258065 | -8671865505405757803 | 0.389105 | Dec 9, 2026 | edited 7 files | committed 23 days ago
 commit | d07a1d7bf00e59d3 | -96 | -212 | 8.131507 | 40.000000 | 0.005479 | 11.354839 | -1954985036607155539 | 1.000000 | Dec 12, 2026 | edited 28 files | committed 20 days ago
-commit | 9ad233292f9d5c68 | 28 | 14 | 8.111781 | 25.326958 | 0.004658 | 11.451613 | -4047290039802365037 | 0.510899 | Dec 15, 2026 | edited 10 files | committed 17 days ago
+commit | 9ad233292f9d5c68 | 38 | -60 | 8.111781 | 25.326958 | 0.004658 | 11.451613 | -4047290039802365037 | 0.510899 | Dec 15, 2026 | edited 10 files | committed 17 days ago
 commit | 50a3761b54925d1c | -24 | 8 | 8.059178 | 18.881332 | 0.002466 | 11.709677 | -485802427693810915 | 0.296044 | Dec 23, 2026 | edited 5 files | committed 9 days ago
-person | Margaret | 480 | 64 | 1.000000 | 11
-person | Grace | 300 | 25 | 0.465171 | 1
-person | Linus | 300 | 25 | 0.465171 | 2
-person | Ada | 180 | 9 | 0.000000 | 3
-person | Zoë | 166 | null | 0.500000 | 4
+person | Margaret | 480 | 64 | 1.000000 | 0.750000 | 11
+person | Grace | 300 | 25 | 0.465171 | 0.562810 | 1
+person | Linus | 300 | 25 | 0.465171 | 0.562810 | 2
+person | Ada | 180 | 9 | 0.000000 | 0.400000 | 3
+person | Zoë | 166 | null | 0.500000 | 0.575000 | 4
 OLDEST | Src2/f0.c
 LATEST | src/f4.TS
 MOST_EDITED | src-old/f0.c

@@ -1,4 +1,4 @@
-package io.codecity.core.settings;
+package io.codecity.core.amount;
 
 /**
  * How everything in a city ages: as much every year, until it is a full ruin. Wear goes from 0, as

@@ -1,6 +1,6 @@
 """What a Victorian building hangs a picture on: an advert painted on boards, in a dark wood frame."""
 
-from streets import billboard, lanterns, pieces
+from streets import billboard, hanging, pieces
 
 PAINT = ("white_terracotta", "picture")
 WALL = ("cyan_concrete", "wall color")
@@ -25,5 +25,5 @@ PIECES = pieces(painted_advert)
 ROWS = {
     "picture": {"patch": 1, "new": ["white_terracotta"], "worn": ["light_gray_terracotta"]},
     "board frame": {"new": ["dark_oak_planks"], "worn": ["spruce_planks"]},
-    "board lamp": lanterns(),
+    "board lamp": hanging(),
 }

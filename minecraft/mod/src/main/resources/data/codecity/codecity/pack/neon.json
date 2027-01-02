@@ -7,23 +7,19 @@
   "air": [
     {
       "particle": "warped_spore",
-      "new": 0.3,
-      "old": 0
+      "worn": false
     },
     {
       "particle": "glow",
-      "new": 0.06,
-      "old": 0
+      "worn": false
     },
     {
       "particle": "crimson_spore",
-      "new": 0,
-      "old": 0.8
+      "worn": true
     },
     {
       "particle": "{\"type\":\"dust\",\"color\":[0.4,0.08,0.08],\"scale\":0.9}",
-      "new": 0,
-      "old": 0.4
+      "worn": true
     }
   ],
   "light": "#b495ff",
@@ -32,7 +28,6 @@
     {
       "blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster",
       "sound": "block.amethyst_block.resonate",
-      "loud": 0.35,
       "particle": "glow"
     }
   ],
@@ -40,8 +35,7 @@
     "sound": "block.note_block.chime",
     "notes": [4, 11, 4, 11, 4, 11],
     "apart": 0.25,
-    "fades": 0.65,
-    "loud": 0.25
+    "fades": 0.65
   },
   "labels": [
     "hologram",
@@ -125,9 +119,7 @@
     "door lamp",
     "curb",
     "road moss",
-    "edge moss",
     "road leaves",
-    "edge leaves",
     "plot ground",
     "gate",
     "gate light",
@@ -787,7 +779,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -796,20 +788,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -818,18 +807,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -995,7 +982,6 @@
         },
         "road light": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -1004,17 +990,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "cobbled_deepslate_slab",
               "percent": 100
             }
           ]
@@ -1041,7 +1031,6 @@
         },
         "street lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -1050,17 +1039,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "air",
               "percent": 100
             }
           ]
@@ -1092,7 +1085,6 @@
         },
         "door lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -1101,17 +1093,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "air",
               "percent": 100
             }
           ]
@@ -1139,33 +1135,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -1177,41 +1150,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -1223,18 +1169,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -1257,9 +1199,30 @@
           ]
         },
         "gate light": {
+          "patch": 1,
+          "new": [
+            {
+              "block": "pearlescent_froglight",
+              "percent": 100
+            }
+          ],
           "worn": [
             {
-              "block": "polished_deepslate",
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
               "percent": 100
             }
           ]
@@ -1301,7 +1264,6 @@
         },
         "board light": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "pearlescent_froglight",
@@ -1310,23 +1272,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
         "window light": {
-          "patch": 3,
+          "patch": 4,
           "all": true,
           "new": [
             {
@@ -1359,7 +1319,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -1373,7 +1333,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -1391,7 +1351,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -1414,6 +1374,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "tuff",
+              "percent": 62
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 38
+            }
+          ],
+          "grown": [
             {
               "block": "tuff",
               "percent": 16
@@ -1444,6 +1414,12 @@
           "worn": [
             {
               "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "gray_concrete",
               "percent": 25
             },
             {
@@ -1462,6 +1438,12 @@
           "worn": [
             {
               "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "cobbled_deepslate",
               "percent": 25
             },
             {
@@ -1478,6 +1460,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 41
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 59
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_deepslate_tiles",
               "percent": 10
@@ -1500,6 +1492,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "andesite",
+              "percent": 45
+            },
+            {
+              "block": "cobblestone",
+              "percent": 55
+            }
+          ],
+          "grown": [
             {
               "block": "andesite",
               "percent": 11
@@ -1530,6 +1532,16 @@
           "worn": [
             {
               "block": "andesite",
+              "percent": 55
+            },
+            {
+              "block": "cobblestone",
+              "percent": 45
+            }
+          ],
+          "grown": [
+            {
+              "block": "andesite",
               "percent": 14
             },
             {
@@ -1558,6 +1570,12 @@
           "worn": [
             {
               "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "light_gray_concrete",
               "percent": 25
             },
             {
@@ -1573,7 +1591,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58
@@ -2666,7 +2684,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -2675,20 +2693,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -2697,18 +2712,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -2874,7 +2887,6 @@
         },
         "road light": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -2883,17 +2895,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "cobbled_deepslate_slab",
               "percent": 100
             }
           ]
@@ -2920,7 +2936,6 @@
         },
         "street lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -2929,17 +2944,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "air",
               "percent": 100
             }
           ]
@@ -2971,7 +2990,6 @@
         },
         "door lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -2980,17 +2998,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "air",
               "percent": 100
             }
           ]
@@ -3018,33 +3040,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -3056,41 +3055,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -3102,18 +3074,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -3136,6 +3104,7 @@
           ]
         },
         "gate light": {
+          "patch": 1,
           "new": [
             {
               "block": "sea_lantern",
@@ -3144,7 +3113,21 @@
           ],
           "worn": [
             {
-              "block": "polished_deepslate",
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
               "percent": 100
             }
           ]
@@ -3186,7 +3169,6 @@
         },
         "board light": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "pearlescent_froglight",
@@ -3195,23 +3177,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
         "window light": {
-          "patch": 3,
+          "patch": 4,
           "all": true,
           "new": [
             {
@@ -3244,7 +3224,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -3258,7 +3238,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -3276,7 +3256,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -3299,6 +3279,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "tuff",
+              "percent": 62
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 38
+            }
+          ],
+          "grown": [
             {
               "block": "tuff",
               "percent": 16
@@ -3329,6 +3319,12 @@
           "worn": [
             {
               "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "gray_concrete",
               "percent": 25
             },
             {
@@ -3347,6 +3343,12 @@
           "worn": [
             {
               "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "cobbled_deepslate",
               "percent": 25
             },
             {
@@ -3363,6 +3365,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 41
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 59
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_deepslate_tiles",
               "percent": 10
@@ -3385,6 +3397,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "andesite",
+              "percent": 45
+            },
+            {
+              "block": "cobblestone",
+              "percent": 55
+            }
+          ],
+          "grown": [
             {
               "block": "andesite",
               "percent": 11
@@ -3415,6 +3437,16 @@
           "worn": [
             {
               "block": "andesite",
+              "percent": 55
+            },
+            {
+              "block": "cobblestone",
+              "percent": 45
+            }
+          ],
+          "grown": [
+            {
+              "block": "andesite",
               "percent": 14
             },
             {
@@ -3443,6 +3475,12 @@
           "worn": [
             {
               "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "light_gray_concrete",
               "percent": 25
             },
             {
@@ -3458,7 +3496,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58
@@ -4557,7 +4595,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -4566,20 +4604,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -4588,18 +4623,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -4765,7 +4798,6 @@
         },
         "road light": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -4774,17 +4806,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "cobbled_deepslate_slab",
               "percent": 100
             }
           ]
@@ -4811,7 +4847,6 @@
         },
         "street lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -4820,17 +4855,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "air",
               "percent": 100
             }
           ]
@@ -4862,7 +4901,6 @@
         },
         "door lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -4871,17 +4909,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
+              "percent": 33
             }
           ],
           "gone": [
             {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
+              "block": "air",
               "percent": 100
             }
           ]
@@ -4919,33 +4961,10 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 50
-            },
+          "grown": [
             {
               "block": "moss_carpet",
-              "percent": 50
-            }
-          ]
-        },
-        "edge moss": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
               "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 30
-            },
-            {
-              "block": "moss_carpet",
-              "percent": 70
             }
           ]
         },
@@ -4957,41 +4976,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 25
-            },
+          "grown": [
             {
               "block": "leaf_litter[segment_amount=2]",
-              "percent": 25
+              "percent": 33
             },
             {
               "block": "leaf_litter[segment_amount=4]",
-              "percent": 50
-            }
-          ]
-        },
-        "edge leaves": {
-          "patch": 3,
-          "new": [
-            {
-              "block": "air",
-              "percent": 100
-            }
-          ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 8
-            },
-            {
-              "block": "leaf_litter[segment_amount=2]",
-              "percent": 30
-            },
-            {
-              "block": "leaf_litter[segment_amount=4]",
-              "percent": 62
+              "percent": 67
             }
           ]
         },
@@ -5003,18 +4995,14 @@
               "percent": 100
             }
           ],
-          "worn": [
-            {
-              "block": "air",
-              "percent": 40
-            },
+          "grown": [
             {
               "block": "coarse_dirt",
-              "percent": 20
+              "percent": 33
             },
             {
               "block": "moss_block",
-              "percent": 40
+              "percent": 67
             }
           ]
         },
@@ -5037,6 +5025,7 @@
           ]
         },
         "gate light": {
+          "patch": 1,
           "new": [
             {
               "block": "sea_lantern",
@@ -5045,7 +5034,21 @@
           ],
           "worn": [
             {
-              "block": "polished_deepslate",
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
               "percent": 100
             }
           ]
@@ -5087,7 +5090,6 @@
         },
         "board light": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "pearlescent_froglight",
@@ -5096,23 +5098,21 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
         "window light": {
-          "patch": 3,
+          "patch": 4,
           "all": true,
           "new": [
             {
@@ -5145,7 +5145,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "cobweb",
               "percent": 100
@@ -5159,7 +5159,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 80
@@ -5177,7 +5177,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "azalea_leaves",
               "percent": 70
@@ -5200,6 +5200,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "tuff",
+              "percent": 62
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 38
+            }
+          ],
+          "grown": [
             {
               "block": "tuff",
               "percent": 16
@@ -5230,6 +5240,12 @@
           "worn": [
             {
               "block": "gray_concrete",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "gray_concrete",
               "percent": 25
             },
             {
@@ -5248,6 +5264,12 @@
           "worn": [
             {
               "block": "cobbled_deepslate",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "cobbled_deepslate",
               "percent": 25
             },
             {
@@ -5264,6 +5286,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "cracked_deepslate_tiles",
+              "percent": 41
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 59
+            }
+          ],
+          "grown": [
             {
               "block": "cracked_deepslate_tiles",
               "percent": 10
@@ -5286,6 +5318,16 @@
             }
           ],
           "worn": [
+            {
+              "block": "andesite",
+              "percent": 45
+            },
+            {
+              "block": "cobblestone",
+              "percent": 55
+            }
+          ],
+          "grown": [
             {
               "block": "andesite",
               "percent": 11
@@ -5316,6 +5358,16 @@
           "worn": [
             {
               "block": "andesite",
+              "percent": 55
+            },
+            {
+              "block": "cobblestone",
+              "percent": 45
+            }
+          ],
+          "grown": [
+            {
+              "block": "andesite",
               "percent": 14
             },
             {
@@ -5344,6 +5396,12 @@
           "worn": [
             {
               "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "grown": [
+            {
+              "block": "light_gray_concrete",
               "percent": 25
             },
             {
@@ -5359,7 +5417,7 @@
               "percent": 100
             }
           ],
-          "worn": [
+          "grown": [
             {
               "block": "wall color",
               "percent": 58

@@ -2,7 +2,7 @@ package io.codecity.core.pack;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.function.ToIntFunction;
+import java.util.function.ToDoubleFunction;
 
 /** Picks one of several things for a file, always the same one for the same file. */
 public final class Choose {
@@ -13,12 +13,16 @@ public final class Choose {
    * @param which tells apart the different choices made for one file
    */
   public static <T> Optional<T> one(
-      List<T> from, ToIntFunction<T> frequency, long file, int which) {
-    double left = Palette.part(file, which) * from.stream().mapToInt(frequency).sum();
+      List<T> from, ToDoubleFunction<T> frequency, long file, int which) {
+    double left = Palette.part(file, which) * from.stream().mapToDouble(frequency).sum();
+    T last = null;
     for (T t : from) {
-      left -= frequency.applyAsInt(t);
-      if (left < 0) return Optional.of(t);
+      double often = frequency.applyAsDouble(t);
+      if (often <= 0) continue;
+      left -= often;
+      last = t;
+      if (left < 0) break;
     }
-    return Optional.empty();
+    return Optional.ofNullable(last);
   }
 }

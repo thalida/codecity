@@ -8,8 +8,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.codecity.core.city.BuildingColors;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -22,6 +24,8 @@ public final class PackDraft {
   public enum Stage {
     NEW,
     WORN,
+    /** What it is once something grew over it. How much of it is, the mod says. */
+    GROWN,
     /** What is left where it was. */
     GONE;
 
@@ -35,17 +39,14 @@ public final class PackDraft {
   private static final String PART = "part";
   private static final String ERA = "era";
   private static final String PATCH = "patch";
+  private static final String LEAST_PATCH = "a patch is at least 1 block";
   private static final String ALL = "all";
-
-  /** A label's patch size when the whole building has the same block, one after another with age. */
-  public static final int WHOLE = 0;
 
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
   private static final String ICON = "icon";
   private static final String COLOR = "color";
   private static final String AIR = "air";
-  private static final String LOUD = "loud";
   private static final String MUSIC = "music";
   private static final String LIGHT = "light";
   private static final String TOUCH = "touch";
@@ -73,6 +74,13 @@ public final class PackDraft {
   public record Part(int from, int to) {
     /** The whole era. */
     public static final Part ALL = new Part(0, 100);
+
+    /** From 1 in its middle to 0 at its ends. Where the era itself ends, there is no end to it. */
+    private double share(double at) {
+      double middle = from == 0 ? to == 100 ? at : 0 : to == 100 ? 100 : (from + to) / 2.0;
+      double wide = Math.max(middle - from, to - middle);
+      return wide == 0 ? at == middle ? 1 : 0 : Math.max(0, 1 - Math.abs(at - middle) / wide);
+    }
   }
 
   private JsonObject pack;
@@ -230,29 +238,33 @@ public final class PackDraft {
   }
 
   /**
-   * The palettes for one part of the era, or all of them if none is for it.
+   * How often each palette comes up for one part of the era, most in the middle of its own part and
+   * less towards an end where others take over. If none is for it, all are.
    *
    * @param part from 0, just got there, to 1. A pack counts the percent that are left
    */
-  public List<String> palettes(double part) {
-    List<String> fit =
-        palettes().stream()
-            .filter(p -> 1 - part(p).to() / 100.0 <= part && part <= 1 - part(p).from() / 100.0)
-            .filter(p -> frequency(p) > 0)
-            .toList();
-    return fit.isEmpty() ? palettes() : fit;
+  public Map<String, Double> chances(double part) {
+    Map<String, Double> out = new LinkedHashMap<>();
+    Map<String, Double> all = new LinkedHashMap<>();
+    for (String p : palettes()) {
+      double often = frequency(p);
+      double here = often * part(p).share(100 * (1 - part));
+      if (here > 0) out.put(p, here);
+      if (often > 0) all.put(p, often);
+    }
+    return out.isEmpty() ? all : out;
   }
 
   /** How much of the whole era gets this palette, from 0 to 1. */
   public double share(String palette) {
     int steps = 100;
-    double all = 0;
+    double out = 0;
     for (int i = 0; i < steps; i++) {
-      List<String> fit = palettes((i + 0.5) / steps);
-      int often = fit.stream().mapToInt(this::frequency).sum();
-      if (often > 0 && fit.contains(palette)) all += (double) frequency(palette) / often;
+      Map<String, Double> here = chances((i + 0.5) / steps);
+      double all = here.values().stream().mapToDouble(d -> d).sum();
+      if (all > 0) out += here.getOrDefault(palette, 0.0) / all;
     }
-    return all / steps;
+    return out / steps;
   }
 
   /** About how many blocks across change together; 1 is every block on its own. */
@@ -264,7 +276,7 @@ public final class PackDraft {
   public void setPatch(String palette, int blocks) {
     change(
         next -> {
-          if (blocks < 1) throw new IllegalArgumentException("a patch is at least 1 block");
+          if (blocks < 1) throw new IllegalArgumentException(LEAST_PATCH);
           requireKnown(palettes(), palette);
           child(next, "palettes").getAsJsonObject(palette).addProperty(PATCH, blocks);
         });
@@ -296,8 +308,7 @@ public final class PackDraft {
   public void setPatch(String palette, String label, Optional<Integer> blocks) {
     change(
         next -> {
-          if (blocks.orElse(1) < WHOLE)
-            throw new IllegalArgumentException("a patch is 0 for all of it, or 1 block and up");
+          if (blocks.orElse(1) < 1) throw new IllegalArgumentException(LEAST_PATCH);
           requireKnown(rows(palette, Rows.LABELS), label);
           JsonObject row = child(rowsOf(next, palette, Rows.LABELS), label);
           row.remove(PATCH);
@@ -497,15 +508,13 @@ public final class PackDraft {
       for (JsonElement e : pack.getAsJsonArray(AIR)) {
         JsonObject d = e.getAsJsonObject();
         drifts.add(
-            new Air.Drift(
-                d.get("particle").getAsString(), d.get("new").getAsDouble(),
-                d.get("old").getAsDouble()));
+            new Air.Drift(d.get("particle").getAsString(), d.get("worn").getAsBoolean()));
       }
     List<Air.Touch> touches = new ArrayList<>();
     if (pack.has(TOUCH))
       for (JsonElement e : pack.getAsJsonArray(TOUCH)) {
         JsonObject t = e.getAsJsonObject();
-        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle"), loud(t)));
+        touches.add(new Air.Touch(said(t, "blocks"), said(t, "sound"), said(t, "particle")));
       }
     Air.Arrival arrival = Air.Arrival.NONE;
     if (pack.has(ARRIVAL)) {
@@ -515,13 +524,9 @@ public final class PackDraft {
       arrival =
           new Air.Arrival(
               a.get("sound").getAsString(), List.copyOf(notes), a.get("apart").getAsDouble(),
-              a.get("fades").getAsDouble(), loud(a));
+              a.get("fades").getAsDouble());
     }
     return new Air(List.copyOf(drifts), said(pack, MUSIC), said(pack, LIGHT), List.copyOf(touches), arrival);
-  }
-
-  private static double loud(JsonObject in) {
-    return in.has(LOUD) ? in.get(LOUD).getAsDouble() : 1;
   }
 
   private static String said(JsonObject in, String key) {
@@ -538,13 +543,9 @@ public final class PackDraft {
           next.remove(ARRIVAL);
           JsonArray drifts = new JsonArray();
           for (Air.Drift d : air.drifts()) {
-            for (double much : new double[] {d.fresh(), d.old()})
-              if (!(much >= 0 && much <= 100))
-                throw new IllegalArgumentException("it goes from 0 to 100");
             JsonObject drift = new JsonObject();
             drift.addProperty("particle", d.particle());
-            drift.addProperty("new", d.fresh());
-            drift.addProperty("old", d.old());
+            drift.addProperty("worn", d.worn());
             drifts.add(drift);
           }
           if (!drifts.isEmpty()) next.add(AIR, drifts);
@@ -556,7 +557,6 @@ public final class PackDraft {
             touch.addProperty("blocks", t.blocks());
             if (!t.sound().isBlank()) touch.addProperty("sound", t.sound());
             if (!t.particle().isBlank()) touch.addProperty("particle", t.particle());
-            if (t.loud() != 1) touch.addProperty(LOUD, t.loud());
             touches.add(touch);
           }
           if (!touches.isEmpty()) next.add(TOUCH, touches);
@@ -569,7 +569,6 @@ public final class PackDraft {
           arrival.add("notes", notes);
           arrival.addProperty("apart", a.apart());
           arrival.addProperty("fades", a.fades());
-          arrival.addProperty(LOUD, a.loud());
           next.add(ARRIVAL, arrival);
         });
   }

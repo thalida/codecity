@@ -4,7 +4,6 @@ import io.codecity.core.pack.Air;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
 final class ArchSounds {
   /** Farther in one tick is no step but a jump to somewhere else. */
   private static final double STEP = 4;
-  private static final double OCTAVE = 12;
 
   private static final Function<String, Optional<Holder<SoundEvent>>> SOUNDS =
       Util.memoize(name -> CityLife.found(name, AirNames::sound));
@@ -75,16 +73,10 @@ final class ArchSounds {
     next = left;
   }
 
-  /**
-   * On a worn street the tune is quieter, and runs down like an old music box: slower, and lower
-   * until on a full ruin its lowest note is the lowest the game can play.
-   */
   private static void arrive(CityLife.Living living, long now) {
     CityIcons.Street s = living.street();
-    double left = living.left();
     Air.Arrival a = s.air().arrival();
-    double down = (OCTAVE + Collections.min(a.notes())) * living.worn();
-    double loud = a.loud() * left * SettingsLoader.archLoudness();
+    double loud = SettingsLoader.archLoudness();
     long again = ticks(SettingsLoader.archAgain());
     Long last = played.get(s.path());
     if (a.sound().isBlank() || loud == 0 || last != null && now - last < again) return;
@@ -92,14 +84,16 @@ final class ArchSounds {
     Optional<Holder<SoundEvent>> sound = SOUNDS.apply(a.sound());
     if (sound.isEmpty()) return;
     heard++;
-    List<Note> all = new ArrayList<>();
-    for (int i = 0; i < a.notes().size(); i++)
-      all.add(
-          new Note(
-              now + ticks(i * a.apart() * Math.pow(2, down / OCTAVE)), sound.get().value(),
-              (float) (loud * Math.pow(a.fades(), i)),
-              (float) Math.pow(2, (a.notes().get(i) - down) / OCTAVE)));
-    next = all;
+    next =
+        a.played(
+                living.worn(), loud, SettingsLoader.archSlowest(), SettingsLoader.ruinKeeps())
+            .stream()
+            .map(
+                n ->
+                    new Note(
+                        now + ticks(n.after()), sound.get().value(), (float) n.loud(),
+                        (float) n.pitch()))
+            .toList();
   }
 
   private static long ticks(double seconds) {

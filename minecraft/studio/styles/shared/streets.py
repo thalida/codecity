@@ -46,17 +46,18 @@ class Road:
                     self.put(x, 0, z, *spot)
 
     def cover(self, edge=1):
-        """What gathers on it wherever nothing stands: leaves on some spots, moss on the others. Within
-        `edge` of a side it gets thicker."""
+        """Where something can gather on it, which is wherever nothing stands: leaves on most spots, moss on the
+        others. Past `edge` of a side people walk, so there is room for less."""
         for x, y, z in list(self.blocks):
             lawn = self.blocks[x, y, z] == "minecraft:" + GRASS[0] and (x, y, z) not in self.marks
             if y or lawn or (x, z) in self.swept or (x, 1, z) in self.blocks or self.marks.get((x, y, z)) in GEM_FLOOR:
                 continue
-            side = "edge" if min(x, self.wide - 1 - x) < edge else "road"
-            if (x * 7 + z * 13 + x * z * 5) % 11 < 6:
-                self.put(x, 1, z, "leaf_litter", side + " leaves")
+            if min(x, self.wide - 1 - x) >= edge and (x * 3 + z * 5 + x * z * 7) % 5 == 0:
+                continue
+            if (x * 7 + z * 13 + x * z * 5) % 13 < 7:
+                self.put(x, 1, z, "leaf_litter", "road leaves")
             else:
-                self.put(x, 1, z, "moss_carpet", side + " moss")
+                self.put(x, 1, z, "moss_carpet", "road moss")
 
     def flipped(self):
         """The same road seen in a mirror, for a gate whose sides differ."""
@@ -293,7 +294,7 @@ def gem_rows(material):
     """What age does to the gem's colors: glass clouds over, the ground fades, and the lights over it dim."""
     clouded = lambda c: {"patch": 1, "new": [c], "worn": [(c, 60), ("gray_stained_glass", 40)]}
     faded = lambda c, old: {"patch": 3, "new": [c], "worn": [(c, 35), (old, 65)]}
-    lit = {"all": True, "new": ["light[level=15]"], "worn": ["light[level=11]"], "gone": ["light[level=4]"]}
+    lit = dims("light[level=15]", "light[level=10]", "light[level=5]")
     floor = {label: faded(new, f"{c}_terracotta") for c, (new, label) in zip(GEM_COLORS, gem_floor(material))}
     return {label: clouded(glass) for glass, label in GEM_SIDES} | floor | {OVER[1]: lit, INSIDE[1]: bulbs(INSIDE[0])}
 
@@ -438,16 +439,39 @@ def empty_plot(path, stones, step, post, top, rope, goods, posts=2):
     return r
 
 
-def lanterns(kept=False):
-    """A lantern burns low and blue with age. One that lights a street is kept, others are gone in the end."""
-    return {"patch": 1, "new": ["lantern"], "worn": ["soul_lantern"]} | ({} if kept else {"gone": ["air"], "all": True})
+def lanterns():
+    """A lantern on a building burns low and blue with age, and is gone in the end."""
+    return {"patch": 1, "all": True, "new": ["lantern"], "worn": ["soul_lantern"], "gone": ["air"]}
+
+
+def dims(new, *darker):
+    """A lamp that gets darker with age and never goes out. Which of these it is goes by how bright they shine,
+    so the mod needs some that are about as dark as a ruin's lamps are."""
+    each = 100 // len(darker)
+    return {"patch": 1, "new": [new], "worn": [(darker[0], 100 - each * (len(darker) - 1)), *((b, each) for b in darker[1:])]}
+
+
+def falls(lamp, left="air"):
+    """A lamp along a street, which falls as walls do. left is what stays of one set in the ground."""
+    return {**lamp, "gone": [left]}
+
+
+BULBS = [f"waxed_{age}_copper_bulb[lit=true]" for age in ("exposed", "weathered", "oxidized")]
+
+
+def standing():
+    """A lantern on a post, then a blue one, and candles in the end."""
+    return dims("lantern", "soul_lantern", "candle[candles=2,lit=true]", "candle[candles=1,lit=true]")
+
+
+def hanging():
+    """A lantern on a chain or an arm, where no candle could stand."""
+    return dims("lantern", "soul_lantern", *BULBS[1:])
 
 
 def bulbs(new):
-    """The same for a block of light: copper bulbs dim as they weather, then all go out."""
-    weathered, oxidized = "waxed_weathered_copper_bulb[lit=true]", "waxed_oxidized_copper_bulb[lit="
-    worn = [(weathered, 60), (oxidized + "true]", 40)]
-    return {"patch": 1, "all": True, "new": [new], "worn": worn, "gone": [oxidized + "false]"]}
+    """A block of light, which weathers like copper."""
+    return dims(new, *BULBS)
 
 
 def thing(wide, deep, blocks, often=1):
@@ -492,20 +516,15 @@ def pieces(*drawings):
 
 
 def overgrown():
-    """What gathers on a street as it wears, the same in every style."""
+    """What gathers on a street as it wears, the same in every style. How much of it does, the mod says."""
 
-    def over(share, *what):
-        return {"patch": 3, "new": ["air"], "worn": [("air", 100 - share), *what]}
-
-    def leaves(share):
-        return over(share, (LEAF + "2]", share // 3), (LEAF + "4]", share - share // 3))
+    def grows(*what):
+        return {"patch": 3, "new": ["air"], "worn": list(what)}
 
     return {
-        "road moss": over(50, ("moss_carpet", 50)),
-        "edge moss": over(70, ("moss_carpet", 70)),
-        "road leaves": leaves(75),
-        "edge leaves": leaves(92),
-        "plot ground": over(60, ("coarse_dirt", 20), ("moss_block", 40)),
+        "road moss": grows("moss_carpet"),
+        "road leaves": grows((LEAF + "2]", 33), (LEAF + "4]", 67)),
+        "plot ground": grows(("coarse_dirt", 33), ("moss_block", 67)),
     }
 
 

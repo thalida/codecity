@@ -10,7 +10,8 @@
     },
     "BUILDINGS": {
       "MEDIA_SIDE_MARGIN_FRAC": 0.25,
-      "MEDIA_EMISSION": 1
+      "MEDIA_EMISSION": 1,
+      "DATA_EMISSION": 1
     },
     "FIREFLIES": {
       "SCALE_MAX": 3,
@@ -102,7 +103,7 @@
       "HEIGHT_ZOOM": 5,
       "NAME_SIZE": 5,
       "MARKER_COLOR": "#fff6c9",
-      "TALLNESS": 0.7,
+      "TALLNESS": 0.2,
       "ICON_FROM": 6,
       "FAR_HEIGHT": 60,
       "FAR_QUIET": 0.45,
@@ -127,7 +128,6 @@
       "GLOW_REACH": 0.35,
       "GROUND": 0.35,
       "HILLS": 0.5,
-      "PATCHES": 0.4,
       "DETAIL": 64,
       "NORTH": "#c0392b"
     },
@@ -307,18 +307,17 @@
       "SHADED": 0.5
     },
     "STREET_LIFE": {
-      "PARTICLES": 1,
+      "PARTICLES": 0.25,
       "MUSIC": true,
       "REACH": 16,
       "AIR_CLEAR": 2,
       "FOG": 0.15,
-      "FOG_PALE": 0.15,
+      "FOG_PALE": 0.3,
       "FOG_SIGHT": 24,
       "TOUCH_REACH": 4,
-      "ARCH_SOUND": 1,
+      "ARCH_SOUND": 0.24,
       "ARCH_AGAIN": 5,
-      "WAKE_REACH": 6,
-      "WAKE_RISE": 7,
+      "ARCH_SLOWEST": 2,
       "CREAKS_EVERY": 6,
       "LIGHT": 0.8
     },
@@ -366,7 +365,6 @@
       "SHOWN": true,
       "MOST": 8,
       "STARTS": true,
-      "PULL": 0.4,
       "SLIDE": 0.3,
       "NAMES": true,
       "WITHIN": 8
@@ -495,6 +493,7 @@
       "OLD": 67,
       "UNDATED": 25,
       "RUINED": 0.25,
+      "GROWN": 0.9,
       "KEEPS": 0.35
     },
     "FOREST": {
@@ -840,6 +839,14 @@
         "step": 0.05
       },
       {
+        "title": "Moss and cobwebs at a ruin",
+        "tip": "How much of the places where moss, leaves and cobwebs can gather has some on a full ruin. They come bit by bit, and nothing new has any. Worn stone and roads that have moss in them keep it at 0 too.",
+        "of": "WEAR.GROWN",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
         "title": "What a full ruin keeps",
         "tip": "How much of its light, color and sound is left on what is worn all the way: pictures, lamp light, music, the notes at a gate and the map. It gets less bit by bit. At 1 none of it ever fades.",
         "of": "WEAR.KEEPS",
@@ -887,7 +894,7 @@
         "title": "Weeks to the newest style",
         "tip": "In how many weeks a file has to be edited to get to the newest era. Those before it are spread out, each taking longer than the last. All edits in one week count once.",
         "of": "ERAS.LAST",
-        "min": 2,
+        "min": 5,
         "max": 104,
         "step": 1
       }
@@ -908,11 +915,14 @@
       },
       {
         "title": "Sparks and leaves in the air",
-        "tip": "How many particles drift through the air of streets. Which ones, each style's pack says. 1 is as many as the pack asks for, and 0 is none.",
+        "tip": "In how many percent of spots something drifts through the air of a new street. It gets less as the street wears, while dust and ash get more, up to about five times as many on a full ruin. Each style says which. 0 is none.",
         "of": "STREET_LIFE.PARTICLES",
         "min": 0,
-        "max": 5,
-        "step": 0.1
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "STREET_LIFE.PARTICLES_WORN": 4.8
+        }
       },
       {
         "title": "Street fog",
@@ -927,13 +937,21 @@
         "tip": "How loud streets are: arches, chimes, humming, and creaks and drips. 0 is silent.",
         "of": "STREET_LIFE.ARCH_SOUND",
         "min": 0,
-        "max": 1,
-        "step": 0.05,
+        "max": 0.4,
+        "step": 0.02,
         "with": {
-          "STREET_LIFE.TOUCH_SOUND": 0.5,
-          "STREET_LIFE.HUM": 0.35,
-          "STREET_LIFE.CREAKS": 0.6
+          "STREET_LIFE.TOUCH_SOUND": 1.416667,
+          "STREET_LIFE.HUM": 1.458333,
+          "STREET_LIFE.CREAKS": 2.5
         }
+      },
+      {
+        "title": "Slowest tune at an entrance",
+        "tip": "How many times as long the notes at an entrance take on a full ruin. They get slower bit by bit as a street wears. At 1 they never do.",
+        "of": "STREET_LIFE.ARCH_SLOWEST",
+        "min": 1,
+        "max": 4,
+        "step": 0.25
       }
     ],
     "Gem and city name": [
@@ -1123,6 +1141,14 @@
           "CITY_MAP.MARKER_SIZE": 2.2,
           "CITY_MAP.FRIEND_SIZE": 1.6
         }
+      },
+      {
+        "title": "Height of buildings on the map",
+        "tip": "How high a building stands up from the map, next to how high it is in the city. At 0 they all lie flat.",
+        "of": "CITY_MAP.TALLNESS",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
       },
       {
         "title": "Landmarks",
@@ -1742,12 +1768,13 @@
       },
       {
         "title": "Sparkles",
-        "tip": "How many sparkles twinkle around a tree for each allay that is circling it, in its color. The ones on their trails and when they come follow it.",
+        "tip": "How many sparkles twinkle around a tree for each allay that is circling it, in its color. Whoever made the fewest commits gets this many, and whoever made the most twice as many. The ones on their trails and when they come follow it.",
         "of": "ALLAYS.LEFT",
         "min": 0,
         "max": 60,
         "step": 1,
         "with": {
+          "ALLAYS.LEFT_MOST": 2,
           "ALLAYS.LEFT_AWAY": 0.5,
           "ALLAYS.BURST": 0.75,
           "ALLAYS.SPARKLES": 0.08333333,

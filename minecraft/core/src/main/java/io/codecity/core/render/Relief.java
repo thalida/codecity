@@ -80,13 +80,13 @@ public record Relief(int west, int north, int step, int across, byte[] heights) 
         + (high(c, r + 1) * (1 - right) + high(c + 1, r + 1) * right) * down;
   }
 
-  /** How far hills and dips are from level with the streets on average, leaving out what is level. */
-  public double usual() {
-    return IntStream.range(0, heights.length)
-        .map(i -> heights[i] == Byte.MIN_VALUE ? 0 : Math.abs(heights[i]))
-        .filter(h -> h > 0)
-        .average()
-        .orElse(0);
+  /** From its lowest hills to its highest, and the same for its dips. */
+  public Rises rises() {
+    return Rises.of(
+        IntStream.range(0, heights.length)
+            .map(i -> heights[i])
+            .filter(h -> h != Byte.MIN_VALUE)
+            .toArray());
   }
 
   // A record compares an array by which one it is, not by what is in it.

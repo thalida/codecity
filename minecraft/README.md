@@ -133,7 +133,7 @@ is moved.
 
 **How worn a building is** goes by how long nobody touched its file, as much every year, until it is a full ruin after **Years to a
 full ruin** (`Aging`). Everything that wears reads that one number. Each block goes from new to worn to gone. Nothing falls before something
-counts as **Worn**, and **How ruined a full ruin is** says how much does by the end. Roofs and damp places are first (`Exposed`).
+counts as **Worn**, and **How ruined a full ruin is** says how much does by the end. Roofs and damp places are first (`Exposed`, `Turns`), which never makes it more. **Moss and cobwebs at a ruin** says how much gathers.
 An edit takes off a share of the wear there is, so that **Edits to fix a ruin** in a row make even a ruin **Fresh**. The edit that takes a file
 to a new era builds it anew, and it wears from that day on. `Wear` works it out from the last day of work in each of those weeks.
 
@@ -243,12 +243,12 @@ game's own paintings. What Java can't read, such as an svg or a webp, is
 drawn by codecity.io (`/api/picture`). A video shows its bytes, and so does a picture nobody can draw. The `PICTURES` settings, and CodeCity's own `MEDIA_` and `DATA_` ones, change how they look.
 
 **The air** of a street comes from its style's pack: which of the game's particles drift through it
-(`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`),
-going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`), and dim lights wake (`CityTouch`, in that player's own game only). **Fog** lies on worn streets,
+(`air`) and which of the game's music plays there (`music`). Crystals chime and sparkle as someone walks by (`touch`, by `CityTouch` in that player's own game only),
+and going in under an arch plays a few notes of its era (`arrival`, by `ArchSounds`). **Fog** lies on worn streets,
 thicker the more worn they are. Streets hum, more quietly the more worn they are, while more and more creaks and drips come (`StreetSounds`, with the sounds in
 `sounds.json`). `CityAir` hands the particles, music, fog and light to the game, which has a place
-for each of them in every world. The `STREET_LIFE` settings set how much of each there is.
-Lamps glow in the color a pack gives them (`light`).
+for each of them in every world. The `STREET_LIFE` settings set how much of each there is, the same in every style.
+Lamps glow in the color a pack gives them (`light`). How bright each one is its block says, by the wear of its own street.
 
 **The sky changes** slowly by the world's own clock (`SkyChange`), so everyone in a city sees the same
 one: the river of stars brightens while the other stars fade, and back. The `SKY_CHANGE` settings say how much and how

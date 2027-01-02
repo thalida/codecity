@@ -9,11 +9,11 @@ import street  # noqa: E402
 from packing import EARLY, LATE, MIDDLE, every, for_part, look, stone, worn  # noqa: E402,F401
 
 AIR = [
-    {'particle': 'end_rod', 'new': 0.08, 'old': 0},
-    {'particle': 'ash', 'new': 0, 'old': 0.6},
-    {'particle': '{"type":"dust","color":[0.55,0.27,0.1],"scale":0.8}', 'new': 0, 'old': 0.6},
+    {'particle': 'end_rod', 'worn': False},
+    {'particle': 'ash', 'worn': True},
+    {'particle': '{"type":"dust","color":[0.55,0.27,0.1],"scale":0.8}', 'worn': True},
 ]
-MORE, ERA = {"name": "Modern", "icon": "minecraft:sea_lantern", "color": "#58cbe8", "beside": 5, "air": AIR, "light": "#c4e4ff", "music": "music.end", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "loud": 0.35, "particle": "end_rod"}], "arrival": {"sound": "block.note_block.pling", "notes": [0, 7], "apart": 0.2, "fades": 0.8, "loud": 0.18}}, 4
+MORE, ERA = {"name": "Modern", "icon": "minecraft:sea_lantern", "color": "#58cbe8", "beside": 5, "air": AIR, "light": "#c4e4ff", "music": "music.end", "touch": [{"blocks": "amethyst_block, small_amethyst_bud, medium_amethyst_bud, large_amethyst_bud, amethyst_cluster", "sound": "block.amethyst_block.resonate", "particle": "end_rod"}], "arrival": {"sound": "block.note_block.pling", "notes": [0, 7], "apart": 0.2, "fades": 0.8}}, 4
 BY = {
     "cyan_concrete": "wall color",
     "cyan_stained_glass_pane": "window",
@@ -71,7 +71,7 @@ NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", 
 BUILDINGS = every(NAMES, MOST)
 
 # What lies in the holes of an old road.
-HOLES = "andesite_slab"
+HOLES = street.HOLES
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
 for name, p in PALETTES.items():

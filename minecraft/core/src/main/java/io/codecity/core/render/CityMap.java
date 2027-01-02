@@ -7,6 +7,7 @@ import io.codecity.core.city.CityStreet;
 import io.codecity.core.facts.FileFacts;
 import io.codecity.core.facts.FolderFacts;
 import io.codecity.core.layout.Axis;
+import io.codecity.core.settings.AgeFade;
 import io.codecity.core.tree.CityTree;
 import java.util.Arrays;
 import java.util.List;
@@ -161,9 +162,19 @@ public record CityMap(
     for (Thing t : things)
       if (t.kind == Kind.WATER) paint(dots, size, view, t.at, WATER);
     paint(dots, size, view, plaza, PAVED);
-    for (Street s : streets) paint(dots, size, view, s.at, PAVED);
-    for (House h : houses) paint(dots, size, view, h.at, h.height == 0 ? BARE : h.color);
+    for (Street s : streets) {
+      int worn = worn(PAVED, s.wear);
+      if (s.main) paint(dots, size, view, plaza, worn);
+      paint(dots, size, view, s.at, worn);
+    }
+    for (House h : houses)
+      paint(dots, size, view, h.at, h.height == 0 ? BARE : worn(h.color, h.wear));
     return dots;
+  }
+
+  /** Duller and darker, as on the map in your hand. */
+  private static int worn(int color, double wear) {
+    return AgeFade.of(color & 0xFFFFFF, wear);
   }
 
   private static void paint(int[] dots, int size, MapView view, BlockRect at, int color) {

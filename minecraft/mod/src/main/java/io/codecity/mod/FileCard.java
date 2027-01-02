@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.facts.CommitFacts;
 import io.codecity.core.facts.FileFacts;
@@ -51,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 public final class FileCard {
   private static final List<String> CANOPY = List.of("Slim", "Medium", "Wide");
   /** What a tree is called as its commit gets older, where the last is only for a full bar. */
-  private static final List<String> GROWTH = List.of("Sapling", "Young", "Full grown");
+  private static final List<String> GROWTH = List.of("Sapling", "Young", "Grown");
   /** How big an allay is, evenly over the shares of commits that allays grow with. */
   private static final List<String> ALLAYS =
       List.of("small", "medium", "large");
@@ -527,8 +528,8 @@ public final class FileCard {
     if (look.isSnowy(tree)) kind = "Snowy " + kind.toLowerCase(Locale.ENGLISH);
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-    int canopy = (int) (Allays.changed(of.commit()) * (CANOPY.size() - 0.01));
-    int at = (int) (tree.grown() * (GROWTH.size() - 1));
+    int canopy = Allays.canopy(of.commit()).step(CANOPY.size());
+    int at = new Amount(tree.grown()).step(GROWTH.size());
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();
     List<Card.Step> steps = new ArrayList<>();
@@ -536,7 +537,7 @@ public final class FileCard {
       steps.add(
           new Card.Step(
               ARGB.srgbLerp(i / (GROWTH.size() - 1f), first, last),
-              i / (GROWTH.size() - 1.0), i - at));
+              (double) i / GROWTH.size(), i - at));
     return List.of(
         List.of(Card.Row.main(Card.Mark.item(leaves), kind, why("committed in " + month))),
         List.of(
@@ -557,7 +558,7 @@ public final class FileCard {
     List<List<Card.Row>> out = new ArrayList<>();
     int most = SettingsLoader.fileCardAuthors();
     for (String who : names.subList(0, Math.min(most, names.size()))) {
-      int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
+      int big = Allays.amount(who).step(ALLAYS.size());
       out.add(
           List.of(
               Card.Row.main(

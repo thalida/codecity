@@ -98,24 +98,20 @@ final class PackTab extends EditorScreen.Tab {
 
   /** Its particles, music and what answers whoever walks by. Gives back where it ends. */
   private int air(Air air, int x, int top, int w) {
-    String drifts = "Particles on its streets. Under each, how many when new and when old";
+    String drifts = "Particles on its streets, and whether new or worn ones have them";
     int y = ui.lines(drifts, x, top, w, Look.QUIET) + 3;
     int half = (w - 4) / 2;
     for (int i = 0; i <= air.drifts().size(); i++) {
       int at = i;
-      Air.Drift d = i < air.drifts().size() ? air.drifts().get(i) : new Air.Drift("", 1, 1);
+      Air.Drift d = i < air.drifts().size() ? air.drifts().get(i) : new Air.Drift("", false);
       ui.field(
           "Particle " + (i + 1), x, y, w, d.particle(), "add one, like end_rod", null,
-          s -> drift(at, new Air.Drift(s.strip(), d.fresh(), d.old())));
+          s -> drift(at, new Air.Drift(s.strip(), d.worn())));
       y += 22;
       if (!d.particle().isEmpty()) {
-        ui.field(
-            "New streets' particle " + (i + 1), x, y, half, amount(d.fresh()),
-            "none", null, s -> drift(at, new Air.Drift(d.particle(), Ui.decimal(s), d.old())));
-        ui.field(
-            "Old streets' particle " + (i + 1), x + half + 4, y, half, amount(d.old()),
-            "none", null,
-            s -> drift(at, new Air.Drift(d.particle(), d.fresh(), Ui.decimal(s))));
+        ui.button(
+            d.worn() ? "On worn streets" : "On new streets", x, y, half, Ui.Style.PLAIN,
+            () -> drift(at, new Air.Drift(d.particle(), !d.worn())));
         y += 28;
       }
     }
@@ -138,22 +134,18 @@ final class PackTab extends EditorScreen.Tab {
     y = ui.lines(answers, x, y + 26, w, Look.QUIET) + 3;
     for (int i = 0; i <= air.touches().size(); i++) {
       int at = i;
-      Air.Touch t = i < air.touches().size() ? air.touches().get(i) : new Air.Touch("", "", "", 1);
+      Air.Touch t = i < air.touches().size() ? air.touches().get(i) : new Air.Touch("", "", "");
       ui.field(
           "Answering blocks " + (i + 1), x, y, w, t.blocks(), "add some, like amethyst_cluster",
-          null, s -> touch(at, new Air.Touch(s.strip(), t.sound(), t.particle(), t.loud())));
+          null, s -> touch(at, new Air.Touch(s.strip(), t.sound(), t.particle())));
       y += 22;
       if (t.blocks().isEmpty()) continue;
       ui.field(
           "Answering sound " + (i + 1), x, y, half, t.sound(), "no sound", null,
-          s -> touch(at, new Air.Touch(t.blocks(), s.strip(), t.particle(), t.loud())));
+          s -> touch(at, new Air.Touch(t.blocks(), s.strip(), t.particle())));
       ui.field(
           "Answering particle " + (i + 1), x + half + 4, y, half, t.particle(), "no particle", null,
-          s -> touch(at, new Air.Touch(t.blocks(), t.sound(), s.strip(), t.loud())));
-      y += 22;
-      ui.field(
-          "Answering loudness " + (i + 1), x, y, half, amount(t.loud()), "how loud, 0 to 1", null,
-          s -> touch(at, new Air.Touch(t.blocks(), t.sound(), t.particle(), Ui.decimal(s))));
+          s -> touch(at, new Air.Touch(t.blocks(), t.sound(), s.strip())));
       y += 28;
     }
     return arrival(air.arrival(), x, y, w);
@@ -167,7 +159,7 @@ final class PackTab extends EditorScreen.Tab {
         "Arch sound", x, y, w, a.sound(), "none, or one like block.note_block.bell", null,
         s -> {
           if (!s.isBlank()) AirNames.sound(s.strip());
-          arrive(new Air.Arrival(s.strip(), a.notes(), a.apart(), a.fades(), a.loud()));
+          arrive(new Air.Arrival(s.strip(), a.notes(), a.apart(), a.fades()));
         });
     y += 22;
     if (a.sound().isEmpty()) return y;
@@ -176,20 +168,17 @@ final class PackTab extends EditorScreen.Tab {
         "Arch notes", x, y, w, notes, "notes, like 0, 4, 7", null,
         s -> {
           List<Integer> all = Stream.of(s.split(",")).map(n -> whole(n.strip())).toList();
-          arrive(new Air.Arrival(a.sound(), all, a.apart(), a.fades(), a.loud()));
+          arrive(new Air.Arrival(a.sound(), all, a.apart(), a.fades()));
         });
-    String how = "Seconds between notes, how loud each is next to the last, and the first one's";
+    String how = "Seconds between notes, and how loud each is next to the last";
     y = ui.lines(how, x, y + 26, w, Look.QUIET) + 3;
-    int third = (w - 8) / 3;
+    int half = (w - 4) / 2;
     ui.field(
-        "Seconds between notes", x, y, third, amount(a.apart()), "0.2", null,
-        s -> arrive(new Air.Arrival(a.sound(), a.notes(), Ui.decimal(s), a.fades(), a.loud())));
+        "Seconds between notes", x, y, half, amount(a.apart()), "0.2", null,
+        s -> arrive(new Air.Arrival(a.sound(), a.notes(), Ui.decimal(s), a.fades())));
     ui.field(
-        "Notes fade by", x + third + 4, y, third, amount(a.fades()), "1", null,
-        s -> arrive(new Air.Arrival(a.sound(), a.notes(), a.apart(), Ui.decimal(s), a.loud())));
-    ui.field(
-        "Arch loudness", x + 2 * (third + 4), y, third, amount(a.loud()), "0.5", null,
-        s -> arrive(new Air.Arrival(a.sound(), a.notes(), a.apart(), a.fades(), Ui.decimal(s))));
+        "Notes fade by", x + half + 4, y, half, amount(a.fades()), "1", null,
+        s -> arrive(new Air.Arrival(a.sound(), a.notes(), a.apart(), Ui.decimal(s))));
     return y + 28;
   }
 

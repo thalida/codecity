@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.CityBuilding;
 import io.codecity.core.facts.FileFacts;
 import io.codecity.core.pack.Palette;
@@ -79,7 +80,7 @@ final class CityBats {
   /** How many live there by now. More wear never drives one out. */
   static int many(FileFacts f) {
     double luck = Palette.part(f.path().hashCode(), 1);
-    return f.isEmpty() ? 0 : (int) (SettingsLoader.mostBats() * f.work().wear() + luck);
+    return f.isEmpty() ? 0 : new Amount(f.work().wear()).whole(SettingsLoader.mostBats(), luck);
   }
 
   /** The buildings in a city that have one now. */

@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import io.codecity.core.amount.Aging;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.layout.StartArea;
 import io.codecity.core.render.Benches;
@@ -160,12 +161,17 @@ public final class SettingsLoader {
     return number(world, "WEAR", "RUINED");
   }
 
+  /** How much of where moss, leaves and cobwebs can gather has them on a full ruin. */
+  public static double grown() {
+    return number(world, "WEAR", "GROWN");
+  }
+
   /** How much of its light, color and sound something keeps on a full ruin, from 0 to 1. */
   public static double ruinKeeps() {
     return number(world, "WEAR", "KEEPS");
   }
 
-  /** How much earlier wear comes to what is exposed than to the rest, from 0 to 1. */
+  /** How far ahead damp places are, from 0, as all others, to 1, before any dry one. */
   public static double wearLead() {
     return number(world, "WEAR", "LEAD");
   }
@@ -486,11 +492,6 @@ public final class SettingsLoader {
     return (int) number(world, "LANDMARKS", "MOST");
   }
 
-  /** How much bigger folders count as closer than they are, from 0 to 1. */
-  public static double landmarkPull() {
-    return number(world, "LANDMARKS", "PULL");
-  }
-
   /** How many seconds a landmark takes to come or go. */
   public static double landmarkFade() {
     return number(world, "LANDMARKS", "FADE");
@@ -515,9 +516,14 @@ public final class SettingsLoader {
     return number(world, "LANDMARKS", "WITHIN");
   }
 
-  /** Times as many particles in the air of streets as their packs say. */
+  /** In how many percent of the spots the game tries a new street has something in the air. */
   public static double streetParticles() {
     return number(world, "STREET_LIFE", "PARTICLES");
+  }
+
+  /** The same for a full ruin. */
+  public static double streetWornParticles() {
+    return number(world, "STREET_LIFE", "PARTICLES_WORN");
   }
 
   public static boolean streetMusic() {
@@ -543,24 +549,19 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "TOUCH_SOUND");
   }
 
-  /** How near a dim light wakes, in blocks. */
-  public static double wakeReach() {
-    return number(world, "STREET_LIFE", "WAKE_REACH");
-  }
-
   /** How loud arches are when someone goes in under them. */
   public static double archLoudness() {
     return number(world, "STREET_LIFE", "ARCH_SOUND");
   }
 
+  /** How many times as long the tune of an entrance takes on a full ruin. */
+  public static double archSlowest() {
+    return number(world, "STREET_LIFE", "ARCH_SLOWEST");
+  }
+
   /** How many seconds the same arch then stays quiet. */
   public static double archAgain() {
     return number(world, "STREET_LIFE", "ARCH_AGAIN");
-  }
-
-  /** How much brighter a dim light gets, in the game's 15 steps. */
-  public static double wakeRise() {
-    return number(world, "STREET_LIFE", "WAKE_RISE");
   }
 
   /** How far you see in the thickest fog on a street, in blocks. */
@@ -587,7 +588,7 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "FOG_FADE");
   }
 
-  /** From 0, fog on streets in the color of the city's, to 1, white fog. */
+  /** How white the thickest fog there could be is. What there is of it is as much paler. */
   public static double streetFogPaleness() {
     return number(world, "STREET_LIFE", "FOG_PALE");
   }
@@ -788,6 +789,7 @@ public final class SettingsLoader {
         value(world, own, "BURST").getAsInt(),
         number(world, own, "BURST_LASTS"),
         value(world, own, "LEFT").getAsInt(),
+        (int) Math.round(number(world, own, "LEFT_MOST")),
         value(world, own, "LEFT_AWAY").getAsInt(),
         number(world, own, "LEFT_SIZE"),
         number(world, own, "LEFT_STAY"),
@@ -1077,7 +1079,7 @@ public final class SettingsLoader {
         number(world, map, "HILLS"),
         (int) number(world, map, "DETAIL"), number(world, map, "STREET_ERAS"),
         number(world, map, "TREES"), number(world, map, "TREES_FAR"),
-        number(world, map, "GLOW_REACH"), number(world, map, "PATCHES"),
+        number(world, map, "GLOW_REACH"),
         new MapColors.Faint(number(world, map, "SHADOW"), number(world, map, "SOFT")),
         new MapColors.Things(
             solidRgb(map, "WATER"), solidRgb(map, "FALLS"), solidRgb(map, "PORTAL_GROUND"),

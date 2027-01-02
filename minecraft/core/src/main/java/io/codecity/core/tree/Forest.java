@@ -51,7 +51,7 @@ public final class Forest {
   private final Room room;
   /** How far each square is from a street, where people walk. */
   private final float[] street;
-  /** How much closer to a street a tree would rather be. In a deep forest most can't be close. */
+  /** How much closer to a street a tree would rather be. Less, the more the forest outgrows it. */
   private final double hug;
   private final double most;
   /** How far each square is from the leaves of any tree, with the room there is in a grove. */
@@ -75,10 +75,11 @@ public final class Forest {
     for (Seedling s : all) needed += Math.PI * Math.pow(s.reach * Math.max(1, look.apart()), 2);
     needed *= extra / FILLED;
     double sides = (b.maxX() - b.minX()) + (b.maxZ() - b.minZ());
+    double ground = (double) (b.maxX() - b.minX()) * (b.maxZ() - b.minZ());
     double clear = look.clear() * Math.max(b.maxX() - b.minX(), b.maxZ() - b.minZ());
     // How wide a band around the city has that much ground.
     double band = (Math.sqrt(sides * sides + 4 * needed) - sides) / 4;
-    hug = look.hug() / Math.max(1, band / (2 * most));
+    hug = look.hug() * ground / (ground + needed);
     int around = (int) Math.ceil(clear + 2 * most * Math.max(1, look.apart()) + band);
     BlockRect area = b.grow(around);
     double squares =
@@ -142,7 +143,7 @@ public final class Forest {
     for (CommitFacts c : facts.commits().values()) {
       double grown = look.grown(facts.age(c));
       double height = look.height(grown);
-      double width = look.width(facts.ends().changed().share(c.files()));
+      double width = look.width(facts.amounts().canopy(c));
       Home home;
       if (isAboutAll(c)) home = new Home(0, main.get((int) (lined++ * main.size() / lining)));
       else if (c.gone())

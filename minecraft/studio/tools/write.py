@@ -15,7 +15,7 @@ LIGHT='minecraft:pearlescent_froglight'; BACK='minecraft:black_concrete'
 # Blocks you can see past, so what is behind them stays as drawn.
 PARTIAL=('stairs','slab','fence','_wall','pane','bars','door','chain','lantern','button','carpet','rod','candle','leaves','grate','banner','sign','campfire','torch','ladder','anvil','glass','light[')
 OWN=('patch','all')  # what a row says besides its blocks: how many change together, and whether all of it is gone from a ruin
-STAGES=('new','worn','gone')  # what a block goes through as it wears. The mod says when
+STAGES=('new','worn','grown','gone')  # what a block goes through as it wears, and what moss makes of it. The mod says when
 ON_SHOW=('crystal','vine')  # what may stand right behind glass, to be looked at
 WAYS={(1,0,0):'east',(-1,0,0):'west',(0,0,1):'south',(0,0,-1):'north',(0,1,0):'up',(0,-1,0):'down'}
 def covers(v,way):
@@ -244,9 +244,10 @@ def whole(parts):
     out[i]=(out[i][0],out[i][1]+100-sum(p for _,p in out)); return [x for x in out if x[1]>0]
 def staged(label,ages,made=()):
     """A style's row as new, worn and gone. What falls needs no saying, only what is left of it if that isn't nothing."""
-    if 'gone' in ages: return ages
+    if 'gone' in ages or 'grown' in ages: return ages
     keep={k:v for k,v in ages.items() if k in OWN}; new,old=(shares(ages[k]) if ages.get(k) else [] for k in('new','worn'))
     names={b for b,_ in new}|(set() if new else set(made)); out={**keep,**({'new':new} if new else {})}
+    if names=={'air'}: return {**out,'grown':old}  # moss and such
     if 'air' in names: return {**out,'worn':old} if old else out  # it comes with wear
     worn=[x for x in old if x[0]!='air' and x[0] not in names]
     if label in ROADS and CRUMBLES.match(label) and old and not any(g in str(ages) for g in GLOWS):
@@ -260,7 +261,7 @@ def staged(label,ages,made=()):
     return {**out,'gone':['air']} if FALLS.match(label) or any(b=='air' for b,_ in old) else out
 def mossy(label,new,row):
     """The same label with moss over it."""
-    return {**row,'new':[new],'worn':whole([*((b,p*(100-MOSSY)/100) for b,p in shares(row.get('worn') or [new])),(green(new),MOSSY)])}
+    return {**row,'new':[new],'grown':whole([*((b,p*(100-MOSSY)/100) for b,p in shares(row.get('worn') or [new])),(green(new),MOSSY)])}
 def drawn(roads):
     """The blocks each label is drawn in, which are what it is made of when new."""
     seen={}
@@ -269,10 +270,14 @@ def drawn(roads):
         for k,l in r.marks.items():
             if k in r.blocks: seen.setdefault(l,set()).add(r.blocks[k].split(':')[-1].split('[')[0])
     return seen
+def dims(row):
+    """Whether all it can be shines. The mod then goes by how bright each block is."""
+    made=[b for a in ('new','worn') for b,_ in shares(row.get(a) or ['air'])]
+    return not row.get('all') and all(any(g in b for g in (*GLOWS,'candle[')) for b in made)
 def lit(rows):
-    """What still shines on a ruin, which nothing should."""
+    """What still shines on a ruin, which only a lamp that dims should."""
     shines=lambda l:[b for b,_ in shares(l) if any(g in b for g in GLOWS if g!='light[') and 'lit=false' not in b]
-    return {l:c for l,r in rows.items() if (c:=shines(r['gone']) if r.get('all') else shines(r.get('worn') or r.get('new') or ['air']))}
+    return {l:c for l,r in rows.items() if not dims(r) and (c:=shines(r['gone']) if r.get('all') else shines(r.get('worn') or r.get('new') or ['air']))}
 def main(version):
     pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'era':ERA,'palettes':{}}
     if ERA is None: del pack['era']
@@ -282,7 +287,7 @@ def main(version):
         b.update({l:swept(l,b[l]) for l in ROADS if PATHS.match(l) and l in b})  # first, or what only comes with wear would count as new
         b=p['blocks']={l:staged(l,r,made.get(l,())) for l,r in {**b,**DIMS}.items()}; b.update({'mossy '+l:mossy(l,rows[i],b.get(l,{})) for l,rows in MOSS.items()}); b['mossy wall']=OVERGROWN
         p['lights']={**LIGHTS,**{c:staged('',r) for c,r in p.get('lights',{}).items()}}
-        assert not (shines:={l:b_ for l,b_ in lit(b).items() if l not in ROADS}),shines  # only street lamps may
+        assert not (shines:={l:b_ for l,b_ in lit(b).items() }),shines
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}'); used={'wall color','window'}
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building

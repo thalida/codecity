@@ -1,7 +1,7 @@
 """The Aetherpunk streets: calm dark ground between two veins of crystal, and dark round gates with a line of light along
 the inside, slim spires, and a big glowing jewel over the way in."""
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, tall_gate, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, tall_gate, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -11,6 +11,7 @@ POST = ("polished_blackstone", "lamp post")
 LAMP = ("sea_lantern", "street lamp")
 GATE = ("crying_obsidian", "gate")
 STONE = ("polished_blackstone", "gate stone")
+HOLES = "cobbled_deepslate_slab"  # what is left where paving fell apart
 TUBE = ("pearlescent_froglight", "gate light")
 HOLO = ("magenta_stained_glass", "hologram")
 CORE = ("amethyst_block", "crystal")
@@ -352,13 +353,13 @@ ROWS = gem_rows("concrete") | {
         [("polished_deepslate", 35), ("cobbled_deepslate", 65)],
     ),
     "road edge": {"worn": ["cobbled_deepslate"]},
-    "road light": bulbs("sea_lantern"),
+    "road light": falls(bulbs("sea_lantern"), HOLES),
     "lamp post": {},
     "gate stone": {"patch": 2, "worn": [("cobbled_deepslate", 60), ("blackstone", 40)]},
-    "street lamp": bulbs("sea_lantern"),
+    "street lamp": falls(bulbs("sea_lantern")),
     "flower bed": {"worn": [("mangrove_roots", 60), ("pale_oak_leaves", 40)]},
     "door path": {"patch": 1, "worn": [("andesite", 50), ("cobblestone", 50)]},
-    "door lamp": bulbs("sea_lantern"),
+    "door lamp": falls(bulbs("sea_lantern")),
     "curb": {
         "patch": 2,
         "worn": ["cobbled_deepslate_slab"],
@@ -386,4 +387,4 @@ LABELS = [*ROWS, "gate", "gate light"]
 
 def rows(blocks):
     """The gates are of a stone with a glow of its own, which goes out with age. Their light is the palette's own."""
-    return {**ROWS, "gate": GLOWING, "gate light": blocks["pink light"]}
+    return {**ROWS, "gate": GLOWING, "gate light": falls(bulbs(*blocks["pink light"].get("new", TUBE[:1])))}
