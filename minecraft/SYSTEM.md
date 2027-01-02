@@ -3,7 +3,8 @@
 **[CITY.md](CITY.md) says what the city shows and why. This file says how it is built.** Where they differ, that page wins.
 
 Any repo goes in, and one system builds its city. There are five parts, and each exists once. Everything in the city is a
-row in one table. A row has no logic of its own.
+row in one table. A row has no logic of its own, but for what makes
+a spot good for it.
 
 ## The five parts
 
