@@ -554,6 +554,11 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "ARCH_SOUND");
   }
 
+  /** How many times as long the tune of an entrance takes on a full ruin. */
+  public static double archSlowest() {
+    return number(world, "STREET_LIFE", "ARCH_SLOWEST");
+  }
+
   /** How many seconds the same arch then stays quiet. */
   public static double archAgain() {
     return number(world, "STREET_LIFE", "ARCH_AGAIN");

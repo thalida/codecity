@@ -97,8 +97,8 @@ final class CityTouch {
         t.loud());
   }
 
-  /** @param here what the street around the player does, or empty away from any */
-  static void tick(Minecraft mc, Optional<Air> here) {
+  /** @param here the street around the player, or empty away from any */
+  static void tick(Minecraft mc, Optional<CityLife.Living> here) {
     if (mc.level != level) {
       level = mc.level;
       stood = null;
@@ -115,12 +115,13 @@ final class CityTouch {
     if (level.getGameTime() % DIMS_EVERY == 0) shine(at, here.isPresent());
   }
 
-  private static void touch(BlockPos at, Optional<Air> here) {
+  private static void touch(BlockPos at, Optional<CityLife.Living> here) {
     List<Answer> answers =
-        here.map(Air::touches).orElse(List.of()).stream()
+        here.map(s -> s.street().air().touches()).orElse(List.of()).stream()
             .flatMap(t -> ANSWERS.apply(t).stream())
             .toList();
     int reach = (int) SettingsLoader.touchReach();
+    double loud = SettingsLoader.touchLoudness() * here.map(CityLife.Living::left).orElse(1.0);
     Set<BlockPos> now = new HashSet<>();
     int sounds = 0;
     if (!answers.isEmpty() && reach > 0)
@@ -131,21 +132,21 @@ final class CityTouch {
           if (!a.blocks.test(s)) continue;
           BlockPos kept = p.immutable();
           now.add(kept);
-          if (!close.contains(kept)) answer(a, kept, sounds++ < SOUNDS_AT_ONCE);
+          if (!close.contains(kept)) answer(a, kept, sounds++ < SOUNDS_AT_ONCE ? loud : 0);
           break;
         }
       }
     close = now;
   }
 
-  private static void answer(Answer a, BlockPos p, boolean aloud) {
+  private static void answer(Answer a, BlockPos p, double most) {
     answered++;
     RandomSource random = level.getRandom();
     // Always the same note for the same block, so a street has a tune of its own.
     int note = NOTES[Math.floorMod(Mth.murmurHash3Mixer(p.hashCode()), NOTES.length)];
-    float loud = (float) (SettingsLoader.touchLoudness() * a.loud);
+    float loud = (float) (most * a.loud);
     Vec3 middle = Vec3.atCenterOf(p);
-    if (aloud && loud > 0)
+    if (loud > 0)
       a.sound.ifPresent(
           s -> level.playLocalSound(
               middle.x, middle.y, middle.z, s.value(), SoundSource.AMBIENT, loud,

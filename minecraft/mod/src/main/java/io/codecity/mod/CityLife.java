@@ -1,6 +1,6 @@
 package io.codecity.mod;
 
-import io.codecity.core.city.WearWords;
+import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.AgeFade;
@@ -58,13 +58,13 @@ public final class CityLife {
   /** A street that someone can be on. */
   record Living(CityIcons.Street street) {
     /** How worn it is, from 0 to 1. */
-    double worn() {
-      return street.facts().work().wear();
+    Amount worn() {
+      return new Amount(street.facts().work().wear());
     }
 
     /** How much of its light and sound it still has, from 1 on a fresh one. */
     double left() {
-      return WearWords.left(worn());
+      return worn().kept(SettingsLoader.ruinKeeps());
     }
 
     double away(Vec3 from) {
@@ -112,7 +112,7 @@ public final class CityLife {
         sum.add(
             ARGB.vector3fFromRGB24(
                     AgeFade.of(
-                        Integer.parseInt(color.substring(1), 16), b.street.worn()))
+                        Integer.parseInt(color.substring(1), 16), b.street.worn().share()))
                 .mul((float) here));
     }
     double ease = ease(SettingsLoader.streetLightFade());
@@ -172,12 +172,12 @@ public final class CityLife {
     near = streets.stream().filter(s -> s.away(eye) <= seen).map(CityLife::breath).toList();
     shine(eye, reach);
     ArchSounds.tick(mc, streets);
-    CityTouch.tick(mc, breath(eye).map(b -> b.street.street.air()));
+    CityTouch.tick(mc, breath(eye).map(Breath::street));
     // Only the street someone is on, or a worn one would fill a fresh one beside it with fog.
     double thickest =
         reach == 0
             ? 0
-            : breath(eye).map(b -> b.street.worn() * (1 - b.street.away(eye) / reach)).orElse(0.0);
+            : breath(eye).map(b -> b.street.worn().share() * (1 - b.street.away(eye) / reach)).orElse(0.0);
     fog =
         Mth.lerp(
             ease(SettingsLoader.streetFogFade()), fog, thickest * SettingsLoader.streetFog());
@@ -194,7 +194,7 @@ public final class CityLife {
     double many = SettingsLoader.streetParticles() / 100;
     List<AmbientParticle> particles = new ArrayList<>();
     for (Air.Drift d : air.drifts()) {
-      double much = Math.min(1, d.percent(s.worn()) * many);
+      double much = Math.min(1, d.percent(s.worn().share()) * many);
       if (much > 0)
         PARTICLES
             .apply(d.particle())

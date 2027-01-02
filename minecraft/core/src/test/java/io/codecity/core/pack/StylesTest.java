@@ -1,12 +1,15 @@
 package io.codecity.core.pack;
 
 import io.codecity.core.Written;
+import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.PackDraft.Rows;
+import io.codecity.core.settings.SettingsLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +30,16 @@ class StylesTest {
     List<String> labels = new ArrayList<>(pack.rows(palette, Rows.LABELS));
     labels.addAll(List.of(Palette.WALL, Palette.WINDOW));
     Written says = new Written();
+    for (int wear : WEAR)
+      says.say(
+          "arrival", wear,
+          pack.air().arrival()
+              .played(
+                  new Amount(wear / 100.0), SettingsLoader.archSlowest(),
+                  SettingsLoader.ruinKeeps())
+              .stream()
+              .map(n -> String.format(Locale.ROOT, "%.2f %.3f %.3f", n.after(), n.loud(), n.pitch()))
+              .toList());
     for (String label : labels)
       for (int wear : WEAR) says.say(label, wear, made(pack, palette, label, wear));
     says.compare(file.getFileName().toString().replace(".json", ""));

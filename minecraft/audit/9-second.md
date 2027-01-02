@@ -119,7 +119,6 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 
 ## mod/StreetSounds.java
 
-85. **Contradicts CITY.md** `mod/StreetSounds.java:61 in CityLife.java, 83-84` Hum and creaks follow the wear after it was bent a second time (WearWords.shows). CITY.md: everything that scales uses the one formula 'with the same bend'. A street at 50% wear creaks at 25% of the most. -> Amount: one bend
 86. **Decided twice** `mod/StreetSounds.java:80-86` You hear the loudest hum of all streets within 16 blocks, while fog, music and notes go by the one street you are on (CityLife.java:156-160, 178-182). A fresh street hums into a ruined one beside it. -> Show: 'where am I' once
 87. **Decided twice** `mod/StreetSounds.java:80-84` Every street within 16 blocks creaks by itself, as often from afar as right here. So at a crossing of worn streets there are several times more creaks, and a fresh street creaks when a worn one is near. CITY.md: none on a new one. -> only the street you are on
 88. **Decided twice** `mod/StreetSounds.java:26-27, 82-83, 113-114` It is heard from 16 blocks, a fixed number, while fog, music and light have the setting STREET_LIFE.REACH, now 16 too. Change that and sounds stay behind. -> one reach

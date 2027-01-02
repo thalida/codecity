@@ -1,5 +1,8 @@
 package io.codecity.core.pack;
 
+import io.codecity.core.amount.Amount;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -60,7 +63,36 @@ public record Air(
         if (Math.abs(n) > OCTAVE)
           throw new IllegalArgumentException("notes go from -12 to 12");
     }
+
+    /**
+     * The tune on a worn street, which runs down like an old music box: slower, quieter and lower,
+     * until on a full ruin its lowest note is the lowest the game can play. Notes above it come down
+     * with it, by as much as a ruin loses of everything.
+     *
+     * @param slowest how many times as long it takes on a full ruin
+     * @param keeps how much of light and sound a full ruin keeps
+     */
+    public List<Note> played(Amount worn, double slowest, double keeps) {
+      int lowest = Collections.min(notes);
+      double low = worn.between(lowest, -OCTAVE);
+      double left = worn.kept(keeps);
+      List<Note> out = new ArrayList<>();
+      for (int i = 0; i < notes.size(); i++)
+        out.add(
+            new Note(
+                i * apart * worn.between(1, slowest), loud * left * Math.pow(fades, i),
+                Math.pow(2, (low + (notes.get(i) - lowest) * left) / OCTAVE)));
+      return out;
+    }
   }
+
+  /**
+   * One note of a tune.
+   *
+   * @param after how many seconds after the first
+   * @param pitch how fast the sound is played, where 1 is as it is
+   */
+  public record Note(double after, double loud, double pitch) {}
 
   private static void loudness(double share) {
     if (!(share >= 0 && share <= 1)) throw new IllegalArgumentException("it goes from 0 to 1");

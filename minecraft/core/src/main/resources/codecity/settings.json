@@ -317,6 +317,7 @@
       "TOUCH_REACH": 4,
       "ARCH_SOUND": 1,
       "ARCH_AGAIN": 5,
+      "ARCH_SLOWEST": 2,
       "WAKE_REACH": 6,
       "WAKE_RISE": 7,
       "CREAKS_EVERY": 6,
@@ -934,6 +935,14 @@
           "STREET_LIFE.HUM": 0.35,
           "STREET_LIFE.CREAKS": 0.6
         }
+      },
+      {
+        "title": "Slowest tune at an entrance",
+        "tip": "How many times as long the notes at an entrance take on a full ruin. They get slower bit by bit as a street wears. At 1 they never do.",
+        "of": "STREET_LIFE.ARCH_SLOWEST",
+        "min": 1,
+        "max": 4,
+        "step": 0.25
       }
     ],
     "Gem and city name": [
