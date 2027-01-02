@@ -18,10 +18,6 @@ class CannotDrawNow(Exception):
     """Nothing wrong with the file: asking again later may work."""
 
 
-class TooSlow(Exception):
-    """The file took more time than a drawing gets."""
-
-
 class Drawer:
     """Runs `draw` on a file, `at_once` at a time with `waiting` more in line.
 

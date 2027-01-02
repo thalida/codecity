@@ -40,7 +40,7 @@ from api.models.responses import (
     FileTooLargeResponse,
 )
 from api.utils.binfmt import FINGERPRINT_SAMPLE_BYTES, fingerprint_png
-from api.utils.drawer import CannotDrawNow, Drawer, TooSlow
+from api.utils.drawer import CannotDrawNow, Drawer
 from api.utils.fontglyph import glyph_png
 from api.utils.picture import is_drawable, picture_png
 from api.git import (
@@ -234,9 +234,10 @@ def _whole(path: Path) -> bytes:
 _glyphs = Drawer(
     lambda path: glyph_png(_whole(path)), at_once=2, waiting=256, remember=512
 )
-# Each may take picturedraw.py's whole memory limit, and a PNG can be 1 MB.
+# Each may take picturedraw.py's whole limit of memory and time, so the line is
+# short, and a PNG can be 1 MB.
 _pictures = Drawer(
-    lambda path: picture_png(path, _whole(path)), at_once=2, waiting=256, remember=64
+    lambda path: picture_png(path, _whole(path)), at_once=2, waiting=32, remember=64
 )
 
 _DRAWN_RESPONSES: dict[int | str, dict[str, Any]] = {
@@ -306,8 +307,6 @@ async def _drawn(
         return _pending(_PENDING_WORKING_TREE)
     except CannotDrawNow:
         raise HTTPException(503, "too busy to draw this now")
-    except TooSlow:
-        png = None
     except OSError:
         raise HTTPException(404, "not readable")
     if png is None:

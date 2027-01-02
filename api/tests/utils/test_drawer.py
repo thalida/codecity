@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from api.utils.drawer import CannotDrawNow, Drawer, TooSlow
+from api.utils.drawer import CannotDrawNow, Drawer
 
 
 def _files(root: Path, count: int) -> list[Path]:
@@ -65,7 +65,7 @@ def test_a_long_line_is_refused_but_known_answers_are_not(tmp_path: Path):
     asyncio.run(ask())
 
 
-@pytest.mark.parametrize("error", [CannotDrawNow, TooSlow, OSError])
+@pytest.mark.parametrize("error", [CannotDrawNow, OSError])
 def test_it_remembers_answers_but_no_errors(tmp_path: Path, error: type[Exception]):
     a, b = _files(tmp_path, 2)
     answers: list[bytes | None | type[Exception]] = [error, None, b"b", b"again"]

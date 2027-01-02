@@ -11,7 +11,7 @@ import pytest
 from PIL import Image
 
 from api.utils import picture
-from api.utils.drawer import CannotDrawNow, TooSlow
+from api.utils.drawer import CannotDrawNow
 from api.utils.picture import picture_png
 
 _NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"'
@@ -117,8 +117,7 @@ def test_a_script_does_nothing():
 def test_a_slow_one_is_stopped():
     slow = '<filter id="f"><feGaussianBlur stdDeviation="999"/></filter>'
     slow += '<rect width="10" height="10" filter="url(#f)"/>' * 20_000
-    with pytest.raises(TooSlow):
-        svg_png(_svg(slow))
+    assert svg_png(_svg(slow)) is None
 
 
 def test_a_process_that_cannot_run_is_not_the_files_fault(
