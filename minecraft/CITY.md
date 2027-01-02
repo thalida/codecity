@@ -101,15 +101,15 @@ Every block goes **new, then worn, then gone**. How worn the thing is says how f
 
 ## A folder is a street
 
-| What we know       | What you see                                                 | How                                                                                                         | Who decided                 |
-| ------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------- |
-| What is in it      | where its street is and what stands on it                    |                                                                                                             | Website                     |
-| How much is in it  | one of five widths                                           | the formula. A folder holds more than any in it, so its street is never narrower                            | Yours, 2027-01-02           |
-| The styles in it   | the style of the street                                      | the most common one. In a tie, the newer                                                                    | Yours, 2027-01-02           |
-| The wear in it     | how worn the street is                                       | the average, without the quarter that is least worn and the quarter that is most worn                       | Yours                       |
-| How many buildings | how high its gate is                                         | the formula, between the style's lowest and highest. Today each width has a lowest and a highest of its own | Yours, 2027-01-02. To build |
-| No files in it     | the style and the wear of the street it leaves               | its card says they are unknown                                                                              | Mine                        |
-| It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                                             | Yours                       |
+| What we know       | What you see                                                 | How                                                                                                                                                              | Who decided                 |
+| ------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| What is in it      | where its street is and what stands on it                    |                                                                                                                                                                  | Website                     |
+| How much is in it  | one of five widths                                           | the formula. A folder holds more than any in it, so its street is never narrower                                                                                 | Yours, 2027-01-02           |
+| The styles in it   | the style of the street                                      | the most common one. In a tie, the newer                                                                                                                         | Yours, 2027-01-02           |
+| The wear in it     | how worn the street is                                       | the average, without the quarter that is least worn and the quarter that is most worn                                                                            | Yours                       |
+| How many buildings | how high its gate is                                         | the formula. Every width of street in a style starts at the same low gate, and wide streets get higher ones than lanes. Today each width has a lowest of its own | Yours, 2027-01-02. To build |
+| No files in it     | the style and the wear of the street it leaves               | its card says they are unknown                                                                                                                                   | Mine                        |
+| It is the root     | the main street, its fixed gate, the gem and the repo's name |                                                                                                                                                                  | Yours                       |
 
 ## A commit is a tree
 
@@ -183,7 +183,7 @@ These are yours from before this page, but for what is marked as mine.
 - **You can tell the style** from a street alone, next to the other four. Streets have no file or folder color.
 - **No yards and no sidewalks,** and nothing marks where a plot ends. Buildings stand right at the street with plain grass
   around them.
-- **Every street** has a curb, lamps that dim and can go missing (Yours, 2027-01-02), a gate small on a lane and grand on a wide street, and a wall at its far
+- **Every street** has a curb, lamps that dim and can go missing (Yours, 2027-01-02), a gate that gets as high as its street is busy, and grander on a wide one, and a wall at its far
   end. No two gates are alike (Mine).
 - **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
 - **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
