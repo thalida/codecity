@@ -3547,6 +3547,35 @@
             }
           ]
         },
+        "road": {
+          "patch": 3,
+          "new": [
+            {
+              "block": "polished_deepslate",
+              "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "cobbled_deepslate",
+              "percent": 42
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 40
+            }
+          ],
+          "gone": [
+            {
+              "block": "andesite_slab",
+              "percent": 100
+            }
+          ]
+        },
         "stair": {
           "new": [
             {

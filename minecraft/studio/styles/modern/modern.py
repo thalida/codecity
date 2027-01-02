@@ -70,6 +70,7 @@ PALETTES["Next"] = onward({
     "panel": worn("gray_concrete", "tuff"),
     "road edge": {"patch": 3, "new": ["black_concrete"], "worn": ["cobbled_deepslate"]},
     "foot": stone("polished_blackstone_bricks", "cracked_polished_blackstone_bricks", "blackstone"),
+    "road": street.mossy(["polished_deepslate"], [("polished_deepslate", 35), ("cobbled_deepslate", 65)]),
     "stair": stone("polished_deepslate", "deepslate_bricks", "cobbled_deepslate"),
     "gate rib": TILES,
     "frame": TILES,

@@ -6,7 +6,7 @@ import sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared"))
 import boards  # noqa: E402
 import street  # noqa: E402
-from streets import bulbs, falls, lanterns  # noqa: E402
+from streets import bulbs, falls, lanterns, mossy  # noqa: E402
 from small import SMALL  # noqa: E402
 from packing import every, look, onward, stone, worn  # noqa: E402,F401
 
@@ -80,6 +80,7 @@ PALETTES["Next"] = onward({
     "road edge": {"patch": 3, **stone("smooth_quartz", "polished_diorite", "diorite")},
     "foot": stone("polished_tuff", "tuff", "cobblestone"),
     "road line": worn("smooth_stone", ("stone", 44), ("cobblestone", 56)),
+    "road": mossy(["light_gray_concrete"], [("light_gray_concrete", 35), ("andesite", 65)]),
     "roof": STONE,
     "gate trim": STONE,
     "metal": STONE,

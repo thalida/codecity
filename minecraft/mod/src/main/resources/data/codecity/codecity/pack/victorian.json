@@ -4309,6 +4309,39 @@
             }
           ]
         },
+        "road": {
+          "patch": 3,
+          "new": [
+            {
+              "block": "smooth_sandstone",
+              "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "sandstone",
+              "percent": 25
+            },
+            {
+              "block": "cut_sandstone",
+              "percent": 17
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 40
+            }
+          ],
+          "gone": [
+            {
+              "block": "mud_brick_slab",
+              "percent": 100
+            }
+          ]
+        },
         "post": {
           "new": [
             {

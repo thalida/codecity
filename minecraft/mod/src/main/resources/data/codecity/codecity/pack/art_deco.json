@@ -3784,6 +3784,35 @@
             }
           ]
         },
+        "road": {
+          "patch": 3,
+          "new": [
+            {
+              "block": "light_gray_concrete",
+              "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "andesite",
+              "percent": 42
+            },
+            {
+              "block": "coarse_dirt",
+              "percent": 18
+            },
+            {
+              "block": "moss_block",
+              "percent": 40
+            }
+          ],
+          "gone": [
+            {
+              "block": "sandstone_slab",
+              "percent": 100
+            }
+          ]
+        },
         "roof": {
           "new": [
             {
