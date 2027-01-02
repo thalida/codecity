@@ -8293,7 +8293,6 @@
     },
     "Next": {
       "next": true,
-      "patch": 3,
       "blocks": {
         "curb": {
           "patch": 2,
@@ -8369,6 +8368,12 @@
             {
               "block": "moss_block",
               "percent": 75
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -8571,6 +8576,12 @@
             {
               "block": "moss_block",
               "percent": 75
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         }

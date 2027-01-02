@@ -137,6 +137,28 @@ class WearTest {
           }
   }
 
+  /** A part made as in the next style falls and gets mossy as much as it did before. */
+  @ParameterizedTest
+  @MethodSource("packs")
+  void aTurnedPartWearsAsMuchAsBefore(Path file) throws IOException {
+    PackDraft pack = PackDraft.read(Files.readString(file));
+    for (String next : pack.next().stream().toList())
+      for (String name : pack.chances().keySet())
+        for (String label : pack.rows(next, Rows.LABELS))
+          for (double wear : List.of(WearWords.OLD.from(), 1.0)) {
+            Palette before = new Palette(pack, name, "red", wear, 0);
+            Palette turned = new Palette(pack, name, "red", wear, 1);
+            String what = name + ": " + label + " at " + wear;
+            assertEquals(gone(before, label), gone(turned, label), 0.1, what);
+            assertEquals(mossy(before, label) > 0, mossy(turned, label) > 0, what);
+          }
+  }
+
+  private static long mossy(Palette now, String label) {
+    return label.startsWith("mossy ")
+        ? CUBE.of(now, label).values().stream().filter(b -> b.startsWith("moss")).count() : 0;
+  }
+
   /** Whatever got worn stays worn, and a hole never fills in again. */
   @ParameterizedTest
   @MethodSource("packs")

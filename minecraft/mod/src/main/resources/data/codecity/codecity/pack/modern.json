@@ -3315,7 +3315,6 @@
     },
     "Next": {
       "next": true,
-      "patch": 3,
       "blocks": {
         "garden light": {
           "new": [
@@ -3415,6 +3414,12 @@
               "block": "moss_block",
               "percent": 75
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "panel": {
@@ -3458,6 +3463,12 @@
             {
               "block": "moss_block",
               "percent": 75
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -3520,6 +3531,20 @@
               "block": "blackstone",
               "percent": 51
             }
+          ],
+          "grown": [
+            {
+              "block": "cracked_polished_blackstone_bricks",
+              "percent": 12
+            },
+            {
+              "block": "blackstone",
+              "percent": 13
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 75
+            }
           ]
         },
         "stair": {
@@ -3555,6 +3580,20 @@
             {
               "block": "cobbled_deepslate",
               "percent": 51
+            }
+          ],
+          "grown": [
+            {
+              "block": "deepslate_bricks",
+              "percent": 12
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 13
+            },
+            {
+              "block": "mossy_cobblestone",
+              "percent": 75
             }
           ]
         },

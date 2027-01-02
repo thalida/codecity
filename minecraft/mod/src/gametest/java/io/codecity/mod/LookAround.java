@@ -165,7 +165,7 @@ public final class LookAround implements FabricClientGameTest {
   public void runTest(ClientGameTestContext game) {
     boolean brief =
         Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "under",
-                    "grown", "life", "pictures", "wear", "wear-streets", "wear-early", "wear-early-streets", "chimneys",
+                    "grown", "life", "pictures", "wear", "wear-streets", "wear-early", "wear-early-streets", "blend", "chimneys",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
                     "benches")
@@ -288,6 +288,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("chimneys")) {
         chimneys(game, world);
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("blend")) {
+        blend(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").startsWith("wear")) {
@@ -1700,19 +1704,41 @@ public final class LookAround implements FabricClientGameTest {
     for (int style = 0; style < styles; style++) {
       int row = style;
       if (streets) {
-        int wide = world.getServer().computeOnServer(s -> agedStreets(s, row, ages));
+        int wide = world.getServer().computeOnServer(s -> agedStreets(s, row, ages, List.of(0.0)));
         fly(game, world, wide / 2.0, HIGH + 24, 14, 180, 42);
         snap(game, "wear-street-" + style);
         continue;
       }
       for (int[] size : new int[][] {{11, 2}, {17, 5}, {29, 14}}) {
-        int wide = world.getServer().computeOnServer(s -> aged(s, row, size[0], size[1], ages));
+        int wide = world.getServer().computeOnServer(s -> aged(s, row, size[0], size[1], ages, List.of(0.0)));
         double away = Math.max(wide * 0.46, size[1] * 4.5);
         String name = "wear-%d-%02d".formatted(style, size[1]);
         fly(game, world, wide / 2.0, HIGH + size[1] * 2.5, size[0] + away, 180, 8);
         shoot(game, name + "-front");
         fly(game, world, wide / 2.0, HIGH + size[1] * 2.5, -away, 0, 8);
         shoot(game, name + "-back");
+      }
+    }
+  }
+
+  /** Streets and buildings on their way to the next style, new ones on the left and worn ones on the right. */
+  private static void blend(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.getInput().pressKey(InputConstants.KEY_F1);
+    world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+    List<Double> parts = List.of(0.0, 0.35, 0.7, 1.0);
+    List<Integer> ages = List.of(0, 60);
+    int styles = world.getServer().computeOnServer(s -> packs(s).styles().size());
+    for (int style = 0; style < styles - 1; style++) {
+      int row = style;
+      int streets = world.getServer().computeOnServer(s -> agedStreets(s, row, ages, parts));
+      for (int half = 0; half < ages.size(); half++) {
+        fly(game, world, streets * (0.25 + 0.5 * half), HIGH + 15, 9, 180, 38);
+        snap(game, "blend-" + style + "-streets-" + ages.get(half));
+      }
+      int wide = world.getServer().computeOnServer(s -> aged(s, row, 24, 4, ages, parts));
+      for (int half = 0; half < ages.size(); half++) {
+        fly(game, world, wide * (0.25 + 0.5 * half), HIGH + 16, 24 + wide * 0.24, 180, 10);
+        shoot(game, "blend-" + style + "-houses-" + ages.get(half));
       }
     }
   }
@@ -1790,16 +1816,17 @@ public final class LookAround implements FabricClientGameTest {
 
   /** @return how wide the row is */
   private static int aged(
-      MinecraftServer server, int style, int plot, int floors, List<Integer> ages) {
+      MinecraftServer server, int style, int plot, int floors, List<Integer> ages, List<Double> parts) {
     BuildingPack pack = packs(server).styles().get(style).getFirst();
     Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
     Map<BlockPos, BlockState> all = new HashMap<>();
     int x = 0;
-    for (int age : ages) {
+    for (int age : ages)
+      for (double part : parts) {
       var w = new BuildingPack.Wanted(plot, floors, "red", age / 100.0, 7);
       String name = pack.fitting(w).stream().sorted().findFirst().orElseThrow();
       BlockPos corner = new BlockPos(x, HIGH + 1, 0);
-      pack.make(w, name, pack.palette(7, HALFWAY), builder)
+      pack.make(w, name, pack.palette(7, part), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += plot + 3;
@@ -1810,16 +1837,17 @@ public final class LookAround implements FabricClientGameTest {
     return x - 3;
   }
 
-  private static int agedStreets(MinecraftServer server, int style, List<Integer> ages) {
+  private static int agedStreets(MinecraftServer server, int style, List<Integer> ages, List<Double> parts) {
     BuildingPack pack = packs(server).styles().get(style).getFirst();
     Builder builder = new Builder(server.registryAccess().lookupOrThrow(Registries.BLOCK));
     Map<BlockPos, BlockState> all = new HashMap<>();
     int wide = pack.buildings().get("street").size().getX();
     int x = 0;
-    for (int age : ages) {
+    for (int age : ages)
+      for (double part : parts) {
       BlockPos corner = new BlockPos(x, HIGH + 1, -34);
       Ground ground = new Ground(wide, 34, age / 100.0, 3);
-      pack.lay("street", ground, pack.palette(3, HALFWAY), builder)
+      pack.lay("street", ground, pack.palette(3, part), builder)
           .blocks()
           .forEach((p, b) -> all.put(p.offset(corner), b));
       x += wide + 2;

@@ -47,6 +47,7 @@ just mc-look owner/repo point # only what cards, outlines, names and allays do a
 just mc-look owner/repo sky # only the sky
 just mc-look owner/repo day # a whole day, then rain
 just mc-look owner/repo wear # only buildings of every era and size as they age; wear-early from new, wear-streets for streets
+just mc-look owner/repo blend # only streets and buildings on their way to the next style, new and worn
 just mc-look owner/repo chimneys # only chimneys from close by, and whether a fire shows in any size of any building
 just mc-look owner/repo day "" PROFILE/shaderpacks/PACK.zip # the same under a shader pack, from a game with Iris
 just mc-look owner/repo ends # only closed street ends and small buildings, in every era

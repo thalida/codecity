@@ -286,8 +286,9 @@ def staged(label,ages,made=()):
     if old and not worn and {b for b,_ in old}=={'air'}: return {**out,'gone':['air'],'all':True}
     return {**out,'gone':['air']} if FALLS.match(label) or any(b=='air' for b,_ in old) else out
 def mossy(label,new,row):
-    """The same label with moss over it."""
-    return {**row,'new':[new],'grown':whole([*((b,p*(100-MOSSY)/100) for b,p in shares(row.get('worn') or [new])),(green(new),MOSSY)])}
+    """The same label with moss over it. Moss itself has no stairs or slabs, so what comes in those gets the mossy stone it is usually of."""
+    moss=green(MOSS[label][0]) if label in SHAPED and 'mossy_' not in green(new) else green(new)
+    return {**row,'new':[new],'grown':whole([*((b,p*(100-MOSSY)/100) for b,p in shares(row.get('worn') or [new])),(moss,MOSSY)])}
 def drawn(roads):
     """The blocks each label is drawn in, which are what it is made of when new."""
     seen={}
@@ -332,9 +333,8 @@ def onward(used,palettes):
         assert l in used and l in next(iter(palettes.values()))['blocks'],f'nothing is called {l}'
         new=shares(r['new']); rows[l]=staged(l,r)
         if 'mossy '+l not in used: continue
-        moss=green(new[0][0]); assert moss,f'moss has to grow on {new[0][0]}'
-        rows['mossy '+l]=mossy(l,new[0][0],r) if l not in SHAPED or 'mossy_' in moss else staged(l,r)
-    return {'next':True,'patch':NEXT['patch'],'blocks':{l:{a:r[a] if a in OWN else choices(r[a]) for a in (*OWN,*STAGES) if a in r} for l,r in rows.items()}}
+        rows['mossy '+l]=mossy(l,new[0][0],rows[l])
+    return {'next':True,'blocks':{l:{a:r[a] if a in OWN else choices(r[a]) for a in (*OWN,*STAGES) if a in r} for l,r in rows.items()}}
 def labels_in(d): return {l for e in d['entities'] if (l:=e['nbt']['data']['codecity'].get('label'))}
 def save(name,d): open(f'{OUT}/structure/{PACK}/{name}.nbt','wb').write(gzip.compress(b'\x0a\0\0'+tag(d,Ints)[1],mtime=0))
 def one(name,src,about,version):

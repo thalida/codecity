@@ -4153,7 +4153,6 @@
     },
     "Next": {
       "next": true,
-      "patch": 3,
       "blocks": {
         "curb": {
           "patch": 2,
@@ -4294,6 +4293,20 @@
               "block": "cobbled_deepslate",
               "percent": 51
             }
+          ],
+          "grown": [
+            {
+              "block": "deepslate_bricks",
+              "percent": 12
+            },
+            {
+              "block": "cobbled_deepslate",
+              "percent": 13
+            },
+            {
+              "block": "mossy_stone_bricks",
+              "percent": 75
+            }
           ]
         },
         "post": {
@@ -4391,6 +4404,12 @@
             {
               "block": "moss_block",
               "percent": 75
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         }

@@ -58,7 +58,7 @@ def look(rows, often=1):
 def onward(rows):
     """What parts turn into on the way to the next style, in this order, one whole part after another. What only
     shows from close by goes first, then what is near the ground, and what the style is known by goes last."""
-    return {"next": True, "patch": 3, "blocks": rows}
+    return {"blocks": rows}
 
 
 def labels_of(blocks, by):
