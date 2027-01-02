@@ -1,5 +1,6 @@
 package io.codecity.core.render;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.BuildingColors;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
@@ -398,7 +399,7 @@ public final class CityRenderer {
     Waters.Look look = plains.land().water();
     double deep = water.pond() + look.uneven() * plains.shape().wave(BEDS, wide, x, z);
     List<List<String>> beds = List.of(look.bed().shallow(), look.bed().middle(), look.bed().deep());
-    List<String> here = beds.get(Math.clamp((int) (deep * beds.size()), 0, beds.size() - 1));
+    List<String> here = beds.get(new Amount(deep).step(beds.size()));
     return pick(here, (1 + plains.shape().wave(POND_PATCHES, wide, x, z)) / 2);
   }
 
