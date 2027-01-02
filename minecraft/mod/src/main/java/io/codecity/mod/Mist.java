@@ -23,8 +23,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 /** The mist a waterfall turns into below an island, around the unseen blocks that end the water. */
 @Environment(EnvType.CLIENT)
 final class Mist {
-  /** From farther than this it would only be a dot. */
-  private static final double SEEN_FROM = 220;
   /** How often one end gives off a puff, each tick. */
   private static final double OFTEN = 0.09;
   /** How far up the water, down and to the sides it hangs. */
@@ -68,7 +66,8 @@ final class Mist {
     RandomSource random = mc.level.getRandom();
     for (List<BlockPos> ends : ENDS.values())
       for (BlockPos at : ends) {
-        if (random.nextDouble() >= much || !at.closerThan(from, SEEN_FROM)) continue;
+        double away = Math.sqrt(at.distSqr(from));
+        if (random.nextDouble() >= much * Nearest.edge(away, Nearest.sight())) continue;
         // Thickest at the very end of the water, and thinner the farther up.
         double up = random.nextDouble() * random.nextDouble() * (UP + DOWN) - DOWN;
         // The world itself leaves out any particle that isn't right beside the player.

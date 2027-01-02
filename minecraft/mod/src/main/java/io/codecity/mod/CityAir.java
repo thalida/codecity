@@ -94,12 +94,12 @@ public final class CityAir {
   static double strength() {
     if (clear.getAsBoolean()) return 0;
     return SettingsLoader.worldFog().strength() * SettingsLoader.skyChange().fog(CitySky.seconds())
-        + CityLife.fog() * sight() / SettingsLoader.streetFogSight();
+        + CityLife.fog() * Nearest.sight() / SettingsLoader.streetFogSight();
   }
 
   private static float end() {
     double strength = strength();
-    return strength == 0 ? Float.MAX_VALUE : (float) (above() + sight() / strength);
+    return strength == 0 ? Float.MAX_VALUE : (float) (above() + Nearest.sight() / strength);
   }
 
   /** How far the eye is over or under the streets. Fog lies on the ground, so this much is clear. */
@@ -117,10 +117,6 @@ public final class CityAir {
     float more = Math.max(0, above(camera) - fog.renderDistanceStart);
     fog.renderDistanceStart += more;
     fog.renderDistanceEnd += more;
-  }
-
-  private static double sight() {
-    return Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
   }
 
   private static float brightness() {

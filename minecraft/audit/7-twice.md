@@ -233,7 +233,7 @@ In the same way the way someone looks, `(-sin, cos)`, is worked out in `Ahead.ja
 
 ### 29. Nearer and as much smaller
 
-Drawing far things nearer so that the game shows them: `M:GemRenderer.java:104-108` and `M:CityName.java:50-56` are the same lines. `M:FloatingLabel.java:59` and `M:Layers.java:30` do it for other reasons. The render distance in blocks is worked out 5 times (`GemRenderer:105`, `CityName:50`, `CityAir:123`, `Nearest:37`, `MapScreen:165`). One `Near.pull(pose, at, reach)` and one `sight()`. Where the middle of the gem is, is in `GemRenderer:111` and again in `M:FileCard.java:168`, without the bobbing: `GemLook.middle(street)`.
+Drawing far things nearer so that the game shows them: `M:GemRenderer.java:104-108` and `M:CityName.java:50-56` are the same lines. `M:FloatingLabel.java:59` and `M:Layers.java:30` do it for other reasons. One `Near.pull(pose, at, reach)`. Where the middle of the gem is, is in `GemRenderer:111` and again in `M:FileCard.java:168`, without the bobbing: `GemLook.middle(street)`.
 
 ### 30. A square that faces you
 

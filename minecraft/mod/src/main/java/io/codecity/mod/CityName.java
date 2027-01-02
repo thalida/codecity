@@ -48,7 +48,7 @@ final class CityName {
     double far = Math.hypot(aside, gem.y() + high - eye.y);
     double dot = tall(look, letters, far) / BlockLetters.TALL;
     // Nearer and just as much smaller looks the same, and the game draws nothing far away.
-    double reach = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
+    double reach = Nearest.sight();
     float nearer = (float) Math.min(1, reach / Math.max(1, far));
     nearer *= (float) beforeBeam(light, dot * BlockLetters.TALL, aside);
     PoseStack pose = frame.poseStack();

@@ -23,7 +23,6 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 
 ## core/render/Shortened.java
 
-16. **Hidden decision** `core/render/Shortened.java:17-28` A name that is too long loses its middle, which also happens over doors in the city (FloatingLabel.shortened). Two files can then read the same. If not even one letter fits, only the dots are left. Not on CITY.md, which only says names have rules for room. -> Show
 17. **Decided twice** `core/render/Shortened.java:17-28` Here names lose their middle and end in one dots sign, while Ui.java:159-165 cuts the end and writes three dots. -> one way
 18. **Hidden decision** `core/render/Shortened.java:51-59, 93-95` Lists of names stop when there is no room and say 'and N more', so some of a commit's authors are not named. Text in a card, noted once. Three more choices of text layout are in this file (path, lines, start).
 
@@ -81,7 +80,6 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 57. **Hidden decision** `mod/CityBuildings.java:95-101, 137, 198-200` If no design fits, or making one fails, the file gets a plain box without style, wear or badge, and only the log says so. Not on CITY.md. -> a pack must fit every size, checked by a test
 58. **Contradicts CITY.md** `mod/CityBuildings.java:115-130` If the pack has no drawing for an empty file, its plot stays bare ground. CITY.md: 'Nothing in it: a roped-off plot'. -> checked by a test
 59. **Contradicts CITY.md** `mod/CityBuildings.java:276-277 (Billboards.java:57-72)` A picture, letter or pattern is left out when no frame finds room on the front wall. CITY.md: 'on its front'. Some picture files have no picture, and nothing says why. -> Place, or a word on CITY.md
-60. **Hidden decision** `mod/CityBuildings.java:209-215` The icon hangs over the middle of the upper third of the building (BuildingPack.UPPER), one over a plain box one block higher than its roof. Not on CITY.md. Small. -> Show
 
 ## mod/CityPicture.java
 
@@ -95,31 +93,24 @@ No findings: only how the layout looks up what is in the way, and rounding (EPS)
 67. **Hidden decision** `mod/MapRoom.java:157-168` Nobody can take anything from the shelves in the lobby. Not on CITY.md. -> add it to 'what can happen to you'
 68. **Scenery or behavior rule** `mod/MapRoom.java:171-177` The portal back stands at the south edge of the plaza in its middle, one block higher than the room in the lobby. CITY.md says 'by the gem'. -> Place
 69. **Decided twice** `mod/MapRoom.java:191` The name over the portal is 'Lobby', its pin and card say 'Lobby portal' (CityIcons.java:326). -> one name
-70. **Hidden decision** `mod/MapRoom.java:186-199` How big a name is goes by a made-up street width: the portal's own width, and for the atlas the table and one block to each side. CITY.md says names have rules of their own (Mine), not these. -> Show
-71. **Scenery or behavior rule** `mod/MapRoom.java:58-70` Only garden blocks exactly at floor height keep the land level. The rest of the garden has land of any height under it. Decoration.
-72. **Look numbers** `mod/MapRoom.java:41-45` Seat and floor positions are numbers in the code.
+70. **Scenery or behavior rule** `mod/MapRoom.java:58-70` Only garden blocks exactly at floor height keep the land level. The rest of the garden has land of any height under it. Decoration.
+71. **Look numbers** `mod/MapRoom.java:41-45` Seat and floor positions are numbers in the code.
 
 ## mod/Mist.java
 
-73. **Scenery or behavior rule** `mod/Mist.java:23-24, 47-52` Waterfalls end in a cloud of mist below the island. CITY.md's row for lakes and waterfalls has no mist. -> a word in that row
-74. **Scenery or behavior rule** `mod/Mist.java:26-27, 71` It can be seen from 220 blocks, a number of its own beside 'Seen from' and Nearest. Farther away it is suddenly gone. -> Show
 75. **Scenery or behavior rule** `mod/Mist.java:65-71` How much there is goes by how wide the water is, with no limit, and isn't among the things of which only so many show at once. -> Show (Nearest)
 76. **Decided twice** `mod/Mist.java:74-80` Mist goes around the game's own setting for fewer particles, and the atlas letters follow it (PlaceName.java:39). With particles at the least, mist stays. -> one way to send particles
 77. **Look numbers** `mod/Mist.java:28-41, 73, 80-84` How often, how far, how long, how big and which blue, and the campfire smoke it is made of, are in the code. Only the amount is a setting. -> settings
 
 ## mod/PlaceName.java
 
-78. **Hidden decision** `mod/PlaceName.java:60` The names of the atlas and of the portal go away with the switch 'Street names'. Nothing in the editor says so. Not on CITY.md. -> Show
 79. **Decided twice** `mod/PlaceName.java:62-69` The size, room and screen limit of a street's name are worked out here again, and in StreetNameRenderer.java. -> one name on one part
-80. **Decided twice** `mod/PlaceName.java:75` It fades as street names do, but looking at it doesn't bring it back (the 0), and it doesn't make way for someone right under it. CITY.md has separate rules for names as 'Mine'. -> Show
-81. **Decided twice** `mod/PlaceName.java:58-75` It isn't counted among the nearest 100 and is drawn from any distance, never fainter than 60%. Street names are counted. -> Show (Nearest)
-82. **Scenery or behavior rule** `mod/PlaceName.java:70-74` In the lobby the name has colors of its own, in cities those of streets. CITY.md: only 'rules of their own'. -> Look
-83. **Scenery or behavior rule** `mod/PlaceName.java:34-56` Letters in the gem's colors fly into the atlas, 12 a second. They stop only at the lowest particle setting, not at 'decreased'. Not on CITY.md. -> a word in the row for the lobby
-84. **Look numbers** `mod/PlaceName.java:45-51` From how far and how high the letters come is in the code.
+80. **Scenery or behavior rule** `mod/PlaceName.java:70-74` In the lobby the name has colors of its own, in cities those of streets. CITY.md: only 'rules of their own'. -> Look
+81. **Scenery or behavior rule** `mod/PlaceName.java:34-56` Letters in the gem's colors fly into the atlas, 12 a second. They stop only at the lowest particle setting, not at 'decreased'. Not on CITY.md. -> a word in the row for the lobby
+82. **Look numbers** `mod/PlaceName.java:45-51` From how far and how high the letters come is in the code.
 
 ## mod/StreetSounds.java
 
-89. **Scenery or behavior rule** `mod/StreetSounds.java:83` The hum gets louder in a straight line as you come closer. Creaks don't, and music doesn't either. A fade of its own. -> Show
 90. **Look numbers** `mod/StreetSounds.java:84, 102-104, 113` Creaks come from within 8 blocks along the street, at a random pitch from 0.8 to 1.1. In the code.
 
 ## mod/WildPlants.java

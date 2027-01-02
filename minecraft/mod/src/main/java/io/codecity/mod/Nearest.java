@@ -22,7 +22,7 @@ import org.joml.Vector3f;
  */
 @Environment(EnvType.CLIENT)
 record Nearest<T>(T what, Vector3f at, double away, double clear) {
-  private static final int CHUNK = 16;
+  private static final double CHUNK = 16;
 
   /**
    * The nearest ones, as many as the setting says. They come farthest first, so whatever is nearer
@@ -33,7 +33,7 @@ record Nearest<T>(T what, Vector3f at, double away, double clear) {
    */
   static <T> List<Nearest<T>> of(List<T> all, Function<T, AABB> space, Vec3 eye, Frustum view) {
     int most = SettingsLoader.mostShown();
-    double limit = Minecraft.getInstance().options.getEffectiveRenderDistance() * CHUNK;
+    double limit = sight();
     List<Nearest<T>> seen = new ArrayList<>();
     for (T one : all) {
       AABB room = space.apply(one);
@@ -49,8 +49,17 @@ record Nearest<T>(T what, Vector3f at, double away, double clear) {
     return seen.stream().limit(most).map(n -> n.fadedBy(end)).toList().reversed();
   }
 
+  /** How many blocks away the game stops showing anything. */
+  static double sight() {
+    return Minecraft.getInstance().options.getEffectiveRenderDistance() * CHUNK;
+  }
+
+  /** How much there still is of something this far away, if the last of it is here. */
+  static double edge(double away, double end) {
+    return Fade.far(away, end * (1 - SettingsLoader.lastFade()), end);
+  }
+
   private Nearest<T> fadedBy(double end) {
-    double from = end * (1 - SettingsLoader.lastFade());
-    return new Nearest<>(what, at, away, Fade.far(away, from, end));
+    return new Nearest<>(what, at, away, edge(away, end));
   }
 }

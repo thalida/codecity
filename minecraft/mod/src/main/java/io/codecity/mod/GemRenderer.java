@@ -102,7 +102,7 @@ public final class GemRenderer {
     pose.pushPose();
     // The game draws nothing far away, but nearer and just as much smaller looks the same.
     double far = Math.hypot(gem.x() - eye.x, gem.z() - eye.z);
-    double reach = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0;
+    double reach = Nearest.sight();
     float nearer = (float) Math.min(1, reach / Math.max(1, far));
     pose.scale(nearer, nearer, nearer);
     pose.translate(gem.x() - eye.x, gem.y() - eye.y, gem.z() - eye.z);
