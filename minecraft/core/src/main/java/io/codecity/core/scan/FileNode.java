@@ -5,6 +5,7 @@ import java.util.List;
 /**
  * A file. A null size, line count or date means "not known", never zero.
  *
+ * @param extension how its name ends, in lower case
  * @param workedOn the days someone worked on it from 1970, latest first, or none if nobody knows
  */
 public record FileNode(

@@ -29,11 +29,10 @@ public enum Kind {
     return this == IMAGE || this == DRAWING || this == VIDEO;
   }
 
-  /** @param type its extension in lower case */
-  static Kind of(FileNode f, String type) {
+  static Kind of(FileNode f) {
     if (f.isEmpty()) return EMPTY;
-    if (f.mediaKind() == MediaKind.IMAGE) return type.equals(SVG) ? DRAWING : IMAGE;
-    if (FONTS.contains(type)) return FONT;
+    if (f.mediaKind() == MediaKind.IMAGE) return f.extension().equals(SVG) ? DRAWING : IMAGE;
+    if (FONTS.contains(f.extension())) return FONT;
     if (f.isMedia()) return VIDEO;
     return f.binary() ? DATA : TEXT;
   }

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 
 /** Reads a scan as a stream, because one can be over 100 MB and nested very deeply. */
 public final class ManifestParser {
@@ -209,7 +210,7 @@ public final class ManifestParser {
       case "type" -> d.type = in.nextString();
       case "name" -> d.name = in.nextString();
       case "path" -> d.path = in.nextString();
-      case "extension" -> d.extension = in.nextString();
+      case "extension" -> d.extension = in.nextString().toLowerCase(Locale.ROOT);
       case "size" -> d.size = in.nextLong();
       case "lines" -> d.lines = in.nextInt();
       case "binary" -> d.binary = in.nextBoolean();

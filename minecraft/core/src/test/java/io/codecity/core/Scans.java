@@ -14,6 +14,7 @@ import io.codecity.core.settings.SettingsLoader;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Scans of made-up repos, for tests that are about a few files. */
@@ -40,7 +41,7 @@ public final class Scans {
   }
 
   private static String type(String path) {
-    return path.contains(".") ? path.substring(path.lastIndexOf('.')) : "";
+    return path.contains(".") ? path.substring(path.lastIndexOf('.')).toLowerCase(Locale.ROOT) : "";
   }
 
   public static Manifest of(String scannedAt, List<FileNode> files, List<Commit> commits) {

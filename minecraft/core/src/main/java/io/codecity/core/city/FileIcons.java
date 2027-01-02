@@ -38,7 +38,7 @@ public final class FileIcons {
   public static String of(FileNode f) {
     String named = BY_NAME.get(f.name().toLowerCase(Locale.ROOT));
     if (named != null) return named;
-    String typed = BY_EXTENSION.get(f.extension().toLowerCase(Locale.ROOT));
+    String typed = BY_EXTENSION.get(f.extension());
     if (typed != null) return typed;
     return f.isData() ? DATA : FILE;
   }

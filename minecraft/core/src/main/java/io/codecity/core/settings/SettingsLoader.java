@@ -1378,7 +1378,7 @@ public final class SettingsLoader {
     value(all, "BUILDINGS", "HUE_EXT_MAP")
         .getAsJsonObject()
         .entrySet()
-        .forEach(e -> hues.put(e.getKey(), e.getValue().getAsInt()));
+        .forEach(e -> hues.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue().getAsInt()));
     Map<String, String> colors = new HashMap<>();
     read("file-colors.json")
         .entrySet()
