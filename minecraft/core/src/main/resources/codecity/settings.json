@@ -811,6 +811,17 @@
           "16",
           "32"
         ]
+      },
+      {
+        "title": "Glow of pictures and patterns",
+        "tip": "How strongly the pictures on buildings shine by themselves, and the letters and patterns of other files. At 0 only the light around them shows them. They lose the same share of it with wear.",
+        "of": "BUILDINGS.MEDIA_EMISSION",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "with": {
+          "BUILDINGS.DATA_EMISSION": 1
+        }
       }
     ],
     "Wear and styles": [
@@ -928,6 +939,14 @@
         "title": "Street fog",
         "tip": "How thick the fog is when you walk a street that is as worn as can be. The less worn a street is, the less fog it has, and a fresh one has none. 0 is no fog anywhere.",
         "of": "STREET_LIFE.FOG",
+        "min": 0,
+        "max": 1,
+        "step": 0.05
+      },
+      {
+        "title": "Paleness of street fog",
+        "tip": "How white the fog on worn streets is where it is thickest. Thinner fog is less white. At 0 it has the color of the world's own fog.",
+        "of": "STREET_LIFE.FOG_PALE",
         "min": 0,
         "max": 1,
         "step": 0.05
