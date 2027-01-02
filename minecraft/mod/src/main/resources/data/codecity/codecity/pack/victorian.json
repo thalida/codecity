@@ -105,6 +105,7 @@
     "lamp foot",
     "lamp post",
     "street lamp",
+    "hanging lamp",
     "gate",
     "chain",
     "gate roof",
@@ -745,7 +746,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -754,20 +755,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -776,18 +774,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -1032,7 +1028,38 @@
           "worn": [
             {
               "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
+            }
+          ]
+        },
+        "hanging lamp": {
+          "patch": 1,
+          "new": [
+            {
+              "block": "lantern",
               "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -1196,7 +1223,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -1387,7 +1422,6 @@
         },
         "board lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "lantern",
@@ -1397,13 +1431,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "percent": 34
+            },
             {
-              "block": "air",
-              "percent": 100
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -2699,7 +2735,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -2708,20 +2744,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -2730,18 +2763,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -2986,7 +3017,38 @@
           "worn": [
             {
               "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
+            }
+          ]
+        },
+        "hanging lamp": {
+          "patch": 1,
+          "new": [
+            {
+              "block": "lantern",
               "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -3150,7 +3212,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -3341,7 +3411,6 @@
         },
         "board lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "lantern",
@@ -3351,13 +3420,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "percent": 34
+            },
             {
-              "block": "air",
-              "percent": 100
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -4658,7 +4729,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -4667,20 +4738,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -4689,18 +4757,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -4945,7 +5011,38 @@
           "worn": [
             {
               "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
+            }
+          ]
+        },
+        "hanging lamp": {
+          "patch": 1,
+          "new": [
+            {
+              "block": "lantern",
               "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -5111,7 +5208,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -5304,7 +5409,6 @@
         },
         "board lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "lantern",
@@ -5314,13 +5418,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "percent": 34
+            },
             {
-              "block": "air",
-              "percent": 100
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -6603,7 +6709,7 @@
           ]
         },
         "light over the gem": {
-          "all": true,
+          "patch": 1,
           "new": [
             {
               "block": "light[level=15]",
@@ -6612,20 +6718,17 @@
           ],
           "worn": [
             {
-              "block": "light[level=11]",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "block": "light[level=10]",
+              "percent": 50
+            },
             {
-              "block": "light[level=4]",
-              "percent": 100
+              "block": "light[level=5]",
+              "percent": 50
             }
           ]
         },
         "light in the gem": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "sea_lantern",
@@ -6634,18 +6737,16 @@
           ],
           "worn": [
             {
+              "block": "waxed_exposed_copper_bulb[lit=true]",
+              "percent": 34
+            },
+            {
               "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 60
+              "percent": 33
             },
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 40
-            }
-          ],
-          "gone": [
-            {
-              "block": "waxed_oxidized_copper_bulb[lit=false]",
-              "percent": 100
+              "percent": 33
             }
           ]
         },
@@ -6886,7 +6987,38 @@
           "worn": [
             {
               "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
+            }
+          ]
+        },
+        "hanging lamp": {
+          "patch": 1,
+          "new": [
+            {
+              "block": "lantern",
               "percent": 100
+            }
+          ],
+          "worn": [
+            {
+              "block": "soul_lantern",
+              "percent": 34
+            },
+            {
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -7052,7 +7184,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
+              "percent": 34
+            },
+            {
+              "block": "candle[candles=2,lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "candle[candles=1,lit=true]",
+              "percent": 33
             }
           ]
         },
@@ -7243,7 +7383,6 @@
         },
         "board lamp": {
           "patch": 1,
-          "all": true,
           "new": [
             {
               "block": "lantern",
@@ -7253,13 +7392,15 @@
           "worn": [
             {
               "block": "soul_lantern",
-              "percent": 100
-            }
-          ],
-          "gone": [
+              "percent": 34
+            },
             {
-              "block": "air",
-              "percent": 100
+              "block": "waxed_weathered_copper_bulb[lit=true]",
+              "percent": 33
+            },
+            {
+              "block": "waxed_oxidized_copper_bulb[lit=true]",
+              "percent": 33
             }
           ]
         },

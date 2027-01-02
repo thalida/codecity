@@ -95,7 +95,7 @@ public final class Builder {
               to, new Palette.Spot(label, p.getX(), p.getY(), p.getZ(), exposed.at(p)));
         });
     palette
-        .paint(labels, file)
+        .paint(labels, file, this::shines)
         .forEach(
             (to, name) ->
                 named(name)
@@ -215,6 +215,11 @@ public final class Builder {
         .filter(half -> half == DoubleBlockHalf.UPPER)
         .map(half -> p.below())
         .orElse(p);
+  }
+
+  /** How bright a block a pack names shines, from 0 to 15. */
+  private int shines(String name) {
+    return named(name).map(b -> with(b.defaultBlockState(), name).getLightEmission()).orElse(0);
   }
 
   private Optional<Block> named(String name) {

@@ -3,11 +3,16 @@ package io.codecity.core.pack;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** A building that is nothing but a cube of one label, with rain on one side of it. */
+/**
+ * A building that is nothing but a cube of one label, with rain on one side of it.
+ *
+ * @param damp how many of its rows from the left the rain gets to
+ */
 record Cube(int side, int damp) {
-  /** @param damp how many of its rows from the left the rain gets to */
-  Cube {}
+  private static final Pattern LEVEL = Pattern.compile("^light\\[level=(\\d+)]");
 
   static Cube dry(int side) {
     return new Cube(side, 0);
@@ -27,12 +32,23 @@ record Cube(int side, int damp) {
     for (int i = 0; i < size(); i++)
       spots.put(
           i, new Palette.Spot(label, i % side, i / side % side, i / side / side, isDamp(i)));
-    return p.paint(spots, 7);
+    return p.paint(spots, 7, Cube::shines);
   }
 
   /** How much of it is made of something, from 0 to 1. */
   double share(Palette p, String label, String block) {
     return (double) of(p, label).values().stream().filter(block::equals).count() / size();
+  }
+
+  /** How bright the lamps of our styles are in the game. */
+  static int shines(String block) {
+    Matcher level = LEVEL.matcher(block);
+    if (level.find()) return Integer.parseInt(level.group(1));
+    if (block.matches("candle\\[candles=\\d,lit=true]")) return 3 * (block.charAt(15) - '0');
+    if (block.endsWith("bulb[lit=true]"))
+      return block.contains("oxidized") ? 4 : block.contains("weathered") ? 8 : 12;
+    if (block.startsWith("soul_lantern")) return 10;
+    return block.matches("lantern|sea_lantern|.*froglight|shroomlight") ? 15 : 0;
   }
 
   /** What a label is made of where there is only one. */

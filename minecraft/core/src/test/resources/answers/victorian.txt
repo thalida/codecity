@@ -221,17 +221,17 @@ gem magenta floor | 50 | {magenta_concrete=49, magenta_terracotta=51}
 gem magenta floor | 67 | {magenta_concrete=32, magenta_terracotta=68}
 gem magenta floor | 100 | {magenta_terracotta=100}
 light over the gem | 0 | {light[level=15]=100}
-light over the gem | 10 | {light[level=11]=10, light[level=15]=90}
-light over the gem | 33 | {light[level=11]=34, light[level=15]=66}
-light over the gem | 50 | {light[level=11]=26, light[level=15]=49, light[level=4]=25}
-light over the gem | 67 | {light[level=11]=17, light[level=15]=32, light[level=4]=51}
-light over the gem | 100 | {light[level=4]=100}
+light over the gem | 10 | {light[level=10]=20, light[level=15]=80}
+light over the gem | 33 | {light[level=10]=64, light[level=15]=36}
+light over the gem | 50 | {light[level=10]=97, light[level=15]=3}
+light over the gem | 67 | {light[level=10]=69, light[level=5]=31}
+light over the gem | 100 | {light[level=10]=5, light[level=5]=95}
 light in the gem | 0 | {sea_lantern=100}
-light in the gem | 10 | {sea_lantern=90, waxed_oxidized_copper_bulb[lit=true]=4, waxed_weathered_copper_bulb[lit=true]=6}
-light in the gem | 33 | {sea_lantern=67, waxed_oxidized_copper_bulb[lit=true]=14, waxed_weathered_copper_bulb[lit=true]=19}
-light in the gem | 50 | {sea_lantern=50, waxed_oxidized_copper_bulb[lit=false]=25, waxed_oxidized_copper_bulb[lit=true]=9, waxed_weathered_copper_bulb[lit=true]=15}
-light in the gem | 67 | {sea_lantern=33, waxed_oxidized_copper_bulb[lit=false]=51, waxed_oxidized_copper_bulb[lit=true]=6, waxed_weathered_copper_bulb[lit=true]=10}
-light in the gem | 100 | {waxed_oxidized_copper_bulb[lit=false]=100}
+light in the gem | 10 | {sea_lantern=67, waxed_exposed_copper_bulb[lit=true]=33}
+light in the gem | 33 | {waxed_exposed_copper_bulb[lit=true]=95, waxed_weathered_copper_bulb[lit=true]=5}
+light in the gem | 50 | {waxed_exposed_copper_bulb[lit=true]=53, waxed_weathered_copper_bulb[lit=true]=47}
+light in the gem | 67 | {waxed_exposed_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=88}
+light in the gem | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
 pot | 0 | {as drawn=100}
 pot | 10 | {as drawn=90, potted_azalea_bush=3, potted_dead_bush=7}
 pot | 33 | {as drawn=67, potted_azalea_bush=11, potted_dead_bush=22}
@@ -311,11 +311,17 @@ lamp post | 50 | {as drawn=100}
 lamp post | 67 | {as drawn=100}
 lamp post | 100 | {as drawn=100}
 street lamp | 0 | {lantern=100}
-street lamp | 10 | {lantern=90, soul_lantern=10}
-street lamp | 33 | {lantern=67, soul_lantern=33}
-street lamp | 50 | {lantern=50, soul_lantern=50}
-street lamp | 67 | {lantern=33, soul_lantern=67}
-street lamp | 100 | {soul_lantern=100}
+street lamp | 10 | {lantern=80, soul_lantern=20}
+street lamp | 33 | {lantern=36, soul_lantern=64}
+street lamp | 50 | {lantern=3, soul_lantern=97}
+street lamp | 67 | {candle[candles=2,lit=true]=39, soul_lantern=61}
+street lamp | 100 | {candle[candles=1,lit=true]=25, candle[candles=2,lit=true]=75}
+hanging lamp | 0 | {lantern=100}
+hanging lamp | 10 | {lantern=80, soul_lantern=20}
+hanging lamp | 33 | {lantern=36, soul_lantern=64}
+hanging lamp | 50 | {lantern=3, soul_lantern=97}
+hanging lamp | 67 | {soul_lantern=24, waxed_weathered_copper_bulb[lit=true]=76}
+hanging lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
 gate | 0 | {as drawn=100}
 gate | 10 | {as drawn=90, mud_bricks=10}
 gate | 33 | {as drawn=66, mud_bricks=34}
@@ -383,11 +389,11 @@ door path | 50 | {as drawn=50, moss_block=22, mud_bricks=28}
 door path | 67 | {as drawn=33, moss_block=30, mud_bricks=37}
 door path | 100 | {moss_block=45, mud_bricks=55}
 door lamp | 0 | {lantern=100}
-door lamp | 10 | {lantern=90, soul_lantern=10}
-door lamp | 33 | {lantern=67, soul_lantern=33}
-door lamp | 50 | {lantern=50, soul_lantern=50}
-door lamp | 67 | {lantern=33, soul_lantern=67}
-door lamp | 100 | {soul_lantern=100}
+door lamp | 10 | {lantern=80, soul_lantern=20}
+door lamp | 33 | {lantern=36, soul_lantern=64}
+door lamp | 50 | {lantern=3, soul_lantern=97}
+door lamp | 67 | {candle[candles=2,lit=true]=39, soul_lantern=61}
+door lamp | 100 | {candle[candles=1,lit=true]=25, candle[candles=2,lit=true]=75}
 curb | 0 | {as drawn=100}
 curb | 10 | {andesite_slab=4, as drawn=90, mossy_cobblestone_slab=6}
 curb | 33 | {andesite_slab=12, as drawn=67, mossy_cobblestone_slab=21}
@@ -443,11 +449,11 @@ board frame | 50 | {air=6, dark_oak_planks=49, spruce_planks=44}
 board frame | 67 | {air=13, dark_oak_planks=32, spruce_planks=54}
 board frame | 100 | {air=25, spruce_planks=75}
 board lamp | 0 | {lantern=100}
-board lamp | 10 | {lantern=90, soul_lantern=10}
-board lamp | 33 | {lantern=67, soul_lantern=33}
-board lamp | 50 | {air=25, lantern=50, soul_lantern=25}
-board lamp | 67 | {air=51, lantern=33, soul_lantern=16}
-board lamp | 100 | {air=100}
+board lamp | 10 | {lantern=80, soul_lantern=20}
+board lamp | 33 | {lantern=36, soul_lantern=64}
+board lamp | 50 | {lantern=3, soul_lantern=97}
+board lamp | 67 | {soul_lantern=24, waxed_weathered_copper_bulb[lit=true]=76}
+board lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
 window light | 0 | {pearlescent_froglight=100}
 window light | 10 | {gray_concrete=5, light_gray_concrete=5, pearlescent_froglight=90}
 window light | 33 | {gray_concrete=20, light_gray_concrete=12, pearlescent_froglight=68}

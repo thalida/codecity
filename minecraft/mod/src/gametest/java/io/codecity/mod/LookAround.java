@@ -133,7 +133,6 @@ public final class LookAround implements FabricClientGameTest {
               if (IconRenderer.here() != null) out.add("a gem, names and icons");
               if (FileCard.file() != null || FileCard.street() != null || FileCard.tree() != null) out.add("a card");
               if (StreetSounds.isHeard()) out.add("a hum");
-              if (CityTouch.glowing() > 0) out.add("lights");
               if (CityTitle.isShown()) out.add("a title");
               if (Hover.isLit()) out.add("a glow");
               if (Allays.isShown()) out.add("allays");
@@ -589,7 +588,7 @@ public final class LookAround implements FabricClientGameTest {
         };
     timed(game, world, "the main street for the first time", flight);
     // The first flight also waits for the city to load, so only these compare.
-    Set<String> reactions = Set.of("STREET_LIFE WAKE_REACH", "STREET_LIFE TOUCH_REACH");
+    Set<String> reactions = Set.of("STREET_LIFE TOUCH_REACH");
     for (int i = 0; i < 2; i++) {
       timed(game, world, "the main street again", flight);
       turnOff(game, reactions);
@@ -2758,19 +2757,16 @@ public final class LookAround implements FabricClientGameTest {
       int before = game.computeOnClient(mc -> CityTouch.answered());
       int arches = game.computeOnClient(mc -> ArchSounds.heard());
       Turned road = new Turned(p.road(), p.entrance());
-      int most = 0;
       for (int in = -4; in < road.deep(); in += 2) {
         Vec3 at = road.place(road.wide() / 2.0, 1, road.deep() - in);
         fly(game, world, at.x, at.y, at.z, 0, 0);
-        most = Math.max(most, game.computeOnClient(mc -> CityTouch.glowing()));
       }
       CodeCityMod.LOG.info(
-          "LOOK {} blocks answered along it, and {} lights woke at once",
-          game.computeOnClient(mc -> CityTouch.answered()) - before, most);
+          "LOOK {} blocks answered along it",
+          game.computeOnClient(mc -> CityTouch.answered()) - before);
       CodeCityMod.LOG.info(
           "LOOK its arch sounded {} times",
           game.computeOnClient(mc -> ArchSounds.heard()) - arches);
-      if (most > 0) shoot(game, "life-" + n + "-walked");
     }
   }
 

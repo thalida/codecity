@@ -14,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 
 /** What the labels on one building turn into: one palette, for one file's color and wear. */
 public final class Palette {
@@ -39,6 +41,13 @@ public final class Palette {
     /** Whether it falls like a wall does, so that only as much of it goes as a ruin loses. */
     private boolean falls() {
       return !gone.isEmpty() && !all && !comesWithAge();
+    }
+
+    /** Whether all it can be shines, so that it dims as it wears and never goes out. */
+    private boolean dims(ToIntFunction<String> light) {
+      return !all && !worn.isEmpty()
+          && Stream.concat(fresh.stream(), worn.stream())
+              .allMatch(c -> light.applyAsInt(c.block()) > 0);
     }
   }
 
@@ -165,8 +174,12 @@ public final class Palette {
    * <p>How worn all of it is says how many have changed by now. Where it is damp only goes first.
    *
    * @param spots all of one building or street, by what stands for each
+   * @param light how bright the game's blocks shine, by their name
    */
-  public <K> Map<K, String> paint(Map<K, Spot> spots, long file) {
+  public <K> Map<K, String> paint(
+      Map<K, Spot> spots, long file, ToIntFunction<String> light) {
+    Map<String, Boolean> lamps = new HashMap<>();
+    rows.forEach((label, look) -> lamps.put(label, look.dims(light)));
     Map<Line, Map<Long, Patch>> lines = new LinkedHashMap<>();
     Map<K, Patch> of = new HashMap<>();
     spots.forEach(
@@ -190,9 +203,14 @@ public final class Palette {
               p -> part(p.id, 6)));
     Map<K, String> out = new HashMap<>();
     of.forEach(
-        (k, p) ->
-            block(rows.get(spots.get(k).label), turns.get(p), part(p.id, 2))
-                .ifPresent(b -> out.put(k, b)));
+        (k, p) -> {
+          String label = spots.get(k).label;
+          Look look = rows.get(label);
+          Optional<String> block = block(look, turns.get(p), p.id);
+          if (lamps.get(label) && !fell(look, turns.get(p)))
+            block = pick(look.fresh, part(p.id, 2)).map(b -> dimmed(look, b, p.id, light));
+          block.ifPresent(b -> out.put(k, b));
+        });
     return out;
   }
 
@@ -201,21 +219,44 @@ public final class Palette {
     return new Line(own ? label : "", look.falls());
   }
 
-  /** @param which of the blocks there are for it, from 0 up to 1 */
-  private Optional<String> block(Look look, double turn, double which) {
-    return pick(stage(look, turn), which)
+  private Optional<String> block(Look look, double turn, long patch) {
+    return pick(stage(look, turn), part(patch, 2))
         .flatMap(
             b -> {
               Look wall = rows.get(WALL);
               if (!b.equals(WALL) || wall == look) return Optional.of(b);
-              return wall == null ? Optional.empty() : block(wall, turn, which);
+              return wall == null ? Optional.empty() : block(wall, turn, patch);
             });
   }
 
-  private List<Choice> stage(Look look, double turn) {
+  private boolean fell(Look look, double turn) {
     double gone = look.all ? falling : breaks ? SettingsLoader.ruined() * falling : 0;
-    if (!look.gone.isEmpty() && turn < gone) return look.gone;
+    return !look.gone.isEmpty() && turn < gone;
+  }
+
+  private List<Choice> stage(Look look, double turn) {
+    if (fell(look, turn)) return look.gone;
     return turn < worn && !look.worn.isEmpty() ? look.worn : look.fresh;
+  }
+
+  /**
+   * A lamp keeps as much of its light as a ruin keeps of anything. Between two blocks, one brighter
+   * than that and one darker, as many lamps get each as it takes.
+   */
+  private String dimmed(Look look, String bright, long patch, ToIntFunction<String> light) {
+    double wanted = light.applyAsInt(bright) * WearWords.left(worn);
+    String over = bright;
+    String under = null;
+    for (Choice c : look.worn) {
+      int has = light.applyAsInt(c.block());
+      if (has >= wanted && has < light.applyAsInt(over)) over = c.block();
+      if (has < wanted && (under == null || has > light.applyAsInt(under))) under = c.block();
+    }
+    if (under == null) return over;
+    int most = light.applyAsInt(over);
+    boolean darker =
+        part(patch, 7) < (most - wanted) / (most - light.applyAsInt(under));
+    return darker ? under : over;
   }
 
   /** @param which from 0 up to 1 */

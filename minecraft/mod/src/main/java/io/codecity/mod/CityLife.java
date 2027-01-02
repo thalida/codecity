@@ -3,7 +3,6 @@ package io.codecity.mod;
 import io.codecity.core.amount.Amount;
 import io.codecity.core.pack.Air;
 import io.codecity.core.render.BlockRect;
-import io.codecity.core.settings.AgeFade;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.mod.pack.AirNames;
 import java.util.ArrayList;
@@ -110,10 +109,7 @@ public final class CityLife {
       all += here;
       if (here > 0)
         sum.add(
-            ARGB.vector3fFromRGB24(
-                    AgeFade.of(
-                        Integer.parseInt(color.substring(1), 16), b.street.worn().share()))
-                .mul((float) here));
+            ARGB.vector3fFromRGB24(Integer.parseInt(color.substring(1), 16)).mul((float) here));
     }
     double ease = ease(SettingsLoader.streetLightFade());
     if (all > 0) LIGHT.lerp(sum.div((float) all), lit == 0 ? 1 : (float) ease);

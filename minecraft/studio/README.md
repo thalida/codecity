@@ -32,7 +32,7 @@ looks good. Check one pack at a time: two at once trip over each other.
   never. Every size a file can have needs at least one.
 - **A label** says a block may change. **A palette** says what it is made of when `new`, when `worn`, and what is left when it is
   `gone`. Without worn blocks it never looks worn, and without gone ones it never falls, as with what holds a building up.
-  `all` is for lights: none of it is left on a ruin. What comes with age is air when new. **The mod says when**, never the pack.
+  `all` is for what goes completely, such as windows: none of it is left on a ruin. Where all blocks of a label shine, it is a lamp: it gets darker from one to the next, down to what a ruin keeps, and their percent doesn't count. What comes with age is air when new. **The mod says when**, never the pack.
 - A block keeps its form: stairs stay stairs. Give stairs, slabs and walls a label of their own if a mix has blocks without them.
 - `patch` says how many blocks change together: 1 is each alone.
 - `wall color` and `window` are filled in by the file's color, so every building needs some of both.

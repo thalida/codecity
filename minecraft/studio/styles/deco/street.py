@@ -2,7 +2,7 @@
 
 from math import atan2, pi
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, lanterns, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, hanging, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -501,7 +501,7 @@ ROWS = gem_rows("concrete") | {
         "worn": [("gray_stained_glass", 56), ("light_gray_stained_glass", 44)],
     },
     "lantern glass": {"worn": ["light_gray_stained_glass"]},
-    "gate lamp": lanterns(kept=True),
+    "gate lamp": hanging(),
     "crystal": {"worn": ["tuff"]},
     "crystal tip": {"worn": ["medium_amethyst_bud"]},
     "jar": {},

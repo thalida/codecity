@@ -272,14 +272,14 @@ final class PalettesTab extends EditorScreen.Tab {
             edit(n -> n.setPatch(in, c.row, to));
           });
       y = ui.lines(
-          "1 is each on its own. 0 is all alike, each block in turn. Empty goes by the palette.",
+          "1 is each on its own. Empty goes by the palette.",
           x, y + 22, w, Look.HINT) + 8;
       boolean goes = d.all(in, c.rows, c.row);
       ui.button(
           "All of it goes", x, y, w, goes ? Ui.Style.ON : Ui.Style.PLAIN,
           () -> edit(n -> n.setAll(in, c.rows, c.row, !goes)));
       y = ui.lines(
-          "For lights and such: none of it is left on a ruin. Else only as much goes as ruins lose.",
+          "None of it is left on a ruin. Else only as much goes as ruins lose, and where all its blocks shine, it gets darker from one to the next.",
           x, y + 22, w, Look.HINT) + 8;
     }
     if (Pictures.isLight(now.block())) {

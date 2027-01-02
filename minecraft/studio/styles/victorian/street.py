@@ -2,7 +2,7 @@
 
 import vkit as V
 from kit import B
-from streets import city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, lanterns, low_gate, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
+from streets import city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, join, LAMPS, hanging, standing, low_gate, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
 from vkit import sides
 
 LANE = ("mud_bricks", "lane")
@@ -15,7 +15,7 @@ CURB = ("smooth_stone_slab[type=bottom]", "curb")
 FOOT = ("polished_blackstone_wall", "lamp foot")
 IRON = ("nether_brick_fence", "lamp post")
 LAMP = ("lantern", "street lamp")
-HANGS = ("lantern[hanging=true]", "street lamp")
+HANGS = ("lantern[hanging=true]", "hanging lamp")
 PIER = ("bricks", "gate")
 STONE = ("polished_calcite", "gate trim")
 
@@ -559,7 +559,8 @@ ROWS = gem_rows("concrete") | {
     "dark tiles": mossy(["polished_blackstone"], [("polished_blackstone", 40), ("blackstone", 60)]),
     "lamp foot": {},
     "lamp post": {},
-    "street lamp": lanterns(kept=True),
+    "street lamp": standing(),
+    "hanging lamp": hanging(),
     "gate": {"worn": ["mud_bricks"]},
     "chain": {},
     "gate roof": {
@@ -586,7 +587,7 @@ ROWS = gem_rows("concrete") | {
     },
     "flower bed": {"worn": [("azalea_leaves", 50), ("pale_oak_leaves", 50)]},
     "door path": {"patch": 1, "worn": [("mud_bricks", 54), ("moss_block", 46)]},
-    "door lamp": lanterns(kept=True),
+    "door lamp": standing(),
     "curb": {
         "patch": 2,
         "worn": [("andesite_slab", 29), ("mossy_cobblestone_slab", 71)],

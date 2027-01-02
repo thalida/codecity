@@ -117,6 +117,25 @@ class WearTest {
     assertTrue(worn(pack, name, WearWords.LIGHT.from(), false) < 0.05, "Dry walls look worn at once");
   }
 
+  /** Lamps of every style lose as much light as anything does, and none of them goes out. */
+  @ParameterizedTest
+  @MethodSource("packs")
+  void aLampKeepsWhatARuinKeeps(Path file) throws IOException {
+    PackDraft pack = PackDraft.read(Files.readString(file));
+    for (String name : pack.palettes())
+      for (String lamp : List.of("street lamp", "door lamp", "light in the gem"))
+        for (double wear : List.of(0.0, 0.25, WearWords.WORN.from(), 0.5, 0.75, 1.0)) {
+          var light =
+              CUBE.of(new Palette(pack, name, "red", wear), lamp).values().stream()
+                  .filter(b -> !b.equals("air"))
+                  .mapToInt(Cube::shines)
+                  .summaryStatistics();
+          String what = name + " " + lamp + " at " + wear;
+          assertEquals(15 * WearWords.left(wear), light.getAverage(), 0.3, what);
+          assertTrue(light.getMin() > 0, what + " goes out");
+        }
+  }
+
   /** Whatever got worn stays worn, and a hole never fills in again. */
   @ParameterizedTest
   @MethodSource("packs")

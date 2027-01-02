@@ -368,4 +368,4 @@ LABELS = [*ROWS, "gate", "gate light"]
 
 def rows(blocks):
     """The gates are the same as the buildings' frames, and their light is the palette's own."""
-    return {**ROWS, "gate": blocks["frame"], "gate light": blocks["pink light"]}
+    return {**ROWS, "gate": blocks["frame"], "gate light": bulbs(*blocks["pink light"].get("new", TUBE[:1]))}

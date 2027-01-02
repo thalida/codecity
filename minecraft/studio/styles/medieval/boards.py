@@ -1,6 +1,6 @@
 """What a medieval house hangs a picture on: a painted cloth on a beam, or a board between two posts."""
 
-from streets import billboard, lanterns, pieces
+from streets import billboard, hanging, pieces
 
 CLOTH = ("white_wool", "picture")
 WALL = ("cyan_concrete", "wall color")
@@ -38,5 +38,5 @@ ROWS = {
     "board beam": {"new": ["stripped_spruce_log"], "worn": [("spruce_log", 45), ("dark_oak_log", 55)]},
     "board post": WOOD,
     "board shelf": {"new": ["spruce_planks"], "worn": ["dark_oak_planks"]},
-    "board lamp": lanterns(),
+    "board lamp": hanging(),
 }

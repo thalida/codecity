@@ -253,10 +253,14 @@ def drawn(roads):
         for k,l in r.marks.items():
             if k in r.blocks: seen.setdefault(l,set()).add(r.blocks[k].split(':')[-1].split('[')[0])
     return seen
+def dims(row):
+    """Whether all it can be shines. The mod then goes by how bright each block is."""
+    made=[b for a in ('new','worn') for b,_ in shares(row.get(a) or ['air'])]
+    return not row.get('all') and all(any(g in b for g in (*GLOWS,'candle[')) for b in made)
 def lit(rows):
-    """What still shines on a ruin, which nothing should."""
+    """What still shines on a ruin, which only a lamp that dims should."""
     shines=lambda l:[b for b,_ in shares(l) if any(g in b for g in GLOWS if g!='light[') and 'lit=false' not in b]
-    return {l:c for l,r in rows.items() if (c:=shines(r['gone']) if r.get('all') else shines(r.get('worn') or r.get('new') or ['air']))}
+    return {l:c for l,r in rows.items() if not dims(r) and (c:=shines(r['gone']) if r.get('all') else shines(r.get('worn') or r.get('new') or ['air']))}
 def main(version):
     pack={'name':PACK.capitalize(),**getattr(look,'MORE',{}),'labels':[*LABELS,*(l for l in DIMS if l not in LABELS),*('mossy '+l for l in MOSS),'mossy wall',*ROADS],'era':ERA,'palettes':{}}
     if ERA is None: del pack['era']
@@ -266,7 +270,7 @@ def main(version):
         b.update({l:swept(l,b[l]) for l in ROADS if PATHS.match(l) and l in b})  # first, or what only comes with wear would count as new
         b=p['blocks']={l:staged(l,r,made.get(l,())) for l,r in {**b,**DIMS}.items()}; b.update({'mossy '+l:mossy(l,rows[i],b.get(l,{})) for l,rows in MOSS.items()}); b['mossy wall']=OVERGROWN
         p['lights']={**LIGHTS,**{c:staged('',r) for c,r in p.get('lights',{}).items()}}
-        assert not (shines:={l:b_ for l,b_ in lit(b).items() if l not in ROADS}),shines  # only street lamps may
+        assert not (shines:={l:b_ for l,b_ in lit(b).items() }),shines
     if os.path.isdir(f'{OUT}/structure/{PACK}'): shutil.rmtree(f'{OUT}/structure/{PACK}')
     os.makedirs(f'{OUT}/codecity/pack',exist_ok=True); os.makedirs(f'{OUT}/structure/{PACK}'); used={'wall color','window'}
     with multiprocessing.Pool() as all_cores:  # finding where every lamp goes is slow for a big building

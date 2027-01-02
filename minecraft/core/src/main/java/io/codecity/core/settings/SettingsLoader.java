@@ -544,11 +544,6 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "TOUCH_SOUND");
   }
 
-  /** How near a dim light wakes, in blocks. */
-  public static double wakeReach() {
-    return number(world, "STREET_LIFE", "WAKE_REACH");
-  }
-
   /** How loud arches are when someone goes in under them. */
   public static double archLoudness() {
     return number(world, "STREET_LIFE", "ARCH_SOUND");
@@ -562,11 +557,6 @@ public final class SettingsLoader {
   /** How many seconds the same arch then stays quiet. */
   public static double archAgain() {
     return number(world, "STREET_LIFE", "ARCH_AGAIN");
-  }
-
-  /** How much brighter a dim light gets, in the game's 15 steps. */
-  public static double wakeRise() {
-    return number(world, "STREET_LIFE", "WAKE_RISE");
   }
 
   /** How far you see in the thickest fog on a street, in blocks. */
