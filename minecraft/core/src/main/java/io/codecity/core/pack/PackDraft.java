@@ -178,7 +178,9 @@ public final class PackDraft {
           requireKnown(palettes(), name);
           requireNew(palettes(), copy);
           JsonObject palettes = child(next, "palettes");
-          palettes.add(copy, palettes.get(name).deepCopy());
+          JsonObject copied = palettes.getAsJsonObject(name).deepCopy();
+          copied.remove(NEXT);
+          palettes.add(copy, copied);
         });
   }
 
@@ -400,6 +402,7 @@ public final class PackDraft {
           requireKnown(palettes(), palette);
           JsonObject from = rowsOf(next, palette, rows);
           for (String other : palettes()) {
+            if (next().equals(Optional.of(other))) continue;
             child(next, "palettes").getAsJsonObject(other).add(rows.key, from.deepCopy());
           }
         });

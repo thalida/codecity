@@ -414,7 +414,7 @@ public final class Workshop {
           double middle = ground.wide() / 2.0;
           preview =
               new Preview(
-                  use, all, all, n, own.orElse(""),
+                  use, all, all, n, own.map(Materials::palette).orElse(""),
                   corner.add(middle, entrance.high(), ground.deep() - entrance.top()),
                   entrance.out(),
                   corner.add(middle, 0, ground.deep()), null);

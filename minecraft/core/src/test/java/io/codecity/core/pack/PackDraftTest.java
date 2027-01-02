@@ -203,6 +203,11 @@ class PackDraftTest {
     assertEquals(Optional.of("Onward"), read.next());
     assertEquals(Map.of("Oak", 1, "Birch", 3), read.chances());
     assertEquals(List.of(0.25, 0.75, 0.0), read.palettes().stream().map(read::share).toList());
+    pack.copyPalette("Onward", "Onward copy");
+    assertEquals(List.of("Onward"), pack.palettes().stream().filter(p -> pack.share(p) == 0).toList());
+    pack.copyToEveryPalette("Oak", Rows.WALLS);
+    assertEquals(
+        List.of(), pack.blocks("Onward", Rows.WALLS, PackDraft.FILE_COLORS.getFirst(), Stage.NEW));
     pack.setNext("Onward", false);
     assertEquals(Optional.empty(), pack.next());
   }
