@@ -148,7 +148,7 @@ public record Facts(
           repo, now, styles, files, folders, commits, people(commits.values()),
           Picks.of(
               files.values(), commits.values(), folders.values(),
-              f -> nodes.get(f.path()).edits(), f -> lately.get(f.path())),
+              f -> lately.get(f.path())),
           ends(folders.values(), commits.values()));
     }
 

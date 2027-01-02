@@ -24,12 +24,11 @@ final class Picks {
    * What nothing is, isn't there. The repo itself would always be the biggest and the freshest
    * folder, so it doesn't compete.
    *
-   * @param changes how many commits changed a file
    * @param lately in how many weeks someone worked on each file in a folder lately, added up
    */
   static Map<Landmark, String> of(
       Collection<FileFacts> files, Collection<CommitFacts> commits, Collection<FolderFacts> all,
-      Function<FileFacts, Integer> changes, Function<FolderFacts, Integer> lately) {
+      Function<FolderFacts, Integer> lately) {
     List<FolderFacts> folders = all.stream().filter(f -> !f.isRepo()).toList();
     var file = new Known<FileFacts>(f -> f.work().edited(), FileFacts::path, FileFacts::path);
     var commit =
@@ -40,7 +39,7 @@ final class Picks {
     Picks out = new Picks();
     out.least(Landmark.OLDEST, files, file, FileFacts::created);
     out.most(Landmark.LATEST, files, file, file.edited);
-    out.most(Landmark.MOST_EDITED, files, file, f -> some(changes.apply(f)));
+    out.most(Landmark.MOST_EDITED, files, file, f -> some(f.work().weeks()));
     out.most(Landmark.LONGEST, files, file, f -> some(f.lines()));
     out.most(Landmark.BIGGEST_FILE, files, file, f -> some(f.bytes()));
     out.least(Landmark.FIRST_COMMIT, commits, commit, commit.edited);
