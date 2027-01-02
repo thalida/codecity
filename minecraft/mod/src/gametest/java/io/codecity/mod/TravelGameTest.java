@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -321,15 +322,18 @@ public class TravelGameTest {
                     player,
                     worlds(player).city(city[0].dimension()).orElseThrow().city().buildings()
                         .stream()
-                        .filter(CityBats::hasOne)
+                        .filter(b -> CityBats.many(b) > 1)
                         .max(Comparator.comparingDouble(CityBuilding::age))
                         .orElseThrow()
                         .base()))
         .thenWaitUntil(() -> helper.assertFalse(bats.homes(city[0]).isEmpty(), "No bats"))
         .thenExecute(
             () -> {
-              for (CityBuilding b : bats.homes(city[0]))
-                check(CityBats.hasOne(b), "A bat at " + b);
+              List<CityBuilding> homes = bats.homes(city[0]);
+              for (CityBuilding b : homes)
+                check(
+                    Collections.frequency(homes, b) <= CityBats.many(b), "Too many bats at " + b);
+              check(homes.size() > homes.stream().distinct().count(), "Never more than one bat");
               CityTravel.goBack(player);
             })
         .thenWaitUntil(() -> helper.assertTrue(bats.homes(city[0]).isEmpty(), "Bats stayed"))

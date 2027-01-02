@@ -725,6 +725,11 @@ public final class SettingsLoader {
     return value(world, "BATS", "SHOWN").getAsBoolean();
   }
 
+  /** How many bats a building has when it is a ruin. */
+  public static double mostBats() {
+    return number(world, "BATS", "MOST");
+  }
+
   /** How many blocks from a player to its building one shows up. */
   public static double batsNear() {
     return number(world, "BATS", "NEAR");

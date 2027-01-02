@@ -5,8 +5,10 @@ import io.codecity.core.city.WearWords;
 import io.codecity.core.pack.Palette;
 import io.codecity.core.render.BlockRect;
 import io.codecity.core.settings.SettingsLoader;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -22,7 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** A bat over more and more of the buildings as they wear, while someone is near to see it. */
+/** More and more bats over a building as it wears, while someone is near to see them. */
 final class CityBats {
   private static final int LOOKS_EVERY = 20;
   /** How many times farther off than where one shows up it is gone again. */
@@ -52,22 +54,29 @@ final class CityBats {
     List<CityBuilding> old =
         made.drawing().stream()
             .flatMap(d -> d.city().buildings().stream())
-            .filter(CityBats::hasOne)
+            .filter(b -> many(b) > 0)
             .toList();
-    for (ServerPlayer p : city.players())
-      old.stream()
-          .filter(b -> away(b, p) < SettingsLoader.batsNear())
-          .sorted(
-              Comparator.comparing((CityBuilding b) -> isBehind(b, p))
-                  .thenComparingDouble(b -> away(b, p)))
-          .limit(SettingsLoader.mostShown())
-          .filter(b -> !homes.containsValue(b))
-          .forEach(b -> add(city, b));
+    for (ServerPlayer p : city.players()) {
+      List<CityBuilding> spots =
+          old.stream()
+              .filter(b -> away(b, p) < SettingsLoader.batsNear())
+              .sorted(
+                  Comparator.comparing((CityBuilding b) -> isBehind(b, p))
+                      .thenComparingDouble(b -> away(b, p)))
+              .flatMap(b -> Collections.nCopies(many(b), b).stream())
+              .limit(SettingsLoader.mostShown())
+              .toList();
+      for (CityBuilding b : new LinkedHashSet<>(spots)) {
+        int here = Collections.frequency(homes.values(), b);
+        for (int n = here; n < Collections.frequency(spots, b); n++) add(city, b);
+      }
+    }
   }
 
-  /** Whether one lives there by now. Once one does, more wear never drives it out. */
-  static boolean hasOne(CityBuilding b) {
-    return !b.lot() && Palette.part(b.path().hashCode(), 1) < b.age() / 100;
+  /** How many live there by now. More wear never drives one out. */
+  static int many(CityBuilding b) {
+    double luck = Palette.part(b.path().hashCode(), 1);
+    return b.lot() ? 0 : (int) (SettingsLoader.mostBats() * b.age() / 100 + luck);
   }
 
   /** The buildings in a city that have one now. */

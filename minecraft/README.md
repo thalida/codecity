@@ -92,7 +92,7 @@ Playing there is normal Minecraft, with these rules of our own:
 - Whoever comes into the lobby gets wings and a rocket that never runs out, if they don't have
   them.
 - Whoever is in a city without its map is lent one until they leave.
-- Only bats live in a city, around more and more of its buildings as they wear, and two black cats in the lobby.
+- Only bats live in a city, more and more of them around a building as it wears, and two black cats in the lobby.
 - It's all for looking around: who plays in Survival is in Adventure mode everywhere. Play in
   Creative to change the lobby, which keeps what is built there.
 - A city is built again when someone comes to it and nobody else is there. Anything left in it is
@@ -283,7 +283,7 @@ its commit comes there at once, spirals up it and flies on, and the sparkles beh
 flew. One that isn't on your screen is at once at its person's closest tree in front of you, also when it flew up past the top. One you can see always flies. Every tree has a few sparkles in the colors of its authors, and many more while their
 allays are there. The `ALLAYS` settings change all of it.
 
-**Bats** fly around worn buildings: the more worn one is, the likelier it has a bat (`CityBats`). The server adds them
+**Bats** fly around worn buildings: the more worn one is, the more it has, up to `BATS.MOST` at a ruin (`CityBats`). The server adds them
 near a player and takes them away again, so none are ever saved. They keep a block off walls.
 
 **The forest** (`Forest`) has a tree for every commit, beside the street of the folder it was mostly about,

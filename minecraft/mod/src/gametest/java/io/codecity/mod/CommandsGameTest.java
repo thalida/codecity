@@ -116,6 +116,11 @@ public class CommandsGameTest {
     Map<String, String> lobby = new TreeMap<>();
     helper
         .startSequence()
+        .thenWaitUntil(
+            () -> {
+              boolean there = usual.level().isLoaded(usual.blockPosition().offset(16, 0, 16));
+              helper.assertTrue(there, "The lobby isn't there yet");
+            })
         .thenIdle(3)
         .thenExecute(
             () -> {

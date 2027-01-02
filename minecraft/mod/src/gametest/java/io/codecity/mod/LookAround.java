@@ -2503,6 +2503,7 @@ public final class LookAround implements FabricClientGameTest {
                     .map(b -> b.path() + " " + Math.round(b.age()))
                     .toList());
     CodeCityMod.LOG.info("LOOK {} is {}, bats at {}", old.path(), old.age(), bats);
+    picture(game, "extras-bats-all");
     // Up close, since they are small and never still, and from the side away from their building.
     Vec3 home =
         new Vec3(
