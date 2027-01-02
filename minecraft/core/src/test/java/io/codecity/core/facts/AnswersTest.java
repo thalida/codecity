@@ -1,8 +1,7 @@
 package io.codecity.core.facts;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import io.codecity.core.Fixtures;
+import io.codecity.core.Written;
 import io.codecity.core.city.AuthorShapes;
 import io.codecity.core.city.City;
 import io.codecity.core.city.CityBuilding;
@@ -14,17 +13,11 @@ import io.codecity.core.client.RepoAddress;
 import io.codecity.core.pack.Badge;
 import io.codecity.core.pack.Timeline;
 import io.codecity.core.scan.ManifestParser;
+import io.codecity.core.settings.AllayLook;
 import io.codecity.core.settings.SettingsLoader;
 import io.codecity.core.tree.CityTree;
-import java.io.IOException;
 import java.io.StringReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,7 +25,7 @@ import org.junit.jupiter.params.provider.FieldSource;
 
 /**
  * Everything a city says and shows about its repo, written down for each file, folder, commit and
- * person. When an answer changes on purpose, copy what the failed test wrote over the old one.
+ * person.
  */
 class AnswersTest {
   @SuppressWarnings("unused") // read by @FieldSource
@@ -44,14 +37,7 @@ class AnswersTest {
       new Timeline(
           IntStream.range(0, 5).mapToObj(i -> new Badge("Style " + i, "", "", i)).toList(), ERAS);
 
-  private final List<String> says = new ArrayList<>();
-
-  private void say(Object... parts) {
-    List<String> out = new ArrayList<>();
-    for (Object p : parts)
-      out.add(p instanceof Double d ? String.format(Locale.ROOT, "%.6f", d) : "" + p);
-    says.add(String.join(" | ", out));
-  }
+  private final Written says = new Written();
 
   @ParameterizedTest
   @FieldSource("CASES")
@@ -66,31 +52,33 @@ class AnswersTest {
     Facts facts = city.facts();
     for (CityBuilding b : city.buildings()) {
       FileFacts f = city.file(b);
-      say("file", b.path(), b.base(), b.height(), f.color(), f.icon(), f.kind() == Kind.EMPTY,
+      says.say("file", b.path(), b.base(), b.height(), f.color(), f.icon(), f.kind() == Kind.EMPTY,
           hangs(f.kind()), f.hung());
       work(f.work(), facts.today(), "");
-      say("", Says.contents(f), Says.date(f));
+      says.say("", Says.contents(f), Says.date(f));
     }
     for (StreetPlan p : StreetPlan.of(city)) {
       FolderFacts f = city.folder(p.street());
-      say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
+      says.say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
           facts.ends().beside().share(f.beside()));
       work(f.work(), facts.today(), Says.AVERAGE);
-      say("", f.inside(), Says.contents(f), Says.dates(f));
+      says.say("", f.inside(), Says.contents(f), Says.dates(f));
     }
     for (CityTree t : city.trees()) {
       CommitFacts c = city.commit(t);
-      say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
+      says.say("commit", c.number(), t.x(), t.z(), t.height(), t.width(), t.grown(), t.when(),
           t.seed(), facts.ends().changed().share(c.files()), Says.made(c), Says.changed(c),
           Says.age(c, facts.today()));
     }
     Map<String, Integer> shapes =
         AuthorShapes.of(facts.people(), 12);
+    AllayLook allays = SettingsLoader.allays();
     for (Person p : facts.people())
-      say("person", p.name(), p.hue(), p.commits(), facts.ends().commits().share(p.commits()),
+      says.say("person", p.name(), p.hue(), p.commits(), facts.ends().commits().share(p.commits()),
+          allays.size(facts.ends().commits().share(p.commits())),
           shapes.get(p.name()));
-    facts.landmarks().forEach((what, which) -> say(what, which));
-    compare(name);
+    facts.landmarks().forEach((what, which) -> says.say(what, which));
+    says.compare(name);
   }
 
   private static String hangs(Kind kind) {
@@ -104,26 +92,8 @@ class AnswersTest {
 
   /** What a card says about the style and the wear of a file or a folder. */
   private void work(Work w, long today, String average) {
-    say("", w.weeks(), w.style(), w.part(), w.left(), TIMELINE.done(w),
+    says.say("", w.weeks(), w.style(), w.part(), w.left(), TIMELINE.done(w),
         Says.weeks(w, ERAS, average), w.wear(), WearWords.of(w.wear()).says(),
         WearWords.percent(w.wear()), Says.untouched(w, today, average));
-  }
-
-  private void compare(String name) throws IOException {
-    String now = String.join("\n", says) + "\n";
-    String before;
-    try (var in = AnswersTest.class.getResourceAsStream("/answers/" + name + ".txt")) {
-      before = in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-    if (now.equals(before)) return;
-    Path out = Path.of("build", "answers", name + ".txt");
-    Files.createDirectories(out.getParent());
-    Files.writeString(out, now);
-    List<String> was = before.lines().toList();
-    for (int i = 0; i < was.size(); i++)
-      assertEquals(was.get(i), i < says.size() ? says.get(i) : "", "All of it is in " + out);
-    assertEquals(was.size(), says.size(), "All of it is in " + out);
   }
 }

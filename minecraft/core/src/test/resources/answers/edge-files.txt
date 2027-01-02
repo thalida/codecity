@@ -46,11 +46,11 @@ commit | 31d4494dec013888 | 14 | 42 | 8.105205 | 23.226129 | 0.004384 | 11.48387
 commit | 8133c58af13dffe7 | 28 | 0 | 8.059178 | 26.773871 | 0.002466 | 11.709677 | 6313813768180769545 | 0.559129 | Dec 23, 2026 | edited 12 files | committed 9 days ago
 commit | 9eb16c871e590b90 | -32 | 18 | 8.026301 | 33.459087 | 0.001096 | 11.870968 | 4295624089327157583 | 0.781970 | Dec 28, 2026 | edited 19 files | committed 4 days ago
 commit | bb320213529c7516 | -12 | 42 | 8.026301 | 24.467405 | 0.001096 | 11.870968 | 3332903179826416244 | 0.482247 | Dec 28, 2026 | edited 10 files | committed 4 days ago
-person | Margaret | 480 | 64 | 1.000000 | 11
-person | Grace | 300 | 25 | 0.465171 | 1
-person | Linus | 300 | 25 | 0.465171 | 2
-person | Ada | 180 | 9 | 0.000000 | 3
-person | Zoë | 166 | null | 0.500000 | 4
+person | Margaret | 480 | 64 | 1.000000 | 0.750000 | 11
+person | Grace | 300 | 25 | 0.465171 | 0.562810 | 1
+person | Linus | 300 | 25 | 0.465171 | 0.562810 | 2
+person | Ada | 180 | 9 | 0.000000 | 0.400000 | 3
+person | Zoë | 166 | null | 0.500000 | 0.575000 | 4
 OLDEST | zero.svg
 LATEST | unmeasured.c
 MOST_EDITED | blob.TS

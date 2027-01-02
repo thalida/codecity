@@ -133,11 +133,11 @@ commit | db400b3f605918f0 | -16 | 40 | 8.151233 | 21.673135 | 0.006301 | 11.2580
 commit | d07a1d7bf00e59d3 | -96 | -212 | 8.131507 | 40.000000 | 0.005479 | 11.354839 | -1954985036607155539 | 1.000000 | Dec 12, 2026 | edited 28 files | committed 20 days ago
 commit | 9ad233292f9d5c68 | 28 | 14 | 8.111781 | 25.326958 | 0.004658 | 11.451613 | -4047290039802365037 | 0.510899 | Dec 15, 2026 | edited 10 files | committed 17 days ago
 commit | 50a3761b54925d1c | -24 | 8 | 8.059178 | 18.881332 | 0.002466 | 11.709677 | -485802427693810915 | 0.296044 | Dec 23, 2026 | edited 5 files | committed 9 days ago
-person | Margaret | 480 | 64 | 1.000000 | 11
-person | Grace | 300 | 25 | 0.465171 | 1
-person | Linus | 300 | 25 | 0.465171 | 2
-person | Ada | 180 | 9 | 0.000000 | 3
-person | Zoë | 166 | null | 0.500000 | 4
+person | Margaret | 480 | 64 | 1.000000 | 0.750000 | 11
+person | Grace | 300 | 25 | 0.465171 | 0.562810 | 1
+person | Linus | 300 | 25 | 0.465171 | 0.562810 | 2
+person | Ada | 180 | 9 | 0.000000 | 0.400000 | 3
+person | Zoë | 166 | null | 0.500000 | 0.575000 | 4
 OLDEST | Src2/f0.c
 LATEST | src/f4.TS
 MOST_EDITED | src-old/f0.c

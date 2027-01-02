@@ -19,11 +19,11 @@ commit | 1363f25caeb7c570 | 13 | -45 | 8.065753 | 10.000000 | 0.002740 | 11.6774
 commit | e6df52ffdf834b47 | -25 | 11 | 8.032877 | 22.516150 | 0.001370 | 11.838710 | -1201734316720971899 | 0.417205 | Dec 27, 2026 | edited 7 files | committed 5 days ago
 commit | acb06798004bbc2f | 27 | -15 | 8.019726 | 39.154231 | 0.000822 | 11.903226 | 5464783779507531642 | 0.971808 | Dec 29, 2026 | edited 22 files | committed 3 days ago
 commit | eb0354df4a45b34e | -11 | -49 | 8.006575 | 36.468310 | 0.000274 | 11.967742 | 7795567197771667768 | 0.882277 | Dec 31, 2026 | edited 19 files | committed 1 day ago
-person | Margaret | 480 | 64 | 1.000000 | 11
-person | Grace | 300 | 25 | 0.465171 | 1
-person | Linus | 300 | 25 | 0.465171 | 2
-person | Ada | 180 | 9 | 0.000000 | 3
-person | Zoë | 166 | null | 0.500000 | 4
+person | Margaret | 480 | 64 | 1.000000 | 0.750000 | 11
+person | Grace | 300 | 25 | 0.465171 | 0.562810 | 1
+person | Linus | 300 | 25 | 0.465171 | 0.562810 | 2
+person | Ada | 180 | 9 | 0.000000 | 0.400000 | 3
+person | Zoë | 166 | null | 0.500000 | 0.575000 | 4
 LONGEST | f00000.c
 BIGGEST_FILE | f00000.c
 FIRST_COMMIT | b24abef43b2f3490
