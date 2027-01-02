@@ -1,6 +1,6 @@
 """The High-tech streets: big pale slabs with lights set in the ground, and thin steel frames."""
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, overgrown, paved, pieces, plot, ring, rounded, sector, square, thing
 
 SLAB = ("light_gray_concrete", "road")
 SEAM = ("smooth_stone", "road line")
@@ -11,6 +11,7 @@ STEEL = ("iron_block", "gate")
 POST = ("iron_bars", "lamp post")
 ARM = ("smooth_quartz_slab[type=bottom]", "lamp arm")
 LAMP = ("sea_lantern", "street lamp")
+HOLES = "andesite_slab"  # what is left where paving fell apart
 RIB = ("smooth_quartz", "gate rib")
 CORE = ("amethyst_block", "crystal")
 SHARD = ("amethyst_cluster[facing=up]", "crystal tip")
@@ -404,10 +405,10 @@ ROWS = gem_rows("concrete") | {
     "road": mossy(["light_gray_concrete"], [("light_gray_concrete", 35), ("andesite", 65)]),
     "road line": {"worn": [("stone", 44), ("cobblestone", 56)]},
     "road edge": {"patch": 3, "worn": PALE[1]},
-    "ground light": bulbs("sea_lantern"),
+    "ground light": falls(bulbs("sea_lantern"), HOLES),
     "lamp post": {},
     "lamp arm": {},
-    "street lamp": bulbs("sea_lantern"),
+    "street lamp": falls(bulbs("sea_lantern")),
     "gate rib": {"worn": PALE[1]},
     "gate glass": {"worn": [("light_gray_stained_glass", 50), ("gray_stained_glass", 50)]},
     "core glass": {"worn": [("light_gray_stained_glass", 65), ("gray_stained_glass", 35)]},
@@ -416,7 +417,7 @@ ROWS = gem_rows("concrete") | {
     "flower bed": {},
     "wall green": {"patch": 2, "new": ["air"], "worn": [("azalea_leaves", 90), ("air", 10)]},
     "door path": {"patch": 1, "worn": PALE[1]},
-    "door lamp": bulbs("sea_lantern"),
+    "door lamp": falls(bulbs("sea_lantern")),
     "curb": {
         "patch": 2,
         "worn": [("polished_diorite_slab", 38), ("diorite_slab", 62)],
@@ -427,12 +428,12 @@ ROWS = gem_rows("concrete") | {
 PARTS = {
     "Early": {
         "road line": {"new": ["polished_blackstone"], "worn": [("polished_blackstone_bricks", 47), ("blackstone", 53)]},
-        "ground light": bulbs("ochre_froglight"),
-        "street lamp": bulbs("ochre_froglight"),
-        "door lamp": bulbs("ochre_froglight"),
+        "ground light": falls(bulbs("ochre_froglight"), HOLES),
+        "street lamp": falls(bulbs("ochre_froglight")),
+        "door lamp": falls(bulbs("ochre_froglight")),
     },
     "Late": {
-        "ground light": bulbs("pearlescent_froglight"),
+        "ground light": falls(bulbs("pearlescent_froglight"), HOLES),
         "curb": {"patch": 2, "new": ["polished_blackstone_slab"], "worn": ["cobbled_deepslate_slab"]},
     },
 }

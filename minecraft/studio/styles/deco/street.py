@@ -2,7 +2,7 @@
 
 from math import atan2, pi
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, gem_floor, gem_rows, LAMPS, hanging, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, drops, empty_plot, falls, gem_floor, gem_rows, hanging, LAMPS, low_gate, mossy, overgrown, paved, pieces, plot, ring, sector, square, stepped, thing
 
 CREAM = ("smooth_sandstone", "road")
 BLACK = ("polished_blackstone", "road line")
@@ -483,10 +483,10 @@ ROWS = gem_rows("concrete") | {
     "road edge": {"patch": 3, "new": ["cut_sandstone"], "worn": ["sandstone"]},
     "lamp foot": {"worn": ["polished_blackstone_bricks"]},
     "lamp post": {},
-    "street lamp": bulbs("ochre_froglight"),
+    "street lamp": falls(bulbs("ochre_froglight")),
     "flower bed": {"worn": [("spruce_leaves", 50), ("pale_oak_leaves", 50)]},
     "door path": {"patch": 1, "worn": CREAMS},
-    "door lamp": bulbs("ochre_froglight"),
+    "door lamp": falls(bulbs("ochre_froglight")),
     "curb": {
         "patch": 2,
         "worn": [("polished_blackstone_brick_slab", 40), ("blackstone_slab", 60)],
@@ -501,7 +501,7 @@ ROWS = gem_rows("concrete") | {
         "worn": [("gray_stained_glass", 56), ("light_gray_stained_glass", 44)],
     },
     "lantern glass": {"worn": ["light_gray_stained_glass"]},
-    "gate lamp": hanging(),
+    "gate lamp": falls(hanging()),
     "crystal": {"worn": ["tuff"]},
     "crystal tip": {"worn": ["medium_amethyst_bud"]},
     "jar": {},

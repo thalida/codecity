@@ -71,7 +71,7 @@ NAMES = ("glass_house_low", "glass_house", "vaults_low", "vaults", "mast_hall", 
 BUILDINGS = every(NAMES, MOST)
 
 # What lies in the holes of an old road.
-HOLES = "andesite_slab"
+HOLES = street.HOLES
 STREETS = street.PIECES | boards.PIECES
 ROAD_LABELS = [*street.LABELS, *boards.ROWS]
 for name, p in PALETTES.items():

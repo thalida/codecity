@@ -852,6 +852,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -899,6 +905,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -972,6 +984,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -2568,6 +2586,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -2615,6 +2639,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -2688,6 +2718,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -4278,6 +4314,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -4325,6 +4367,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -4394,6 +4442,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -5982,6 +6036,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -6029,6 +6089,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -6104,6 +6170,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },

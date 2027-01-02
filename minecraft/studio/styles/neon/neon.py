@@ -75,7 +75,7 @@ PALETTES['Early']=for_part(PALETTES['Glacier'],EARLY,
  panel={'new':['smooth_quartz'],'worn':[('polished_diorite', 48), ('diorite', 52)]},
  warm_light=cool('warm light','white light'),green_light=cool('green light','white light'))
 # What lies in the holes of an old road.
-HOLES = "cobbled_deepslate_slab"
+HOLES = street.HOLES
 STREETS=street.PIECES | boards.PIECES; ROAD_LABELS=[*street.LABELS, *boards.ROWS]
 for k,p in PALETTES.items(): p['blocks'].update({**street.rows(p['blocks']),**boards.ROWS,**street.PARTS.get(k,{})})
 

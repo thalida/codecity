@@ -1,6 +1,6 @@
 """The medieval streets, from a dirt lane to an avenue under a gate."""
 
-from streets import city_gates, court, dead_end, drops, empty_plot, gem_floor, gem_rows, grow, LAMPS, hanging, standing, low_gate, mossy, paved as road, pieces, plot, ring, Road, rounded, sector, Side, square, thing, toward
+from streets import city_gates, court, dead_end, drops, empty_plot, falls, gem_floor, gem_rows, grow, hanging, LAMPS, low_gate, mossy, paved as road, pieces, plot, ring, Road, rounded, sector, Side, square, standing, thing, toward
 
 PATH = ("dirt_path", "path")
 VERGE = ("coarse_dirt", "path edge")
@@ -613,9 +613,9 @@ ROWS = gem_rows("concrete_powder") | {
     "site post": {"patch": 2, "new": ["spruce_log"], "worn": ["dark_oak_log"]},
     "site rope": {"patch": 2, "new": ["iron_chain"]},
     "site goods": {"patch": 2, "new": ["spruce_log"], "worn": ["dark_oak_log"]},
-    "street lamp": standing(),
-    "hanging lamp": hanging(),
-    "door lamp": standing(),
+    "street lamp": falls(standing()),
+    "hanging lamp": falls(hanging()),
+    "door lamp": falls(standing()),
     "curb": {
         "patch": 2,
         "new": [(CO + "_slab", 65), (SB + "_slab", 35)],

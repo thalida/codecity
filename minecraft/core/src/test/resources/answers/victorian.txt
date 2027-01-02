@@ -313,15 +313,15 @@ lamp post | 100 | {as drawn=100}
 street lamp | 0 | {lantern=100}
 street lamp | 10 | {lantern=80, soul_lantern=20}
 street lamp | 33 | {lantern=36, soul_lantern=64}
-street lamp | 50 | {lantern=3, soul_lantern=97}
-street lamp | 67 | {candle[candles=2,lit=true]=39, soul_lantern=61}
-street lamp | 100 | {candle[candles=1,lit=true]=25, candle[candles=2,lit=true]=75}
+street lamp | 50 | {air=6, lantern=3, soul_lantern=91}
+street lamp | 67 | {air=13, candle[candles=2,lit=true]=33, soul_lantern=54}
+street lamp | 100 | {air=25, candle[candles=1,lit=true]=18, candle[candles=2,lit=true]=57}
 hanging lamp | 0 | {lantern=100}
 hanging lamp | 10 | {lantern=80, soul_lantern=20}
 hanging lamp | 33 | {lantern=36, soul_lantern=64}
-hanging lamp | 50 | {lantern=3, soul_lantern=97}
-hanging lamp | 67 | {soul_lantern=24, waxed_weathered_copper_bulb[lit=true]=76}
-hanging lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+hanging lamp | 50 | {air=6, lantern=3, soul_lantern=91}
+hanging lamp | 67 | {air=13, soul_lantern=21, waxed_weathered_copper_bulb[lit=true]=67}
+hanging lamp | 100 | {air=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 gate | 0 | {as drawn=100}
 gate | 10 | {as drawn=90, mud_bricks=10}
 gate | 33 | {as drawn=66, mud_bricks=34}
@@ -391,9 +391,9 @@ door path | 100 | {moss_block=45, mud_bricks=55}
 door lamp | 0 | {lantern=100}
 door lamp | 10 | {lantern=80, soul_lantern=20}
 door lamp | 33 | {lantern=36, soul_lantern=64}
-door lamp | 50 | {lantern=3, soul_lantern=97}
-door lamp | 67 | {candle[candles=2,lit=true]=39, soul_lantern=61}
-door lamp | 100 | {candle[candles=1,lit=true]=25, candle[candles=2,lit=true]=75}
+door lamp | 50 | {air=6, lantern=3, soul_lantern=91}
+door lamp | 67 | {air=13, candle[candles=2,lit=true]=33, soul_lantern=54}
+door lamp | 100 | {air=25, candle[candles=1,lit=true]=18, candle[candles=2,lit=true]=57}
 curb | 0 | {as drawn=100}
 curb | 10 | {andesite_slab=4, as drawn=90, mossy_cobblestone_slab=6}
 curb | 33 | {andesite_slab=12, as drawn=67, mossy_cobblestone_slab=21}

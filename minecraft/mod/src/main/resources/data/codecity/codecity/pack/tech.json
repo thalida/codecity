@@ -757,6 +757,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "andesite_slab",
+              "percent": 100
+            }
           ]
         },
         "lamp post": {},
@@ -781,6 +787,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -875,6 +887,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -2390,6 +2408,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "andesite_slab",
+              "percent": 100
+            }
           ]
         },
         "lamp post": {},
@@ -2414,6 +2438,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -2508,6 +2538,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -4033,6 +4069,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "andesite_slab",
+              "percent": 100
+            }
           ]
         },
         "lamp post": {},
@@ -4057,6 +4099,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -4151,6 +4199,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -5676,6 +5730,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "andesite_slab",
+              "percent": 100
+            }
           ]
         },
         "lamp post": {},
@@ -5700,6 +5760,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -5794,6 +5860,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },

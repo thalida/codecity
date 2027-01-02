@@ -1,7 +1,7 @@
 """The neon streets: dark wet-looking ground, white lines of light, zebra crossings, and tall dark gates
 with upturned ends, one line of light, and crystals grown into their holograms."""
 
-from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
+from streets import bulbs, city_gates, court, dead_end, doorway as door, empty_plot, falls, gem_floor, gem_rows, LAMPS, mossy, octagon, overgrown, paved, pieces, plot, sector, slanted, square, thing
 
 DARK = ("polished_deepslate", "road")
 KERB = ("black_concrete", "road edge")
@@ -11,6 +11,7 @@ STRIPE = ("light_gray_concrete", "road paint")
 POST = ("black_concrete", "lamp post")
 ARM = ("gray_concrete", "lamp arm")
 LAMP = ("sea_lantern", "street lamp")
+HOLES = "cobbled_deepslate_slab"  # what is left where paving fell apart
 GATE = ("gray_concrete", "gate")
 TUBE = ("pearlescent_froglight", "gate light")
 TIP = ("gray_concrete_slab[type=bottom]", "gate")
@@ -334,14 +335,14 @@ ROWS = gem_rows("concrete") | {
         [("polished_deepslate", 35), ("cobbled_deepslate", 65)],
     ),
     "road edge": {"worn": ["cobbled_deepslate"]},
-    "road light": bulbs("sea_lantern"),
+    "road light": falls(bulbs("sea_lantern"), HOLES),
     "road paint": {"patch": 3, "worn": [("andesite", 50), ("cobbled_deepslate", 50)]},
     "lamp post": {},
     "lamp arm": {},
-    "street lamp": bulbs("sea_lantern"),
+    "street lamp": falls(bulbs("sea_lantern")),
     "flower bed": {"worn": [("mangrove_roots", 60), ("pale_oak_leaves", 40)]},
     "door path": {"patch": 1, "worn": [("andesite", 50), ("cobblestone", 50)]},
-    "door lamp": bulbs("sea_lantern"),
+    "door lamp": falls(bulbs("sea_lantern")),
     "curb": {
         "patch": 2,
         "worn": ["cobbled_deepslate_slab"],
@@ -368,4 +369,4 @@ LABELS = [*ROWS, "gate", "gate light"]
 
 def rows(blocks):
     """The gates are the same as the buildings' frames, and their light is the palette's own."""
-    return {**ROWS, "gate": blocks["frame"], "gate light": bulbs(*blocks["pink light"].get("new", TUBE[:1]))}
+    return {**ROWS, "gate": blocks["frame"], "gate light": falls(bulbs(*blocks["pink light"].get("new", TUBE[:1])))}

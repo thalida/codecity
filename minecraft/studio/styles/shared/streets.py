@@ -434,6 +434,11 @@ def dims(new, *darker):
     return {"patch": 1, "new": [new], "worn": [(darker[0], 100 - each * (len(darker) - 1)), *((b, each) for b in darker[1:])]}
 
 
+def falls(lamp, left="air"):
+    """A lamp along a street, which falls as walls do. left is what stays of one set in the ground."""
+    return {**lamp, "gone": [left]}
+
+
 BULBS = [f"waxed_{age}_copper_bulb[lit=true]" for age in ("exposed", "weathered", "oxidized")]
 
 

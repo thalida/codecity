@@ -1013,6 +1013,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 100
+            }
           ]
         },
         "road paint": {
@@ -1067,6 +1073,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -1114,6 +1126,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -1277,6 +1295,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -2903,6 +2927,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 100
+            }
           ]
         },
         "road paint": {
@@ -2957,6 +2987,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -3004,6 +3040,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -3167,6 +3209,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -4799,6 +4847,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "cobbled_deepslate_slab",
+              "percent": 100
+            }
           ]
         },
         "road paint": {
@@ -4853,6 +4907,12 @@
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "flower bed": {
@@ -4900,6 +4960,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -5073,6 +5139,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },

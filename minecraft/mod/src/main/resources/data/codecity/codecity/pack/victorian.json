@@ -1038,6 +1038,12 @@
               "block": "candle[candles=1,lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "hanging lamp": {
@@ -1060,6 +1066,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -1232,6 +1244,12 @@
             {
               "block": "candle[candles=1,lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -3027,6 +3045,12 @@
               "block": "candle[candles=1,lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "hanging lamp": {
@@ -3049,6 +3073,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -3221,6 +3251,12 @@
             {
               "block": "candle[candles=1,lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -5021,6 +5057,12 @@
               "block": "candle[candles=1,lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "hanging lamp": {
@@ -5043,6 +5085,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -5217,6 +5265,12 @@
             {
               "block": "candle[candles=1,lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -6997,6 +7051,12 @@
               "block": "candle[candles=1,lit=true]",
               "percent": 33
             }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
+            }
           ]
         },
         "hanging lamp": {
@@ -7019,6 +7079,12 @@
             {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },
@@ -7193,6 +7259,12 @@
             {
               "block": "candle[candles=1,lit=true]",
               "percent": 33
+            }
+          ],
+          "gone": [
+            {
+              "block": "air",
+              "percent": 100
             }
           ]
         },

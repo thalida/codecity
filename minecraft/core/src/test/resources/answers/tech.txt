@@ -229,9 +229,9 @@ road edge | 100 | {andesite_slab=25, coarse_dirt=20, diorite=27, polished_diorit
 ground light | 0 | {sea_lantern=100}
 ground light | 10 | {sea_lantern=67, waxed_exposed_copper_bulb[lit=true]=33}
 ground light | 33 | {waxed_exposed_copper_bulb[lit=true]=95, waxed_weathered_copper_bulb[lit=true]=5}
-ground light | 50 | {waxed_exposed_copper_bulb[lit=true]=53, waxed_weathered_copper_bulb[lit=true]=47}
-ground light | 67 | {waxed_exposed_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=88}
-ground light | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+ground light | 50 | {andesite_slab=6, waxed_exposed_copper_bulb[lit=true]=50, waxed_weathered_copper_bulb[lit=true]=44}
+ground light | 67 | {andesite_slab=13, waxed_exposed_copper_bulb[lit=true]=11, waxed_weathered_copper_bulb[lit=true]=76}
+ground light | 100 | {andesite_slab=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 lamp post | 0 | {as drawn=100}
 lamp post | 10 | {as drawn=100}
 lamp post | 33 | {as drawn=100}
@@ -247,9 +247,9 @@ lamp arm | 100 | {as drawn=100}
 street lamp | 0 | {sea_lantern=100}
 street lamp | 10 | {sea_lantern=67, waxed_exposed_copper_bulb[lit=true]=33}
 street lamp | 33 | {waxed_exposed_copper_bulb[lit=true]=95, waxed_weathered_copper_bulb[lit=true]=5}
-street lamp | 50 | {waxed_exposed_copper_bulb[lit=true]=53, waxed_weathered_copper_bulb[lit=true]=47}
-street lamp | 67 | {waxed_exposed_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=88}
-street lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+street lamp | 50 | {air=6, waxed_exposed_copper_bulb[lit=true]=50, waxed_weathered_copper_bulb[lit=true]=44}
+street lamp | 67 | {air=13, waxed_exposed_copper_bulb[lit=true]=11, waxed_weathered_copper_bulb[lit=true]=76}
+street lamp | 100 | {air=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 gate rib | 0 | {as drawn=100}
 gate rib | 10 | {as drawn=90, diorite=5, polished_diorite=5}
 gate rib | 33 | {as drawn=66, diorite=17, polished_diorite=16}
@@ -289,9 +289,9 @@ door path | 100 | {diorite=55, polished_diorite=45}
 door lamp | 0 | {sea_lantern=100}
 door lamp | 10 | {sea_lantern=67, waxed_exposed_copper_bulb[lit=true]=33}
 door lamp | 33 | {waxed_exposed_copper_bulb[lit=true]=95, waxed_weathered_copper_bulb[lit=true]=5}
-door lamp | 50 | {waxed_exposed_copper_bulb[lit=true]=53, waxed_weathered_copper_bulb[lit=true]=47}
-door lamp | 67 | {waxed_exposed_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=88}
-door lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+door lamp | 50 | {air=6, waxed_exposed_copper_bulb[lit=true]=50, waxed_weathered_copper_bulb[lit=true]=44}
+door lamp | 67 | {air=13, waxed_exposed_copper_bulb[lit=true]=11, waxed_weathered_copper_bulb[lit=true]=76}
+door lamp | 100 | {air=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 curb | 0 | {as drawn=100}
 curb | 10 | {as drawn=90, diorite_slab=5, polished_diorite_slab=5}
 curb | 33 | {as drawn=67, diorite_slab=19, polished_diorite_slab=14}

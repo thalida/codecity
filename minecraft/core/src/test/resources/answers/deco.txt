@@ -259,9 +259,9 @@ lamp post | 100 | {as drawn=100}
 street lamp | 0 | {ochre_froglight=100}
 street lamp | 10 | {ochre_froglight=67, waxed_exposed_copper_bulb[lit=true]=33}
 street lamp | 33 | {waxed_exposed_copper_bulb[lit=true]=95, waxed_weathered_copper_bulb[lit=true]=5}
-street lamp | 50 | {waxed_exposed_copper_bulb[lit=true]=53, waxed_weathered_copper_bulb[lit=true]=47}
-street lamp | 67 | {waxed_exposed_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=88}
-street lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+street lamp | 50 | {air=6, waxed_exposed_copper_bulb[lit=true]=50, waxed_weathered_copper_bulb[lit=true]=44}
+street lamp | 67 | {air=13, waxed_exposed_copper_bulb[lit=true]=11, waxed_weathered_copper_bulb[lit=true]=76}
+street lamp | 100 | {air=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 flower bed | 0 | {as drawn=100}
 flower bed | 10 | {as drawn=90, pale_oak_leaves=5, spruce_leaves=5}
 flower bed | 33 | {as drawn=66, pale_oak_leaves=17, spruce_leaves=16}
@@ -277,9 +277,9 @@ door path | 100 | {cut_sandstone=39, sandstone=61}
 door lamp | 0 | {ochre_froglight=100}
 door lamp | 10 | {ochre_froglight=67, waxed_exposed_copper_bulb[lit=true]=33}
 door lamp | 33 | {waxed_exposed_copper_bulb[lit=true]=95, waxed_weathered_copper_bulb[lit=true]=5}
-door lamp | 50 | {waxed_exposed_copper_bulb[lit=true]=53, waxed_weathered_copper_bulb[lit=true]=47}
-door lamp | 67 | {waxed_exposed_copper_bulb[lit=true]=12, waxed_weathered_copper_bulb[lit=true]=88}
-door lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+door lamp | 50 | {air=6, waxed_exposed_copper_bulb[lit=true]=50, waxed_weathered_copper_bulb[lit=true]=44}
+door lamp | 67 | {air=13, waxed_exposed_copper_bulb[lit=true]=11, waxed_weathered_copper_bulb[lit=true]=76}
+door lamp | 100 | {air=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 curb | 0 | {as drawn=100}
 curb | 10 | {as drawn=90, blackstone_slab=5, polished_blackstone_brick_slab=5}
 curb | 33 | {as drawn=67, blackstone_slab=18, polished_blackstone_brick_slab=15}
@@ -301,9 +301,9 @@ lantern glass | 100 | {light_gray_stained_glass=100}
 gate lamp | 0 | {lantern=100}
 gate lamp | 10 | {lantern=80, soul_lantern=20}
 gate lamp | 33 | {lantern=36, soul_lantern=64}
-gate lamp | 50 | {lantern=3, soul_lantern=97}
-gate lamp | 67 | {soul_lantern=24, waxed_weathered_copper_bulb[lit=true]=76}
-gate lamp | 100 | {waxed_oxidized_copper_bulb[lit=true]=69, waxed_weathered_copper_bulb[lit=true]=31}
+gate lamp | 50 | {air=6, lantern=3, soul_lantern=91}
+gate lamp | 67 | {air=13, soul_lantern=21, waxed_weathered_copper_bulb[lit=true]=67}
+gate lamp | 100 | {air=25, waxed_oxidized_copper_bulb[lit=true]=51, waxed_weathered_copper_bulb[lit=true]=24}
 jar | 0 | {as drawn=100}
 jar | 10 | {as drawn=100}
 jar | 33 | {as drawn=100}
