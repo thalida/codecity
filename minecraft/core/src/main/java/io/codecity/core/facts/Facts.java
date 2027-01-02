@@ -97,15 +97,12 @@ public record Facts(
       this.palette = palette;
       walk();
       now = now();
-      long from = Days.of(now) - SettingsLoader.freshDays();
       for (Folders.Sum s : sums)
         for (TreeNode n : s.dir.children())
           if (n instanceof FileNode f) {
             FileFacts known = file(f);
             files.put(f.path(), known);
-            s.add(
-                known,
-                (int) weeks.get(f.path()).stream().filter(day -> day > from).count());
+            s.add(known);
           }
     }
 
@@ -150,7 +147,7 @@ public record Facts(
                 Work.of(w.weeks(), around, styles, w.wear(), w.edited(), w.usual()));
           });
       Map<String, CommitFacts> commits = commits(folders);
-      Map<String, Integer> lately = Folders.lately(sums);
+      Map<String, Integer> lately = lately();
       return new Facts(
           repo, now, styles, files, folders, commits, people(commits.values()),
           Picks.of(
@@ -194,6 +191,18 @@ public record Facts(
       int weeks = worked.size();
       int repairs = weeks - Math.max(1, styles.from().get(styles.style(weeks)));
       return Wear.after(worked.subList(0, repairs + 1), now, aging);
+    }
+
+    /** In how many weeks someone worked on each file right in a folder lately, added up. */
+    private Map<String, Integer> lately() {
+      long from = Days.of(now) - SettingsLoader.freshDays();
+      Map<String, Integer> out = new HashMap<>();
+      weeks.forEach(
+          (path, worked) -> {
+            for (int day : worked)
+              if (day > from) out.merge(RepoPath.above(path), 1, Integer::sum);
+          });
+      return out;
     }
 
     private Map<String, CommitFacts> commits(Map<String, FolderFacts> folders) {

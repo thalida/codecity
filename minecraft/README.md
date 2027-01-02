@@ -277,9 +277,9 @@ Closing the atlas calls the trip off (`CityTravel.stay`), and the city only goes
 color for each type of place: files, commits, folders and the portal. Cards name them in the same color.
 They are named after what is in the code, never after what stands for it. The longest file has the most lines, so its building is the
 tallest, and the biggest takes up the most space, which can be a picture. The most edited one was worked on in the most weeks. The
-biggest folder has the most files in it at any depth. The freshest is the one whose files were worked on in the most weeks of the
+biggest folder has the most files right in it. The freshest is the one whose own files were worked on in the most weeks of the
 last month before the scan, and the stalest had no edits anywhere in it for the longest time. What nothing is, has no pin,
-and something that is more than one of them has one pin and lists them all. The repo itself isn't one of the folders (`Picks`).
+and something that is more than one of them has one pin and lists them all (`Picks`).
 
 **An allay is one person.** `Allays` draws one for everyone with commits near you, in each player's own
 game only. It starts at their tree by the gem, or at the one closest to a road if none is in sight of it, spirals up it (`Spiral`) and flies on to the
