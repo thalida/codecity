@@ -92,7 +92,8 @@ public final class Builder {
           if (label.isEmpty()) return;
           BlockPos p = lamps.getOrDefault(to, foot(to, placed));
           labels.put(
-              to, new Palette.Spot(label, p.getX(), p.getY(), p.getZ(), exposed.at(p)));
+              to, new Palette.Spot(
+                  label, p.getX(), p.getY(), p.getZ(), exposed.at(p), part(b, from)));
         });
     palette
         .paint(labels, file, this::shines)
@@ -103,6 +104,12 @@ public final class Builder {
                         wanted -> out.put(to, with(like(out.get(to), wanted), name))));
     dropLoose(b, spots, palette, out);
     return out;
+  }
+
+  private static Palette.Part part(Building b, BlockPos from) {
+    if (from.getY() < b.ground()) return Palette.Part.PAVING;
+    boolean road = b.use() == Building.Use.STREET || b.use() == Building.Use.MAIN;
+    return road && from.getZ() >= b.entrance() ? Palette.Part.GATE : Palette.Part.STANDS;
   }
 
   /** What comes with age goes again if what it held on to is gone, or was left out of this size. */

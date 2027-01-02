@@ -55,8 +55,16 @@ public final class Palette {
    * One block of a building or a street with a label.
    *
    * @param damp whether rain or damp gets to it first, as under a ledge or along the ground
+   * @param part which part of it, as each loses its own share
    */
-  public record Spot(String label, int x, int y, int z, boolean damp) {}
+  public record Spot(String label, int x, int y, int z, boolean damp, Part part) {}
+
+  /** A street is three things that wear side by side. A building is all in what stands. */
+  public enum Part {
+    PAVING,
+    GATE,
+    STANDS
+  }
 
   /** Blocks that change together, and how many of them it has. */
   private static final class Patch {
@@ -70,7 +78,7 @@ public final class Palette {
   }
 
   /** Who waits in one line: all that can fall, all that only wears, or one label on its own. */
-  private record Line(String label, boolean falls) {}
+  private record Line(String label, boolean falls, Part part) {}
 
   private final Map<String, Look> rows = new HashMap<>();
   private final Map<String, Integer> patches = new HashMap<>();
@@ -187,7 +195,7 @@ public final class Palette {
           Look look = rows.get(s.label);
           if (look == null) return;
           Patch p =
-              lines.computeIfAbsent(line(s.label, look), l -> new LinkedHashMap<>())
+              lines.computeIfAbsent(line(s, look), l -> new LinkedHashMap<>())
                   .computeIfAbsent(patchAt(patch(s.label), file, s.x, s.y, s.z), Patch::new);
           p.many++;
           // Every window goes by how worn the building is, and none sooner for being damp.
@@ -214,9 +222,9 @@ public final class Palette {
     return out;
   }
 
-  private static Line line(String label, Look look) {
+  private static Line line(Spot s, Look look) {
     boolean own = look.all || look.comesWithAge();
-    return new Line(own ? label : "", look.falls());
+    return new Line(own ? s.label : "", look.falls(), s.part);
   }
 
   private Optional<String> block(Look look, double turn, long patch) {

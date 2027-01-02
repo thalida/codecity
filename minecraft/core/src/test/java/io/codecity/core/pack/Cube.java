@@ -31,7 +31,7 @@ record Cube(int side, int damp) {
     Map<Integer, Palette.Spot> spots = new HashMap<>();
     for (int i = 0; i < size(); i++)
       spots.put(
-          i, new Palette.Spot(label, i % side, i / side % side, i / side / side, isDamp(i)));
+          i, new Palette.Spot(label, i % side, i / side % side, i / side / side, isDamp(i), Palette.Part.STANDS));
     return p.paint(spots, 7, Cube::shines);
   }
 
