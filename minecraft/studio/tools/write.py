@@ -24,14 +24,19 @@ def covers(v,way):
     if '_slab[' in v or '_stairs[' in v and toward in('up','down'): return toward==('down' if low else 'up')
     return '_stairs[' in v and f'facing={toward}' in v
 def seams(grow):
-    """Which slices may come to stand next to which once a building grows: for each axis, those on the near side and the far."""
+    """Which slices may come to stand next to which once a building grows: for each axis, what may follow a slice and what may come before it."""
     out=[]
     for a in 'xyz':
-        spans=sorted(grow.get(a) or ()); before=set(); after=set()
-        for p,q in spans:
-            first=all(t!=p-1 for _,t in spans); last=all(f!=q+1 for f,_ in spans)
-            before|={q}|({p-1} if first else set()); after|={p}|({q+1} if last else set())
-        out.append((before,after))
+        after={}; runs=[]
+        for p,q in sorted(grow.get(a) or ()):  # spans right beside each other are versions of one part, and all of them can be left out
+            if runs and runs[-1][-1][1]==p-1: runs[-1].append((p,q))
+            else: runs.append([(p,q)])
+        for run in runs:
+            for k in(run[0][0]-1,*(q for _,q in run)): after.setdefault(k,set()).update((run[-1][1]+1,*(p for p,_ in run)))
+        before={}
+        for k,all_ in after.items():
+            for o in all_: before.setdefault(o,set()).add(k)
+        out.append((after,before))
     return out
 def windows(B,M,grow):
     """All glass without a label of its own in the file's color, a white glow right behind it, and solid black everywhere else inside."""
@@ -68,8 +73,8 @@ def windows(B,M,grow):
     def beside(k):
         """What may stand around a block, and on which side: parts that repeat also meet others than in the drawing."""
         for d in SIDES:
-            i=next(i for i in range(3) if d[i]); here,there=edges[i] if d[i]>0 else edges[i][::-1]
-            for at in {k[i]+d[i]}|(there if k[i] in here else set()): yield k[:i]+(at,)+k[i+1:],d
+            i=next(i for i in range(3) if d[i])
+            for at in {k[i]+d[i]}|edges[i][d[i]<0].get(k[i],set()): yield k[:i]+(at,)+k[i+1:],d
     bare=lambda k:any(shown(c) and not covers(B.get(c,''),d) for c,d in beside(k))
     rooms={c for x in range(lo[0],hi[0]) for y in range(lo[1],hi[1]) for z in range(lo[2],hi[2]) if (c:=(x,y,z)) not in out and empty(c)}
     hidden_=lambda:{k for k in B if full(k) and not bare(k)}
@@ -88,7 +93,23 @@ def windows(B,M,grow):
     holds=lambda c,d:full(c) or c in B and (any(p in B[c] for p in('stained_glass','_bars','type=double')) or B[c].split('[')[0].endswith('_wall') or covers(B[c],d))
     half={k for k in panes if M.get(k)=='window' and B[k].endswith('_pane') and any(M.get((k[0]+a,k[1],k[2]+c))=='window light' and not all(holds((k[0]+d,k[1],k[2]+b),(d,0,b)) for d,b in((c,a),(-c,-a))) for a,_,c in SIDES if a or c)}
     for k in half: B[k]=f'minecraft:{GLASS}'
-    return (len(panes),'panes',len(back)+len(flush),'lights',len(blind),'closed',len(half),'widened',len(hidden),'black'),out
+    # Filling that ends up in the open, as where a smaller plot leaves out a part, is more of the nearest block of the building.
+    later=lambda c:DIMS.get(M.get(c),{}).get('new')==['air']  # a cobweb is not there yet on a new building
+    open_={tuple(lo)}; q=[tuple(lo)]
+    for k in q:
+        for c in side(k):
+            if near(c) and (air(c) or later(c)) and c not in open_: open_.add(c); q.append(c)
+    # A step or a half slab at the outside lets you look past it. Behind bars it is meant to be dark.
+    past=lambda c,d:('_stairs' in B.get(c,'') or '_slab' in B.get(c,'')) and not covers(B[c],d) and any(o in open_ for o in side(c))
+    bare={k for k in hidden if any(c[1]>=grow['below'] and (c in open_ or not near(c) or past(c,d)) for c,d in beside(k))}
+    solid=lambda c:c in B and full(c) and not later(c) and c not in hidden and M.get(c) not in('window','window light') and not any(g in B[c] for g in GLOWS) and not any(s in M.get(c,'') for s in ON_SHOW)
+    def nearest(k):
+        for far in range(1,max(h-l for l,h in zip(lo,hi))):
+            for d in((0,1,0),*SIDES):
+                if solid(c:=tuple(a+b*far for a,b in zip(k,d))): return c
+    for k,c in [(k,nearest(k)) for k in bare]:
+        if c: B[k]=B[c]; M.update({k:M[c]} if c in M else {})
+    return (len(panes),'panes',len(back)+len(flush),'lights',len(blind),'closed',len(half),'widened',len(bare),'covered',len(hidden),'black'),out
 def scattered(k):
     """A steady number up to 1 for a spot, so a drawing always comes out the same."""
     return (int.from_bytes(hashlib.md5(repr(k).encode()).digest()[:4],'big')+1)/2**32

@@ -50,8 +50,11 @@ public class GrowPlots {
     System.out.println("STUDIO most floors on each plot " + SIZES);
     pack.buildings().forEach((name, b) -> bad.addAll(Check.drawing(name, b)));
     if (jobs.equals("every") || jobs.equals("new")) {
+      Map<String, Building> marked = new TreeMap<>(pack.buildings());
+      marked.replaceAll((name, b) -> Check.marked(b));
+      BuildingPack checked = new BuildingPack(marked, pack.draft());
       List<Integer> ages = jobs.equals("new") ? List.of(0) : List.of(0, 50, 100);
-      bad.addAll(every(pack, builder, ages));
+      bad.addAll(every(checked, builder, ages));
       pack.buildings().forEach(
           (name, b) -> {
             if (b.use() == Building.Use.BUILDING && fits(pack, name).isEmpty())
