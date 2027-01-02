@@ -58,7 +58,8 @@ all sides, new, worn and ruined, in every palette and a few file colors.
       them in tall fields. Bands stacked between two posts look like a rack of machines.
 - [ ] **Roof:** that era's kind, with a character of its own and finished edges.
 - [ ] **Windows:** that era's, lined up, with some wall left plain. Always whole at any number of floors: what repeats is a
-      plain stretch of glass, or a point and a new foot together. A point of an odd width ends in a slab or a stair.
+      plain stretch of glass, or a point and a new foot together. A point of an odd width ends in a slab or a stair,
+      level with the steps beside it, and a bar in the middle runs from the sill right up into it.
 - [ ] **Floors:** think from the inside out. However tall a window is, you see the edge of every floor in it.
 - [ ] **Depth and base:** walls step in and out, what sticks out is held up, and it meets the ground like that era did.
 - [ ] **Door and stairs:** you find the door at once. Every stair leads somewhere, and every rail guards somewhere to stand.

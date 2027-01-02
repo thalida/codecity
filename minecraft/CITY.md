@@ -169,42 +169,41 @@ amount for each kind.
 
 ## What every style keeps to
 
-These are yours from before this page, but for what is marked as mine.
+These are yours, from before this page or from 2027-01-02, but for what is marked as mine.
 
-- **The city has one story:** it began magical and medieval, and grew into a glowing future. Every style has some of that magic
-  in its own form.
-  The styles tell it together: how magic grew in the repo's world. So everything builds up nicely from one style to the next,
-  buildings and all. Going from Modern to Aetherpunk feels weird now (Yours, 2027-01-02. To build). Aetherpunk's gray is a bit boring right
-  after Modern (Yours, 2027-01-02. To build).
-- **Everything built stands for something in the code.** Only lights and small things beside a street are free, as long as the
-  street can be walked. No trees on plots or in streets, as a tree is a commit.
-- **Aetherpunk is magic, not computers.** A building like a server rack makes no sense in it, or in a magical world (Yours,
-  2027-01-02. `towers`, `towers_slim`, `blade` and `vine_wall` were redrawn for it and approved as they are). Its streets and gates match
-  the redrawn buildings, and it keeps its dark look (Yours, 2027-01-02. To build).
+**The story**
+
+- **The styles tell one story:** how magic grew in the repo's world, from a medieval town to a glowing future. Each style has
+  that magic in a form of its own, and builds on the one before. To build: the step from Modern to Aetherpunk, by blending.
+- **Aetherpunk is magic, not computers.** It is dark, but never plain gray, and has nothing like a server rack.
+- **Everything built stands for something in the code.** Only lights and small things beside a street are free.
 - **Only Minecraft's own blocks.**
-- **The file's color** is on the walls of every building in one of 11 colors, and on its glass, easy to see new and worn.
+
+**Buildings**
+
+- **Each feels like a good Minecraft build,** from all four sides. It follows real ones, matches its era, fits next to the other
+  buildings, and has an outline no other has.
+- **It makes sense from the inside out.** Every floor shows on the outside, by a line or a gap, and balconies line up with the
+  floors. So you can count them, and they are the file's lines (Mine). To build: checked only in Aetherpunk's redrawn ones.
 - **You never see inside.** Behind the glass is light and then black, and windows are never boarded up.
-- **A chimney** shows its smoke and never its fire (Mine).
-- **Every building feels like a good Minecraft build.** It is drawn from references of real ones, matches its era, fits next to
-  the other buildings, and has an outline no other has. That goes for all four sides, back and sides too (Yours, 2027-01-02.
-  To build). Aetherpunk's vine wall was redrawn for that: a crown of ribs with one jewel, glass in line from foot to point, a
-  calm back (Mine), and its balconies, which look cool and stay, in blocks that fit the era more (Yours, 2027-01-02).
-- **A building makes sense from the inside out.** Its floors show on the outside, by a line or a gap at each, or it would be a
-  tall empty box (Yours, 2027-01-02. To build). So you can count them, and they are the file's lines (Mine).
-  Balconies line up with the floors, and a bar in a window runs all the way up into its arch (Yours, 2027-01-02. To build).
+- **The file's color** is on its walls and glass, one of 11, easy to see new and worn.
 - **You can tell the front:** the back is plain, and the sides are a little plainer than the front (Mine).
-- **You can tell the style** from a street alone, next to the other four. Streets have no file or folder color.
-- **No yards and no sidewalks,** and nothing marks where a plot ends. Buildings stand right at the street with plain grass
-  around them.
-- **Every street** has a curb, lamps that dim and can go missing (Yours, 2027-01-02), a gate that gets as high as its street is busy, and grander on a wide one, and a wall at its far
-  end. A gate has a shape of its own, so its outline alone shows its era, as with
-  buildings (Yours, 2027-01-02). An arch is a proper round one at any height, never angular (Yours, 2027-01-02).
-  A style's gates lead up to its grandest one step by step, and the largest have the same heft in every style. The gates of
-  Medieval, Modern and Aetherpunk were redrawn for that, and all gates are approved as they are (Yours, 2027-01-02). Smaller
-  towers or fins that rise with the arch lead up to the great ones. In Aetherpunk, only a thin setting around the jewel is
-  obsidian, and the arch is of the same stone as its legs (Mine).
-- **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
+- **A chimney shows its smoke** and never its fire (Mine).
+- **No yards and no sidewalks.** Buildings stand right at the street, with plain grass around them and nothing that marks a plot.
+
+**Streets and gates**
+
+- **You can tell the style from a street alone.** Streets have no file or folder color.
+- **Every street has** a curb, lamps that dim and can go missing, a gate, and a wall at its far end.
+- **Every street can be walked,** through its gate and up to every door, however worn and overgrown. No trees in it or on plots.
+- **A gate's outline alone shows its era.** An arch is a proper round one at any height, never angular.
+- **A gate gets as high as its street is busy,** step by step up to a great one. The great ones have the same heft in every style.
+
+**Ruins**
+
 - **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
+
+All gates and Aetherpunk's `towers`, `towers_slim`, `blade` and `vine_wall` are approved as they are (Yours, 2027-01-02).
 
 ## Finding your way
 
