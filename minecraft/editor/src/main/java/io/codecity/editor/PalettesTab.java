@@ -312,6 +312,28 @@ final class PalettesTab extends EditorScreen.Tab {
     ui.button("Done", x, y + 44, w, Ui.Style.PLAIN, () -> picked = null);
   }
 
+  private int often(PackDraft d, String name, int x, int top, int w) {
+    int y = ui.heading("Frequency", x, top + 26);
+    ui.field(
+        "Frequency", x, y, w, String.valueOf(d.frequency(name)), "", null,
+        s -> {
+          int to = Ui.number(s);
+          edit(n -> n.setFrequency(name, to));
+        });
+    return ui.lines(share(d.share(name)), x, y + 22, w, Look.HINT);
+  }
+
+  private void patch(PackDraft d, String name, int x, int top, int w) {
+    int y = ui.heading("Patch size", x, top + 8);
+    ui.field(
+        "Patch size", x, y, w, String.valueOf(d.patch(name)), "", null,
+        s -> {
+          int to = Ui.number(s);
+          edit(n -> n.setPatch(name, to));
+        });
+    ui.lines("Blocks this close change together. 1 is each on its own.", x, y + 22, w, Look.HINT);
+  }
+
   private void palette(PackDraft d) {
     int x = ui.width - EditorScreen.SIDE + EditorScreen.PAD;
     int w = EditorScreen.SIDE - 2 * EditorScreen.PAD;
@@ -320,32 +342,17 @@ final class PalettesTab extends EditorScreen.Tab {
     ui.field(
         "Palette name", x, y, w, name, "", null,
         to -> ui.edit(s -> s.edit(n -> n.renamePalette(name, to)), () -> show(to)));
-    y = ui.heading("Frequency", x, y + 26);
-    int often = d.frequency(name);
-    ui.field(
-        "Frequency", x, y, w, String.valueOf(often), "", null,
-        s -> {
-          int to = Ui.number(s);
-          edit(n -> n.setFrequency(name, to));
-        });
-    y = ui.lines(share(d.share(name)), x, y + 22, w, Look.HINT);
     boolean next = d.next().equals(Optional.of(name));
-    y = ui.heading("Next style", x, y + 8);
+    if (!next) y = often(d, name, x, y, w);
+    y = ui.heading("Next style", x, next ? y + 26 : y + 8);
     ui.button(
         next ? "What parts turn into" : "A usual palette", x, y, w, Ui.Style.PLAIN,
         () -> edit(n -> n.setNext(name, !next)));
     y = ui.lines(
         "One palette can say what parts turn into on the way to the next style. No building is made"
-            + " of it. The farther a file is, the more of its labels are used, from the top.",
+            + " of it. The farther a file is, the more of its labels are used, from the top. What a building doesn't have is skipped.",
         x, y + 24, w, Look.HINT);
-    y = ui.heading("Patch size", x, y + 8);
-    ui.field(
-        "Patch size", x, y, w, String.valueOf(d.patch(name)), "", null,
-        s -> {
-          int to = Ui.number(s);
-          edit(n -> n.setPatch(name, to));
-        });
-    ui.lines("Blocks this close change together. 1 is each on its own.", x, y + 22, w, Look.HINT);
+    if (!next) patch(d, name, x, y, w);
     ui.copyDelete(
         ui.bottom() - 24,
         () -> {

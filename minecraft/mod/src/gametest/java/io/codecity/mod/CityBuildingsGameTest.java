@@ -194,7 +194,7 @@ public class CityBuildingsGameTest {
             Wanted fresh = new Wanted(plot, floors, "red", 0, plot + floors);
             Wanted old = new Wanted(plot, floors, "red", worn, plot + floors);
             for (String name : pack.fitting(fresh)) {
-              var colors = pack.palette(plot + floors, worn);
+              var colors = pack.palette(plot + floors, 0);
               var before = pack.make(fresh, name, colors, builder).blocks();
               var after = pack.make(old, name, colors, builder).blocks();
               Predicate<BlockPos> fell = p -> !isGone(before.get(p)) && isGone(after.get(p));
