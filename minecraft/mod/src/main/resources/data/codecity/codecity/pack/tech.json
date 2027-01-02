@@ -536,16 +536,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -739,16 +731,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -770,16 +754,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -870,16 +846,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -1034,16 +1002,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -2185,16 +2145,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -2388,16 +2340,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -2419,16 +2363,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -2519,16 +2455,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -2683,16 +2611,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -3844,16 +3764,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -4047,16 +3959,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -4078,16 +3982,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -4178,16 +4074,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -4342,16 +4230,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -5507,16 +5387,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
@@ -5710,16 +5582,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -5741,16 +5605,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -5841,16 +5697,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ],
           "gone": [
@@ -6007,16 +5855,8 @@
           ],
           "worn": [
             {
-              "block": "waxed_exposed_copper_bulb[lit=true]",
-              "percent": 34
-            },
-            {
-              "block": "waxed_weathered_copper_bulb[lit=true]",
-              "percent": 33
-            },
-            {
               "block": "waxed_oxidized_copper_bulb[lit=true]",
-              "percent": 33
+              "percent": 100
             }
           ]
         },
