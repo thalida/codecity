@@ -164,7 +164,7 @@ public final class LookAround implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext game) {
     boolean brief =
-        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "under",
+        Set.of("allays", "map", "streets", "roads", "gem", "names", "land", "mist", "under",
                     "grown", "life", "pictures", "wear", "wear-streets", "wear-early", "wear-early-streets", "blend", "chimneys",
                     "empty", "extras", "ends", "lobby", "text", "flight", "plaza", "plaza-sizes",
                     "arch-sizes", "trees", "arrive", "atlas", "lobby-land",
@@ -312,6 +312,10 @@ public final class LookAround implements FabricClientGameTest {
       }
       if (System.getProperty("codecity.look.only", "").equals("land")) {
         land(game, world, "land");
+        return;
+      }
+      if (System.getProperty("codecity.look.only", "").equals("mist")) {
+        mist(game, world);
         return;
       }
       if (System.getProperty("codecity.look.only", "").equals("under")) {
@@ -2290,6 +2294,30 @@ public final class LookAround implements FabricClientGameTest {
 
   private static long square(BlockPos p) {
     return ((long) Math.floorDiv(p.getX(), 24) << 32) | (Math.floorDiv(p.getZ(), 24) & 0xffffffffL);
+  }
+
+  /** Where a waterfall ends, from close by to almost as far as anything shows. */
+  private static void mist(ClientGameTestContext game, TestSingleplayerContext world) {
+    game.runOnClient(mc -> mc.options.renderDistance().set(16));
+    CityRenderer ground = ground(world);
+    BlockRect all = ground.land();
+    List<BlockPos> ends = new ArrayList<>();
+    for (int cx = (all.minX() >> 4) - 1; cx <= (all.maxX() >> 4) + 1; cx++)
+      for (int cz = (all.minZ() >> 4) - 1; cz <= (all.maxZ() >> 4) + 1; cz++)
+        ground.renderChunk(
+            cx, cz,
+            (x, y, z, block) -> {
+              if (block.equals("minecraft:structure_void")) ends.add(new BlockPos(x, y, z));
+            });
+    CodeCityMod.LOG.info("LOOK {} ends of waterfalls", ends.size());
+    Vec3 at = Vec3.atCenterOf(ends.getFirst());
+    Vec3 out =
+        new Vec3(
+                at.x - (all.minX() + all.maxX()) / 2.0, 0, at.z - (all.minZ() + all.maxZ()) / 2.0)
+            .normalize();
+    double sight = game.computeOnClient(mc -> Nearest.sight());
+    for (double share : new double[] {0.1, 0.5, 0.85, 0.97})
+      from(game, world, "mist-" + Math.round(100 * share), at, out.scale(share * sight));
   }
 
   /** The land around what stands on it, from the air, from the ground, at its water and below. */

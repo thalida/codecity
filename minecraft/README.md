@@ -39,6 +39,7 @@ just mc-look owner/repo grown # only the oldest streets there can be, in every e
 just mc-look owner/repo trees # only two rows of trees: one growing old, and one for each month
 just mc-look owner/repo forest # only the repo's real commits as trees around its city, colored by season
 just mc-look owner/repo land # only the country around the city
+just mc-look owner/repo mist # only where a waterfall ends, from close by to as far as anything shows
 just mc-look owner/repo pictures # only a few buildings with a picture on their walls
 just mc-look owner/repo empty # only empty files' plots in every era, and a building that failed
 just mc-look owner/repo card # only the card about one file, from three sides

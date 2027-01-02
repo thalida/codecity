@@ -84,7 +84,7 @@ Each step ends with the tests green, a look in the game, and the old code gone.
       streets and gates. The fixed Early and Late sets of materials go. Right after Amount
 - [x] **The packs' files and folders get the names the game shows**: `medieval`, `victorian`, `art_deco`, `modern`, `aetherpunk`
       (Thalida, 2027-01-02). Right after the blend, as both change the same files
-- [ ] **Show**: where you are, what you look at, what appears, fades and wins
+- [x] **Show**: where you are, what you look at, what appears, fades and wins
 - [ ] **Place**: lakes, benches, plants, lamps, crystals, groves, the island
 - [ ] **Look**: what is still in the code goes to a style or a setting
 - [ ] **Nothing left outside**: a second reader checks a random part of the code again, and says how much was missed
