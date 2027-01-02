@@ -51,6 +51,10 @@ all sides, new, worn and ruined, in every palette and a few file colors.
 
 - [ ] **Shape:** one that era would build at this size, good without color or detail. Compare rough shapes first. No other
       building has the same one, and it isn't a barn or a silo by accident.
+- [ ] **References:** pictures of real builds of this very kind, and a note of what they share, before the first block. A skyscraper
+      is no reference for a magic tower.
+- [ ] **Tall ones run upward:** ribs from the ground to the head with no floor line across them, and the glass set back between
+      them in tall fields. Bands stacked between two posts look like a rack of machines.
 - [ ] **Roof:** that era's kind, with a character of its own and finished edges.
 - [ ] **Windows:** that era's, lined up, with some wall left plain.
 - [ ] **Depth and base:** walls step in and out, what sticks out is held up, and it meets the ground like that era did.
