@@ -312,7 +312,7 @@
       "REACH": 16,
       "AIR_CLEAR": 2,
       "FOG": 0.15,
-      "FOG_PALE": 0.15,
+      "FOG_PALE": 0.3,
       "FOG_SIGHT": 24,
       "TOUCH_REACH": 4,
       "ARCH_SOUND": 1,

@@ -1,5 +1,6 @@
 package io.codecity.mod;
 
+import io.codecity.core.amount.Amount;
 import io.codecity.core.city.WearWords;
 import io.codecity.core.facts.CommitFacts;
 import io.codecity.core.facts.FileFacts;
@@ -51,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 public final class FileCard {
   private static final List<String> CANOPY = List.of("Slim", "Medium", "Wide");
   /** What a tree is called as its commit gets older, where the last is only for a full bar. */
-  private static final List<String> GROWTH = List.of("Sapling", "Young", "Full grown");
+  private static final List<String> GROWTH = List.of("Sapling", "Young", "Grown");
   /** How big an allay is, evenly over the shares of commits that allays grow with. */
   private static final List<String> ALLAYS =
       List.of("small", "medium", "large");
@@ -528,7 +529,7 @@ public final class FileCard {
     String month =
         Month.of((int) tree.when() % 12 + 1).getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     int canopy = Allays.canopy(of.commit()).step(CANOPY.size());
-    int at = (int) (tree.grown() * (GROWTH.size() - 1));
+    int at = new Amount(tree.grown()).step(GROWTH.size());
     int first = SettingsLoader.fileCardYoung();
     int last = SettingsLoader.fileCardGrown();
     List<Card.Step> steps = new ArrayList<>();
@@ -536,7 +537,7 @@ public final class FileCard {
       steps.add(
           new Card.Step(
               ARGB.srgbLerp(i / (GROWTH.size() - 1f), first, last),
-              i / (GROWTH.size() - 1.0), i - at));
+              (double) i / GROWTH.size(), i - at));
     return List.of(
         List.of(Card.Row.main(Card.Mark.item(leaves), kind, why("committed in " + month))),
         List.of(

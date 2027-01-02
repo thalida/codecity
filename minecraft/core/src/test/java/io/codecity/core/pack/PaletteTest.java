@@ -1,7 +1,6 @@
 package io.codecity.core.pack;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.codecity.core.city.WearWords;
@@ -158,21 +157,6 @@ class PaletteTest {
     assertEquals(together(patches(1), MIXED), together(pack, MIXED));
     pack.setPatch("One", "frame", Optional.empty());
     assertEquals(together(patches(6), MIXED), together(pack, MIXED));
-  }
-
-  @Test
-  void aWholeBuildingAlikeGoesThroughItsBlocksInTurn() {
-    PackDraft pack = pack();
-    pack.setPatch("One", "frame", Optional.of(PackDraft.WHOLE));
-    pack.setBlocks(
-        "One", Rows.LABELS, "frame", Stage.WORN, List.of(new Choice("light", 50), new Choice("dark", 50)));
-    assertThrows(
-        IllegalArgumentException.class, () -> pack.setPatch("One", "frame", Optional.of(-1)));
-    PackDraft read = PackDraft.read(pack.write());
-    assertEquals(1, share(read, 0, "frame", "a"));
-    assertEquals(1, share(read, 45, "frame", "b"));
-    assertEquals(1, share(read, 70, "frame", "light"));
-    assertEquals(1, share(read, 100, "frame", "dark"));
   }
 
   @Test

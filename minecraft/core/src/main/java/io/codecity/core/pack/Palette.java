@@ -7,7 +7,6 @@ import io.codecity.core.pack.PackDraft.Choice;
 import io.codecity.core.pack.PackDraft.Rows;
 import io.codecity.core.pack.PackDraft.Stage;
 import io.codecity.core.settings.SettingsLoader;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -142,10 +141,8 @@ public final class Palette {
     Look look = rows.get(label);
     if (look == null) return Optional.empty();
     int size = patches.getOrDefault(label, patch);
-    long spot = patchAt(size == PackDraft.WHOLE ? 1 : size, file, x, y, z);
-    Optional<String> now =
-        size == PackDraft.WHOLE ? inTurn(look) : pick(stage(look, turn), part(spot, 2));
-    return now.flatMap(
+    long spot = patchAt(size, file, x, y, z);
+    return pick(stage(look, turn), part(spot, 2)).flatMap(
         b ->
             b.equals(WALL) && !label.equals(WALL)
                 ? block(WALL, file, x, y, z, turn)
@@ -158,22 +155,10 @@ public final class Palette {
     return turn.hasCome(worn) && !look.worn.isEmpty() ? look.worn : look.fresh;
   }
 
-  /** All of a building alike: one look after another, each for as long as the others. */
-  private Optional<String> inTurn(Look look) {
-    List<List<Choice>> looks = new ArrayList<>(List.of(look.fresh, look.worn));
-    if (look.all) looks.add(look.gone);
-    looks.removeIf(List::isEmpty);
-    if (looks.isEmpty()) return Optional.empty();
-    double at = looks.size() * worn;
-    int in = Math.min(looks.size() - 1, (int) at);
-    List<Choice> now = looks.get(in);
-    return pick(now, at - in).or(() -> Optional.of(now.getLast().block()));
-  }
-
   /** When a spot changes, together with its patch. */
   public Turn turn(String label, long file, int x, int y, int z, boolean exposed) {
     int size = patches.getOrDefault(label, patch);
-    double own = size == PackDraft.WHOLE ? 0 : part(patchAt(size, file, x, y, z), 1);
+    double own = part(patchAt(size, file, x, y, z), 1);
     // Every window goes by how worn the building is, and none sooner for being damp.
     return new Turn(own, label.equals(LIGHT) ? 1 : exposed ? 1 / (1 + lead) : 1 + lead);
   }

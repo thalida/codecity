@@ -34,7 +34,7 @@ looks good. Check one pack at a time: two at once trip over each other.
   `gone`. Without worn blocks it never looks worn, and without gone ones it never falls, as with what holds a building up.
   `all` is for lights: none of it is left on a ruin. What comes with age is air when new. **The mod says when**, never the pack.
 - A block keeps its form: stairs stay stairs. Give stairs, slabs and walls a label of their own if a mix has blocks without them.
-- `patch` says how many blocks change together: 1 is each alone, 0 is the whole building.
+- `patch` says how many blocks change together: 1 is each alone.
 - `wall color` and `window` are filled in by the file's color, so every building needs some of both.
 - **Streets** are drawn the same way, with the front to the south. Their front is the gate, and only what is before it
   repeats. `r.up` marks the rows of a gate's legs it can go without.

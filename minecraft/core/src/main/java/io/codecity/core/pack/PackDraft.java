@@ -35,10 +35,8 @@ public final class PackDraft {
   private static final String PART = "part";
   private static final String ERA = "era";
   private static final String PATCH = "patch";
+  private static final String LEAST_PATCH = "a patch is at least 1 block";
   private static final String ALL = "all";
-
-  /** A label's patch size when the whole building has the same block, one after another with age. */
-  public static final int WHOLE = 0;
 
   private static final String BESIDE = "beside";
   private static final String NIGHT = "night";
@@ -264,7 +262,7 @@ public final class PackDraft {
   public void setPatch(String palette, int blocks) {
     change(
         next -> {
-          if (blocks < 1) throw new IllegalArgumentException("a patch is at least 1 block");
+          if (blocks < 1) throw new IllegalArgumentException(LEAST_PATCH);
           requireKnown(palettes(), palette);
           child(next, "palettes").getAsJsonObject(palette).addProperty(PATCH, blocks);
         });
@@ -296,8 +294,7 @@ public final class PackDraft {
   public void setPatch(String palette, String label, Optional<Integer> blocks) {
     change(
         next -> {
-          if (blocks.orElse(1) < WHOLE)
-            throw new IllegalArgumentException("a patch is 0 for all of it, or 1 block and up");
+          if (blocks.orElse(1) < 1) throw new IllegalArgumentException(LEAST_PATCH);
           requireKnown(rows(palette, Rows.LABELS), label);
           JsonObject row = child(rowsOf(next, palette, Rows.LABELS), label);
           row.remove(PATCH);

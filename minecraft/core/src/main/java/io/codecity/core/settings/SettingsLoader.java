@@ -588,7 +588,7 @@ public final class SettingsLoader {
     return number(world, "STREET_LIFE", "FOG_FADE");
   }
 
-  /** From 0, fog on streets in the color of the city's, to 1, white fog. */
+  /** How white the thickest fog there could be is. What there is of it is as much paler. */
   public static double streetFogPaleness() {
     return number(world, "STREET_LIFE", "FOG_PALE");
   }

@@ -734,7 +734,7 @@ public final class Allays {
     if (clear == 0) return;
     float half = (float) (big * look.grows(away) * (1 - age / 2) / 2);
     int own = ARGB.srgbLerp((float) (look.white() * (1 - age)), color, 0xffffffff);
-    int step = Math.min(GLITTER.size() - 1, (int) (age * GLITTER.size()));
+    int step = new Amount(age).step(GLITTER.size());
     Identifier picture = look.shapes() ? SHAPES : GLITTER.get(step);
     out.computeIfAbsent(picture, k -> new ArrayList<>())
         .add(new Sparkle(at, half, ARGB.color(clear, own), look.shapes() ? shape(who) : WHOLE));
