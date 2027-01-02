@@ -168,7 +168,7 @@ amount for each kind.
 
 ## What every style keeps to
 
-These are yours from before this page, but for the two marked Mine.
+These are yours from before this page, but for what is marked as mine.
 
 - **The city has one story:** it began magical and medieval, and grew into a glowing future. Every style has some of that magic
   in its own form.
@@ -183,7 +183,7 @@ These are yours from before this page, but for the two marked Mine.
 - **You can tell the style** from a street alone, next to the other four. Streets have no file or folder color.
 - **No yards and no sidewalks,** and nothing marks where a plot ends. Buildings stand right at the street with plain grass
   around them.
-- **Every street** has a curb, lamps that dim but never go missing, a gate small on a lane and grand on a wide street, and a wall at its far
+- **Every street** has a curb, lamps that dim (that none ever goes missing was mine, and is open), a gate small on a lane and grand on a wide street, and a wall at its far
   end. No two gates are alike.
 - **Every street can be walked,** through its gate and up to every door, however worn and overgrown.
 - **Even a ruin stands:** it has gaps and holes, nothing floats, and it still shows its file's color.
