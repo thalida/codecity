@@ -36,6 +36,12 @@ class ScaleTest {
   }
 
   @Test
+  void whereMostAreTheSmallestTheNextOneUpIsUsual() {
+    assertEquals(
+        new Scale(1, 5, 300).at(5), Scale.of(DoubleStream.of(1, 1, 1, 5, 300)).at(5));
+  }
+
+  @Test
   void whatIsAllTheSameOrNotKnownIsInTheMiddle() {
     assertEquals(0.5, LINES.at(null).share());
     assertEquals(0.5, Scale.of(DoubleStream.of(7, 7)).at(7).share());

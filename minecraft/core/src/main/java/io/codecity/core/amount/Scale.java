@@ -1,5 +1,6 @@
 package io.codecity.core.amount;
 
+import java.util.Arrays;
 import java.util.stream.DoubleStream;
 
 /**
@@ -16,9 +17,11 @@ public record Scale(double low, double usual, double high) {
   /** From the smallest of these to the biggest, by the one in the middle. */
   public static Scale of(DoubleStream numbers) {
     double[] all = numbers.sorted().toArray();
-    return all.length == 0
-        ? new Scale(0, 0, 0)
-        : new Scale(all[0], all[all.length / 2], all[all.length - 1]);
+    if (all.length == 0) return new Scale(0, 0, 0);
+    // Where most are as low as can be, the next one up that there is counts as usual.
+    double usual =
+        Arrays.stream(all).skip(all.length / 2).filter(n -> n > all[0]).findFirst().orElse(all[0]);
+    return new Scale(all[0], usual, all[all.length - 1]);
   }
 
   /** How much a number is, from the lowest to the highest. One nobody knows is null. */
@@ -45,8 +48,7 @@ public record Scale(double low, double usual, double high) {
             : step * StrictMath.expm1(share * StrictMath.log1p(all / step)));
   }
 
-  /** Where most are as low as can be, the next one up is what counts. */
   private double step() {
-    return usual > low ? usual - low : 1;
+    return usual - low;
   }
 }
