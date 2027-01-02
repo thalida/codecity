@@ -33,8 +33,9 @@ final class Dimensions {
           case EMPTY -> 0;
           case IMAGE, DRAWING, VIDEO ->
               wholeFloors(width * Math.clamp(f.shape(), 0.4, 2.5));
+          // The web app takes a text file without lines for one of a single line.
           case FONT, DATA, TEXT ->
-              f.lines() != null || f.kind() == Kind.TEXT
+              f.lines() != null || web != null && f.kind() == Kind.TEXT
                   ? floorsForLines(f.lines()) : wholeFloors(width * s.dataHeightRatio());
         };
     double h = (f.kind() == Kind.EMPTY ? s.emptySlabFloors() : floors) * s.floorHeight();
@@ -63,9 +64,10 @@ final class Dimensions {
   }
 
   private int floorsForLines(Integer fileLines) {
-    double lines = fileLines != null && fileLines > 0 ? fileLines : 1;
     if (web == null)
-      return (int) Math.round(facts.ends().lines().between(s.minFloors(), s.maxFloors(), lines));
+      return (int)
+          Math.round(facts.ends().lines().between(s.minFloors(), s.maxFloors(), fileLines));
+    double lines = fileLines != null && fileLines > 0 ? fileLines : 1;
     RangeStat range = web.lines();
     if (range.max() <= range.min()) return s.minFloors();
     double min = StrictMath.sqrt(range.min());
@@ -81,8 +83,8 @@ final class Dimensions {
   }
 
   private double width(Long fileSize) {
+    if (web == null) return facts.ends().bytes().between(s.minWidth(), s.maxWidth(), fileSize);
     double bytes = fileSize != null && fileSize > 0 ? fileSize : 1;
-    if (web == null) return facts.ends().bytes().between(s.minWidth(), s.maxWidth(), bytes);
     double min = Math.max(1, web.bytes().min());
     double max = Math.max(1, web.bytes().max());
     if (max <= min) return s.minWidth();

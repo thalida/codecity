@@ -85,6 +85,18 @@ class DimensionsTest {
     BuildingSize b = size(null, null);
     assertTrue(b.floors() >= 1);
     assertEquals(16, b.w());
+    // In a city it is as wide as what is in the middle, and not the smallest there is.
+    LayoutSettings world = SettingsLoader.worldLayout();
+    Manifest m =
+        Scans.of(
+            null,
+            List.of(
+                Scans.file("big", 9000L, 900), Scans.file("small", 1L, 1),
+                Scans.file("unknown", null, null)),
+            List.of());
+    BuildingSize city = new Dimensions(Fixtures.facts(m), world, null).of("unknown");
+    assertEquals((world.minWidth() + world.maxWidth()) / 2, city.w(), 1 / world.stepsPerUnit());
+    assertEquals(Math.round(world.dataHeightRatio() * city.w() / world.floorHeight()), city.floors());
   }
 
   @Test

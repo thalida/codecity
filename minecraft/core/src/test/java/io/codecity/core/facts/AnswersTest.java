@@ -69,14 +69,14 @@ class AnswersTest {
       say("file", b.path(), b.base(), b.height(), f.color(), f.icon(), f.kind() == Kind.EMPTY,
           hangs(f.kind()), f.hung());
       work(f.work(), facts.today(), "");
-      say("", Says.contents(f), Says.dates(f));
+      say("", Says.contents(f), Says.date(f));
     }
     for (StreetPlan p : StreetPlan.of(city)) {
       FolderFacts f = city.folder(p.street());
       say("folder", f.path(), f.name(), p.street().base(), f.depth(), f.beside(),
           facts.ends().beside().share(f.beside()));
       work(f.work(), facts.today(), Says.AVERAGE);
-      say("", f.inside(), Says.contents(f), Says.dates(f.work()));
+      say("", f.inside(), Says.contents(f), Says.dates(f));
     }
     for (CityTree t : city.trees()) {
       CommitFacts c = city.commit(t);

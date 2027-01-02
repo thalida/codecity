@@ -13,7 +13,7 @@ import java.util.stream.DoubleStream;
  * @param high the number that is at the very end
  */
 public record Scale(double low, double usual, double high) {
-  /** Where everything is if nothing differs. */
+  /** Where everything is if nothing differs, and whatever nobody knows. */
   private static final double MIDDLE = 0.5;
 
   /** From the smallest of these to the biggest, by the one in the middle. */
@@ -35,6 +35,11 @@ public record Scale(double low, double usual, double high) {
         : StrictMath.log1p(in / step) / StrictMath.log1p(all / step);
   }
 
+  /** The same for one that may not be known, which is null. */
+  public double share(Number known) {
+    return known == null ? MIDDLE : share(known.doubleValue());
+  }
+
   /** Which number is this far along, the other way around. */
   public double number(double share) {
     double all = high - low;
@@ -46,7 +51,7 @@ public record Scale(double low, double usual, double high) {
   }
 
   /** What slides between two ends, for this number. */
-  public double between(double from, double to, double number) {
+  public double between(double from, double to, Number number) {
     return from + (to - from) * share(number);
   }
 

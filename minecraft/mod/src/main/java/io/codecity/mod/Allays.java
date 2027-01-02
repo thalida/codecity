@@ -160,8 +160,8 @@ public final class Allays {
     return ARGB.opaque(AuthorColors.of(PEOPLE.get(author).hue()));
   }
 
-  /** How many commits someone made, or 0 if nobody counted. */
-  static int commits(String author) {
+  /** How many commits someone made, or null if nobody knows. */
+  static Integer commits(String author) {
     return PEOPLE.get(author).commits();
   }
 

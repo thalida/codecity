@@ -357,8 +357,7 @@ final class MapScreen extends Screen {
     if (of == null) return new Place(FILE, "", List.of(), List.of(), at, null, List.of(on));
     List<String> says = new ArrayList<>(List.of(Says.place(of.facts().folder())));
     String left = Says.untouched(of.facts().work(), icons.today(), "");
-    if (left != null)
-      says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
+    says.add(left.substring(0, 1).toUpperCase(Locale.ENGLISH) + left.substring(1));
     return new Place(FILE, of.facts().name(), says, icons.finds(path), at, null, List.of(on));
   }
 

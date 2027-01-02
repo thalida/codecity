@@ -1053,7 +1053,7 @@ public final class LookAround implements FabricClientGameTest {
     List<CityTree> alone =
         city.trees().stream()
             .filter(t -> people(city, t).size() == 1)
-            .sorted(Comparator.comparingInt(t -> Allays.commits(people(city, t).getFirst())))
+            .sorted(Comparator.comparingDouble(t -> Allays.share(people(city, t).getFirst())))
             .toList();
     for (int i : new int[] {0, alone.size() / 3, alone.size() - 1}) {
       byTree(game, world, city, alone.get(i));

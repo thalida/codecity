@@ -367,7 +367,7 @@ public final class FileCard {
         Card.Mark.sheet(f.icon(), IconRenderer.color(file)),
         about(
             "File", List.of(f.name()), f.folder(),
-            lines(Stream.of(Says.contents(f), Says.dates(f)), room), room),
+            lines(Stream.of(Says.contents(f), List.of(Says.date(f))), room), room),
         finds(f.path()),
         headed(
             "Building",
@@ -382,7 +382,7 @@ public final class FileCard {
         Card.Mark.sheet(s.icon(), s.isMain() ? gemColor() : WHITE),
         about(
             s.kind(), List.of(s.name()), s.isMain() ? null : s.facts().folder(),
-            lines(Stream.of(Says.contents(s.facts()), Says.dates(work)), room), room),
+            lines(Stream.of(Says.contents(s.facts()), Says.dates(s.facts())), room), room),
         finds(s.path()),
         headed(
             "Street",
@@ -459,9 +459,9 @@ public final class FileCard {
     return List.of(who + after);
   }
 
-  /** What made something what it is, to go after that, unless nobody knows. */
+  /** What made something what it is, to go after that. */
   private static String why(String why) {
-    return why == null || why.isEmpty() || !SettingsLoader.fileCardWhy() ? "" : BETWEEN + why;
+    return SettingsLoader.fileCardWhy() ? BETWEEN + why : "";
   }
 
   /**
@@ -558,13 +558,11 @@ public final class FileCard {
     int most = SettingsLoader.fileCardAuthors();
     for (String who : names.subList(0, Math.min(most, names.size()))) {
       int big = Math.min(ALLAYS.size() - 1, (int) (Allays.share(who) * ALLAYS.size()));
-      int commits = Allays.commits(who);
-      String made = commits == 0 ? null : "made " + Says.count(commits, "commit");
       out.add(
           List.of(
               Card.Row.main(
                   Card.Mark.allay(Allays.color(who)), who,
-                  BETWEEN + ALLAYS.get(big) + why(made))));
+                  BETWEEN + ALLAYS.get(big) + why(Says.made(Allays.commits(who))))));
     }
     if (names.size() > most)
       out.add(List.of(Card.Row.fact("and " + (names.size() - most) + " more")));

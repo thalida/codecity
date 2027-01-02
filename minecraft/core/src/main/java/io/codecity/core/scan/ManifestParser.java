@@ -95,7 +95,7 @@ public final class ManifestParser {
     while (in.hasNext()) {
       String sha = "";
       String date = null;
-      int files = 0;
+      Integer files = null;
       String folder = "";
       List<String> authors = List.of();
       String subject = "";
@@ -125,7 +125,7 @@ public final class ManifestParser {
     in.beginArray();
     while (in.hasNext()) {
       String name = "";
-      int commits = 0;
+      Integer commits = null;
       int hue = 0;
       in.beginObject();
       while (in.hasNext()) {

@@ -24,6 +24,11 @@ public enum Kind {
   /** The same as the web app's FONT_EXTS. */
   private static final Set<String> FONTS = Set.of(".woff2", ".woff", ".ttf", ".otf");
 
+  /** Whether it is as high for its width as what is in it. */
+  boolean hasShape() {
+    return this == IMAGE || this == DRAWING || this == VIDEO;
+  }
+
   /** @param type its extension in lower case */
   static Kind of(FileNode f, String type) {
     if (f.isEmpty()) return EMPTY;

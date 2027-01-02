@@ -8,13 +8,13 @@ import java.util.List;
  *
  * @param number its ID, which no other has
  * @param second when it was made, counted from 1970
- * @param files how many it changed
+ * @param files how many it changed, or null if nobody knows
  * @param folder the one it was mostly about, which is the repo itself if there was none
  * @param gone whether that folder isn't there any more
  * @param people everyone who worked on it, by name
  */
 public record CommitFacts(
-    String number, String subject, long second, int files, String folder, boolean gone,
+    String number, String subject, long second, Integer files, String folder, boolean gone,
     List<String> people) {
   /** The day it was made, counted from 1970. */
   public long day() {

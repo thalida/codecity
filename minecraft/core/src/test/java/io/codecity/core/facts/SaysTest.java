@@ -1,7 +1,6 @@
 package io.codecity.core.facts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -22,7 +21,7 @@ class SaysTest {
     return Work.of(weeks, NONE, STYLES, 0, usual, usual);
   }
 
-  private static CommitFacts commit(int files) {
+  private static CommitFacts commit(Integer files) {
     return new CommitFacts("abc", "", MARCH * Days.SECONDS + 5, files, ".", false, List.of());
   }
 
@@ -44,19 +43,25 @@ class SaysTest {
     Work edited = work(1, 20L);
     FolderFacts f = new FolderFacts("a", "a", 1, 1200, 1, 7, edited);
     assertEquals(List.of("1,200 files", "1 folder"), Says.contents(f));
-    assertEquals(List.of("Edited Jan 21, 1970"), Says.dates(edited));
-    assertEquals(
-        List.of("0 files"), Says.contents(new FolderFacts("a", "a", 1, 0, 0, 0, NONE)));
+    assertEquals(List.of("Edited Jan 21, 1970"), Says.dates(f));
+    FolderFacts empty = new FolderFacts("a", "a", 1, 0, 0, 0, NONE);
+    assertEquals(List.of("0 files"), Says.contents(empty));
+    assertEquals(List.of(), Says.dates(empty));
   }
 
   @Test
-  void whatNobodyKnowsIsNeverAZero() {
-    assertEquals(List.of("size unknown"), Says.contents(file(Kind.TEXT, null, null, null, null)));
+  void whatNobodyKnowsSaysSo() {
+    FileFacts text = file(Kind.TEXT, null, null, null, null);
+    assertEquals(List.of("lines unknown", "size unknown"), Says.contents(text));
     assertEquals(
-        List.of("Created Mar 1, 2024"), Says.dates(file(Kind.TEXT, 1L, 1, null, MARCH)));
-    assertEquals(List.of(), Says.dates(file(Kind.TEXT, 1L, 1, null, null)));
-    assertNull(Says.untouched(NONE, MARCH, ""));
-    assertNull(Says.weeks(NONE, STYLES, ""));
+        List.of("shape unknown", "1 B"), Says.contents(file(Kind.IMAGE, 1L, null, null, null)));
+    assertEquals(List.of("1 B"), Says.contents(file(Kind.DATA, 1L, null, null, null)));
+    assertEquals("Created Mar 1, 2024", Says.date(file(Kind.TEXT, 1L, 1, null, MARCH)));
+    assertEquals("date unknown", Says.date(text));
+    assertEquals("last edit unknown", Says.untouched(NONE, MARCH, ""));
+    assertEquals("edit weeks unknown", Says.weeks(NONE, STYLES, ""));
+    assertEquals("changed files unknown", Says.changed(commit(null)));
+    assertEquals("commits unknown", Says.made((Integer) null));
   }
 
   @ParameterizedTest

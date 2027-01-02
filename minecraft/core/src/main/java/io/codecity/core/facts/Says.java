@@ -6,7 +6,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
 
 /** How cards and maps word what is known. Days are counted from 1970. */
 public final class Says {
@@ -29,7 +28,9 @@ public final class Says {
   public static List<String> contents(FileFacts f) {
     List<String> out = new ArrayList<>();
     if (f.wide() != null) out.add(f.wide() + "×" + f.high());
+    else if (f.kind().hasShape()) out.add("shape unknown");
     if (f.lines() != null) out.add(count(f.lines(), "line"));
+    else if (f.kind() == Kind.TEXT) out.add("lines unknown");
     out.add(f.bytes() == null ? "size unknown" : bytes(f.bytes()));
     return out;
   }
@@ -42,17 +43,18 @@ public final class Says {
   }
 
   /** When a file was last edited, or else first saved. */
-  public static List<String> dates(FileFacts f) {
-    return f.work().edited() == null ? day("Created ", f.created()) : dates(f.work());
+  public static String date(FileFacts f) {
+    boolean edited = f.work().edited() != null;
+    return edited || f.created() == null ? edited(f.work()) : "Created " + day(f.created());
   }
 
-  /** When something was last edited. */
-  public static List<String> dates(Work w) {
-    return day("Edited ", w.edited());
+  /** When a folder was last edited, or nothing if it has no files. */
+  public static List<String> dates(FolderFacts f) {
+    return f.inside() == 0 ? List.of() : List.of(edited(f.work()));
   }
 
-  private static List<String> day(String what, Long day) {
-    return Stream.ofNullable(day).map(d -> what + day(d)).toList();
+  private static String edited(Work w) {
+    return w.edited() == null ? "date unknown" : "Edited " + day(w.edited());
   }
 
   private static String day(long day) {
@@ -70,30 +72,36 @@ public final class Says {
     return ago == null ? "committed today" : "committed " + ago + " ago";
   }
 
+  /** How many commits someone worked on. */
+  public static String made(Integer commits) {
+    return commits == null ? "commits unknown" : "made " + count(commits, "commit");
+  }
+
   /** What a commit did to files. A merge often does nothing to any. */
   public static String changed(CommitFacts c) {
+    if (c.files() == null) return "changed files unknown";
     return c.files() == 0 ? "no files changed" : "edited " + count(c.files(), "file");
   }
 
   /**
-   * How long nobody edited something, in the largest whole unit, or null if nobody knows.
+   * How long nobody edited something, in the largest whole unit.
    *
    * @param average what goes before the number if it is the average of many files, or nothing
    */
   public static String untouched(Work w, long today, String average) {
-    if (w.usual() == null) return null;
+    if (w.usual() == null) return "last edit unknown";
     String ago = ago(w.usual(), today);
     return ago == null ? "edited today" : "no edits for " + average + ago;
   }
 
   /**
-   * In how many weeks something was edited, or null if nobody knows. In the last style more change
-   * nothing, so only what that takes.
+   * In how many weeks something was edited. In the last style more change nothing, so only what that
+   * takes.
    *
    * @param average what goes before the number if it is the average of many files, or nothing
    */
   public static String weeks(Work w, Eras styles, String average) {
-    if (w.weeks() == null) return null;
+    if (w.weeks() == null) return "edit weeks unknown";
     int last = styles.from().getLast();
     boolean most = last > 0 && w.weeks() >= last;
     return "edited across " + average + (most ? last + "+ weeks" : count(w.weeks(), "week"));

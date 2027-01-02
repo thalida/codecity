@@ -36,7 +36,8 @@ class ScaleTest {
   }
 
   @Test
-  void whatIsAllTheSameIsInTheMiddle() {
+  void whatIsAllTheSameOrNotKnownIsInTheMiddle() {
+    assertEquals(0.5, LINES.share((Number) null));
     assertEquals(0.5, Scale.of(DoubleStream.of(7, 7)).share(7));
     assertEquals(0.5, Scale.of(DoubleStream.empty()).share(3));
     assertEquals(1, Scale.of(DoubleStream.of(1, 1, 1, 9)).share(9));

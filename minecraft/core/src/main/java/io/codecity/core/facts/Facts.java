@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
@@ -46,7 +47,7 @@ public record Facts(
    * From the smallest through the usual to the biggest there is of everything.
    *
    * @param bytes of files with anything in them
-   * @param lines of those that have any
+   * @param lines of those whose lines mean anything
    * @param inside how many files are in folders at any depth
    * @param beside how many files are right in them, but for the repo itself
    * @param changed how many files commits changed
@@ -222,26 +223,28 @@ public record Facts(
       for (CommitFacts c : commits)
         for (String who : c.people())
           out.computeIfAbsent(
-              who, name -> new Person(name, 0, Math.floorMod(name.hashCode(), 360)));
+              who, name -> new Person(name, null, Math.floorMod(name.hashCode(), 360)));
       return out.values().stream()
           .sorted(
-              Comparator.comparingInt(Person::commits).reversed().thenComparing(Person::name))
+              Comparator.comparing(
+                      Person::commits, Comparator.nullsLast(Comparator.<Integer>reverseOrder()))
+                  .thenComparing(Person::name))
           .toList();
     }
 
     private Ends ends(Collection<FolderFacts> folders, Collection<CommitFacts> commits) {
       List<FileFacts> full = files.values().stream().filter(f -> !f.isEmpty()).toList();
       return new Ends(
-          Scale.of(full.stream().filter(f -> f.bytes() != null).mapToDouble(FileFacts::bytes)),
-          Scale.of(
-              nodes.values().stream()
-                  .filter(f -> !f.isEmpty() && f.lines() != null && f.lines() > 0)
-                  .mapToDouble(FileNode::lines)),
-          Scale.of(folders.stream().mapToDouble(FolderFacts::inside)),
-          Scale.of(
-              folders.stream().filter(f -> !f.isRepo()).mapToDouble(FolderFacts::beside)),
-          Scale.of(commits.stream().mapToDouble(CommitFacts::files)),
-          Scale.of(scan.authors().stream().mapToDouble(Author::commits)));
+          scale(full, FileFacts::bytes),
+          scale(full, FileFacts::lines), scale(folders, FolderFacts::inside),
+          scale(folders.stream().filter(f -> !f.isRepo()).toList(), FolderFacts::beside),
+          scale(commits, CommitFacts::files), scale(scan.authors(), Author::commits));
+    }
+
+    /** From the smallest to the biggest of those that are known. */
+    private static <T> Scale scale(Collection<T> all, Function<T, Number> of) {
+      return Scale.of(
+          all.stream().map(of).filter(Objects::nonNull).mapToDouble(Number::doubleValue));
     }
   }
 }

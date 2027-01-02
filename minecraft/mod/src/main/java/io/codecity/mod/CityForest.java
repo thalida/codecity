@@ -44,7 +44,7 @@ public record CityForest(
           ByteBufCodecs.STRING_UTF8, CommitFacts::number,
           ByteBufCodecs.STRING_UTF8, CommitFacts::subject,
           ByteBufCodecs.VAR_LONG, CommitFacts::second,
-          ByteBufCodecs.VAR_INT, CommitFacts::files,
+          CityIcons.known(ByteBufCodecs.VAR_INT), CommitFacts::files,
           ByteBufCodecs.STRING_UTF8, CommitFacts::folder,
           ByteBufCodecs.BOOL, CommitFacts::gone,
           ByteBufCodecs.collection(ArrayList::new, ByteBufCodecs.STRING_UTF8),
@@ -65,7 +65,7 @@ public record CityForest(
   private static final StreamCodec<ByteBuf, Person> PERSON =
       StreamCodec.composite(
           ByteBufCodecs.STRING_UTF8, Person::name,
-          ByteBufCodecs.VAR_INT, Person::commits,
+          CityIcons.known(ByteBufCodecs.VAR_INT), Person::commits,
           ByteBufCodecs.VAR_INT, Person::hue,
           Person::new);
 
